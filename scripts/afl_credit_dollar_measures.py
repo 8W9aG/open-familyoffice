@@ -136,18 +136,19 @@ def inverse_variance(excess: Mapping[str, Sequence[float]], window: int) -> Rule
     return rule
 
 
-def at_work(excess: Mapping[str, Sequence[float]], rates: Mapping[str, float], *,
-            last: int, least: int) -> Rule:  # fmt: skip
+def at_work(excess: Mapping[str, Sequence[float]], working: Mapping[str, Sequence[bool]],
+            rates: Mapping[str, float], *, last: int, least: int) -> Rule:  # fmt: skip
     """Inverse-variance weights that read a sleeve only on the dates it held a position.
 
     This is a diagnostic of the paper, not a rule of the harness. A sleeve's variance is that of
-    its last ``last`` excess returns with a position, times its own dates in a year. So a sleeve
-    that waits in bills keeps its place, and its share stays in bills with it. A sleeve with
+    its last ``last`` excess returns with a position, times such dates in a year of work. So a
+    sleeve that waits in bills keeps its place, and its share stays in bills with it. A sleeve with
     fewer than ``least`` such returns has no weight yet.
 
     Args:
         excess: Each sleeve's excess returns, from :func:`own_excess`.
-        rates: Each sleeve's own dates in a year.
+        working: True on each sleeve's own dates with a position, even if the price didn't move.
+        rates: Each sleeve's dates with a position in a year of work.
         last: The most returns that a variance reads.
         least: The fewest returns that a sleeve needs before it gets a weight.
 
@@ -155,7 +156,7 @@ def at_work(excess: Mapping[str, Sequence[float]], rates: Mapping[str, float], *
         The weighting. It gives equal weights until one sleeve has enough returns.
     """
     equal = {n: 1 / len(excess) for n in excess}
-    held = {n: [i for i, x in enumerate(xs) if x != 0.0] for n, xs in excess.items()}
+    held = {n: [i for i, w in enumerate(ws) if w] for n, ws in working.items()}
 
     def rule(i: int) -> dict[str, float]:
         """The weights at one rebalance.

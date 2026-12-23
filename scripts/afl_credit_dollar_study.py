@@ -42,15 +42,56 @@ WINDOW = 600  # the spec's window, in rows of the calendar
 CREDIT, DOLLAR = "vwehx-lending-standards", "fx-dollar-funding-band"
 LUCK, RATING = "afl-conversion-luck", "afl-weekly-rating-value"
 HOURS = {CREDIT: (4, 5)}  # the UTC hours of the fund's close; no other sleeve closes then
-RATES = {CREDIT: 252.0, DOLLAR: 260.0, LUCK: 96.0, RATING: 96.0}  # own dates a year, by the thesis
+YEAR = {CREDIT: 252.0, DOLLAR: 260.0}  # a market's dates a year; a betting sleeve's are counted
 COMMON = datetime(2013, 3, 22, tzinfo=UTC)  # the first priced AFL match: every sleeve can trade
 FITTED = datetime(1993, 2, 16, tzinfo=UTC)  # the first rebalance with a full window
 LAST, LEAST = 250, 100  # the diagnostic weighting's returns, set before it ran
 BLOCK, REPS, SEED = 3, 4999, 3997  # the bootstrap of the monthly Sharpe ratios' difference
 QUIET = 5e-4  # a fund day's move above this shows a position; a day's bill return is far below it
 ZOOM = ("2021-10-01", "2024-04-01")  # the weeks of the animated figure
-STARTS = {DOLLAR: ("2003-12-29", "2005-01-01"), RATING: ("2013-03-18", "2014-01-01"),
-          LUCK: ("2013-03-18", "2014-01-01")}  # fmt: skip
+LUCK_JUMP = ("2013-05-06", "2013-05-20")  # the two weeks of AFL luck's jump
+
+
+def quarter(t: datetime) -> str:
+    """A date's calendar quarter.
+
+    Args:
+        t: The date.
+
+    Returns:
+        The quarter, such as ``"2022Q1"``.
+    """
+    return f"{t.year}Q{(t.month - 1) // 3 + 1}"
+
+
+def at_work_dates(
+    ex: Mapping[str, Sequence[float]],
+    credit: Sequence[bool],
+    idle: Sequence[str],
+    times: Sequence[datetime],
+) -> tuple[dict[str, list[bool]], dict[str, float]]:
+    """The dates on which each sleeve was at work, and how many it has in a year of work.
+
+    The fund's price often does not move in a day. So the credit sleeve is at work on each of
+    its own dates outside the quarters that it spent in bills.
+
+    Args:
+        ex: Each sleeve's excess returns.
+        credit: The credit sleeve's own dates.
+        idle: The quarters that it spent in bills, from :func:`idle_quarters`.
+        times: The dates.
+
+    Returns:
+        Each sleeve's dates at work, and the dates in a year. A betting sleeve's rate is its
+        count from the first priced match to the end, over the years.
+    """
+    waits = set(idle)
+    working = {n: [x != 0.0 for x in xs] for n, xs in ex.items()}
+    working[CREDIT] = [
+        mine and quarter(t) not in waits for mine, t in zip(credit, times, strict=True)
+    ]
+    years = fm.span_years([t for t in times if t >= COMMON])
+    return working, {n: YEAR.get(n, sum(w) / years) for n, w in working.items()}
 
 
 def replays(times: list[datetime], bills: list[float],
@@ -65,12 +106,16 @@ def replays(times: list[datetime], bills: list[float],
     Returns:
         Each replay, by its name.
     """
-    ex = {n: am.own_excess(s, bills, am.own_dates(s, times, HOURS.get(n, ())))
-          for n, s in sleeves.items()}  # fmt: skip
+    own = {n: am.own_dates(s, times, HOURS.get(n, ())) for n, s in sleeves.items()}
+    ex = {n: am.own_excess(s, bills, own[n]) for n, s in sleeves.items()}
+    working, rates = at_work_dates(ex, own[CREDIT], idle_quarters(sleeves[CREDIT], bills, times),
+                                   times)  # fmt: skip
     out = {
         "hrp": am.replay(sleeves, times, am.windowed("hrp", ex, WINDOW)),
         "inverse variance": am.replay(sleeves, times, am.inverse_variance(ex, WINDOW)),
-        "at work": am.replay(sleeves, times, am.at_work(ex, RATES, last=LAST, least=LEAST)),
+        "at work": am.replay(
+            sleeves, times, am.at_work(ex, working, rates, last=LAST, least=LEAST)
+        ),
     }
     for n in sleeves:
         some = {k: s for k, s in sleeves.items() if k != n}
@@ -106,6 +151,8 @@ def check_line(record: Mapping[str, Any], hrp: am.Replay) -> dict[str, Any]:
             "largest_difference": max(gaps.values()), "dsr": dsr,
             "verdict": record["verdict"],
             "rows_a_year": len(times) / fm.span_years(times),
+            "rows_by_span": {f"{a} to {b - 1}": sum(a <= t.year < b for t in times) / (b - a)
+                             for a, b in ((1991, 2004), (2004, 2013), (2014, 2026))},
             "replay_weights": mean, "recorded_weights": record["weights"],
             "largest_weight_gap": max(abs(mean[n] - record["weights"][n]) for n in mean),
             "correlation": fm.correlation(hrp.returns, returns),
@@ -139,7 +186,7 @@ def tested(returns: Sequence[float], bills: Sequence[float],
 
 def span_lines(series: Mapping[str, Sequence[float]], bills: list[float],
                times: list[datetime]) -> list[dict[str, Any]]:  # fmt: skip
-    """Each series on the whole run, on five spans, and from 2013 without 2023.
+    """Each series on the whole run, on its parts, with and without 2023.
 
     Args:
         series: The portfolio's returns and each sleeve's, by name.
@@ -153,7 +200,9 @@ def span_lines(series: Mapping[str, Sequence[float]], bills: list[float],
     spans = {"full": lambda t: t >= times[0], "after the warm-up": lambda t: t >= FITTED,
              "from 2004": lambda t: t >= second, "to 2003": lambda t: t < second,
              "2004 to 2013": lambda t: second <= t < COMMON, "common": lambda t: t >= COMMON,
-             "common without 2023": lambda t: t >= COMMON and t.year != 2023}  # fmt: skip
+             "common without 2023": lambda t: t >= COMMON and t.year != 2023,
+             "common without the jumps": lambda t: t >= COMMON and t.year != 2023
+             and not LUCK_JUMP[0] <= t.date().isoformat() < LUCK_JUMP[1]}  # fmt: skip
     out = []
     for span, inside in spans.items():
         keep = [i for i, t in enumerate(times) if inside(t)]
@@ -217,7 +266,7 @@ def idle_quarters(sleeve: Sequence[float], bills: Sequence[float],
     ex = am.own_excess(sleeve, bills, am.own_dates(sleeve, times, HOURS[CREDIT]))
     moves: dict[str, int] = {}
     for x, t in zip(ex, times, strict=True):
-        key = f"{t.year}Q{(t.month - 1) // 3 + 1}"
+        key = quarter(t)
         moves[key] = moves.get(key, 0) + (abs(x) > QUIET)
     return [q for q, n in moves.items() if n <= 2]
 
@@ -251,27 +300,10 @@ def spell_line(hrp: am.Replay, sleeves: dict[str, list[float]], bills: list[floa
                     "bills": fm.wealth(bills[a:b])[-1] - 1})  # fmt: skip
     late = [i for i, t in enumerate(times) if t >= COMMON]
     return {"experiment": "spells", "rows": out, "book_excess_full": sum(whole.values()),
+            "excess_common": am.parts(hrp.path, sleeves, bills, late),
             "book_excess_common": sum(am.parts(hrp.path, sleeves, bills, late).values()),
             "first_fit": times[next(i for i in hrp.rebalances if i >= WINDOW)].date().isoformat(),
             "credit_idle": idle_quarters(sleeves[CREDIT], bills, times)}  # fmt: skip
-
-
-def start_line(hrp: am.Replay, times: list[datetime]) -> dict[str, Any]:
-    """The weight of each new sleeve in the weeks after its first trade.
-
-    Args:
-        hrp: The replay of the portfolio.
-        times: The dates.
-
-    Returns:
-        The line: each sleeve's weight at each rebalance of its span in :data:`STARTS`.
-    """
-    out = {}
-    for n, (a, b) in STARTS.items():
-        out[n] = [[times[i].date().isoformat(), hrp.path[n][i]] for i in hrp.rebalances
-                  if a <= times[i].date().isoformat() < b]  # fmt: skip
-    return {"experiment": "starts", "weights": out,
-            "peak": {n: max(r, key=lambda x: x[1]) for n, r in out.items()}}  # fmt: skip
 
 
 def rule_lines(runs: Mapping[str, am.Replay], returns: list[float], bills: list[float],
@@ -290,6 +322,7 @@ def rule_lines(runs: Mapping[str, am.Replay], returns: list[float], bills: list[
     late = [i for i, t in enumerate(times) if t >= COMMON]
     spans = {"full": list(range(len(times))), "from 2004": [i for i, t in enumerate(times)
              if t.year >= 2004], "common": late,
+             "after the warm-up": [i for i, t in enumerate(times) if t >= FITTED],
              "common without 2023": [i for i in late if times[i].year != 2023]}  # fmt: skip
     out = []
     for name, r in {"recorded": returns, **{k: v.returns for k, v in runs.items()}}.items():
@@ -430,7 +463,8 @@ def main() -> None:  # pragma: no cover (local files)
     print("spans, shares, spells and starts", flush=True)
     lines += span_lines({"portfolio": returns, **sleeves}, bills, times)
     lines += [share_line(hrp, sleeves, bills, times, record),
-              spell_line(hrp, sleeves, bills, times), start_line(hrp, times)]  # fmt: skip
+              spell_line(hrp, sleeves, bills, times),
+              records.start_line(hrp, sleeves, bills, times)]  # fmt: skip
     lines += rule_lines(runs, returns, bills, times)
     print(f"the Sharpe ratios' difference, {REPS} draws", flush=True)
     lines.append(difference_line(returns, sleeves, bills, times))

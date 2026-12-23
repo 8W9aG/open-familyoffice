@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import statistics
 import sys
@@ -83,11 +84,29 @@ def test_inverse_variance_has_the_harness_fallbacks():
 
 def test_at_work_keeps_an_idle_sleeves_place_and_waits_for_a_new_one():
     ex = {"a": [0.01, -0.01] * 4 + [0.0] * 8, "b": [0.02, -0.02] * 8, "new": [0.0] * 14 + [0.1] * 2}
-    rule = am.at_work(ex, {"a": 100.0, "b": 100.0, "new": 100.0}, last=4, least=4)
+    work = {n: [x != 0.0 for x in xs] for n, xs in ex.items()}
+    rule = am.at_work(ex, work, {"a": 100.0, "b": 100.0, "new": 100.0}, last=4, least=4)
     assert rule(2) == dict.fromkeys(ex, 1 / 3)
     assert rule(16) == pytest.approx({"a": 0.8, "b": 0.2, "new": 0.0})
-    halved = am.at_work(ex, {"a": 400.0, "b": 100.0, "new": 1.0}, last=4, least=4)
+    halved = am.at_work(ex, work, {"a": 400.0, "b": 100.0, "new": 1.0}, last=4, least=4)
     assert halved(16) == pytest.approx({"a": 0.5, "b": 0.5, "new": 0.0})
+    # Two dates at work with no move count, so the variance of "a" halves.
+    still = am.at_work(ex, work | {"a": [i < 10 for i in range(16)]},
+                       {"a": 100.0, "b": 100.0, "new": 1.0}, last=4, least=4)  # fmt: skip
+    assert still(16) == pytest.approx({"a": 8 / 9, "b": 1 / 9, "new": 0.0})
+
+
+def test_at_work_dates_keep_a_fund_day_with_no_move_and_count_a_betting_sleeves_dates():
+    times = [datetime(2013, 6, 27 + d, 4, tzinfo=UTC) for d in range(4)]
+    times += [datetime(2013, 7, 1 + d, 4, tzinfo=UTC) for d in range(4)]
+    ex = {study.CREDIT: [0.01, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+          study.LUCK: [0.0, 0.02, 0.0, -0.01, 0.0, 0.0, 0.0, 0.0]}  # fmt: skip
+    credit = [True, True, False, True, True, True, True, True]
+    working, rates = study.at_work_dates(ex, credit, ["2013Q3"], times)
+    assert working[study.CREDIT] == [True, True, False, True, False, False, False, False]
+    assert working[study.LUCK] == [False, True, False, True, False, False, False, False]
+    assert rates == {study.CREDIT: 252.0,
+                     study.LUCK: pytest.approx(2 / study.fm.span_years(times))}  # fmt: skip
 
 
 def test_replay_drifts_between_weekly_rebalances():
@@ -173,7 +192,7 @@ def test_span_lines_leave_out_a_sleeve_that_only_held_bills(small):
         metrics.psr(study.fm.excess(sleeves[study.CREDIT], bills)))  # fmt: skip
 
 
-def test_share_spell_and_start_lines_agree_with_the_path(small, monkeypatch):
+def test_share_and_spell_lines_agree_with_the_path(small):
     times, bills, sleeves = small
     hrp = study.replays(times, bills, sleeves)["hrp"]
     shares = study.share_line(hrp, sleeves, bills, times, _record(times, bills, sleeves,
@@ -192,11 +211,27 @@ def test_share_spell_and_start_lines_agree_with_the_path(small, monkeypatch):
     assert row["book_excess"] == pytest.approx(sum(row["excess"].values()))
     assert times[200].date().isoformat() < row["from"] < row["to"] < times[290].date().isoformat()
 
-    monkeypatch.setattr(study, "STARTS", {study.LUCK: ("2012-03-01", "2012-04-01")})
-    starts = study.start_line(hrp, times)
-    weeks = starts["weights"][study.LUCK]
-    assert len(weeks) == 4
-    assert starts["peak"][study.LUCK][1] == max(w for _, w in weeks)
+
+def test_start_line_measures_a_new_sleeves_first_weeks_above_the_line(monkeypatch):
+    times = _times(28, datetime(2012, 3, 5, 4, tzinfo=UTC))  # four weeks from a Monday
+    luck = [w for w in (0.05, 0.4, 0.2, 0.02) for _ in range(7)]
+    hrp = am.Replay([], {study.LUCK: luck, study.DOLLAR: [1 - w for w in luck]}, [0, 7, 14, 21])
+    sleeves = {study.LUCK: [0.01] * 28, study.DOLLAR: [0.0] * 28}
+    span = ("2012-03-01", "2012-04-01")
+    monkeypatch.setattr(records, "STARTS", {study.LUCK: span, study.DOLLAR: span})
+    got = records.start_line(hrp, sleeves, [0.0] * 28, times)
+    assert got["peak"][study.LUCK] == ["2012-03-12", 0.4]
+    assert list(got["jumps"]) == [study.LUCK]
+    jump = got["jumps"][study.LUCK]
+    assert (jump["from"], jump["until"], jump["weeks"]) == ("2012-03-12", "2012-03-26", 2)
+    assert jump["excess"][study.LUCK] == pytest.approx(7 * 0.01 * 0.6)
+
+
+def test_the_span_without_the_jumps_leaves_out_the_measured_weeks():
+    lines = [json.loads(x) for x in study.OUT.read_text().splitlines()]
+    (starts,) = [x for x in lines if x["experiment"] == "starts"]
+    jump = starts["jumps"][study.LUCK]
+    assert (jump["from"], jump["until"]) == study.LUCK_JUMP
 
 
 def test_idle_quarters_allow_two_moves_from_the_position_before():
@@ -213,7 +248,7 @@ def test_rule_difference_length_and_path_lines(small):
     returns = runs["hrp"].returns
     lines = study.rule_lines(runs, returns, bills, times)
     named = {(x["run"], x["span"]): x for x in lines if x["experiment"] == "rule"}
-    assert len(named) == 8 * 4
+    assert len(named) == 8 * 5
     assert named["recorded", "full"]["sharpe"] == named["hrp", "full"]["sharpe"]
     moved = lines[-1]
     assert 0 <= moved["mean_weight_moved"] <= moved["largest_weight_moved"] <= 1
