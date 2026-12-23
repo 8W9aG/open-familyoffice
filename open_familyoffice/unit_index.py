@@ -7,8 +7,8 @@ the index shows one table of them all, best first.
 
 The numbers come from the record that counts (``judged.choose``). That is the evaluation on the
 Volume or the backtest in the repo, whichever the newer decision rule judged (#3942). A unit's
-date is when its YAML first landed in git. A portfolio's row also sets its Sharpe ratio against its best
-member's (#1356).
+date is when its YAML first landed in git. A portfolio's row also sets its Sharpe ratio against its
+best member's (#1356).
 
 :mod:`ticker_index` uses :func:`added`, :func:`newest`, :func:`shown` and :data:`SHOWN` for
 the tickers' index (#1364). :mod:`research.ticker_units` uses :class:`Row` and the formats for each
