@@ -1,0 +1,25 @@
+name: PBR governance re-rating spread over XOM and CVX
+description: "Weekly state-owned-enterprise relative-momentum rule on Petrobras (PBR) against private U.S. supermajors ExxonMobil (XOM) and Chevron (CVX), grounded in Shleifer and Vishny (1994) and docs/tickers/PBR.md. PBR trades at a structural governance discount that narrows during commercial reform and pre-salt dividend regimes and widens sharply during political interference. Each week it holds PBR scaled to a 25% annualized volatility target whenever PBR's trailing 63-day return is positive and exceeds both XOM's and CVX's trailing 63-day returns, holding three-month Treasury bills otherwise. The benchmark is PBR bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [PBR]
+datasets:
+  - {dataset: yahoo-finance, symbol: XOM}
+  - {dataset: yahoo-finance, symbol: CVX}
+parameters:
+  lookback: 63
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: difference(return(price, lookback), return(series(yahoo-finance.XOM, Close), lookback))
+  when: return(price, lookback) > $zero and return(price, lookback) > return(series(yahoo-finance.XOM, Close), lookback) and return(price, lookback) > return(series(yahoo-finance.CVX, Close), lookback)
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Shleifer and Vishny (1994)
+  sample_end: 1994
+  published: 1994

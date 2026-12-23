@@ -2,7 +2,7 @@
   "strategy": "time-series-momentum-long-capped-fx",
   "fingerprint": "0e8d879aae6375db7bc249e1813e0bff5bbaa1501c589d1cf98691c5181ce3ce",
   "family": "time-series-momentum",
-  "context": "2bc540190204bc9143f3b94d5209909ec34162f95eee0d937cbd651345cf58fd",
+  "context": "3efb31e7737e1131ea76821c111af0f6031e957ffdeade2f6cd5e999d7e90e82",
   "run": "2026-12-19T12:03:31.196348+00:00",
   "start": "2004-12-02T00:00:00+00:00",
   "end": "2026-12-18T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0624, one-sided p 0.9210 over 265 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.013946 (#2948), and its mean excess over the benchmark is -0.000045"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0621, one-sided p 0.9206 over 265 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.013890 (#2948), and its mean excess over the benchmark is -0.000044"
     },
     {
       "name": "maximum drawdown",
@@ -82,7 +82,7 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (monthly) (buy and hold +21.5%, reset monthly +28.1%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (monthly) (buy and hold +21.2%, reset monthly +27.9%)"
     },
     {
       "name": "competitor",
@@ -97,12 +97,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5972 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 18 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5973 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 18 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GBPUSD, 5994 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2016-06-26T00:00:00+00:00, 18 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GBPUSD, 5995 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2016-06-26T00:00:00+00:00, 18 times revised"
     },
     {
       "name": "data quality",
@@ -399,16 +399,16 @@
     "max drawdown": -0.22262913307
   },
   "buy and hold": {
-    "total": 0.281186826402,
-    "a year": 0.0113047764836,
-    "volatility": 0.0911462585092,
-    "sharpe": -0.0323715310133,
-    "sortino": -0.045224427768,
+    "total": 0.278882529732,
+    "a year": 0.0112221876189,
+    "volatility": 0.0911464299705,
+    "sharpe": -0.0332836104684,
+    "sortino": -0.0464984234425,
     "max drawdown": -0.291948902492
   },
   "1/N": {
-    "a year": -0.00891100385375,
-    "sharpe": -0.256695364292,
+    "a year": -0.0089925815172,
+    "sharpe": -0.257624441204,
     "max drawdown": -0.428362900728
   },
   "metrics": {
@@ -417,17 +417,17 @@
     "mean gross exposure": 0.558003169989,
     "time in market": 0.727953990938,
     "capital efficiency": -0.0260277148086,
-    "dsr": 6.26038468124e-05,
+    "dsr": 6.26104716285e-05,
     "sharpe": 0.00414023766332,
     "sharpe, excess": -0.0159201321076,
     "autocorrelation": -0.0455483042639,
     "ljung-box p": 3.81123149355e-08,
-    "beta, benchmark": 0.445308475816,
+    "beta, benchmark": 0.445305826759,
     "beta, market": 0.0895636200178,
     "beta, market down": 0.101417339302,
     "beta, market up": 0.0766278820096,
     "excess over competitor": -5.57919786326e-05,
-    "excess over exposure-matched buy and hold": -3.95114090515e-05,
+    "excess over exposure-matched buy and hold": -3.92699137061e-05,
     "exposure null percentile": 0.02,
     "exposure null p-value": 0.98001998002,
     "in-market periods": 4177.0,
@@ -548,8 +548,8 @@
     "after": {
       "periods": 4419,
       "sharpe": -0.0441375442852,
-      "benchmark sharpe": 0.0614531454619,
-      "mean excess": -2.75164290563e-05
+      "benchmark sharpe": 0.0601347010748,
+      "mean excess": -2.71090970808e-05
     },
     "too short": false
   },
@@ -6294,6 +6294,6 @@
     ["2026-12-15T00:00:00+00:00", 0.0001181, -1.83e-05],
     ["2026-12-16T00:00:00+00:00", 0.0001183, -0.0070862],
     ["2026-12-17T00:00:00+00:00", 0.0001189, 0.0056776],
-    ["2026-12-18T00:00:00+00:00", 0.0001189, 0.0007676]
+    ["2026-12-18T00:00:00+00:00", 0.0001189, -0.0010324]
   ]
 }

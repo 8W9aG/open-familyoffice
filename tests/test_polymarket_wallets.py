@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import event_replay
-from open_familyoffice.contract_replay.feeds import SettledFeed
+from open_familyoffice import event_replay, units
+from open_familyoffice.contract_replay.feeds import SIGNALS, SettledFeed
 from open_familyoffice.data.markets import fetchers, kalshi, polymarket, polymarket_wallets
 from open_familyoffice.event_contracts import HAIRCUTS, SETTLED
 from open_familyoffice.event_replay import YES, Contract, Order, Trade
@@ -125,3 +125,11 @@ def test_a_replay_step_sees_each_payout_only_once_it_settled():
     event_replay.replay(contracts, step, {}, _at(6), fee=lambda *_: 0.0)
     assert seen[_at(1)] == {} and seen[_at(2)] == {"A": 1.0}
     assert all(("B" in got) == (at >= _at(4)) for at, got in seen.items())
+
+
+def test_no_spec_parameter_shares_a_key_that_the_replay_adds():
+    # The replay adds these keys to the spec's parameters, so a parameter of the same name
+    # would be lost (#3492).
+    registry = units.load()
+    added = {SETTLED, SIGNALS}
+    assert not [s.id for s in registry.strategies.values() if added & set(s.parameters or {})]

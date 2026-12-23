@@ -2,7 +2,7 @@
   "strategy": "kalshi-gdp-stock-prior-quarter",
   "fingerprint": "46c0d44783496b84dcf28ab46f7aedcac34813441ea2b40067cd5a18cae7f17f",
   "family": "kalshi-gdp-stock-quarter",
-  "context": "0380f00cb5bba6199ed06d88f11b30b1d16b2a425f7ad97ceb540cd890fec052",
+  "context": "e022160d02cfe0da1f9a144e02d68bf0a2deb0e7fc07361bf8936a98f404d038",
   "run": "2026-12-16T03:50:55.909426+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",

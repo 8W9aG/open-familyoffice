@@ -6,7 +6,7 @@ Draw `draw-1213132428`: an explore draw for an hourly portfolio in the bonds mar
 
 - **Claim:** Treasuries on Fed and auction days and high yield while banks ease, under shrunk minimum variance, beat the best of the three alone.
 - **Rule:** Hold `fomc-window-tlt`, `tlt-auction-intraday-pressure` and `vwehx-lending-standards-level`, with Ledoit-Wolf shrunk minimum-variance weights over 140 hourly bars.
-- **Result:** Sharpe +0.26 against buy and hold's +0.25 from 1980 to 2026, with a drawdown of 20% against 29%; candidate.
+- **Result:** Sharpe +0.06 against buy and hold's +0.25 from 1980 to 2026, with a drawdown of 23% against 29%, and a DSR of 0.666 with price impact (#3492); rejected.
 
 ## The claim
 
@@ -92,3 +92,5 @@ Each source that the thesis cites already has a page in `docs/literature/` or an
 ## Note, 2026-12-19: each member decides at its own horizon
 
 Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.23 to +0.26, the maximum drawdown from 24% to 20%, and the turnover from 3.78% to 3.84% a period. The verdict moves from "rejected" to "paper trade". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.
+
+**Note, 2026-12-23 (#3492): the verdict is now "rejected", not "candidate".** Protocol version 15 charges square-root price impact on each price fill, with `Y = 0.5`. The Sharpe ratio over the bills goes from +0.26 to +0.06, and the deflated Sharpe ratio goes from 0.962 to 0.666, under the level of 0.95. The text above gives the record before price impact.

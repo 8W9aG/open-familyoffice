@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-cpi-nowcast-value",
   "fingerprint": "9c3d434c619d81bcadcf4d83489b023c8429b9575910f6013c5910e89824359a",
-  "context": "bce69472294b13c2953b0b3aa0858aaf30279ca08d09903ef982b9f7f5b02dab",
+  "context": "32fdcee4b8cfacc247d680940bd67e47c834693c31df5871c0f7e73cadb03669",
   "run": "2026-12-16T03:47:28.662025+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
