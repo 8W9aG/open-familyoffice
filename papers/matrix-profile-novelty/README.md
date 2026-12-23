@@ -279,3 +279,9 @@ Table 5 gives the results behind Figure 2.
 | `us-intl-dual-momentum-daily` | 2003–2026 | +0.53 | +0.50 | +0.54 | 0.24 | +0.49 | +0.45 | 1.00 | +0.56 | −26% | −26% |
 | `volatility-managed-spy` | 1995–2026 | +0.54 | +0.53 | +0.52 | 0.59 | +0.47 | +0.51 | 0.66 | +0.53 | −38% | −41% |
 | `vwehx-lending-standards` | 1992–2026 | +0.82 | +0.55 | +0.71 | 0.91 | +0.41 | +0.72 | 0.87 | +0.67 | −9% | −12% |
+
+## Addenda
+
+### 2026-12-23
+
+**The returns are net of the tax withheld on dividends (#3949).** The Method says that the simulation charges no tax. The simulation itself charges none, and the returns are before UK tax on gains and dividends. But it receives each dividend net of the tax withheld at source, which is 15% on a US dividend for a UK holder. Every gated run and its controls have this same basis, and no number changes.
