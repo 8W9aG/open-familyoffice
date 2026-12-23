@@ -7,10 +7,10 @@ for its opponent. Its record is the mean luck of its last ``window`` matches of 
 team with fewer matches has no record.
 
 The records are made on the first match date of each calendar month, before that date's
-matches, and hold for the whole month. In each match whose two teams have records at least
-``min_gap`` points apart, the rule bets one unit on the team with the lower record, at the
-opening price. The forecast for the scoring checks is the opening prices, as probabilities
-scaled to sum to 1.
+matches. They hold for the whole month. The rule bets when the two teams of a match have
+records at least ``min_gap`` points apart. It bets one unit on the team with the lower record,
+at the opening price. The forecast for the scoring checks is the opening prices, as
+probabilities scaled to sum to 1.
 """
 
 from __future__ import annotations
@@ -109,7 +109,9 @@ def forecast(
         enough. None when no bookmaker has both prices.
     """
     quotes = ((book, match.quote(book, football.PRE)) for book in BOOKS)
-    book, prices = next(((b, q) for b, q in quotes if q is not None), ("", None))
+    # The empty name is never read: with no prices, there is no forecast.
+    found = ((b, q) for b, q in quotes if q is not None)
+    book, prices = next(found, ("", None))  # pragma: no mutate, equivalent
     if prices is None:
         return None
     home, away = 1.0 / prices[0], 1.0 / prices[1]

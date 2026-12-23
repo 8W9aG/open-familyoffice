@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, timedelta
 
 import pytest
@@ -62,6 +63,21 @@ def test_a_record_reads_only_the_last_matches_of_the_season():
     found = acl.records([before, early, *HISTORY, unshot], DAY, "2024", 2)
     assert found == {"Lucky": 50.0, "Dry": -50.0}
     assert acl.records([before, early, *HISTORY], DAY, "2024", 4) == {}
+
+
+@pytest.mark.parametrize("missing", ["home_goals", "away_goals", "home_shots", "away_shots"])
+def test_a_match_that_misses_one_field_is_left_out(missing):
+    whole = _played("Lucky", "Dry", (20, 0), (0, 0), 1)
+    part = replace(whole, **{missing: None})
+    assert acl.records([*HISTORY, part], DAY, "2024", 2).keys() == {"Lucky", "Dry"}
+    assert acl.records([part], DAY, "2024", 1) == {}
+    if missing.endswith("shots"):
+        assert acl.conversion([*HISTORY, part], DAY) == 140 / 40
+
+
+def test_a_scoreless_team_adds_no_points_to_the_conversion():
+    assert acl.conversion([_played("A", "B", (0, 0), (10, 0), 1)], DAY) == 6.0
+    assert acl.conversion([_played("A", "B", (10, 0), (0, 0), 1)], DAY) == 6.0
 
 
 @pytest.mark.parametrize(
