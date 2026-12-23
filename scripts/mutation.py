@@ -3,13 +3,13 @@
 ``make mutation BASE=origin/main`` runs this script. It finds the ``.py`` files in the
 packages of ``[tool.mutmut] source_paths`` that the branch changes against the base. That
 covers committed, uncommitted and untracked changes, but not deleted files. It mutates only
-those files, and it runs only the tests that import them. Of their mutants, it runs only
-those in the functions that the branch changes, and at most :data:`CAP` of them, a seeded
-sample (#5857). A change to a large file then still takes minutes. mutmut reads its config
-from ``pyproject.toml`` alone, so the script overrides two keys in this process before
-mutmut starts: ``only_mutate`` and ``pytest_add_cli_args_test_selection``. It does not
-change the file. Without ``--base``, mutmut runs the fixed verdict-code config of
-``[tool.mutmut]`` (#5763).
+those files. Of their mutants, it runs only those on the lines that the branch changes, and
+at most :data:`CAP` of them, a seeded sample (#5857, #3821). It runs them in two stages
+(``mutation_stages.py``): first with the changed modules' own tests, then, for the mutants
+that are left, with every test file that imports a changed module. mutmut reads its config
+from ``pyproject.toml`` alone, so the script overrides keys in the process that runs mutmut,
+and it does not change the file. Without ``--base``, mutmut runs the fixed verdict-code
+config of ``[tool.mutmut]`` (#5763).
 
 The script prints each mutant that survives, or that no test reaches. It exits with 1 when
 there is one, so the run can gate a pull request. A mutant that changes nothing a caller can
@@ -31,34 +31,22 @@ import contextlib
 import io
 import random
 import re
-import subprocess
+import shutil
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mutation_stages  # noqa: E402  (a script beside this one, as the next two are)
 from mutation_runs import repeat  # noqa: E402
-from repo_config import not_copied, packages, verdict_code  # noqa: E402  (a script beside this one)
+from mutation_stages import git_lines as _git  # noqa: E402
+from repo_config import not_copied, packages, verdict_code  # noqa: E402
 
 FAILING = ("survived", "no tests", "timeout", "suspicious")
-# With --base, at most this many mutants run, a seeded sample of those in the changed
-# functions. So a large change still takes minutes, not most of an hour (#5857).
+# With --base, at most this many mutants run, a seeded sample of those on the changed
+# lines. So a large change still takes minutes, not most of an hour (#5857).
 CAP = 100
 SEED = 0
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@", re.M)
-
-
-def _git(root: Path, *args: str) -> list[str]:
-    """The non-empty lines that a git command prints.
-
-    Args:
-        root: The repository's root.
-        *args: The git command's arguments.
-
-    Returns:
-        The lines.
-    """
-    out = subprocess.run(["git", *args], cwd=root, check=True, capture_output=True, text=True)
-    return [line for line in out.stdout.splitlines() if line]
 
 
 def changed_files(base: str, root: Path = Path(".")) -> list[str]:
@@ -179,26 +167,48 @@ def function_spans(source: str) -> dict[str, tuple[int, int]]:
     return spans
 
 
-def touched(names: list[str], spans: dict[str, tuple[int, int]], lines: set[int] | None):
-    """The mutant names whose function holds a changed line; all of them when ``lines`` is None.
+def touched(names: list[str], spans: dict[str, tuple[int, int]], lines: set[int] | None,
+            code: dict[str, tuple[int, int]]) -> list[str]:  # fmt: skip
+    """The mutant names whose code holds a changed line; all of them when ``lines`` is None.
+
+    A changed function can have no mutant on its changed lines, for example when the branch
+    only deletes a line. Then all of that function's mutants count.
 
     Args:
         names: mutmut's mutant names for one file, such as ``x_f__mutmut_3``.
         spans: :func:`function_spans` of the file.
         lines: :func:`changed_lines` of the file.
+        code: The first and last line of the code that each mutant changes.
 
     Returns:
         The names, in their order.
 
     Examples:
-        >>> touched(["x_f__mutmut_1", "x_g__mutmut_1"], {"x_f": (1, 2), "x_g": (4, 5)}, {2})
-        ['x_f__mutmut_1']
+        >>> spans, code = {"x_f": (1, 3)}, {"x_f__mutmut_1": (2, 2), "x_f__mutmut_2": (3, 3)}
+        >>> touched(list(code), spans, {3}, code), touched(list(code), spans, {1}, code)
+        (['x_f__mutmut_2'], ['x_f__mutmut_1', 'x_f__mutmut_2'])
     """
     if lines is None:
         return list(names)
-    span = [spans.get(n.partition("__mutmut_")[0], (0, -1)) for n in names]
-    return [n for n, (first, last) in zip(names, span, strict=True)
-            if any(first <= line <= last for line in lines)]  # fmt: skip
+
+    function = {n: n.partition("__mutmut_")[0] for n in names}
+    changed = {f for f in function.values() if _holds(spans.get(f), lines)}
+    hit = {n for n in names if function[n] in changed and _holds(code.get(n), lines)}
+    whole = changed - {function[n] for n in hit}  # no mutant on their changed lines
+    return [n for n in names if n in hit or function[n] in whole]
+
+
+def _holds(span: tuple[int, int] | None, lines: set[int]) -> bool:
+    """Whether ``span`` holds any of ``lines``.
+
+    Args:
+        span: A first and a last line, or None, which holds nothing.
+        lines: Line numbers.
+
+    Returns:
+        True when a line is in the span.
+    """
+    return span is not None and any(span[0] <= line <= span[1] for line in lines)
 
 
 def sample(keys: list[str], cap: int = CAP, seed: int = SEED) -> list[str]:
@@ -222,7 +232,7 @@ def sample(keys: list[str], cap: int = CAP, seed: int = SEED) -> list[str]:
 
 def selected(paths: list[str], base: str,
              root: Path = Path(".")) -> tuple[list[str], int, list[str]]:  # fmt: skip
-    """The mutants to run: those in the changed functions of ``paths``, at most :data:`CAP`.
+    """The mutants to run: those on the changed lines of ``paths``, at most :data:`CAP`.
 
     Args:
         paths: The changed package files.
@@ -230,7 +240,7 @@ def selected(paths: list[str], base: str,
         root: The repository's root.
 
     Returns:
-        The mutants' full names, how many the changed functions hold before the cap, and the
+        The mutants' full names, how many the changed lines hold before the cap, and the
         files that hold any. A file changed only outside its functions, such as in its imports,
         holds none. mutmut then copies it as it is, so a strategy module whose text a
         fingerprint hashes keeps its record current in ``mutants/`` (#2151).
@@ -241,8 +251,11 @@ def selected(paths: list[str], base: str,
     keys, files = [], []
     for path in paths:
         source = (root / path).read_text(encoding="utf-8")
-        names = mutate_file_contents(path, source).mutant_names
-        found = touched(names, function_spans(source), changed_lines(base, path, root))
+        mutated = mutate_file_contents(path, source)
+        code = {n: (s.start_line, s.end_line)
+                for n, s in mutated.source_span_by_mutant_name.items()}  # fmt: skip
+        found = touched(list(mutated.mutant_names), function_spans(source),
+                        changed_lines(base, path, root), code)  # fmt: skip
         keys += [get_mutant_name(Path(path), n) for n in found]
         files += [path] if found else []
     return sample(keys), len(keys), files
@@ -339,48 +352,6 @@ def copied(root: Path = Path(".")) -> list[str]:
     return top + sorted(inner, key=lambda n: not (root / n).is_dir())
 
 
-def override(only_mutate: list[str], selection: list[str], also_copy: list[str]) -> None:
-    """Make mutmut read the files to mutate, to run and to copy from here, not the config.
-
-    Args:
-        only_mutate: The files to mutate.
-        selection: The test files to run.
-        also_copy: The paths that mutmut copies beside the package and the tests.
-    """
-    _override({"only_mutate": only_mutate, "pytest_add_cli_args_test_selection": selection,
-               "also_copy": also_copy})  # fmt: skip
-
-
-def order(seed: int) -> None:
-    """Make mutmut run the tests in the order that pytest-randomly gives for ``seed``.
-
-    Args:
-        seed: The value of ``--randomly-seed``.
-    """
-    from mutmut import configuration
-
-    args = configuration._config_reader()("pytest_add_cli_args", [])
-    _override({"pytest_add_cli_args": [*args, "-p", "randomly", f"--randomly-seed={seed}"]})
-
-
-def _override(values: dict) -> None:
-    """Make mutmut read the keys of ``values`` from here, and every other key from the config.
-
-    Args:
-        values: ``{config key: value}``.
-    """
-    from mutmut import configuration
-
-    reader = configuration._config_reader
-
-    def patched():
-        read = reader()
-        return lambda key, default: values[key] if key in values else read(key, default)
-
-    configuration._config_reader = patched
-    configuration.reset_config()
-
-
 def failing(results: str) -> list[str]:
     """The lines of ``mutmut results`` for mutants that a run must not leave.
 
@@ -448,35 +419,70 @@ def main(argv: list[str]) -> int:
         return repeat(int(options["--runs"]), base, Path(__file__), FAILING)
     if base is None and not command and not verdict_code():
         return _nothing("No verdict code in [tool.mutmut] only_mutate yet: nothing to mutate.")
+    seed = int(options["--order-seed"]) if "--order-seed" in options else None
+    if base is not None:
+        return _branch(base, command, seed)
     from mutmut.__main__ import cli
 
-    if base is not None:
-        paths = changed_files(base)
-        if not paths:
-            return _nothing(f"No package file changes against {base}: nothing to mutate.")
-        names, total, paths = selected(paths, base)
-        if not paths:
-            return _nothing("No mutant in the changed functions: nothing to run.")
-        selection = tests_for(paths)
-        if not command:
-            print(f"Mutating {len(paths)} files with {len(selection)} test files:", *paths,
-                  sep="\n  ")  # fmt: skip
-        override(paths, selection, copied())
-    if "--order-seed" in options:
-        order(int(options["--order-seed"]))
+    if seed is not None:
+        mutation_stages.order(seed)
     if command:
         cli(command, standalone_mode=False)
         return 0
-    run = ["run"]
-    if base is not None:
-        print(f"Running {len(names)} of the {total} mutants in the changed functions"
-              f" (at most {CAP}, sampled with seed {SEED}).")  # fmt: skip
-        run += names
-    cli(run, standalone_mode=False)
+    # The verdict code's tests take 2 minutes, so this run starts clean and reuses nothing.
+    shutil.rmtree(mutation_stages.MUTANTS, ignore_errors=True)
+    cli(["run"], standalone_mode=False)
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         cli(["results"], standalone_mode=False)
-    bad = failing(out.getvalue())
+    return _verdict(failing(out.getvalue()))
+
+
+def _branch(base: str, command: list[str], seed: int | None) -> int:
+    """Run the stages on the branch's changes, or a mutmut command on their mutants.
+
+    Args:
+        base: The git ref to compare with.
+        command: A mutmut command, such as ``show <mutant>``, or nothing for a run.
+        seed: The test order's seed, or None for the usual order.
+
+    Returns:
+        The exit status: 1 when a mutant is left, else 0.
+    """
+    if command[:1] == ["results"]:  # mutmut has only the focused stage's
+        print(*mutation_stages.report(every="--all" in command), sep="\n")
+        return 0
+    paths = changed_files(base)
+    if not paths:
+        return _nothing(f"No package file changes against {base}: nothing to mutate.")
+    names, total, paths = selected(paths, base)
+    if not paths:
+        return _nothing("No mutant in the changed functions: nothing to run.")
+    config = {"only_mutate": paths, "also_copy": copied()}
+    near, every = mutation_stages.focused_tests(paths, base), tests_for(paths)
+    if command:
+        from mutmut.__main__ import cli
+
+        mutation_stages.override(config)
+        cli(command, standalone_mode=False)
+        return 0
+    print(f"Mutating {len(paths)} files:", *paths, sep="\n  ")
+    print(f"Running {len(names)} of the {total} mutants on the changed lines"
+          f" (at most {CAP}, sampled with seed {SEED}).")  # fmt: skip
+    last = mutation_stages.run_stages(near, every, names, config, seed)
+    return _verdict([f"{n}: {s}" for n, s in sorted(last.items())
+                     if s in mutation_stages.FAILING])  # fmt: skip
+
+
+def _verdict(bad: list[str]) -> int:
+    """Print the mutants that are left, and give the exit status.
+
+    Args:
+        bad: One line for each mutant that no test killed.
+
+    Returns:
+        1 when there is one, else 0.
+    """
     print(*bad, sep="\n") if bad else print("No mutant survived.")
     return 1 if bad else 0
 
