@@ -74,8 +74,10 @@ def test_a_final_has_a_row_when_both_its_teams_are_known():
     final["hteam"] = "Sydney"
     assert len(squiggle.upcoming(found, NOW)) == 2
     final["ateam"] = "Carlton"
-    last = squiggle.upcoming(found, NOW)[-1]
-    assert (last["home"], last["away"], last["final"]) == ("Sydney", "Carlton", True)
+    for kind in (1, final["is_final"]):  # 1 is a final of a type that Squiggle doesn't give
+        final["is_final"] = kind
+        last = squiggle.upcoming(found, NOW)[-1]
+        assert (last["home"], last["away"], last["final"]) == ("Sydney", "Carlton", True)
 
 
 def test_fetch_names_its_contact_and_caps_the_reply(monkeypatch):

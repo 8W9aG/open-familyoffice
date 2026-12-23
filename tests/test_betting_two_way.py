@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import random
+import time
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -307,3 +308,16 @@ def test_the_returns_do_not_depend_on_the_bankroll_s_size():
     large = betting.replay(matches, _back(0), {"bookmaker": "PS"}, capital=1000.0)
     assert small.returns == pytest.approx(large.returns)
     assert all(r != 0.0 for r in small.returns)
+
+
+@pytest.mark.parametrize("zone", ["America/New_York", "Australia/Sydney"])
+def test_a_fixture_s_date_is_the_utc_date_on_a_machine_in_any_zone(zone, monkeypatch):
+    monkeypatch.setenv("TZ", zone)
+    time.tzset()
+    try:
+        for clock in ("02:30", "20:00"):
+            quote = {**_afl_quote(), "kickoff": f"2026-03-12T{clock}:00+00:00"}
+            assert betting_paper.fixture(quote, "AFL").played == date(2026, 3, 12)
+    finally:
+        monkeypatch.undo()
+        time.tzset()

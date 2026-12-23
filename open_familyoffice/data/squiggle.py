@@ -70,7 +70,9 @@ def fetch(season: int) -> list[dict[str, Any]]:
         The games, as Squiggle gives them.
     """
     url = URL.format(season=season)
-    request = urllib.request.Request(url, headers={"User-Agent": agent()})  # noqa: S310 (fixed https host)
+    # urllib writes a header's name in one case, so a mutant of the name's case is equivalent.
+    headers = {"User-Agent": agent()}  # pragma: no mutate
+    request = urllib.request.Request(url, headers=headers)  # noqa: S310 (fixed https host)
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (fixed https host)
         found: list[dict[str, Any]] = json.loads(web.read(response, url, MAX_BYTES))["games"]
     return found
