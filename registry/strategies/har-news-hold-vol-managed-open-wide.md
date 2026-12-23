@@ -6,7 +6,7 @@ A revision of `har-news-hold-vol-managed-open` (draw-1213084039), and the fifth 
 
 - **Claim:** A 50% trading buffer cuts the fills of the news-sized S&P 100 book and raises its net Sharpe ratio above 0.473.
 - **Rule:** At each open, hold each S&P 100 member at 1.5/N times min(1, 0.000112 over its forecast variance), and keep a position while its target is within 50% of it.
-- **Result:** Sharpe +0.76 against SPY's +0.85 from 2024 to 2026, with a drawdown of 12% against 20%; rejected.
+- **Result:** Sharpe +0.78 against SPY's +0.93 from 2024 to 2026, with a drawdown of 12% against 20%; rejected.
 
 ## The claim
 
@@ -59,6 +59,8 @@ Expected: fewer fills and lower costs than `har-news-hold-vol-managed-open`, and
 Refuted if the net Sharpe ratio is not above 0.473, or if the costs do not fall.
 
 ## The result
+
+**Note, 2026-12-23 (#3811): rerun with page titles counted for six brands, still rejected.** The `gdelt` series of AMZN, AAPL, TSLA, UBER, NKE and CSCO now count an article when its page title names the brand, from 2023 on. Before, they missed most of those articles (`docs/analyses/gdelt-title-match.md`). On the 741 days that both records share, the net return a year is +12.14%, against +12.18% before. The test now ends on 2026-12-22. Over the whole test, the return a year is +12.7% and the Sharpe ratio is +0.78, against +16.9% and +0.93 for buy-and-hold. The DSR is 0.835 over 5 trials. The numbers below are from the earlier runs.
 
 The test has 739 daily periods, from 2024-01-03 to 2026-12-11, with IBKR costs, quoted spreads from 2013, margin interest and UK tax. The family was rerun in one call at 2026-12-13, so the five strategies read the same bars. Each earlier member stays rejected.
 
