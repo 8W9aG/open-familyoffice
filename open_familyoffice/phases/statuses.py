@@ -64,11 +64,12 @@ def verdict_of(path: Path) -> str:
     Returns:
         The verdict.
     """
-    with path.open(encoding="utf-8") as lines:
+    with path.open(encoding="utf-8") as lines:  # pragma: no mutate, equivalent: it is ASCII
         for line in lines:
             if line.startswith(VERDICT):
                 return str(json.loads(line[len(VERDICT) :].strip().rstrip(",")))
-    return str(json.loads(path.read_text(encoding="utf-8"))["verdict"])  # another layout
+    text = path.read_text(encoding="utf-8")  # pragma: no mutate, equivalent: it is ASCII
+    return str(json.loads(text)["verdict"])  # a record in another layout
 
 
 def verdicts(folder: Path = BACKTESTS) -> dict[str, str]:

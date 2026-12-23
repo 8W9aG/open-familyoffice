@@ -157,7 +157,7 @@ def test_a_page_shows_the_repo_s_verdict_over_an_out_of_date_evaluation(root, tm
     assert "Evaluation on the Volume (out of date)</th>" in page
     assert "The verdict above is the backtest in the repo's." in page
     row = '<td class="px-3 py-2 tabular-nums">{}</td><td class="px-3 py-2 tabular-nums">{}</td>'
-    assert row.format("rejected", "candidate") in page
+    assert row.format("rejected", "candidate") in page and ">Decision rule</th>" in page
     assert row.format(f"Protocol {verdict.applies(False)}", "Not recorded") in page
     assert ">Rejected</span>" in index and "(backtest)" in index and "Candidate" not in index
     assert "+10.0%" in index  # the repo's return a year, from NET, not the evaluation's

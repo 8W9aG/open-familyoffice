@@ -70,6 +70,9 @@ def test_a_strategy_of_a_live_portfolio_stays_live_whatever_its_verdict(root):  
             "It stays live because the live portfolio mix holds it. The portfolio's own "
             "verdict is the ground."
         )
+    mix = (root / "portfolios" / "mix.yaml").read_text()
+    (root / "portfolios" / "other.yaml").write_text(mix)
+    assert "the live portfolio mix, other holds it" in _review(root, "rejected")[1][0].note
 
 
 def test_a_status_that_follows_its_verdict_is_not_listed(root):  # noqa: F811
@@ -118,7 +121,28 @@ def test_the_change_of_verdict_is_the_last_commit_that_changed_its_line(tmp_path
     assert statuses.changed("a", outside) is None  # no git
 
 
+def test_a_page_reads_the_change_of_verdict_from_the_build_s_own_records(  # noqa: F811
+    root, tmp_path, monkeypatch
+):
+    folder, asked = tmp_path / "backtests", []
+
+    def changed(strategy, folder):
+        asked.append((strategy, folder))
+        return datetime(2026, 12, 20, tzinfo=UTC)
+
+    monkeypatch.setattr(statuses, "changed", changed)
+    _kept(root, folder)
+    path = folder / "pair.json"
+    path.write_text(path.read_text().replace('"verdict": "rejected"', '"verdict": "candidate"'))
+    _set(root, "strategies", "pair", "live")
+    page, _ = _build(root, tmp_path)
+    assert asked == [("pair", folder)]
+    assert "Status live, verdict candidate." in page
+
+
 def test_a_live_strategy_s_page_says_why_it_keeps_its_status(root, tmp_path):  # noqa: F811
+    mix = root / "portfolios" / "mix.yaml"
+    (mix.parent / "pair.yaml").write_text(mix.read_text())  # a portfolio with the strategy's id
     _kept(root, tmp_path / "backtests")  # rejected
     page, _ = _build(root, tmp_path)
     assert "Status prelive" not in page and "Status live" not in page
@@ -127,7 +151,8 @@ def test_a_live_strategy_s_page_says_why_it_keeps_its_status(root, tmp_path):  #
     assert "Status live, verdict rejected. It goes back to prelive: no live portfolio" in page
     other = (tmp_path / "dist" / "strategies" / "hold-a.html").read_text()
     assert "Status live" not in other
-    assert "Status live" not in (tmp_path / "dist" / "portfolios" / "mix.html").read_text()
+    for unit in ("mix", "pair"):
+        assert "Status live" not in (tmp_path / "dist" / "portfolios" / f"{unit}.html").read_text()
 
 
 def test_the_script_prints_a_table_or_says_there_is_nothing(monkeypatch):
