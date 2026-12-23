@@ -76,11 +76,11 @@ The run also reran the family's other five members, so that each record counts s
 
 ## The result
 
-**Rejected, and the thesis is refuted.** The bankroll earned 22.7% in all, 12.4% a year, against bills' 4.0% a year. The Sharpe ratio was +0.40 and the drawdown 24.3%. But the thesis set three conditions, and the second failed: the mean return on a dollar staked was +0.35% (t = 0.05), below the parent's +2.1%. The harness rejects the unit too. The deflated Sharpe ratio was 0.156 over the family's six trials, against the level of 0.95. StepM didn't reject zero. The excess after costs and tax had a one-sided p of 0.31.
+**Rejected, and the thesis is refuted.** The bankroll earned 22.7% in all, 12.4% a year, against bills' 4.0% a year. The Sharpe ratio was +0.40 and the drawdown 24.3%. But the thesis set three conditions, and the second failed: the mean return on a dollar staked was +0.35% (t = 0.05), below the parent's +2.1%. Both are means over the settled positions, with the same weight for each. The harness rejects the unit too. The deflated Sharpe ratio was 0.156 over the family's six trials, against the level of 0.95. StepM didn't reject zero. The excess after costs and tax had a one-sided p of 0.31.
 
 - **Fills.** The rule sent 366 orders, against the parent's 1,273. 236 of them filled, against 404. The fees were 0.65% of the starting capital.
 - **The positions.** Of 236 settled positions, 133 won, or 56.4%. Without the five best, the mean return per position is -7.4% (t = -1.25).
-- **Why the bankroll rose.** The mean above gives each position the same weight. The bankroll gives a position more weight when more of its order filled, and when the bankroll was larger. A gain that depends on those weights, while the plain mean is zero, isn't evidence of an edge.
+- **Why the bankroll rose.** That mean gives each position the same weight. The bankroll gives a position more weight when more of its order filled, and when the bankroll was larger. A gain that depends on those weights, while the plain mean is zero, isn't evidence of an edge.
 - **After the source.** Split at 28 April 2026, the end of Reichenbach and Walther's data: before it, a Sharpe ratio of +0.88 over 409 days, with a mean excess of +0.070% a day. After it, -0.50 over 234 days, with -0.035% a day. The whole gain came before the split.
 - **The exposure.** The thesis expected the rule to fail a check on mean gross exposure. That was wrong: the harness judges a contract strategy on its number of fills, and the check passed.
 
