@@ -9,9 +9,11 @@ from pathlib import Path
 from labinacan.site import build as site_build
 
 from open_familyoffice import backtests, site, units
+from open_familyoffice.evaluation import Estimate
 from open_familyoffice.labels import ANNUAL, label
 from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.store import Store
+from open_familyoffice.verdict import PROTOCOL, PROTOCOL_VERSION
 from tests.test_tearsheet import _record, _series
 from tests.test_units import root  # noqa: F401  (a fixture)
 
@@ -37,6 +39,12 @@ def _kept(root, folder, fingerprint=None, run="2026-11-29T12:00:00+00:00", conte
               backtests.SERIES: SERIES}  # fmt: skip
     folder.mkdir(exist_ok=True)
     (folder / "pair.json").write_text(json.dumps(record))
+
+
+def _judged_now(record):
+    """An evaluation under the current rule, later than _kept's backtest, so it counts (#3942)."""
+    metrics = record.metrics | {PROTOCOL: Estimate(PROTOCOL_VERSION)}
+    return replace(record, at="2026-12-01T00:00:00+00:00", metrics=metrics)
 
 
 def _build(root, tmp_path, store=None):  # noqa: F811
@@ -98,14 +106,14 @@ def test_a_stale_backtest_says_so(root, tmp_path):  # noqa: F811
 
 def test_two_records_are_compared_and_the_evaluation_on_the_volume_counts(root, tmp_path):  # noqa: F811
     store = Store(tmp_path / "store")
-    store.evaluate(_record(_series([0.01, -0.02, 0.03, 0.01])))  # run on 2026-03-01
+    store.evaluate(_judged_now(_record(_series([0.01, -0.02, 0.03, 0.01]))))
     _kept(root, tmp_path / "backtests")
     page, index = _build(root, tmp_path, tmp_path / "store")
-    assert ">Candidate</span>" in page and "Evaluation on the Volume, 1 Mar 2026, 00:00 UTC" in page
+    assert ">Candidate</span>" in page and "Evaluation on the Volume, 1 Dec 2026, 00:00 UTC" in page
     assert "The two records" in page and "Rows marked ≠ differ." in page
     cells = '<td class="px-3 py-2 tabular-nums">{}</td><td class="px-3 py-2 tabular-nums">{}</td>'
     assert cells.format("rejected", "candidate") in page
-    assert cells.format("29 Nov 2026", "1 Mar 2026") in page
+    assert cells.format("29 Nov 2026", "1 Dec 2026") in page
     assert "candidate" in index and "(backtest)" not in index  # the evaluation's label wins
 
 
@@ -422,7 +430,7 @@ def test_the_volume_s_evaluation_gives_the_page_its_factor_fits(root, tmp_path):
             "Carhart: left out": Estimate(0), "Carhart alpha: a year": Estimate(0.03, 0.01),
             **{f"Carhart {c}: loading": Estimate(0.2, 0.1)
                for c in factors.MODELS["Carhart"]}}  # fmt: skip
-    record = _record(_series([0.01, -0.02, 0.03, 0.01]))
+    record = _judged_now(_record(_series([0.01, -0.02, 0.03, 0.01])))
     Store(tmp_path / "store").evaluate(replace(record, metrics={**record.metrics, **fits}))
     page, _ = _build(root, tmp_path, tmp_path / "store")
     assert "40% of the return&#39;s variance comes from the factors (Carhart)" in page

@@ -66,7 +66,7 @@ def command(pool: str, root: Path, risk: float, cap: float, start: tuple[str, ..
     runs = climb.alone_runs(registry, records, list(ready), ready, now,
                             Settings(VENUES[venue], regime))  # fmt: skip
     result, steps = climb.run(climb.members(runs), pool, now, risk, cap,
-                              climb.labels(store, list(ready)), start)  # fmt: skip
+                              climb.labels(store, list(ready), registry), start)  # fmt: skip
     pool_score.record(Ledger(root), pool, steps, now)
     store.save(result)
     for s in sorted(set(codes) - set(ready)):

@@ -125,4 +125,4 @@ From 2026-12-15 (#3123), the verdict's position check judges a discrete event ru
 
 ## Note, 2026-12-23: a thirteenth trial in the family
 
-`football-flb-calibration-quadratic-pooled` (`draw-1223045527`) is the thirteenth trial of the family `football-flb-calibration`. The family rerun gives this unit the same returns, but its deflated Sharpe ratio now counts thirteen trials. It fell from 0.951 to 0.940, below the level of 0.95. That is the only check that changed, so the verdict moves from "paper trade" to "rejected". The unit's status stays `live`: the maintainer decides whether its paper trade goes on.
+`football-flb-calibration-quadratic-pooled` (`draw-1223045527`) is the thirteenth trial of the family `football-flb-calibration`. The family rerun gives this unit the same returns, but its deflated Sharpe ratio now counts thirteen trials. It fell from 0.951 to 0.940, below the level of 0.95. That is the only check that changed, so the verdict moves from "paper trade" to "rejected". The unit went back to `prelive` on 2026-12-23, because a rejected strategy that no live portfolio holds isn't paper traded (#3942). Its paper record stays.

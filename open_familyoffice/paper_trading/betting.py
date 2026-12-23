@@ -70,8 +70,7 @@ from open_familyoffice.units import LIVE, Registry, Source, Strategy
 
 KIND = "strategies"  # the ledger kind of a betting strategy
 SCORES_EVERY = timedelta(hours=24)  # 2 credits a pull, only while a started match is open
-# The divisions whose odds the tick pulls with no live strategy on them, to build a history of
-# quotes, and how often. 4 pulls a day is about 120 credits a month (#1504).
+# The divisions pulled with no live strategy, and how often: about 120 credits a month (#1504).
 STANDING = {"AFL": timedelta(hours=6)}
 AVERAGE = "Avg"  # football-data's code of the market average, which fixture() gives a quote
 DAY = timedelta(days=1)  # the length of a paper period
@@ -91,17 +90,19 @@ def divisions(registry: Registry, s: Strategy) -> list[str]:
     return [registry.tickers[t].sources[0].symbol for t in s.tickers]
 
 
-def live(registry: Registry) -> list[Strategy]:
-    """The live betting strategies.
+def active(registry: Registry, store: Store) -> list[Strategy]:
+    """The betting strategies that are live, or whose bets aren't all in their record (#3942).
 
     Args:
         registry: The registry.
+        store: The store, with the ledgers.
 
     Returns:
         The strategies, in the registry's order.
     """
-    return [s for s in registry.strategies.values()
-            if s.status == LIVE and betting.is_betting(registry, s)]  # fmt: skip
+    return [s for s in registry.strategies.values() if betting.is_betting(registry, s) and (
+        s.status == LIVE or open_bets(ledger := store.ledger(KIND, s.id))
+        or closing.unrecorded(ledger))]  # fmt: skip
 
 
 def source(division: str, table: str) -> Source:
@@ -222,11 +223,11 @@ def pull(registry: Registry, store: Store, now: datetime,
         :data:`STANDING` division's odds are pulled at its own interval, held or not.
     """
     pending: dict[str, list[dict[str, Any]]] = {}  # each division's open bets
-    for s in live(registry):
+    for s in (found := active(registry, store)):
         bets = open_bets(store.ledger(KIND, s.id))
         for division in divisions(registry, s):
             pending.setdefault(division, []).extend(b for b in bets if b["division"] == division)
-    held = set(pending)
+    held = {d for s in found if s.status == LIVE for d in divisions(registry, s)}
     for division in STANDING:
         pending.setdefault(division, [])
     statuses = {}
@@ -345,7 +346,7 @@ def decide(registry: Registry, store: Store, s: Strategy, now: datetime,
         many of the events the strategy gave no forecast for. A miss means that the quote
         lacks a price that the rule reads (#3594).
     """
-    quoted = _quoted(store, registry, s, now, decided)
+    quoted = _quoted(store, registry, s, now, decided) if s.status == LIVE else []  # #3942
     if not quoted:
         return [], [], 0
     rows = {}

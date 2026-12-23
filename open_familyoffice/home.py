@@ -23,6 +23,7 @@ from typing import Any
 
 from open_familyoffice import unit_index
 from open_familyoffice.evaluation import PROMOTED  # the verdict the best portfolio needs
+from open_familyoffice.phases import judged
 from open_familyoffice.store import Store
 from open_familyoffice.units import LIVE
 
@@ -237,7 +238,17 @@ def judge(
         since = led_since(
             portfolios,
             {r.unit.id: r.added for r in found},
-            {u.id: history.evaluations("portfolios", u.id) for u in portfolios} if history else {},
+            # An evaluation that the repo's record replaces never led the ranking (#3942).
+            {
+                u.id: [
+                    e
+                    for e in history.evaluations("portfolios", u.id)
+                    if judged.choose(e, saved[u.id], registry, u).record is not None
+                ]
+                for u in portfolios
+            }
+            if history
+            else {},
             saved,
             ranked[0].unit.id,
         )
