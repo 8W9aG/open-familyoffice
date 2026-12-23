@@ -1,0 +1,24 @@
+name: STX working-capital and inventory discipline
+description: "Quarterly working-capital discipline rule on Seagate Technology (STX), grounded in Belo and Lin (2012), Thomas and Zhang (2002), and docs/tickers/STX.md. In cyclical hardware manufacturing, rapid working-capital expansion relative to total assets can signal channel inventory accumulation ahead of margin compression. Each quarter it computes current_assets / assets from sec-xbrl and holds STX long when revenue exceeds cogs and current_assets / assets is below its prior filing, holding three-month Treasury bills otherwise. The benchmark is STX bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [STX]
+parameters:
+  one: 1
+rule:
+  score: difference(lag(ratio(filed(current_assets), filed(assets)), one), ratio(filed(current_assets), filed(assets)))
+  when: filed(revenue) > filed(cogs) and ratio(filed(current_assets), filed(assets)) < lag(ratio(filed(current_assets), filed(assets)), one)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Belo and Lin (2012)
+  sample_end: 2009
+  published: 2012
+wanted:
+  - dataset: sec-xbrl inventories for CIK 1137789
+    provider: U.S. Securities and Exchange Commission
+    access: free
+    adds: "Point-in-time quarterly raw, work-in-process, and finished-goods inventories for STX."
+    expected: "Replaces the current-assets ratio proxy with direct inventory growth."
+    impact: high

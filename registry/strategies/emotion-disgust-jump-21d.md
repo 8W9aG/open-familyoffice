@@ -6,7 +6,7 @@ Pre-registered trial of the `#966` / `#1986` market-psychology family (`emotion-
 
 - **Claim:** A 2 SD jump in a stock's GDELT disgust score predicts a long return over 21 trading days.
 - **Rule:** Each day, hold equal long weights in stocks with a disgust jump above 2 SD in the past 21 trading days.
-- **Result:** Sharpe +0.68 against buy-and-hold's +0.86 from 2023 to 2026, with a drawdown of 17% against 19%; rejected.
+- **Result:** Sharpe +0.69 against buy-and-hold's +0.91 from 2023 to 2026, with a drawdown of 17% against 19%; rejected.
 
 ## The claim
 
@@ -37,6 +37,8 @@ Expected: a positive excess return over SPY after costs if news-driven disgust s
 Refuted if the strategy fails StepM on alpha at 10% family-wise error across the 14 trials, fails the 0.95 deflated Sharpe ratio bar, or trails SPY net of costs.
 
 ## The result
+
+**Note, 2026-12-23 (#3811): rerun with page titles counted for six brands, still rejected.** The `gdelt` series of AMZN, AAPL, TSLA, UBER, NKE and CSCO now count an article when its page title names the brand, from 2023 on. Before, they missed most of those articles (`docs/analyses/gdelt-title-match.md`). On the 930 days that both records share, the net return a year is +11.96%, against +11.99% before. The test now ends on 2026-12-22. Over the whole test, the return a year is +13.8% and the Sharpe ratio is +0.69, against +18.0% and +0.91 for buy-and-hold. The DSR is 0.004 over 15 trials. The numbers below are from the earlier runs.
 
 **Note, 2026-12-09 (#2302): rerun with quoted spreads, still rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 35.7% of the starting capital, against 58.8% before. The Sharpe ratio is +0.68, against +0.23, and the return a year is 13.9%, against 7.0%. Buy-and-hold has a Sharpe ratio of +0.86. The DSR is 0.007 over 14 trials, against 0.000. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
