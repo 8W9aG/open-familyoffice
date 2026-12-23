@@ -6,7 +6,7 @@ Draw `draw-1211025823`: a revise draw for a quarterly strategy in the sports bet
 
 - **Claim:** The margin-free favourite–longshot curve of the Portuguese league finds best prices on home and away teams that earn more than zero.
 - **Rule:** Bet 1% on a home or away team in `P1` when the 95% lower edge of its margin-free curve is above 1 / best odds.
-- **Result:** Sharpe +0.81 and +6.1% a year, against bills' +1.7% a year, from 2003 to 2026, with a drawdown of 12%; paper trade.
+- **Result:** Sharpe +0.81 and +6.1% a year, against bills' +1.7% a year, from 2003 to 2026, with a drawdown of 12%; rejected.
 
 ## What failed before
 
@@ -122,3 +122,7 @@ From 2026-12-15 (#3123), the verdict's position check judges a discrete event ru
 ## Note, 2026-12-23: a twelfth trial in the family
 
 `football-flb-calibration-quadratic` (`draw-1223020106`) is the twelfth trial of the family `football-flb-calibration`. The family rerun gives this unit the same returns, while its deflated Sharpe ratio over twelve trials rises from 0.949 to 0.951, clearing the 0.95 level. That is the only check that changed, so the verdict moves from "rejected" back to "paper trade". Its paper (`papers/football-flb-calibration-portugal/`, #3169) already exists.
+
+## Note, 2026-12-23: a thirteenth trial in the family
+
+`football-flb-calibration-quadratic-pooled` (`draw-1223045527`) is the thirteenth trial of the family `football-flb-calibration`. The family rerun gives this unit the same returns, but its deflated Sharpe ratio now counts thirteen trials. It fell from 0.951 to 0.940, below the level of 0.95. That is the only check that changed, so the verdict moves from "paper trade" to "rejected". The unit's status stays `live`: the maintainer decides whether its paper trade goes on.
