@@ -193,12 +193,21 @@ def test_each_mentioned_ticker_gets_a_bar_and_every_article_counts_in_all():
 # The batches due
 
 
-def test_the_batches_due_since_the_last_one_with_a_cap():
-    assert g.due(None, AT) == [AT]
-    assert g.due(AT - 3 * g.STEP, AT) == [AT - 2 * g.STEP, AT - g.STEP, AT]
-    assert g.due(AT, AT) == []
-    far = g.due(AT - timedelta(days=1), AT)
-    assert len(far) == g.MOST and far[-1] == AT and far[0] == AT - (g.MOST - 1) * g.STEP
+def test_the_batches_due_are_those_of_the_last_day_that_the_store_lacks():  # #3935
+    assert g.due(set(), AT) == [AT]
+    assert g.due({AT - 3 * g.STEP}, AT) == [AT - 2 * g.STEP, AT - g.STEP, AT]
+    assert g.due({AT}, AT) == []
+    gap = {AT - 4 * g.STEP, AT - 2 * g.STEP, AT}  # none before the first one recorded
+    assert g.due(gap, AT) == [AT - 3 * g.STEP, AT - g.STEP]
+    far = g.due({AT - timedelta(days=9)}, AT)
+    assert far == g.stamps(AT - timedelta(days=1), AT + g.STEP) and len(far) == 97
+
+
+def test_a_batch_comes_from_the_storage_bucket_which_keeps_no_404():  # #3935
+    fake = FakeGdelt(AT)
+    g.batch(fake, {}, AT)
+    assert fake.asked == ["https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/"
+                          "20261201220000.gkg.csv.zip"]  # fmt: skip
 
 
 def test_the_latest_batch_s_time_comes_from_gdelt_s_list():
@@ -259,11 +268,44 @@ def test_the_pull_records_each_batch_and_catches_up_on_missed_ones(tmp_path):
     every = store.bars(Source(g.DATASET, g.ALL), HOURLY)
     assert [b.time for b in every] == [AT.isoformat(), (AT + 2 * g.STEP).isoformat(),
                                        later.isoformat()]  # fmt: skip
-    assert g.pull(store, REGISTRY, FakeGdelt(later), later)["batches"] == 0
-    two = [(later + g.STEP * k).strftime("%Y%m%d%H%M%S") for k in (1, 2)]
-    assert (
-        g.pull(store, REGISTRY, FakeGdelt(later + 3 * g.STEP, missing=two), later)["missing"] == 2
-    )  # each missing batch counts
+    assert g.pull(store, REGISTRY, FakeGdelt(later, missing=(gap,)), later)["batches"] == 0
+    two = [gap, (later + g.STEP).strftime("%Y%m%d%H%M%S")]
+    third = g.pull(store, REGISTRY, FakeGdelt(later + 2 * g.STEP, missing=two), later)
+    assert third == {"batches": 1, "missing": 2, "bars": 1}  # each missing batch counts
+
+
+def test_a_batch_missing_on_one_tick_is_recorded_on_the_next_when_it_was_seen(tmp_path):  # #3935
+    store, gap = Store(tmp_path), AT + g.STEP
+    g.pull(store, REGISTRY, FakeGdelt(AT), AT)
+    later = AT + 2 * g.STEP
+    g.pull(store, REGISTRY, FakeGdelt(later, missing=(_stamp(gap),)), later)
+    now = AT + timedelta(hours=1)
+    newest = FakeGdelt(AT + 3 * g.STEP)
+    assert g.pull(store, REGISTRY, newest, now) == {"batches": 2, "missing": 0, "bars": 2}
+    for symbol in ("NVDA", g.ALL):
+        source = Source(g.DATASET, symbol)
+        bars = store.bars(source, HOURLY)
+        assert [b.time for b in bars] == [(AT + k * g.STEP).isoformat() for k in range(4)]
+        # The late batch is known when the tick saw it. The others are known at their own times.
+        assert [b.values[KNOWN] for b in bars] == [
+            t.timestamp() for t in (AT, now, later, AT + 3 * g.STEP)]  # fmt: skip
+        assert store.records(source, HOURLY)[-1]["seen_at"] == now.isoformat()
+    late = store.bars(Source(g.DATASET, "NVDA"), HOURLY)[1].values
+    assert (late["mentions"], late["wna anger"]) == (1, 1)  # its counts are untouched
+
+
+def test_a_pause_of_more_than_two_hours_loses_no_batch(tmp_path):  # #3935
+    store, later = Store(tmp_path), AT + 11 * g.STEP
+    g.pull(store, REGISTRY, FakeGdelt(AT), AT)
+    stop = FakeGdelt(later, broken=(_stamp(AT + 10 * g.STEP),))
+    with pytest.raises(urllib.error.HTTPError):
+        g.pull(store, REGISTRY, stop, later)
+    every = Source(g.DATASET, g.ALL)
+    assert len(store.bars(every, HOURLY)) == 1 + g.PULLED  # the first chunk is kept
+    assert g.pull(store, REGISTRY, FakeGdelt(later), later)["batches"] == 3
+    bars = store.bars(every, HOURLY)
+    assert [b.time for b in bars] == [(AT + k * g.STEP).isoformat() for k in range(12)]
+    assert all(b.values[KNOWN] == datetime.fromisoformat(b.time).timestamp() for b in bars)
 
 
 def test_an_error_other_than_404_stops_the_pull(tmp_path):
@@ -381,7 +423,7 @@ def test_the_back_fill_says_how_far_it_is(tmp_path, monkeypatch):
 
     monkeypatch.setattr(g, "Progress", Seen)
     g.backfill(Store(tmp_path), REGISTRY, FakeGdelt(AT), AT - 3 * g.STEP, AT, AT)
-    assert made == [("GDELT batches back-filled", 3)]
+    assert made == [("GDELT batches read", 3)]
 
 
 def test_the_back_fill_command(tmp_path, monkeypatch):
