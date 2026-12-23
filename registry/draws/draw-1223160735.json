@@ -1,0 +1,24 @@
+{
+  "id": "draw-1223160735",
+  "drawn_at": "2026-12-23T16:07:35.466219+00:00",
+  "seed": 466219,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "bonds",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [],
+  "suggestions": {
+    "strategies": [
+      "haven-fx-after-es-shock-hourly",
+      "kalshi-cpi-gasoline-month-maker",
+      "soccer-loss-short",
+      "tlt-cross-asset-exit-unless-steep"
+    ],
+    "weighting": [
+      "shared_pool"
+    ]
+  },
+  "branch": "experiment/draw-1223160735"
+}
