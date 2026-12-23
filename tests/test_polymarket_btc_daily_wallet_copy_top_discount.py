@@ -51,6 +51,19 @@ def test_it_buys_the_best_wallets_side_only_at_the_discount_or_more():
     assert orders == [Order("DEEP", YES, 0.1), Order("EXACT", YES, 0.1)]
 
 
+def test_it_reads_the_last_trade_and_not_an_earlier_one():
+    # Yes falls to 20c and comes back to 30c by the decision, so there is no discount.
+    back = _c("B", [Trade(_at(9.4), 0.3, 10.0, True, 1.0), Trade(_at(9.5), 0.2, 5.0, False, 9.0),
+                    Trade(_at(9.6), 0.3, 5.0, True, 9.0)])  # fmt: skip
+    assert m.step(_at(10), [back], NOW, _book())[0] == []
+
+
+def test_a_fall_short_of_the_discount_by_a_float_error_still_counts():
+    # The fall is 2c less 4e-10 dollars, which rounds to 2c at 9 decimals.
+    near = _fell("E", 0.28 + 4e-10)
+    assert m.step(_at(10), [near], NOW, _book())[0] == [Order("E", YES, 0.1)]
+
+
 def test_the_discount_is_a_parameter():
     contracts = [_fell("DEEP", 0.2), _fell("EXACT", 0.28)]
     orders, _ = m.step(_at(10), contracts, NOW | {"discount": 0.05}, _book())
