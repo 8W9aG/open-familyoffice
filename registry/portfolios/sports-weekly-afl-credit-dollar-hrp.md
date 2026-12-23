@@ -126,3 +126,5 @@ It adds no `wanted` dataset. The members list their own.
 ## Literature
 
 No new literature issue was opened. The verdict calls for a paper on this unit, which is issue #3997. López de Prado (2016) and DeMiguel, Garlappi and Uppal (2009) are reviewed in `docs/literature/`. Lown and Morgan (2006) is issue #1628, and Adrian, Etula and Shin (2015) is issue #2245.
+
+**Note, 2026-12-23 (#3970): the check "excess after costs and tax" is now after tax.** Before, the harness took no tax off a pool of mixed kinds of strategy, although the check's name said so. The monthly gap over bills falls from 0.1668 to 0.0858, and its one-sided p-value rises from 0.0002 to 0.034, under the level of 0.10. The dollar sleeve held short positions, so it stays before tax. The verdict is still "paper trade". The returns in the record and in the text above stay before tax.

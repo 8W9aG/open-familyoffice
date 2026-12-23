@@ -74,3 +74,5 @@ This table splits the returns over bills by day.
 ## What would change this
 
 Paper trading gives returns that nobody has seen. After about six months, compare the costs, the fills and the overlap with this record. After a year, compare the returns. The Sharpe ratio will then still have a standard error of about 1. The portfolio is `live` from 2026-12-20: the hourly tick paper trades it, with no real money (#3481).
+
+**Note, 2026-12-23 (#3970): the check "excess after costs and tax" is now after tax.** Before, the harness took no tax off a pool of mixed kinds of strategy, although the check's name said so. The monthly gap over bills falls from 0.4013 to 0.2790, with a one-sided p-value of 0.0002. The run is also the first with price impact (#3492), which lowers the return a year from 9.25% to 9.22%. The verdict is still "paper trade". The returns in the record and in the text above stay before tax.
