@@ -9,7 +9,7 @@ import pytest
 from open_familyoffice import quotes, units
 from open_familyoffice.backtests import context_fingerprint
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.quotes import Spread, hourly_key, own_spreads, quoted, spread
+from open_familyoffice.quotes import Spread, hourly_key, own_spreads, quoted, spread, traded
 
 PATH = Path("registry/tickers/X.yaml")
 BLOCK = {"bps": 1, "since": date(2001, 4, 9), "source": "https://example.org/x",
@@ -131,11 +131,39 @@ def test_the_simulation_charges_each_fill_its_bar_s_quote():
     assert [t.costs for t in run.trades] == pytest.approx([0.5, 5.0], rel=1e-3)
 
 
+def test_a_dealer_s_own_volume_is_not_the_market_s():
+    bars = [(HOUR + timedelta(hours=i), v) for i, v in enumerate([
+        {"Close": 2.0, "Volume": 10.0, "Spread": 0.001}, {"Close": 2.0, "Volume": 10.0},
+        {"Close": 2.0}, {"Close": 2.0, "Volume": 0.0},
+    ])]  # fmt: skip
+    assert traded(bars) == {bars[1][0]: 10.0, bars[3][0]: 0.0}
+
+
+def test_a_dealer_s_volume_never_caps_a_fill():
+    from open_familyoffice.harness import market, simulate
+    from tests.test_harness import FREE
+
+    def held(spread):
+        """The weight held in the first period, on bars that report 10 units an hour."""
+        lines = _hourly([spread] * 3)
+        for line in lines:
+            line["values"]["Volume"] = 10.0
+        m = market({"P": lines}, datetime(2026, 1, 1, tzinfo=UTC), None, {"P": QUOTE})
+        m = replace(m, spreads={"P": {}}, bar_spreads={})
+        run = simulate(m, lambda now, held: {"P": 1.0}, FREE, 1000.0)
+        return run.held[0]["P"], run.capped
+
+    assert held(0.002) == (pytest.approx(1.0), 0)  # 500 units fill at once (#3910)
+    weight, capped = held(None)
+    assert weight == pytest.approx(0.002) and capped > 0  # 10% of 10 units, at 2.0 each
+
+
 def test_the_datasets_marked_as_quoting_are_those_whose_pairs_hash_it():
     assert (
-        hourly_key(units.Source("dukascopy", "EURUSD"), QUOTE) == "dukascopy/EURUSD at its quotes"
+        hourly_key(units.Source("dukascopy", "EURUSD"), QUOTE)
+        == "dukascopy/EURUSD at its quotes uncapped"
     )
-    assert hourly_key(units.Source("dukascopy", "EURUSD"), None) == "dukascopy/EURUSD"
+    assert hourly_key(units.Source("dukascopy", "EURUSD"), None) == "dukascopy/EURUSD uncapped"
     spy = units.Source("alpha-vantage-intraday", "SPY")
     assert hourly_key(spy, QUOTE) == "alpha-vantage-intraday/SPY"
 

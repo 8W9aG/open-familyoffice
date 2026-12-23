@@ -239,3 +239,7 @@ Both reruns lift the Sharpe ratio slightly and leave the deflated Sharpe ratio a
 ### 2026-12-20
 
 **The verdict is now candidate, for its monthly Sharpe gap (#3583).** From protocol version 14 (#3583), the check "excess after costs and tax" tests the gap of the Sharpe ratios on returns compounded by calendar month. It passes only when a one-sided test finds the gap above 0 at the 10% level. Before, any gap per period above 0 passed. On the rerun at the record's time, the rule's monthly Sharpe ratio over the bills, after costs and tax, beats its benchmark's by 0.008, with a one-sided p-value of 0.41 over 304 months. So its verdict is now *candidate*. Its other checks still pass.
+
+### 2026-12-23
+
+**The returns are before UK tax (#3964).** The abstract says that the test is net of costs and UK tax. That is wrong for the returns, the Sharpe ratios and the drawdowns, which are net of costs and before UK tax, as the Method and the tables say. The harness applies UK tax only to the excess over a benchmark, as in the verdict's check. The results that the text marks as after tax, such as those of Table 2 and Figure 3, are such excesses. No number in this paper changes.

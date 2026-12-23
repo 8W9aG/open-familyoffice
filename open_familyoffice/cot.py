@@ -1,8 +1,11 @@
 """The CFTC's weekly Commitments of Traders, as point-in-time positions (#1398).
 
-Each report gives the open interest of a futures market on a Tuesday, split by the type of
-trader. The CFTC publishes it on the Friday after, at 15:30 ET, or later in a holiday week.
-A rule may read a report only from its release, never from its Tuesday. The dataset
+Each report gives the open interest of a futures market on one day, split by the type of
+trader. That day was a Tuesday up to 8 December 2026. The CFTC published the report on the
+Friday after, at 15:30 ET, or later in a holiday week. Since then it publishes two a week:
+Monday's positions on Wednesday, and Wednesday's on Friday (#3979). The store's files keep both.
+Each read keeps the Friday's only (:mod:`storage.cot_weeks`), so a rule's window still counts
+weeks. A rule may read a report only from its release, never from its own day. The dataset
 ``cftc-cot`` has these symbols:
 
 - ``release``: each release, with ``released`` 1 at its time in ET. It is known from 00:00
@@ -58,13 +61,13 @@ from open_familyoffice.cot_calendar import (
     release_time,
     schedule_days,
 )
+from open_familyoffice.cot_calendar import DATASET as DATASET
+from open_familyoffice.cot_calendar import RELEASE as RELEASE
 from open_familyoffice.data.markets import web
 from open_familyoffice.fomc import ET
 from open_familyoffice.store import KNOWN, Bar
 from open_familyoffice.units import Source
 
-DATASET = "cftc-cot"
-RELEASE = "release"  # the symbol of the release days
 LEGACY, DISAGG, TFF = "legacy", "disagg", "tff"  # the three reports
 API = "https://publicreporting.cftc.gov/resource/{}.json"
 DATE = "report_date_as_yyyy_mm_dd"  # the API's column of a report's date

@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+from modal.exception import ResourceExhaustedError
 from modal.volume import FileEntryType
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "store_from_volume.py"
@@ -115,6 +116,72 @@ def test_an_unreadable_volume_fails_with_its_reason(tmp_path, capsys):
         "The deploy needs MODAL_TOKEN_ID and MODAL_TOKEN_SECRET.\n"
     )
     assert not (tmp_path / "read_at.txt").exists()
+
+
+class Limited(FakeVolume):
+    """A Volume whose rate limit refuses the first reads of some paths."""
+
+    def __init__(self, files, refusals):
+        super().__init__(files)
+        self.refusals = refusals
+
+    def refuse(self, path):
+        if self.refusals.get(path, 0):
+            self.refusals[path] -= 1
+            raise ResourceExhaustedError("Rate limit exceeded.")
+
+    def listdir(self, path, *, recursive=False):
+        self.refuse(path)
+        return super().listdir(path, recursive=recursive)
+
+    def read_file(self, path):
+        chunks = super().read_file(path)
+        yield next(chunks)
+        self.refuse(path)  # halfway through the file
+        yield from chunks
+
+
+@pytest.fixture
+def slept(monkeypatch):
+    pauses = []
+    monkeypatch.setattr(sfv.time, "sleep", pauses.append)
+    return pauses
+
+
+def test_a_read_that_the_rate_limit_refuses_is_asked_again(tmp_path, slept, capsys):
+    bars = "observations/fred/DTB3.jsonl"
+    files = {"graphs/macro.jsonl": b'{"c": 3}\n', bars: b'{"a": 1}\n'}
+    refusals = {"/": 1, "graphs": 2, "graphs/macro.jsonl": 1, "observations": 1, bars: 1}
+    volume = Limited(files, refusals)
+    assert "graphs/: 1 file(s)" in sfv.copy(volume, tmp_path, NOW)
+    assert slept == [15, 15, 30, 15]  # each read starts from the shortest wait
+    assert sfv.copy_series(volume, tmp_path, [bars]) == "observations/: 1 of 1 series"
+    assert slept == [15, 15, 30, 15, 15, 15]
+    assert {p: (tmp_path / p).read_bytes() for p in files} == files  # no chunk is there twice
+    said = capsys.readouterr().out.splitlines()
+    assert said[2] == "Rate limit exceeded. Asking again in 30 seconds."
+    assert len(said) == len(slept)
+
+
+def test_a_rate_limit_that_outlasts_the_waits_fails_with_its_reason(tmp_path, slept):
+    volume = Limited({"graphs/macro.jsonl": b"{}\n"}, {"graphs": 5})
+    reason = r"^can't read the Volume open-familyoffice-data: Rate limit exceeded\.$"
+    with pytest.raises(sfv.VolumeError, match=reason):
+        sfv.copy(volume, tmp_path, NOW)
+    assert slept == [15, 30, 60, 120]
+    assert volume.refusals == {"graphs": 0}  # asked five times
+    assert not (tmp_path / "read_at.txt").exists()
+
+
+def test_another_error_is_not_asked_again(tmp_path, slept):
+    class Broken(FakeVolume):
+        def read_file(self, path):
+            raise RuntimeError("lost")
+
+    reason = "^can't read the Volume open-familyoffice-data: lost$"
+    with pytest.raises(sfv.VolumeError, match=reason):
+        sfv.copy(Broken({"graphs/macro.jsonl": b"{}\n"}), tmp_path, NOW)
+    assert slept == []
 
 
 def test_main_prints_each_note(tmp_path, capsys, monkeypatch):

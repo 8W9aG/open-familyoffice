@@ -31,7 +31,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <rect class="bg" width="760" height="445" rx="10"/>
 <text x="20.0" y="30.0" class="title">The two members that the draw suggested earn 0.00 over bills, and the two</text>
 <text x="20.0" y="53.0" class="title">chosen for their records earn 0.62, more than all four together (0.41)</text>
-<text x="20.0" y="73.0" class="sub">The daily Sharpe ratio over bills, 1997 to 2026, net of costs and UK tax, of pools of some of the four members.</text>
+<text x="20.0" y="73.0" class="sub">The daily Sharpe ratio over bills, 1997 to 2026, net of costs and before UK tax, of pools of some of the four members.</text>
 <text x="20.0" y="91.0" class="sub">Each member keeps its own size, and the money of a member left out stays in bills.</text>
 <path class="grid" d="M210.0 129.0L210.0 353.0"/>
 <text x="210.0" y="368.0" class="small" text-anchor="middle">0.0</text>

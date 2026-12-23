@@ -39,6 +39,10 @@ from open_familyoffice.overfitting import pbo
 from open_familyoffice.selection import stepm
 
 PROTOCOL_VERSION = 15  # the decision rule's version: a change to the rule bumps it
+# The metric that keeps the version in an evaluation, so a reader can tell an out-of-date
+# verdict (#3942). It isn't a field, because each cached simulation hashes ``evaluation.py``.
+# A new field there would make every one of them stale.
+PROTOCOL = "protocol"
 # The versions that changed the rule only for a strategy that names graph edges (#2744).
 EDGES_ONLY = frozenset({8})
 # The versions that changed the rule only for a strategy that trades or reads a future.
@@ -381,7 +385,10 @@ def _flat(case: Case, reason: str) -> Evaluation:
         The evaluation record, rejected, with the oracle's check and the reason.
     """
     checks = (_oracle(case), Check("returns vary", False, reason))
-    metrics = {"excess after tax": Estimate(case.excess_after_tax)}  # no Sharpe ratio to gap
+    metrics = {  # no Sharpe ratio to gap
+        "excess after tax": Estimate(case.excess_after_tax),
+        PROTOCOL: Estimate(PROTOCOL_VERSION),
+    }
     return Evaluation(case.kind, case.unit, case.at, case.start, case.end, len(case.rows),
                       metrics, checks, "rejected")  # fmt: skip
 
@@ -407,6 +414,7 @@ def _metrics(case: Case, excess: Sequence[Sequence[float]], deflated: float,
         "sharpe gap after tax": Estimate(sharpe_gap(case)),
         "monthly sharpe gap after tax": Estimate(tested.gap),
         "monthly sharpe gap p-value": Estimate(tested.p_value),
+        PROTOCOL: Estimate(PROTOCOL_VERSION),
     }
     if case.pbo_blocks is not None and len(case.rows) >= 2:
         result = pbo(excess, case.pbo_blocks)

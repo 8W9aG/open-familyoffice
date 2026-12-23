@@ -256,3 +256,11 @@ Claude models, working as agents in this repository, wrote the code, ran the tes
 | `insider-open-market-buyers` | 0 | 4,530 | – | – | +0.199 | +0.199 |
 | `pead-sp100-sue` | 0 | 3,795 | – | – | +0.348 | +0.348 |
 | `us-intl-dual-momentum-daily` | 0 | 6,427 | – | – | +0.423 | +0.423 |
+
+## Addenda
+
+### 2026-12-23
+
+**The returns are before UK tax on gains and dividends (#3949).** The Method (*Terms*) says that all returns are net of UK tax. That is wrong. The runs come from the harness's simulation, which charges fees, spreads and financing. The harness charges UK tax in a later step, when it judges a run, and this study did not use that step. One tax is in the returns. The simulation receives each dividend net of the tax withheld at source, which is 15% on a US dividend for a UK holder.
+
+No number in this paper changes. Each regime variant, its random gates and the volatility target come from the same simulation, so every comparison has the same basis on both sides. The paper does not test whether the results hold after UK tax. A gate that trades more often realises its gains sooner, so tax could change the gaps.

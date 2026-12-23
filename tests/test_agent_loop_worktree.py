@@ -257,7 +257,9 @@ def test_a_loop_that_runs_too_long_fails_with_its_stderr_so_far(monkeypatch):
     from tests import conftest
 
     monkeypatch.setattr(conftest, "LOOP_SECONDS", 1)
+    # The limit counts on a LoadClock, and this sleep in real seconds. So the sleep is far longer
+    # than the limit at any load, and only run_loop's kill ends it (#3955).
     with pytest.raises(pytest.fail.Exception) as failed:
-        conftest.run_loop(["bash", "-c", "echo 'fetching origin/main' >&2; exec sleep 30"])
+        conftest.run_loop(["bash", "-c", "echo 'fetching origin/main' >&2; exec sleep 3600"])
     assert "the loop ran for more than 1 s" in str(failed.value)
     assert "fetching origin/main" in str(failed.value)  # where the loop was (#2367)

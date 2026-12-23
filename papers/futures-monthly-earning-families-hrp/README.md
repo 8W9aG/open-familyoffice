@@ -53,7 +53,7 @@ $$
 
 where $\rho_{ij}$ is the correlation of sleeves $i$ and $j$. It then splits the capital down the tree by the inverse variance of each half. The weights stay fixed until the next month, apart from drift.
 
-**The data and costs.** The prices are Yahoo Finance's continuous front-month futures series, with FRED's three-month Treasury bill rate (`DTB3`) for cash. The data are on the project's private store and are not published with this paper. The harness charges Interactive Brokers' commissions and spreads estimated from each bar's range, pays the futures' rolls, nets orders on a contract that two sleeves hold, and applies UK tax. The record runs from 30 October 1997 to 15 December 2026, on 7,358 dates. The benchmark is buy and hold of the sleeves' 22 contracts.
+**The data and costs.** The prices are Yahoo Finance's continuous front-month futures series, with FRED's three-month Treasury bill rate (`DTB3`) for cash. The data are on the project's private store and are not published with this paper. The harness charges Interactive Brokers' commissions and spreads estimated from each bar's range, pays the futures' rolls, and nets orders on a contract that two sleeves hold. It applies UK tax only to the gap between a run and its benchmark, as in the verdict's check, so every return in this paper is before that tax. The record runs from 30 October 1997 to 15 December 2026, on 7,358 dates. The benchmark is buy and hold of the sleeves' 22 contracts.
 
 **The verdict.** The evaluator gives one of three verdicts: *rejected*, *candidate* or *paper trade*. A paper trade needs a deflated Sharpe ratio (DSR) of at least 0.95 over the unit's trials (Bailey & López de Prado, 2014) ([review](../../docs/literature/deflated-sharpe-ratio.md)). It also needs StepM to reject a zero alpha at a 10% family-wise error (Romano & Wolf, 2005) ([review](../../docs/literature/stepwise-multiple-testing.md)). And it needs a Sharpe ratio over bills above the benchmark's, a drawdown of at most 50%, and a planted look-ahead oracle that the harness catches. A portfolio has no family in the project's records yet (#1554), so its DSR counts one trial. With one trial, the project uses the probabilistic Sharpe ratio (PSR) against zero, which is the DSR's form for one trial.
 
@@ -63,7 +63,7 @@ where $\rho_{ij}$ is the correlation of sleeves $i$ and $j$. It then splits the 
 
 The book beat bills, and it beat buy and hold on risk, though not on return. Table 1 gives the recorded run. Over the full record the book grew 400%, or 5.7% a year, with a Sharpe ratio over bills of 0.45 and a largest fall of 24.2%. Buy and hold of the 22 contracts earned 8.8% a year with a Sharpe ratio of 0.37 and a largest fall of 79.7%. The book's DSR over one trial is 0.993, and StepM rejects a zero alpha. Its mean gross exposure was 63% of the capital, and its turnover 0.010 a period, because it trades once a month.
 
-**Table 1.** The recorded run of `futures-monthly-earning-families-hrp`, from 30 October 1997 to 15 December 2026, on 7,358 dates, net of costs and UK tax. The benchmark is buy and hold of the sleeves' contracts.
+**Table 1.** The recorded run of `futures-monthly-earning-families-hrp`, from 30 October 1997 to 15 December 2026, on 7,358 dates, net of costs and before UK tax. The benchmark is buy and hold of the sleeves' contracts.
 
 | Measure | Book | Buy and hold |
 | --- | --- | --- |
@@ -205,7 +205,7 @@ The DSR result is less worrying than in the project's paper on a betting mix, wh
 - **Trial counts.** The DSRs of Table 5 use the trials' recorded Sharpe ratios on their own calendars, which differ in length and start. They count each trial as independent, and they do not count the choice of the members or the trend slots sleeve's own 28 trials.
 - **No significant gap.** The Sharpe ratios of the book and of the trend slots sleeve do not differ significantly. The answer to this paper's question rests on the point estimates, on the thesis stated before the test, and on the shares of the risk.
 - **Free data.** The series are Yahoo's continuous front months, with estimated spreads and gaps in platinum. Contract-level data with each contract's own roll could change the covariance that HRP fits.
-- **A UK tax regime.** The record applies UK tax. [Does tax change which strategy is best?](../after-tax-ranking/README.md) found that the regime can change which strategy ranks first.
+- **Returns before tax.** The returns are before UK tax on gains, and only the gap to the benchmark in the verdict's check is after it. [Does tax change which strategy is best?](../after-tax-ranking/README.md) found that the regime can change which strategy ranks first.
 
 ## Conclusion
 

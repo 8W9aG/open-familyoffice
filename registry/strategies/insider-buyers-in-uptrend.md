@@ -6,7 +6,7 @@ Draw `draw-1219221313`: a revise draw for a weekly strategy in the equities mark
 
 - **Claim:** Stocks with insider purchases beat their peers once their price trends up.
 - **Rule:** Each week, hold in equal shares the S&P 100 members with an insider purchase over 126 days that close above their 200-day mean, else bills.
-- **Result:** Sharpe +0.56 against buy-and-hold's +1.00 from 2008 to 2026, with a drawdown of 41% against 36%; candidate.
+- **Result:** Sharpe +0.57 against buy-and-hold's +1.00 from 2008 to 2026, with a drawdown of 41% against 36%; candidate.
 
 ## The claim
 
@@ -51,6 +51,8 @@ Refuted if the mean excess over 1/N after costs and tax is at or below zero. If 
 ## The result
 
 The test: `scripts/backtest.py insider-buyers-in-uptrend`, on Yahoo's daily prices and the SEC's Form 4 data sets, with idle cash at the three-month bill rate and UK tax. The span is 2008-12-09 to 2026-12-18 (4,535 periods). The family is then rerun with `--family`, so each member counts 3 trials.
+
+**Note, 2026-12-23 (#3904): rerun after a data fix, still a candidate.** `sec-insiders` counted some trades twice. On the corrected sums, at the same date, the rule earns 9.6% a year, as before the fix. The Sharpe ratio is +0.57, against +0.56. The drawdown is still 41.4%, and the DSR is still 0.974. The numbers below are from the first run.
 
 **Verdict label: candidate.** The deflated Sharpe ratio is 0.974 against the level 0.95, over 3 trials of the family. StepM doesn't reject a zero alpha at a family-wise error of 10%. The check "excess after costs and tax" fails: the mean excess over the benchmark is −0.000341 a period. As with `insider-open-market-buyers`, the label comes from the DSR, which measures the excess over bills, not over the universe.
 

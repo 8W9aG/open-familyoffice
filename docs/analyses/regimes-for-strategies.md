@@ -100,7 +100,7 @@ Condition 0 is the calmest. A day takes the condition of the factor rows visible
 
 ## How the tables were made
 
-Run by `scripts/regime_study.py`, net of costs and UK tax, on the backtest's own path. Each variant is a trial of its strategy's family. The Sharpe ratio is over bills, a year, on the periods that all of a strategy's variants share. These start at the first regime fit, so A and D are measured on the same span as B, C and E.
+Run by `scripts/regime_study.py`, net of costs and before UK tax, on the backtest's own path. Each variant is a trial of its strategy's family. The Sharpe ratio is over bills, a year, on the periods that all of a strategy's variants share. These start at the first regime fit, so A and D are measured on the same span as B, C and E.
 
 The variants, fixed on #1532 before the run: A as it is. B held where `regime(markov) <= 1`. C scaled by `calm(markov)`. D with a volatility target of 10% over 63 bars, up to a gross of 2 where the margin allows. E is D scaled by `calm(markov)`. G puts the regime gate in place of a gate on an outside series.
 

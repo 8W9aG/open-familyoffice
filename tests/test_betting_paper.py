@@ -152,8 +152,47 @@ def test_a_prelive_betting_strategy_pulls_nothing_and_a_price_strategy_is_not_se
     api = Api()
     registry = _registry(_strategy("prelive"))
     assert betting_paper.pull(registry, Store(tmp_path), T0, api) == {}
-    assert betting_paper.live(registry) == []
+    assert betting_paper.active(registry, Store(tmp_path)) == []
     assert api.asked == []
+
+
+def test_a_strategy_that_is_no_longer_live_settles_its_open_bets_and_places_no_new_one(
+    tmp_path, monkeypatch
+):
+    """A demoted strategy's paper record ends with its last bet's return (#3942)."""
+    registry, store, api = _registry(_strategy("prelive")), Store(tmp_path), Api()
+    _history(tmp_path)
+    bet = _open_bet(Store(tmp_path / "other"), kickoff="2026-12-18T08:00:00Z", odds=1.5)
+    store.act_bets("strategies", SID, T0, [bet | {"share": 0.02}], ["m"], [], [])
+    row = {"id": "new", "kickoff": "2026-12-19T18:00:00Z", "home": "Braga", "away": "Arouca",
+           "books": {"pinnacle": [1.5, 4.0, 6.0]}}  # fmt: skip
+    api.scores = [{"id": "m", "commence_time": "2026-12-18T08:00:00Z", "completed": True,
+                   "home_team": "Braga", "away_team": "Arouca",
+                   "scores": [{"name": "Braga", "score": "2"},
+                              {"name": "Arouca", "score": "0"}]}]  # fmt: skip
+    evening = datetime(2026, 12, 18, 21, 7, tzinfo=UTC)
+    odds_api.save(tmp_path, odds_api.ODDS, "P1", [row], evening)  # a quote it would bet on
+    report = _run(registry, store, evening, api, monkeypatch)
+    assert report.actions == {f"strategies/{SID}": "acted"}
+    line = store.ledger("strategies", SID)[-1]
+    assert line["settled"] == [{"event": "m", "result": "H"}]
+    assert line["bets"] == [] and line["decided"] == []
+    assert api.asked == ["scores"] and api.free == 0  # it spends nothing on a new quote
+    # The day of the result ends, so its return is recorded. Then nothing is left to do.
+    morning = datetime(2026, 12, 19, 0, 7, tzinfo=UTC)
+    assert _run(registry, store, morning, api, monkeypatch).actions != {}
+    [last] = store.ledger("strategies", SID)[-1]["returns"]
+    assert last[0] == "2026-12-19T00:00:00+00:00" and last[1] > 0
+    assert _run(registry, store, morning + timedelta(hours=1), api, monkeypatch).actions == {}
+
+
+def test_a_result_is_unrecorded_until_a_later_period_ends():
+    end = ["2026-12-19T00:00:00+00:00", 0.0, 0.0, 0.0]
+    settled = {"at": "2026-12-18T21:07:00+00:00", "settled": [{"event": "m"}], "returns": []}
+    assert not closing.unrecorded([]) and closing.unrecorded([settled])
+    assert not closing.unrecorded([settled, {"at": end[0], "settled": [], "returns": [end]}])
+    late = settled | {"at": "2026-12-19T00:00:01+00:00"}
+    assert closing.unrecorded([late, {"at": late["at"], "returns": [end]}])
 
 
 def test_a_pull_with_no_key_is_skipped_and_tried_again_next_tick(tmp_path, monkeypatch):
@@ -337,7 +376,12 @@ def test_act_reports_the_quoted_matches_that_the_strategy_gave_no_forecast_for(t
     (datetime(2099, 12, 1, tzinfo=UTC), "9900"),
 ])  # fmt: skip
 def test_season_starts_on_the_first_of_july(kickoff, code):
-    assert betting_paper.season(kickoff) == code
+    assert betting_paper.season(kickoff, "E0") == code
+
+
+@pytest.mark.parametrize("month", [3, 9])
+def test_an_afl_season_is_the_year_as_in_afl_tables(month):
+    assert betting_paper.season(datetime(2027, month, 1, tzinfo=UTC), "AFL") == "2027"
 
 
 def _bet(event, placed, odds=2.0, share=0.1, outcome="H"):

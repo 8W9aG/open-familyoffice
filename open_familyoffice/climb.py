@@ -27,8 +27,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import betas, crash, pool_score, portfolios
+from open_familyoffice import backtests, betas, crash, pool_score, portfolios
 from open_familyoffice.harness import Records, Run, Settings, simulate, strategy_policy
+from open_familyoffice.phases import judged
 from open_familyoffice.phases.simulated import Simulated
 from open_familyoffice.store import Store
 from open_familyoffice.strategies import Targets
@@ -113,20 +114,29 @@ class Climb:
                    entries)  # fmt: skip
 
 
-def labels(store: Store, strategies: Sequence[str]) -> dict[str, str]:
-    """Each strategy's latest verdict label, or :data:`UNEVALUATED`.
+def labels(store: Store, strategies: Sequence[str], registry: Registry,
+           folder: Path = backtests.BACKTESTS) -> dict[str, str]:  # fmt: skip
+    """Each strategy's verdict label, from the record that counts, or :data:`UNEVALUATED`.
+
+    ``phases.judged.choose`` picks the record, as it does for the site (#3942).
 
     Args:
         store: The store with the evaluations.
         strategies: The strategies' ids.
+        registry: The registry.
+        folder: The folder of the recorded backtests. A machine with no such folder, as on
+            Modal, uses the evaluations.
 
     Returns:
         Each label, by the strategy's id.
     """
     out = {}
     for s in strategies:
-        found = store.evaluations("strategies", s)
-        out[s] = found[-1].verdict if found else UNEVALUATED
+        found, unit = store.evaluations("strategies", s), registry.strategies[s]
+        kept = backtests.load(unit, folder)
+        record = judged.choose(found[-1] if found else None, kept, registry, unit).record
+        repo = str(kept.record["verdict"]) if kept is not None else UNEVALUATED
+        out[s] = record.verdict if record is not None else repo
     return out
 
 

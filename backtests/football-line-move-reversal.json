@@ -2,8 +2,8 @@
   "strategy": "football-line-move-reversal",
   "fingerprint": "326b699cfce13ca337906ec02f6f7982aafbb37aebb95cf8f1f204676cd6bb58",
   "family": "football-line-move-momentum",
-  "context": "7d90c13343844e98e56e4172bef42ee34fc604fbea4e7980533d4f220e309d80",
-  "run": "2026-12-16T04:36:49.358056+00:00",
+  "context": "f552f931f92915502575eb63f202a6eff28e5953c65f183779b152f574396099",
+  "run": "2026-12-23T13:36:24.557758+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6312,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.000 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.000 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
@@ -106,7 +106,7 @@
     "mean gross exposure": 0.0157160963245,
     "time in market": 0.360899873257,
     "capital efficiency": -10.1355776922,
-    "dsr": 0.000110579505017,
+    "dsr": 1.99330173532e-05,
     "sharpe": -0.0294364278979,
     "sharpe, excess": -0.0333072723278,
     "autocorrelation": -0.00434811356371,

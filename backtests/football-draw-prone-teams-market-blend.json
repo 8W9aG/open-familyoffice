@@ -2,8 +2,8 @@
   "strategy": "football-draw-prone-teams-market-blend",
   "fingerprint": "6f74075205e13c93f9e072f93f3aa002182a7ae2dcb30bbc5dceb91e4b57ee5d",
   "family": "football-draw-prone-teams",
-  "context": "bd3c99e0c1cd47824497af0188bdbe1c15dad84628ddfe411f69eade7d239152",
-  "run": "2026-12-18T00:19:56.110610+00:00",
+  "context": "ebe94c4e6df53239664d7091050b7cf71e8ce14871ac5e144f32e4e9475cab02",
+  "run": "2026-12-23T17:44:35.781160+00:00",
   "start": "2000-08-12T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 5029,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.000 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.000 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",
@@ -112,7 +112,7 @@
     "in-market return": -0.00278467574277,
     "in-market excess over benchmark": -0.00278467574277,
     "in-market sharpe": -0.0996598744695,
-    "in-market psr": 1.83408577215e-09,
+    "in-market psr": 1.83408582766e-09,
     "bets": 10931.0,
     "roi": -0.0907277467752,
     "log score": 1.00920015476,

@@ -156,7 +156,11 @@ def test_the_labels_are_each_strategy_s_latest_verdict(tmp_path):
     store = Climbs(tmp_path)
     store.evaluate(evaluation("a", "candidate"))
     store.evaluate(evaluation("a", "rejected"))
-    assert climb.labels(store, ["a", "b"]) == {"a": "rejected", "b": "unevaluated"}
+    registry = SimpleNamespace(strategies={
+        s: SimpleNamespace(id=s, edges=(), tickers=(), reads=(), datasets=()) for s in ("a", "b")
+    }, tickers={})  # fmt: skip
+    found = climb.labels(store, ["a", "b"], registry, tmp_path / "none")
+    assert found == {"a": "rejected", "b": "unevaluated"}
 
 
 # The store

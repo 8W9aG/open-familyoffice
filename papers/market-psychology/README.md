@@ -261,3 +261,32 @@ Data licences are open and public. GDELT Global Knowledge Graph allows unrestric
 ### Revealed boredom ranking
 
 Among the 132 equities, five stocks sit lowest on the combined rank of GDELT mention-days and annualised realised volatility (2023 to 2026). They are TJX Companies (179 mention-days, 19.2% volatility), The Hartford (32 days, 20.8%), BNY Mellon (1 day, 22.2%), General Dynamics (241 days, 20.3%), and Exelon (926 days, 19.7%).
+
+## Addenda
+
+### 2026-12-23
+
+**A rerun with page titles counted for six brands keeps each verdict (#3811).** The news feed of this paper counts an article for a stock when the article's organisations name the company. GDELT rarely names six brands as organisations: Amazon, Apple, Tesla, Uber, Nike and Cisco. Since #3447, an article also counts for them when its page title has the brand. In a hand-labelled sample, 92% to 100% of these matches were about the company ([analysis](../../docs/analyses/gdelt-title-match.md)). Issue #3811 read GDELT's archive again from January 2023, so the six series now have one definition over the whole test. Amazon has 411,784 mentions before 22 December 2026, against 2,389 before the change. Apple has 500,960, against 66,488.
+
+We reran the 14 strategies on the new series, from 2023 to 22 December 2026. The project's records before this rerun, of 16 December 2026, already paid quoted spreads and not the range-estimated spreads of Table 3. So Table A1 compares the new records with those records, on the days that both share. The new news changes the return of a strategy by −1.0 to +2.0 percentage points a year. All 14 strategies are still rejected. The largest deflated Sharpe ratio is 0.004, over the family's 15 trials, and none passes StepM. So the main conclusion of this paper stands. The profiles, the replay at zero cost and the event study above were not run again, and they describe the first series.
+
+**Table A1.** The 14 strategies after the rerun of 23 December 2026, net of costs. The first two columns are the return a year on the shared days, with the earlier and the new news series. The other columns are over the whole new test: 951 days for the five-day rules and 935 for the 21-day rules. `SPY` earned +19.2% and +18.0% a year over the two spans, with Sharpe ratios of +0.98 and +0.91.
+
+| Strategy | Shared days, earlier news | Shared days, new news | Return a year | Sharpe | Max DD | DSR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `emotion-fear-jump-5d` | +4.2% | +6.2% | +8.2% | +0.31 | −16.9% | 0.000 |
+| `emotion-fear-jump-21d` | +8.7% | +8.8% | +10.4% | +0.45 | −19.7% | 0.001 |
+| `emotion-anger-jump-5d` | +8.7% | +9.2% | +10.7% | +0.46 | −18.1% | 0.001 |
+| `emotion-anger-jump-21d` | +7.2% | +8.5% | +10.2% | +0.45 | −18.7% | 0.001 |
+| `emotion-disgust-jump-5d` | +6.2% | +6.5% | +8.5% | +0.34 | −19.2% | 0.000 |
+| `emotion-disgust-jump-21d` | +12.0% | +12.0% | +13.8% | +0.69 | −17.4% | 0.004 |
+| `emotion-sadness-jump-5d` | +8.1% | +8.8% | +10.3% | +0.42 | −20.1% | 0.001 |
+| `emotion-sadness-jump-21d` | +10.7% | +10.5% | +12.4% | +0.56 | −19.8% | 0.003 |
+| `emotion-joy-jump-5d` | −24.6% | −24.6% | −26.1% | −2.27 | −68.9% | 0.000 |
+| `emotion-joy-jump-21d` | −17.9% | −18.1% | −19.3% | −1.78 | −56.7% | 0.000 |
+| `emotion-anticipation-jump-5d` | −24.6% | −25.6% | −26.3% | −2.30 | −70.3% | 0.000 |
+| `emotion-anticipation-jump-21d` | −17.4% | −17.9% | −19.1% | −1.78 | −56.8% | 0.000 |
+| `emotion-surprise-jump-5d` | +4.0% | +4.6% | +6.6% | +0.21 | −21.0% | 0.000 |
+| `emotion-surprise-jump-21d` | +9.9% | +10.1% | +11.9% | +0.55 | −19.3% | 0.002 |
+
+**The net returns are before UK tax on gains and dividends (#3964).** The abstract and the contributions say that the 14 strategies were evaluated after Interactive Brokers fees, range-estimated spreads and UK tax. The harness applies UK tax only to a strategy's excess over a benchmark, as in the verdict's check, and only to the strategies that never sell short. The net returns, Sharpe ratios and drawdowns in this paper and in Table A1, and those of `SPY`, are after costs and before that tax. Each dividend is net of the tax withheld at source. No number changes, and all 14 strategies are still rejected.

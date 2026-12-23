@@ -1,0 +1,23 @@
+name: Seven currencies on the side of the dollar index's own trend
+description: "Moskowitz, Ooi and Pedersen's trend (2012), read once from the dollar as a whole in place of once for each pair. Each day it reads the z-score of the ICE US Dollar Index (Yahoo Finance DX-Y.NYB, a signal only) over its last 252 daily values. It holds EURUSD, GBPUSD, AUDUSD, NZDUSD, CADUSD, CHFUSD and JPYUSD short in equal shares from the day the z-score is above 1 until it is back at 0, and long from the day it is below -1 until it is back at 0. At other times it holds bills. The window and the band are those of fx-majors-tsmom-band and were not tuned. Each pair earns or pays its short-rate gap as carry (#1081). The benchmark is three-month Treasury bills. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+benchmark: cash
+tickers: [EURUSD, GBPUSD, AUDUSD, NZDUSD, CADUSD, CHFUSD, JPYUSD]
+datasets:
+  - {dataset: yahoo-finance, symbol: DX-Y.NYB}
+parameters:
+  window: 252
+  open: 1.0
+  close: 0
+  hold: 252
+  flat: 0
+rule:
+  score: difference($flat, band(zscore(series(yahoo-finance.DX-Y.NYB, Close), window), open, close, hold))
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012

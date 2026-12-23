@@ -64,14 +64,13 @@ from open_familyoffice.paper_trading.closing import placed as _bets
 from open_familyoffice.paper_trading.closing import results as _settled
 from open_familyoffice.paper_trading.odds_schedule import DECIDE_WITHIN
 from open_familyoffice.schedule import DAILY
-from open_familyoffice.sports.matches import TWO_WAY
+from open_familyoffice.sports.matches import TWO_WAY, season
 from open_familyoffice.store import Store, series_key
 from open_familyoffice.units import LIVE, Registry, Source, Strategy
 
 KIND = "strategies"  # the ledger kind of a betting strategy
 SCORES_EVERY = timedelta(hours=24)  # 2 credits a pull, only while a started match is open
-# The divisions whose odds the tick pulls with no live strategy on them, to build a history of
-# quotes, and how often. 4 pulls a day is about 120 credits a month (#1504).
+# The divisions pulled with no live strategy, and how often: about 120 credits a month (#1504).
 STANDING = {"AFL": timedelta(hours=6)}
 AVERAGE = "Avg"  # football-data's code of the market average, which fixture() gives a quote
 DAY = timedelta(days=1)  # the length of a paper period
@@ -91,17 +90,19 @@ def divisions(registry: Registry, s: Strategy) -> list[str]:
     return [registry.tickers[t].sources[0].symbol for t in s.tickers]
 
 
-def live(registry: Registry) -> list[Strategy]:
-    """The live betting strategies.
+def active(registry: Registry, store: Store) -> list[Strategy]:
+    """The betting strategies that are live, or whose bets aren't all in their record (#3942).
 
     Args:
         registry: The registry.
+        store: The store, with the ledgers.
 
     Returns:
         The strategies, in the registry's order.
     """
-    return [s for s in registry.strategies.values()
-            if s.status == LIVE and betting.is_betting(registry, s)]  # fmt: skip
+    return [s for s in registry.strategies.values() if betting.is_betting(registry, s) and (
+        s.status == LIVE or open_bets(ledger := store.ledger(KIND, s.id))
+        or closing.unrecorded(ledger))]  # fmt: skip
 
 
 def source(division: str, table: str) -> Source:
@@ -222,11 +223,11 @@ def pull(registry: Registry, store: Store, now: datetime,
         :data:`STANDING` division's odds are pulled at its own interval, held or not.
     """
     pending: dict[str, list[dict[str, Any]]] = {}  # each division's open bets
-    for s in live(registry):
+    for s in (found := active(registry, store)):
         bets = open_bets(store.ledger(KIND, s.id))
         for division in divisions(registry, s):
             pending.setdefault(division, []).extend(b for b in bets if b["division"] == division)
-    held = set(pending)
+    held = {d for s in found if s.status == LIVE for d in divisions(registry, s)}
     for division in STANDING:
         pending.setdefault(division, [])
     statuses = {}
@@ -250,19 +251,6 @@ def pull(registry: Registry, store: Store, now: datetime,
     return statuses
 
 
-def season(kickoff: datetime) -> str:
-    """football-data's code of the season of a kick-off, such as "2627" for 2026/27.
-
-    Args:
-        kickoff: The kick-off.
-
-    Returns:
-        The code. A season starts on 1 July.
-    """
-    start = kickoff.year if kickoff.month >= 7 else kickoff.year - 1
-    return f"{start % 100:02d}{(start + 1) % 100:02d}"
-
-
 def fixture(row: Mapping[str, Any], division: str) -> betting.Match:
     """A quote's row as a blind match, with football-data's codes where a bookmaker has one.
 
@@ -276,7 +264,8 @@ def fixture(row: Mapping[str, Any], division: str) -> betting.Match:
         Odds API key, which no rule reads. The market average (:func:`odds_api.average`) is
         keyed ``Avg``, as football-data's, when enough bookmakers quote the match (#3594). A
         price that the quote doesn't have, such as AFL's draw, has no key. An AFL quote's teams
-        get AFL Tables' names (:func:`afl.team`), so that the match joins the history (#3508).
+        get AFL Tables' names (:func:`afl.team`), and its season is AFL Tables' year
+        (:func:`matches.season`), so that the match joins the history (#3508, #3509).
     """
     kickoff = datetime.fromisoformat(row["kickoff"])
     found = {}
@@ -296,7 +285,8 @@ def fixture(row: Mapping[str, Any], division: str) -> betting.Match:
     home, away = row["home"], row["away"]
     if division == afl.DIVISION:
         home, away = afl.team(home) or home, afl.team(away) or away
-    return betting.Match(division, season(kickoff), kickoff.astimezone(UTC).date(), home, away,
+    played = kickoff.astimezone(UTC).date()
+    return betting.Match(division, season(kickoff, division), played, home, away,
                          None, None, found)  # fmt: skip
 
 
@@ -345,7 +335,7 @@ def decide(registry: Registry, store: Store, s: Strategy, now: datetime,
         many of the events the strategy gave no forecast for. A miss means that the quote
         lacks a price that the rule reads (#3594).
     """
-    quoted = _quoted(store, registry, s, now, decided)
+    quoted = _quoted(store, registry, s, now, decided) if s.status == LIVE else []  # #3942
     if not quoted:
         return [], [], 0
     rows = {}

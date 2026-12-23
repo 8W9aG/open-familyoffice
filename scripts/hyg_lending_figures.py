@@ -93,10 +93,10 @@ def growth(lines: list[dict]) -> str:
     fig = Figure(
         [f"The rule grew 1 to {end['rule']:.2f} against HYG's {end['hyg']:.2f}, most of the "
          "gap from staying out in 2008"],
-        ["The growth of 1 at each month end, net of costs and UK tax for the rule. Shaded: "
-         "the quarters in which",
-         "the rule held bills. The third line holds HYG at the rule's mean exposure and bills "
-         "for the rest"],
+        ["The growth of 1 at each month end, net of costs and before UK tax for the rule. "
+         "Shaded: the quarters in",
+         "which the rule held bills. The third line holds HYG at the rule's mean exposure and "
+         "bills for the rest"],
         "Three lines from mid-2007 to late 2026. HYG falls by about a third in 2008, and the "
         "rule, out of HYG, does not. From 2010 the rule and HYG rise at a similar pace; the "
         "rule ends highest and the exposure-matched line lowest.",
@@ -141,9 +141,9 @@ def selloffs(lines: list[dict]) -> str:
         [f"In each of HYG's three largest falls, the rule held bills: HYG fell up to "
          f"{-100 * worst:.0f}%,",
          "and the rule did not lose"],
-        ["The return from HYG's peak to its trough, for HYG, the rule net of costs and tax, "
-         "and HYG at",
-         "the rule's mean exposure with bills for the rest"],
+        ["The return from HYG's peak to its trough, for HYG, the rule net of costs and before "
+         "UK tax, and HYG",
+         "at the rule's mean exposure with bills for the rest"],
         "Three groups of bars, one per fall of HYG: 2007 to 2008, early 2020 and 2022. HYG's "
         "bar is the lowest in each, the exposure-matched bar about half as low, and the "
         "rule's bar is near zero.",

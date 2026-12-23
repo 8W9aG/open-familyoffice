@@ -65,7 +65,7 @@
 </dl>
 {# The strategies and the portfolios on this ticker, by net Sharpe ratio, highest first (#3121). #}
 {% if strategy_rows is defined %}
-{% set by_sharpe %}By the net Sharpe ratio, highest first, whatever the verdict. A unit with no Sharpe ratio comes last, with a dash. The numbers are net of costs, from the evaluation on the Volume, else the backtest in the repo.{% endset %}
+{% set by_sharpe %}By the net Sharpe ratio, highest first, whatever the verdict. A unit with no Sharpe ratio comes last, with a dash. The numbers are net of costs, from the evaluation on the Volume or the backtest in the repo, whichever the newer decision rule judged.{% endset %}
 <section class="mt-8" aria-labelledby="strategies">
   <h2 id="strategies" class="text-lg font-semibold">Strategies that trade or read it</h2>
   <p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">{{ by_sharpe }} Role: "held" when the strategy trades this ticker, "signal" when it only reads it.</p>

@@ -56,9 +56,9 @@ def _method() -> list[str]:
     """
     return [
         "## How the tables were made", "",
-        "Run by `scripts/regime_study.py`, net of costs and UK tax, on the backtest's own path. "
-        "Each variant is a trial of its strategy's family. The Sharpe ratio is over bills, a "
-        "year, on the periods that all of a strategy's variants share. These start at the "
+        "Run by `scripts/regime_study.py`, net of costs and before UK tax, on the backtest's "
+        "own path. Each variant is a trial of its strategy's family. The Sharpe ratio is over "
+        "bills, a year, on the periods that all of a strategy's variants share. These start at the "
         "first regime fit, so A and D are measured on the same span as B, C and E.", "",
         f"The variants, fixed on #1532 before the run: A as it is. B held where "
         f"`regime(markov) <= {STATES}`. C scaled by `calm(markov)`. D with a volatility target "

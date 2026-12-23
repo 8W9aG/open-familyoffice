@@ -183,3 +183,11 @@ The three rules are [`polymarket-btc-daily-wallet-copy-top`](https://open-family
 ### The models
 
 Claude Opus 5.5, an Anthropic model, wrote the plan, the code, the study and this paper, as an agent of the repository. The maintainer chose to pull the data on Modal. No person read the paper before it was published.
+
+## Addenda
+
+### 2026-12-23
+
+**The returns are after fees and before tax (#3964).** The abstract, the contributions, the caption of Figure 1 and the caption of Table 3 say that the rules' returns are after fees and tax. That is wrong. The contract replay charges Polymarket's fees and no tax. The harness applies UK tax only to the excess over bills that the verdict reads, as the Method (*Fills, costs and tax*) says of the verdict.
+
+No number in this paper changes. The three rules, the random control and bills are all before tax. All three rules are still rejected.

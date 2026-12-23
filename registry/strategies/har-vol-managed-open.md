@@ -6,7 +6,7 @@ The baseline of a family of two pre-registered trials. Both were committed befor
 
 - **Claim:** Sizing each large US stock by the inverse of its forecast variance beats SPY after costs.
 - **Rule:** At each open, hold each S&P 100 member at 1.5/N times min(1, 0.0000825 over its forecast variance).
-- **Result:** Sharpe +0.43 against buy-and-hold's +0.94 from 2024 to 2026, with a drawdown of 12% against 20%; rejected.
+- **Result:** Sharpe +0.36 against buy-and-hold's +0.93 from 2024 to 2026, with a drawdown of 12% against 20%; rejected.
 
 ## The claim
 
@@ -36,6 +36,8 @@ Volatility clusters, so past ranges predict the next day's range. Moreira and Mu
 Expected: a higher net Sharpe ratio than SPY, or a smaller drawdown with a similar return. Refuted if it fails the verdict's tests against SPY.
 
 ## The result
+
+**Note, 2026-12-23 (#3811): rerun beside the strategies that read the news, still rejected.** This rule reads no news, so the new `gdelt` series of six brands don't change it. Its returns are the same on the 740 days that both records share. The test now ends on 2026-12-22. Over the whole test, the return a year is +7.7% and the Sharpe ratio is +0.36, against +16.9% and +0.93 for buy-and-hold. The DSR is 0.603 over 5 trials. The numbers below are from the earlier runs.
 
 **Note, 2026-12-12 (#2600): rerun with 4 trials in the family, still rejected.** Two strategies with an open-to-open target joined the family, so the DSR now counts 4 trials: 0.754 under protocol 9. The rerun was evaluated at the time of the 2026-12-09 run, on this machine's store, whose bars differ slightly from that run's. The Sharpe ratio is now +0.430, scaled by Lo's η(q), and the return a year 8.36%. The paper *Does Forecasting the Whole Holding Period Rescue the News Count?* (`papers/news-volatility-open-to-open/`) compares the four strategies.
 
