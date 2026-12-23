@@ -317,8 +317,9 @@ def replay(  # long-function: one causal match-date loop settling forecasts and 
         bill, day_pnl, day_staked = cash_map.get(t, 0.0), 0.0, 0.0
         for m in by_key.values():
             if m.outcome is not None and (mp := _pre_prices(m, preferred_book)) is not None:
-                pool_outcomes.extend((p, payoff(m, i, p, mp[0]))
-                                     for i, p in zip(m.priced, mp[1], strict=True))  # fmt: skip # pragma: no mutate
+                # mp has one price for each outcome, so a mutant of strict is equivalent.
+                priced = zip(m.priced, mp[1], strict=True)  # pragma: no mutate
+                pool_outcomes.extend((p, payoff(m, i, p, mp[0])) for i, p in priced)
         for fc in forecasts:
             match = by_key.get(fc.match_key)
             if match is None or match.outcome is None:
