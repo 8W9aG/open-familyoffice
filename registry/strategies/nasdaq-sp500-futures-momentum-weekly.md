@@ -1,5 +1,11 @@
 # Nasdaq-100 futures against S&P 500 futures, by last year's winner
 
+## In brief
+
+- **Claim:** Of the Nasdaq-100 and S&P 500 futures, last year's winner earns more than the other in the next week.
+- **Rule:** Each week, hold the one with the higher 12-month return, less the last month, long and the other short.
+- **Result:** Return −0.8% a year against bills' +1.8% from 2001 to 2026, Sharpe −0.47, with a drawdown of 29%; rejected.
+
 ## The claim
 
 Of the Nasdaq-100 and S&P 500 futures, the one with the higher return over the past 12 months, with the most recent month left out, earns more than the other in the next week. So a book that is long the winner and short the loser, at equal value, earns more than bills after costs.
@@ -35,3 +41,34 @@ The thesis rests on no graph edge. The report on `NQ` says that the latest build
 Expected: a net Sharpe ratio over bills between 0 and 0.3, with few trades, because a 12-month rank of two indexes changes rarely. One pair has no breadth, so the paper's 0.63 from 18 indexes is out of reach, and the deflated Sharpe ratio is likely to fail.
 
 Refuted if the net Sharpe ratio is not above zero, or if the rule fails the deflated Sharpe ratio. The span after July 2011 is out of the source's sample. If the mean excess over bills is not above zero there, the edge did not last.
+
+## The result
+
+`uv run python scripts/backtest.py nasdaq-sp500-futures-momentum-weekly` ran on 2026-12-23, from 2001-09-25 to 2026-12-21 (6,376 days, `backtests/nasdaq-sp500-futures-momentum-weekly.json`). The verdict is **rejected**.
+
+- **Net:** −0.8% a year at a volatility of 5.2%, against +1.8% for bills. The Sharpe ratio is −0.47, and the largest loss 29.5%.
+- **Before costs:** the costs took 129% of the Sharpe ratio before costs (the trading-speed check). So the return before costs was about +2.3% a year and the costs about 2.9% a year. Over bills, that leaves about +0.4% a year before costs, a Sharpe ratio near +0.1. These figures are worked out from the record, so they are close, not exact.
+- **Turnover:** 2.4% of the book a day, about six times the book in a year. The check by hand below finds 76 changes of rank in about 25 years, or three a year, and each one reverses both legs.
+- **Checks failed:** the deflated Sharpe ratio (0.009 against 0.95, over 1 trial), StepM on alpha, and the excess after costs and tax. The look-ahead oracle, the drawdown cap and the position check passed.
+- **Factors:** the book loads on stock momentum (0.12 ± 0.01), so it holds what the thesis meant it to hold. Its alpha against the five factors and momentum is −2.9% ± 0.9% a year.
+- **After the source:** the mean excess over bills was −0.013% a day up to July 2011, and −0.008% a day after it. So there was no edge on either side of the date.
+- **By year:** the summed daily excess was above zero in 8 of 26 calendar years. The best was 2020 (+9.4%). The worst were 2004 (−10.2%) and 2016 (−10.0%).
+
+So the thesis did not hold. A check by hand on the stored closes, with no roll adjustment and before costs, shows where the return came from. It is not a trial, because it chose nothing:
+
+- `NQ` was the winner in 73% of 1,275 weeks. In those weeks the book made +2.3% ± 1.0% a year.
+- `ES` was the winner in the other 27%. In those weeks the book lost 2.5% ± 2.5% a year.
+
+So the small gain came from being long the Nasdaq-100 while it led, and the rule did not find the times when the S&P 500 would lead. A split made after the test is not evidence of an edge.
+
+The costs are likely overstated, as the next section says. With no costs at all the ratio is still near +0.1, which one pair over 25 years cannot tell from zero.
+
+## What it did without
+
+- **Measured spreads.** The registry gives `NQ` and `ES` no quoted spread, so the harness estimates one from Yahoo's daily ranges. `docs/tickers/NQ.md` says that this likely overstates the costs of every strategy that holds them. `databento-cme` is under `wanted` in the YAML.
+- **Breadth.** The source ranks 18 countries' futures. The registry has two equity index futures, both of the US.
+- **A neutral beta.** The grammar holds each side at half of the book, so the two legs have equal value, not equal beta. The loading on the market is small (0.02 ± 0.01), so this did not decide the result.
+
+## Literature issues
+
+None opened. Both sources that the thesis cites have pages in `docs/literature/`. This unattended run read no outside source.

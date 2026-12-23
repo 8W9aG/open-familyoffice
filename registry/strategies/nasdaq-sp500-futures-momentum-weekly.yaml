@@ -1,0 +1,25 @@
+name: Nasdaq-100 futures against S&P 500 futures, by last year's winner
+description: "Holds the E-mini Nasdaq-100 and S&P 500 futures (NQ and ES) against each other. Each week it goes long the one with the higher return over the past 252 weekday bars less the last 21, and short the other, at half of the book each. This is the momentum measure of Asness, Moskowitz and Pedersen (2013), moved from 18 countries' index futures to two indexes of one country. The book is equal in value, not in beta, so it is long the market a little while NQ leads. Yahoo's continuous front-month series are back-adjusted by ratio at each roll. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+benchmark: cash
+tickers: [NQ, ES]
+parameters:
+  formation: 231
+  skip: 21
+  one: 1
+rule:
+  score: lag(return(price(weekdays), formation), skip)
+  sizing: {weights: equal, side: long_short, top: one}
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011-07-31
+  published: 2013
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: about USD 199 a month
+    adds: quoted bid/ask spreads and every single contract of NQ and ES, in place of the spread that the harness estimates from Yahoo's daily ranges
+    expected: "An E-mini's quoted spread is about one tick, far below the range estimate, so the costs would fall; the rule trades rarely, so the change in the net result is likely small"
+    impact: low
