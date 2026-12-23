@@ -6,7 +6,7 @@ Built for the `SNDK` deep dive to test whether combining GDELT fear spikes with 
 
 - **Claim:** Buying S&P 100 stocks after a 2-sigma GDELT fear spike once attention cools and 10-day momentum stabilizes captures reversals.
 - **Rule:** Weekly, hold up to ten S&P 100 GDELT stocks with a 2-sigma fear jump in 21 bars, positive 10-day return, and 5-day Wikipedia views under 1.5x the 252-day mean, inverse-vol weighted (20% cap).
-- **Result:** Net Sharpe +0.26 vs. +0.91 for `SPY` (2023–2026), +7.7%/yr, DD −22.1%, DSR 0.69; rejected.
+- **Result:** Net Sharpe +0.19 vs. +0.90 for `SPY` (2023–2026), +6.6%/yr, DD −22.4%, DSR 0.65; rejected.
 
 ## The claim and mechanism
 
@@ -17,6 +17,8 @@ Barber and Odean (2008) and Da, Engelberg, and Gao (2011) link extreme retail at
 - Barber, B. M., and Odean, T. (2008). All that glitters: The effect of attention and news on the buying behavior of individual and institutional investors. *Review of Financial Studies* 21(2), 785–818 (`docs/literature/in-search-of-attention.md`).
 
 ## The result
+
+**Note, 2026-12-23 (#3811): rerun with page titles counted for six brands, still rejected.** The `gdelt` series of AMZN, AAPL, TSLA, UBER, NKE and CSCO now count an article when its page title names the brand, from 2023 on. Before, they missed most of those articles (`docs/analyses/gdelt-title-match.md`). On the 933 days that both records share, the net return a year is +6.66%, against +7.76% before. The test now ends on 2026-12-22. Over the whole test, the return a year is +6.6% and the Sharpe ratio is +0.19, against +17.9% and +0.90 for buy-and-hold. The DSR is 0.645 over 1 trial. The numbers below are from the earlier runs.
 
 `scripts/backtest.py sp100-gdelt-attention-exhaustion` ran from 2023-04-04 to 2026-12-21 (933 periods) against `SPY` with one trial.
 
