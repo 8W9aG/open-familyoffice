@@ -31,7 +31,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <rect class="bg" width="760" height="609" rx="10"/>
 <text x="20.0" y="30.0" class="title">The book grew 1 to 6.99, below its risk-parity sleeve&#x27;s 8.87, and both</text>
 <text x="20.0" y="53.0" class="title">fell about 30% in 2022 (29.2% and 29.0% at month ends)</text>
-<text x="20.0" y="73.0" class="sub">Month-end growth of 1 (top) and fall from peak in percent (bottom), net of costs and UK tax, August 2000</text>
+<text x="20.0" y="73.0" class="sub">Month-end growth of 1 (top) and fall from peak in percent (bottom), net of costs and before UK tax, August 2000</text>
 <text x="20.0" y="91.0" class="sub">to December 2026. Fixed thirds is the equal-capital mix of the three sleeves. The eras build up in turn.</text>
 <path class="grid" d="M56.8 137.0L56.8 312.0"/>
 <text x="56.8" y="327.0" class="small" text-anchor="middle">2000</text>

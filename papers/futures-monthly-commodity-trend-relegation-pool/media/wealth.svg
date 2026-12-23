@@ -31,7 +31,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <rect class="bg" width="760" height="570" rx="10"/>
 <text x="20.0" y="30.0" class="title">The pool of four grew 1 to 3.16, and two of its members alone to 3.21,</text>
 <text x="20.0" y="53.0" class="title">with a worst month-end fall of 13% against 6%</text>
-<text x="20.0" y="73.0" class="sub">Month-end growth of 1 on a log scale (top) and fall from peak in percent (bottom), net of costs and UK tax,</text>
+<text x="20.0" y="73.0" class="sub">Month-end growth of 1 on a log scale (top) and fall from peak in percent (bottom), net of costs and before UK tax,</text>
 <text x="20.0" y="91.0" class="sub">November 1997 to December 2026. The pair was picked after the result was known.</text>
 <path class="grid" d="M112.2 137.0L112.2 312.0"/>
 <text x="112.2" y="327.0" class="small" text-anchor="middle">2000</text>

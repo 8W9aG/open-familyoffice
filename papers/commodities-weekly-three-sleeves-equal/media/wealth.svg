@@ -31,7 +31,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <rect class="bg" width="760" height="609" rx="10"/>
 <text x="20.0" y="30.0" class="title">The book grew 1 to 3.69 against the gold sleeve&#x27;s 4.76; at the book&#x27;s risk,</text>
 <text x="20.0" y="53.0" class="title">the gold sleeve fell less (22.3% against 28.4%)</text>
-<text x="20.0" y="73.0" class="sub">Month-end growth of 1 (top) and fall from peak in percent (bottom), net of costs and UK tax,</text>
+<text x="20.0" y="73.0" class="sub">Month-end growth of 1 (top) and fall from peak in percent (bottom), net of costs and before UK tax,</text>
 <text x="20.0" y="91.0" class="sub">March 2008 to December 2026, with the gold sleeve also scaled to the book&#x27;s monthly volatility, the rest in bills (green).</text>
 <path class="grid" d="M66.8 137.0L66.8 312.0"/>
 <text x="66.8" y="327.0" class="small" text-anchor="middle">2008</text>
