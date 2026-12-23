@@ -1,0 +1,1 @@
+- Added the Opening Range Breakout out-of-sample research paper (`papers/opening-range-breakout/`) covering 27 years of 5-minute `SPY`/`QQQ` data and CME E-mini `ES=F`/`NQ=F` hourly cross-checks, along with literature reviews for Holmberg et al. (2013) and Zarattini et al. (2024).
