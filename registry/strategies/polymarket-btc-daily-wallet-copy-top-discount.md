@@ -4,8 +4,8 @@ Draw `draw-1223142337`: a revise draw for an hourly strategy in the prediction m
 
 ## In brief
 
-- **Claim:** The side that the 20 most skilled wallets bought earns more than bills when it can be bought 2c or more below the price that they paid.
-- **Rule:** Each hour, buy the side that the top 20 wallets bought on net in the last hour, when it last traded 2c or more below their price, with 5% of the bankroll, and hold it.
+- **Claim:** The side that the 20 most skilled wallets bought earns more than bills when bought 2c or more below the price that they paid.
+- **Rule:** Each hour, buy the side that the top 20 wallets bought in the last hour, once it trades 2c or more below their price, with 5% of the bankroll, and hold it.
 - **Result:** Sharpe -0.46 and -19.4% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 43.7%; rejected.
 
 ## The claim
