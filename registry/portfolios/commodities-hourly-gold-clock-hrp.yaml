@@ -1,0 +1,17 @@
+name: Three hourly gold futures rules that hold at different hours, under hierarchical risk parity
+description: "Three hourly COMEX gold futures rules from distinct families: precious-metals-overnight-mgc (MGC overnight 16:00 to 07:00 ET), metals-pre-fomc-gold (GC 24 to 2 hours before scheduled FOMC statements) and gold-follows-euro-shock-hourly (MGC for one hour after a 2-sigma hourly 6E move). Each holds bills outside its window, so hierarchical risk parity over 460 hourly bars (about 20 CME sessions) acts as a clock when one sleeve holds and splits by inverse cluster variance when sleeves overlap. Overlapping MGC orders net before IBKR costs. The claim is that the book earns a higher net Sharpe ratio over cash than its best member."
+status: prelive
+weighting: hrp
+window: 460
+strategies:
+  - strategy: precious-metals-overnight-mgc
+  - strategy: metals-pre-fomc-gold
+  - strategy: gold-follows-euro-shock-hourly
+wanted:
+  - dataset: databento-cme-globex
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month (CME Standard)"
+    adds: "Contract-level hourly bars and top-of-book quotes for MGC, GC and 6E with roll-adjusted continuous series back past 2010, in place of Yahoo's 730 days of unadjusted continuous bars and range-estimated spreads on GC."
+    expected: "Tests the three hourly gold sleeves across gold bear markets and over 100 FOMC windows with real spreads, giving DSR and StepM enough power."
+    impact: high
