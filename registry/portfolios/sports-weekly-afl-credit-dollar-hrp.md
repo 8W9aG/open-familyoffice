@@ -125,4 +125,4 @@ It adds no `wanted` dataset. The members list their own.
 
 ## Literature
 
-No new issue was opened. López de Prado (2016) and DeMiguel, Garlappi and Uppal (2009) are reviewed in `docs/literature/`. Lown and Morgan (2006) is issue #1628, and Adrian, Etula and Shin (2015) is issue #2245.
+No new literature issue was opened. The verdict calls for a paper on this unit, which is issue #3997. López de Prado (2016) and DeMiguel, Garlappi and Uppal (2009) are reviewed in `docs/literature/`. Lown and Morgan (2006) is issue #1628, and Adrian, Etula and Shin (2015) is issue #2245.
