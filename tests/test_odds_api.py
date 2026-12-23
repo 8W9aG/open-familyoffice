@@ -63,7 +63,9 @@ def test_events_give_each_match_s_kick_off_from_the_free_endpoint():
         asked.append((url, dict(query)))
         return [EVENT, {**EVENT, "id": "bad", "commence_time": "soon"}, {"id": "none"}]
 
-    assert odds_api.events("P1", get) == [{"id": "ev1", "kickoff": "2026-12-19T18:00:00Z"}]
+    assert odds_api.events("P1", get) == [
+        {"id": "ev1", "kickoff": "2026-12-19T18:00:00Z", "sport": "soccer_portugal_primeira_liga"}
+    ]
     url = "https://api.the-odds-api.com/v4/sports/soccer_portugal_primeira_liga/events"
     assert asked == [(url, {"dateFormat": "iso"})]
 

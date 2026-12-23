@@ -54,7 +54,7 @@ from labinacan.progress import Stages, quiet
 from open_familyoffice import betting, contract_paper, event_replay, holdings, insiders, wikipedia
 from open_familyoffice import strategies as code
 from open_familyoffice.costs import PAPER_VENUE, VENUES
-from open_familyoffice.data import odds_api
+from open_familyoffice.data import atp, odds_api
 from open_familyoffice.data.markets import insider_owners, kalshi
 from open_familyoffice.data.markets.fetchers import (
     FETCHERS,
@@ -68,8 +68,8 @@ from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.web import redact
 from open_familyoffice.event_contracts import events_of
 from open_familyoffice.graphs import HORIZON, Graph, graph
+from open_familyoffice.paper_trading import at_start, kalshi_books
 from open_familyoffice.paper_trading import betting as betting_paper
-from open_familyoffice.paper_trading import kalshi_books
 from open_familyoffice.pooling import paper as pool_paper
 from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import DAILY, bar_horizon, due, finest
@@ -425,6 +425,7 @@ def run(
     odds: odds_api.Get = odds_api.request,
     checkpoint: Callable[[], None] = lambda: None,
     books: kalshi.Get = kalshi.get,
+    seasons: at_start.Seasons = atp.fetch,
 ) -> Report:
     """Run one tick: plan, pull the live units' series, let them act, then pull the rest.
 
@@ -442,6 +443,7 @@ def run(
         checkpoint: Keeps what the tick wrote so far, after the units act and before the
             other pulls, such as a commit of the Modal Volume.
         books: Reads Kalshi's order books of the matches just decided (:mod:`kalshi_books`).
+        seasons: Reads ESPN's results for a strategy that bets at a match's start (:mod:`at_start`).
 
     Returns:
         What the tick did.
@@ -454,10 +456,11 @@ def run(
     limit = SourceLimit()  # a source that hangs can't stop the live units (#3624)
     fetchers = {dataset: limit.guard(dataset, fetch) for dataset, fetch in fetchers.items()}
     odds, books = limit.guard(odds_api.DATASET, odds), limit.guard(kalshi.DATASET, books)
+    seasons = limit.guard(atp.DATASET, seasons)
     first, rest = live_first(registry, needs(registry))
     with store.batch():  # one write of the state, not one for each series (#2229)
         report = Report(pulls=pull(store, fetchers, first, now))
-        report.pulls.update(betting_paper.pull(registry, store, now, odds))  # #3252
+        report.pulls.update(betting_paper.pull(registry, store, now, odds, seasons))  # #3252
         settling = {s.id for s in betting_paper.active(registry, store)}  # with open bets (#3942)
         for s in registry.strategies.values():
             if s.status != LIVE and s.id not in settling:

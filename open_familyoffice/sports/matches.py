@@ -24,6 +24,13 @@ some bets and returns the stake (#3930). :meth:`Match.void` says which:
 - Every other bookmaker, and the market average, takes Pinnacle's rule.
 
 Neither page gives the rules of earlier years, so the replay takes today's for every year.
+
+**A decision at the start.** The history of some divisions has closing prices only
+(:data:`AT_START`, #3982). A rule on such a division decides in the last hour before the start and
+bets at the closing price. So the closing price is the price now, and :func:`from_row` gives it as
+the match's ``pre`` price too. A rule then reads the same stage in every division, in the history
+and in the upcoming match. :meth:`Match.blind` still removes the closing keys and the result. A bet
+at the closing price has no closing line value, because it can't beat the price that it took.
 """
 
 from __future__ import annotations
@@ -41,6 +48,8 @@ OUTCOMES = ("H", "D", "A")  # home win (0), draw (1), away win (2)
 DRAW = 1  # the index of the draw
 # The divisions whose head-to-head market has a home and an away price, and no draw price.
 TWO_WAY = frozenset({"AFL", atp.DIVISION})
+# The divisions whose rules decide at the start of a match, at its closing price (#3982).
+AT_START = frozenset({atp.DIVISION})
 # The bookmakers that void a bet on a match that isn't completed, however many sets were played.
 VOID_UNLESS_COMPLETED = frozenset({"B365"})
 
@@ -57,7 +66,8 @@ class Match:
         away: Away team name.
         home_goals: Full-time home goals (points in AFL), or None before the result is known.
         away_goals: Full-time away goals (points in AFL), or None before the result is known.
-        odds: Decimal odds keyed ``"<book>.<stage>.<H|D|A>"``.
+        odds: Decimal odds keyed ``"<book>.<stage>.<H|D|A>"``. The ``pre`` stage is the price when
+            the rule decides.
         home_shots: The home team's scoring shots, which are its goals plus its behinds in AFL.
             None before the result is known, and in a division whose rows don't give them.
         away_shots: The away team's scoring shots, or None.
@@ -97,6 +107,11 @@ class Match:
     def two_way(self) -> bool:
         """Whether the match's market has no draw price (:data:`TWO_WAY`)."""
         return self.division in TWO_WAY
+
+    @property
+    def at_start(self) -> bool:
+        """Whether a rule decides on the match at its start (:data:`AT_START`)."""
+        return self.division in AT_START
 
     @property
     def priced(self) -> tuple[int, ...]:
@@ -288,6 +303,24 @@ def _shots(quarters: Sequence[Sequence[int]] | None) -> int | None:
     return sum(quarters[-1]) if quarters else None
 
 
+def _odds(row: Mapping[str, Any]) -> dict[str, float]:
+    """A match row's prices, with the price now of a division that decides at the start.
+
+    Args:
+        row: Match row dict from :func:`football.read`.
+
+    Returns:
+        The row's ``odds``. In a division of :data:`AT_START`, each closing price is also there as
+        the bookmaker's ``pre`` price.
+    """
+    found = dict(row.get("odds") or {})
+    if row["division"] in AT_START:
+        found |= {k.replace(f".{football.CLOSING}.", f".{football.PRE}."): v
+                  for k, v in found.items()
+                  if f".{football.CLOSING}." in k}  # fmt: skip
+    return found
+
+
 def from_row(row: Mapping[str, Any]) -> Match:
     """Convert one :mod:`football` match row dict into a :class:`Match`.
 
@@ -299,6 +332,6 @@ def from_row(row: Mapping[str, Any]) -> Match:
     """
     return Match(str(row["division"]), str(row["season"]), date.fromisoformat(str(row["date"])),
                  str(row["home"]), str(row["away"]), row.get("home_goals"),
-                 row.get("away_goals"), dict(row.get("odds") or {}),
+                 row.get("away_goals"), _odds(row),
                  _shots(row.get("home_quarters")), _shots(row.get("away_quarters")),
                  str(row.get("ended", atp.COMPLETED)), int(row.get("full_sets", 0)))  # fmt: skip

@@ -439,10 +439,10 @@ def test_a_settled_event_is_settled_once_and_an_unscored_bet_stays_open(tmp_path
     odds_api.save(tmp_path, odds_api.SCORES, "P1", [
         {"id": "x", "home_goals": 1, "away_goals": 1},
         {"id": "z", "home_goals": 0, "away_goals": 2}], T0)  # fmt: skip
-    assert betting_paper.settle(store, ledger) == [{"event": "x", "result": "D"}]
+    assert betting_paper.settle(store, ledger, T0) == [{"event": "x", "result": "D"}]
     odds_api.save(tmp_path, odds_api.SCORES, "P1", [
         {"id": "y", "home_goals": 0, "away_goals": 2}], T0)  # fmt: skip
-    assert betting_paper.settle(store, ledger) == [{"event": "x", "result": "D"},
+    assert betting_paper.settle(store, ledger, T0) == [{"event": "x", "result": "D"},
                                                    {"event": "y", "result": "A"}]  # fmt: skip
     done = [*ledger, {"at": T0.isoformat(), "settled": [{"event": "x", "result": "D"}]}]
     assert [b["event"] for b in betting_paper.open_bets(done)] == ["y"]
