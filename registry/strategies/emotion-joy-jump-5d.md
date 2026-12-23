@@ -6,7 +6,7 @@ Pre-registered trial of the `#966` / `#1986` market-psychology family (`emotion-
 
 - **Claim:** A 2 SD jump in a stock's GDELT joy score predicts a short return over 5 trading days.
 - **Rule:** Each day, sell short equal weights in stocks with a joy jump above 2 SD in the past 5 trading days.
-- **Result:** Sharpe −2.25 against buy-and-hold's +0.92 from 2023 to 2026, with a drawdown of 69% against 19%; rejected.
+- **Result:** Sharpe −2.27 against buy-and-hold's +0.98 from 2023 to 2026, with a drawdown of 69% against 19%; rejected.
 
 ## The claim
 
@@ -37,6 +37,8 @@ Expected: a positive excess return over SPY after costs if news-driven joy spike
 Refuted if the strategy fails StepM on alpha at 10% family-wise error across the 14 trials, fails the 0.95 deflated Sharpe ratio bar, or trails SPY net of costs.
 
 ## The result
+
+**Note, 2026-12-23 (#3811): rerun with page titles counted for six brands, still rejected.** The `gdelt` series of AMZN, AAPL, TSLA, UBER, NKE and CSCO now count an article when its page title names the brand, from 2023 on. Before, they missed most of those articles (`docs/analyses/gdelt-title-match.md`). On the 946 days that both records share, the net return a year is −24.58%, against −24.56% before. The test now ends on 2026-12-22. Over the whole test, the return a year is −26.1% and the Sharpe ratio is −2.27, against +19.2% and +0.98 for buy-and-hold. The DSR is 0.000 over 15 trials. The numbers below are from the earlier runs.
 
 **Note, 2026-12-09 (#2302): rerun with quoted spreads, still rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 36.3% of the starting capital, against 71.5% before. The Sharpe ratio is −2.25, against −4.67, and the return a year is −25.8%, against −48.2%. Buy-and-hold has a Sharpe ratio of +0.92. The DSR is 0.000 over 14 trials, against 0.000. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
