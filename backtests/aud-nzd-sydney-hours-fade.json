@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.000 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.000 against the level 0.95, over 5 trial(s)"
     },
     {
       "name": "StepM",
