@@ -1,9 +1,9 @@
 {
   "strategy": "football-draws-pinnacle-value",
-  "fingerprint": "d40f4055e63b923a96423c3767ad41e463af47a430017e30e991436b9471a43f",
+  "fingerprint": "923bc862e626a88d0f7233fbef5172051fa1d6ff72dd8ae8fd1823517bdf0b0f",
   "family": "football-draws-other-divisions",
   "context": "f552f931f92915502575eb63f202a6eff28e5953c65f183779b152f574396099",
-  "run": "2026-12-23T19:32:01.916050+00:00",
+  "run": "2026-12-23T19:49:54.854216+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6312,

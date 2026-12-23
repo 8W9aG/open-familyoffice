@@ -42,6 +42,11 @@ def test_a_draw_at_or_under_its_fair_odds_is_not_backed() -> None:
         assert _bets({"PS": PINNACLE, "B365": (2.2, price, 4.5)}) == ()
 
 
+def test_a_draw_exactly_at_its_fair_odds_is_not_backed() -> None:
+    # Pinnacle's prices with no margin, so the fair draw odds are exactly 4.
+    assert _bets({"PS": (2.0, 4.0, 4.0), "B365": (1.9, 4.0, 3.5)}) == ()
+
+
 def test_min_edge_raises_the_bar() -> None:
     books = {"PS": PINNACLE, "B365": (1.9, 4.1, 3.5)}  # 2.5% above the fair odds
     assert _bets(books, 0.02) == (betting.Bet(1, 1.0, "B365", 4.1),)

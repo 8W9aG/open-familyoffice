@@ -2,9 +2,9 @@
 
 This revises :mod:`football_draws_other_divisions`, which bet every draw and lost to the margin.
 Pinnacle's pre-closing home, draw and away odds, as probabilities scaled to sum to 1, give the
-fair draw odds. The rule takes the best draw price among the bookmakers other than Pinnacle. It
-bets one unit on the draw at that price, with that bookmaker, only when the price is above the
-fair draw odds by more than ``min_edge``. Home and away wins aren't bet.
+fair draw odds. The rule takes the best draw price among the bookmakers other than Pinnacle. When
+that price is above the fair draw odds by more than ``min_edge``, the rule bets one unit on the
+draw. The bet is at that price, with that bookmaker. Home and away wins aren't bet.
 
 When Pinnacle's prices are missing, or the match is played on or after
 :data:`football_favourites_pinnacle_value.PINNACLE_STALE_FROM`, there is no bet. The forecast for
