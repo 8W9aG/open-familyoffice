@@ -1,5 +1,11 @@
 # Broad futures on a daily 64/256-day trend, forecast-sized
 
+## In brief
+
+- **Claim:** A daily 64/256-day trend across 21 regulated futures beats three-month Treasury bills after costs under forecast sizing and a 10% buffer.
+- **Rule:** Hold each contract long or short by `mean(price, 64) / mean(price, 256) - 1`, volatility-targeted at 20%, capped at 2x gross, with a 10% buffer.
+- **Result:** Return +2.7% a year against bills' +2.1% from 1998 to 2026 (Sharpe +0.11, drawdown 36.7%, DSR 0.721); rejected.
+
 ## Claim
 
 A slow 64/256-day trend filter across 21 regulated futures earns positive excess returns over three-month Treasury bills after costs. Forecast sizing, a 20% volatility target, and a 10% trading buffer control risk and turnover.
@@ -42,3 +48,29 @@ This strategy uses none of those cross-series graph edges. Each contract trades 
 
 - **Expected:** Across 25+ years of daily bars, the 21-contract book earns a net Sharpe ratio over bills near 0.5 to 0.9. It keeps trading costs below one-third of gross Sharpe ratio and holds a maximum drawdown below 35%. After Carver's 2023 publication date (2024–2026), the strategy maintains positive excess return over bills.
 - **Refuted if:** The strategy fails the deflated Sharpe ratio check (`DSR < 0.95`) or fails the trading speed limit because costs consume the trend premium. It also fails if net excess Sharpe ratio is negative on the full sample or after 2023. Finally, it fails if maximum drawdown exceeds 50%.
+
+## Result
+
+The harness evaluated `futures-broad-trend-slow-daily` from `1998-11-06` to `2026-12-21` (7,103 daily bars) in `backtests/futures-broad-trend-slow-daily.json`. The verdict is **rejected**.
+
+- **Full-sample return and risk:** Net return is `+2.7%` a year (`+113.3%` total) against `+2.1%` a year (`+80.4%` total) for three-month Treasury bills. Annualized volatility is `9.9%`, net Sharpe ratio is `+0.11`, Sortino ratio is `+0.15`, and maximum drawdown is `−36.7%`.
+- **Blocking checks:** Deflated Sharpe ratio failed (`0.721` against `0.95` over 1 trial). StepM failed to reject alpha against zero at 10% family-wise error. Monthly excess Sharpe over bills beat cash by `+0.087` (`p = 0.2256` over 338 months), failing the 10% threshold. Maximum drawdown (`36.7%` against `50%`) and mean gross exposure (`105.7%` against `1%`) passed.
+- **Trading costs and speed:** Daily turnover averaged `1.66%`, and total costs reached `183.1%` of starting capital. Those costs consumed `57%` of the gross Sharpe ratio, failing Carver's one-third trading speed limit.
+- **After the source (Carver 2023, split `2023-12-31`):** The post-publication check passed. Over the 748 daily bars from 2024 to 2026, the strategy earned a Sharpe ratio of `+1.18` and mean daily excess return `+0.020%`. Before 2024, those figures were `+0.25` and `+0.0025%`.
+- **Thesis outcome:** Refuted on the full sample. The strategy posted positive net excess return, near-zero market beta (`−0.017`), and strong post-2023 excess returns. However, full-sample costs and weak pre-2024 performance left the net Sharpe ratio below the `0.5` to `0.9` expectation and below the `0.95` DSR bar.
+
+## Limitations and wanted data
+
+- **Range-estimated spreads:** Yahoo Finance daily bars lack top-of-book quotes, so the harness estimates spreads from high-low ranges. That estimate drove `57%` cost drag even on a slow 64/256-day signal with a 10% buffer. Quoted CME spreads (`databento-cme`, high impact) would measure net performance accurately.
+- **Early single-contract window and roll splices:** Platinum (`PL`) starts in 1997 while the other 20 futures start in 2000–2001. The first two years therefore hold a single contract. Yahoo's continuous front months also contain 471 bad-tick warnings and missing days. Back-adjusted contract histories (`norgate-futures`, medium impact) would remove those artifacts and extend the sample into the 1980s.
+- **Simple versus exponential averages:** The spec uses simple 64/256-day moving averages because the grammar has no exponential moving average operator.
+
+## Literature
+
+All three cited sources already have full reviews in `docs/literature/`:
+
+- Carver (2023): `docs/literature/advanced-futures-trading-strategies.md`
+- Hurst, Ooi, and Pedersen (2017): `docs/literature/century-of-trend-following.md`
+- Moskowitz, Ooi, and Pedersen (2012): `docs/literature/time-series-momentum.md`
+
+We opened no new literature issues.
