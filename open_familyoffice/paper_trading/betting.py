@@ -251,15 +251,19 @@ def pull(registry: Registry, store: Store, now: datetime,
     return statuses
 
 
-def season(kickoff: datetime) -> str:
-    """football-data's code of the season of a kick-off, such as "2627" for 2026/27.
+def season(kickoff: datetime, division: str) -> str:
+    """The season of a kick-off, as the division's match table writes it.
 
     Args:
         kickoff: The kick-off.
+        division: The division's code.
 
     Returns:
-        The code. A season starts on 1 July.
+        football-data's code, such as "2627" for 2026/27. A football season starts on 1 July. An
+        AFL season is one year, such as "2027", as AFL Tables has it (#3509).
     """
+    if division == afl.DIVISION:
+        return str(kickoff.year)
     start = kickoff.year if kickoff.month >= 7 else kickoff.year - 1
     return f"{start % 100:02d}{(start + 1) % 100:02d}"
 
@@ -277,7 +281,8 @@ def fixture(row: Mapping[str, Any], division: str) -> betting.Match:
         Odds API key, which no rule reads. The market average (:func:`odds_api.average`) is
         keyed ``Avg``, as football-data's, when enough bookmakers quote the match (#3594). A
         price that the quote doesn't have, such as AFL's draw, has no key. An AFL quote's teams
-        get AFL Tables' names (:func:`afl.team`), so that the match joins the history (#3508).
+        get AFL Tables' names (:func:`afl.team`), and its season is AFL Tables' year
+        (:func:`season`), so that the match joins the history (#3508, #3509).
     """
     kickoff = datetime.fromisoformat(row["kickoff"])
     found = {}
@@ -297,7 +302,8 @@ def fixture(row: Mapping[str, Any], division: str) -> betting.Match:
     home, away = row["home"], row["away"]
     if division == afl.DIVISION:
         home, away = afl.team(home) or home, afl.team(away) or away
-    return betting.Match(division, season(kickoff), kickoff.astimezone(UTC).date(), home, away,
+    played = kickoff.astimezone(UTC).date()
+    return betting.Match(division, season(kickoff, division), played, home, away,
                          None, None, found)  # fmt: skip
 
 

@@ -230,6 +230,7 @@ def test_an_afl_quote_joins_the_afl_tables_rows_by_team_and_keeps_two_prices():
     assert m.quote("Avg", football.PRE) == pytest.approx((1.5, 2.6))
     assert not any(k.endswith(".D") for k in m.odds)
     assert m.odds["sportsbet.pre.H"] == 1.55
+    assert m.season == "2026"  # AFL Tables' season, not football-data's "2526" (#3509)
     # A club that afl.ODDS_API_TEAMS doesn't name keeps The Odds API's name.
     assert betting_paper.fixture(_afl_quote(home="Tasmania Devils"), "AFL").home == (
         "Tasmania Devils"
