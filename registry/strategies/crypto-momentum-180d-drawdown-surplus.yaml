@@ -1,0 +1,30 @@
+name: Crypto 180-day momentum on BTC and ETH, half the book a coin, sized by the surplus over half its high
+description: "A revision of crypto-momentum-180d-correction-capped (draw-1223180429) in the same family, which sizes each coin by Grossman and Zhou's surplus over a moving floor in place of the halving in a correction. At the start of each ISO week it holds BTC-USD and ETH-USD where the coin's return over the last 180 daily bars is above zero, in equal shares of at most half the book. It scales each share by (1 - 0.5 x high / close) / (1 - 0.5), where the high is the highest close of the last 180 daily bars. So the share is whole at a new high, and zero at half the high or lower. The rest is in three-month Treasury bills. Both coins are survivors. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: crypto-momentum
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  lookback: 180
+  zero: 0
+  one: 1
+  cap: 0.5
+  floor: 0.5
+rule:
+  score: price
+  when: return(price, lookback) > $zero
+  sizing:
+    weights: equal
+    side: long
+    cap: cap
+  scale: ratio(difference($one, ratio(max(price, lookback), ratio(price, $floor))), difference($one, $floor))
+source:
+  cite: Grossman and Zhou (1993)
+  published: 1993
+wanted:
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical daily quoted bid-ask spreads for BTC-USD and ETH-USD on Coinbase Exchange, replacing the range-estimated spread (#1175)."
+    expected: "Prices the small weekly trades of a share that moves with the coin's distance from its high."
+    impact: low
