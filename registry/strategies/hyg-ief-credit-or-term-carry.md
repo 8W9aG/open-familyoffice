@@ -76,7 +76,7 @@ The third test passed: after the source's date the rule is a little ahead of the
 | IEF | 2013-12 | 2014-10 | +5.3% | +4.3% | +5.3% |
 | HYG | 2014-11 | 2026-12 | +42.4% | +57.7% | +14.4% |
 
-- **The first spell cost the most.** The curve was flat or inverted in 2007, so the rule went into the financial crisis in HYG. The spread then widened, and that kept it there. The thesis named this risk.
+- **The first spell cost the most.** The curve was close to flat for most of 2007 (its slope averaged 0.15 points), so the rule went into the financial crisis in HYG. The spread then widened, and that kept it there. The thesis named this risk.
 - **The switches that it made were mostly right.** From August 2009 to October 2014 the held fund beat the other in six of seven spells, two of them a month or two long. Seven spells in five years are too few to tell skill from chance.
 - **The lead after 2012 is mostly one position.** The last spell covers 12 of the 14 years after the split. HYG beat IEF over it, and the rule made no choice in that time.
 
