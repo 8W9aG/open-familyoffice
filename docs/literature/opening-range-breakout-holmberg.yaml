@@ -1,0 +1,4 @@
+credit: Holmberg, Lönnbark & Lundström, 2013
+section: 'Strategies: momentum, trend and mean reversion'
+status: used
+why: 'Tests opening range breakout on crude oil futures (1983-2011) with an OHLC bootstrap and finds positive returns concentrated in high-volatility regimes. Provides the 2013 out-of-sample split for our ORB paper.'

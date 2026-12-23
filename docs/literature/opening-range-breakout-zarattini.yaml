@@ -1,0 +1,4 @@
+credit: Zarattini, Barbon & Aziz, 2024
+section: 'Strategies: momentum, trend and mean reversion'
+status: used
+why: 'Tests a 5-minute directional opening range breakout with ATR stops on U.S. equities (2016-2023). Supplies the directional-candle variant and the 2024 post-publication out-of-sample split for our ORB paper.'
