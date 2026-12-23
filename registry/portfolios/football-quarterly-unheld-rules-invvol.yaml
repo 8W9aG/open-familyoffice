@@ -1,0 +1,11 @@
+name: The quarterly football rules that no portfolio holds, under inverse-volatility weights
+description: "Every quarterly football betting rule that no portfolio held on 2026-12-23, and the draw's one quarterly football suggestion, as five sleeves of one bankroll: football-big-club-favourites, football-flb-calibration-pinnacle-second-best, football-flb-calibration-second-best-southern-europe, football-high-away-share-england and football-relegation-zone-home-run-in. Each sleeve's weight is in inverse proportion to the volatility of its last 500 match-date returns less the bill rate, set again once each quarter. The claim is that equal risk on close to uncorrelated sleeves gives a Sharpe ratio over cash above each member's. The benchmark is cash."
+status: prelive
+weighting: inverse_volatility
+window: 500
+strategies:
+  - strategy: football-big-club-favourites
+  - strategy: football-flb-calibration-pinnacle-second-best
+  - strategy: football-flb-calibration-second-best-southern-europe
+  - strategy: football-high-away-share-england
+  - strategy: football-relegation-zone-home-run-in
