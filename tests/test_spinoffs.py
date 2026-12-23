@@ -550,9 +550,9 @@ def test_text_strips_uuencode_caps_document_bytes_and_runs_in_linear_time(monkey
     assert spinoffs.text(b"<p>abcdef</p>", max_bytes=6) == " abc"
 
     # Unclosed '<' characters never trigger quadratic backtracking.
-    t0 = time.perf_counter()
+    t0 = time.thread_time()
     cleaned = spinoffs.text(b"<" * 50_000 + b"<p>done</p>")
-    assert cleaned.endswith(" done ") and time.perf_counter() - t0 < 0.5
+    assert cleaned.endswith(" done ") and time.thread_time() - t0 < 0.5
 
     # document() enforces MAX_DOC_BYTES, and the default covers large EX-99.1 filings.
     assert spinoffs.MAX_DOC_BYTES == 10 * 1024 * 1024

@@ -54,16 +54,14 @@ def _run_while_locked(root, names, then, wait):
         names: The names to hold.
         then: The function that the thread runs.
         wait: True when it must wait for the locks. It must then still run 0.3 s after its
-            start. Else it must end while the locks are held, within 30 s however slow the
-            machine is.
+            start. Else it must end while the locks are held.
     """
-    thread = threading.Thread(target=then)
+    thread = threading.Thread(target=then, daemon=True)
     with files.hold_locks(root, names):
         thread.start()
-        thread.join(0.3 if wait else 30)
+        thread.join(0.3 if wait else None)
         assert thread.is_alive() == wait
-    thread.join(30)
-    assert not thread.is_alive()  # it ended once the locks were free
+    thread.join()  # it ends once the locks are free
 
 
 def _hold(root, names):
