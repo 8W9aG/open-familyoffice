@@ -1,7 +1,7 @@
 {
   "strategy": "haven-fx-after-es-shock-hourly",
   "fingerprint": "ae246f3e6c641d6054d20dcb50c7c1b67290939828aa3a0cbccf03f3b9d15ebe",
-  "context": "14d564797fb61c098bdba8d9ff95c07b7fae5dda0ab1b49de2ffc95c568d11c9",
+  "context": "ef26fa3078af6daf85174f7178290a1666cd16b7be5fd3ac4a55a0f87b2d5cc0",
   "run": "2026-12-16T08:51:35.311063+00:00",
   "start": "2024-07-19T13:00:00+00:00",
   "end": "2026-12-16T07:00:00+00:00",
@@ -2260,7 +2260,7 @@
     "beta, market": -0.0048352076988,
     "beta, market down": -0.011574014246,
     "beta, market up": 0.00167933120611,
-    "excess over exposure-matched buy and hold": -1.06221631481e-05,
+    "excess over exposure-matched buy and hold": -1.06221129996e-05,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 2526.0,

@@ -1,7 +1,7 @@
 {
   "strategy": "hyg-credit-spread-value",
   "fingerprint": "a2379655e7f5248a621f06b51cc1aee2733c52b6dd7075c6f4b661406ec256a7",
-  "context": "2e01dc044d9579664a51a57983ec922c13b43932bf4ae31666067d99983be832",
+  "context": "866eec1bc2b17c0e0772a5ebd85c57ec84fb680885b0ba3873c45ca995be3ea6",
   "run": "2026-12-23T18:15:25.216967+00:00",
   "start": "2007-04-12T04:00:00+00:00",
   "end": "2026-12-22T05:00:00+00:00",

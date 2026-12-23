@@ -1,7 +1,7 @@
 {
   "strategy": "fomc-eurusd-dollar-short",
   "fingerprint": "f6f02699c4d816608a140a12b3606e44ef3e825581e987ca3a75dc30a0b4b5df",
-  "context": "786fc2b129048ed511d5920adb65650ece2552b731ec94867a0ce6f74cbe13fd",
+  "context": "86e1e8bb56f626297e54f5871e37a7bd482609e178885f8ac73c4f9d39b43f52",
   "run": "2026-12-21T05:24:33.946670+00:00",
   "start": "2003-05-04T23:00:00+00:00",
   "end": "2026-12-21T04:00:00+00:00",
@@ -6460,7 +6460,7 @@
     "sharpe": 0.0142065279974,
     "sharpe, excess": 0.0030393660174,
     "autocorrelation": 0.00148445630621,
-    "ljung-box p": 2.16788779909e-46,
+    "ljung-box p": 2.16788779887e-46,
     "beta, benchmark": -2.10047658492e-24,
     "beta, market": -0.000148288895092,
     "beta, market down": -9.65506197728e-05,

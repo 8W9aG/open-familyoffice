@@ -6,7 +6,7 @@ Draw `draw-1202104924`: an explore draw for a daily strategy in the equities mar
 
 - **Claim:** Cash flows at the turn of the month lift SPY, so holding it then beats bills after costs and tax.
 - **Rule:** Hold SPY on the last trading day of each month and the first three of the next, else bills.
-- **Result:** Sharpe +0.28 and +4.5% a year, against bills' +2.6% a year, from 1993 to 2026, with a drawdown of 17%, under decision rule version 6 (#1562), and a DSR of 0.955 under protocol version 9; candidate.
+- **Result:** Sharpe +0.27 and +4.4% a year, against bills' +2.6%, from 1993 to 2026, with a drawdown of 17%, and a DSR of 0.944 with price impact (#3492); rejected.
 
 ## The claim
 
@@ -109,3 +109,5 @@ The weekday operators (`month_end(weekdays) <= 3 or month_start(weekdays) <= 1`)
 ## Note, 2026-12-12: protocol version 9
 
 From 2026-12-12 (#2745), the PSR and the DSR allow for the lag-1 autocorrelation of the excess over bills (the 2026 form of López de Prado, Lipton and Zoonekynd). This strategy's $\hat\rho_1$ is −0.022. A negative $\hat\rho_1$ makes the Sharpe ratio more certain. The rerun's DSR is 0.955, against 0.949 before, and the level is 0.95. The old formula on the same returns stays below 0.95, so the formula moves the verdict. The other gating checks don't all pass, so the verdict is candidate, not paper trade.
+
+**Note, 2026-12-23 (#3492): the verdict is now "rejected", not "candidate".** Protocol version 15 charges square-root price impact on each price fill, with `Y = 0.5`. The Sharpe ratio over the bills goes from +0.29 to +0.27, and the deflated Sharpe ratio goes from 0.955 to 0.944, under the level of 0.95. The text above gives the record before price impact.

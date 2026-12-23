@@ -2,7 +2,7 @@
   "strategy": "piotroski-f-score-long-short-sp100",
   "fingerprint": "1f31e3834b362314c4288a7e48c5a7b0857d349ca5e5f413ef867324ca33416e",
   "family": "piotroski-f-score-sp100",
-  "context": "c48978dd8a62da3ec0a25cd1e122490e5f44c5dfa883f3b791afe93018e4b836",
+  "context": "38b0a4df7b3bc32e0ca9864582b54d0dbbeb47dbe6962920b4777565754a2e57",
   "run": "2026-12-16T03:23:53.098878+00:00",
   "start": "2010-10-04T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -41333,7 +41333,7 @@
     "beta, market": 4.81877975063e-17,
     "beta, market down": 8.58740008053e-17,
     "beta, market up": 6.77369948617e-18,
-    "excess over competitor": -0.000481510388336,
+    "excess over competitor": -0.000481510336527,
     "excess over exposure-matched buy and hold": 0.0
   },
   "factors": {
