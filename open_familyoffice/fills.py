@@ -62,8 +62,7 @@ def capped(m: Market, ticker: str, at: datetime, quantity: float) -> tuple[float
     A future's volume counts contracts, so its quantity is compared in contracts (#652).
     ``Market.reported`` gives the ticker's first volume above 0. From that time, a bar of volume
     0 is a bar in which nothing traded, so nothing fills in it (#2646). Before that time, the
-    source reports no volume, so nothing is capped. A spot currency pair has no volume here: a
-    dealer's own volume isn't the market's, so ``quotes.traded`` leaves it out (#3910).
+    source reports no volume, so nothing is capped. A spot currency pair reports no volume.
 
     Args:
         m: The market.
