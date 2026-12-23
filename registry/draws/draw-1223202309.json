@@ -1,0 +1,29 @@
+{
+  "id": "draw-1223202309",
+  "drawn_at": "2026-12-23T20:23:09.698163+00:00",
+  "seed": 698163,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "horizon hourly: a portfolio needs a strategy in sports betting at it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "afl-short-break-fade",
+      "fund-copy-weighted-hashed",
+      "fx-dollar-funding-band",
+      "spy-intraday-momentum-confirm-timed",
+      "vwehx-lending-standards"
+    ],
+    "weighting": [
+      "hrp"
+    ]
+  },
+  "branch": "experiment/draw-1223202309"
+}

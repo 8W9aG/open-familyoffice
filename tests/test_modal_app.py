@@ -467,3 +467,33 @@ def test_modal_queues_a_run_and_the_lock_outlives_the_longest_run():
     assert modal_app.LONGEST.total_seconds() > modal_app.TIMEOUT
     assert modal_app.WAIT.total_seconds() < 3600  # at most one run waits
     assert 'modal.Dict.from_name("open-familyoffice-locks", create_if_missing=True)' in text
+
+
+@pytest.mark.parametrize(
+    ("task", "name"),
+    [("split-hourly", "split_hourly"), ("restamp-fx", "restamp_fx"),
+     ("evaluation-starts", "evaluation_starts"), ("append-revisions", "append_revisions")],
+)  # fmt: skip
+def test_a_correction_holds_the_ticks_lock_and_commits_only_what_it_wrote(
+    monkeypatch, capsys, task, name
+):
+    from open_familyoffice import migrations
+    from open_familyoffice.storage import run_lock
+
+    modal_app, calls = _app(), []
+
+    def work(store, *args):
+        assert run_lock.KEY in modal_app.locks
+        calls.append((store.root, args[-1]))
+        if task == "append-revisions":
+            assert args[0] == Path("/data/corrections/x.jsonl")
+        return {"found": 1}
+
+    monkeypatch.setattr(migrations, name, work)
+    monkeypatch.setattr(modal_app.volume, "reload", lambda: calls.append("reload"))
+    monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
+    modal_app.tick.local(task, "corrections/x.jsonl")
+    assert calls == ["reload", (Path("/data"), False)]
+    modal_app.tick.local(task, "corrections/x.jsonl", apply=True)
+    assert calls[2:] == ["reload", (Path("/data"), True), "commit"]
+    assert capsys.readouterr().out == '{"found": 1}\n' * 2
