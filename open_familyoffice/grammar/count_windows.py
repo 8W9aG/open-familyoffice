@@ -85,7 +85,7 @@ def _window(n: Node, count: int, ctx: Context, back: int) -> Any:
     if op == "sum":
         window = int(ctx.number(args["window"]))
         held = _window(args["of"], count + window - 1, ctx, back)
-        totals = np.concatenate([[0.0], np.cumsum(held)])
+        totals = np.concatenate([[0.0], np.cumsum(held)])  # whole numbers: no rounding
         return totals[window:] - totals[:count]
     if op in JOINED:
         return JOINED[op]([_window(child, count, ctx, back) for child in args["of"]])
