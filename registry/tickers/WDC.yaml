@@ -1,0 +1,17 @@
+name: "Western Digital"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: WDC
+  - dataset: sec-edgar
+    symbol: "106040"
+  - dataset: sec-xbrl
+    symbol: "106040"
+  - dataset: sec-insiders
+    symbol: "106040"
+aliases:
+  - western digital
+wikipedia: "Western_Digital"

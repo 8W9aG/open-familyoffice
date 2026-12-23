@@ -6,7 +6,7 @@ One of the second pair of pre-registered trials in the family `har-vol-managed-o
 
 - **Claim:** With a target that covers the whole hold, the overnight news count raises the net Sharpe ratio over its baseline.
 - **Rule:** At each open, hold each S&P 100 member at 1.5/N times min(1, 0.000112 over its forecast open-to-open variance).
-- **Result:** Sharpe +0.47 against buy-and-hold's +0.94 from 2024 to 2026, with a drawdown of 11% against 20%; rejected.
+- **Result:** Sharpe +0.40 against buy-and-hold's +0.93 from 2024 to 2026, with a drawdown of 11% against 20%; rejected.
 
 ## The claim
 
@@ -38,6 +38,8 @@ A position that fills at the open is held to the next open. Its risk is the sess
 Expected: a higher net Sharpe ratio than `har-hold-vol-managed-open`. Refuted if it isn't higher, or if it fails the verdict's tests against SPY.
 
 ## The result
+
+**Note, 2026-12-23 (#3811): rerun with page titles counted for six brands, still rejected.** The `gdelt` series of AMZN, AAPL, TSLA, UBER, NKE and CSCO now count an article when its page title names the brand, from 2023 on. Before, they missed most of those articles (`docs/analyses/gdelt-title-match.md`). On the 740 days that both records share, the net return a year is +7.83%, against +7.85% before. The test now ends on 2026-12-22. Over the whole test, the return a year is +8.1% and the Sharpe ratio is +0.40, against +16.9% and +0.93 for buy-and-hold. The DSR is 0.628 over 5 trials. The numbers below are from the earlier runs.
 
 The test has 736 daily periods, from 2024-01-03 to 2026-12-08, with IBKR costs, quoted spreads from 2013, margin interest and UK tax. It was evaluated at 2026-12-09T03:05Z, the time of the first pair's runs, so the four strategies read the same bars.
 

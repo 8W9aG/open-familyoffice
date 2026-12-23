@@ -12,6 +12,7 @@ import os
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -42,7 +43,7 @@ from open_familyoffice.costs import PAPER_VENUE, VENUES
 from open_familyoffice.graph import FDR, Edge
 from open_familyoffice.graph_versions import Builds, merged
 from open_familyoffice.graphs import MACRO, NAME, Graph, graph
-from open_familyoffice.phases import portfolio_backtests
+from open_familyoffice.phases import judged, portfolio_backtests, statuses
 from open_familyoffice.pooling import climb_report
 from open_familyoffice.portfolios import weight
 from open_familyoffice.research import profile, profile_format
@@ -126,6 +127,12 @@ def units_section(  # long-function: one pass over the facts writes the units an
         found_facts = {k: unit_index.facts(k, list(getattr(registry, k).values()), store, folder,
                                            registry, root) for k in KINDS}  # fmt: skip
         rows = {k: [f["row"] for f in found.values()] for k, found in found_facts.items()}
+        for kind in unit_index.KINDS:  # no verdict from an older rule than the repo's (#3942)
+            judged.check({i: f["judged"] for i, f in found_facts[kind].items()})
+        # Each strategy whose status and verdict disagree, by its id (#3942).
+        standings = {s.strategy: s for s in statuses.review(
+            registry, {r.unit.id: r.verdict for r in rows["strategies"]}, as_of,
+            partial(statuses.changed, folder=folder))}  # fmt: skip
         # Each strategy's and portfolio's published paper (#1846), by its id.
         linked = unit_papers.links([u for k in unit_index.KINDS for u in found_facts[k]], papers)
         # The unit pages take minutes, so a bar or a line a minute says how far they are (#2803).
@@ -151,6 +158,7 @@ def units_section(  # long-function: one pass over the facts writes the units an
                                                      (registry, folder), rows)  # fmt: skip
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
                        unit_paper=linked.get(unit.id),  # a strategy's or a portfolio's
+                       standing=standings.get(unit.id) if kind == "strategies" else None,
                        climb=_climb(kind, unit.id, store),
                        pool_climb=(climb_report.published(folder, unit.id)
                                    if kind == "portfolios" else None),
@@ -214,7 +222,7 @@ def _tearsheet(
             unit, registry, folder / recorded.PORTFOLIO_BACKTESTS.name
         )
     )
-    record, read_at, ran, traded, failure = None, None, None, None, None
+    raw, read_at, traded, failure = None, None, None, None
     # A portfolio's strategies' weights, for its members' table (#1351). A rule other than "equal"
     # sets them again at each rebalance: the record gives their means and contributions (#1519).
     fixed = getattr(unit, "weighting", None) in (None, "equal")
@@ -223,42 +231,20 @@ def _tearsheet(
     if store is not None:
         s = Store(store)
         records = s.evaluations(kind, unit.id)
-        record = records[-1] if records else None
+        raw = records[-1] if records else None
         stamp = _read_at(store)
         read_at = tearsheet_view.when(stamp) if stamp else None
-        ran = backtest(record, weights)
         traded = contract_paper.paper(registry, kind, unit, s, VENUES[PAPER_VENUE])
-        failure = _failure(kind, unit, store, record)
-    ran = ran or from_repo(kept, weights)  # the series in the repo, when the Volume has none
+        failure = autoeval.failure(kind, unit, store, raw)
+    choice = judged.choose(raw, kept, registry, unit)  # the record that counts (#3942)
+    record = choice.record
+    ran = backtest(record, weights) or from_repo(kept, weights)  # the repo's, if it has no series
     used = used_by(unit, kept.record["metrics"] if kept else {})  # a shared pool's (#1427)
     parts = {"backtest": ran, "paper": traded, "read_at": read_at, "recorded": kept,
              "failure": failure, "capital_used": used,
              "in_market": in_market(record, kept, tearsheet_view.benchmark(unit)[0]),  # #1535
              "factors": factors.view(factors.fits_of(record, kept))}  # #1842  # fmt: skip
-    return parts | tearsheet_view.view(record, kept, ran, traded, unit)
-
-
-def _failure(kind: str, unit: Any, store: Path, record: Any) -> dict[str, Any] | None:
-    """A strategy's latest failed automatic evaluation, if it is newer than its evaluation (#894).
-
-    Args:
-        kind: The unit's kind.
-        unit: The unit.
-        store: The store folder.
-        record: The unit's latest evaluation, or None.
-
-    Returns:
-        The failure's ``at`` and ``reason``, and ``changed``: True when the strategy has
-        changed since, so it will be tried again. None when there is no newer failure.
-    """
-    if kind != "strategies":
-        return None
-    found = autoeval.Evaluations(store).failures(unit.id)
-    if not found or (record is not None and record.at >= found[-1]["at"]):
-        return None
-    last = found[-1]
-    return {"at": last["at"], "reason": last["reason"],
-            "changed": last["fingerprint"] != recorded.fingerprint(unit)}  # fmt: skip
+    return parts | tearsheet_view.view(record, kept, ran, traded, unit, choice)
 
 
 @dataclass(frozen=True)

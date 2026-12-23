@@ -1,0 +1,45 @@
+{
+  "id": "draw-1223123155",
+  "drawn_at": "2026-12-23T12:31:55.150053+00:00",
+  "seed": 150053,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [
+    "horizon hourly: no ticker in crypto has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "XRP-USD",
+      "BITO",
+      "FIL-USD",
+      "DASH-USD",
+      "LINK-USD"
+    ],
+    "datasets": [
+      "coinbase-exchange",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "alpha-vantage-earnings",
+      "sec-xbrl",
+      "dukascopy",
+      "sec-text",
+      "polymarket-wallet-makers"
+    ],
+    "ideas": [
+      "ALGO-USD (data_through 2026-12-22): **Proof-of-stake crypto carry on regulated coins.** First add a point-in-time staking dataset for regulated Proof-of-Stake coins on Coinbase (`ALGO-USD`, `XTZ-USD`, `ETH-USD`, and peers). Rank coins monthly by staking reward rate or staking-ratio change and hold the top quartile. Source: Cong, He, and Tang (2025) on staking ratios and crypto carry (literature issue #3921). Test: against an equal-weighted basket of the same PoS coins, net of `coinbase-advanced-us` fees and spreads. Refuted if net Sharpe after 2026-12-22 fails to beat the equal-weighted basket. `data_through: 2026-12-22`.",
+      "ALGO-USD (data_through 2026-12-22): **Volatility-managed scaling on `ALGO-USD`.** Scale `ALGO-USD` weight inversely to its trailing 20-day realized volatility, capped at 1.0, with the rest in `DTB3`. Absolute-return autocorrelation is 0.186 at lag 1 and 0.118 at lag 21. Source: Baur and Dimpfl (2018) ([asymmetric-volatility-cryptocurrencies](../literature/asymmetric-volatility-cryptocurrencies.md)) and this report's profile. Test: against buy-and-hold `ALGO-USD` net of taker fees, counted in the `crypto-vol-managed` family. Refuted if drawdown after 2026-12-22 is not smaller or net Sharpe falls below buy-and-hold. `data_through: 2026-12-22`.",
+      "ALGO-USD (data_through 2026-12-22): **Three-week relative-strength switch between `ALGO-USD` and `BTC-USD`.** Hold `ALGO-USD` only when its trailing 21-day return exceeds `BTC-USD`'s by a buffer such as 5 percentage points. Exit back to `BTC-USD` when relative return turns non-positive. Source: Liu, Tsyvinski, and Wu (2022) ([crypto-risk-factors](../literature/crypto-risk-factors.md)) and this report's `ALGO-USD`/`BTC-USD` ratio history. Test: against a 50/50 mix of `ALGO-USD` and `BTC-USD` net of fees, counted in the `crypto-momentum` family. Refuted if net Sharpe after 2026-12-22 fails to beat the 50/50 benchmark. `data_through: 2026-12-22`.",
+      "ALGO-USD (data_through 2026-12-22): **Liquidity-screened low-volatility altcoin sleeve.** Add a rolling 90-day median dollar-volume floor to `crypto-low-volatility-monthly` so shrinking altcoins drop to bills before illiquidity or delisting strikes. Source: Ammann and others ([crypto-survivorship-bias](../literature/crypto-survivorship-bias.md)), Kaya and Mostowfi (2022) ([kaya-mostowfi-low-volatility-crypto](../literature/kaya-mostowfi-low-volatility-crypto.md)), and `ALGO-USD`'s volume decline from 2021 to 2026. Test: rerun as a revision in the `crypto-low-volatility-monthly` family. Refuted if net Sharpe after 2026-12-22 fails to match or beat the unscreened parent with lower tail risk. `data_through: 2026-12-22`.",
+      "XTZ-USD (data_through 2026-12-16): **A liquidity floor for the altcoin universe.** Drop a coin from the 14-coin universe when its median daily dollar volume over 90 days falls below a fixed share of the universe's median. Hold bills in its place until it recovers. Source: this report's fall in XTZ-USD's volume, and Ammann and others on coins that die at a total loss ([crypto-survivorship-bias](../literature/crypto-survivorship-bias.md)). Test: rerun `crypto-low-volatility-monthly` and `crypto-risk-parity-quarterly` with the floor as new members of their families. The idea is refuted if neither member's Sharpe ratio, net of costs, beats its parent's after 2026-12-16, or if the floor changes no holding. `data_through: 2026-12-16`."
+    ]
+  },
+  "branch": "experiment/draw-1223123155"
+}

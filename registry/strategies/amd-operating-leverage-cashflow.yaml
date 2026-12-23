@@ -1,0 +1,25 @@
+name: AMD operating cash-flow margin leverage
+description: "Quarterly cash-flow leverage rule on Advanced Micro Devices (AMD), grounded in Chan, Lakonishok and Sougiannis (2001), Novy-Marx (2013), and docs/tickers/AMD.md. Because U.S. GAAP expenses R&D immediately and includes non-cash acquisition amortization from Xilinx, GAAP operating income lags AMD's underlying fabless cash generation. Each quarter it computes point-in-time operating_cash_flow / revenue from sec-xbrl and holds AMD long when operating cash-flow margin is positive and higher than its prior filing, holding three-month Treasury bills otherwise. The benchmark is AMD bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [AMD]
+parameters:
+  zero: 0.0
+  one: 1
+rule:
+  score: ratio(filed(operating_cash_flow), filed(revenue))
+  when: ratio(filed(operating_cash_flow), filed(revenue)) > $zero and ratio(filed(operating_cash_flow), filed(revenue)) > lag(ratio(filed(operating_cash_flow), filed(revenue)), one)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Chan, Lakonishok and Sougiannis (2001)
+  sample_end: 1995
+  published: 2001
+wanted:
+  - dataset: sec-xbrl research_and_development for CIK 2488
+    provider: U.S. Securities and Exchange Commission
+    access: free
+    adds: "Point-in-time quarterly and annual R&D expense for AMD."
+    expected: "Enables direct Chan, Lakonishok and Sougiannis (2001) R&D-to-market valuation signals."
+    impact: high

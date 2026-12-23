@@ -23,9 +23,11 @@
   <span class="text-slate-600 dark:text-slate-400">{{ cap(badge.source) }}, {{ badge.at }}</span>
 </p>
 {% if recorded and not recorded.current %}<p class="mt-2 text-sm font-semibold text-amber-700 dark:text-amber-400">Out of date: the strategy changed since its backtest in the repo ran, so that result may differ now.</p>{% endif %}
+{% if superseded %}<p class="mt-2 max-w-prose text-sm text-slate-600 dark:text-slate-400">The evaluation on the Volume from {{ superseded }} is out of date, so this page doesn't use it. The table of the two records shows both.</p>{% endif %}
 {% else %}
 <p class="mt-3 text-sm text-slate-500">No evaluation yet, so no verdict.</p>
 {% endif %}
+{% if standing %}<p class="mt-2 max-w-prose text-sm font-semibold text-amber-700 dark:text-amber-400">Status {{ standing.status }}, verdict {{ standing.verdict }}. {{ standing.note }}</p>{% endif %}
 {% if unit_paper %}<p class="mt-2 text-sm"><a class="text-brand-700 underline underline-offset-2 dark:text-brand-400" href="{{ root }}{{ unit_paper }}">Read the paper on it</a>: the mechanism, the evidence, the risks, and what paper trading must show.</p>{% endif %}
 {% endmacro %}
 
@@ -178,10 +180,10 @@
 {% if rows %}
 <section class="mt-10">
   <h2 class="text-lg font-semibold">The two records</h2>
-  <p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">The verdict above is the evaluation on the Volume's: it runs on the project's data, and counts the project's trials. The backtest in the repo runs on a local pull, and counts the trials of its own run (#877).{% if rows | selectattr("differs") | list | length > 2 %} Rows marked ≠ differ.{% endif %}</p>
+  <p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">The verdict above is the {{ badge.source }}'s. The record that the newer decision rule judged counts, and of two with the same rule, the later one (#3942). The evaluation on the Volume runs on the project's data, and counts the project's trials. The backtest in the repo runs on a local pull, and counts the trials of its own run (#877).{% if rows | selectattr("differs") | list | length > 2 %} Rows marked ≠ differ.{% endif %}</p>
   <div class="mt-3 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
     <table class="w-full text-left text-sm">
-      <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-600 dark:bg-slate-900 dark:text-slate-400"><tr><th scope="col" class="px-3 py-2"></th><th scope="col" class="px-3 py-2">Backtest in the repo</th><th scope="col" class="px-3 py-2">Evaluation on the Volume</th><th scope="col" class="px-3 py-2"><span class="sr-only">Differs</span></th></tr></thead>
+      <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-600 dark:bg-slate-900 dark:text-slate-400"><tr><th scope="col" class="px-3 py-2"></th><th scope="col" class="px-3 py-2">Backtest in the repo</th><th scope="col" class="px-3 py-2">Evaluation on the Volume{% if superseded %} (out of date){% endif %}</th><th scope="col" class="px-3 py-2"><span class="sr-only">Differs</span></th></tr></thead>
       <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
         {% for r in rows %}
         <tr{% if r.differs %} class="font-semibold"{% endif %}><th scope="row" class="px-3 py-2 font-normal text-slate-600 dark:text-slate-400">{{ r.label }}</th><td class="px-3 py-2 tabular-nums">{{ r.repo }}</td><td class="px-3 py-2 tabular-nums">{{ r.volume }}</td><td class="px-3 py-2">{% if r.differs %}≠ <span class="sr-only">differs</span>{% endif %}</td></tr>

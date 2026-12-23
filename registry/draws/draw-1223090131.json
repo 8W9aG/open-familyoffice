@@ -1,0 +1,42 @@
+{
+  "id": "draw-1223090131",
+  "drawn_at": "2026-12-23T09:01:31.004639+00:00",
+  "seed": 4639,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "XRP-USD",
+      "BITO",
+      "FIL-USD",
+      "ZRX-USD",
+      "ETC-USD"
+    ],
+    "datasets": [
+      "coinbase-exchange",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "polymarket-wallets",
+      "index-history",
+      "release-forecasts",
+      "optionsdx",
+      "polymarket-wallet-positions"
+    ],
+    "ideas": [
+      "XTZ-USD (data_through 2026-12-16): **A liquidity floor for the altcoin universe.** Drop a coin from the 14-coin universe when its median daily dollar volume over 90 days falls below a fixed share of the universe's median. Hold bills in its place until it recovers. Source: this report's fall in XTZ-USD's volume, and Ammann and others on coins that die at a total loss ([crypto-survivorship-bias](../literature/crypto-survivorship-bias.md)). Test: rerun `crypto-low-volatility-monthly` and `crypto-risk-parity-quarterly` with the floor as new members of their families. The idea is refuted if neither member's Sharpe ratio, net of costs, beats its parent's after 2026-12-16, or if the floor changes no holding. `data_through: 2026-12-16`.",
+      "XTZ-USD (data_through 2026-12-16): **Hold an altcoin only when it is beating Bitcoin.** Hold XTZ-USD (or each coin of the 14) only while its return against `BTC-USD` over the last three weeks is positive, else hold `BTC-USD`. Source: three-week momentum in the larger coins ([crypto-risk-factors](../literature/crypto-risk-factors.md)), and XTZ-USD's beta of 1.03 with a long fall against Bitcoin. Test: against an equal mix of the coin and `BTC-USD`, held, after taker fees of 0.90% a side. Refuted if the rule's Sharpe ratio after 2026-12-16 is not above the mix's. `crypto-momentum-cross-section-3w`, which ranks coins against each other over three weeks, was rejected, so this idea should count in that family. `data_through: 2026-12-16`.",
+      "XTZ-USD (data_through 2026-12-16): **Fade the next day after a large move.** The lag-1 autocorrelation is \u22120.086 against a standard error of 0.019. Hold XTZ-USD for one day after a day it fell by more than two of its recent daily standard deviations, else bills. Source: this report's numbers block only. No review in `docs/literature/` supports it, so a strategy should first open a literature issue on short-term reversal in crypto. Test: against holding the coin, after taker fees. Refuted if the Sharpe ratio after 2026-12-16 is not above the coin's, or if fees eat the mean of the trading days. `data_through: 2026-12-16`.",
+      "XTZ-USD (data_through 2026-12-16): **Scale the coin by its own recent volatility.** The autocorrelation of absolute returns is 0.234 at lag 1 and 0.089 at lag 21, so the recent volatility forecasts the next weeks'. Hold XTZ-USD at a weight that targets a fixed annual volatility, capped at one. Source: Baur and Dimpfl on volatility after gains ([asymmetric-volatility-cryptocurrencies](../literature/asymmetric-volatility-cryptocurrencies.md)). Test: against holding the coin. Refuted if the volatility-scaled holding's drawdown after 2026-12-16 is not smaller and its Sharpe ratio not at least equal. `data_through: 2026-12-16`."
+    ]
+  },
+  "branch": "experiment/draw-1223090131"
+}

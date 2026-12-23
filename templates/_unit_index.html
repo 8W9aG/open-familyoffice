@@ -72,7 +72,7 @@
 
 {# The page's content: the title, the text under it, the counts by verdict, and the view's tables. `noun` and `nouns` name one unit and many. `about` says what the kind is, and `note` ends the notes under the tables. #}
 {% macro index(noun, nouns, about, tags, extra, note="") %}
-{% set ranking %}Ranked by the verdict first (paper trade, then candidate, then rejected, then not evaluated), then by the net Sharpe ratio, highest first. The numbers are net of costs, from the evaluation on the Volume, else the backtest in the repo.{% endset %}
+{% set ranking %}Ranked by the verdict first (paper trade, then candidate, then rejected, then not evaluated), then by the net Sharpe ratio, highest first. The numbers are net of costs, from the evaluation on the Volume or the backtest in the repo, whichever the newer decision rule judged.{% endset %}
 {% set dated %}By the date each {{ noun }} was added to the registry.{% endset %}
 {% set empty %}No {{ nouns }} yet.{% endset %}
 {{ trail(root, kind, title) }}

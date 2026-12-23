@@ -293,7 +293,10 @@ def test_a_run_whose_returns_never_vary_is_rejected_not_an_error():
         assert result.verdict == "rejected"
         assert [c.name for c in result.checks] == ["look-ahead oracle", "returns vary"]
         assert not result.checks[1].passed and f"{flat[0]:.6g}" in result.checks[1].reason
-        assert result.metrics == {"excess after tax": Estimate(0.001)}
+        assert result.metrics == {
+            "excess after tax": Estimate(0.001),
+            v.PROTOCOL: Estimate(v.PROTOCOL_VERSION),
+        }
         when = (result.at, result.start, result.end)
         assert when == ("2026-11-28T00:00:00+00:00", "2020-01-01T00:00:00+00:00",
                         "2020-12-31T00:00:00+00:00")  # fmt: skip
