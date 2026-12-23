@@ -34,4 +34,5 @@
 
 - **Semiconductor lead-lag test:** `docs/tickers/SNDK.md` notes a 0.778 daily correlation between `MU` and `SNDK`, with `MU` filing 8-K Item 2.02 results five to seven weeks before `SNDK`. We can test this directly with `sec-edgar` and `yahoo-finance` without paid customer-segment data.
 - **Missing point-in-time link dataset:** `open-familyoffice` has no registered Compustat Segment Customer feed. A free point-in-time substitute would parse major-customer disclosures from `sec-text` 10-K filings, tagged by acceptance date.
+- **Tested on the S&P 100 (#3734):** [the spillover paper](../../papers/event-spillovers-sp100/README.md) builds that substitute from 2,725 10-Ks and finds 43 pairs of a supplier and a customer. Suppliers show no significant drift in the 5 sessions after a customer's earnings news, but the test has only 149 events.
 - **Causal discipline:** Any cross-firm rule must check a multi-decade semiconductor basket (`MU`, `LRCX`, `AMAT`, `NVDA`, `AMD`, `AVGO`, `INTC`, `QCOM`, `TXN`, `SNDK`) because `SNDK` alone has only seven post-spin-off quarters.

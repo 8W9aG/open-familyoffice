@@ -1,0 +1,13 @@
+type: article
+title: Does a Company's Earnings News Move Its Suppliers, Customers and Competitors?
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-23'
+version: '1.0'
+url: https://open-familyoffice.com/research/event-spillovers-sp100/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:d4986066723394af24cbc9bb2d5f216cc57bd537bf1f34bbc4f9c2f1331b6d54
+  description: SHA-256 of the published text above its addenda, and of its results files
