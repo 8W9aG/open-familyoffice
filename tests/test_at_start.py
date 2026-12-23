@@ -305,3 +305,23 @@ def test_a_standing_pull_with_no_strategy_reads_no_results(tmp_path, monkeypatch
 def test_the_source_of_the_results_is_the_atp_ticker_s():
     assert Source("espn-tennis", "ATP") == at_start.RESULTS
     assert {"ATP"} == matches.AT_START
+
+
+def test_a_bet_with_no_row_yet_does_not_hold_up_the_next_one(tmp_path):
+    bets = [_bet("waits", home="Carl Gamma"), _bet("done")]
+    assert set(_settle(tmp_path, bets, _row("2026-03-10"))) == {"done"}
+
+
+def test_of_two_rows_as_near_as_each_other_the_first_kept_settles_the_bet(tmp_path):
+    rows = [_row((T0 + gap).date().isoformat(), won=won, kickoff=(T0 + gap).isoformat())
+            for gap, won in ((-12 * HOUR, 0), (12 * HOUR, 1))]  # fmt: skip
+    assert _settle(tmp_path, [_bet()], *rows)["e"]["result"] == "A"
+
+
+def test_the_tick_goes_on_to_the_divisions_after_one_that_decides_at_the_start(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(paper, "STANDING", {"ATP": 24 * HOUR, "AFL": 6 * HOUR})
+    api = Api(aussierules_afl=[])
+    assert _tick(_registry("prelive"), Store(tmp_path), T0, api) == {
+        "the-odds-api/ATP/odds": "ok", "the-odds-api/AFL/odds": "ok"}  # fmt: skip
