@@ -5,9 +5,19 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice import backtests, climb, home, site, unit_index, units, verdict
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice import (
+    backtests,
+    climb,
+    home,
+    site,
+    tearsheet_view,
+    unit_index,
+    units,
+    verdict,
+)
+from open_familyoffice.evaluation import WARNING, Estimate
 from open_familyoffice.phases import judged
+from open_familyoffice.site_parts.checks import checks
 from open_familyoffice.store import Store
 from tests.test_backtests_site import NET, SERIES, _build, _kept
 from tests.test_tearsheet import _record, _series
@@ -220,3 +230,36 @@ def test_an_out_of_date_evaluation_never_led_the_ranking(root, tmp_path, monkeyp
     now = site.datetime.fromisoformat("2026-12-26T00:00:00+00:00")
     home.judge(registry, [row], root, tmp_path / "store", folder, now)
     assert [e.metrics.get(verdict.PROTOCOL) for e in seen["mix"]] == [Estimate(NOW)]
+
+
+def test_a_version_for_futures_or_from_the_first_rule_is_read(root, tmp_path, monkeypatch):  # noqa: F811
+    registry, unit, kept = _pair(root, tmp_path, context=_context(root, 1))
+    assert judged.repo_protocol(kept, registry, unit) == 1
+    found = _evaluation(10)  # protocol 10 changed the rule only for futures
+    assert judged.choose(found, None, registry, unit).protocol == 9
+    monkeypatch.setattr(judged, "reads_future", lambda reg, u: (reg, u) == (registry, unit))
+    assert judged.choose(found, None, registry, unit).protocol == 10
+
+
+def test_each_page_gets_its_own_climb_links_and_news(root, tmp_path, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(site.climb_report, "published", lambda folder, unit: (folder, unit))
+    monkeypatch.setattr(site.emotions, "news", lambda kind, unit, store: (kind, unit.id, store))
+    monkeypatch.setattr(site.site_graph, "by_ticker", lambda found, edges: {"AAA": "its links"})
+    pages, folder, store = {}, tmp_path / "backtests", tmp_path / "store"
+    site.units_section(root, store, folder)(lambda page, template, **c: pages.update({page: c}))
+    assert pages["portfolios/mix.html"]["pool_climb"] == (folder, "mix")
+    assert pages["strategies/pair.html"]["pool_climb"] is None
+    assert pages["tickers/AAA.html"]["links"] == "its links"
+    assert pages["tickers/AAA.html"]["news"] == ("tickers", "AAA", store)
+
+
+def test_the_monte_carlo_paths_come_from_the_record_that_counts(monkeypatch):
+    monkeypatch.setattr(tearsheet_view, "monte_carlo", lambda record, kept: (record, kept))
+    found = _evaluation(NOW)
+    assert tearsheet_view.view(found, None, None, None)["monte_carlo"] == (found, None)
+
+
+def test_a_warning_loses_only_its_own_words():
+    reason = f"{WARNING} (#231): X-rays of the list"
+    _, [shown] = checks([{"name": "list", "passed": False, "reason": reason}])
+    assert (shown.reason, shown.issue) == ("X-rays of the list", "#231")

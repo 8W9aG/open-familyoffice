@@ -44,7 +44,7 @@ def unrecorded(ledger: Sequence[Mapping[str, Any]]) -> bool:
         True when the newest result is later than the end of the newest period.
     """
     results = [str(line["at"]) for line in ledger if line.get("settled")]
-    ends = [str(end) for line in ledger for end, *_ in line.get("returns", [])]
+    ends = [str(end) for line in ledger for end, *_ in line["returns"]]
     return max(results, default="") > max(ends, default="")
 
 

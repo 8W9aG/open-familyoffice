@@ -67,7 +67,9 @@ def verdict_of(path: Path) -> str:
     with path.open(encoding="utf-8") as lines:  # pragma: no mutate, equivalent: it is ASCII
         for line in lines:
             if line.startswith(VERDICT):
-                return str(json.loads(line[len(VERDICT) :].strip().rstrip(",")))
+                value = line[len(VERDICT) :].strip()
+                # The value ends in a quote, so what else is stripped changes nothing.
+                return str(json.loads(value.rstrip(",")))  # pragma: no mutate, equivalent
     text = path.read_text(encoding="utf-8")  # pragma: no mutate, equivalent: it is ASCII
     return str(json.loads(text)["verdict"])  # a record in another layout
 
@@ -95,12 +97,20 @@ def changed(strategy: str, folder: Path = BACKTESTS) -> datetime | None:
         The time of the newest commit that changed the record's verdict line. None when git
         or its history isn't there, as in a shallow clone, or no commit did.
     """
-    command = ["git", "log", "-1", "--format=%aI", f"-G^{VERDICT}", "--", f"{strategy}.json"]
-    try:
+    command = [
+        "git",
+        "log",
+        "-1",
+        "--format=%aI",  # pragma: no mutate, equivalent: fromisoformat reads %ai too
+        f"-G^{VERDICT}",
+        "--",
+        f"{strategy}.json",
+    ]
+    try:  # a git command that fails prints nothing on stdout
         out = subprocess.run(  # noqa: S603 (fixed arguments, no shell)
-            command, cwd=folder, capture_output=True, text=True, check=True
+            command, cwd=folder, capture_output=True, text=True, check=False
         ).stdout.strip()
-    except (OSError, subprocess.SubprocessError):
+    except OSError:
         return None
     return datetime.fromisoformat(out) if out else None
 

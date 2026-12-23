@@ -107,7 +107,7 @@ def choose(record: Evaluation | None, kept: Recorded | None, registry: Any, unit
     protocol = (_applied(int(stamped.value), registry, unit)
                 if stamped is not None and registry is not None else None)  # fmt: skip
     if kept is None:
-        return Choice(record, None, protocol, repo)
+        return Choice(record, None, protocol, None)
     # A tie on the version and the time goes to the evaluation, which counts the ledger's trials.
     ours = (protocol or 0, datetime.fromisoformat(record.at))
     theirs = (repo or 0, datetime.fromisoformat(kept.run))
