@@ -1,0 +1,20 @@
+name: Back the AFL side that a weekly rating and the opening price together make worth more than its odds
+description: "On the Australian Football League. Once a week, a ridge regression of the margins of earlier matches rates each team in points, with a home advantage when the two teams come from different states. A match's weight halves every 90 days. The rating gives each side a probability of winning, which is averaged with the opening price's probability after the margin is removed. It bets one unit, 1% of the bankroll, on a side whose average probability times its opening price is at least 1.02. The price is Pinnacle's before 2 April 2018 and bet365's from that day. A dead heat pays half the stake at the price. The benchmark is cash. It is prelive: it trades nothing until promoted, and the terms of its prices allow no live bet to rest on them."
+horizon: weekly
+status: prelive
+tickers: [AFL]
+benchmark: cash
+parameters:
+  half_life: 90
+  shrink: 2
+  spread: 38
+  weight: 0.5
+  min_edge: 0.02
+  unit_stake: 0.01
+wanted:
+  - dataset: afl-timed-opening-odds
+    provider: The Odds API (historical odds)
+    access: paid
+    adds: AFL head-to-head prices of each bookmaker with the time of each quote, from the first one
+    expected: Shows whether a price opened before or after the last round's results, so a rule is never credited with results that the price could not know
+    impact: medium

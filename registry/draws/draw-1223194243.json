@@ -1,0 +1,45 @@
+{
+  "id": "draw-1223194243",
+  "drawn_at": "2026-12-23T19:42:43.966276+00:00",
+  "seed": 966276,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "ATP",
+      "AFL",
+      "P1",
+      "D1",
+      "I1"
+    ],
+    "datasets": [
+      "espn-tennis",
+      "afl-tables",
+      "football-data",
+      "kalshi-matches"
+    ],
+    "signals": [
+      "sec-13f",
+      "polymarket-wallet-positions",
+      "polymarket-wallets",
+      "dukascopy",
+      "alpha-vantage-intraday"
+    ],
+    "ideas": [
+      "D1 (data_through 2026-05-16): **The ghost-game home share, out of sample.** The home share in 2024/25 (38.6%) was below",
+      "D1 (data_through 2026-05-16): **Draws at Pinnacle's close.** Flat draws at Pinnacle's close returned +0.8% a bet from",
+      "D1 (data_through 2026-05-16): **Mid-priced sides.** Outcomes priced at 0.4 to 0.6 won 2 points less often than their",
+      "D2 (data_through 2026-05-17): **Fade the newly promoted club.** At Pinnacle's close from 2012/13 to July 2025, D2 clubs",
+      "D2 (data_through 2026-05-17): **The second-division draw.** D2's draws at Pinnacle's close returned +1.8% a bet from"
+    ]
+  },
+  "branch": "experiment/draw-1223194243"
+}
