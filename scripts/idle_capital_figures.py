@@ -140,7 +140,7 @@ def steps(lines: list[dict]) -> str:
         ("the parent, net", 0.0, start, "fneutral"),
         ("no daily moves of money", start, row["cost"], "fc3"),
         ("football at full size", start + row["cost"], row["football"], "fc1"),
-        ("smaller price members", end - row["others"], row["others"], "fc2"),
+        ("price members' weights", end - row["others"], row["others"], "fc2"),
         ("the shared pool", 0.0, end, "fneutral"),
     )
     whole = end - start
@@ -148,12 +148,12 @@ def steps(lines: list[dict]) -> str:
         [
             f"Football's larger size gives {row['football'] / whole * 100:.0f}% of the gain "
             "over the parent;",
-            "the rest is smaller price members and fewer moves of money",
+            "the rest is the price members' weights and fewer moves of money",
         ],
         [
             "The daily Sharpe ratio over bills, October 2000 to December 2026, from the parent's "
             "to the pool's.",
-            "Each size's part is the mean of the two orders in which the sizes can change.",
+            "Each weight's part is the mean of the two orders in which the weights can change.",
         ],
         "Horizontal bars, from the parent to the pool: "
         + "; ".join(f"{name} {size:.2f}" for name, _, size, _ in bars)

@@ -50,6 +50,7 @@ from idle_capital_measures import (  # noqa: E402
     SPANS,
     THREE,
     Frame,
+    bet_dates,
     cap_rows,
     cut,
     factor_rows,
@@ -148,6 +149,39 @@ def split_rows(book: Book, held: Mapping[str, Any]) -> list[dict[str, Any]]:
                      "ratio": {"|".join(k): v for k, v in ratio.items()},
                      "cost": ratio[MINVAR, MINVAR] - sharpe(ser["net"] - ser["bills"], ppy),
                      })  # fmt: skip
+    return rows
+
+
+def swap_rows(book: Book, held: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Each member's weight while it is in the market, and what its weight alone changes.
+
+    Args:
+        book: The members' runs.
+        held: Each rule's path.
+
+    Returns:
+        One ``swap`` row a member: its mean weight in the parent and in the pool while it holds
+        a position or a bet, and its excess return there in sum. ``first`` is the change of the
+        full run's daily ratio when only its weight moves from the parent's to the pool's, and
+        ``last`` when it moves after the other three.
+    """
+    base = {rule: dict(held[rule].weights) for rule in (MINVAR, POOL)}
+    mixes = {"old": base[MINVAR], "new": base[POOL]}
+    for sid in MEMBERS:
+        mixes[f"first {sid}"] = {**base[MINVAR], sid: base[POOL][sid]}
+        mixes[f"last {sid}"] = {**base[POOL], sid: base[MINVAR][sid]}
+    series = {k: swapped(book.bills, book.excess, w) for k, w in mixes.items()}
+    frame = _aggregate(book.times, {**series, "bills": book.bills}, lambda t: t[:10])
+    ser, ppy = cut(frame, *SPANS[0][1:])
+    ratio = {k: sharpe(ser[k] - ser["bills"], ppy) for k in mixes}
+    rows = []
+    for sid in MEMBERS:
+        busy = np.array(book.rows[sid][2]) > 0
+        rows.append({"kind": "swap", "member": sid,
+                     "weight": {r: float(base[r][sid][busy].mean()) for r in base},
+                     "points": {r: float(held[r].parts[sid].sum()) for r in base},
+                     "first": ratio[f"first {sid}"] - ratio["old"],
+                     "last": ratio["new"] - ratio[f"last {sid}"]})  # fmt: skip
     return rows
 
 
@@ -339,6 +373,8 @@ def main() -> None:  # long-function: one deterministic pass over the books, row
     print("the spans and their bootstraps", flush=True)
     rows += span_rows({"daily": daily, "monthly": monthly})
     rows += split_rows(book, held)
+    rows += swap_rows(book, held)
+    rows.append(bet_dates(book.runs[FOOTBALL]))
     rows += member_rows(book, pool, daily, monthly)
     rows += scale_rows(daily)
     rows += trial_rows(rec, pool.returns, book)

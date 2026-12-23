@@ -154,6 +154,22 @@ def parent_gap(book: Book, returns: np.ndarray) -> dict[str, float]:
             "largest_gap": float(gaps.max())}  # fmt: skip
 
 
+def bet_dates(run: Any) -> dict[str, Any]:
+    """The dates on which the football member had a bet, by calendar year.
+
+    Args:
+        run: The football member's run.
+
+    Returns:
+        One ``bet dates`` row: the count by year, the last date with a bet and the last date
+        with a match.
+    """
+    dates = [t[:10] for t, x in zip(run.times, run.exposures, strict=True) if x > 0]
+    years = sorted({t[:4] for t in run.times})
+    return {"kind": "bet dates", "years": {y: sum(d[:4] == y for d in dates) for y in years},
+            "last_bet": dates[-1], "last_match": run.times[-1][:10]}  # fmt: skip
+
+
 def trial_rows(rec: Mapping[str, Any], returns: np.ndarray, book: Book) -> list[dict[str, Any]]:
     """The deflated Sharpe ratio at more trials than the one that the record counts.
 

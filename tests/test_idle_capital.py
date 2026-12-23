@@ -130,6 +130,13 @@ def test_a_sharpe_ratio_of_returns_that_never_vary_is_zero():
     assert study.sharpe(np.array([0.0, 0.02]), 1) == pytest.approx(0.5**0.5)
 
 
+def test_the_bet_dates_count_only_dates_with_a_stake():
+    times = [f"{d}T00:00:00+00:00" for d in ("2024-12-30", "2025-01-02", "2025-01-03")]
+    row = study.bet_dates(SimpleNamespace(times=times, exposures=[0.01, 0.02, 0.0]))
+    assert row["years"] == {"2024": 1, "2025": 1}
+    assert (row["last_bet"], row["last_match"]) == ("2025-01-02", "2025-01-03")
+
+
 def test_the_paper_rests_on_the_recorded_run(rows):
     by = {k: [r for r in rows if r["kind"] == k] for k in ("replay", "split", "price", "parts")}
     (replay,) = by["replay"]
