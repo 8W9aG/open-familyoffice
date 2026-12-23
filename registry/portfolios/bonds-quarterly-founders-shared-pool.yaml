@@ -1,0 +1,17 @@
+name: The quarterly bond rules in a capped shared pool
+description: "The earliest member that has held a position from each family of quarterly bond strategies, eleven rules in all: six that time Treasuries or the aggregate bond market (AGG, IEF, TLT) and five that time high-yield bonds (HYG, VWEHX), on policy rates, inflation, real yields, stock returns, unemployment, credit spreads, bank lending standards and the yield curve. Each active rule asks a shared pool for 0.2 of the capital, and an idle rule asks for nothing. Requests above the whole capital are scaled down pro rata, and capital that no rule asks for stays in bills. The claim is that many weak votes together time bonds better than holding the funds all the time. Orders are netted across members before costs."
+status: prelive
+weighting: shared_pool
+cap: 0.2
+strategies:
+  - strategy: agg-easing-cycle
+  - strategy: hyg-baa-spread-value
+  - strategy: hyg-lending-standards
+  - strategy: hyg-uk-rate-easing
+  - strategy: ief-breakeven-trend
+  - strategy: ief-real-yield-value
+  - strategy: ief-stock-bond-hedge
+  - strategy: tlt-cross-asset-momentum
+  - strategy: tlt-unemployment-trend
+  - strategy: vwehx-cpi-easing
+  - strategy: vwehx-curve-inversion-exit
