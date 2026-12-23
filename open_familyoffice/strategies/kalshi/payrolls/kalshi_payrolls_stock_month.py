@@ -1,9 +1,9 @@
 """Buy the side of Kalshi's payrolls markets that a month's move in the S&P 500 favours.
 
 Draw-1223030427. Each Kalshi payrolls market asks whether US nonfarm payrolls rose by more than
-a threshold in one month. At each decision, the rule reads the daily closes of the SPDR S&P 500
-ETF (Yahoo Finance's ``SPY``) as known then (``params["signals"]``, from the spec's
-``datasets``). It reads the log change of the close over ``lookback`` days. After a rise of
+a threshold in one month. The signal is the SPDR S&P 500 ETF (Yahoo Finance's ``SPY``). The
+rule reads its daily closes as known at each decision, in ``params["signals"]``, from the
+spec's ``datasets``. It reads the log change of the close over ``lookback`` days. After a rise of
 ``move`` or more, the side is yes. After a fall of ``move`` or more, the side is no. Otherwise
 the rule buys nothing. It buys the side in each market that closes within ``days_to_close``
 days, when that side's last traded price is from ``low`` to ``high``. Each order spends
