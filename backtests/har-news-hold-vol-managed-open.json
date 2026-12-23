@@ -3,10 +3,10 @@
   "fingerprint": "7340df0d25d237cf8a7146d47026158f8ac241b16d79a98fdf4e1f81590ebaaf",
   "family": "har-vol-managed-open",
   "context": "edb4e1a924a06a41a12db6582fc8df8412773a9af4543d8b8711bada992d0129",
-  "run": "2026-12-16T02:02:09.442605+00:00",
+  "run": "2026-12-15T14:00:00+00:00",
   "start": "2024-01-03T14:30:00+00:00",
-  "end": "2026-12-15T14:30:00+00:00",
-  "periods": 741,
+  "end": "2026-12-14T14:30:00+00:00",
+  "periods": 740,
   "verdict": "rejected",
   "checks": [
     {
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.599 against the level 0.95, over 5 trial(s)"
+      "reason": "DSR 0.613 against the level 0.95, over 5 trial(s)"
     },
     {
       "name": "StepM",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1565, one-sided p 0.8663 over 36 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.025759 (#2948), and its mean excess over the benchmark is -0.000328"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1582, one-sided p 0.8637 over 36 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.025594 (#2948), and its mean excess over the benchmark is -0.000331"
     },
     {
       "name": "maximum drawdown",
@@ -37,12 +37,12 @@
     {
       "name": "position",
       "passed": true,
-      "reason": "its mean gross exposure is 91.47%, at least the least of 1%"
+      "reason": "its mean gross exposure is 91.51%, at least the least of 1%"
     },
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (741 in-market periods, null p=1.000 vs 0.05, in-market return +0.014%, in-market PSR 0.730 vs 0.95)"
+      "reason": "does not qualify for the shared pool (740 in-market periods, null p=1.000 vs 0.05, in-market return +0.015%, in-market PSR 0.742 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -77,7 +77,7 @@
     {
       "name": "trading speed",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#391): its costs take 38% of its Sharpe ratio before costs, over Carver's limit of a third"
+      "reason": "a warning that doesn't change the verdict (#391): its costs take 37% of its Sharpe ratio before costs, over Carver's limit of a third"
     },
     {
       "name": "tail exponent",
@@ -87,487 +87,487 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (daily) (buy and hold +52.3%, reset daily +52.6%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (daily) (buy and hold +53.6%, reset daily +54.0%)"
     },
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000328 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000331 a period"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AAPL, 11595 bars: 408 expected days missing in 403 runs, the longest 4, 0 runs of 5 or more equal closes, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AAPL, 11594 bars: 408 expected days missing in 403 runs, the longest 4, 0 runs of 5 or more equal closes, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ABBV, 3510 bars: 130 expected days missing in 130 runs, the longest 1, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-01-26T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ABBV, 3509 bars: 130 expected days missing in 130 runs, the longest 1, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-01-26T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ABT, 11783 bars: 414 expected days missing in 409 runs, the longest 4, 0 runs of 5 or more equal closes, 4 suspect moves, first 1992-06-08T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ABT, 11782 bars: 414 expected days missing in 409 runs, the longest 4, 0 runs of 5 or more equal closes, 4 suspect moves, first 1992-06-08T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ACN, 6390 bars: 239 expected days missing in 234 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-06-28T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ACN, 6389 bars: 239 expected days missing in 234 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-06-28T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ADBE, 10163 bars: 362 expected days missing in 357 runs, the longest 4, 5 runs of 5 or more equal closes, the longest 6, 6 suspect moves, first 1990-05-25T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ADBE, 10162 bars: 362 expected days missing in 357 runs, the longest 4, 5 runs of 5 or more equal closes, the longest 6, 6 suspect moves, first 1990-05-25T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMAT, 11783 bars: 414 expected days missing in 409 runs, the longest 4, 9 runs of 5 or more equal closes, the longest 6, 1 suspect moves, first 2016-05-20T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMAT, 11782 bars: 414 expected days missing in 409 runs, the longest 4, 9 runs of 5 or more equal closes, the longest 6, 1 suspect moves, first 2016-05-20T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMD, 11783 bars: 414 expected days missing in 409 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMD, 11782 bars: 414 expected days missing in 409 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMGN, 10960 bars: 388 expected days missing in 383 runs, the longest 4, 8 runs of 5 or more equal closes, the longest 7, 4 suspect moves, first 2005-07-20T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMGN, 10959 bars: 388 expected days missing in 383 runs, the longest 4, 8 runs of 5 or more equal closes, the longest 7, 4 suspect moves, first 2005-07-20T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMT, 7245 bars: 268 expected days missing in 263 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2001-11-06T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMT, 7244 bars: 268 expected days missing in 263 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2001-11-06T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMZN, 7443 bars: 276 expected days missing in 271 runs, the longest 4, 0 runs of 5 or more equal closes, 10 suspect moves, first 2005-07-27T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMZN, 7442 bars: 276 expected days missing in 271 runs, the longest 4, 0 runs of 5 or more equal closes, 10 suspect moves, first 2005-07-27T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ANET, 3151 bars: 117 expected days missing in 117 runs, the longest 1, 0 runs of 5 or more equal closes, 7 suspect moves, first 2017-02-17T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ANET, 3150 bars: 117 expected days missing in 117 runs, the longest 1, 0 runs of 5 or more equal closes, 7 suspect moves, first 2017-02-17T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AVGO, 4367 bars: 162 expected days missing in 161 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2018-07-12T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AVGO, 4366 bars: 162 expected days missing in 161 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2018-07-12T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AXP, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AXP, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BA, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 1987-07-28T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BA, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 1987-07-28T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BAC, 13569 bars: 471 expected days missing in 466 runs, the longest 4, 34 runs of 5 or more equal closes, the longest 13, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 12 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BAC, 13568 bars: 471 expected days missing in 466 runs, the longest 4, 34 runs of 5 or more equal closes, the longest 13, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BKNG, 6971 bars: 259 expected days missing in 254 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 6, 8 suspect moves, first 2005-11-03T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BKNG, 6970 bars: 259 expected days missing in 254 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 6, 8 suspect moves, first 2005-11-03T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BLK, 6843 bars: 255 expected days missing in 250 runs, the longest 4, 0 runs of 5 or more equal closes, 2 suspect moves, first 2002-04-12T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BLK, 6842 bars: 255 expected days missing in 250 runs, the longest 4, 0 runs of 5 or more equal closes, 2 suspect moves, first 2002-04-12T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BMY, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 6, 4 suspect moves, first 2002-03-20T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BMY, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 6, 4 suspect moves, first 2002-03-20T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BNY, 13519 bars: 470 expected days missing in 465 runs, the longest 4, 29 runs of 5 or more equal closes, the longest 9, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BNY, 13518 bars: 470 expected days missing in 465 runs, the longest 4, 29 runs of 5 or more equal closes, the longest 9, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BRK-B, 7700 bars: 284 expected days missing in 279 runs, the longest 4, 0 runs of 5 or more equal closes, 0 suspect moves, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BRK-B, 7699 bars: 284 expected days missing in 279 runs, the longest 4, 0 runs of 5 or more equal closes, 0 suspect moves, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): C, 12592 bars: 440 expected days missing in 435 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): C, 12591 bars: 440 expected days missing in 435 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CAT, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 8, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CAT, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 8, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CMCSA, 11783 bars: 414 expected days missing in 409 runs, the longest 4, 27 runs of 5 or more equal closes, the longest 11, 2 suspect moves, first 1997-06-09T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CMCSA, 11782 bars: 414 expected days missing in 409 runs, the longest 4, 27 runs of 5 or more equal closes, the longest 11, 2 suspect moves, first 1997-06-09T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): COF, 8073 bars: 297 expected days missing in 292 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1997-01-20T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): COF, 8072 bars: 297 expected days missing in 292 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1997-01-20T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): COP, 11330 bars: 399 expected days missing in 394 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 6, 3 suspect moves, first 1985-07-05T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): COP, 11329 bars: 399 expected days missing in 394 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 6, 3 suspect moves, first 1985-07-05T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): COST, 10188 bars: 362 expected days missing in 357 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1989-06-20T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): COST, 10187 bars: 362 expected days missing in 357 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1989-06-20T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CRM, 5657 bars: 208 expected days missing in 206 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-08-26T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CRM, 5656 bars: 208 expected days missing in 206 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-08-26T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CSCO, 9274 bars: 334 expected days missing in 329 runs, the longest 4, 0 runs of 5 or more equal closes, 10 suspect moves, first 2006-08-09T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CSCO, 9273 bars: 334 expected days missing in 329 runs, the longest 4, 0 runs of 5 or more equal closes, 10 suspect moves, first 2006-08-09T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CVS, 13569 bars: 471 expected days missing in 466 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CVS, 13568 bars: 471 expected days missing in 466 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CVX, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CVX, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DE, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2005-08-16T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DE, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2005-08-16T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DELL, 2597 bars: 98 expected days missing in 98 runs, the longest 1, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-12-24T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DELL, 2596 bars: 98 expected days missing in 98 runs, the longest 1, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-12-24T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DHR, 12089 bars: 424 expected days missing in 419 runs, the longest 4, 44 runs of 5 or more equal closes, the longest 13, 3 suspect moves, first 1990-04-03T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DHR, 12088 bars: 424 expected days missing in 419 runs, the longest 4, 44 runs of 5 or more equal closes, the longest 13, 3 suspect moves, first 1990-04-03T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DIS, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 1983-11-10T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DIS, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 1983-11-10T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DUK, 11783 bars: 414 expected days missing in 409 runs, the longest 4, 9 runs of 5 or more equal closes, the longest 7, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DUK, 11782 bars: 414 expected days missing in 409 runs, the longest 4, 9 runs of 5 or more equal closes, the longest 7, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EMR, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 6, 4 suspect moves, first 2001-07-11T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EMR, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 6, 4 suspect moves, first 2001-07-11T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): FDX, 12271 bars: 429 expected days missing in 424 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): FDX, 12270 bars: 429 expected days missing in 424 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GD, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 6, 10 suspect moves, first 1976-08-20T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GD, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 6, 10 suspect moves, first 1976-08-20T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GE, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GE, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GEV, 683 bars: 27 expected days missing in 27 runs, the longest 1, 0 runs of 5 or more equal closes, 0 suspect moves, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GEV, 682 bars: 27 expected days missing in 27 runs, the longest 1, 0 runs of 5 or more equal closes, 0 suspect moves, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GILD, 8787 bars: 318 expected days missing in 313 runs, the longest 4, 3 runs of 5 or more equal closes, the longest 6, 2 suspect moves, first 2007-02-01T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GILD, 8786 bars: 318 expected days missing in 313 runs, the longest 4, 3 runs of 5 or more equal closes, the longest 6, 2 suspect moves, first 2007-02-01T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GM, 4042 bars: 152 expected days missing in 151 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2018-05-31T04:00:00+00:00, 12 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GM, 4041 bars: 152 expected days missing in 151 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2018-05-31T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GOOGL, 5617 bars: 207 expected days missing in 205 runs, the longest 2, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-10-21T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GOOGL, 5616 bars: 207 expected days missing in 205 runs, the longest 2, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-10-21T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GS, 6948 bars: 258 expected days missing in 253 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2024-11-06T05:00:00+00:00, 35 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GS, 6947 bars: 258 expected days missing in 253 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2024-11-06T05:00:00+00:00, 34 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HD, 11400 bars: 401 expected days missing in 396 runs, the longest 4, 28 runs of 5 or more equal closes, the longest 22, 4 suspect moves, first 1984-08-17T04:00:00+00:00, 12 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HD, 11399 bars: 401 expected days missing in 396 runs, the longest 4, 28 runs of 5 or more equal closes, the longest 22, 4 suspect moves, first 1984-08-17T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IBM, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 0 runs of 5 or more equal closes, 9 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): IBM, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 0 runs of 5 or more equal closes, 9 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): INTC, 11783 bars: 414 expected days missing in 409 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): INTC, 11782 bars: 414 expected days missing in 409 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): INTU, 8499 bars: 309 expected days missing in 304 runs, the longest 4, 0 runs of 5 or more equal closes, 9 suspect moves, first 1994-10-14T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): INTU, 8498 bars: 309 expected days missing in 304 runs, the longest 4, 0 runs of 5 or more equal closes, 9 suspect moves, first 1994-10-14T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ISRG, 6664 bars: 249 expected days missing in 244 runs, the longest 4, 0 runs of 5 or more equal closes, 12 suspect moves, first 2004-07-27T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ISRG, 6663 bars: 249 expected days missing in 244 runs, the longest 4, 0 runs of 5 or more equal closes, 12 suspect moves, first 2004-07-27T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): JPM, 11783 bars: 414 expected days missing in 409 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 7, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): JPM, 11782 bars: 414 expected days missing in 409 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 7, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): KO, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 57 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): KO, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 56 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LIN, 8685 bars: 315 expected days missing in 310 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 1993-04-26T04:00:00+00:00, 12 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LIN, 8684 bars: 315 expected days missing in 310 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 1993-04-26T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LLY, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 0 runs of 5 or more equal closes, 7 suspect moves, first 1986-03-19T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LLY, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 0 runs of 5 or more equal closes, 7 suspect moves, first 1986-03-19T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LMT, 16347 bars: 599 expected days missing in 593 runs, the longest 4, 6 runs of 5 or more equal closes, the longest 7, 8 suspect moves, first 1986-11-14T05:00:00+00:00, 57 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LMT, 16346 bars: 599 expected days missing in 593 runs, the longest 4, 6 runs of 5 or more equal closes, the longest 7, 8 suspect moves, first 1986-11-14T05:00:00+00:00, 56 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LRCX, 10737 bars: 381 expected days missing in 376 runs, the longest 4, 16 runs of 5 or more equal closes, the longest 9, 0 suspect moves, 35 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LRCX, 10736 bars: 381 expected days missing in 376 runs, the longest 4, 16 runs of 5 or more equal closes, the longest 9, 0 suspect moves, 34 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MA, 5172 bars: 192 expected days missing in 190 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2007-10-31T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MA, 5171 bars: 192 expected days missing in 190 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2007-10-31T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MDLZ, 6415 bars: 240 expected days missing in 235 runs, the longest 4, 0 runs of 5 or more equal closes, 4 suspect moves, first 2003-01-29T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MDLZ, 6414 bars: 240 expected days missing in 235 runs, the longest 4, 0 runs of 5 or more equal closes, 4 suspect moves, first 2003-01-29T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MDT, 13520 bars: 470 expected days missing in 465 runs, the longest 4, 7 runs of 5 or more equal closes, the longest 6, 7 suspect moves, first 1974-06-21T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MDT, 13519 bars: 470 expected days missing in 465 runs, the longest 4, 7 runs of 5 or more equal closes, the longest 6, 7 suspect moves, first 1974-06-21T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): META, 3665 bars: 138 expected days missing in 137 runs, the longest 2, 0 runs of 5 or more equal closes, 8 suspect moves, first 2013-07-25T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): META, 3664 bars: 138 expected days missing in 137 runs, the longest 2, 0 runs of 5 or more equal closes, 8 suspect moves, first 2013-07-25T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MO, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1993-04-02T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MO, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1993-04-02T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MRK, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MRK, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MS, 8512 bars: 309 expected days missing in 304 runs, the longest 4, 0 runs of 5 or more equal closes, 2 suspect moves, first 2007-07-02T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MS, 8511 bars: 309 expected days missing in 304 runs, the longest 4, 0 runs of 5 or more equal closes, 2 suspect moves, first 2007-07-02T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MSFT, 10269 bars: 365 expected days missing in 360 runs, the longest 4, 0 runs of 5 or more equal closes, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MSFT, 10268 bars: 365 expected days missing in 360 runs, the longest 4, 0 runs of 5 or more equal closes, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MU, 10718 bars: 380 expected days missing in 375 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 1 suspect moves, first 2015-06-26T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MU, 10717 bars: 380 expected days missing in 375 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 1 suspect moves, first 2015-06-26T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NEE, 13569 bars: 471 expected days missing in 466 runs, the longest 4, 17 runs of 5 or more equal closes, the longest 8, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NEE, 13568 bars: 471 expected days missing in 466 runs, the longest 4, 17 runs of 5 or more equal closes, the longest 8, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NFLX, 6181 bars: 228 expected days missing in 226 runs, the longest 2, 0 runs of 5 or more equal closes, 14 suspect moves, first 2004-07-16T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NFLX, 6180 bars: 228 expected days missing in 226 runs, the longest 2, 0 runs of 5 or more equal closes, 14 suspect moves, first 2004-07-16T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NOW, 3636 bars: 137 expected days missing in 136 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2016-01-28T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NOW, 3635 bars: 137 expected days missing in 136 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2016-01-28T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NVDA, 7018 bars: 260 expected days missing in 255 runs, the longest 4, 0 runs of 5 or more equal closes, 9 suspect moves, first 2000-03-07T05:00:00+00:00, 57 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NVDA, 7017 bars: 260 expected days missing in 255 runs, the longest 4, 0 runs of 5 or more equal closes, 9 suspect moves, first 2000-03-07T05:00:00+00:00, 56 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ORCL, 10270 bars: 365 expected days missing in 360 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 15 suspect moves, first 1990-03-28T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ORCL, 10269 bars: 365 expected days missing in 360 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 15 suspect moves, first 1990-03-28T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PANW, 3622 bars: 136 expected days missing in 135 runs, the longest 2, 0 runs of 5 or more equal closes, 6 suspect moves, first 2017-03-01T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PANW, 3621 bars: 136 expected days missing in 135 runs, the longest 2, 0 runs of 5 or more equal closes, 6 suspect moves, first 2017-03-01T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PEP, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 14 runs of 5 or more equal closes, the longest 8, 1 suspect moves, first 1997-01-23T05:00:00+00:00, 12 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PEP, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 14 runs of 5 or more equal closes, the longest 8, 1 suspect moves, first 1997-01-23T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PFE, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 31 runs of 5 or more equal closes, the longest 18, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PFE, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 31 runs of 5 or more equal closes, the longest 18, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PLTR, 1560 bars: 60 expected days missing in 60 runs, the longest 1, 0 runs of 5 or more equal closes, 3 suspect moves, first 2024-02-06T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PLTR, 1559 bars: 60 expected days missing in 60 runs, the longest 1, 0 runs of 5 or more equal closes, 3 suspect moves, first 2024-02-06T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PM, 4718 bars: 174 expected days missing in 173 runs, the longest 2, 0 runs of 5 or more equal closes, 4 suspect moves, first 2015-04-16T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PM, 4717 bars: 174 expected days missing in 173 runs, the longest 2, 0 runs of 5 or more equal closes, 4 suspect moves, first 2015-04-16T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): QCOM, 8813 bars: 320 expected days missing in 315 runs, the longest 4, 0 runs of 5 or more equal closes, 8 suspect moves, first 1992-09-30T04:00:00+00:00, 12 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): QCOM, 8812 bars: 320 expected days missing in 315 runs, the longest 4, 0 runs of 5 or more equal closes, 8 suspect moves, first 1992-09-30T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): RTX, 16285 bars: 597 expected days missing in 591 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): RTX, 16284 bars: 597 expected days missing in 591 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SBUX, 8678 bars: 315 expected days missing in 310 runs, the longest 4, 0 runs of 5 or more equal closes, 7 suspect moves, first 2017-07-28T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SBUX, 8677 bars: 315 expected days missing in 310 runs, the longest 4, 0 runs of 5 or more equal closes, 7 suspect moves, first 2017-07-28T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SCHW, 9883 bars: 353 expected days missing in 348 runs, the longest 4, 7 runs of 5 or more equal closes, the longest 6, 0 suspect moves, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SCHW, 9882 bars: 353 expected days missing in 348 runs, the longest 4, 7 runs of 5 or more equal closes, the longest 6, 0 suspect moves, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SNDK, 461 bars: 18 expected days missing in 18 runs, the longest 1, 0 runs of 5 or more equal closes, 0 suspect moves, 31 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SNDK, 460 bars: 18 expected days missing in 18 runs, the longest 1, 0 runs of 5 or more equal closes, 0 suspect moves, 30 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SO, 11330 bars: 399 expected days missing in 394 runs, the longest 4, 16 runs of 5 or more equal closes, the longest 6, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SO, 11329 bars: 399 expected days missing in 394 runs, the longest 4, 16 runs of 5 or more equal closes, the longest 6, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TMO, 11783 bars: 414 expected days missing in 409 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 1 suspect moves, first 2005-02-03T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TMO, 11782 bars: 414 expected days missing in 409 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 1 suspect moves, first 2005-02-03T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TMUS, 4947 bars: 182 expected days missing in 181 runs, the longest 2, 0 runs of 5 or more equal closes, 5 suspect moves, first 2009-08-06T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TMUS, 4946 bars: 182 expected days missing in 181 runs, the longest 2, 0 runs of 5 or more equal closes, 5 suspect moves, first 2009-08-06T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TSLA, 4142 bars: 154 expected days missing in 153 runs, the longest 2, 0 runs of 5 or more equal closes, 0 suspect moves, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TSLA, 4141 bars: 154 expected days missing in 153 runs, the longest 2, 0 runs of 5 or more equal closes, 0 suspect moves, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TXN, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1983-06-13T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TXN, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1983-06-13T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): UBER, 1911 bars: 72 expected days missing in 72 runs, the longest 1, 0 runs of 5 or more equal closes, 1 suspect moves, first 2024-02-14T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): UBER, 1910 bars: 72 expected days missing in 72 runs, the longest 1, 0 runs of 5 or more equal closes, 1 suspect moves, first 2024-02-14T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): UNH, 10622 bars: 378 expected days missing in 373 runs, the longest 4, 14 runs of 5 or more equal closes, the longest 17, 8 suspect moves, first 1987-05-04T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): UNH, 10621 bars: 378 expected days missing in 373 runs, the longest 4, 14 runs of 5 or more equal closes, the longest 17, 8 suspect moves, first 1987-05-04T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): UNP, 11835 bars: 415 expected days missing in 410 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 12 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): UNP, 11834 bars: 415 expected days missing in 410 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): UPS, 6815 bars: 255 expected days missing in 250 runs, the longest 4, 0 runs of 5 or more equal closes, 8 suspect moves, first 2005-01-12T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): UPS, 6814 bars: 255 expected days missing in 250 runs, the longest 4, 0 runs of 5 or more equal closes, 8 suspect moves, first 2005-01-12T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USB, 13519 bars: 470 expected days missing in 465 runs, the longest 4, 197 runs of 5 or more equal closes, the longest 34, 10 suspect moves, first 1973-09-06T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USB, 13518 bars: 470 expected days missing in 465 runs, the longest 4, 197 runs of 5 or more equal closes, the longest 34, 10 suspect moves, first 1973-09-06T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): V, 4716 bars: 174 expected days missing in 173 runs, the longest 2, 0 runs of 5 or more equal closes, 3 suspect moves, first 2010-12-16T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): V, 4715 bars: 174 expected days missing in 173 runs, the longest 2, 0 runs of 5 or more equal closes, 3 suspect moves, first 2010-12-16T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): VZ, 10851 bars: 386 expected days missing in 381 runs, the longest 4, 0 runs of 5 or more equal closes, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): VZ, 10850 bars: 386 expected days missing in 381 runs, the longest 4, 0 runs of 5 or more equal closes, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WFC, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 32 runs of 5 or more equal closes, the longest 9, 2 suspect moves, first 2008-07-16T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WFC, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 32 runs of 5 or more equal closes, the longest 9, 2 suspect moves, first 2008-07-16T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WMT, 13689 bars: 479 expected days missing in 474 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 6, 9 suspect moves, first 1973-03-22T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WMT, 13688 bars: 479 expected days missing in 474 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 6, 9 suspect moves, first 1973-03-22T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): XOM, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1962-05-28T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): XOM, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1962-05-28T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AEP, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 22 runs of 5 or more equal closes, the longest 9, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AEP, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 22 runs of 5 or more equal closes, the longest 9, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
@@ -577,182 +577,182 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AIG, 13603 bars: 473 expected days missing in 468 runs, the longest 4, 12 runs of 5 or more equal closes, the longest 7, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AIG, 13602 bars: 473 expected days missing in 468 runs, the longest 4, 12 runs of 5 or more equal closes, the longest 7, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ALL, 8442 bars: 307 expected days missing in 302 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 2001-07-19T04:00:00+00:00, 15 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ALL, 8441 bars: 307 expected days missing in 302 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 2001-07-19T04:00:00+00:00, 14 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): APA, 11995 bars: 421 expected days missing in 416 runs, the longest 4, 14 runs of 5 or more equal closes, the longest 7, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): APA, 11994 bars: 421 expected days missing in 416 runs, the longest 4, 14 runs of 5 or more equal closes, the longest 7, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BAX, 11375 bars: 401 expected days missing in 396 runs, the longest 4, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BAX, 11374 bars: 401 expected days missing in 396 runs, the longest 4, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BIIB, 8875 bars: 321 expected days missing in 316 runs, the longest 4, 6 runs of 5 or more equal closes, the longest 8, 15 suspect moves, first 2004-02-18T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BIIB, 8874 bars: 321 expected days missing in 316 runs, the longest 4, 6 runs of 5 or more equal closes, the longest 8, 15 suspect moves, first 2004-02-18T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CHTR, 4263 bars: 158 expected days missing in 157 runs, the longest 2, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 2024-02-02T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CHTR, 4262 bars: 158 expected days missing in 157 runs, the longest 2, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 2024-02-02T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CI, 11268 bars: 397 expected days missing in 392 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 14 suspect moves, first 1987-10-19T04:00:00+00:00, 12 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CI, 11267 bars: 397 expected days missing in 392 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 14 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CL.N, 13520 bars: 470 expected days missing in 465 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1985-10-15T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CL.N, 13519 bars: 470 expected days missing in 465 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1985-10-15T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CTSH, 7167 bars: 266 expected days missing in 261 runs, the longest 4, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-02-10T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CTSH, 7166 bars: 266 expected days missing in 261 runs, the longest 4, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-02-10T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DVN, 10431 bars: 371 expected days missing in 366 runs, the longest 4, 32 runs of 5 or more equal closes, the longest 14, 4 suspect moves, first 1987-10-21T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DVN, 10430 bars: 371 expected days missing in 366 runs, the longest 4, 32 runs of 5 or more equal closes, the longest 14, 4 suspect moves, first 1987-10-21T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EBAY, 7100 bars: 264 expected days missing in 259 runs, the longest 4, 0 runs of 5 or more equal closes, 8 suspect moves, first 2005-01-20T05:00:00+00:00, 12 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EBAY, 7099 bars: 264 expected days missing in 259 runs, the longest 4, 0 runs of 5 or more equal closes, 8 suspect moves, first 2005-01-20T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETR, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 37 runs of 5 or more equal closes, the longest 8, 5 suspect moves, first 1984-06-15T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETR, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 37 runs of 5 or more equal closes, the longest 8, 5 suspect moves, first 1984-06-15T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EXC, 13520 bars: 470 expected days missing in 465 runs, the longest 4, 33 runs of 5 or more equal closes, the longest 8, 3 suspect moves, first 1974-04-23T04:00:00+00:00, 12 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EXC, 13519 bars: 470 expected days missing in 465 runs, the longest 4, 33 runs of 5 or more equal closes, the longest 8, 3 suspect moves, first 1974-04-23T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): F, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): F, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): FCX, 7912 bars: 290 expected days missing in 285 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 1997-12-10T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): FCX, 7911 bars: 290 expected days missing in 285 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 1997-12-10T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HAL, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 0 runs of 5 or more equal closes, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 13 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HAL, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 0 runs of 5 or more equal closes, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HIG, 7800 bars: 288 expected days missing in 283 runs, the longest 4, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-12-05T05:00:00+00:00, 14 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HIG, 7799 bars: 288 expected days missing in 283 runs, the longest 4, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-12-05T05:00:00+00:00, 13 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HON, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1986-05-28T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HON, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1986-05-28T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HPQ, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 11 suspect moves, first 1978-11-01T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HPQ, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 11 suspect moves, first 1978-11-01T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IP, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 0 runs of 5 or more equal closes, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): IP, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 0 runs of 5 or more equal closes, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): KHC, 2880 bars: 107 expected days missing in 107 runs, the longest 1, 0 runs of 5 or more equal closes, 2 suspect moves, first 2017-02-17T05:00:00+00:00, 12 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): KHC, 2879 bars: 107 expected days missing in 107 runs, the longest 1, 0 runs of 5 or more equal closes, 2 suspect moves, first 2017-02-17T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): KMI, 3984 bars: 149 expected days missing in 148 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2014-08-11T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): KMI, 3983 bars: 149 expected days missing in 148 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2014-08-11T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MET, 6714 bars: 251 expected days missing in 246 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 2005-05-04T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MET, 6713 bars: 251 expected days missing in 246 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 2005-05-04T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NKE, 11603 bars: 408 expected days missing in 403 runs, the longest 4, 7 runs of 5 or more equal closes, the longest 8, 8 suspect moves, first 2007-06-27T04:00:00+00:00, 14 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NKE, 11602 bars: 408 expected days missing in 403 runs, the longest 4, 7 runs of 5 or more equal closes, the longest 8, 8 suspect moves, first 2007-06-27T04:00:00+00:00, 13 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NOV, 7580 bars: 281 expected days missing in 276 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-07-27T04:00:00+00:00, 12 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NOV, 7579 bars: 281 expected days missing in 276 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-07-27T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NSC, 11225 bars: 395 expected days missing in 390 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2012-09-20T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NSC, 11224 bars: 395 expected days missing in 390 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2012-09-20T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): OXY, 11330 bars: 399 expected days missing in 394 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 7, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): OXY, 11329 bars: 399 expected days missing in 394 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 7, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PYPL, 2880 bars: 107 expected days missing in 107 runs, the longest 1, 0 runs of 5 or more equal closes, 4 suspect moves, first 2016-10-21T04:00:00+00:00, 12 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PYPL, 2879 bars: 107 expected days missing in 107 runs, the longest 1, 0 runs of 5 or more equal closes, 4 suspect moves, first 2016-10-21T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): RF, 11783 bars: 414 expected days missing in 409 runs, the longest 4, 66 runs of 5 or more equal closes, the longest 18, 6 suspect moves, first 1981-10-29T05:00:00+00:00, 14 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): RF, 11782 bars: 414 expected days missing in 409 runs, the longest 4, 66 runs of 5 or more equal closes, the longest 18, 6 suspect moves, first 1981-10-29T05:00:00+00:00, 13 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SLB, 11330 bars: 399 expected days missing in 394 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 13 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SLB, 11329 bars: 399 expected days missing in 394 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPG, 8307 bars: 304 expected days missing in 299 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2000-06-30T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPG, 8306 bars: 304 expected days missing in 299 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2000-06-30T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TGT, 13569 bars: 471 expected days missing in 466 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 10 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TGT, 13568 bars: 471 expected days missing in 466 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 10 suspect moves, first 1987-10-19T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TJX, 9943 bars: 355 expected days missing in 350 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 1989-06-14T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TJX, 9942 bars: 355 expected days missing in 350 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 1989-06-14T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WMB, 11330 bars: 399 expected days missing in 394 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1986-11-06T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WMB, 11329 bars: 399 expected days missing in 394 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1986-11-06T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WY, 13519 bars: 470 expected days missing in 465 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 12 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WY, 13518 bars: 470 expected days missing in 465 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): XRX, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 0 runs of 5 or more equal closes, 7 suspect moves, first 1984-01-31T05:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): XRX, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 0 runs of 5 or more equal closes, 7 suspect moves, first 1984-01-31T05:00:00+00:00, 10 times revised"
     },
     {
       "name": "bad tick",
@@ -36531,45 +36531,45 @@
     }
   ],
   "strategy, net": {
-    "total": 0.240935623309,
-    "a year": 0.0759542175967,
-    "volatility": 0.0999931495794,
-    "sharpe": 0.357722408686,
-    "sortino": 0.491477759697,
+    "total": 0.248275680357,
+    "a year": 0.0781837041312,
+    "volatility": 0.0999743418313,
+    "sharpe": 0.379194953407,
+    "sortino": 0.521246996803,
     "max drawdown": -0.114822401434
   },
   "buy and hold": {
-    "total": 0.525788899167,
-    "a year": 0.154063389458,
-    "volatility": 0.160308054396,
-    "sharpe": 0.845346548805,
-    "sortino": 1.20463138363,
+    "total": 0.539716008542,
+    "a year": 0.157782641046,
+    "volatility": 0.160283476601,
+    "sharpe": 0.869113108104,
+    "sortino": 1.2391377836,
     "max drawdown": -0.198017759521
   },
   "metrics": {
-    "costs": 0.165948909116,
-    "turnover": 0.0644042549579,
-    "mean gross exposure": 0.914739572128,
+    "costs": 0.165776754444,
+    "turnover": 0.064436793599,
+    "mean gross exposure": 0.915134271729,
     "time in market": 1.0,
-    "capital efficiency": 0.038035084425,
-    "dsr": 0.598869532332,
-    "sharpe": 0.0493161139319,
-    "sharpe, excess": 0.0219343709125,
-    "autocorrelation": -0.0278067721649,
-    "ljung-box p": 0.650401769359,
-    "beta, benchmark": 0.455556220049,
+    "capital efficiency": 0.0402789233722,
+    "dsr": 0.612529659882,
+    "sharpe": 0.0506404536798,
+    "sharpe, excess": 0.0232473697206,
+    "autocorrelation": -0.0281738638829,
+    "ljung-box p": 0.641213621695,
+    "beta, benchmark": 0.455331169278,
     "beta, market": 0.116337209682,
     "beta, market down": 0.179562679347,
     "beta, market up": 0.0555322294295,
-    "excess over competitor": -0.000327528589101,
-    "excess over exposure-matched buy and hold": -0.00034067284695,
+    "excess over competitor": -0.000331409073257,
+    "excess over exposure-matched buy and hold": -0.000344539398927,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
-    "in-market periods": 741.0,
-    "in-market return": 0.000138448776642,
-    "in-market excess over benchmark": -0.000310171156385,
-    "in-market sharpe": 0.0219343709125,
-    "in-market psr": 0.730366812769
+    "in-market periods": 740.0,
+    "in-market return": 0.000146741515696,
+    "in-market excess over benchmark": -0.000314867499817,
+    "in-market sharpe": 0.0232473697206,
+    "in-market psr": 0.742306341764
   },
   "factors": {
     "FF5 + momentum": {
@@ -36605,7 +36605,7 @@
       },
       "r2": 0.0721634,
       "periods": 710,
-      "left out": 31
+      "left out": 30
     },
     "Carhart": {
       "alpha": [
@@ -36632,46 +36632,46 @@
       },
       "r2": 0.0584555,
       "periods": 710,
-      "left out": 31
+      "left out": 30
     }
   },
   "in_market": {
-    "periods": 741,
+    "periods": 740,
     "return": [
-      0.000138449,
-      0.000225734
+      0.000146742,
+      0.000225206
     ],
     "benchmark_return": [
-      0.00044862,
-      0.00031996
+      0.000461609,
+      0.000319368
     ],
     "excess": [
-      -0.000310171,
-      0.00022594
+      -0.000314867,
+      0.000226192
     ],
     "sharpe": [
-      0.0219344,
-      0.0367403
+      0.0232474,
+      0.0367657
     ],
     "benchmark_sharpe": [
-      0.0443351,
-      0.036754
+      0.0456158,
+      0.0367798
     ],
     "sharpe_diff": [
-      -0.0224008,
-      0.0269973
+      -0.0223685,
+      0.0270335
     ],
-    "psr": 0.730367,
+    "psr": 0.742306,
     "null_percentile": 0.0,
     "null_p_value": 1.0,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (741 in-market periods, null p=1.000 vs 0.05, in-market return +0.014%, in-market PSR 0.730 vs 0.95)"
+      "reason": "does not qualify for the shared pool (740 in-market periods, null p=1.000 vs 0.05, in-market return +0.015%, in-market PSR 0.742 vs 0.95)"
     }
   },
-  "bills": [0.0001458, 0.0001444, 0.000145, 0.0004367, 0.0001456, 0.0001456, 0.0001458, 0.0001456, 0.0005811, 0.0001453, 0.000145, 0.000145, 0.0004367, 0.000145, 0.000145, 0.000145, 0.0001447, 0.0004342, 0.0001447, 0.0001447, 0.000145, 0.0001447, 0.000435, 0.000145, 0.0001453, 0.000145, 0.0001453, 0.0004358, 0.0001453, 0.0001456, 0.0001453, 0.0001458, 0.0005811, 0.0001453, 0.0001456, 0.0001456, 0.0004367, 0.0001458, 0.0001461, 0.0001461, 0.0001458, 0.0004367, 0.0001458, 0.0001453, 0.0001456, 0.0001453, 0.0004306, 0.0001456, 0.0001456, 0.0001456, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.0001458, 0.0001456, 0.0004367, 0.0001458, 0.0001456, 0.0001453, 0.00058, 0.0001453, 0.0001453, 0.0001453, 0.000145, 0.000435, 0.0001447, 0.0001453, 0.0001453, 0.0001453, 0.0004375, 0.0001458, 0.0001458, 0.0001458, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.000145, 0.0001458, 0.0004383, 0.0001461, 0.0001458, 0.0001458, 0.0001458, 0.0004383, 0.0001458, 0.0001458, 0.0001458, 0.0001458, 0.0004375, 0.0001458, 0.0001461, 0.0001458, 0.0001456, 0.0004375, 0.0001458, 0.0001458, 0.0001458, 0.0001458, 0.0005833, 0.0001461, 0.0001461, 0.0001461, 0.0004383, 0.0001461, 0.0001458, 0.0001461, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.0001461, 0.0001458, 0.0004375, 0.0001458, 0.0002917, 0.0001458, 0.0004367, 0.0001456, 0.0001453, 0.0001456, 0.0001453, 0.0004367, 0.0001453, 0.000145, 0.0002911, 0.0004367, 0.0001456, 0.0001453, 0.0001453, 0.0001453, 0.0004358, 0.0001447, 0.0001447, 0.0001444, 0.0001444, 0.0004333, 0.0001447, 0.0001444, 0.0001442, 0.0001439, 0.0004317, 0.0001436, 0.0001433, 0.0001431, 0.0001428, 0.0004292, 0.0001422, 0.0001403, 0.0001414, 0.0001414, 0.0004242, 0.0001414, 0.0001414, 0.0001408, 0.0001406, 0.0004225, 0.0001414, 0.0001411, 0.0001406, 0.00014, 0.0004183, 0.00014, 0.0001392, 0.0001383, 0.0001383, 0.0005511, 0.0001383, 0.0001383, 0.0001381, 0.0004133, 0.0001372, 0.0001369, 0.0001358, 0.0001347, 0.0004075, 0.0001347, 0.0001328, 0.0001319, 0.0001319, 0.0003875, 0.0001281, 0.0001267, 0.0001258, 0.000125, 0.0003758, 0.000125, 0.000125, 0.0001256, 0.000125, 0.0003733, 0.0001244, 0.0001258, 0.0001264, 0.0001258, 0.0003783, 0.0001261, 0.0001261, 0.0001258, 0.0001256, 0.0003758, 0.0001261, 0.0001258, 0.0001253, 0.0001253, 0.0003767, 0.000125, 0.0001256, 0.0001247, 0.0001247, 0.0003777, 0.0001233, 0.0001225, 0.0001233, 0.0001231, 0.00037, 0.0001231, 0.0001231, 0.0001231, 0.0001231, 0.0003667, 0.0001225, 0.0001225, 0.0001228, 0.0001225, 0.0003683, 0.0001231, 0.0001231, 0.0002456, 0.0003667, 0.0001222, 0.0001219, 0.0001217, 0.0001211, 0.0003625, 0.0001206, 0.0001197, 0.0001194, 0.0001192, 0.000355, 0.0001175, 0.0001175, 0.0001181, 0.0001183, 0.0003542, 0.0001175, 0.000235, 0.0001175, 0.0003567, 0.0001178, 0.0002328, 0.0001175, 0.0003525, 0.0001172, 0.0001167, 0.0002339, 0.0003508, 0.0001169, 0.0001172, 0.0001175, 0.0001172, 0.0004678, 0.0001169, 0.0001167, 0.0001172, 0.0003517, 0.0001172, 0.0001169, 0.0001167, 0.0001167, 0.00035, 0.0001164, 0.0001167, 0.0001172, 0.0001172, 0.0003517, 0.0001172, 0.0001178, 0.0001175, 0.0001175, 0.00047, 0.0001172, 0.0001172, 0.0001175, 0.0003517, 0.0001169, 0.0001169, 0.0001164, 0.0001164, 0.00035, 0.0001167, 0.0001167, 0.0001169, 0.0001167, 0.000346, 0.0001167, 0.0001167, 0.0001164, 0.0001167, 0.0003508, 0.0001167, 0.0001167, 0.0001167, 0.0001167, 0.00035, 0.0001164, 0.0001164, 0.0001164, 0.0001164, 0.00035, 0.0001167, 0.0001167, 0.0001169, 0.0001167, 0.0003508, 0.0001167, 0.0001158, 0.0001158, 0.0001164, 0.0003533, 0.0001172, 0.0001175, 0.0001172, 0.0004689, 0.0001175, 0.0001175, 0.0001172, 0.0001172, 0.0003517, 0.0001169, 0.0001169, 0.0001167, 0.0001167, 0.00035, 0.0001167, 0.0001172, 0.0001172, 0.0001172, 0.0003517, 0.0001175, 0.0001172, 0.0001197, 0.0001192, 0.0003575, 0.0001186, 0.0001181, 0.0001189, 0.0001183, 0.0004711, 0.0001181, 0.0001178, 0.0001178, 0.0003533, 0.0001181, 0.0001181, 0.0001181, 0.0001178, 0.0003542, 0.0001181, 0.0001181, 0.0001181, 0.0001183, 0.000355, 0.0001186, 0.0001183, 0.0002356, 0.0003525, 0.0001175, 0.0001169, 0.0001164, 0.0001164, 0.0003492, 0.0001169, 0.0001167, 0.0001178, 0.0004711, 0.0001178, 0.0001183, 0.0001183, 0.0001183, 0.000355, 0.0001181, 0.0001181, 0.0001183, 0.0001181, 0.0003533, 0.0001178, 0.0001178, 0.0001178, 0.0001178, 0.0003542, 0.0001181, 0.0001181, 0.0001178, 0.0001178, 0.0003542, 0.0001178, 0.0001164, 0.0001156, 0.0001156, 0.000345, 0.000115, 0.000115, 0.0001153, 0.000115, 0.0003425, 0.0001144, 0.0001144, 0.000115, 0.0001144, 0.0003433, 0.000115, 0.0001139, 0.0001139, 0.0001139, 0.0004533, 0.0001133, 0.0001125, 0.0001125, 0.0003358, 0.0001114, 0.0001089, 0.0001097, 0.0001097, 0.0003283, 0.0001094, 0.0001094, 0.0001086, 0.0001083, 0.0003233, 0.0001081, 0.0001081, 0.0001072, 0.0001072, 0.0003225, 0.0001081, 0.0001075, 0.0001072, 0.0001072, 0.0003208, 0.0001072, 0.0001075, 0.0001072, 0.0001069, 0.0003208, 0.0001075, 0.0001075, 0.0001072, 0.0001069, 0.0003225, 0.0001072, 0.0001067, 0.0001058, 0.0001056, 0.0003167, 0.0001056, 0.0001047, 0.0001036, 0.0001036, 0.0003185, 0.0001044, 0.0001036, 0.0001061, 0.0001056, 0.0003167, 0.0001047, 0.0001047, 0.0001047, 0.0001053, 0.0003158, 0.0001056, 0.0001056, 0.0001056, 0.000105, 0.0003158, 0.000105, 0.0001042, 0.0002083, 0.0003117, 0.0001044, 0.0001036, 0.0001031, 0.0001022, 0.0003033, 0.0001008, 0.0001006, 0.0001011, 0.0001011, 0.0003, 9.94e-05, 9.83e-05, 9.89e-05, 9.89e-05, 0.0002958, 9.81e-05, 9.83e-05, 0.0001978, 0.0002967, 9.89e-05, 9.89e-05, 0.0001983, 0.0002958, 9.92e-05, 9.83e-05, 9.83e-05, 9.81e-05, 0.0002933, 9.78e-05, 9.78e-05, 9.89e-05, 9.92e-05, 0.0003967, 9.92e-05, 9.92e-05, 9.97e-05, 0.0002992, 0.0001, 9.97e-05, 9.97e-05, 9.94e-05, 0.0002992, 9.97e-05, 9.94e-05, 0.0001, 0.0001, 0.0003, 9.97e-05, 0.0001, 0.0001, 0.0001, 0.0004011, 0.0001003, 0.0001, 0.0001003, 0.0003008, 0.0001003, 0.0001, 0.0001, 0.0001, 0.0003, 0.0001, 9.97e-05, 0.0001003, 0.0001, 0.0002958, 9.97e-05, 9.94e-05, 0.0001003, 0.0001, 0.0003008, 0.0001003, 0.0001003, 0.0001003, 0.0001003, 0.0003017, 0.0001006, 0.0001008, 0.0001008, 0.0001008, 0.0003025, 0.0001008, 0.0001006, 0.0001006, 0.0004011, 0.0001003, 0.0001006, 0.0001011, 0.0001006, 0.0003008, 0.0001, 0.0001, 0.0001006, 0.0001006, 0.0003017, 0.0001006, 0.0001003, 0.0001006, 0.0001, 0.0003, 0.0001, 0.0001, 0.0001, 0.0001, 0.0003, 9.97e-05, 9.97e-05, 0.0001003, 0.0001003, 0.0003008, 0.0001003, 0.0001, 0.0001003, 0.0001003, 0.0003008, 0.0001, 0.0001, 0.0001, 9.97e-05, 0.0003967, 9.97e-05, 9.97e-05, 0.0001, 0.0002992, 0.0001, 0.0001, 0.0001008, 0.0001008, 0.0003025, 0.0001008, 0.0001008, 0.0001014, 0.0001011, 0.0003033, 0.0001008, 0.0001008, 0.0001011, 0.0004044, 0.0001022, 0.0001019, 0.0001028, 0.0001028, 0.0003083, 0.0001025, 0.0001019, 0.0001039, 0.0004156, 0.0001031, 0.0001022, 0.0001039, 0.0001036, 0.0003108, 0.0001025, 0.0001031, 0.0001044, 0.0001031, 0.0003083, 0.0001028, 0.0001031, 0.0001036, 0.0001039, 0.0003125, 0.0001058, 0.0001058, 0.0001061, 0.0001047, 0.0003083, 0.0001025, 0.0001025, 0.0001042, 0.0001039, 0.0003117, 0.0001039, 0.0001033, 0.0001039, 0.0001039, 0.00031, 0.0001031, 0.0001031, 0.0001033, 0.0001031, 0.0003092, 0.0001031, 0.0001033, 0.0001033, 0.0001031, 0.0003083, 0.0001025, 0.0001039, 0.000105, 0.000105, 0.00042, 0.0001042, 0.0001047, 0.0001056, 0.0003175, 0.0001072, 0.0001089, 0.0001103, 0.0001103, 0.0003325, 0.0001103, 0.0001108, 0.0001117, 0.0001114, 0.0003367, 0.0001133, 0.0001133, 0.0001139, 0.0001131, 0.0003358, 0.0001111, 0.0001114, 0.0001125, 0.0001122, 0.0003375, 0.0001125, 0.0001125, 0.0001128, 0.0001136, 0.0003417, 0.0001139, 0.0001133, 0.0001139, 0.0001133, 0.0003392, 0.0001122, 0.0001122, 0.0001125, 0.0001125, 0.0003388, 0.0001111, 0.0001108, 0.0001119, 0.0001119, 0.0003358, 0.0001111, 0.0001114, 0.0001128, 0.0001128, 0.0003433, 0.000115, 0.0001147, 0.0001156, 0.0001153, 0.0003467, 0.0001156, 0.0001147, 0.0002322, 0.0003483, 0.0001156, 0.0001158, 0.0001169, 0.0001172, 0.0003517, 0.0001172, 0.0001175, 0.0001183, 0.0001183, 0.000355, 0.0001181],
-  "trades": [[0, 740]],
-  "exposures": [1.4124109, 1.3355917, 1.3349082, 1.3143954, 1.2952175, 1.2241837, 1.2503397, 1.2718139, 1.2649614, 1.2714156, 1.2424515, 1.2401866, 1.2392283, 1.2338244, 1.2320939, 1.2182244, 1.2029237, 1.2068367, 1.224702, 1.2256058, 1.2179578, 1.1543586, 1.1124146, 1.0877025, 1.0824179, 1.0695304, 1.0690761, 1.1110678, 1.1647117, 1.1445674, 1.1215348, 1.1539942, 1.1164652, 1.1334309, 1.1142837, 1.141566, 1.133376, 1.1779941, 1.1732279, 1.2210223, 1.2184878, 1.2207926, 1.2127326, 1.1678626, 1.1396618, 1.1478145, 1.1366464, 1.1320387, 1.1373825, 1.1560844, 1.1464127, 1.1472047, 1.1513011, 1.1754601, 1.1835625, 1.1316964, 1.1250738, 1.1769365, 1.1768356, 1.2057969, 1.1917333, 1.2342096, 1.19872, 1.2023564, 1.1987045, 1.1209313, 1.147865, 1.1852924, 1.1690283, 1.1775539, 1.1866973, 1.1686642, 1.0592888, 1.0899943, 1.1039413, 1.1064432, 1.1167782, 1.0928005, 1.111663, 1.1166335, 1.0789877, 1.1007684, 1.1230915, 1.1163226, 1.0340532, 1.0311139, 1.0707466, 1.091403, 1.1291595, 1.1361105, 1.1607472, 1.1936156, 1.2167621, 1.1969252, 1.1858904, 1.1933828, 1.2449765, 1.2188671, 1.2454179, 1.2463195, 1.1919725, 1.2257195, 1.2086256, 1.2272421, 1.2099232, 1.1499503, 1.1241386, 1.1500685, 1.1481727, 1.1656834, 1.1909186, 1.1955041, 1.1817607, 1.138594, 1.1547571, 1.1915521, 1.1571125, 1.1561045, 1.1352847, 1.1531061, 1.1209507, 1.1131742, 1.1344005, 1.1350343, 1.1159107, 1.0864337, 1.1186292, 1.159749, 1.1836936, 1.1881535, 1.1725162, 1.1851823, 1.1200249, 1.1365638, 1.1010802, 1.0594803, 1.0305824, 0.9856937, 1.0034702, 1.0203383, 1.0305045, 0.99145, 0.9293264, 0.9903788, 0.999268, 0.971916, 0.9503093, 0.8657406, 0.7975208, 0.6886932, 0.6602209, 0.6488101, 0.6720119, 0.7927019, 0.8228204, 0.8855471, 0.9139932, 0.9331652, 1.0063894, 1.0497549, 1.0661067, 1.0938925, 1.080185, 1.0980658, 1.1079363, 1.1117712, 1.095661, 1.1043918, 1.1287298, 1.0672316, 1.070354, 1.065711, 1.0219714, 1.0312402, 1.0014854, 0.9383614, 0.9811386, 1.0596485, 1.0863319, 1.1134491, 1.0884403, 1.0676741, 1.1069976, 1.1025531, 1.0947839, 1.0980335, 1.0963334, 1.1377441, 1.1131505, 1.0509562, 1.09434, 1.1282337, 1.1381982, 1.1197347, 1.1673688, 1.1502662, 1.1819569, 1.1794645, 1.194767, 1.1299611, 1.1829741, 1.1721562, 1.2228598, 1.2104436, 1.2152131, 1.202139, 1.207273, 1.2095133, 1.2175523, 1.2167253, 1.2125281, 1.166742, 1.18679, 1.1728818, 1.161404, 1.0168119, 1.0338738, 1.0832389, 1.0414456, 1.0307613, 1.0552817, 1.0446756, 1.0331174, 1.064224, 1.0607874, 1.0531736, 1.0084914, 1.0502851, 1.0302007, 1.0330693, 1.0575506, 1.1420519, 1.1166366, 1.1200445, 1.112848, 1.1104519, 1.1098008, 1.0342112, 1.0341423, 1.033223, 1.0600677, 1.094323, 1.0788648, 1.0811704, 0.9193727, 0.9605918, 0.9058796, 0.9749149, 1.0448084, 1.1583517, 1.1784695, 1.1810248, 1.2082334, 1.1661169, 1.190002, 1.1242344, 1.0503609, 1.0490045, 1.0134343, 0.9480801, 0.9799482, 0.9693531, 0.9626468, 1.0207738, 0.9850001, 1.0134522, 1.0237865, 1.0936733, 0.9871061, 0.9695683, 0.9767491, 0.9496993, 0.9557413, 0.876446, 0.8858782, 0.8925776, 0.8925157, 0.9343603, 0.9487499, 0.9639264, 0.9473479, 0.9687674, 0.9968497, 0.9717611, 1.0158522, 0.9697251, 0.8653545, 0.8730459, 0.830644, 0.8373333, 0.8160458, 0.83232, 0.7387295, 0.6631303, 0.6824341, 0.6881067, 0.6162586, 0.5795446, 0.5639505, 0.5859081, 0.5825811, 0.6300043, 0.6574134, 0.713118, 0.7276665, 0.7649043, 0.750293, 0.7857819, 0.7935898, 0.8061733, 0.8162653, 0.7834046, 0.6805051, 0.7146879, 0.6988655, 0.6073082, 0.4218227, 0.3536103, 0.3090005, 0.220453, 0.2330235, 0.2730566, 0.3246294, 0.4110463, 0.4215106, 0.4776439, 0.4796854, 0.4899759, 0.4596981, 0.4576577, 0.4798115, 0.4964583, 0.5013614, 0.4839766, 0.5308153, 0.5447382, 0.5718208, 0.6036253, 0.6653724, 0.6766874, 0.8331826, 0.7477435, 0.7851642, 0.8599125, 0.8194833, 0.8872486, 0.9340443, 1.0147023, 0.958028, 1.0201984, 1.0457428, 1.0438702, 1.0654942, 1.0573147, 1.0584459, 1.0523195, 1.0361256, 1.0916102, 1.0766425, 1.1324328, 1.1100884, 1.0889074, 1.0655398, 1.1288916, 1.0798366, 1.0957009, 1.1109298, 1.0758946, 1.0772062, 0.9994609, 1.0266748, 1.0630042, 1.0776523, 1.0692666, 1.0927939, 0.9742527, 1.0509236, 1.1229641, 1.1083645, 1.0459203, 1.0914328, 1.0764952, 1.1027453, 1.1086209, 1.0559001, 1.0619414, 1.0448827, 1.0713019, 1.0859967, 1.0198548, 1.0275742, 1.0461499, 1.0692861, 1.0638244, 1.0310511, 1.0308954, 0.9696052, 0.9573388, 0.9918196, 0.9325935, 0.9622577, 0.9199772, 1.0166959, 0.9979486, 0.9908925, 0.9342822, 0.9638539, 1.0040776, 1.0675825, 1.0461297, 1.0443487, 1.083107, 0.9934995, 1.0556709, 1.0782255, 1.1019107, 1.1137053, 1.1557567, 1.1116403, 1.1064345, 1.0696324, 1.0281264, 1.0113019, 1.0304643, 1.0267408, 1.0194232, 1.063434, 1.084764, 1.0903349, 1.0724091, 1.0595033, 1.0696392, 1.0544685, 1.0313924, 1.0690693, 1.0372552, 1.0631266, 1.0604201, 0.9838944, 0.9394409, 0.9591864, 0.9830634, 0.9216541, 0.9477171, 0.978189, 0.9781602, 0.8444272, 0.9290462, 0.8370833, 0.8155703, 0.7951288, 0.869536, 0.8899779, 0.8760188, 0.8756226, 0.9061092, 0.9714552, 1.0086055, 0.9747234, 0.9187389, 0.8808822, 0.8937792, 0.835821, 0.8120155, 0.7987888, 0.824092, 0.8208741, 0.8336136, 0.8718365, 0.8857894, 0.8500386, 0.838765, 0.8196337, 0.7967855, 0.8006024, 0.718969, 0.7142895, 0.7379662, 0.742548, 0.7898083, 0.9280232, 0.9108622, 0.9406912, 0.9156527, 0.9320891, 0.9486935, 0.9216582, 0.919867, 0.8436033, 0.8630094, 0.8794946, 0.874035, 0.8729289, 0.883885, 0.9010151, 0.9130922, 0.9589235, 1.0793376, 1.2164411, 1.2516308, 1.2596787, 1.2940352, 1.3115946, 1.1974394, 1.0746251, 1.0171001, 0.9502146, 0.8568757, 0.9186052, 0.9406315, 0.9363933, 0.9129731, 0.9363084, 0.9918124, 0.9288467, 0.8990758, 0.9329732, 0.9558589, 0.9892439, 0.9523478, 0.9131399, 0.8274609, 0.827107, 0.7402424, 0.6000518, 0.570927, 0.5798094, 0.6080505, 0.6195758, 0.6183328, 0.5964231, 0.5525424, 0.5751501, 0.5805654, 0.6248152, 0.6563313, 0.6817075, 0.6192026, 0.6368663, 0.6341429, 0.6401616, 0.6339869, 0.6223695, 0.5681596, 0.6120121, 0.5794848, 0.6041783, 0.5533713, 0.583356, 0.620307, 0.5992717, 0.6506659, 0.6995912, 0.7310281, 0.7214748, 0.7277804, 0.6995198, 0.7017056, 0.6767448, 0.6807083, 0.6884065, 0.6780081, 0.6679494, 0.6340712, 0.6518003, 0.6488683, 0.7172512, 0.71721, 0.6792999, 0.6956776, 0.767615, 0.7139638, 0.7407914, 0.7513351, 0.7285, 0.7518848, 0.7578748, 0.7047477, 0.7160999, 0.6819135, 0.7305779, 0.7297766, 0.7256666, 0.7148964, 0.6659613, 0.6970785, 0.7023946, 0.723441, 0.7165773, 0.7291646, 0.7820283, 0.7228411, 0.7046518, 0.7061402, 0.7418315, 0.7202608, 0.6889572, 0.6827228, 0.6654866, 0.6734638, 0.7573726, 0.7521946, 0.7445624, 0.7339386, 0.7509981, 0.7145208, 0.7024216, 0.673985, 0.6353403, 0.6426901, 0.6629067, 0.5962784, 0.6024597, 0.5742593, 0.6253682, 0.6369233, 0.6453893, 0.6119638, 0.6185284, 0.6364854, 0.6416232, 0.6233152, 0.5870259, 0.6100402, 0.6021918, 0.5882732, 0.5560209, 0.5667904, 0.5793366, 0.571326, 0.5795501, 0.5928014, 0.6602064, 0.6721667, 0.6456777, 0.6492628, 0.5947724, 0.5702073, 0.5856296, 0.603155, 0.6252165, 0.6060279, 0.6498789, 0.6565225, 0.591254, 0.5595518, 0.5528739, 0.5822972, 0.58222, 0.5823173, 0.5958142, 0.6018459, 0.6388662, 0.6499295, 0.6862584, 0.7069051, 0.7231099, 0.7862211, 0.7771782, 0.8053427, 0.744573, 0.7387627, 0.7545952, 0.7716087, 0.79559, 0.8119216, 0.8499022, 0.9031592, 0.9192769, 0.8477311, 0.8622659, 0.8709301, 0.9050689, 0.8612496, 0.8590228, 0.8923715, 0.9186144, 0.9090633, 0.8828421, 0.8329783, 0.8327026, 0.8285735, 0.8081707, 0.7704407, 0.8127183, 0.8066592, 0.8276276, 0.8204079, 0.8352834, 0.8631033, 0.833545, 0.8654119, 0.8485399, 0.8620483, 0.8645046, 0.7809269, 0.8037561, 0.8561812, 0.7973596, 0.7646268, 0.7317212, 0.7650949, 0.7720472, 0.7320628, 0.7394, 0.6899906, 0.7231312, 0.7404092, 0.7605156, 0.7651868, 0.7769332, 0.7279107, 0.6922209, 0.7283633, 0.576593, 0.4656398, 0.4982969, 0.5207937, 0.5478737, 0.5895134, 0.6226292, 0.6855106, 0.6807271, 0.6495915, 0.6394162, 0.5846598, 0.5448352, 0.5623181, 0.5413252, 0.5039587, 0.6331383, 0.6414755, 0.6210624, 0.6519011, 0.6967541, 0.6883417, 0.6776525, 0.6760003, 0.6745476, 0.6298369, 0.6226619],
+  "bills": [0.0001458, 0.0001444, 0.000145, 0.0004367, 0.0001456, 0.0001456, 0.0001458, 0.0001456, 0.0005811, 0.0001453, 0.000145, 0.000145, 0.0004367, 0.000145, 0.000145, 0.000145, 0.0001447, 0.0004342, 0.0001447, 0.0001447, 0.000145, 0.0001447, 0.000435, 0.000145, 0.0001453, 0.000145, 0.0001453, 0.0004358, 0.0001453, 0.0001456, 0.0001453, 0.0001458, 0.0005811, 0.0001453, 0.0001456, 0.0001456, 0.0004367, 0.0001458, 0.0001461, 0.0001461, 0.0001458, 0.0004367, 0.0001458, 0.0001453, 0.0001456, 0.0001453, 0.0004306, 0.0001456, 0.0001456, 0.0001456, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.0001458, 0.0001456, 0.0004367, 0.0001458, 0.0001456, 0.0001453, 0.00058, 0.0001453, 0.0001453, 0.0001453, 0.000145, 0.000435, 0.0001447, 0.0001453, 0.0001453, 0.0001453, 0.0004375, 0.0001458, 0.0001458, 0.0001458, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.000145, 0.0001458, 0.0004383, 0.0001461, 0.0001458, 0.0001458, 0.0001458, 0.0004383, 0.0001458, 0.0001458, 0.0001458, 0.0001458, 0.0004375, 0.0001458, 0.0001461, 0.0001458, 0.0001456, 0.0004375, 0.0001458, 0.0001458, 0.0001458, 0.0001458, 0.0005833, 0.0001461, 0.0001461, 0.0001461, 0.0004383, 0.0001461, 0.0001458, 0.0001461, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.0001461, 0.0001458, 0.0004375, 0.0001458, 0.0002917, 0.0001458, 0.0004367, 0.0001456, 0.0001453, 0.0001456, 0.0001453, 0.0004367, 0.0001453, 0.000145, 0.0002911, 0.0004367, 0.0001456, 0.0001453, 0.0001453, 0.0001453, 0.0004358, 0.0001447, 0.0001447, 0.0001444, 0.0001444, 0.0004333, 0.0001447, 0.0001444, 0.0001442, 0.0001439, 0.0004317, 0.0001436, 0.0001433, 0.0001431, 0.0001428, 0.0004292, 0.0001422, 0.0001403, 0.0001414, 0.0001414, 0.0004242, 0.0001414, 0.0001414, 0.0001408, 0.0001406, 0.0004225, 0.0001414, 0.0001411, 0.0001406, 0.00014, 0.0004183, 0.00014, 0.0001392, 0.0001383, 0.0001383, 0.0005511, 0.0001383, 0.0001383, 0.0001381, 0.0004133, 0.0001372, 0.0001369, 0.0001358, 0.0001347, 0.0004075, 0.0001347, 0.0001328, 0.0001319, 0.0001319, 0.0003875, 0.0001281, 0.0001267, 0.0001258, 0.000125, 0.0003758, 0.000125, 0.000125, 0.0001256, 0.000125, 0.0003733, 0.0001244, 0.0001258, 0.0001264, 0.0001258, 0.0003783, 0.0001261, 0.0001261, 0.0001258, 0.0001256, 0.0003758, 0.0001261, 0.0001258, 0.0001253, 0.0001253, 0.0003767, 0.000125, 0.0001256, 0.0001247, 0.0001247, 0.0003777, 0.0001233, 0.0001225, 0.0001233, 0.0001231, 0.00037, 0.0001231, 0.0001231, 0.0001231, 0.0001231, 0.0003667, 0.0001225, 0.0001225, 0.0001228, 0.0001225, 0.0003683, 0.0001231, 0.0001231, 0.0002456, 0.0003667, 0.0001222, 0.0001219, 0.0001217, 0.0001211, 0.0003625, 0.0001206, 0.0001197, 0.0001194, 0.0001192, 0.000355, 0.0001175, 0.0001175, 0.0001181, 0.0001183, 0.0003542, 0.0001175, 0.000235, 0.0001175, 0.0003567, 0.0001178, 0.0002328, 0.0001175, 0.0003525, 0.0001172, 0.0001167, 0.0002339, 0.0003508, 0.0001169, 0.0001172, 0.0001175, 0.0001172, 0.0004678, 0.0001169, 0.0001167, 0.0001172, 0.0003517, 0.0001172, 0.0001169, 0.0001167, 0.0001167, 0.00035, 0.0001164, 0.0001167, 0.0001172, 0.0001172, 0.0003517, 0.0001172, 0.0001178, 0.0001175, 0.0001175, 0.00047, 0.0001172, 0.0001172, 0.0001175, 0.0003517, 0.0001169, 0.0001169, 0.0001164, 0.0001164, 0.00035, 0.0001167, 0.0001167, 0.0001169, 0.0001167, 0.000346, 0.0001167, 0.0001167, 0.0001164, 0.0001167, 0.0003508, 0.0001167, 0.0001167, 0.0001167, 0.0001167, 0.00035, 0.0001164, 0.0001164, 0.0001164, 0.0001164, 0.00035, 0.0001167, 0.0001167, 0.0001169, 0.0001167, 0.0003508, 0.0001167, 0.0001158, 0.0001158, 0.0001164, 0.0003533, 0.0001172, 0.0001175, 0.0001172, 0.0004689, 0.0001175, 0.0001175, 0.0001172, 0.0001172, 0.0003517, 0.0001169, 0.0001169, 0.0001167, 0.0001167, 0.00035, 0.0001167, 0.0001172, 0.0001172, 0.0001172, 0.0003517, 0.0001175, 0.0001172, 0.0001197, 0.0001192, 0.0003575, 0.0001186, 0.0001181, 0.0001189, 0.0001183, 0.0004711, 0.0001181, 0.0001178, 0.0001178, 0.0003533, 0.0001181, 0.0001181, 0.0001181, 0.0001178, 0.0003542, 0.0001181, 0.0001181, 0.0001181, 0.0001183, 0.000355, 0.0001186, 0.0001183, 0.0002356, 0.0003525, 0.0001175, 0.0001169, 0.0001164, 0.0001164, 0.0003492, 0.0001169, 0.0001167, 0.0001178, 0.0004711, 0.0001178, 0.0001183, 0.0001183, 0.0001183, 0.000355, 0.0001181, 0.0001181, 0.0001183, 0.0001181, 0.0003533, 0.0001178, 0.0001178, 0.0001178, 0.0001178, 0.0003542, 0.0001181, 0.0001181, 0.0001178, 0.0001178, 0.0003542, 0.0001178, 0.0001164, 0.0001156, 0.0001156, 0.000345, 0.000115, 0.000115, 0.0001153, 0.000115, 0.0003425, 0.0001144, 0.0001144, 0.000115, 0.0001144, 0.0003433, 0.000115, 0.0001139, 0.0001139, 0.0001139, 0.0004533, 0.0001133, 0.0001125, 0.0001125, 0.0003358, 0.0001114, 0.0001089, 0.0001097, 0.0001097, 0.0003283, 0.0001094, 0.0001094, 0.0001086, 0.0001083, 0.0003233, 0.0001081, 0.0001081, 0.0001072, 0.0001072, 0.0003225, 0.0001081, 0.0001075, 0.0001072, 0.0001072, 0.0003208, 0.0001072, 0.0001075, 0.0001072, 0.0001069, 0.0003208, 0.0001075, 0.0001075, 0.0001072, 0.0001069, 0.0003225, 0.0001072, 0.0001067, 0.0001058, 0.0001056, 0.0003167, 0.0001056, 0.0001047, 0.0001036, 0.0001036, 0.0003185, 0.0001044, 0.0001036, 0.0001061, 0.0001056, 0.0003167, 0.0001047, 0.0001047, 0.0001047, 0.0001053, 0.0003158, 0.0001056, 0.0001056, 0.0001056, 0.000105, 0.0003158, 0.000105, 0.0001042, 0.0002083, 0.0003117, 0.0001044, 0.0001036, 0.0001031, 0.0001022, 0.0003033, 0.0001008, 0.0001006, 0.0001011, 0.0001011, 0.0003, 9.94e-05, 9.83e-05, 9.89e-05, 9.89e-05, 0.0002958, 9.81e-05, 9.83e-05, 0.0001978, 0.0002967, 9.89e-05, 9.89e-05, 0.0001983, 0.0002958, 9.92e-05, 9.83e-05, 9.83e-05, 9.81e-05, 0.0002933, 9.78e-05, 9.78e-05, 9.89e-05, 9.92e-05, 0.0003967, 9.92e-05, 9.92e-05, 9.97e-05, 0.0002992, 0.0001, 9.97e-05, 9.97e-05, 9.94e-05, 0.0002992, 9.97e-05, 9.94e-05, 0.0001, 0.0001, 0.0003, 9.97e-05, 0.0001, 0.0001, 0.0001, 0.0004011, 0.0001003, 0.0001, 0.0001003, 0.0003008, 0.0001003, 0.0001, 0.0001, 0.0001, 0.0003, 0.0001, 9.97e-05, 0.0001003, 0.0001, 0.0002958, 9.97e-05, 9.94e-05, 0.0001003, 0.0001, 0.0003008, 0.0001003, 0.0001003, 0.0001003, 0.0001003, 0.0003017, 0.0001006, 0.0001008, 0.0001008, 0.0001008, 0.0003025, 0.0001008, 0.0001006, 0.0001006, 0.0004011, 0.0001003, 0.0001006, 0.0001011, 0.0001006, 0.0003008, 0.0001, 0.0001, 0.0001006, 0.0001006, 0.0003017, 0.0001006, 0.0001003, 0.0001006, 0.0001, 0.0003, 0.0001, 0.0001, 0.0001, 0.0001, 0.0003, 9.97e-05, 9.97e-05, 0.0001003, 0.0001003, 0.0003008, 0.0001003, 0.0001, 0.0001003, 0.0001003, 0.0003008, 0.0001, 0.0001, 0.0001, 9.97e-05, 0.0003967, 9.97e-05, 9.97e-05, 0.0001, 0.0002992, 0.0001, 0.0001, 0.0001008, 0.0001008, 0.0003025, 0.0001008, 0.0001008, 0.0001014, 0.0001011, 0.0003033, 0.0001008, 0.0001008, 0.0001011, 0.0004044, 0.0001022, 0.0001019, 0.0001028, 0.0001028, 0.0003083, 0.0001025, 0.0001019, 0.0001039, 0.0004156, 0.0001031, 0.0001022, 0.0001039, 0.0001036, 0.0003108, 0.0001025, 0.0001031, 0.0001044, 0.0001031, 0.0003083, 0.0001028, 0.0001031, 0.0001036, 0.0001039, 0.0003125, 0.0001058, 0.0001058, 0.0001061, 0.0001047, 0.0003083, 0.0001025, 0.0001025, 0.0001042, 0.0001039, 0.0003117, 0.0001039, 0.0001033, 0.0001039, 0.0001039, 0.00031, 0.0001031, 0.0001031, 0.0001033, 0.0001031, 0.0003092, 0.0001031, 0.0001033, 0.0001033, 0.0001031, 0.0003083, 0.0001025, 0.0001039, 0.000105, 0.000105, 0.00042, 0.0001042, 0.0001047, 0.0001056, 0.0003175, 0.0001072, 0.0001089, 0.0001103, 0.0001103, 0.0003325, 0.0001103, 0.0001108, 0.0001117, 0.0001114, 0.0003367, 0.0001133, 0.0001133, 0.0001139, 0.0001131, 0.0003358, 0.0001111, 0.0001114, 0.0001125, 0.0001122, 0.0003375, 0.0001125, 0.0001125, 0.0001128, 0.0001136, 0.0003417, 0.0001139, 0.0001133, 0.0001139, 0.0001133, 0.0003392, 0.0001122, 0.0001122, 0.0001125, 0.0001125, 0.0003388, 0.0001111, 0.0001108, 0.0001119, 0.0001119, 0.0003358, 0.0001111, 0.0001114, 0.0001128, 0.0001128, 0.0003433, 0.000115, 0.0001147, 0.0001156, 0.0001153, 0.0003467, 0.0001156, 0.0001147, 0.0002322, 0.0003483, 0.0001156, 0.0001158, 0.0001169, 0.0001172, 0.0003517, 0.0001172, 0.0001175, 0.0001183, 0.0001183, 0.000355],
+  "trades": [[0, 739]],
+  "exposures": [1.4124109, 1.3355917, 1.3349082, 1.3143954, 1.2952175, 1.2241837, 1.2503397, 1.2718139, 1.2649614, 1.2714156, 1.2424515, 1.2401866, 1.2392283, 1.2338244, 1.2320939, 1.2182244, 1.2029237, 1.2068367, 1.224702, 1.2256058, 1.2179578, 1.1543586, 1.1124146, 1.0877025, 1.0824179, 1.0695304, 1.0690761, 1.1110678, 1.1647117, 1.1445674, 1.1215348, 1.1539942, 1.1164652, 1.1334309, 1.1142837, 1.141566, 1.133376, 1.1779941, 1.1732279, 1.2210223, 1.2184878, 1.2207926, 1.2127326, 1.1678626, 1.1396618, 1.1478145, 1.1366464, 1.1320387, 1.1373825, 1.1560844, 1.1464127, 1.1472047, 1.1513011, 1.1754601, 1.1835625, 1.1316964, 1.1250738, 1.1769365, 1.1768356, 1.2057969, 1.1917333, 1.2342096, 1.19872, 1.2023564, 1.1987045, 1.1209313, 1.147865, 1.1852924, 1.1690283, 1.1775539, 1.1866973, 1.1686642, 1.0592888, 1.0899943, 1.1039413, 1.1064432, 1.1167782, 1.0928005, 1.111663, 1.1166335, 1.0789877, 1.1007684, 1.1230915, 1.1163226, 1.0340532, 1.0311139, 1.0707466, 1.091403, 1.1291595, 1.1361105, 1.1607472, 1.1936156, 1.2167621, 1.1969252, 1.1858904, 1.1933828, 1.2449765, 1.2188671, 1.2454179, 1.2463195, 1.1919725, 1.2257195, 1.2086256, 1.2272421, 1.2099232, 1.1499503, 1.1241386, 1.1500685, 1.1481727, 1.1656834, 1.1909186, 1.1955041, 1.1817607, 1.138594, 1.1547571, 1.1915521, 1.1571125, 1.1561045, 1.1352847, 1.1531061, 1.1209507, 1.1131742, 1.1344005, 1.1350343, 1.1159107, 1.0864337, 1.1186292, 1.159749, 1.1836936, 1.1881535, 1.1725162, 1.1851823, 1.1200249, 1.1365638, 1.1010802, 1.0594803, 1.0305824, 0.9856937, 1.0034702, 1.0203383, 1.0305045, 0.99145, 0.9293264, 0.9903788, 0.999268, 0.971916, 0.9503093, 0.8657406, 0.7975208, 0.6886932, 0.6602209, 0.6488101, 0.6720119, 0.7927019, 0.8228204, 0.8855471, 0.9139932, 0.9331652, 1.0063894, 1.0497549, 1.0661067, 1.0938925, 1.080185, 1.0980658, 1.1079363, 1.1117712, 1.095661, 1.1043918, 1.1287298, 1.0672316, 1.070354, 1.065711, 1.0219714, 1.0312402, 1.0014854, 0.9383614, 0.9811386, 1.0596485, 1.0863319, 1.1134491, 1.0884403, 1.0676741, 1.1069976, 1.1025531, 1.0947839, 1.0980335, 1.0963334, 1.1377441, 1.1131505, 1.0509562, 1.09434, 1.1282337, 1.1381982, 1.1197347, 1.1673688, 1.1502662, 1.1819569, 1.1794645, 1.194767, 1.1299611, 1.1829741, 1.1721562, 1.2228598, 1.2104436, 1.2152131, 1.202139, 1.207273, 1.2095133, 1.2175523, 1.2167253, 1.2125281, 1.166742, 1.18679, 1.1728818, 1.161404, 1.0168119, 1.0338738, 1.0832389, 1.0414456, 1.0307613, 1.0552817, 1.0446756, 1.0331174, 1.064224, 1.0607874, 1.0531736, 1.0084914, 1.0502851, 1.0302007, 1.0330693, 1.0575506, 1.1420519, 1.1166366, 1.1200445, 1.112848, 1.1104519, 1.1098008, 1.0342112, 1.0341423, 1.033223, 1.0600677, 1.094323, 1.0788648, 1.0811704, 0.9193727, 0.9605918, 0.9058796, 0.9749149, 1.0448084, 1.1583517, 1.1784695, 1.1810248, 1.2082334, 1.1661169, 1.190002, 1.1242344, 1.0503609, 1.0490045, 1.0134343, 0.9480801, 0.9799482, 0.9693531, 0.9626468, 1.0207738, 0.9850001, 1.0134522, 1.0237865, 1.0936733, 0.9871061, 0.9695683, 0.9767491, 0.9496993, 0.9557413, 0.876446, 0.8858782, 0.8925776, 0.8925157, 0.9343603, 0.9487499, 0.9639264, 0.9473479, 0.9687674, 0.9968497, 0.9717611, 1.0158522, 0.9697251, 0.8653545, 0.8730459, 0.830644, 0.8373333, 0.8160458, 0.83232, 0.7387295, 0.6631303, 0.6824341, 0.6881067, 0.6162586, 0.5795446, 0.5639505, 0.5859081, 0.5825811, 0.6300043, 0.6574134, 0.713118, 0.7276665, 0.7649043, 0.750293, 0.7857819, 0.7935898, 0.8061733, 0.8162653, 0.7834046, 0.6805051, 0.7146879, 0.6988655, 0.6073082, 0.4218227, 0.3536103, 0.3090005, 0.220453, 0.2330235, 0.2730566, 0.3246294, 0.4110463, 0.4215106, 0.4776439, 0.4796854, 0.4899759, 0.4596981, 0.4576577, 0.4798115, 0.4964583, 0.5013614, 0.4839766, 0.5308153, 0.5447382, 0.5718208, 0.6036253, 0.6653724, 0.6766874, 0.8331826, 0.7477435, 0.7851642, 0.8599125, 0.8194833, 0.8872486, 0.9340443, 1.0147023, 0.958028, 1.0201984, 1.0457428, 1.0438702, 1.0654942, 1.0573147, 1.0584459, 1.0523195, 1.0361256, 1.0916102, 1.0766425, 1.1324328, 1.1100884, 1.0889074, 1.0655398, 1.1288916, 1.0798366, 1.0957009, 1.1109298, 1.0758946, 1.0772062, 0.9994609, 1.0266748, 1.0630042, 1.0776523, 1.0692666, 1.0927939, 0.9742527, 1.0509236, 1.1229641, 1.1083645, 1.0459203, 1.0914328, 1.0764952, 1.1027453, 1.1086209, 1.0559001, 1.0619414, 1.0448827, 1.0713019, 1.0859967, 1.0198548, 1.0275742, 1.0461499, 1.0692861, 1.0638244, 1.0310511, 1.0308954, 0.9696052, 0.9573388, 0.9918196, 0.9325935, 0.9622577, 0.9199772, 1.0166959, 0.9979486, 0.9908925, 0.9342822, 0.9638539, 1.0040776, 1.0675825, 1.0461297, 1.0443487, 1.083107, 0.9934995, 1.0556709, 1.0782255, 1.1019107, 1.1137053, 1.1557567, 1.1116403, 1.1064345, 1.0696324, 1.0281264, 1.0113019, 1.0304643, 1.0267408, 1.0194232, 1.063434, 1.084764, 1.0903349, 1.0724091, 1.0595033, 1.0696392, 1.0544685, 1.0313924, 1.0690693, 1.0372552, 1.0631266, 1.0604201, 0.9838944, 0.9394409, 0.9591864, 0.9830634, 0.9216541, 0.9477171, 0.978189, 0.9781602, 0.8444272, 0.9290462, 0.8370833, 0.8155703, 0.7951288, 0.869536, 0.8899779, 0.8760188, 0.8756226, 0.9061092, 0.9714552, 1.0086055, 0.9747234, 0.9187389, 0.8808822, 0.8937792, 0.835821, 0.8120155, 0.7987888, 0.824092, 0.8208741, 0.8336136, 0.8718365, 0.8857894, 0.8500386, 0.838765, 0.8196337, 0.7967855, 0.8006024, 0.718969, 0.7142895, 0.7379662, 0.742548, 0.7898083, 0.9280232, 0.9108622, 0.9406912, 0.9156527, 0.9320891, 0.9486935, 0.9216582, 0.919867, 0.8436033, 0.8630094, 0.8794946, 0.874035, 0.8729289, 0.883885, 0.9010151, 0.9130922, 0.9589235, 1.0793376, 1.2164411, 1.2516308, 1.2596787, 1.2940352, 1.3115946, 1.1974394, 1.0746251, 1.0171001, 0.9502146, 0.8568757, 0.9186052, 0.9406315, 0.9363933, 0.9129731, 0.9363084, 0.9918124, 0.9288467, 0.8990758, 0.9329732, 0.9558589, 0.9892439, 0.9523478, 0.9131399, 0.8274609, 0.827107, 0.7402424, 0.6000518, 0.570927, 0.5798094, 0.6080505, 0.6195758, 0.6183328, 0.5964231, 0.5525424, 0.5751501, 0.5805654, 0.6248152, 0.6563313, 0.6817075, 0.6192026, 0.6368663, 0.6341429, 0.6401616, 0.6339869, 0.6223695, 0.5681596, 0.6120121, 0.5794848, 0.6041783, 0.5533713, 0.583356, 0.620307, 0.5992717, 0.6506659, 0.6995912, 0.7310281, 0.7214748, 0.7277804, 0.6995198, 0.7017056, 0.6767448, 0.6807083, 0.6884065, 0.6780081, 0.6679494, 0.6340712, 0.6518003, 0.6488683, 0.7172512, 0.71721, 0.6792999, 0.6956776, 0.767615, 0.7139638, 0.7407914, 0.7513351, 0.7285, 0.7518848, 0.7578748, 0.7047477, 0.7160999, 0.6819135, 0.7305779, 0.7297766, 0.7256666, 0.7148964, 0.6659613, 0.6970785, 0.7023946, 0.723441, 0.7165773, 0.7291646, 0.7820283, 0.7228411, 0.7046518, 0.7061402, 0.7418315, 0.7202608, 0.6889572, 0.6827228, 0.6654866, 0.6734638, 0.7573726, 0.7521946, 0.7445624, 0.7339386, 0.7509981, 0.7145208, 0.7024216, 0.673985, 0.6353403, 0.6426901, 0.6629067, 0.5962784, 0.6024597, 0.5742593, 0.6253682, 0.6369233, 0.6453893, 0.6119638, 0.6185284, 0.6364854, 0.6416232, 0.6233152, 0.5870259, 0.6100402, 0.6021918, 0.5882732, 0.5560209, 0.5667904, 0.5793366, 0.571326, 0.5795501, 0.5928014, 0.6602064, 0.6721667, 0.6456777, 0.6492628, 0.5947724, 0.5702073, 0.5856296, 0.603155, 0.6252165, 0.6060279, 0.6498789, 0.6565225, 0.591254, 0.5595518, 0.5528739, 0.5822972, 0.58222, 0.5823173, 0.5958142, 0.6018459, 0.6388662, 0.6499295, 0.6862584, 0.7069051, 0.7231099, 0.7862211, 0.7771782, 0.8053427, 0.744573, 0.7387627, 0.7545952, 0.7716087, 0.79559, 0.8119216, 0.8499022, 0.9031592, 0.9192769, 0.8477311, 0.8622659, 0.8709301, 0.9050689, 0.8612496, 0.8590228, 0.8923715, 0.9186144, 0.9090633, 0.8828421, 0.8329783, 0.8327026, 0.8285735, 0.8081707, 0.7704407, 0.8127183, 0.8066592, 0.8276276, 0.8204079, 0.8352834, 0.8631033, 0.833545, 0.8654119, 0.8485399, 0.8620483, 0.8645046, 0.7809269, 0.8037561, 0.8561812, 0.7973596, 0.7646268, 0.7317212, 0.7650949, 0.7720472, 0.7320628, 0.7394, 0.6899906, 0.7231312, 0.7404092, 0.7605156, 0.7651868, 0.7769332, 0.7279107, 0.6922209, 0.7283633, 0.576593, 0.4656398, 0.4982969, 0.5207937, 0.5478737, 0.5895134, 0.6226292, 0.6855106, 0.6807271, 0.6495915, 0.6394162, 0.5846598, 0.5448352, 0.5623181, 0.5413252, 0.5039587, 0.6331383, 0.6414755, 0.6210624, 0.6519011, 0.6967541, 0.6883417, 0.6776525, 0.6760003, 0.6745476, 0.6298369],
   "series": [
     ["2024-01-03T14:30:00+00:00", 0.0049068, -0.0037244],
     ["2024-01-04T14:30:00+00:00", -0.0059, -0.0045278],
@@ -37412,7 +37412,6 @@
     ["2026-12-09T14:30:00+00:00", 0.0001244, -0.0007886],
     ["2026-12-10T14:30:00+00:00", -0.0062865, -0.0058984],
     ["2026-12-11T14:30:00+00:00", -0.0115526, -0.0210597],
-    ["2026-12-14T14:30:00+00:00", -0.0011045, 0.0067013],
-    ["2026-12-15T14:30:00+00:00", -0.0058873, -0.0090452]
+    ["2026-12-14T14:30:00+00:00", -0.0011117, 0.0067013]
   ]
 }
