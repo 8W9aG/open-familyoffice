@@ -1,0 +1,1 @@
+- Add PBR (Petrobras) deep dive: register `PBR`, add four literature reviews (`striking-oil-equity-predictability`, `political-uncertainty-risk-premia`, `politicians-and-firms`, `commodity-futures-fundamentals`), write `docs/tickers/PBR.md`, backtest ten pre-registered `pbr-*` strategies, and publish `posts/pbr-presalt-sovereign-risk/README.md`.
