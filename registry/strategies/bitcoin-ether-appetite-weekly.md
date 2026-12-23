@@ -2,6 +2,12 @@
 
 Draw `draw-1223090131`: an explore draw for a weekly strategy in the crypto market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Bitcoin earns more for its risk in weeks after ether has beaten it over a quarter.
+- **Rule:** Each week, hold bitcoin when the ether to bitcoin ratio has risen over 90 days, else bills.
+- **Result:** Sharpe +0.29 against BTC-USD's +0.98 from 2016 to 2026, with a drawdown of 83% against 84%; rejected.
+
 ## The claim
 
 Bitcoin earns more for its risk in weeks after ether has beaten it over a quarter. So a book that holds bitcoin only in those weeks, and bills in the others, has a higher Sharpe ratio and a smaller drawdown than bitcoin held always.
@@ -44,3 +50,45 @@ The rule was written with a general knowledge of crypto's history. Ether beat bi
 - **Expected:** a Sharpe ratio after costs above bitcoin's, a clearly smaller drawdown, and a higher mean return a day for bitcoin in open weeks than in shut ones.
 - **Refuted:** a Sharpe ratio at or below bitcoin's after costs, or a mean return of bitcoin in shut weeks at or above its mean in open weeks. A smaller drawdown alone only shows that the book holds less.
 - **Also asked:** whether bitcoin's own 90-day return explains the gate. If the open weeks are only the weeks when bitcoin itself rose, the ratio adds nothing to a trend rule.
+
+## The result
+
+The test: `scripts/backtest.py bitcoin-ether-appetite-weekly`, one trial, on Coinbase Exchange's daily bars from 2016-08-23 to 2026-12-22 (3,774 periods). Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax.
+
+| | The strategy, net | Bitcoin, bought and held |
+| --- | --- | --- |
+| A year | +3.6% | +53.0% |
+| Sharpe ratio | +0.29 | +0.98 |
+| Volatility | 47% | 67% |
+| Largest drawdown | 83.4% | 83.8% |
+
+**The verdict is rejected.** The deflated Sharpe ratio is 0.821 over 1 trial, against the level of 0.95. StepM does not reject a zero alpha. The monthly Sharpe ratio is 0.188 below the benchmark's, and the drawdown is over the cap of 50%.
+
+**The thesis is refuted by both of its own tests.** The Sharpe ratio is far below bitcoin's. Bitcoin also earned more in the shut weeks than in the open ones:
+
+| Bitcoin's mean return a day | Gate open | Gate shut | t of the gap |
+| --- | --- | --- | --- |
+| All periods | +0.135% (standard error 0.095%) | +0.211% (0.071%) | −0.64 |
+| To the end of 2021 | +0.185% (0.133%) | +0.449% (0.132%) | −1.41 |
+| From 2022 | +0.042% (0.114%) | +0.037% (0.076%) | +0.04 |
+
+The gap has the wrong sign and is not significant. So the ratio tells us nothing about bitcoin's next week here, in either direction. It is not evidence for the reverse rule.
+
+- **Ether follows bitcoin's rallies.** The gate was shut from August 2017 to January 2018, when bitcoin rose 270%. It was shut from November 2020 to January 2021, when bitcoin rose 166%. In both, bitcoin rose first and ether caught up later. So in these rallies the order was the reverse of the thesis.
+- **The first half was expected to flatter the rule, and it did not.** Under *Hindsight*, the thesis says that memory favours it before 2022. The gap was at its worst there. A strong year for ether was not the same as strong weeks for bitcoin after ether's rise.
+- **The drawdown did not fall.** It runs from 2017-08-16 to 2020-03-12. The gate opened on 2018-01-09, near the peak, and bitcoin fell 55% before it shut. It was open again for the crash of March 2020.
+- **Bitcoin's own trend doesn't explain the gate.** Bitcoin was up over its last 90 days in 61% of the open days and 57% of the shut ones, so the ratio is nearly separate from the trend. When bitcoin was up, its mean was +0.165% a day with the gate open and +0.377% with it shut. The best state was bitcoin rising with ether behind.
+- **Costs are not the main cause.** The book was in the market 42% of the time, in 28 spells, and costs take 34% of the Sharpe ratio before costs. Without any cost or tax, the Sharpe ratio would be about +0.48, still half of bitcoin's.
+- **Against chance.** The rule ranks at the 11th percentile of random books with the same exposure (p = 0.893).
+- **After the source.** Every period is after 2010, so there is no earlier span to compare. The mean excess over bitcoin is −0.139% a period.
+
+Baker and Wurgler's case, that a taste for speculative assets comes before low returns, has the sign of the gap before 2022. The test is too weak to support it.
+
+## What the unit had to do without
+
+- **Many turns of the ratio.** A 90-day window over ten years gives 28 spells, and a few of them carry most of the result.
+- **A wider measure of appetite.** The ratio of two coins also moves on ether's own news, such as its change to proof of stake in September 2022. The share of all coins' market value outside bitcoin would be a broader gauge. It is recorded under `wanted`.
+
+## Literature
+
+The thesis cites Menzly and Ozbas (2010) and Baker and Wurgler (2006). Both have a page in `docs/literature/`, so no literature issue is opened. This run was unattended and made no web search (#1528).
