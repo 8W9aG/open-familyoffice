@@ -1,0 +1,23 @@
+name: Quadratic football favourite–longshot calibration, margin-free over twelve divisions
+description: "Revision of football-flb-calibration-quadratic. Removes each match's margin from the best individual bookmaker prices, then fits one quadratic weighted least-squares forecast-error curve on the home and away outcomes of twelve European divisions together, refitted every 90 days with match-clustered standard errors. Bets one unit (1% of bankroll) on a home or away team when the 95% lower edge of its calibrated probability is above 1 / its best odds; idle bankroll earns three-month Treasury bills (DTB3). Benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+family: football-flb-calibration
+horizon: quarterly
+status: prelive
+basket: football-divisions
+benchmark: cash
+parameters:
+  z_score: 1.96
+  unit_stake: 0.01
+  min_matches: 1000
+  refit_days: 90
+source:
+  cite: Angelini and De Angelis (2019)
+  sample_end: 2017
+  published: 2019
+wanted:
+  - dataset: exchange-executable-odds
+    provider: Betfair Exchange
+    access: paid
+    adds: Timestamped executable exchange back prices and depth for the twelve European divisions
+    expected: Tests whether the favourites that the pooled curve bets can be backed at a price that is not one bookmaker's stale quote
+    impact: high
