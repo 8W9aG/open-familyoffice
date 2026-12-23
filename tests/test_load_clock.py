@@ -112,10 +112,17 @@ def test_pytest_s_limit_is_on_the_clock_and_dumps_the_stacks_at_the_end(monkeypa
 
 def test_a_test_that_hangs_still_ends_with_its_stack(tmp_path):
     hang = tmp_path / "test_hang.py"
-    hang.write_text("import threading\n\ndef test_hang():\n    threading.Event().wait()\n")
+    # The clock stands still until the test starts, so the limit can't end pytest's slow setup.
+    hang.write_text(
+        "import math, threading\nimport load_clock\n\n"
+        "load_clock.slowdown = lambda: math.inf\n\n"
+        "def test_hang():\n"
+        "    load_clock.slowdown = lambda: 1.0\n"
+        "    threading.Event().wait()\n"
+    )
     run = subprocess.run(
         [sys.executable, "-m", "pytest", "-p", "conftest", "-p", "no:cacheprovider",
-         f"--rootdir={tmp_path}", "-c", os.devnull, "--timeout=0.5", str(hang)],
+         f"--rootdir={tmp_path}", "-c", os.devnull, "--timeout=0.1", str(hang)],
         cwd=ROOT, env={**os.environ, "PYTHONPATH": str(ROOT / "tests")},
         capture_output=True, text=True,
     )  # fmt: skip
