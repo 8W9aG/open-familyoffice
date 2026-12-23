@@ -32,6 +32,7 @@ from xml.etree import ElementTree
 from labinacan.progress import Progress
 
 from open_familyoffice import insiders, spinoffs
+from open_familyoffice.storage import edgar_pages
 from open_familyoffice.store import KNOWN, Bar
 
 DATASET = "sec-insider-owners"  # the dataset's registry id
@@ -48,7 +49,7 @@ Found = tuple[str, int, dict[str, float], float]  # a row's date, owner, fields 
 Owners = dict[int, list[Row]]  # issuer CIK -> each owner's day with a trade
 
 # Each quarter read in this process: None marks a 404 (not published yet).
-_read: dict[insiders.Quarter, Owners | None] = {}
+_read: dict[edgar_pages.Quarter, Owners | None] = {}
 
 
 def clear() -> None:
@@ -129,7 +130,7 @@ def owners(data: bytes) -> Owners:
     return out
 
 
-def quarter(get: insiders.Get, which: insiders.Quarter) -> Owners | None:
+def quarter(get: edgar_pages.Get, which: edgar_pages.Quarter) -> Owners | None:
     """One quarter's rows, read once in each process.
 
     Args:
@@ -198,7 +199,7 @@ def bars(rows: Iterable[Found]) -> list[Bar]:
     return out
 
 
-def from_filings(cik: int, missing: set[insiders.Quarter], get: insiders.Get,
+def from_filings(cik: int, missing: set[edgar_pages.Quarter], get: edgar_pages.Get,
                  since: str | None = None) -> list[Found]:  # fmt: skip
     """Each owner's days with a trade, from the issuer's Form 4 XML filings.
 
@@ -218,14 +219,14 @@ def from_filings(cik: int, missing: set[insiders.Quarter], get: insiders.Get,
     cutoff = max(earliest, since) if since else earliest
     days: dict[tuple[str, int], dict[str, float]] = {}
     known: dict[tuple[str, int], float] = {}
-    for page in insiders._pages(cik, cutoff, get):
+    for page in edgar_pages.pages(cik, cutoff, get):
         # pragma: no mutate, equivalent: EDGAR's columns of a page have one length
         for form, filed, accepted, accession, doc in zip(
             page["form"], page["filingDate"], page["acceptanceDateTime"],
             page["accessionNumber"], page["primaryDocument"], strict=True,  # pragma: no mutate
         ):  # fmt: skip
             if (form not in insiders.FORMS or filed < cutoff or not doc
-                    or insiders._quarter_of(filed) not in missing):  # fmt: skip
+                    or edgar_pages.quarter_of(filed) not in missing):  # fmt: skip
                 continue
             folder = spinoffs.check_name(accession, spinoffs.ACCESSION, "accession")
             name = spinoffs.check_name(doc.rpartition("/")[2], spinoffs.DOCUMENT, "document")
@@ -233,14 +234,14 @@ def from_filings(cik: int, missing: set[insiders.Quarter], get: insiders.Get,
             parsed = parse_xml(get(url))
             if parsed is None or parsed[0] != cik:
                 continue
-            at = insiders._accepted_at(filed, accepted)
+            at = edgar_pages.accepted_at(filed, accepted)
             for owner, fields in parsed[1]:
                 _add(days.setdefault((filed, owner), _blank()), fields)
                 known[filed, owner] = max(known.get((filed, owner), at), at)
     return [(f, o, fs, known[f, o]) for (f, o), fs in days.items() if _traded(fs)]
 
 
-def fetch(symbol: str, horizon: str, last: str | None, get: insiders.Get) -> list[Bar]:
+def fetch(symbol: str, horizon: str, last: str | None, get: edgar_pages.Get) -> list[Bar]:
     """Pull one issuer's insiders' trades: a bar for each owner's day with a trade.
 
     Args:

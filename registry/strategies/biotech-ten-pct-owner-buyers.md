@@ -6,7 +6,7 @@ Built for #3797 to test whether 10%-owner Form 4 activity paired with open-marke
 
 - **Claim:** Biopharma stocks with recent 10%-owner Form 4 filings and open-market buying outperform 1/N biopharma buy-and-hold.
 - **Rule:** Weekly, hold biopharma stocks with positive 126-day `ten_percent` filings and `buys`, inverse-63d-vol weighted, capped at 33%; else bills.
-- **Result:** Net Sharpe +0.48 (+617.8% at 32.1% exposure), DSR 0.99, exposure-matched null p = 0.001; candidate.
+- **Result:** Net Sharpe +0.48 (+630.8% at 31.6% exposure), DSR 0.99, exposure-matched null p = 0.001; candidate.
 
 ## The claim
 
@@ -45,18 +45,20 @@ Refuted if net Sharpe fails to beat 1/N or if held periods underperform exposure
 
 The test: `uv run python scripts/backtest.py biotech-ten-pct-owner-buyers --verbose`, on Yahoo Finance daily bars and `sec-insiders` Form 4 histories for 13 biopharma equities from 2006-07-11 to 2026-12-18 (5,144 periods), rebalanced weekly. Idle cash earned FRED's three-month bill rate (`DTB3`). It was run once (1 trial).
 
-**Verdict label: candidate (qualifies for the shared pool).** It passed look-ahead oracle, deflated Sharpe ratio (**DSR = 0.985** vs. 0.95 over 1 trial), position (32.13% mean gross exposure), trading speed, and **pool candidate** (3,140 in-market periods, exposure-matched null $p = 0.001$ at the 100.0th percentile, in-market return +0.068% a period, in-market excess over benchmark +0.012% a period, in-market PSR **0.986** vs. 0.95). It did not clear standalone StepM, raw benchmark Sharpe gap (against survivor-biased 1/N biopharma buy-and-hold), or the 50% standalone drawdown cap (max drawdown −62.1%).
+**Rerun after a data fix (#3904).** `sec-insiders` counted some trades twice. The numbers here are from the rerun on the corrected sums, at the same date. Before the fix, the rule earned 10.1% a year at the same Sharpe ratio of 0.48. The verdict is the same.
+
+**Verdict label: candidate (qualifies for the shared pool).** It passed look-ahead oracle, deflated Sharpe ratio (**DSR = 0.986** vs. 0.95 over 1 trial), position (31.58% mean gross exposure), trading speed, and **pool candidate** (3,059 in-market periods, exposure-matched null $p = 0.001$ at the 100.0th percentile, in-market return +0.071% a period, in-market excess over benchmark +0.012% a period, in-market PSR **0.986** vs. 0.95). It did not clear standalone StepM, raw benchmark Sharpe gap (against survivor-biased 1/N biopharma buy-and-hold), or the 50% standalone drawdown cap (max drawdown −62.1%).
 
 | Metric | Strategy, net | Benchmark (reset monthly) | 1/N buy and hold |
 | --- | --- | --- | --- |
-| Total | +617.8% | +2,301.3% | — |
-| A year | +10.1% | +16.8% | +14.8% |
+| Total | +630.8% | +2,301.3% | — |
+| A year | +10.2% | +16.8% | +14.8% |
 | Volatility | 22.2% | 24.5% | — |
 | Sharpe ratio | +0.48 | +0.73 | +0.68 |
-| Sortino ratio | +0.71 | +1.07 | — |
+| Sortino ratio | +0.72 | +1.07 | — |
 | Max drawdown | −62.1% | −52.5% | −44.4% |
 
-- **Costs & exposure:** Costs 66.8% of capital; turnover 0.6% a rebalance; mean gross exposure 32.1%; time in market 61.0%; **capital efficiency +32.5%**; **DSR 0.99** (1 trial); beta to benchmark 0.47; beta to market 0.34; exposure-matched null $p = 0.001$ (100.0th percentile).
-- **After the source (Cohen, Malloy & Pomorski, 2012, split at 2007-12-31):** Over 4,772 post-sample periods, net Sharpe was +0.56 against the benchmark's +0.81 (mean excess −0.026% a period).
+- **Costs & exposure:** Costs 68.0% of capital; turnover 0.7% a rebalance; mean gross exposure 31.6%; time in market 59.5%; **capital efficiency +33.3%**; **DSR 0.99** (1 trial); beta to benchmark 0.47; beta to market 0.34; exposure-matched null $p = 0.001$ (100.0th percentile).
+- **After the source (Cohen, Malloy & Pomorski, 2012, split at 2007-12-31):** Over 4,772 post-sample periods, net Sharpe was +0.57 against the benchmark's +0.81 (mean excess −0.025% a period).
 
 **What the result means.** Conditioning on 10%-owner Form 4 filings paired with open-market buying produces a statistically robust, capital-efficient biopharma signal (**100.0th percentile** against exposure-matched buy-and-hold, $p = 0.001$, DSR 0.99, shared-pool `candidate`). Unlike aggregate executive buying (`biotech-insider-net-buyers`), 10%-owner conviction isolates specialist biotech sponsors (such as Baker Bros. Advisors in `KOD`) and adds genuine selection alpha during held periods (+0.012% excess per in-market period). Adding per-filer Form 4 histories (#911) would further separate true 10%-owner purchases from co-occurring filings.
