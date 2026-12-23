@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 543" width="760" height="543" role="img">
+<title>Four curves showing Deflated Sharpe Ratio from N = 2 to N = 10,000 on a log scale. Under the 817-strategy library variance, both GTT excess and CAPM alpha drop below 0.02 by N = 10 and reach 0.000 by N = 76. Under the narrow 72-variant grid variance, GTT alpha falls below the 0.95 threshold at N = 76 (0.944) and drops to 0.705 at N = 10,000, while total excess stays near 1.000 due to shared SPY equity beta.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes c0{0%{opacity:0}0.0%{opacity:1}100%{opacity:1}}.c0{animation:c0 8s step-end infinite;opacity:1}@keyframes c1{0%{opacity:0}18.8%{opacity:1}100%{opacity:1}}.c1{animation:c1 8s step-end infinite;opacity:1}@keyframes c2{0%{opacity:0}37.5%{opacity:1}100%{opacity:1}}.c2{animation:c2 8s step-end infinite;opacity:1}@keyframes c3{0%{opacity:0}56.2%{opacity:1}100%{opacity:1}}.c3{animation:c3 8s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="543" rx="10"/>
+<text x="20.0" y="30.0" class="title">Deflated Sharpe ratio fails the 0.95 bar once trial counts grow,</text>
+<text x="20.0" y="53.0" class="title">and broad-library variance collapses it by N = 10</text>
+<text x="20.0" y="73.0" class="sub">Deflated Sharpe ratio (Bailey &amp; Lopez de Prado 2014, lag-1 autocorrelation),</text>
+<text x="20.0" y="91.0" class="sub">1995-2026 monthly excess returns and CAPM alpha over SPY; x-axis is log10(N)</text>
+<path class="grid" d="M88.0 133.0L88.0 423.0"/>
+<text x="88.0" y="439.0" class="small" text-anchor="middle">2</text>
+<path class="grid" d="M207.0 133.0L207.0 423.0"/>
+<text x="207.0" y="439.0" class="small" text-anchor="middle">10</text>
+<path class="grid" d="M357.1 133.0L357.1 423.0"/>
+<text x="357.1" y="439.0" class="small" text-anchor="middle">76</text>
+<path class="grid" d="M445.1 133.0L445.1 423.0"/>
+<text x="445.1" y="439.0" class="small" text-anchor="middle">250</text>
+<path class="grid" d="M547.7 133.0L547.7 423.0"/>
+<text x="547.7" y="439.0" class="small" text-anchor="middle">1,000</text>
+<path class="grid" d="M666.7 133.0L666.7 423.0"/>
+<text x="666.7" y="439.0" class="small" text-anchor="middle">5,000</text>
+<path class="grid" d="M718.0 133.0L718.0 423.0"/>
+<text x="718.0" y="439.0" class="small" text-anchor="middle">10,000</text>
+<path class="grid" d="M88.0 423.0L718.0 423.0"/>
+<text x="81.0" y="427.0" class="small" text-anchor="end">0.00</text>
+<path class="grid" d="M88.0 354.0L718.0 354.0"/>
+<text x="81.0" y="358.0" class="small" text-anchor="end">0.25</text>
+<path class="grid" d="M88.0 284.9L718.0 284.9"/>
+<text x="81.0" y="288.9" class="small" text-anchor="end">0.50</text>
+<path class="grid" d="M88.0 215.9L718.0 215.9"/>
+<text x="81.0" y="219.9" class="small" text-anchor="end">0.75</text>
+<path class="grid" d="M88.0 160.6L718.0 160.6"/>
+<text x="81.0" y="164.6" class="small" text-anchor="end">0.95</text>
+<path class="grid" d="M88.0 146.8L718.0 146.8"/>
+<text x="81.0" y="150.8" class="small" text-anchor="end">1.00</text>
+<path class="dash sneutral" d="M88.0 160.6L718.0 160.6"/>
+<text x="714.0" y="155.6" class="small" text-anchor="end">0.95 candidate threshold</text>
+<g class="c0">
+<path class="line sc1" d="M88.0 176.3L155.8 405.9"/>
+<path class="line sc1" d="M155.8 405.9L207.0 422.7"/>
+<path class="line sc1" d="M207.0 422.7L258.3 423.0"/>
+<path class="line sc1" d="M258.3 423.0L326.1 423.0"/>
+<path class="line sc1" d="M326.1 423.0L357.1 423.0"/>
+<path class="line sc1" d="M357.1 423.0L377.4 423.0"/>
+<path class="line sc1" d="M377.4 423.0L445.1 423.0"/>
+<path class="line sc1" d="M445.1 423.0L496.4 423.0"/>
+<path class="line sc1" d="M496.4 423.0L547.7 423.0"/>
+<path class="line sc1" d="M547.7 423.0L599.0 423.0"/>
+<path class="line sc1" d="M599.0 423.0L666.7 423.0"/>
+<path class="line sc1" d="M666.7 423.0L718.0 423.0"/>
+<circle class="fc1" cx="88.0" cy="176.3" r="3.6"/>
+<circle class="fc1" cx="207.0" cy="422.7" r="3.6"/>
+<circle class="fc1" cx="357.1" cy="423.0" r="3.6"/>
+<circle class="fc1" cx="445.1" cy="423.0" r="3.6"/>
+<circle class="fc1" cx="547.7" cy="423.0" r="3.6"/>
+<circle class="fc1" cx="666.7" cy="423.0" r="3.6"/>
+<circle class="fc1" cx="718.0" cy="423.0" r="3.6"/>
+</g>
+<g class="c1">
+<path class="line sc2" d="M88.0 147.9L155.8 343.1"/>
+<path class="line sc2" d="M155.8 343.1L207.0 419.4"/>
+<path class="line sc2" d="M207.0 419.4L258.3 422.9"/>
+<path class="line sc2" d="M258.3 422.9L326.1 423.0"/>
+<path class="line sc2" d="M326.1 423.0L357.1 423.0"/>
+<path class="line sc2" d="M357.1 423.0L377.4 423.0"/>
+<path class="line sc2" d="M377.4 423.0L445.1 423.0"/>
+<path class="line sc2" d="M445.1 423.0L496.4 423.0"/>
+<path class="line sc2" d="M496.4 423.0L547.7 423.0"/>
+<path class="line sc2" d="M547.7 423.0L599.0 423.0"/>
+<path class="line sc2" d="M599.0 423.0L666.7 423.0"/>
+<path class="line sc2" d="M666.7 423.0L718.0 423.0"/>
+<circle class="fc2" cx="88.0" cy="147.9" r="3.6"/>
+<circle class="fc2" cx="207.0" cy="419.4" r="3.6"/>
+<circle class="fc2" cx="357.1" cy="423.0" r="3.6"/>
+<circle class="fc2" cx="445.1" cy="423.0" r="3.6"/>
+<circle class="fc2" cx="547.7" cy="423.0" r="3.6"/>
+<circle class="fc2" cx="666.7" cy="423.0" r="3.6"/>
+<circle class="fc2" cx="718.0" cy="423.0" r="3.6"/>
+</g>
+<g class="c2">
+<path class="line sc3" d="M88.0 147.2L155.8 148.6"/>
+<path class="line sc3" d="M155.8 148.6L207.0 150.5"/>
+<path class="line sc3" d="M207.0 150.5L258.3 153.4"/>
+<path class="line sc3" d="M258.3 153.4L326.1 159.0"/>
+<path class="line sc3" d="M326.1 159.0L357.1 162.2"/>
+<path class="line sc3" d="M357.1 162.2L377.4 164.5"/>
+<path class="line sc3" d="M377.4 164.5L445.1 173.8"/>
+<path class="line sc3" d="M445.1 173.8L496.4 182.1"/>
+<path class="line sc3" d="M496.4 182.1L547.7 191.5"/>
+<path class="line sc3" d="M547.7 191.5L599.0 201.7"/>
+<path class="line sc3" d="M599.0 201.7L666.7 216.5"/>
+<path class="line sc3" d="M666.7 216.5L718.0 228.3"/>
+<circle class="fc3" cx="88.0" cy="147.2" r="3.6"/>
+<circle class="fc3" cx="207.0" cy="150.5" r="3.6"/>
+<circle class="fc3" cx="357.1" cy="162.2" r="3.6"/>
+<circle class="fc3" cx="445.1" cy="173.8" r="3.6"/>
+<circle class="fc3" cx="547.7" cy="191.5" r="3.6"/>
+<circle class="fc3" cx="666.7" cy="216.5" r="3.6"/>
+<circle class="fc3" cx="718.0" cy="228.3" r="3.6"/>
+</g>
+<g class="c3">
+<path class="line sneutral" d="M88.0 146.8L155.8 146.8"/>
+<path class="line sneutral" d="M155.8 146.8L207.0 146.8"/>
+<path class="line sneutral" d="M207.0 146.8L258.3 146.8"/>
+<path class="line sneutral" d="M258.3 146.8L326.1 146.8"/>
+<path class="line sneutral" d="M326.1 146.8L357.1 146.8"/>
+<path class="line sneutral" d="M357.1 146.8L377.4 146.8"/>
+<path class="line sneutral" d="M377.4 146.8L445.1 146.8"/>
+<path class="line sneutral" d="M445.1 146.8L496.4 146.8"/>
+<path class="line sneutral" d="M496.4 146.8L547.7 146.8"/>
+<path class="line sneutral" d="M547.7 146.8L599.0 146.9"/>
+<path class="line sneutral" d="M599.0 146.9L666.7 146.9"/>
+<path class="line sneutral" d="M666.7 146.9L718.0 146.9"/>
+<circle class="fneutral" cx="88.0" cy="146.8" r="3.6"/>
+<circle class="fneutral" cx="207.0" cy="146.8" r="3.6"/>
+<circle class="fneutral" cx="357.1" cy="146.8" r="3.6"/>
+<circle class="fneutral" cx="445.1" cy="146.8" r="3.6"/>
+<circle class="fneutral" cx="547.7" cy="146.8" r="3.6"/>
+<circle class="fneutral" cx="666.7" cy="146.9" r="3.6"/>
+<circle class="fneutral" cx="718.0" cy="146.9" r="3.6"/>
+</g>
+<text x="403.0" y="454.0" class="small" text-anchor="middle">Number of trials N (log scale)</text>
+<circle class="fc1" cx="25.0" cy="473.0" r="5"/>
+<text x="35.0" y="477.0">Alpha (lib V=0.64)</text>
+<circle class="fc2" cx="169.8" cy="473.0" r="5"/>
+<text x="179.8" y="477.0">Excess (lib V=0.64)</text>
+<circle class="fc3" cx="321.2" cy="473.0" r="5"/>
+<text x="331.2" y="477.0">Alpha (grid V=0.02)</text>
+<circle class="fneutral" cx="472.6" cy="473.0" r="5"/>
+<text x="482.6" y="477.0">Excess (grid V=0.01)</text>
+</svg>

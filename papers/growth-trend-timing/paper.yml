@@ -1,0 +1,13 @@
+type: article
+title: Does Growth-Trend Timing Survive Multiple-Testing Corrections?
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-22'
+version: '1.0'
+url: https://open-familyoffice.com/research/growth-trend-timing/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:474fbad5126b41f6663ec881e0bd2cc3241a791402b036d67d01eeb46e530a73
+  description: SHA-256 of the published text above its addenda, and of its results files
