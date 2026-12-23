@@ -156,6 +156,7 @@ def copy(
         files = [e for e in found if int(e.type) == FILE]
         copied = 0
         for entry in files:
+            # The Volume's paths are data from outside: one with `..` could write outside dest.
             parts = PurePosixPath(entry.path.lstrip("/")).parts
             if ".." in parts or parts[0] != folder:
                 raise VolumeError(f"{entry.path} is not inside {folder}/")
