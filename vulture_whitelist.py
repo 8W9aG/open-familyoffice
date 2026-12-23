@@ -192,6 +192,3 @@ _.last_llr  # unused attribute (open_familyoffice/sizing/sprt.py, #3039)
 # Only tests read it until #3492 reports it with the liquidity metrics (#699).
 _.unimpacted  # unused variable (open_familyoffice/runs.py)
 happened  # event_catalogue.Event: a field of the catalogue's rows, written by asdict (#3729)
-# AFL's scoring shots in the betting replay: the strategy of draw-1222234502 (#3854) reads them.
-_.home_shots  # unused variable (open_familyoffice/sports/matches.py)
-_.away_shots  # unused variable (open_familyoffice/sports/matches.py)

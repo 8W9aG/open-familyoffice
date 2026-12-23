@@ -2,6 +2,12 @@
 
 Draw `draw-1222234502`: an explore draw for a monthly strategy in the sports betting market. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The monthly horizon is the rule's clock: each team's luck is measured once, on the first match date of each calendar month, and does not change until the next month.
 
+## In brief
+
+- **Claim:** The market overrates AFL teams whose recent margins came from straight kicking, so their opponents are priced too long.
+- **Rule:** Each month, back the team with the lower five-match conversion luck when the two teams differ by 10 points a match.
+- **Result:** Sharpe +0.09 and +2.2% a year, against bills' +1.8% a year, from 2013 to 2026, with a drawdown of 27%; rejected.
+
 ## The claim
 
 In Australian rules football, a kick between the inner posts is a goal, worth 6 points, and a near miss is a behind, worth 1 point. How many scoring shots a team makes says more about its strength than how many of them were goals. The market puts too much weight on points and wins, and so on conversion. So, when one team's recent margins were helped by conversion much more than its opponent's, the opponent is priced too long. Backing the opponent at the opening price returns more than 0 per unit staked.
@@ -45,3 +51,38 @@ The counter-claim is strong for three reasons:
 Expected: about 40 bets a season. The return per unit staked is above 0, and the mean closing line value is above that of a bet with no information, because sharper money corrects the opening price.
 
 The claim is refuted if the return per unit staked is at or below 0, or if the deflated Sharpe ratio is below the harness's level. With about 550 bets at odds near 2, the standard error of the return is about 4 to 5 points, so only a large edge can pass. If the return is negative but better than price-matched random bets, then conversion luck is mispriced by less than the margin.
+
+## The result
+
+Rejected. Run on 2013-03-22 to 2026-09-26, 1,293 match dates, with 858 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | +1.8%, standard error 5.4 points | Price-matched random bets: -5.9%, p = 0.028; the favourite: -4.4% |
+| Mean bookmaker margin | 4.3% | — |
+| Mean closing line value | -7.6% | Every opening price, both sides: -5.8% |
+| Bets that beat the closing price | 30.7% | — |
+| Log score, opening odds against closing odds | 0.5777 against 0.5655 | Diebold–Mariano z = +5.1 |
+| Bankroll Sharpe ratio | +0.09 | — |
+| Return a year | +2.2% | Bills: +1.8% |
+| Max drawdown | -27.0% | Cap: 50% |
+| Deflated Sharpe ratio | 0.63 | Level 0.95, over 1 trial |
+
+- **The return is above 0, but not by a measurable amount.** The +1.8% per unit is a third of its standard error. The deflated Sharpe ratio is 0.63, below 0.95, and that refutes the claim by the rule set before the test.
+- **The bets beat random bets at the same prices.** The gap is about 7.6 points, with p = 0.028. This is the pattern the thesis named for a mispricing smaller than the margin. One test at this level is weak evidence.
+- **The closing price does not agree.** If sharper money corrected the opening price, the closing line value would be above that of a bet with no information. It is -7.6%, and the mean over every opening price is -5.8%. The backed teams' mean chance was 40.5% at the open and 40.1% at the close, and they won 43.2% of matches. So either both prices underrate these teams, or the extra wins are luck. The closing line value favours luck.
+- **The last two seasons lost.** The return per unit was -38.6% in 2025 and -8.2% in 2026. Before them, seven of the twelve seasons were above 0. The split by season was read after the test, and no rule was changed for it.
+- **More bets than expected.** The rule placed about 61 bets a season, not 40. More pairs of teams were 10 points apart than the thesis assumed.
+
+The thesis did not hold.
+
+## What it did without
+
+- **Shot quality.** A behind from the boundary and a behind from in front count the same. A rushed behind, which a defender concedes, counts as a scoring shot. AFL Tables has no shot locations, so they are recorded as wanted.
+- **The time of the opening price.** The sheet gives none. The rule uses matches up to the day before a month's first match date. If a bookmaker opened its price before the last of those matches ended, the bet could not have used that match.
+- **More than one bookmaker.** Each match has one bookmaker's opening price, so the rule can't take the best of several.
+- **A live test.** The terms of aussportsbetting's file say that no wagering decision may rest on it. The unit stays prelive.
+
+## Literature
+
+No new issue was opened. The two pages in `docs/literature/` that this thesis cites are already reviewed, and the unattended run made no search.
