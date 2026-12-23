@@ -1,0 +1,30 @@
+name: Gold, or short only the falling currencies when gold falls and the dollar rises
+description: "Revision of gold-dollar-trend-dollar-basket, whose dollar leg shorted five currencies whether or not each was falling. Each week it holds GLD, unless the ICE US Dollar Index (DX-Y.NYB) is at or above its 126-bar mean and GLD is at or below its own. Then it is short, at equal shares, each of EURUSD, GBPUSD, JPYUSD, CHFUSD and CADUSD that is at or below its own 126-bar mean, while the cash earns the bill rate. The window is the parent's. The benchmark is GLD bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: gold-dollar-trend
+tickers: [GLD, EURUSD, GBPUSD, JPYUSD, CHFUSD, CADUSD]
+benchmark: GLD
+datasets:
+  - {dataset: yahoo-finance, symbol: DX-Y.NYB}
+parameters:
+  window: 126
+  one: 1
+  half: 0.5
+rule:
+  score: difference(ratio(price, ticker(GLD)) >= $one and ratio(price, ticker(GLD)) <= $one, $half)
+  when: (ratio(price, ticker(GLD)) >= $one and ratio(price, ticker(GLD)) <= $one and (series(yahoo-finance.DX-Y.NYB, Close) < mean(series(yahoo-finance.DX-Y.NYB, Close), window) or price > mean(price, window))) or (not(ratio(price, ticker(GLD)) >= $one and ratio(price, ticker(GLD)) <= $one) and series(yahoo-finance.DX-Y.NYB, Close) >= mean(series(yahoo-finance.DX-Y.NYB, Close), window) and ticker(GLD) <= mean(ticker(GLD), window) and price <= mean(price, window))
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
+wanted:
+  - dataset: The Swedish krona in US dollars (SEKUSD=X)
+    provider: Yahoo Finance
+    access: free
+    adds: "The sixth currency of the dollar index, so that the filter chooses among each currency that the signal reads."
+    expected: "Completes the set. The krona is 4.2% of the index, and the filter didn't help the other five, so it is unlikely to change the conclusion."
+    impact: low
