@@ -25,7 +25,8 @@ def _row(name, at, series=None, season="2026", home="A"):
 
 def test_the_starts_are_those_of_the_big_tournaments_with_their_qualifying_rounds():
     rows = [_row("Dubai", NOON, "ATP500"), _row("Dubai", NOON - HOUR),
-            _row("Small", NOON, "ATP250"), _row("Dubai", None), _row("Dubai", NOON, "ATP500", "2021")]  # fmt: skip
+            _row("Small", NOON, "ATP250"), _row("Dubai", None),
+            _row("Dubai", NOON, "ATP500", "2021")]  # fmt: skip
     assert study.starts(rows) == {"2026 Dubai": [NOON - HOUR, NOON]}
 
 
