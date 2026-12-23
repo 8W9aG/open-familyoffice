@@ -9,6 +9,21 @@ home and an away price and no draw price. The outcome indices stay the same in e
 **A dead heat.** An AFL match can end level. AFL bookmakers then pay a head-to-head bet as a
 dead heat. Half the stake is paid at the price, and the other half is lost. :func:`payoff` gives
 this return, and :func:`settle` gives it from a result's index.
+
+**A void bet.** A tennis match can end before its last set, or not start. A bookmaker then voids
+some bets and returns the stake (#3930). :meth:`Match.void` says which:
+
+- A walkover is void at every bookmaker.
+- At Pinnacle, a retirement or a disqualification leaves the bet standing once one set is
+  complete. Before that, the bet is void. This is from its `betting rules
+  <https://www.pinnacle.com/en/future/betting-rules>`_, read on 2026-12-24.
+- At bet365, a bet is void when the match isn't completed. bet365's own page can't be read by a
+  program, so this rests on `Flashscore's table
+  <https://www.flashscore.co.uk/betting/guide/tennis-retirement-rules/>`_. bet365 also has an offer
+  that pays some of these bets in bet credits, which the replay leaves out.
+- Every other bookmaker, and the market average, takes Pinnacle's rule.
+
+Neither page gives the rules of earlier years, so the replay takes today's for every year.
 """
 
 from __future__ import annotations
@@ -19,17 +34,20 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any
 
+from open_familyoffice.data import atp
 from open_familyoffice.data.markets import afl, football
 
 OUTCOMES = ("H", "D", "A")  # home win (0), draw (1), away win (2)
 DRAW = 1  # the index of the draw
 # The divisions whose head-to-head market has a home and an away price, and no draw price.
-TWO_WAY = frozenset({"AFL"})
+TWO_WAY = frozenset({"AFL", atp.DIVISION})
+# The bookmakers that void a bet on a match that isn't completed, however many sets were played.
+VOID_UNLESS_COMPLETED = frozenset({"B365"})
 
 
 @dataclass(frozen=True)
 class Match:
-    """One match from :mod:`open_familyoffice.data.markets.football`, or an AFL match.
+    """One match from :mod:`open_familyoffice.data.markets.football`, or an AFL or ATP match.
 
     Attributes:
         division: Division code, such as ``"E0"``.
@@ -43,6 +61,9 @@ class Match:
         home_shots: The home team's scoring shots, which are its goals plus its behinds in AFL.
             None before the result is known, and in a division whose rows don't give them.
         away_shots: The away team's scoring shots, or None.
+        ended: How a tennis match ended, such as :data:`atp.RETIRED`. Every match of another sport
+            is :data:`atp.COMPLETED`, and so is a match before its result.
+        full_sets: The sets of a tennis match that were played to their end.
     """
 
     division: str
@@ -55,6 +76,8 @@ class Match:
     odds: Mapping[str, float]
     home_shots: int | None = None
     away_shots: int | None = None
+    ended: str = atp.COMPLETED
+    full_sets: int = 0
 
     @property
     def key(self) -> tuple[str, str, str]:
@@ -79,6 +102,22 @@ class Match:
     def priced(self) -> tuple[int, ...]:
         """The outcome indices that have a price: ``(0, 2)`` in a two-way market, else all."""
         return (0, 2) if self.two_way else (0, 1, 2)
+
+    def void(self, book: str) -> bool:
+        """Whether a bookmaker voids a bet on this match and returns the stake.
+
+        Args:
+            book: Bookmaker code, such as ``"PS"``.
+
+        Returns:
+            True for a walkover, and for a match that ended early by the bookmaker's rule (see
+            the module's notes).
+        """
+        if self.ended == atp.COMPLETED:
+            return False
+        if self.ended == atp.WALKOVER or book in VOID_UNLESS_COMPLETED:
+            return True
+        return self.full_sets == 0
 
     def three_way(self, book: str, stage: str) -> tuple[float, float, float] | None:
         """Three-way decimal odds ``(H, D, A)`` for ``book`` and ``stage``, or None.
@@ -123,11 +162,11 @@ class Match:
         return tuple(float(v) for v in vals)  # type: ignore[arg-type]
 
     def blind(self) -> Match:
-        """Pre-match view: goals and shots cleared, and only ``*.pre.*`` odds kept.
+        """Pre-match view: the result cleared, and only ``*.pre.*`` odds kept.
 
         Returns:
-            A copy of this match with goals and scoring shots set to None and closing odds
-            removed.
+            A copy of this match with goals and scoring shots set to None, closing odds removed,
+            and the fields that say how a tennis match ended at their defaults.
         """
         pre = {k: v for k, v in self.odds.items() if f".{football.PRE}." in k}
         return Match(self.division, self.season, self.played, self.home, self.away, None, None, pre)
@@ -142,9 +181,9 @@ def season(kickoff: datetime, division: str) -> str:
 
     Returns:
         football-data's code, such as "2627" for 2026/27. A football season starts on 1 July. An
-        AFL season is one year, such as "2027", as AFL Tables has it (#3509).
+        AFL or ATP season is one year, such as "2027", as its match rows have it (#3509).
     """
-    if division == afl.DIVISION:
+    if division in (afl.DIVISION, atp.DIVISION):
         return str(kickoff.year)
     start = kickoff.year if kickoff.month >= 7 else kickoff.year - 1
     return f"{start % 100:02d}{(start + 1) % 100:02d}"
@@ -170,17 +209,21 @@ def settle(outcome: int, result: int | None, price: float, two_way: bool) -> flo
     return -1.0
 
 
-def payoff(match: Match, outcome: int, price: float) -> float:
+def payoff(match: Match, outcome: int, price: float, book: str) -> float:
     """The return on one unit staked on ``outcome`` at ``price``, once ``match`` is played.
 
     Args:
         match: The completed match.
         outcome: The outcome index of the bet.
         price: The bet's decimal odds.
+        book: The bookmaker's code, which decides whether the bet is void.
 
     Returns:
-        :func:`settle`'s return for the match's result and market.
+        :func:`settle`'s return for the match's result and market, or 0 for a void bet
+        (:meth:`Match.void`).
     """
+    if match.void(book):
+        return 0.0
     return settle(outcome, match.outcome, price, match.two_way)
 
 
@@ -257,4 +300,5 @@ def from_row(row: Mapping[str, Any]) -> Match:
     return Match(str(row["division"]), str(row["season"]), date.fromisoformat(str(row["date"])),
                  str(row["home"]), str(row["away"]), row.get("home_goals"),
                  row.get("away_goals"), dict(row.get("odds") or {}),
-                 _shots(row.get("home_quarters")), _shots(row.get("away_quarters")))  # fmt: skip
+                 _shots(row.get("home_quarters")), _shots(row.get("away_quarters")),
+                 str(row.get("ended", atp.COMPLETED)), int(row.get("full_sets", 0)))  # fmt: skip
