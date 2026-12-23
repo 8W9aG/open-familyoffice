@@ -6,9 +6,9 @@ and each filing repeats it. An amendment (4/A) also restates trades that the pub
 
 - A trade is a repeat when an earlier filing has an equal one. The trade date, code, shares,
   price and shares owned afterwards must agree. Two equal rows in one filing are two trades.
-- Two people can also make equal trades, such as directors who buy through one plan. So two
-  filings with no owner in common need one more sign of a shared trade. One of them holds the
-  shares indirectly, or names a holder of more than 10%.
+- Two people can also make equal trades. Directors who buy through one plan do so. Two filings
+  with no owner in common need one more sign of a shared trade: one of them holds the shares
+  indirectly, or names a holder of more than 10%.
 - A 4/A corrects a field. So its trade is also a repeat when one of its owners reported a trade
   of that date and code before, with the same shares or the same price.
 - The earlier filing must come on or after the trade date, and at most :data:`REACH` before the
