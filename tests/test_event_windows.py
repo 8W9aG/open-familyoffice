@@ -53,8 +53,8 @@ def _marks(ctx: interpreter.Context, bars: int) -> list[float]:
     (("2024-01-09", "2024-01-10", "2024-01-11"), _at("2024-01-10", 13, 30), [1, 0]),
     # A pair's bars to 2010 are dated Monday to Friday: a Friday release is on Friday's bar.
     (("2010-07-01", "2010-07-02", "2010-07-05"), _at("2010-07-02", 12, 30), [1, 0]),
-    # From August 2010 they are dated Sunday to Thursday: it is on Sunday's bar, the first one
-    # whose close comes after it, and not on Thursday's.
+    # From August 2010 they are dated Sunday to Thursday. A Friday release is on Sunday's bar.
+    # That is the first bar whose close comes after the release. Thursday's closes before it.
     (("2024-01-03", "2024-01-04", "2024-01-07", "2024-01-08"), _at("2024-01-05", 13, 30),
      [0, 1, 0]),
 ])  # fmt: skip
