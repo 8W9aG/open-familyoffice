@@ -104,3 +104,14 @@ def test_matches_already_read_are_not_read_again():
     last[("AFL", "2024", "Home")] = DAY
     _, (_, kept) = sbf.step(history, [], PARAMS, (len(history), last))
     assert kept[("AFL", "2024", "Home")] == DAY
+
+
+def test_the_rule_bets_on_a_quoted_match_of_the_paper_trade():
+    from open_familyoffice.paper_trading import betting as betting_paper
+
+    history = [_played("Sydney", "Geelong", 8), _played("Essendon", "Carlton", 6)]
+    quote = {"kickoff": f"{DAY}T09:30:00+00:00", "home": "Sydney Swans", "away": "Carlton Blues",
+             "books": {"pinnacle": [1.9, None, 1.95]}}  # fmt: skip
+    [fc], _ = sbf.step(history, [betting_paper.fixture(quote, "AFL")], PARAMS)
+    assert fc.match_key == (DAY.isoformat(), "Sydney", "Carlton")
+    assert fc.bets == (betting.Bet(0, 1.0, "PS", 1.9),)  # 8 days of rest against 6 (#3509)

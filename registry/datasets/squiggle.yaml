@@ -1,0 +1,8 @@
+name: Squiggle AFL fixtures
+description: "Upcoming matches of the Australian Football League, from Squiggle's free API (#3509). AFL Tables lists only completed matches. squiggle.games asks for one season, and keeps the reply in the store for 12 hours. The API's rules say that the User-Agent must name the client and give a contact e-mail address, so the maintainer sets it in SQUIGGLE_USER_AGENT, and with none there is no request. squiggle.upcoming gives each match that has not started as a row in the shape of the AFL Tables rows: the date at the venue, the start time in UTC, the home and away teams, the venue, and whether the match is a final. The names of the clubs and venues are AFL Tables' names. On the 218 matches of 2026, the dates, start times, venues and scores were equal to AFL Tables'. The AFL sets the times of the last rounds during the season. Before that, Squiggle gives every match of such a round one start time, so the round is left out until its times are set. A final has no row until its teams are known. The command open-familyoffice afl-fixtures lists the matches. The hourly tick doesn't read this source, and no backtest does."
+provider: Squiggle
+url: https://api.squiggle.com.au/
+access: free
+survivorship: free
+publish: derived
+frequencies: [daily]

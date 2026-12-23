@@ -376,7 +376,12 @@ def test_act_reports_the_quoted_matches_that_the_strategy_gave_no_forecast_for(t
     (datetime(2099, 12, 1, tzinfo=UTC), "9900"),
 ])  # fmt: skip
 def test_season_starts_on_the_first_of_july(kickoff, code):
-    assert betting_paper.season(kickoff) == code
+    assert betting_paper.season(kickoff, "E0") == code
+
+
+@pytest.mark.parametrize("month", [3, 9])
+def test_an_afl_season_is_the_year_as_in_afl_tables(month):
+    assert betting_paper.season(datetime(2027, month, 1, tzinfo=UTC), "AFL") == "2027"
 
 
 def _bet(event, placed, odds=2.0, share=0.1, outcome="H"):

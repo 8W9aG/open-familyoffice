@@ -164,7 +164,8 @@ def _no_standing_odds(monkeypatch):
     monkeypatch.setattr(betting, "STANDING", {})
 
 
-API_KEYS = (*web.KEYS, "SEC_USER_AGENT")  # the keys fetchers read, and EDGAR's contact
+# The keys that the fetchers read, and the contacts for EDGAR and Squiggle.
+API_KEYS = (*web.KEYS, "SEC_USER_AGENT", "SQUIGGLE_USER_AGENT")
 
 
 @pytest.fixture(autouse=True)
