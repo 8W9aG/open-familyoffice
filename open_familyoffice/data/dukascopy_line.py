@@ -63,7 +63,7 @@ class Line:
             has no such file (404).
 
         Raises:
-            HTTPError: The feed answered with another status than 200 or 404.
+            urllib.error.HTTPError: The feed answered with another status than 200 or 404.
         """
         if not self.ready():
             self.close()

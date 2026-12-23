@@ -42,7 +42,8 @@ from functools import partial
 from labinacan.progress import Progress
 
 from open_familyoffice.bartime import HOUR
-from open_familyoffice.data.dukascopy_line import DATASET, FAILURES, MAX_BYTES, get
+from open_familyoffice.data.dukascopy_line import DATASET as DATASET
+from open_familyoffice.data.dukascopy_line import FAILURES, MAX_BYTES, get
 from open_familyoffice.quotes import BAR_SPREAD
 from open_familyoffice.store import Bar
 
