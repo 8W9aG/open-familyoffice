@@ -45,17 +45,20 @@ sources:
 
 **Regulatory and legal history.** Between 2014 and 2018, Brazil's Operation Car Wash (Lava Jato) investigation uncovered systemic procurement corruption at Petrobras. Petrobras wrote down billions in assets and suspended dividends. In 2018, it paid $2.95 billion to settle a U.S. investor class action and $853 million under U.S. and Brazilian FCPA resolutions.
 
-**Insider trades.** Petrobras is a foreign private issuer (SEC CIK `1119639`). It was exempt from Section 16 Form 4 reporting until the Holding Foreign Insiders Accountable Act took effect in 2026. Only 12 sparse Form 4 rows exist since April 2026, so `PBR` omits `sec-insiders`. **Hindsight.** Past corruption settlements, CEO changes, and pre-salt turnarounds describe history and never establish a trading edge.
+**Insider trades.** Petrobras is a foreign private issuer (SEC CIK `1119639`). It was exempt from Section 16 Form 4 reporting until the Holding Foreign Insiders Accountable Act took effect in 2026. Only 12 sparse Form 4 rows exist in `sec-insiders` since April 2026. **Hindsight.** Past corruption settlements, CEO changes, and pre-salt turnarounds describe history and never establish a trading edge.
 
 ## 3. The data
 
-`registry/tickers/PBR.yaml` registers `PBR` with one primary market dataset:
+`registry/tickers/PBR.yaml` registers `PBR` with four datasets:
 
 - `yahoo-finance` (`PBR`): 6,630 daily OHLCV and dividend-adjusted bars from 2000-08-10 (NYSE ADR IPO) to 2026-12-21. There are zero gaps above 7 days (longest 7 days, 2001-09-10 to 2001-09-17).
+- `sec-edgar` (`1119639`): 6 event rows from 2008-06-02 to 2026-09-25.
+- `sec-xbrl` (`1119639`): US-GAAP fundamental tags covering FY2007 to FY2010 before Petrobras adopted IFRS.
+- `sec-insiders` (`1119639`): 12 Form 4 rows from 2026-04-06 to 2026-12-02.
 
 **Data faults and gaps.**
 
-- **No US-GAAP XBRL or 10-K/10-Q filings:** Petrobras files Form 20-F and Form 6-K reports under IFRS (SEC CIK `1119639`). `sec-xbrl` maps US-GAAP tags and stops after FY2010 (four annual rows), so `PBR.yaml` omits `sec-edgar`, `sec-xbrl`, and `sec-insiders`.
+- **Post-2010 IFRS XBRL gap:** Petrobras files Form 20-F and Form 6-K reports under IFRS (SEC CIK `1119639`). `sec-xbrl` maps US-GAAP tags and stops after FY2010, so post-2010 fundamentals are absent.
 - **Dividend adjustment sensitivity:** Large ordinary and extraordinary dividends create steep gaps between `Close` and `Adj Close`. Backtests rely on Yahoo Finance's total-return adjustment, which assumes immediate reinvestment at zero withholding tax.
 - **Bad-tick flags:** Extreme political and oil-crash sessions (-30.99% on 2020-03-09, +30.27% on 2008-10-13) trigger automated bad-tick warnings in the backtest harness. Those bars are genuine exchange prints.
 - **Missing data (`wanted`):** Point-in-time IFRS Form 20-F/6-K financials (EBITDA, lifting cost, net debt, dividend declarations) are absent. Brent crude (`BZ=F`), domestic fuel-parity spreads, and pre-registration `gdelt` mentions are also missing.
