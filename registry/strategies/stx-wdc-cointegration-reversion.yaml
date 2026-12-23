@@ -1,0 +1,26 @@
+name: STX short-term duopoly reversion against WDC
+description: "Weekly short-term mean-reversion rule on Seagate Technology (STX) against duopoly rival Western Digital (WDC), grounded in Gatev, Goetzmann and Rouwenhorst (2006), Hou and Robinson (2006), and docs/tickers/STX.md. Because STX and WDC share nearline cloud demand and exhibit 0.700 full-sample daily correlation, short-horizon underperformance by STX during a broad technology uptrend may revert. Each week it holds STX scaled to a 25% annualized volatility target whenever QQQ's trailing 126-day return is positive and STX's trailing 21-day return is below WDC's trailing 21-day return, holding three-month Treasury bills otherwise. The benchmark is STX bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [STX]
+datasets:
+  - {dataset: yahoo-finance, symbol: WDC}
+  - {dataset: yahoo-finance, symbol: QQQ}
+parameters:
+  short_lookback: 21
+  trend_lookback: 126
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: difference(return(series(yahoo-finance.WDC, Close), short_lookback), return(price, short_lookback))
+  when: return(series(yahoo-finance.QQQ, Close), trend_lookback) > $zero and return(price, short_lookback) < return(series(yahoo-finance.WDC, Close), short_lookback)
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Gatev, Goetzmann and Rouwenhorst (2006)
+  sample_end: 2002
+  published: 2006
