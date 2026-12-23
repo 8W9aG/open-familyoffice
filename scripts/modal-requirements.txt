@@ -515,9 +515,9 @@ korean-lunar-calendar==0.4.0 \
     --hash=sha256:be56f27bc0594fdbbdf7bbe00f504a9f929a31e311bd7d9bb93561b645afade7 \
     --hash=sha256:c042e20de0bb702add6bec8d0f6da1ea8d3b170838e63846f70420cf341fe4e7
     # via exchange-calendars
-labinacan==0.1.25 \
-    --hash=sha256:1928ee9b315d47ccd6023ea971b09d49b96c3a0e389bdb22be7f70147f962490 \
-    --hash=sha256:47ddf744ff32f5925ab2ac31cf99bcca12e38901137240a336350e00bce35a23
+labinacan==0.1.29 \
+    --hash=sha256:2654e46ff8a64b79d813c37ca18f5bc7328a2a7f683f2dca7613e50f0cedcfb0 \
+    --hash=sha256:79ca5216ef979dfedfb5ca03a42051294ba06f5469bddb93528ac77b417918e9
     # via open-familyoffice
 latex2mathml==3.81.1 \
     --hash=sha256:c337668441b71c819b6733905a8058ba9a9d767bae11a0c5fdacb3aff31361bd \
