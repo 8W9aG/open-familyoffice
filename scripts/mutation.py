@@ -3,13 +3,13 @@
 ``make mutation BASE=origin/main`` runs this script. It finds the ``.py`` files in the
 packages of ``[tool.mutmut] source_paths`` that the branch changes against the base. That
 covers committed, uncommitted and untracked changes, but not deleted files. It mutates only
-those files. Of their mutants, it runs only those on the lines that the branch changes, and
-at most :data:`CAP` of them, a seeded sample (#5857, #3821). It runs them in two stages
-(``mutation_stages.py``): first with the changed modules' own tests, then, for the mutants
-that are left, with every test file that imports a changed module. mutmut reads its config
-from ``pyproject.toml`` alone, so the script overrides keys in the process that runs mutmut,
-and it does not change the file. Without ``--base``, mutmut runs the fixed verdict-code
-config of ``[tool.mutmut]`` (#5763).
+those files. It runs only the mutants on the lines that the branch changes (#3821), and at
+most :data:`CAP` of them, a seeded sample (#5857). ``mutation_stages.py`` runs them in two
+stages. The first has the changed modules' own tests. The second has every test file that
+imports a changed module, for the mutants that are left. mutmut reads its config from
+``pyproject.toml`` alone. So the script overrides keys in the process that runs mutmut, and
+it does not change the file. Without ``--base``, mutmut runs the fixed verdict-code config of
+``[tool.mutmut]`` (#5763).
 
 The script prints each mutant that survives, or that no test reaches. It exits with 1 when
 there is one, so the run can gate a pull request. A mutant that changes nothing a caller can

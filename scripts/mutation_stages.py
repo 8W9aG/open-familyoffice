@@ -39,8 +39,8 @@ from mutation_runs import statuses  # noqa: E402  (a script beside this one)
 FAILING = ("survived", "no tests", "timeout", "suspicious", "not checked")
 MUTANTS = Path("mutants")  # where mutmut works
 KEY, RESULTS = "stages-key.txt", "stages-results.json"  # this script's files in it
-# A copy that shares the files' blocks where the file system can: 2 s for 1 GB on APFS,
-# where mutmut's own copy took over 2 minutes.
+# The copy shares the files' blocks where the file system can. It takes 2 s for 1 GB on APFS.
+# mutmut's own copy took over 2 minutes.
 COPY = ["cp", "-Rp", "-c" if sys.platform == "darwin" else "--reflink=auto"]
 
 
