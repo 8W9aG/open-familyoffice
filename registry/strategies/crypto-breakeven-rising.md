@@ -96,4 +96,4 @@ No dataset is recorded as wanted: the gate failed by keeping the wrong quarters,
 
 ## Literature issues
 
-#3966 asks for a review of Choi and Shin (2022), and #3967 for one of Blau, Griffith and Whitby (2021).
+Issue #3966 asks for a review of Choi and Shin (2022), and #3967 for one of Blau, Griffith and Whitby (2021).
