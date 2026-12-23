@@ -95,12 +95,12 @@ def fit(history: Sequence[betting.Match], monday: date, half_life: float, shrink
     design = np.zeros((len(games), len(names) + 1))  # the last column is the home advantage
     for row, (m, _) in zip(design, games, strict=True):  # pragma: no mutate, equal lengths
         row[column[m.home]], row[column[m.away]], row[-1] = 1.0, -1.0, travels(m)
-    ages = np.array([(monday - m.played).days for m, _ in games], dtype=float)
+    ages = np.array([(monday - m.played).days for m, _ in games])
     weighted = design.T * 0.5 ** (ages / half_life)
     penalty = np.diag([*[shrink] * len(names), 0.0])
-    margins = np.array([margin for _, margin in games], dtype=float)
+    margins = np.array([margin for _, margin in games])
     # lstsq, not solve: with no match between two states, the last row and column are all 0.
-    found = np.linalg.lstsq(weighted @ design + penalty, weighted @ margins, rcond=None)[0]
+    found = np.linalg.lstsq(weighted @ design + penalty, weighted @ margins)[0]
     teams = {name: float(found[i]) for name, i in column.items()}
     return Ratings(monday, teams, float(found[-1]))
 
