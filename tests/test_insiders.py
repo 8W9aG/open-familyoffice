@@ -11,6 +11,7 @@ import pytest
 from open_familyoffice import insiders, spinoffs
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.storage import edgar_pages
+from open_familyoffice.storage.insider_trades import Filing, Trade, pack, unpack
 from open_familyoffice.storage.symbol_windows import windowed
 from open_familyoffice.store import KNOWN, Store
 from open_familyoffice.units import Source
@@ -547,3 +548,47 @@ def test_the_tables_and_the_xml_give_the_same_trade():
     assert parsed[1].trades == table.trades
     assert parsed[1].owners == table.owners
     assert table.trades[0].direct and table.trades[0].after == 900.0
+
+
+def test_a_table_s_empty_cells_and_an_owner_with_no_cik_are_read_as_none():
+    data = _zip(SUBMISSION[:2], [OWNERS[0], "a1\tnone\tOfficer", "a1\t 9\tOther"],
+                [TRADES[0], "a1\tS\t5\t2\t\t\tI", "a1\tS\t5\t2\t11-AUG-2025\t0\t"])  # fmt: skip
+    [filing] = insiders.filings(data)[320193]
+    assert filing.owners == (9,) and not filing.large
+    assert filing.trades == (
+        ("S", "", 5.0, 2.0, None, False), ("S", "2025-08-11", 5.0, 2.0, 0.0, True))  # fmt: skip
+
+
+def test_an_indirect_holding_of_a_ten_percent_holder_reads_the_same_in_the_xml_and_when_packed():
+    data = (
+        b"<ownershipDocument><documentType>4</documentType><issuer><issuerCik>1</issuerCik></issuer>"
+        b"<reportingOwner><reportingOwnerId><rptOwnerCik>9</rptOwnerCik></reportingOwnerId>"
+        b"<reportingOwnerRelationship><isTenPercentOwner>1</isTenPercentOwner>"
+        b"</reportingOwnerRelationship></reportingOwner><nonDerivativeTable>"
+        b"<nonDerivativeTransaction><transactionDate><value>2025-08-11</value></transactionDate>"
+        b"<transactionCoding><transactionCode>S</transactionCode></transactionCoding>"
+        b"<transactionAmounts><transactionShares><value>5</value></transactionShares>"
+        b"</transactionAmounts><ownershipNature><directOrIndirectOwnership><value>I</value>"
+        b"</directOrIndirectOwnership></ownershipNature></nonDerivativeTransaction>"
+        b"</nonDerivativeTable></ownershipDocument>"
+    )
+    cik, filing = insiders.parse_filing(data, "a", "2025-08-12", 3.0)
+    fields = dict.fromkeys(insiders.FIELDS, 0.0) | {"filings": 1.0, "ten_percent": 1.0}
+    trade = Trade("S", "2025-08-11", 5.0, 0.0, None, False)
+    assert (cik, filing) == (
+        1, Filing("a", "2025-08-12", 3.0, "4", (9,), True, fields, (trade,)))  # fmt: skip
+    assert filing.large is True and unpack(pack([filing])) == [filing]
+
+
+def test_a_day_sums_its_filings_in_the_order_of_the_file_and_each_once():
+    def filing(accession, filed, shares):
+        trade = Trade("P", filed, shares, 0.0, 1.0, True)
+        fields = dict.fromkeys(insiders.FIELDS, 0.0) | {"filings": 1.0}
+        return Filing(accession, filed, 0.0, "4", (1,), False, fields, (trade,))
+
+    rows = [filing("c", "2025-08-12", 0.1), filing("b", "2025-08-12", 0.2),
+            filing("a", "2025-08-12", 0.3), filing("d", "2025-08-11", 1.0)]  # fmt: skip
+    first, second = insiders.bars([*rows, rows[0]])
+    assert (first.time[:10], second.time[:10]) == ("2025-08-11", "2025-08-12")
+    assert second.values["buys"] == 0.1 + 0.2 + 0.3 != 0.3 + 0.2 + 0.1
+    assert second.values["filings"] == 3.0

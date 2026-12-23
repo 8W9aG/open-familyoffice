@@ -243,19 +243,19 @@ def bars(found: Sequence[Filing], older: Sequence[Filing] = (),
     Returns:
         The bars, in time order. :data:`KNOWN` is when the day's last filing became public.
     """
-    wanted = {f.accession for f in found}
+    wanted = {f.accession: f for f in found}
     past = [f for f in older if f.accession not in wanted]
+    kept = {f.accession: trades for f, trades in counted([*past, *wanted.values()], closings)}
     days: dict[str, dict[str, float]] = {}
     known: dict[str, float] = {}
-    for filing, trades in counted([*past, *found], closings):
-        if filing.accession not in wanted:
-            continue
+    # In the order of the SEC's file, so that a sum's last digit stays as it was stored.
+    for filing in wanted.values():
         day = days.setdefault(filing.filed, dict.fromkeys(FIELDS, 0.0))
-        for name, amount in _summed(filing.fields, trades).items():
+        for name, amount in _summed(filing.fields, kept[filing.accession]).items():
             day[name] += amount
         known[filing.filed] = max(known.get(filing.filed, filing.known), filing.known)
     return [Bar(datetime.fromisoformat(d).replace(tzinfo=UTC).isoformat(), f | {KNOWN: known[d]})
-            for d, f in days.items()]  # fmt: skip
+            for d, f in sorted(days.items())]  # fmt: skip
 
 
 def quarters(start: Quarter, end: Quarter) -> list[Quarter]:
