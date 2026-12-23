@@ -22,10 +22,12 @@ from __future__ import annotations
 
 import shutil
 import sys
-from collections.abc import Iterable, Sequence
+import time
+from collections.abc import Callable, Iterable, Sequence
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path, PurePosixPath
-from typing import Any, Protocol
+from typing import Any, Protocol, TypeVar
 
 from open_familyoffice.autoeval import FAILURES
 from open_familyoffice.baskets import pages as basket_pages
@@ -38,6 +40,10 @@ from open_familyoffice.units import REGISTRY, load
 # What the site build reads from the store.
 FOLDERS = (EVALUATIONS, LEDGERS, GRAPHS, FAILURES, KALSHI_BOOKS)
 FILE = 1  # modal.volume.FileEntryType.FILE
+# The waits after Modal refuses a read for its rate limit, in seconds (#3953). Modal gives no
+# time to wait. Together they are under 4 minutes, and the deploy job may run for 60.
+PAUSES = (15, 30, 60, 120)
+T = TypeVar("T")
 
 
 class Volume(Protocol):
@@ -63,6 +69,53 @@ class Volume(Protocol):
 
 class VolumeError(Exception):
     """The Volume can't be read. Its message says why."""
+
+
+def _patiently(read: Callable[[], T]) -> T:
+    """What ``read`` gives, asked again after each of :data:`PAUSES` at Modal's rate limit.
+
+    Modal's client asks again after a lost connection, but not after a rate limit (#3953).
+
+    Args:
+        read: Reads from the Volume. It must be safe to call again after it fails halfway.
+
+    Returns:
+        Its result.
+
+    Raises:
+        VolumeError: The read failed for another reason, or the rate limit outlasted the waits.
+    """
+    from modal.exception import ResourceExhaustedError  # noqa: PLC0415 (only a copy needs it)
+
+    waits = iter(PAUSES)
+    while True:
+        try:
+            return read()
+        except Exception as error:  # noqa: BLE001 (any failure to read must stop the build)
+            pause = next(waits, None) if isinstance(error, ResourceExhaustedError) else None
+            if pause is None:
+                raise VolumeError(f"can't read the Volume {VOLUME}: {error}") from error
+            print(f"{error} Asking again in {pause} seconds.", flush=True)
+        time.sleep(pause)
+
+
+def _save(volume: Volume, path: str, target: Path) -> None:
+    """Copy one file from the Volume, in place of any old or half-written copy.
+
+    Args:
+        volume: The Volume.
+        path: The file's path on the Volume.
+        target: The local file. Its folder is created if it doesn't exist.
+    """
+
+    def read() -> None:
+        """Write the file from its start."""
+        with target.open("wb") as out:
+            for chunk in volume.read_file(path):
+                out.write(chunk)
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    _patiently(read)
 
 
 def copy(
@@ -91,10 +144,7 @@ def copy(
     Raises:
         VolumeError: The Volume can't be read, or an entry's path leaves its folder.
     """
-    try:
-        top = {PurePosixPath(e.path).name for e in volume.listdir("/")}
-    except Exception as error:  # noqa: BLE001 (any failure to read must stop the build)
-        raise VolumeError(f"can't read the Volume {VOLUME}: {error}") from error
+    top = {PurePosixPath(e.path).name for e in _patiently(lambda: volume.listdir("/"))}
     notes = []
     for folder in folders:
         shutil.rmtree(dest / folder, ignore_errors=True)
@@ -102,7 +152,8 @@ def copy(
         if folder not in top:
             notes.append(f"{folder}/ isn't on the Volume yet, so the copy is empty")
             continue
-        files = [e for e in volume.listdir(folder, recursive=True) if int(e.type) == FILE]
+        found = _patiently(partial(volume.listdir, folder, recursive=True))
+        files = [e for e in found if int(e.type) == FILE]
         copied = 0
         for entry in files:
             parts = PurePosixPath(entry.path.lstrip("/")).parts
@@ -111,11 +162,7 @@ def copy(
             if kind is not None and parts[1] != kind:
                 continue
             copied += 1
-            target = dest.joinpath(*parts)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with target.open("wb") as out:
-                for chunk in volume.read_file(entry.path):
-                    out.write(chunk)
+            _save(volume, entry.path, dest.joinpath(*parts))
         notes.append(f"{folder}/: {copied} file(s)")
     (dest / STORE_READ_AT).write_text(now.isoformat() + "\n", encoding="utf-8")
     return notes
@@ -155,22 +202,18 @@ def copy_series(volume: Volume, dest: Path, files: Sequence[str]) -> str:
         A note of how many files it copied.
 
     Raises:
-        VolumeError: A path is not inside :data:`OBSERVATIONS`.
+        VolumeError: A path is not inside :data:`OBSERVATIONS`, or the Volume can't be read.
     """
     shutil.rmtree(dest / OBSERVATIONS, ignore_errors=True)
     for path in files:
         parts = PurePosixPath(path).parts
         if ".." in parts or parts[0] != OBSERVATIONS:
             raise VolumeError(f"{path} is not inside {OBSERVATIONS}/")
-    found = volume.listdir(OBSERVATIONS, recursive=True)
+    found = _patiently(lambda: volume.listdir(OBSERVATIONS, recursive=True))
     on_volume = {e.path.lstrip("/") for e in found if int(e.type) == FILE}
     copied = [f for f in files if f in on_volume]
     for path in copied:
-        target = dest / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with target.open("wb") as out:
-            for chunk in volume.read_file(path):
-                out.write(chunk)
+        _save(volume, path, dest / path)
     return f"{OBSERVATIONS}/: {len(copied)} of {len(files)} series"
 
 
