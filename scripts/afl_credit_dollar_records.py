@@ -68,12 +68,14 @@ def trial_line(returns: list[float], bills: list[float], times: list[datetime],
     worst = min(bets, key=ratios.__getitem__)
     sets = {"recorded": [UNIT], "hrp": [u for u in ratios if weightings[u] == "hrp"],
             "bets": bets, "bets without the worst": [u for u in bets if u != worst],
-            "all": list(ratios), "all without the worst": [u for u in ratios if u != worst]}  # fmt: skip
+            "all": list(ratios),
+            "all without the worst": [u for u in ratios if u != worst]}  # fmt: skip
     mine, a_year = fm.excess(returns, bills), len(times) / fm.span_years(times)
     return {"experiment": "dsr", "worst": [worst, ratios[worst]], "rows": [
         [name, len(units), scaled_dsr(mine, [ratios[u] for u in units], a_year),
          statistics.stdev([ratios[u] for u in units]) if len(units) > 1 else 0.0,
-         sum(verdicts[u] == "paper trade" for u in units)] for name, units in sets.items()]}  # fmt: skip
+         sum(verdicts[u] == "paper trade" for u in units)]
+        for name, units in sets.items()]}  # fmt: skip
 
 
 def member_line(names: Sequence[str]) -> dict[str, Any]:  # pragma: no cover (local files)

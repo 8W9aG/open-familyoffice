@@ -19,17 +19,25 @@ from flb_margin_free_equal_figures import _line  # noqa: E402
 
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "sports-weekly-afl-credit-dollar-hrp"
 CYCLE = "10s"  # the animated figure's loop
-STAGES = (0.0, 27.0, 54.0)  # when each stage of Figure 1 shows, in percent of the loop
+STAGES = (0.0, 27.0, 54.0)  # when each stage of Figure 2 shows, in percent of the loop
 CREDIT, DOLLAR = "vwehx-lending-standards", "fx-dollar-funding-band"
 LUCK, RATING = "afl-conversion-luck", "afl-weekly-rating-value"
 # Each sleeve's fill class, fill strength and label, from the bottom of the stack to its top.
 SLEEVES = {CREDIT: ("fc1", 0.85, "Credit"), DOLLAR: ("fneutral", 0.55, "Dollar"),
            LUCK: ("fc2", 0.9, "AFL luck"), RATING: ("fc3", 0.85, "AFL rating")}  # fmt: skip
 LEGEND = [(cls, label) for cls, _, label in SLEEVES.values()]
-# Figure 1's labels in each stage: the sleeve, and the date and weight at which its name stands.
+# Figure 2's labels in each stage: the sleeve, and the date and weight at which its name stands.
 NAMES = (((CREDIT, "2022-06-01", 0.45),),
          ((DOLLAR, "2023-08-15", 0.25), (LUCK, "2023-04-10", 0.65), (RATING, "2023-10-10", 0.86)),
          ((CREDIT, "2024-02-14", 0.45),))  # fmt: skip
+CAPTIONS = ("1 of 3: credit waits in bills, and its weight climbs",
+            "2 of 3: its window is empty, so its weight is 0",
+            "3 of 3: credit holds the fund again, and takes nearly all")  # fmt: skip
+# Figure 1's rows, from the top.
+RUNS = [(CREDIT, "Credit alone"), ("hrp", "All four sleeves"),
+        (f"without {RATING}", "Without AFL rating"), (f"without {LUCK}", "Without AFL luck"),
+        (f"without {DOLLAR}", "Without the dollar"),
+        (f"without {CREDIT}", "Without credit")]  # fmt: skip
 END = 2027.0  # the right end of the long time axis
 
 
@@ -55,8 +63,43 @@ def stack(fig: Figure, panel: Panel, cols: list[str], rows: list[list[Any]], end
         base = top
 
 
+def _stages(
+    fig: Figure, panel: Panel, z: dict[str, Any], spell_at: tuple[str, str], end: float
+) -> list[str]:
+    """Draw Figure 2's three stages, each with its caption, and return the CSS that times them.
+
+    Args:
+        fig: The figure.
+        panel: The panel.
+        z: The weekly weights: ``columns`` and ``rows``.
+        spell_at: The first week of the spell, and the first week after it.
+        end: Where the last week ends, in years.
+
+    Returns:
+        The CSS rules.
+    """
+    rows = z["rows"]
+    cut = [0, *(next(i for i, r in enumerate(rows) if r[0] >= day) for day in spell_at), len(rows)]
+    styles = []
+    for i, at in enumerate(STAGES):
+        styles.append(reveal(f"s{i}", at, CYCLE))
+        stop = _year(rows[cut[i + 1]][0]) if cut[i + 1] < len(rows) else end
+        fig.marks.append(f'<g class="s{i}">')
+        stack(fig, panel, z["columns"], rows[cut[i] : cut[i + 1]], stop)
+        for name, day, at_weight in NAMES[i]:
+            x, y = panel.x(_year(day)), panel.y(at_weight) + 4
+            fig.text(x, y, SLEEVES[name][2], "head", "middle")
+        fig.marks.append("</g>")
+    for (cls, css), label in zip(counter("n", list(STAGES), CYCLE), CAPTIONS, strict=True):
+        styles.append(css)
+        fig.marks.append(f'<g class="{cls}">')
+        fig.text(panel.left, panel.top - 28, label, "small")
+        fig.marks.append("</g>")
+    return styles
+
+
 def spell(lines: list[dict[str, Any]]) -> str:
-    """Figure 1, animated: the weekly weights before, in and after the credit sleeve's spell at 0.
+    """Figure 2, animated: the weekly weights before, in and after the credit sleeve's spell at 0.
 
     Args:
         lines: The paper's results.
@@ -65,7 +108,7 @@ def spell(lines: list[dict[str, Any]]) -> str:
         The SVG.
     """
     z = _line(lines, "zoom")
-    cols, rows = z["columns"], z["rows"]
+    rows = z["rows"]
     s = _line(lines, "spells")["rows"][-1]
     mean = s["mean_weights"]
     fig = Figure(
@@ -88,26 +131,7 @@ def spell(lines: list[dict[str, Any]]) -> str:
                        ("2023-01-01", "Jan 2023"), ("2023-07-01", "Jul 2023"),
                        ("2024-01-01", "Jan 2024")):  # fmt: skip
         fig.text(panel.x(_year(day)), panel.top + panel.height + 16, label, "small", "middle")
-    cut = [0, *(next(i for i, r in enumerate(rows) if r[0] >= day)
-                for day in (s["from"], s["to"])), len(rows)]  # fmt: skip
-    styles = []
-    for i, at in enumerate(STAGES):
-        styles.append(reveal(f"s{i}", at, CYCLE))
-        piece = rows[cut[i]:cut[i + 1]]
-        stop = _year(rows[cut[i + 1]][0]) if cut[i + 1] < len(rows) else end
-        fig.marks.append(f'<g class="s{i}">')
-        stack(fig, panel, cols, piece, stop)
-        for name, day, at_weight in NAMES[i]:
-            fig.text(panel.x(_year(day)), panel.y(at_weight) + 4, SLEEVES[name][2], "head", "middle")
-        fig.marks.append("</g>")
-    labels = ("1 of 3: credit waits in bills, and its weight climbs",
-              "2 of 3: its window is empty, so its weight is 0",
-              "3 of 3: credit holds the fund again, and takes nearly all")  # fmt: skip
-    for (cls, css), label in zip(counter("n", list(STAGES), CYCLE), labels, strict=True):
-        styles.append(css)
-        fig.marks.append(f'<g class="{cls}">')
-        fig.text(panel.left, panel.top - 28, label, "small")
-        fig.marks.append("</g>")
+    styles = _stages(fig, panel, z, (s["from"], s["to"]), end)
     fig.motion = "".join(styles)
     fig.legend(panel.top + panel.height + 44, LEGEND)
     fig.bottom = panel.top + panel.height + 52
@@ -115,7 +139,7 @@ def spell(lines: list[dict[str, Any]]) -> str:
 
 
 def path(lines: list[dict[str, Any]]) -> str:
-    """Figure 2: the weights over the whole run, with the quarters in which credit held bills.
+    """Figure 3: the weights over the whole run, with the quarters in which credit held bills.
 
     Args:
         lines: The paper's results.
@@ -153,8 +177,23 @@ def path(lines: list[dict[str, Any]]) -> str:
     return fig.render()
 
 
+def _ratio(lines: list[dict[str, Any]], run: str, span: str) -> float:
+    """A run's monthly Sharpe ratio on one span.
+
+    Args:
+        lines: The paper's results.
+        run: The run's name.
+        span: The span.
+
+    Returns:
+        The ratio.
+    """
+    kind = "span" if run == CREDIT else "rule"
+    return float(_line(lines, kind, run=run, span=span)["monthly_sharpe"])
+
+
 def ratios(lines: list[dict[str, Any]]) -> str:
-    """Figure 3: the monthly Sharpe ratio of the book, credit alone, and HRP with one sleeve out.
+    """Figure 1: the monthly Sharpe ratio of the book, credit alone, and HRP with one sleeve out.
 
     Args:
         lines: The paper's results.
@@ -162,24 +201,7 @@ def ratios(lines: list[dict[str, Any]]) -> str:
     Returns:
         The SVG.
     """
-    def value(run: str, span: str) -> float:
-        """A run's monthly Sharpe ratio on one span.
-
-        Args:
-            run: The run's name.
-            span: The span.
-
-        Returns:
-            The ratio.
-        """
-        kind = "span" if run == CREDIT else "rule"
-        return float(_line(lines, kind, run=run, span=span)["monthly_sharpe"])
-
-    runs = [(CREDIT, "Credit alone"), ("hrp", "All four sleeves"),
-            (f"without {RATING}", "Without AFL rating"), (f"without {LUCK}", "Without AFL luck"),
-            (f"without {DOLLAR}", "Without the dollar"),
-            (f"without {CREDIT}", "Without credit")]  # fmt: skip
-    got = {run: (value(run, "full"), value(run, "common")) for run, _ in runs}
+    got = {run: (_ratio(lines, run, "full"), _ratio(lines, run, "common")) for run, _ in RUNS}
     fig = Figure(
         [f"Without the credit sleeve, the Sharpe ratio falls from {got['hrp'][0]:.2f} to "
          f"{got[f'without {CREDIT}'][0]:.2f}.",
@@ -187,13 +209,13 @@ def ratios(lines: list[dict[str, Any]]) -> str:
         ["Sharpe ratio over bills on monthly returns: HRP on the four sleeves, on each set of",
          "three, and credit alone; before the cost of moving money between sleeves"],
         "Six rows, each with the ratio of the whole run and of the span from 22 March 2013. "
-        + "; ".join(f"{label}: {got[run][0]:.2f} and {got[run][1]:.2f}" for run, label in runs)
+        + "; ".join(f"{label}: {got[run][0]:.2f} and {got[run][1]:.2f}" for run, label in RUNS)
         + ".",
     )  # fmt: skip
-    panel = Panel(fig, (168, fig.body_top + 16, 420, 34 * len(runs)), (0.0, 0.8), (0.0, len(runs)))
+    panel = Panel(fig, (168, fig.body_top + 16, 420, 34 * len(RUNS)), (0.0, 0.8), (0.0, len(RUNS)))
     panel.grid_x([k / 5 for k in range(5)], 1)
-    for k, (run, label) in enumerate(runs):
-        y = panel.y(len(runs) - k - 0.5)
+    for k, (run, label) in enumerate(RUNS):
+        y = panel.y(len(RUNS) - k - 0.5)
         full, late = got[run]
         fig.text(panel.left - 10, y + 4, label, "", "end")
         fig.line(panel.x(late), y, panel.x(full), y, "line sneutral")
@@ -201,7 +223,8 @@ def ratios(lines: list[dict[str, Any]]) -> str:
         fig.bar(panel.x(full) - 5, y - 5, 10, 10, "fneutral")
     panel.x_title("Sharpe ratio over bills, a year")
     foot = panel.top + panel.height
-    fig.legend(foot + 54, [("fneutral", "Square: 1990 to 2026"), ("open sneutral", "Circle: from March 2013")])
+    fig.legend(foot + 54, [("fneutral", "Square: 1990 to 2026"),
+                           ("open sneutral", "Circle: from March 2013")])  # fmt: skip
     fig.bottom = foot + 62
     return fig.render()
 

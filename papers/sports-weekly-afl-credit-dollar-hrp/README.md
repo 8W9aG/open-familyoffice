@@ -173,7 +173,7 @@ At each wider count the DSR is below 0.95. The last two rows leave out one footb
 
 ## What could a paper trade show?
 
-A paper trade cannot confirm this portfolio in a useful time. [How long must a paper trade run?](../paper-trading-length/README.md) shows that a fixed test at the 5% level with 80% power needs about $6.2/S^2$ years at a live annual Sharpe ratio $S$. Table 5 gives the lengths. At the monthly ratio of the whole backtest, the test needs 18 years. At the ratio since all four sleeves could trade, it needs 55 years, and after tax 70 years. Published stock predictors earned 58% less after publication (McLean & Pontiff, 2016) ([review](../../docs/literature/post-publication-decay.md)), so a plan at half of the backtest's ratio is prudent. It needs four times as long.
+A paper trade cannot settle the case for this portfolio in a useful time. [How long must a paper trade run?](../paper-trading-length/README.md) shows that a fixed test at the 5% level with 80% power needs about $6.2/S^2$ years at a live annual Sharpe ratio $S$. Table 5 gives the lengths. At the monthly ratio of the whole backtest, the test needs 18 years. At the ratio since all four sleeves could trade, it needs 55 years, and after tax 70 years. Published stock predictors earned 58% less after publication (McLean & Pontiff, 2016) ([review](../../docs/literature/post-publication-decay.md)), so a plan at half of the backtest's ratio is prudent. It needs four times as long.
 
 **Table 5.** The years that a fixed paper trade needs, at the monthly Sharpe ratio of the backtest and at half of it.
 
@@ -196,7 +196,7 @@ The correlations gave the thesis its appeal, and they are as low as it expected.
 
 The second finding is about the weighting, and it reaches beyond this portfolio. Risk-based rules assume that the past variance of a holding describes the risk of holding it next. A strategy that switches between a risky asset and bills breaks the assumption in both directions. When it is idle, the rule calls it safe and gives it capital that earns the bill rate. When it returns, the rule still calls it safe and gives it almost everything. In April 2009 the second error was a gift: the credit sleeve came back at 99% of the bankroll, and the portfolio earned 31.7% in that year. In January 2004 the same error put the bankroll on the dollar rule in a year in which it lost 7.2%. An error that sometimes pays is still an error, because its size and sign depend on what happens to start or stop.
 
-Other readings remain. The AFL luck sleeve may hold a small edge that 858 bets cannot show, and then a part of 2023 was not luck. The low variance of an idle sleeve is also correct in one sense, since bills carry almost no risk. An investor who wants a constant level of risk could accept a large weight on an idle sleeve, if the rule also cut that weight when the sleeve went back to work. HRP on a trailing window does not.
+Other readings remain. The AFL luck sleeve may hold a small edge that 858 bets cannot show, and then a part of 2023 was not luck. The low variance of an idle sleeve is also right in one sense, since bills carry almost no risk. An investor who wants a constant level of risk could accept a large weight on an idle sleeve, if the rule also cut that weight when the sleeve went back to work. HRP on a trailing window does not.
 
 ## Limitations
 
@@ -211,7 +211,7 @@ Other readings remain. The AFL luck sleeve may hold a small edge that 858 bets c
 
 ## Conclusion
 
-The portfolio of two AFL rules, a dollar rule and a credit rule earns its verdict of *paper trade* from the credit rule. That rule gives 82% of the mean return, has a higher monthly Sharpe ratio alone than the portfolio has (0.68 against 0.58), and passes the test against cash without help. Without it, the other three sleeves have a ratio of 0.17. HRP did not find a better mix. It gave an idle sleeve 99.98% of the bankroll and then nothing, and it gave new sleeves up to 99.9%, because a window of zeros looks like safety. The 48 weeks of 2023 in which this put 51% of the bankroll on two rejected betting rules give 32% of the portfolio's excess return since 2013. A paper trade would need about 18 years at best, and the terms of the odds file rule out live bets. The credit rule's own paper trade is the forward test that matters here, and the weighting is the part of the portfolio to repair.
+The portfolio of two AFL rules, a dollar rule and a credit rule earns its verdict of *paper trade* from the credit rule. That rule gives 82% of the mean return, has a higher monthly Sharpe ratio alone than the portfolio has (0.68 against 0.58), and passes the test against cash without help. Without it, the other three sleeves have a ratio of 0.17. HRP did not find a better mix. It gave an idle sleeve 99.98% of the bankroll and then nothing, and it gave new sleeves up to 99.9%, because a window of zeros looks like safety. The 48 weeks of 2023 in which this put 51% of the bankroll on two rejected betting rules give 32% of the portfolio's excess return since 2013. A paper trade would need about 18 years at best, and the terms of the odds file rule out live bets. The credit rule's own paper trade is the forward test that matters here, and the weighting is the part of the portfolio to change.
 
 ## References
 

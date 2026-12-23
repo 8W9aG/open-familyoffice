@@ -132,13 +132,15 @@ def test_replays_leave_each_sleeve_out_in_turn(small):
     for n in sleeves:
         assert n not in runs[f"without {n}"].path
     for run in runs.values():
-        assert [sum(ws) for ws in zip(*run.path.values(), strict=True)] == pytest.approx([1.0] * 420)
+        sums = [sum(ws) for ws in zip(*run.path.values(), strict=True)]
+        assert sums == pytest.approx([1.0] * 420)
 
 
 def _record(times, bills, sleeves, returns):
     summary = study.fm.summarise(returns, bills, times)
     ex = study.fm.excess(returns, bills)
-    return {"series": [[t.isoformat(), r, b] for t, r, b in zip(times, returns, bills, strict=True)],
+    rows = zip(times, returns, bills, strict=True)
+    return {"series": [[t.isoformat(), r, b] for t, r, b in rows],
             "bills": bills, "members": sleeves, "run": "2026-12-23", "verdict": "paper trade",
             "strategy, net": summary, "metrics": {"dsr": metrics.psr(ex)},
             "weights": dict.fromkeys(sleeves, 0.25),
@@ -250,6 +252,11 @@ def test_scaled_dsr_is_the_psr_for_one_trial_and_falls_with_more():
 
 
 def test_after_tax_reads_the_monthly_gap_of_the_records_check():
-    checks = [{"name": "StepM", "reason": "x"}, {"name": "excess after costs and tax", "reason":
-              "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0858, one-sided"}]
+    checks = [
+        {"name": "StepM", "reason": "x"},
+        {
+            "name": "excess after costs and tax",
+            "reason": "its monthly Sharpe ratio beats the benchmark's by 0.0858, one-sided",
+        },
+    ]
     assert study.after_tax({"checks": checks}) == pytest.approx(0.0858 * math.sqrt(12))

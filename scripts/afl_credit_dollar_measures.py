@@ -1,9 +1,9 @@
 """The measures of the paper on ``sports-weekly-afl-credit-dollar-hrp`` (#3997).
 
-The generic measures are in ``flb_margin_free_equal_measures``: a summary, fixed mixes, risk
-shares, the deflated Sharpe ratio and a paper trade's length. This module adds a replay of
-the portfolio's weekly weights from the sleeves' recorded returns, and the spells in which a
-rule gives a sleeve no weight. No function here reads a file or a store.
+The generic measures are in ``flb_margin_free_equal_measures``, such as a summary and the
+deflated Sharpe ratio. This module replays the portfolio's weekly weights from the sleeves'
+recorded returns. It also finds the spells in which a rule gives a sleeve no weight. No
+function here reads a file or a store.
 ``scripts/afl_credit_dollar_study.py`` reads the record and calls them.
 """
 
@@ -128,7 +128,7 @@ def inverse_variance(excess: Mapping[str, Sequence[float]], window: int) -> Rule
         """
         if i < window:
             return equal
-        var = {n: float(np.var(x[i - window:i])) for n, x in excess.items()}
+        var = {n: float(np.var(x[i - window : i])) for n, x in excess.items()}
         inv = {n: 1 / v if v > 0 else 0.0 for n, v in var.items()}
         total = sum(inv.values())
         return {n: v / total for n, v in inv.items()} if total > 0 else equal
@@ -168,7 +168,7 @@ def at_work(excess: Mapping[str, Sequence[float]], rates: Mapping[str, float], *
         """
         inv = {}
         for n, xs in excess.items():
-            past = held[n][:int(np.searchsorted(held[n], i))][-last:]
+            past = held[n][: int(np.searchsorted(held[n], i))][-last:]
             inv[n] = (1 / (statistics.pvariance([xs[k] for k in past]) * rates[n])
                       if len(past) >= least else 0.0)  # fmt: skip
         total = sum(inv.values())

@@ -113,7 +113,8 @@ def check_line(record: Mapping[str, Any], hrp: am.Replay) -> dict[str, Any]:
                                       for a, b in zip(hrp.returns, returns, strict=True)),
             "moving_cost_a_year": sum(a - b for a, b in zip(hrp.returns, returns, strict=True))
             / fm.span_years(times),
-            "checks": {c["name"]: [c["passed"], c["reason"]] for c in record["checks"]}}  # fmt: skip
+            "checks": {c["name"]: [c["passed"], c["reason"]]
+                       for c in record["checks"]}}  # fmt: skip
 
 
 def tested(returns: Sequence[float], bills: Sequence[float],
@@ -149,7 +150,7 @@ def span_lines(series: Mapping[str, Sequence[float]], bills: list[float],
         One line for each series and span.
     """
     second = datetime(2004, 1, 1, tzinfo=UTC)
-    spans = {"full": lambda t: True, "after the warm-up": lambda t: t >= FITTED,
+    spans = {"full": lambda t: t >= times[0], "after the warm-up": lambda t: t >= FITTED,
              "from 2004": lambda t: t >= second, "to 2003": lambda t: t < second,
              "2004 to 2013": lambda t: second <= t < COMMON, "common": lambda t: t >= COMMON,
              "common without 2023": lambda t: t >= COMMON and t.year != 2023}  # fmt: skip
@@ -193,7 +194,8 @@ def share_line(hrp: am.Replay, sleeves: dict[str, list[float]], bills: list[floa
                                                            [bills[i] for i in late]),
                                                  fm.excess([sleeves[b][i] for i in late],
                                                            [bills[i] for i in late]))]
-                           for k, a in enumerate(sleeves) for b in list(sleeves)[k + 1:]]  # fmt: skip
+                           for k, a in enumerate(sleeves)
+                           for b in list(sleeves)[k + 1:]]  # fmt: skip
     return out
 
 
@@ -241,7 +243,8 @@ def spell_line(hrp: am.Replay, sleeves: dict[str, list[float]], bills: list[floa
         back = [i for i in hrp.rebalances if i >= b][:1]  # the first week with a weight again
         out.append({"from": times[a].date().isoformat(), "to": times[b - 1].date().isoformat(),
                     "before": hrp.path[CREDIT][a - 1],
-                    "after": hrp.path[CREDIT][back[0]] if back else None, "weeks": weeks, "days": (times[b - 1] - times[a]).days,
+                    "after": hrp.path[CREDIT][back[0]] if back else None, "weeks": weeks,
+                    "days": (times[b - 1] - times[a]).days,
                     "mean_weights": {n: statistics.fmean(hrp.path[n][a:b]) for n in sleeves},
                     "excess": got, "book_excess": sum(got.values()),
                     "book": fm.wealth(hrp.returns[a:b])[-1] - 1,
@@ -327,7 +330,8 @@ def difference_line(returns: list[float], sleeves: dict[str, list[float]], bills
         hac = sharpe_test.hac_test(mine, best)
         boot = sharpe_test.bootstrap_test(mine, best, BLOCK, reps=REPS, seed=SEED)
         out[span] = {"months": len(b), "delta": hac.delta, "se": hac.se, "p_hac": hac.p_value,
-                     "p_bootstrap": boot.p_value, "correlation": fm.correlation(mine, best)}  # fmt: skip
+                     "p_bootstrap": boot.p_value,
+                     "correlation": fm.correlation(mine, best)}  # fmt: skip
     return out
 
 
@@ -340,7 +344,8 @@ def after_tax(record: Mapping[str, Any]) -> float:
     Returns:
         The check's monthly gap times √12. Cash has a ratio of 0, so the gap is the book's.
     """
-    reason = next(c["reason"] for c in record["checks"] if c["name"] == "excess after costs and tax")
+    name = "excess after costs and tax"
+    reason = next(c["reason"] for c in record["checks"] if c["name"] == name)
     return float(re.search(r"benchmark's by (-?[\d.]+),", reason)[1]) * math.sqrt(am.MONTHS)
 
 
@@ -430,8 +435,11 @@ def main() -> None:  # pragma: no cover (local files)
     print(f"the Sharpe ratios' difference, {REPS} draws", flush=True)
     lines.append(difference_line(returns, sleeves, bills, times))
     print("trials, members and paths", flush=True)
-    lines += [records.trial_line(returns, bills, times), length_line(lines, after_tax(record)),
-              records.member_line(list(sleeves))]
+    lines += [
+        records.trial_line(returns, bills, times),
+        length_line(lines, after_tax(record)),
+        records.member_line(list(sleeves)),
+    ]
     lines += path_lines(hrp, returns, sleeves, bills, times)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("".join(json.dumps(x, sort_keys=True, default=_plain) + "\n" for x in lines))
