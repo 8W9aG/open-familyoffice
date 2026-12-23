@@ -1,0 +1,12 @@
+name: Back the draw when the two teams drew more often than their odds said
+description: "On the Primeira Liga (P1), Ligue 2 (F2), the Segunda División (SP2), Serie B (I2) and the Greek Super League (G1). The market's draw probability comes from the mean odds across the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange), with the margin removed by Shin's method. A team's record is its last 20 priced league matches in the division. The rule divides the two teams' draws by the draws that the odds of those matches expected. A regression on all earlier matches, fitted again on each match date, gives the share of that excess that carries over to the next match. When the corrected draw probability is above the market's and the best pre-match draw price then has an expected return of at least 0, it bets one unit, 1% of the bankroll, on the draw. It places no bet before the regression has 1,000 matches. Home and away wins aren't bet. It revises football-draw-prone-teams-market-blend, which compared a raw draw rate to the price at a fixed weight. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: football-draw-prone-teams
+tickers: [P1, F2, SP2, I2, G1]
+benchmark: cash
+parameters:
+  window: 20
+  min_fit: 1000
+  min_edge: 0.0
+  unit_stake: 0.01
