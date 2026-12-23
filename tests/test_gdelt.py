@@ -411,6 +411,8 @@ def test_the_back_fill_downloads_with_the_workers_given(tmp_path, monkeypatch):
     monkeypatch.setattr(g, "ThreadPoolExecutor", Pool)
     g.backfill(Store(tmp_path), REGISTRY, FakeGdelt(AT), AT - g.STEP, AT, AT, workers=3)
     assert made == [3]
+    g.pull(Store(tmp_path / "pull"), REGISTRY, FakeGdelt(AT), AT)
+    assert made == [3, 1]  # the tick reads one batch at a time
 
 
 def test_the_back_fill_says_how_far_it_is(tmp_path, monkeypatch):
