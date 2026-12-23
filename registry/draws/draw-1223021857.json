@@ -1,0 +1,28 @@
+{
+  "id": "draw-1223021857",
+  "drawn_at": "2026-12-23T02:18:57.436672+00:00",
+  "seed": 436672,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "commodity-momentum",
+      "commodity-open-interest-growth",
+      "crypto-absolute-momentum-quarterly",
+      "gold-after-five-year-yield-falls",
+      "gold-dollar-trend",
+      "kalshi-macro-favourites"
+    ],
+    "weighting": [
+      "inverse_volatility"
+    ]
+  },
+  "branch": "experiment/draw-1223021857"
+}
