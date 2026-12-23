@@ -53,6 +53,7 @@ from open_familyoffice.records import (
 )
 from open_familyoffice.schedule import BAR_HORIZONS, DAILY
 from open_familyoffice.storage import (
+    cot_weeks,
     false_bars,
     late_posts,
     proxy_facts,
@@ -223,7 +224,8 @@ class Store(GraphVersions, TickState):
         It also corrects the :data:`KNOWN` of the series that FRED posts later than their
         vintage's date (:mod:`storage.late_posts`, #2297). It leaves out a share count that a
         filer tagged in thousands or millions (:mod:`storage.share_counts`, #2532). It leaves out
-        a net income that a proxy statement gave (:mod:`storage.proxy_facts`, #2695).
+        a net income that a proxy statement gave (:mod:`storage.proxy_facts`, #2695). It keeps
+        one Commitments of Traders report a week (:mod:`storage.cot_weeks`, #3979).
 
         Args:
             source: The series.
@@ -234,7 +236,7 @@ class Store(GraphVersions, TickState):
         """
         lines = late_posts.corrected(source, self.raw_records(source, horizon))
         lines = share_counts.without(source, lines)
-        lines = proxy_facts.without(source, lines)
+        lines = cot_weeks.weekly(source, proxy_facts.without(source, lines))
         if horizon != DAILY:
             return lines
         return settled_bars.settled(source, false_bars.without(source, lines))
@@ -242,7 +244,8 @@ class Store(GraphVersions, TickState):
     def raw_records(self, source: Source, horizon: str = DAILY) -> list[dict[str, Any]]:
         """Every line of a series' file as the fetcher made it, for code that writes a file.
 
-        It has the false bars, and the uncorrected times of the late posts (:meth:`records`).
+        It has the false bars and each week's two Commitments of Traders reports. It has the
+        uncorrected times of the late posts (:meth:`records`).
 
         Args:
             source: The series.
