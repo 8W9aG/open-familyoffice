@@ -1,0 +1,34 @@
+name: "Follow the 20 most skilled wallets in Polymarket's daily Bitcoin markets only at a discount that Bitcoin doesn't explain"
+description: "This revises polymarket-btc-daily-wallet-copy-top-discount, which bought every fall of 2c below the wallets' price, and lost 19.4% a year. Polymarket's daily markets ask whether Bitcoin's price at noon New York time is above its price at noon the day before. Each hour, the rule ranks each wallet by the t-statistic of its return per dollar as a taker, over the markets that settled by then, with at least 25 of them. It follows the 20 with the highest t above 0. When they bought one side of an open market on net in the last hour, it takes the mean price that they paid for it. It buys that side only when it last traded at least 2c below that mean, at 5c to 95c, and only when Bitcoin's price on Coinbase didn't move against the side in that hour. It spends 5% of the bankroll, as a taker who pays Polymarket's fee, at the trades of the next hour. It buys each market at most once, and holds the contract to its resolution. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: polymarket-btc-daily-wallet-copy-top
+tickers: [POLYMARKET-BTC-DAILY-WALLETS]
+datasets:
+  - {dataset: coinbase-exchange, symbol: BTC-USD}
+benchmark: cash
+parameters:
+  min_markets: 25
+  top: 20
+  window: 1
+  discount: 0.02
+  low: 0.05
+  high: 0.95
+  stake: 0.05
+source:
+  cite: Reichenbach and Walther (2026)
+  sample_end: 2026-04-28
+  published: 2026-12-04
+wanted:
+  - dataset: Bitcoin's minute bars from Coinbase
+    provider: Coinbase Exchange
+    access: free
+    adds: "Bitcoin's move from each leader's purchase to the decision, in place of its move over the whole hour."
+    expected: "A cleaner split of the falls into news and pressure: an hourly close can't see a rise before the purchase and a fall after it."
+    impact: medium
+  - dataset: Polymarket's on-chain fills with the block of each
+    provider: a Polygon indexer of the CTF Exchange
+    access: free
+    adds: "Each fill's block and both counterparties, in place of the taker's wallet only, from the Data API's three-year window."
+    expected: "Records of makers as well as takers, and copies at delays of seconds as well as hours, as Reichenbach and Walther test."
+    impact: medium
