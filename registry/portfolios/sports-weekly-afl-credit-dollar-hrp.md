@@ -76,7 +76,7 @@ The span from 2013-03-22, when all four sleeves can trade, is reported too, as a
 
 ## The result
 
-The test: `scripts/backtest_portfolios.py --betting sports-weekly-afl-credit-dollar-hrp`, one run, through the mixed-portfolio harness. The store was a scratch folder with the members' own stored series and the AFL match table, staged on 2026-12-19. The calendar has 15,843 rows from 1990-10-02 to 2026-12-18. The AFL sleeves placed 858 and 1,303 bets, as in their own records.
+The test: `scripts/backtest_portfolios.py --betting sports-weekly-afl-credit-dollar-hrp`, one run, through the mixed-portfolio harness. The store was a scratch folder with the members' own stored series and the AFL match table, staged on 2026-12-19. The calendar has 15,843 rows from 1990-10-02 to 2026-12-18. The AFL sleeves placed 858 and 1,303 bets, as in their own records. Protocol 15 landed on `main` before the merge, so the unit was run again on the same data. Every return is the same, and it is not a second trial.
 
 **Verdict label: paper trade. The thesis is refuted all the same.** The two answer different questions. The harness asks whether the portfolio beats cash, and it does: the deflated Sharpe ratio is 1.000 against the level 0.95, over 1 trial, and the monthly Sharpe ratio over bills passes with p = 0.0002. The thesis asks whether the mix beats its best member, and it does not.
 
