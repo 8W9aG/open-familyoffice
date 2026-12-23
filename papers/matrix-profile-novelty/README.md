@@ -184,7 +184,7 @@ The result for the largest loss deserves care. An interval that resamples strate
 - **The features hold volatility.** The VIX, a strategy's own volatility and a ticker's own volatility are among the features. Part of the link between novelty, similarity and volatility is thus built in.
 - **The analogs are not independent.** Neighbouring days give nearly the same window, so 50 windows form fewer separate episodes. The correction for the size of a sample assumes independent values, and overlapping windows may hurt the analogs, most at 21 days.
 - **Earlier forecasts by nearest neighbours.** Such forecasts of financial series exist. We could not read the ones we looked for, so this paper does not compare itself with them.
-- **The sample favours the ungated strategies.** They had passed a search without any gate. 26 of the 49 strategies trade cryptocurrencies, whose history starts in 2015.
+- **The sample favours the ungated strategies.** They had passed a search without any gate. 26 of the 49 strategies trade cryptocurrencies, whose history begins in 2015.
 - **Fading by design.** Novelty by nearest match fades after two windows. A distance from the past's average, such as that of Kritzman and Li (2010), may fade more slowly, and it was not tested here.
 - **Features of one ticker.** The analogs read a ticker's own returns and volatility. Windows over several related series, intraday data and representative windows for stress tests remain untested.
 
