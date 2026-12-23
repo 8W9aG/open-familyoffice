@@ -10,6 +10,7 @@ import pytest
 
 from open_familyoffice import insiders, spinoffs
 from open_familyoffice.data.markets import fetchers
+from open_familyoffice.storage import edgar_pages
 from open_familyoffice.storage.symbol_windows import windowed
 from open_familyoffice.store import KNOWN, Store
 from open_familyoffice.units import Source
@@ -24,9 +25,11 @@ OWNERS = ["ACCESSION_NUMBER\tRPTOWNERCIK\tRPTOWNER_RELATIONSHIP",
           "a1\t1\tOfficer", "a1\t2\tOfficer",  # two officers: the role counts once
           "a2\t3\tDirector,TenPercentOwner", "a3\t4\tOther", "a4\t5\tDirector",
           "a5\t6\tDirector"]  # fmt: skip
-TRADES = ["ACCESSION_NUMBER\tTRANS_CODE\tTRANS_SHARES\tTRANS_PRICEPERSHARE",
-          "a1\tS\t100.0\t10.0", "a1\tS\t50\t", "a2\tP\t20\t5.5", "a3\tA\t1000\t0",
-          "a4\tP\t999\t1", "a5\tP\t7\tx"]  # fmt: skip
+TRADES = ["ACCESSION_NUMBER\tTRANS_CODE\tTRANS_SHARES\tTRANS_PRICEPERSHARE\tTRANS_DATE"
+          "\tSHRS_OWND_FOLWNG_TRANS\tDIRECT_INDIRECT_OWNERSHIP",
+          "a1\tS\t100.0\t10.0\t11-AUG-2025\t60\tD", "a1\tS\t50\t\t11-AUG-2025\t10\tI",
+          "a2\tP\t20\t5.5\t12-AUG-2025\t \tD", "a3\tA\t1000\t0\t12-AUG-2025\t\tD",
+          "a4\tP\t999\t1\t\t\tD", "a5\tP\t7\tx\t29-AUG-2025\t7\tD"]  # fmt: skip
 
 
 def _zip(submission=SUBMISSION, owners=OWNERS, trades=TRADES):
@@ -38,8 +41,15 @@ def _zip(submission=SUBMISSION, owners=OWNERS, trades=TRADES):
     return data.getvalue()
 
 
+def _days(data):
+    """Each issuer's bars of one zip, by day, without their known time."""
+    return {cik: {b.time[:10]: {k: v for k, v in b.values.items() if k != KNOWN}
+                  for b in insiders.bars(found)}
+            for cik, found in insiders.filings(data).items()}  # fmt: skip
+
+
 def test_a_quarter_sums_each_issuer_s_form_4s_by_day():
-    got = insiders.days(_zip())
+    got = _days(_zip())
     assert set(got) == {320193, 789019}
     apple = got[320193]
     assert set(apple) == {"2025-08-12", "2025-08-29"}  # the Form 3 makes no day
@@ -56,7 +66,7 @@ def test_a_quarter_sums_each_issuer_s_form_4s_by_day():
 
 def test_a_quarter_before_2023_has_no_10b5_1_column():
     old = ["\t".join(c for i, c in enumerate(line.split("\t")) if i != 4) for line in SUBMISSION]
-    got = insiders.days(_zip(submission=old))
+    got = _days(_zip(submission=old))
     assert got[320193]["2025-08-12"]["buys"] == 20.0
     assert got[320193]["2025-08-12"]["planned"] == 0.0
     assert got[789019]["2025-09-01"]["planned"] == 0.0
@@ -65,6 +75,15 @@ def test_a_quarter_before_2023_has_no_10b5_1_column():
 def test_the_quarters_run_across_years():
     assert insiders.quarters((2025, 3), (2026, 2)) == [(2025, 3), (2025, 4), (2026, 1), (2026, 2)]
     assert insiders.quarters((2026, 1), (2026, 1)) == [(2026, 1)]
+
+
+def _sec(url, asked=None, body=None):
+    """An SEC with one zip for each quarter, and an issuer with no list of filings."""
+    if not url.endswith(".zip"):
+        raise _error(404)
+    if asked is not None:
+        asked.append(url)
+    return body or _zip()
 
 
 def _error(code):
@@ -83,8 +102,8 @@ def test_a_quarter_is_read_once_and_an_unpublished_one_is_empty(monkeypatch):
 
     assert insiders.quarter(get, (2025, 3))[320193]
     assert insiders.quarter(get, (2025, 3))  # from the process's cache
-    assert insiders.quarter(get, (2025, 4)) == {}
-    assert insiders.quarter(get, (2025, 4)) == {}
+    assert insiders.quarter(get, (2025, 4)) is None
+    assert insiders.quarter(get, (2025, 4)) is None
     assert asked == [insiders.URL.format(year=2025, quarter=3),
                      insiders.URL.format(year=2025, quarter=4)]  # fmt: skip
 
@@ -108,8 +127,7 @@ def test_the_fetch_gives_an_issuer_s_days_from_a_week_before_the_last(monkeypatc
     asked = []
 
     def get(url):
-        asked.append(url)
-        return _zip()
+        return _sec(url, asked)
 
     bars = insiders.fetch("320193", "daily", "2025-07-10T00:00:00+00:00", get)
     assert asked == [insiders.URL.format(year=2025, quarter=3)]
@@ -127,12 +145,12 @@ def test_a_windowed_cik_keeps_the_days_in_its_window(monkeypatch):
     monkeypatch.setattr(insiders, "datetime", _Now)
     last = "2025-07-10T00:00:00+00:00"
     fetch = windowed(insiders.fetch)  # as fetchers.FETCHERS reads it, with the SEC's contact
-    bars = fetch("320193@2025-08-13..", "daily", last, get=lambda url: _zip())
+    bars = fetch("320193@2025-08-13..", "daily", last, get=_sec)
     assert [b.time for b in bars] == ["2025-08-29T00:00:00+00:00"]
-    bars = fetch("320193@..2025-08-12", "daily", last, get=lambda url: _zip())
+    bars = fetch("320193@..2025-08-12", "daily", last, get=_sec)
     assert [b.time for b in bars] == ["2025-08-12T00:00:00+00:00"]
     with pytest.raises(ValueError, match="'AAPL' is not a CIK"):
-        fetch("AAPL@..2025-08-12", "daily", last, get=lambda url: _zip())
+        fetch("AAPL@..2025-08-12", "daily", last, get=_sec)
     with pytest.raises(ValueError, match="the window is not FROM..TO"):
         fetch("320193@2025-08-13", "daily", last, get=lambda url: pytest.fail("a request"))
 
@@ -147,9 +165,7 @@ def test_the_fetch_reads_to_the_quarter_of_today(monkeypatch):
     monkeypatch.setattr(insiders, "_read", {})
     monkeypatch.setattr(insiders, "datetime", _October)
     asked = []
-    insiders.fetch(
-        "320193", "daily", "2025-09-20T00:00:00+00:00", lambda u: asked.append(u) or _zip()
-    )
+    insiders.fetch("320193", "daily", "2025-09-20T00:00:00+00:00", lambda u: _sec(u, asked))
     assert asked == [insiders.URL.format(year=2025, quarter=q) for q in (3, 4)]
 
 
@@ -157,10 +173,10 @@ def test_a_first_fetch_starts_in_2006_and_the_symbol_is_a_cik(monkeypatch):
     monkeypatch.setattr(insiders, "_read", {})
     monkeypatch.setattr(insiders, "datetime", _Now)
     asked = []
-    insiders.fetch("320193", "daily", None, lambda url: asked.append(url) or _zip())
+    insiders.fetch("320193", "daily", None, lambda url: _sec(url, asked))
     assert asked[0] == insiders.URL.format(year=2006, quarter=1) and len(asked) == 79
     asked.clear()
-    insiders.fetch("320193", "daily", "2001-01-01T00:00:00+00:00", lambda u: asked.append(u) or b"")
+    insiders.fetch("320193", "daily", "2001-01-01T00:00:00+00:00", lambda u: _sec(u, asked))
     assert len(asked) == 0  # every quarter from 2006 is read already
     with pytest.raises(ValueError, match="is not a CIK"):
         insiders.fetch("AAPL", "daily", None, lambda url: b"")
@@ -179,7 +195,7 @@ def test_the_registry_reads_through_the_sec_s_paced_contact(monkeypatch):
 def test_an_oversized_table_in_a_quarter_zip_is_refused(monkeypatch):
     monkeypatch.setattr(insiders, "MAX_TABLE", 10)
     with pytest.raises(ValueError, match=r"SUBMISSION\.tsv.*over 10 bytes"):
-        insiders.days(_zip())
+        insiders.filings(_zip())
 
 
 def _form4_xml(
@@ -198,7 +214,7 @@ def _form4_xml(
         for roles in owners
     )
     tx_xml = "".join(
-        "<nonDerivativeTransaction>"
+        "<nonDerivativeTransaction><transactionDate><value>2025-08-11</value></transactionDate>"
         f"<transactionCoding><transactionCode>{code}</transactionCode></transactionCoding>"
         "<transactionAmounts>"
         f"<transactionShares><value>{shares}</value></transactionShares>"
@@ -222,6 +238,7 @@ def _submissions(rows: list[tuple[str, str, str, str, str]], files: list[dict[st
     """Build an EDGAR submissions JSON payload from (form, date, accepted, acc, doc) rows."""
     cols = ("form", "filingDate", "acceptanceDateTime", "accessionNumber", "primaryDocument")
     recent = {k: [r[i] for r in rows] for i, k in enumerate(cols)}
+    recent |= {"reportDate": ["" for _ in rows], "items": ["" for _ in rows]}
     return json.dumps({"filings": {"recent": recent, "files": list(files)}}).encode()
 
 
@@ -282,8 +299,10 @@ def test_form4_xml_agrees_with_quarterly_zip_on_the_same_quarter():
             "a5"
         ],
     }
-    bars = insiders.from_filings(320193, {(2025, 3)}, lambda u: pages[u])
-    from_zip = insiders.days(_zip())[320193]
+    bars = insiders.bars(
+        insiders.from_filings(320193, {(2025, 3)}, lambda u: pages[u], "2025-07-01")
+    )
+    from_zip = _days(_zip())[320193]
     assert len(bars) == len(from_zip) == 2
     for bar in bars:
         day = bar.time[:10]
@@ -330,6 +349,7 @@ def test_unpublished_quarter_uses_filings_and_published_zip_takes_their_place(
     )
     archive_json = json.dumps(
         {k: [r[i] for r in archive_rows] for i, k in enumerate(archive_cols)}
+        | {"reportDate": ["", ""], "items": ["", ""]}
     ).encode()
     files = [
         {"name": "CIK0000320193-submissions-001.json", "filingTo": "2025-08-12"},
@@ -383,7 +403,7 @@ def test_unpublished_quarter_uses_filings_and_published_zip_takes_their_place(
     monkeypatch.setattr(insiders, "_read", {})
     asked.clear()
     published = insiders.fetch(
-        "320193", "daily", "2025-07-10T00:00:00+00:00", lambda u: asked.append(u) or _zip()
+        "320193", "daily", "2025-07-10T00:00:00+00:00", lambda u: _sec(u, asked)
     )
     assert asked == [insiders.URL.format(year=2025, quarter=3)]  # no EDGAR XML fetched
     store.record(src, published, datetime(2025, 11, 1, tzinfo=UTC))
@@ -397,7 +417,7 @@ def test_parse_xml_and_pages_edge_cases():
     assert insiders.parse_xml(_form4_xml("not-digits", doc_type="4")) is None
     parsed = insiders.parse_xml(_form4_xml("0000320193", "4", "True"))
     assert parsed is not None and parsed[1][insiders.PLANNED] == 1.0
-    assert insiders._quarter_of("2025-11-10") == (2025, 4)
+    assert edgar_pages.quarter_of("2025-11-10") == (2025, 4)
     no_files = json.dumps(
         {
             "filings": {
@@ -411,20 +431,119 @@ def test_parse_xml_and_pages_edge_cases():
             }
         }
     ).encode()
-    assert insiders.from_filings(320193, {(2025, 3)}, lambda _u: no_files) == []
+    assert insiders.from_filings(320193, {(2025, 3)}, lambda _u: no_files, "2025-07-01") == []
     # Skip an archive page ending in Q2 (2025-06-30) when only Q3 is missing.
     q2_file = [{"name": "CIK0000320193-submissions-q2.json", "filingTo": "2025-06-30"}]
     asked: list[str] = []
     sub_url = spinoffs.SUBMISSIONS_URL.format(name="CIK0000320193.json")
     assert (
         insiders.from_filings(
-            320193, {(2025, 3)}, lambda u: asked.append(u) or _submissions([], q2_file)
+            320193,
+            {(2025, 3)},
+            lambda u: asked.append(u) or _submissions([], q2_file),
+            "2025-07-01",
         )
         == []
     )
     assert asked == [sub_url]
     assert (
-        insiders.from_filings(999, {(2025, 3)}, lambda _u: (_ for _ in ()).throw(_error(404))) == []
+        insiders.from_filings(
+            999, {(2025, 3)}, lambda _u: (_ for _ in ()).throw(_error(404)), "2025-07-01"
+        )
+        == []
     )
     with pytest.raises(urllib.error.HTTPError):
-        insiders.from_filings(999, {(2025, 3)}, lambda _u: (_ for _ in ()).throw(_error(503)))
+        insiders.from_filings(
+            999, {(2025, 3)}, lambda _u: (_ for _ in ()).throw(_error(503)), "2025-07-01"
+        )
+
+
+ACQUIRED = "1.01,2.01,3.01,5.01,9.01"  # the items of a target's 8-K at the closing
+
+
+def test_a_takeover_closes_on_the_report_date_of_the_target_s_8_k():
+    page = {
+        "form": ["8-K", "8-K", "8-K/A", "8-K", "8-K"],
+        "reportDate": ["2017-11-17", "2018-01-02", "2017-11-17", "", "2019-05-01"],
+        "items": [ACQUIRED, "2.01,5.01,9.01", ACQUIRED, ACQUIRED, "2.01, 3.01, 5.01"],
+    }  # the second is a spin-off, with no delisting
+    assert edgar_pages.closings([page, page]) == ["2017-11-17", "2019-05-01"] * 2
+
+
+# One issuer's filings over a published quarter (Q2) and an unpublished one (Q3).
+LATE = [
+    # accession, form, filing date, owner, code, shares, trade date, shares owned after
+    ("0000000000-25-000001", "4", "2025-06-26", "7", "S", "100", "2025-06-25", "900"),
+    ("0000000000-25-000002", "4", "2025-07-01", "7", "P", "30", "2025-07-01", "930"),
+    ("0000000000-25-000003", "4/A", "2025-09-10", "7", "S", "100", "2025-06-25", "850"),
+    ("0000000000-25-000004", "4/A", "2025-09-11", "7", "P", "30", "2025-07-01", "880"),
+    ("0000000000-25-000005", "4", "2025-09-11", "7", "S", "880", "2025-09-11", "0"),
+]
+
+
+def _late(url):
+    """The SEC with :data:`LATE`, and a takeover of the issuer that closes on 2025-09-11."""
+    if url.endswith("2025q2_form345.zip"):
+        accession, form, _, owner, code, shares, _, after = LATE[0]
+        return _zip(
+            ["ACCESSION_NUMBER\tFILING_DATE\tDOCUMENT_TYPE\tISSUERCIK",
+             f"{accession}\t26-JUN-2025\t{form}\t320193"],
+            [OWNERS[0], f"{accession}\t{owner}\tDirector"],
+            [TRADES[0], f"{accession}\t{code}\t{shares}\t10\t25-JUN-2025\t{after}\tD"])  # fmt: skip
+    if url.endswith("2025q3_form345.zip"):
+        raise _error(404)
+    if url.endswith(".zip"):
+        return _zip(SUBMISSION[:1], OWNERS[:1], TRADES[:1])
+    if "submissions" in url:
+        page = json.loads(_submissions([(r[1], r[2], "", r[0], "x.xml") for r in LATE]
+                                       + [("8-K", "2025-09-11", "", "k", "k.xml")]))  # fmt: skip
+        page["filings"]["recent"]["reportDate"][-1] = "2025-09-11"
+        page["filings"]["recent"]["items"][-1] = ACQUIRED
+        return json.dumps(page).encode()
+    _, form, _, owner, code, shares, day, after = next(
+        r for r in LATE if r[0].replace("-", "") in url
+    )
+    return (
+        f"<ownershipDocument><documentType>{form}</documentType><issuer><issuerCik>320193"
+        "</issuerCik></issuer><reportingOwner><reportingOwnerId><rptOwnerCik>000000000"
+        f"{owner}</rptOwnerCik></reportingOwnerId></reportingOwner><nonDerivativeTable>"
+        "<nonDerivativeTransaction><transactionDate><value>"
+        f"{day}-05:00</value></transactionDate><transactionCoding><transactionCode>{code}"
+        "</transactionCode></transactionCoding><transactionAmounts><transactionShares><value>"
+        f"{shares}</value></transactionShares><transactionPricePerShare><value>10</value>"
+        "</transactionPricePerShare></transactionAmounts><postTransactionAmounts>"
+        f"<sharesOwnedFollowingTransaction><value>{after}</value>"
+        "</sharesOwnedFollowingTransaction></postTransactionAmounts><ownershipNature>"
+        "<directOrIndirectOwnership><value>D</value></directOrIndirectOwnership>"
+        "</ownershipNature></nonDerivativeTransaction></nonDerivativeTable></ownershipDocument>"
+    ).encode()
+
+
+def test_a_later_pull_reads_back_far_enough_to_count_each_trade_once(monkeypatch):
+    monkeypatch.setattr(insiders, "datetime", _Now)
+    monkeypatch.setattr(insiders, "_read", {})
+    full = insiders.fetch("320193", "daily", None, _late)
+    assert [(b.time[:10], b.values["buys"], b.values["sells"]) for b in full] == [
+        ("2025-06-26", 0.0, 100.0), ("2025-07-01", 30.0, 0.0),
+        ("2025-09-10", 0.0, 0.0),  # the 4/A restates a sale of the quarter before
+        ("2025-09-11", 0.0, 0.0),  # a 4/A, and the sale to the company's buyer
+    ]  # fmt: skip
+    assert [b.values["filings"] for b in full] == [1.0, 1.0, 1.0, 2.0]  # filings still count
+    monkeypatch.setattr(insiders, "_read", {})
+    asked = []
+    later = insiders.fetch("320193", "daily", "2025-09-15T00:00:00+00:00",
+                           lambda u: asked.append(u) or _late(u))  # fmt: skip
+    assert later == full[2:]
+    assert len(asked) == len(set(asked))  # each document is read once
+    assert [u for u in asked if u.endswith(".zip")] == [
+        insiders.URL.format(year=2025, quarter=q) for q in (3, 2)]  # fmt: skip
+
+
+def test_the_tables_and_the_xml_give_the_same_trade():
+    [(cik, [table])] = insiders.filings(_late("2025q2_form345.zip")).items()
+    folder = LATE[0][0].replace("-", "")
+    parsed = insiders.parse_filing(_late(folder), LATE[0][0], "2025-06-26", table.known)
+    assert cik == 320193 and table.owners == (7,)
+    assert parsed[1].trades == table.trades
+    assert parsed[1].owners == table.owners
+    assert table.trades[0].direct and table.trades[0].after == 900.0
