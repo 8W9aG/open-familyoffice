@@ -4,6 +4,9 @@ A limit in wall-clock seconds fails a test that is only slow. At a load of 230 o
 process gets about 1/23 of a core. A limit of 180 s then allows about 8 s of work. This clock
 divides each second by that slowdown. A test that hangs still reaches its limit, because the
 clock never stops. On a machine with a free core, it is the wall clock.
+
+It keeps the real ``monotonic`` from its import. A test can set ``time.monotonic``, and that
+changes it for the thread that counts the test's limit too (#3907).
 """
 
 import os
@@ -11,6 +14,7 @@ import subprocess
 import threading
 import time
 from collections.abc import Callable
+from time import monotonic
 
 # The seconds between two readings of the load. The kernel's average moves over a minute.
 READ_EVERY = 1.0
@@ -29,11 +33,11 @@ class LoadClock:
     """
 
     def __init__(self) -> None:
-        self._seconds, self._read_at = 0.0, time.monotonic()
+        self._seconds, self._read_at = 0.0, monotonic()
 
     def seconds(self) -> float:
         """The seconds on this clock now."""
-        now = time.monotonic()
+        now = monotonic()
         self._seconds += (now - self._read_at) / slowdown()
         self._read_at = now
         return self._seconds

@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 import threading
+import time
 import types
 from pathlib import Path
 
@@ -25,9 +26,8 @@ def machine(monkeypatch):
     def sleep(seconds):
         fake.now += seconds
 
-    monkeypatch.setattr(
-        load_clock, "time", types.SimpleNamespace(monotonic=lambda: fake.now, sleep=sleep)
-    )
+    monkeypatch.setattr(load_clock, "monotonic", lambda: fake.now)
+    monkeypatch.setattr(load_clock, "time", types.SimpleNamespace(sleep=sleep))
     return fake
 
 
@@ -96,6 +96,16 @@ def test_a_call_comes_at_the_limit_and_not_after_a_cancel():
     load_clock.call_after(3600, never.set, "later")()
     assert not never.is_set()
     assert "later" not in [thread.name for thread in threading.enumerate()]
+
+
+def test_a_test_that_fakes_the_time_does_not_reach_its_limit(monkeypatch):
+    ended = threading.Event()
+    cancel = load_clock.call_after(3600, ended.set, "faked")
+    with monkeypatch.context() as patch:
+        patch.setattr(time, "monotonic", lambda: 1e9)  # the whole process's clock (#3907)
+        jumped = ended.wait(2 * load_clock.READ_EVERY)  # the thread reads its clock in this time
+    cancel()
+    assert not jumped
 
 
 def test_pytest_s_limit_is_on_the_clock_and_dumps_the_stacks_at_the_end(monkeypatch):
