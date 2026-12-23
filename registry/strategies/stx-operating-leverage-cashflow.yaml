@@ -1,0 +1,18 @@
+name: STX operating cash-flow margin leverage
+description: "Quarterly cash-flow leverage rule on Seagate Technology (STX), grounded in Novy-Marx (2011), Sloan (1996), and docs/tickers/STX.md. Because HDD manufacturing carries heavy depreciation and cyclical working-capital swings, operating cash-flow margin tracks true cash generation cleaner than GAAP earnings. Each quarter it computes point-in-time operating_cash_flow / revenue from sec-xbrl and holds STX long when operating cash-flow margin is positive and higher than its prior filing, holding three-month Treasury bills otherwise. The benchmark is STX bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [STX]
+parameters:
+  zero: 0.0
+  one: 1
+rule:
+  score: ratio(filed(operating_cash_flow), filed(revenue))
+  when: ratio(filed(operating_cash_flow), filed(revenue)) > $zero and ratio(filed(operating_cash_flow), filed(revenue)) > lag(ratio(filed(operating_cash_flow), filed(revenue)), one)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Novy-Marx (2011)
+  sample_end: 2009
+  published: 2011
