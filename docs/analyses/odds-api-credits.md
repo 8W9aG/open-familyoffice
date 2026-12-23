@@ -38,7 +38,7 @@ ATP's history has closing prices only. So a strategy on it decides in the last h
 | the first row, with football and AFL | 46 | 407 | 475 (2023-10) | 0 |
 
 - **A pull of only the tournaments that start fits on the free plan.** With football and AFL, the dearest month needs 475 of the 500 credits. The tick does this (`open_familyoffice/paper_trading/at_start.py`).
-- **Little is left.** One more betting strategy on other leagues can pass the plan in the dearest months. Run both studies again before one goes live.
+- **The plan has little room.** One more betting strategy on other leagues can pass the plan in the dearest months. Run both studies again before one goes live.
 - **The results cost nothing.** They come from ESPN, so an ATP bet needs no scores pull and no closing pull.
 - The lines per month are in `odds-api-credits-atp.jsonl`. ESPN's start times are not always The Odds API's, and a delayed match can cost one more pull.
 
