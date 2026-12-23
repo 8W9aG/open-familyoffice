@@ -92,4 +92,4 @@ So Freeport's return holds three hours of news that copper's daily close of the 
 
 ## Literature issues
 
-None opened. `docs/literature/contrarian-profits-overreaction.md` and `docs/literature/economic-links-predictable-returns.md` cover both papers. No web search was made.
+None opened for papers. Issue #3882 asks for a check of the graph's daily edges between series that close at different hours. `docs/literature/contrarian-profits-overreaction.md` and `docs/literature/economic-links-predictable-returns.md` cover both papers. No web search was made.
