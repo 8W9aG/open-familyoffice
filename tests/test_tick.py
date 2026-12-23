@@ -664,6 +664,7 @@ def test_a_live_unit_s_source_that_hangs_stops_at_its_limit_and_the_others_act( 
     assert 0.2 <= time.monotonic() - started < 30
     assert report.pulls["rates/DGS10"] == "error: SourceHung: stopped after 0 s"
     assert report.pulls["prices/AAA"] == "ok"
+    assert report.pulls["prices/BBB"] == "ok"  # pulled after the hang: each source has its own time
     assert report.actions["strategies/pair"] == "acted"
     assert store.last_pull(Source("rates", "DGS10")) is None  # so the next tick tries again
 

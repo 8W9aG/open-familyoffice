@@ -95,6 +95,19 @@ def test_a_lock_freed_between_the_put_and_the_read_is_taken_at_the_next_try():
         assert taken and clock.waits == [30.0]
 
 
+def test_a_dead_lock_that_another_run_removes_first_is_no_error():
+    class Removed(Entries):
+        def get(self, key, default=None):
+            found = super().get(key, default)
+            if found and found["holder"] == "dead":
+                del self[key]
+            return found
+
+    entries = Removed(_held("dead", LONGEST))
+    with _alone(entries, "b", Clock()) as taken:
+        assert taken and entries[run_lock.KEY]["holder"] == "b"
+
+
 def test_another_run_that_takes_a_dead_lock_first_wins():
     class Raced(Entries):
         def pop(self, key, default=None):
