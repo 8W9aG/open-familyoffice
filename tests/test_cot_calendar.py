@@ -1,6 +1,6 @@
 """When each Commitments of Traders report came out (#1398)."""
 
-from datetime import date, datetime, time
+from datetime import UTC, date, datetime, time
 
 import pytest
 
@@ -125,9 +125,13 @@ def test_the_tables_hold_no_release_before_its_report():
         assert at.date() > report
         assert at.timetz() == cal.UNKNOWN.replace(tzinfo=ET)
     days = cal.past_days()
-    assert (days[0], days[-1], len(days)) == (date(2009, 12, 4), date(2026, 12, 28), 891)
+    assert (days[0], days[-1], len(days)) == (date(2009, 12, 4), date(2026, 12, 30), 894)
     assert days == sorted(set(days))
-    assert all(day.weekday() == cal.FRIDAY for day in days if day not in cal.MOVED.values())
+    assert all(
+        day.weekday() == cal.FRIDAY
+        for day in days
+        if day not in cal.MOVED.values() and day not in cal.WEDNESDAYS
+    )
     for friday, day in cal.MOVED.items():
         assert friday.weekday() == cal.FRIDAY and 0 < (day - friday).days < 7
 
@@ -138,6 +142,34 @@ def test_the_tables_hold_no_release_before_its_report():
     (date(2019, 12, 24), date(2019, 12, 30)),
     (date(2024, 12, 31), date(2025, 1, 6)),
     (date(2025, 12, 23), date(2025, 12, 29)),  # back on schedule after the 2025 shutdown
+    (date(2026, 12, 8), date(2026, 12, 11)),  # the last Tuesday's report (#3979)
+    (date(2026, 12, 14), date(2026, 12, 16)),  # then two a week: Monday's on Wednesday
+    (date(2026, 12, 16), date(2026, 12, 18)),  # and Wednesday's on Friday
+    (date(2026, 12, 21), date(2026, 12, 23)),
+    (date(2026, 12, 23), date(2026, 12, 28)),  # Christmas is on the Friday
+    (date(2026, 12, 28), date(2026, 12, 30)),
 ])  # fmt: skip
 def test_the_past_schedule_gives_the_releases_that_the_cftc_announced(report, out):
     assert cal.release_time(report, cal.past_days()) == _et(out)
+
+
+@pytest.mark.parametrize(("out", "first"), [
+    (date(2023, 3, 8), False),  # a Wednesday after the ION incident, when a week had one report
+    (date(2025, 11, 19), False),  # and one after the 2025 shutdown
+    (date(2026, 12, 11), False),
+    (date(2026, 12, 14), False),
+    (date(2026, 12, 16), True),  # the first Wednesday release of the two a week
+    (date(2026, 12, 18), False),
+    (date(2027, 1, 4), False),  # a Friday release that New Year's Day moved to the Monday
+    (date(2026, 12, 29), False),  # a Friday release can move by up to two business days
+    (date(2027, 1, 7), True),  # a Wednesday release that a closure moved by a day
+])  # fmt: skip
+def test_the_first_release_of_a_week_s_two_is_midweek(out, first):
+    assert cal.midweek(_et(out)) is first
+    assert cal.midweek(_et(out).astimezone(UTC)) is first
+
+
+def test_midweek_reads_the_day_in_new_york():
+    # 19:30 ET on Tuesday is Wednesday in UTC, and 19:30 ET on Thursday is Friday in UTC.
+    assert not cal.midweek(datetime(2026, 12, 23, 0, 30, tzinfo=UTC))
+    assert cal.midweek(datetime(2026, 12, 18, 0, 30, tzinfo=UTC))

@@ -1,15 +1,17 @@
 """When each Commitments of Traders report came out (#1398).
 
-The CFTC publishes a report on the Friday after its Tuesday, at 15:30 ET, or later in a
-holiday week. No source gives every report's release, so each era has its own record
-(:func:`release_time`):
+Up to the report of 8 December 2026, the CFTC published one report a week. It came out on the
+Friday after its Tuesday, at 15:30 ET, or later in a holiday week. From :data:`TWICE_WEEKLY` the
+CFTC publishes two (#3979). The Wednesday release has the positions of Monday, and the Friday release has those of
+Wednesday. The schedule page says so and lists both days through 2027. No source gives every
+report's release, so each era has its own record (:func:`release_time`):
 
 - **The schedule, from December 2009.** The CFTC's schedule page lists each year's release
   days. The live page (:data:`SCHEDULE`) shows the current year only. The days of the years
   before were read once from archive.org's 133 copies of it, from April 2010 to October
   2026. Each month counts as its latest copy lists it. Every day was a Friday except the
-  days in :data:`MOVED` (:func:`past_days`). A report comes out on the first listed day
-  after its date, at 15:30 ET (:func:`scheduled`).
+  days in :data:`MOVED` and the Wednesdays in :data:`WEDNESDAYS` (:func:`past_days`).
+  A report comes out on the first listed day after its date, at 15:30 ET (:func:`scheduled`).
 - **Irregular releases** (:data:`IRREGULAR`) come from the CFTC's special announcements
   and press releases. The schedule never showed them. They are the shutdowns of 2013,
   2018-19 and 2025, the ION incident in 2023, and three days at short notice.
@@ -40,15 +42,18 @@ from datetime import date, datetime, time, timedelta
 
 from open_familyoffice.nyse_calendar import ET
 
+DATASET = "cftc-cot"  # the dataset of the reports
+RELEASE = "release"  # the symbol of the release days
 SCHEDULE = "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm"
 USUAL = time(15, 30)  # the release time of every report, in ET
 UNKNOWN = time(17, 0)  # the time taken when a source gives none: after any release
-FRIDAY = 4  # date.weekday()'s number
+WEDNESDAY, THURSDAY, FRIDAY = 2, 3, 4  # date.weekday()'s numbers
 FIRST = date(1991, 1, 1)  # the first report kept
 WEEKLY = date(2001, 1, 1)  # the first report that the weekly rule covers
 SCHEDULED = date(2009, 12, 1)  # the first report that the schedule covers
 PAST = (date(2009, 12, 4), date(2026, 12, 25))  # the first and last Friday of the past days
-CHECKED = date(2026, 11, 24)  # the last report whose release was checked against a source
+TWICE_WEEKLY = date(2026, 12, 14)  # the first report of the two a week (#3979)
+CHECKED = date(2026, 12, 16)  # the last report whose release was checked against a source
 
 
 def in_et(day: date, at: time = USUAL) -> datetime:
@@ -101,15 +106,40 @@ MOVED: Mapping[date, date] = {
 }  # fmt: skip
 
 
+# The Wednesday releases of 2026, from the live page on 2026-12-23 (#3979). That page drops a year
+# after it ends. Without these days, a Monday's report would then move to the Friday's release.
+WEDNESDAYS = (date(2026, 12, 16), date(2026, 12, 23), date(2026, 12, 30))
+
+
 def past_days() -> list[date]:
     """The release days of the schedule from December 2009 to December 2026.
 
     Returns:
-        Every Friday in :data:`PAST`, or the day in :data:`MOVED` that took its place.
+        Every Friday in :data:`PAST`, or the day in :data:`MOVED` that took its place, and
+        :data:`WEDNESDAYS`.
     """
     first, last = PAST
     fridays = (first + timedelta(days=7 * n) for n in range((last - first).days // 7 + 1))
-    return sorted(MOVED.get(friday, friday) for friday in fridays)
+    return sorted([*(MOVED.get(friday, friday) for friday in fridays), *WEDNESDAYS])
+
+
+def midweek(at: datetime) -> bool:
+    """Whether a release is the first of its week's two, with the positions of Monday (#3979).
+
+    A federal holiday can delay a release by one or two days, as the schedule page says. The
+    first release is on a Wednesday, or on the Thursday after a closed Wednesday. The second is
+    on a Friday, or on the Monday or the Tuesday after. After a shutdown, the CFTC can release
+    reports on other days. This function doesn't cover that case.
+
+    Args:
+        at: The release, with a time zone.
+
+    Returns:
+        True for a Wednesday or a Thursday after :data:`TWICE_WEEKLY`. False for every release
+        before, when each week had one report.
+    """
+    day = at.astimezone(ET).date()
+    return day > TWICE_WEEKLY and day.weekday() in (WEDNESDAY, THURSDAY)
 
 
 # Releases that the schedule didn't show, by report date, in ET (#1398).
