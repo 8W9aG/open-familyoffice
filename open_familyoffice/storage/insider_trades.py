@@ -4,18 +4,18 @@ A Form 4 has room for ten reporting owners. A larger group splits one trade over
 and each filing repeats it. An amendment (4/A) also restates trades that the public knows.
 :func:`counted` gives the trades of each filing that no earlier filing reported:
 
-- A trade is a repeat when an earlier filing has the same trade date, code, shares, price and
-  shares owned afterwards. Two equal rows in one filing are two trades.
-- Two people can also make equal trades, such as directors who buy through one plan. So when the
-  two filings have no owner in common, one of them must hold the shares indirectly, or name a
-  holder of more than 10%.
+- A trade is a repeat when an earlier filing has an equal one. The trade date, code, shares,
+  price and shares owned afterwards must agree. Two equal rows in one filing are two trades.
+- Two people can also make equal trades, such as directors who buy through one plan. So two
+  filings with no owner in common need one more sign of a shared trade. One of them holds the
+  shares indirectly, or names a holder of more than 10%.
 - A 4/A corrects a field. So its trade is also a repeat when one of its owners reported a trade
   of that date and code before, with the same shares or the same price.
 - The earlier filing must come on or after the trade date, and at most :data:`REACH` before the
   repeat. So a pull that starts late knows how far back to read (:func:`earliest`).
 
-The first report stays as it was, because the public knew it first. A sale dated from the day
-that a takeover closes to :data:`AFTER_CLOSING` later is left out: the holder is cashed out, and
+The first report stays as it was, because the public knew it first. A sale on the day that a
+takeover closes, or up to :data:`AFTER_CLOSING` later, is left out. Its holder is cashed out, and
 doesn't choose to sell. The limit keeps the sales of an issuer that trades on.
 """
 

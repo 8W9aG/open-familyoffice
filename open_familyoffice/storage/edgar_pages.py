@@ -1,7 +1,7 @@
 """An issuer's list of filings on EDGAR, and when each became public (#907, #3904).
 
-:mod:`insiders` and ``insider_owners`` read an issuer's Form 4s through these pages, for the
-quarters that the SEC's data sets don't hold yet. :func:`closings` finds the takeovers.
+:mod:`insiders` and ``insider_owners`` read an issuer's newest Form 4s through these pages. The
+SEC's data sets don't hold those quarters yet. :func:`closings` finds the takeovers.
 """
 
 from __future__ import annotations
