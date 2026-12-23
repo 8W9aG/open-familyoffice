@@ -4,7 +4,7 @@
 
 - **Claim:** A daily 64/256-day trend across 21 regulated futures beats three-month Treasury bills after costs under forecast sizing and a 10% buffer.
 - **Rule:** Hold each contract long or short by `mean(price, 64) / mean(price, 256) - 1`, volatility-targeted at 20%, capped at 2x gross, with a 10% buffer.
-- **Result:** Return +2.7% a year against bills' +2.1% from 1998 to 2026 (Sharpe +0.11, drawdown 36.7%, DSR 0.721); rejected.
+- **Result:** Return +2.6% a year against bills' +2.1% from 1998 to 2026 (Sharpe +0.10, drawdown 37.8%, DSR 0.694); rejected.
 
 ## Claim
 
@@ -53,15 +53,15 @@ This strategy uses none of those cross-series graph edges. Each contract trades 
 
 The harness evaluated `futures-broad-trend-slow-daily` from `1998-11-06` to `2026-12-21` (7,103 daily bars) in `backtests/futures-broad-trend-slow-daily.json`. The verdict is **rejected**.
 
-- **Full-sample return and risk:** Net return is `+2.7%` a year (`+113.3%` total) against `+2.1%` a year (`+80.4%` total) for three-month Treasury bills. Annualized volatility is `9.9%`, net Sharpe ratio is `+0.11`, Sortino ratio is `+0.15`, and maximum drawdown is `−36.7%`.
-- **Blocking checks:** Deflated Sharpe ratio failed (`0.721` against `0.95` over 1 trial). StepM failed to reject alpha against zero at 10% family-wise error. Monthly excess Sharpe over bills beat cash by `+0.087` (`p = 0.2256` over 338 months), failing the 10% threshold. Maximum drawdown (`36.7%` against `50%`) and mean gross exposure (`105.7%` against `1%`) passed.
-- **Trading costs and speed:** Daily turnover averaged `1.66%`, and total costs reached `183.1%` of starting capital. Those costs consumed `57%` of the gross Sharpe ratio, failing Carver's one-third trading speed limit.
-- **After the source (Carver 2023, split `2023-12-31`):** The post-publication check passed. Over the 748 daily bars from 2024 to 2026, the strategy earned a Sharpe ratio of `+1.18` and mean daily excess return `+0.020%`. Before 2024, those figures were `+0.25` and `+0.0025%`.
+- **Full-sample return and risk:** Net return is `+2.6%` a year (`+104.8%` total) against `+2.1%` a year (`+80.4%` total) for three-month Treasury bills. Annualized volatility is `9.9%`, net Sharpe ratio is `+0.10`, Sortino ratio is `+0.13`, and maximum drawdown is `−37.8%`.
+- **Blocking checks:** Deflated Sharpe ratio failed (`0.694` against `0.95` over 1 trial). StepM failed to reject alpha against zero at 10% family-wise error. Monthly excess Sharpe over bills beat cash by `+0.082` (`p = 0.2316` over 338 months), failing the 10% threshold. Maximum drawdown (`37.8%` against `50%`) and mean gross exposure (`105.7%` against `1%`) passed.
+- **Trading costs and speed:** Daily turnover averaged `1.66%`, and total costs reached `184.3%` of starting capital. Those costs consumed `59%` of the gross Sharpe ratio, failing Carver's one-third trading speed limit.
+- **After the source (Carver 2023, split `2023-12-31`):** The post-publication check passed. Over the 748 daily bars from 2024 to 2026, the strategy earned a Sharpe ratio of `+1.16` and mean daily excess return `+0.019%`. Before 2024, those figures were `+0.23` and `+0.0019%`.
 - **Thesis outcome:** Refuted on the full sample. The strategy posted positive net excess return, near-zero market beta (`−0.017`), and strong post-2023 excess returns. However, full-sample costs and weak pre-2024 performance left the net Sharpe ratio below the `0.5` to `0.9` expectation and below the `0.95` DSR bar.
 
 ## Limitations and wanted data
 
-- **Range-estimated spreads:** Yahoo Finance daily bars lack top-of-book quotes, so the harness estimates spreads from high-low ranges. That estimate drove `57%` cost drag even on a slow 64/256-day signal with a 10% buffer. Quoted CME spreads (`databento-cme`, high impact) would measure net performance accurately.
+- **Range-estimated spreads:** Yahoo Finance daily bars lack top-of-book quotes, so the harness estimates spreads from high-low ranges. That estimate drove `59%` cost drag even on a slow 64/256-day signal with a 10% buffer. Quoted CME spreads (`databento-cme`, high impact) would measure net performance accurately.
 - **Early single-contract window and roll splices:** Platinum (`PL`) starts in 1997 while the other 20 futures start in 2000–2001. The first two years therefore hold a single contract. Yahoo's continuous front months also contain 471 bad-tick warnings and missing days. Back-adjusted contract histories (`norgate-futures`, medium impact) would remove those artifacts and extend the sample into the 1980s.
 - **Simple versus exponential averages:** The spec uses simple 64/256-day moving averages because the grammar has no exponential moving average operator.
 
