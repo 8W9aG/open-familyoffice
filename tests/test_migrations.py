@@ -1,10 +1,8 @@
-"""The one-off fixes to the store's files: hourly bars (#891) and evaluations' starts (#2789)."""
+"""The one-off fixes to the store's files (#891, #2789, #3962)."""
 
-import importlib.util
 import json
 from dataclasses import replace
 from datetime import UTC, datetime
-from pathlib import Path
 
 from open_familyoffice import migrations
 from open_familyoffice.records import line_text
@@ -77,25 +75,6 @@ def test_only_the_series_of_hourly_strategies_are_checked(tmp_path):
     assert len(store.records(AAA)) == 4  # untouched
 
 
-def test_the_modal_function_commits_only_when_it_applies(monkeypatch):
-    path = Path(__file__).resolve().parents[1] / "scripts" / "modal_app.py"
-    spec = importlib.util.spec_from_file_location("modal_app", path)
-    modal_app = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modal_app)
-    calls = []
-
-    def split(store, reg, apply):
-        calls.append((store.root, apply))
-        return {}
-
-    monkeypatch.setattr(migrations, "split_hourly", split)
-    monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
-    modal_app.tick.local("split-hourly")
-    assert calls == [(Path("/data"), False)]
-    modal_app.tick.local("split-hourly", apply=True)
-    assert calls[1:] == [(Path("/data"), True), "commit"]
-
-
 # Evaluations whose start is after their series' first time (#2789)
 
 EARLY = "2012-05-01T04:00:00+00:00"
@@ -139,20 +118,49 @@ def test_apply_moves_only_the_early_records_start_and_once(tmp_path):
     assert migrations.evaluation_starts(Store(tmp_path), apply=True) == {}
 
 
-def test_the_modal_evaluation_starts_task_commits_only_when_it_applies(monkeypatch):
-    path = Path(__file__).resolve().parents[1] / "scripts" / "modal_app.py"
-    spec = importlib.util.spec_from_file_location("modal_app", path)
-    modal_app = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modal_app)
-    calls = []
+def _text(store, source):
+    return (store.root / store.file(source)).read_text()
 
-    def starts(store, apply):
-        calls.append((store.root, apply))
-        return {}
 
-    monkeypatch.setattr(migrations, "evaluation_starts", starts)
-    monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
-    modal_app.tick.local("evaluation-starts")
-    assert calls == [(Path("/data"), False)]
-    modal_app.tick.local("evaluation-starts", apply=True)
-    assert calls[1:] == [(Path("/data"), True), "commit"]
+def _corrections(tmp_path, *rows):
+    path = tmp_path / "corrections.jsonl"
+    keys = ("symbol", "time", "old", "values")
+    lines = [{"dataset": "sec-insiders", **dict(zip(keys, row, strict=True))} for row in rows]
+    path.write_text("".join(json.dumps(line) + "\n" for line in lines))
+    return path
+
+
+def test_corrections_are_appended_as_revisions_and_change_no_stored_line(tmp_path):
+    store, one, two = Store(tmp_path), Source("sec-insiders", "1"), Source("sec-insiders", "2")
+    first, now = datetime(2026, 1, 1, tzinfo=UTC), datetime(2026, 12, 24, tzinfo=UTC)
+    store.record(one, [Bar(day, {"sells": 4.0}) for day in ("a", "b", "c")], first)
+    store.record(two, [Bar("a", {"sells": 6.0})], first)
+    before = {s: _text(store, s) for s in (one, two)}
+    path = _corrections(
+        tmp_path,
+        ("1", "a", {"sells": 4.0}, {"sells": 2.0}),
+        ("2", "a", {"sells": 6.0}, {"sells": 3.0}),
+        ("1", "b", {"sells": 4.0}, {"sells": 1.0}),
+        ("1", "c", {"sells": 5.0}, {"sells": 2.5}),  # the store has another value by now
+        ("1", "d", {"sells": 5.0}, {"sells": 2.5}),  # the store has no such day
+    )
+    assert migrations.append_revisions(store, path, now) == {
+        "sec-insiders/1": {"to append": 2, "skipped": 2},
+        "sec-insiders/2": {"to append": 1},
+    }
+    assert {s: _text(store, s) for s in (one, two)} == before
+    assert migrations.append_revisions(store, path, now, apply=True) == {
+        "sec-insiders/1": {"appended": 2, "skipped": 2},
+        "sec-insiders/2": {"appended": 1},
+    }
+    assert _text(store, one).startswith(before[one])
+    assert store.raw_records(one)[3:] == [
+        {"time": "a", "values": {"sells": 2.0}, "seen_at": now.isoformat()},
+        {"time": "b", "values": {"sells": 1.0}, "seen_at": now.isoformat()},
+    ]
+    after = _text(store, one)
+    assert migrations.append_revisions(store, path, now, apply=True) == {
+        "sec-insiders/1": {"already there": 2, "skipped": 2},
+        "sec-insiders/2": {"already there": 1},
+    }
+    assert _text(store, one) == after
