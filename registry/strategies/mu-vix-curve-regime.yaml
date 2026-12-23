@@ -1,0 +1,25 @@
+name: Micron VIX regime and trend volatility targeting
+description: "Weekly macro-regime and volatility-managed trend rule on Micron Technology (MU), grounded in Moreira and Muir (2017) and docs/tickers/MU.md. Across 1990 to 2026, MU averages 61% annualized volatility with a 98.25% dotcom-to-GFC drawdown and sharp dispersion in high-VIX regimes. Each week it holds MU scaled to a 25% annualized volatility target whenever MU's trailing 126-day return is positive and FRED VIXCLS is below 30, holding three-month Treasury bills otherwise. The benchmark is MU bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [MU]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  lookback: 126
+  vol_window: 63
+  target_vol: 0.25
+  max_vix: 30.0
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, lookback) > $zero and series(fred.VIXCLS) < $max_vix
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017

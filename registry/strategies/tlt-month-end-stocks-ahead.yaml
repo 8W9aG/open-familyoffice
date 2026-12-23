@@ -1,0 +1,51 @@
+name: Long-term Treasuries in the daytime of the month's last session, after stocks beat bonds
+description: "A revision of tlt-month-end-refunding-last-session in the treasury-month-end family (Hartley and Schwarz, 2019). That unit held TLT in the daytime of the last session of four fixed months a year, which gave too few sessions. This trial holds in any month in which stocks beat bonds, because funds with fixed weights must then sell stocks and buy bonds at the month's end. On the last session of a month, found from macro-calendar's market.ahead month_end field (0 on the last session), it holds TLT (iShares 20+ Year Treasury Bond ETF) while the ratio of SPY's price to TLT's is above its value at the last close of the month before. It holds from the 09:30 bar's close (10:30 New York time) to the 15:30 bar's close (16:00), and three-month Treasury bills at all other hours. It reads SPY and never holds it. Its hourly bars come from Alpha Vantage, and TLT's start in July 2002. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: treasury-month-end
+tickers: [TLT]
+reads: [SPY]
+benchmark: cash
+datasets:
+  - {dataset: macro-calendar, symbol: market.ahead}
+parameters:
+  open_hour: 9.5
+  close_hour: 15.5
+  last: 0
+  month: 1
+  even: 1
+rule:
+  score:
+    price: {}
+  when:
+    and:
+      of:
+        - le:
+            a: {series: {dataset: macro-calendar, symbol: market.ahead, field: month_end}}
+            b: {value: {name: last}}
+        - gt:
+            a:
+              ratio:
+                a: {ratio: {a: {ticker: {id: SPY}}, b: {price: {}}}}
+                b: {period_first: {of: {ratio: {a: {ticker: {id: SPY}}, b: {price: {}}}}, months: month}}
+            b: {value: {name: even}}
+        - ge:
+            a: {clock: {zone: America/New_York}}
+            b: {value: {name: open_hour}}
+        - lt:
+            a: {clock: {zone: America/New_York}}
+            b: {value: {name: close_hour}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Hartley and Schwarz (2019)
+  published: 2019
+wanted:
+  - dataset: polygon-us-etf-intraday
+    provider: Polygon.io
+    access: paid
+    cost: "$29/month"
+    adds: "Minute bars of TLT and SPY, so the window can start at the 09:30 open and end at 15:00 New York time, when Treasury indices price the month-end rebalance."
+    expected: "A window that ends at the index's pricing and does not hold the hour after it."
+    impact: low

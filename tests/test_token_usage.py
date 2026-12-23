@@ -9,9 +9,10 @@ import os
 import re
 import stat
 import subprocess
-import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+
+from load_clock import communicate, wait_until
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "token_usage.py"
@@ -36,6 +37,9 @@ token_usage = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(token_usage)
 loop_clock = token_usage.sys.modules["loop_clock"]
 START = datetime(2026, 12, 3, 17, 50, 40, 123_000, tzinfo=UTC)
+# The seconds that a fake run sleeps when a test must see it stopped. It is far longer than each
+# limit on a LoadClock, so a run that only ends by itself fails the test (#3892).
+LONG = 3600
 # A UTC time at the start of a line, as agent_loop.sh and loop_stream.py print it (#1811).
 STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z ")
 
@@ -461,12 +465,9 @@ def _loop(tmp_path: Path, env: dict[str, str], *extra: str) -> subprocess.Popen[
 def _wait_for_start(tmp_path: Path, runs: int = 1) -> None:
     """Wait until the fake claude has started ``runs`` times."""
     starts = tmp_path / "starts"
-    deadline = time.monotonic() + 20
-    while time.monotonic() < deadline:
-        if starts.exists() and len(starts.read_text().splitlines()) >= runs:
-            return
-        time.sleep(0.05)
-    raise AssertionError("the fake claude never started")
+    assert wait_until(
+        lambda: starts.exists() and len(starts.read_text().splitlines()) >= runs, 60
+    ), "the fake claude never started"
 
 
 def test_agent_loop_stops_after_the_run_when_the_stop_file_exists(tmp_path):
@@ -475,7 +476,7 @@ def test_agent_loop_stops_after_the_run_when_the_stop_file_exists(tmp_path):
     proc = _loop(tmp_path, env, "--quiet")
     _wait_for_start(tmp_path)
     (tmp_path / "stop").write_text("")
-    out, err = proc.communicate(timeout=30)
+    out, err = proc.communicate()
     assert proc.returncode == 0
     assert "removed an old stop file" in err
     assert "stopped after run 1: found" in err
@@ -493,7 +494,7 @@ def test_agent_loop_one_ctrl_c_finishes_the_run_and_two_stop_at_once(
     proc = _loop(tmp_path, env)
     _wait_for_start(tmp_path)
     first = ctrl_c_once(proc)
-    out, err = proc.communicate(timeout=30)
+    out, err = proc.communicate()
     err = first + err
     assert proc.returncode == 0
     # A lost press is pressed again (#2333), maybe after run 1 ended: the loop names the run.
@@ -508,10 +509,10 @@ def test_agent_loop_one_ctrl_c_finishes_the_run_and_two_stop_at_once(
     # A second Ctrl-C ends a long run at once.
     slow = tmp_path / "slow"
     slow.mkdir()
-    proc = _loop(slow, _fake_claude(slow, 30))
+    proc = _loop(slow, _fake_claude(slow, LONG))
     _wait_for_start(slow)
     first = ctrl_c_twice(proc)
-    out, err = proc.communicate(timeout=10)  # far less than the fake run's 30 seconds
+    out, err = communicate(proc, 60)  # far less than the fake run's LONG seconds
     err = first + err
     assert proc.returncode == 130
     assert "stopping now" in err
@@ -534,16 +535,17 @@ def _fake_run(tmp_path: Path, setup: str, body: str) -> dict[str, str]:
     return {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"}
 
 
-def _gone(pid: int, seconds: float = 5) -> bool:
+def _gone(pid: int, seconds: float = 60) -> bool:
     """Whether process ``pid`` has ended within ``seconds``."""
-    deadline = time.monotonic() + seconds
-    while time.monotonic() < deadline:
+
+    def ended() -> bool:
         try:
             os.kill(pid, 0)
         except ProcessLookupError:
             return True
-        time.sleep(0.05)
-    return False
+        return False
+
+    return wait_until(ended, seconds)
 
 
 def test_two_ctrl_cs_also_stop_a_process_that_the_run_starts_as_it_is_killed(
@@ -552,11 +554,11 @@ def test_two_ctrl_cs_also_stop_a_process_that_the_run_starts_as_it_is_killed(
     # A process forked while the kill goes out can miss it (#2333). This run starts a new one
     # in its group when TERM comes, which the first kill can't reach.
     late = tmp_path / "late"
-    setup = f"trap 'sleep 30 & echo $! > \"{late}\"; exit 0' TERM\nsleep 30 &"
+    setup = f"trap 'sleep {LONG} & echo $! > \"{late}\"; exit 0' TERM\nsleep {LONG} &"
     proc = _loop(tmp_path, _fake_run(tmp_path, setup, "wait $!"))
     _wait_for_start(tmp_path)
     first = ctrl_c_twice(proc)
-    _, err = proc.communicate(timeout=10)  # no process is left to hold the pipes open
+    _, err = communicate(proc, 60)  # no process is left to hold the pipes open
     assert proc.returncode == 130
     assert "stopping now" in first + err
     assert _gone(int(late.read_text()))
@@ -564,11 +566,11 @@ def test_two_ctrl_cs_also_stop_a_process_that_the_run_starts_as_it_is_killed(
 
 def test_two_ctrl_cs_kill_a_run_that_ignores_term(tmp_path, ctrl_c_twice):
     pid_file = tmp_path / "pid"
-    setup = f'trap "" TERM\nsleep 30 &\necho $! > "{pid_file}"'
+    setup = f'trap "" TERM\nsleep {LONG} &\necho $! > "{pid_file}"'
     proc = _loop(tmp_path, _fake_run(tmp_path, setup, "wait $!"))
     _wait_for_start(tmp_path)
-    ctrl_c_twice(proc, stop=20)  # TERM for about 5 s, then KILL
-    proc.communicate(timeout=10)
+    ctrl_c_twice(proc)  # TERM for about 5 s, then KILL
+    communicate(proc, 60)
     assert proc.returncode == 130
     assert _gone(int(pid_file.read_text()))
 

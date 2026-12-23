@@ -1,0 +1,29 @@
+name: Follow a week's large move in Kalshi's CPI markets only when the month's gasoline change can move the printed CPI
+description: "A revision of kalshi-cpi-gasoline-month-momentum, whose filter read only the sign of the month's gasoline change. Ottaviani and Sørensen (2015) show that a binary market's price underreacts to news when each trader can invest only a bounded amount. The CPI is printed to 0.1 of a percentage point. Gasoline has a weight of about 3.5% in it, so an adjusted gasoline change below 1.5% is worth less than half of that step. Each day, for each Kalshi CPI market that closes within 30 days, it compares the last traded yes price with the last one a week earlier. After a rise of 15c or more to at most 85c it buys yes, if the reference month's mean FRED weekly retail gasoline price, as known then, rose against the month before by at least 1.5% more than the mean change for that calendar month in the 10 years before. After a fall of 15c or more to at least 15c it buys no, if that adjusted change is down by at least 1.5%. Each order is 2% of the bankroll, as a taker who pays Kalshi's fee. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [KALSHI-CPI]
+benchmark: cash
+family: kalshi-momentum
+datasets:
+  - dataset: fred
+    symbol: GASREGW
+parameters:
+  days_to_close: 30
+  lookback: 7
+  fresh: 1
+  move: 0.15
+  cap: 0.85
+  stake: 0.02
+  years: 10
+  min_change: 0.015
+source:
+  cite: Ottaviani and Sørensen (2015)
+  published: 2015
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
+    expected: "Fills on more of the 375 of 483 orders that found no later taker trade on their side within a day or before the next release."
+    impact: medium

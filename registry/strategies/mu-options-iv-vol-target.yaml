@@ -1,0 +1,31 @@
+name: Micron options term-structure volatility targeting
+description: "Weekly volatility-managed rule on Micron Technology (MU) gated by options term structure, grounded in Xing, Zhang and Zhao (2010), Moreira and Muir (2017), and docs/tickers/MU.md. MU averages 61% annualized volatility with fat tails (Hill alpha 2.88). Each week it holds MU scaled to a 25% annualized volatility target whenever front-minus-back ATM implied volatility (term_slope) is below 0.05 (avoiding inverted panic or pre-event backwardation), and holds three-month Treasury bills otherwise. The benchmark is MU bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [MU]
+datasets:
+  - dataset: alpha-vantage-options
+    symbol: MU
+parameters:
+  max_slope: 0.05
+  vol_window: 63
+  target_vol: 0.25
+rule:
+  score: price
+  when: series(alpha-vantage-options.MU, term_slope) < $max_slope
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Xing, Zhang and Zhao (2010)
+  sample_end: 2005
+  published: 2010
+wanted:
+  - dataset: alpha-vantage-options 25-delta skew
+    provider: Alpha Vantage
+    access: key
+    adds: "25-delta OTM put minus ATM call implied volatility for MU."
+    expected: "Replicates the exact Xing, Zhang, and Zhao (2010) volatility smirk signal."
+    impact: medium

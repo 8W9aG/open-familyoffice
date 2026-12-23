@@ -15,10 +15,21 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "modal_app.py"
 TASK_SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "modal_task.py"
 
 
+class Entries(dict):
+    """A ``modal.Dict`` in memory."""
+
+    def put(self, key, value, *, skip_if_exists):
+        if skip_if_exists and key in self:
+            return False
+        self[key] = value
+        return True
+
+
 def _app():
     spec = importlib.util.spec_from_file_location("modal_app", SCRIPT)
     modal_app = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modal_app)
+    modal_app.locks = Entries()  # no call to Modal
     return modal_app
 
 
@@ -61,6 +72,7 @@ def test_a_hole_fails_the_scheduled_run_after_all_its_work(monkeypatch):
     monkeypatch.setattr(modal_app, "_tick", lambda: calls.append("tick") or holes)
     monkeypatch.setattr(modal_app, "_evaluate_new", lambda: calls.append("evaluate-new"))
     monkeypatch.setattr(modal_app, "_pull_gdelt", lambda: calls.append("gdelt"))
+    monkeypatch.setattr(modal_app.volume, "reload", lambda: None)
     names = ", ".join(holes[:10])
     with pytest.raises(RuntimeError) as error:
         modal_app._scheduled()
@@ -398,3 +410,40 @@ def test_import_aussportsbetting_keeps_the_inbox_sheet_then_commits(monkeypatch,
         "3 matches in the sheet, 2 rows new or changed",
         "no AFL Tables row: 2010-01-01 Essendon v Melbourne",
     ]
+
+
+def test_a_second_scheduled_run_does_no_work_while_the_first_one_runs(monkeypatch, capsys):
+    """Two runs on one Volume lose each other's changes, so the second one waits (#3624)."""
+    from datetime import timedelta
+
+    from open_familyoffice.storage import run_lock
+
+    modal_app, calls = _app(), []
+    monkeypatch.setattr(modal_app.volume, "reload", lambda: calls.append("reload"))
+    monkeypatch.setattr(modal_app, "WAIT", timedelta(0))
+
+    def tick():
+        calls.append("tick")
+        if calls.count("tick") == 1:  # the next hour's run starts while this one works
+            modal_app.tick.local()
+            modal_app.tick.local("tick-only")
+        return []
+
+    monkeypatch.setattr(modal_app, "_tick", tick)
+    monkeypatch.setattr(modal_app, "_evaluate_new", lambda: calls.append("evaluate-new"))
+    monkeypatch.setattr(modal_app, "_pull_gdelt", lambda: calls.append("gdelt"))
+    modal_app.tick.local()
+    assert calls == ["reload", "tick", "evaluate-new", "gdelt"]
+    assert capsys.readouterr().out.count("this run does nothing") == 2
+    assert run_lock.KEY not in modal_app.locks
+    modal_app.tick.local("tick-only")  # the lock is free again
+    assert calls[4:] == ["reload", "tick"]
+
+
+def test_modal_queues_a_run_and_the_lock_outlives_the_longest_run():
+    modal_app = _app()
+    text = SCRIPT.read_text()
+    assert "    timeout=TIMEOUT,\n    max_containers=1," in text
+    assert modal_app.LONGEST.total_seconds() > modal_app.TIMEOUT
+    assert modal_app.WAIT.total_seconds() < 3600  # at most one run waits
+    assert 'modal.Dict.from_name("open-familyoffice-locks", create_if_missing=True)' in text

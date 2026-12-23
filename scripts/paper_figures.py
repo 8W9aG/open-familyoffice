@@ -53,6 +53,7 @@ import graph_oot_figures as graph_oot  # noqa: E402
 import graph_pcmci_counts_figures as graph_counts  # noqa: E402
 import graph_pcmci_normal_scores_figures as graph_scores  # noqa: E402
 import graph_pcmci_refit_figures as graph_pcmci  # noqa: E402
+import gtt_figures  # noqa: E402
 import halving_cycle_figures as halving  # noqa: E402
 import hog_corn_figures as hog_corn  # noqa: E402
 import hyg_ief_figures as hyg_ief  # noqa: E402
@@ -483,6 +484,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **price_beats.FIGURES,
     **commod3.FIGURES,
     **regime_switching.FIGURES,
+    **gtt_figures.FIGURES,
     **extra_figures.FIGURES,
 }
 

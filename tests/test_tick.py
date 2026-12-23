@@ -2,6 +2,7 @@
 
 import json
 import re
+import time
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -10,6 +11,7 @@ from open_familyoffice import tick
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets.fetchers import FetchSkipped
 from open_familyoffice.graphs import Graph, Member
+from open_familyoffice.storage.time_limit import SourceLimit
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source, load
 from tests.test_units import _write, root  # noqa: F401  (a fixture)
@@ -640,6 +642,49 @@ def test_a_hanging_source_that_no_live_unit_reads_doesn_t_stop_a_live_strategy(r
     acted = [{"at": "2026-01-05T00:00:00+00:00", "targets": {"AAA": 1.0}, "prices": {"AAA": 101.0}}]
     assert events == ["checkpoint", ("BBB", acted)]
     assert Store(tmp_path).last_action("strategies", "hold-a") is not None  # the state has it
+
+
+def test_a_live_unit_s_source_that_hangs_stops_at_its_limit_and_the_others_act(  # noqa: F811
+    root,  # noqa: F811
+    tmp_path,
+    monkeypatch,
+):
+    # #3624: hold-a reads prices and rates, and pair reads prices only. Rates hang.
+    _status(root, "hold-a", "live")
+    _status(root, "pair", "live")
+    monkeypatch.setattr(tick, "SourceLimit", lambda: SourceLimit(0.2))
+    store, fetchers = Store(tmp_path), Fetchers()
+
+    def hangs(symbol, horizon, last):
+        time.sleep(60)
+
+    started = time.monotonic()
+    rules = code({"hold-a": {"AAA": 1.0}, "pair": {"AAA": 0.5}})
+    report = tick.run(load(root), store, T0, {"prices": fetchers._fetch, "rates": hangs}, rules)
+    assert 0.2 <= time.monotonic() - started < 30
+    assert report.pulls["rates/DGS10"] == "error: SourceHung: stopped after 0 s"
+    assert report.pulls["prices/AAA"] == "ok"
+    assert report.pulls["prices/BBB"] == "ok"  # pulled after the hang: each source has its own time
+    assert report.actions["strategies/pair"] == "acted"
+    assert store.last_pull(Source("rates", "DGS10")) is None  # so the next tick tries again
+
+
+def test_the_odds_and_the_books_are_under_the_limit_of_their_source(root, tmp_path, monkeypatch):  # noqa: F811
+    seen = {}
+
+    class Limit:
+        def guard(self, dataset, fetch):
+            return fetch if callable(fetch) else (dataset, fetch)
+
+    monkeypatch.setattr(tick, "SourceLimit", Limit)
+    monkeypatch.setattr(
+        tick.betting_paper, "pull", lambda _r, _s, _n, odds: seen.update(o=odds) or {}
+    )
+    monkeypatch.setattr(
+        tick.kalshi_books, "pull", lambda _r, _s, _n, books: seen.update(b=books) or {}
+    )
+    tick.run(load(root), Store(tmp_path), T0, Fetchers(), odds="get-odds", books="get-books")
+    assert seen == {"o": ("the-odds-api", "get-odds"), "b": ("kalshi", "get-books")}
 
 
 def test_the_live_units_series_come_first_in_the_order_they_are_planned(root):  # noqa: F811

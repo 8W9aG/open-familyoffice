@@ -6,10 +6,10 @@ import json
 import os
 import stat
 import subprocess
-import time
 from pathlib import Path
 
 import pytest
+from load_clock import communicate, wait_until
 
 from tests.conftest import LOOP_SECONDS, run_loop
 
@@ -138,13 +138,9 @@ def test_the_loop_works_in_a_named_worktree_and_keeps_relative_paths(tmp_path):
     assert not (tmp_path / "repo-next-issue").exists()  # a dry run makes nothing
 
 
-def _wait_for(path: Path, seconds: float = 30) -> None:
+def _wait_for(path: Path, seconds: float = 60) -> None:
     """Wait until ``path`` exists."""
-    deadline = time.monotonic() + seconds
-    while not path.exists():
-        if time.monotonic() > deadline:
-            raise AssertionError(f"{path} never appeared")
-        time.sleep(0.05)
+    assert wait_until(path.exists, seconds), f"{path} never appeared"
 
 
 def test_a_second_loop_takes_the_next_worktree_while_the_first_holds_its_own(tmp_path):
@@ -170,7 +166,7 @@ def test_a_second_loop_takes_the_next_worktree_while_the_first_holds_its_own(tmp
         assert f"is in use by another loop (process {first.pid})" in named.stderr
     finally:
         (tmp_path / "go").touch()
-        first.communicate(timeout=30)
+        first.communicate()
     assert first.returncode == 0
     assert not lock.exists()  # released when the first loop ended
 
@@ -193,7 +189,7 @@ def test_a_lock_whose_process_has_ended_is_taken_over(tmp_path):
 def test_two_ctrl_cs_release_the_lock_too(tmp_path, ctrl_c_twice):
     main = _repo(tmp_path)
     started = tmp_path / "started"
-    env = _env(tmp_path, f'touch "{started}"; sleep 30')
+    env = _env(tmp_path, f'touch "{started}"; sleep 3600')
     loop = subprocess.Popen(
         [str(LOOP), "next-issue", "--quiet", "--runs", "1"],
         cwd=main, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
@@ -202,7 +198,7 @@ def test_two_ctrl_cs_release_the_lock_too(tmp_path, ctrl_c_twice):
     lock = tmp_path / "repo-next-issue" / "logs" / "agent_loop.lock"
     assert lock.is_symlink()
     ctrl_c_twice(loop)
-    loop.communicate(timeout=10)
+    communicate(loop, 60)
     assert loop.returncode == 130
     assert not lock.exists()
 

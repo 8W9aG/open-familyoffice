@@ -1,0 +1,29 @@
+{
+  "id": "draw-1223011256",
+  "drawn_at": "2026-12-23T01:12:56.681063+00:00",
+  "seed": 681063,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "horizon hourly: a portfolio needs a strategy in sports betting at it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "crypto-momentum-180d-correction-capped-vol-target",
+      "crypto-real-yield-shock",
+      "crypto-vol-managed-variance",
+      "football-big-club-favourites",
+      "football-relegation-sensitive-games-second-divisions"
+    ],
+    "weighting": [
+      "inverse_volatility"
+    ]
+  },
+  "branch": "experiment/draw-1223011256"
+}

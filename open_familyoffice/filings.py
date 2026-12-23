@@ -27,6 +27,7 @@ from labinacan.progress import Progress
 
 from open_familyoffice import tone
 from open_familyoffice.spinoffs import FILING_URL, SUBMISSIONS_URL, Get, text
+from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source
 
@@ -296,9 +297,9 @@ def read(root: Path, cik: int, filing: Filing, get: Get) -> dict[str, str]:
     folder = filing.accession.replace("-", "")
     raw = get(FILING_URL.format(cik=cik, folder=folder, name=filing.document))
     parts = split(clean(raw), filing.form)
-    kept.parent.mkdir(parents=True, exist_ok=True)
-    kept.write_text(json.dumps({"accepted": filing.accepted, "form": filing.form,
-                                "parts": parts}))  # fmt: skip
+    # Whole, so that a pull that is stopped leaves no part of a file (#3624).
+    write_atomic(kept, json.dumps({"accepted": filing.accepted, "form": filing.form,
+                                   "parts": parts}))  # fmt: skip
     return parts
 
 

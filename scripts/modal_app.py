@@ -32,7 +32,7 @@ with:
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import cast
 
@@ -40,6 +40,10 @@ import modal
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = "/data"  # the Volume's mount: the store's root
+TIMEOUT = 2 * 60 * 60  # the seconds that a run may take
+# A lock this old is of a run that was cut off. Modal needs a moment to stop a run.
+LONGEST = timedelta(seconds=TIMEOUT, minutes=5)
+WAIT = timedelta(minutes=55)  # then the next hour's run waits in its place
 TASKS = (
     "scheduled",
     "tick-only",
@@ -71,6 +75,8 @@ CERTIFI = (
 app = modal.App("open-familyoffice")
 # The name is store.VOLUME, written out: `modal deploy` may not find the package (a test checks).
 volume = modal.Volume.from_name("open-familyoffice-data", create_if_missing=True)
+# The lock of the scheduled runs (``storage/run_lock.py``, #3624).
+locks = modal.Dict.from_name("open-familyoffice-locks", create_if_missing=True)
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install_from_requirements(str(REQUIREMENTS), extra_options="--require-hashes")
@@ -112,6 +118,28 @@ def _fail_on(holes: list[str]) -> None:
     if holes:
         names = ", ".join(holes[:10]) + (", ..." if len(holes) > 10 else "")
         raise RuntimeError(f"{len(holes)} series had no passing pull for two days: {names}")
+
+
+def _alone(work: Callable[[], None]) -> None:
+    """Do a scheduled run's work once no other scheduled run works on the Volume (#3624).
+
+    A run that waits for longer than :data:`WAIT` does nothing. The next run does its work.
+
+    Args:
+        work: The run's work.
+    """
+    import uuid
+
+    from open_familyoffice.storage.run_lock import alone
+
+    # Modal restarts a run that it moved to another machine under the same input id.
+    holder = modal.current_input_id() or uuid.uuid4().hex
+    with alone(locks, holder, LONGEST, WAIT) as taken:
+        if not taken:
+            print("another run still works on the Volume: this run does nothing")
+            return
+        volume.reload()  # what the run before this one committed
+        work()
 
 
 def _run_tick() -> None:
@@ -361,7 +389,8 @@ def _scheduled() -> None:
     secrets=[modal.Secret.from_name("open-familyoffice")],
     schedule=modal.Cron("7 * * * *"),
     cpu=8.0,
-    timeout=2 * 60 * 60,
+    timeout=TIMEOUT,
+    max_containers=1,  # a run that is due while another one works waits in Modal's queue (#3624)
 )
 def tick(
     task: str = "scheduled",
@@ -393,8 +422,8 @@ def tick(
         ValueError: ``task`` is not a known task name.
     """
     simple: dict[str, Callable[[], None]] = {
-        "scheduled": _scheduled,
-        "tick-only": _run_tick,
+        "scheduled": lambda: _alone(_scheduled),
+        "tick-only": lambda: _alone(_run_tick),
         "evaluate-new": _evaluate_new,
         "import-optionsdx": _import_optionsdx,
         "import-aussportsbetting": _import_aussportsbetting,

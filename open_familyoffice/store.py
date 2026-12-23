@@ -62,6 +62,7 @@ from open_familyoffice.storage import (
 from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.storage.state import STATE as STATE
 from open_familyoffice.storage.state import TickState
+from open_familyoffice.storage.time_limit import held
 from open_familyoffice.units import ID, Source
 
 OBSERVATIONS = "observations"  # the folder of each series' values
@@ -133,7 +134,8 @@ class Store(GraphVersions, TickState):
         """
         full = self.root / path
         full.parent.mkdir(parents=True, exist_ok=True)
-        with full.open("a", encoding="utf-8") as f:  # pragma: no mutate, equivalent on UTF-8 hosts
+        # held() stops a source's time limit from cutting a line in two (#3624).
+        with held(), full.open("a", encoding="utf-8") as f:  # pragma: no mutate, UTF-8 hosts
             for record in records:
                 f.write(line_text(record))
 

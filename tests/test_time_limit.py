@@ -1,0 +1,143 @@
+"""The limit on the time that a source can take from one tick (#3624)."""
+
+import signal
+import time
+from datetime import UTC, datetime
+
+import pytest
+
+from open_familyoffice.records import line_text
+from open_familyoffice.storage import time_limit
+from open_familyoffice.storage.time_limit import SourceHung, SourceLimit, held
+from open_familyoffice.store import Bar, Store
+from open_familyoffice.units import Source
+
+
+@pytest.fixture(autouse=True)
+def the_timer_is_left_as_it_was():
+    before = signal.getsignal(signal.SIGALRM)
+    yield
+    assert signal.getsignal(signal.SIGALRM) is before
+    assert signal.getitimer(signal.ITIMER_REAL) == (0.0, 0.0)
+
+
+def test_a_block_that_ends_in_time_is_left_alone():
+    with time_limit.time_limit(30):
+        delay, again = signal.getitimer(signal.ITIMER_REAL)
+        assert 29 < delay <= 30 and again == time_limit.AGAIN
+
+
+def test_a_block_that_hangs_is_stopped_through_its_own_retries():
+    tries = []
+    with pytest.raises(SourceHung, match=r"^stopped after 0 s$"), time_limit.time_limit(0.05):
+        while True:
+            try:
+                tries.append(1)
+                time.sleep(60)
+            except Exception:  # noqa: BLE001, S110  (as a fetcher that tries again)
+                pass
+    assert tries == [1]
+
+
+def test_a_block_that_swallows_the_stop_still_fails(monkeypatch):
+    monkeypatch.setattr(time_limit, "AGAIN", 0.05)
+    swallowed = []
+    with pytest.raises(SourceHung), time_limit.time_limit(0.05):
+        for _ in range(2):  # the timer tries again
+            try:
+                time.sleep(60)
+            except BaseException as stop:  # noqa: BLE001
+                swallowed.append(type(stop).__name__)
+    assert swallowed == ["_Stop", "_Stop"]
+
+
+def test_an_error_of_the_block_comes_out_as_it_is():
+    with pytest.raises(KeyError), time_limit.time_limit(30):
+        raise KeyError("x")
+
+
+def test_a_held_block_is_not_stopped_until_it_ends(monkeypatch):
+    monkeypatch.setattr(time_limit, "AGAIN", 0.05)
+    done = []
+    with pytest.raises(SourceHung), time_limit.time_limit(0.05):
+        with held(), held():
+            until = time.monotonic() + 0.3
+            while time.monotonic() < until:
+                time.sleep(0.01)
+            done.append("written")
+        time.sleep(60)
+    assert done == ["written"]
+    with pytest.raises(KeyError), held():
+        raise KeyError("x")
+    assert time_limit._holds == 0  # an error in the block frees it too
+
+
+def test_the_store_holds_a_stop_back_while_it_writes(tmp_path, monkeypatch):
+    seen = []
+
+    def text(record):
+        seen.append(time_limit._holds)
+        return line_text(record)
+
+    monkeypatch.setattr("open_familyoffice.store.line_text", text)
+    now = datetime(2026, 1, 5, 10, 7, tzinfo=UTC)
+    Store(tmp_path).record(
+        Source("kalshi", "M"), [Bar("2026-01-05T00:00:00+00:00", {"v": 1.0})], now
+    )
+    assert seen == [1] and time_limit._holds == 0
+
+
+class Clock:
+    """A clock that a fetch moves on."""
+
+    def __init__(self, monkeypatch):
+        self.now = 1000.0
+        self.limits = []
+        monkeypatch.setattr(time_limit.time, "monotonic", lambda: self.now)
+        real = time_limit.time_limit
+
+        def limited(seconds):
+            self.limits.append(seconds)
+            return real(seconds)
+
+        monkeypatch.setattr(time_limit, "time_limit", limited)
+
+    def takes(self, seconds, error=None):
+        def fetch(symbol, *, root=None):
+            self.now += seconds
+            if error:
+                raise error
+            return symbol, root
+
+        return fetch
+
+
+def test_failed_fetches_use_up_a_source_s_time_and_good_ones_do_not(monkeypatch):
+    clock, limit = Clock(monkeypatch), SourceLimit(100)
+    good = limit.guard("kalshi", clock.takes(90))
+    bad = limit.guard("kalshi", clock.takes(40, OSError("down")))
+    assert good("A", root="r") == ("A", "r") and good("B") == ("B", None)
+    for _ in range(3):  # 40, 80, then 120 of 100 seconds
+        with pytest.raises(OSError, match="down"):
+            bad("C")
+    assert clock.limits == [100, 100, 100, 60, 20]
+    with pytest.raises(SourceHung, match=r"^kalshi lost 100 s in this tick$"):
+        good("A")
+    assert len(clock.limits) == 5  # it wasn't called
+    assert limit.guard("fred", clock.takes(1))("X") == ("X", None)  # another source has its own
+
+
+def test_a_source_with_exactly_no_time_left_is_not_called(monkeypatch):
+    clock, limit = Clock(monkeypatch), SourceLimit(40)
+    with pytest.raises(OSError, match="down"):
+        limit.guard("kalshi", clock.takes(40, OSError("down")))("A")
+    with pytest.raises(SourceHung):
+        limit.guard("kalshi", clock.takes(1))("A")
+
+
+def test_one_hang_uses_up_a_source_s_time():
+    limit = SourceLimit(0.05)
+    with pytest.raises(SourceHung, match="stopped after"):
+        limit.guard("kalshi", time.sleep)(60)
+    assert limit.lost == {"kalshi": 0.05}
+    assert SourceLimit().seconds == time_limit.LIMIT == 900

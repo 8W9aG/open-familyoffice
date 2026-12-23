@@ -1,14 +1,20 @@
-"""Shared pytest fixtures: isolated fetcher caches, no keys, and Ctrl-C for the agent loop."""
+"""Shared pytest fixtures: isolated fetcher caches, no keys, and Ctrl-C for the agent loop.
 
+It also adds the option ``--shard``.
+"""
+
+import argparse
 import os
+import re
 import select
 import signal
 import subprocess
 import sys
-import time
 from pathlib import Path
 
 import pytest
+import pytest_timeout
+from load_clock import LoadClock, call_after, communicate, wait_until
 
 from open_familyoffice import literature, paper_index
 from open_familyoffice.data.markets import web
@@ -18,6 +24,56 @@ from open_familyoffice.data.markets.fetchers import clear_xbrl
 # The expression parser recurses once per level of a rule. So the deepest rule in the registry
 # then passes Python's default limit of 1,000 while the tests load it (#1986).
 sys.setrecursionlimit(max(sys.getrecursionlimit(), 4000))
+
+
+def parse_shard(text: str) -> tuple[int, int]:
+    """The shard and the number of shards that ``text``, such as ``2/4``, names.
+
+    Raises ``argparse.ArgumentTypeError`` unless ``text`` is K/N with K from 1 to N.
+    """
+    match = re.fullmatch(r"([0-9]+)/([0-9]+)", text)
+    if not match or not 1 <= int(match[1]) <= int(match[2]):
+        raise argparse.ArgumentTypeError(f"{text!r} is not K/N with K from 1 to N")
+    return int(match[1]), int(match[2])
+
+
+def in_shard(node_ids: list[str], shard: int, count: int) -> set[str]:
+    """The tests of ``node_ids`` that ``shard`` of ``count`` runs: every ``count``-th one.
+
+    It counts in sorted order, because two machines can list a folder in different orders. So
+    each test is in exactly one shard, and the slow tests of one file go to different shards.
+    """
+    return set(sorted(node_ids)[shard - 1 :: count])
+
+
+def pytest_addoption(parser):
+    """Add ``--shard K/N``, with which CI splits the suite over N jobs (#3840)."""
+    parser.addoption("--shard", type=parse_shard, metavar="K/N", help="run shard K of N")
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_collection_modifyitems(config, items):
+    """With ``--shard``, keep only the tests of that shard."""
+    if config.getoption("shard") is None:
+        return
+    kept = in_shard([item.nodeid for item in items], *config.getoption("shard"))
+    config.hook.pytest_deselected(items=[item for item in items if item.nodeid not in kept])
+    items[:] = [item for item in items if item.nodeid in kept]
+
+
+def pytest_timeout_set_timer(item, settings):
+    """Count the time limit of ``item`` on a clock that slows with the machine's load (#3892).
+
+    This takes the place of pytest-timeout's own timer, for the ``timeout`` setting and for each
+    ``timeout`` marker. At the limit, pytest-timeout still dumps every thread's stack and ends
+    the process. Its own hook cancels the timer through ``item.cancel_timeout``.
+    """
+    item.cancel_timeout = call_after(
+        settings.timeout,
+        lambda: pytest_timeout.timeout_timer(item, settings),
+        f"time limit of {item.nodeid}",
+    )
+    return True
 
 
 @pytest.fixture(autouse=True)
@@ -121,30 +177,32 @@ def _no_api_keys(monkeypatch):
         monkeypatch.delenv(key, raising=False)
 
 
-# The longest that one run of scripts/agent_loop.sh may take in a test. A loop with a fake run
-# takes about 2 s. Under load, each of its 25 or so process starts can take about 1 s. With 60
-# loops at once and a load of 600, the slowest took 68 s. In a full `make test`, one took more
-# than 60 s (#2367). A test that runs the loop more than once sets its pytest timeout from this.
+# The longest that one run of scripts/agent_loop.sh may take in a test, on a LoadClock. A loop
+# with a fake run takes about 2 s on an idle machine. A test that runs the loop more than once
+# sets its pytest timeout from this (#2367).
 LOOP_SECONDS = 120
 
 
 def run_loop(args: list[str], **kwargs) -> subprocess.CompletedProcess[str]:
     """Run scripts/agent_loop.sh with ``args``, and return its result with text output.
 
-    ``kwargs`` go to :func:`subprocess.run`. A loop that runs for more than
+    ``kwargs`` go to :class:`subprocess.Popen`. A loop that runs for more than
     :data:`LOOP_SECONDS` fails the test. The failure gives the stderr that the loop wrote
     until then, so it shows where the loop was (#2367).
     """
-    try:
-        return subprocess.run(
-            args, capture_output=True, text=True, check=False, timeout=LOOP_SECONDS, **kwargs
-        )
-    except subprocess.TimeoutExpired as late:
-        # On a timeout, subprocess gives the output read so far as bytes, even with text=True.
-        err = late.stderr
-        if isinstance(err, bytes):
-            err = err.decode(errors="replace")
-        pytest.fail(f"the loop ran for more than {LOOP_SECONDS} s. Its stderr: {err!r}")
+    with subprocess.Popen(
+        args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **kwargs
+    ) as proc:
+        try:
+            out, err = communicate(proc, LOOP_SECONDS)
+        except subprocess.TimeoutExpired as late:
+            proc.kill()
+            # On a timeout, subprocess gives the output read so far as bytes, even with text=True.
+            err = late.stderr
+            if isinstance(err, bytes):
+                err = err.decode(errors="replace")
+            pytest.fail(f"the loop ran for more than {LOOP_SECONDS} s. Its stderr: {err!r}")
+    return subprocess.CompletedProcess(args, proc.returncode, out, err)
 
 
 # The line that scripts/agent_loop.sh writes to stderr when its trap handles the first Ctrl-C.
@@ -154,12 +212,12 @@ FIRST_CTRL_C_HANDLED = "stopping after run"
 # macOS's /bin/bash 3.2 sometimes loses a SIGINT: its trap never runs (#2333). A person then
 # presses Ctrl-C again, so the helpers below press again too, after these many seconds. The
 # first press waits longer, because a loop that handled it but is slow to say so would take a
-# second press as "stop now".
+# second press as "stop now". Both count on a LoadClock, as do the limits of the helpers (#3892).
 FIRST_PRESS_AGAIN = 5.0
 SECOND_PRESS_AGAIN = 2.0
 
 
-def _ctrl_c_once(proc: subprocess.Popen, seconds: float = 30) -> str:
+def _ctrl_c_once(proc: subprocess.Popen, seconds: float = 60) -> str:
     """Press Ctrl-C on the loop ``proc`` until it writes ``FIRST_CTRL_C_HANDLED`` to stderr.
 
     The press is sent again each ``FIRST_PRESS_AGAIN`` seconds with no line, because bash 3.2
@@ -169,17 +227,16 @@ def _ctrl_c_once(proc: subprocess.Popen, seconds: float = 30) -> str:
     """
     fd = proc.stderr.fileno()
     read = b""
-    deadline = time.monotonic() + seconds
+    clock, press_at = LoadClock(), 0.0
     while FIRST_CTRL_C_HANDLED.encode() not in read:
-        left = deadline - time.monotonic()
-        if left <= 0:
+        now = clock.seconds()
+        if now >= seconds:
             raise AssertionError(f"the loop never handled the first Ctrl-C: {read.decode()!r}")
-        proc.send_signal(signal.SIGINT)
-        press_end = time.monotonic() + min(FIRST_PRESS_AGAIN, left)
-        while FIRST_CTRL_C_HANDLED.encode() not in read:
-            ready, _, _ = select.select([fd], [], [], max(press_end - time.monotonic(), 0))
-            if not ready:
-                break  # no line yet: press again
+        if now >= press_at:  # the first press, or no line since the last one
+            proc.send_signal(signal.SIGINT)
+            press_at = now + FIRST_PRESS_AGAIN
+        ready, _, _ = select.select([fd], [], [], 0.05)
+        if ready:
             chunk = os.read(fd, 4096)
             if not chunk:
                 raise AssertionError(f"the loop ended before it handled Ctrl-C: {read.decode()!r}")
@@ -187,7 +244,7 @@ def _ctrl_c_once(proc: subprocess.Popen, seconds: float = 30) -> str:
     return read.decode()
 
 
-def _ctrl_c_twice(proc: subprocess.Popen, seconds: float = 30, stop: float = 10) -> str:
+def _ctrl_c_twice(proc: subprocess.Popen, seconds: float = 60, stop: float = 60) -> str:
     """Press Ctrl-C on the loop ``proc``, and once it handles that, press until ``proc`` ends.
 
     Linux does not queue standard signals. Two SIGINTs that are both pending before the loop
@@ -199,17 +256,12 @@ def _ctrl_c_twice(proc: subprocess.Popen, seconds: float = 30, stop: float = 10)
     does not end within ``stop`` seconds of the second press.
     """
     read = _ctrl_c_once(proc, seconds)
-    deadline = time.monotonic() + stop
-    while True:
-        left = deadline - time.monotonic()
-        if left <= 0:
-            raise AssertionError(f"the loop did not stop after Ctrl-C twice: {read!r}")
+    clock = LoadClock()
+    while clock.seconds() < stop:
         proc.send_signal(signal.SIGINT)
-        try:
-            proc.wait(timeout=min(SECOND_PRESS_AGAIN, left))
-        except subprocess.TimeoutExpired:
-            continue  # still running: press again
-        return read
+        if wait_until(lambda: proc.poll() is not None, SECOND_PRESS_AGAIN):
+            return read
+    raise AssertionError(f"the loop did not stop after Ctrl-C twice: {read!r}")
 
 
 @pytest.fixture
