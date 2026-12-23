@@ -123,3 +123,19 @@ A fill on these pairs now pays the bar's own quoted spread, or the registry's mi
 | Deflated Sharpe ratio | 0.00 | 0.00 |
 
 The rule still loses all its capital at the quoted spread. So the high estimate was not the cause of the loss.
+
+## Rerun with uncapped fills (2026-12-23, #3910)
+
+The harness cut each fill on a Dukascopy bar to 10% of the bank's own volume, read as units of the currency. So a position was built in slices over many hours, and each slice paid the minimum commission. A bank's own volume isn't the market's, so it no longer caps a fill (`open_familyoffice/quotes.py`). Both runs use the same bars and the same rule.
+
+| | Capped fills | Uncapped fills |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -100.0% | -2.8% |
+| Sharpe ratio, net | -0.97 | -0.67 |
+| Maximum drawdown | -100.0% | -59.5% |
+| Costs, of capital | 127.5% | 174.7% |
+| Mean gross exposure | 18.0% | 33.3% |
+| Deflated Sharpe ratio | 0.00 | 0.00 |
+
+The rule no longer loses all its capital. The verdict does not change.

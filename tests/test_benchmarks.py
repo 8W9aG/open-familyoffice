@@ -224,6 +224,8 @@ def test_aligned_market_handles_missing_short_dividends_volumes_and_pay_lags():
         reg, recs | {units.Source("prices", "SPY"): quoting}, "SPY", m, AT, settings
     )
     assert own is not None and own.bar_spreads == {"SPY": {m.times[0]: pytest.approx(0.002)}}
+    # That bar's volume is the dealer's own, so it caps no fill (#3910).
+    assert m.times[0] in am.volumes["SPY"] and list(own.volumes["SPY"]) == [m.times[1]]
     # Ticker without pay-date source has empty pay_lags, and backfill delay is respected.
     yf_src = units.Source("yahoo-finance", "GLD")
     gld = units.Ticker("GLD", "GLD", "commodities", "X", True, "USD", (yf_src,))

@@ -50,7 +50,7 @@ from open_familyoffice.one_over_n import BenchmarkRuns, pair_runs
 from open_familyoffice.overnight import opens
 from open_familyoffice.phases.simulated import Simulated, used_sources, watched
 from open_familyoffice.pointintime import Feature
-from open_familyoffice.quotes import Spread, own_spreads, quoted
+from open_familyoffice.quotes import Spread, own_spreads, quoted, traded
 from open_familyoffice.ready import visible_records
 from open_familyoffice.runs import Run as Run
 from open_familyoffice.schedule import bar_horizon, due
@@ -106,7 +106,7 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
         months = {b.time[:7] for b in shown}  # "YYYY-MM", as simulate looks a spread up
         spreads[ticker] = quoted(lagged(monthly(shown)), (quotes or {}).get(ticker), months)
         bar_spreads[ticker] = own_spreads(parsed, (quotes or {}).get(ticker))
-        volumes[ticker] = {t: v["Volume"] for t, v in parsed if "Volume" in v}
+        volumes[ticker] = traded(parsed)
         highs[ticker] = {t: v["High"] for t, v in parsed if "High" in v}
         lows[ticker] = {t: v["Low"] for t, v in parsed if "Low" in v}
     # Daily bars from different markets, by trading date (#846), on every ticker's times (#854).
