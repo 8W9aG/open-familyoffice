@@ -110,4 +110,4 @@ Refuted if any of these is true:
 
 ## Literature
 
-#3989 asks for a review of Gebhardt, Hvidkjaer and Swaminathan (2005).
+Issue #3989 asks for a review of Gebhardt, Hvidkjaer and Swaminathan (2005).
