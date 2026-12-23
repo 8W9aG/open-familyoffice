@@ -245,3 +245,9 @@ The models that wrote this work are recorded here. A Claude model (Opus 5.5) des
 ### 2026-12-20
 
 **A regime portfolio can now be paper traded (#3272).** The hourly tick keeps the switch's state in the portfolio's ledger. The first paper decision begins in the backtest's state. No result of this paper changes. `equities-gold-weekly-vix-regime` is not live, because its verdict is "candidate".
+
+### 2026-12-23
+
+**The returns are before UK tax on gains and dividends (#3949).** The abstract, the Method (*Terms*) and the captions of Tables 1 and 4 say that the returns are net of UK tax. That is wrong. The runs come from the harness's simulation, which charges fees, spreads and financing. The harness charges UK tax in a later step, when it judges a run, and this study's runs did not use that step. One tax is in the returns. The simulation receives each dividend net of the tax withheld at source, which is 15% on a US dividend for a UK holder.
+
+No number in this paper changes. The regime portfolios, the static mixes, the blends and the random switches come from the same simulation, so every comparison has the same basis on both sides. The paper does not test whether the results hold after UK tax. A switch between two sleeves realises gains that a static mix can defer, so tax could change the gaps.

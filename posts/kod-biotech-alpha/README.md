@@ -70,9 +70,9 @@ We registered `KOD` alongside `REGN`, `EYPT`, `OCUL`, and `XBI`, built the `alph
 | `biotech-post-jump-stabilization` | 1962–2026 (13 names) | — | −0.07 | — | — | **Rejected** (DSR 0.30, null p = 0.996; needs exact 424B5 dates, #3804) |
 | `kod-options-iv-spread` | 2022–2026 | −11.8% | −0.02 | +0.91 | −86.4% | **Rejected** (DSR 0.48; stepping out on IV backwardation missed 2026 rallies) |
 | `xbi-options-iv-spread` | 2021–2026 | — | −0.92 | +0.18 | — | **Rejected** (turnover + missed turnaround spikes) |
-| `biotech-insider-net-buyers` (all officers) | 2006–2026 (13 names) | — | — | — | — | **Rejected** (p = 0.346; generic executive trades lack signal) |
+| `biotech-insider-net-buyers` (all officers) | 2006–2026 (13 names) | — | — | — | — | **Rejected** (p = 0.498; generic executive trades lack signal) |
 | Jump-trimmed `XBI` beta hedge (126d, >4σ trimmed) | 2019–2026 | +28.6% | — | +25.3% (OLS) | −97.0% (`KOD`) | **Insufficient** (sector beta cannot hedge binary biology) |
-| **`biotech-ten-pct-owner-buyers`** | 2006–2026 (13 names, 5,144d) | **+10.1%** (+617.8% tot.) | **+0.48** | — | — | **Candidate** (DSR 0.99, 32.1% exposure, +32.5% cap. eff., p = 0.001) |
+| **`biotech-ten-pct-owner-buyers`** | 2006–2026 (13 names, 5,144d) | **+10.2%** (+630.8% tot.) | **+0.48** | — | — | **Candidate** (DSR 0.99, 31.6% exposure, +33.3% cap. eff., p = 0.001) |
 | **Inverse-63d-vol retinal sleeve** | 2019–2026 (1,999d) | **+27.9%** | **+0.79** | +0.70 (1/N) | **−54.2%** vs. −71.4% | **Works** (−17.2 pts drawdown reduction) |
 | **5%-capped quarter-Kelly around `XBI` core** | 2019–2026 | **+13.8%** | **+0.55** | +0.43 (`XBI`) | **−63.4%** vs. −63.9% | **Works** (+4.7%/yr return at flat volatility: 33.5% vs. 32.9%) |
 
@@ -82,7 +82,7 @@ At USD 8 billion ahead of Zenkuda's BLA review and `KSI-101`'s Q2 2027 pooled re
 
 - **Do not chase plain price momentum** into unhedged Phase 3 clinical risk (`retinal-biotech-relative-momentum` Sharpe +0.22 vs. +0.61).
 - **Do not mistake sector beta hedging for clinical risk control:** trimming >4σ jump days improved `KOD` hedged return by 3.3 points over OLS, yet clinical drawdowns still exceeded 95% across `KOD`, `OCUL`, and `EYPT`.
-- **Follow 10% specialist Form 4 sponsors, not broad executive trades:** `biotech-ten-pct-owner-buyers` cleared DSR 0.99 ($p = 0.001$) across 20 years and 13 biopharma equities, whereas generic executive net buying failed ($p = 0.346$).
+- **Follow 10% specialist Form 4 sponsors, not broad executive trades:** `biotech-ten-pct-owner-buyers` cleared DSR 0.99 ($p = 0.001$) across 20 years and 13 biopharma equities, whereas generic executive net buying failed ($p = 0.498$).
 - **Control size structurally:** inverse-63d-volatility weights (−17.2 pts drawdown) and 5%-capped quarter-Kelly satellites around an `XBI` core (+4.7%/yr at flat vol) delivered the cleanest risk-adjusted gains.
 
 All data pipelines, backtest records, and the full retinal sizing paper sit in this repository under PRs `#3800`, `#3805`, `#3806`, `#3807`, and `#3809`.
