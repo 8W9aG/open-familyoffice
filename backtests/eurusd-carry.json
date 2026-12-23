@@ -1,7 +1,7 @@
 {
   "strategy": "eurusd-carry",
   "fingerprint": "3b0b8208e77d1279ecb13102de2f2ac8db3ff6f602625be83eda8b4562179855",
-  "context": "db3f1e87242a39cf352a78627d96d09d13d7a4e5a1ecc6e4f5e8e19dba043332",
+  "context": "af0598468631ba1c1fe23bc8a30075dd9808190790f88f6aae4c1d12c4cb8ad5",
   "run": "2026-12-16T04:54:37.900001+00:00",
   "start": "2003-12-02T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",

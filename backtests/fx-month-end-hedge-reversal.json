@@ -2,7 +2,7 @@
   "strategy": "fx-month-end-hedge-reversal",
   "fingerprint": "d346741248d2bd4f724bc5d8a96f990dd74f3d0d8419c32b2edce1d344d74192",
   "family": "fx-month-end-equity-hedge",
-  "context": "2bc540190204bc9143f3b94d5209909ec34162f95eee0d937cbd651345cf58fd",
+  "context": "3efb31e7737e1131ea76821c111af0f6031e957ffdeade2f6cd5e999d7e90e82",
   "run": "2026-12-17T11:56:00.199054+00:00",
   "start": "2003-12-03T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",

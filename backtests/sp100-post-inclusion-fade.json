@@ -1,7 +1,7 @@
 {
   "strategy": "sp100-post-inclusion-fade",
   "fingerprint": "303ef8dd6259824e3dec9087fdca6a35d5de7010dc87299c6d8fbb739b2905cb",
-  "context": "c48978dd8a62da3ec0a25cd1e122490e5f44c5dfa883f3b791afe93018e4b836",
+  "context": "38b0a4df7b3bc32e0ca9864582b54d0dbbeb47dbe6962920b4777565754a2e57",
   "run": "2026-12-22T07:19:59.726411+00:00",
   "start": "1962-01-03T05:00:00+00:00",
   "end": "2026-12-21T05:00:00+00:00",
@@ -41342,7 +41342,7 @@
     "beta, market": 6.24812878891e-17,
     "beta, market down": 1.44681540968e-16,
     "beta, market up": -2.67119105995e-17,
-    "excess over competitor": -0.00017926659615,
+    "excess over competitor": -0.000179266459791,
     "excess over exposure-matched buy and hold": 0.0
   },
   "factors": {

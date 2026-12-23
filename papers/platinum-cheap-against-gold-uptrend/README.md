@@ -4,6 +4,10 @@ A monthly rule holds platinum futures when two conditions hold: the ratio of the
 
 **Status:** Preprint. Work left: #2216 (the review of the source, Huang and Kilic, 2019).
 
+## Note of 22 December 2026
+
+Protocol version 15 (#3492) charges square-root price impact (`Y = 0.5`) on each price fill and each futures roll. On the rerun at the record's time, the rule's Sharpe ratio over bills falls from 0.403 to 0.332, and its deflated Sharpe ratio falls from 0.971 to 0.936. So its verdict changes from *candidate* to *rejected*.
+
 ## Note of 20 December 2026
 
 From protocol version 14 (#3583), the check "excess after costs and tax" tests the gap of the Sharpe ratios on returns compounded by calendar month. It passes only when a one-sided test finds the gap above 0 at the 10% level. Before, any gap per period above 0 passed. On the rerun at the record's time, the rule's monthly Sharpe ratio over the bills, after costs and tax, beats its benchmark's by 0.048, with a one-sided p-value of 0.23 over 264 months. So its verdict is now *candidate*. Its other checks still pass. The text below gives the record of the earlier protocol.

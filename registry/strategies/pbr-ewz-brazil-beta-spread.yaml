@@ -1,0 +1,24 @@
+name: PBR relative strength over MSCI Brazil (EWZ)
+description: "Weekly country-beta and idiosyncratic-strength rule on Petrobras (PBR) against the iShares MSCI Brazil ETF (EWZ), grounded in Pastor and Veronesi (2013) and docs/tickers/PBR.md. PBR shares a 0.801 full-sample daily correlation with EWZ, so separating PBR-specific pre-salt and dividend outperformance from Brazil-wide risk-off regimes should avoid systemic domestic selloffs. Each week it holds PBR scaled to a 25% annualized volatility target whenever EWZ's trailing 63-day return is positive and PBR's trailing 63-day return exceeds EWZ's trailing 63-day return, holding three-month Treasury bills otherwise. The benchmark is PBR bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [PBR]
+datasets:
+  - {dataset: yahoo-finance, symbol: EWZ}
+parameters:
+  lookback: 63
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: difference(return(price, lookback), return(series(yahoo-finance.EWZ, Close), lookback))
+  when: return(series(yahoo-finance.EWZ, Close), lookback) > $zero and return(price, lookback) > return(series(yahoo-finance.EWZ, Close), lookback)
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Pastor and Veronesi (2013)
+  sample_end: 2010
+  published: 2013

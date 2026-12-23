@@ -4,7 +4,7 @@
 
 - **Claim:** Among the coins Coinbase listed by 2019, the coins with the biggest one-day rise last month earn more next month than the average coin.
 - **Rule:** At the start of each month, hold in equal shares the four of 14 coins with the largest one-day change over the last 30 days, long only.
-- **Result:** Sharpe +0.51 against BTC-USD's +1.01 from 2015 to 2026, with a drawdown of 99% against 84%; candidate.
+- **Result:** Sharpe +0.45 against BTC-USD's +0.79 from 2015 to 2026, with a drawdown of 99% against 92%, and a DSR of 0.933 with price impact (#3492); rejected.
 
 ## The claim
 
@@ -61,3 +61,5 @@ The thesis did not hold. By its own test, a Sharpe ratio at or below 1/N's refut
 - Issue #2449: Özdamar, Akdeniz and Şensoy (2021), the MAX effect in crypto.
 - Issue #2450: Li, Urquhart, Wang and Zhang (2021), MAX momentum in cryptocurrency markets.
 - Issue #2451: Bali, Cakici and Whitelaw (2011), the stock MAX effect.
+
+**Note, 2026-12-23 (#3492): the verdict is now "rejected", not "candidate".** Protocol version 15 charges square-root price impact on each price fill, with `Y = 0.5`. The Sharpe ratio over the bills goes from +0.51 to +0.45, and the deflated Sharpe ratio goes from 0.958 to 0.933, under the level of 0.95. The text above gives the record before price impact.

@@ -9,7 +9,8 @@ the betting and contract sleeves.
 - **Its exposure** in a period is the run's gross weight, Σ|w|, in that period.
 - **Money moved in or out at a rebalance** pays the venue's costs (:func:`moving_cost`). It is
   one fill of each ticker that the sleeve holds in the period. The run doesn't see that money,
-  so its own costs don't hold that fill.
+  so its own costs don't hold that fill. The fill pays the price impact of the day's whole
+  order, after the run's own fills on that day (#3492).
 
 The trades of two sleeves on one ticker don't net out, as they do in one ``simulate``. So a
 portfolio of price strategies only is still one run of ``simulate``.
@@ -24,6 +25,7 @@ from datetime import datetime
 
 from open_familyoffice import futures
 from open_familyoffice.costs import CostModel
+from open_familyoffice.fees.impact import Impact
 from open_familyoffice.fills import payer
 from open_familyoffice.harness import (
     Market,
@@ -55,6 +57,8 @@ class PriceSleeve:
         model: The venue's cost model.
         capital: The run's starting capital, in currency. A sleeve's value of 1 is this much.
         hold: Buy and hold of the strategy's tickers, on the same market, as a reference.
+        impact: The price impact on the market, with the run's own fills in each day's order
+            (:func:`ordered`), or None for no impact.
     """
 
     times: tuple[str, ...]
@@ -67,6 +71,7 @@ class PriceSleeve:
     model: CostModel
     capital: float
     hold: Run
+    impact: Impact | None = None
 
 
 def sleeve(registry: Registry, records: Records, strategy: Strategy, targets: Targets,
@@ -93,7 +98,23 @@ def sleeve(registry: Registry, records: Records, strategy: Strategy, targets: Ta
     hold = benchmark_runs(m, strategy.tickers, model, capital, strategy.horizon)[0]
     gross = tuple(sum(abs(w) for w in h.values()) for h in run.held)
     return PriceSleeve(run.times, run.returns, run.bills, gross, not oracle.saw_future, run, m,
-                       model, capital, hold)  # fmt: skip
+                       model, capital, hold, ordered(run, m))  # fmt: skip
+
+
+def ordered(run: Run, m: Market) -> Impact:
+    """The harness's price impact on a market, with a run's fills in each day's order.
+
+    Args:
+        run: The run.
+        m: The market it ran on.
+
+    Returns:
+        The impact, at the harness's Y.
+    """
+    impact = Impact(m)
+    for trade in run.trades:
+        impact.add(trade.asset, trade.day, trade.quantity)
+    return impact
 
 
 def moving_cost(s: PriceSleeve, at: str, moved: float) -> float:
@@ -103,8 +124,10 @@ def moving_cost(s: PriceSleeve, at: str, moved: float) -> float:
     start's closes. Each ticker that the sleeve holds in the period makes one fill of
     ``moved × capital × |w| / price`` units. :func:`futures.fill` charges it as
     :func:`harness.simulate` does: with the ticker's venue (:func:`fills.payer`), its spread
-    then and its multiplier. Before the run's first period and after its last, the
-    sleeve is cash, so a move costs nothing.
+    then and its multiplier. It also pays the price impact of adding it to the day's
+    order (``impact.Impact.quote``, #3492). The move isn't added to that order, so each move
+    is priced alone after the run's own fills. Before the run's first period and after its
+    last, the sleeve is cash, so a move costs nothing.
 
     Args:
         s: The sleeve.
@@ -114,7 +137,7 @@ def moving_cost(s: PriceSleeve, at: str, moved: float) -> float:
     Returns:
         The cost, as a share of the starting capital.
     """
-    times = s.times
+    times, impact = s.times, s.impact
     if not times or not times[0] <= at <= times[-1]:
         return 0.0
     k = bisect_left(times, at)  # the period that ends at or after ``at``
@@ -128,8 +151,9 @@ def moving_cost(s: PriceSleeve, at: str, moved: float) -> float:
         if quantity <= 0:
             continue
         spread = m.spread(ticker, start) * price
+        share = impact.quote(ticker, start, quantity) if impact is not None else 0.0
         cost += futures.fill(payer(m, ticker, s.model), price, quantity, spread,
-                             m.multipliers.get(ticker, 1.0))  # fmt: skip
+                             m.multipliers.get(ticker, 1.0), impact=share or 0.0)  # fmt: skip
     return cost / s.capital
 
 

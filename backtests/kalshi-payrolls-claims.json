@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-payrolls-claims",
   "fingerprint": "1c946f75f73d7ed12000ff8b9a65d0c422fea3071d405d5c9decf4744a5282db",
-  "context": "f6e662b6c1824ff420ecd8a227bab96e234264fc0fb697edbecb680df8fd3dac",
+  "context": "ffa7d703360b55c6ec586c2979c3c401e244e883bdd0b772708c053e0f865f63",
   "run": "2026-12-16T03:54:09.590524+00:00",
   "start": "2023-03-12T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
