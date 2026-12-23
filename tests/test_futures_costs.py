@@ -370,6 +370,9 @@ def test_contract_level_pricing_and_two_trade_roll_cost_in_harness():
         IBKR, 2200.0, 100.0, 2.2, 100.0
     )
     assert roll_fee == pytest.approx(expected_roll)
+    # A roll has two fills. One impact for the two legs is an error, not a free second fill.
+    with pytest.raises(ValueError, match="zip"):
+        rolls.roll_trade_cost(IBKR, 100.0, cont.rolls[0], 0.001, 100.0, impacts=(0.01,))
     assert run.costs == pytest.approx(entry_cost + expected_roll)
     # Period 1 return reflects flat F minus entry & roll costs: ZERO phantom +10% contango jump!
     assert run.returns[0] == pytest.approx(-(entry_cost + expected_roll) / 200_000.0)
