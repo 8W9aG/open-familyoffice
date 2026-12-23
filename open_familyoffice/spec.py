@@ -71,7 +71,7 @@ Parameters = Mapping[str, str | int | float | bool]
 WINDOWED = ("return", "mean", "median", "min", "max", "sum", "zscore", "volatility",
             "skewness", "efficiency")  # fmt: skip
 PAIRS = ("ratio", "difference", "gt", "lt", "ge", "le", "crosses_above", "crosses_below")
-EVENT_WINDOWS = ("before", "after")
+EVENT_WINDOWS = ("before", "after", "during")
 MONTH_DAYS = ("month_start", "month_end")  # a bar's place in its calendar month (#1203)
 PERIODS = ("period_first", "period_min")  # a child read in a block of calendar months (#2470)
 COPIED = {"pick": "text", "least": "param", "hold": "param", "share": "param"}  # copy trading
