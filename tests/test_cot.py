@@ -75,19 +75,19 @@ def test_a_backfilled_report_is_known_only_from_its_history_s_release():
 
 
 def test_a_new_report_that_comes_late_is_known_when_the_tick_saw_it():
-    rows = [_row("2026-11-24", open_interest_all="1"), _row("2026-12-01", open_interest_all="2")]
-    days = [date(2026, 11, 30), date(2026, 12, 4)]
-    on_time = datetime(2026, 12, 4, 21, tzinfo=UTC)
+    rows = [_row("2026-12-16", open_interest_all="1"), _row("2026-12-21", open_interest_all="2")]
+    days = [date(2026, 12, 18), date(2026, 12, 23)]
+    on_time = datetime(2026, 12, 23, 21, tzinfo=UTC)
     out = cot.bars(rows, cot.REPORTS[cot.LEGACY], days, on_time)
     assert [KNOWN in b.values for b in out] == [True, True]
-    late = datetime(2026, 12, 6, tzinfo=UTC)  # over a day after 4 December's release
+    late = datetime(2026, 12, 25, tzinfo=UTC)  # over a day after 23 December's release
     out = cot.bars(rows, cot.REPORTS[cot.LEGACY], days, late)
-    assert [KNOWN in b.values for b in out] == [True, False]  # 24 November was checked
+    assert [KNOWN in b.values for b in out] == [True, False]  # 16 December was checked
     assert out[1].values == {"open_interest": 2.0}
-    edge = _et(date(2026, 12, 4)).astimezone(UTC) + cot.LATE
+    edge = _et(date(2026, 12, 23)).astimezone(UTC) + cot.LATE
     assert KNOWN in cot.bars(rows, cot.REPORTS[cot.LEGACY], days, edge)[1].values
-    assert cot.release_bars([date(2026, 12, 1)], days, late) == []
-    assert len(cot.release_bars([date(2026, 12, 1)], days, edge)) == 1
+    assert cot.release_bars([date(2026, 12, 21)], days, late) == []
+    assert len(cot.release_bars([date(2026, 12, 21)], days, edge)) == 1
 
 
 def test_release_bars_are_known_from_the_day_before():
