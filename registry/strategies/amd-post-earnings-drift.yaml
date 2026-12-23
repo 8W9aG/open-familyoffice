@@ -1,0 +1,32 @@
+name: AMD directional post-earnings drift
+description: "Daily event-driven post-earnings drift rule on Advanced Micro Devices (AMD), grounded in Bernard and Thomas (1989) and docs/tickers/AMD.md. High-growth semiconductor equities often drift in the direction of initial earnings reactions as analysts revise Data Center and AI accelerator revenue models. Each day it holds AMD long during the 1,080 hours (45 calendar days) following a Form 8-K Item 2.02 earnings release (sec-edgar/2488) only when AMD's trailing 3-day return is positive, holding three-month Treasury bills otherwise. The benchmark is AMD bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [AMD]
+datasets:
+  - {dataset: sec-edgar, symbol: "2488"}
+parameters:
+  hours: 1080
+  lookback: 3
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when:
+    and:
+      of:
+        - after: {dataset: sec-edgar, symbol: "2488", hours: hours}
+        - gt: {a: {return: {of: {price: {}}, window: lookback}}, b: {value: {name: zero}}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Bernard and Thomas (1989)
+  sample_end: 1986
+  published: 1989
+wanted:
+  - dataset: alpha-vantage-earnings consensus EPS for AMD
+    provider: Alpha Vantage
+    access: key
+    adds: "Historical quarterly consensus EPS estimates and standardized unexpected earnings (SUE) for AMD."
+    expected: "Replaces the 3-day price reaction proxy with true analyst earnings surprise."
+    impact: medium
