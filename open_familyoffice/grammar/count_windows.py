@@ -1,11 +1,12 @@
 """A window of counts of conditions, read as arrays of the bar inputs.
 
-``band`` reads its child at each bar of its window. A child such as
-``sum(clock(America/New_York) >= $start and return(price, one) > $zero, month)`` counts the
-bars where a condition holds, so one ``interpreter.value`` call a bar reads each bar ``month``
-times. :func:`newest` reads each input once, and takes each count from a running total. A
-condition is 1 or 0, so the totals are whole numbers and the counts are exact. The values are
-those of one ``interpreter.value`` call a bar.
+``band`` reads its child at each bar of its window. Take this child, with ``month`` as 720::
+
+    sum(clock(America/New_York) >= $start and return(price, one) > $zero, month)
+
+It counts the bars where a condition holds. One ``interpreter.value`` call a bar reads each
+bar 720 times. :func:`newest` reads each input once, and takes each count from a running
+total. The values are the same, because a condition is 1 or 0 and the totals never round.
 """
 
 from __future__ import annotations
