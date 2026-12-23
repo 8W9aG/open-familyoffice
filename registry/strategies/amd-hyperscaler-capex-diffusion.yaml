@@ -1,0 +1,25 @@
+name: AMD timed by hyperscaler customer diffusion
+description: "Weekly downstream customer lead-lag rule on Advanced Micro Devices (AMD), grounded in Cohen and Frazzini (2008), Moreira and Muir (2017), and docs/tickers/AMD.md. Major AI cloud buyers Microsoft (MSFT, 2025-2026 correlation 0.293) and Meta Platforms (META, 0.347) anchor AMD's Data Center EPYC and Instinct demand yet exhibit low daily co-movement with AMD. Each week it holds AMD scaled to a 25% annualized volatility target whenever both MSFT and META post positive trailing 63-day returns, holding three-month Treasury bills otherwise. The benchmark is AMD bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [AMD]
+datasets:
+  - {dataset: yahoo-finance, symbol: MSFT}
+  - {dataset: yahoo-finance, symbol: META}
+parameters:
+  lookback: 63
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: return(series(yahoo-finance.MSFT, Close), lookback)
+  when: return(series(yahoo-finance.MSFT, Close), lookback) > $zero and return(series(yahoo-finance.META, Close), lookback) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Cohen and Frazzini (2008)
+  sample_end: 2004
+  published: 2008
