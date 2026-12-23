@@ -38,7 +38,8 @@ def move(bars: Sequence[Bar], at: datetime, window: timedelta) -> float | None:
         The close of the hour that ends at ``at``, less the close ``window`` before it, in
         dollars. None when either bar is missing.
     """
-    kept = bars[-(window // HOUR) - 1 :]  # with no bar missing, these are the bars to read
+    # With no bar missing, these are the bars to read. An earlier bar is never looked up.
+    kept = bars[-(window // HOUR) - 1 :]  # pragma: no mutate, equivalent with more bars
     closes = {datetime.fromisoformat(b.time): b.values["Close"] for b in kept}
     now, before = closes.get(at - HOUR), closes.get(at - HOUR - window)
     return None if now is None or before is None else now - before
