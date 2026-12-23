@@ -1,5 +1,6 @@
 """The ``during`` operator marks the one bar whose return holds an event (draw-1223004201)."""
 
+import time
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -115,3 +116,48 @@ def test_a_sum_of_during_pairs_each_event_with_its_own_bar():
 def test_the_hours_of_during_must_be_positive():
     with pytest.raises(spec.SpecError, match=r"during\.hours: day must be positive"):
         spec.node(NODE, {"day": 0}, "when")
+
+
+def test_before_and_after_count_from_now_at_the_newest_bar_and_from_an_earlier_bars_time():
+    bars = _bars("2024-01-09", "2024-01-10", "2024-01-11")
+    event = _event(_at("2024-01-10", 13, 30))
+    now = _at("2024-01-12")
+    ctx = _context(bars, [event], now)
+    # Now is more than 24 hours after the release. The bar of 10 January starts before it.
+    assert [event_window("after", ARGS, ctx, back) for back in (0, 1, 2)] == [0, 0, 0]
+    assert [event_window("before", ARGS, ctx, back) for back in (0, 1, 2)] == [0, 1, 0]
+    early = _context(bars, [event], _at("2024-01-10", 14))
+    assert event_window("after", ARGS, early, 0) == 1
+    # With no time to act at, the newest bar's own time counts, 10.5 hours after the release.
+    bare = _context(bars, [event], None)
+    assert [event_window("after", ARGS, bare, back) for back in (0, 1, 2)] == [1, 0, 0]
+    assert event_window("before", ARGS, bare, 0) == 0
+    with pytest.raises(interpreter.Short):
+        event_window("before", ARGS, ctx, 3)
+
+
+def test_a_bar_with_no_close_is_not_a_bar_for_before():
+    bars = _bars("2024-01-09", "2024-01-10")
+    bars.append(Bar(_at("2024-01-11").isoformat(), {"Volume": 1.0}))
+    ctx = _context(bars, [_event(_at("2024-01-10", 13, 30))], None)
+    assert event_window("before", ARGS, ctx, 0) == 1
+
+
+def test_one_reading_keeps_the_events_of_two_fields_apart():
+    bars = _bars("2024-01-09", "2024-01-10")
+    ctx = _context(bars, [_event(_at("2024-01-10", 13, 30), released=0.0)], _at("2024-01-11"))
+    every = {k: v for k, v in ARGS.items() if k != "field"}
+    assert event_window("during", every, ctx, 0) == 1
+    assert event_window("during", ARGS, ctx, 0) == 0
+
+
+def test_during_does_not_read_the_machines_time_zone(monkeypatch):
+    # New York's clocks went forward on 10 March 2024, inside this bar of 24 hours.
+    with monkeypatch.context() as m:
+        m.setenv("TZ", "America/New_York")
+        time.tzset()
+        ctx = _context(_bars("2024-03-09", "2024-03-10"), [_event(_at("2024-03-10", 23, 30))],
+                       _at("2024-03-11"))  # fmt: skip
+        got = event_window("during", ARGS, ctx, 0)
+    time.tzset()
+    assert got == 1
