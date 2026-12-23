@@ -73,8 +73,8 @@ I rebuilt the betas from the same prices at each of the 78 quarter starts. This 
 
 - **The identity is approximate.** Daily returns compound, so the product's return isn't exactly the sum of the seven. On the same bars, the rule's betas differ from regression betas by at most 0.24, in the year after the Swiss franc's jump of 2015-01-15.
 - **The bars don't always line up.** The thesis says that the seven pairs close at the same time. But some pairs lack a bar that others have, and the rule then reads the last close.
-- **Bad yen bars.** Yahoo's `JPYUSD` falls 15.0% on 2008-12-08 and rises 18.4% the next day, while the other pairs barely move. The bars raise the yen's beta in the year that follows.
-- **The effect on the ranks is small.** Against regression betas on the days that all seven pairs share, the ranks differ in 6 of the 78 quarters. In five of them, only neighbouring ranks swap. The yen stays the lowest in all six.
+- **Bad yen bars.** Yahoo's `JPYUSD` falls 15.0% on 2008-12-08 and rises 18.4% the next day, while the pairs with a bar that day rise by 1% to 2%. The bars raise the yen's beta in the year that follows.
+- **The effect on the ranks is small.** Against regression betas on the days that all seven pairs share, the ranks differ in 6 of the 78 quarters. Only neighbouring ranks swap. The yen stays the lowest in all six.
 
 ## What it had to do without
 
