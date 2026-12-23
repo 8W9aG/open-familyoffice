@@ -482,7 +482,8 @@ def test_the_edge_of_the_window_is_decided_and_the_default_stake_is_one_percent(
     registry, store = _registry(s), Store(tmp_path)
     _history(tmp_path)
     edge = (T0 + odds_schedule.DECIDE_WITHIN).isoformat()
-    rows = odds_api.quotes("P1", lambda u, q: [_event("edge", edge, 1.5)])
+    now = _event("now", T0.isoformat(), 1.5)  # it starts at the tick's time, so it is too late
+    rows = odds_api.quotes("P1", lambda u, q: [now, _event("edge", edge, 1.5)])
     odds_api.save(tmp_path, odds_api.ODDS, "P1", rows, T0)
     events, bets, missed = betting_paper.decide(registry, store, s, T0, step, set())
     assert events == ["edge"] and missed == 0

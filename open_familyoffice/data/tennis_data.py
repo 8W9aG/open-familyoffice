@@ -151,7 +151,7 @@ def _number(text: str | None) -> float | None:
         The number, or None. A player with no ranking has the text "N/A".
     """
     try:
-        value = float(text or "")
+        value = float(str(text))
     except ValueError:
         return None
     return value if math.isfinite(value) else None
