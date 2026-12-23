@@ -6,7 +6,7 @@ Draw `draw-1210011601`: explore, commodities, weekly. The draw suggested DBA, DB
 
 - **Claim:** commodity ETFs earn more per unit of risk when held only while the Chicago Fed's financial conditions index is falling.
 - **Rule:** each week, hold DBA, DBB, DBE, GLD and SLV in equal fifths when the NFCI fell over its last 4 weekly values, else bills.
-- **Result:** Sharpe +0.35 against buy and hold's +0.50 from 2004 to 2026, with a drawdown of 45% against 46%, and a DSR of 0.956 under protocol version 9; candidate.
+- **Result:** Sharpe +0.33 against buy and hold's +0.31 from 2004 to 2026, with a drawdown of 46% against 56%, and a DSR of 0.939 with price impact (#3492); rejected.
 
 ## Thesis
 
@@ -71,3 +71,5 @@ None opened. The thesis cites only pages already in `docs/literature/`, and this
 ## Note, 2026-12-12: protocol version 9
 
 From 2026-12-12 (#2745), the PSR and the DSR allow for the lag-1 autocorrelation of the excess over bills (the 2026 form of López de Prado, Lipton and Zoonekynd). This strategy's $\hat\rho_1$ is −0.035. A negative $\hat\rho_1$ makes the Sharpe ratio more certain. The rerun's DSR is 0.956, against 0.949 before, and the level is 0.95. The old formula on the same returns stays below 0.95, so the formula moves the verdict. The other gating checks don't all pass, so the verdict is candidate, not paper trade.
+
+**Note, 2026-12-23 (#3492): the verdict is now "rejected", not "candidate".** Protocol version 15 charges square-root price impact on each price fill, with `Y = 0.5`. The Sharpe ratio over the bills goes from +0.36 to +0.33, and the deflated Sharpe ratio goes from 0.956 to 0.939, under the level of 0.95. The text above gives the record before price impact.
