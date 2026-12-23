@@ -21,7 +21,7 @@ This is the main question: 3 sessions, 2015 to 2023. A rank is the stock's place
 | miss, rank 334 to 667 | 1,802 | −3.0 | −31.2 to +25.1 | 13.8 |
 | miss, rank 668 to 1000 | 1,879 | +6.8 | −27.0 to +40.6 | 23.9 |
 
-**Survivorship doesn't explain the difference by itself.** More companies lack a consensus in the early years. If that hid the drift, those years would show less of it, and they don't: the mean is +2 bp in 2015 to 2018, and +4 bp after. Still, a company that missed and later failed isn't in this sample. So the true mean can be lower than +3 bp.
+**Survivorship doesn't explain the difference by itself.** More companies lack a consensus in the early years. If that hid the drift, those years would show less of it. They don't: the mean is +2 bp in 2015 to 2018, and +4 bp after. Still, a company that missed and later failed isn't in this sample. So the true mean can be lower than +3 bp.
 
 ## The six pairs that passed, in the holdout
 

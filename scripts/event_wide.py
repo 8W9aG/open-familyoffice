@@ -1,10 +1,10 @@
 """Repeat the earnings-surprise study on 1,000 stocks a year outside the S&P 100 (#3733).
 
-#3848 found that S&P 100 stocks go on falling after an earnings miss, on too few misses to confirm
-it. The rules of this study were posted on #3733 before any return was read. In short:
+#3848 found that S&P 100 stocks go on falling after an earnings miss. It had too few misses to
+confirm that. The rules of this study were posted on #3733 before any return was read. In short:
 
 - **The universe** is each year's :data:`event_wide_pull.TOP` stocks by the traded value of the
-  year before, delisted ones included, less the companies that were ever in the S&P 100.
+  year before, delisted ones included. The companies that were ever in the S&P 100 are left out.
 - **The events, groups, hedge and tests** are those of ``scripts/event_surprise.py``. A miss is also
   tested by size (:data:`SIZES`).
 - **The costs** assume a spread by size. The false discovery rate runs over these trials and the two
