@@ -1,4 +1,4 @@
-"""Buy the side of the Fed threshold in doubt on which the rate that one-month bills imply falls.
+"""Buy the side of the Fed threshold in doubt that the rate implied by one-month bills favours.
 
 A revision of :mod:`kalshi_fed_doubt_bill_lead`, in the ``kalshi-fed-bill-lead`` family
 (draw-1223232338). That rule read a direction from the 3-month bill. This rule compares the
@@ -7,12 +7,13 @@ policy rate that the bill market implies after one meeting with the threshold it
 The effective funds rate is FRED's ``DGS3MO`` less ``T3MFF``. The target's upper bound is that
 rate rounded up to the next multiple of :data:`STEP`. The day after a statement, the one-month
 yield (``DGS1MO``) spans no meeting. Within ``days_to_close`` days of the next meeting, it spans
-that one. So the yield's change between the two days is the priced change of the rate, times the
-share of the month that comes after the meeting (:func:`implied`). For each near meeting, the
-rule takes the market whose last trade is nearest 50c. It buys yes when the implied rate is half
-a step or more above the threshold, and else no, if the side's last price is from ``low`` to
-``high``. :mod:`open_familyoffice.event_replay` fills each order as a taker and holds it to its
-payout. The replay buys a market at most once.
+that one. The yield's change between the two days is the priced change of the rate, times a
+share. The share is the part of the month that comes after the meeting (:func:`implied`).
+
+For each near meeting, the rule takes the market whose last trade is nearest 50c. It buys yes
+when the implied rate is half a step or more above the threshold, and else no. The side's last
+price must be from ``low`` to ``high``. :mod:`open_familyoffice.event_replay` fills each order as
+a taker and holds it to its payout. The replay buys a market at most once.
 """
 
 from __future__ import annotations
@@ -127,6 +128,8 @@ def step(
     for c in in_doubt(open_, at, float(params.get("days_to_close", DAYS_TO_CLOSE))):
         after, above = implied(upper, change, c.closes - at, month), threshold(c.market)
         if after is not None and above is not None:
+            # The lowest outcome that pays is one step above the threshold. From half a step
+            # up, the implied rate is nearer to that outcome than to the threshold.
             side = YES if after - above >= STEP / 2 else NO
             if low <= round(c.trades[-1].side_price(side), 2) <= high:
                 orders.append(Order(c.market, side, stake))
