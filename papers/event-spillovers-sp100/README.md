@@ -1,6 +1,6 @@
 # Does a Company's Earnings News Move Its Suppliers, Customers and Competitors?
 
-News about one company can matter to the companies that sell to it, buy from it or compete with it. If investors are slow to see the connection, the linked companies' prices should drift after the news, and a trader could follow it. We test this on the S&P 100 from 2009 to 2023, with links as they were known at each date: the customers that a company names in its annual report, the industry code on that report, and the past correlation of returns. The news is an earnings report that misses the analysts' consensus, or one that is unusual for the company. We hedge each linked company against the market and its sector, and hold it for 1, 3 or 5 sessions from the next open. None of the 18 trials passes at a 10% false discovery rate, and none is significant even alone. For the companies whose returns are most alike, the study is precise enough to matter: after unusual news, the 95% interval lies below the cost of the trade at every holding period. For suppliers it is not. Their mean over 5 sessions is +17 basis points, but only 149 events give an interval from −15 to +49. Large linked companies therefore offer no spillover trade that we can detect, and the supplier link needs a wider set of companies.
+News about one company can matter to the companies that sell to it, buy from it or compete with it. If investors are slow to see the connection, the linked companies' prices should drift after the news, and a trader could follow it. We test this on the S&P 100 from 2009 to 2023, with links as they were known at each date. They are the customers that a company names in its annual report, the industry code on that report, and the past correlation of returns. The news is an earnings report that misses the analysts' consensus, or one that is unusual for the company. We hedge each linked company against the market and its sector, and hold it for 1, 3 or 5 sessions from the next open. None of the 18 trials passes at a 10% false discovery rate, and none is significant even alone. For the companies whose returns are most alike, the 95% interval after unusual news excludes a move with the news that would cover the cost of the trade, at every holding period. For suppliers the study is less precise. Their mean over 5 sessions is +17 basis points, but only 149 events give an interval from −15 to +49. We therefore detect no spillover trade between large linked companies, and the supplier link needs a wider set of companies.
 
 **Status:** Published 2026-12-23. Changes since are in the addenda at the end.
 
@@ -22,9 +22,11 @@ The question belongs to [which series help to predict which](../../docs/research
 
 Cohen and Frazzini (2008) link suppliers to the customers that they name in their filings. They report that a strategy of buying suppliers whose customers had high returns, and selling those whose customers had low returns, earns over 150 basis points a month in abnormal return. They attribute this to investors who do not pay attention to the link. Menzly and Ozbas (2010) report that stocks in related supplier and customer industries predict each other's returns, and that the effect falls as analyst coverage and institutional ownership rise. Their second finding matters here, because the S&P 100 holds the companies with the most of both. If it extends to single companies, our sample is where a spillover should be smallest.
 
-We differ from both in the signal and in the clock. Our signal is the surprise in an earnings report, not the source company's return, so that a general market or industry move does not count as news. Our clock is days from a dated release, not calendar months. The work on drift after a company's own earnings is the closest in design. Bernard and Thomas (1989) find that prices keep moving in the direction of the surprise for about 60 trading days. The project's [earlier study](../../docs/analyses/event-surprise.md) found such a drift in the S&P 100 after a miss, of −49 basis points over 3 sessions from 2009 to 2023. We ask whether part of it passes to other companies.
+We differ from both in the signal and in the clock. Our signal is the surprise in an earnings report, not the source company's return, so that a general market or industry move does not count as news. Our clock is days from a dated release, not calendar months. The work on drift after a company's own earnings is the closest in design. Bernard and Thomas (1989) find that prices keep moving in the direction of the surprise for about 60 trading days. The project's [earlier study](../../docs/analyses/event-surprise.md) found such a drift in the S&P 100 after a miss, of −49 basis points over 3 sessions from 2009 to 2023. Its holdout from 2024 gave −44, with an interval from −119 to +32, which is too imprecise to settle it. We ask whether part of it passes to other companies.
 
-The tests follow the literature on event studies, which MacKinlay (1997) surveys. Kolari and Pynnönen (2010) show that even a small correlation between companies that share an event date makes the usual tests reject far too often. This matters more here than in most studies, because one source event reaches several linked companies on one day.
+The tests follow the literature on event studies, which MacKinlay (1997) surveys. Kolari and Pynnönen (2010) show that even a small correlation between companies that share an event date makes the usual tests reject far too often. This matters here, because one source event reaches several linked companies on one day.
+
+Time is a further reason to expect less than the earlier work found. McLean and Pontiff (2016) report that predictors of stock returns earn 58% less after their publication. Our sample starts in 2009, after Cohen and Frazzini (2008) appeared.
 
 ## Method
 
@@ -44,6 +46,8 @@ A script reads the 2,725 annual reports filed since October 2007, and finds each
 
 **The linked company.** It must be in the S&P 100 when the news becomes public. It is left out if it had a filing of its own near the entry: any Form 8-K item but a list of exhibits, a late-filing notice, an activist's stake, or a share offering. The window runs from the open of the session before the entry to the close of the fifth session. This removes the largest confounder, because linked companies often report in the same week. It costs 48% of the competitors, 41% of the most alike, 33% of the customers and 30% of the suppliers after unusual news.
 
+Several sources can reach one company before the same entry. They then count as one event, whose sign is that of the sum of their signs, and an event whose signs cancel is dropped. The shares above count the links before this step.
+
 **The return.** The position opens at the first daily open after the news is public, and closes at the close of the first, third or fifth session. Let $r_{i}$ be the return of linked company $i$ over that time, $r_{m}$ that of the S&P 500 fund SPY, and $r_{s}$ that of the sector fund that fits the company best. The hedged return is
 
 $$
@@ -52,7 +56,7 @@ $$
 
 where $\beta_{i}$ and $\gamma_{i}$ come from a regression on the 252 sessions before the entry. The mean of $h_{i}$ over the events is the effect.
 
-**The tests.** The first test clusters the errors by entry day, which covers every company that one source event reaches, and allows for holding periods that overlap. The second scales each return by its past risk and adjusts for correlation within a day (Kolari & Pynnönen, 2010). The larger of the two p-values counts. A trial needs at least 100 events on 50 days. The procedure of Benjamini and Hochberg (1995) then controls the false discovery rate at 10% over this study's trials and the 153 earlier ones.
+**The tests.** The first test clusters the errors by entry day, which covers every company that one source event reaches, and allows for holding periods that overlap. The second scales each return by its past risk and adjusts for correlation within a day (Kolari & Pynnönen, 2010). The larger of the two p-values counts. A trial needs at least 100 events on 50 days. The procedure of Benjamini and Hochberg (1995) then controls the false discovery rate at 10% over this study's trials and the 153 earlier ones. Its proof is for independent tests, and these trials overlap, so the 10% is approximate.
 
 **The costs.** A round trip pays the linked company's spread, 1 basis point of commission, and the spreads of the two hedges. This is 5.5 to 7.0 basis points on average. No borrowing fee is charged.
 
@@ -66,7 +70,7 @@ We planned 24 trials: four links, two groups and three holding periods. Misses r
 
 **Figure 1.** The mean hedged return of the linked company after another company's earnings news, 2009 to 2023, with its 95% interval. The numbers beside the rows are the sessions held. Values are positive in the expected direction, which is down after a miss. The animation adds the links one at a time.
 
-**Table 1.** Every tested trial. The mean is the hedged return in basis points before costs, signed by the news for unusual news and unsigned for misses. The detectable effect is 2.8 clustered standard errors: the size that a single test at the 5% level finds 80% of the time.
+**Table 1.** Every tested trial. The mean is the hedged return in basis points before costs, signed by the news for unusual news and unsigned for misses. The detectable effect is 2.8 clustered standard errors: the size that a single test at the 5% level finds 80% of the time. The interval and the detectable effect use the clustered test alone. The p-value is the larger of the two tests, so the full rule can need a larger effect.
 
 | Link | News | Sessions | Events | Days | Mean | 95% interval | p | Adjusted p | Cost | Detectable |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -83,7 +87,7 @@ We planned 24 trials: four links, two groups and three holding periods. Misses r
 | Competitor | miss | 3 | 614 | 350 | +1.3 | −17.5 to +20.2 | 0.89 | 0.99 | 6.7 | 27 |
 | Competitor | miss | 5 | 614 | 350 | +2.2 | −20.9 to +25.3 | 0.85 | 0.99 | 6.7 | 33 |
 | Most alike | unusual | 1 | 5,496 | 1,035 | −1.0 | −3.9 to +1.9 | 0.83 | 0.99 | 6.5 | 4 |
-| Most alike | unusual | 3 | 5,496 | 1,035 | −4.4 | −9.8 to +0.9 | 0.22 | 0.74 | 6.5 | 8 |
+| Most alike | unusual | 3 | 5,496 | 1,035 | −4.4 | −9.8 to +0.9 | 0.21 | 0.74 | 6.5 | 8 |
 | Most alike | unusual | 5 | 5,495 | 1,035 | −1.9 | −9.5 to +5.7 | 0.66 | 0.99 | 6.5 | 11 |
 | Most alike | miss | 1 | 2,585 | 638 | +3.9 | −0.6 to +8.4 | 0.13 | 0.71 | 6.5 | 6 |
 | Most alike | miss | 3 | 2,585 | 638 | +1.3 | −7.6 to +10.2 | 0.77 | 0.99 | 6.5 | 13 |
@@ -91,7 +95,7 @@ We planned 24 trials: four links, two groups and three holding periods. Misses r
 
 No trial passes. The smallest p-value is 0.13, which 18 tests of nothing would be likely to produce, and it belongs to a move against the expected direction. Every interval includes zero. The holdout therefore stays unread, and remains available to a later study.
 
-The null result does not have the same strength for each link. For the most alike companies after unusual news, the upper end of the interval is 1.9, 0.9 and 5.7 basis points at the three holding periods, against a cost of 6.5. This excludes, at the 95% level for each trial, a mean effect that pays for the trade. For suppliers the interval at five sessions reaches 49 basis points, so an effect several times the cost remains possible. The mean of the supplier link rises with the holding period and has the expected sign, but a pattern of three overlapping estimates with p-values of 0.29 or more is not evidence.
+The null result does not have the same strength for each link. For the most alike companies after unusual news, the upper end of the interval is 1.9, 0.9 and 5.7 basis points at the three holding periods, against a cost of 6.5. This excludes, at the 95% level for each trial, a mean move with the news that pays for the trade. It does not hold for misses, where a fall of 7.6 or 13.2 basis points at three and five sessions remains possible. Nor does it hold for competitors, whose intervals at three and five sessions just pass the cost. For suppliers the interval at five sessions reaches 49 basis points, so an effect several times the cost remains possible. The mean of the supplier link rises with the holding period and has the expected sign, but a pattern of three overlapping estimates with p-values of 0.29 or more is not evidence.
 
 The members with no link to the source give a control. After unusual news their mean is −0.6, −0.1 and −0.3 basis points at the three holding periods, over about 55,000 events. The measure itself is therefore not biased by an amount that matters here.
 
@@ -113,29 +117,29 @@ One explanation is that the hedge itself removes the spillover, because the sect
 
 **Figure 3.** The pairs of a supplier and a customer that the annual reports name, from the first report that names the customer to the last. The labels are the companies' tickers. Allergan's link to Walgreens appears twice, because Walgreens had two tickers.
 
-The width of the supplier intervals has a simple cause: large companies seldom name another large company as a customer. The reports of 165 companies over 19 years give only 43 pairs, and nine of them have Walmart as the customer (Figure 3). Others follow a few supply chains, such as chips to computer makers, engines to Boeing, and towers to telephone companies. The 149 supplier events after unusual news come from 83 releases and reach 18 suppliers. The supplier result is therefore a result about a few customers, and above all about Walmart.
+The width of the supplier intervals has a simple cause: large companies seldom name another large company as a customer. The reports of 165 companies over 19 years give only 43 pairs, and nine of them have Walmart as the customer (Figure 3). Others follow a few supply chains, such as chips to computer makers, engines to Boeing, and towers to telephone companies. The 149 supplier events after unusual news come from 83 releases and reach 18 suppliers. Walmart is the customer in 90 of the 149. The supplier result is therefore mostly a result about the companies that sell to Walmart.
 
 ## Discussion
 
 The results fit a market that prices the links between its largest companies quickly, or in which one company's surprise says little about another. For competitors and the most alike the second reading has more support, because these companies barely move even on the day of the news. An earnings surprise may be mostly specific to the company. It may also carry two messages that cancel: weak demand hurts a rival, but a lost customer helps it. Our signed mean cannot separate these.
 
-The results do not contradict the earlier work. Cohen and Frazzini (2008) measure a monthly effect on suppliers. Spread evenly over a month of 21 sessions, 150 basis points would be about 36 over five sessions, which lies inside our interval of −15 to +49. That comparison is ours and is only a scale, because their portfolios use all of a customer's return. Most of the suppliers that depend on one customer are also smaller than the companies here. Menzly and Ozbas (2010) report that the effect weakens with analyst coverage, which would also predict a small effect in this sample.
+The results do not contradict the earlier work. Cohen and Frazzini (2008) measure a monthly effect on suppliers. Spread evenly over a month of 21 sessions, 150 basis points would be about 36 over five sessions, which lies inside our interval of −15 to +49. That comparison is ours and is only a scale, because their portfolios use all of a customer's return, and because the effect may have shrunk since its publication (McLean & Pontiff, 2016). We also expect most suppliers that depend on one customer to be smaller than the companies here, but we did not measure this. Menzly and Ozbas (2010) report that the effect weakens with analyst coverage, which would also predict a small effect in this sample.
 
-For a trader the conclusion is narrow. Links do not turn one S&P 100 earnings report into several trades. The plan to raise the number of independent short-horizon bets through competitors and look-alikes is not supported. The supplier link is the only one with room for an effect that would pay, and [a follow-up](https://github.com/8W9aG/open-familyoffice/issues/3884) tests it alone on 1,000 companies once their data are ready.
+For a trader the conclusion is narrow. Links do not turn one S&P 100 earnings report into several trades. These results do not support a plan to raise the number of independent short-horizon bets through competitors and look-alikes. The supplier link has the largest mean in the expected direction and the most support in earlier work, so [a follow-up](https://github.com/8W9aG/open-familyoffice/issues/3884) tests it alone on 1,000 companies once their data are ready.
 
 ## Limitations
 
-- **The companies are large.** The result does not extend to small suppliers, where the earlier work finds most reason to expect a delay.
+- **The companies are large.** The result does not extend to small suppliers. Fewer analysts follow them, which may make a delay more likely, as Menzly and Ozbas (2010) report for industries.
 - **The consensus may not predate the report.** The dataset does not show that its estimate is the one from before the release. A later revision would add noise or a bias to the sign of the news.
 - **Some links are missing.** Many companies report a large customer without a name. A linked company with an unnamed customer counts as having no link.
 - **The industry codes are coarse.** Two companies with one SIC code may not compete, and rivals can have different codes.
 - **One exclusion looks ahead.** A linked company is left out for a filing after the entry, and an unscheduled filing cannot be foreseen. The study measures a clean effect, not a rule that could be traded as it stands.
 - **The intervals are for single trials.** They are not adjusted for the number of trials, and the holding periods overlap.
-- **Departed members have no surprises.** Twelve companies that left the index have no consensus in the dataset, so they are never a source.
+- **Departed members have no surprises.** Twelve companies that left the index, and AES, have no surprises in the dataset, so they are never a source.
 
 ## Conclusion
 
-A company's earnings news does not detectably move its suppliers, customers, competitors or closest look-alikes in the S&P 100 over the next one to five sessions. For the look-alikes, after unusual news, the data exclude an effect that would cover its costs. For suppliers and customers they do not, because few large companies name one another as customers. A test of the supplier link on a wider set of companies is the natural next step.
+A company's earnings news does not detectably move its suppliers, customers, competitors or closest look-alikes in the S&P 100 over the next one to five sessions. For the look-alikes, after unusual news, the data exclude a move with the news that would cover its costs. For the other links and for misses they do not. The intervals of suppliers and customers are the widest, because few large companies name one another as customers. A test of the supplier link on a wider set of companies is the natural next step.
 
 ## References
 
@@ -144,6 +148,7 @@ A company's earnings news does not detectably move its suppliers, customers, com
 - Cohen, L., & Frazzini, A. (2008). *Economic links and predictable returns*. Journal of Finance, 63(4), 1977–2011. [doi.org/10.1111/j.1540-6261.2008.01379.x](https://doi.org/10.1111/j.1540-6261.2008.01379.x).
 - Kolari, J. W., & Pynnönen, S. (2010). *Event study testing with cross-sectional correlation of abnormal returns*. Review of Financial Studies, 23(11), 3996–4025. [doi.org/10.1093/rfs/hhq072](https://doi.org/10.1093/rfs/hhq072).
 - MacKinlay, A. C. (1997). *Event studies in economics and finance*. Journal of Economic Literature, 35(1), 13–39. [jstor.org/stable/2729691](https://www.jstor.org/stable/2729691).
+- McLean, R. D., & Pontiff, J. (2016). *Does academic research destroy stock return predictability?* Journal of Finance, 71(1), 5–32. [doi.org/10.1111/jofi.12365](https://doi.org/10.1111/jofi.12365).
 - Menzly, L., & Ozbas, O. (2010). *Market segmentation and cross-predictability of returns*. Journal of Finance, 65(4), 1555–1580. [doi.org/10.1111/j.1540-6261.2010.01578.x](https://doi.org/10.1111/j.1540-6261.2010.01578.x).
 
 ## Appendices
@@ -159,8 +164,8 @@ uv run python scripts/event_spillover.py --table    # prints the trials
 uv run python scripts/paper_figures.py
 ```
 
-Nothing is random, so there is no seed. The rules of the hedge, the tests and the costs are those of the project's [first event study](../../docs/analyses/event-catalogue.md). A separate plain calculation of the supplier trial at three sessions gives the same 149 events and the same mean.
+Nothing is random, so there is no seed. The rules of the hedge, the tests and the costs are those of the project's [first event study](../../docs/analyses/event-catalogue.md). A separate plain calculation of the supplier trial at three sessions gives the same 149 events and the same mean. It also gave the count of events by customer.
 
 ### Appendix B: Who did the work
 
-The maintainer asked the question, and chose to sign the news by its surprise rather than by the source's price move. Claude Opus 5.6, as an agent of the project, wrote the rules and the code, read the pairs of suppliers and customers, ran the study, and wrote this paper and its figures. A web reader of the same model family fetched the abstract of Menzly and Ozbas (2010). Neither that paper nor Cohen and Frazzini (2008) was read in full, because their publishers restrict them, so the claims cited here come from their abstracts.
+The maintainer asked the question, and chose to sign the news by its surprise rather than by the source's price move. Claude Opus 5.6, as an agent of the project, wrote the rules and the code, read the pairs of suppliers and customers, ran the study, and wrote this paper and its figures. A subagent fetched the abstract of Menzly and Ozbas (2010). Neither that paper nor Cohen and Frazzini (2008) was read in full, because their publishers restrict them, so the claims cited here come from their abstracts.
