@@ -1,0 +1,53 @@
+# High-yield bonds above their 20-day average, tested only when the VIX is high
+
+Draw `draw-1223092826`: a revise draw of `hyg-total-return-trend`, for a daily strategy in the bonds market. This thesis was written before any test.
+
+## The claim
+
+The 20-day trend rule of `hyg-total-return-trend` failed because it traded in calm markets, where its source finds the least to earn. Use the trend only when the market is under stress, and the rule keeps HYG's coupons in calm markets and still leaves the crises. HYG (the iShares iBoxx $ High Yield Corporate Bond ETF) is held at all times, except when the VIX is above 20 and HYG's total-return level is at or below its 20-day average. Then three-month Treasury bills are held. This rule earns a higher Sharpe ratio than HYG bought and held, after costs.
+
+## What failed before, and what this changes
+
+This is the sixth trial of the family `hyg-total-return-trend`:
+
+- **`hyg-total-return-trend`** (20-day average, daily): rejected, with a Sharpe ratio of +0.08 against HYG's +0.25. It held HYG on 64% of days, so it lost the coupons of the other days, and costs took 62% of its Sharpe ratio before costs.
+- **`vwehx-200-day-trend`** (200-day average, VWEHX, weekly): candidate, but Vanguard's 30-day rule stops its trades.
+- **`vwehx-200-day-trend-30-day-out`** (the same with a 22-day wait): rejected.
+- **`hyg-200-day-trend`** (200-day average, daily): rejected.
+- **`hyg-200-day-trend-band`** (the same with a 1% exit band): rejected. Its write-up says that its losing exits were "fast dips with no credit cycle behind them", and that a rule that tells a credit fall from a dip "needs a second input".
+
+This unit gives the first member that second input, and changes nothing else in it. The 20-day average stays. An exit now also needs the VIX above 20.
+
+## The mechanism
+
+Most high-yield bonds trade seldom, so their marks follow news slowly. Choi, Kronlund and Oh (2022) find that bond "fund returns are predictable over several days and weeks, particularly during market crises". The first member used the first half of that sentence and left out the second. In a crisis, much news arrives and dealers have less capital, so the marks lag by more and a fall goes on for longer. In a calm market, little news arrives, and a cross of the 20-day average is mostly noise. An exit then pays two spreads and loses the coupon for nothing.
+
+Who loses: holders who sell late in a crisis.
+
+## The sources
+
+- Choi, Kronlund and Oh (2022), "Sitting bucks: Stale pricing in fixed income funds", *Journal of Financial Economics* 145(2), 296-317, as the family cites it. Published in 2022. No page that the family could read states its sample end, so the spec gives only the year of publication. Its subject is mutual funds' values, so HYG is a proxy.
+- The VIX as the measure of a crisis is this unit's choice, not the paper's.
+- The level of 20 is a round number near the VIX's long-run mean before HYG existed. From 1990-01-02 to 2007-04-10, FRED's `VIXCLS` has a mean of 19.0, and it is above 20 on 38% of days. No other level is tried.
+
+## What the dependency graph says
+
+HYG has no research report in `docs/tickers/`. The build as of 2020-01-01 in `registry/graphs/suggested-edges.json` has three edges into HYG: from two foreign interbank rates (sign −1) and from `VWEHX` at a lag of five days (sign +1). None comes from the VIX. The `VWEHX` edge agrees with slow marks. The rule uses none of these edges, and the spec names none.
+
+## The exact rule
+
+- Ticker: HYG. Horizon: daily. Benchmark: HYG bought and held.
+- Level: HYG's close with dividends reinvested.
+- Stress: the last public value of FRED's `VIXCLS` is above 20.
+- Hold HYG, at the whole book, when the level is above the mean of its last 20 daily levels, or when there is no stress. Otherwise hold bills.
+- The order fills at the close of the day on which the rule acts, one bar after the newest close that it reads.
+- Parameters: `window: 20`, from the first member, and `stress: 20`.
+- Family: `hyg-total-return-trend`.
+
+## The result expected, and what refutes it
+
+Expected: HYG held on more than 80% of days, a turnover well below the first member's, a net Sharpe ratio above HYG's, and a maximum drawdown below HYG's 35%.
+
+Refuted if the net Sharpe ratio is at or below HYG's, or if the harness's checks reject the rule. An edge that only 2008 gives would also count against it.
+
+I know some results in advance. The family's write-ups show that HYG's largest falls came in 2008 and 2020, when the VIX was far above 20. So a gain in those years is hindsight, not evidence. They also show that fast dips which HYG soon made up, as in 2011 and 2020, cost the slow rules. The VIX was high in those too, so this rule can lose there. The deep falls and the fast recoveries both come under stress, and the test shows which one matters more.
