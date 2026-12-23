@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import matrix_profile_figures as matrix_profile
 import orb_figures
 import retinal_biotech_figures as retinal_biotech
 import retirement_rules_figures as retirement_rules
@@ -16,4 +17,5 @@ FIGURES = {
     **retirement_rules.FIGURES,
     **orb_figures.FIGURES,
     **spillover_figures.FIGURES,
+    **matrix_profile.FIGURES,
 }
