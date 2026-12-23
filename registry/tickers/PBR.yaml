@@ -1,0 +1,12 @@
+name: "Petróleo Brasileiro S.A. - Petrobras"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+# Foreign private issuer (CIK 1119639) filing IFRS Form 20-F and 6-K rather than US-GAAP
+# 10-K/10-Q; sec-xbrl US-GAAP tags stop after FY2010.
+sources:
+  - dataset: yahoo-finance
+    symbol: PBR
+wikipedia: "Petrobras"
+aliases: ["petrobras", "petroleo brasileiro"]

@@ -1,0 +1,25 @@
+name: PBR conditioned on WTI crude trend
+description: "Weekly dual-trend rule on Petrobras (PBR) and spot WTI crude oil (DCOILWTICO), grounded in Driesprong, Jacobsen and Maat (2008), Moskowitz, Ooi and Pedersen (2012), and docs/tickers/PBR.md. PBR generates upstream cash flow from Brazilian pre-salt oilfields while suffering deep multi-year drawdowns during crude oil bear markets (-95.30% from 2008 to 2016). Each week it holds PBR scaled to a 25% annualized volatility target whenever PBR's trailing 126-day return is positive and FRED DCOILWTICO's trailing 63-day return is positive, holding three-month Treasury bills otherwise. The benchmark is PBR bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [PBR]
+datasets:
+  - {dataset: fred, symbol: DCOILWTICO}
+parameters:
+  trend_lookback: 126
+  oil_lookback: 63
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: return(price, trend_lookback)
+  when: return(price, trend_lookback) > $zero and return(series(fred.DCOILWTICO), oil_lookback) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Driesprong, Jacobsen and Maat (2008)
+  sample_end: 2003
+  published: 2008
