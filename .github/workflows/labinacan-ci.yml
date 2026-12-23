@@ -169,8 +169,6 @@ jobs:
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          fetch-depth: 0  # as before the split: a test may read the history
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           enable-cache: true
@@ -250,7 +248,7 @@ jobs:
       - name: Branch coverage of the whole suite
         # It fails if the total is below fail_under in .coveragerc (#3166).
         run: |
-          coverage combine coverage-data
+          coverage combine coverage-data/*  # given a folder, it reads only .coverage.* files
           coverage report
           coverage xml
       - name: Coverage of the changed lines (diff-cover)
