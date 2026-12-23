@@ -1,5 +1,11 @@
 # Altcoins held in weeks when bitcoin is up on the year
 
+## In brief
+
+- **Claim:** Altcoins earn more for their risk in weeks when bitcoin is above its price of a year ago.
+- **Rule:** Each week, hold 12 Coinbase altcoins in equal shares when bitcoin's 365-day return is above zero, else bills.
+- **Result:** Sharpe +0.45 against the 12 coins' buy and hold +0.34 from 2017 to 2026, with a drawdown of 97% against 96%; rejected.
+
 ## What failed in `crypto-altcoins-btc-calm-weekly`
 
 That unit held 12 Coinbase altcoins in a week only when bitcoin's 30-day volatility was below its one-year median. It was rejected, with a Sharpe ratio of −0.20 against buy and hold's +0.30. Its write-up names three faults:
@@ -51,3 +57,41 @@ This rule was chosen after the parent's result was read, on the same coins and y
 - **Expected:** a Sharpe ratio after costs above buy and hold's, 1/N's and the parent's. A largest drawdown clearly below buy and hold's 96%. Fewer than the parent's 28 switches of the gate. A higher mean return a day for 1/N of the coins in open weeks than in shut ones.
 - **Refuted:** a Sharpe ratio at or below buy and hold's after costs, or a mean return in shut weeks at or above the mean in open weeks. A smaller drawdown with no better Sharpe ratio only shows that the book holds less.
 - **Not expected:** a pass of the 50% drawdown cap. A one-year return turns months after a peak, and these coins can lose more than half in that time.
+
+## The result
+
+The test: `scripts/backtest.py crypto-altcoins-btc-year-trend-weekly --family`, on Coinbase Exchange's daily bars from 2017-08-22 to 2026-12-22 (3,410 periods). Each coin enters when it lists, and EOS-USD and REP-USD leave at their last bar. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax. Buy and hold is the harness's benchmark, which here resets the 12 coins to equal shares each week, because that did better than never resetting them.
+
+| | The strategy, net | Buy and hold of the 12 coins | 1/N of the 12 coins |
+| --- | --- | --- | --- |
+| A year | +6.0% | −7.9% | −15.8% |
+| Sharpe ratio | +0.45 | +0.34 | +0.25 |
+| Volatility | 81% | 90% | |
+| Largest drawdown | 96.6% | 96.4% | 97.5% |
+
+**The verdict is rejected.** The deflated Sharpe ratio is 0.743 over 2 trials, against the level of 0.95. StepM does not reject a zero alpha. The monthly Sharpe ratio beats the benchmark's by 0.043, with a one-sided p of 0.175, against the level of 10%. The drawdown is far over the cap of 50%.
+
+**The thesis is not refuted by its own tests, but the evidence for it is weak, and one part of it failed.**
+
+- **The Sharpe ratio is above each bar.** It is +0.45, against +0.34 for buy and hold, +0.25 for 1/N and −0.20 for the parent. The gap to buy and hold is within what chance gives.
+- **The gate has the right sign, and the parent's had the wrong one.** The benchmark's coins returned +0.158% a day in the periods with the gate open (standard error 0.107%), and −0.051% a day with it shut (standard error 0.115%). The gap of 0.21% a day has a t-statistic of about 1.3, so it is not clearly different from zero. It is as large as the parent's gap in the other direction, which was not significant either.
+- **The drawdown did not fall.** The thesis expected one clearly below 96%, and it is 96.6%. It runs from 2017-12-18 to 2020-03-12. Bitcoin had risen so much in 2017 that its one-year return stayed above zero until November 2018, so the book held the coins through nearly all of the 2018 fall. The gate then stayed shut to May 2019 while the coins rose 32%, and it was open again for the crash of March 2020.
+- **Two spells made the difference.** The gate was shut from February 2022 to June 2023, when the coins fell 67%, and from November 2025 to the end, when they fell 40%. Of the four earlier shut spells, the coins rose in two (+32% and +16%) and fell in two (−8% and −13%). So the whole result rests on about two events, and the thesis names the first of them as known beforehand.
+- **In the market.** In its 2,285 periods in the market, the book returned +0.149% a day, about the same as the benchmark in those periods. It ranks at the 96th percentile of random books with the same exposure (p = 0.042). That is one test among many, on a rule chosen with hindsight.
+- **After the source.** The source's sample ends in 2009, so every period is after it. The Sharpe ratio there is +0.49 against the benchmark's +0.37. This is not a clean out-of-sample test, for the reasons under *Hindsight*.
+- **Costs.** The gate opened 6 times, against the parent's 28. Costs take 12% of the Sharpe ratio before costs, against 387% for the parent. This repair worked.
+- **Against bitcoin.** The book's mean return is 0.031% a day below that of BTC-USD held always.
+
+## The family
+
+This is the family's second trial. The parent, `crypto-altcoins-btc-calm-weekly`, was rerun with it, and it stays rejected. Its deflated Sharpe ratio falls from 0.270 over 1 trial to 0.095 over 2.
+
+## What the unit had to do without
+
+- **Few turns of the market.** The gate changed state 11 times in nine years. No choice of window on these coins gives many more independent bear markets, so more history is what the test lacks, and it does not exist.
+- **A fixed universe of 12 coins,** chosen from those Coinbase listed by 2019. The early years hold few coins, so the fall of 2018 is mostly that of LTC-USD and BCH-USD.
+- **Quoted spreads.** The spreads are estimated from daily ranges.
+
+## Literature
+
+The thesis cites Moskowitz, Ooi and Pedersen (2012), Huang, Li, Wang and Zhou (2020), and Liu, Tsyvinski and Wu (2022). Each has a page in `docs/literature/`, so no literature issue is opened. This run was unattended and made no web search (#1528).
