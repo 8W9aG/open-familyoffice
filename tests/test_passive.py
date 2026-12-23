@@ -228,6 +228,18 @@ def test_a_passive_evaluation_writes_no_trial(tmp_path):
     assert autoeval.run(registry, store, NOW) == {}  # its version is done
 
 
+def test_an_active_revision_is_deflated_by_the_trial_before_it(tmp_path, monkeypatch):
+    registry, s, store = _stored(tmp_path)
+    _prices(store)
+    monkeypatch.setattr(autoeval, "targets_for", lambda _u: lambda _d, _n: {"AAA": 1.0})
+    first = autoeval.evaluate_one(registry, store, s, NOW)
+    revised = replace(s, parameters={"n": 2})
+    second = autoeval.evaluate_one(registry, store, revised, NOW)
+    assert (first.trials, second.trials) == (1, 2)
+    found = [t.choices["fingerprint"] for t in Ledger(tmp_path).trials("s")]
+    assert found == [fingerprint(s), fingerprint(revised)]
+
+
 # A portfolio and the tick
 
 
@@ -267,6 +279,9 @@ def test_a_book_is_kept_only_when_it_holds_every_target():
     assert booked(replace(never, passive=passive.Passive(target, "horizon")), target, held) == (
         target)  # fmt: skip
     assert reads_book(never) and not reads_book(s) and booked(s, target, held) == target
+    buffered = replace(s, rule={"sizing": {"buffer": "b"}}, parameters={"b": 0.5})
+    near = {"AAA": 0.6, "BBB": 0.4}  # within half of each target, so neither trades
+    assert reads_book(buffered) and booked(buffered, target, near) == near
 
 
 def test_the_tick_buys_once_and_then_lets_the_book_drift(root, tmp_path):  # noqa: F811

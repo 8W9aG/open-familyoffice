@@ -193,7 +193,9 @@ class _Span:
         """
         days = [trading_date(datetime.fromisoformat(line["time"])) for line in lines
                 if (line["values"].get("Close") or 0) > 0]  # fmt: skip
-        self.first, self.last = min(days, default=date.max), max(days, default=date.min)
+        self.first = min(days, default=date.max)
+        # A ticker with no close starts after every day, so its last day is never read.
+        self.last = max(days, default=date.min)  # pragma: no mutate, equivalent: never read
 
     def __contains__(self, now: datetime) -> bool:
         """Whether the ticker trades on the day of ``now``.
