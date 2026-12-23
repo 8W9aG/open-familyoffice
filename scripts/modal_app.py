@@ -58,6 +58,8 @@ TASKS = (
     "evaluation-starts",
     "pull-matches",
     "pull-afl",
+    "pull-atp",
+    "pull-tennis-data",
     "pull-filings",
     "pull-congress",
     "pull-polymarket-wallets",
@@ -260,6 +262,35 @@ def _pull_afl(spec: str) -> None:
     volume.commit()
 
 
+def _pull_atp(spec: str) -> None:
+    """Pull ESPN's ATP match rows into the Volume, then commit (#3930).
+
+    Args:
+        spec: A season, such as ``2027``, or a range, such as ``2026-2027``. Empty means this
+            year's season. Run it weekly from January to November, before ``pull-tennis-data``.
+    """
+    from open_familyoffice.data import atp
+    from open_familyoffice.data.markets import afl
+
+    for line in atp.pull(Path(DATA), afl.seasons(spec or str(datetime.now(UTC).year))):
+        print(line)
+    volume.commit()
+
+
+def _pull_tennis_data(spec: str) -> None:
+    """Put tennis-data.co.uk's prices in the Volume's ATP match rows, then commit (#3930).
+
+    Args:
+        spec: A season or a range, as for :func:`_pull_atp`. Empty means this year's season.
+    """
+    from open_familyoffice.data import tennis_data
+    from open_familyoffice.data.markets import afl
+
+    for line in tennis_data.pull(Path(DATA), afl.seasons(spec or str(datetime.now(UTC).year))):
+        print(line)
+    volume.commit()
+
+
 def _pull_filings(
     ciks: str,
     dictionary_url: str | None = None,
@@ -406,10 +437,11 @@ def tick(
     Args:
         task: ``scheduled`` (default), ``tick-only``, ``evaluate-new``, ``evaluate``,
             ``split-hourly``, ``restamp-fx``, ``evaluation-starts``, ``import-optionsdx``,
-            ``import-aussportsbetting``, ``pull-matches``, ``pull-afl``, ``pull-filings``,
+            ``import-aussportsbetting``, ``pull-matches``, ``pull-afl``, ``pull-atp``,
+            ``pull-tennis-data``, ``pull-filings``,
             ``pull-congress``, ``pull-spinco-prices``, ``pull-gdelt``,
             ``pull-polymarket-wallets`` or ``pull-polymarket-wallet-makers``.
-        arg: Task argument (strategy id, CIKs, year, ``division:seasons``, AFL seasons such
+        arg: Task argument (strategy id, CIKs, year, ``division:seasons``, AFL or ATP seasons such
             as ``2027``, or a series).
         venue: Cost model venue for ``evaluate``.
         regime: Tax regime code for ``evaluate``.
@@ -446,6 +478,10 @@ def tick(
         _pull_matches(arg)
     elif task == "pull-afl":
         _pull_afl(arg)
+    elif task == "pull-atp":
+        _pull_atp(arg)
+    elif task == "pull-tennis-data":
+        _pull_tennis_data(arg)
     elif task == "pull-filings":
         _pull_filings(arg, dictionary_url, dictionary_version)
     elif task == "pull-congress":

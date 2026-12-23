@@ -10,7 +10,8 @@ from open_familyoffice import betting, contract_paper, tick
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import football
 from open_familyoffice.paper_trading import betting as betting_paper
-from open_familyoffice.paper_trading import closing, odds_schedule
+from open_familyoffice.paper_trading import closing, fixtures, odds_schedule
+from open_familyoffice.sports import matches
 from open_familyoffice.store import Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
@@ -320,7 +321,7 @@ def test_act_reports_no_code_and_an_error_without_a_match_file(tmp_path):
 def test_a_fixture_keeps_the_shared_bookmakers_codes_and_the_others_keys():
     row = {"id": "e", "kickoff": "2026-08-01T19:30:00Z", "home": "H", "away": "A",
            "books": {"pinnacle": [1.5, 4.0, 6.0], "smarkets": [1.6, 4.1, 6.2]}}  # fmt: skip
-    m = betting_paper.fixture(row, "P1")
+    m = fixtures.fixture(row, "P1")
     assert m == betting.Match("P1", "2627", date(2026, 8, 1), "H", "A", None, None,
                               {"PS.pre.H": 1.5, "PS.pre.D": 4.0, "PS.pre.A": 6.0,
                                "smarkets.pre.H": 1.6, "smarkets.pre.D": 4.1,
@@ -333,10 +334,10 @@ def test_a_fixture_has_the_market_average_of_enough_bookmakers_without_exchanges
              "betfred_uk": [1.7, 3.6, 5.5], "smarkets": [9.0, 9.0, 9.0]}  # fmt: skip
     row = {"id": "e", "kickoff": "2026-08-01T19:30:00Z", "home": "H", "away": "A",
            "books": books}  # fmt: skip
-    m = betting_paper.fixture(row, "P1")
+    m = fixtures.fixture(row, "P1")
     assert m.three_way("Avg", football.PRE) == pytest.approx((1.6, 3.8, 5.5))
     del books["betfred_uk"]  # two bookmakers and an exchange: too few for an average
-    assert betting_paper.fixture(row, "P1").three_way("Avg", football.PRE) is None
+    assert fixtures.fixture(row, "P1").three_way("Avg", football.PRE) is None
 
 
 def _picky(history, upcoming, params, state):
@@ -376,12 +377,13 @@ def test_act_reports_the_quoted_matches_that_the_strategy_gave_no_forecast_for(t
     (datetime(2099, 12, 1, tzinfo=UTC), "9900"),
 ])  # fmt: skip
 def test_season_starts_on_the_first_of_july(kickoff, code):
-    assert betting_paper.season(kickoff, "E0") == code
+    assert matches.season(kickoff, "E0") == code
 
 
 @pytest.mark.parametrize("month", [3, 9])
-def test_an_afl_season_is_the_year_as_in_afl_tables(month):
-    assert betting_paper.season(datetime(2027, month, 1, tzinfo=UTC), "AFL") == "2027"
+@pytest.mark.parametrize("division", ["AFL", "ATP"])
+def test_an_afl_or_atp_season_is_the_year_as_in_its_match_rows(month, division):
+    assert matches.season(datetime(2027, month, 1, tzinfo=UTC), division) == "2027"
 
 
 def _bet(event, placed, odds=2.0, share=0.1, outcome="H"):
@@ -480,7 +482,8 @@ def test_the_edge_of_the_window_is_decided_and_the_default_stake_is_one_percent(
     registry, store = _registry(s), Store(tmp_path)
     _history(tmp_path)
     edge = (T0 + odds_schedule.DECIDE_WITHIN).isoformat()
-    rows = odds_api.quotes("P1", lambda u, q: [_event("edge", edge, 1.5)])
+    now = _event("now", T0.isoformat(), 1.5)  # it starts at the tick's time, so it is too late
+    rows = odds_api.quotes("P1", lambda u, q: [now, _event("edge", edge, 1.5)])
     odds_api.save(tmp_path, odds_api.ODDS, "P1", rows, T0)
     events, bets, missed = betting_paper.decide(registry, store, s, T0, step, set())
     assert events == ["edge"] and missed == 0

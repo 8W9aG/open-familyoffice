@@ -360,7 +360,7 @@ def test_dixon_coles_football_strategy_and_sizing_modes():
     assert dcf.step([unplayed], [unplayed], {"min_half_weeks": 1.0}, None)[0] == []
     # _pre_prices falls back to PRE_BOOKS when preferred book is absent.
     b365_only = _match(date(2024, 1, 1), "A", "B", 1, 0, pre=(2.1, 3.3, 3.7), book="B365")
-    assert betting._pre_prices(b365_only, "Avg") == (2.1, 3.3, 3.7)
+    assert betting._pre_prices(b365_only, "Avg") == ("B365", (2.1, 3.3, 3.7))
     m_bound = _match(matches[24].played + timedelta(days=3), "Strong", "Weak", None, None)
     probs = dcf.dixon_coles.predict(fitted.model, "Strong", "Weak")
     assert probs is not None
