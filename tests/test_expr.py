@@ -192,6 +192,10 @@ OPERATOR_CASES = [
         {"before": {"dataset": "macro-calendar", "symbol": "fomc.statement", "hours": "w"}},
     ),
     (
+        "during(macro-calendar, release.50, w)",
+        {"during": {"dataset": "macro-calendar", "symbol": "release.50", "hours": "w"}},
+    ),
+    (
         "after(macro-calendar, fomc.statement, w, statement)",
         {
             "after": {

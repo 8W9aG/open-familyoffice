@@ -1,0 +1,1 @@
+- Add Micron Technology (`MU`) ticker research report (`docs/tickers/MU.md`), four new memory-cycle literature reviews (`docs/literature/`), ten causally backtested strategies (`registry/strategies/`, `backtests/`), and the full quantitative deep-dive post (`posts/mu-memory-supercycle/README.md`).
