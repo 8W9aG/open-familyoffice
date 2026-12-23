@@ -1,0 +1,30 @@
+name: Bitcoin and ether held while their recent buyers have a gain, hourly
+description: "Holds a coin only while the average buyer of the last 90 days has a gain on paper. The buyers' price is the volume-weighted average price of the last 2,160 hourly bars on Coinbase Exchange. Each of spot BTC-USD and ETH-USD opens a half sleeve long when its close is more than 5% above that price. It stays long until the close is at or below that price, or until no hour of the last 2,160 was more than 5% above it. Otherwise that half earns three-month US Treasury bills. Grinblatt and Han (2005) link the gain of a stock's average holder to momentum through the disposition effect. Both coins are regulated Coinbase Exchange pairs with coinbase-advanced-us fees and range-estimated spreads (#1175). The benchmark is the two coins held long. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  one: 1
+  zero: 0
+  window: 2160
+  open: 0.05
+  close: 0
+  hold: 2160
+  half: 0.5
+rule:
+  score: price
+  when: band(difference(ratio(price, ratio(sum(volume(quote), window), sum(volume, window))), $one), open, close, hold) > $zero
+  sizing:
+    weights: equal
+    side: long
+    cap: half
+source:
+  cite: Grinblatt and Han (2005)
+  published: 2005
+wanted:
+  - dataset: bitcoin-realized-cap
+    provider: "Coin Metrics / Glassnode"
+    access: paid
+    adds: "The price at which each coin last moved on the chain, for BTC and ETH by the day, so the average cost of all holders and not only of Coinbase's buyers of the last 90 days."
+    expected: "Measures the average holder's gain directly. The volume-weighted price counts a coin traded ten times as ten buyers, and misses every other venue."
+    impact: medium
