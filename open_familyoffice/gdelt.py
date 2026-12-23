@@ -456,6 +456,7 @@ def pull(store: Store, registry: Registry, get: Get, now: datetime) -> dict[str,
     """
     named, titled = names(registry), title_names(registry)
     kept = {datetime.fromisoformat(b.time) for b in store.bars(Source(DATASET, ALL), HOURLY)}
+    # The newest batch kept separates a new batch from one that an earlier run passed by.
     last, newest = max(kept, default=None), latest(get)
     if newest > now + FUTURE_GRACE:
         raise ValueError(f"GDELT's latest batch {newest.isoformat()} is in the future")
@@ -470,7 +471,8 @@ def pull(store: Store, registry: Registry, get: Get, now: datetime) -> dict[str,
             The bars, or None when GDELT has no such batch.
         """
         found = batch(get, named, at, titled)
-        if found is None or last is None or at > last:
+        # Equivalent mutant: the last batch kept is never due, so at is never equal to last.
+        if found is None or last is None or at > last:  # pragma: no mutate
             return found
         tickers, total = found
         return {t: _known(bar, now) for t, bar in tickers.items()}, _known(total, now)
