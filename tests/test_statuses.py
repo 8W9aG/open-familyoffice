@@ -121,9 +121,7 @@ def test_the_change_of_verdict_is_the_last_commit_that_changed_its_line(tmp_path
     assert statuses.changed("a", outside) is None  # no git
 
 
-def test_a_page_reads_the_change_of_verdict_from_the_build_s_own_records(  # noqa: F811
-    root, tmp_path, monkeypatch
-):
+def test_a_page_reads_when_the_verdict_changed_from_its_own_folder(root, tmp_path, monkeypatch):  # noqa: F811
     folder, asked = tmp_path / "backtests", []
 
     def changed(strategy, folder):
