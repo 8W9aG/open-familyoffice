@@ -1,0 +1,26 @@
+name: Storage and enterprise hardware leaders rotation
+description: "Weekly cross-sectional momentum and volatility-managed rotation across Western Digital (WDC), Seagate (STX), Micron (MU), Dell Technologies (DELL), and HP Inc. (HPQ), grounded in Moskowitz and Grinblatt (1999), Patatoukas (2012), and Moreira and Muir (2017). Each week it ranks the five storage and enterprise hardware stocks by trailing 63-day return, holds the top 2 names with positive 63-day returns weighted inversely by 63-day volatility (50% per-name cap), and scales portfolio exposure to a 25% annualized volatility target with idle cash in three-month Treasury bills. The benchmark is 1/N of the five stocks bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [WDC, STX, MU, DELL, HPQ]
+parameters:
+  lookback: 63
+  vol_window: 63
+  holdings: 2
+  cap: 0.50
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, lookback) > $zero
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    top: holdings
+    cap: cap
+    target_volatility: target_vol
+source:
+  cite: Moskowitz and Grinblatt (1999)
+  sample_end: 1995
+  published: 1999
