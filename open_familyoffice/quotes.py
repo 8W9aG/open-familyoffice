@@ -14,6 +14,9 @@ Dukascopy's do from 2003. That quote is a bank's, on its own dealing venue. A re
 pay more, so it is only a lower bound. From 2013, EURUSD's median is about 0.2 to 0.4 basis
 points, where the registry's published minimum is 1. So a fill on such a bar pays the wider of
 the bar's quote and the registry's spread (:func:`own_spreads`). This holds before ``since`` too.
+
+The volume of such a bar is the bank's own, not the market's, and the feed states no unit for it.
+So it can't cap a fill at a share of what traded (#383), and :func:`traded` leaves it out (#3910).
 """
 
 from __future__ import annotations
@@ -128,6 +131,19 @@ def own_spreads(bars: Iterable[tuple[datetime, Mapping[str, float]]],
             for t, v in bars if BAR_SPREAD in v and v.get("Close", 0.0) > 0}  # fmt: skip
 
 
+def traded(bars: Iterable[tuple[datetime, Mapping[str, float]]]) -> dict[datetime, float]:
+    """Each bar's volume, where it is the market's own and so can cap a fill (#383, #3910).
+
+    Args:
+        bars: Each bar's stamp and fields.
+
+    Returns:
+        The volume at each bar that has one. A bar with a dealer's quote (:data:`BAR_SPREAD`)
+        has the dealer's own volume, so it is left out, and its fills aren't capped.
+    """
+    return {t: v["Volume"] for t, v in bars if "Volume" in v and BAR_SPREAD not in v}
+
+
 def hourly_key(source: Source, quote: Spread | None) -> str:
     """An hourly source as a record's cost context hashes it (``backtests.context_fingerprint``).
 
@@ -136,7 +152,10 @@ def hourly_key(source: Source, quote: Spread | None) -> str:
         quote: The ticker's quoted spread from the registry, or None.
 
     Returns:
-        The dataset and the symbol, marked when the bars' own quotes set the fills' cost.
+        The dataset and the symbol. A dataset of a dealer's bars is marked when their own quotes
+        set the fills' cost, and always as uncapped, because their volume caps no fill (#3910).
     """
-    marked = " at its quotes" if source.dataset in QUOTING and quote is not None else ""
-    return f"{source.dataset}/{source.symbol}{marked}"
+    name = f"{source.dataset}/{source.symbol}"
+    if source.dataset not in QUOTING:
+        return name
+    return name + (" at its quotes" if quote is not None else "") + " uncapped"

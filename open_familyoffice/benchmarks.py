@@ -37,7 +37,7 @@ from open_familyoffice.one_over_n import (
     reset,
 )
 from open_familyoffice.overnight import opens, split
-from open_familyoffice.quotes import own_spreads, quoted
+from open_familyoffice.quotes import own_spreads, quoted, traded
 from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.storage.futures_rolls import own_times
@@ -300,7 +300,7 @@ def aligned_market(registry: Registry, records: Records, ticker: str, m: Market,
         (lambda t: day_map.get(trading_date(t), t)) if use_day else (lambda t: t)
     )
     divs = {stamp(t): d for t, v in parsed if (d := v.get(DIVIDEND))}
-    vols = {stamp(t): v["Volume"] for t, v in parsed if "Volume" in v}
+    vols = {stamp(t): v for t, v in traded(parsed).items()}
     spreads = {ticker: quoted(lagged(monthly(shown)), tk.spread, {b.time[:7] for b in shown})}
     sources = {ticker: source_of(tk)}
     pay_src = next((s for s in tk.sources if s.dataset == paydates.DATASET), None)
