@@ -1,6 +1,6 @@
 # Idle Capital and One Engine: A Shared Pool of Four Strategies That Is One Football Rule
 
-A portfolio of trading strategies can fail because its weights must sum to one. A strategy that is seldom in the market then holds a full share of the money while it waits. We study a pool that removes this rule. Four strategies share one pool of capital, each asks only for the capital that it uses, and none can ask for more than a quarter. They trade commodity futures, high-yield bonds, metal funds and football bets. From October 2000 to December 2026, net of costs, the pool earned 9.6% a year with a Sharpe ratio over bills of 0.84 and a largest fall of 17.7%. The same four strategies under minimum-variance weights had a ratio of 0.25 and were rejected. The change repaired the weights, but it did not make a diversified portfolio. Football bets give 94% of the return over bills and 84% of the risk, and each of the other three strategies is rejected on its own. The pool does not beat the football rule alone: from July 2005 the difference in Sharpe ratio is −0.01, with a 95% interval of −0.18 to 0.15. When each football bet is cut to the market's maximum price in the same data, the pool's ratio falls to 0.50. At the average price it is 0.11. The verdict "paper trade" is thus a verdict on one strategy, and on prices that may not have been on offer.
+A portfolio of trading strategies can fail because its weights must sum to one. A strategy that is seldom in the market then holds a full share of the money while it waits. We study a pool that removes this rule. Four strategies share one pool of capital, each asks only for the capital that it uses, and none can ask for more than a quarter. They trade commodity futures, high-yield bonds, metal funds and football bets. From October 2000 to December 2026, net of costs, the pool earned 9.6% a year with a Sharpe ratio over bills of 0.84 and a largest fall of 17.7%. The same four strategies under minimum-variance weights had a ratio of 0.25 and were rejected. The change fixed the weights, but it did not make a diversified portfolio. Football bets give 94% of the return over bills and 84% of the risk, and each of the other three strategies is rejected on its own. The pool does not beat the football rule alone: from July 2005 the difference in Sharpe ratio is −0.01, with a 95% interval of −0.18 to 0.15. When each football bet is cut to the market's maximum price in the same data, the pool's ratio falls to 0.50. At the average price it is 0.11. The verdict "paper trade" is thus a verdict on one strategy, and on prices that may not have been on offer.
 
 **Status:** Preprint. Work left: #1554 (a family trial count for portfolios, which would deflate the second weighting tried).
 
@@ -58,19 +58,19 @@ $$
 m_i = \frac{a_i}{e_i}
 $$
 
-of the size that it has alone. Capital that no member asks for earns the bill rate. A price member has an exposure near 1 when it holds a position, so its multiple is about a quarter. The football rule has a small exposure even on a busy day, so its multiple is 1. Four requests of at most a quarter can never sum to more than 1, so no request is ever cut. The harness confirms this: it scaled the pool down in none of its periods.
+of the size that it has alone. Capital that no member asks for earns the bill rate. A price member has an exposure near 1 when it holds a position, so its multiple is about a quarter. The football rule has a small exposure even on a busy day, so its multiple is 1. Four requests of at most a quarter can never sum to more than 1, so no request is ever cut. The record agrees: the harness scaled the pool down in none of its periods.
 
 **Data, venue and costs.** The recorded backtest (`backtests/portfolios/commodities-daily-four-drawn-rules-shared-pool.json`) has 11,677 periods from 3 October 2000 to 18 December 2026. The futures and the funds use Yahoo Finance's daily prices, and the bets use the match files of football-data.co.uk. The *cost model* charges each price member the commission and the spread of its own market. A bet pays the bookmaker's margin through its price. Returns are before tax. The harness makes no tax check for a pool that mixes bets and prices, so the record names no *tax regime*. The members start at different times: futures in October 2000, football bets in July 2005, metal funds in September 2005 and high-yield bonds in April 2007.
 
 **One set of runs.** The harness ran each member once, at the time of the record, and we hold those same runs under every rule with the harness's own code. The replay gives the pool's recorded return in each of its 11,677 periods to within the rounding of the record. The parent's weights on the same runs give the parent's record in each of the 11,676 periods that the two share. Every other pool and price in this paper is a diagnostic on known data. None is a new trial, and none can be chosen from it.
 
-**The calendar and the spans.** Football is played at weekends, so the days in a year rise from 252 before July 2005 to about 345 after it. We compound the periods to 8,586 days and 315 months, and annualise each daily ratio by the days that its span holds in a year. The pool's daily ratio on that basis is 0.86. The record annualises by its own periods and gives 0.84. We use the *full run*, the span *from July 2005*, when football begins, and two halves of it: 2005 to 2015 and 2016 to 2026. The span *with all four* begins in April 2007. The span *from 2019/20* begins in August 2019, when the source of football-data's average and maximum prices changed.
+**The calendar and the spans.** Football is played at weekends, so the days in a year rise from 252 before July 2005 to about 345 after it. We compound the periods to 8,586 days and 315 months, and annualise each daily ratio by the days that its span holds in a year. The pool's daily ratio on that basis is 0.86. The record annualises by its own periods and gives 0.84. We use the *full run*, the span *from July 2005*, when football starts, and two halves of it: 2005 to 2015 and 2016 to 2026. The span *with all four* starts in April 2007. The span *from 2019/20* starts in August 2019, when the source of football-data's average and maximum prices changed.
 
 **The tests.** Each comparison of two books on the same days uses a paired circular block bootstrap with 5,000 draws and seed 0, in blocks of 63 days or 6 months. It gives a 95% percentile interval for the difference of the Sharpe ratios. The factor loadings come from the harness's regression of the excess return on the five Fama–French factors and momentum, with Newey–West errors.
 
 **Figures.** Figure 1 moves, because its argument is about how the return built up over the years.
 
-## What repaired the parent?
+## What fixed the parent?
 
 The pool passes each gate of the verdict that the parent failed. Its DSR is 1.000 over one trial, against the parent's 0.903 and the level of 0.95. StepM rejects zero alpha. The monthly Sharpe ratio beats cash with a one-sided p-value of 0.0002, and the largest fall of 17.7% is far under the cap. The only failed checks are the football rule's log and Brier scores against the closing prices. They do not decide a portfolio's verdict, and they fail in that member's own record too. Table 1 compares the rules by span. The pool's lead over the parent is 0.61 over the full run, with a 95% interval of 0.32 to 0.89, and the interval is above zero on every span from July 2005.
 
@@ -106,7 +106,7 @@ All three parts point the same way: the pool holds more of the member that earne
 
 ## Is the pool more than its football rule?
 
-The football rule supplies almost all of the return. Figure 1 sums each member's excess return in the pool month by month. By December 2026, football had given 191 of 204 points, or 94%. High-yield bonds had given 9, commodity futures 7, and metal funds had lost 4. The portfolio's write-up states a share of 82% for football. That number counts each member's bill return as its own contribution, whereas ours counts only the return over bills. Football also carries 84% of the pool's risk over the full run. The pool earned nothing over bills before football began: its ratio from 2000 to July 2005 was −0.16.
+The football rule supplies almost all of the return. Figure 1 sums each member's excess return in the pool month by month. By December 2026, football had given 191 of 204 points, or 94%. High-yield bonds had given 9, commodity futures 7, and metal funds had lost 4. The portfolio's write-up states a share of 82% for football. That number counts each member's bill return as its own contribution, whereas ours counts only the return over bills. Football also carries 84% of the pool's risk over the full run. The pool earned nothing over bills before football started: its ratio from 2000 to July 2005 was −0.16.
 
 ![Figure 1: each member's return over bills in the pool, summed by month, 2000 to 2026](media/parts.svg)
 
@@ -139,7 +139,7 @@ The cap acts on the price members alone. On its busiest date the football rule a
 
 **Table 4.** The pool with other caps on each member, on daily returns. "Scaled down" is the share of periods in which the pool had to cut a request.
 
-| Cap | Sharpe ratio, full run | Sharpe ratio, 2016 to 2026 | Largest fall | Scaled down |
+| Cap | Sharpe ratio, full run | Sharpe ratio from 2016 | Largest fall | Scaled down |
 | --- | --- | --- | --- | --- |
 | 5% | 0.88 | 0.74 | 14.5% | 0% |
 | 10% | 0.88 | 0.74 | 15.3% | 0% |
@@ -155,7 +155,7 @@ A pool that rests on one rule carries the doubts of that rule. The football memb
 
 **Table 5.** The pool with its football bets settled at four prices. Ratios are daily. The profit is per unit staked, with the bets taken as independent.
 
-| Price of the bets | Bets | Profit a unit | t | DSR | Verdict | Ratio, full run | Ratio, 2016 to 2026 | Ratio, from 2019/20 |
+| Price of the bets | Bets | Profit a unit | t | DSR | Verdict | Ratio, full run | Ratio from 2016 | Ratio, from 2019/20 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | As recorded | 856 | +22.0% | 4.32 | 1.000 | paper trade | 0.86 | 0.67 | 0.43 |
 | Cut to the maximum | 856 | +10.5% | 2.42 | 0.994 | paper trade | 0.50 | 0.47 | 0.12 |
@@ -180,7 +180,7 @@ The pool did what its thesis said, and for the reason that the thesis gave. It r
 
 The second reading is less favourable. A cap on capital is not a cap on risk. The pool gives the same quarter to each member, and so gives the member that stakes 1% at a time all the room that it can use. The betting rule loses its whole stake on a losing bet, so a small use of capital can carry a large risk. The outcome is a portfolio with four names and one engine. An investor who reads "four strategies, mean correlation near zero" would expect more protection than 84% of the risk in one member can give. A pool that sizes its members by risk, as the two eight-source portfolios do, avoids this. It would also have held less football here, and so would have earned less on these years.
 
-The verdict itself deserves a comment. The evaluator tests a mixed pool against cash. One strong member is enough to beat cash, whatever the others do, so three rejected strategies can sit inside a pool with the verdict "paper trade". The verdict is correct for the question that it asks. It does not ask whether the pool is better than its best member, and here it is not.
+The verdict itself deserves a comment. The evaluator tests a mixed pool against cash. One strong member is enough to beat cash, whatever the others do, so three rejected strategies can sit inside a pool with the verdict "paper trade". The verdict is right for the question that it asks. It does not ask whether the pool is better than its best member, and here it is not.
 
 Other explanations deserve weight. The price members have short active histories: futures were held in 36% of their periods and metal funds in 7%. Their true returns could be higher than their records, and the intervals would allow a small gain from them. High-yield bonds have a negative monthly correlation with football, which is why the pool looks slightly better on months than on days. Neither fact is strong enough to change the reading.
 
@@ -203,7 +203,7 @@ The useful test is the narrow one. That paper trade must show that each named pr
 
 ## Conclusion
 
-A shared pool of capital repaired a rejected portfolio of four strategies. Its Sharpe ratio over bills rose from 0.25 to 0.84, because a football rule that uses little capital ran at its full size, the three weaker strategies became smaller, and the daily moves of money stopped. The result is not a diversified portfolio. The football rule gives 94% of the return over bills, the other three strategies are each rejected alone, and the pool's ratio is no better than that of football by itself. When the football bets are cut to the market's maximum price, the ratio is 0.50, and at the average price it is 0.11. The way of sharing capital is worth keeping. The evidence for this pool is the evidence for one football rule, and only a record of the prices on offer can add to it.
+A shared pool of capital fixed a rejected portfolio of four strategies. Its Sharpe ratio over bills rose from 0.25 to 0.84, because a football rule that uses little capital ran at its full size, the three weaker strategies became smaller, and the daily moves of money stopped. The result is not a diversified portfolio. The football rule gives 94% of the return over bills, the other three strategies are each rejected alone, and the pool's ratio is no better than that of football by itself. When the football bets are cut to the market's maximum price, the ratio is 0.50, and at the average price it is 0.11. The way of sharing capital is worth keeping. The evidence for this pool is the evidence for one football rule, and only a record of the prices on offer can add to it.
 
 ## References
 

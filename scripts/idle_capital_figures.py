@@ -135,6 +135,7 @@ def steps(lines: list[dict]) -> str:
     row = next(r for r in _rows(lines, "split") if r["span"] == "full")
     end = row["ratio"]["pool|pool"]
     start = end - row["gain"] - row["cost"]
+    # Each bar starts where the one above it ends, and the last one is the whole ratio.
     bars = (
         ("the parent, net", 0.0, start, "fneutral"),
         ("no daily moves of money", start, row["cost"], "fc3"),
@@ -202,7 +203,8 @@ def scale(lines: list[dict]) -> str:
     panel = Panel(fig, (56, fig.body_top + 14, 480, 230), (0, 4), (0.2, 1.3))
     panel.grid_x([0, 1, 2, 3, 4], 0)
     panel.grid_y([0.2, 0.4, 0.6, 0.8, 1.0, 1.2], 1)
-    panel.vertical(1.0, "dip")
+    panel.vertical(1.0, "dip")  # the pool as recorded
+    # Each curve carries its own label, so no reader needs the colours.
     panel.x_title("size of the price members, as a multiple of the pool's")
     for (span, name), cls in zip(SPAN_NAME.items(), ("sc1", "sc2", "sc3"), strict=True):
         row = rows[span]
