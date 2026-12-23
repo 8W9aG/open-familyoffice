@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 489" width="760" height="489" role="img">
+<title>Two panels with a row for each of 13 tickers and one for the panel. On the left most intervals are above zero. On the right most dots are near or below it.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="489" rx="10"/>
+<text x="20.0" y="30.0" class="title">Analogs beat all past returns by 2.4% at one day</text>
+<text x="20.0" y="53.0" class="title">but not past returns rescaled to today&#x27;s volatility (-0.5%)</text>
+<text x="20.0" y="73.0" class="sub">The share by which the analog forecast lowers a baseline&#x27;s CRPS, one day ahead, with 95% intervals.</text>
+<text x="20.0" y="91.0" class="sub">Right of zero, the analogs are better</text>
+<text x="90.0" y="137.0" class="head">Against all past returns</text>
+<path class="grid" d="M121.0 145.0L121.0 397.0"/>
+<text x="121.0" y="412.0" class="small" text-anchor="middle">−2</text>
+<path class="grid" d="M183.0 145.0L183.0 397.0"/>
+<text x="183.0" y="412.0" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M245.0 145.0L245.0 397.0"/>
+<text x="245.0" y="412.0" class="small" text-anchor="middle">2</text>
+<path class="grid" d="M307.0 145.0L307.0 397.0"/>
+<text x="307.0" y="412.0" class="small" text-anchor="middle">4</text>
+<path class="grid" d="M369.0 145.0L369.0 397.0"/>
+<text x="369.0" y="412.0" class="small" text-anchor="middle">6</text>
+<path class="line sneutral" d="M183.0 145.0L183.0 397.0"/>
+<path class="line sc1" d="M262.1 154.0L297.8 154.0"/>
+<circle class="fc1" cx="278.8" cy="154.0" r="3"/>
+<text x="82.0" y="158.0" class="small" text-anchor="end">SPY</text>
+<path class="line sc1" d="M310.4 172.0L391.3 172.0"/>
+<circle class="fc1" cx="347.6" cy="172.0" r="3"/>
+<text x="82.0" y="176.0" class="small" text-anchor="end">QQQ</text>
+<path class="line sc1" d="M230.0 190.0L275.4 190.0"/>
+<circle class="fc1" cx="251.0" cy="190.0" r="3"/>
+<text x="82.0" y="194.0" class="small" text-anchor="end">IWM</text>
+<path class="line sc1" d="M243.1 208.0L287.4 208.0"/>
+<circle class="fc1" cx="264.7" cy="208.0" r="3"/>
+<text x="82.0" y="212.0" class="small" text-anchor="end">EFA</text>
+<path class="line sc1" d="M225.9 226.0L266.2 226.0"/>
+<circle class="fc1" cx="245.7" cy="226.0" r="3"/>
+<text x="82.0" y="230.0" class="small" text-anchor="end">EEM</text>
+<path class="line sc1" d="M209.7 244.0L244.5 244.0"/>
+<circle class="fc1" cx="226.9" cy="244.0" r="3"/>
+<text x="82.0" y="248.0" class="small" text-anchor="end">TLT</text>
+<path class="line sc1" d="M223.7 262.0L261.8 262.0"/>
+<circle class="fc1" cx="242.8" cy="262.0" r="3"/>
+<text x="82.0" y="266.0" class="small" text-anchor="end">IEF</text>
+<path class="line sc1" d="M287.6 280.0L363.5 280.0"/>
+<circle class="fc1" cx="322.2" cy="280.0" r="3"/>
+<text x="82.0" y="284.0" class="small" text-anchor="end">HYG</text>
+<path class="line sc1" d="M206.5 298.0L246.7 298.0"/>
+<circle class="fc1" cx="226.6" cy="298.0" r="3"/>
+<text x="82.0" y="302.0" class="small" text-anchor="end">GLD</text>
+<path class="line sc1" d="M236.6 316.0L286.6 316.0"/>
+<circle class="fc1" cx="261.6" cy="316.0" r="3"/>
+<text x="82.0" y="320.0" class="small" text-anchor="end">SLV</text>
+<path class="line sc1" d="M236.1 334.0L292.0 334.0"/>
+<circle class="fc1" cx="262.1" cy="334.0" r="3"/>
+<text x="82.0" y="338.0" class="small" text-anchor="end">USO</text>
+<path class="line sc1" d="M182.3 352.0L228.6 352.0"/>
+<circle class="fc1" cx="204.9" cy="352.0" r="3"/>
+<text x="82.0" y="356.0" class="small" text-anchor="end">BTC-USD</text>
+<path class="line sc1" d="M198.6 370.0L247.2 370.0"/>
+<circle class="fc1" cx="221.2" cy="370.0" r="3"/>
+<text x="82.0" y="374.0" class="small" text-anchor="end">ETH-USD</text>
+<path class="line sc3" d="M247.2 388.0L268.9 388.0"/>
+<circle class="fc3" cx="257.8" cy="388.0" r="4.5"/>
+<text x="82.0" y="392.0" class="small" text-anchor="end">panel</text>
+<text x="245.0" y="428.0" class="small" text-anchor="middle">CRPS skill, %</text>
+<text x="430.0" y="137.0" class="head">Against rescaled past returns</text>
+<path class="grid" d="M461.0 145.0L461.0 397.0"/>
+<text x="461.0" y="412.0" class="small" text-anchor="middle">−2</text>
+<path class="grid" d="M523.0 145.0L523.0 397.0"/>
+<text x="523.0" y="412.0" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M585.0 145.0L585.0 397.0"/>
+<text x="585.0" y="412.0" class="small" text-anchor="middle">2</text>
+<path class="grid" d="M647.0 145.0L647.0 397.0"/>
+<text x="647.0" y="412.0" class="small" text-anchor="middle">4</text>
+<path class="grid" d="M709.0 145.0L709.0 397.0"/>
+<text x="709.0" y="412.0" class="small" text-anchor="middle">6</text>
+<path class="line sneutral" d="M523.0 145.0L523.0 397.0"/>
+<path class="line sc1" d="M480.9 154.0L533.8 154.0"/>
+<circle class="fc1" cx="507.9" cy="154.0" r="3"/>
+<path class="line sc1" d="M515.3 172.0L546.3 172.0"/>
+<circle class="fc1" cx="529.9" cy="172.0" r="3"/>
+<path class="line sc1" d="M468.6 190.0L528.8 190.0"/>
+<circle class="fc1" cx="501.8" cy="190.0" r="3"/>
+<path class="line sc1" d="M457.7 208.0L541.7 208.0"/>
+<circle class="fc1" cx="506.0" cy="208.0" r="3"/>
+<path class="line sc1" d="M430.5 226.0L528.8 226.0"/>
+<circle class="fc1" cx="484.3" cy="226.0" r="3"/>
+<path class="line sc1" d="M492.5 244.0L529.7 244.0"/>
+<circle class="fc1" cx="511.1" cy="244.0" r="3"/>
+<path class="line sc1" d="M513.2 262.0L545.9 262.0"/>
+<circle class="fc1" cx="529.1" cy="262.0" r="3"/>
+<path class="line sc1" d="M467.5 280.0L528.9 280.0"/>
+<circle class="fc1" cx="498.2" cy="280.0" r="3"/>
+<path class="line sc1" d="M492.3 298.0L533.4 298.0"/>
+<circle class="fc1" cx="511.8" cy="298.0" r="3"/>
+<path class="line sc1" d="M510.2 316.0L561.2 316.0"/>
+<circle class="fc1" cx="536.5" cy="316.0" r="3"/>
+<path class="line sc1" d="M482.9 334.0L538.0 334.0"/>
+<circle class="fc1" cx="510.9" cy="334.0" r="3"/>
+<path class="line sc1" d="M453.1 352.0L520.0 352.0"/>
+<circle class="fc1" cx="487.8" cy="352.0" r="3"/>
+<path class="line sc1" d="M510.6 370.0L549.8 370.0"/>
+<circle class="fc1" cx="528.3" cy="370.0" r="3"/>
+<path class="line sc3" d="M492.9 388.0L521.3 388.0"/>
+<circle class="fc3" cx="508.6" cy="388.0" r="4.5"/>
+<text x="585.0" y="428.0" class="small" text-anchor="middle">CRPS skill, %</text>
+</svg>
