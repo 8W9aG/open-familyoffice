@@ -113,7 +113,7 @@ def expected(name: str) -> int:
 
 
 def company_rows(events: Sequence[Event], panel: Panel, spreads: Mapping[str, float],
-                 first: str) -> list[dict[str, Any]]:  # fmt: skip
+                 first: str, signed: str = "") -> list[dict[str, Any]]:  # fmt: skip
     """One row for each type of company event and holding period.
 
     Args:
@@ -121,6 +121,7 @@ def company_rows(events: Sequence[Event], panel: Panel, spreads: Mapping[str, fl
         panel: The daily prices, which end where the sample does.
         spreads: Each stock's round-trip spread, in basis points.
         first: The first day of the sample, YYYY-MM-DD.
+        signed: A type whose returns are multiplied by the sign of each event's size (#3848).
 
     Returns:
         The rows, without q-values. A pair with too few events has no test.
@@ -128,11 +129,12 @@ def company_rows(events: Sequence[Event], panel: Panel, spreads: Mapping[str, fl
     fit, daily, opens = hedges(panel), panel.returns(), stamps(panel)
     column = {name: n for n, name in enumerate(panel.names)}
     start = bisect_right([d.isoformat() for d in panel.days], first)
-    groups: dict[str, set[tuple[int, int]]] = defaultdict(set)
+    groups: dict[str, dict[tuple[int, int], float]] = defaultdict(dict)
     for event in events:
         entry = bisect_right(opens, event.public)
         if start <= entry < len(opens):
-            groups[event.type].add((entry, column[event.subject]))
+            sign = math.copysign(1.0, event.size or 0.0) if event.type == signed else 1.0
+            groups[event.type][entry, column[event.subject]] = sign
     out = []
     for sessions in HOLDINGS:
         value = fit.unexplained(panel.held(sessions))
@@ -146,7 +148,8 @@ def company_rows(events: Sequence[Event], panel: Panel, spreads: Mapping[str, fl
             if row["events"] >= EVENTS and row["days"] >= DAYS:
                 t, n = np.array([p[0] for p in pairs]), np.array([p[1] for p in pairs])
                 alike = pooled(daily, fit, pairs)
-                row |= tested(value[t, n], scaled[t, n], t, sessions, alike)
+                sign = np.array([groups[name][p] for p in pairs])
+                row |= tested(sign * value[t, n], sign * scaled[t, n], t, sessions, alike)
                 legs = (np.array([spreads[panel.names[k]] for k in n]) + COMMISSION
                         + np.abs(fit.market[t, n]) * spreads[catalogue.MARKET]
                         + np.abs(fit.sector[t, n]) * FUND_SPREAD)  # fmt: skip

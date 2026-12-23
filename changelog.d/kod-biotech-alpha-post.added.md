@@ -1,1 +1,0 @@
-- **Kodiak Sciences (`KOD`) deep-dive post.** Added [`posts/kod-biotech-alpha/README.md`](../posts/kod-biotech-alpha/README.md) summarizing the `KOD` literature review, backtests (#3795–#3798), and retinal sizing paper (#3799), listed in [`posts/README.md`](../posts/README.md).

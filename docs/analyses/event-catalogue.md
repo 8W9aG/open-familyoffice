@@ -201,7 +201,7 @@ Weekly SPX expiries, the natural gas report and the crypto events are in the cat
 
 ## Limits
 
-- **The surprise is missing.** An earnings release or a CPI figure can be good or bad. This study pools both, so it can only find a drift that they share. #1405 covers what the market expected.
+- **The surprise is missing.** An earnings release or a CPI figure can be good or bad. This study pools both, so it can only find a drift that they share. [event-surprise.md](event-surprise.md) splits the earnings releases by surprise (#3848).
 - **The hedge takes off part of the event.** A large company is a large part of its own sector fund. That pulls its effect toward zero.
 - **Some entries are late.** Daily bars make a company event wait for the next open. A move in the minutes after the news isn't in the table.
 - **A few delisted members have no prices here.** Dell before 2013 is one. So a little survivorship bias remains.
