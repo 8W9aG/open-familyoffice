@@ -13,6 +13,7 @@ import os
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 from zoneinfo import ZoneInfo
 
 from open_familyoffice.data.markets import yahoo_fx
@@ -200,7 +201,7 @@ def append_revisions(
         ``appended``), ``already there``, or ``skipped``. A line is skipped when the store's
         latest values are not ``old``, because something else changed them since the copy.
     """
-    wanted: dict[Source, list[dict]] = {}
+    wanted: dict[Source, list[dict[str, Any]]] = {}
     for text in path.read_text(encoding="utf-8").splitlines():  # pragma: no mutate, equivalent
         line = json.loads(text)
         wanted.setdefault(Source(line["dataset"], line["symbol"]), []).append(line)
