@@ -2,6 +2,12 @@
 
 Draw `draw-1223014148`: an explore draw for a daily strategy in the sports betting market. This thesis was written before any test. The rule runs on each match date, and reads only the days since each team's last match.
 
+## In brief
+
+- **Claim:** An AFL team on a break of 6 days or fewer is tired, and the odds leave out part of that, so its rested opponent is priced too long.
+- **Rule:** Back a team with 7 to 10 days of rest when its opponent has had at most 6, at the opening price.
+- **Result:** Sharpe -0.04 and -0.9% a year, against bills' +1.8% a year, from 2013 to 2026, with a drawdown of 60%; rejected.
+
 ## The claim
 
 An AFL team that plays again after 6 days or fewer has not fully recovered. When its opponent has had 7 to 10 days, the opponent wins more often than the odds say. So backing the rested team at the opening price returns more than 0 per unit staked.
@@ -47,3 +53,48 @@ The AFL is still a separate test. It has no draws to speak of, no cup matches th
 Expected: about 58 bets a season, a return per unit staked above 0, and a mean closing line value above that of a bet with no information.
 
 The claim is refuted if the return per unit staked is at or below 0, or if the deflated Sharpe ratio is below the harness's level. With about 790 bets at odds near 2, the standard error of the return is about 4 points, so only a large edge can pass. If the return is negative but better than price-matched random bets, then the short break is mispriced by less than the margin.
+
+## The result
+
+Rejected. Run on 2013-03-22 to 2026-09-26, 1,293 match dates, with 789 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -0.6%, standard error 4.7 points | Price-matched random bets: -5.4%, p = 0.117; the favourite: -4.4% |
+| Mean bookmaker margin | 4.3% | — |
+| Mean closing line value | -6.1% | Every opening price, both sides: -5.8% (`afl-conversion-luck`) |
+| Bets that beat the closing price | 32.2% | — |
+| Bankroll Sharpe ratio | -0.04 | — |
+| Return a year | -0.9% | Bills: +1.8% |
+| Max drawdown | -60.0% | Cap: 50% |
+| Deflated Sharpe ratio | 0.45 | Level 0.95, over 1 trial |
+
+- **The claim is refuted.** The return per unit staked is below 0, and the deflated Sharpe ratio is far below 0.95. Both tests were set before the run.
+- **The weak form is not shown.** The bets lost less than price-matched random bets, by 4.8 points, but p = 0.117. That does not separate a small mispricing from luck.
+- **The closing price saw nothing.** The mean closing line value is about that of any opening price. So later money did not move toward the rested team.
+- **The odds were close to right.** The rested teams' mean chance at the opening price, with the margin removed, was 52.0%. They won 53.0% of the matches.
+
+A diagnostic outside the harness took the same 789 matches and the tired team's opening price in each. It was read after the test, and no rule was changed for it.
+
+| Bets | Rested team | Tired team | Gap, with its standard error |
+| --- | --- | --- | --- |
+| All 789 | -0.6% | -8.6% | +8.0 ± 7.9 points |
+| Rested team at home, 403 | +0.7% | -11.4% | +12.1 ± 11.0 points |
+| Rested team away, 386 | -2.0% | -5.7% | +3.7 ± 11.4 points |
+
+The gap has the sign that the thesis expects, but it is only one standard error wide. One season makes much of it: the rested teams returned +59% per unit staked in 2014. They lost in 9 of the 14 seasons, 2025 and 2026 among them.
+
+**A mistake in the thesis.** It gave a 1% mean exposure as the reason for a 2% stake. The harness judges a betting run on its number of bets, not on its exposure (#3123), so a 1% stake would have been judged too. The stake does not change the return per unit staked or the closing line value. It does make the drawdown deeper: the 50% cap might have held at 1%. The verdict does not rest on this, because the deflated Sharpe ratio and the excess over bills fail too. No second stake was run.
+
+The thesis did not hold.
+
+## What it did without
+
+- **Travel.** A short break with a flight between states may cost more than one at home. The match rows have the venue, but the betting replay does not carry it.
+- **The time of the opening price.** The sheet gives none. Each team's last match is at least a few days before, but a price opened before that match ended could not have used its date with certainty. The fixture was public, so the rest itself was known.
+- **More than one bookmaker.** Each match has one bookmaker's opening price, so the rule can't take the best of several.
+- **A live test.** The terms of aussportsbetting's file say that no wagering decision may rest on it. The unit stays prelive.
+
+## Literature
+
+No new issue was opened. The page in `docs/literature/` that this thesis cites is already reviewed, and the unattended run made no search.
