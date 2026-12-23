@@ -1,0 +1,31 @@
+name: Copper futures on the side of a large Freeport-McMoRan session
+description: "A lead-lag from a copper miner's shares to copper. Each hour it reads Freeport-McMoRan's (FCX) return over the last 23 of copper's hourly bars (about one session) over the standard deviation of its one-bar returns in the last 460 bars (about 20 sessions). It holds COMEX copper futures (HG) long when that ratio goes above 9.59 (two standard deviations of a session, 2 times the square root of 23), until it is at or below 0 or 23 bars pass with no bar above 9.59. Short is the mirror image. Otherwise it holds three-month Treasury bills. FCX is only read, never held. It rests on the dependency graph's edge from FCX to HG=F, a daily Granger edge at a lag of one day with a positive sign, in the build as of 2020-01-01. The benchmark is cash (DTB3). The hourly bars come from Yahoo, which keeps about 730 days of them, and HG's spread is range-estimated (#1360, #1175). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [HG]
+reads: [FCX]
+parameters:
+  session: 23
+  window: 460
+  open: 9.59
+  close: 0
+  hold: 23
+rule:
+  score: band(ratio(return(ticker(FCX), session), volatility(ticker(FCX), window)), open, close, hold)
+  sizing:
+    weights: equal
+    side: sign
+edges:
+  - {graph: all, source: yahoo-finance/FCX, target: yahoo-finance/HG=F, method: granger}
+source:
+  cite: the dependency graph's build as of 2020-01-01 (all-2020-01-01)
+  published: 2020-01-01
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month (CME Standard)"
+    adds: "Minute bars and top-of-book quotes of single HG contracts from 2010, in place of Yahoo's 730 days of hourly front-month bars and a range-estimated spread."
+    expected: "About fifteen years of large Freeport sessions, so a small lead can be told from zero. The loss was there before costs, so the verdict most likely stays the same."
+    impact: low
