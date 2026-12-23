@@ -81,10 +81,12 @@ def cost_aware_weights(
     # pragma: no mutate, equivalent: weights of 0 or more that sum to 1 are at most 1
     upper: float = 1.0,  # pragma: no mutate
 ) -> np.ndarray:
-    """Minimise ``w'Cw / 2 - mean'w + sum(cost * |w - previous|)``, where the weights sum to 1.
+    """The best weights that sum to 1, after the cost of the move from the weights held now.
 
-    Give the terms in one unit. For a risk aversion ``g`` and a trade whose cost is spread over
-    ``h`` periods, ``cov`` is ``g`` times the covariance, and ``cost`` is the cost over ``h``.
+    They minimise ``w'Cw / 2 - mean'w + sum(cost * |w - previous|)``.
+
+    Give the terms in one unit. Multiply the covariance by the risk aversion. Divide the cost
+    of a trade by the number of periods that must pay for it.
     With no mean and no cost, the result is the minimum-variance portfolio inside the bounds.
 
     Args:
