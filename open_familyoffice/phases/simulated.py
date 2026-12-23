@@ -6,7 +6,8 @@ those runs: it computes the tax, the verdict, the harness's own checks and the m
 module holds what the simulate phase gives (:class:`Simulated`) and keeps it in a local cache.
 
 A cache file holds one bundle, for one unit and one as-of time. With the bundle it keeps a
-SHA-256 for each package source file that the simulate phase used (:func:`used_sources`).
+SHA-256 for each package source file that the simulate phase used (:func:`used_sources`),
+except the one that holds the version (:data:`VERSIONED`).
 ``scripts/rejudge.py`` reads a bundle only when each of those files is the same now. A change
 to a judging module (:data:`JUDGING`) doesn't change those hashes, so the record is judged
 again in milliseconds and not simulated again.
@@ -44,6 +45,10 @@ SIMULATIONS = "simulations"  # the cache's folder, beside the backtests' store, 
 # is still hashed, so the key stays right if that happens (tests/test_simulated.py).
 JUDGING = frozenset({"verdict", "harness_checks", "tax", "out_of_sample", "selection",
                      "overfitting"})  # fmt: skip
+# The package's root file. It holds only a docstring and ``__version__``, which each release
+# changes and no simulation reads, so it is never compared (#3738). tests/test_simulated.py
+# fails when it holds anything else.
+VERSIONED = "__init__.py"
 TOOL_NAME = "open-familyoffice simulation"  # its name in sys.monitoring
 
 
@@ -265,7 +270,7 @@ def source_hashes(used: set[str]) -> dict[str, str]:
     """The SHA-256 of each package file that the simulate phase used or that those import.
 
     The import step catches a constant that a used file reads from a module whose functions
-    didn't run. It goes one level, and not into :data:`JUDGING`.
+    didn't run. It goes one level, and not into :data:`JUDGING`. :data:`VERSIONED` is left out.
 
     Args:
         used: The files that :func:`used_sources` collected.
@@ -276,11 +281,13 @@ def source_hashes(used: set[str]) -> dict[str, str]:
     ran = {p for f in used if (p := Path(f).resolve()).is_relative_to(PACKAGE) and p.is_file()}
     near = {i for p in ran for i in imported(p) if not _judging(i)}
     return {str(p.relative_to(PACKAGE)): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in sorted(ran | near)}  # fmt: skip
+            for p in sorted((ran | near) - {PACKAGE / VERSIONED})}  # fmt: skip
 
 
 def stale(sources: Mapping[str, str]) -> list[str]:
     """The hashed files that changed or went since the bundle was simulated.
+
+    A bundle from before #3738 also holds the hash of :data:`VERSIONED`, which is ignored.
 
     Args:
         sources: The bundle's hashes (:attr:`Cached.sources`).
@@ -301,7 +308,7 @@ def stale(sources: Mapping[str, str]) -> list[str]:
         path = PACKAGE / moved_path(name)  # a bundle from before #2151 names the old path
         return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 
-    return sorted(name for name, sha in sources.items() if now(name) != sha)
+    return sorted(n for n, sha in sources.items() if n != VERSIONED and now(n) != sha)
 
 
 def default_root() -> Path:

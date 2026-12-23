@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import gzip
 import hashlib
 import json
@@ -165,7 +166,6 @@ def test_source_hashes_follow_one_import_but_not_into_a_judging_module(tmp_path,
     root = _package(tmp_path, monkeypatch)
     found = simulated.source_hashes({str(root / "ran.py"), "/elsewhere/x.py", str(root / "gone")})
     assert list(found) == [
-        "__init__.py",
         "far2.py",
         "near.py",
         "ran.py",
@@ -176,6 +176,26 @@ def test_source_hashes_follow_one_import_but_not_into_a_judging_module(tmp_path,
     (root / "near.py").write_text("X = 'changed'\n")
     (root / "far2.py").unlink()
     assert simulated.stale(found) == ["far2.py", "near.py"]
+
+
+def test_only_the_root_init_s_change_keeps_a_bundle_fresh(tmp_path, monkeypatch):
+    root = _package(tmp_path, monkeypatch)
+    init = root / "__init__.py"
+    new = simulated.source_hashes({str(root / "ran.py"), str(init)})  # even when it ran
+    assert "__init__.py" not in new
+    old = {**new, "__init__.py": hashlib.sha256(init.read_bytes()).hexdigest()}  # before #3738
+    init.write_text('__version__ = "9.9.9"\n')
+    assert simulated.stale(new) == simulated.stale(old) == []
+    (root / "sub" / "__init__.py").write_text("Z = 1\n")
+    assert simulated.stale(new) == simulated.stale(old) == ["sub/__init__.py"]
+
+
+def test_the_root_init_holds_only_its_docstring_and_the_version():
+    # The cache's key leaves this file out, so code here could change a simulation unseen.
+    doc, version = ast.parse((simulated.PACKAGE / simulated.VERSIONED).read_text()).body
+    assert isinstance(doc, ast.Expr) and isinstance(doc.value, ast.Constant)
+    assert isinstance(version, ast.Assign) and isinstance(version.value, ast.Constant)
+    assert [ast.unparse(t) for t in version.targets] == ["__version__"]
 
 
 def test_a_bundle_from_before_2151_compares_a_moved_file_at_its_new_path(tmp_path, monkeypatch):
