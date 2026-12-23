@@ -1,5 +1,6 @@
 """When each Commitments of Traders report came out (#1398)."""
 
+import time as clock
 from datetime import UTC, date, datetime, time
 
 import pytest
@@ -169,9 +170,18 @@ def test_the_first_release_of_a_week_s_two_is_midweek(out, first):
     assert cal.midweek(_et(out).astimezone(UTC)) is first
 
 
+@pytest.fixture
+def tokyo(monkeypatch):
+    """The machine's own zone is Tokyo, so a day read in it is wrong on every machine."""
+    monkeypatch.setenv("TZ", "Asia/Tokyo")
+    clock.tzset()
+    yield
+    monkeypatch.undo()
+    clock.tzset()
+
+
+@pytest.mark.usefixtures("tokyo")
 def test_midweek_reads_the_day_in_new_york():
     # 19:30 ET on Tuesday is Wednesday in UTC, and 19:30 ET on Thursday is Friday in UTC.
     assert not cal.midweek(datetime(2026, 12, 23, 0, 30, tzinfo=UTC))
     assert cal.midweek(datetime(2026, 12, 18, 0, 30, tzinfo=UTC))
-    # 00:30 ET on Friday is still Thursday in Chicago, so a machine's own zone would be wrong.
-    assert not cal.midweek(datetime(2026, 12, 18, 5, 30, tzinfo=UTC))
