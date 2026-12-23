@@ -68,6 +68,10 @@ def time_limit(seconds: float) -> Iterator[None]:
     def stop(_signal: int, _frame: object) -> None:
         """Raise in the block, unless it holds the stop back.
 
+        Args:
+            _signal: The signal's number, unused.
+            _frame: Where the block is, unused.
+
         Raises:
             _Stop: The limit has passed.
         """

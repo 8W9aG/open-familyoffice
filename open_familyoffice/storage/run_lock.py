@@ -23,17 +23,45 @@ class Entries(Protocol):
     """The methods of ``modal.Dict`` that the lock uses."""
 
     def get(self, key: str) -> Any:
-        """The value of a key, or None."""
+        """The value of a key.
+
+        Args:
+            key: The key.
+
+        Returns:
+            The value, or None.
+        """
 
     def put(self, key: str, value: Any, *, skip_if_exists: bool) -> bool:
-        """Set a key. With ``skip_if_exists``, only a new one. Returns whether it did."""
+        """Set a key.
+
+        Args:
+            key: The key.
+            value: Its value.
+            skip_if_exists: Whether to leave a key that exists as it is.
+
+        Returns:
+            Whether it set the key.
+        """
 
     def pop(self, key: str, default: Any) -> Any:
-        """Remove a key."""
+        """Remove a key.
+
+        Args:
+            key: The key.
+            default: What to return when the key doesn't exist.
+
+        Returns:
+            The value that it had.
+        """
 
 
 def _utc() -> datetime:
-    """The clock's time, in UTC."""
+    """The clock's time.
+
+    Returns:
+        Now, in UTC.
+    """
     return datetime.now(UTC)
 
 
