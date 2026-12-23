@@ -2,6 +2,12 @@
 
 Draw `draw-1223004201`: an explore draw for a daily strategy in the FX market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The yen's and the franc's moves on US CPI and payroll days carry on for a week.
+- **Rule:** Hold each currency for five days in the direction of its release-day move, else bills.
+- **Result:** Return -3.9% a year against bills' +2.3% from 1996 to 2026, with a Sharpe of -0.89 and a drawdown of 76%; rejected.
+
 ## The claim
 
 On the day of a US CPI or Employment Situation release, the yen and the franc move against the dollar with the news. That move carries on over the next week. So a rule that holds each currency for five days in the direction of its own release-day move earns more than bills, after spreads and carry.
@@ -41,3 +47,46 @@ No ticker report covers `JPYUSD` or `CHFUSD`, so there is no section 4 to read. 
 Expected: a small positive Sharpe ratio over bills, about +0.1 to +0.3, with a position on about half of the days.
 
 Refuted if the net Sharpe ratio over bills isn't above zero over the whole sample, or if the mean excess over bills after 2008-10-29 isn't above zero. Also refuted if random exposure of the same size does as well (the harness's exposure test).
+
+## The test
+
+`uv run python scripts/backtest.py haven-fx-cpi-payroll-drift`, on daily bars from 1996-11-12 to 2026-12-22 (7,827 bars). CHFUSD joins when its Yahoo series starts, in 2003.
+
+**The spec was run twice, because the first one didn't say the thesis.** The first spec marked the release bar with `after(release, 24 hours)`. At an earlier bar, that operator counts from the start of the bar's day, not from its close. So it paired a release with the return of the day after. It also missed every Friday payroll release, because the next decision comes after the weekend. Its time in the market gave the fault away: 17%, not the half that this thesis expected. That run was rejected too, with a Sharpe ratio of -0.64. The new `during` operator (#3864) marks the bar whose return holds the event. The rule and its parameters are as the thesis gives them, and only the operator changed. The record counts one trial. With the faulty run it is two, and the verdict is the same.
+
+## The result
+
+**Verdict: `rejected`.** The deflated Sharpe ratio is 0.000, against the level of 0.95. StepM doesn't reject a zero alpha. The drawdown is over the cap of 50%.
+
+| | The rule, net | Bills |
+| --- | --- | --- |
+| Total return | -69.5% | +99.4% |
+| Return a year | -3.9% | +2.3% |
+| Volatility | 6.9% | 0.2% |
+| Sharpe ratio over bills | -0.89 | |
+| Largest drawdown | 76.3% | 0.0% |
+
+- **Time in the market: 43.9%,** 3,439 days, near the half that the thesis expected.
+- **The exposure test.** On its held days the rule lost 0.039% a day against bills. Random exposure of the same size did better on every draw (null p 1.000).
+- **Costs** came to 68% of capital over the 30 years, about 2.3% a year.
+- **After the source** (2008-10-29), the Sharpe ratio is -0.23 and the mean excess over bills is -0.011% a day. Before it, they are -0.94 and -0.042%.
+
+**There is no drift before costs either.** A separate calculation from the stored closes, without the interpreter, gives the spot return on the held days, before costs and carry. It holds each pair on 43% of its days, as the record does.
+
+| Spot return a held day | All | To 2008-10-29 | After it |
+| --- | --- | --- | --- |
+| JPYUSD | -0.024% (t = -1.8) | -0.040% (t = -1.8) | -0.013% (t = -0.8) |
+| CHFUSD | -0.001% (t = -0.1) | -0.041% (t = -1.5) | +0.011% (t = +0.6) |
+
+**Did the thesis hold?** No. The net Sharpe ratio is below zero over the whole sample, the mean excess after 2008-10-29 is below zero, and random exposure does better. All three conditions that refute it are met. The release-day move doesn't carry on. The yen's sign leans the other way, to a partial reversal, but no t-statistic reaches 2. A fade chosen from this table would be a rule found after the test. It would also have to beat costs of the same size. The result fits the case against the thesis: a liquid market prices scheduled news on the day. It also agrees with `haven-fx-weekly-continuation`, which found no continuation after ordinary weeks.
+
+## What it had to do without
+
+- **The surprise.** The rule reads the news from the pair's own move that day, which also holds other news. The release less its forecast would separate them. `release-forecasts` has it only from Kalshi's short history.
+- **Intraday bars.** The rule can't act before the close of the day after the release. A drift of some hours after 08:30 ET would be missed.
+- **Quoted spreads before 2024.** The registry's quotes for both pairs start in 2024.
+- **Some short rates.** The yen earned no carry on 651 of its 3,399 held days, because a rate wasn't known yet.
+
+## Literature
+
+No new issue was opened. #1139 holds the review of Brooks, Katz and Lustig (2018), and #1375 that of Andersen, Bollerslev, Diebold and Vega (2003).
