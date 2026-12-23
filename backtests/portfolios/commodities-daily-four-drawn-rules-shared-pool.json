@@ -2,6 +2,7 @@
   "portfolio": "commodities-daily-four-drawn-rules-shared-pool",
   "fingerprint": "795e89c761cfd31828a548a59b5d55294511746790e004a1f887db15f933a435",
   "context": "e916035120bc7f1bfe0de0f645a8c05b63a538b695b16090d2ed0811766eec25",
+  "protocol": 15,
   "run": "2026-12-21T06:59:41.683168+00:00",
   "start": "2000-10-03T04:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -26,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.2316, one-sided p 0.0002 over 315 month(s), at most the level 10% with a gap above 0 (#3583); per period the gap is 0.040135 (#2948), and its mean excess over the benchmark is 0.000170"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.2159, one-sided p 0.0002 over 315 month(s), at most the level 10% with a gap above 0 (#3583); per period the gap is 0.036844 (#2948), and its mean excess over the benchmark is 0.000157"
     },
     {
       "name": "maximum drawdown",
@@ -62,6 +63,11 @@
       "name": "risk-free rate",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#461): idle cash earns FRED's three-month bill rate (DTB3), from its first known rate: the first 1 period(s) earn nothing"
+    },
+    {
+      "name": "tax",
+      "passed": true,
+      "reason": "after tax under uk, with open positions not sold at the end"
     }
   ],
   "strategy, net": {
@@ -91,7 +97,7 @@
     "pool scaled down": 0.0
   },
   "weights": {
-    "commodity-futures-restrictive-policy": 0.655298,
+    "commodity-futures-restrictive-policy": 0.6553194,
     "football-odds-dispersion-named-books": 0.8838743,
     "hyg-equity-stale-exit": 0.2049756,
     "metals-etf-weekly-shock-uptrend": 0.2207175

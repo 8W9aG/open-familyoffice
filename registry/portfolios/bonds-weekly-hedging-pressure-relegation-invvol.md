@@ -93,3 +93,5 @@ The Sharpe ratios are the record's values a period (+0.0132 for the book, +0.007
 ## Literature
 
 Each source that the thesis cites already has a page in `docs/literature/` or an open issue: de Roon, Nijman and Veld (2000) #1630, Elaad, Kantor and Krumer (2018) #1499, and DeMiguel, Garlappi and Uppal (2009) in `docs/literature/`. No new literature issue was opened.
+
+**Note, 2026-12-23 (#3970): the check "excess after costs and tax" is now after tax.** Before, the harness took no tax off a pool of mixed kinds of strategy, although the check's name said so. The monthly gap over bills falls from 0.0772 to 0.0067, and its one-sided p-value rises from 0.087 to 0.458. So the check "excess after costs and tax" now fails. The verdict is still "rejected". The returns in the record and in the text above stay before tax.
