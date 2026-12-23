@@ -1,0 +1,37 @@
+name: Micro gold (MGC) night-minus-day book, held only in months after its own gain
+description: "Revision of precious-metals-overnight-mgc-neutral (draw-1223041835, trial 8 of family precious-metals-overnight). Trial 7 held COMEX micro gold futures (MGC) long at 9/14 of capital from the 17:00 to the 08:00 ET close and short at full size over the US day, so its mean exposure to gold was zero. It paid two switches each day, also in the months when the night did not beat the day. This trial holds the same book only in a calendar month that starts after the book gained, before costs, over its last 483 hourly bars (21 trading days). Lou, Polk and Skouras (2019) find that stocks' overnight and intraday returns persist from month to month. In other months, all of the capital earns three-month bills (DTB3), which are also the benchmark. Its hourly bars come from Yahoo, which keeps about 730 days of them. It is prelive: it trades nothing until promoted."
+family: precious-metals-overnight
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [MGC]
+parameters:
+  open_hour: 16
+  exit_hour: 7
+  half: 0.5
+  one: 1
+  night_cut: 2.8
+  night_share: 0.391304347826087
+  fill_lag: 2
+  formation: 483
+  month: 1
+  zero: 0
+rule:
+  score: difference(or(ge(clock(America/New_York), $open_hour), lt(clock(America/New_York), $exit_hour)), $half)
+  when: period_first(sum(ratio(return(price, one), lag(difference(ratio(or(ge(clock(America/New_York), $open_hour), lt(clock(America/New_York), $exit_hour)), $night_share), $one), fill_lag)), formation), month) > $zero
+  sizing:
+    weights: equal
+    side: sign
+  scale: difference($one, ratio(or(ge(clock(America/New_York), $open_hour), lt(clock(America/New_York), $exit_hour)), $night_cut))
+source:
+  cite: Lou, Polk and Skouras (2019)
+  sample_end: 2013
+  published: 2019
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month (CME Standard)"
+    adds: "Top-of-book COMEX micro gold quotes and hourly bars of each contract from 2019 (and of GC from 2010), in place of Yahoo's 730 days of continuous bars and a spread bound read from the tick."
+    expected: "Tests the gap between night and US-day bars out of sample and outside gold's 2024-2026 bull market, and measures the spread at the 08:00 and 17:00 switches."
+    impact: high
