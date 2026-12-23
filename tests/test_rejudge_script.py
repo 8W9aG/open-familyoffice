@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import shutil
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -16,7 +18,7 @@ from backtest import record  # noqa: E402
 from portfolio_record import portfolio_record  # noqa: E402
 from test_simulated import AT, FREE, _fixture, _timed  # noqa: E402
 
-from open_familyoffice import backtests, portfolios  # noqa: E402
+from open_familyoffice import __version__, backtests, portfolios  # noqa: E402
 from open_familyoffice.harness import Settings, evaluated  # noqa: E402
 from open_familyoffice.phases import simulated  # noqa: E402
 
@@ -48,6 +50,28 @@ def test_an_unchanged_record_is_judged_the_same(recorded):
         assert found == rejudge.Outcome(unit, rejudge.SAME) and found.line() == f"{unit}: same"
     assert rejudge.recorded("strategies", base) == ["s"]
     assert rejudge.recorded("portfolios", base) == ["p"]
+
+
+@pytest.mark.parametrize("before", [False, True], ids=["new bundle", "bundle before #3738"])
+def test_a_version_bump_alone_leaves_a_record_judged_from_its_simulation(
+    recorded, tmp_path, monkeypatch, before
+):
+    reg, base, root = recorded
+    released = tmp_path / "open_familyoffice"
+    shutil.copytree(simulated.PACKAGE, released, ignore=shutil.ignore_patterns("__pycache__"))
+    init = released / "__init__.py"
+    if before:  # such a bundle also holds the hash of the file with the version
+        cached = simulated.load("strategies", "s", AT, root)
+        sources = {**cached.sources, "__init__.py": hashlib.sha256(init.read_bytes()).hexdigest()}
+        simulated.save(replace(cached, sources=sources), root)
+        simulated.bind("strategies", "s", AT, (base / "s.json").read_text(), root)
+    init.write_text(init.read_text().replace(f'"{__version__}"', '"999.0.0"'))
+    assert '__version__ = "999.0.0"' in init.read_text()
+    monkeypatch.setattr(simulated, "PACKAGE", released)
+    assert rejudge.rejudge(reg, "strategies", "s", base, root).status == rejudge.SAME
+    (released / "harness.py").write_text("changed = True\n")  # the copy is what is compared
+    found = rejudge.rejudge(reg, "strategies", "s", base, root)
+    assert found.reason == "simulation code changed: harness.py"
 
 
 def _edit(path: Path, root: Path, *, bind: bool = True, **kw) -> dict:
