@@ -1,8 +1,9 @@
 [run]
-# Branch coverage of the project's packages (#3166). `make coverage` and CI's "Lint and
-# tests" job measure it; `make test` doesn't, because coverage makes the suite about twice
-# as slow. They name the packages with --cov, from PACKAGES (labinacan.mk), so this file
-# holds no value of a project (#6630).
+# Branch coverage of the project's packages (#3166). `make coverage` and CI measure it;
+# `make test` doesn't, because coverage makes the suite about twice as slow. In CI, each
+# shard of the tests measures its part, and the "Lint and tests" job combines them. They name
+# the packages with --cov, from PACKAGES (labinacan.mk), so this file holds no value of a
+# project (#6630).
 branch = true
 
 [report]
