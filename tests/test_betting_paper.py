@@ -11,6 +11,7 @@ from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import football
 from open_familyoffice.paper_trading import betting as betting_paper
 from open_familyoffice.paper_trading import closing, fixtures, odds_schedule
+from open_familyoffice.sports import matches
 from open_familyoffice.store import Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
@@ -376,7 +377,13 @@ def test_act_reports_the_quoted_matches_that_the_strategy_gave_no_forecast_for(t
     (datetime(2099, 12, 1, tzinfo=UTC), "9900"),
 ])  # fmt: skip
 def test_season_starts_on_the_first_of_july(kickoff, code):
-    assert fixtures.season(kickoff) == code
+    assert matches.season(kickoff, "E0") == code
+
+
+@pytest.mark.parametrize("month", [3, 9])
+@pytest.mark.parametrize("division", ["AFL", "ATP"])
+def test_an_afl_or_atp_season_is_the_year_as_in_its_match_rows(month, division):
+    assert matches.season(datetime(2027, month, 1, tzinfo=UTC), division) == "2027"
 
 
 def _bet(event, placed, odds=2.0, share=0.1, outcome="H"):

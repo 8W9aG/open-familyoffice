@@ -31,11 +31,11 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 from open_familyoffice.data import atp
-from open_familyoffice.data.markets import football
+from open_familyoffice.data.markets import afl, football
 
 OUTCOMES = ("H", "D", "A")  # home win (0), draw (1), away win (2)
 DRAW = 1  # the index of the draw
@@ -170,6 +170,23 @@ class Match:
         """
         pre = {k: v for k, v in self.odds.items() if f".{football.PRE}." in k}
         return Match(self.division, self.season, self.played, self.home, self.away, None, None, pre)
+
+
+def season(kickoff: datetime, division: str) -> str:
+    """The season of a kick-off, as the division's match table writes it.
+
+    Args:
+        kickoff: The kick-off.
+        division: The division's code.
+
+    Returns:
+        football-data's code, such as "2627" for 2026/27. A football season starts on 1 July. An
+        AFL or ATP season is one year, such as "2027", as its match rows have it (#3509).
+    """
+    if division in (afl.DIVISION, atp.DIVISION):
+        return str(kickoff.year)
+    start = kickoff.year if kickoff.month >= 7 else kickoff.year - 1
+    return f"{start % 100:02d}{(start + 1) % 100:02d}"
 
 
 def settle(outcome: int, result: int | None, price: float, two_way: bool) -> float:

@@ -196,7 +196,7 @@ def matches(data: bytes, season: int) -> list[dict[str, Any]]:
             "winner": row[WINNER], "loser": row[LOSER], "prices": prices,
             "ranks": (_whole(row.get("WRank")), _whole(row.get("LRank"))),
             "points": (_whole(row.get("WPts")), _whole(row.get("LPts"))),
-            "best_of": _whole(row.get("Best of")), "ended": ENDS.get(row.get("Comment", "")),
+            "best_of": _whole(row.get("Best of")), "ended": ENDS.get(str(row.get("Comment"))),
             **{field: row.get(column) for field, column in TEXTS.items()},
         })  # fmt: skip
     return out

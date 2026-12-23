@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import random
+import time
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -230,6 +231,7 @@ def test_an_afl_quote_joins_the_afl_tables_rows_by_team_and_keeps_two_prices():
     assert m.quote("Avg", football.PRE) == pytest.approx((1.5, 2.6))
     assert not any(k.endswith(".D") for k in m.odds)
     assert m.odds["sportsbet.pre.H"] == 1.55
+    assert m.season == "2026"  # AFL Tables' season, not football-data's "2526" (#3509)
     # A club that afl.ODDS_API_TEAMS doesn't name keeps The Odds API's name.
     assert fixtures.fixture(_afl_quote(home="Tasmania Devils"), "AFL").home == ("Tasmania Devils")
     # A football quote keeps its own names.
@@ -246,7 +248,6 @@ def test_an_atp_quote_takes_the_sides_and_the_season_of_the_atp_rows():
     assert (m.home, m.away, m.season) == ("Carlos Alcaraz", "Novak Djokovic", "2026")
     assert m.quote("PS", football.PRE) == (1.5, 2.6)
     assert m.quote("Avg", football.PRE) == pytest.approx((1.5, 2.6))
-    assert fixtures.fixture(_afl_quote(), "AFL").season == "2526"
 
 
 def test_an_afl_bet_closes_on_a_two_way_quote(tmp_path):
@@ -316,3 +317,16 @@ def test_the_returns_do_not_depend_on_the_bankroll_s_size():
     large = betting.replay(matches, _back(0), {"bookmaker": "PS"}, capital=1000.0)
     assert small.returns == pytest.approx(large.returns)
     assert all(r != 0.0 for r in small.returns)
+
+
+@pytest.mark.parametrize("zone", ["America/New_York", "Australia/Sydney"])
+def test_a_fixture_s_date_is_the_utc_date_on_a_machine_in_any_zone(zone, monkeypatch):
+    monkeypatch.setenv("TZ", zone)
+    time.tzset()
+    try:
+        for clock in ("02:30", "20:00"):
+            quote = {**_afl_quote(), "kickoff": f"2026-03-12T{clock}:00+00:00"}
+            assert betting_paper.fixture(quote, "AFL").played == date(2026, 3, 12)
+    finally:
+        monkeypatch.undo()
+        time.tzset()
