@@ -1,0 +1,21 @@
+name: Micron standalone options put-call IV spread
+description: "Weekly single-name options-surface timing rule on Micron Technology (MU), grounded in Cremers and Weinbaum (2010) and docs/tickers/MU.md. Across MU's full 2021-to-2026 alpha-vantage-options history (covering both the 2022-2023 memory bust and 2024-2026 HBM boom), each week it holds MU long when matched-strike call-minus-put implied volatility spread (iv_spread) is positive and call share of option volume (cp_vol_ratio) exceeds 0.50, holding three-month Treasury bills otherwise. The benchmark is MU bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [MU]
+datasets:
+  - dataset: alpha-vantage-options
+    symbol: MU
+parameters:
+  zero: 0.0
+  min_cp: 0.50
+rule:
+  score: series(alpha-vantage-options.MU, iv_spread)
+  when: series(alpha-vantage-options.MU, iv_spread) > $zero and series(alpha-vantage-options.MU, cp_vol_ratio) > $min_cp
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Cremers and Weinbaum (2010)
+  sample_end: 2005
+  published: 2010

@@ -1,0 +1,32 @@
+name: Micron directional post-earnings drift
+description: "Daily event-driven post-earnings drift rule on Micron Technology (MU), grounded in Bernard and Thomas (1989) and docs/tickers/MU.md. Memory equities frequently sell off on record profits at cycle peaks (such as MU's -6.22% drop after Q1 FY2027 results on 2026-12-18). Each day it holds MU long during the 1,080 hours (45 calendar days) following a Form 8-K Item 2.02 earnings release (sec-edgar/723125) only when MU's trailing 3-day return is positive, and holds three-month Treasury bills otherwise. The benchmark is MU bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [MU]
+datasets:
+  - {dataset: sec-edgar, symbol: "723125"}
+parameters:
+  hours: 1080
+  lookback: 3
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when:
+    and:
+      of:
+        - after: {dataset: sec-edgar, symbol: "723125", hours: hours}
+        - gt: {a: {return: {of: {price: {}}, window: lookback}}, b: {value: {name: zero}}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Bernard and Thomas (1989)
+  sample_end: 1986
+  published: 1989
+wanted:
+  - dataset: alpha-vantage-earnings consensus EPS for MU
+    provider: Alpha Vantage
+    access: key
+    adds: "Historical quarterly consensus EPS estimates and standardized unexpected earnings (SUE) for MU."
+    expected: "Replaces price-reaction proxy with true analyst earnings surprise."
+    impact: medium

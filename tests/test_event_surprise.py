@@ -113,7 +113,7 @@ def test_the_signed_group_turns_bad_news_over(monkeypatch):
               for s, t, z in (("S0", closes[0], 2.0), ("S1", closes[1], -2.0))]  # fmt: skip
     first = panel.days[250].isoformat()
     rows = study.company_rows(
-        events, panel, {"S0": 4.0, "S1": 4.0, "SPY": 1.0}, first, split.SPREAD
+        events, panel, {"S0": 4.0, "S1": 4.0, "SPY": 1.0}, first, (split.SPREAD,)
     )
     signed, plain = rows[:2]
     assert (signed["type"], plain["type"]) == (split.SPREAD, split.BETTER)
