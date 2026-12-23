@@ -1,8 +1,8 @@
 """Back the draw when the two teams drew more often than the odds of their matches said.
 
 This revises :mod:`football_draw_prone_teams_market_blend`. That rule compared a team's raw draw
-rate to the price of the next match, and gave the draw rate a fixed weight of one half. This
-rule compares each past draw to the market's draw probability of that same match, and estimates
+rate to the price of the next match. It gave the draw rate a fixed weight of one half. This
+rule compares each past draw to the market's draw probability of that same match. It estimates
 the weight from the earlier matches.
 
 The market's draw probability is ``q``. It comes from the mean implied probabilities across the
@@ -11,9 +11,10 @@ individual bookmakers, with the margin removed by Shin's method. A team's record
 together, and ``E`` is the sum of ``q`` over the same matches. The excess of a fixture is
 ``x = q * (D / E - 1)``. The weight ``w`` is the least-squares slope through the origin of
 ``drawn - q`` on ``x``, over every earlier match with two full records. The estimate is
-``p = q + w * x``. When ``w * x`` is above 0 and ``p`` times the best draw price is at least
-``1 + min_edge``, the rule bets one unit on the draw at that price. It places no bet before the
-regression has ``min_fit`` matches. The forecast for the scoring checks is the market's.
+``p = q + w * x``. The rule bets one unit on the draw at the best draw price. It bets only when
+``w * x`` is above 0 and ``p`` times that price is at least ``1 + min_edge``. It places no bet
+before the regression has ``min_fit`` matches. The forecast for the scoring checks is the
+market's.
 """
 
 from __future__ import annotations

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import deque
 from datetime import date, timedelta
 
 import pytest
@@ -14,6 +15,7 @@ BOOKS = {"B365": (2.0, 3.4, 3.6), "WH": (2.1, 3.3, 3.8)}
 LONG_DRAW = {"B365": (1.2, 6.5, 13.0)}
 PARAMS = {"window": 2, "min_fit": 1, "min_edge": 0.0}
 DAY = date(2024, 1, 6)
+DRAW = betting.OUTCOMES.index("D")
 
 
 def _match(
@@ -149,7 +151,7 @@ def _bets(home: str, away: str, weight: float | None, min_edge: float = 0.0) -> 
 
 def test_it_backs_the_draw_at_the_best_price_when_the_estimate_has_value() -> None:
     (bet,) = _bets("A", "B", 0.5)
-    assert (bet.outcome, bet.stake, bet.bookmaker, bet.odds) == (betting.OUTCOMES.index("D"), 1.0, "B365", 3.4)
+    assert (bet.outcome, bet.stake, bet.bookmaker, bet.odds) == (DRAW, 1.0, "B365", 3.4)
 
 
 @pytest.mark.parametrize(
@@ -170,12 +172,22 @@ def test_a_weight_of_zero_never_bets_an_outlier_price() -> None:
     assert _bets("A", "B", 0.0, min_edge=-0.5) == []
 
 
+def test_teams_that_drew_as_often_as_their_odds_said_get_no_bet() -> None:
+    records = fde.Records(1)
+    for team in ("A", "B"):
+        records.recent[("P1", team)] = deque([(team == "A", 0.5)])
+    assert records.excess(_match("A", "B", None), 0.3) == 0.0
+    found = fde.forecast(_match("A", "B", None), records, 0.5, -0.5)
+    assert found is not None
+    assert found.bets == ()
+
+
 def test_the_edge_is_a_least_value_and_reaches_the_bet_at_its_bound() -> None:
     q = _q()
     x = _records().excess(_match("A", "B", None), q)
     assert x is not None
     edge = (q + 0.5 * x) * 3.4 - 1.0
-    assert len(_bets("A", "B", 0.5, edge - 1e-9)) == 1
+    assert len(_bets("A", "B", 0.5, edge)) == 1
     assert _bets("A", "B", 0.5, edge + 1e-9) == []
 
 
@@ -187,7 +199,7 @@ def test_step_fits_and_bets_and_keeps_its_records() -> None:
     assert again is records
     assert (records.seen, records.fitted) == (len(history), 1)
     assert [fc.match_key[1] for fc in forecasts] == ["A"]
-    assert [b.outcome for b in forecasts[0].bets] == [betting.OUTCOMES.index("D")]
+    assert [b.outcome for b in forecasts[0].bets] == [DRAW]
 
 
 def test_step_waits_for_the_least_number_of_matches() -> None:
