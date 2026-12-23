@@ -30,7 +30,13 @@ NEIGHBOURS = 50  # k, the analogs in a forecast
 HORIZONS = (1, 5, 21)  # the forecasts' horizons, in days
 SEED = 3782
 FLOOR = 5e-4  # the smallest volatility a day whose log a feature takes
-MODELS = ("analog", "random", "past", "scaled")  # the forecasts that :func:`analogs` scores
+MODELS = (
+    "analog",
+    "random",
+    "past",
+    "scaled",
+    "analog scaled",
+)  # the forecasts that :func:`analogs` scores
 
 
 def distances(x: np.ndarray, m: int = WINDOW) -> Iterator[tuple[int, np.ndarray]]:
@@ -247,6 +253,9 @@ def analogs(closes: np.ndarray, h: int, k: int = NEIGHBOURS, m: int = WINDOW,
     - **past**: all of them.
     - **scaled**: all of them, each divided by its own volatility and multiplied by today's.
 
+    **analog scaled** is the analog forecast with its returns rescaled in the same way. Set
+    against **scaled**, it differs only in which windows it takes.
+
     Args:
         closes: The closes, one per day.
         h: The horizon, in days.
@@ -287,6 +296,8 @@ def analogs(closes: np.ndarray, h: int, k: int = NEIGHBOURS, m: int = WINDOW,
         for name, rows in (("analog", near), ("random", drawn)):
             out["crps"][name].append(crps(ahead[rows], y))
             out["brier"][name].append(brier(int((ahead[rows] > 0).sum()), k, up))
+        out["crps"]["analog scaled"].append(crps(ahead[near] / vol[near] * vol[t], y))
+        out["brier"]["analog scaled"].append(out["brier"]["analog"][-1])
         out["crps"]["past"].append(past.crps(y))
         out["crps"]["scaled"].append(vol[t] * scaled.crps(y / vol[t]))
         for name in ("past", "scaled"):  # a rescaled return keeps its sign

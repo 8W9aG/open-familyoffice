@@ -82,12 +82,25 @@ def test_summary_counts_the_strategies():
 
 def test_panel_rows_weigh_each_ticker_by_its_own_past_score():
     days = [t[:10] for t in _times(40)]
-    one = {"analog": [0.5] * 40, "random": [1.0] * 40, "past": [1.0] * 40, "scaled": [0.8] * 40}
+    one = {
+        "analog": [0.5] * 40,
+        "random": [1.0] * 40,
+        "past": [1.0] * 40,
+        "scaled": [0.8] * 40,
+        "analog scaled": [0.4] * 40,
+    }
     big = {k: [100 * v for v in x] for k, x in one.items()} | {"analog": [100.0] * 40}
     scores = {"SPY 1": {"dates": days, "crps": one, "brier": one},
               "GLD 1": {"dates": days, "crps": big, "brier": big}}  # fmt: skip
     rows = ms.panel_rows(scores)
-    got = {(r["analog"], r["score"], r["against"]): r["skill"] for r in rows}
+    got = {
+        (r["analog"], r["score"], r["against"]): r["skill"]
+        for r in rows
+        if r["forecast"] == "analog"
+    }
+    matched = [r for r in rows if r["forecast"] == "analog scaled"]
+    assert {(r["score"], r["against"]) for r in matched} == {("crps", "scaled")}
+    assert matched[0]["skill"] == pytest.approx(0.5)
     assert got["SPY", "crps", "past"] == pytest.approx(0.5)
     assert got["GLD", "crps", "scaled"] == pytest.approx(-0.25)
     assert got["panel", "crps", "past"] == pytest.approx(0.25)

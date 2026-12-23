@@ -116,3 +116,14 @@ def test_block_means_and_skill():
     np.testing.assert_allclose(mp.block_means(same, 3, 63), 1.0)
     out = mp.skill(np.full(100, 0.5), np.ones(100), 50, 10)
     assert out == pytest.approx({"skill": 0.5, "low": 0.5, "high": 0.5})
+
+
+def test_a_rescaled_analog_differs_from_the_analog_only_by_volatility():
+    rng = np.random.default_rng(4)
+    calm = mp.analogs(np.exp(np.cumsum(rng.normal(0, 0.01, 700))), 1, first=504)
+    assert calm["brier"]["analog scaled"] == calm["brier"]["analog"]
+    assert calm["crps"]["analog scaled"] != calm["crps"]["analog"]
+    # Quiet days follow a loud past, so rescaling narrows a forecast that is too wide.
+    loud = rng.normal(0, 1, 900) * np.where(np.arange(900) < 700, 0.03, 0.002)
+    late = mp.analogs(np.exp(np.cumsum(loud)), 1, first=721)["crps"]
+    assert np.mean(late["analog scaled"][:40]) < np.mean(late["random"][:40])

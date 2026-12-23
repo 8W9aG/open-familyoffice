@@ -51,7 +51,10 @@ CONTROL = {"M": "V", "O": "S"}
 ALPHA = 0.05 / 4  # one-sided: two novelty gates and two measures, set before the run
 PANEL = ("SPY", "QQQ", "IWM", "EFA", "EEM", "TLT", "IEF", "HYG", "GLD", "SLV", "USO",
          "BTC-USD", "ETH-USD")  # fmt: skip
-BASES = ("random", "past", "scaled")
+# Each forecast and the baseline it is set against. The last pair was added after the first
+# results: both of its forecasts are rescaled, so it tests the choice of windows alone.
+PAIRS = (("analog", "random"), ("analog", "past"), ("analog", "scaled"),
+         ("analog scaled", "scaled"))  # fmt: skip
 PLANTED = 40  # the made-up series for each case
 
 
@@ -245,7 +248,7 @@ def panel_rows(scores: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]:
 
 
 def _skills(name: str, h: int, score: str, x: np.ndarray) -> list[dict[str, Any]]:
-    """The analog forecast's skill against each baseline.
+    """The skill of each analog forecast against its baselines.
 
     Args:
         name: The ticker, or ``panel``.
@@ -254,12 +257,12 @@ def _skills(name: str, h: int, score: str, x: np.ndarray) -> list[dict[str, Any]
         x: One row per date, one column per model of ``mp.MODELS``.
 
     Returns:
-        One row per baseline. The Brier score has no ``scaled`` row, since a scale changes
+        One row per pair of :data:`PAIRS`. The Brier score has no ``scaled`` row: a scale changes
         no sign.
     """
-    return [{"analog": name, "horizon": h, "score": score, "against": b, "dates": len(x),
-             **mp.skill(x[:, 0], x[:, mp.MODELS.index(b)])}
-            for b in BASES if not (b == "scaled" and score == "brier")]  # fmt: skip
+    return [{"analog": name, "horizon": h, "score": score, "forecast": f, "against": b,
+             "dates": len(x), **mp.skill(x[:, mp.MODELS.index(f)], x[:, mp.MODELS.index(b)])}
+            for f, b in PAIRS if not (b == "scaled" and score == "brier")]  # fmt: skip
 
 
 def planted_novelty(seed: int, jump: float) -> dict[str, float]:

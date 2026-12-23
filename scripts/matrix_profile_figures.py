@@ -147,7 +147,11 @@ def analogs(lines: Lines) -> str:  # long-function: one figure, its text first
     Returns:
         The SVG.
     """
-    rows = [x for x in lines if x.get("score") == "crps" and x["horizon"] == 1]
+    rows = [
+        x
+        for x in lines
+        if x.get("score") == "crps" and x["horizon"] == 1 and x["forecast"] == "analog"
+    ]
     names = list(dict.fromkeys(r["analog"] for r in rows))
     found = {(r["analog"], r["against"]): r for r in rows}
     past, scaled = found["panel", "past"], found["panel", "scaled"]
