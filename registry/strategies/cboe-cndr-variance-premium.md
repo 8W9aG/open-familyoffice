@@ -1,5 +1,11 @@
 # S&P 500 iron condor while the VIX is above realised volatility
 
+## In brief
+
+- **Claim:** Holding the copied Cboe S&P 500 Iron Condor Index (`CBOE-CNDR`) at quarterly rebalances only when the VIX exceeds 21-day realised SPY volatility beats unconditional `CBOE-CNDR`.
+- **Rule:** Hold `CBOE-CNDR` when FRED `VIXCLS` exceeds annualised 21-day SPY realised volatility at quarter start, and three-month Treasury bills otherwise.
+- **Result:** Sharpe +0.23 against `CBOE-CNDR`'s +0.19 from 1993 to 2026, with a 18.5% drawdown against 24.5%, failing excess return (p = 0.73) and DSR (0.907); rejected.
+
 ## Claim
 
 Holding the copied Cboe S&P 500 Iron Condor Index (`CBOE-CNDR`) at quarterly rebalances only when implied volatility exceeds realised volatility beats holding `CBOE-CNDR` unconditionally. It should raise the Sharpe ratio, cut drawdowns in volatility spikes, and keep positive excess return after option roll costs, spreads, and taxes.
@@ -40,3 +46,46 @@ The thesis fails if any of these happen:
 - Mean excess return over `CBOE-CNDR` or over Treasury bills is zero or negative after costs and tax.
 - The Sharpe ratio does not beat `CBOE-CNDR`, or the strategy fails the exposure-null or multiple-testing checks.
 - Any edge disappears after Bollerslev, Tauchen and Zhou's `2007-12-31` sample end, or after Cboe began live `CNDR` calculation in 2015.
+
+## Test and result
+
+The harness backtested `cboe-cndr-variance-premium` from `1993-04-02` to `2026-12-23` (`8,486` trading days, `405` months) after Cboe monthly roll costs (`4.9` bps), entry and exit spreads (`9.8` bps), and UK tax (`backtests/cboe-cndr-variance-premium.json`). The verdict is **rejected**.
+
+| Measure (net of costs and tax) | Strategy | `CBOE-CNDR` buy-and-hold |
+| --- | --- | --- |
+| Annualised return | +3.8% | +3.6% |
+| Total return | +255.1% | +230.3% |
+| Annualised volatility | 6.8% | 7.5% |
+| Sharpe ratio | +0.23 | +0.19 |
+| Sortino ratio | +0.30 | +0.24 |
+| Maximum drawdown | -18.5% | -24.5% |
+| Time in market | 85.2% | 100.0% |
+
+The thesis failed on three gating checks.
+
+- **Excess after costs and tax (failed):** The strategy's monthly Sharpe ratio over bills lagged `CBOE-CNDR` by `-0.0174` (one-sided `p = 0.7321` over `405` months). Its daily mean excess return over `CBOE-CNDR` was `-0.0018%`. Lower volatility reduced variance drag enough to edge out buy-and-hold in compounded return (`+3.8%` against `+3.6%` a year) and cut maximum drawdown from `24.5%` to `18.5%`. Still, the filter added no statistically reliable excess return.
+- **Deflated Sharpe ratio and StepM (failed):** The deflated Sharpe ratio was `0.907` over `1` trial against the `0.95` threshold. StepM did not reject zero alpha at `10%` family-wise error.
+- **Exposure-null check (failed):** Over `7,231` in-market days, the strategy landed at the `84.4`th percentile of random matched-exposure portfolios (`p = 0.157` against `0.05`). Its in-market probabilistic Sharpe ratio was `0.910` against `0.95`.
+
+**After the source (`2007-12-31`).** The `after the source` check passed. After Bollerslev, Tauchen and Zhou's `2007-12-31` sample end (`4,772` trading days), the strategy earned a Sharpe ratio of `+0.09` against `CBOE-CNDR`'s `+0.05` (mean excess `+0.001%` a day). Before `2007-12-31` (`3,714` days), the strategy earned `+1.36` against `+1.25`. The dominant feature of the data is the collapse of `CBOE-CNDR` itself after 2007.
+
+**Pre-2015 backtest against live `CNDR`.** Cboe began live calculation of `CNDR` in 2015. From `1993` through `2014` (`5,477` days of Cboe back-tested history), the strategy compounded at `+4.81%` a year against `+5.15%` for `CBOE-CNDR` (raw annualised Sharpe `+0.70` for both). From `2015` through `2026` (`3,009` live days), the strategy compounded at `+2.09%` a year against `+0.87%` for `CBOE-CNDR` (raw annualised Sharpe `+0.36` against `+0.15`). Stepping into Treasury bills helped during the weak live decade, but the underlying iron condor premium was too small to produce a viable strategy.
+
+**Costs and tail risk.** Trading and roll costs totaled `48.1%` of starting capital over `33.7` years, taking `12%` of gross Sharpe ratio (within Carver's one-third limit). The return distribution shows heavy left-tail risk: lower tail exponent `1.70 ± 0.08` (far below `4`) and downside market beta `0.18` against upside beta `0.05`.
+
+## What the strategy did without
+
+- **Daily close-to-close realised volatility:** Bollerslev, Tauchen and Zhou (2009) used five-minute S&P 500 returns to compute realised variance. Daily SPY closes lose roughly half the quarterly predictive power in their Section 4.2.1.
+- **Constant option roll costs:** `CBOE-CNDR` applies a fixed `4.9` bps monthly roll cost and `9.8` bps entry and exit spread measured from 2008 to 2026 SPY chains. Actual option spreads widen sharply in crises and were wider before 2008.
+- **Back-tested index history before 2015:** Daily `CNDR` values from `1993` to `2015` come from Cboe's historical backtest rather than live index publication.
+
+## Wanted datasets
+
+Recorded in `registry/strategies/cboe-cndr-variance-premium.yaml`:
+
+- `cboe-spx-intraday-5m` (Cboe DataShop, paid, medium impact): five-minute S&P 500 returns back to 1990 for the paper's intraday realised variance measure.
+- `cboe-spx-option-chains-1990` (OptionMetrics / Cboe DataShop, paid, high impact): daily S&P 500 option bid and ask quotes back to 1996 for time-varying roll and crisis spreads.
+
+## Literature issues
+
+None opened. Existing pages cover both cited papers: `docs/literature/expected-stock-returns-variance-risk-premia.md` (Bollerslev, Tauchen and Zhou, 2009) and `docs/literature/variance-risk-premiums.md` (Carr and Wu, 2009).
