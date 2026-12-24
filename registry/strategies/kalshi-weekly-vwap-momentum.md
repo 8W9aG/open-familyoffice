@@ -50,7 +50,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-weekly-vwap-momentum` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 4 December 2026. The data are the stored pull that `kalshi-momentum` read. The rule is `open_familyoffice/strategies/kalshi_weekly_vwap_momentum.py`, which uses `kalshi-daily-vwap-reversal`'s volume-weighted price and `kalshi-momentum`'s side. Its tests are in `tests/test_kalshi_weekly_vwap_momentum.py`. Then `--family` ran `kalshi-momentum` again, so that its record counts the two trials of the family. Its verdict didn't change.
+`scripts/backtest.py kalshi-weekly-vwap-momentum` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 4 December 2026. The data are the stored pull that `kalshi-momentum` read. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_weekly_vwap_momentum.py`, which uses `kalshi-daily-vwap-reversal`'s volume-weighted price and `kalshi-momentum`'s side. Its tests are in `tests/test_kalshi_weekly_vwap_momentum.py`. Then `--family` ran `kalshi-momentum` again, so that its record counts the two trials of the family. Its verdict didn't change.
 
 ## The result
 

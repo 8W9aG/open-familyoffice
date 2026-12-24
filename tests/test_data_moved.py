@@ -53,6 +53,12 @@ from open_familyoffice.evaluation.evaluation import Check
      "open_familyoffice.strategies.football.pricing.dixon_coles_football.State"),
     ("open_familyoffice.strategies.football.situational.football_rest_advantage",
      "open_familyoffice.strategies.football.situational.football_rest_advantage"),
+    ("open_familyoffice.strategies.kalshi_gdp_favourites_maker",
+     "open_familyoffice.strategies.kalshi.macro.kalshi_gdp_favourites_maker"),
+    ("open_familyoffice.strategies.kalshi_momentum",
+     "open_familyoffice.strategies.kalshi.trading.kalshi_momentum"),
+    ("open_familyoffice.strategies.polymarket_btc_monday_up",
+     "open_familyoffice.strategies.polymarket.trading.polymarket_btc_monday_up"),
     ("open_familyoffice.strategies.own", "open_familyoffice.strategies.own"),
     ("open_familyoffice.football_rest_advantage", "open_familyoffice.football_rest_advantage"),
     ("other.strategies.football_rest_advantage", "other.strategies.football_rest_advantage"),
@@ -99,6 +105,10 @@ def test_moved_module_gives_a_moved_module_s_name_now(old, now):
      "strategies/football/calibration/football_flb_calibration.py"),
     ("strategies/football/calibration/football_flb_calibration.py",
      "strategies/football/calibration/football_flb_calibration.py"),
+    ("strategies/kalshi_gdp_nowcast.py", "strategies/kalshi/macro/kalshi_gdp_nowcast.py"),
+    ("strategies/kalshi_dip_bounce.py", "strategies/kalshi/trading/kalshi_dip_bounce.py"),
+    ("strategies/polymarket_btc_weekly_momentum.py",
+     "strategies/polymarket/trading/polymarket_btc_weekly_momentum.py"),
     ("strategies/own.py", "strategies/own.py"),
     ("strategies/football_flb_calibration.pyc", "strategies/football_flb_calibration.pyc"),
     ("football_flb_calibration.py", "football_flb_calibration.py"),
@@ -343,9 +353,14 @@ def test_legacy_source_takes_out_the_mark_of_a_docstring_that_a_longer_name_made
     assert moved.legacy_source(f"{now}{mark}\n\nx = 1\n") == old
 
 
-def test_legacy_source_gives_a_sentence_that_a_longer_name_split_its_old_words():
-    now = "fills it, for one day. It fills only when a taker who\nbuys\n"
-    assert moved.legacy_source(now) == "fills it, for one day, only when a taker who\nbuys\n"
+@pytest.mark.parametrize(("now", "before"), [
+    ("fills it, for one day. It fills only when a taker who\nbuys\n",
+     "fills it, for one day, only when a taker who\nbuys\n"),
+    ("by ``move`` or more. ``fresh`` and ``base`` are in hours. The\nrule\n",
+     "by ``move`` or more, with ``fresh`` and ``base`` in hours. The\nrule\n"),
+])  # fmt: skip
+def test_legacy_source_gives_a_sentence_that_a_longer_name_split_its_old_words(now, before):
+    assert moved.legacy_source(now) == before
 
 
 def test_legacy_source_leaves_a_package_line_that_no_module_joins_in_its_order():
@@ -445,3 +460,21 @@ def test_legacy_source_leaves_a_later_strategy_in_its_folder():
     now = (f"from {FOOTBALL}.pricing import football_elo_fade\n"
            f"from {FOOTBALL}.pricing.football_odds_dispersion_kalshi import step\n")  # fmt: skip
     assert moved.legacy_source(now) == now
+
+
+def test_legacy_source_gives_a_prediction_market_strategy_its_old_name_and_order():
+    now = ("from open_familyoffice.strategies.kalshi.kalshi_fed_employment_premium import side\n"
+           "from open_familyoffice.strategies.kalshi.macro import kalshi_macro_favourites\n"
+           "from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_nowcast import (\n"
+           "    quarter_of,\n    threshold,  # on several lines before #2162\n)\n"
+           "from open_familyoffice.strategies.kalshi.trading.kalshi_dip_bounce import step\n\n"
+           "x = open_familyoffice.strategies.polymarket.trading.polymarket_btc_monday_up.step\n"
+           )  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice.strategies import kalshi_macro_favourites\n"
+        "from open_familyoffice.strategies.kalshi.kalshi_fed_employment_premium import side\n"
+        "from open_familyoffice.strategies.kalshi_dip_bounce import step\n"
+        "from open_familyoffice.strategies.kalshi_gdp_nowcast import (\n"
+        "    quarter_of,\n    threshold,\n)\n\n"
+        "x = open_familyoffice.strategies.polymarket_btc_monday_up.step\n"
+    )

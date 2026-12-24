@@ -5,7 +5,7 @@ day before. Its first outcome, yes, is "Up". The rule acts each hour on ``from_w
 Saturday) and each later day of the week, in UTC. It reads a market from 1 hour after its first
 noon to ``before`` hours before its second noon. So every hour from the decision to the close is
 in the weekend, when Bitcoin moves less. It reads the last traded Up price, which must be at
-most ``fresh`` hours old. Then :func:`open_familyoffice.strategies.kalshi_macro_favourites.side`
+most ``fresh`` hours old. Then :func:`open_familyoffice.strategies.kalshi.macro.kalshi_macro_favourites.side`
 chooses the favourite side in the band from ``low`` to ``high``. The last trade at or before
 ``settled`` hours before the decision must choose the same side in the same band. So the rule
 doesn't buy a side that a move has just pushed into the band. Each order spends ``stake`` of the
@@ -15,7 +15,7 @@ hour at which both prices choose the side.
 
 It revises :mod:`open_familyoffice.strategies.polymarket.polymarket_btc_weekend_fresh_favourites`.
 That rule bought at the first fresh price in the band, and its buys just after a move lost money.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import Contract, Order, Trade
-from open_familyoffice.strategies.kalshi_macro_favourites import side
+from open_familyoffice.strategies.kalshi.macro.kalshi_macro_favourites import side
 from open_familyoffice.strategies.polymarket.polymarket_btc_daily_fair_value import HOUR, window
 
 __all__ = ["step"]

@@ -19,7 +19,7 @@ from typing import Any
 
 from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.strategies.kalshi.kalshi_payrolls_claims import HIGH, LOW, STAKE
-from open_familyoffice.strategies.kalshi_fed_bill_lead import change, side_of
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_bill_lead import change, side_of
 from open_familyoffice.units import Source
 
 SIGNAL = Source("fred", "DGS2")  # the 2-year Treasury yield, as the spec's datasets names it

@@ -24,8 +24,8 @@ from open_familyoffice.strategies.kalshi.kalshi_payrolls_two_year_yield import (
     DAYS_TO_CLOSE,
     LOOKBACK,
 )
-from open_familyoffice.strategies.kalshi_fed_bill_lead import change
-from open_familyoffice.strategies.kalshi_gdp_credit_spread import SIGNAL, side_of
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_bill_lead import change
+from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_credit_spread import SIGNAL, side_of
 
 MOVE = 0.25  # minimum 28-day credit-spread move in percentage points (25 bps)
 

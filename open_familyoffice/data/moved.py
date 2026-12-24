@@ -93,6 +93,27 @@ STRATEGIES = {
         "football_reverse_fixture_revenge", "football_season_start_reversion",
         "football_winter_break_form",
     ), "strategies/football/situational"),  # #2162
+    **dict.fromkeys((
+        "kalshi_cpi_gasoline_momentum", "kalshi_fed_bill_lead",
+        "kalshi_fed_blackout_deep_favourites", "kalshi_fed_blackout_favourites",
+        "kalshi_fed_far_favourites", "kalshi_fed_favourites_maker",
+        "kalshi_fed_final_week_favourites", "kalshi_fed_final_week_maker",
+        "kalshi_fed_long_dated_favourites", "kalshi_gdp_credit_spread", "kalshi_gdp_far_favourites",
+        "kalshi_gdp_favourites", "kalshi_gdp_favourites_maker", "kalshi_gdp_nowcast",
+        "kalshi_macro_favourites", "kalshi_macro_yes_optimism_fade",
+    ), "strategies/kalshi/macro"),  # #2163
+    **dict.fromkeys((
+        "kalshi_daily_reversal", "kalshi_daily_vwap_reversal", "kalshi_dip_bounce",
+        "kalshi_far_momentum", "kalshi_hourly_dip_buy", "kalshi_hourly_jump_fade",
+        "kalshi_ladder_arbitrage", "kalshi_large_taker_follow", "kalshi_momentum",
+        "kalshi_quiet_dip_buy", "kalshi_strike_ladder_arbitrage", "kalshi_taker_flow_fade",
+        "kalshi_weekly_vwap_momentum",
+    ), "strategies/kalshi/trading"),  # #2163
+    **dict.fromkeys((
+        "polymarket_btc_monday_up", "polymarket_btc_monthly_favourites",
+        "polymarket_btc_monthly_no_maker", "polymarket_btc_monthly_taker_flow_fade",
+        "polymarket_btc_monthly_yes_optimism_fade", "polymarket_btc_weekly_momentum",
+    ), "strategies/polymarket/trading"),  # #2163
 }  # fmt: skip
 _PLACES = "|".join(rf"{f.replace('/', '[.]')}[.](?={name}\b)" for name, f in MOVED.items())
 _DOTTED = re.compile(rf"\bopen_familyoffice\.(?:{_PLACES})")
@@ -109,11 +130,13 @@ _FIRST = re.compile(r"^(?=from open_familyoffice[. ])", re.M)
 _NO_NAMES = "from open_familyoffice import\n"  # holds the place of a package line
 # Marks a hashed docstring's end, or a wrapped import, that a moved module's longer name made wide.
 _WIDER = "  # noqa: E501  (a moved module's name, #2158)"
-# A hashed sentence that the longer name put over the word limit (now, before).
-_REWORDED = (
-    "for one day. It fills only when a taker who\n",
-    "for one day, only when a taker who\n",
-)
+# The hashed sentences that a longer name put over the word limit, by their text now.
+_REWORDED = {
+    "for one day. It fills only when a taker who\n": "for one day, only when a taker who\n",
+    "or more. ``fresh`` and ``base`` are in hours. The\n": (
+        "or more, with ``fresh`` and ``base`` in hours. The\n"
+    ),
+}
 _WRAPPED = re.compile(r"\(  # a moved module's name, #2158\n((?: {4}\w+,\n)+)\)$", re.M)
 _IMPORTS = re.compile(r"(?:^from open_familyoffice\.[\w.]+ import [\w, ]+\n)+", re.M)
 # A moved strategy's name after its folder, or after the ``import`` of its folder.
@@ -253,7 +276,9 @@ def legacy_source(text: str) -> str:
         moved.extend(n for n in names if n not in made)
         return line.group().replace(line.group(1), ", ".join(made)) if made else ""
 
-    text = text.replace(_WIDER, "").replace(*_REWORDED)
+    text = text.replace(_WIDER, "")
+    for now, before in _REWORDED.items():
+        text = text.replace(now, before)
     text = _old_names(_STATEMENTS.sub(_old_strategies, text))
     text = _WRAPPED.sub(lambda m: " ".join(m.group(1).split())[:-1], text)
     # The first package import marks where a lost ``from open_familyoffice import`` line was.

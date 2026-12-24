@@ -19,8 +19,12 @@ from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Or
 from open_familyoffice.strategies.kalshi.gdp.kalshi_gdp_industrial_production import (
     step as output_step,
 )
-from open_familyoffice.strategies.kalshi_gdp_nowcast import SIGNAL as NOWCAST
-from open_familyoffice.strategies.kalshi_gdp_nowcast import nowcasts, quarter_of, threshold
+from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_nowcast import SIGNAL as NOWCAST
+from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_nowcast import (
+    nowcasts,
+    quarter_of,
+    threshold,
+)
 
 MARGIN = 0.0  # the least distance, in percentage points, of the nowcast past the threshold
 

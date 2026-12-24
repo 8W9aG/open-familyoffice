@@ -25,8 +25,8 @@ from open_familyoffice.betting.contract_fills import FILL_WINDOW
 from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract
 from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_gap import ERROR, chance
 from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_momentum import NOWCAST, nowcast
-from open_familyoffice.strategies.kalshi_cpi_gasoline_momentum import reference_month
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import threshold
+from open_familyoffice.strategies.kalshi.macro.kalshi_cpi_gasoline_momentum import reference_month
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import threshold
 
 HOUR = timedelta(hours=1)
 CHANCE_BANDS = ((0.25, 0.6), (0.6, 0.7), (0.7, 0.8), (0.8, 0.9), (0.9, 1.0))  # side's chance

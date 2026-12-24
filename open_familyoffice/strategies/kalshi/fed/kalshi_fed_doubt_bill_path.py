@@ -37,7 +37,7 @@ from open_familyoffice.strategies.kalshi.fed.kalshi_fed_hike_follow import (
     funds_rate,
 )
 from open_familyoffice.strategies.kalshi.kalshi_fed_post_decision_follow import statement
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import threshold
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import threshold
 from open_familyoffice.units import Source
 
 MONTH_YIELD = Source("fred", "DGS1MO")  # the one-month Treasury yield, in percent

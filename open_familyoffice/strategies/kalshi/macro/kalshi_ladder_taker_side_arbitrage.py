@@ -21,7 +21,7 @@ from datetime import datetime, timedelta
 from typing import Any, NamedTuple
 
 from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import DIGITS, threshold
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import DIGITS, threshold
 
 
 class Quote(NamedTuple):

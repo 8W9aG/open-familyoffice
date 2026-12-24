@@ -5,9 +5,9 @@ day before. Its first outcome, yes, is "Up". On Saturday and Sunday, the hours f
 the close are all in the weekend, when Bitcoin moves less. So a favourite at 00:00 UTC is less
 likely to lose than on the other days. The rule decides on ``from_weekday`` (5 is Saturday)
 and each later day of the week. There, it uses the rule of
-:mod:`open_familyoffice.strategies.kalshi_macro_favourites`, with the spec's own parameters. On
+:mod:`open_familyoffice.strategies.kalshi.macro.kalshi_macro_favourites`, with the spec's own parameters. On
 the other days, it buys nothing.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from datetime import datetime
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import Contract, Order
-from open_familyoffice.strategies import kalshi_macro_favourites
+from open_familyoffice.strategies.kalshi.macro import kalshi_macro_favourites
 
 FROM_WEEKDAY = 5  # the first day of the decisions, as datetime.weekday() counts it: Saturday
 
@@ -33,7 +33,7 @@ def step(
         at: The time of the decision, in UTC.
         open_: The open contracts, each with its trades up to ``at``.
         params: ``from_weekday``, and the ``days_to_close``, ``low``, ``high`` and ``stake`` of
-            :func:`open_familyoffice.strategies.kalshi_macro_favourites.step`.
+            :func:`open_familyoffice.strategies.kalshi.macro.kalshi_macro_favourites.step`.
         state: Unused; the replay keeps each market to one purchase.
 
     Returns:

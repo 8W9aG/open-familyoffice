@@ -22,7 +22,7 @@ from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.data.macro import release_forecasts
 from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_payrolls_claims import HIGH, LOW, STAKE
-from open_familyoffice.strategies.kalshi_fed_bill_lead import side_of
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_bill_lead import side_of
 from open_familyoffice.units import Source
 
 DAYS_TO_CLOSE = 28  # the time from one release to the next

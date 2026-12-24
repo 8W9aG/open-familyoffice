@@ -7,7 +7,7 @@ takers bought on each side in the last ``lookback`` hours. It reads Coinbase's h
 Bitcoin, as known then (``params["signals"]``, from the spec's ``datasets``). Bitcoin is quiet
 when its log move over the same hours is at most ``quiet`` times the volatility of those hours.
 The volatility is from the last ``days`` × 24 hourly returns. When Bitcoin is quiet, the flow
-has no news behind it. Then :func:`open_familyoffice.strategies.kalshi_taker_flow_fade.side`
+has no news behind it. Then :func:`open_familyoffice.strategies.kalshi.trading.kalshi_taker_flow_fade.side`
 chooses the side against the flow, with ``min_volume``, ``imbalance``, ``low`` and ``high``.
 Each order spends ``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a
 taker within the hour and holds it to its payout. The replay buys a market at most once.
@@ -23,7 +23,7 @@ from typing import Any
 
 from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.store.store import Bar
-from open_familyoffice.strategies.kalshi_taker_flow_fade import imbalance, side
+from open_familyoffice.strategies.kalshi.trading.kalshi_taker_flow_fade import imbalance, side
 from open_familyoffice.strategies.polymarket.polymarket_btc_daily_fair_value import (
     HOUR,
     SIGNAL,

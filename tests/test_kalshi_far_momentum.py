@@ -5,8 +5,8 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 
 from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order, Trade
-from open_familyoffice.strategies import kalshi_far_momentum as k
-from open_familyoffice.strategies.kalshi_momentum import STAKE
+from open_familyoffice.strategies.kalshi.trading import kalshi_far_momentum as k
+from open_familyoffice.strategies.kalshi.trading.kalshi_momentum import STAKE
 
 AT = datetime(2025, 3, 1, tzinfo=UTC)
 

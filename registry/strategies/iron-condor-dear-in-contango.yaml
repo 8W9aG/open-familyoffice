@@ -1,0 +1,37 @@
+name: Sell the S&P 500 iron condor when options are dear and the VIX curve slopes up
+description: "At the start of each month, holds CBOE-CNDR (the copied rule of Cboe's Iron Condor index: bills, with a one-month 20-delta put and call sold on the S&P 500 and a 5-delta put and call bought) only while the VIX (FRED VIXCLS) is above SPY's realised volatility over the last 21 trading days and below Cboe's three-month volatility index (FRED VXVCLS), and three-month Treasury bills otherwise. Revises iron-condor-when-options-dear by adding the forward-looking VIX term-structure contango gate so sudden stress turns the condor off before backward-looking realised volatility catches up. The parameter annual is 100 times the square root of 252, which puts a daily standard deviation in the VIX's units. SPY is read and never held. The benchmark is bills, which are the condor's collateral. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: cboe-cndr-variance-premium
+tickers: [CBOE-CNDR]
+benchmark: cash
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+  - {dataset: fred, symbol: VXVCLS}
+  - {dataset: yahoo-finance, symbol: SPY}
+parameters:
+  window: 21
+  annual: 1587.45
+rule:
+  score: price
+  when: ratio(series(fred.VIXCLS), volatility(series(yahoo-finance.SPY, Close), window)) > $annual and series(fred.VIXCLS) < series(fred.VXVCLS)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Carr and Wu (2009)
+  sample_end: 2003-02-28
+  published: 2008-04-10
+wanted:
+  - dataset: cboe-vxv-pre-2007
+    provider: Cboe DataShop
+    access: paid
+    adds: "Three-month S&P 500 implied volatility (VXV/VIX3M) reconstructed before December 2007, back to 1993."
+    expected: "Extends the VIX term-structure contango gate to the 1993 to 2007 span so the revision can be compared directly with iron-condor-when-options-dear across the full 33-year sample."
+    impact: medium
+  - dataset: spx-option-quotes-before-2008
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of S&P 500 index options at each monthly roll of the condor's four options, including crisis spreads."
+    expected: "Replaces the fixed 2008 to 2026 mean roll cost (4.9 bps) with time-varying bid-ask spreads during stress months."
+    impact: medium

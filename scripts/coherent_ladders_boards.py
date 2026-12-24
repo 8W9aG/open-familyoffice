@@ -27,8 +27,8 @@ from open_familyoffice.data.macro.release_forecasts import FAMILIES, event_cutof
 from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_gap import ERROR, chance
 from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_momentum import nowcast
-from open_familyoffice.strategies.kalshi_cpi_gasoline_momentum import reference_month
-from open_familyoffice.strategies.kalshi_gdp_nowcast import quarter_of, threshold
+from open_familyoffice.strategies.kalshi.macro.kalshi_cpi_gasoline_momentum import reference_month
+from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_nowcast import quarter_of, threshold
 
 LEADS = (0, 1, 3, 7, 14, 28)  # days before the cutoff at which a macro ladder is scored
 BTC_LEADS = (1, 3, 7, 14, 21)  # days before the end of the month
