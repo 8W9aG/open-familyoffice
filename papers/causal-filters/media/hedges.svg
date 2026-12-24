@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 322" width="760" height="322" role="img">
+<title>Five bars. Ratio of 1: 1.79. 252-day window on prices: 1.50. Filter on prices: 1.38. 252-day window on returns: 1.17. Filter on returns: 1.17.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="322" rx="10"/>
+<text x="20.0" y="30.0" class="title">Fitting returns, not filtering, is what improves the hedge</text>
+<text x="20.0" y="50.0" class="sub">Mean daily squared error of the hedged return of 12 pairs, in units of 0.0001.</text>
+<text x="20.0" y="68.0" class="sub">Exploratory: these ratios were added after the nine tests were read.</text>
+<path class="grid" d="M215.0 104.0L215.0 274.0"/>
+<text x="215.0" y="289.0" class="small" text-anchor="middle">0.0</text>
+<path class="grid" d="M325.0 104.0L325.0 274.0"/>
+<text x="325.0" y="289.0" class="small" text-anchor="middle">0.5</text>
+<path class="grid" d="M435.0 104.0L435.0 274.0"/>
+<text x="435.0" y="289.0" class="small" text-anchor="middle">1.0</text>
+<path class="grid" d="M545.0 104.0L545.0 274.0"/>
+<text x="545.0" y="289.0" class="small" text-anchor="middle">1.5</text>
+<path class="grid" d="M655.0 104.0L655.0 274.0"/>
+<text x="655.0" y="289.0" class="small" text-anchor="middle">2.0</text>
+<text x="205.0" y="125.0" class="head" text-anchor="end">Ratio of 1</text>
+<rect class="fneutral" x="215.0" y="112.0" width="394.9" height="18.0" rx="1.5"/>
+<text x="617.9" y="125.0" class="ink">1.79</text>
+<text x="205.0" y="159.0" class="head" text-anchor="end">252-day window on prices</text>
+<rect class="fneutral" x="215.0" y="146.0" width="330.5" height="18.0" rx="1.5"/>
+<text x="553.5" y="159.0" class="ink">1.50</text>
+<text x="205.0" y="193.0" class="head" text-anchor="end">Filter on prices</text>
+<rect class="fc1" x="215.0" y="180.0" width="303.9" height="18.0" rx="1.5"/>
+<text x="526.9" y="193.0" class="ink">1.38</text>
+<text x="205.0" y="227.0" class="head" text-anchor="end">252-day window on returns</text>
+<rect class="fneutral" x="215.0" y="214.0" width="258.4" height="18.0" rx="1.5"/>
+<text x="481.4" y="227.0" class="ink">1.17</text>
+<text x="205.0" y="261.0" class="head" text-anchor="end">Filter on returns</text>
+<rect class="fc1" x="215.0" y="248.0" width="258.0" height="18.0" rx="1.5"/>
+<text x="481.0" y="261.0" class="ink">1.17</text>
+</svg>
