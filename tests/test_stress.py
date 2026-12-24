@@ -128,6 +128,14 @@ def test_a_crisis_window_reports_its_return_drawdown_and_co_movement():
     assert not any(k.startswith(CRISES[0][0]) for k in out)  # 1998 isn't reached
 
 
+@pytest.mark.parametrize("day", [CRISES[1][1], CRISES[1][2]])
+def test_a_period_that_ends_on_a_window_s_first_or_last_day_is_in_it(day):
+    end = datetime.fromisoformat(day).replace(tzinfo=UTC)
+    m = _market({"A": [100.0, 90.0]}, start=end - timedelta(days=1))
+    out = crises(simulate(m, lambda _n, _w: {"A": 1.0}, FREE, 1000.0), m)
+    assert out[f"{CRISES[1][0]}: return"].value == pytest.approx(-0.1)
+
+
 def test_co_movement_needs_two_tickers_and_three_periods():
     m = _market({"A": [100.0, 90.0, 80.0, 85.0]})
     run = simulate(m, lambda _n, _w: {"A": 1.0}, FREE, 1000.0)
