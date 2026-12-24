@@ -1,0 +1,28 @@
+name: Put-writing only into scheduled FOMC statements
+description: "Holds CBOE-PUT, Treasury bills with a one-month at-the-money put on the S&P 500 sold each month, from the close on the eve of each scheduled FOMC statement to the close on its day, and three-month Treasury bills otherwise. It joins Lucca and Moench's pre-FOMC drift (2015) to the sale of insurance that loses its value when the statement is out. The paper does not test the sale of options. The eve is the day that starts 24 to 48 hours before a statement in the macro calendar, which knows each scheduled statement from 1 January of its year, so the dates have no look-ahead. The ticker is a Cboe index copied with listed options. The benchmark is bills, which are the put's collateral. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: pre-fomc-drift
+tickers: [CBOE-PUT]
+benchmark: cash
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.statement}
+parameters:
+  lead_hours: 48
+  near_hours: 24
+rule:
+  score: price
+  when:
+    and:
+      of:
+        - before: {dataset: macro-calendar, symbol: fomc.statement, hours: lead_hours, field: statement}
+        - not:
+            of:
+              before: {dataset: macro-calendar, symbol: fomc.statement, hours: near_hours, field: statement}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Lucca and Moench (2015)
+  sample_end: 2011-03-31
+  published: 2015
