@@ -50,7 +50,7 @@ def test_summary_measures_the_fall_from_the_start():
 
 def test_gap_is_zero_for_the_same_book_and_repeats():
     x, y = RNG.normal(0.001, 0.01, (2, 200))
-    assert ks.gap(x, x) == {"diff": 0.0, "low": 0.0, "high": 0.0}
+    assert ks.gap(x, x) == {"diff": 0.0, "low": 0.0, "high": 0.0, "p_studentised": 1.0}
     got = ks.gap(x, y)
     assert got == ks.gap(x, y)
     assert got["low"] < got["diff"] < got["high"]

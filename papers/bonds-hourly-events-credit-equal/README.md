@@ -75,7 +75,7 @@ $$
 r_{p,\text{up},t} = r_{f,t} + k\left(r_{p,t} - r_{f,t}\right).
 $$
 
-Both yardsticks use full-span volatility and therefore serve as analytical benchmarks rather than tradable strategies. We test the mean difference $r_{p,\text{up},t} - r_{b,t}$ with Newey–West HAC standard errors using lag count $\lfloor 4(T/100)^{2/9} \rfloor$, and estimate the benchmark regression $r_{p,t} - r_{f,t} = \alpha + \beta (r_{b,t} - r_{f,t}) + \varepsilon_t$ with the same HAC estimator. We also compute paired circular block-bootstrap 95% confidence intervals (Politis & Romano, 1992) for the annualised Sharpe ratio difference using 5,000 draws with seed 0 (63-day blocks for daily returns and 6-month blocks for monthly returns). We use a non-studentized percentile bootstrap rather than the studentized test of Ledoit and Wolf (2008), which is sufficient here because every p-value sits far above 0.15.
+Both yardsticks use full-span volatility and therefore serve as analytical benchmarks rather than tradable strategies. We test the mean difference $r_{p,\text{up},t} - r_{b,t}$ with Newey–West HAC standard errors using lag count $\lfloor 4(T/100)^{2/9} \rfloor$, and estimate the benchmark regression $r_{p,t} - r_{f,t} = \alpha + \beta (r_{b,t} - r_{f,t}) + \varepsilon_t$ with the same HAC estimator. We also compute paired circular block-bootstrap 95% confidence intervals (Politis & Romano, 1992) for the annualised Sharpe ratio difference using 5,000 draws with seed 0 (63-day blocks for daily returns and 6-month blocks for monthly returns). Beside each interval we give the two-sided p-value of the studentized bootstrap of Ledoit and Wolf (2008), with 4,999 draws in the same blocks.
 
 **Figures.** Figure 1 animates across time because the central argument concerns how wealth and drawdowns accumulate across four distinct historical eras: bills only (1980–1990), credit only (1990–2002), all three sleeves (2002–2013), and the post-2013 regime (2014–2026).
 
@@ -118,14 +118,14 @@ Scaling the portfolio *up* to buy and hold's volatility tells the same story (Ta
 
 **Table 2.** Matched-risk comparisons, paired circular block-bootstrap Sharpe differences (5,000 draws, seed 0), and Newey–West benchmark regressions on monthly returns ($P = 12$, 6-month blocks).
 
-| Span | Scale $k$ | B&H down CAGR (DD) | Book up CAGR (DD) | Excess up (t) | Boot $\Delta$SR [95% CI] | $P(\Delta\text{SR} \le 0)$ | Alpha (t) |
-| --- | ---: | --- | --- | --- | --- | ---: | --- |
-| 1980–2026 | 4.04× | 4.61% (6.0%) | 6.54% (31.4%) | +0.78% (0.66) | +0.10 [−0.23, +0.45] | 0.250 | +0.45% (1.82) |
-| 1990–2026 | 3.48× | 3.39% (7.2%) | 5.39% (27.2%) | +0.57% (0.47) | +0.08 [−0.29, +0.45] | 0.329 | +0.50% (1.63) |
-| 2002–2026 | 3.19× | 2.57% (7.9%) | 4.79% (25.1%) | +0.66% (0.45) | +0.08 [−0.32, +0.50] | 0.330 | +0.63% (1.49) |
-| 2014–2026 | 3.04× | 2.19% (8.4%) | 3.04% (23.9%) | +0.67% (0.30) | +0.09 [−0.51, +0.68] | 0.351 | +0.34% (0.55) |
+| Span | Scale $k$ | B&H down CAGR (DD) | Book up CAGR (DD) | Excess up (t) | Boot $\Delta$SR [95% CI] | $P(\Delta\text{SR} \le 0)$ | Studentized $p$ | Alpha (t) |
+| --- | ---: | --- | --- | --- | --- | ---: | ---: | --- |
+| 1980–2026 | 4.04× | 4.61% (6.0%) | 6.54% (31.4%) | +0.78% (0.66) | +0.10 [−0.23, +0.45] | 0.250 | 0.57 | +0.45% (1.82) |
+| 1990–2026 | 3.48× | 3.39% (7.2%) | 5.39% (27.2%) | +0.57% (0.47) | +0.08 [−0.29, +0.45] | 0.329 | 0.70 | +0.50% (1.63) |
+| 2002–2026 | 3.19× | 2.57% (7.9%) | 4.79% (25.1%) | +0.66% (0.45) | +0.08 [−0.32, +0.50] | 0.330 | 0.72 | +0.63% (1.49) |
+| 2014–2026 | 3.04× | 2.19% (8.4%) | 3.04% (23.9%) | +0.67% (0.30) | +0.09 [−0.51, +0.68] | 0.351 | 0.78 | +0.34% (0.55) |
 
-The paired circular block bootstrap confirms that no span separates the portfolio's Sharpe ratio from buy and hold's (Figure 3, left). On monthly returns, 25.0% of bootstrap draws over 1980–2026 put the portfolio at or below buy and hold, rising to 32.9% over 1990–2026, 33.0% over 2002–2026, and 35.1% over 2014–2026. Daily block bootstraps (63-day blocks) yield the same conclusion: 18.3% of draws are at or below zero over 1980–2026, 24.1% over 1990–2026, 24.7% over 2002–2026, and 33.8% over 2014–2026. The monthly benchmark regression gives an annualised alpha of 0.45% $\pm$ 0.25% (t = 1.82) over 1980–2026. On shorter spans the t-statistic falls monotonically: 0.50% (t = 1.63) over 1990–2026, 0.63% (t = 1.49) over 2002–2026, and 0.34% (t = 0.55) over 2014–2026.
+The paired circular block bootstrap confirms that no span separates the portfolio's Sharpe ratio from buy and hold's (Figure 3, left). On monthly returns, 25.0% of bootstrap draws over 1980–2026 put the portfolio at or below buy and hold, rising to 32.9% over 1990–2026, 33.0% over 2002–2026, and 35.1% over 2014–2026. Daily block bootstraps (63-day blocks) yield the same conclusion: 18.3% of draws are at or below zero over 1980–2026, 24.1% over 1990–2026, 24.7% over 2002–2026, and 33.8% over 2014–2026. The studentized test agrees: its p-values run from 0.37 to 0.78 over these spans. The monthly benchmark regression gives an annualised alpha of 0.45% $\pm$ 0.25% (t = 1.82) over 1980–2026. On shorter spans the t-statistic falls monotonically: 0.50% (t = 1.63) over 1990–2026, 0.63% (t = 1.49) over 2002–2026, and 0.34% (t = 0.55) over 2014–2026.
 
 ![Figure 3: monthly Sharpe-difference bootstrap intervals and risk-matched drawdowns](media/risk_matched.svg)
 

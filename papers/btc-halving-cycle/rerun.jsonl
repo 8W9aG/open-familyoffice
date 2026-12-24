@@ -1,0 +1,3 @@
+{"against": "control", "at or below zero": 0.1942, "block": 30, "experiment": "bootstrap", "gap": 0.22072161738993556, "high": 0.729495604976397, "log_gap": 2.3467034414406687, "low": -0.27678203095464965, "p_studentised": 0.37, "replicates": 5000, "seed": 0}
+{"against": "inverted", "at or below zero": 0.017, "block": 30, "experiment": "bootstrap", "gap": 0.9727748530224453, "high": 1.8441195532574506, "log_gap": 5.096134236707301, "low": 0.07831411693744793, "p_studentised": 0.0204, "replicates": 5000, "seed": 0}
+{"against": "btc", "at or below zero": 0.205, "block": 30, "experiment": "bootstrap", "gap": 0.213714936238662, "high": 0.7288015561484519, "log_gap": 0.02383833877712461, "low": -0.2906785180564522, "p_studentised": 0.3906, "replicates": 5000, "seed": 0}

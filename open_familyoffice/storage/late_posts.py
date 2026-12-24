@@ -12,6 +12,11 @@ Friday 2026-12-04's values had a ``known`` of Saturday. The first pull that had 
 On the same days ``T10Y2Y`` and ``T10YIE`` were never missing, and ALFRED dates those on the
 observation's day too. So this is a list, and not a rule for each series with such dates.
 
+``VXVCLS``, Cboe's three-month index, joined on 2026-12-24 (#4098). FRED posts it in the same
+release as the VIX, "CBOE Market Statistics". It updated the two one second apart on 2026-12-23,
+at 14:37 UTC. That post brought the value of 22 December, whose ``known`` was 00:00 UTC on the
+23rd. In the 700 days before, 481 of 482 values had the same first vintage date as the VIX's.
+
 The rule, where a business day is one on which the US federal government is open:
 
 - **The first vintage of an observation** is known no earlier than the end of the next business day
@@ -39,7 +44,8 @@ if TYPE_CHECKING:
     from open_familyoffice.units import Source
 
 DATASET = "fred"  # the dataset of every late series
-LATE = frozenset({"BAMLH0A0HYM2", "VIXCLS"})  # posted on the business day after their date
+# Posted on the business day after their date.
+LATE = frozenset({"BAMLH0A0HYM2", "VIXCLS", "VXVCLS"})
 DAY = timedelta(days=1)
 
 
