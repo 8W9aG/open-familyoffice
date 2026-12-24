@@ -1,0 +1,25 @@
+name: SHEL conditioned on trade-weighted US dollar headwind
+description: "Weekly currency-regime rule on Shell plc (SHEL), grounded in Driesprong, Jacobsen and Maat (2008) and docs/tickers/SHEL.md. Because crude oil, LNG, and SHEL's NYSE ADR price in US dollars, a strengthening dollar acts as a macro headwind to energy equities (-0.292 daily correlation with DTWEXBGS). Each week it holds SHEL scaled to a 20% annualized volatility target whenever the broad trade-weighted US dollar index (FRED DTWEXBGS) declined over the trailing 63 observations and SHEL's trailing 126-day return is positive, holding three-month Treasury bills otherwise. The benchmark is SHEL bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [SHEL]
+datasets:
+  - {dataset: fred, symbol: DTWEXBGS}
+parameters:
+  fx_window: 63
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.20
+  zero: 0.0
+rule:
+  score: difference($zero, return(series(fred.DTWEXBGS, value), fx_window))
+  when: return(series(fred.DTWEXBGS, value), fx_window) < $zero and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Driesprong, Jacobsen and Maat (2008)
+  sample_end: 2003
+  published: 2008
