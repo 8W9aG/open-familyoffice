@@ -177,7 +177,7 @@ def test_pull_filings_task_calls_real_sec_text_callback_with_and_without_diction
 
 def test_the_app_mounts_the_stores_volume():
     """The app writes the Volume's name out, so it must be store.VOLUME (#300)."""
-    from open_familyoffice.store import VOLUME
+    from open_familyoffice.store.store import VOLUME
 
     assert f'modal.Volume.from_name("{VOLUME}", create_if_missing=True)' in SCRIPT.read_text()
 
@@ -478,8 +478,8 @@ def test_modal_queues_a_run_and_the_lock_outlives_the_longest_run():
 def test_a_correction_holds_the_ticks_lock_and_commits_only_what_it_wrote(
     monkeypatch, capsys, task, name
 ):
-    from open_familyoffice import migrations
     from open_familyoffice.storage import run_lock
+    from open_familyoffice.store import migrations
 
     modal_app, calls = _app(), []
 
@@ -502,7 +502,7 @@ def test_a_correction_holds_the_ticks_lock_and_commits_only_what_it_wrote(
 
 @pytest.mark.parametrize("bad", ["../etc/passwd", "/etc/passwd", "", ".", "a/../../outside"])
 def test_append_revisions_refuses_paths_outside_data_folder(monkeypatch, bad):
-    from open_familyoffice import migrations
+    from open_familyoffice.store import migrations
 
     modal_app, called = _app(), []
     monkeypatch.setattr(migrations, "append_revisions", lambda *a: called.append(a))

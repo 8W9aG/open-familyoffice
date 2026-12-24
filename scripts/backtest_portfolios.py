@@ -42,7 +42,7 @@ from open_familyoffice.evaluation.stats import metrics  # noqa: E402
 from open_familyoffice.evaluation.trials import Ledger  # noqa: E402
 from open_familyoffice.phases import simulated, simulation_volume  # noqa: E402
 from open_familyoffice.portfolios import evaluated_portfolio  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 from open_familyoffice.strategies import records as strategy_records  # noqa: E402
 from open_familyoffice.strategies import targets_for  # noqa: E402
 from open_familyoffice.switching.regime import signals  # noqa: E402
@@ -432,7 +432,7 @@ def main() -> None:  # pragma: no cover
                         help="evaluate the portfolios in N processes (#3198)")  # fmt: skip
     backtest_as_of.add_option(parser)
     args = parser.parse_args()
-    from open_familyoffice.pullcache import CACHE
+    from open_familyoffice.store.pullcache import CACHE
 
     if args.betting:
         if args.pull:

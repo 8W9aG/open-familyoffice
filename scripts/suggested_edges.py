@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.research import suggested_edges  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 
 def main(argv: Sequence[str] | None = None) -> None:

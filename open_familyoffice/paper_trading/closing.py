@@ -29,7 +29,7 @@ from open_familyoffice.betting.betting_checks import mean_estimate
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import football
 from open_familyoffice.sports.matches import AT_START, TWO_WAY
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 
 CLOSE_WITHIN = timedelta(hours=1)  # the closing pull comes in this time before a kick-off
 

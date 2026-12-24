@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 from open_familyoffice import backtests, tick, tick_reads
 from open_familyoffice.schedule import DAILY, HOURLY
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import REGISTRY, Source, load
 from scripts import backtest
 from tests.test_units import DATASET, TICKER, _write, root  # noqa: F401  (a fixture)

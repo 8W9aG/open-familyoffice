@@ -21,7 +21,7 @@ from labinacan.figures.svg import Figure, Panel
 from markupsafe import Markup
 
 from open_familyoffice.schedule import HOURLY
-from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source
 
 # Each emotion and the gdelt dimensions that count for it (docs/emotions.md). Trust has none.

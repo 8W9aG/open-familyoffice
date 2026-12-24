@@ -34,7 +34,7 @@ import gdelt_volume_study as gvs  # noqa: E402
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.evaluation.stats import scoring  # noqa: E402
 from open_familyoffice.evaluation.trials import Ledger  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 FAMILY = "gdelt-overnight-forecast"  # the ledger's family of #2076's three forward trials
 FORWARD = (

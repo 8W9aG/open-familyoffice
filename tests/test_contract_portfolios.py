@@ -21,7 +21,7 @@ from open_familyoffice.bootstrap_blocks.gap_test import GapTest
 from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.data.markets import kalshi
 from open_familyoffice.evaluation.harness_checks import contract_payoffs
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
 
 T0 = datetime(2024, 1, 1, tzinfo=UTC)

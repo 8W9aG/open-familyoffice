@@ -8,7 +8,7 @@ from labinacan.site import build as site_build
 from open_familyoffice import site
 from open_familyoffice.graph.graph import FDR, Edge
 from open_familyoffice.graph.graphs import MACRO, NAME, Graph, Member
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import Source
 from tests.test_site_units import TEMPLATES
 

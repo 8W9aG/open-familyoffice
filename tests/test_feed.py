@@ -7,7 +7,7 @@ import pytest
 
 from open_familyoffice.data.markets.actions import SPLIT, basis
 from open_familyoffice.rules.feed import Basis, incremental
-from open_familyoffice.store import KNOWN
+from open_familyoffice.store.store import KNOWN
 
 T0 = datetime(2024, 1, 1, 21, tzinfo=UTC)
 
@@ -177,7 +177,7 @@ def test_lazy_reads_only_accessed_sources_and_caches_per_bar():
 def test_oracle_skips_checked_prefix_and_falls_back_on_rewrites(monkeypatch):
     from open_familyoffice.evaluation import oracle as oracle_mod
     from open_familyoffice.evaluation.oracle import Oracle
-    from open_familyoffice.store import Bar
+    from open_familyoffice.store.store import Bar
     from open_familyoffice.strategies import Data
     from open_familyoffice.units import Source
     from tests.test_harness import _registry

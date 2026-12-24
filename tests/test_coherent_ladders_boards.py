@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import coherent_ladders_boards as cb  # noqa: E402
 import coherent_ladders_measures as cm  # noqa: E402
 
-from open_familyoffice.store import Bar  # noqa: E402
+from open_familyoffice.store.store import Bar  # noqa: E402
 
 
 def _candle(end, bid, ask, suffix=""):

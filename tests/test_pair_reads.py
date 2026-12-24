@@ -7,7 +7,7 @@ import pytest
 from open_familyoffice.rules import expr, pair_reads, spec
 from open_familyoffice.rules.interpreter import Context, Short, interpret, value
 from open_familyoffice.rules.interpreter_context import clock_of
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 SLV = {"ticker": {"id": "SLV"}}
 P = {"w": 2}

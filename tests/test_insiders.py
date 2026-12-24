@@ -13,7 +13,7 @@ from open_familyoffice.data.markets import fetchers
 from open_familyoffice.storage import edgar_pages
 from open_familyoffice.storage.insider_trades import Filing, Trade, pack, unpack
 from open_familyoffice.storage.symbol_windows import windowed
-from open_familyoffice.store import KNOWN, Store
+from open_familyoffice.store.store import KNOWN, Store
 from open_familyoffice.units import Source
 
 SUBMISSION = ["ACCESSION_NUMBER\tFILING_DATE\tDOCUMENT_TYPE\tISSUERCIK\tAFF10B5ONE\tREMARKS",

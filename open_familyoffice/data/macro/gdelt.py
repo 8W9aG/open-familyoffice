@@ -29,7 +29,7 @@ from labinacan.progress import Progress
 
 from open_familyoffice.data.markets import web
 from open_familyoffice.schedule import HOURLY
-from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.units import Registry, Source
 
 DATASET = "gdelt"  # the store's dataset: one series per ticker, and ALL

@@ -213,7 +213,7 @@ def test_a_stated_rule_charges_each_roll_on_its_own_bar():
 def test_a_backtest_and_the_tick_read_a_future_adjusted_and_find_its_own_times(tmp_path):
     from open_familyoffice import strategies, tick_reads, units
     from open_familyoffice.schedule import DAILY
-    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.store.store import Bar, Store
 
     reg = units.load()
     unit = reg.strategies["hog-corn-ratio-low"]
@@ -243,7 +243,7 @@ def test_a_backtest_and_the_tick_read_a_future_adjusted_and_find_its_own_times(t
 def test_a_sunday_bar_in_the_store_does_not_move_a_roll(tmp_path):
     # The check of #3275: NYMEX's last trading day of CL's February contract is 2027-01-20.
     from open_familyoffice import units
-    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.store.store import Bar, Store
 
     reg = units.load()
     crude, source = reg.tickers["CL"], reg.tickers["CL"].sources[0]

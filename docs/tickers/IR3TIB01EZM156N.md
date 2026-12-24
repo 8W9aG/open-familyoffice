@@ -18,7 +18,7 @@ sources:
   - registry/datasets/fred.yaml
   - registry/graphs/suggested-edges.json
   - open_familyoffice/costs/fxcarry.py
-  - open_familyoffice/vintages.py
+  - open_familyoffice/store/vintages.py
   - open_familyoffice/costs/cash.py
   - open_familyoffice/evaluation/conditions.py
   - "backtests/*.json and backtests/portfolios/*.json for the units in section 6"
@@ -49,7 +49,7 @@ Not applicable. The series is untradable. The OECD compiles it, and FRED, of the
 
 The one registered source is `fred`, symbol `IR3TIB01EZM156N`: 385 monthly values from 1994-01-01 to 2026-01-01. The fetcher asks ALFRED for every vintage. The store holds 100 vintages.
 
-- **Point in time before 2013.** ALFRED's first vintage of the series is 2013-06-04. It holds 232 values, each month up to April 2013. So the store marks each of them as known only from 2013-06-04. For each value before the first vintage, the harness estimates an earlier first release (`open_familyoffice/vintages.py`, #1130). The estimate is the value's own date plus the series' usual lag. That estimate is a model of the past, not a record.
+- **Point in time before 2013.** ALFRED's first vintage of the series is 2013-06-04. It holds 232 values, each month up to April 2013. So the store marks each of them as known only from 2013-06-04. For each value before the first vintage, the harness estimates an earlier first release (`open_familyoffice/store/vintages.py`, #1130). The estimate is the value's own date plus the series' usual lag. That estimate is a model of the past, not a record.
 - **No vintage from 2014 to 2017 (#2764).** The values for January 2014 to about September 2017 are in no vintage until 2018-01-03. The estimate above covers only the values before the first vintage, so it does not fill this gap. So a rule or a carry that reads the series as known sees the value of December 2013, +0.274%, from mid-2014 until 2018-01-03. Then it jumps to −0.33%. `cash.known_rates` gives +0.274 at each quarter's start from 2014-07-01 to 2018-04-01, and −0.329 on 2018-07-01. The stored values went below zero in May 2015 and were near −0.33 through 2017. #2764 is open.
 - **Late values.** Two other values came out late. One came in the vintage of 2020-01-16. The value for January 2024 came on 2024-04-11, about 100 days after its date.
 - **The end of the series.** Our copy stops at January 2026, the value known on 2026-02-17. `registry/datasets/fred.yaml` says that the euro-area and UK rates stop at January 2026. No file in the repo says why, or whether the series will start again. So a rule that reads it sees the same value for more than ten months.

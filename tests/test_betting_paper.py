@@ -13,7 +13,7 @@ from open_familyoffice.data.markets import football
 from open_familyoffice.paper_trading import betting as betting_paper
 from open_familyoffice.paper_trading import closing, fixtures, odds_schedule
 from open_familyoffice.sports import matches
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
 T0 = datetime(2026, 12, 17, 9, 7, tzinfo=UTC)  # a Thursday tick

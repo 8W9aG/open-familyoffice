@@ -8,7 +8,7 @@ from open_familyoffice.grammar.periods import block, first_offset
 from open_familyoffice.rules import spec
 from open_familyoffice.rules.interpreter import Context, Short, interpret, value
 from open_familyoffice.rules.interpreter_context import clock_of
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 P = {"year": 12, "month": 1, "floor": 0.95, "one": 1}
 PRICE = {"price": {}}

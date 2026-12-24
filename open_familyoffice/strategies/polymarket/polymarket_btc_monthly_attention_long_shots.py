@@ -20,7 +20,7 @@ from typing import Any
 
 from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Order
 from open_familyoffice.data.macro.wikipedia import VIEWS
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Source
 
 SIGNAL = Source("wikipedia-pageviews", "Bitcoin")  # as the spec's datasets names it

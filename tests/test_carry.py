@@ -13,7 +13,7 @@ from open_familyoffice.data.markets.actions import known_at
 from open_familyoffice.evaluation.harness import Settings, evaluate, strategy_policy
 from open_familyoffice.rules import expr, spec
 from open_familyoffice.rules.interpreter import Context, Short, interpret, value
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.store.store import KNOWN, Bar
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 from tests.test_harness import FREE
 

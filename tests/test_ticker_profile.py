@@ -12,7 +12,7 @@ from open_familyoffice.graph.graph import Edge
 from open_familyoffice.research import profile as tp
 from open_familyoffice.research import profile_format as pf
 from open_familyoffice.schedule import DAILY
-from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.units import Dataset, Registry, Source, Ticker
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -402,7 +402,7 @@ def test_cli_plan_run_pull_and_main(tmp_path, monkeypatch, capsys):
         cli_script.run("NONE", registry=reg, store=store, now=AT)
 
     # Pull path with fake fetcher and mocked volume_seed
-    from open_familyoffice import volume_seed
+    from open_familyoffice.store import volume_seed
 
     dates = _days(6)
     fake_fetchers = {

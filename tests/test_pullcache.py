@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import pullcache
 from open_familyoffice.schedule import DAILY, HOURLY
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store import pullcache
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 SPY, TLT = Source("prices", "SPY"), Source("prices", "TLT")
@@ -113,7 +113,7 @@ def _btc_history(shared, copy=None):
 
 
 def test_stores_copied_at_other_times_have_the_shared_cache_s_revisions(tmp_path):
-    from open_familyoffice import quality
+    from open_familyoffice.store import quality
 
     shared = Store(tmp_path / pullcache.SHARED)
     pull, plan = {"coinbase-exchange": lambda *_: []}, {(BTC, DAILY): DAILY}
@@ -176,7 +176,7 @@ def test_a_series_with_nothing_cached_copies_nothing(tmp_path):
 
 
 def test_series_with_known_copies_every_vintage_and_repairs_stale_stores(tmp_path):
-    from open_familyoffice import vintages
+    from open_familyoffice.store import vintages
 
     cpi = Source("fred", "CPIAUCSL")
     obs = "2015-06-01T00:00:00+00:00"

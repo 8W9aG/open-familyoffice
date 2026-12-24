@@ -9,7 +9,7 @@ from statistics import NormalDist
 import pytest
 
 from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.polymarket import polymarket_btc_daily_fair_value as m
 
 HOUR = timedelta(hours=1)

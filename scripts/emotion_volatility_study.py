@@ -277,7 +277,7 @@ def load(now: datetime) -> dict[str, Any]:  # pragma: no cover (local store and 
     from labinacan.progress import Progress
 
     from open_familyoffice import units
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     registry = units.load()
     wanted = registry.strategies[gvs.UNIVERSE].tickers

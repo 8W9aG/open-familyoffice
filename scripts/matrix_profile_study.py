@@ -371,8 +371,8 @@ def ticker_scores(ticker: str) -> dict[str, Any]:  # pragma: no cover (reads the
         For each ``<ticker> <horizon>``, the ``dates`` and the scores.
     """
     from open_familyoffice import units
-    from open_familyoffice.pullcache import CACHE
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.pullcache import CACHE
+    from open_familyoffice.store.store import Store
 
     source = units.load().tickers[ticker].price("daily")
     first: dict[str, float] = {}
@@ -435,7 +435,7 @@ def main() -> None:  # pragma: no cover (the CLI)
     """Run the gates, the analog forecasts or the planted cases, or report on them."""
     from concurrent.futures import ProcessPoolExecutor
 
-    from open_familyoffice.pullcache import CACHE
+    from open_familyoffice.store.pullcache import CACHE
 
     # gates, analogs and planted save to the cache, in any order; report reads all three.
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])

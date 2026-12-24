@@ -10,7 +10,7 @@ import pytest
 
 from open_familyoffice.data.macro import membership
 from open_familyoffice.data.markets import fetchers, web
-from open_familyoffice.store import KNOWN
+from open_familyoffice.store.store import KNOWN
 
 T0 = datetime(2020, 1, 1, tzinfo=UTC)
 NAMES = [f"S{chr(65 + i // 26)}{chr(65 + i % 26)}" for i in range(98)]  # 98 well-formed symbols

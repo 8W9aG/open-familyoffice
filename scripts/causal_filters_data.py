@@ -21,7 +21,7 @@ import gdelt_volume_model as gm  # noqa: E402
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.costs import cash  # noqa: E402
 from open_familyoffice.data.markets.actions import total_returns  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 from open_familyoffice.units import Source  # noqa: E402
 
 CACHE = Path.home() / ".cache" / "open-familyoffice"

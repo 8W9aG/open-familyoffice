@@ -201,7 +201,7 @@ def test_by_day_gives_each_filing_day_its_weighted_mean():
 
 
 def test_prices_read_the_adjusted_close_of_each_pulled_symbol(tmp_path, monkeypatch):
-    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.store.store import Bar, Store
     from open_familyoffice.units import Source
 
     shared = Store(tmp_path)

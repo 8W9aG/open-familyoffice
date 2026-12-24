@@ -42,7 +42,7 @@ from edge_diversity_study import PAPER as TICKER_PAPER  # noqa: E402
 from labinacan.progress import Progress, Stages  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PAPER = ROOT / "papers" / "graph-edges-strategy-returns"

@@ -12,7 +12,7 @@ from open_familyoffice.data.macro import releases
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.data.markets.fetchers import FetchSkipped
 from open_familyoffice.data.markets.fetchers import macro_calendar as pull
-from open_familyoffice.store import KNOWN, Store
+from open_familyoffice.store.store import KNOWN, Store
 from open_familyoffice.units import Source
 
 ET = releases.ET

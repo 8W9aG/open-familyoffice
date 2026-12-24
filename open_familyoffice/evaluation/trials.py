@@ -28,7 +28,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from open_familyoffice.evaluation.stats.metrics import sharpe_ratio
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import ID
 
 TRIALS = "trials"  # the ledger's folder in the store

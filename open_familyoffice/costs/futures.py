@@ -22,7 +22,7 @@ from open_familyoffice.costs.contracts import ADJUSTMENTS, MONTH_CODES, Contract
 from open_familyoffice.costs.costs import CostModel
 from open_familyoffice.data.markets.actions import CLOSE, known_at
 from open_familyoffice.storage.futures_rolls import roll_bars
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
     from open_familyoffice.evaluation.harness import Market

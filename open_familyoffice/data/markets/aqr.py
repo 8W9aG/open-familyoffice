@@ -26,7 +26,7 @@ import zipfile
 from datetime import UTC, datetime
 
 from open_familyoffice.data.markets import web
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 URL = "https://www.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/"
 # Each file's name at URL, and the sheet that holds its returns.

@@ -129,7 +129,7 @@ class _Stop(Exception):
 
 
 def test_the_quality_checks_read_an_hourly_strategy_s_bars_at_their_close(monkeypatch):
-    from open_familyoffice import quality
+    from open_familyoffice.store import quality
 
     registry = units.load()
     spy = registry.tickers["SPY"].sources[0]
@@ -147,7 +147,7 @@ def test_the_quality_checks_read_an_hourly_strategy_s_bars_at_their_close(monkey
 
 
 def test_the_quality_checks_leave_out_a_close_at_or_below_zero(monkeypatch):
-    from open_familyoffice import quality
+    from open_familyoffice.store import quality
 
     registry = units.load()
     spy = registry.tickers["SPY"].sources[0]

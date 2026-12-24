@@ -15,7 +15,7 @@ import pytest
 from open_familyoffice import tick_reads
 from open_familyoffice.rules import expr
 from open_familyoffice.storage.split_basis import Carried, carried
-from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.strategies import Data
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 

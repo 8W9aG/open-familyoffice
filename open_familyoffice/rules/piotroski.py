@@ -13,7 +13,7 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime
 
 from open_familyoffice.data.markets.actions import CLOSE
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.store.store import KNOWN, Bar
 
 # Annual flows and balances read from sec-xbrl (#589, #811).
 XBRL_FIELDS = (

@@ -61,7 +61,7 @@ from open_familyoffice.storage.insider_trades import (
     pack,
     unpack,
 )
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.store.store import KNOWN, Bar
 
 URL = ("https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/"
        "{year}q{quarter}_form345.zip")  # fmt: skip

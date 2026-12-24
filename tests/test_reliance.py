@@ -17,7 +17,7 @@ from open_familyoffice.graph import edges, graphs
 from open_familyoffice.graph.graph import Edge
 from open_familyoffice.graph.reliance import Reliance, parse
 from open_familyoffice.phases import strategy_phases
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from tests.test_harness import AT, FREE, _hold, _registry, _walk
 
 HERE = Path("registry/strategies/s.yaml")

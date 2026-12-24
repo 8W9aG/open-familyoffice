@@ -19,7 +19,7 @@ from open_familyoffice import labels
 from open_familyoffice.baskets import FOLDER, Basket
 from open_familyoffice.data.macro.membership import FIELD
 from open_familyoffice.research.ticker_units import by_sharpe
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.strategies.own import INDEX
 from open_familyoffice.unit_index import Row, metric_text, shown
 from open_familyoffice.units import Registry, Source

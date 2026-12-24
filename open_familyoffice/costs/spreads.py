@@ -36,7 +36,7 @@ import statistics
 from collections.abc import Mapping, Sequence
 from itertools import pairwise
 
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 FIELDS = ("High", "Low", "Close")  # the bar fields the estimate reads, named as Yahoo names them
 CORRECTIONS = ("two-day", "monthly")  # the paper's Eq. 11 and Eq. 10

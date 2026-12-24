@@ -20,7 +20,7 @@ from typing import Any, Protocol
 from open_familyoffice.data.markets import cups
 from open_familyoffice.data.markets.actions import SPLIT, Known, basis, scaled
 from open_familyoffice.storage.split_basis import carried as carried
-from open_familyoffice.store import KNOWN, Bar, known_lines, known_times
+from open_familyoffice.store.store import KNOWN, Bar, known_lines, known_times
 
 # What a strategy may see of a series at a time, given the dataset's back-fill delay.
 Feed = Callable[[Sequence[dict[str, Any]], datetime, timedelta | None], list[Bar]]

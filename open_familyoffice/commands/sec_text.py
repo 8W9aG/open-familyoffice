@@ -39,7 +39,7 @@ def command(
 
     from open_familyoffice.data.filings import filings, spinoffs, tone
     from open_familyoffice.data.markets import fetchers
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     dictionary = None
     if dictionary_url is not None:

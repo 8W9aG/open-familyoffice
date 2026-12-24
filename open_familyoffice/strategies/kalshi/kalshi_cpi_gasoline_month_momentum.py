@@ -19,7 +19,7 @@ from statistics import fmean
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Order
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi_cpi_gasoline_momentum import GASOLINE, reference_month
 from open_familyoffice.strategies.kalshi_momentum import (
     CAP,

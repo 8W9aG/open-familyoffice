@@ -12,7 +12,7 @@ from markupsafe import Markup
 from open_familyoffice import home, site, units
 from open_familyoffice import unit_index as si
 from open_familyoffice.backtests import BENCHMARK, NET
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from tests.test_backtests_site import _portfolio_record
 from tests.test_tearsheet import _record, _series
 from tests.test_unit_index import TEMPLATES, _git, _portfolios, _row

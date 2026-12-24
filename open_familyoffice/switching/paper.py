@@ -31,7 +31,7 @@ from open_familyoffice.data.markets.actions import CLOSE, basis
 from open_familyoffice.data.markets.align import by_day, carry
 from open_familyoffice.evaluation.harness import strategy_policy
 from open_familyoffice.schedule import due, finest, period
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.switching.regime import Regime, Switch, blended, holds, weights
 from open_familyoffice.units import Portfolio, Registry, Strategy
 

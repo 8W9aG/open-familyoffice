@@ -27,7 +27,7 @@ from labinacan.progress import Progress
 
 from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.options import american, underlying
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 DATASET = "alpha-vantage-options"
 NEW_YORK = ZoneInfo("America/New_York")

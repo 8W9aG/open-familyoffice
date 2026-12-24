@@ -31,7 +31,7 @@ from edge_diversity_study import BUILDS, PRE, SPLIT, TEST, read_builds, tradable
 from labinacan.progress import Progress, Stages  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PAPER = ROOT / "papers" / "pcmci-edges-strategy-weighting"

@@ -81,7 +81,7 @@ from open_familyoffice.data.markets.yahoo_rows import utc as _utc
 from open_familyoffice.rules.bartime import HOUR
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.storage.symbol_windows import windowed
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.store.store import KNOWN, Bar
 
 OVERLAP = timedelta(days=7)  # how far back a later pull starts, to see revisions
 # Only the store's bar horizons: a 3-month bar once went into a daily file (#1548).
@@ -218,7 +218,7 @@ def fred(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     became public, 00:00 UTC on the day after the period's start (:func:`fred_known`).
 
     Every pull asks for the whole window and every observation, because old observations
-    can be revised years later. :meth:`open_familyoffice.store.Store.record` keeps only the
+    can be revised years later. :meth:`open_familyoffice.store.store.Store.record` keeps only the
     new vintages. FRED serves at most :data:`fred.SPAN` vintage dates in one request. So a
     longer window is asked for in parts (:func:`fred.windows`). A part cuts the real-time
     period of a value that crosses its start, and :func:`fred.merge` joins those again.

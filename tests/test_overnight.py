@@ -17,7 +17,7 @@ from open_familyoffice.fields import RegistryError
 from open_familyoffice.overnight import counts, opens, panel, reads
 from open_familyoffice.rules import expr, spec
 from open_familyoffice.rules.interpreter import Context, Short, interpret, value
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import (
     Dataset,
     Holding,

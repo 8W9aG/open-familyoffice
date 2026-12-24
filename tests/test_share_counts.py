@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 import pytest
 
 from open_familyoffice.data.filings import xbrl
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 NOW = datetime(2026, 12, 10, tzinfo=UTC)

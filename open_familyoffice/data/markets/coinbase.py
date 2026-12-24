@@ -28,7 +28,7 @@ from labinacan.progress import Progress
 
 from open_familyoffice.data.markets import web
 from open_familyoffice.storage.bad_prints import flagged
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 DATASET = "coinbase-exchange"  # the dataset's id in the registry
 API = "https://api.exchange.coinbase.com"

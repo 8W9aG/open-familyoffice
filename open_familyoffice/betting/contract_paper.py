@@ -39,7 +39,7 @@ from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.costs.costs import CostModel
 from open_familyoffice.paper_trading import closing, kalshi_books
 from open_familyoffice.schedule import DAILY, bar_horizon
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.tearsheet import PAPER_TITLE, Part, part
 from open_familyoffice.units import Registry, Strategy
 

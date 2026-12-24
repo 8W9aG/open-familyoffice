@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from open_familyoffice.data.macro import fomc
-from open_familyoffice.store import KNOWN, Store
+from open_familyoffice.store.store import KNOWN, Store
 from open_familyoffice.units import Source
 
 # Each year's page, saved on 2026-11-28 and cut to its events.

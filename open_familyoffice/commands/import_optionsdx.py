@@ -17,7 +17,7 @@ def command(folder: Path, root: Path) -> None:
         root: The store's root.
     """
     from open_familyoffice.data.markets.optionsdx import import_folder
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     new, revised = import_folder(Store(root), folder)
     click.echo(f"{new} new and {revised} revised values")

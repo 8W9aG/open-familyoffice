@@ -34,7 +34,7 @@ from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
 if TYPE_CHECKING:  # the store reads this module through false_bars, so it can't import the store
-    from open_familyoffice.store import Bar
+    from open_familyoffice.store.store import Bar
 
 SUFFIX = "=X"  # Yahoo's suffix for a currency pair's symbol, such as EURUSD=X
 LATER = ("High", "Low")  # the fields from day D, after the close from CUTOVER on: dropped

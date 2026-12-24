@@ -57,7 +57,7 @@ from open_familyoffice.spinoff.size import (
     record_event,
     size_from_prices,
 )
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 __all__ = [
     "ACCESSION", "AMENDMENT", "ANNOUNCEMENT", "COMPLETED", "DEBT_TO_ASSETS", "DEBT_TO_EQUITY",

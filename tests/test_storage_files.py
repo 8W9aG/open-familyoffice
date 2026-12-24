@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 import pytest
 
 from open_familyoffice.storage import files
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import Source
 
 NOW = datetime(2026, 12, 16, tzinfo=UTC)

@@ -14,7 +14,7 @@ from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import FETCHERS
 from open_familyoffice.data.markets.polymarket_wallets import wallet_id
 from open_familyoffice.data.markets.wallets import positions
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import Source
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))

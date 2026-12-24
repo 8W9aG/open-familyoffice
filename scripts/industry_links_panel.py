@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import Source
 
 DATASET = "french-library"

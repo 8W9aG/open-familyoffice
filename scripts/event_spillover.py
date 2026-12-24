@@ -46,7 +46,7 @@ from event_study_measures import WINDOW, Hedges, Panel, clustered, hedges  # noq
 
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.storage.symbol_windows import window  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 OUT = study.ROOT / "papers" / "event-spillovers-sp100" / "results.jsonl"
 SUPPLIER, CUSTOMER = "supplier", "customer"  # what the linked company is to the source
