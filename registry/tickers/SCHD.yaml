@@ -1,0 +1,11 @@
+name: Schwab U.S. Dividend Equity ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: SCHD
+hourly:
+  dataset: alpha-vantage-intraday
+  symbol: SCHD

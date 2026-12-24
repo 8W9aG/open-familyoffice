@@ -1,0 +1,25 @@
+name: SCHD versus IWM quality-dividend and small-cap switch
+description: "Monthly momentum switch between the Schwab U.S. Dividend Equity ETF (SCHD) and the iShares Russell 2000 ETF (IWM), grounded in Frazzini and Pedersen (2014), Asness, Frazzini and Pedersen (2019), and docs/tickers/SCHD.md. Low-beta quality dividend payers defend capital in late-cycle slowdowns while cyclical small caps lead early-cycle recoveries. Each month it selects the stronger of SCHD or IWM by trailing 126-day return whenever that fund's trailing 200-day return is positive, sized to a 15% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of SCHD and IWM held long. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [SCHD, IWM]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Frazzini and Pedersen (2014)
+  sample_end: 2012
+  published: 2014

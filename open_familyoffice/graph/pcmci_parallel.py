@@ -3,10 +3,15 @@
 Tigramite runs PC1 (``run_pc_stable``) and MCI (``run_mci``) on one process. Both steps are
 independent per target variable once PC1's parent sets are joined. Splitting targets across
 worker processes with ``link_assumptions`` produces bit-for-bit identical results faster.
+
+Each target is its own task, and the parent process counts the finished ones on a labinacan
+``Progress``. So a run that takes an hour says how far it is once a minute (#2662).
 """
 
 from __future__ import annotations
 
+import contextlib
+import functools
 import math
 import multiprocessing
 import os
@@ -15,6 +20,7 @@ from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
 import numpy as np
+from labinacan.progress import Progress
 from scipy.stats import norm, rankdata
 from threadpoolctl import threadpool_limits
 from tigramite.data_processing import DataFrame
@@ -264,45 +270,39 @@ def _assemble(
     return out
 
 
-def _run_pool(
-    pool: ProcessPoolExecutor,
-    data: np.ndarray,
-    names: Sequence[str],
-    lags: int,
-    parents: Parents | None,
-    alpha: float,
-    missing: float,
-    level: float,
-    chunks: Sequence[list[int]],
-    val_only: bool,
-) -> tuple[dict[str, np.ndarray], Parents]:
-    """Execute PC1 (if needed) and MCI target chunks on an active process pool.
+def _each(
+    pool: ProcessPoolExecutor | None,
+    what: str,
+    task: Callable[..., Any],
+    args: Sequence[tuple[Any, ...]],
+) -> list[Any]:
+    """Call ``task`` once for each target, and report the targets done (#2662).
+
+    The results are read in target order, so the error of a failed run is always the error of
+    its first failed target. The tasks that haven't started are then cancelled, so that they
+    don't hold a pool that the caller uses again.
 
     Args:
-        pool: Active worker pool.
-        data: Observations array shaped ``(T, N)``.
-        names: Variable names in column order.
-        lags: Maximum lag to test.
-        parents: Optional precomputed parents; None runs PC1 first.
-        alpha: PC1 significance threshold.
-        missing: Missing value sentinel.
-        level: Confidence interval level.
-        chunks: Disjoint target-index slices, one per worker.
-        val_only: Skip p-values and confidence intervals when True.
+        pool: The worker pool, or None to run in this process.
+        what: What the progress line counts, for example "pcmci daily fit: PC1 targets".
+        task: The function that tests one target.
+        args: The arguments of ``task`` for each target.
 
     Returns:
-        ``(mci_results, parents)`` matching single-process Tigramite.
+        The result for each target, in the order of ``args``.
     """
-    if parents is None:
-        pc_futures = [
-            pool.submit(_pc1_chunk, data, names, lags, alpha, missing, level, c) for c in chunks
-        ]
-        parents = {k: v for fut in pc_futures for k, v in fut.result().items()}
-    mci_futures = [
-        pool.submit(_mci_chunk, data, names, lags, parents, missing, level, c, val_only)
-        for c in chunks
-    ]
-    return _assemble(len(names), lags, [fut.result() for fut in mci_futures], val_only), parents
+    progress = Progress(what, len(args))
+    out = []
+    futures = [] if pool is None else [pool.submit(task, *a) for a in args]
+    waits = [f.result for f in futures] or [functools.partial(task, *a) for a in args]
+    try:
+        for wait in waits:
+            out.append(wait())
+            progress.step()
+    finally:
+        for future in futures:
+            future.cancel()
+    return out
 
 
 def run_mci(
@@ -318,6 +318,7 @@ def run_mci(
     val_only: bool = False,
     pool: ProcessPoolExecutor | None = None,
     scores: str = DEFAULT_SCORES,
+    what: str = "pcmci",
 ) -> tuple[dict[str, np.ndarray], Parents]:
     """Run PCMCI (PC1 if needed, then MCI), split across targets when ``workers > 1`` (#971).
 
@@ -333,6 +334,7 @@ def run_mci(
         val_only: Skip p-values and confidence intervals (for sign-agreement stretches).
         pool: Optional reusable ``ProcessPoolExecutor``.
         scores: How to transform each column before ParCorr, one of :data:`SCORES` (#2990).
+        what: The run's name in its progress lines (#2662).
 
     Returns:
         ``(mci_results, parents)`` identical to single-process Tigramite.
@@ -346,19 +348,17 @@ def run_mci(
         data = normal_scores(data, missing, winsorize=scores == "winsorized")
     n = len(names)
     count = workers(n, jobs)
-    if count == 1:
-        runner = _pcmci(data, names, missing, level)
+    if count > 1 and pool is None:
+        owned: contextlib.AbstractContextManager[ProcessPoolExecutor | None] = make_pool(count)
+    else:  # reuse the caller's pool across fit and stretches, and spawn none for one worker
+        owned = contextlib.nullcontext(pool if count > 1 else None)
+    with owned as active:
         if parents is None:
-            # Tigramite's tau_min defaults to 1, so a mutant that drops it is equivalent.
-            parents = runner.run_pc_stable(
-                tau_min=1,  # pragma: no mutate
-                tau_max=lags,
-                pc_alpha=alpha,
-            )
-        return runner.run_mci(tau_min=1, tau_max=lags, parents=parents, val_only=val_only), parents
-    chunks = [list(range(i, n, count)) for i in range(count)]
-    # Reuse a caller-supplied pool across fit and stretches to avoid repeated process spawns.
-    if pool is not None:
-        return _run_pool(pool, data, names, lags, parents, alpha, missing, level, chunks, val_only)
-    with make_pool(count) as owned:
-        return _run_pool(owned, data, names, lags, parents, alpha, missing, level, chunks, val_only)
+            found = _each(active, f"{what}: PC1 targets", _pc1_chunk,
+                          [(data, names, lags, alpha, missing, level, [t])
+                           for t in range(n)])  # fmt: skip
+            parents = {t: links for part in found for t, links in part.items()}
+        parts = _each(active, f"{what}: MCI targets", _mci_chunk,
+                      [(data, names, lags, parents, missing, level, [t], val_only)
+                       for t in range(n)])  # fmt: skip
+    return _assemble(n, lags, parts, val_only), parents
