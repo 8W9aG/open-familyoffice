@@ -1,0 +1,23 @@
+name: SOXX trend-gated short-term ETF reversal
+description: "Daily short-term reversal rule on the iShares Semiconductor ETF (SOXX), grounded in Ben-David, Franzoni and Moussawi (2018), Lehmann (1990), and docs/tickers/SOXX.md. ETF arbitrage transmits non-fundamental liquidity shocks into SOXX, creating negative short-horizon autocorrelation (-0.057 at lag 1). Each day it holds SOXX scaled to a 20% annualized volatility target whenever SOXX's trailing 5-day return is negative while its trailing 200-day trend remains positive, holding three-month Treasury bills otherwise. The benchmark is SOXX bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [SOXX]
+parameters:
+  rev_window: 5
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.20
+  zero: 0.0
+rule:
+  score: difference($zero, return(price, rev_window))
+  when: return(price, rev_window) < $zero and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Ben-David, Franzoni and Moussawi (2018)
+  sample_end: 2015
+  published: 2018

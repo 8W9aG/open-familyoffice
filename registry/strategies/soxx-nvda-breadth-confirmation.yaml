@@ -1,0 +1,24 @@
+name: SOXX bellwether NVDA breadth confirmation
+description: "Weekly leader-confirmation rule on the iShares Semiconductor ETF (SOXX), grounded in Hou (2007), Huang, O'Hara and Zhong (2021), and docs/tickers/SOXX.md. Informed trading and sector hedging link bellwether NVIDIA (NVDA) to industry ETF flows. Each week it holds SOXX scaled to a 20% annualized volatility target whenever both SOXX and NVDA have positive trailing 63-day returns, holding three-month Treasury bills otherwise. The benchmark is SOXX bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [SOXX]
+datasets:
+  - {dataset: yahoo-finance, symbol: NVDA}
+parameters:
+  lookback: 63
+  vol_window: 63
+  target_vol: 0.20
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, lookback) > $zero and return(series(yahoo-finance.NVDA, Close), lookback) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Huang, O'Hara and Zhong (2021)
+  sample_end: 2016
+  published: 2021

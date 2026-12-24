@@ -1,0 +1,4 @@
+credit: Paule & Mandel, 1982
+section: Forecasts, calibration and scoring
+status: used
+why: Gives the variance between units that `shrinkage.py` estimates. The code reproduces the paper's two examples. In a simulation, the estimate is poor below about 10 units, and a likelihood estimate wins only with few, unequal units.

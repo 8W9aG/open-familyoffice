@@ -1,0 +1,8 @@
+name: The option trend switch with a Treasury hedge, inverse-volatility weights
+description: "Two quarterly rules. The first, sell-calls-uptrend-buy-puts-downtrend, holds the S&P 500 with a 30-delta call sold each month (CBOE-BXMD) after a year's rise in SPY, and with a 95% put bought each month (CBOE-PPUT) after a fall. The second, ief-stock-bond-hedge, holds the 7-10 year Treasury fund (IEF) while its returns over the last year moved against SPY's, and bills otherwise. Each member's weight is in inverse proportion to the volatility of its current positions over the last 252 daily bars. A member in bills has weight 0, so the option rule then has all of the capital. The claim is a higher Sharpe ratio and a smaller drawdown than the option rule alone. Orders are netted across members before costs."
+status: prelive
+weighting: inverse_volatility
+window: 252
+strategies:
+  - strategy: sell-calls-uptrend-buy-puts-downtrend
+  - strategy: ief-stock-bond-hedge
