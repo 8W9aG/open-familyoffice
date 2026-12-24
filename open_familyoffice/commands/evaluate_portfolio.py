@@ -88,7 +88,7 @@ def _prices(registry: Any, unit: Any, store: Any, settings: Any) -> Any:
     return evaluate_portfolio(registry, records, unit, codes, datetime.now(UTC), settings)  # type: ignore[arg-type]
 
 
-def _replayed(registry: Any, unit: Any, store: Any, kind: str, regime: str = "uk") -> Any:
+def _replayed(registry: Any, unit: Any, store: Any, kind: str, regime: str) -> Any:
     """Evaluate a portfolio of betting (#1529) or contract strategies, which are replayed.
 
     Args:

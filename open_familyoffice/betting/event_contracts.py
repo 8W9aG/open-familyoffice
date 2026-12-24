@@ -51,7 +51,7 @@ DATASETS = (kalshi.DATASET, *POLYMARKETS)  # the venues that the replay reads
 POLYMARKET_BARS = (*POLYMARKETS, polymarket_wallet_makers.DATASET)
 # The share of each matched trade that reverts on-chain, by dataset (#1752). None at Kalshi.
 HAIRCUTS = dict.fromkeys(POLYMARKETS, polymarket.REVERT_HAIRCUT)
-_STRATEGIES = Path(__file__).parent / "strategies"  # root folder of strategy modules
+_STRATEGIES = Path(__file__).parents[1] / "strategies"  # root folder of strategy modules
 
 
 @dataclass(frozen=True)

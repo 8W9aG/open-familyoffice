@@ -113,7 +113,7 @@ def step_for(strategy: Strategy) -> StepFn | None:
     Returns:
         Its ``step`` callable, or None when no module exists.
     """
-    root = Path(__file__).parent / "strategies"
+    root = Path(__file__).parents[1] / "strategies"
     if (found := next(root.rglob(f"{strategy.id.replace('-', '_')}.py"), None)) is None:
         return None
     rel = ".".join(found.relative_to(root).with_suffix("").parts)
