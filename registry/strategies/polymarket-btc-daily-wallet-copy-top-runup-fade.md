@@ -2,6 +2,12 @@
 
 Draw `draw-1224041807`: a revise draw for an hourly strategy in the prediction markets market. It revises `polymarket-btc-daily-wallet-copy-top-discount`. I wrote this thesis before any test.
 
+## In brief
+
+- **Claim:** Fading a 2c run-up after the 20 most skilled wallets buy Polymarket's daily Bitcoin markets earns more than bills.
+- **Rule:** Each hour, buy the opposite side at 5c to 95c when the leaders' side trades 2c above their price, with 5% of capital.
+- **Result:** Sharpe +1.40 and +61.1% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 29.8%; rejected.
+
 ## The claim
 
 The 20 most skilled wallets in Polymarket's daily Bitcoin up-or-down markets sometimes buy a side on net in the last hour. Its price can then jump 2c or more above what they paid. A taker who buys the opposite side then, and holds it to resolution, earns more than bills.
@@ -64,3 +70,33 @@ The 2c premium matches the parent's 2c discount. Costs set it, not a search: abo
 Expected: roughly 350 to 430 filled positions and a positive mean return per dollar before costs. I expect a verdict of rejected, because costs, compounding, and the seven-trial deflated Sharpe ratio threshold are hard to clear on a 21-month sample.
 
 Refuted if the mean return per dollar staked is at or below 0. Also refuted if the bankroll earns at or below bills over the test.
+
+## The test
+
+I ran `scripts/backtest.py` on `polymarket-btc-daily-wallet-copy-top-runup-fade` and the other six members of `polymarket-btc-daily-wallet-copy-top` at `--as-of 2026-12-18T18:04:28+00:00`. The sample covers 643 days from 16 March 2025 to 18 December 2026, matching the rest of the family.
+
+The contract replay fills each order as a taker at the trades of the next hour and holds it to settlement. Idle cash earns the three-month bill rate. The harness judges net returns after Polymarket's fees and United Kingdom tax. Every member of the family now counts seven trials. No earlier member changed verdict.
+
+## The result
+
+**Rejected.** The rule earned more than bills over the full sample, so the bankroll refutation condition did not trigger. Yet the harness rejected it on both multiple-testing checks, and the gain vanished after the source's sample end.
+
+- **Headline numbers.** The strategy returned +131.3% in all, or +61.1% a year, against bills' +7.2% (+4.0% a year). The Sharpe ratio was +1.40, Sortino +2.91, volatility 36.7% a year, and max drawdown 29.8% (under the 50% cap).
+- **Fills and active days.** The rule sent 1,549 orders and filled 433 of them at later trades, with zero early sales. Fees cost 1.50% of starting capital. Across 466 in-market days, the mean daily return was +0.190% (+/- 0.109%), with an in-market Sharpe ratio of +0.084.
+- **Excess after costs and tax.** This check passed. The monthly Sharpe ratio over bills beat the benchmark by +0.2518 (one-sided p = 0.0990 over 22 months), with a mean daily excess of +0.118%.
+- **Multiple testing.** Both family checks failed. Over the family's seven trials, the deflated Sharpe ratio fell to 0.474 against the 0.95 threshold (it was 0.968 as a lone trial). StepM also failed to reject zero alpha at 10% family-wise error. That matches the thesis warning about hindsight on a 21-month sample used seven times.
+- **After the source.** Split at 28 April 2026, the end of Reichenbach and Walther's data, the whole edge came before the split. Before 2026-04-28 (409 days), the Sharpe ratio was +1.91 with +0.219% daily excess. After 2026-04-28 (234 days), the Sharpe ratio dropped to +0.19 with -0.004% daily excess.
+- **Against the family.** Earlier followers of the top 20 wallets lost money or stayed within noise: `-top` (-20.2%/yr), `-top-maker` (-52.9%/yr), `-top-discount` (-19.4%/yr), `-top-unexplained-discount` (+12.4%/yr, Sharpe +0.40), `-consensus` (+7.9%/yr, Sharpe +0.61), and `-random` (-5.7%/yr). Fading the run-up beat all six in sample, but not after April 2026 and not after multiple-testing adjustment.
+- **Warnings.** The sample covers no crisis windows and has a heavy lower tail (tail exponent 2.30 +/- 0.41).
+
+## What it did without
+
+- **An order book.** The replay fills takers at trades printed in the next hour rather than resting quotes at the decision.
+- **On-chain counterparty blocks.** Data API fills show only the taker's wallet and lack block-level timestamps for second-by-second crowding.
+- **A fresh sample.** The rule came from a post-test split of `polymarket-btc-daily-wallet-copy-top-discount` on the same 2025 to 2026 days. The sharp drop after April 2026 shows that the 2025 overshoot did not persist out of sample.
+
+Under `wanted`, the spec asks for Polymarket's on-chain fills with both counterparties and block numbers.
+
+## Literature
+
+The thesis rests on `docs/literature/polymarket-market-selection.md` and `papers/polymarket-wallet-copy/`, both already in the repository. I read no new source and opened no literature issue.
