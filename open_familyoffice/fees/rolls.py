@@ -166,5 +166,7 @@ def replicated(weights: Mapping[str, float], m: Market, start: datetime, end: da
     if not held:
         return 0.0
     first, last = trading_date(start), trading_date(end)
-    months = range(first.year * 12 + first.month - 1, last.year * 12 + last.month)
+    # A later month's third Friday is after ``last``, so a longer range counts no more.
+    stop = last.year * 12 + last.month  # pragma: no mutate, equivalent
+    months = range(first.year * 12 + first.month - 1, stop)
     return held * sum(first < third_friday(k // 12, k % 12 + 1) <= last for k in months)

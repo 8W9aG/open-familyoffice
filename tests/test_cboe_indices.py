@@ -161,12 +161,15 @@ def test_a_run_pays_the_roll_of_the_capital_it_holds():
 
 
 def test_venued_reads_each_index_s_roll_cost_from_the_registry():
-    m = fee_venues.venued(_market(JANUARY), REGISTRY)
+    flat = _market(JANUARY)
+    coin = replace(flat, closes=flat.closes | {"BTC-USD": flat.closes["SPY"]})
+    m = fee_venues.venued(coin, REGISTRY)
+    assert m.fees == {"BTC-USD": "coinbase-advanced-us"}  # the venues are still named
     bps = REGISTRY.tickers["CBOE-BXM"].replication.roll_bps
     assert m.replications == {"CBOE-BXM": pytest.approx(bps / 10_000)}
 
 
-def test_a_changed_roll_cost_changes_a_backtest_s_context():
+def test_a_changed_roll_cost_changes_a_backtest_s_context(monkeypatch):
     ticker = REGISTRY.tickers["CBOE-BXM"]
     unit = replace(REGISTRY.strategies["spy-intraday-momentum"], tickers=("CBOE-BXM",),
                    benchmark=None)  # fmt: skip
@@ -175,6 +178,14 @@ def test_a_changed_roll_cost_changes_a_backtest_s_context():
     assert backtests.context_fingerprint(REGISTRY, unit) != backtests.context_fingerprint(
         other, unit
     )
+    hashed = []
+    real = backtests.json.dumps
+    monkeypatch.setattr(
+        backtests.json, "dumps", lambda what, **kw: hashed.append(what) or real(what, **kw)
+    )
+    backtests.context_fingerprint(other, unit)
+    # Each record keeps this hash, so the key's name is fixed.
+    assert hashed[0]["tickers"]["CBOE-BXM"]["roll_bps"] == 9.0
 
 
 BLOCK = {"roll_bps": 1.5, "source": "https://example.com/a.pdf", "checked": date(2026, 12, 24)}
@@ -187,13 +198,32 @@ def test_a_replication_block_is_read(tmp_path):
 
 
 @pytest.mark.parametrize(("change", "message"), [
-    ({"checked": "today"}, "replication.checked 'today' is not a date"),
-    ({"roll_bps": 0}, "replication.roll_bps"),
-    ({"source": "http://example.com"}, "https"),
+    ({"checked": "today"}, "x.yaml: replication.checked 'today' is not a date"),
+    ({"roll_bps": 0}, "x.yaml: replication.roll_bps"),
+    ({"source": "http://example.com"}, "x.yaml: .*https"),
 ])  # fmt: skip
 def test_a_bad_replication_block_is_refused(tmp_path, change, message):
     with pytest.raises(units.RegistryError, match=message):
-        contracts.replication(tmp_path, BLOCK | change)
+        contracts.replication(tmp_path / "x.yaml", BLOCK | change)
+
+
+def test_a_ticker_s_file_gives_its_replication_and_its_other_blocks(tmp_path):
+    fields = {"name": "N", "market": "options", "venue": "V", "regulated": True, "currency": "USD",
+              "sources": [{"dataset": "cboe-indices", "symbol": "BXM"}], "replication": BLOCK,
+              "spread": {"bps": 4, "since": date(2002, 3, 22), "source": "https://example.com",
+                         "checked": date(2026, 12, 24)},
+              "wikipedia": "BXM", "aliases": ["buywrite"], "title_names": ["bxm"]}  # fmt: skip
+    path = tmp_path / "x.yaml"
+    got = units._ticker(path, fields)
+    assert got.replication == contracts.replication(path, BLOCK)
+    assert got.spread.bps == 4 and got.wikipedia == "BXM"
+    assert (got.aliases, got.title_names) == (("buywrite",), ("bxm",))
+    pair = {k: v for k, v in fields.items() if k != "replication"} | {
+        "market": "fx", "rates": {"base": "A", "quote": "B"}}  # fmt: skip
+    assert (units._ticker(path, pair).rates.base, units._ticker(path, pair).replication) == (
+        "A", None)  # fmt: skip
+    with pytest.raises(units.RegistryError, match=r"x.yaml: replication.roll_bps"):
+        units._ticker(path, fields | {"replication": BLOCK | {"roll_bps": 0}})
 
 
 @pytest.mark.parametrize(("market", "wants", "given"), [

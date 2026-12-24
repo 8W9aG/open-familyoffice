@@ -96,4 +96,6 @@ def fetch(symbol: str, horizon: str, last: str | None,
         The bars (:func:`bars`).
     """
     del horizon, last  # the files are daily, and every pull reads the whole history
-    return bars(get(URL.format(symbol=symbol)).decode("utf-8-sig"), symbol)
+    data = get(URL.format(symbol=symbol))
+    text = data.decode("utf-8-sig")  # pragma: no mutate, equivalent: a codec's case is ignored
+    return bars(text, symbol)
