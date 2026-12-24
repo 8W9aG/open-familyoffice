@@ -1,0 +1,23 @@
+name: Agriculture after energy rises over half a year
+description: "Energy reaches the price of crops slowly, through fuel and fertiliser costs and through ethanol. At the start of each month this holds DBA (Invesco DB Agriculture Fund) with the whole book if DBE (Invesco DB Energy Fund) rose over its last 126 daily bars, about half a year, and holds three-month Treasury bills if it did not. DBE is read and never held. The window is not tuned. No outside source was read, so the whole sample is one test. The benchmark is DBA bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [DBA]
+reads: [DBE]
+benchmark: DBA
+parameters:
+  window: 126
+  zero: 0
+rule:
+  score: price
+  when: return(ticker(DBE), window) > $zero
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: world-bank-pink-sheet
+    provider: World Bank
+    access: free
+    adds: "Monthly prices of fertilisers, such as urea and DAP, beside those of energy and crops, for decades before DBA's start in 2007."
+    expected: "Reads the cost that the mechanism names in place of an energy fund, over more energy cycles. The energy proxy showed no edge, so the verdict most likely stays rejected."
+    impact: low

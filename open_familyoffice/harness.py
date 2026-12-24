@@ -41,7 +41,7 @@ from open_familyoffice.data.markets.fetchers import backfill
 from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.feed import Feed, Lazy, carried, incremental, incremental_scheduled
-from open_familyoffice.fees import rolls
+from open_familyoffice.fees import ledger, rolls
 from open_familyoffice.fees.impact import Impact, Y
 from open_familyoffice.harness_checks import _excess as _excess
 from open_familyoffice.market_setup import Market as Market
@@ -186,6 +186,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     unfilled, touched = 0, 0  # maker orders that didn't trade through (#439)
     ruined: str | None = None  # the end of the period that lost all the capital (#1069)
     impact = Impact(m, y)  # each day's order so far in each ticker (#699)
+    resized: list[Trade] = []  # what the tax reads beside the fills (#4000)
     owed: list[paydates.Receivable] = []  # dividends gone ex and not yet paid (#432)
     received: list[Dividend] = []
     # Index dividends once by enclosing bar instead of scanning every bar (#998).
@@ -245,7 +246,11 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         short = short or any(w < 0 for w in target.values())
         # Size rolls from current capital and target weights so roll costs track equity (#652).
         rolled = {t: abs(w) * capital / m.closes[t][start] for t, w in target.items()}
-        cost += rolls.roll_cost(model, rolled, m, start, end, impact)  # two fills (#391, #3492)
+        rolling = rolls.roll_fills(model, rolled, m, start, end, impact)  # two each (#391, #3492)
+        cost += rolls.total(rolling)
+        # The costs and the last period's financing leave fewer units for each weight (#4000).
+        resized += ledger.resize(units, target, capital - cost, m.closes, start)
+        resized += ledger.rolled(units, rolling)
         turnovers.append(sum(abs(target.get(t, 0.0) - weights.get(t, 0.0))
                              for t in set(weights) | set(target)))  # fmt: skip
         bar_divs = ex_divs.get(end, {})
@@ -285,7 +290,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held),
                tuple(bills) if m.cash else (), financed, worst, capped, unvolumed,
                tuple(received), unfilled, touched, ruined, cash.gaps(m.cash, m.times[1:]),
-               tuple(drags), offshore_funds.marks(m.closes), impact.missing)  # fmt: skip
+               tuple(drags), offshore_funds.marks(m.closes), impact.missing,
+               tuple(resized))  # fmt: skip
 
 
 def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel, capital: float,

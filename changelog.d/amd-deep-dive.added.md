@@ -1,1 +1,0 @@
-- Add the `AMD` deep dive (4 literature reviews, ticker report, 10 backtested strategies, and full post) and list the `MU` and `AMD` posts in `posts/README.md`.

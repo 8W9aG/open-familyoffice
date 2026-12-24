@@ -1,1 +1,0 @@
-- Add Growth-Trend Timing audit paper (`papers/growth-trend-timing/`), `RRSFS` ALFRED real-time ticker, and `spy-growth-trend-timing` strategy backtest.
