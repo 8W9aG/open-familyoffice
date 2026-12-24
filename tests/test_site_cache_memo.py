@@ -151,7 +151,7 @@ def test_the_site_s_slow_functions_are_memoed(tmp_path):
     series = [(f"2020-01-{d:02d}T00:00:00+00:00", 0.01 * (-1) ** d, 0.0) for d in range(1, 29)]
     with site_memo.active(tmp_path):
         cold = (tearsheet.part("t", series), labels.summary([0.1, -0.05], 1.0),
-                writeup.html("Call 555-0100.\n"))  # fmt: skip
+                writeup.html("Call 555-0100.\n", "strategies"))  # fmt: skip
     names = sorted(p.name.rsplit("-", 1)[0] for p in (tmp_path / site_memo.FOLDER).iterdir())
     assert names == ["open_familyoffice.labels.summary", "open_familyoffice.tearsheet.part",
                      "open_familyoffice.writeup.html"]  # fmt: skip
@@ -159,7 +159,7 @@ def test_the_site_s_slow_functions_are_memoed(tmp_path):
         memo._folder = None  # as a new process
     with site_memo.active(tmp_path):
         warm = (tearsheet.part("t", series), labels.summary([0.1, -0.05], 1.0),
-                writeup.html("Call 555-0100.\n"))  # fmt: skip
+                writeup.html("Call 555-0100.\n", "strategies"))  # fmt: skip
     assert warm == cold and str(warm[0].equity) == str(cold[0].equity)
 
 
