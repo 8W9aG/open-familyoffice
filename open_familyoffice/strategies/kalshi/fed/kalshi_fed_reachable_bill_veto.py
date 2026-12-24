@@ -24,15 +24,15 @@ from open_familyoffice.strategies.kalshi.fed.kalshi_fed_hike_follow import (
     YIELD,
     funds_rate,
 )
-from open_familyoffice.strategies.kalshi_fed_bill_lead import (
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_bill_lead import (
     LOOKBACK,
     MOVE,
     SIGNAL,
     change,
     side_of,
 )
-from open_familyoffice.strategies.kalshi_fed_far_favourites import step as favourites
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import threshold
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_far_favourites import step as favourites
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import threshold
 
 REACH = 0.25  # the Fed's usual step at one meeting, in percentage points
 

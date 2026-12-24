@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from open_familyoffice import units
 from open_familyoffice.betting import event_contracts
 from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order, Trade
-from open_familyoffice.strategies import kalshi_fed_final_week_maker as k
+from open_familyoffice.strategies.kalshi.macro import kalshi_fed_final_week_maker as k
 
 AT = datetime(2025, 3, 1, tzinfo=UTC)
 UNIT = "kalshi-fed-final-week-maker"

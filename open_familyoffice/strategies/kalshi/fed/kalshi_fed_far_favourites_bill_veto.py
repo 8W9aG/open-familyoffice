@@ -5,7 +5,7 @@ Draw-1218051937. A revision of ``kalshi-fed-long-dated-favourites``, in the
 ``step`` and the spec's parameters. Then it reads the 3-month Treasury bill yield (FRED's
 DTB3), as known at the decision (``params["signals"]``, from the spec's ``datasets``). It reads
 the yield's change over ``lookback`` days, and the side that the change favours, as
-:mod:`open_familyoffice.strategies.kalshi_fed_bill_lead` does. It removes each order whose side
+:mod:`open_familyoffice.strategies.kalshi.macro.kalshi_fed_bill_lead` does. It removes each order whose side
 is the opposite of that side (:func:`vetoed`). It keeps only orders for a market with a
 threshold in its id, because only there does yes mean a higher rate.
 :mod:`open_familyoffice.betting.event_replay` fills each order as a taker and holds it to its payout.
@@ -18,15 +18,15 @@ from datetime import datetime
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
-from open_familyoffice.strategies.kalshi_fed_bill_lead import (
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_bill_lead import (
     LOOKBACK,
     MOVE,
     SIGNAL,
     change,
     side_of,
 )
-from open_familyoffice.strategies.kalshi_fed_far_favourites import step as favourites
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import threshold
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_far_favourites import step as favourites
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import threshold
 
 
 def vetoed(side: str, favoured: str | None) -> bool:

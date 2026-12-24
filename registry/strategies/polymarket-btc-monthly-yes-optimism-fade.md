@@ -31,7 +31,7 @@ The contrary evidence, known before this test:
 - **Signal:** when the last traded yes price is from 30c to 70c (`low: 0.30`, `high: 0.70`), buy no. Outside that band, buy nothing.
 - **Size:** each order spends 2% of the bankroll (`stake: 0.02`). The replay fills it as a taker, at the prices of later trades in which a taker bought no, and pays Polymarket's taker fee. It buys a market at most once, and holds it to resolution.
 - **Benchmark:** cash.
-- **Code:** none of its own. The module `open_familyoffice/strategies/polymarket_btc_monthly_yes_optimism_fade.py` uses the `step` of `kalshi_macro_yes_optimism_fade`, with this spec's parameters.
+- **Code:** none of its own. The module `open_familyoffice/strategies/polymarket/trading/polymarket_btc_monthly_yes_optimism_fade.py` uses the `step` of `kalshi_macro_yes_optimism_fade`, with this spec's parameters.
 
 ## The result expected, and what refutes it
 

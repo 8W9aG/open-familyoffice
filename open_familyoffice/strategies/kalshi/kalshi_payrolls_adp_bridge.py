@@ -27,9 +27,9 @@ from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_fed_employment_premium import SIGNAL as PAYROLLS
 from open_familyoffice.strategies.kalshi.kalshi_payrolls_base_rate import GAP, JOBS
 from open_familyoffice.strategies.kalshi.kalshi_payrolls_claims import HIGH, LOW, STAKE
-from open_familyoffice.strategies.kalshi_cpi_gasoline_momentum import reference_month
-from open_familyoffice.strategies.kalshi_gdp_nowcast import threshold
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import DIGITS, FRESH
+from open_familyoffice.strategies.kalshi.macro.kalshi_cpi_gasoline_momentum import reference_month
+from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_nowcast import threshold
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import DIGITS, FRESH
 from open_familyoffice.units import Source
 
 ADP = Source("fred", "ADPMNUSNERSA")  # ADP's private payrolls, in jobs, as the spec names it

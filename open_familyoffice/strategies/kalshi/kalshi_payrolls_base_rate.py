@@ -28,8 +28,8 @@ from open_familyoffice.strategies.kalshi.kalshi_payrolls_claims import (
     LOW,
     STAKE,
 )
-from open_familyoffice.strategies.kalshi_gdp_nowcast import threshold
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import DIGITS, FRESH
+from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_nowcast import threshold
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import DIGITS, FRESH
 
 MONTHS = 12  # the monthly changes that give the base rate
 GAP = 0.10  # the least distance from the side's price up to its base rate

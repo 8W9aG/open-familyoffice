@@ -29,7 +29,7 @@ from open_familyoffice.strategies.kalshi.kalshi_gdp_stock_quarter import (
     quarter_move,
     side_of,
 )
-from open_familyoffice.strategies.kalshi_gdp_nowcast import quarter_of, threshold
+from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_nowcast import quarter_of, threshold
 from open_familyoffice.units import Source
 
 __all__ = ["DAYS_TO_CLOSE", "HIGH", "LOW", "MOVE", "SIGNAL", "STAKE", "step"]

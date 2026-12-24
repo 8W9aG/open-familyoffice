@@ -8,6 +8,6 @@ spec's parameters differ: a window to 120 days out, and a band from 75c.
 
 from __future__ import annotations
 
-from open_familyoffice.strategies.kalshi_fed_far_favourites import step as step
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_far_favourites import step as step
 
 __all__ = ["step"]

@@ -15,7 +15,7 @@ from datetime import datetime
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import NO, Contract, Order
-from open_familyoffice.strategies.kalshi_macro_yes_optimism_fade import step as fade
+from open_familyoffice.strategies.kalshi.macro.kalshi_macro_yes_optimism_fade import step as fade
 
 
 def step(

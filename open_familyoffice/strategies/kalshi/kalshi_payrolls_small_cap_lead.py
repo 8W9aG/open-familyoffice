@@ -22,7 +22,7 @@ from typing import Any
 from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_payrolls_claims import HIGH, LOW, STAKE
-from open_familyoffice.strategies.kalshi_fed_bill_lead import side_of
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_bill_lead import side_of
 from open_familyoffice.units import Source
 
 SMALL = Source("yahoo-finance", "IWM")  # the small-company fund, as the spec's datasets names it

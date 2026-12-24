@@ -27,7 +27,7 @@ from open_familyoffice.strategies.kalshi.kalshi_payrolls_claims import (
     LOW,
     STAKE,
 )
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import DIGITS
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import DIGITS
 from open_familyoffice.units import Source
 
 SIGNAL = Source("fred", "UNRATE")  # the unemployment rate, as the spec's datasets names it

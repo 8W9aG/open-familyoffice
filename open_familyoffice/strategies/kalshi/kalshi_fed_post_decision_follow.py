@@ -21,7 +21,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import threshold
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import threshold
 
 WINDOW = 24  # the hours after a statement in which the rule acts
 FRESH = 1  # the oldest last trade, in hours, that is read as the price now

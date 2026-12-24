@@ -25,7 +25,7 @@ from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Or
 from open_familyoffice.evaluation.stats.independence import dsr_trials
 from open_familyoffice.evaluation.stats.metrics import dsr, psr, sharpe
 from open_familyoffice.strategies.kalshi.kalshi_payrolls_two_year_yield import LOOKBACK, SIGNAL
-from open_familyoffice.strategies.kalshi_fed_bill_lead import change
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_bill_lead import change
 
 SIZES = ((0.10, 0.20), (0.20, 0.40), (0.40, 10.0))  # the bands of the yield's move, in points
 

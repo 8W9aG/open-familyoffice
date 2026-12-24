@@ -16,8 +16,8 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import Contract, Order
-from open_familyoffice.strategies.kalshi_fed_far_favourites import MIN_DAYS_TO_CLOSE
-from open_familyoffice.strategies.kalshi_fed_far_favourites import step as favourites
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_far_favourites import MIN_DAYS_TO_CLOSE
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_far_favourites import step as favourites
 
 
 def step(

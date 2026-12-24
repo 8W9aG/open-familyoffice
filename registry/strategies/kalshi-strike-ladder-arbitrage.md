@@ -42,7 +42,7 @@ Refuted: a return a dollar staked at or below zero after fees, or a return a yea
 
 ## The test
 
-`scripts/backtest.py kalshi-strike-ladder-arbitrage` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026. The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi_strike_ladder_arbitrage.py`, with its tests in `tests/test_kalshi_strike_ladder_arbitrage.py`. The breakdown below comes from the same replay, with each fill recorded. It is not a second trial.
+`scripts/backtest.py kalshi-strike-ladder-arbitrage` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026. The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_strike_ladder_arbitrage.py`, with its tests in `tests/test_kalshi_strike_ladder_arbitrage.py`. The breakdown below comes from the same replay, with each fill recorded. It is not a second trial.
 
 ## The result
 

@@ -2,11 +2,11 @@
 
 A revision of ``polymarket-btc-monthly-yes-optimism-fade``, whose taker orders lost the fee
 and the spread. It chooses the same markets with the ``step`` of
-:mod:`open_familyoffice.strategies.kalshi_macro_yes_optimism_fade` and the spec's parameters.
+:mod:`open_familyoffice.strategies.kalshi.macro.kalshi_macro_yes_optimism_fade` and the spec's parameters.
 Each order gets a limit: the no side's price at the market's last trade. So
 :func:`open_familyoffice.betting.event_replay.fill` fills it as a maker, only when a taker who buys
 yes trades through that price.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from datetime import datetime
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import Contract, Order
-from open_familyoffice.strategies.kalshi_macro_yes_optimism_fade import step as fade
+from open_familyoffice.strategies.kalshi.macro.kalshi_macro_yes_optimism_fade import step as fade
 
 
 def step(

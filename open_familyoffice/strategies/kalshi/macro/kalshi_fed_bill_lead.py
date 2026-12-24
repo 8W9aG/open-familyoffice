@@ -20,7 +20,7 @@ from typing import Any
 
 from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
 from open_familyoffice.store.store import Bar
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import threshold
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import threshold
 from open_familyoffice.units import Source
 
 SIGNAL = Source("fred", "DTB3")  # the bill yield, as the spec's datasets names it
