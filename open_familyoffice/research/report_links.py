@@ -7,8 +7,8 @@ functions change the parsed Markdown tokens, not the HTML text:
 - Each ``##`` heading gets an ``id``, so that a contents list can link to it.
 - ``#<number>`` in text links to the GitHub issue.
 - A backticked id links to its page, when it is a registered unit's id.
-- A relative link to another file of the repo links to its page on the site, or to the
-  file on GitHub when the site has no page for it (:func:`site_page`).
+- A relative link to another file of the repo links to its page on the site. When the site
+  has no page for it, the link goes to the file on GitHub (:func:`site_page`).
 
 A unit's write-up (:mod:`open_familyoffice.writeup`) uses only :func:`site_page`.
 
