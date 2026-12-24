@@ -1,0 +1,36 @@
+{
+  "id": "draw-1224075501",
+  "drawn_at": "2026-12-24T07:55:01.796196+00:00",
+  "seed": 796196,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [
+    "mode: no strategies in options at monthly to revise, so explore"
+  ],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "CBOE-VXTH",
+      "CBOE-PUT",
+      "CBOE-BFLY",
+      "CBOE-CNDR",
+      "CBOE-CLL"
+    ],
+    "datasets": [
+      "cboe-indices"
+    ],
+    "signals": [
+      "alpha-vantage-intraday",
+      "sec-xbrl",
+      "alpha-vantage",
+      "sec-text",
+      "norgate-futures"
+    ]
+  },
+  "branch": "experiment/draw-1224075501"
+}
