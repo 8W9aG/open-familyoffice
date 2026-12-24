@@ -26,6 +26,7 @@ from labinacan.progress import Stages
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest as bt  # noqa: E402
 import backtest_as_of  # noqa: E402
+import backtest_contracts  # noqa: E402
 import backtest_jobs  # noqa: E402
 from evaluate_sleeves import evaluate_sleeves  # noqa: E402
 from portfolio_pull import pull_held  # noqa: E402
@@ -389,10 +390,12 @@ def run_betting(store_root: Path, pid: str, venue: str = "ibkr-us-stocks", regim
 
     Raises:
         SystemExit: A strategy has no ``step`` function or no code, a division has no match
-            file, the store has no matches, or the store has no bars of a series.
+            file, the store has no matches, the store has no bars of a series, or the
+            contracts end before the run does.
     """
     reg, path = units.load(), backtests.PORTFOLIO_BACKTESTS / f"{pid}.json"
     unit, at = reg.portfolios[pid], backtest_as_of.at(as_of, path, datetime.now(UTC))
+    backtest_contracts.guard_portfolio(reg, unit, Store(store_root), at)  # (#4034)
     try:
         ev = evaluate_sleeves(reg, unit, Store(store_root), at, venue, regime)
     except ValueError as e:

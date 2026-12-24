@@ -166,5 +166,6 @@ def test_family_reads_the_recorded_runs_of_every_payrolls_rule():
     line = study.family()
     rec = json.loads(study.RECORD.read_text())
     assert line["trials"] == 1 + len(study.OTHERS) and line["selected"] == study.UNIT
-    assert line["psr"] == pytest.approx(rec["metrics"]["dsr"], abs=1e-6)  # one trial: the PSR
+    # One trial, so the DSR is the PSR. The record keeps its returns to 7 decimals.
+    assert line["psr"] == pytest.approx(rec["metrics"]["dsr"], abs=1e-5)
     assert line["dsr"] < line["dsr_independent"] < line["psr"]
