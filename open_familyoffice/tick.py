@@ -56,7 +56,7 @@ from open_familyoffice.costs.costs import PAPER_VENUE, VENUES
 from open_familyoffice.data import atp, odds_api
 from open_familyoffice.data.filings import holdings, insiders
 from open_familyoffice.data.macro import wikipedia
-from open_familyoffice.data.markets import insider_owners, kalshi
+from open_familyoffice.data.markets import kalshi
 from open_familyoffice.data.markets.fetchers import (
     FETCHERS,
     ROOTED,
@@ -249,7 +249,6 @@ def pull(
     """
     clear_xbrl()
     insiders.clear()
-    insider_owners.clear()
     filer_holdings.clear()
     filer_sizes.clear()
     holdings.clear()

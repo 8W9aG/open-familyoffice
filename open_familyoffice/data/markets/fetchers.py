@@ -443,7 +443,9 @@ Fetcher = Callable[[str, str, str | None], list[Bar]]
 # Datasets keeping side files beside their series; the tick passes store.root as ``root``.
 # Each records its markets.
 _MARKETS = (kalshi, polymarket, polymarket_prices, polymarket_wallets, polymarket_wallet_makers)
-ROOTED = frozenset({filings.DATASET, narrative.DATASET, *(m.DATASET for m in _MARKETS)})
+# The Form 4 datasets read the closes beside their series (#4145).
+ROOTED = frozenset({filings.DATASET, narrative.DATASET, "sec-insiders", insider_owners.DATASET,
+                    *(m.DATASET for m in _MARKETS)})  # fmt: skip
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "sec-edgar": windowed(sec_edgar), "sec-xbrl": windowed(sec_xbrl),
     "sec-insiders": windowed(functools.partial(insiders.fetch, get=_sec_paced)),  # #2531

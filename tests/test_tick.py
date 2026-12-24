@@ -532,7 +532,7 @@ def test_sec_insiders_is_pulled_once_a_day_and_clears_cache_between_ticks(root, 
 
     calls: list[tuple[str, str, str | None]] = []
 
-    def fetch_insiders(symbol, horizon, last):
+    def fetch_insiders(symbol, horizon, last, root):
         calls.append((symbol, horizon, last))
         return [Bar("2026-01-05T00:00:00+00:00", {"buys": 100.0, "sells": 0.0})]
 
