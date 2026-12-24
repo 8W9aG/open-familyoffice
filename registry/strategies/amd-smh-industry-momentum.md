@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.997, StepM passed):** Over 2000-09-06 to 2026-12-22 (6,613 bars, 3,413 in market, 51.6% time in market), the rule returned **+10.70%/yr** net of costs and tax at 18.9% volatility (**Sharpe +0.532**, Sortino +0.82, max drawdown **−32.8%**) against buy-and-hold `AMD`'s +10.44%/yr at 61.7% volatility (Sharpe +0.437, max drawdown −96.2%).
+- **Outcome (`candidate`, DSR 0.997, StepM passed):** Over 2000-09-06 to 2026-12-22 (6,613 bars, 3,413 in market, 51.6% time in market), the rule returned **+10.70%/yr** net of costs and before UK tax at 18.9% volatility (**Sharpe +0.532**, Sortino +0.82, max drawdown **−32.8%**) against buy-and-hold `AMD`'s +10.44%/yr at 61.7% volatility (Sharpe +0.437, max drawdown −96.2%).
 - **Thesis evaluation:** Held decisively. Across 26.3 years, the strategy beat `AMD` on annual return (+10.70% vs. +10.44%), net Sharpe (+0.532 vs. +0.437), volatility (18.9% vs. 61.7%), and drawdown (−32.8% vs. −96.2%), passing both DSR (0.997) and Romano-Wolf StepM.

@@ -47,7 +47,7 @@ Refuted if mean excess return over `cash` after costs and UK tax is at or below 
 
 ## The result
 
-The test: `scripts/backtest.py futures-dual-ma-trend`, on Yahoo Finance daily continuous front-month bars for `6E=F`, `ZB=F`, `ZW=F`, `ZS=F`, and `LE=F` from 2000-07-18 to 2026-12-01 (6,663 periods), rebalancing daily. Idle capital earns FRED's three-month bill rate (`DTB3`), IBKR costs and UK tax apply, and the benchmark is `cash` (`DTB3`).
+The test: `scripts/backtest.py futures-dual-ma-trend`, on Yahoo Finance daily continuous front-month bars for `6E=F`, `ZB=F`, `ZW=F`, `ZS=F`, and `LE=F` from 2000-07-18 to 2026-12-01 (6,663 periods), rebalancing daily. Idle capital earns FRED's three-month bill rate (`DTB3`), IBKR costs apply, and the benchmark is `cash` (`DTB3`). The returns are before UK tax.
 
 **Verdict label: rejected.** Every performance check failed: the deflated Sharpe ratio was **0.317** against 0.95 (over 1 trial), StepM did not reject zero alpha at a 10% family-wise error rate, mean excess return over `cash` after costs and UK tax was **−0.000101** a period, and costs consumed **146%** of gross Sharpe (`trading speed` fail, well above Carver's one-third limit). Look-ahead oracle, position (55.6% mean gross exposure, 94.6% time in market), risk-free rate, UK tax, and regulated venues passed. The run also triggered warnings for unadjusted futures rolls (#464) and heavy left tails (Hill lower tail exponent 2.54 ± 0.14, #455).
 

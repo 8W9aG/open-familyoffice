@@ -47,7 +47,7 @@ Refuted (economically) if the gross overnight-plus-open return on `GLD` and `SLV
 
 ## The result
 
-The test: `scripts/backtest.py precious-metals-overnight`, on Yahoo Finance hourly `GLD` and `SLV` bars from 2024-01-04 to 2026-12-01 (5,071 periods, 721 overnight sessions). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs (with Abdi–Ranaldo CHL spread estimates) and UK tax.
+The test: `scripts/backtest.py precious-metals-overnight`, on Yahoo Finance hourly `GLD` and `SLV` bars from 2024-01-04 to 2026-12-01 (5,071 periods, 721 overnight sessions). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs (with Abdi–Ranaldo CHL spread estimates). The returns are before UK tax.
 
 **Verdict label: rejected.** Look-ahead oracle, position (mean gross exposure 32.20%), UK tax, and regulated venues passed, but every performance gate failed: **deflated Sharpe ratio** (DSR 0.401 against 0.95, over 1 trial), **StepM** (does not reject zero alpha at a 10% family-wise error rate), and **excess after costs and tax** (−0.000172 a period over `1/N`; −0.000146 over market competitor `GLD`). **Trading speed** also failed decisively: costs totaled **104.8% of capital** over 2.9 years (turnover 22.2% a rebalance), taking **112%** of the Sharpe ratio before costs.
 

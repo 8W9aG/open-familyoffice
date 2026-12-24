@@ -46,7 +46,7 @@ The first run, with `zscore(return(price, 1), 720)`, didn't finish in 20 minutes
 
 ## The result
 
-The test: `scripts/backtest.py crypto-hourly-shock-rebound`, on Coinbase Exchange's hourly bars from 2015-02-01 to 2026-12-03 (103,771 hours), with idle cash at FRED's three-month bill rate. The rule holds only long positions, so the result is after UK tax.
+The test: `scripts/backtest.py crypto-hourly-shock-rebound`, on Coinbase Exchange's hourly bars from 2015-02-01 to 2026-12-03 (103,771 hours), with idle cash at FRED's three-month bill rate. The rule holds only long positions, so the verdict's excess is after UK tax. The returns are before it.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.079 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha at a family-wise error of 10%, and the mean excess over the benchmark is −0.000137 an hour.
 

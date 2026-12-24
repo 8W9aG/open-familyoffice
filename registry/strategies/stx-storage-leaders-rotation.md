@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.998, StepM not passed):** Over 1979-02-06 to 2026-12-22 (12,068 bars, 9,951 in market, 82.5% time in market), the rule returned **+12.28%/yr** net of costs and tax at 23.1% volatility (**Sharpe +0.421**, Sortino +0.61, max drawdown **−59.2%**) against 1/N buy-and-hold's +23.78%/yr at 45.3% volatility (Sharpe +0.577, max drawdown −81.8%).
+- **Outcome (`candidate`, DSR 0.998, StepM not passed):** Over 1979-02-06 to 2026-12-22 (12,068 bars, 9,951 in market, 82.5% time in market), the rule returned **+12.28%/yr** net of costs and before UK tax at 23.1% volatility (**Sharpe +0.421**, Sortino +0.61, max drawdown **−59.2%**) against 1/N buy-and-hold's +23.78%/yr at 45.3% volatility (Sharpe +0.577, max drawdown −81.8%).
 - **Thesis evaluation:** Partially held. Across nearly 48 years, the rotation passed DSR at 0.998, halved annualized volatility (23.1% vs. 45.3%), and cut maximum drawdown by 22.6 percentage points (−59.2% vs. −81.8%). However, weekly turnover and cash-drag during volatility spikes left net Sharpe (+0.421) below the 1/N survivor-heavy hardware basket (+0.577).

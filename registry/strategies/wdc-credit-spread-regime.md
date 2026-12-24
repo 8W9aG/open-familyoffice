@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.994, StepM not passed):** Over 2023-12-05 to 2026-12-21 (764 bars, 576 in market, 75.4% time in market), the rule returned **+43.74%/yr** net of costs and tax at 24.2% volatility (**Sharpe +1.442**, Sortino +2.33, max drawdown **−29.0%**) against `WDC`'s +114.53%/yr at 62.7% volatility (Sharpe +1.436, max drawdown −65.0%).
+- **Outcome (`candidate`, DSR 0.994, StepM not passed):** Over 2023-12-05 to 2026-12-21 (764 bars, 576 in market, 75.4% time in market), the rule returned **+43.74%/yr** net of costs and before UK tax at 24.2% volatility (**Sharpe +1.442**, Sortino +2.33, max drawdown **−29.0%**) against `WDC`'s +114.53%/yr at 62.7% volatility (Sharpe +1.436, max drawdown −65.0%).
 - **Thesis evaluation:** Held on Sharpe (+1.442 vs. +1.436) and drawdown (−29.0% vs. −65.0%), passing both DSR (0.994) and the 50% drawdown cap. Caveat: our local `BAMLH0A0HYM2` series only spans three years (764 bars), so the rule has not yet been tested through a full credit recession.

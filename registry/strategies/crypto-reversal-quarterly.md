@@ -44,7 +44,7 @@ The graph's latest build (2026-12-08) has BTC-USD, ETH-USD and BITO among its me
 
 ## The result
 
-The test: `scripts/backtest.py crypto-reversal-quarterly`, on Coinbase Exchange's daily bars of the 14 coins from 2016-01-02 to 2026-12-10 (3,996 periods). Each coin enters on its first bar. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax.
+The test: `scripts/backtest.py crypto-reversal-quarterly`, on Coinbase Exchange's daily bars of the 14 coins from 2016-01-02 to 2026-12-10 (3,996 periods). Each coin enters on its first bar. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs. The returns are before UK tax.
 
 | | The strategy, net | 1/N, reset each quarter | 1/N, reset each day |
 | --- | --- | --- | --- |

@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`rejected`, DSR 0.944, StepM not passed):** Over 2011-10-04 to 2026-12-21 (3,826 bars, 1,311 in market, 34.3% time in market), the rule returned **+10.40%/yr** net of costs and tax at 26.9% volatility (**Sharpe +0.408**, Sortino +0.57, max drawdown **−59.5%**) against buy-and-hold `STX`'s +36.24%/yr at 44.5% volatility (Sharpe +0.860, max drawdown −70.4%).
+- **Outcome (`rejected`, DSR 0.944, StepM not passed):** Over 2011-10-04 to 2026-12-21 (3,826 bars, 1,311 in market, 34.3% time in market), the rule returned **+10.40%/yr** net of costs and before UK tax at 26.9% volatility (**Sharpe +0.408**, Sortino +0.57, max drawdown **−59.5%**) against buy-and-hold `STX`'s +36.24%/yr at 44.5% volatility (Sharpe +0.860, max drawdown −70.4%).
 - **Thesis evaluation:** Refuted on DSR. Although the rule reduced volatility (26.9% vs. 44.5%) and drawdown (−59.5% vs. −70.4%), requiring year-over-year expansion in annual `operating_cash_flow / revenue` kept the strategy in bills 65.7% of the time, missing early recoveries (when working-capital builds temporarily depress OCF) and leaving DSR at 0.944, just below the 0.95 threshold.

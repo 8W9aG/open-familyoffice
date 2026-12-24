@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`rejected`, DSR 0.906, StepM not passed):** Over 2003-01-22 to 2026-12-21 (6,018 bars, 2,363 in market, 39.3% time in market), the rule returned **+5.09%/yr** net of costs and tax at 17.1% volatility (**Sharpe +0.269**, Sortino +0.40, max drawdown **−54.0%**) against `WDC`'s +20.18%/yr at 48.6% volatility (Sharpe +0.588, max drawdown −75.2%).
+- **Outcome (`rejected`, DSR 0.906, StepM not passed):** Over 2003-01-22 to 2026-12-21 (6,018 bars, 2,363 in market, 39.3% time in market), the rule returned **+5.09%/yr** net of costs and before UK tax at 17.1% volatility (**Sharpe +0.269**, Sortino +0.40, max drawdown **−54.0%**) against `WDC`'s +20.18%/yr at 48.6% volatility (Sharpe +0.588, max drawdown −75.2%).
 - **Thesis evaluation:** Refuted. Just like `stx-wdc-cointegration-reversion` (+0.108 Sharpe, DSR 0.700), buying the 21-day duopoly laggard trailed relative-strength momentum (`wdc-stx-duopoly-spread`, +0.315 Sharpe, −45.6% DD) and breached the 50% drawdown cap.

@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`rejected`, DSR 0.100, StepM not passed):** Over 1997-08-19 to 2026-12-21 (7,381 bars, 3,420 in market, 46.3% time in market), the rule lost **−3.34%/yr** net of costs and tax at 17.6% volatility (**Sharpe −0.237**, Sortino −0.33, max drawdown **−85.7%**) against `WDC`'s +8.83%/yr at 60.7% volatility (Sharpe +0.412, max drawdown −96.2%).
+- **Outcome (`rejected`, DSR 0.100, StepM not passed):** Over 1997-08-19 to 2026-12-21 (7,381 bars, 3,420 in market, 46.3% time in market), the rule lost **−3.34%/yr** net of costs and before UK tax at 17.6% volatility (**Sharpe −0.237**, Sortino −0.33, max drawdown **−85.7%**) against `WDC`'s +8.83%/yr at 60.7% volatility (Sharpe +0.412, max drawdown −96.2%).
 - **Thesis evaluation:** Decisively refuted. This marks the third consecutive hardware ticker (`AMD`, `STX`, and now `WDC`) where conditioning on `MSFT` and `AMZN` equity momentum fails outright. Hyperscaler stock prices respond to software and ad margins rather than nearline HDD supply-demand cycles.

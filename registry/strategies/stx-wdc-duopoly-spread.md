@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.973, StepM not passed):** Over 2003-03-18 to 2026-12-21 (5,980 bars, 2,057 in market, 34.4% time in market), the rule returned **+6.60%/yr** net of costs and tax at 14.2% volatility (**Sharpe +0.395**, Sortino +0.56, max drawdown **−31.4%**) against buy-and-hold `STX`'s +22.56%/yr at 47.1% volatility (Sharpe +0.622, max drawdown −88.9%).
+- **Outcome (`candidate`, DSR 0.973, StepM not passed):** Over 2003-03-18 to 2026-12-21 (5,980 bars, 2,057 in market, 34.4% time in market), the rule returned **+6.60%/yr** net of costs and before UK tax at 14.2% volatility (**Sharpe +0.395**, Sortino +0.56, max drawdown **−31.4%**) against buy-and-hold `STX`'s +22.56%/yr at 47.1% volatility (Sharpe +0.622, max drawdown −88.9%).
 - **Thesis evaluation:** Partially held. Relative-strength selection inside the HDD duopoly passed DSR (0.973) and delivered the tightest drawdown (−31.4%) and lowest volatility (14.2%) of all ten tested `STX` strategies, cleanly beating short-term duopoly mean reversion (`stx-wdc-cointegration-reversion`). However, sitting in bills 65.6% of the time sacrificed too much upside to beat buy-and-hold `STX`'s Sharpe (+0.622).

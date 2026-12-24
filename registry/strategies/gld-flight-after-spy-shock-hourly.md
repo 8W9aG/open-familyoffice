@@ -45,7 +45,7 @@ The main risk is that the flight comes all within the hour of the shock, which t
 
 ## The result
 
-The test: `scripts/backtest.py gld-flight-after-spy-shock-hourly`, on Alpha Vantage's hourly bars of GLD and SPY from 2004-11-18 to 2026-12-08 (38,821 bars), with idle cash at FRED's three-month bill rate. The result is after costs and UK tax.
+The test: `scripts/backtest.py gld-flight-after-spy-shock-hourly`, on Alpha Vantage's hourly bars of GLD and SPY from 2004-11-18 to 2026-12-08 (38,821 bars), with idle cash at FRED's three-month bill rate. The result is after costs and before UK tax.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.044 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha at a family-wise error of 10%, and the mean excess over bills is −0.000017 a bar.
 

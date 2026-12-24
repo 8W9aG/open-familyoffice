@@ -46,7 +46,7 @@ Refuted if the net Sharpe ratio is at or below VWEHX's, or if the largest loss i
 
 ## The result
 
-The harness ran the spec once (one trial) on VWEHX's daily net asset values from 1983-04-05 to 2026-12-08, with costs and UK tax, and idle cash in three-month bills. The first year of `T10Y3M` (1982) fills the rule's 252-day window, so the test starts in 1983.
+The harness ran the spec once (one trial) on VWEHX's daily net asset values from 1983-04-05 to 2026-12-08, with costs, before UK tax, and idle cash in three-month bills. The first year of `T10Y3M` (1982) fills the rule's 252-day window, so the test starts in 1983.
 
 | | Rule, net | VWEHX bought and held |
 |---|---|---|

@@ -48,7 +48,7 @@ Refuted if mean excess return over `cash` after costs and tax is at or below zer
 
 ## The result
 
-The test: `scripts/backtest.py time-series-momentum-futures-long`, on Yahoo Finance daily continuous front-month bars for `ES`, `NQ`, `ZN`, `ZB`, `6E`, `GC`, `HG`, and `ZC` from 2000-07-18 to 2026-12-01 (6,666 periods, 304 monthly rebalances after the 252-weekday warm-up). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark. Fills pay IBKR futures costs (with Abdi–Ranaldo daily CHL spread estimates) and UK tax. Running this strategy also exposed and prompted the fix for a `Store.evaluate` serialization bug on unbounded `math.inf` liquidity metrics (#1153).
+The test: `scripts/backtest.py time-series-momentum-futures-long`, on Yahoo Finance daily continuous front-month bars for `ES`, `NQ`, `ZN`, `ZB`, `6E`, `GC`, `HG`, and `ZC` from 2000-07-18 to 2026-12-01 (6,666 periods, 304 monthly rebalances after the 252-weekday warm-up). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark. Fills pay IBKR futures costs (with Abdi–Ranaldo daily CHL spread estimates). The returns are before UK tax. Running this strategy also exposed and prompted the fix for a `Store.evaluate` serialization bug on unbounded `math.inf` liquidity metrics (#1153).
 
 **Verdict label: paper trade.** Every gating check passed: look-ahead oracle, deflated Sharpe ratio (**DSR 0.993** against 0.95, over 1 trial), StepM (rejects zero alpha at a 10% family-wise error rate), excess after costs and tax (**+0.000037** a period over `cash`), position (mean gross exposure **80.75%**), UK tax, and regulated venues (all eight contracts trade on CME Group exchanges).
 

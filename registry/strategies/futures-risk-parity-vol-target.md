@@ -47,7 +47,7 @@ Refuted if the strategy fails to beat `1/N` on net Sharpe ratio or mean excess r
 
 ## The result
 
-The test: `scripts/backtest.py futures-risk-parity-vol-target`, on Yahoo Finance daily bars for `ES`, `NQ`, `ZN`, and `ZB` from 2000-09-19 to 2026-12-01 (6,619 periods, 26.2 years). Idle cash below 1.0× earns FRED's three-month bill rate (`DTB3`), gross exposure above 1.0× pays `DTB3` plus IBKR's 1.50% margin spread, and fills pay IBKR costs and UK tax.
+The test: `scripts/backtest.py futures-risk-parity-vol-target`, on Yahoo Finance daily bars for `ES`, `NQ`, `ZN`, and `ZB` from 2000-09-19 to 2026-12-01 (6,619 periods, 26.2 years). Idle cash below 1.0× earns FRED's three-month bill rate (`DTB3`), gross exposure above 1.0× pays `DTB3` plus IBKR's 1.50% margin spread, and fills pay IBKR costs. The returns are before UK tax.
 
 **Verdict label: rejected.** Look-ahead oracle, position (mean gross exposure 163.28%), regulated venues (all four contracts trade on CME/CBOT), leverage (gross cap 2×, margin-spread financing paid 28.32% of starting capital), and UK tax passed. **Deflated Sharpe ratio** (**DSR 0.671** against 0.95, over 1 trial), **StepM** (does not reject zero alpha at a 10% family-wise error rate), **excess after costs and tax** (−0.000303 a period vs `1/N`), and **trading speed** (costs took **72%** of gross Sharpe, well over Carver's one-third limit) all failed.
 
@@ -76,7 +76,7 @@ Turnover was 1.3% a rebalance, mean gross exposure was 163.3%, and total costs (
    - Weekly unlevered `1×` inverse-vol risk parity (gross, price-only): +123.3% (+3.16%/yr), vol 6.7%, Sharpe **+0.50**, max DD −21.9%.
    - Weekly vol-targeted `2×` risk parity (gross, **zero financing**): +241.6% (+4.87%/yr), vol 10.2%, Sharpe **+0.52**, max DD −27.3%.
    - Weekly vol-targeted `2×` risk parity (gross + `DTB3` financing on exposure above 1.0×): +156.1% (+3.71%/yr), vol 10.2%, Sharpe **+0.41**, max DD −27.2%.
-   - Adding IBKR's 1.50% margin spread (28.32% of capital), weekly rebalance trading costs (total costs 59.0% of capital, 72% of gross Sharpe), and UK tax dropped the net result to +10.0% (+0.4%/yr, Sharpe **+0.09**).
+   - Adding IBKR's 1.50% margin spread (28.32% of capital) and weekly rebalance trading costs (total costs 59.0% of capital, 72% of gross Sharpe) dropped the net result, before UK tax, to +10.0% (+0.4%/yr, Sharpe **+0.09**).
 
 **The thesis did not hold.** Every refutation condition triggered: net Sharpe (+0.09) trailed `1/N` (+0.35), mean excess after costs and tax was negative (−0.000303/period), DSR failed (0.671 vs 0.95), costs took 72% of gross Sharpe, and even before financing and costs the gross vol-targeted risk-parity book barely tied rebalanced `1/N` (+0.52 vs +0.51 Sharpe) because unadjusted Yahoo Treasury futures omit bond carry. At the same time, the run empirically confirms the prediction in `docs/literature/leverage-aversion-risk-parity.md`: under a cash-margin financing model charging `DTB3 + 1.50%` on notional leverage above 1.0×, leveraged risk parity cannot clear its financing drag.
 

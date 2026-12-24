@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.981, StepM not passed):** Over 1984-09-05 to 2026-12-21 (10,656 bars, 3,632 in market, 34.1% time in market), the rule returned **+7.34%/yr** net of costs and tax at 14.9% volatility (**Sharpe +0.319**, Sortino +0.47, max drawdown **−63.5%**) against `WDC`'s +11.84%/yr at 59.7% volatility (Sharpe +0.432, max drawdown −96.2%).
+- **Outcome (`candidate`, DSR 0.981, StepM not passed):** Over 1984-09-05 to 2026-12-21 (10,656 bars, 3,632 in market, 34.1% time in market), the rule returned **+7.34%/yr** net of costs and before UK tax at 14.9% volatility (**Sharpe +0.319**, Sortino +0.47, max drawdown **−63.5%**) against `WDC`'s +11.84%/yr at 59.7% volatility (Sharpe +0.432, max drawdown −96.2%).
 - **Thesis evaluation:** Partially held. Across 42.3 years, the spread passed DSR (0.981), quartered annualized volatility (14.9% vs. 59.7%), and trimmed 32.7 percentage points off `WDC`'s worst drawdown, though it remained above the 50% drawdown cap.

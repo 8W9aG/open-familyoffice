@@ -44,7 +44,7 @@ Refuted if the net Sharpe ratio is not above HYG's, or if it fails the deflated 
 
 ## The test
 
-`uv run python scripts/backtest.py hyg-small-cap-calm`, from 17 April 2007 to 9 December 2026 (4,945 daily periods), with the harness's costs and UK tax.
+`uv run python scripts/backtest.py hyg-small-cap-calm`, from 17 April 2007 to 9 December 2026 (4,945 daily periods), with the harness's costs, before UK tax.
 
 ## The result
 

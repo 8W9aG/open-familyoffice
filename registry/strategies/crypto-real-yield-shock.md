@@ -50,7 +50,7 @@ The losers are holders who keep crypto through a tightening cycle, when leverage
 
 ## The test
 
-`uv run python scripts/backtest.py crypto-real-yield-shock`, on Coinbase Exchange's daily bars from 2015-08-02 to 2026-12-02 (4,141 periods), after the harness's estimated costs and UK tax. The real yield is read as known at each bar. It is the second trial in the family, so the deflated Sharpe ratio counts two trials.
+`uv run python scripts/backtest.py crypto-real-yield-shock`, on Coinbase Exchange's daily bars from 2015-08-02 to 2026-12-02 (4,141 periods), after the harness's estimated costs and before UK tax. The real yield is read as known at each bar. It is the second trial in the family, so the deflated Sharpe ratio counts two trials.
 
 ## The result
 

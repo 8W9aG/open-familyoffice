@@ -51,7 +51,7 @@ Refuted if the strategy fails `trading speed` (costs over one-third of gross Sha
 
 ## The result
 
-The test: `scripts/backtest.py time-series-momentum-long-nofut`, on Yahoo Finance daily bars across all nine instruments from 1993-02-01 to 2026-12-01 (8,793 periods, 33.8 years), rebalancing monthly. Instruments enter as their Yahoo series begin (`SPY` in 1993 through `HYG` in 2007). Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR US stock costs and UK tax.
+The test: `scripts/backtest.py time-series-momentum-long-nofut`, on Yahoo Finance daily bars across all nine instruments from 1993-02-01 to 2026-12-01 (8,793 periods, 33.8 years), rebalancing monthly. Instruments enter as their Yahoo series begin (`SPY` in 1993 through `HYG` in 2007). Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR US stock costs. The returns are before UK tax.
 
 **Note, 2026-12-03 (#1562): the verdict is now rejected, not paper trade.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/time-series-momentum-long-nofut.json`) has a DSR of 0.875, against 0.999 before. The failed gating checks are: deflated Sharpe ratio. The text below is from the run before the change.
 

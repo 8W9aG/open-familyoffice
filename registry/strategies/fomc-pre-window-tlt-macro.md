@@ -60,7 +60,7 @@ Refuted if mean excess return over `cash` after costs and UK tax is at or below 
 
 ## The result
 
-The test: `scripts/backtest.py fomc-pre-window-tlt-macro`, on Yahoo Finance hourly `TLT` bars and `macro-calendar` releases (`fomc.statement`, `release.10`, `release.50`) from 2024-01-04 to 2026-12-01 (5,072 hourly periods, 90 scheduled pre-announcement windows), with `family: fomc-window-tlt` (trial 3 in the family, #1217). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark. Fills pay IBKR costs (using `TLT`'s 1 bp quoted spread) and UK tax.
+The test: `scripts/backtest.py fomc-pre-window-tlt-macro`, on Yahoo Finance hourly `TLT` bars and `macro-calendar` releases (`fomc.statement`, `release.10`, `release.50`) from 2024-01-04 to 2026-12-01 (5,072 hourly periods, 90 scheduled pre-announcement windows), with `family: fomc-window-tlt` (trial 3 in the family, #1217). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark. Fills pay IBKR costs (using `TLT`'s 1 bp quoted spread). The returns are before UK tax.
 
 **Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/fomc-pre-window-tlt-macro.json`) has a DSR of 0.569, against 0.989 before. The failed gating checks are: deflated Sharpe ratio, StepM. The text below is from the run before the change.
 

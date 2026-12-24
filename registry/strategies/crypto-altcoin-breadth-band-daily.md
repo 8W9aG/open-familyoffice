@@ -48,7 +48,7 @@ Many units time BTC-USD and ETH-USD. They read the coin's own trend (`crypto-mom
 
 ## The result
 
-The test: `scripts/backtest.py crypto-altcoin-breadth-band-daily`, on Coinbase Exchange daily bars from 2019-05-09 to 2026-12-23 (2,786 periods). The run starts once each of the five altcoins has 50 bars. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax. This is the family's first trial.
+The test: `scripts/backtest.py crypto-altcoin-breadth-band-daily`, on Coinbase Exchange daily bars from 2019-05-09 to 2026-12-23 (2,786 periods). The run starts once each of the five altcoins has 50 bars. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs. The returns are before UK tax. This is the family's first trial.
 
 | Metric | Strategy, net | Buy and hold | 1/N of the two |
 | --- | --- | --- | --- |

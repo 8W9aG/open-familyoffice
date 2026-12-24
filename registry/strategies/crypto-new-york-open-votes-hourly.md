@@ -61,7 +61,7 @@ When most of the last month's New York opening hours rose, bitcoin and ether go 
 
 ## The result
 
-The test: `scripts/backtest.py crypto-new-york-open-votes-hourly`, on Coinbase Exchange's hourly bars from 2015-01-31 to 2026-12-23 (104,264 periods; ETH-USD from 2016-05-23). Fills pay Coinbase Advanced's Intro tier and a spread estimated from each bar's range (#1175). Idle cash earns three-month bills, and the returns are after UK tax.
+The test: `scripts/backtest.py crypto-new-york-open-votes-hourly`, on Coinbase Exchange's hourly bars from 2015-01-31 to 2026-12-23 (104,264 periods; ETH-USD from 2016-05-23). Fills pay Coinbase Advanced's Intro tier and a spread estimated from each bar's range (#1175). Idle cash earns three-month bills, and the returns are before UK tax.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over the family's 7 trials. StepM doesn't reject a zero alpha. The mean excess over the benchmark is −0.000060 a period. The drawdown of 50.4% is just over the cap of 50%.
 

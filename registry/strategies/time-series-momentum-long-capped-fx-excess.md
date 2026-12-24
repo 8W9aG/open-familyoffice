@@ -57,7 +57,7 @@ Refuted if the mean excess over bills after costs and tax is zero or less, or th
 
 ## The result
 
-The test: `uv run python scripts/backtest.py time-series-momentum-long-capped-fx-excess --family`, on Yahoo's FX closes from 2003-06-03 to 2026-12-15 (6,129 periods), with idle cash at the three-month bill rate, each held pair's short-rate gap (#1081), costs and UK tax. The record starts in 2003, not in 1997 as `time-series-momentum-long-capped-fx-both`'s does, because the filter also reads a year of each pair's carry.
+The test: `uv run python scripts/backtest.py time-series-momentum-long-capped-fx-excess --family`, on Yahoo's FX closes from 2003-06-03 to 2026-12-15 (6,129 periods), with idle cash at the three-month bill rate, each held pair's short-rate gap (#1081) and costs, before UK tax. The record starts in 2003, not in 1997 as `time-series-momentum-long-capped-fx-both`'s does, because the filter also reads a year of each pair's carry.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.002 against the level 0.95, over the family's 28 trials. StepM doesn't reject a zero alpha. The mean excess over the benchmark after costs and tax is −0.000168 a period, and the mean excess over cash is −0.000023 a period.
 

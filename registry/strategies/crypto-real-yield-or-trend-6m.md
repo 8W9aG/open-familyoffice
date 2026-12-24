@@ -57,7 +57,7 @@ No ticker research report covers BTC-USD or ETH-USD (`docs/tickers/` has no page
 
 ## The test
 
-`uv run python scripts/backtest.py crypto-real-yield-or-trend-6m`, on Coinbase Exchange's daily bars from 2016-02-02 to 2026-12-10 (3,965 periods), after the harness's estimated costs and UK tax. The real yield is read as known at each bar. It is the fourth trial in the family, so the deflated Sharpe ratio counts four trials. The test starts four months earlier than `crypto-real-yield-or-trend`'s, because the 182-bar mean needs less history than the 304-bar mean.
+`uv run python scripts/backtest.py crypto-real-yield-or-trend-6m`, on Coinbase Exchange's daily bars from 2016-02-02 to 2026-12-10 (3,965 periods), after the harness's estimated costs and before UK tax. The real yield is read as known at each bar. It is the fourth trial in the family, so the deflated Sharpe ratio counts four trials. The test starts four months earlier than `crypto-real-yield-or-trend`'s, because the 182-bar mean needs less history than the 304-bar mean.
 
 ## The result
 

@@ -48,7 +48,7 @@ Refuted if mean net excess return over `cash` is at or below zero, if gross quar
 
 ## The result
 
-The test: `scripts/backtest.py commodity-momentum-long-broad`, on Yahoo Finance daily continuous front-month bars for `GC`, `SI`, `HG`, `ZC`, `ZW`, `ZS`, and `LE` from 2000-07-18 to 2026-12-01 (6,645 periods, 100 quarterly rebalances after the 252-day warm-up). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark. Fills pay IBKR futures costs (with Abdi–Ranaldo daily CHL spread estimates) and UK tax.
+The test: `scripts/backtest.py commodity-momentum-long-broad`, on Yahoo Finance daily continuous front-month bars for `GC`, `SI`, `HG`, `ZC`, `ZW`, `ZS`, and `LE` from 2000-07-18 to 2026-12-01 (6,645 periods, 100 quarterly rebalances after the 252-day warm-up). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark. Fills pay IBKR futures costs (with Abdi–Ranaldo daily CHL spread estimates). The returns are before UK tax.
 
 **Verdict label: rejected.** Look-ahead oracle, excess after costs and tax (+0.000007 a period over `cash`), position (mean gross exposure 77.41%), and UK tax all passed. **Deflated Sharpe ratio failed** (DSR 0.864 against 0.95, over 1 trial), and **StepM failed** (does not reject zero alpha at a 10% family-wise error rate). Trading speed also warned: costs took **61%** of the Sharpe ratio before costs (over Carver's 33% limit).
 
@@ -74,7 +74,7 @@ Compared with `commodity-momentum`, dropping the short leg, excluding `CL`, broa
 
 Selection was well balanced across all seven contracts (`GC` 49, `SI` 45, `HG` 38, `ZC` 38, `ZW` 35, `LE` 32, `ZS` 29 quarters).
 
-**Did the thesis hold? No — refuted on both gross selection and net significance.** While switching to long-only multi-sector futures rescued `commodity-momentum` from near-total loss (−97.0% → +79.5%), the 12-month quarterly momentum sort **underperformed** unselected futures before costs (−0.56%/q spread, t = −0.60) and lagged passive 1/N across the same seven contracts (+7.53%/yr vs +9.87%/yr gross). Net of 154.5% cumulative futures trading costs and UK tax, the positive commodity risk premium shrank to just +0.7%/yr above three-month bills (DSR 0.864, StepM fail).
+**Did the thesis hold? No — refuted on both gross selection and net significance.** While switching to long-only multi-sector futures rescued `commodity-momentum` from near-total loss (−97.0% → +79.5%), the 12-month quarterly momentum sort **underperformed** unselected futures before costs (−0.56%/q spread, t = −0.60) and lagged passive 1/N across the same seven contracts (+7.53%/yr vs +9.87%/yr gross). Net of 154.5% cumulative futures trading costs and before UK tax, the positive commodity risk premium shrank to just +0.7%/yr above three-month bills (DSR 0.864, StepM fail).
 
 ## What it did without
 

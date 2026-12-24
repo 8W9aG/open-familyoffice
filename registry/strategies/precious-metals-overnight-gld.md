@@ -54,7 +54,7 @@ Refuted as a tradable strategy if mean excess return over `cash` (`DTB3`) after 
 
 ## The result
 
-The test: `scripts/backtest.py precious-metals-overnight-gld`, on Yahoo Finance hourly `GLD` bars from 2024-01-04 to 2026-12-01 (5,071 hourly bars, 2.91 years). Idle cash earns FRED's three-month Treasury bill rate (`DTB3`), fills pay IBKR US-stock commissions plus half the 1 bp quoted `GLD` spread, UK capital gains and dividend tax apply, and the benchmark is `cash` (`DTB3`). Sibling trial `precious-metals-overnight` was also refreshed so both members of `family: precious-metals-overnight` count 2 trials.
+The test: `scripts/backtest.py precious-metals-overnight-gld`, on Yahoo Finance hourly `GLD` bars from 2024-01-04 to 2026-12-01 (5,071 hourly bars, 2.91 years). Idle cash earns FRED's three-month Treasury bill rate (`DTB3`), fills pay IBKR US-stock commissions plus half the 1 bp quoted `GLD` spread, and the benchmark is `cash` (`DTB3`). The returns are before UK tax. Sibling trial `precious-metals-overnight` was also refreshed so both members of `family: precious-metals-overnight` count 2 trials.
 
 **Verdict label: rejected.** Dropping `SLV` delivered every operational improvement predicted in the thesis—cutting trading costs from 43% to **22% of gross Sharpe** (`trading speed` pass), lifting net Sharpe by 80% (+0.48 to **+0.87**), passing **excess after costs and tax** (**+0.000056 a period** over `DTB3`), and cutting max drawdown from −33.9% to **−21.0%**—yet the short 2.91-year Yahoo hourly sample left **deflated Sharpe ratio** at **0.888** against the 0.95 threshold over 2 family trials (and StepM did not reject zero alpha at 10% FWER).
 

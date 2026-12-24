@@ -41,7 +41,7 @@ Refuted if the net Sharpe ratio is not above IEF's over the same span, or if the
 
 ## The test
 
-`uv run python scripts/backtest.py ief-calm-yield` ran the spec once, from 2002-08-02 to 2026-12-11 (6,130 daily periods), after costs and UK tax. It is the family's first trial. The record is `backtests/ief-calm-yield.json`.
+`uv run python scripts/backtest.py ief-calm-yield` ran the spec once, from 2002-08-02 to 2026-12-11 (6,130 daily periods), after costs and before UK tax. It is the family's first trial. The record is `backtests/ief-calm-yield.json`.
 
 ## The result
 

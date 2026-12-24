@@ -55,7 +55,7 @@ When a coin trades above the average price that its buyers of the last 90 days p
 
 ## The result
 
-The test: `scripts/backtest.py crypto-holders-gain-hourly`, once, on Coinbase Exchange's hourly bars from 2015-04-01 to 2026-12-23 (102,826 periods; ETH-USD from 2016-05-23). Fills pay Coinbase Advanced's Intro tier and a spread estimated from each bar's range (#1175). Idle cash earns three-month bills, and the returns are after UK tax.
+The test: `scripts/backtest.py crypto-holders-gain-hourly`, once, on Coinbase Exchange's hourly bars from 2015-04-01 to 2026-12-23 (102,826 periods; ETH-USD from 2016-05-23). Fills pay Coinbase Advanced's Intro tier and a spread estimated from each bar's range (#1175). Idle cash earns three-month bills, and the returns are before UK tax.
 
 **Verdict label: candidate.** The label is not a sign that the rule beats its benchmark. It doesn't.
 

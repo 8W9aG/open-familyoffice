@@ -45,11 +45,11 @@ No ticker report exists for `CT`. The build as of 2020-01-01 suggests one edge i
 
 ## The test
 
-`uv run python scripts/backtest.py cotton-follows-crude-quarter` ran the spec once, from 2000-02-02 to 2026-12-15 (6,739 daily periods), with costs and UK tax. It is the first trial of its family. `CT` is Yahoo's front month, back-adjusted by ratio at each roll (#2836).
+`uv run python scripts/backtest.py cotton-follows-crude-quarter` ran the spec once, from 2000-02-02 to 2026-12-15 (6,739 daily periods), with costs, before UK tax. It is the first trial of its family. `CT` is Yahoo's front month, back-adjusted by ratio at each roll (#2836).
 
 ## The result
 
-The verdict is **rejected**. Net of costs and tax, the rule lost 5.3% a year, with a Sharpe ratio of −0.24, a volatility of 21% and a largest drawdown of 87%. `CT` bought and held lost 5.8% a year, with a Sharpe ratio of −0.13 and a drawdown of 88%. The rule held `CT` 57% of the time, in 45 trades.
+The verdict is **rejected**. Net of costs and before UK tax, the rule lost 5.3% a year, with a Sharpe ratio of −0.24, a volatility of 21% and a largest drawdown of 87%. `CT` bought and held lost 5.8% a year, with a Sharpe ratio of −0.13 and a drawdown of 88%. The rule held `CT` 57% of the time, in 45 trades.
 
 - The deflated Sharpe ratio is 0.111 over 1 trial, against the level of 0.95. StepM does not reject a zero alpha.
 - The excess over the benchmark after costs and tax is below zero.

@@ -17,6 +17,6 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.993):** Over 2012-01-04 to 2026-12-22 (3,764 bars, 1,508 in market), the rule returned **+17.8%/yr** net of costs and tax at 29.6% volatility (**Sharpe +0.64**, Sortino +0.95, max drawdown **−69.8%**) against buy-and-hold `MU`'s +37.4%/yr at 50.5% volatility (Sharpe +0.87, max drawdown −73.8%).
+- **Outcome (`candidate`, DSR 0.993):** Over 2012-01-04 to 2026-12-22 (3,764 bars, 1,508 in market), the rule returned **+17.8%/yr** net of costs and before UK tax at 29.6% volatility (**Sharpe +0.64**, Sortino +0.95, max drawdown **−69.8%**) against buy-and-hold `MU`'s +37.4%/yr at 50.5% volatility (Sharpe +0.87, max drawdown −73.8%).
 - **Thesis evaluation:** Strong DSR (0.993) and a 20.9-point volatility reduction confirm that falling capex intensity selects productive periods (in-market PSR 0.994), though stepping to bills during Micron's 2025–2026 HBM capex ramp sacrificed upside versus buy-and-hold.
 - **Proxy limits:** Uses Micron's own annual XBRL capex rather than aggregate industry wafer starts across Samsung, SK Hynix, and Micron (`wanted`).

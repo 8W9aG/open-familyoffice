@@ -66,7 +66,7 @@ Because the slowest leg needs 365 daily bars instead of 180, the run starts abou
 
 ## The result
 
-The test: `scripts/backtest.py bitcoin-momentum-horizon-blend --family`, on Coinbase Exchange's daily `BTC-USD` from 2016-07-26 to 2026-12-13 (3,793 periods). Idle cash earns FRED's three-month bill rate (`DTB3`), and the run pays `coinbase-advanced-us` fees, range-estimated spreads and UK tax. The rule was run once with the fixed 30-, 91- and 365-day lookbacks.
+The test: `scripts/backtest.py bitcoin-momentum-horizon-blend --family`, on Coinbase Exchange's daily `BTC-USD` from 2016-07-26 to 2026-12-13 (3,793 periods). Idle cash earns FRED's three-month bill rate (`DTB3`), and the run pays `coinbase-advanced-us` fees and range-estimated spreads. The returns are before UK tax. The rule was run once with the fixed 30-, 91- and 365-day lookbacks.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.901 against the level of 0.95 over the family's 12 trials, StepM does not reject a zero alpha, and the unit does not qualify for the shared pool (exposure null p = 0.168 against 0.05). Unlike `bitcoin-momentum-180d`, however, it passes the `excess after costs and tax` check: its Sharpe ratio over bills beats buy and hold by +0.000861 a period (against `bitcoin-momentum-180d`'s −0.003844). Its arithmetic mean excess over `BTC-USD` is −0.0416% a period, while its compounded return (+52.0% a year) exceeds buy and hold (+50.8%) because volatility is 18 points lower.
 

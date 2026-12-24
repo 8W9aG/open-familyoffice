@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`rejected`, DSR 0.936, StepM not passed):** Over 1962-04-10 to 2026-12-23 (16,285 bars, 75.4% time in market), the rule returned **+6.64%/yr** net of costs, square-root impact, and tax at 19.7% volatility (**Sharpe +0.189**, Sortino +0.27, max drawdown **−59.0%**) against 1/N buy-and-hold's +17.16%/yr at 37.9% volatility (Sharpe +0.467, max drawdown −72.2%).
+- **Outcome (`rejected`, DSR 0.936, StepM not passed):** Over 1962-04-10 to 2026-12-23 (16,285 bars, 75.4% time in market), the rule returned **+6.64%/yr** net of costs and square-root impact and before UK tax at 19.7% volatility (**Sharpe +0.189**, Sortino +0.27, max drawdown **−59.0%**) against 1/N buy-and-hold's +17.16%/yr at 37.9% volatility (Sharpe +0.467, max drawdown −72.2%).
 - **Thesis evaluation:** Refuted on the statistical gate (DSR 0.936 vs. 0.95). While the rotation nearly halved volatility and cut maximum drawdown by 13.2 percentage points across 64.7 years, weekly cross-sectional turnover under square-root price impact pushed DSR below the 0.95 bar.

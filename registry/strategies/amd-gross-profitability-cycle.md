@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.998):** Over 2013-04-02 to 2026-12-22 (3,454 bars, 2,321 in market, 67.2% time in market), the rule returned **+30.12%/yr** net of costs and tax at 48.5% volatility (**Sharpe +0.770**, Sortino +1.18, max drawdown **−74.4%**) against buy-and-hold `AMD`'s +46.81%/yr at 59.0% volatility (Sharpe +0.939, max drawdown −65.4%).
+- **Outcome (`candidate`, DSR 0.998):** Over 2013-04-02 to 2026-12-22 (3,454 bars, 2,321 in market, 67.2% time in market), the rule returned **+30.12%/yr** net of costs and before UK tax at 48.5% volatility (**Sharpe +0.770**, Sortino +1.18, max drawdown **−74.4%**) against buy-and-hold `AMD`'s +46.81%/yr at 59.0% volatility (Sharpe +0.939, max drawdown −65.4%).
 - **Thesis evaluation:** Cleared DSR decisively (0.998) and posted the highest annual return (+30.12%) and Sharpe (+0.770) among all ten strategies. However, because `sec-xbrl` currently stores annual rather than quarterly revenue and COGS for CIK 2488, filing lag left the strategy exposed through the 2022–2025 drawdown (−74.4%).

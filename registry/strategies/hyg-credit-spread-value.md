@@ -49,7 +49,7 @@ Refuted if `HYG` earns a lower average gross quarterly return when spreads are w
 
 ## The result
 
-The test: `scripts/backtest.py hyg-credit-spread-value`, on Yahoo Finance daily `HYG` bars and FRED `BAMLH0A0HYM2` from 2007-04-12 to 2026-12-01 (4,942 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs and UK tax.
+The test: `scripts/backtest.py hyg-credit-spread-value`, on Yahoo Finance daily `HYG` bars and FRED `BAMLH0A0HYM2` from 2007-04-12 to 2026-12-01 (4,942 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs. The returns are before UK tax.
 
 **Verdict label: rejected.** The strategy failed **position** (mean gross exposure **0.00%**, under the 1% floor: `#861`) and failed **excess after costs and tax** (−0.000014 a period against `HYG` buy-and-hold; −0.000011 against market competitor `AGG`). Look-ahead oracle, deflated Sharpe ratio (DSR 1.000 against 0.95, over 1 trial), and StepM passed only as an artifact of earning low-volatility three-month Treasury bills with zero risky exposure (`Sharpe ratio over the bill rate: 0.00`).
 

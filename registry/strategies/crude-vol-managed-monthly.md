@@ -49,7 +49,7 @@ Refuted if the net Sharpe ratio is at or below `CL`'s, or if the DSR is below 0.
 
 ## The result
 
-The test: `uv run python scripts/backtest.py crude-vol-managed-monthly`, on Yahoo Finance's daily `CL=F` bars, back-adjusted at each roll, from 2000-10-03 to 2026-12-17 (6,580 trading days). The rule acts at the start of each month. Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay the registry's futures costs and UK tax. The benchmark is `CL` bought and held.
+The test: `uv run python scripts/backtest.py crude-vol-managed-monthly`, on Yahoo Finance's daily `CL=F` bars, back-adjusted at each roll, from 2000-10-03 to 2026-12-17 (6,580 trading days). The rule acts at the start of each month. Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay the registry's futures costs. The returns are before UK tax. The benchmark is `CL` bought and held.
 
 **Verdict label: rejected.** The deflated Sharpe ratio was **0.311** against 0.95, over 1 trial, and StepM did not reject zero alpha. The excess after costs and tax failed: the mean excess over `CL` was **−0.000137** a period. The maximum drawdown check failed, at 95.9% against the cap of 50%. The look-ahead oracle and the position check (85.7% mean gross exposure) passed. The trading-speed warning failed: costs took **113%** of the Sharpe ratio before costs.
 

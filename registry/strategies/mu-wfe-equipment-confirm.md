@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.993):** Over 1984-09-05 to 2026-12-22 (10,657 bars, 5,476 in market), the rule returned **+9.2%/yr** net of costs and tax at 18.7% volatility (**Sharpe +0.38**, Sortino +0.56, max drawdown **−48.0%**) against buy-and-hold `MU`'s +13.8%/yr at 60.9% volatility (Sharpe +0.45, max drawdown −98.2%).
-- **Thesis evaluation:** Partially held. Across 42 years, the rule cleared DSR (0.993), cut realized volatility by more than two-thirds (18.7% vs. 60.9%), and cut maximum drawdown in half (−48.0% vs. −98.2%), though UK tax and turnover drag kept net Sharpe slightly below buy-and-hold.
+- **Outcome (`candidate`, DSR 0.993):** Over 1984-09-05 to 2026-12-22 (10,657 bars, 5,476 in market), the rule returned **+9.2%/yr** net of costs and before UK tax at 18.7% volatility (**Sharpe +0.38**, Sortino +0.56, max drawdown **−48.0%**) against buy-and-hold `MU`'s +13.8%/yr at 60.9% volatility (Sharpe +0.45, max drawdown −98.2%).
+- **Thesis evaluation:** Partially held. Across 42 years, the rule cleared DSR (0.993), cut realized volatility by more than two-thirds (18.7% vs. 60.9%), and cut maximum drawdown in half (−48.0% vs. −98.2%), though turnover drag kept net Sharpe, which is before UK tax, slightly below buy-and-hold.

@@ -50,7 +50,7 @@ Refuted if the net excess over buy and hold after costs and tax is at or below z
 
 ## The result
 
-The test: `scripts/backtest.py bond-etf-risk-adj-momentum-tr`, on Yahoo Finance daily bars for `AGG`, `IEF`, `HYG` and `TLT` from 2003-02-04 to 2026-12-04 (5,998 periods), with a weekly rebalance. Idle cash earns FRED's three-month bill rate (`DTB3`). IBKR costs and UK tax apply. The benchmark is buy and hold, which holds `IEF` and `TLT` only, because `AGG` and `HYG` list later (#1184). The Sharpe ratios are over the bills, as decision rule version 6 takes them (#1562). Then `--family` reran the parent, so that each record counts the family's two trials.
+The test: `scripts/backtest.py bond-etf-risk-adj-momentum-tr`, on Yahoo Finance daily bars for `AGG`, `IEF`, `HYG` and `TLT` from 2003-02-04 to 2026-12-04 (5,998 periods), with a weekly rebalance. Idle cash earns FRED's three-month bill rate (`DTB3`). IBKR costs apply. The returns are before UK tax. The benchmark is buy and hold, which holds `IEF` and `TLT` only, because `AGG` and `HYG` list later (#1184). The Sharpe ratios are over the bills, as decision rule version 6 takes them (#1562). Then `--family` reran the parent, so that each record counts the family's two trials.
 
 **Verdict label: rejected.** It failed three gating checks:
 
