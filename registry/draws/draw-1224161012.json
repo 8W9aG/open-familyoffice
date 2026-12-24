@@ -1,0 +1,34 @@
+{
+  "id": "draw-1224161012",
+  "drawn_at": "2026-12-24T16:10:12.774428+00:00",
+  "seed": 774428,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "CBOE-BFLY",
+      "CBOE-CLL",
+      "CBOE-VXTH",
+      "CBOE-BXM",
+      "CBOE-PPUT"
+    ],
+    "datasets": [
+      "cboe-indices"
+    ],
+    "signals": [
+      "the-odds-api",
+      "alpha-vantage",
+      "sec-13f",
+      "polymarket",
+      "index-history"
+    ]
+  },
+  "branch": "experiment/draw-1224161012"
+}
