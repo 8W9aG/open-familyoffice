@@ -17,30 +17,33 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from open_familyoffice import (
-    auctions,
-    central_bank_pages,
-    central_banks,
-    cot,
     earnings,
-    eia,
     filings,
-    gdelt,
     insiders,
-    market_events,
-    membership,
     narrative,
-    releases,
     spincos,
     spinoffs,
-    wikipedia,
     xbrl,
 )
-from open_familyoffice import fomc as calendar
-from open_familyoffice import fred as api
 from open_familyoffice import holdings as sec13f
 from open_familyoffice.bartime import HOUR
 from open_familyoffice.data import dukascopy
-from open_familyoffice.data.macro import cleveland_nowcast, release_forecasts
+from open_familyoffice.data.macro import (
+    auctions,
+    central_bank_pages,
+    central_banks,
+    cleveland_nowcast,
+    cot,
+    eia,
+    gdelt,
+    market_events,
+    membership,
+    release_forecasts,
+    releases,
+    wikipedia,
+)
+from open_familyoffice.data.macro import fomc as calendar
+from open_familyoffice.data.macro import fred as api
 from open_familyoffice.data.markets import (
     alpha_vantage_earnings,
     alpha_vantage_intraday,

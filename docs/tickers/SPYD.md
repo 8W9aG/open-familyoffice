@@ -12,7 +12,7 @@ summary: >-
 sources:
   - "Registry dataset yahoo-finance, series SPYD (daily bars with adjusted closes, 2015-10-22 to 2026-12-10)"
   - "Registry dataset alpha-vantage-intraday, series SPYD (hourly bars of the regular session, from 2015-10-22)"
-  - "Registry dataset macro-calendar, series fomc.statement (the FOMC's statements, from open_familyoffice/fomc.py)"
+  - "Registry dataset macro-calendar, series fomc.statement (the FOMC's statements, from open_familyoffice/data/macro/fomc.py)"
   - "Registry dataset gdelt (no SPYD series; registry/datasets/gdelt.yaml)"
   - registry/tickers/SPYD.yaml
   - open_familyoffice/costs.py

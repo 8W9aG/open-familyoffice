@@ -1,0 +1,121 @@
+"""The data modules that left the package's root, and how to read what was saved before (#1518).
+
+A file saved before a move can name a module's old place: a cached simulation
+(``open_familyoffice.phases.simulated``) names source files and classes, and the fingerprint
+of a strategy with no rule (``open_familyoffice.backtests``) hashes its import lines.
+:data:`MOVED` says where each module is now, so those files can still be read.
+"""
+
+import pickle
+import re
+from typing import Any
+
+#: The folder of the package that each moved module is in now, by the module's name.
+MOVED = {
+    **dict.fromkeys((
+        "fetchers", "web", "actions", "align", "paydates", "yahoo_rows", "yahoo_fx",
+        "alpha_vantage_prices", "alpha_vantage_intraday", "coinbase", "optionsdx", "aqr",
+        "french_library", "football", "cups", "kalshi", "polymarket", "polymarket_prices",
+    ), "data/markets"),  # #2151
+    **dict.fromkeys((
+        "fred", "releases", "fomc", "auctions", "central_banks", "central_bank_pages",
+        "bank_pages", "boj_pages", "eia", "cot", "cot_calendar", "market_calendar",
+        "nyse_calendar", "market_events", "market_rules", "russell_calendar", "gdelt",
+        "emotions", "wikipedia", "membership",
+    ), "data/macro"),  # #2152
+}  # fmt: skip
+_PLACES = "|".join(rf"{f.replace('/', '[.]')}[.]{name}" for name, f in MOVED.items())
+_DOTTED = re.compile(rf"\bopen_familyoffice\.(?:{_PLACES})\b")
+_FOLDERS = "|".join(sorted({f.replace("/", "[.]") for f in MOVED.values()}))
+_FROM_FOLDER = re.compile(rf"^from open_familyoffice\.({_FOLDERS}) import ([\w, ]+)\n", re.M)
+# #2151 left these lines in their new places, and records were hashed with them there.
+_IN_PLACE = "open_familyoffice.data.markets."
+_FROM_PACKAGE = re.compile(r"^from open_familyoffice import ([\w, ]+)$", re.M)
+_IMPORTS = re.compile(r"(?:^from open_familyoffice\.[\w.]+ import [\w, ]+\n)+", re.M)
+
+
+def moved_module(name: str) -> str:
+    """The module's dotted name now, for a name that may be from before its move.
+
+    Args:
+        name: A dotted module name, such as ``open_familyoffice.actions``.
+
+    Returns:
+        Such as ``open_familyoffice.data.markets.actions`` for a moved module, or ``name``.
+    """
+    head, _, rest = name.partition(".")
+    folder = MOVED.get(rest.split(".")[0])
+    if head != "open_familyoffice" or folder is None:
+        return name
+    return f"{head}.{folder.replace('/', '.')}.{rest}"
+
+
+def moved_path(name: str) -> str:
+    """The file's path in the package now, for a path that may be from before its move.
+
+    Args:
+        name: A file's path in the package, such as ``actions.py``.
+
+    Returns:
+        Such as ``data/markets/actions.py`` for a moved module, or ``name``.
+    """
+    stem, _, suffix = name.partition(".")
+    return f"{MOVED[stem]}/{name}" if suffix == "py" and stem in MOVED else name
+
+
+def _old_lines(block: re.Match[str]) -> str:
+    """A run of one-line imports with the old module names, in their old order.
+
+    Args:
+        block: The match of :data:`_IMPORTS`.
+
+    Returns:
+        The lines with each moved module's old name. They are sorted by module, as ruff sorts
+        them, when one names a module that moved after #2151 (:data:`_IN_PLACE`).
+    """
+    text = block.group()
+    lines = _DOTTED.sub("open_familyoffice.", text).splitlines(keepends=True)
+    if any(found.group() != _IN_PLACE for found in _DOTTED.finditer(text)):
+        lines.sort(key=lambda line: line.split()[1])
+    return "".join(lines)
+
+
+def legacy_source(text: str) -> str:
+    """A module's source with its imports of moved modules written as before the moves.
+
+    A strategy with no rule hashes its module's source (``backtests.fingerprint``). A move
+    changes only the imports of those modules. This gives the text that was hashed before, so
+    each such strategy keeps its fingerprint, its record and its evaluations.
+
+    Args:
+        text: The module's source now.
+
+    Returns:
+        The source with each ``from open_familyoffice.data.markets import ...`` (or another
+        folder of :data:`MOVED`) joined to the first one-line ``from open_familyoffice import
+        ...``, in name order. Each dotted ``open_familyoffice.data.markets.<module>`` is
+        written ``open_familyoffice.<module>``, and its import line is in its old place.
+    """
+    moved = [n.strip() for found in _FROM_FOLDER.finditer(text) for n in found.group(1).split(",")]
+    text = _IMPORTS.sub(_old_lines, _FROM_FOLDER.sub("", text))
+    text = _DOTTED.sub("open_familyoffice.", text)
+    if not moved or (line := _FROM_PACKAGE.search(text)) is None:
+        return text
+    names = sorted([n.strip() for n in line.group(1).split(",")] + moved)
+    return text[: line.start(1)] + ", ".join(names) + text[line.end(1) :]
+
+
+class Unpickler(pickle.Unpickler):  # noqa: S301  (only this machine's own cache files)
+    """An unpickler that finds a moved module's class or function by its name now."""
+
+    def find_class(self, module: str, name: str) -> Any:
+        """Find a class or a function in a file pickled before its module's move.
+
+        Args:
+            module: The dotted module name in the file, such as ``open_familyoffice.actions``.
+            name: The class's or function's name in that module.
+
+        Returns:
+            The class or the function.
+        """
+        return super().find_class(moved_module(module), name)

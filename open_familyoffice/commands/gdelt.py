@@ -16,7 +16,8 @@ def command(root: Path) -> None:
     """
     from datetime import UTC, datetime
 
-    from open_familyoffice import gdelt, units
+    from open_familyoffice import units
+    from open_familyoffice.data.macro import gdelt
     from open_familyoffice.store import Store
 
     found = gdelt.pull(Store(root), units.load(), gdelt.fetch, datetime.now(UTC))

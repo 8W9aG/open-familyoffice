@@ -1,0 +1,106 @@
+"""The names of the data modules from before they moved (``open_familyoffice.data.moved``)."""
+
+import importlib
+
+import pytest
+
+from open_familyoffice.data import moved
+
+
+@pytest.mark.parametrize(("old", "now"), [
+    ("open_familyoffice.actions", "open_familyoffice.data.markets.actions"),
+    ("open_familyoffice.polymarket_prices", "open_familyoffice.data.markets.polymarket_prices"),
+    ("open_familyoffice.fetchers.sub", "open_familyoffice.data.markets.fetchers.sub"),
+    ("open_familyoffice.wikipedia", "open_familyoffice.data.macro.wikipedia"),
+    ("open_familyoffice.harness", "open_familyoffice.harness"),
+    ("open_familyoffice.data.markets.actions", "open_familyoffice.data.markets.actions"),
+    ("open_familyoffice", "open_familyoffice"),
+    ("other.actions", "other.actions"),
+    ("actions", "actions"),
+])  # fmt: skip
+def test_moved_module_gives_a_moved_module_s_name_now(old, now):
+    assert moved.moved_module(old) == now
+
+
+@pytest.mark.parametrize(("old", "now"), [
+    ("actions.py", "data/markets/actions.py"),
+    ("yahoo_fx.py", "data/markets/yahoo_fx.py"),
+    ("cot.py", "data/macro/cot.py"),
+    ("harness.py", "harness.py"),
+    ("data/markets/actions.py", "data/markets/actions.py"),
+    ("sub/actions.py", "sub/actions.py"),
+    ("actions.pyc", "actions.pyc"),
+    ("actions", "actions"),
+])  # fmt: skip
+def test_moved_path_gives_a_moved_file_s_path_now(old, now):
+    assert moved.moved_path(old) == now
+
+
+def test_each_moved_module_is_in_the_folder_now():
+    for name in moved.MOVED:
+        importlib.import_module(moved.moved_module(f"open_familyoffice.{name}"))
+
+
+OLD = """from open_familyoffice import betting, dixon_coles, football
+from open_familyoffice.fetchers import backfill
+from open_familyoffice.store import Store
+
+x = open_familyoffice.football.MATCHES
+"""
+NOW = """from open_familyoffice import betting, dixon_coles
+from open_familyoffice.data.markets import football
+from open_familyoffice.data.markets.fetchers import backfill
+from open_familyoffice.store import Store
+
+x = open_familyoffice.data.markets.football.MATCHES
+"""
+
+
+def test_legacy_source_gives_a_module_s_text_from_before_2151():
+    assert moved.legacy_source(NOW) == OLD
+    assert moved.legacy_source(OLD) == OLD
+
+
+def test_legacy_source_sorts_the_moved_names_among_the_package_s():
+    now = ("from open_familyoffice import betting, odds\n"
+           "from open_familyoffice.data.markets import cups, football\n")  # fmt: skip
+    assert (
+        moved.legacy_source(now) == "from open_familyoffice import betting, cups, football, odds\n"
+    )
+
+
+def test_legacy_source_drops_a_moved_import_with_no_package_line_to_join():
+    now = "import os\nfrom open_familyoffice.data.markets import football\n"
+    assert moved.legacy_source(now) == "import os\n"
+
+
+def test_legacy_source_puts_a_macro_import_back_in_its_old_place():
+    now = ("from open_familyoffice.data.macro.wikipedia import VIEWS\n"
+           "from open_familyoffice.event_contracts import YES\n"
+           "from open_familyoffice.units import Source\n\nx = 1\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice.event_contracts import YES\n"
+        "from open_familyoffice.units import Source\n"
+        "from open_familyoffice.wikipedia import VIEWS\n\nx = 1\n"
+    )
+
+
+def test_legacy_source_joins_a_macro_module_to_the_package_s_imports():
+    now = ("from open_familyoffice import betting, odds\n"
+           "from open_familyoffice.data.macro import gdelt\n")  # fmt: skip
+    assert moved.legacy_source(now) == "from open_familyoffice import betting, gdelt, odds\n"
+
+
+def test_legacy_source_leaves_a_market_import_s_line_where_2151_left_it():
+    now = ("from open_familyoffice.data.markets.kalshi import TAKER\n"
+           "from open_familyoffice.event_contracts import YES\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice.kalshi import TAKER\n"
+        "from open_familyoffice.event_contracts import YES\n"
+    )
+
+
+def test_legacy_source_keeps_a_module_that_was_made_in_its_folder():
+    now = ("from open_familyoffice.data.macro.cleveland_nowcast import DELAY\n"
+           "from open_familyoffice.betting import x\n")  # fmt: skip
+    assert moved.legacy_source(now) == now

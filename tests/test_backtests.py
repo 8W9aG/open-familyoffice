@@ -399,7 +399,7 @@ def test_pull_strategy_pulls_spinco_prices_and_fails_loudly_on_missing_fetcher(t
 
 
 def test_pull_strategy_pulls_an_hourly_rule_s_page_views_as_daily_bars(tmp_path):
-    from open_familyoffice import wikipedia
+    from open_familyoffice.data.macro import wikipedia
     from open_familyoffice.store import Bar, Store
 
     rule = {"score": {"views": {}}, "sizing": {"weights": "equal", "side": "long"}}

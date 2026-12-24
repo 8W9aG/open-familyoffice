@@ -13,10 +13,10 @@ summary: >-
 sources:
   - "Registry dataset yahoo-finance, series IWM (daily bars with adjusted closes, 2000-05-26 to 2026-12-09)"
   - "Registry dataset alpha-vantage-intraday, series IWM (hourly bars of the regular session, from 2000)"
-  - "Registry dataset macro-calendar, series market.russell (the Russell reconstitution events, from open_familyoffice/russell_calendar.py)"
+  - "Registry dataset macro-calendar, series market.russell (the Russell reconstitution events, from open_familyoffice/data/macro/russell_calendar.py)"
   - registry/tickers/IWM.yaml
   - registry/tickers/MARKET-RUSSELL.yaml
-  - open_familyoffice/russell_calendar.py
+  - open_familyoffice/data/macro/russell_calendar.py
   - open_familyoffice/costs.py
   - open_familyoffice/tax.py
 ---
@@ -25,7 +25,7 @@ sources:
 
 `IWM` is the iShares Russell 2000 ETF (`registry/tickers/IWM.yaml`). It is a US exchange-traded fund that tracks the Russell 2000, an index of small US companies that FTSE Russell builds by rules. It trades on NYSE Arca in US dollars. This unattended run read no page from the issuer, so this report gives no expense ratio, holdings count or assets from outside the repo.
 
-**Index rules in the repo.** `open_familyoffice/russell_calendar.py` encodes FTSE Russell's reconstitution calendar from its methodology (v7.4, November 2026):
+**Index rules in the repo.** `open_familyoffice/data/macro/russell_calendar.py` encodes FTSE Russell's reconstitution calendar from its methodology (v7.4, November 2026):
 
 - Each June, Russell rebuilds its US indexes after the close of a Friday near the end of the month (`russell_june`). Rank day, when Russell reads the market values, is the last session of April from 2023. The preliminary lists come out five Fridays before the reconstitution, and the lock-down starts three weeks before it.
 - From 2026 there is a second reconstitution in December, on the Friday a week before the third Friday. Its rank day is the last session of October.
@@ -108,7 +108,7 @@ Every one of these days was a large move in `SPY` too. Unlike a single stock's, 
 1. **The US equity market.** The correlation with `SPY` is 0.886 and the beta 1.10. Most of the fund's risk is the market's.
 2. **The size effect, and its absence here.** The classic reason to hold small companies is that they earned more than large ones (Banz 1981, #2546). Over this sample the fund earned the same total return as `SPY`, with more volatility. Asness and coauthors (2018, #2547) argue that the size premium comes back when a rule removes small companies of low quality. The project reviews the quality side in [Quality Minus Junk](../literature/quality-minus-junk.md). Neither paper has a review yet.
 3. **Credit and turbulence.** Small companies borrow more like high-yield issuers. The fund's mean daily return was negative in the two turbulent conditions of section 4. Huang and Kong (2003, #2298) tie high-yield spreads to the Russell 2000's volatility in the same month. `hyg-small-cap-calm` tested a weekly lead from it, and the harness rejected it. The report on [BAMLH0A0HYM2](BAMLH0A0HYM2.md) covers the credit side.
-4. **The reconstitution.** Twice a year from 2026, Russell rebuilds the index by rules from market values (`open_familyoffice/russell_calendar.py`). The new members take effect after that day's close, so a fund that tracks the index must change its holdings then. Madhavan (2003, #1367) studies the price effects, and has an open review issue.
+4. **The reconstitution.** Twice a year from 2026, Russell rebuilds the index by rules from market values (`open_familyoffice/data/macro/russell_calendar.py`). The new members take effect after that day's close, so a fund that tracks the index must change its holdings then. Madhavan (2003, #1367) studies the price effects, and has an open review issue.
 5. **Night and day.** Lou, Polk and Skouras report that size earns its return in the day, not across the night ([A Tug of War](../literature/overnight-intraday-tug-of-war.md)). Their size result is weak (t = 1.85). The family `equity-etf-overnight` held `IWM` across the night and lost (section 6), which agrees with them.
 
 **Literature.** Reviews that the project has:
@@ -147,7 +147,7 @@ Eight strategies have `IWM` in their tickers. None trades it alone. The table gi
 
 ## 7. This quarter
 
-Known events from 2026-12-10 to the end of 2027Q1 (2027-03-31). The dates come from the rules in `open_familyoffice/russell_calendar.py`, not from an announcement that this run read:
+Known events from 2026-12-10 to the end of 2027Q1 (2027-03-31). The dates come from the rules in `open_familyoffice/data/macro/russell_calendar.py`, not from an announcement that this run read:
 
 - **2026-12-11, after the close: the first December reconstitution.** Its rank day was 2026-10-30, the preliminary lists came on 2026-11-13, and the lock-down began on 2026-11-30. It is the first test of a second reconstitution in a year, so the project has no earlier December one to compare.
 - **Mid-December 2026: the quarterly distribution.** The ex-dates in December 2024 and 2025 were 2024-12-17 and 2025-12-16, so the next is probably in the week of 2026-12-14. The store has no declaration of it.

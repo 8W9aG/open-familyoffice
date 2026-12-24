@@ -1,1 +1,1 @@
-"""Macro-economic data sources (#2152)."""
+"""Macro-economic, calendar and attention data sources (#2152)."""

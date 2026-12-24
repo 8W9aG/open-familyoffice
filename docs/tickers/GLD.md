@@ -143,7 +143,7 @@ The 24/7 Wall St. article gives gold's spot record as $5,594.82 on 2026-01-29, t
 
 ### Ahead
 
-- **The FOMC:** the market expects more increases in 2027 (Kitco, 2026-12-09). `open_familyoffice/fomc.py` does not yet hold the 2027 dates.
+- **The FOMC:** the market expects more increases in 2027 (Kitco, 2026-12-09). `open_familyoffice/data/macro/fomc.py` does not yet hold the 2027 dates.
 - **The fund:** the trust pays no distributions, has no rebalance and holds no futures, so it has no roll. The fee falls daily, at 0.40% a year.
 - **The report:** this report goes stale after 2026Q4, and a later research draw renews it.
 

@@ -20,7 +20,7 @@ weeks. A rule may read a report only from its release, never from its own day. T
 ``<ticker>`` is the repo's future, such as ``GC`` (:data:`MARKETS`). Each position bar is
 at its release time, and its :data:`KNOWN` is that time. Every report is futures only.
 
-**Release times** come from :mod:`open_familyoffice.cot_calendar`. Each era has its own
+**Release times** come from :mod:`open_familyoffice.data.macro.cot_calendar`. Each era has its own
 record: the schedule from 2009, the irregular releases, a weekly rule from 2001, and a
 bound for the 1990s. Reports before 1991 are not kept.
 
@@ -48,8 +48,8 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 
-from open_familyoffice import releases
-from open_familyoffice.cot_calendar import (
+from open_familyoffice.data.macro import releases
+from open_familyoffice.data.macro.cot_calendar import (
     CHECKED,
     FIRST,
     IRREGULAR,
@@ -61,10 +61,10 @@ from open_familyoffice.cot_calendar import (
     release_time,
     schedule_days,
 )
-from open_familyoffice.cot_calendar import DATASET as DATASET
-from open_familyoffice.cot_calendar import RELEASE as RELEASE
+from open_familyoffice.data.macro.cot_calendar import DATASET as DATASET
+from open_familyoffice.data.macro.cot_calendar import RELEASE as RELEASE
+from open_familyoffice.data.macro.fomc import ET
 from open_familyoffice.data.markets import web
-from open_familyoffice.fomc import ET
 from open_familyoffice.store import KNOWN, Bar
 from open_familyoffice.units import Source
 

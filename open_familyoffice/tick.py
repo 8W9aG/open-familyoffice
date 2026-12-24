@@ -51,10 +51,11 @@ from pathlib import Path
 
 from labinacan.progress import Stages, quiet
 
-from open_familyoffice import betting, contract_paper, event_replay, holdings, insiders, wikipedia
+from open_familyoffice import betting, contract_paper, event_replay, holdings, insiders
 from open_familyoffice import strategies as code
 from open_familyoffice.costs import PAPER_VENUE, VENUES
 from open_familyoffice.data import atp, odds_api
+from open_familyoffice.data.macro import wikipedia
 from open_familyoffice.data.markets import insider_owners, kalshi
 from open_familyoffice.data.markets.fetchers import (
     FETCHERS,

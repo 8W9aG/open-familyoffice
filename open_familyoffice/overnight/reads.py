@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, time
 from typing import Any
 
-from open_familyoffice import gdelt
+from open_familyoffice.data.macro import gdelt
 from open_familyoffice.data.markets.actions import CLOSE, DIVIDEND
 from open_familyoffice.data.markets.align import trading_date
 from open_familyoffice.overnight import gaps

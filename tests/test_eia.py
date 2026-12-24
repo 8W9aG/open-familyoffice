@@ -5,9 +5,9 @@ from datetime import UTC, date, datetime, time
 
 import pytest
 
-from open_familyoffice import eia
+from open_familyoffice.data.macro import eia
+from open_familyoffice.data.macro.fomc import ET
 from open_familyoffice.data.markets import web
-from open_familyoffice.fomc import ET
 from open_familyoffice.store import KNOWN
 
 NOW = datetime(2026, 12, 2, 20, tzinfo=UTC)

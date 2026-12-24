@@ -41,9 +41,9 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 
-from open_familyoffice import releases
+from open_familyoffice.data.macro import releases
+from open_familyoffice.data.macro.fomc import ET
 from open_familyoffice.data.markets import web
-from open_familyoffice.fomc import ET
 from open_familyoffice.store import KNOWN, Bar
 
 WPSR, NGS = "wpsr", "ngs"  # the two families of symbols in macro-calendar

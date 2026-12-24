@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fil_overnight_data as fd  # noqa: E402
 import fil_overnight_model as fm  # noqa: E402
 
-from open_familyoffice import nyse_calendar
+from open_familyoffice.data.macro import nyse_calendar
 from open_familyoffice.data.markets import coinbase  # noqa: E402
 from open_familyoffice.haircut import bh  # noqa: E402
 from open_familyoffice.schedule import DAILY, HOURLY  # noqa: E402

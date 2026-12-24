@@ -15,8 +15,8 @@ import re
 from collections.abc import Iterable
 from datetime import date, time, timedelta
 
-from open_familyoffice.bank_pages import CAPTION, Get, cells, last_day, month, page_text
-from open_familyoffice.central_banks import Decision
+from open_familyoffice.data.macro.bank_pages import CAPTION, Get, cells, last_day, month, page_text
+from open_familyoffice.data.macro.central_banks import Decision
 
 BOJ_MINUTES = "https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_{year}/index.htm"
 BOJ_STATEMENTS = "https://www.boj.or.jp/en/mopo/mpmdeci/state_{year}/index.htm"

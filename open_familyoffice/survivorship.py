@@ -24,9 +24,9 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
+from open_familyoffice.data.macro.membership import ARTICLES, COMPANIES, FIELD
 from open_familyoffice.data.markets.coinbase import DATASET as COINBASE
 from open_familyoffice.evaluation import WARNING, Check
-from open_familyoffice.membership import ARTICLES, COMPANIES, FIELD
 from open_familyoffice.records import known_lines
 from open_familyoffice.spec import COHORTS, events, indexes, uses
 from open_familyoffice.strategies.own import INDEX, XBRL, _own

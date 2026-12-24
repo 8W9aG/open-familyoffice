@@ -11,14 +11,14 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
-from open_familyoffice.market_calendar import (
+from open_familyoffice.data.macro.market_calendar import (
     CLOSE,
     Event,
     first_years,
     known,
     moment,
 )
-from open_familyoffice.nyse_calendar import Calendar
+from open_familyoffice.data.macro.nyse_calendar import Calendar
 
 VIX_FIRST = date(2004, 3, 26)  # VIX futures' first day of trading
 

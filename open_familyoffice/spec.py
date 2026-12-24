@@ -267,7 +267,7 @@ def _check_op(op: str, args: Mapping[str, Any], parameters: Parameters, where: s
         module = importlib.import_module(f"open_familyoffice.{CHECKS_FROM[op]}")
         module.check_params(args, parameters, where)
     if op == "cot":
-        from open_familyoffice.cot import field_error  # cot imports units.Source
+        from open_familyoffice.data.macro.cot import field_error  # cot imports units.Source
 
         if err := field_error(args["report"], args["field"], where):
             raise SpecError(err)

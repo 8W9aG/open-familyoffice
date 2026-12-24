@@ -29,7 +29,8 @@ from typing import Any
 
 from labinacan.progress import Progress
 
-from open_familyoffice import gdelt, units
+from open_familyoffice import units
+from open_familyoffice.data.macro import gdelt
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "analyses" / "gdelt-title-match.jsonl"

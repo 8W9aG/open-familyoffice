@@ -35,8 +35,8 @@ import urllib.error
 from collections.abc import Callable, Iterable
 from datetime import UTC, date, datetime, time, timedelta
 
-from open_familyoffice import boj_pages
-from open_familyoffice.bank_pages import (
+from open_familyoffice.data.macro import boj_pages
+from open_familyoffice.data.macro.bank_pages import (
     CAPTION,
     Get,
     cells,
@@ -46,7 +46,7 @@ from open_familyoffice.bank_pages import (
     page_text,
     plain,
 )
-from open_familyoffice.central_banks import BOC, BOE, BOJ, ECB, RBA, Decision
+from open_familyoffice.data.macro.central_banks import BOC, BOE, BOJ, ECB, RBA, Decision
 from open_familyoffice.data.markets import aqr
 
 ECB_YEAR = "https://www.ecb.europa.eu/press/govcdec/mopo/{year}/html/index_include.en.html"

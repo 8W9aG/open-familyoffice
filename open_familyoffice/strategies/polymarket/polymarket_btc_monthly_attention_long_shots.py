@@ -18,10 +18,10 @@ from datetime import datetime, timedelta
 from statistics import mean, median
 from typing import Any
 
+from open_familyoffice.data.macro.wikipedia import VIEWS
 from open_familyoffice.event_contracts import SIGNALS, YES, Contract, Order
 from open_familyoffice.store import Bar
 from open_familyoffice.units import Source
-from open_familyoffice.wikipedia import VIEWS
 
 SIGNAL = Source("wikipedia-pageviews", "Bitcoin")  # as the spec's datasets names it
 RECENT = 7  # the days in the recent mean

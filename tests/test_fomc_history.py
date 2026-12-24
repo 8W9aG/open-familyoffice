@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import fomc
+from open_familyoffice.data.macro import fomc
 from open_familyoffice.store import KNOWN, Store
 from open_familyoffice.units import Source
 
