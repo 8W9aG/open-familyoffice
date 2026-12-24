@@ -431,6 +431,12 @@ def test_legacy_source_leaves_a_block_with_no_moved_strategy_as_it_was():
     assert moved.legacy_source(now) == now
 
 
+def test_legacy_source_leaves_a_split_import_beside_a_moved_strategy_s():
+    now = (f"from {FOOTBALL}.pricing.football_odds_dispersion import ALPHA\n"
+           "from open_familyoffice.units import (\n    Source,\n)\n")  # fmt: skip
+    assert moved.legacy_source(now) == now.replace("football.pricing.", "")
+
+
 def test_legacy_source_leaves_a_later_strategy_in_its_folder():
     now = (f"from {FOOTBALL}.pricing import football_elo_fade\n"
            f"from {FOOTBALL}.pricing.football_odds_dispersion_kalshi import step\n")  # fmt: skip

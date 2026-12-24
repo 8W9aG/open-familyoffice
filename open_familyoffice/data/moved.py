@@ -153,11 +153,13 @@ def moved_path(name: str) -> str:
     Returns:
         Such as ``data/markets/actions.py`` for a moved module, or ``name``.
     """
-    stem, _, suffix = name.partition(".")
+    stem = name.removesuffix(".py")
+    if stem == name:
+        return name
     strategy = stem.removeprefix("strategies/")
-    if suffix == "py" and strategy != stem and strategy in STRATEGIES:
+    if strategy != stem and strategy in STRATEGIES:
         return f"{STRATEGIES[strategy]}/{strategy}.py"
-    return f"{MOVED[stem]}/{name}" if suffix == "py" and stem in MOVED else name
+    return f"{MOVED[stem]}/{name}" if stem in MOVED else name
 
 
 def _old_lines(block: re.Match[str]) -> str:
@@ -207,8 +209,8 @@ def _old_strategies(block: re.Match[str]) -> str:
         if old != statement.group() and _SPLIT not in old:
             line = re.sub(r"\(\s*(.*?),?\s*\)", lambda m: " ".join(m[1].split()), old, flags=re.S)
             old = line if len(line) <= _WIDTH + 1 else old  # the line's end is a character too
-        found.append((old.split()[1], old.replace(_SPLIT, "")))
-    return "".join(old for _, old in sorted(found, key=lambda pair: pair[0]))
+        found.append(old.replace(_SPLIT, ""))
+    return "".join(sorted(found))
 
 
 def legacy_source(text: str) -> str:
