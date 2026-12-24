@@ -260,7 +260,7 @@ We ran the backtest again to the same end, with the same rule and code, on data 
 | --- | ---: | ---: |
 | Verdict | paper trade | rejected |
 | Return a year | 12.1% | 8.0% |
-| Sharpe ratio over bills | 0.92 ± 0.52 | 0.36 ± 0.52 |
+| Sharpe ratio over bills | 0.92 $\pm$ 0.52 | 0.36 $\pm$ 0.52 |
 | Maximum drawdown | 6.7% | 13.8% |
 | DSR, one trial | 0.963 | 0.758 |
 | DSR, six trials | 0.65 | 0.37 |

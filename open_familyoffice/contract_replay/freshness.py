@@ -1,7 +1,7 @@
 """Whether a store's contracts reach the end of a run, so that no payout is missing (#4034).
 
 A local copy of the prediction markets doesn't refresh itself. A replay on an old copy gives no
-error: a position whose market closed since the copy has no payout, so it stays at its last
+error. A position whose market closed since the copy has no payout, so it stays at its last
 price. The record of ``kalshi-payrolls-two-year-yield`` missed a report on which all of its 11
 positions lost, and its verdict was "paper trade". :func:`require` stops such a run.
 """
@@ -54,7 +54,7 @@ def unpaid(contracts: Iterable[Contract], at: datetime) -> list[Contract]:
 def require(loaded: Mapping[Source, Sequence[Contract]], at: datetime, root: Path) -> list[str]:
     """Stop a run whose store ends too early, and name the closed markets with no payout.
 
-    A closed market with no payout doesn't stop the run, because a venue can settle late: a
+    A closed market with no payout doesn't stop the run, because a venue can settle late. A
     shutdown of the US government delayed payrolls payouts by 48 days in 2025.
 
     Args:
