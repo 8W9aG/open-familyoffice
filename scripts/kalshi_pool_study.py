@@ -16,11 +16,12 @@ from __future__ import annotations
 import argparse
 import json
 import pickle
+import shutil
 import statistics
 import sys
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from unittest import mock
@@ -30,6 +31,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import kalshi_pool_measures as km  # noqa: E402
+from taker_flow_fade_measures import SHARPE_YEARS  # noqa: E402
 
 from open_familyoffice.metrics import dsr, psr  # noqa: E402
 
@@ -52,6 +54,32 @@ CENTS = (0.0, 1.0, 2.0, 3.0, 5.0)
 TRIALS = (1, 2, 3, 5, 10)
 ALL_THREE = "2023-03-12"  # the first day of the payrolls member
 SAME = 1e-6  # the record keeps 7 decimals
+PULLED = "2026-12-10T03:00"  # the record read the pull of 02:11 UTC, the last one before this
+
+
+def as_seen(source: Path, target: Path, before: str) -> int:
+    """Copy a folder of stored series, without the lines that were pulled later.
+
+    The record read a pull of 10 December 2026. The Volume has newer lines since then, so the
+    study reads the Volume as it stood at that pull.
+
+    Args:
+        source: The folder of the series, one JSON Lines file each.
+        target: The folder to write. A series with no line left has no file.
+        before: The ISO 8601 time. A line pulled at or after it is left out.
+
+    Returns:
+        The lines kept.
+    """
+    target.mkdir(parents=True, exist_ok=True)
+    kept = 0
+    for path in sorted(source.glob("*.jsonl")):
+        with path.open(encoding="utf-8") as lines:
+            old = [x for x in lines if json.loads(x)["seen_at"] < before]
+        if old:
+            (target / path.name).write_text("".join(old), encoding="utf-8")
+        kept += len(old)
+    return kept
 
 
 def replayed(member: str, store: str, at: str, folder: str) -> Path:  # pragma: no cover (store)
@@ -263,6 +291,25 @@ def trial_rows(pool: np.ndarray, others: Sequence[str]) -> list[dict[str, Any]]:
             for n in TRIALS]  # fmt: skip
 
 
+def length_row(pool: np.ndarray, points: Sequence[float]) -> dict[str, Any]:
+    """The length of paper trade that a one-sided 5% test with 80% power needs.
+
+    Args:
+        pool: The pool's excess returns.
+        points: Each release's points.
+
+    Returns:
+        The years at the pool's Sharpe ratio and at half of it, and the releases and years at
+        the releases' own mean and spread.
+    """
+    sharpe, found = ratio(pool), km.evidence(points)
+    need = SHARPE_YEARS * len(points) / found["t"] ** 2
+    per_year = len(points) / (len(pool) / YEAR)
+    return {"kind": "length", "sharpe": sharpe, "years": SHARPE_YEARS / sharpe**2,
+            "years_half": 4 * SHARPE_YEARS / sharpe**2, "releases": need,
+            "releases_a_year": per_year, "release_years": need / per_year}  # fmt: skip
+
+
 LINE = ("kalshi-daily-fade-follow-invvol", "kalshi-daily-fade-optimism-equal",
         "kalshi-daily-fade-optimism-far-favourites-invvol",
         "kalshi-daily-vwap-fade-optimism-invvol")  # fmt: skip
@@ -272,14 +319,23 @@ def main() -> None:  # pragma: no cover (local store)
     """Replay the members, measure the pool, and write the results."""
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--store", type=Path, default=HOME / "fresh")
+    parser.add_argument("--before", default=PULLED, help="leave out the lines pulled later")
     parser.add_argument("--runs", type=Path, default=HOME / "runs", help="the replays' cache")
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
+    from taker_flow_fade_study import factor_line
+
     record = json.loads(RECORD.read_text(encoding="utf-8"))
     names = (*MEMBERS, *OLD)
+    snapshot = args.runs / "store"
+    if not snapshot.is_dir():
+        series, copy = args.store / "observations", snapshot / "observations"
+        for name in ("fred", "macro-calendar"):
+            shutil.copytree(series / name, copy / name)
+        print(as_seen(series / "kalshi", copy / "kalshi", args.before), "lines kept", flush=True)
     with ProcessPoolExecutor(WORKERS) as jobs:
         paths = jobs.map(replayed, names, *([str(x)] * len(names) for x in
-                                            (args.store, record["run"], args.runs)))  # fmt: skip
+                                            (snapshot, record["run"], args.runs)))  # fmt: skip
         kept = {n: pickle.loads(p.read_bytes()) for n, p in zip(names, paths, strict=True)}  # noqa: S301
     times = [s[0] for s in record["series"]]
     days, bills = [t[:10] for t in times], np.array(record["bills"])
@@ -289,13 +345,24 @@ def main() -> None:  # pragma: no cover (local store)
     off = np.abs(pool + bills - np.array([s[1] for s in record["series"]]))
     found = [s for m in MEMBERS for s in
              km.stakes(m, kept[m][1], kept[m][0].times, kept[m][0].returns, CAPITAL)]  # fmt: skip
+    now = {}
+    for s in MEMBERS:  # the same rules on every line of the store, to the record's end
+        path = replayed(s, str(args.store), record["run"], str(args.runs / "present"))
+        now[s] = pickle.loads(path.read_bytes())  # noqa: S301
+    fresh = {s: on_calendar(now[s][0], times) for s in MEMBERS}
+    _, fits = factor_line(record, datetime.now(UTC))
     rows = [{"kind": "record", "verdict": record["verdict"], "net": record["strategy, net"],
              "metrics": record["metrics"], "start": days[0], "end": days[-1]},
             {"kind": "replay", "days": len(days), "days_off": int((off > SAME).sum()),
              "largest_gap": float(off.max()),
              "fills": {m: kept[m][0].filled for m in MEMBERS}},
             *book_rows(excess, old, bills, days), *release_rows(found),
-            *cost_rows(pool, bills, days, found), *trial_rows(pool, LINE)]  # fmt: skip
+            *cost_rows(pool, bills, days, found), *trial_rows(pool, LINE),
+            {"kind": "present", "fills": {s: now[s][0].filled for s in MEMBERS},
+             "books": {k: summary(x, bills) for k, x in
+                       {"pool": sum(fresh.values()), **fresh}.items()}},
+            {**fits, "kind": "factors"}]  # fmt: skip
+    rows.append(length_row(pool, [r["total"] for r in rows if r["kind"] == "release"]))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
     print(f"wrote {len(rows)} rows to {args.out}; {rows[1]['days_off']} day(s) off the record")

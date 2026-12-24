@@ -19,6 +19,7 @@ import flb_margin_free_equal_figures as flb_mix  # noqa: E402
 import flb_portugal_figures as flb_portugal  # noqa: E402
 import futures_three_sources_figures as three_sources  # noqa: E402
 import idle_capital_figures as idle_capital  # noqa: E402
+import kalshi_pool_figures as kalshi_pool  # noqa: E402
 import odds_named_books_figures as named_books  # noqa: E402
 import past_risk_figures as past_risk  # noqa: E402
 import payrolls_two_year_figures as payrolls_2y  # noqa: E402
@@ -37,4 +38,5 @@ FIGURES = {
     **past_risk.FIGURES,
     **relegation_pool.FIGURES,
     **afl_credit.FIGURES,
+    **kalshi_pool.FIGURES,
 }
