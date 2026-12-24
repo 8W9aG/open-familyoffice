@@ -1,0 +1,35 @@
+name: S&P 500 iron condor while the VIX is above realised volatility
+description: "At the start of each quarter, holds CBOE-CNDR (the copied Cboe S&P 500 Iron Condor Index) while the VIX (FRED VIXCLS, as known then) is above SPY's realised volatility over the last 21 trading days, and three-month Treasury bills otherwise. The gap between implied and realised volatility is the variance risk premium, which Bollerslev, Tauchen and Zhou (2009) report predicts S&P 500 returns best at one quarter. The parameter annual is 100 times the square root of 252, which puts a daily standard deviation in the VIX's units. SPY is read and never held. The benchmark is CBOE-CNDR bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [CBOE-CNDR]
+reads: [SPY]
+benchmark: CBOE-CNDR
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  window: 21
+  annual: 1587.45
+rule:
+  score: price
+  when: ratio(series(fred.VIXCLS), volatility(ticker(SPY), window)) > $annual
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Bollerslev, Tauchen and Zhou (2009)
+  sample_end: 2007-12-31
+  published: 2009
+wanted:
+  - dataset: cboe-spx-intraday-5m
+    provider: Cboe DataShop
+    access: paid
+    adds: "Five-minute S&P 500 returns back to 1990 for computing the paper's intraday realised variance."
+    expected: "Replaces the noisier 21-day daily close-to-close realised volatility proxy with the intraday variance measure that Bollerslev, Tauchen and Zhou (2009) used."
+    impact: medium
+  - dataset: cboe-spx-option-chains-1990
+    provider: OptionMetrics / Cboe DataShop
+    access: paid
+    adds: "Daily bid and ask quotes for S&P 500 index options back to 1996, for pricing actual iron condor rolls and crisis spreads."
+    expected: "Replaces the fixed 2008 to 2026 mean roll cost (4.9 bps) and entry spread (9.8 bps) with time-varying option bid-ask spreads in crises."
+    impact: high
