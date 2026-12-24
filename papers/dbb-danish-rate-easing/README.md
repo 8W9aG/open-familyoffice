@@ -280,3 +280,7 @@ The study reads `backtests/dbb-danish-rate-easing.json` plus the four rejected s
 ### 2026-12-20
 
 **The verdict is now candidate, for its monthly Sharpe gap (#3583).** From protocol version 14 (#3583), the gate "excess after costs and tax" tests the gap of the Sharpe ratios on returns compounded by calendar month. It passes only when a one-sided test finds the gap above 0 at the 10% level. Before, any gap per period above 0 passed. On the rerun at the record's time, the rule's monthly Sharpe ratio over the bills, after costs and tax, beats its benchmark's by 0.054, with a one-sided p-value of 0.32 over 84 months. So its verdict is now *candidate*. Its other gates still pass.
+
+### 2026-12-24
+
+**The studentised test does not separate the rule from DBB at the 5% level (#4022).** The paper gives percentile intervals for its differences of Sharpe ratios, not the studentised bootstrap of Ledoit and Wolf (2008, [review](../../docs/literature/sharpe-ratio-difference-test.md)). We ran that test on the paper's own returns, with 4,999 draws in the same blocks. The study's rerun gives each published interval again. Over 2007 to 2026 the two-sided p-value of the rule's lead is 0.07 on days, in blocks of 63 days, and 0.10 on months. From 2020 it is 0.24 on both. Each published interval also includes zero, so no conclusion changes. The p-values are in `rerun.jsonl`, and `scripts/studentised_gap.py` is the test.

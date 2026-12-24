@@ -124,3 +124,5 @@ The intervals come from a circular block bootstrap with blocks of 21 days and 2,
 ## Literature
 
 The three sources have their reviews in `docs/literature/`, so this draw opens no literature issue. No new source was read: this was an unattended run.
+
+**Note, 2026-12-24 (`draw-1224103425`): the family now has three trials.** `iron-condor-premium-above-normal` holds the condor only while the premium is above its five-year median, and names this family. It did worse, and was rejected. The rerun gives this unit a deflated Sharpe ratio of 0.750 over 3 trials, against 0.891 over 2 trials. Its returns and its verdict, rejected, did not change.

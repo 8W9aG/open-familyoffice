@@ -324,3 +324,7 @@ The strategy stays `prelive`. Its status does not follow its verdict label (`reg
 ### 2026-12-16
 
 **The verdict is now candidate, for its drawdown (#3118).** From protocol version 13 (#3118), a paper trade's maximum drawdown must be at most 50%, or at most 50% once vol-targeted to its benchmark's volatility. On the rerun of 16 December 2026, the rule's maximum drawdown is 66.6%. The rule is already less volatile than its benchmark, so vol-targeting does not scale it down, and the exemption does not apply. So its verdict is now *candidate*. Its other checks still pass.
+
+### 2026-12-24
+
+**The studentised test puts the gate's gain at the 5% level (#4022).** The paper gives percentile intervals for its differences of Sharpe ratios, not the studentised bootstrap of Ledoit and Wolf (2008, [review](../../docs/literature/sharpe-ratio-difference-test.md)). We ran that test on the paper's own returns, with 4,999 draws in the same blocks. The study's rerun gives each published interval again. The two-sided p-value of the gate's gain of 0.18 over the control is 0.049, although the published interval, −0.01 to 0.38, includes zero by a small margin. The two methods sit on either side of the same line, so the reading stands: the gain is near the edge of what the sample can show. Against the full-size book the p-value is 0.03, against the inverted gate 0.004, against the parent 0.84 and against bitcoin 0.07. The p-values are in `rerun.jsonl`, and `scripts/studentised_gap.py` is the test.

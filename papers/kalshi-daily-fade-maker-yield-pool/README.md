@@ -118,7 +118,7 @@ A yes contract and a no contract of one market pay \$1 together, whatever happen
 | The yield rule | 48% | 25% | 0.29 | 0.85 | 0.35 | 1.20 |
 | The pool | 100% | 100% | 0.89 | | 1.19 | |
 
-The pool does have a higher ratio than each member. Its lead over the fade, the best of them, is 0.21, but the 95% interval runs from −0.53 to 0.98. The thesis claimed that the pool would beat every member on the shared days, and the point estimates agree. The data cannot separate them.
+The pool does have a higher ratio than each member. Its lead over the fade, the best of them, is 0.21, but the 95% interval runs from −0.53 to 0.98. The studentised test of Ledoit and Wolf (2008, [review](../../docs/literature/sharpe-ratio-difference-test.md)) gives a two-sided p-value of 0.65 in the same 30-day blocks. The thesis claimed that the pool would beat every member on the shared days, and the point estimates agree. The data cannot separate the pool from the fade or from the maker ($p = 0.52$). Its lead over the yield rule has a p-value of 0.07 over the full run, and of 0.03 on the days on which all three can trade.
 
 The yield rule adds the least (Table 3). It carries 48% of the risk and gives 25% of the return. Without it, the pool's ratio is 0.85 over the full run, and 1.20 against 1.19 on the days on which all three can trade. The other two members would also have had a largest fall of 8.3% in place of 14.7%. This member was the only one with a "paper trade" verdict of its own, and that verdict is now in doubt, as the next section shows.
 
@@ -162,7 +162,7 @@ We would stop the paper trade after a mean loss over the next 27 releases, or at
 - **Releases are not quite independent.** Two payrolls reports in one season can share a cause. The t-statistics by release assume that they do not.
 - **Points and returns.** Points sum each position over its member's bankroll and do not compound. They can differ a little from the daily returns.
 - **The maker's fee.** The harness charges Kalshi's present maker fee at every date. Archived schedules show none in February 2025 (Domenig, 2026), so the maker's early returns are a little too low.
-- **The bootstrap.** We use percentile intervals. Ledoit and Wolf (2008, [review](../../docs/literature/sharpe-ratio-difference-test.md)) propose a studentised bootstrap for the difference of two Sharpe ratios, which we did not run.
+- **The block length.** The interval and the studentised test both use one fixed block of 30 days. We did not calibrate it with the algorithm of Ledoit and Wolf (2008), and another length would move the p-values.
 - **No crisis in the sample.** The record starts in July 2021, so it holds no crash such as those of 2008 or March 2020.
 - **Daily thirds.** Our fixed thirds move cash each day, and the parent did not. The two give the same ratio to two decimals.
 
