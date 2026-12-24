@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.2165, one-sided p 0.0002 over 315 month(s), at most the level 10% with a gap above 0 (#3583); per period the gap is 0.036995 (#2948), and its mean excess over the benchmark is 0.000158"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.2169, one-sided p 0.0002 over 315 month(s), at most the level 10% with a gap above 0 (#3583); per period the gap is 0.037083 (#2948), and its mean excess over the benchmark is 0.000158"
     },
     {
       "name": "maximum drawdown",
@@ -97,7 +97,7 @@
     "pool scaled down": 0.0
   },
   "weights": {
-    "commodity-futures-restrictive-policy": 0.655298,
+    "commodity-futures-restrictive-policy": 0.6553194,
     "football-odds-dispersion-named-books": 0.8838743,
     "hyg-equity-stale-exit": 0.2049756,
     "metals-etf-weekly-shock-uptrend": 0.2207175

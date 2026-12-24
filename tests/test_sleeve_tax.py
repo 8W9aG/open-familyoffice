@@ -142,8 +142,8 @@ def test_a_roll_in_a_sleeve_realises_the_gain_of_the_old_contract_only():
               Trade("SPY", _day(1), 10.0, 110.0, contract=7),
               Trade("SPY", _day(2), -10.0, 120.0, contract=7))  # fmt: skip
     s = replace(s, run=replace(s.run, trades=rolled[:1] + rolled[3:], resized=rolled[1:3]))
-    # The scale doubles on the roll's day and halves on the next: each move is in the contract
-    # held at the start of its day.
+    # The scale doubles on the roll's day and halves on the next. Each move is in the contract
+    # that the sleeve held at the start of its day.
     got = sleeve_tax.scaled_trades(s, {_day(0): (1.0, 0), _day(1): (2.0, 1), _day(2): (1.0, 2)})
     assert [(t.day, t.quantity, t.contract) for t in got] == [
         (_day(0), 10.0, 0), (_day(1), 10.0, 0), (_day(1), -20.0, 0), (_day(1), 20.0, 7),

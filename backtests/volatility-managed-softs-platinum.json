@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0535, one-sided p 0.8590 over 348 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.012595 (#2948), and its mean excess over the benchmark is -0.000290"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0450, one-sided p 0.8194 over 348 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.011057 (#2948), and its mean excess over the benchmark is -0.000257"
     },
     {
       "name": "maximum drawdown",
@@ -666,7 +666,7 @@
     "beta, market": 0.139769092356,
     "beta, market down": 0.16942146169,
     "beta, market up": 0.108247366904,
-    "excess over exposure-matched buy and hold": -0.000230794748874,
+    "excess over exposure-matched buy and hold": -0.000196304493004,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 7248.0,

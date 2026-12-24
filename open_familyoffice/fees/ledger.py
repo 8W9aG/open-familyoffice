@@ -11,11 +11,12 @@ gives the missing trades:
 - **Rolls** (:func:`rolled`). Each roll sells the units held in the old contract and buys the
   new one, each with its leg's cost.
 
-**Two delivery contracts are two assets** (:class:`Contracts`, #4033). TCGA 1992 s143(5) makes
-the closing out of a futures contract "the disposal of an asset (namely, his outstanding
-obligations under the first-mentioned contract)", as HMRC's CG56079 shows. The contract for a
-later month isn't reciprocal to the one sold. So its purchase isn't matched with that sale, and a
-roll realises the gain made since the last one. No page of HMRC's names a roll: this is a reading.
+**Two delivery contracts are two assets** (:class:`Contracts`, #4033). Under TCGA 1992 s143(5),
+closing out a futures contract is "the disposal of an asset". The asset is the holder's
+"outstanding obligations under the first-mentioned contract", as HMRC's CG56079 shows. The
+contract for a later month isn't reciprocal to the one sold. So its purchase isn't matched with
+that sale, and a roll realises the gain made since the last one. No page of HMRC's names a roll:
+this is a reading.
 
 With both, the trades' profit is the profit that prices made in the run, less every cost of a
 fill or a roll. These trades are in ``Run.resized``, apart from the fills in ``Run.trades``. The
@@ -43,7 +44,7 @@ ROUNDING = 1e-9
 class Contracts:
     """Which delivery contract each position is in, by the day its series rolled into it (#4033).
 
-    A day names the same contract in every run, so a pool can match the trades of two sleeves
+    A day names the same contract in every run. So a pool can match the trades of two sleeves
     whose markets start on different days (``pooling.sleeve_tax``).
 
     Attributes:

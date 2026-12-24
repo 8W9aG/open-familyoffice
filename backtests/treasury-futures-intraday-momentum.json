@@ -1402,7 +1402,7 @@
     "in-market return": -0.000209589911975,
     "in-market excess over benchmark": -0.000123788781057,
     "in-market sharpe": -0.212314940224,
-    "in-market psr": 1.18860959131e-07
+    "in-market psr": 1.18860959186e-07
   },
   "factors": {
     "FF5 + momentum": {

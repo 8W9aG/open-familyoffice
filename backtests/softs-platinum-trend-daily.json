@@ -492,7 +492,7 @@
     "autocorrelation": 0.0312761775961,
     "ljung-box p": 9.64347599595e-05,
     "beta, benchmark": 2.02521372666e-21,
-    "beta, market": -0.0188124754882,
+    "beta, market": -0.0188124754881,
     "beta, market down": 0.0280180711967,
     "beta, market up": -0.0683867689982,
     "excess over exposure-matched buy and hold": -0.000465368539375,

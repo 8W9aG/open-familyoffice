@@ -1841,7 +1841,7 @@
     "beta, market": 4.98856539203e-16,
     "beta, market down": -6.42347382373e-16,
     "beta, market up": 1.60575784209e-15,
-    "excess over exposure-matched buy and hold": -9.4614167974e-06,
+    "excess over exposure-matched buy and hold": -9.36242444782e-06,
     "exposure null percentile": 0.086,
     "exposure null p-value": 0.914085914086,
     "in-market periods": 701.0,
