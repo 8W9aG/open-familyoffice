@@ -51,7 +51,7 @@ Refuted if the net Sharpe ratio is not above `VWEHX` bought and held, if the max
 
 ## The result
 
-The harness says **rejected**. It ran from `2002-01-08` to `2026-12-18` (6,278 daily periods), after costs and UK tax, with a mean gross exposure of 51.4% (3,229 in-market periods). This was the only run of the rule, with no other lookback or series tried.
+The harness says **rejected**. It ran from `2002-01-08` to `2026-12-18` (6,278 daily periods), after costs and before UK tax, with a mean gross exposure of 51.4% (3,229 in-market periods). This was the only run of the rule, with no other lookback or series tried.
 
 | | Strategy, net | `VWEHX` buy and hold |
 | --- | --- | --- |

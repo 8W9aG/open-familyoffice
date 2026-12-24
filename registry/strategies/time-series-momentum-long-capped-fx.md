@@ -46,7 +46,7 @@ Refuted if the mean excess over bills after costs is 0 or less, or the drawdown 
 
 ## The result
 
-The test: `scripts/backtest.py time-series-momentum-long-capped-fx`, on Yahoo's FX closes from 2005-01-04 to 2026-12-03 (5,703 periods), with idle cash at the three-month bill rate, each held pair's short-rate gap (#1081), costs and UK tax.
+The test: `scripts/backtest.py time-series-momentum-long-capped-fx`, on Yahoo's FX closes from 2005-01-04 to 2026-12-03 (5,703 periods), with idle cash at the three-month bill rate, each held pair's short-rate gap (#1081) and costs, before UK tax.
 
 **Two runs, both trials.** The first spec copied `time-series-momentum-long-capped`'s rule as it is, with no `when`. Its time in market was 1.0 and its return was within 0.02% a year of buy and hold (+0.8% a year, Sharpe −0.07, drawdown −31.1%). That showed that `side: long` holds every ticker whatever its score's sign (`interpreter._sides`), so the parent unit holds all six assets every month, not only those in an uptrend. The spec now has `when: return > $zero`, as `time-series-momentum-long-nofut` has, so that it tests the rule this thesis states. The numbers below are from that second run. The parent units' gap is #1870.
 

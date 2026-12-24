@@ -45,7 +45,7 @@ The graph's latest build has BTC-USD, ETH-USD and BITO among its members, and no
 
 ## The result
 
-The test: `scripts/backtest.py crypto-altcoins-btc-calm-weekly`, on Coinbase Exchange's daily bars from 2017-09-19, when BTC-USD first has a year of 30-day volatilities to read and LTC-USD trades, to 2026-12-12 (3,372 periods). Each coin enters when it lists, and EOS-USD and REP-USD leave at their last bar. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax.
+The test: `scripts/backtest.py crypto-altcoins-btc-calm-weekly`, on Coinbase Exchange's daily bars from 2017-09-19, when BTC-USD first has a year of 30-day volatilities to read and LTC-USD trades, to 2026-12-12 (3,372 periods). Each coin enters when it lists, and EOS-USD and REP-USD leave at their last bar. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs. The returns are before UK tax.
 
 | | The strategy, net | The 12 coins bought and held | 1/N of the 12 coins |
 | --- | --- | --- | --- |

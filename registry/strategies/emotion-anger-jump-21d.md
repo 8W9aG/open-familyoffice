@@ -42,7 +42,7 @@ Refuted if the strategy fails StepM on alpha at 10% family-wise error across the
 
 **Note, 2026-12-09 (#2302): rerun with quoted spreads, still rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 35.4% of the starting capital, against 58.7% before. The Sharpe ratio is +0.35, against −0.13, and the return a year is 8.9%, against 1.7%. Buy-and-hold has a Sharpe ratio of +0.86. The DSR is 0.001 over 14 trials, against 0.000. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
-The test ran on Yahoo Finance daily prices and GDELT 15-minute emotion counts from 2023-04-03 to 2026-12-07 (924 daily periods), with IBKR US stock costs, range-estimated spreads, idle cash at `DTB3`, and after UK tax, with open positions not sold at the end.
+The test ran on Yahoo Finance daily prices and GDELT 15-minute emotion counts from 2023-04-03 to 2026-12-07 (924 daily periods), with IBKR US stock costs, range-estimated spreads, idle cash at `DTB3`, and before UK tax, with open positions not sold at the end.
 
 **Verdict: rejected.** The look-ahead oracle passed. DSR 0.000 against the level 0.95, over 14 trial(s). StepM on alpha at a family-wise error of 10% does not reject it against zero. Mean excess over SPY was -6.04 bp per day (t = -4.55).
 

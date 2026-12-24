@@ -52,7 +52,7 @@ Refuted if the mean gross `TLT` return over the held windows is at or below zero
 
 ## The result
 
-The test: `scripts/backtest.py fomc-tokyo-london-tlt`, on Yahoo Finance hourly `TLT` bars and `macro-calendar` `fomc.statement` from 2024-01-04 to 2026-12-02 (5,078 periods, 23 scheduled meetings). It is trial 4 in the `fomc-window-tlt` family. Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the benchmark. Fills pay IBKR US stock costs, with `TLT`'s 1 bp spread, and UK tax.
+The test: `scripts/backtest.py fomc-tokyo-london-tlt`, on Yahoo Finance hourly `TLT` bars and `macro-calendar` `fomc.statement` from 2024-01-04 to 2026-12-02 (5,078 periods, 23 scheduled meetings). It is trial 4 in the `fomc-window-tlt` family. Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the benchmark. Fills pay IBKR US stock costs, with `TLT`'s 1 bp spread. The returns are before UK tax.
 
 **Verdict label: rejected.** The look-ahead oracle passed. These checks failed:
 

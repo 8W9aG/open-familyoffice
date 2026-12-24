@@ -39,7 +39,7 @@ Refuted if the Sharpe ratio after costs and tax is at or below 1/N's, or if the 
 
 ## The result
 
-The test: `scripts/backtest.py country-etf-five-year-value`, on Yahoo's daily bars of the 39 funds from 2001-10-02 to 2026-12-18 (6,345 periods). The first scores need 5.5 years of history, so the run starts in 2001, with the 17 funds that are old enough to rank. Each of the other 22 funds joins the ranking 5.5 years after it lists. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax.
+The test: `scripts/backtest.py country-etf-five-year-value`, on Yahoo's daily bars of the 39 funds from 2001-10-02 to 2026-12-18 (6,345 periods). The first scores need 5.5 years of history, so the run starts in 2001, with the 17 funds that are old enough to rank. Each of the other 22 funds joins the ranking 5.5 years after it lists. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs. The returns are before UK tax.
 
 | | This unit, net | Buy and hold of the 39 | 1/N of the 39 |
 | --- | --- | --- | --- |

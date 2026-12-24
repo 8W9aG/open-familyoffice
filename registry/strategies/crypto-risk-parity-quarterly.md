@@ -57,7 +57,7 @@ The graph's latest build (`registry/graphs/all.json`, as of 2026-12-08) includes
 
 ## The result
 
-The test: `scripts/backtest.py crypto-risk-parity-quarterly`, on Coinbase Exchange's daily bars of the 14 coins from 2016-10-02 to 2026-12-14 (3,726 periods). The run starts when the first coins have 366 daily closes. Each coin enters the book once it has 366 daily closes. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax.
+The test: `scripts/backtest.py crypto-risk-parity-quarterly`, on Coinbase Exchange's daily bars of the 14 coins from 2016-10-02 to 2026-12-14 (3,726 periods). The run starts when the first coins have 366 daily closes. Each coin enters the book once it has 366 daily closes. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs. The returns are before UK tax.
 
 | | The strategy, net | 1/N, reset each quarter | 1/N, reset each day |
 | --- | --- | --- | --- |

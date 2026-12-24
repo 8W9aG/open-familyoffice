@@ -45,7 +45,7 @@ Refuted if trading costs still take more than a third of gross Sharpe ratio, if 
 
 ## The result
 
-The test: `scripts/backtest.py crypto-momentum-90d`, on Yahoo Finance daily `BTC-USD` and `ETH-USD` bars from 2014-09-18 to 2026-12-02 (4,458 periods, 623 weekly rebalances after the 90-day warm-up), in the exact same rule family (`spec.family`) as `crypto-momentum`. Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs (with Abdi–Ranaldo daily CHL spread estimates) and UK tax.
+The test: `scripts/backtest.py crypto-momentum-90d`, on Yahoo Finance daily `BTC-USD` and `ETH-USD` bars from 2014-09-18 to 2026-12-02 (4,458 periods, 623 weekly rebalances after the 90-day warm-up), in the exact same rule family (`spec.family`) as `crypto-momentum`. Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs (with Abdi–Ranaldo daily CHL spread estimates). The returns are before UK tax.
 
 **Verdict label: candidate.** Look-ahead oracle, deflated Sharpe ratio (**DSR 0.993** against 0.95, over 1 trial), position (mean gross exposure 62.18%), and UK tax all passed. **StepM failed** (does not reject zero alpha at a 10% family-wise error rate), and **excess after costs and tax failed** (−0.002183 a period against `1/N` buy-and-hold; −0.002183 against market competitor `BTC-USD`).
 

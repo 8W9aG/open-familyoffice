@@ -51,7 +51,7 @@ Refuted if the Sharpe ratio after costs is not above +0.72, or if turnover doesn
 
 ## The result
 
-The test: `scripts/backtest.py crypto-momentum-90d-capped`, on Coinbase Exchange's daily BTC-USD and ETH-USD bars from 2015-10-20 to 2026-12-03 (4,063 periods). Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax.
+The test: `scripts/backtest.py crypto-momentum-90d-capped`, on Coinbase Exchange's daily BTC-USD and ETH-USD bars from 2015-10-20 to 2026-12-03 (4,063 periods). Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs. The returns are before UK tax.
 
 **Verdict label: candidate.** The look-ahead oracle, the deflated Sharpe ratio (DSR 0.958 against 0.95, over the family's 5 trials), position, tax, survivorship and regulated venues passed. StepM failed: it doesn't reject zero alpha at a family-wise error of 10%. Excess after costs and tax failed: −0.000483 a period against 1/N.
 

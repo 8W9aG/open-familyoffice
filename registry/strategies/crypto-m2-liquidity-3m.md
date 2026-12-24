@@ -49,7 +49,7 @@ Refuted if mean excess return over `1/N` buy-and-hold after costs and tax remain
 
 ## The result
 
-The test: `scripts/backtest.py crypto-m2-liquidity-3m`, on Yahoo Finance daily bars for `BTC-USD` and `ETH-USD` and real-time ALFRED vintages of FRED `M2SL` from 2014-09-18 to 2026-12-02 (4,458 periods, 50 calendar quarters). `ETH-USD` enters in November 2017, so `BTC-USD` trades alone before then. Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR costs and UK tax.
+The test: `scripts/backtest.py crypto-m2-liquidity-3m`, on Yahoo Finance daily bars for `BTC-USD` and `ETH-USD` and real-time ALFRED vintages of FRED `M2SL` from 2014-09-18 to 2026-12-02 (4,458 periods, 50 calendar quarters). `ETH-USD` enters in November 2017, so `BTC-USD` trades alone before then. Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR costs. The returns are before UK tax.
 
 **Verdict label: candidate.** Look-ahead oracle, deflated Sharpe ratio (**DSR 0.998** against 0.95; reported over 1 trial in the standalone backtest store, though this is the second trial in the `crypto-m2-liquidity` rule family), position (91.52% mean gross exposure), UK tax, and trading speed (costs took **31%** of gross Sharpe, inside Carver's one-third limit) passed. **StepM** (does not reject zero alpha at a 10% family-wise error rate), **excess after costs and tax** (−0.000207 a period vs `1/N`), and **competitor** (−0.000207 a period vs `BTC-USD`) failed.
 

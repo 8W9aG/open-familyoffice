@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.997, StepM not passed):** Over 2003-03-18 to 2026-12-21 (5,980 bars, 3,254 in market, 54.4% time in market), the rule returned **+11.40%/yr** net of costs and tax at 19.3% volatility (**Sharpe +0.565**, Sortino +0.82, max drawdown **−40.2%**) against buy-and-hold `STX`'s +22.56%/yr at 47.1% volatility (Sharpe +0.622, max drawdown −88.9%).
+- **Outcome (`candidate`, DSR 0.997, StepM not passed):** Over 2003-03-18 to 2026-12-21 (5,980 bars, 3,254 in market, 54.4% time in market), the rule returned **+11.40%/yr** net of costs and before UK tax at 19.3% volatility (**Sharpe +0.565**, Sortino +0.82, max drawdown **−40.2%**) against buy-and-hold `STX`'s +22.56%/yr at 47.1% volatility (Sharpe +0.622, max drawdown −88.9%).
 - **Thesis evaluation:** Held on risk-adjusted control, short of buy-and-hold Sharpe. `stx-smh-industry-momentum` was the strongest weekly strategy of the ten tested (DSR 0.997, Sharpe +0.565, Sortino +0.82), cutting annualized volatility from 47.1% to 19.3% and slashing maximum drawdown from −88.9% to −40.2% across 23.8 years.

@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.989, StepM not passed):** Over 2011-10-04 to 2026-12-21 (3,826 bars, 2,130 in market, 55.7% time in market), the rule returned **+19.22%/yr** net of costs and tax at 36.2% volatility (**Sharpe +0.586**, Sortino +0.86, max drawdown **−62.2%**) against buy-and-hold `STX`'s +36.24%/yr at 44.5% volatility (Sharpe +0.860, max drawdown −70.4%).
+- **Outcome (`candidate`, DSR 0.989, StepM not passed):** Over 2011-10-04 to 2026-12-21 (3,826 bars, 2,130 in market, 55.7% time in market), the rule returned **+19.22%/yr** net of costs and before UK tax at 36.2% volatility (**Sharpe +0.586**, Sortino +0.86, max drawdown **−62.2%**) against buy-and-hold `STX`'s +36.24%/yr at 44.5% volatility (Sharpe +0.860, max drawdown −70.4%).
 - **Thesis evaluation:** Partially held. `stx-gross-profitability-cycle` delivered the highest annual return (+19.22%) and highest net Sharpe (+0.586) of all ten `STX` strategies while cutting volatility (36.2% vs. 44.5%) and drawdown (−62.2% vs. −70.4%). Because `sec-xbrl` updates `revenue` and `cogs` annually for CIK `1137789`, the rule enters early-cycle rebounds late and trails buy-and-hold `STX`'s +0.860 post-2011 Sharpe.

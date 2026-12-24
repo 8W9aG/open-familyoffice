@@ -45,7 +45,7 @@ Refuted: a mean return at or below 1/N's over the whole sample.
 
 ## The test
 
-`uv run python scripts/backtest.py crypto-52-week-high-monthly`, one trial, from 2016-08-02 to 2026-12-10 (3,783 daily periods), after costs and UK tax. The benchmark is the default buy and hold of the listed coins in equal shares, which shares the book again when a coin lists.
+`uv run python scripts/backtest.py crypto-52-week-high-monthly`, one trial, from 2016-08-02 to 2026-12-10 (3,783 daily periods), after costs and before UK tax. The benchmark is the default buy and hold of the listed coins in equal shares, which shares the book again when a coin lists.
 
 | | Strategy | Buy and hold | 1/N, rebalanced |
 | --- | --- | --- | --- |

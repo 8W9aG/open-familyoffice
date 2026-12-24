@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.993):** Over 1984-08-07 to 2026-12-22 (10,677 bars, 5,485 in market, 51.4% time in market), the rule returned **+9.29%/yr** net of costs and tax at 19.2% volatility (**Sharpe +0.378**, Sortino +0.57, max drawdown **−44.2%**) against buy-and-hold `AMD`'s +8.07%/yr at 60.1% volatility (Sharpe +0.373, max drawdown −96.6%).
+- **Outcome (`candidate`, DSR 0.993):** Over 1984-08-07 to 2026-12-22 (10,677 bars, 5,485 in market, 51.4% time in market), the rule returned **+9.29%/yr** net of costs and before UK tax at 19.2% volatility (**Sharpe +0.378**, Sortino +0.57, max drawdown **−44.2%**) against buy-and-hold `AMD`'s +8.07%/yr at 60.1% volatility (Sharpe +0.373, max drawdown −96.6%).
 - **Thesis evaluation:** Held cleanly across 42.4 years. Upstream equipment confirmation beat buy-and-hold `AMD` on both net annual return (+9.29% vs. +8.07%) and Sharpe (+0.378 vs. +0.373), cut volatility by more than two-thirds (19.2% vs. 60.1%), and cut maximum drawdown by 52.4 percentage points (−44.2% vs. −96.6%).

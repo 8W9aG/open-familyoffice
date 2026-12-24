@@ -60,7 +60,7 @@ The test: `scripts/backtest.py commodity-etf-intraday-momentum-rod`, on Yahoo Fi
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over the family's 3 trials (`commodity-etf-intraday-momentum`, `commodity-etf-intraday-momentum-timed`, and this revision). StepM does not reject zero alpha at a 10% family-wise error rate. Mean excess return over the cash benchmark (`DTB3`) after costs and UK tax is −0.000027 a period.
 
-| Metric | Strategy, net (UK tax) | Cash benchmark (`DTB3`) | `commodity-etf-intraday-momentum-timed` (trial 2) |
+| Metric | Strategy, net of costs, before UK tax | Cash benchmark (`DTB3`) | `commodity-etf-intraday-momentum-timed` (trial 2) |
 | --- | --- | --- | --- |
 | Total | −1.0% | +13.4% | −43.6% |
 | A year | −0.3% | +4.4% | −17.9% |

@@ -56,7 +56,7 @@ The harness ran the spec with `scripts/backtest.py vnq-bill-yield-hourly`, on 38
 
 ## The result
 
-| | This unit, after costs and tax | VNQ bought and held |
+| | This unit, after costs and before UK tax | VNQ bought and held |
 | --- | ---: | ---: |
 | Return a year | −0.2% | +6.6% |
 | Volatility a year | 19.0% | 24.5% |

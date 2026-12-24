@@ -59,7 +59,7 @@ No ticker report in `docs/tickers/` covers a coin, and `registry/graphs/suggeste
 
 ## The test
 
-`uv run python scripts/backtest.py crypto-same-month-net-of-year`, on Coinbase Exchange's daily bars of the 14 coins from 2016-08-02 to 2026-12-15 (3,788 periods). A coin enters the ranking 365 bars after its first bar. Idle cash earns the three-month bill rate (`DTB3`). Fills pay Coinbase Advanced's fees, the harness's spread estimate, and UK tax. This is the second trial of the family, so `scripts/backtest.py crypto-same-month-net-of-year --family` also ran `crypto-same-month-seasonal` again, and its record now counts two trials. Its verdict did not change.
+`uv run python scripts/backtest.py crypto-same-month-net-of-year`, on Coinbase Exchange's daily bars of the 14 coins from 2016-08-02 to 2026-12-15 (3,788 periods). A coin enters the ranking 365 bars after its first bar. Idle cash earns the three-month bill rate (`DTB3`). Fills pay Coinbase Advanced's fees and the harness's spread estimate. The returns are before UK tax. This is the second trial of the family, so `scripts/backtest.py crypto-same-month-net-of-year --family` also ran `crypto-same-month-seasonal` again, and its record now counts two trials. Its verdict did not change.
 
 ## The result
 

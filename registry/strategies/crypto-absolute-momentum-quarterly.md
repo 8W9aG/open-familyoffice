@@ -43,7 +43,7 @@ The graph's latest build has BTC-USD, ETH-USD and BITO among its members, and no
 
 ## The result
 
-The test: `scripts/backtest.py crypto-absolute-momentum-quarterly`, on Coinbase Exchange's daily bars of the 14 coins. The first 365-day signal comes in October 2016, so the run is 2016-10-02 to 2026-12-16 (3,728 periods). Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax.
+The test: `scripts/backtest.py crypto-absolute-momentum-quarterly`, on Coinbase Exchange's daily bars of the 14 coins. The first 365-day signal comes in October 2016, so the run is 2016-10-02 to 2026-12-16 (3,728 periods). Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs. The returns are before UK tax.
 
 | | The strategy, net | 1/N, reset each quarter | 1/N, reset each day |
 | --- | --- | --- | --- |

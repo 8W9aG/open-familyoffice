@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`rejected`, DSR 0.938, StepM not passed):** Over 2003-03-18 to 2026-12-21 (5,980 bars, 1,970 in market, 32.9% time in market), the rule returned **+5.42%/yr** net of costs and tax at 14.7% volatility (**Sharpe +0.315**, Sortino +0.45, max drawdown **−45.6%**) against `WDC`'s +20.04%/yr at 48.6% volatility (Sharpe +0.586, max drawdown −75.2%).
+- **Outcome (`rejected`, DSR 0.938, StepM not passed):** Over 2003-03-18 to 2026-12-21 (5,980 bars, 1,970 in market, 32.9% time in market), the rule returned **+5.42%/yr** net of costs and before UK tax at 14.7% volatility (**Sharpe +0.315**, Sortino +0.45, max drawdown **−45.6%**) against `WDC`'s +20.04%/yr at 48.6% volatility (Sharpe +0.586, max drawdown −75.2%).
 - **Thesis evaluation:** Refuted on the statistical gate (DSR 0.938 vs. 0.95), though it still beat short-term duopoly reversion (`wdc-stx-cointegration-reversion`, +0.269 Sharpe) and passed the 50% drawdown cap. Contrast with `stx-wdc-duopoly-spread` (`candidate`, +0.395 Sharpe, −31.4% DD) highlights `WDC`'s 2016–2024 conglomerate drag before the SanDisk spin-off.

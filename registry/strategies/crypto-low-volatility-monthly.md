@@ -38,7 +38,7 @@ A calm coin is also, in this universe, a large one: BTC, ETH and LTC have the de
 
 ## The result
 
-The test: `scripts/backtest.py crypto-low-volatility-monthly`, on Coinbase Exchange's daily bars of the 14 coins from 2016-02-02 to 2026-12-08 (3,963 periods). Each coin is ranked once it has 181 bars. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax. This is the family's first trial.
+The test: `scripts/backtest.py crypto-low-volatility-monthly`, on Coinbase Exchange's daily bars of the 14 coins from 2016-02-02 to 2026-12-08 (3,963 periods). Each coin is ranked once it has 181 bars. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs. The returns are before UK tax. This is the family's first trial.
 
 | | The strategy, net | BTC-USD bought and held | 1/N of the listed coins |
 | --- | --- | --- | --- |

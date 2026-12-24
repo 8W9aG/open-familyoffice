@@ -53,7 +53,7 @@ Refuted as a better signal if the Sharpe ratio over bills is not above the slots
 
 ## The result
 
-The test: `uv run python scripts/backtest.py time-series-momentum-futures-vote --family`, on Yahoo Finance daily continuous front-month bars for the eight contracts, from 2001-09-05 to 2026-12-09 (6,386 periods). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark. Fills pay IBKR futures costs, with spreads estimated from the daily range, and UK tax. This unit is the family's 20th trial, so the run also reran the 19 earlier members. No member's verdict changed: all 20 are rejected.
+The test: `uv run python scripts/backtest.py time-series-momentum-futures-vote --family`, on Yahoo Finance daily continuous front-month bars for the eight contracts, from 2001-09-05 to 2026-12-09 (6,386 periods). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark. Fills pay IBKR futures costs, with spreads estimated from the daily range. The returns are before UK tax. This unit is the family's 20th trial, so the run also reran the 19 earlier members. No member's verdict changed: all 20 are rejected.
 
 **Verdict label: rejected.** The failed gating checks are the deflated Sharpe ratio (**DSR 0.404** against 0.95, over 20 trials) and StepM (it does not reject a zero alpha at a family-wise error of 10%). The excess after costs and tax is positive (+0.000082 a period over `cash`), the mean gross exposure is 60.3%, and UK tax and regulated venues pass.
 

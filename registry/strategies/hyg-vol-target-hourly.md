@@ -52,7 +52,7 @@ No research report exists yet for `HYG` in `docs/tickers/`. In `registry/graphs/
 
 ## The result
 
-**Rejected.** `uv run python scripts/backtest.py hyg-vol-target-hourly --family` ran the spec on Alpha Vantage's hourly `HYG` bars from 2007-04-20 to 2026-12-14 (34,503 hourly periods), net of spread, fees, and UK tax, with idle cash at FRED's three-month Treasury bill rate (`DTB3`). It is the second trial in `family: vwehx-vol-target` (re-running `vwehx-vol-target` lowered its DSR from 0.981 to 0.950 over 2 trials, leaving its verdict unchanged at `candidate`).
+**Rejected.** `uv run python scripts/backtest.py hyg-vol-target-hourly --family` ran the spec on Alpha Vantage's hourly `HYG` bars from 2007-04-20 to 2026-12-14 (34,503 hourly periods), net of spread and fees, before UK tax, with idle cash at FRED's three-month Treasury bill rate (`DTB3`). It is the second trial in `family: vwehx-vol-target` (re-running `vwehx-vol-target` lowered its DSR from 0.981 to 0.950 over 2 trials, leaving its verdict unchanged at `candidate`).
 
 | Metric | Strategy, net | HYG bought and held |
 | --- | --- | --- |

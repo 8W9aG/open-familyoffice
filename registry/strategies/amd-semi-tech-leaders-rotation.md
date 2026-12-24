@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.999):** Over 1980-06-24 to 2026-12-22 (11,719 bars, 10,296 in market, 87.9% time in market), the rule returned **+13.01%/yr** net of costs and tax at 23.3% volatility (**Sharpe +0.455**, Sortino +0.66, max drawdown **−75.4%**) against 1/N buy-and-hold's +25.12%/yr at 40.9% volatility (Sharpe +0.647, max drawdown −82.0%).
+- **Outcome (`candidate`, DSR 0.999):** Over 1980-06-24 to 2026-12-22 (11,719 bars, 10,296 in market, 87.9% time in market), the rule returned **+13.01%/yr** net of costs and before UK tax at 23.3% volatility (**Sharpe +0.455**, Sortino +0.66, max drawdown **−75.4%**) against 1/N buy-and-hold's +25.12%/yr at 40.9% volatility (Sharpe +0.647, max drawdown −82.0%).
 - **Thesis evaluation:** Cleared DSR (0.999) across 46.5 years and cut portfolio volatility nearly in half (23.3% vs. 40.9%) with shallower drawdown (−75.4% vs. −82.0%). However, weekly 63-day top-3 turnover paid heavy spread and UK tax drag compared with passive 1/N survivorship across seven semiconductor winners.

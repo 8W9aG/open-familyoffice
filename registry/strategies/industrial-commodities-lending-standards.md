@@ -61,7 +61,7 @@ If the first two pass only because of 2007 to 2009, the thesis has the support o
 
 ## The test
 
-`uv run python scripts/backtest.py industrial-commodities-lending-standards`, on daily bars from 2007-04-03 to 2026-12-23 (4,964 periods). It is one trial of a new family. A second run, after `wanted` was added to the spec, read the same data. Results are after costs and UK tax, and idle cash earns the three-month bill rate.
+`uv run python scripts/backtest.py industrial-commodities-lending-standards`, on daily bars from 2007-04-03 to 2026-12-23 (4,964 periods). It is one trial of a new family. A second run, after `wanted` was added to the spec, read the same data. Results are after costs and before UK tax, and idle cash earns the three-month bill rate.
 
 ## The result
 

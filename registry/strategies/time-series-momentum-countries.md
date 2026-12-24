@@ -55,7 +55,7 @@ Refuted if the net Sharpe ratio is at or below 1/N's on the same span, or the ma
 
 ## The result
 
-The test: `scripts/backtest.py time-series-momentum-countries`, on Yahoo Finance daily bars of the 39 funds from 1997-04-02 to 2026-12-10 (7,471 periods). Each fund enters when its series starts: 15 funds trade from 1997, and the other 24 join later. Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs and UK tax.
+The test: `scripts/backtest.py time-series-momentum-countries`, on Yahoo Finance daily bars of the 39 funds from 1997-04-02 to 2026-12-10 (7,471 periods). Each fund enters when its series starts: 15 funds trade from 1997, and the other 24 join later. Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs. The returns are before UK tax.
 
 **Verdict label: rejected.** Three gating checks failed. The deflated Sharpe ratio is 0.284 against the level 0.95, over the family's 23 trials. StepM doesn't reject a zero alpha at a family-wise error of 10%. The mean excess over the benchmark after costs and tax is −0.000119 a period. The look-ahead oracle, position, UK tax and trading speed passed.
 

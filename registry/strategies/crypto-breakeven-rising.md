@@ -52,7 +52,7 @@ The build as of 2020-01-01 (`registry/graphs/suggested-edges.json`) suggests no 
 
 ## The result
 
-The test: `scripts/backtest.py crypto-breakeven-rising`, on Coinbase Exchange's daily bars and FRED's `T10YIE` as known at each bar, from 2015-10-02 to 2026-12-22 (4,100 periods, 45 calendar quarters). `ETH-USD` lists in 2016, so `BTC-USD` trades alone before then. Idle cash earns the three-month bill rate (`DTB3`), and fills pay the venue's costs and UK tax.
+The test: `scripts/backtest.py crypto-breakeven-rising`, on Coinbase Exchange's daily bars and FRED's `T10YIE` as known at each bar, from 2015-10-02 to 2026-12-22 (4,100 periods, 45 calendar quarters). `ETH-USD` lists in 2016, so `BTC-USD` trades alone before then. Idle cash earns the three-month bill rate (`DTB3`), and fills pay the venue's costs. The returns are before UK tax.
 
 | Metric | Strategy, net | Both coins, reset each quarter | 1/N, reset each day |
 | --- | --- | --- | --- |

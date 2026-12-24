@@ -10,7 +10,7 @@ Draw `draw-1203230630`: a revise draw for `metals-pre-fomc` (hourly, futures). I
 
 ## What failed in `metals-pre-fomc`
 
-It held COMEX gold (`GC`), silver (`SI`) and copper (`HG`) in equal shares from 24 hours to 2 hours before each scheduled FOMC statement. It was rejected: after costs and tax, its 19 windows made almost exactly what bills made (Sharpe +0.02, DSR 0.25). Its costs passed the trading-speed check (28% of the Sharpe ratio before costs). So costs were not the reason it failed. The return before costs in the hours before the statement was too small. The metals showed no pre-FOMC drift. Its gold-only sibling, `metals-pre-fomc-gold`, made a small positive excess, but that window was chosen from the family's own slice table.
+It held COMEX gold (`GC`), silver (`SI`) and copper (`HG`) in equal shares from 24 hours to 2 hours before each scheduled FOMC statement. It was rejected: after costs and before UK tax, its 19 windows made almost exactly what bills made (Sharpe +0.02, DSR 0.25). Its costs passed the trading-speed check (28% of the Sharpe ratio before costs). So costs were not the reason it failed. The return before costs in the hours before the statement was too small. The metals showed no pre-FOMC drift. Its gold-only sibling, `metals-pre-fomc-gold`, made a small positive excess, but that window was chosen from the family's own slice table.
 
 ## The claim
 

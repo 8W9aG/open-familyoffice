@@ -48,7 +48,7 @@ Refuted if the net Sharpe ratio is at or below `HYG`'s, if the mean excess retur
 
 ## The result
 
-The test: `scripts/backtest.py hyg-baa-spread-value`, on Yahoo Finance daily `HYG` bars and FRED `BAA10Y` from 2007-07-03 to 2026-12-03 (4,887 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs and UK tax.
+The test: `scripts/backtest.py hyg-baa-spread-value`, on Yahoo Finance daily `HYG` bars and FRED `BAA10Y` from 2007-07-03 to 2026-12-03 (4,887 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs. The returns are before UK tax.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.737 against the level 0.95, over 2 trials (this unit and its parent). StepM doesn't reject zero alpha at a family-wise error of 10%. The mean excess over `HYG` held always, after costs and tax, is +0.000040 a period, and over the market competitor `AGG` it is +0.000085.
 

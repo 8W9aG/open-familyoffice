@@ -58,7 +58,7 @@ Refuted if the mean excess over bills after costs and tax is zero or less, or th
 
 ## The result
 
-The test: the harness, through `scripts/backtest.py`'s first pass, on Yahoo's closes from 2003-06-03 to 2026-12-23 (6,107 periods), with idle cash at the three-month bill rate, the pair's short-rate gap, costs and UK tax. The record starts in 2003, because the filter reads a year of the carry too. Each member of the family was then simulated again as of its own record's time, and `scripts/rejudge.py` judged all of them over the new count of trials.
+The test: the harness, through `scripts/backtest.py`'s first pass, on Yahoo's closes from 2003-06-03 to 2026-12-23 (6,107 periods), with idle cash at the three-month bill rate, the pair's short-rate gap and costs, before UK tax. The record starts in 2003, because the filter reads a year of the carry too. Each member of the family was then simulated again as of its own record's time, and `scripts/rejudge.py` judged all of them over the new count of trials.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.447 against the level 0.95, over the family's 36 trials. StepM does not reject a zero alpha at a family-wise error of 10%. The monthly Sharpe ratio over bills is above the benchmark's by 0.026, with a one-sided p of 0.28, and the mean excess over the benchmark is −0.000012 a period. Judged alone, as one trial, the unit was a candidate. The label above counts the whole family.
 

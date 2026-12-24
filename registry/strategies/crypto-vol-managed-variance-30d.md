@@ -48,13 +48,13 @@ Refuted if the net Sharpe ratio is at or below the higher of the two in this run
 
 ## The result
 
-The test: `scripts/backtest.py crypto-vol-managed-variance-30d --family`, on Coinbase Exchange daily bars of BTC-USD and ETH-USD at the `quarterly` horizon, from 2015-10-02 to 2026-12-09 (4,087 periods). Idle cash earns `DTB3`, which is also the benchmark. Fills pay Coinbase costs with range-estimated spreads, and UK tax. The family rerun ran the five earlier members on the same day. No member's verdict changed.
+The test: `scripts/backtest.py crypto-vol-managed-variance-30d --family`, on Coinbase Exchange daily bars of BTC-USD and ETH-USD at the `quarterly` horizon, from 2015-10-02 to 2026-12-09 (4,087 periods). Idle cash earns `DTB3`, which is also the benchmark. Fills pay Coinbase costs with range-estimated spreads. The returns are before UK tax. The family rerun ran the five earlier members on the same day. No member's verdict changed.
 
 **Verdict label: paper trade.** Every hard gate passed: the look-ahead oracle, the DSR (0.999 against 0.95, over 6 trials of the family), StepM, the excess after costs and tax (+0.001078 a period over bills), and the position (mean gross exposure 52.9%). Costs took 5% of the Sharpe ratio before costs. It is not a pool candidate (exposure null p = 0.112 against 0.05). Warnings: the market competitor (mean excess over BTC-USD of −0.000783 a period), the lower tail exponent (2.12 ± 0.15), the crisis windows, and bad ticks.
 
 The 30-bar window starts the test one quarter earlier than the 90-bar members (2015-10-02, not 2016-01-02). That quarter's Sharpe ratio was +3.85, so the whole-span numbers are not comparable. The table gives both, and the second block is on the span that all three share, from the daily net returns in each record:
 
-| Metric, net of costs and tax | `-variance-30d` | `crypto-vol-managed-variance` (rerun) | `crypto-vol-managed` (rerun) |
+| Metric, net of costs and before UK tax | `-variance-30d` | `crypto-vol-managed-variance` (rerun) | `crypto-vol-managed` (rerun) |
 | --- | --- | --- | --- |
 | Whole span: Sharpe ratio | +1.15 (from 2015-10) | +1.10 (from 2016-01) | +1.11 (from 2016-01) |
 | Whole span: max drawdown | −64.2% | −53.1% | −61.0% |

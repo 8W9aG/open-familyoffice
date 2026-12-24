@@ -57,7 +57,7 @@ Refuted if the net Sharpe ratio is not above `SPY` buy-and-hold's, if the deflat
 
 ## The result
 
-The test: `scripts/backtest.py gold-vix-safe-haven-spy-rotation`, on Yahoo Finance daily `GLD` and `SPY` bars and FRED `VIXCLS` from 2004-11-22 to 2026-12-03 (5,543 periods). Fills pay IBKR US stock costs and UK tax. Then `--family` reran the three earlier trials, so that each record counts the family's four trials.
+The test: `scripts/backtest.py gold-vix-safe-haven-spy-rotation`, on Yahoo Finance daily `GLD` and `SPY` bars and FRED `VIXCLS` from 2004-11-22 to 2026-12-03 (5,543 periods). Fills pay IBKR US stock costs. The returns are before UK tax. Then `--family` reran the three earlier trials, so that each record counts the family's four trials.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.882 against the level 0.95, over 4 trials. StepM does not reject zero alpha at a 10% family-wise error rate. The mean excess return over `SPY` buy-and-hold after costs and tax is −0.000084 a period.
 

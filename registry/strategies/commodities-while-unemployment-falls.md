@@ -47,7 +47,7 @@ Refuted if the net Sharpe ratio is not above the benchmark's, or if the maximum 
 
 ## The result
 
-The harness ran the spec from July 2006 to December 2026 (`backtests/commodities-while-unemployment-falls.json`), with costs and UK tax taken off. The benchmark is the five funds in equal shares, reset each quarter. The verdict is **rejected**.
+The harness ran the spec from July 2006 to December 2026 (`backtests/commodities-while-unemployment-falls.json`), with costs taken off, before UK tax. The benchmark is the five funds in equal shares, reset each quarter. The verdict is **rejected**.
 
 | | The rule | The five funds, reset quarterly |
 | --- | --- | --- |

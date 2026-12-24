@@ -24,7 +24,7 @@
 
 ## Result
 
-**The test.** `scripts/backtest.py hyg-total-return-trend` ran the spec on HYG's daily bars from Yahoo Finance, from 2007-05-10 to 2026-12-02 (4,923 days), net of spread, fees and UK tax, with idle cash at the three-month bill rate (DTB3). It is one trial.
+**The test.** `scripts/backtest.py hyg-total-return-trend` ran the spec on HYG's daily bars from Yahoo Finance, from 2007-05-10 to 2026-12-02 (4,923 days), net of spread and fees, before UK tax, with idle cash at the three-month bill rate (DTB3). It is one trial.
 
 **The result: rejected.** Net of costs it earned 1.9% a year with a Sharpe ratio of +0.08, against HYG bought and held at 3.7% a year and +0.25. Its maximum drawdown was 17.7% against HYG's 35.2%. It held HYG on 64% of days. The deflated Sharpe ratio is 0.64 against the level 0.95, StepM does not reject a zero alpha, and its mean excess over HYG is below zero. Costs take 62% of its Sharpe ratio before costs, over Carver's limit of a third.
 

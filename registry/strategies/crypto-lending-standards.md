@@ -50,7 +50,7 @@ Refuted if the mean excess over `1/N` after costs and tax is at or below zero, i
 
 ## The test
 
-`uv run python scripts/backtest.py crypto-lending-standards`, on Coinbase Exchange's daily bars for `BTC-USD` and `ETH-USD` and FRED's `DRTSCILM` as public at each bar. It ran from 2015-10-02 to 2026-12-07 (4,085 periods, 45 calendar quarters, the last one not complete). It is the only trial of this family. The same spec was run a second time after `wanted` was added, with the same result. Idle cash earns the three-month bill rate (`DTB3`), and the result is after costs and UK tax.
+`uv run python scripts/backtest.py crypto-lending-standards`, on Coinbase Exchange's daily bars for `BTC-USD` and `ETH-USD` and FRED's `DRTSCILM` as public at each bar. It ran from 2015-10-02 to 2026-12-07 (4,085 periods, 45 calendar quarters, the last one not complete). It is the only trial of this family. The same spec was run a second time after `wanted` was added, with the same result. Idle cash earns the three-month bill rate (`DTB3`), and the result is after costs and before UK tax.
 
 ## The result
 

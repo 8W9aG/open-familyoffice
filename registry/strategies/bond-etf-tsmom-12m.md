@@ -54,7 +54,7 @@ Refuted if the mean excess over buy and hold, after costs and tax, is at or belo
 
 ## The result
 
-The test: `scripts/backtest.py bond-etf-tsmom-12m`, on Yahoo Finance daily bars for `AGG`, `IEF`, `HYG` and `TLT` from 2003-08-05 to 2026-12-08 (5,874 periods), with a weekly rebalance. The first year of bars is the 252-bar window. Idle cash earns FRED's three-month bill rate (`DTB3`). IBKR costs and UK tax apply. The benchmark is buy and hold, which holds `IEF` and `TLT` only, because `AGG` and `HYG` list later (#1184). The Sharpe ratios are over the bills (#1562). Then `--family` reran the two earlier trials, so that each record counts the family's three trials. Both stay rejected.
+The test: `scripts/backtest.py bond-etf-tsmom-12m`, on Yahoo Finance daily bars for `AGG`, `IEF`, `HYG` and `TLT` from 2003-08-05 to 2026-12-08 (5,874 periods), with a weekly rebalance. The first year of bars is the 252-bar window. Idle cash earns FRED's three-month bill rate (`DTB3`). IBKR costs apply. The returns are before UK tax. The benchmark is buy and hold, which holds `IEF` and `TLT` only, because `AGG` and `HYG` list later (#1184). The Sharpe ratios are over the bills (#1562). Then `--family` reran the two earlier trials, so that each record counts the family's three trials. Both stay rejected.
 
 **Verdict label: rejected.** It failed three gating checks:
 

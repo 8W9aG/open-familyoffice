@@ -48,7 +48,7 @@ Refuted if the net Sharpe ratio is not above `TLT`'s, or if the maximum drawdown
 
 ## The result
 
-The harness ran the spec from October 2002 to December 2026 (`backtests/tlt-unemployment-trend.json`), with `TLT`'s coupons reinvested and costs and UK tax taken off. The verdict is **rejected**.
+The harness ran the spec from October 2002 to December 2026 (`backtests/tlt-unemployment-trend.json`), with `TLT`'s coupons reinvested and costs taken off, before UK tax. The verdict is **rejected**.
 
 | | The rule | `TLT` bought and held |
 | --- | --- | --- |

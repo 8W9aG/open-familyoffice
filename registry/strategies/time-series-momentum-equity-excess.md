@@ -47,7 +47,7 @@ Refuted if the mean excess over bills after costs and tax is at or below zero, o
 
 ## The result
 
-The test: `scripts/backtest.py time-series-momentum-equity-excess`, on Yahoo Finance daily bars of the five funds from 1994-02-02 to 2026-12-03 (8,264 periods). Each fund entered when its series started: `SPY` from 1993, and `EEM` last, from 2003. Idle cash earned FRED's three-month bill rate (`DTB3`). Fills paid IBKR US stock costs and UK tax.
+The test: `scripts/backtest.py time-series-momentum-equity-excess`, on Yahoo Finance daily bars of the five funds from 1994-02-02 to 2026-12-03 (8,264 periods). Each fund entered when its series started: `SPY` from 1993, and `EEM` last, from 2003. Idle cash earned FRED's three-month bill rate (`DTB3`). Fills paid IBKR US stock costs. The returns are before UK tax.
 
 **Verdict label: rejected.** The one gating check that failed is the deflated Sharpe ratio: 0.766 against the level 0.95, over the family's 16 trials. StepM rejected zero alpha at a family-wise error of 10%. The mean excess over bills after costs and tax was +0.000187 a period.
 

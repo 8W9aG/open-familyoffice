@@ -75,7 +75,7 @@ A deflated Sharpe ratio below the level 0.95 over the family's six trials refute
 
 ## The result
 
-The test: `scripts/backtest.py crypto-baa-trend-votes --family`, on daily prices from 2016-02-09 to 2026-12-23 (3,971 periods). Idle cash earns the three-month bill rate, and the result is after costs and UK tax. The run starts about six months after the family's other long runs, because the trend vote needs 200 closes. The first run of the command stopped with a segmentation fault in the interpreter process, partway through the family. The same command, with one thread for the linear algebra library, then finished, and all the numbers here are from that run.
+The test: `scripts/backtest.py crypto-baa-trend-votes --family`, on daily prices from 2016-02-09 to 2026-12-23 (3,971 periods). Idle cash earns the three-month bill rate, and the result is after costs and before UK tax. The run starts about six months after the family's other long runs, because the trend vote needs 200 closes. The first run of the command stopped with a segmentation fault in the interpreter process, partway through the family. The same command, with one thread for the linear algebra library, then finished, and all the numbers here are from that run.
 
 **Verdict label: rejected.** These checks failed:
 

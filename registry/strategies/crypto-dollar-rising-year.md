@@ -53,7 +53,7 @@ Refuted if the mean excess over `1/N` after costs and tax is at or below zero, o
 
 ## The result
 
-The test: `scripts/backtest.py crypto-dollar-rising-year`, on Coinbase Exchange daily bars for `BTC-USD` and `ETH-USD` and FRED's `DTWEXBGS` as known at each bar, from 2015-10-02 to 2026-12-09 (4,087 periods). Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay the venue's costs and UK tax.
+The test: `scripts/backtest.py crypto-dollar-rising-year`, on Coinbase Exchange daily bars for `BTC-USD` and `ETH-USD` and FRED's `DTWEXBGS` as known at each bar, from 2015-10-02 to 2026-12-09 (4,087 periods). Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay the venue's costs. The returns are before UK tax.
 
 **Verdict label: candidate.** The look-ahead oracle, the deflated Sharpe ratio (**DSR 1.000** against 0.95, over 4 trials), StepM (it rejects zero alpha at a 10% family-wise error rate), position (59.7% mean gross exposure) and UK tax passed. **Excess after costs and tax failed**: the mean excess over the benchmark was −0.000088 a period. The benchmark that the verdict reads is buy and hold, which holds `BTC-USD` only, because `ETH-USD` lists later (#1903). The competitor check (`BTC-USD`) gives −0.000083 a period.
 

@@ -42,7 +42,7 @@ Refuted if the strategy's net Sharpe ratio is below `GLD` buy-and-hold, if its d
 
 ## The result
 
-The test: `scripts/backtest.py gold-vix-safe-haven`, on Yahoo Finance daily `GLD` bars and FRED `VIXCLS` from 2004-11-19 to 2026-12-01 (5,542 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs and UK tax.
+The test: `scripts/backtest.py gold-vix-safe-haven`, on Yahoo Finance daily `GLD` bars and FRED `VIXCLS` from 2004-11-19 to 2026-12-01 (5,542 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs. The returns are before UK tax.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.822 against the level 0.95, over 1 trial. StepM does not reject zero alpha at a 10% family-wise error rate. The mean excess return over `GLD` buy-and-hold after costs and tax is −0.000378 a period.
 

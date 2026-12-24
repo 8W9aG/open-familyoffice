@@ -46,7 +46,7 @@ The signal is stale. AQR publishes each month's factor about two months after th
 
 ## The test
 
-`uv run python scripts/backtest.py crypto-junk-rally`, one trial, on Coinbase Exchange's daily bars from 2015-08-02 to 2026-12-03 (4,142 periods), after the harness's estimated costs and UK tax. QMJ is read through the dataset's 70-day back-fill delay. The `aqr-data-library` series `qmj.USA` was not on the Modal Volume. This run pulled it, and it was uploaded to `observations/aqr-data-library/qmj.USA.jsonl` on 2026-12-04 at 16:16 UTC. The ticker `QMJ-USA` registers it as a signal that is not tradable.
+`uv run python scripts/backtest.py crypto-junk-rally`, one trial, on Coinbase Exchange's daily bars from 2015-08-02 to 2026-12-03 (4,142 periods), after the harness's estimated costs and before UK tax. QMJ is read through the dataset's 70-day back-fill delay. The `aqr-data-library` series `qmj.USA` was not on the Modal Volume. This run pulled it, and it was uploaded to `observations/aqr-data-library/qmj.USA.jsonl` on 2026-12-04 at 16:16 UTC. The ticker `QMJ-USA` registers it as a signal that is not tradable.
 
 ## The result
 

@@ -52,7 +52,7 @@ Refuted if the net Sharpe ratio is at or below SMH's, or if the drawdown is not 
 
 The harness ran the spec with `scripts/backtest.py smh-vol-target-hourly`, on 46,559 hourly bars from 2000-06-12 to 2026-12-17. The figures come from `backtests/smh-vol-target-hourly.json`.
 
-| | This unit, after costs and tax | SMH bought and held |
+| | This unit, after costs and before UK tax | SMH bought and held |
 | --- | ---: | ---: |
 | Return a year | +7.3% | +10.1% |
 | Volatility a year | 13.5% | 34.1% |

@@ -56,7 +56,7 @@ Refuted if the net Sharpe ratio is below `GLD` bought and held, if the deflated 
 
 ## The result
 
-The test: `scripts/backtest.py gold-out-after-stock-crash`, on Yahoo Finance daily `GLD` and `SPY` bars from 2004-11-22 to 2026-12-15 (5,551 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs and UK tax. Then `--family` reran the four earlier trials, so that each record counts the family's five trials. All four stay rejected.
+The test: `scripts/backtest.py gold-out-after-stock-crash`, on Yahoo Finance daily `GLD` and `SPY` bars from 2004-11-22 to 2026-12-15 (5,551 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs. The returns are before UK tax. Then `--family` reran the four earlier trials, so that each record counts the family's five trials. All four stay rejected.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.773 against the level 0.95, over 5 trials. StepM does not reject zero alpha at a 10% family-wise error rate. The mean excess return over `GLD` bought and held after costs and tax is −0.000179 a period.
 

@@ -54,7 +54,7 @@ Refuted if the mean gross `ZN` return a meeting over the held windows is at or b
 
 ## The result
 
-The test: `scripts/backtest.py fomc-tokyo-london-zn`, on Yahoo's hourly `ZN` bars and `macro-calendar` `fomc.statement` from 2024-07-15 to 2026-12-04 (13,666 periods, 19 scheduled meetings). It is trial 5 in the `fomc-window-tlt` family. Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the benchmark. Fills pay the futures cost model with `ZN`'s spread, and UK tax. The record's returns confirm the window: on the meeting of 18 June 2025, the first held return is the bar that ends at 19:00 ET on 16 June, and the last is the bar that ends at 12:00 ET on 17 June.
+The test: `scripts/backtest.py fomc-tokyo-london-zn`, on Yahoo's hourly `ZN` bars and `macro-calendar` `fomc.statement` from 2024-07-15 to 2026-12-04 (13,666 periods, 19 scheduled meetings). It is trial 5 in the `fomc-window-tlt` family. Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the benchmark. Fills pay the futures cost model with `ZN`'s spread. The returns are before UK tax. The record's returns confirm the window: on the meeting of 18 June 2025, the first held return is the bar that ends at 19:00 ET on 16 June, and the last is the bar that ends at 12:00 ET on 17 June.
 
 **Verdict label: rejected.** The look-ahead oracle passed, and the position check passed (mean gross exposure 2.36%). These checks failed:
 

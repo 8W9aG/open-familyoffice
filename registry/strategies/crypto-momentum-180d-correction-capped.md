@@ -49,7 +49,7 @@ Refuted if the drawdown is 70% or more, or if the Sharpe ratio after costs is be
 
 ## The result
 
-The test: `scripts/backtest.py crypto-momentum-180d-correction-capped --family`, on Coinbase Exchange's daily BTC-USD and ETH-USD from 2016-01-19 to 2026-12-08 (3,977 periods). Idle cash earns the three-month bill rate, and the run pays the harness's costs and UK tax. The rule was run once, with the values that the thesis gives.
+The test: `scripts/backtest.py crypto-momentum-180d-correction-capped --family`, on Coinbase Exchange's daily BTC-USD and ETH-USD from 2016-01-19 to 2026-12-08 (3,977 periods). Idle cash earns the three-month bill rate, and the run pays the harness's costs. The returns are before UK tax. The rule was run once, with the values that the thesis gives.
 
 **Verdict label: candidate.** The deflated Sharpe ratio is 0.979 against the level of 0.95, over the family's 9 trials, and StepM rejects a zero alpha. One gating check fails: the mean excess over the benchmark after costs and tax is −0.0395% a period.
 

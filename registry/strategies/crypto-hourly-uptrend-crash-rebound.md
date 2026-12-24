@@ -58,7 +58,7 @@ The main risk is the count of trades. With about 60 crashes in eleven years, a f
 
 ## The result
 
-The test: `scripts/backtest.py crypto-hourly-uptrend-crash-rebound`, on Coinbase Exchange's hourly bars from 2015-04-02 to 2026-12-13 (102,567 hours), with idle cash at FRED's three-month bill rate. The record starts two months after the predecessors' because the 90-day mean needs 2,160 bars. The rule holds only long positions, so the result is after UK tax.
+The test: `scripts/backtest.py crypto-hourly-uptrend-crash-rebound`, on Coinbase Exchange's hourly bars from 2015-04-02 to 2026-12-13 (102,567 hours), with idle cash at FRED's three-month bill rate. The record starts two months after the predecessors' because the 90-day mean needs 2,160 bars. The rule holds only long positions, so the verdict's excess is after UK tax. The returns are before it.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.016 against the level 0.95, over the family's 3 trials. The mean excess over the competitor is −0.000075 an hour.
 

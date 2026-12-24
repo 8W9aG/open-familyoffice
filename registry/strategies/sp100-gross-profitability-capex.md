@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 1.000):** Over 2010-01-05 to 2026-12-22 (4,268 bars), the rule returned **+12.9%/yr** net of costs and tax at 15.4% volatility (**Sharpe +0.85**, Sortino +1.20, max drawdown **−26.2%**) against the equal-weighted S&P 100's +17.2%/yr at 18.3% volatility (Sharpe +0.95, max drawdown −36.2%).
+- **Outcome (`candidate`, DSR 1.000):** Over 2010-01-05 to 2026-12-22 (4,268 bars), the rule returned **+12.9%/yr** net of costs and before UK tax at 15.4% volatility (**Sharpe +0.85**, Sortino +1.20, max drawdown **−26.2%**) against the equal-weighted S&P 100's +17.2%/yr at 18.3% volatility (Sharpe +0.95, max drawdown −36.2%).
 - **Thesis evaluation:** Cleared DSR (1.000) and cut maximum drawdown by 10.0 percentage points (−26.2% vs. −36.2%) with 2.9 points lower volatility. It trailed equal-weighted S&P 100 return (+12.9% vs. +17.2%) because low-capex filtering underweighted heavy AI hyperscalers and mega-cap semiconductor ramps in 2024–2026.

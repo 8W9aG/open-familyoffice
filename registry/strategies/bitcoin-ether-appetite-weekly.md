@@ -53,7 +53,7 @@ The rule was written with a general knowledge of crypto's history. Ether beat bi
 
 ## The result
 
-The test: `scripts/backtest.py bitcoin-ether-appetite-weekly`, one trial, on Coinbase Exchange's daily bars from 2016-08-23 to 2026-12-22 (3,774 periods). Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax.
+The test: `scripts/backtest.py bitcoin-ether-appetite-weekly`, one trial, on Coinbase Exchange's daily bars from 2016-08-23 to 2026-12-22 (3,774 periods). Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs. The returns are before UK tax.
 
 | | The strategy, net | Bitcoin, bought and held |
 | --- | --- | --- |

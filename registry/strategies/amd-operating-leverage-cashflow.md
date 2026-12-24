@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.990):** Over 2013-04-02 to 2026-12-22 (3,454 bars, 1,693 in market, 49.0% time in market), the rule returned **+20.17%/yr** net of costs and tax at 41.7% volatility (**Sharpe +0.631**, Sortino +0.96, max drawdown **−65.4%**) against buy-and-hold `AMD`'s +46.81%/yr at 59.0% volatility (Sharpe +0.939, max drawdown −65.4%).
+- **Outcome (`candidate`, DSR 0.990):** Over 2013-04-02 to 2026-12-22 (3,454 bars, 1,693 in market, 49.0% time in market), the rule returned **+20.17%/yr** net of costs and before UK tax at 41.7% volatility (**Sharpe +0.631**, Sortino +0.96, max drawdown **−65.4%**) against buy-and-hold `AMD`'s +46.81%/yr at 59.0% volatility (Sharpe +0.939, max drawdown −65.4%).
 - **Thesis evaluation:** Cleared DSR cleanly (0.990) and earned +20.17%/yr while invested less than half the time (49.0%), cutting volatility from 59.0% to 41.7%. Like gross profitability, annual filing frequency limits responsiveness to intra-year drawdowns.
