@@ -1,0 +1,25 @@
+name: LNG high-yield credit spread and trend regime
+description: "Weekly credit-regime and volatility-managed trend rule on Cheniere Energy (LNG), grounded in Esty (2004), Masten and Crocker (1985), and docs/tickers/LNG.md. Project-financed LNG liquefaction infrastructure carries substantial long-term debt, so equity drawdowns cluster when high-yield corporate credit spreads widen. Each week it holds LNG scaled to a 25% annualized volatility target whenever LNG's trailing 126-day return is positive and the ICE BofA U.S. High Yield Option-Adjusted Spread (BAMLH0A0HYM2) is below 5.0%, holding three-month Treasury bills otherwise. The benchmark is LNG bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [LNG]
+datasets:
+  - {dataset: fred, symbol: BAMLH0A0HYM2}
+parameters:
+  lookback: 126
+  vol_window: 63
+  target_vol: 0.25
+  max_oas: 5.0
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, lookback) > $zero and series(fred.BAMLH0A0HYM2) < $max_oas
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Esty (2004)
+  sample_end: 2001
+  published: 2004

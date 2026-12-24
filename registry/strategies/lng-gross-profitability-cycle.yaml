@@ -1,0 +1,25 @@
+name: LNG gross-profitability cycle timing
+description: "Quarterly fundamental cycle-timing rule on Cheniere Energy (LNG), grounded in Novy-Marx (2011), Esty (2004), and docs/tickers/LNG.md. Liquefaction trains carry heavy fixed capital costs, so rising gross profitability signals commercial train completions and expanding contracted cash flow. Each quarter it computes point-in-time gross profitability as (revenue - cogs) / assets from sec-xbrl and holds LNG long only when gross profitability is positive and higher than its prior filing, holding three-month Treasury bills otherwise. The benchmark is LNG bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [LNG]
+parameters:
+  zero: 0.0
+  one: 1
+rule:
+  score: ratio(difference(filed(revenue), filed(cogs)), filed(assets))
+  when: ratio(difference(filed(revenue), filed(cogs)), filed(assets)) > $zero and ratio(difference(filed(revenue), filed(cogs)), filed(assets)) > lag(ratio(difference(filed(revenue), filed(cogs)), filed(assets)), one)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Novy-Marx (2011)
+  sample_end: 2009
+  published: 2011
+wanted:
+  - dataset: sec-xbrl quarterly revenue and cogs for CIK 3570
+    provider: U.S. Securities and Exchange Commission
+    access: free
+    adds: "Quarterly point-in-time revenue and cost of goods sold for LNG rather than annual 10-K filings."
+    expected: "Detects liquefaction margin inflections three quarters earlier than annual filings."
+    impact: high
