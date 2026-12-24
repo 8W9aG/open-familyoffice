@@ -246,7 +246,12 @@ def release_rows(rows: Sequence[km.Stake]) -> list[dict[str, Any]]:
                     "won": sum(s.won for s in mine), **km.evidence(points),
                     "by_member": {m: sum(s.points for s in mine if s.member == m)
                                   for m in MEMBERS}})  # fmt: skip
-    return [*out, {"kind": "overlap", **km.overlap(rows)}]
+    fade = [s for s in rows if s.member == FADE and km.series_of(s.market) == "payrolls"]
+    fades = [sum(p.values()) for p in km.by_event(fade).values()]
+    return [*out, {"kind": "overlap", **km.overlap(rows)},
+            {"kind": "crossed", **km.crossed(rows, MAKER, YIELD)},
+            {"kind": "fade payrolls", "positions": len(fade), "won": sum(s.won for s in fade),
+             **km.evidence(fades)}]  # fmt: skip
 
 
 def cost_rows(pool: np.ndarray, bills: np.ndarray, days: Sequence[str],
@@ -310,12 +315,28 @@ def length_row(pool: np.ndarray, points: Sequence[float]) -> dict[str, Any]:
             "releases_a_year": per_year, "release_years": need / per_year}  # fmt: skip
 
 
+def peak(runs: Sequence[Any]) -> float:
+    """The most capital that a set of members asked for on one day.
+
+    Args:
+        runs: The members' replays.
+
+    Returns:
+        The largest sum of their exposures, as a share of the bankroll.
+    """
+    asked: dict[str, float] = {}
+    for run in runs:
+        for t, x in zip(run.times, run.exposures, strict=True):
+            asked[t] = asked.get(t, 0.0) + x
+    return max(asked.values())
+
+
 LINE = ("kalshi-daily-fade-follow-invvol", "kalshi-daily-fade-optimism-equal",
         "kalshi-daily-fade-optimism-far-favourites-invvol",
         "kalshi-daily-vwap-fade-optimism-invvol")  # fmt: skip
 
 
-def main() -> None:  # pragma: no cover (local store)
+def main() -> None:  # pragma: no cover (local store)  # long-function: one pass over the runs
     """Replay the members, measure the pool, and write the results."""
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--store", type=Path, default=HOME / "fresh")
@@ -355,7 +376,9 @@ def main() -> None:  # pragma: no cover (local store)
              "metrics": record["metrics"], "start": days[0], "end": days[-1]},
             {"kind": "replay", "days": len(days), "days_off": int((off > SAME).sum()),
              "largest_gap": float(off.max()),
-             "fills": {m: kept[m][0].filled for m in MEMBERS}},
+             "fills": {m: kept[m][0].filled for m in MEMBERS},
+             "peak": {"new": peak([kept[m][0] for m in MEMBERS]),
+                      "old": peak([kept[m][0] for m in OLD])}},
             *book_rows(excess, old, bills, days), *release_rows(found),
             *cost_rows(pool, bills, days, found), *trial_rows(pool, LINE),
             {"kind": "present", "fills": {s: now[s][0].filled for s in MEMBERS},

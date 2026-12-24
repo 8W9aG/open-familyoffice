@@ -175,6 +175,45 @@ def overlap(rows: Sequence[Stake]) -> dict[str, Any]:
             "cancelled": cancelled / sum(s.quantity for s in rows)}  # fmt: skip
 
 
+def crossed(rows: Sequence[Stake], first: str, second: str) -> dict[str, Any]:
+    """What two members' opposite positions do to the link between their results.
+
+    Args:
+        rows: The positions of every member.
+        first: One member's id.
+        second: The other's. The releases are the ones on which it has a position.
+
+    Returns:
+        The markets that the two hold on opposite sides, those that ``first`` bought on an
+        earlier day, the releases, and the correlation of the two members' points by release,
+        with those markets and without them.
+    """
+    held: dict[str, dict[str, Stake]] = {}
+    for s in rows:
+        held.setdefault(s.market, {})[s.member] = s
+    against = {k: d for k, d in held.items()
+               if first in d and second in d and d[first].side != d[second].side}  # fmt: skip
+    events = list(by_event([s for s in rows if s.member == second]))
+
+    def linked(kept: Sequence[Stake]) -> float:
+        """The correlation of the two members' points over the releases.
+
+        Args:
+            kept: The positions to count.
+
+        Returns:
+            The correlation.
+        """
+        points = by_event(kept)
+        pairs = [[points.get(e, {}).get(m, 0.0) for e in events] for m in (first, second)]
+        return float(np.corrcoef(pairs)[0, 1])
+
+    return {"opposite": len(against),
+            "first_earlier": sum(d[first].filled < d[second].filled for d in against.values()),
+            "releases": len(events), "correlation": linked(rows),
+            "without_opposite": linked([s for s in rows if s.market not in against])}  # fmt: skip
+
+
 def worse_fills(excess: np.ndarray, days: Sequence[str], rows: Sequence[Stake],
                 cents: Mapping[str, float]) -> np.ndarray:  # fmt: skip
     """The pool's excess returns when each contract costs more than it did.

@@ -51,7 +51,7 @@ def _year(day: str) -> float:
     return int(day[:4]) + (int(day[5:7]) - 1) / 12 + (int(day[8:10]) - 1) / 365.25
 
 
-def releases(lines: list[dict[str, Any]]) -> str:
+def releases(lines: list[dict[str, Any]]) -> str:  # long-function: four curves, by stage
     """Figure 1, animated: the points of each series of releases so far.
 
     Args:

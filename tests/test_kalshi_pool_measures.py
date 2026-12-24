@@ -86,8 +86,28 @@ def test_overlap_counts_shared_and_opposite_markets():
 def test_worse_fills_charges_the_day_after_the_decision():
     days = ["2026-12-01", "2026-12-02", "2026-12-03"]
     excess = np.array([0.01, 0.02, 0.03])
-    rows = [stake("a", quantity=0.5), stake("b", quantity=1.0),
-            stake("a", quantity=9.0, filled="2026-12-03")]  # after the last period: no charge
+    rows = [
+        stake("a", quantity=0.5),
+        stake("b", quantity=1.0),
+        stake("a", quantity=9.0, filled="2026-12-03"),
+    ]  # after the last period: no charge
     got = km.worse_fills(excess, days, rows, {"a": 2.0})
     assert got == pytest.approx([0.01, 0.01, 0.03])
     assert excess == pytest.approx([0.01, 0.02, 0.03])  # the input is unchanged
+
+
+def test_crossed_finds_the_link_that_opposite_positions_make():
+    rows = []
+    for k, (own, other) in enumerate([(1.0, 2.0), (2.0, 4.0), (3.0, 6.0)]):
+        day = f"2026-0{k + 1}-10"
+        rows += [
+            stake("a", f"KXCPI-{k}", "no", points=own, release=day),
+            stake("b", f"KXCPI-{k}x", "yes", points=other, release=day),
+            stake("a", f"KXCPI-{k}y", "no", points=-5 * own, release=day, filled="2025-12-01"),
+            stake("b", f"KXCPI-{k}y", "yes", points=0.0, release=day),
+        ]
+    rows.append(stake("a", "KXCPI-9", "no", points=99.0, release="2026-09-10"))  # b has none
+    got = km.crossed(rows, "a", "b")
+    assert (got["opposite"], got["first_earlier"], got["releases"]) == (3, 3, 3)
+    assert got["correlation"] == pytest.approx(-1)
+    assert got["without_opposite"] == pytest.approx(1)

@@ -125,3 +125,9 @@ def test_length_row_by_ratio_and_by_release():
     # The mean is 1 and the variance 8/3, so the test needs 6.18 x 8/3 releases.
     assert got["releases"] == pytest.approx(6.18 * 8 / 3)
     assert got["release_years"] == pytest.approx(got["releases"] / (4 / (731 / 365.25)))
+
+
+def test_peak_adds_the_requests_of_one_day():
+    first = SimpleNamespace(times=["a", "b"], exposures=[0.1, 0.2])
+    second = SimpleNamespace(times=["b", "c"], exposures=[0.3, 0.4])
+    assert ks.peak([first, second]) == pytest.approx(0.5)
