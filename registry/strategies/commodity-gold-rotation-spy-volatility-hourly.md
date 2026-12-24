@@ -1,3 +1,9 @@
+## In brief
+
+- **Claim:** Silver and crude oil earn their return while US stocks are calm, and gold holds its value while they are turbulent.
+- **Rule:** Each hour, hold GLD while SPY's volatility over a week is well above its volatility over a year, else SLV and USO in equal parts.
+- **Result:** Sharpe +0.33 against buy and hold's +0.30 from 2005 to 2026, with a drawdown of 72% against 59%; rejected.
+
 ## The claim
 
 Silver and crude oil earn their return while US stocks are calm, and gold holds its value while they are turbulent. So a book that holds SLV and USO in calm hours and GLD in turbulent hours earns a higher Sharpe ratio than GLD, SLV and USO bought and held. Hourly bars of SPY show the change from calm to turbulent within a week.
@@ -45,3 +51,46 @@ No source states this rule, so the spec sets no `source`. These pages in `docs/l
 Expected: a Sharpe ratio about equal to the benchmark's. USO lost most of its value over its life, partly from the cost of rolling its futures. A book that is often half in USO carries that loss in calm markets too.
 
 The thesis is refuted if the net Sharpe ratio is at or below the benchmark's, or if the largest drawdown is not smaller.
+
+## The result
+
+I ran the spec with `scripts/backtest.py commodity-gold-rotation-spy-volatility-hourly`, on 37,125 hourly bars from 2005-11-17 to 2026-12-22. The figures come from `backtests/commodity-gold-rotation-spy-volatility-hourly.json`, and the returns are after costs.
+
+| | This unit | The three bought and held | 1/N, reset each hour |
+| --- | ---: | ---: | ---: |
+| Return a year | +7.2% | +6.2% | +2.3% |
+| Volatility a year | 23.5% | 22.2% | — |
+| Sharpe ratio | +0.33 | +0.30 | +0.13 |
+| Largest drawdown | 71.8% | 59.2% | 78.1% |
+
+- **Verdict label: rejected.** The deflated Sharpe ratio is 0.936 against the level 0.95, over 1 trial. StepM does not reject a zero alpha. The largest drawdown is over the cap of 50%.
+- **After costs and tax, it trails the benchmark.** Its monthly Sharpe ratio over bills is 0.10 below buy and hold's.
+- **Costs.** They take 24% of the Sharpe ratio before costs. USO pays the range estimate, as the registry has no quoted spread for it. GLD and SLV pay that estimate too before 2024.
+- **The timing is weak evidence.** In the exposure null, 13% of random exposures did at least as well (p = 0.130).
+- **The drawdown** ran from April 2011 to December 2015. The unit lost 22.0% in 2013, 21.5% in 2014 and 38.9% in 2015, when buy and hold lost 28.6%, 14.3% and 14.5%. Stocks were often calm in those years while silver and oil fell.
+
+**Did the thesis hold?** No. The thesis needed a higher Sharpe ratio and a smaller drawdown. The Sharpe ratio is 0.03 higher after costs, but not after tax. The drawdown is 12.6 points larger, which refutes the thesis.
+
+## Where it failed
+
+I split the bars by the rule's state after I saw the result. The returns are simple means a year of the ETFs' own hourly price changes, before costs, from April 2006. One standard error is in brackets.
+
+| State | Share of bars | GLD | SLV and USO, half each | GLD less the pair |
+| --- | ---: | ---: | ---: | ---: |
+| Calm | 77% | +7.2% (4.2) | +11.2% (6.3) | −4.0% (5.0) |
+| Turbulent | 23% | +17.1% (9.9) | −13.5% (15.7) | +30.6% (13.4) |
+
+- **The turbulent half of the claim has some support.** Gold beat the pair by 2.3 standard errors. Most of that came from USO, which lost 31% a year in those bars.
+- **The calm half has none.** The pair's lead over gold is smaller than its standard error. Its Sharpe ratio in calm bars was about 0.45, against gold's 0.43. So the rule took more risk in calm markets for no better return per unit of risk.
+
+This split is hindsight, not a test. A rule built on it, such as one that sells only USO in turbulent weeks, is a new trial in this unit's family.
+
+## What it had to do without
+
+- **SLV and USO before 2006.** Both listed in 2006. Until then, the unit held bills in calm markets, while buy and hold held GLD.
+- **Quoted spreads.** The `wanted` entry in the spec asks for USO's.
+- **Bars at night.** The ETFs trade in the US session only, so the rule sees a shock from the night at the first bar of the day.
+
+## Literature issues opened
+
+None. Both sources have pages in `docs/literature/`. Issue #1079 already asks for a review of Baur and Lucey (2010), on gold as a safe haven.
