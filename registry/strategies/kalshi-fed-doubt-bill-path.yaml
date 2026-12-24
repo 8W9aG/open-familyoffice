@@ -1,0 +1,33 @@
+name: Buy the side of the Fed threshold in doubt that the rate implied by one-month bills favours
+description: "A revision of kalshi-fed-doubt-bill-lead in the kalshi-fed-bill-lead family, from section 8 of the research report on KALSHI-FED (data_through 2026-12-14), so it carries hindsight. Each day, it reads the one-month Treasury yield (FRED's DGS1MO) as known then, and its change since the day after the last FOMC statement. Divided by the share of the month after the next meeting, that change is the move of the policy rate that bills price for that one meeting. Added to the target's upper bound now, it gives an implied rate. For each FOMC meeting whose Kalshi markets close within 14 days, the rule takes only the threshold whose last trade is nearest 50c. It buys yes when the implied rate is 0.125 points or more above the threshold, and else no, if the side's last traded price is from 15c to 85c. Each order is 5% of the bankroll, as a taker who pays Kalshi's fee, and it holds each contract to the decision. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: kalshi-fed-bill-lead
+tickers: [KALSHI-FED]
+datasets:
+  - {dataset: fred, symbol: DGS1MO}
+  - {dataset: fred, symbol: DGS3MO}
+  - {dataset: fred, symbol: T3MFF}
+benchmark: cash
+parameters:
+  days_to_close: 14
+  month: 30
+  low: 0.15
+  high: 0.85
+  stake: 0.05
+source:
+  cite: the research report on KALSHI-FED, section 8, via docs/tickers/KALSHI-FED.md
+  sample_end: 2026-12-14
+wanted:
+  - dataset: 30-day fed funds futures (ZQ)
+    provider: CME, through Databento
+    access: paid
+    adds: "The futures-implied rate after each FOMC meeting, each day, in place of a rate worked out from the one-month Treasury yield, which also moves with the supply of bills."
+    expected: "An implied rate with a smaller error than the 12.5 basis points that separate two outcomes, so the side is wrong less often."
+    impact: medium
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each Fed market's life, in place of trades alone."
+    expected: "True taker fills and spreads on the threshold in doubt, instead of waiting for a later taker trade on the same side."
+    impact: high

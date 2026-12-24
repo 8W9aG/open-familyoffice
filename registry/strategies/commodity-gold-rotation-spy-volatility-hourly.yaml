@@ -1,0 +1,27 @@
+name: Silver and crude oil while stocks are calm, gold while they are turbulent, hourly
+description: "Each hour, it compares the volatility of SPY's last 35 hourly returns (a week) with that of its last 1,764 (a year). The market turns turbulent when the first is more than 25% above the second, and calm again when it is no longer above it, or a month after the last bar past the 25% line. The strategy holds GLD while the market is turbulent, and SLV and USO in equal parts while it is calm. A clause on each ticker's price over GLD's, which is exactly 1 for GLD only, tells the tickers apart. It reads SPY and never holds it. The parameters are a week, a year, a month and round numbers, not tuned. The benchmark is GLD, SLV and USO bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [GLD, SLV, USO]
+reads: [SPY]
+parameters:
+  one: 1
+  zero: 0
+  short: 35
+  long: 1764
+  open: 0.25
+  close: 0
+  hold: 147
+rule:
+  score: price
+  when: (ratio(price, ticker(GLD)) >= $one and ratio(price, ticker(GLD)) <= $one and band(difference(ratio(volatility(ticker(SPY), short), volatility(ticker(SPY), long)), $one), open, close, hold) > $zero) or (not (ratio(price, ticker(GLD)) >= $one and ratio(price, ticker(GLD)) <= $one) and band(difference(ratio(volatility(ticker(SPY), short), volatility(ticker(SPY), long)), $one), open, close, hold) <= $zero)
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: USO's quoted bid-ask spread
+    provider: United States Commodity Funds (the issuer's fund page)
+    access: free
+    adds: "USO's median quoted spread, in place of the range estimate from its hourly bars that it pays now, as GLD and SLV already have from 2024."
+    expected: "A smaller cost for each switch out of and into USO. Costs take 24% of the Sharpe ratio before costs. A lower cost doesn't change the drawdown, which refutes the thesis."
+    impact: low
