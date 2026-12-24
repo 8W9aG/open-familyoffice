@@ -10,8 +10,7 @@ tick does this, in order:
    pulled at the finest of their horizons. While any strategy is active, and the registry has
    FRED, the bill rate that idle cash earns (:data:`cash.RISK_FREE`) is pulled daily (#461).
    The short rates of each currency pair that it holds are pulled daily too (#1081). Each
-   registered prediction-market series is pulled daily, so paper trading has its markets
-   (#1495).
+   registered prediction-market series is pulled daily, for paper trading (#1495).
 2. **Pull.** A series is due once in each period of its horizon (:mod:`schedule`). The tick
    first pulls each due series that a live strategy or an active pool's gate reads
    (:func:`live_first`, #3616). It pulls the other series after step 4, when the live units

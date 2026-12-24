@@ -1,9 +1,9 @@
 """The data modules that left the package's root, and how to read what was saved before (#1518).
 
-A file saved before a move can name a module's old place: a cached simulation
-(``open_familyoffice.phases.simulated``) names source files and classes, and the fingerprint
-of a strategy with no rule (``open_familyoffice.backtests``) hashes its import lines.
-:data:`MOVED` says where each module is now, so those files can still be read.
+Data saved before a move can name a module's old place. A cached simulation
+(``open_familyoffice.phases.simulated``) names source files and classes. The fingerprint of a
+strategy with no rule (``open_familyoffice.backtests``) hashes its import lines.
+:data:`MOVED` says where each module is now, so both can still be read.
 """
 
 import pickle
@@ -112,6 +112,7 @@ def legacy_source(text: str) -> str:
         moved.extend(n for n in names if n not in made)
         return line.group().replace(line.group(1), ", ".join(made)) if made else ""
 
+    # The whole-module imports go first: the dotted lines that stay are then one block to sort.
     text = _IMPORTS.sub(_old_lines, _FROM_FOLDER.sub(without_moved, text))
     text = _DOTTED.sub("open_familyoffice.", text)
     if not moved or (line := _FROM_PACKAGE.search(text)) is None:
