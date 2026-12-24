@@ -181,8 +181,7 @@ def _match(ended, full_sets=0, won=1):
     return matches.from_row({"division": "ATP", "season": "2024", "date": "2024-01-02",
                              "home": "A", "away": "B", "home_goals": won, "away_goals": 1 - won,
                              "ended": ended, "full_sets": full_sets,
-                             "odds": {"PS.pre.H": 1.5, "PS.pre.A": 2.7, "PS.closing.H": 1.4,
-                                      "PS.closing.A": 3.0}})  # fmt: skip
+                             "odds": {"PS.closing.H": 1.5, "PS.closing.A": 2.7}})  # fmt: skip
 
 
 @pytest.mark.parametrize(("ended", "full_sets", "pinnacle", "bet365"), [
@@ -323,7 +322,8 @@ def test_pull_keeps_each_season_waits_between_them_and_keeps_added_fields(tmp_pa
     football.save(tmp_path, "ATP", [joined], PULLED)
     assert pull()[0] == "ATP 2024: 1 matches, 0 new or changed"  # the new row keeps the prices
     [match] = betting.load_matches(tmp_path, ["ATP"], PULLED)
-    assert match.outcome == 0 and match.odds == {"PS.closing.H": 1.5}
+    # The closing price is also the price now, because a rule decides at the start (#3982).
+    assert match.outcome == 0 and match.odds == {"PS.closing.H": 1.5, "PS.pre.H": 1.5}
 
 
 def test_the_command_pulls_into_the_store(tmp_path, monkeypatch):

@@ -19,6 +19,9 @@ tick would otherwise spend a credit at each try.
 
 On past kick-offs, 13 leagues stay under the 500 credits in every month.
 ``docs/analyses/odds-api-credits.md`` gives the numbers.
+
+A division whose rules decide at the start of a match has its own times
+(:mod:`paper_trading.at_start`, #3982).
 """
 
 from __future__ import annotations
@@ -32,19 +35,21 @@ PULL_WITHIN = timedelta(hours=24)  # a match this near to its kick-off needs a q
 RETRY_AFTER = timedelta(hours=3)  # the least time between two pulls for a quote
 
 
-def quoted(rows: Iterable[Mapping[str, Any]]) -> set[str]:
+def quoted(rows: Iterable[Mapping[str, Any]],
+           within: timedelta = DECIDE_WITHIN) -> set[str]:  # fmt: skip
     """The events that a pull quoted in their decision window.
 
     Args:
         rows: The rows of a division's odds table (:func:`odds_api.read`).
+        within: The length of the decision window.
 
     Returns:
-        The id of each event with a row pulled at most :data:`DECIDE_WITHIN` before the
+        The id of each event with a row pulled at most ``within`` before the
         kick-off that the row gives.
     """
     return {row["id"] for row in rows
             if datetime.fromisoformat(row["kickoff"]) - datetime.fromisoformat(row["pulled"])
-            <= DECIDE_WITHIN}  # fmt: skip
+            <= within}  # fmt: skip
 
 
 def due(events: Iterable[Mapping[str, Any]], done: Collection[str], last: datetime | None,

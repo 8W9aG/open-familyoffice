@@ -54,7 +54,7 @@ from labinacan.progress import Stages, quiet
 from open_familyoffice import betting, contract_paper, event_replay, holdings, insiders, wikipedia
 from open_familyoffice import strategies as code
 from open_familyoffice.costs import PAPER_VENUE, VENUES
-from open_familyoffice.data import odds_api
+from open_familyoffice.data import atp, odds_api
 from open_familyoffice.data.markets import insider_owners, kalshi
 from open_familyoffice.data.markets.fetchers import (
     FETCHERS,
@@ -454,10 +454,11 @@ def run(
     limit = SourceLimit()  # a source that hangs can't stop the live units (#3624)
     fetchers = {dataset: limit.guard(dataset, fetch) for dataset, fetch in fetchers.items()}
     odds, books = limit.guard(odds_api.DATASET, odds), limit.guard(kalshi.DATASET, books)
+    seasons = limit.guard(atp.DATASET, atp.fetch)  # for a bet at a match's start (#3982)
     first, rest = live_first(registry, needs(registry))
     with store.batch():  # one write of the state, not one for each series (#2229)
         report = Report(pulls=pull(store, fetchers, first, now))
-        report.pulls.update(betting_paper.pull(registry, store, now, odds))  # #3252
+        report.pulls.update(betting_paper.pull(registry, store, now, odds, seasons))  # #3252
         settling = {s.id for s in betting_paper.active(registry, store)}  # with open bets (#3942)
         for s in registry.strategies.values():
             if s.status != LIVE and s.id not in settling:

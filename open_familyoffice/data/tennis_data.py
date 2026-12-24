@@ -12,7 +12,8 @@ site shows only results derived from them. Nothing is trained on them. A pull is
 
 **The time of the prices.** The site's notes say that they "generally represent the most recent
 before play starts". So each price is a **closing** price, keyed ``<book>.closing.<H|A>``, and
-the files have no earlier one. :meth:`betting.Match.blind` hides it from a rule.
+the files have no earlier one. A rule on ATP decides at the start of a match, at this price
+(``sports.matches.AT_START``, #3982).
 
 **The other fields.** ``home_rank``, ``away_rank``, ``home_points`` and ``away_points`` are the ATP
 ranking at the start of the tournament, so they are known before the match. ``series``,
