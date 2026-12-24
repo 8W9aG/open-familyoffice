@@ -8,11 +8,12 @@ from pathlib import Path
 
 from labinacan.site import build as site_build
 
-from open_familyoffice import backtests, site, units
+from open_familyoffice import backtests, units
 from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.evaluation.verdict import PROTOCOL, PROTOCOL_VERSION
-from open_familyoffice.labels import ANNUAL, label
 from open_familyoffice.phases import portfolio_backtests
+from open_familyoffice.site import site
+from open_familyoffice.site.labels import ANNUAL, label
 from open_familyoffice.store.store import Store
 from tests.test_tearsheet import _record, _series
 from tests.test_units import root  # noqa: F401  (a fixture)
@@ -247,7 +248,7 @@ def test_a_series_is_kept_rounded_and_written_one_row_to_a_line():
 
 
 def test_a_record_s_series_and_the_part_it_draws():
-    from open_familyoffice import tearsheet
+    from open_familyoffice.site import tearsheet
 
     rows = backtests.compact(_series([0.01, -0.02, 0.03, 0.0]))
     kept = backtests.Recorded({backtests.SERIES: rows}, True)
@@ -515,4 +516,4 @@ def test_a_build_from_the_memo_is_byte_identical_to_one_without_it(root, tmp_pat
     assert warm == cold == plain
     assert b"<svg" in cold[Path("strategies/pair.html")]
     kept = {p.name.rsplit("-", 1)[0] for p in (tmp_path / "cache" / site_memo.FOLDER).iterdir()}
-    assert {"open_familyoffice.tearsheet.part", "open_familyoffice.writeup.html"} <= kept
+    assert {"open_familyoffice.site.tearsheet.part", "open_familyoffice.site.writeup.html"} <= kept

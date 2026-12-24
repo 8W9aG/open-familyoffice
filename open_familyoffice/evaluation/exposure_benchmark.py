@@ -34,8 +34,8 @@ from open_familyoffice.evaluation.stats.metrics import (
     sharpe,
     sharpe_ratio,
 )
-from open_familyoffice.labels import FLAT
 from open_familyoffice.schedule import DAILY, HOURLY
+from open_familyoffice.site.labels import FLAT
 
 if TYPE_CHECKING:  # the harness imports stress, which imports this module
     from open_familyoffice.evaluation.harness import Market, Run, Settings

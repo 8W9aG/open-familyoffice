@@ -5,9 +5,9 @@ from types import SimpleNamespace as NS
 
 from labinacan.site import build as site_build
 
-from open_familyoffice import site
-from open_familyoffice import unit_index as si
 from open_familyoffice.research import ticker_units as tu
+from open_familyoffice.site import site
+from open_familyoffice.site import unit_index as si
 from open_familyoffice.units import Source
 from tests.test_units import STRATEGY, _write, root  # noqa: F401  (root is a fixture)
 

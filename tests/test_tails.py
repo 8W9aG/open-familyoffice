@@ -8,10 +8,10 @@ from datetime import UTC, datetime, timedelta
 import numpy as np
 import pytest
 
-from open_familyoffice import labels
 from open_familyoffice.evaluation.evaluation import WARNING
 from open_familyoffice.evaluation.harness import Settings, evaluate
 from open_familyoffice.evaluation.stats import metrics, tails
+from open_familyoffice.site import labels
 from open_familyoffice.units import Source
 from tests.test_harness import FREE, _hold, _registry
 

@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from labinacan.site import build as site_build
 
-from open_familyoffice import backtests, site
+from open_familyoffice import backtests
 from open_familyoffice.charts.trades import MARKED
 from open_familyoffice.costs.costs import CHECKED, VENUES, CostModel
 from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
@@ -24,9 +24,9 @@ from open_familyoffice.evaluation.stats.metrics import (
     sharpe,
     sortino,
 )
-from open_familyoffice.labels import periods_a_year
-from open_familyoffice.store.store import Store
-from open_familyoffice.tearsheet import (
+from open_familyoffice.site import site
+from open_familyoffice.site.labels import periods_a_year
+from open_familyoffice.site.tearsheet import (
     SORTINO,
     backtest,
     equity,
@@ -39,6 +39,7 @@ from open_familyoffice.tearsheet import (
     underwater_chart,
     years,
 )
+from open_familyoffice.store.store import Store
 from tests.test_harness import _hold, _registry, _walk
 from tests.test_units import STRATEGY, _write, root  # noqa: F401  (root is a fixture)
 
@@ -337,7 +338,7 @@ def test_the_ratios_need_a_bill_for_each_return():
 
 def test_the_paper_s_excess_ratio_is_a_year_s_over_its_whole_span():
     from open_familyoffice.costs import cash
-    from open_familyoffice.labels import periods_a_year, yearly
+    from open_familyoffice.site.labels import periods_a_year, yearly
 
     prices = [100.0, 101.0, 99.5, 102.0, 101.0, 103.5, 102.5, 104.0]
     p = paper(_ledger(prices), FREE, _dtb3(5.0))
@@ -363,7 +364,7 @@ def test_a_series_that_earns_only_the_bills_has_no_ratio():
 
 
 def test_each_member_keeps_its_colour_in_the_portfolio_s_order():
-    from open_familyoffice.tearsheet_members import colours
+    from open_familyoffice.site.tearsheet_members import colours
 
     assert colours({"b": 2.0, "a": 0.5}) == {"b": "sm0", "a": "sm1"}  # the order, not the rank
     six = {f"s{i}": float(i) for i in range(6)}
@@ -371,7 +372,7 @@ def test_each_member_keeps_its_colour_in_the_portfolio_s_order():
 
 
 def test_too_many_members_draw_grey_but_the_best_and_the_worst():
-    from open_familyoffice.tearsheet_members import GREY, colours
+    from open_familyoffice.site.tearsheet_members import GREY, colours
 
     ends = {f"s{i}": e for i, e in enumerate([1.0, 3.0, 0.2, 1.1, 0.9, 1.2, 1.05])}
     found = colours(ends)
@@ -405,7 +406,7 @@ def test_a_portfolio_of_one_strategy_draws_one_member_line():
 
 
 def test_a_long_legend_wraps_onto_more_rows():
-    from open_familyoffice.tearsheet_members import legend_rows
+    from open_familyoffice.site.tearsheet_members import legend_rows
 
     entries = [("fc1", "x" * 40)] * 4  # 290 pixels each
     assert [len(r) for r in legend_rows(entries)] == [2, 2]
@@ -428,7 +429,7 @@ def _height(svg):
 
 
 def test_the_member_table_gives_each_member_s_numbers_then_the_portfolio_s():
-    from open_familyoffice.tearsheet_members import table
+    from open_familyoffice.site.tearsheet_members import table
 
     times = [(T0 + timedelta(days=i)).isoformat() for i in range(366)]
     a = [0.01 if i % 2 else -0.005 for i in range(366)]
@@ -459,7 +460,7 @@ def test_the_member_table_gives_each_member_s_numbers_then_the_portfolio_s():
 
 
 def test_a_flat_member_has_no_ratio_and_no_correlation():
-    from open_familyoffice.tearsheet_members import table
+    from open_familyoffice.site.tearsheet_members import table
 
     times = [(T0 + timedelta(days=i)).isoformat() for i in range(10)]
     moving = [0.01, -0.01] * 5
@@ -472,7 +473,7 @@ def test_a_flat_member_has_no_ratio_and_no_correlation():
 
 
 def test_no_member_table_without_members_a_year_or_today_s_holdings():
-    from open_familyoffice.tearsheet_members import table
+    from open_familyoffice.site.tearsheet_members import table
 
     times = [(T0 + timedelta(days=i)).isoformat() for i in range(3)]
     r = [0.01, -0.01, 0.02]
@@ -492,7 +493,7 @@ def test_the_backtest_part_draws_the_record_s_members():
 
 
 def test_a_weight_that_varies_has_no_contribution():
-    from open_familyoffice.tearsheet_members import VARIES, table
+    from open_familyoffice.site.tearsheet_members import VARIES, table
 
     times = [(T0 + timedelta(days=i)).isoformat() for i in range(10)]
     a, b = [0.01, -0.01] * 5, [0.02, -0.005] * 5
@@ -504,7 +505,7 @@ def test_a_weight_that_varies_has_no_contribution():
 
 
 def test_a_weight_that_varies_shows_its_mean_and_the_record_s_contribution():
-    from open_familyoffice.tearsheet_members import table
+    from open_familyoffice.site.tearsheet_members import table
 
     times = [(T0 + timedelta(days=i)).isoformat() for i in range(10)]
     a, b = [0.01, -0.01] * 5, [0.02, -0.005] * 5

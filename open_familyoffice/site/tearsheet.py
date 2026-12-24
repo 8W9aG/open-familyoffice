@@ -39,9 +39,8 @@ from open_familyoffice.evaluation.stats.metrics import (
     sharpe,
     sortino,
 )
-from open_familyoffice.labels import ANNUAL, FLAT, METRICS, periods_a_year, yearly
-from open_familyoffice.site_cache.memo import memo
-from open_familyoffice.tearsheet_members import (
+from open_familyoffice.site.labels import ANNUAL, FLAT, METRICS, periods_a_year, yearly
+from open_familyoffice.site.tearsheet_members import (
     GREY,
     MEMBER_CSS,
     Members,
@@ -49,6 +48,7 @@ from open_familyoffice.tearsheet_members import (
     legend_rows,
     table,
 )
+from open_familyoffice.site_cache.memo import memo
 
 MIN_RETURNS = 3  # the fewest returns a part needs for its numbers and charts
 PAPER_TITLE = "The paper record, net of costs"  # the paper part's equity chart title

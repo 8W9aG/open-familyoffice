@@ -7,7 +7,6 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import labels
 from open_familyoffice.evaluation.harness import Market, Settings, evaluate, simulate
 from open_familyoffice.evaluation.stats.fragility import (
     DELTAS,
@@ -17,6 +16,7 @@ from open_familyoffice.evaluation.stats.fragility import (
     scale_records,
 )
 from open_familyoffice.portfolios import evaluate_portfolio
+from open_familyoffice.site import labels
 from open_familyoffice.units import Holding, Portfolio, Registry, Source
 from tests.test_harness import FREE, _registry
 

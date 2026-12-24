@@ -26,7 +26,6 @@ from datetime import datetime
 from itertools import pairwise
 from typing import Any, cast
 
-from open_familyoffice import tearsheet
 from open_familyoffice.betting import betting, event_replay
 from open_familyoffice.betting.betting_portfolios import aligned
 from open_familyoffice.costs import cash
@@ -36,6 +35,7 @@ from open_familyoffice.pooling.pool_run import labelled
 from open_familyoffice.pooling.pool_spec import PoolSpec
 from open_familyoffice.pooling.sleeve_pool import charges, weighed
 from open_familyoffice.price_sleeves import PriceSleeve
+from open_familyoffice.site import tearsheet
 from open_familyoffice.store.store import Store
 from open_familyoffice.units import ACTIVE, Portfolio, Registry, Source, Strategy
 

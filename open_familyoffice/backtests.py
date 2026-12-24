@@ -16,7 +16,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import labels
 from open_familyoffice.costs.capital import SCALED_DOWN
 from open_familyoffice.costs.contracts import hashed, reads_future
 from open_familyoffice.costs.quotes import hourly_key
@@ -27,8 +26,9 @@ from open_familyoffice.evaluation.out_of_sample import NAME, SECTION, check, hea
 from open_familyoffice.evaluation.stats.metrics import sharpe_ratio
 from open_familyoffice.evaluation.verdict import PROTOCOL_VERSION, applies, over_bills
 from open_familyoffice.families import aligned, members, spanned
-from open_familyoffice.labels import SUMMARY, periods_a_year, rho_of, yearly
 from open_familyoffice.overnight.opens import AT_CLOSE
+from open_familyoffice.site import labels
+from open_familyoffice.site.labels import SUMMARY, periods_a_year, rho_of, yearly
 from open_familyoffice.units import HOURLY, REGISTRY
 
 BACKTESTS = REGISTRY.parent / "backtests"  # each strategy's recorded backtest, <id>.json

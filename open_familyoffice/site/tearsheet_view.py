@@ -19,23 +19,31 @@ from open_familyoffice.backtests import BENCHMARK, NET, Recorded
 from open_familyoffice.charts.monte_carlo import section as monte_carlo
 from open_familyoffice.evaluation.evaluation import Evaluation
 from open_familyoffice.evaluation.verdict import PROTOCOL
-from open_familyoffice.heat_table import heat
-from open_familyoffice.labels import SUMMARY, label, periods_a_year, rho_of, summary, text, yearly
 from open_familyoffice.phases.judged import Choice
-from open_familyoffice.site_parts.checks import checks as checks
-from open_familyoffice.tearsheet import CVAR, SORTINO, Part
-from open_familyoffice.tearsheet_members import (
+from open_familyoffice.site.heat_table import heat
+from open_familyoffice.site.labels import (
+    SUMMARY,
+    label,
+    periods_a_year,
+    rho_of,
+    summary,
+    text,
+    yearly,
+)
+from open_familyoffice.site.tearsheet import CVAR, SORTINO, Part
+from open_familyoffice.site.tearsheet_members import (
     LONG as LONG,
 )
-from open_familyoffice.tearsheet_members import (
+from open_familyoffice.site.tearsheet_members import (
     Shown as Shown,
 )
-from open_familyoffice.tearsheet_members import (
+from open_familyoffice.site.tearsheet_members import (
     WarningGroup as WarningGroup,
 )
-from open_familyoffice.tearsheet_members import (
+from open_familyoffice.site.tearsheet_members import (
     group_warnings as group_warnings,
 )
+from open_familyoffice.site_parts.checks import checks as checks
 
 REPO = "backtest in the repo"  # the badge's source for a recorded backtest (#874)
 VOLUME = "evaluation on the Volume"  # the badge's source for the store's latest evaluation
