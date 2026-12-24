@@ -49,6 +49,7 @@ import gdp_stock_quarter_figures as gdp_stock  # noqa: E402
 import gold_shock_figures as gold_shock  # noqa: E402
 import graph_build_dates_figures as graph_dates  # noqa: E402
 import graph_clock_figures as graph_clock  # noqa: E402
+import graph_draw_edges_figures as graph_draw  # noqa: E402
 import graph_multileg_sprt_figures as graph_multileg_sprt  # noqa: E402
 import graph_oot_figures as graph_oot  # noqa: E402
 import graph_pcmci_counts_figures as graph_counts  # noqa: E402
@@ -457,6 +458,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **newsvol.FIGURES,
     **newsvol_hold.FIGURES,
     **graph_clock.FIGURES,
+    **graph_draw.FIGURES,
     **graph_oot.FIGURES,
     **graph_pcmci.FIGURES,
     **graph_dates.FIGURES,

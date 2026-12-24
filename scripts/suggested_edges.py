@@ -40,7 +40,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     if built is None:
         raise SystemExit(f"no build of {suggested_edges.GRAPH} as of {suggested_edges.AS_OF} "
                          f"in {args.store}")  # fmt: skip
-    chosen = suggested_edges.choose(edges, suggested_edges.tradable_keys(units.load()))
+    tradable = suggested_edges.tradable_keys(units.load())
+    chosen = suggested_edges.choose(edges, tradable, suggested_edges.SUGGESTED)
     suggested_edges.write(args.out, built, chosen)
     targets = len({e.target for e in chosen})
     print(f"{len(chosen)} edges onto {targets} targets, of {len(edges)} -> {args.out}")

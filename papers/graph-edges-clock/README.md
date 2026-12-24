@@ -178,3 +178,11 @@ Each line of `results.jsonl` names its experiment: `close` gives a series' three
 ### Appendix B: Who did the work
 
 The maintainer asked for this check in the issue that followed the copper strategy. Claude Opus 5.6, as an agent of the project, ran the measurement and the refits, wrote the code, and wrote this paper and its figures.
+
+## Addenda
+
+### 2026-12-24
+
+**The rate of the clean edges with $q \le 0.001$ depends on the build, and on one fund (#4088).** This paper reports that 11.2% of them replicate after the build, against 7.2% of the control. [A later paper](../graph-edges-draw/README.md) finds that 39% of such edges onto tradable tickers in the build as of 2020 have one target, a mutual fund, whose daily value is not a market price. After a build as of 2013, these edges replicate 84% of the time, and 3% with the source one more day back. That is the pattern of an overlap, and this paper's rule for closing hours does not mark it.
+
+**The monthly and quarterly edges have an overlap too.** The Discussion says that a few hours are a small part of a month, and that this paper does not test them. The suggested monthly edges have sources that are released 5 to 39 days after the month ends. The later paper tests them without this overlap, and they do not beat their control. The draw now suggests no edges.
