@@ -2,6 +2,12 @@
 
 Draw `draw-1224103425`: a revise draw for `cboe-cndr-variance-premium`, a quarterly strategy in the options market. This thesis is committed before any test. It is the third trial of its family.
 
+## In brief
+
+- **Claim:** Selling the S&P 500 iron condor pays best while the variance premium is above its own normal level.
+- **Rule:** Each quarter, hold the copied iron condor while the VIX less realised volatility is above its five-year median, else bills.
+- **Result:** Sharpe +0.02 against CBOE-CNDR's +0.08 from 1998 to 2026, with a drawdown of 24% against 24%; rejected.
+
 ## The claim
 
 At the start of each quarter, take the premium: the VIX less the volatility that `SPY` realised over the last 21 trading days. Hold `CBOE-CNDR` (the copied Cboe S&P 500 Iron Condor Index) while the premium is above its own median over the last five years. Hold three-month Treasury bills otherwise. After costs, this earns a higher Sharpe ratio than `CBOE-CNDR` bought and held, and than the parent rule, with a smaller maximum drawdown.
@@ -61,3 +67,83 @@ Refuted if any of these is true:
 - The maximum drawdown is not smaller than that of `CBOE-CNDR` held.
 - `CBOE-CNDR` returned no more over bills, on average, on the days that the rule held it than on the days that it did not. This is the direct test of whether the size of the premium matters.
 - The rule lands at or below the 84.4th percentile of random holdings with the same exposure, where the parent landed.
+
+## The test
+
+`uv run python scripts/backtest.py iron-condor-premium-above-normal --family`, on 2026-12-24. It ran on daily bars from 1998-04-02 to 2026-12-23 (7,224 periods, 345 months), with costs and the monthly roll cost. It ran the rule once, and no parameter changed after the thesis. It is the third trial of its family, so the two other members ran again too.
+
+## The result
+
+**Verdict: `rejected`.** The deflated Sharpe ratio is 0.456 over 3 trials, below the level of 0.95. These checks fail too:
+
+- StepM does not reject a zero alpha at a family-wise error of 10%.
+- The excess over the benchmark after costs and tax fails. The rule's monthly Sharpe ratio over bills is 0.026 below that of `CBOE-CNDR` held (one-sided p = 0.71).
+
+The table is net of costs and before UK tax. The first two columns are from the record. The last two are my own sums from the committed records, on the same days.
+
+| 1998 to 2026 | The rule | CBOE-CNDR held | The parent | Bills |
+| --- | --- | --- | --- | --- |
+| Total | +84.0% | +100.4% | +115.6% | +85.7% |
+| Return a year | +2.1% | +2.5% | +2.7% | +2.2% |
+| Volatility | 5.1% | 7.6% | 6.9% | 0.2% |
+| Sharpe ratio | +0.02 | +0.08 | +0.11 | |
+| Max drawdown | −23.5% | −24.5% | −18.5% | 0.0% |
+
+- **Exposure:** it held the condor 45% of the time, in 26 spells.
+- **Bills beat it.** It took 5.1% of volatility a year and ended below bills.
+- **Factors:** the beta to the market is 0.06, and 0.10 when the market falls. The alpha after the Fama–French five factors and momentum is −0.6% a year (standard error 0.9%).
+- **Shared pool:** it doesn't qualify.
+
+**Did the thesis hold?** No. Three of its four refutations came true, and the fourth escaped by one point of drawdown.
+
+| Test fixed in the thesis | Result |
+| --- | --- |
+| Sharpe ratio above the condor's | No, +0.02 against +0.08. The 95% interval of the gap is −0.33 to +0.23 |
+| Drawdown smaller than the condor's | Yes, 23.5% against 24.5% |
+| The condor returned more over bills on the days held than on the days out | No, +0.4% a year against +0.7%. The 95% interval of the gap is −5.6 to +4.7 points |
+| Above the 84.4th percentile of random holdings | No, the 39.6th |
+
+The intervals come from a circular block bootstrap with blocks of 21 days and 2,000 draws. They are wide. So the test shows no gain from the size of the premium, and it can't rule out a modest one.
+
+**The premium's sign did more than its size.** I split the condor's days by the premium at the start of the quarter. I did this after the test, and it chose nothing in the rule.
+
+| Premium at the quarter's start | Share of days | The condor over bills, a year |
+| --- | --- | --- |
+| Above its median: the rule holds | 45% | +0.4% |
+| Above zero, but not above its median | 38% | +1.7% |
+| At or below zero | 17% | −1.4% |
+
+So the revision gave up the best group of the three. By quarter, the means of the three groups are +0.2%, +0.4% and −0.5%, with standard errors of 0.5% to 0.9%. None is separated from zero or from the others.
+
+**The losses came after wide premiums.** The rule held the condor in four of its five worst quarters. The condor lost to bills by 10.4% in the second quarter of 2010, by 9.4% in the first of 2020, by 8.6% in the fourth of 2018 and by 7.2% in the fourth of 2014. A wide premium in points did not protect the seller from the next shock. The rule's drawdown ran from September 2014 to March 2020.
+
+**The years.** These are Sharpe ratios over bills.
+
+| Span | The rule | CBOE-CNDR held | The parent |
+| --- | --- | --- | --- |
+| April 1998 to 2007 | +0.56 | +0.50 | +0.58 |
+| 2008 to 2014 | −0.10 | −0.15 | −0.31 |
+| 2015 to 2026 | −0.22 | −0.14 | +0.02 |
+
+- **After the source.** The harness's check passes after 2007-12-31, with a Sharpe ratio of +0.09 against the condor's +0.05. Those two figures don't subtract bills. Over bills, both are below zero in each span after 2007, so the pass is worth nothing.
+- **After the launch.** Cboe launched the index in 2015. Since then the rule lost to bills, and by more than the condor did. All of its gain is in the years that Cboe back-tested.
+
+**Why it failed.** The likely reasons, which this test doesn't separate:
+
+- **The condor itself has paid nothing over bills since 2008.** A switch on a position with no pay can't add much, whichever line it uses.
+- **The source predicts stock returns.** The condor has little stock exposure, and a sharp rise costs its seller as a sharp fall does. So a forecast of higher stock returns is not a forecast of a better condor.
+- **One reading serves three condors.** The premium at the start of the quarter says little about the second and third ones.
+
+**What comes next.** Three trials on this ticker have now failed, with two lines and two horizons. A fourth line on the same condor would mostly be a search for luck. The next revision should change the position, not the filter.
+
+## What it had to do without
+
+- **Costs before 2008.** The roll's cost is a mean of quotes from 2008 to 2026. Spreads were probably wider before, so the good years are probably too good.
+- **Intraday realised volatility.** The source uses five-minute returns, and this rule uses daily closes.
+- **Live index values before 2015.**
+
+The parent's spec lists the paid option quotes and intraday data that would fill these gaps, so this spec lists none again.
+
+## Literature
+
+Both sources have their reviews in `docs/literature/`, so this draw opens no literature issue. This was an unattended run, and it read no new source.
