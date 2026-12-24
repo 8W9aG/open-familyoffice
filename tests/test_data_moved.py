@@ -349,9 +349,14 @@ def test_legacy_source_takes_out_the_mark_of_a_docstring_that_a_longer_name_made
     assert moved.legacy_source(f"{now}{mark}\n\nx = 1\n") == old
 
 
-def test_legacy_source_gives_a_sentence_that_a_longer_name_split_its_old_words():
-    now = "fills it, for one day. It fills only when a taker who\nbuys\n"
-    assert moved.legacy_source(now) == "fills it, for one day, only when a taker who\nbuys\n"
+@pytest.mark.parametrize(("now", "before"), [
+    ("fills it, for one day. It fills only when a taker who\nbuys\n",
+     "fills it, for one day, only when a taker who\nbuys\n"),
+    ("by ``move`` or more. ``fresh`` and ``base`` are in hours. The\nrule\n",
+     "by ``move`` or more, with ``fresh`` and ``base`` in hours. The\nrule\n"),
+])  # fmt: skip
+def test_legacy_source_gives_a_sentence_that_a_longer_name_split_its_old_words(now, before):
+    assert moved.legacy_source(now) == before
 
 
 def test_legacy_source_leaves_a_package_line_that_no_module_joins_in_its_order():

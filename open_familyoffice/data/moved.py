@@ -125,11 +125,13 @@ _FIRST = re.compile(r"^(?=from open_familyoffice[. ])", re.M)
 _NO_NAMES = "from open_familyoffice import\n"  # holds the place of a package line
 # Marks a hashed docstring's end, or a wrapped import, that a moved module's longer name made wide.
 _WIDER = "  # noqa: E501  (a moved module's name, #2158)"
-# A hashed sentence that the longer name put over the word limit (now, before).
-_REWORDED = (
-    "for one day. It fills only when a taker who\n",
-    "for one day, only when a taker who\n",
-)
+# The hashed sentences that a longer name put over the word limit, by their text now.
+_REWORDED = {
+    "for one day. It fills only when a taker who\n": "for one day, only when a taker who\n",
+    "or more. ``fresh`` and ``base`` are in hours. The\n": (
+        "or more, with ``fresh`` and ``base`` in hours. The\n"
+    ),
+}
 _WRAPPED = re.compile(r"\(  # a moved module's name, #2158\n((?: {4}\w+,\n)+)\)$", re.M)
 _IMPORTS = re.compile(r"(?:^from open_familyoffice\.[\w.]+ import [\w, ]+\n)+", re.M)
 # A moved strategy's name after its folder, or after the ``import`` of its folder.
@@ -269,7 +271,9 @@ def legacy_source(text: str) -> str:
         moved.extend(n for n in names if n not in made)
         return line.group().replace(line.group(1), ", ".join(made)) if made else ""
 
-    text = text.replace(_WIDER, "").replace(*_REWORDED)
+    text = text.replace(_WIDER, "")
+    for now, before in _REWORDED.items():
+        text = text.replace(now, before)
     text = _old_names(_STATEMENTS.sub(_old_strategies, text))
     text = _WRAPPED.sub(lambda m: " ".join(m.group(1).split())[:-1], text)
     # The first package import marks where a lost ``from open_familyoffice import`` line was.

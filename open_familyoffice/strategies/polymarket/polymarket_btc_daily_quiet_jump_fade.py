@@ -7,7 +7,7 @@ closes of Bitcoin, as known then (``params["signals"]``, from the spec's ``datas
 :func:`open_familyoffice.strategies.polymarket.polymarket_btc_daily_quiet_flow_fade.quiet`
 tells whether Bitcoin's move over the last ``lookback`` hours is small, with ``days`` and
 ``quiet``. When it is, :func:`open_familyoffice.strategies.kalshi.trading.kalshi_hourly_jump_fade.jump`
-finds the side whose price fell by ``move`` or more, with ``fresh`` and ``base`` in hours. The
+finds the side whose price fell by ``move`` or more. ``fresh`` and ``base`` are in hours. The
 rule buys that side when its price is from ``low`` to ``high``. Each order spends ``stake`` of
 the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker within the hour and
 holds it to its payout. The replay buys a market at most once.
