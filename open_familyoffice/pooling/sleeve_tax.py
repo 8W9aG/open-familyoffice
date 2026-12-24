@@ -108,6 +108,7 @@ def scaled_trades(sleeve: PriceSleeve,
         fills.setdefault(t.day, []).append(t)
     units: dict[str, float] = {}  # each ticker's units in the run alone
     rates: dict[str, float] = {}  # the scale at which the pool holds each ticker
+    contracts: dict[str, int] = {}  # the delivery contract that each ticker is in (#4033)
     out: list[Trade] = []
     size, j = 0.0, 0  # pragma: no mutate, equivalent: the first day has a scale
     for day in sorted({*sizes, *fills}):
@@ -117,10 +118,12 @@ def scaled_trades(sleeve: PriceSleeve,
             if held > 0 and size != rates[ticker]:
                 if price <= 0:
                     continue
-                out.append(Trade(ticker, day, held * (size - rates[ticker]), price))
+                out.append(Trade(ticker, day, held * (size - rates[ticker]), price,
+                                 contract=contracts[ticker]))  # fmt: skip
             rates[ticker] = size  # with nothing held, no trade is needed
         for t in fills.get(day, ()):
             units[t.asset] = units.get(t.asset, 0.0) + t.quantity
+            contracts[t.asset] = max(contracts.get(t.asset, 0), t.contract)  # rolls go forward
             if rate := rates.setdefault(t.asset, size):
                 out.append(replace(t, quantity=t.quantity * rate, costs=t.costs * rate))
     return out

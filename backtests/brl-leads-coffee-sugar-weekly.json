@@ -291,7 +291,7 @@
     "mean gross exposure": 0.994203730458,
     "time in market": 0.994081964788,
     "capital efficiency": -0.276971772799,
-    "dsr": 2.15741187692e-08,
+    "dsr": 2.15741187137e-08,
     "sharpe": -0.0620032246781,
     "sharpe, excess": -0.0668193233095,
     "autocorrelation": 0.00291123703139,
@@ -307,7 +307,7 @@
     "in-market return": -0.00110027968832,
     "in-market excess over benchmark": -0.00110027968832,
     "in-market sharpe": -0.0667806520214,
-    "in-market psr": 2.37451469043e-08
+    "in-market psr": 2.37451469598e-08
   },
   "factors": {
     "FF5 + momentum": {
