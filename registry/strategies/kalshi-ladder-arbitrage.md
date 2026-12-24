@@ -67,3 +67,5 @@ Most legs were in the CPI (91) and payrolls (55) ladders, and 20 in the Fed's. T
 ## Literature
 
 The thesis rests on Saguillo, Ghafouri, Kiffer and Suarez-Tangil (2025), which `docs/literature/prediction-market-arbitrage.md` already reviews (#535). No new source was cited, so no literature issue was opened.
+
+**Note, 2026-12-24 (`draw-1224120752`): the family now has three trials.** `kalshi-ladder-taker-side-arbitrage` reads each gap only from trades in which a taker bought the side that the leg buys. It was rejected too, at a Sharpe ratio of -0.75. The rerun gives this unit a deflated Sharpe ratio of 0.171 over 3 trials, against 0.258 over 2 trials. Its verdict, rejected, did not change.
