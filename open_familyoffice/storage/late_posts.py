@@ -13,7 +13,7 @@ On the same days ``T10Y2Y`` and ``T10YIE`` were never missing, and ALFRED dates 
 observation's day too. So this is a list, and not a rule for each series with such dates.
 
 ``VXVCLS``, Cboe's three-month index, joined on 2026-12-24 (#4098). FRED posts it in the same
-release as the VIX, "CBOE Market Statistics", and updated the two one second apart on 2026-12-23
+release as the VIX, "CBOE Market Statistics". It updated the two one second apart on 2026-12-23,
 at 14:37 UTC. That post brought the value of 22 December, whose ``known`` was 00:00 UTC on the
 23rd. In the 700 days before, 481 of 482 values had the same first vintage date as the VIX's.
 
