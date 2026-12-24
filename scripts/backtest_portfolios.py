@@ -32,11 +32,12 @@ from evaluate_sleeves import evaluate_sleeves  # noqa: E402
 from portfolio_pull import pull_held  # noqa: E402
 from portfolio_record import portfolio_record as _portfolio_record  # noqa: E402
 
-from open_familyoffice import backtests, cash, climb, metrics, units  # noqa: E402
+from open_familyoffice import backtests, cash, climb, units  # noqa: E402
 from open_familyoffice.betting_portfolios import PRICES, held_kind  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.evaluation import crash, pool_score  # noqa: E402
 from open_familyoffice.evaluation.harness import Settings  # noqa: E402
+from open_familyoffice.evaluation.stats import metrics  # noqa: E402
 from open_familyoffice.evaluation.trials import Ledger  # noqa: E402
 from open_familyoffice.phases import simulated, simulation_volume  # noqa: E402
 from open_familyoffice.portfolios import evaluated_portfolio  # noqa: E402

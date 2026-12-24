@@ -24,7 +24,7 @@ import crypto_lowvol_model as lm  # noqa: E402
 import cryptovol_model as cm  # noqa: E402
 
 from open_familyoffice.evaluation.harness import Run  # noqa: E402
-from open_familyoffice.sharpe_test import hac_test  # noqa: E402
+from open_familyoffice.evaluation.stats.sharpe_test import hac_test  # noqa: E402
 
 T0 = datetime(2016, 1, 1, tzinfo=UTC)
 

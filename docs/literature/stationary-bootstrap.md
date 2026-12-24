@@ -2,7 +2,7 @@
 
 **Citation.** Dimitris N. Politis (Department of Statistics, Purdue University) and Joseph P. Romano (Department of Statistics, Stanford University). `The stationary bootstrap`. *Journal of the American Statistical Association* 89(428), December 1994, pp. 1303–1313. [doi.org/10.1080/01621459.1994.10476870](https://doi.org/10.1080/01621459.1994.10476870). The PDF's header gives the volume, issue, pages and DOI, which match the issue. The paper is in the journal's Theory and Methods section. It gives no funding disclosure and releases no code.
 
-**Status.** **Used.** `open_familyoffice/bootstrap.py` implements the paper's resampling as `stationary`. `crash.py` and `selection.py` use it, and the Sortino paper (`papers/sortino-inference/`, #29) cites it for its intervals.
+**Status.** **Used.** `open_familyoffice/evaluation/stats/bootstrap.py` implements the paper's resampling as `stationary`. `crash.py` and `selection.py` use it, and the Sortino paper (`papers/sortino-inference/`, #29) cites it for its intervals.
 
 **Read.** Read on 2026-11-29 from the PDF that the maintainer attached to the issue, 12 pages, with a text layer. I read Sections 1 to 3 and the examples of Section 5 in full, with Table 1 and the proof of Lemma 1. I skimmed Section 4's extensions and the other proofs. The figures came back only as axis labels, so I take their content from the text.
 

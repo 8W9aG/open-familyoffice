@@ -19,7 +19,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from open_familyoffice.bootstrap import circular_batch, stationary
+from open_familyoffice.evaluation.stats.bootstrap import circular_batch, stationary
 
 _CHUNK_ELEMENTS = 1_000_000  # pragma: no mutate, equivalent: buffer memory bound only
 

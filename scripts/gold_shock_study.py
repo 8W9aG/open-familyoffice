@@ -54,7 +54,7 @@ from hyg_lending_study import (  # noqa: E402
     worst_falls,
 )
 
-from open_familyoffice.bootstrap import circular_batch  # noqa: E402
+from open_familyoffice.evaluation.stats.bootstrap import circular_batch  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIT = "gold-real-yield-shock-exit"

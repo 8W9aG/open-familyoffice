@@ -5,8 +5,8 @@ import math
 import numpy as np
 import pytest
 
-from open_familyoffice import premium_forecasts as pf
-from open_familyoffice.metrics import long_run_variance
+from open_familyoffice.evaluation.stats import premium_forecasts as pf
+from open_familyoffice.evaluation.stats.metrics import long_run_variance
 
 ACTUAL = [0.02, -0.01, 0.03, 0.00]
 FORECAST = [0.01, 0.00, 0.02, 0.01]

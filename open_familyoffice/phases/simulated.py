@@ -39,11 +39,11 @@ from open_familyoffice.storage.files import digest, write_atomic
 
 PACKAGE = Path(__file__).resolve().parents[1]  # only this package's files are hashed
 SIMULATIONS = "simulations"  # the cache's folder, beside the backtests' store, never in git
-# The judge phase's own modules. The import walk of :func:`source_hashes` doesn't follow
-# them, so a change to them keeps the bundle. A function of one that the simulate phase runs
-# is still hashed, so the key stays right if that happens (tests/test_simulated.py).
+# The judge phase's own modules. :func:`source_hashes` doesn't follow an import of one, so a
+# change to it keeps the bundle. It does hash one that the simulate phase runs.
 JUDGING = frozenset({"evaluation/verdict.py", "evaluation/harness_checks.py", "tax.py",
-                     "evaluation/out_of_sample.py", "selection.py", "overfitting.py"})  # fmt: skip
+                     "evaluation/out_of_sample.py", "evaluation/stats/selection.py",
+                     "evaluation/stats/overfitting.py"})  # fmt: skip
 VERSIONED = "__init__.py"  # the root file has only a docstring and __version__: not hashed (#3738)
 TOOL_NAME = "open-familyoffice simulation"  # its name in sys.monitoring
 

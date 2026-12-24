@@ -13,7 +13,7 @@ from open_familyoffice.evaluation import conditions
 from open_familyoffice.evaluation.benchmarks import buy_and_hold
 from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.evaluation.harness import Market, Settings, evaluate, simulate
-from open_familyoffice.stress import (
+from open_familyoffice.evaluation.stats.stress import (
     CRISES,
     MODELS,
     PARTICIPATION,
@@ -126,6 +126,14 @@ def test_a_crisis_window_reports_its_return_drawdown_and_co_movement():
     assert 0 < out[f"{name}: drawdown"].value < 1
     assert out[f"{name}: co-movement"].value > 0.9  # the two fell together
     assert not any(k.startswith(CRISES[0][0]) for k in out)  # 1998 isn't reached
+
+
+@pytest.mark.parametrize("day", [CRISES[1][1], CRISES[1][2]])
+def test_a_period_that_ends_on_a_window_s_first_or_last_day_is_in_it(day):
+    end = datetime.fromisoformat(day).replace(tzinfo=UTC)
+    m = _market({"A": [100.0, 90.0]}, start=end - timedelta(days=1))
+    out = crises(simulate(m, lambda _n, _w: {"A": 1.0}, FREE, 1000.0), m)
+    assert out[f"{CRISES[1][0]}: return"].value == pytest.approx(-0.1)
 
 
 def test_co_movement_needs_two_tickers_and_three_periods():
@@ -445,7 +453,7 @@ def test_liquidity_skips_bars_before_a_ticker_s_first_volume():
 
 
 def test_report_merges_crisis_comovement_conditions_and_inverse_volatility():
-    from open_familyoffice.stress import INVERSE_VOLATILITY, excess_runs, report
+    from open_familyoffice.evaluation.stats.stress import INVERSE_VOLATILITY, excess_runs, report
 
     start = datetime(2020, 2, 10, 21, tzinfo=UTC)
     n = conditions.FIRST + 10

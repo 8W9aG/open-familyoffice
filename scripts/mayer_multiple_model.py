@@ -15,7 +15,7 @@ from typing import Any
 import numpy as np
 import studentised_gap
 
-from open_familyoffice.bootstrap import circular_batch
+from open_familyoffice.evaluation.stats.bootstrap import circular_batch
 
 ANN = 365.0  # crypto trades every day, so a year has 365 daily periods
 

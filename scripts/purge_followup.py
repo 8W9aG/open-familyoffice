@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from purge_experiments import DAYS, OUT, labels, path, predict, rank_ic  # noqa: E402
 
-from open_familyoffice.splits import Split, cpcv, purged_kfold, walk_forward  # noqa: E402
+from open_familyoffice.evaluation.stats.splits import Split, cpcv, purged_kfold, walk_forward  # noqa: E402
 
 REPLICATES = 200  # replicates per simulated cell, as in the main study
 EMBARGO = DAYS  # a year's embargo for the k-fold and CPCV splits, the main study's longest

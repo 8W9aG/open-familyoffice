@@ -34,7 +34,7 @@ from bonds_events_credit_study import (  # noqa: E402
     _summary,
 )
 
-from open_familyoffice import metrics  # noqa: E402
+from open_familyoffice.evaluation.stats import metrics  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIT = "bonds-hourly-events-credit-minvar"

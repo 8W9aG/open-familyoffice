@@ -2,7 +2,7 @@
 
 **Citation.** Marco Cerliani. *tsmoothie*: "A python library for time-series smoothing and outlier detection in a vectorized way". [cerlymarco/tsmoothie](https://github.com/cerlymarco/tsmoothie), version 1.0.5, read at commit `6eede02`. The last push to the repository was on 23 November 2023. Under the MIT licence. It is software, with no paper.
 
-**Status.** **Not applicable.** The project already has block bootstraps that follow Politis and Romano (1994), with a seeded random source (`open_familyoffice/bootstrap.py`). tsmoothie's bootstraps resample a smoother's residuals, and its "stationary bootstrap" is a different scheme. Most of its smoothers are two-sided, so they look ahead. Don't depend on it. Its one causal smoother, the exponential, is a few lines.
+**Status.** **Not applicable.** The project already has block bootstraps that follow Politis and Romano (1994), with a seeded random source (`open_familyoffice/evaluation/stats/bootstrap.py`). tsmoothie's bootstraps resample a smoother's residuals, and its "stationary bootstrap" is a different scheme. Most of its smoothers are two-sided, so they look ahead. Don't depend on it. Its one causal smoother, the exponential, is a few lines.
 
 **Read.** Read on 2026-11-28 at commit `6eede02`, through the GitHub API. I read `tsmoothie/bootstrap.py` in full. In `tsmoothie/smoother.py`, I read the class list, `WindowWrapper`, `KalmanSmoother` and the exponential and convolution smoothers. In `tsmoothie/utils_func.py`, I read the four bootstrap index functions and `create_windows`. I didn't read the other smoothers' code, the notebooks or the tests, and I didn't run it.
 

@@ -89,7 +89,7 @@ Two seeds appear to add information on the small set. The larger set does not re
 
 **It does not contradict #3637.** That paper reports that language models that never see a price lose to the market's price. Here, models tie with the price only when they see it. Without it they lose by a wide margin. The two results agree.
 
-**A tie with the price needs a second test.** `compare` in `open_familyoffice/scoring.py` tests whether two forecasters' losses differ. A copy of the price passes it as "no worse than the market", and has nothing to trade. #4079 adds the missing test: the forecast's coefficient beside the price, and the share of forecasts that equal it.
+**A tie with the price needs a second test.** `compare` in `open_familyoffice/evaluation/stats/scoring.py` tests whether two forecasters' losses differ. A copy of the price passes it as "no worse than the market", and has nothing to trade. #4079 adds the missing test: the forecast's coefficient beside the price, and the share of forecasts that equal it.
 
 **One small sample is not enough for that test.** On 318 markets, two of three seeds appear to add information. On 1,024 markets, none does. A unit that relies on added information should show it on a second set of markets. The review of the AIA Forecaster (#3859) should ask this of its blend.
 

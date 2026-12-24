@@ -1,10 +1,10 @@
 """Ledoit and Wolf's (2008) studentised test of two Sharpe ratios, fast enough for daily series.
 
-``open_familyoffice.sharpe_test.bootstrap_test`` is the project's test. It is pure Python, and a
-study that makes many comparisons on thousands of days would wait hours for it. :func:`p_value`
-is the same test with the same draws. It sums each block from running totals, so its time grows
-with the number of blocks and not with the number of days. ``tests/test_studentised_gap.py``
-checks that the two agree.
+``open_familyoffice.evaluation.stats.sharpe_test.bootstrap_test`` is the project's test. It is
+pure Python, and a study that makes many comparisons on thousands of days would wait hours for
+it. :func:`p_value` is the same test with the same draws. It sums each block from running
+totals, so its time grows with the number of blocks and not with the number of days.
+``tests/test_studentised_gap.py`` checks that the two agree.
 
 A study that gives a percentile interval on the difference of two Sharpe ratios gives this
 p-value beside it (#4022).
@@ -17,7 +17,7 @@ from collections.abc import Sequence
 
 import numpy as np
 
-from open_familyoffice.sharpe_test import KERNELS, MIN_PERIODS, bandwidth, gradient
+from open_familyoffice.evaluation.stats.sharpe_test import KERNELS, MIN_PERIODS, bandwidth, gradient
 
 REPS, SEED = 4999, 0  # the bootstrap samples, as in sharpe_test.bootstrap_test, and their seed
 

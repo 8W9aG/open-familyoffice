@@ -34,9 +34,9 @@ from open_familyoffice.data import kalshi_matches
 from open_familyoffice.data.markets import football
 from open_familyoffice.evaluation.evaluation import Evaluation
 from open_familyoffice.evaluation.harness import Family, FamilyOf, Settings, evaluated
+from open_familyoffice.evaluation.stats.metrics import sharpe_ratio
 from open_familyoffice.evaluation.trials import Ledger
 from open_familyoffice.evaluation.verdict import over_bills
-from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.phases import simulated
 from open_familyoffice.schedule import DAILY
 from open_familyoffice.store import Store

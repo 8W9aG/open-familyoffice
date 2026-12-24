@@ -4,8 +4,8 @@ Both parts have one layout, so that they compare side by side. Each part comes f
 of period returns and its buy-and-hold benchmark's. The backtest's comes from the latest
 evaluation record (#87). The paper record's comes from the hourly tick's ledger, replayed
 through the harness's own :func:`harness.simulate`. Every number comes from
-:mod:`open_familyoffice.metrics`, which owns the formulas and their errors. The two charts
-are static SVG, drawn with the site's own figure helpers.
+:mod:`open_familyoffice.evaluation.stats.metrics`, which owns the formulas and their errors.
+The two charts are static SVG, drawn with the site's own figure helpers.
 """
 
 from __future__ import annotations
@@ -21,7 +21,6 @@ from markupsafe import Markup
 
 from open_familyoffice import cash
 from open_familyoffice.autocorrelation import lag1
-from open_familyoffice.bootstrap import alternative_paths
 from open_familyoffice.charts import trades as trade_marks
 from open_familyoffice.charts import zoom as chart_zoom
 from open_familyoffice.charts.time_axis import draw_time_axis, span_prefix
@@ -29,8 +28,8 @@ from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation.benchmarks import Policy, buy_and_hold
 from open_familyoffice.evaluation.evaluation import Estimate, Evaluation
 from open_familyoffice.evaluation.harness import CAPITAL, Market, simulate, spells
-from open_familyoffice.labels import ANNUAL, FLAT, METRICS, periods_a_year, yearly
-from open_familyoffice.metrics import (
+from open_familyoffice.evaluation.stats.bootstrap import alternative_paths
+from open_familyoffice.evaluation.stats.metrics import (
     cvar,
     eta,
     max_drawdown,
@@ -40,6 +39,7 @@ from open_familyoffice.metrics import (
     sharpe,
     sortino,
 )
+from open_familyoffice.labels import ANNUAL, FLAT, METRICS, periods_a_year, yearly
 from open_familyoffice.site_cache.memo import memo
 from open_familyoffice.tearsheet_members import (
     GREY,

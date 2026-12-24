@@ -26,8 +26,7 @@ import numpy as np
 from open_familyoffice.cash import TOLERANCE
 from open_familyoffice.evaluation.benchmarks import Policy, buy_and_hold, listed
 from open_familyoffice.evaluation.evaluation import Check, Estimate
-from open_familyoffice.labels import FLAT
-from open_familyoffice.metrics import (
+from open_familyoffice.evaluation.stats.metrics import (
     capital_efficiency,
     long_run_variance,
     mean_gross,
@@ -35,6 +34,7 @@ from open_familyoffice.metrics import (
     sharpe,
     sharpe_ratio,
 )
+from open_familyoffice.labels import FLAT
 from open_familyoffice.schedule import DAILY, HOURLY
 
 if TYPE_CHECKING:  # the harness imports stress, which imports this module

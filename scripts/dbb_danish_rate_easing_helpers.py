@@ -8,7 +8,7 @@ from statistics import NormalDist
 import numpy as np
 import studentised_gap
 
-from open_familyoffice import metrics
+from open_familyoffice.evaluation.stats import metrics
 
 
 def newey_west_t(values: np.ndarray, lags: int = 5) -> float:

@@ -27,9 +27,9 @@ import causal_filters_data as data  # noqa: E402
 import causal_filters_model as cf  # noqa: E402
 import gdelt_volume_model as gm  # noqa: E402
 
-from open_familyoffice import sharpe_test  # noqa: E402
+from open_familyoffice.evaluation.stats import sharpe_test  # noqa: E402
+from open_familyoffice.evaluation.stats.scoring import compare  # noqa: E402
 from open_familyoffice.filters import har  # noqa: E402
-from open_familyoffice.scoring import compare  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "papers" / "causal-filters" / "results.jsonl"

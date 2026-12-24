@@ -23,10 +23,10 @@ from open_familyoffice.data.moved import legacy_source
 from open_familyoffice.evaluation import evaluation
 from open_familyoffice.evaluation.benchmarks import benchmark_tickers
 from open_familyoffice.evaluation.out_of_sample import NAME, SECTION, check, heading, split, table
+from open_familyoffice.evaluation.stats.metrics import sharpe_ratio
 from open_familyoffice.evaluation.verdict import PROTOCOL_VERSION, applies, over_bills
 from open_familyoffice.families import aligned, members, spanned
 from open_familyoffice.labels import SUMMARY, periods_a_year, rho_of, yearly
-from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.overnight.opens import AT_CLOSE
 from open_familyoffice.quotes import hourly_key
 from open_familyoffice.units import HOURLY, REGISTRY

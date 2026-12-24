@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from open_familyoffice.costs import FX_VENUE, VENUES, CostModel
 from open_familyoffice.evaluation.evaluation import WARNING, Check
-from open_familyoffice.stress import PARTICIPATION
+from open_familyoffice.evaluation.stats.stress import PARTICIPATION
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
     from open_familyoffice.evaluation.harness import Market

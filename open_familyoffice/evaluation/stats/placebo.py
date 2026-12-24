@@ -17,7 +17,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from open_familyoffice.evaluation.evaluation import WARNING, Check, Estimate
-from open_familyoffice.metrics import expected_max
+from open_familyoffice.evaluation.stats.metrics import expected_max
 
 REPS = 200  # placebo replicates drawn per searched evaluation
 BLOCK = 5  # block length for shared sign flips, matching StepM (bootstrap.BLOCK)

@@ -46,7 +46,7 @@ The RMSE of the best model, XGBoost, is USD 64.68, 39.65 and 12.39 at those hori
 
 ## Use in this repo
 
-**A forecast must beat the last price.** `open_familyoffice/scoring.py`'s `compare` runs a Diebold–Mariano test of two forecasts' losses, with Newey–West errors (#109). Any forecast that a strategy uses should be compared with a random walk in that way, on returns, before it reaches the harness. This paper is the example of why.
+**A forecast must beat the last price.** `open_familyoffice/evaluation/stats/scoring.py`'s `compare` runs a Diebold–Mariano test of two forecasts' losses, with Newey–West errors (#109). Any forecast that a strategy uses should be compared with a random walk in that way, on returns, before it reaches the harness. This paper is the example of why.
 
 **Scaling is part of the split.** A scaler fitted on the whole sample leaks the future into every input. `splits.py` (#10) gives the training windows, and a strategy's preprocessing must be fitted inside them. The harness's look-ahead oracle (#87) can't see a leak inside a strategy's own code.
 

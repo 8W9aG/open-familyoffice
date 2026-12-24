@@ -34,6 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from labinacan.progress import Stages  # noqa: E402
 
 from open_familyoffice import pcmci_parallel, units  # noqa: E402
+from open_familyoffice.evaluation.stats.haircut import bh  # noqa: E402
 from open_familyoffice.graph import (  # noqa: E402
     FDR,
     HOLDOUT,
@@ -55,7 +56,6 @@ from open_familyoffice.graphs import (  # noqa: E402
     graph,
     grid,
 )
-from open_familyoffice.haircut import bh  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "graph-pcmci-discovery-counts"

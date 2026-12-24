@@ -32,10 +32,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pool_selection_model as model  # noqa: E402  (a script beside this one)
 from reversal_screen import robust_variance  # noqa: E402  (a script beside this one)
 
-from open_familyoffice import metrics, units  # noqa: E402
-from open_familyoffice.overfitting import pbo  # noqa: E402
+from open_familyoffice import units  # noqa: E402
+from open_familyoffice.evaluation.stats import metrics  # noqa: E402
+from open_familyoffice.evaluation.stats.overfitting import pbo  # noqa: E402
+from open_familyoffice.evaluation.stats.sharpe_test import bootstrap_test  # noqa: E402
 from open_familyoffice.pooling import sleeves  # noqa: E402
-from open_familyoffice.sharpe_test import bootstrap_test  # noqa: E402
 
 RECORDS = ROOT / "backtests"
 OUT = ROOT / "docs" / "analyses" / "strongest-or-offsetting.json"

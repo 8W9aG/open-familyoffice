@@ -28,12 +28,12 @@ from open_familyoffice.evaluation.harness import STAGES, Family, FamilyOf, Recor
 from open_familyoffice.evaluation.harness_checks import _excess, _versus, with_checks
 from open_familyoffice.evaluation.oracle import Oracle
 from open_familyoffice.evaluation.searched import searched
+from open_familyoffice.evaluation.stats.fragility import for_strategy as fragility
+from open_familyoffice.evaluation.stats.stress import excess_runs, report
 from open_familyoffice.evaluation.verdict import Case, judge, mean_gross
-from open_familyoffice.fragility import for_strategy as fragility
 from open_familyoffice.phases.simulated import Simulated
 from open_familyoffice.storage import bad_prints, suspect_bars
 from open_familyoffice.strategies import Targets
-from open_familyoffice.stress import excess_runs, report
 from open_familyoffice.units import Registry, Strategy
 
 COMPETITOR = "excess over competitor"  # the metric's name (#961)

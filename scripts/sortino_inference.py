@@ -1,9 +1,10 @@
 """The estimators and return processes of the Sortino ratio study (#29, RQ2).
 
-The Sortino ratio here is the one that ``open_familyoffice.metrics.sortino`` computes. With
-excess returns Y = X − k over a target k, it is mean(Y)/σ⁻. Here σ⁻ is the root of the mean
-of Y² 1{Y ≤ 0}, and the mean runs over all n returns. The functions
-here compute it for many samples at once, one sample per row, with numpy.
+The Sortino ratio here is the one that
+``open_familyoffice.evaluation.stats.metrics.sortino`` computes. With excess returns
+Y = X − k over a target k, it is mean(Y)/σ⁻. Here σ⁻ is the root of the mean of
+Y² 1{Y ≤ 0}, and the mean runs over all n returns. The functions here
+compute it for many samples at once, one sample per row, with numpy.
 ``tests/test_sortino_inference.py`` checks them against ``metrics.sortino``.
 
 The return processes have zero-mean shocks with a stated standard deviation. A sample's

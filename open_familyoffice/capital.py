@@ -26,7 +26,11 @@ from functools import partial
 from typing import TYPE_CHECKING, Any
 
 from open_familyoffice.evaluation.evaluation import Estimate
-from open_familyoffice.metrics import bootstrap_se, bootstrap_starts, capital_efficiency
+from open_familyoffice.evaluation.stats.metrics import (
+    bootstrap_se,
+    bootstrap_starts,
+    capital_efficiency,
+)
 from open_familyoffice.portfolio_weights import scaled_down
 from open_familyoffice.weightings import SHARED_POOL
 

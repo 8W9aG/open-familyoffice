@@ -17,8 +17,8 @@ from typing import Any
 import numpy as np
 from cryptovol_model import ANN, quarters, rank_correlation
 
-from open_familyoffice.independence import sharpe_variance
-from open_familyoffice.metrics import dsr
+from open_familyoffice.evaluation.stats.independence import sharpe_variance
+from open_familyoffice.evaluation.stats.metrics import dsr
 
 Policy = Callable[[datetime, dict[str, float]], dict[str, float]]
 State = tuple[str, ...]  # the coins that the gate leaves open at a quarter's start

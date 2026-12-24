@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import TYPE_CHECKING
 
-from open_familyoffice.stress import VOLUME_DAYS
+from open_familyoffice.evaluation.stats.stress import VOLUME_DAYS
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
     from open_familyoffice.evaluation.harness import Market

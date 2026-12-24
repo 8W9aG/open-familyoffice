@@ -19,13 +19,14 @@ from dataclasses import replace
 from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice import cash, dividend_tax, fills, growth, stress, tails
+from open_familyoffice import cash, dividend_tax, fills
 from open_familyoffice.autocorrelation import lag1
 from open_familyoffice.econometrics import serial
 from open_familyoffice.evaluation import betas, exposure_benchmark
 from open_familyoffice.evaluation.evaluation import WARNING, Check, Estimate, Evaluation
+from open_familyoffice.evaluation.stats import growth, stress, tails
+from open_familyoffice.evaluation.stats.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.matching import Payoff
-from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.tax import REGIMES, yearly_tax
 from open_familyoffice.units import Registry
 
