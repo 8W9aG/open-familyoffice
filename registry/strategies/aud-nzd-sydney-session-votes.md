@@ -1,5 +1,11 @@
 # A month of Sydney sessions in the Australian and New Zealand dollars, held through a band
 
+## In brief
+
+- **Claim:** When most of the last month's Sydney sessions moved AUD or NZD one way, the pair goes on moving that way for weeks.
+- **Rule:** Hold AUDUSD and NZDUSD on the side of a clear four-week majority of Sydney sessions, until the majority is gone, else bills.
+- **Result:** Sharpe -0.18 and -0.5% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 47%; rejected.
+
 ## What failed in `aud-nzd-sydney-monday-short`
 
 `aud-nzd-sydney-monday-short` held AUDUSD and NZDUSD short in the week's first Sydney session only. It cut the family's costs, but on Dukascopy's bars from 2003 they still came to 72.6% of capital, and the held sessions earned less before costs than the average session. It returned −3.6% a year and was rejected.
@@ -52,3 +58,48 @@ All values were chosen before the test, and none was tuned.
 Expected: a mean gross exposure of 40% to 80%, and about 5 to 15 round trips a year. At about 6 bp each, the costs are under 1% of capital a year, against more than 3% for the Monday rule. The return before costs should be about 1% to 2% a year above bills, a net Sharpe ratio of about 0.1 to 0.2. So even if the thesis holds, the deflated Sharpe ratio over six trials will most likely stay under 0.95, and the verdict will most likely be rejected.
 
 Refuted: a mean excess over bills, before costs, at or below 0. That says that a month of local sessions doesn't predict the pair around the clock, whatever the cost. If the excess is above 0 before costs and not after them, the rule fails as a trade, and the persistence isn't refuted.
+
+## The result
+
+The test: `scripts/backtest.py aud-nzd-sydney-session-votes`, on Dukascopy's hourly bars from 2003-09-01 to 2026-12-24 (145,583 periods). The figures are net of costs and before UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over the family's 6 trials. StepM doesn't reject a zero alpha. The monthly Sharpe ratio is 0.13 below that of bills (one-sided p = 0.84).
+
+| Metric | Strategy, net | Bills |
+| --- | --- | --- |
+| Total | −10.3% | +52.1% |
+| A year | −0.5% | +1.8% |
+| Volatility | 10.0% | 0.1% |
+| Sharpe ratio | −0.18 | n/a |
+| Max drawdown | −47.1% | 0.0% |
+
+**The thesis is refuted.** The mean excess over bills was −1.76% a year, and costs were 1.01% a year. So the excess before costs was about −0.75% a year (t = −0.36). The thesis said that a figure at or below 0 refutes it. The t-statistic is small, so the test shows no continuation. It doesn't show a reversal.
+
+**The costs did what the revision meant.** They came to 23.5% of capital over 23 years, against 72.6% for `aud-nzd-sydney-monday-short` and 95.2% for `aud-nzd-sydney-hours-short`, with a mean gross exposure of 72.9% against their 6.0% and 9.5%. They were still just over the 1% a year that the thesis expected. So costs hid no slow edge here: there was none before them.
+
+**Where the return came from.** A separate calculation on the same bars, not the harness, ran the same signal for each pair at one unit, on spot returns, with no costs and no carry. It was made after the thesis was committed, and it changed nothing in the rule.
+
+| Return a year while held | AUDUSD | NZDUSD |
+| --- | --- | --- |
+| All hours | −1.27% (t −0.70) | −0.38% (t −0.20) |
+| 09:00 to 17:00 Sydney time | −0.12% (t −0.12) | +0.84% (t +0.87) |
+| Other hours | −1.16% (t −0.75) | −1.22% (t −0.75) |
+| Up to 2013 | −1.44% (t −1.02) | −0.89% (t −0.60) |
+| From 2014 | +0.17% (t +0.15) | +0.51% (t +0.44) |
+
+In both pairs the loss came in the hours outside Sydney's session. That is the sign that Lou, Polk and Skouras's tug of war would give, but no figure in the table is far enough from 0 to say so. The Sydney hours themselves show no clear persistence either.
+
+**After the source.** From 2014 the harness's Sharpe ratio was +0.23, against −0.21 up to the end of 2013. The mean excess over bills after the date was still just below 0, so the edge didn't hold after the source.
+
+**The family.** The family was rerun with this trial, so each of its six records counts 6 trials. No earlier member's verdict changed: all are rejected. The first five trials failed because a session's fall doesn't pay for a round trip. This one removed most of that cost, and found that the sessions don't predict the pair's later direction. The hours of the Sydney session look too weak to trade in both ways.
+
+## What it did without
+
+- **Order flow.** The rule reads the sign of a session's return as a proxy for the local customers' net flow. News in Sydney hours, such as Australian and Chinese data, moves the same return.
+- **The paper's own text.** Only the abstract of Breedon and Ranaldo (2013) was read, as for the rest of the family.
+- **The last five hours of AUDUSD.** The refresh of AUDUSD failed on a lost connection, so its bars end at 07:00 UTC on 24 December 2026, and NZDUSD's at 12:00 UTC. Five bars in 23 years don't change the result.
+- **Tax.** The UK tax rules here don't cover short positions, so the result is before tax.
+
+## Literature issues opened
+
+None. Issue #1176 already covers Breedon and Ranaldo (2013), and `docs/literature/` has pages for the other two papers.
