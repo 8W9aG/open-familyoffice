@@ -2,6 +2,12 @@
 
 Draw `draw-1224161012`: an explore draw for a monthly strategy in the options market. I commit this thesis before any test.
 
+## In brief
+
+- **Claim:** A covered call with its stock beta sold keeps the premium that option buyers pay, and earns more than bills.
+- **Rule:** Each month, hold `CBOE-BXM` at 100% of capital and sell `SPY` short at 62%.
+- **Result:** Return of +0.7% a year against bills' +1.8% from 2002 to 2026, with a drawdown of 25%; rejected.
+
 ## The claim
 
 Each month, hold the copied Cboe covered call (`CBOE-BXM`) and sell short 0.62 dollars of `SPY` for each dollar of it. What is left is mostly the short option. It should earn more than Treasury bills after costs, because option buyers pay a premium for insurance against volatility.
@@ -53,3 +59,59 @@ The thesis is refuted if any of these is true:
 - The mean return over bills after costs is zero or less, over the whole sample.
 - The mean return over bills after costs is zero or less from 2015, after the paper's sample.
 - The alpha after the Fama–French five factors and momentum is zero or less. The return would then be stock exposure that the hedge left in.
+
+## The test
+
+I ran `uv run python scripts/backtest.py covered-call-short-volatility` on 2026-12-24, on daily bars from 2002-04-02 to 2026-12-23 (6,224 periods, 297 months). `CBOE-BXM` starts on 2002-03-22, so the first rebalance is in April 2002. This was the only run, and it is trial 1 of its family. I changed no parameter after the thesis.
+
+## The result
+
+**Verdict: `rejected`, and the thesis is refuted.** The rule earned less than bills. It fails the deflated Sharpe ratio (0.19 against 0.95), StepM, and the excess after costs (one-sided p = 0.81).
+
+| 2002 to 2026 | This rule | Bills |
+| --- | --- | --- |
+| Total | +20.0% | +55.0% |
+| Return a year | +0.7% | +1.8% |
+| Volatility | 5.7% | 0.2% |
+| Sharpe ratio | −0.18 | none |
+| Max drawdown | −25.2% | 0.0% |
+
+The figures are net of costs and before UK tax. The harness's tax rules don't cover short positions, so the verdict's excess over bills is before tax too. Costs took 6.7% of capital over the whole run, and financing took 3.6%, which is all borrow fee.
+
+**All three refutations came true:**
+
+- **The whole sample:** the mean return over bills is −0.6% a year (standard error 1.2%).
+- **After the paper's sample:** from 2015, it is −1.5% a year (standard error 1.6%).
+- **Factors:** the alpha after the Fama–French five factors and momentum is −1.5% a year (standard error 1.1%).
+
+None of these means is far enough from zero to show a loss. They show that there is no sign of the premium.
+
+**Why it failed.** These are my own computations from the record and the stored prices, as mean daily returns over bills times 252. They chose nothing in the rule. "Before costs" holds the hedge at 62% each day.
+
+| Span | CBOE-BXM | SPY, with dividends | Beta of BXM | Hedged, before costs | The rule, net |
+| --- | --- | --- | --- | --- | --- |
+| 2002 to 2007 | +4.6% | +4.7% | 0.63 | +1.7% | +2.0% |
+| 2008 to 2009 | −3.0% | −6.2% | 0.68 | +0.9% | +0.9% |
+| 2010 to 2014 | +7.6% | +15.7% | 0.67 | −2.2% | −1.9% |
+| 2015 to 2019 | +6.3% | +11.0% | 0.69 | −0.5% | −0.2% |
+| 2020 to 2022 | +2.3% | +9.9% | 0.68 | −3.8% | −3.4% |
+| 2023 to 2026 | +8.0% | +14.6% | 0.60 | −1.1% | −1.8% |
+| All | +5.2% | +9.5% | 0.66 | −0.7% | −0.6% |
+
+- **The premium was absent before costs.** `CBOE-BXM` earned 5.2% a year over bills, and 62% of `SPY` earned 5.9%. So costs did not cause the rejection.
+- **The hedge did its work.** The beta of the book to the market is 0.04. The realised beta of `CBOE-BXM`, 0.66, is close to the paper's 0.62. A hedge at 0.66 would have earned less, −1.1% a year before costs, because it sells more of a rising index.
+- **The book lost in large moves, as a short option does.** In the 36 months when `SPY` fell by more than 4%, it lost 0.8% a month on average (standard error 0.4%). In the 57 months when it rose by more than 4%, it lost 0.5% (0.2%). It made 0.5% (0.1%) a month in the 65 months with a smaller fall. In the 139 months with a smaller rise, it made 0.05% (0.08%).
+- **The paper's premium needs its daily hedge.** The paper's short volatility has a volatility of 1.9%. This book has 5.7%, close to the 5.2% that I expected for the two parts together. So most of its risk is the drift of the delta. A premium of 1% a year can't be seen through it in 25 years.
+
+This test does not show that the variance premium is gone. It shows that a monthly hedge of the listed covered call does not collect it.
+
+**Two simplifications favour the rule,** so they can't explain the rejection. The harness nets the withheld tax from `SPY`'s dividends on a short too, but a real short pays the full dividend. `CBOE-BXM` counts its stock dividends in full, but a UK holder of a copy loses the tax withheld on them.
+
+## What it had to do without
+
+- **A daily hedge at the option's own delta.** The index gives one close a day and no delta. Option chains at each day's close would give the delta, and so the paper's short-volatility part (`cboe-spx-option-chains-1990` under `wanted`).
+- **A roll cost for each month.** `roll_bps` is one mean of 2008 to 2026, so it is too low in a crisis.
+
+## Literature
+
+Both sources have their reviews in `docs/literature/`, so this draw opens no literature issue.
