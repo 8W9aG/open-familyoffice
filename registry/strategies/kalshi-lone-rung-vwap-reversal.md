@@ -2,6 +2,12 @@
 
 Draw `draw-1224231155`: a revise draw for a daily strategy in the prediction markets market. It revises `kalshi-daily-reversal`, as the fourth trial in that family. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A quiet day's 10c move in one Kalshi macro threshold goes too far when the thresholds next to it did not share it.
+- **Rule:** In a market's last 30 days, after such a move, buy the side it went against, from 15c to 85c, with 5% of the bankroll, and hold it.
+- **Result:** Sharpe +0.77 and +6.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.9%; rejected.
+
 ## What failed before
 
 - `kalshi-daily-reversal` read a day's move from two single trades. The move was often one small print. It was rejected.
@@ -52,3 +58,57 @@ There is evidence against the claim in this repo. `kalshi-ladder-vwap-momentum` 
 Expected: fewer orders than the third trial's 134, a mean return of a position above 0 after fees, and smaller losses on CPI and Fed positions than in that trial.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects the unit over the family's 4 trials. The revision is also refuted if its mean return of a position is not above the third trial's: then the ladder did not separate order pressure from news.
+
+## The test
+
+`scripts/backtest.py kalshi-lone-rung-vwap-reversal --family` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`). The data are Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 24 December 2026, and the three `macro-calendar` series. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_lone_rung_vwap_reversal.py`. It takes the orders of `kalshi-quiet-day-vwap-reversal` and drops those that fail the ladder test. Its tests are in `tests/test_kalshi_lone_rung_vwap_reversal.py`. `--family` also ran the three earlier members again to the same day, so each record now counts 4 trials. No earlier verdict changed.
+
+The splits by series and by ladder below come from separate replays on the same data and run time, after the test. They are readings of the result, not further trials.
+
+## The result
+
+**Rejected, and the revision is refuted by its own test.** The bankroll earned +6.9% a year, against bills' +3.7% a year. Its Sharpe ratio was +0.77 and its drawdown 4.9% (`backtests/kalshi-lone-rung-vwap-reversal.json`). These figures are net of costs and before UK tax. The deflated Sharpe ratio is 0.82 over the family's 4 trials, against the level of 0.95, and that check alone rejects the unit. StepM rejects a zero alpha at a family-wise error of 10%. The excess over bills after costs and UK tax passes, with a one-sided p of 0.054. Of 70 orders, 45 filled at later taker trades. The mean gross exposure was 0.36%, and fees were 2.3% of the starting capital. The whole span is after the source's publication in 2019, so the `after the source` check reads the same run: the mean excess is above 0.
+
+Against the earlier members, on the same data and each over 4 trials:
+
+| | `kalshi-daily-reversal` | `kalshi-daily-vwap-reversal` | `kalshi-quiet-day-vwap-reversal` | this unit |
+| --- | ---: | ---: | ---: | ---: |
+| Orders | 708 | 213 | 134 | 70 |
+| Filled | 270 | 118 | 83 | 45 |
+| A year | +2.7% | +6.1% | +8.3% | +6.9% |
+| Sharpe | -0.07 | +0.55 | +0.68 | +0.77 |
+| Drawdown | 16.8% | 3.3% | 7.1% | 4.9% |
+| Deflated Sharpe ratio | 0.14 | 0.65 | 0.77 | 0.82 |
+
+The Sharpe ratio is the family's best, but the ladder test is not the reason. The thesis said that a lone move is order pressure, which reverses, and that a shared move is news, which holds. The third trial's orders, split by what the ladder said, show the opposite order. The mean return is each position's, unweighted. The last column is the net result over the dollars staked, with fees:
+
+| The third trial's orders | Orders | Positions | Won | Mean return of a position | Return on each dollar |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Lone moves (this unit) | 70 | 45 | 53.3% | -3.1% | +27.7% |
+| Moves that the neighbours shared | 47 | 38 | 55.3% | +20.5% | +56.7% |
+| No neighbour with a price | 17 | 8 | 37.5% | -51.3% | -82.6% |
+
+These three rows are three separate replays, so a market can be in more than one row, and their positions sum to more than the third trial's 83. The shared moves, which the rule dropped, reversed at least as well as the lone ones. The mean return of a position was -3.1%, against +5.5% in the third trial, and the thesis named that comparison as a refutation. The rule's higher Sharpe ratio is more likely to come from the markets with no priced neighbour, which it also dropped and which lost. That group has 8 positions, so it is no ground for a new rule.
+
+By series:
+
+| Series | Orders | Positions | Won | Mean return of a position | The same in `kalshi-quiet-day-vwap-reversal` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CPI | 34 | 26 | 46.2% | -21.6% | -17.0% |
+| Payrolls | 10 | 7 | 85.7% | +91.0% | +98.4% |
+| Fed | 26 | 12 | 50.0% | -17.5% | -23.8% |
+
+CPI positions lost more than before, and Fed positions lost a little less. So news that the ladder shares does not explain the CPI loss. `kalshi-ladder-vwap-momentum` reached the same place from the other side: there, the shared Fed moves reversed. In both units, how much of the ladder moved does not tell news from order pressure.
+
+The gain is also narrow. The 70 orders sit on 41 ladders. The five best positions earned $22,104 on the starting capital of $100,000, which is more than the whole net gain of $21,426. Of that gain, $15,153 came from positions that settled in 2026.
+
+## What it had to do without
+
+- No historical order book. The fill is read from trades, and 25 of 70 orders found no later taker trade on their side within the day.
+- A neighbour's price is also read from trades. A neighbour that traded only early in the day looks as if it did not move, so some "lone" moves may be news that the neighbour's trades had not shown yet.
+- A small sample: 45 positions, no crisis, and only 7 payrolls positions.
+- The source studied a betting exchange, not Kalshi. The page that could be read states neither its sample period nor the horizon of the overreaction.
+
+## Literature
+
+- Sung et al. (2019): #1743, still open. No new source was cited, and no web search was made in this unattended run.
