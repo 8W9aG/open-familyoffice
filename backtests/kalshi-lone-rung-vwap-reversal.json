@@ -1,6 +1,6 @@
 {
   "strategy": "kalshi-lone-rung-vwap-reversal",
-  "fingerprint": "028f5476fb5fc46b58f36f87704ab698455e2494c5f8cd0a3e7b1e37ff61b01d",
+  "fingerprint": "4880320fdfddb36c727808c4eab1089ce7003581a15899a92ec210c69cf629e5",
   "family": "kalshi-daily-reversal",
   "context": "726978ac25011b6fc9761df33fbc9be9cc32b7aded7c40f8ae9442a9576b8d9a",
   "run": "2026-12-24T23:14:20.792236+00:00",

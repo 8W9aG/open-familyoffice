@@ -3,10 +3,10 @@
 This revises :mod:`open_familyoffice.strategies.kalshi.kalshi_quiet_day_vwap_reversal`
 (draw-1224231155). News about the number that settles a ladder moves neighbouring thresholds
 together. An order in one threshold moves only that threshold. The rule takes that rule's
-orders. For each one, it reads the nearest lower and the nearest higher threshold of the same
-ladder that have a volume-weighted price in both spans. It keeps the order only when the mean
-change of those neighbours is less than ``shared`` of the market's own change. It drops an
-order for a market with no such neighbour.
+orders. For each one, it reads the nearest threshold on each side in the same ladder. A
+neighbour needs a volume-weighted price in both spans. The rule keeps the order only when the
+neighbours' mean change is less than ``shared`` of the market's own change. It drops an order
+for a market with no such neighbour.
 """
 
 from __future__ import annotations
