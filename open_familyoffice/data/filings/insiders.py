@@ -219,7 +219,7 @@ def _counts(form: str, planned: bool) -> dict[str, float]:
         FILINGS: 1.0, AMENDMENTS: float(form == AMENDMENT), PLANNED: float(planned)}  # fmt: skip
 
 
-def _summed(fields: dict[str, float], trades: Sequence[Trade]) -> dict[str, float]:
+def summed(fields: dict[str, float], trades: Sequence[Trade]) -> dict[str, float]:
     """A filing's fields with its trades added.
 
     Args:
@@ -257,7 +257,7 @@ def bars(found: Sequence[Filing], older: Sequence[Filing] = (),
     # In the order of the SEC's file, so that a sum's last digit stays as it was stored.
     for filing in wanted.values():
         day = days.setdefault(filing.filed, dict.fromkeys(FIELDS, 0.0))
-        for name, amount in _summed(filing.fields, kept[filing.accession]).items():
+        for name, amount in summed(filing.fields, kept[filing.accession]).items():
             day[name] += amount
         known[filing.filed] = max(known.get(filing.filed, filing.known), filing.known)
     return [Bar(datetime.fromisoformat(d).replace(tzinfo=UTC).isoformat(), f | {KNOWN: known[d]})

@@ -72,10 +72,10 @@ def _owner_days(owner: int, found: Sequence[Filing], older: Sequence[Filing],
     days: dict[str, dict[str, float]] = {}
     for filing in found:
         day = days.setdefault(filing.filed, dict.fromkeys(FIELDS, 0.0) | {OWNER: float(owner)})
-        for trade in kept[filing.accession]:
-            count, worth = insiders.TRADES[trade.code]
-            day[count] += trade.shares
-            day[worth] += trade.shares * trade.price
+        # Each filing's own sums are added, so that a sum's last digit stays as it was stored.
+        sums = insiders.summed(dict.fromkeys(FIELDS[1:5], 0.0), kept[filing.accession])
+        for name, amount in sums.items():
+            day[name] += amount
         # pragma: no mutate, equivalent: the parsers give each owner its roles
         for cik, roles in zip(filing.owners, filing.roles, strict=True):  # pragma: no mutate
             if cik == owner:

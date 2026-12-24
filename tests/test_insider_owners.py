@@ -119,3 +119,10 @@ def test_the_fetch_reads_the_issuer_s_filings_from_a_week_before_the_last(monkey
 def test_the_symbol_is_a_cik():
     with pytest.raises(ValueError, match="not a CIK"):
         io_.fetch("AAPL", "daily", None, lambda _: b"")
+
+
+def test_a_day_adds_the_sum_of_each_filing_so_that_its_last_digit_stays():
+    first = _filing("a", {1: ()}, _trade("P", 0.1, 1.0))
+    second = _filing("b", {1: ()}, _trade("P", 0.2, 1.0, 1.0), _trade("P", 0.3, 1.0, 2.0))
+    [bar] = io_.bars([first, second])
+    assert bar.values["buys"] == 0.1 + (0.2 + 0.3) != 0.1 + 0.2 + 0.3
