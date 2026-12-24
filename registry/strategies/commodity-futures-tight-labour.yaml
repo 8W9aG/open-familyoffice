@@ -1,0 +1,29 @@
+name: Commodity futures while the labour market is tight
+description: "Revision of commodities-while-unemployment-falls (trial 3 of its family). At the start of each quarter it holds eight CME Group commodity futures (CL, ZC, ZW, ZS, LE, GC, SI, HG), an eighth each, while the three-month mean of FRED's unemployment rate (UNRATE, as known then) is at or below its mean over the last 120 monthly values (ten years), and bills otherwise. The parent read a fall in unemployment over a year, and so bought early in the expansion after 2010. The level was chosen after the parent's result was read. The futures start in 2000. The benchmark is 1/N of the eight futures. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: commodities-while-unemployment-falls
+tickers: [CL, ZC, ZW, ZS, LE, GC, SI, HG]
+datasets:
+  - {dataset: fred, symbol: UNRATE}
+parameters:
+  smooth: 3
+  decade: 120
+  zero: 0
+rule:
+  score: price
+  when: difference(mean(series(fred.UNRATE), smooth), mean(series(fred.UNRATE), decade)) <= $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Gorton, Hayashi and Rouwenhorst (2013)
+  published: 2013
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: back-adjusted continuous series with a stated roll for the eight commodity futures, and history from about 1980
+    expected: "Adds the tight labour markets of the late 1980s and the late 1990s to a sample that has only about four."
+    impact: medium
