@@ -2,6 +2,12 @@
 
 Draw `draw-1224131119`: an explore draw for an hourly strategy in the bonds market. `TLT` is one of the draw's suggested tickers. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Long-term Treasuries go on moving in the direction of their own reaction to each FOMC statement.
+- **Rule:** Hold TLT for ten sessions after each scheduled statement, long after a two-hour rise and short after a fall, else bills.
+- **Result:** Sharpe +0.04 and +1.8% a year, the same as bills' +1.8% a year, from 2002 to 2026, with a drawdown of 35%; rejected.
+
 ## The claim
 
 Long-term Treasuries go on moving in the direction of their own reaction to each scheduled FOMC statement. So a rule that holds `TLT` long for ten sessions after a rise in the statement's two hours, and short after a fall, earns more than three-month Treasury bills after costs.
@@ -44,3 +50,61 @@ The paper gives neither value in the form that this rule needs. I chose ten sess
 **Expected:** a positive mean return over bills for each meeting, from both the long and the short side, with about eight round trips a year and small costs. The ten sessions hold much other news, so the t-statistic may be low.
 
 **Refuted if** the mean excess return over bills is at or below zero, or if the harness rejects the unit. A gain from the long side alone would point to falling yields in the sample, not to drift. A gain only before 2008-10-29 would mean that the edge ended with the source's sample.
+
+## The test
+
+`uv run python scripts/backtest.py tlt-post-fomc-drift`, on hourly bars from 2002-08-13 to 2026-12-23 (42,812 periods). It is the eighth trial of the family `fomc-window-tlt`. The spec ran once to a record. An earlier start of the same spec was stopped for its slow speed, before it gave any result.
+
+The returns are net of costs and before UK tax.
+
+## The result
+
+**Verdict: `rejected`.** The deflated Sharpe ratio is 0.078 over 8 trials, against the level of 0.95. StepM does not reject a zero alpha.
+
+| | The rule, net | Bills |
+| --- | --- | --- |
+| Total return | +53.9% | +54.0% |
+| Return a year | +1.8% | +1.8% |
+| Volatility | 7.5% | 0.2% |
+| Sharpe ratio over bills | +0.04 | |
+| Largest drawdown | 34.9% | 0.0% |
+
+- **Time in the market:** 31.6%, 13,543 bars.
+- **The exposure test:** random exposure of the same size did better on 61% of draws (null p 0.613).
+- **Costs** came to 14.0% of capital over 24 years, which is 19% of the Sharpe ratio before costs. So costs did not cause the failure.
+- **Factors:** the alpha on the five factors and momentum is +0.5% a year, with a standard error of 1.5%.
+
+**The meetings.** This table sums the excess over bills, net of costs, over each holding window in the record. I computed it after the test, and it chose nothing.
+
+| Windows | Count | Mean (bps) | t-statistic | Positive |
+| --- | --- | --- | --- | --- |
+| All | 195 | +5.1 | +0.27 | 50.3% |
+| Long, after a rise | 96 | +5.3 | +0.20 | 52.1% |
+| Short, after a fall | 98 | +3.1 | +0.12 | 48.0% |
+| To 2008-10-29 | 50 | +4.5 | +0.17 | 44.0% |
+| After it | 145 | +5.3 | +0.23 | 52.4% |
+
+One window of the 195 is in neither side's row, because the reaction before it came from two statements (see the last section).
+
+**Other horizons.** A separate calculation from the stored closes gives the signed price move after 1, 2, 5 and 10 sessions, before costs, bills and dividends. The means are −1.9, +3.9, +15.1 and +9.7 basis points. Their t-statistics are −0.25, +0.40, +1.10 and +0.52. So no shorter hold shows a drift either. The five-session hold is the best of four looked at after the test, so it is not evidence.
+
+## Did the thesis hold?
+
+No. The harness rejects the unit, which refutes it. The mean excess is above zero, but by 5 basis points a meeting with a t-statistic of +0.27. The sign of the reaction told nothing about the next ten sessions: about half of the windows won.
+
+**After the source.** The mean excess over bills after 2008-10-29 is above zero, so the `after the source` check passes. That is weak support, because the excess is as small as it was before that date.
+
+The test's power is low. Ten sessions of `TLT` spread widely, so one standard error of the mean is about 19 basis points a meeting. A drift smaller than about 40 basis points would not show. So the result does not refute the paper, which measures yields after a policy surprise. It shows that the fund's own two-hour move is not a signal that pays.
+
+**The family.** The other seven members were run again to count eight trials. Each stays rejected. Their deflated Sharpe ratios run from 0.017 to 0.437.
+
+## What it had to do without
+
+- **The policy surprise.** The rule reads the sign from the fund's own move, which also holds changes in the term premium. The move in short-rate futures around the statement would be cleaner. It is recorded under `wanted`.
+- **Exact statement times.** `macro-calendar` gives 14:15 ET for every statement to 2012. A statement at another time in that span would have its reaction read at the wrong bars.
+- **One meeting counted twice.** The calendar has scheduled events on two days in mid-September 2003, and their reactions had opposite signs. So the two positions cancelled for most of that window. The thesis said that no two windows overlap, and here they did.
+- **The paper's text.** This run read no web page. The review may give a horizon or a maturity where the drift is stronger.
+
+## Literature
+
+No new issue was opened. #1139 already asks for the review of Brooks, Katz and Lustig (2018), and for whether a signed rule can be tested. This unit is one answer to that question.
