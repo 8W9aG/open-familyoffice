@@ -1,0 +1,25 @@
+name: SCHD versus GLD dividend-gold hard-asset barbell
+description: "Monthly momentum switch between the Schwab U.S. Dividend Equity ETF (SCHD) and the SPDR Gold Shares ETF (GLD), grounded in Asness, Moskowitz and Pedersen (2013) and docs/tickers/SCHD.md. SCHD exhibits near-zero daily correlation (+0.064) to gold, making the pair a natural cash-flow and inflation-hedge barbell. Each month it selects the stronger of SCHD or GLD by trailing 126-day return whenever that fund's trailing 200-day return is positive, sized to a 15% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of SCHD and GLD held long. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [SCHD, GLD]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011
+  published: 2013

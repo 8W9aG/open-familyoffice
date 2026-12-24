@@ -1,0 +1,24 @@
+name: SCHD yield-curve defensive regime filter
+description: "Weekly yield-curve filter on the Schwab U.S. Dividend Equity ETF (SCHD), grounded in Harvey (1988) and docs/tickers/SCHD.md. SCHD's quality dividend profile compounds steadily in normal upward-sloping yield-curve expansions while lagging or whipsawing around inverted-curve tightening cycles. Each week it holds SCHD scaled to a 15% annualized volatility target whenever SCHD's trailing 200-day return is positive and the 10-year minus 2-year Treasury spread (T10Y2Y) is above zero, holding three-month Treasury bills otherwise. The benchmark is SCHD bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [SCHD]
+datasets:
+  - {dataset: fred, symbol: T10Y2Y}
+parameters:
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero and series(fred.T10Y2Y) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Harvey (1988)
+  sample_end: 1987
+  published: 1988

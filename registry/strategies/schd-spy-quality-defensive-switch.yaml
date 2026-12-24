@@ -1,0 +1,25 @@
+name: SCHD versus SPY quality-defensive regime switch
+description: "Monthly momentum switch between the Schwab U.S. Dividend Equity ETF (SCHD) and the SPDR S&P 500 ETF (SPY), grounded in Asness, Frazzini and Pedersen (2019), Baker and Wurgler (2004), and docs/tickers/SCHD.md. SCHD tilts toward profitable, cash-generative dividend payers with an 0.80 beta to SPY. Each month it selects the stronger of SCHD or SPY by trailing 126-day return whenever that fund's trailing 200-day return is positive, sized to a 15% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of SCHD and SPY held long. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [SCHD, SPY]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Asness, Frazzini and Pedersen (2019)
+  sample_end: 2016
+  published: 2019
