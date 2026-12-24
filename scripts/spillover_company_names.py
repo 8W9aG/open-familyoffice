@@ -116,7 +116,7 @@ class Names:
         """
         out = {s: m.start() for s, p in self.fixed.items() if (m := p.search(passage))}
         words = re.sub(r"['’`]", "", passage).lower()
-        for word in set(WORD.findall(words)) & self.first.keys():
+        for word in sorted(set(WORD.findall(words)) & self.first.keys()):
             for symbol, pattern in self.first[word]:
                 for match in pattern.finditer(passage):
                     if all(not w[0].islower() for w in WORD.findall(match[0]) if w != "and"):

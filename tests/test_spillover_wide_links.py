@@ -199,6 +199,11 @@ def test_a_name_that_is_a_common_word_is_not_looked_for(monkeypatch):
     assert company_names.Names({"GAP": ["Gap Inc", "Gap Stores"]}, {}).find("Gap") == {}
 
 
+def test_two_names_of_one_company_give_its_place_in_one_order():
+    both = company_names.Names({"SNX": ["TD SYNNEX CORP", "SYNNEX CORP"]}, {})
+    assert both.find("With TD Synnex") == {"SNX": 8}  # "synnex" sorts before "td"
+
+
 def test_a_reader_sees_the_words_around_a_name():
     text = "a" * 500 + "NAME" + "b" * 500
     assert links.shown(text, 500) == "a" * links.SHOWN + "NAME" + "b" * (links.SHOWN - 4)
