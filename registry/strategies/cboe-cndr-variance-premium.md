@@ -89,3 +89,5 @@ Recorded in `registry/strategies/cboe-cndr-variance-premium.yaml`:
 ## Literature issues
 
 None opened. Existing pages cover both cited papers: `docs/literature/expected-stock-returns-variance-risk-premia.md` (Bollerslev, Tauchen and Zhou, 2009) and `docs/literature/variance-risk-premiums.md` (Carr and Wu, 2009).
+
+**Note, 2026-12-24 (`draw-1224075501`): the family now has two trials.** `iron-condor-when-options-dear` reads the same signal each month in place of each quarter, and names this unit's family. The rerun gives this unit a deflated Sharpe ratio of 0.903 over 2 trials, against 0.907 over 1 trial above. Its returns and its verdict, rejected, did not change.
