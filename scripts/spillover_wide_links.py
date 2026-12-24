@@ -12,9 +12,10 @@ customers in three steps:
 3. ``links.jsonl``: one row a 10-K, with the customers that it names (:func:`linked`).
 
 A reader then judged each pair of a supplier and a customer, before any return was read. The
-verdicts are in :data:`PAIRS`. ``--unread`` prints the pairs that have none:
+verdicts are in :data:`PAIRS`. ``--unread`` prints the pairs that have none. ``--filings`` then
+stages the other filings of the suppliers that are left, which mark their own events:
 
-    uv run python scripts/spillover_wide_links.py [--last YEAR] [--unread]
+    uv run python scripts/spillover_wide_links.py [--last YEAR] [--unread | --filings]
 
 It needs ``SEC_USER_AGENT``, and the staged data of ``event_wide_pull``.
 """
@@ -36,6 +37,7 @@ from labinacan.progress import Progress
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import event_filings_pull as filings  # noqa: E402
 import event_wide_pull as wide  # noqa: E402
 import spillover_links as links  # noqa: E402
 from event_filings_pull import TEXT_URL, limited  # noqa: E402
@@ -51,6 +53,7 @@ PAIRS = PAPER / "pairs.jsonl"  # the reader's verdict on each pair
 LINKS = "links.jsonl"  # the rows, in the staging folder
 LOOKUP = "https://www.sec.gov/Archives/edgar/cik-lookup-data.txt"  # every name EDGAR has had
 LAST = 2023  # the last year of the sample; the holdout needs later 10-Ks
+OWN = "2014-12-01"  # the suppliers' own filings that can be near an entry from 2015
 READERS, WORKERS = 12, 6  # downloads at a time under one limit, and processes that read them
 NAMESAKES = 8  # the most companies of one name that are looked at
 FORM = re.compile(r"\b(?:incorporated|inc|corporation|corp|company|companies|cos|co|limited|ltd|"
@@ -60,7 +63,36 @@ STATE = re.compile(r"/[A-Za-z ]{2,4}/?\s*$| - .*$|\(.*?\)")  # "/DE/", and a sha
 WORD = re.compile(r"[A-Za-z0-9]+")
 SHOWN = 160  # the characters on each side of a name that a reader sees
 SHORTEST = 3  # the letters of a name that can be looked for
-COMMON: frozenset[str] = frozenset()  # names that are also common words
+ALSO = {
+    "EPD": ("Enterprise Products", "Enterprise Crude"),
+    "PAA": ("Plains Marketing",),
+    "VLO": ("Valero",),
+}  # the names under which a customer buys, where EDGAR gives only the parent's
+COMMON = frozenset(
+    {
+        "advance",
+        "bill",
+        "box",
+        "brands",
+        "diagnostics",
+        "fossil",
+        "interactive",
+        "key",
+        "lemonade",
+        "match",
+        "mohawk",
+        "networks",
+        "northern",
+        "people",
+        "post",
+        "rpm",
+        "sea",
+        "snap",
+        "square",
+        "strategy",
+        "west",
+    }
+)  # names less their legal form that are common words, or another company's name
 
 
 def core(name: str) -> list[str]:
@@ -423,8 +455,13 @@ def followed(staged: Path, found: Mapping[str, Mapping[str, Any]]) -> dict[str, 
     Returns:
         The names, by symbol.
     """
-    return {s: c["names"] for s, c in found.items() if c["cik"] and c["gone"] == "null"
-            and (staged / "earnings" / f"{s}.txt").stat().st_size > len("[]")}  # fmt: skip
+    return {
+        symbol: [*company["names"], *ALSO.get(symbol, ())]
+        for symbol, company in found.items()
+        if company["cik"]
+        and company["gone"] == "null"
+        and (staged / "earnings" / f"{symbol}.txt").stat().st_size > len("[]")
+    }
 
 
 def main(args: Sequence[str] | None = None) -> None:
@@ -439,7 +476,14 @@ def main(args: Sequence[str] | None = None) -> None:
     parser.add_argument("--pairs", type=Path, default=PAIRS)
     parser.add_argument("--last", type=int, default=LAST, help="the last year of the universe")
     parser.add_argument("--unread", action="store_true", help="print the pairs with no verdict")
+    parser.add_argument("--filings", action="store_true", help="stage the suppliers' filings")
     given = parser.parse_args(args)
+    if given.filings:
+        text = (given.root / LINKS).read_text(encoding="utf-8")
+        rows = judged(map(json.loads, text.splitlines()), verdicts(given.pairs))
+        ciks = sorted({r["cik"] for r in rows if r["customers"]})
+        filings.pull(given.root, ciks, limited(retried(fetchers._sec)), start=OWN)
+        return
     if given.unread:
         known, seen = verdicts(given.pairs), set()
         for row in map(json.loads, (given.root / LINKS).read_text(encoding="utf-8").splitlines()):
