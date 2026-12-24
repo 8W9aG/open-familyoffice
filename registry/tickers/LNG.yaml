@@ -1,0 +1,20 @@
+name: "Cheniere Energy"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: LNG
+  - dataset: sec-edgar
+    symbol: "3570"
+  - dataset: sec-xbrl
+    symbol: "3570"
+  - dataset: sec-insiders
+    symbol: "3570"
+wikipedia: "Cheniere_Energy"
+aliases:
+  - cheniere energy
+  - cheniere
+  - sabine pass lng
+  - corpus christi lng
