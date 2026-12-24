@@ -1723,15 +1723,6 @@
    "q": 1.1603309533149737e-34
   },
   {
-   "source": "yahoo-finance/NQ=F",
-   "target": "yahoo-finance/SLV",
-   "lag": 1,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 0.0002159413068382316
-  },
-  {
    "source": "yahoo-finance/EEM",
    "target": "yahoo-finance/SLV",
    "lag": 1,
@@ -1748,6 +1739,15 @@
    "method": "granger",
    "frequency": "daily",
    "q": 0.000698985398797171
+  },
+  {
+   "source": "yahoo-finance/COST",
+   "target": "yahoo-finance/SLV",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0008509067552068791
   },
   {
    "source": "fred/IR3TIB01DKM156N",
@@ -2101,15 +2101,6 @@
    "q": 1.1759222036906489e-05
   },
   {
-   "source": "yahoo-finance/NQ=F",
-   "target": "yahoo-finance/XRX",
-   "lag": 5,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 1.863273934636571e-05
-  },
-  {
    "source": "yahoo-finance/NVDA",
    "target": "yahoo-finance/XRX",
    "lag": 4,
@@ -2117,6 +2108,15 @@
    "method": "granger",
    "frequency": "daily",
    "q": 0.00010497279910028232
+  },
+  {
+   "source": "yahoo-finance/MU",
+   "target": "yahoo-finance/XRX",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00036283056051663817
   },
   {
    "source": "yahoo-finance/MGC=F",

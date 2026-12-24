@@ -32,9 +32,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from labinacan.progress import Progress  # noqa: E402
 
-from open_familyoffice import closes, units  # noqa: E402
+from open_familyoffice import units  # noqa: E402
 from open_familyoffice.graph import DAILY, FDR, GRANGER, Edge, _fit, _sign_of  # noqa: E402
 from open_familyoffice.graphs import changes, events, graph, grid  # noqa: E402
+from open_familyoffice.research import closes  # noqa: E402
 from open_familyoffice.research.suggested_edges import MAX_Q  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 
@@ -232,7 +233,8 @@ def summarise(rows: Sequence[tuple[Edge, dict[str, Any]]]) -> list[dict[str, Any
 
     Returns:
         For each group, window and shift: a line for the group, one for its edges with q up to
-        the draw's cut (``suggested_edges.MAX_Q``), and one for each kind of pair.
+        the draw's cut (``suggested_edges.MAX_Q``), two by whether the target is a traded price,
+        and one for each kind of pair.
     """
     named = [(group(e) if e.found else "control", e, r) for e, r in rows]
     lines = []
@@ -245,6 +247,13 @@ def summarise(rows: Sequence[tuple[Edge, dict[str, Any]]]) -> list[dict[str, Any
                 lines.append({"experiment": "refit", **at, **rates(got)})
                 strong = [(e, r) for e, r in got if e.q <= MAX_Q]
                 lines.append({"experiment": "refit_strong", **at, **rates(strong)})
+                for side in ("FRED or index", "traded price"):
+                    here = [
+                        (e, r)
+                        for e, r in got
+                        if (kind(e.target) in ("FRED", "index")) == (side == "FRED or index")
+                    ]
+                    lines.append({"experiment": "refit_side", **at, "side": side, **rates(here)})
                 for a, b in sorted({(kind(e.source), kind(e.target)) for e, _ in some}):
                     here = [(e, r) for e, r in got if (kind(e.source), kind(e.target)) == (a, b)]
                     lines.append({"experiment": "refit_kind", **at, "source": a, "target": b,
@@ -260,8 +269,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--build", type=Path, required=True, help="the build's edges, JSON lines")
-    parser.add_argument("--pcmci", type=Path, required=True,
-                        help="the daily PCMCI edges of the same date, which are only counted")
+    parser.add_argument(
+        "--pcmci",
+        type=Path,
+        required=True,
+        help="the daily PCMCI edges of the same date, which are only counted",
+    )
     parser.add_argument("--store", type=Path, required=True, help="a store with the series")
     parser.add_argument("--closes", type=Path, required=True,
                         help="the output of graph_clock_measure.py")  # fmt: skip

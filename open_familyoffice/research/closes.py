@@ -1,9 +1,9 @@
 """The hour at which each daily series' value is struck, and the graph edges that it makes (#3882).
 
 The graph lines daily series up by date, but two series of one date can close at different hours.
-A US stock closes at 16:00 in New York and a copper future's daily close is taken at 13:00. So
-the stock's change on Monday holds three hours of news that the future's change takes in on
-Tuesday. The stock then "predicts" the future at a lag of one day, with nothing to trade: the
+A US stock closes at 16:00 in New York. A copper future's daily close is taken at 13:00. So
+the stock's change on Monday holds three hours of news. The future's change takes them in on
+Tuesday. The stock then "predicts" the future at a lag of one day, with nothing to trade. The
 future had moved before the stock's close was known.
 
 :func:`overlaps` says whether a pair has that problem: the source's value of a day is struck later
@@ -44,7 +44,9 @@ FUTURES: Mapping[str, float] = {
     "HE=F": 14.0, "LE=F": 14.0,
     "CL=F": 14.5, "HO=F": 14.5, "NG=F": 14.5, "ZC=F": 14.5,
     "6E=F": 15.0, "CT=F": 15.0, "ZB=F": 15.0, "ZN=F": 15.0, "ZS=F": 15.0, "ZW=F": 15.0,
-    "ES=F": 16.0, "NQ=F": 16.0,
+    # CME settled these at 16:15 until 26 October 2020, and at 16:00 since. The earlier hour is
+    # kept, because it holds for most of each fit. The hourly bars show only the later one.
+    "ES=F": 16.25, "NQ=F": 16.25,
 }  # fmt: skip
 # Yahoo's two index series, measured in the same way: the 13-week bill yield and the dollar index.
 INDEXES: Mapping[str, float] = {"^IRX": 15.0, "DX-Y.NYB": 15.0}
@@ -97,7 +99,7 @@ def overlaps(source: str, target: str) -> bool | None:
     """Whether a daily source's value is struck later than its target's, on any weekday.
 
     Then the source's change of a day and the target's change of the next day share the time
-    between the two closes, so the source predicts the target with nothing to trade.
+    between the two closes. So the source predicts the target with nothing to trade.
 
     Args:
         source: The source's key.

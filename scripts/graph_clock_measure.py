@@ -1,10 +1,10 @@
 """Measure the New York hour at which each Yahoo series' daily close is taken (#3882).
 
 A series' daily bar says nothing about the hour of its close. Its hourly bars do. For each hour
-of the day, this script takes the hourly closes at that hour, one a day, and their returns from
-one day to the next. The hour whose returns agree best with the daily returns is the hour of the
-daily close. Agreement is the rank correlation, so a contract roll that the two series take on
-different days doesn't decide it. The median gap between the two closes is a second reading.
+of the day, this script takes the hourly closes at that hour, one a day. It takes their returns
+from one day to the next. The hour whose returns agree best with the daily returns is the hour of
+the daily close. Agreement is the rank correlation, so a contract roll that the two series take
+on different days doesn't decide it. The median gap between the two closes is a second reading.
 
 It writes one line for each series: hours, correlations and gaps, never a price. Run it as
 ``papers/graph-edges-clock/README.md`` (Appendix A) says.

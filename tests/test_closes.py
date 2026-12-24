@@ -4,8 +4,9 @@ import dataclasses
 
 import pytest
 
-from open_familyoffice import closes, graphs, units
+from open_familyoffice import graphs, units
 from open_familyoffice.graph import Edge
+from open_familyoffice.research import closes
 
 Y = closes.YAHOO
 
@@ -19,6 +20,7 @@ def _edge(source=f"{Y}FCX", target=f"{Y}HG=F", method="granger", lag=1, frequenc
     (f"{Y}FCX", f"{Y}HG=F", True),  # 16:00 after 13:00
     (f"{Y}HG=F", f"{Y}FCX", False),
     (f"{Y}FCX", f"{Y}SPY", False),  # the same hour
+    (f"{Y}ES=F", f"{Y}SPY", True),  # 16:15 until October 2020
     (f"{Y}EURUSD=X", f"{Y}SPY", True),  # later from Monday to Thursday
     (f"{Y}SPY", f"{Y}EURUSD=X", True),  # and earlier on a Friday
     (f"{Y}EURUSD=X", f"{Y}USDJPY=X", False),

@@ -128,7 +128,7 @@ def test_a_refit_reads_the_shared_dates_and_the_first_share_of_them(monkeypatch)
     n = gc.MIN_ROWS + 1
     moved = {f"{Y}FCX": [None, *range(1, n)], f"{Y}HG=F": [float(-i) for i in range(n)]}
     gc.refit(_edge(), moved, 1, 0.8)
-    (cause, effect), = seen
+    ((cause, effect),) = seen
     assert cause == list(range(1, 80)) and effect == [float(-i) for i in range(2, 81)]
     assert gc.refit(_edge(), {k: v[:-1] for k, v in moved.items()}, 0) is None  # too few
 
@@ -159,6 +159,9 @@ def test_summarise_gives_the_rate_of_each_group_and_of_its_strong_edges():
     assert at["refit", "control", "fit", 0]["rate"] == 1.0
     assert at["refit_strong", "control", "fit", 0]["rate"] is None
     assert at["refit_kind", "overlap", "fit", 0]["target"] == "future"
+    sides = {x["side"]: x["n"] for x in lines if x["experiment"] == "refit_side"
+             and (x["group"], x["window"], x["shift"]) == ("overlap", "after", 0)}  # fmt: skip
+    assert sides == {"FRED or index": 0, "traded price": 3}
 
 
 def test_the_command_counts_refits_and_writes_no_value(tmp_path, monkeypatch):

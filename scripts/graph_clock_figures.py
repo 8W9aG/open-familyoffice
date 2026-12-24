@@ -102,7 +102,7 @@ def refits(lines: list[dict]) -> str:  # long-function: one animated figure, its
            for w, _ in WINDOWS for g, _ in GROUPS for s in (0, 1)}  # fmt: skip
     fig = Figure(
         [f"Edges whose source closes later replicate {_pct(got['after', 'overlap', 0])} of the "
-         f"time, against {_pct(got['after', 'clean', 0])} of the others.",
+         f"time after the build.",
          f"With the source one more day back, {_pct(got['after', 'overlap', 1])} do"],
         ["The share of edges with the build's sign and p < 0.05. Solid: as built. Pale: with the "
          "source moved one more",
