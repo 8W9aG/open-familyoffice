@@ -49,7 +49,7 @@ Refuted if mean excess return over `1/N` after costs and UK tax is at or below z
 
 ## The result
 
-The test: `scripts/backtest.py bond-etf-risk-adj-momentum`, on Yahoo Finance daily bars for `AGG`, `IEF`, `HYG`, and `TLT` from 2002-07-31 to 2026-12-01 (6,124 periods), rebalancing weekly. Idle cash earns FRED's three-month bill rate (`DTB3`), IBKR costs and UK capital gains tax apply, and the default benchmark is buy-and-hold (`IEF` and `TLT` from 2002-07-30, while `1/N` adds `AGG` from 2003-09-29 and `HYG` from 2007-04-11; #1184).
+The test: `scripts/backtest.py bond-etf-risk-adj-momentum`, on Yahoo Finance daily bars for `AGG`, `IEF`, `HYG`, and `TLT` from 2002-07-31 to 2026-12-01 (6,124 periods), rebalancing weekly. Idle cash earns FRED's three-month bill rate (`DTB3`), IBKR costs apply, and the default benchmark is buy-and-hold (`IEF` and `TLT` from 2002-07-30, while `1/N` adds `AGG` from 2003-09-29 and `HYG` from 2007-04-11; #1184). The returns are before UK tax.
 
 **Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/bond-etf-risk-adj-momentum.json`) has a DSR of 0.760, against 0.982 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
 

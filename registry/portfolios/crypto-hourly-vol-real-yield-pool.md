@@ -50,7 +50,7 @@ Refuted if the net Sharpe ratio is at or below `crypto-vol-managed-hourly`'s ove
 
 ## The result
 
-The test: one run of `portfolios.evaluated_portfolio` through `scripts/backtest_portfolios.py`'s `run_all`, on Coinbase Exchange's hourly bars from 2015-01-01 to 2026-12-18 (104,875 hours). The monthly member read the coins' daily bars, and the portfolio was priced on the hourly bars (#2614). Idle cash earns FRED's three-month bill rate (`DTB3`), +2.2% a year over the span, and the result is after UK tax. The members' columns are each member alone on the same market and the same hours, from the record's `members` series, with the Sharpe ratio over bills.
+The test: one run of `portfolios.evaluated_portfolio` through `scripts/backtest_portfolios.py`'s `run_all`, on Coinbase Exchange's hourly bars from 2015-01-01 to 2026-12-18 (104,875 hours). The monthly member read the coins' daily bars, and the portfolio was priced on the hourly bars (#2614). Idle cash earns FRED's three-month bill rate (`DTB3`), +2.2% a year over the span, and the result is before UK tax. The members' columns are each member alone on the same market and the same hours, from the record's `members` series, with the Sharpe ratio over bills.
 
 **Verdict label of the first run: rejected.** The deflated Sharpe ratio is 0.449 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha at a family-wise error of 10%. The mean excess over the benchmark after costs and tax is −0.000090 an hour. The maximum drawdown, 99.8%, is over the cap of 50%. The pool-candidate check fails too: the exposure-matched null gives p = 1.000.
 

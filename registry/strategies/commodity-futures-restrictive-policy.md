@@ -42,7 +42,7 @@ Refuted if the net Sharpe ratio is not above the benchmark's, or if the basket's
 
 ## The result
 
-The harness ran the spec from October 2000 to December 2026 (`backtests/commodity-futures-restrictive-policy.json`), with costs and UK tax taken off. The verdict is **rejected**.
+The harness ran the spec from October 2000 to December 2026 (`backtests/commodity-futures-restrictive-policy.json`), with costs taken off, before UK tax. The verdict is **rejected**.
 
 | | The rule | The eight futures bought and held |
 | --- | --- | --- |

@@ -49,7 +49,7 @@ Refuted if the net Sharpe ratio is at or below VWEHX's, or if the harness's chec
 
 ## The result
 
-**Candidate.** This is the harness's label, but the thesis did not hold. `scripts/backtest.py vwehx-vol-target` ran the spec on 1980-05-02 to 2026-12-08, 11,745 daily periods, net of costs and UK tax. It is the first trial of its family.
+**Candidate.** This is the harness's label, but the thesis did not hold. `scripts/backtest.py vwehx-vol-target` ran the spec on 1980-05-02 to 2026-12-08, 11,745 daily periods, net of costs and before UK tax. It is the first trial of its family.
 
 | Metric | Strategy, net | VWEHX bought and held |
 | --- | --- | --- |

@@ -41,7 +41,7 @@ Refuted if the mean excess return over equal weights in the same funds is not ab
 
 ## The result
 
-The test: `scripts/backtest.py country-etf-momentum-12-1`, on Yahoo Finance daily bars for the 39 funds from 1997-04-02 to 2026-12-08 (7,469 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs and UK tax.
+The test: `scripts/backtest.py country-etf-momentum-12-1`, on Yahoo Finance daily bars for the 39 funds from 1997-04-02 to 2026-12-08 (7,469 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs. The returns are before UK tax.
 
 **Verdict label: rejected.** The look-ahead oracle, position, UK tax, regulated venues and trading speed passed. Three gating checks failed: the deflated Sharpe ratio (DSR 0.935 against 0.95, over 1 trial), StepM (it doesn't reject zero alpha at a 10% family-wise error) and excess after costs and tax (−0.000024 a period against equal weights bought and held).
 

@@ -36,7 +36,7 @@ The same as the family's root: demand for leverage and for lottery-like payoffs 
 
 ## The result
 
-The test: `scripts/backtest.py crypto-low-volatility-12m`, on Coinbase Exchange's daily bars of the 14 coins from 2017-01-02 to 2026-12-09 (3,629 periods). Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax. This is the family's second trial of three.
+The test: `scripts/backtest.py crypto-low-volatility-12m`, on Coinbase Exchange's daily bars of the 14 coins from 2017-01-02 to 2026-12-09 (3,629 periods). Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs. The returns are before UK tax. This is the family's second trial of three.
 
 | | The strategy, net | BTC-USD, ETH-USD and LTC-USD bought and held | 1/N of the listed coins |
 | --- | --- | --- | --- |

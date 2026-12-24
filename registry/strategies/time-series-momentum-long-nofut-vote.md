@@ -56,7 +56,7 @@ Refuted if the Sharpe ratio over the bills is at or below the parent's (0.0293 a
 
 ## The result
 
-The test: `scripts/backtest.py time-series-momentum-long-nofut-vote`, on Yahoo Finance daily bars from 1994-02-02 to 2026-12-18 (9,380 periods), with the parent's data and costs. Idle cash earns `DTB3`, and fills pay IBKR costs and UK tax. The record is `backtests/time-series-momentum-long-nofut-vote.json`.
+The test: `scripts/backtest.py time-series-momentum-long-nofut-vote`, on Yahoo Finance daily bars from 1994-02-02 to 2026-12-18 (9,380 periods), with the parent's data and costs. Idle cash earns `DTB3`, and fills pay IBKR costs. The returns are before UK tax. The record is `backtests/time-series-momentum-long-nofut-vote.json`.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.602 against the level 0.95, over 34 trials. That is the only gating check that fails, as for the parent (0.544, rerun over the same 34 trials). StepM rejects zero alpha, the excess after costs and tax is positive, and the drawdown is under the cap.
 

@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`rejected`, DSR 0.743):** Over 1980-03-24 to 2026-12-22 (11,783 bars, 657 in market, 5.6% time in market), the rule returned **+4.52%/yr** net of costs and tax at 12.4% volatility (**Sharpe +0.095**, Sortino +0.14, max drawdown **−50.5%**) against buy-and-hold `AMD`'s +11.65%/yr at 59.6% volatility (Sharpe +0.413, max drawdown −96.6%).
+- **Outcome (`rejected`, DSR 0.743):** Over 1980-03-24 to 2026-12-22 (11,783 bars, 657 in market, 5.6% time in market), the rule returned **+4.52%/yr** net of costs and before UK tax at 12.4% volatility (**Sharpe +0.095**, Sortino +0.14, max drawdown **−50.5%**) against buy-and-hold `AMD`'s +11.65%/yr at 59.6% volatility (Sharpe +0.413, max drawdown −96.6%).
 - **Thesis evaluation:** Refuted, mirroring `mu-post-earnings-drift`. The rule held `AMD` on only 5.6% of trading days, and daily 3-day return flips incurred repeated 27.63 bp spread costs while surrendering decades of equity compounding to Treasury bills.

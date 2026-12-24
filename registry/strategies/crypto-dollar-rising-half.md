@@ -49,7 +49,7 @@ Refuted if the mean excess over `1/N` after costs and tax is at or below zero, o
 
 ## The result
 
-The test: `scripts/backtest.py crypto-dollar-rising-half`, on Coinbase Exchange daily bars for `BTC-USD` and `ETH-USD` and FRED's `DTWEXBGS` as known at each bar, from 2015-10-02 to 2026-12-08 (4,086 periods). Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay the venue's costs and UK tax.
+The test: `scripts/backtest.py crypto-dollar-rising-half`, on Coinbase Exchange daily bars for `BTC-USD` and `ETH-USD` and FRED's `DTWEXBGS` as known at each bar, from 2015-10-02 to 2026-12-08 (4,086 periods). Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay the venue's costs. The returns are before UK tax.
 
 **Correction (2026-12-10, #1422).** Buy and hold now buys ETH-USD when it lists, with an equal share of the book. Before, it held BTC-USD alone. The verdict now reads the quarterly reset of both coins. Its Sharpe ratio is lower than the rule's, but its mean return a period is higher. The mean excess over it after costs and tax is −0.000053 a period, so the label is now candidate. The paragraphs below give the first run's numbers.
 

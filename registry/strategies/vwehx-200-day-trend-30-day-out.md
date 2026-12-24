@@ -53,7 +53,7 @@ Refuted if the net Sharpe ratio is at or below VWEHX's, or if the harness's chec
 
 ## The result
 
-**Rejected.** `scripts/backtest.py vwehx-200-day-trend-30-day-out` ran the spec on 1980-11-18 to 2026-12-09, 11,608 daily periods, net of costs and UK tax. It is the third trial of the family `hyg-total-return-trend`.
+**Rejected.** `scripts/backtest.py vwehx-200-day-trend-30-day-out` ran the spec on 1980-11-18 to 2026-12-09, 11,608 daily periods, net of costs and before UK tax. It is the third trial of the family `hyg-total-return-trend`.
 
 | Metric | Strategy, net | VWEHX bought and held |
 | --- | --- | --- |

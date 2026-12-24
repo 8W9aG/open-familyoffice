@@ -60,7 +60,7 @@ I know some results in advance. The family's write-ups show that HYG's largest f
 
 ## The result
 
-**Rejected.** `scripts/backtest.py hyg-20-day-trend-high-vix --family` ran the spec on HYG's daily bars from 2007-05-10 to 2026-12-22 (4,937 periods), net of spread, fees and UK tax, with idle cash at the three-month bill rate (DTB3). It is the sixth trial of the family `hyg-total-return-trend`.
+**Rejected.** `scripts/backtest.py hyg-20-day-trend-high-vix --family` ran the spec on HYG's daily bars from 2007-05-10 to 2026-12-22 (4,937 periods), net of spread and fees, before UK tax, with idle cash at the three-month bill rate (DTB3). It is the sixth trial of the family `hyg-total-return-trend`.
 
 | Metric | Strategy, net | HYG bought and held | `hyg-total-return-trend`, net |
 | --- | --- | --- | --- |

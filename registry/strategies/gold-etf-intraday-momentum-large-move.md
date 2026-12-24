@@ -55,7 +55,7 @@ The test: `scripts/backtest.py gold-etf-intraday-momentum-large-move`, on Alpha 
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over the family's 4 trials. StepM does not reject a zero alpha. The mean excess over bills after costs and tax is −0.000017 a period.
 
-| Metric | Strategy, net (UK tax) | Bills |
+| Metric | Strategy, net of costs, before UK tax | Bills |
 | --- | --- | --- |
 | Total | −17.7% | +49.7% |
 | A year | −0.9% | +1.8% |

@@ -49,7 +49,7 @@ Refuted if the portfolio's net Sharpe ratio over cash is not above +0.12, the pa
 
 ## The result
 
-The test: `scripts/backtest_portfolios.py --only commodities-daily-tsmom-vix-equal`, which runs `portfolios.evaluate_portfolio` on Yahoo Finance daily bars of `DBA`, `DBB`, `DBE`, `GLD` and `SLV`, with FRED `VIXCLS` and `DTB3`, from 2004-11-19 to 2026-12-04 (5,545 daily periods, 22.0 years). Idle cash earns `DTB3`. Fills pay Interactive Brokers US stock costs and the quoted spreads, and the run is after UK tax. The harness's benchmark is buy-and-hold of the five tickers, which is `GLD` alone until the other four start trading.
+The test: `scripts/backtest_portfolios.py --only commodities-daily-tsmom-vix-equal`, which runs `portfolios.evaluate_portfolio` on Yahoo Finance daily bars of `DBA`, `DBB`, `DBE`, `GLD` and `SLV`, with FRED `VIXCLS` and `DTB3`, from 2004-11-19 to 2026-12-04 (5,545 daily periods, 22.0 years). Idle cash earns `DTB3`. Fills pay Interactive Brokers US stock costs and the quoted spreads, and the returns are before UK tax. The harness's benchmark is buy-and-hold of the five tickers, which is `GLD` alone until the other four start trading.
 
 **Verdict label: rejected.** The look-ahead oracle and position (34.6% mean gross exposure) passed. The **deflated Sharpe ratio** failed (**DSR 0.614** against 0.95, over 1 trial). **StepM** does not reject zero alpha at a family-wise error of 10%. **Excess after costs and tax** failed: the mean excess over the benchmark is **−0.000347** a period. Warnings: `trading speed` failed, because costs take **51%** of the Sharpe ratio before costs; a lower tail exponent of 1.84 ± 0.11 (#455). The run covers the financial crisis and the Covid crash, but not LTCM and Russia (#557).
 

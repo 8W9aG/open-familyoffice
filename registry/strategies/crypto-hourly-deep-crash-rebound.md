@@ -53,7 +53,7 @@ The main risk is that falls of 5% in an hour are too rare after the early years.
 
 ## The result
 
-The test: `scripts/backtest.py crypto-hourly-deep-crash-rebound`, on Coinbase Exchange's hourly bars from 2015-02-01 to 2026-12-12 (103,984 hours), with idle cash at FRED's three-month bill rate. The rule holds only long positions, so the result is after UK tax. The run ended with a segmentation fault after it wrote its record, so the record is complete. Segmentation faults on this machine come from its CPU (#1793), not from the repo's code.
+The test: `scripts/backtest.py crypto-hourly-deep-crash-rebound`, on Coinbase Exchange's hourly bars from 2015-02-01 to 2026-12-12 (103,984 hours), with idle cash at FRED's three-month bill rate. The rule holds only long positions, so the verdict's excess is after UK tax. The returns are before it. The run ended with a segmentation fault after it wrote its record, so the record is complete. Segmentation faults on this machine come from its CPU (#1793), not from the repo's code.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.020 against the level 0.95, over the family's 2 trials. StepM doesn't reject a zero alpha at a family-wise error of 10%. The mean excess over the benchmark is −0.000086 an hour.
 

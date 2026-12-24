@@ -52,7 +52,7 @@ I know in advance that high-yield bonds fell for months in 2008, and that a slow
 
 ## The result
 
-**Candidate.** `scripts/backtest.py vwehx-200-day-trend` ran the spec on 1980-10-21 to 2026-12-04, 11,624 daily periods, net of costs and UK tax. It is the second trial of the family `hyg-total-return-trend`.
+**Candidate.** `scripts/backtest.py vwehx-200-day-trend` ran the spec on 1980-10-21 to 2026-12-04, 11,624 daily periods, net of costs and before UK tax. It is the second trial of the family `hyg-total-return-trend`.
 
 | Metric | Strategy, net | VWEHX bought and held |
 | --- | --- | --- |

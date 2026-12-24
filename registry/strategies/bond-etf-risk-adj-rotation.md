@@ -59,7 +59,7 @@ Refuted if the mean excess over buy and hold after costs and tax is at or below 
 
 ## The result
 
-The test: `scripts/backtest.py bond-etf-risk-adj-rotation`, on Yahoo Finance daily bars for `AGG`, `IEF`, `HYG` and `TLT` from 2003-02-04 to 2026-12-11 (6,003 periods), with a weekly rebalance. IBKR costs and UK tax apply. The benchmark is buy and hold, which holds `IEF` and `TLT` from the start and buys `AGG` and `HYG` at their listings (#1184, #1422). The Sharpe ratios are over the bills. Then `--family` reran the three earlier trials, so that each record counts the family's four trials. Each one is still `rejected`.
+The test: `scripts/backtest.py bond-etf-risk-adj-rotation`, on Yahoo Finance daily bars for `AGG`, `IEF`, `HYG` and `TLT` from 2003-02-04 to 2026-12-11 (6,003 periods), with a weekly rebalance. IBKR costs apply. The returns are before UK tax. The benchmark is buy and hold, which holds `IEF` and `TLT` from the start and buys `AGG` and `HYG` at their listings (#1184, #1422). The Sharpe ratios are over the bills. Then `--family` reran the three earlier trials, so that each record counts the family's four trials. Each one is still `rejected`.
 
 **Verdict label: rejected.** It failed three gating checks:
 

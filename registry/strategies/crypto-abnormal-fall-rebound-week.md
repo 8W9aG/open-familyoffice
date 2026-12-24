@@ -53,7 +53,7 @@ Refuted if its mean return after costs on the days it holds a coin is at or belo
 
 ## The result
 
-The test: `scripts/backtest.py crypto-abnormal-fall-rebound-week`, on Yahoo Finance's daily bars from 2015-09-25 to 2026-12-03 (4,088 periods), with idle cash at FRED's three-month bill rate. The first 365 daily returns warm up the z-score. The rule holds only long positions, so the result is after UK tax.
+The test: `scripts/backtest.py crypto-abnormal-fall-rebound-week`, on Yahoo Finance's daily bars from 2015-09-25 to 2026-12-03 (4,088 periods), with idle cash at FRED's three-month bill rate. The first 365 daily returns warm up the z-score. The rule holds only long positions, so the verdict's excess is after UK tax. The returns are before it.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over the family's 2 trials. StepM doesn't reject a zero alpha at a family-wise error of 10%, and the mean excess over the benchmark is −0.002597 a period.
 

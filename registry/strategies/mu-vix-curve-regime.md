@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 1.000, StepM passed):** Over 1990-01-09 to 2026-12-22 (9,307 bars, 5,185 in market), the rule returned **+14.3%/yr** net of costs and tax at 19.4% volatility (**Sharpe +0.62**, Sortino +0.94, max drawdown **−42.6%**) against buy-and-hold `MU`'s +19.9%/yr at 58.5% volatility (Sharpe +0.55, max drawdown −98.2%).
+- **Outcome (`candidate`, DSR 1.000, StepM passed):** Over 1990-01-09 to 2026-12-22 (9,307 bars, 5,185 in market), the rule returned **+14.3%/yr** net of costs and before UK tax at 19.4% volatility (**Sharpe +0.62**, Sortino +0.94, max drawdown **−42.6%**) against buy-and-hold `MU`'s +19.9%/yr at 58.5% volatility (Sharpe +0.55, max drawdown −98.2%).
 - **Thesis evaluation:** Held decisively. Across 36.9 years, the strategy beat `MU` on net Sharpe (+0.62 vs. +0.55), passed both DSR (1.000) and Romano-Wolf StepM, cut volatility by two-thirds (19.4% vs. 58.5%), and slashed maximum drawdown by 55.6 percentage points (−42.6% vs. −98.2%).

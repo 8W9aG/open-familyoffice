@@ -43,7 +43,7 @@ The latest build has no usable edge into or out of XTZ-USD (`docs/tickers/XTZ-US
 
 ## The result
 
-The test: `scripts/backtest.py crypto-low-volatility-liquid-monthly`, on Coinbase Exchange's daily bars of the 14 coins from 2016-02-02 to 2026-12-19 (3,974 periods). Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax. The grammar had no input for volume, so #3749 added `volume`, with `units: quote` for the value at the close, before this test. The family was then rerun to the same end with `--family`, so each of its four records counts four trials.
+The test: `scripts/backtest.py crypto-low-volatility-liquid-monthly`, on Coinbase Exchange's daily bars of the 14 coins from 2016-02-02 to 2026-12-19 (3,974 periods). Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs. The returns are before UK tax. The grammar had no input for volume, so #3749 added `volume`, with `units: quote` for the value at the close, before this test. The family was then rerun to the same end with `--family`, so each of its four records counts four trials.
 
 | | This unit, net | The parent, `crypto-low-volatility-monthly` | BTC-USD bought and held | 1/N of the listed coins |
 | --- | --- | --- | --- | --- |

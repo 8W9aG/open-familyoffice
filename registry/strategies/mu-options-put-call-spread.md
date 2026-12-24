@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`rejected`, DSR 0.564):** Over 2021-01-12 to 2026-12-22 (1,494 bars, only 370 in market), the rule returned **+1.0%/yr** net of costs and tax at 28.6% volatility (**Sharpe +0.07**, max drawdown **−44.8%**) against `MU`'s +47.5%/yr (Sharpe +0.94, max drawdown −57.7%).
+- **Outcome (`rejected`, DSR 0.564):** Over 2021-01-12 to 2026-12-22 (1,494 bars, only 370 in market), the rule returned **+1.0%/yr** net of costs and before UK tax at 28.6% volatility (**Sharpe +0.07**, max drawdown **−44.8%**) against `MU`'s +47.5%/yr (Sharpe +0.94, max drawdown −57.7%).
 - **Thesis evaluation:** Refuted. Combining an un-demeaned `iv_spread > 0` gate with `cp_vol_ratio > 0.50` kept the book in bills 75% of the time, missing the 2024–2026 HBM rally while failing DSR (0.564 vs. 0.95). Relative z-score gating (`mu-sndk-options-iv-regime`) outperforms static level thresholds.

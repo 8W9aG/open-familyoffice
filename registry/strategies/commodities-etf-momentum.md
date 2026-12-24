@@ -45,7 +45,7 @@ Refuted if selected sector-months do not outperform unselected sector-months bef
 
 ## The result
 
-The test: `scripts/backtest.py commodities-etf-momentum`, on Yahoo Finance daily bars for `GLD`, `SLV`, `DBB`, `DBA`, and `DBE` from 2004-11-19 to 2026-12-01 (5,542 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs (with Abdi–Ranaldo daily CHL spread estimates) and UK tax.
+The test: `scripts/backtest.py commodities-etf-momentum`, on Yahoo Finance daily bars for `GLD`, `SLV`, `DBB`, `DBA`, and `DBE` from 2004-11-19 to 2026-12-01 (5,542 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs (with Abdi–Ranaldo daily CHL spread estimates). The returns are before UK tax.
 
 **Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/commodities-etf-momentum.json`) has a DSR of 0.906, against 0.964 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
 

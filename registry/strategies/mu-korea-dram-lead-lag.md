@@ -17,6 +17,6 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.981):** Over 2000-06-20 to 2026-12-22 (6,667 bars, 2,827 in market), the rule returned **+10.5%/yr** net of costs and tax at 34.6% volatility (**Sharpe +0.404**, Sortino +0.61, max drawdown **−81.2%**) against buy-and-hold `MU`'s +8.9%/yr at 56.5% volatility (Sharpe +0.398, max drawdown −98.2%).
+- **Outcome (`candidate`, DSR 0.981):** Over 2000-06-20 to 2026-12-22 (6,667 bars, 2,827 in market), the rule returned **+10.5%/yr** net of costs and before UK tax at 34.6% volatility (**Sharpe +0.404**, Sortino +0.61, max drawdown **−81.2%**) against buy-and-hold `MU`'s +8.9%/yr at 56.5% volatility (Sharpe +0.398, max drawdown −98.2%).
 - **Thesis evaluation:** Held. Over 26.5 years, `EWY` relative strength beat `MU` buy-and-hold on net annual return (+10.5% vs. +8.9%), Sharpe (+0.404 vs. +0.398), volatility (34.6% vs. 56.5%), and maximum drawdown (−81.2% vs. −98.2%), clearing DSR (0.981) while invested only 42% of the time.
 - **Proxy limits:** Uses `EWY` rather than direct Samsung Electronics and SK Hynix shares (`wanted`).

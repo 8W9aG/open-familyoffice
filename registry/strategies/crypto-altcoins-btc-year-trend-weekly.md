@@ -60,7 +60,7 @@ This rule was chosen after the parent's result was read, on the same coins and y
 
 ## The result
 
-The test: `scripts/backtest.py crypto-altcoins-btc-year-trend-weekly --family`, on Coinbase Exchange's daily bars from 2017-08-22 to 2026-12-22 (3,410 periods). Each coin enters when it lists, and EOS-USD and REP-USD leave at their last bar. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax. Buy and hold is the harness's benchmark, which here resets the 12 coins to equal shares each week, because that did better than never resetting them.
+The test: `scripts/backtest.py crypto-altcoins-btc-year-trend-weekly --family`, on Coinbase Exchange's daily bars from 2017-08-22 to 2026-12-22 (3,410 periods). Each coin enters when it lists, and EOS-USD and REP-USD leave at their last bar. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs. The returns are before UK tax. Buy and hold is the harness's benchmark, which here resets the 12 coins to equal shares each week, because that did better than never resetting them.
 
 | | The strategy, net | Buy and hold of the 12 coins | 1/N of the 12 coins |
 | --- | --- | --- | --- |

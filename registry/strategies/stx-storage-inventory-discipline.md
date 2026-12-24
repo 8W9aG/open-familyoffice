@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.963, StepM not passed):** Over 2011-10-04 to 2026-12-21 (3,826 bars, 2,009 in market, 52.5% time in market), the rule returned **+11.85%/yr** net of costs and tax at 29.7% volatility (**Sharpe +0.457**, Sortino +0.66, max drawdown **−71.1%**) against buy-and-hold `STX`'s +36.24%/yr at 44.5% volatility (Sharpe +0.860, max drawdown −70.4%).
+- **Outcome (`candidate`, DSR 0.963, StepM not passed):** Over 2011-10-04 to 2026-12-21 (3,826 bars, 2,009 in market, 52.5% time in market), the rule returned **+11.85%/yr** net of costs and before UK tax at 29.7% volatility (**Sharpe +0.457**, Sortino +0.66, max drawdown **−71.1%**) against buy-and-hold `STX`'s +36.24%/yr at 44.5% volatility (Sharpe +0.860, max drawdown −70.4%).
 - **Thesis evaluation:** Partially held. The rule passed DSR (0.963) and cut realized volatility by a third (29.7% vs. 44.5%), but it did not cut maximum drawdown (−71.1% vs. −70.4%). Because `current_assets` includes cash alongside inventories, booming cash generation during upcycles can raise `current_assets / assets` and prematurely exit the stock; direct XBRL `inventories` data is needed for a cleaner test.

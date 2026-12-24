@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.985, StepM not passed):** Over 2000-09-06 to 2026-12-21 (6,612 bars, 3,413 in market, 51.6% time in market), the rule returned **+8.39%/yr** net of costs and tax at 18.6% volatility (**Sharpe +0.422**, Sortino +0.62, max drawdown **−48.0%**) against `WDC`'s +18.98%/yr at 54.5% volatility (Sharpe +0.556, max drawdown −75.2%).
+- **Outcome (`candidate`, DSR 0.985, StepM not passed):** Over 2000-09-06 to 2026-12-21 (6,612 bars, 3,413 in market, 51.6% time in market), the rule returned **+8.39%/yr** net of costs and before UK tax at 18.6% volatility (**Sharpe +0.422**, Sortino +0.62, max drawdown **−48.0%**) against `WDC`'s +18.98%/yr at 54.5% volatility (Sharpe +0.556, max drawdown −75.2%).
 - **Thesis evaluation:** Partially held. The rule passed DSR (0.985), cleared the 50% maximum drawdown cap (−48.0% vs. −75.2%), and slashed annualized volatility by nearly two-thirds (18.6% vs. 54.5%), though cash drag during half the sample kept net Sharpe below buy-and-hold `WDC`.

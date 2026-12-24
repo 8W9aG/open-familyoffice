@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.984, StepM not passed):** Over 2019-10-02 to 2026-12-21 (1,815 bars, 1,311 in market, 72.2% time in market), the rule returned **+36.69%/yr** net of costs and tax at 47.9% volatility (**Sharpe +0.803**, Sortino +1.23, max drawdown **−65.0%**) against `WDC`'s +34.46%/yr at 56.2% volatility (Sharpe +0.753, max drawdown −65.0%).
+- **Outcome (`candidate`, DSR 0.984, StepM not passed):** Over 2019-10-02 to 2026-12-21 (1,815 bars, 1,311 in market, 72.2% time in market), the rule returned **+36.69%/yr** net of costs and before UK tax at 47.9% volatility (**Sharpe +0.803**, Sortino +1.23, max drawdown **−65.0%**) against `WDC`'s +34.46%/yr at 56.2% volatility (Sharpe +0.753, max drawdown −65.0%).
 - **Thesis evaluation:** Held. This was the only rule in the ten-strategy suite to beat buy-and-hold `WDC` on both compound annual return (+2.23%/yr) and Sharpe (+0.050) while cutting volatility by 8.3 percentage points with near-zero turnover, though unscaled 100% sizing still took a −65.0% drawdown.

@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`rejected`, DSR 0.947):** Over 2012-08-21 to 2026-12-22 (3,605 bars, 1,891 in market, 52.5% time in market), the rule returned **+8.70%/yr** net of costs and tax at 19.5% volatility (**Sharpe +0.426**, Sortino +0.65, max drawdown **−35.3%**) against buy-and-hold `AMD`'s +39.30%/yr at 59.0% volatility (Sharpe +0.847, max drawdown −65.4%).
+- **Outcome (`rejected`, DSR 0.947):** Over 2012-08-21 to 2026-12-22 (3,605 bars, 1,891 in market, 52.5% time in market), the rule returned **+8.70%/yr** net of costs and before UK tax at 19.5% volatility (**Sharpe +0.426**, Sortino +0.65, max drawdown **−35.3%**) against buy-and-hold `AMD`'s +39.30%/yr at 59.0% volatility (Sharpe +0.847, max drawdown −65.4%).
 - **Thesis evaluation:** Refuted. While maximum drawdown dropped from −65.4% to −35.3%, `MSFT` and `META` equity trends are driven primarily by software and advertising rather than semiconductor cycles. Requiring both to trend up missed `AMD`'s strongest turnaround phases and fell just short of DSR (0.947 vs. 0.95).

@@ -56,7 +56,7 @@ No ticker report in `docs/tickers/` covers a coin, and `registry/graphs/suggeste
 
 ## The test
 
-`uv run python scripts/backtest.py crypto-same-month-seasonal`, on Coinbase Exchange's daily bars of the 14 coins from 2016-08-02 to 2026-12-13 (3,786 periods). A coin enters the ranking 365 bars after its first bar, so the book held only bitcoin in its first year, and fewer than five coins until late 2018. Idle cash earns the three-month bill rate (`DTB3`). Fills pay Coinbase Advanced's fees, the harness's spread estimate, and UK tax. One trial.
+`uv run python scripts/backtest.py crypto-same-month-seasonal`, on Coinbase Exchange's daily bars of the 14 coins from 2016-08-02 to 2026-12-13 (3,786 periods). A coin enters the ranking 365 bars after its first bar, so the book held only bitcoin in its first year, and fewer than five coins until late 2018. Idle cash earns the three-month bill rate (`DTB3`). Fills pay Coinbase Advanced's fees and the harness's spread estimate. The returns are before UK tax. One trial.
 
 ## The result
 

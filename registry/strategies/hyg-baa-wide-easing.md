@@ -49,7 +49,7 @@ Refuted if the net Sharpe ratio is at or below `HYG`'s, if the maximum drawdown 
 
 ## The result
 
-The test: `scripts/backtest.py hyg-baa-wide-easing`, on Yahoo Finance daily `HYG` bars and FRED `BAA10Y` from 2007-07-03 to 2026-12-08 (4,890 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs and UK tax. `scripts/backtest.py hyg-baa-wide-easing --family` then reran the two earlier trials with three trials counted. Both stay rejected.
+The test: `scripts/backtest.py hyg-baa-wide-easing`, on Yahoo Finance daily `HYG` bars and FRED `BAA10Y` from 2007-07-03 to 2026-12-08 (4,890 periods). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs. The returns are before UK tax. `scripts/backtest.py hyg-baa-wide-easing --family` then reran the two earlier trials with three trials counted. Both stay rejected.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.835 against the level 0.95, over 3 trials. All other checks that set the verdict pass. StepM rejects zero alpha at a family-wise error of 10%. The mean excess over `HYG` held always, after costs and tax, is +0.000021 a period, and over the market competitor `AGG` it is +0.000065. It qualifies for the shared pool (700 in-market periods, exposure-null p-value 0.006).
 

@@ -42,7 +42,7 @@ Refuted if the strategy's mean excess return over 1/N buy-and-hold after costs a
 
 ## The result
 
-The test: `scripts/backtest.py crypto-m2-liquidity`, on Yahoo Finance daily bars for `BTC-USD` and `ETH-USD` and real-time ALFRED vintages of FRED `M2SL` from 2014-09-18 to 2026-12-01 (4,458 periods, 50 calendar quarters). `ETH-USD` enters in November 2017, so `BTC-USD` trades alone before then. Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR costs and UK tax.
+The test: `scripts/backtest.py crypto-m2-liquidity`, on Yahoo Finance daily bars for `BTC-USD` and `ETH-USD` and real-time ALFRED vintages of FRED `M2SL` from 2014-09-18 to 2026-12-01 (4,458 periods, 50 calendar quarters). `ETH-USD` enters in November 2017, so `BTC-USD` trades alone before then. Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR costs. The returns are before UK tax.
 
 **Verdict label: candidate.** The deflated Sharpe ratio is 0.999 against the level 0.95, over 1 trial. StepM does not reject zero alpha at a 10% family-wise error rate. The mean excess return over 1/N buy-and-hold after costs and tax is −0.005563 a period.
 

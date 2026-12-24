@@ -39,7 +39,7 @@ Refuted if the net Sharpe ratio is at or below TLT's, or the deflated Sharpe rat
 
 ## The result
 
-The harness ran the spec once (one trial) on TLT's daily bars from 2002-08-02 to 2026-12-02, with costs and UK tax, and idle cash in three-month bills.
+The harness ran the spec once (one trial) on TLT's daily bars from 2002-08-02 to 2026-12-02, with costs, before UK tax, and idle cash in three-month bills.
 
 | | Rule, net | TLT bought and held |
 |---|---|---|

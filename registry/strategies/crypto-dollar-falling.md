@@ -48,7 +48,7 @@ Refuted if the mean excess over `1/N` after costs and tax is at or below zero, o
 
 ## The result
 
-The test: `scripts/backtest.py crypto-dollar-falling`, on Yahoo Finance daily bars for `BTC-USD` and `ETH-USD` and FRED's `DTWEXBGS` as known at each bar, from 2014-10-02 to 2026-12-03 (4,446 periods, 49 calendar quarters). `ETH-USD` enters in November 2017, so `BTC-USD` trades alone before then. Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay the venue's costs and UK tax.
+The test: `scripts/backtest.py crypto-dollar-falling`, on Yahoo Finance daily bars for `BTC-USD` and `ETH-USD` and FRED's `DTWEXBGS` as known at each bar, from 2014-10-02 to 2026-12-03 (4,446 periods, 49 calendar quarters). `ETH-USD` enters in November 2017, so `BTC-USD` trades alone before then. Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay the venue's costs. The returns are before UK tax.
 
 **Verdict label: candidate.** The look-ahead oracle, the deflated Sharpe ratio (**DSR 1.000** against 0.95, over 1 trial), **StepM** (it rejects zero alpha at a 10% family-wise error rate), position (46.6% mean gross exposure) and UK tax passed. **Excess after costs and tax failed**: the mean excess over the benchmark was −0.000015 a period. The competitor check (`BTC-USD`) gives the same figure.
 

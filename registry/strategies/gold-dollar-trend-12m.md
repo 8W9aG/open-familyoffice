@@ -13,7 +13,7 @@ Draw `draw-1213234512`: a revise draw for a weekly strategy in the commodities m
 `gold-dollar-trend-dxy` holds `GLD` each week, unless the ICE US Dollar Index (`DX-Y.NYB`) is at or above its 126-bar mean and `GLD` is at or below its own 126-bar mean. Then it holds bills. Its record (`backtests/gold-dollar-trend-dxy.json`, 2005-05-24 to 2026-12-11) is a candidate. Its net Sharpe ratio is +0.52 against +0.53 for `GLD`, and its maximum drawdown is 49% against 46%. It fails `excess after costs and tax`, `competitor` and StepM.
 
 - **The exits are too many, and too early.** The rule is out of gold in about 26% of weeks. Its write-up found that `GLD` still rose by 10.3 bps a week in those weeks, against 2.5 bps for bills. So most exits cost money.
-- **The exits realise tax.** Each exit sells `GLD` and pays UK capital gains tax on the gain. The write-up found that this made the net drawdown deeper than that of `GLD`, although the drawdown before tax was shallower.
+- **The exits realise tax.** Each exit sells `GLD` and pays UK capital gains tax on the gain. The write-up found that this made the net drawdown deeper than that of `GLD`, although the drawdown before tax was shallower. (Correction, 2026-12-24, #3971: both drawdowns are before UK tax, so the tax does not explain the gap.)
 - **A different exit asset did not help.** `gold-dollar-trend-long-dollar` held a short `EURUSD` position in place of bills. It only matched gold in those weeks, and its costs rose. So this revision keeps bills, and changes when the rule exits.
 
 ## The claim
@@ -68,7 +68,7 @@ If the net Sharpe ratio is also below the parent's +0.52, the six-month test of 
 
 ## The result
 
-The test: `scripts/backtest.py gold-dollar-trend-12m --family`, on Yahoo Finance's daily closes of `GLD` and `DX-Y.NYB` from 2005-11-22 to 2026-12-11 (5,296 periods), rebalanced weekly. The run starts later than the parent's, because the 252-bar return needs a year of bars. Idle cash earns the three-month bill rate (`DTB3`), and IBKR costs and UK capital gains tax apply.
+The test: `scripts/backtest.py gold-dollar-trend-12m --family`, on Yahoo Finance's daily closes of `GLD` and `DX-Y.NYB` from 2005-11-22 to 2026-12-11 (5,296 periods), rebalanced weekly. The run starts later than the parent's, because the 252-bar return needs a year of bars. Idle cash earns the three-month bill rate (`DTB3`), and IBKR costs apply. The returns are before UK tax.
 
 **Verdict label: rejected.** The DSR is 0.902 against the level of 0.95, over four trials. The mean excess over `GLD` after costs and tax is −0.000181 a period, and StepM doesn't reject zero alpha.
 

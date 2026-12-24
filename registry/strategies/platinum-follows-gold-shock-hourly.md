@@ -47,7 +47,7 @@ The `PL` report says that the latest build has no usable edge for `PL`. The draw
 
 ## The result
 
-The test: `scripts/backtest.py platinum-follows-gold-shock-hourly`, on Yahoo's hourly bars of `PL=F` and `GC=F` from 2024-08-09 to 2026-12-16 (13,494 hourly periods). Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's per-contract futures costs, the range-estimated spread and UK tax.
+The test: `scripts/backtest.py platinum-follows-gold-shock-hourly`, on Yahoo's hourly bars of `PL=F` and `GC=F` from 2024-08-09 to 2026-12-16 (13,494 hourly periods). Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's per-contract futures costs and the range-estimated spread. The returns are before UK tax.
 
 | | The strategy, net | Bills (the benchmark) |
 | --- | --- | --- |

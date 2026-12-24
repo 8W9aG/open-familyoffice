@@ -54,7 +54,7 @@ The main risks: the flight comes all within the hour of the shock, which this ru
 
 ## The result
 
-The test: `scripts/backtest.py tlt-flight-after-spy-shock-hourly`, on Alpha Vantage's hourly bars of TLT and SPY from 2002-07-30 to 2026-12-15 (42,915 bars), with idle cash at FRED's three-month bill rate. The result is after costs and UK tax.
+The test: `scripts/backtest.py tlt-flight-after-spy-shock-hourly`, on Alpha Vantage's hourly bars of TLT and SPY from 2002-07-30 to 2026-12-15 (42,915 bars), with idle cash at FRED's three-month bill rate. The result is after costs and before UK tax.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.015 against the level 0.95, over 1 trial. The mean excess over bills is −0.00001 a bar.
 

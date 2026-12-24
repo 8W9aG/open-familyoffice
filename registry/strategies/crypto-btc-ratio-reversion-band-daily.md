@@ -63,7 +63,7 @@ If both pass, the edge must also hold after 2020, the end of Dobrynskaya's sampl
 
 ## The result
 
-`uv run python scripts/backtest.py crypto-btc-ratio-reversion-band-daily --family`, from 2016-07-08 to 2026-12-21 (3,819 daily bars), after Coinbase's costs and UK tax. Verdict: **rejected**.
+`uv run python scripts/backtest.py crypto-btc-ratio-reversion-band-daily --family`, from 2016-07-08 to 2026-12-21 (3,819 daily bars), after Coinbase's costs and before UK tax. Verdict: **rejected**.
 
 | | The rule | The 13 coins bought and held | 1/N |
 | --- | --- | --- | --- |

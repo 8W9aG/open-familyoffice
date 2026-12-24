@@ -17,6 +17,6 @@
 
 ## Result
 
-- **Outcome (`rejected`, DSR 0.563):** Over 1984-06-08 to 2026-12-22 (10,718 bars, only 585 in market), the rule returned **+3.1%/yr** net of costs and tax at 11.0% volatility (**Sharpe +0.02**, max drawdown **−40.5%**) against `MU`'s +15.7%/yr (Sharpe +0.48, max drawdown −98.2%).
+- **Outcome (`rejected`, DSR 0.563):** Over 1984-06-08 to 2026-12-22 (10,718 bars, only 585 in market), the rule returned **+3.1%/yr** net of costs and before UK tax at 11.0% volatility (**Sharpe +0.02**, max drawdown **−40.5%**) against `MU`'s +15.7%/yr (Sharpe +0.48, max drawdown −98.2%).
 - **Thesis evaluation:** Refuted. Sitting in bills 94.5% of the time plus daily 3-day momentum whipsaws inside the 45-day window erased equity compounding and failed DSR (0.563 vs. 0.95).
 - **Proxy limits:** `alpha-vantage-earnings` consensus EPS for `MU` is empty locally (`wanted`).

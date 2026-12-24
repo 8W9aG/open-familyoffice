@@ -17,6 +17,6 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.966):** Over 2021-01-12 to 2026-12-22 (1,494 bars, 1,266 in market), the rule returned **+20.6%/yr** net of costs and tax at 24.6% volatility (**Sharpe +0.75**, Sortino +1.13, max drawdown **−31.3%**) against `MU`'s +47.5%/yr at 57.3% volatility (Sharpe +0.94, max drawdown −57.7%).
+- **Outcome (`candidate`, DSR 0.966):** Over 2021-01-12 to 2026-12-22 (1,494 bars, 1,266 in market), the rule returned **+20.6%/yr** net of costs and before UK tax at 24.6% volatility (**Sharpe +0.75**, Sortino +1.13, max drawdown **−31.3%**) against `MU`'s +47.5%/yr at 57.3% volatility (Sharpe +0.94, max drawdown −57.7%).
 - **Thesis evaluation:** Cleared DSR (0.966 vs. 0.95) and cut maximum drawdown by 26.4 percentage points (−31.3% vs. −57.7%) while keeping realized volatility below half of `MU`'s. Buy-and-hold Sharpe was higher only because the 2021–2026 window ends in an extraordinary HBM supercycle.
 - **Proxy limits:** Uses ATM `term_slope` rather than 25-delta OTM put skew (`wanted`).

@@ -10,7 +10,7 @@ Draw `draw-1207145119`: a revise draw for `metals-fomc-statement` (hourly, futur
 
 ## What failed in `metals-fomc-statement`
 
-Trial 6 (`metals-fomc-statement`) held COMEX gold (`GC`), silver (`SI`) and copper (`HG`) unconditionally long from 13:00 to 16:00 ET across each scheduled FOMC statement and press conference (`before(2) or after(1)`). It was rejected: after costs and tax it returned −3.5% a year against bills' +4.2% (Sharpe −1.31, DSR 0.000), losing an average of −0.94% a meeting (`t = −2.07`, only 5 of 19 meetings positive). Returns were negative before costs too, so spreads were not the primary cause. It also failed the harness's position check: holding only three hours a meeting gave 0.41% mean gross exposure, below the 1% floor.
+Trial 6 (`metals-fomc-statement`) held COMEX gold (`GC`), silver (`SI`) and copper (`HG`) unconditionally long from 13:00 to 16:00 ET across each scheduled FOMC statement and press conference (`before(2) or after(1)`). It was rejected: after costs and before UK tax it returned −3.5% a year against bills' +4.2% (Sharpe −1.31, DSR 0.000), losing an average of −0.94% a meeting (`t = −2.07`, only 5 of 19 meetings positive). Returns were negative before costs too, so spreads were not the primary cause. It also failed the harness's position check: holding only three hours a meeting gave 0.41% mean gross exposure, below the 1% floor.
 
 Across all six earlier trials in `metals-macro-announcement`, every rule took an unconditional long position betting on an ex-ante announcement risk premium around CPI, payrolls or FOMC statements. None survived.
 

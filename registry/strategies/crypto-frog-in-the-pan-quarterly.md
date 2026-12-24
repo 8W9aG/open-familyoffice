@@ -55,7 +55,7 @@ The graph's latest build has BTC-USD, ETH-USD and BITO among its members, and no
 
 ## The result
 
-The test: `scripts/backtest.py crypto-frog-in-the-pan-quarterly`, on Coinbase Exchange's daily bars of the 14 coins from 2016-10-02 to 2026-12-13 (3,725 periods). The run starts when the first coins have 365 bars. Each coin enters the ranking at its 365th bar. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax.
+The test: `scripts/backtest.py crypto-frog-in-the-pan-quarterly`, on Coinbase Exchange's daily bars of the 14 coins from 2016-10-02 to 2026-12-13 (3,725 periods). The run starts when the first coins have 365 bars. Each coin enters the ranking at its 365th bar. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs. The returns are before UK tax.
 
 | | The strategy, net | 1/N, reset each quarter | 1/N, reset each day |
 | --- | --- | --- | --- |

@@ -54,7 +54,7 @@ Refuted if the mean excess over bills is at or below zero, if the Sharpe ratio i
 
 ## The result
 
-The test: `scripts/backtest.py fomc-window-tlt-trend`, on hourly `TLT` bars from `alpha-vantage-intraday` and `macro-calendar` `fomc.statement`, from 2003-08-01 to 2026-12-11 (41,064 periods). The run starts a year after the first bar, when the mean of 1,764 bars first has a value. It is trial 7 in the `fomc-window-tlt` family. Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the benchmark. Fills pay IBKR US stock costs, with `TLT`'s 1 bp spread, and UK tax.
+The test: `scripts/backtest.py fomc-window-tlt-trend`, on hourly `TLT` bars from `alpha-vantage-intraday` and `macro-calendar` `fomc.statement`, from 2003-08-01 to 2026-12-11 (41,064 periods). The run starts a year after the first bar, when the mean of 1,764 bars first has a value. It is trial 7 in the `fomc-window-tlt` family. Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the benchmark. Fills pay IBKR US stock costs, with `TLT`'s 1 bp spread. The returns are before UK tax.
 
 **Verdict label: rejected.** The look-ahead oracle passed, and so did the position check (mean gross exposure 2.9%). These checks failed:
 
