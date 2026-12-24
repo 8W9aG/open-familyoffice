@@ -1,1 +1,1 @@
-"""Parts of the rule grammar that :mod:`open_familyoffice.spec` keeps in their own modules."""
+"""Parts of the rule grammar that :mod:`open_familyoffice.rules.spec` keeps in their own modules."""

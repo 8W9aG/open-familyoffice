@@ -15,14 +15,14 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice.spec import GREENWALD_FIELDS as FIELDS
-from open_familyoffice.spec import Parameters, SpecError
+from open_familyoffice.rules.spec import GREENWALD_FIELDS as FIELDS
+from open_familyoffice.rules.spec import Parameters, SpecError
 from open_familyoffice.storage.symbol_windows import joined, symbols
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Registry, Source
 
 if TYPE_CHECKING:
-    from open_familyoffice.interpreter_context import Context
+    from open_familyoffice.rules.interpreter_context import Context
 
 # Annual flows and point-in-time balances read from sec-xbrl (#589, #806).
 XBRL_FIELDS = (
@@ -76,7 +76,7 @@ class Valuation:
 
 
 def check_params(args: Mapping[str, Any], parameters: Parameters, where: str) -> None:
-    """Validate ``greenwald`` node parameter bounds for :mod:`open_familyoffice.spec`.
+    """Validate ``greenwald`` node parameter bounds for :mod:`open_familyoffice.rules.spec`.
 
     Args:
         args: Node fields (``field``, ``cost_of_capital``, ``years``).

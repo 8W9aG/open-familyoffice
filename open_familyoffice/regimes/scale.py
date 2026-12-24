@@ -13,7 +13,7 @@ import math
 from collections.abc import Callable, Mapping
 from dataclasses import replace
 
-from open_familyoffice.interpreter_context import Context, Node, Short
+from open_familyoffice.rules.interpreter_context import Context, Node, Short
 
 HELD = 1e-6  # the smallest factor that holds a ticker
 

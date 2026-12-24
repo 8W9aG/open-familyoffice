@@ -5,9 +5,9 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import interpreter
 from open_familyoffice.data.markets.actions import total_index, total_returns
-from open_familyoffice.spec import SpecError, check
+from open_familyoffice.rules import interpreter
+from open_familyoffice.rules.spec import SpecError, check
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source
 

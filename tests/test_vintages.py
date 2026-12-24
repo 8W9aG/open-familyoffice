@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice import tick, vintages
-from open_familyoffice.interpreter import Context
+from open_familyoffice.rules.interpreter import Context
 from open_familyoffice.store import KNOWN, Bar
 from open_familyoffice.units import Source
 from tests.test_interpreter_align import _setup, stamp

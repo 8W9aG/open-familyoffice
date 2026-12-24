@@ -16,7 +16,7 @@ sources:
   - registry/datasets/macro-calendar.yaml
   - open_familyoffice/data/macro/market_calendar.py
   - open_familyoffice/data/macro/nyse_calendar.py
-  - open_familyoffice/bartime.py
+  - open_familyoffice/rules/bartime.py
   - "exchange_calendars 4.13.4, its XNYS calendar, as pinned in uv.lock"
   - "backtests/*.json for the units in section 6"
   - https://www.nyse.com/markets/hours-calendars
@@ -125,7 +125,7 @@ then jumps to the count to the next event.
 
 `market.ahead` and the rule language's `month_end` operator do not always agree.
 `month_end` reads only the bar's date, and it counts a holiday as a weekday
-(`open_familyoffice/bartime.py`). `market.ahead`'s `month_end` counts to the last session. From
+(`open_familyoffice/rules/bartime.py`). `market.ahead`'s `month_end` counts to the last session. From
 1980 to November 2026, the last weekday was a holiday in 11 months:
 
 - Memorial Day on 31 May in 1982, 1993, 1999, 2004, 2010 and 2021.

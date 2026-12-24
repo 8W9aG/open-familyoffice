@@ -18,7 +18,7 @@ from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from typing import Any
 
-from open_familyoffice.interpreter_context import Context, Node, Short
+from open_familyoffice.rules.interpreter_context import Context, Node, Short
 
 YEAR = 12  # a block's months must divide a year, so the blocks line up with January
 
@@ -34,7 +34,7 @@ def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: 
     Raises:
         SpecError: ``months`` is not a whole number that divides 12.
     """
-    from open_familyoffice.spec import SpecError
+    from open_familyoffice.rules.spec import SpecError
 
     months = float(parameters[args["months"]])
     if not (months.is_integer() and months >= 1 and YEAR % months == 0):

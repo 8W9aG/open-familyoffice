@@ -16,7 +16,6 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from open_familyoffice.bartime import HOUR
 from open_familyoffice.data import dukascopy
 from open_familyoffice.data.filings import (
     earnings,
@@ -79,6 +78,7 @@ from open_familyoffice.data.markets.wallets import positions as wallet_positions
 from open_familyoffice.data.markets.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACTIONS
 from open_familyoffice.data.markets.yahoo_rows import kept as _kept
 from open_familyoffice.data.markets.yahoo_rows import utc as _utc
+from open_familyoffice.rules.bartime import HOUR
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.storage.symbol_windows import windowed
 from open_familyoffice.store import KNOWN, Bar

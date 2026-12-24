@@ -1,6 +1,6 @@
 """The interpreter of a strategy's rule (#612): it reads the nodes and sizes the book.
 
-:mod:`open_familyoffice.spec` checks a rule against the grammar. This module runs a checked
+:mod:`open_familyoffice.rules.spec` checks a rule against the grammar. This module runs a checked
 rule on the bars that a strategy may see. :func:`interpret` gives the ``targets(data, now)``
 function that the harness and the tick call.
 
@@ -26,13 +26,16 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice.bartime import per_year, per_year_stamps
-from open_familyoffice.change_moments import OPS, moment
-from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.grammar import comps, periods
 from open_familyoffice.grammar.event_windows import event_window
 from open_familyoffice.grammar.window_slices import SLICED, sliceable, sliced
-from open_familyoffice.interpreter_context import (
+from open_familyoffice.overnight import panel
+from open_familyoffice.regimes import reads as regime_reads
+from open_familyoffice.regimes.scale import scaled
+from open_familyoffice.rules.bartime import per_year, per_year_stamps
+from open_familyoffice.rules.change_moments import OPS, moment
+from open_familyoffice.rules.feed import Readings as Feed
+from open_familyoffice.rules.interpreter_context import (
     CLOSE,
     INPUTS,
     OWN,
@@ -44,13 +47,10 @@ from open_familyoffice.interpreter_context import (
     _Track,
     clock_of,
 )
-from open_familyoffice.overnight import panel
-from open_familyoffice.regimes import reads as regime_reads
-from open_familyoffice.regimes.scale import scaled
+from open_familyoffice.rules.spec import EVENT_WINDOWS, PAIRS, PERIODS, WINDOWED, Parameters
 from open_familyoffice.sizing import band
 from open_familyoffice.sizing.sprt import MIN_OBS, SPRTTracker
 from open_familyoffice.sizing.weights import size as size
-from open_familyoffice.spec import EVENT_WINDOWS, PAIRS, PERIODS, WINDOWED, Parameters
 
 __all__ = [
     "CLOSE",

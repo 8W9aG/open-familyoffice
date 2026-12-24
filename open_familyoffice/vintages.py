@@ -37,7 +37,7 @@ from itertools import pairwise
 from statistics import median
 from typing import Any
 
-from open_familyoffice.feed import SCHEDULED, _ahead
+from open_familyoffice.rules.feed import SCHEDULED, _ahead
 from open_familyoffice.store import KNOWN, known_times
 
 # The datasets whose first vintage holds back-filled history: ALFRED's (#1102).

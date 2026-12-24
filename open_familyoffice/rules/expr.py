@@ -1,6 +1,6 @@
 """Closed expression compiler and JSON Schema for strategy rules (#643).
 
-A strategy's rule stays a canonical tree in :mod:`open_familyoffice.spec`. This module turns
+A strategy's rule stays a canonical tree in :mod:`open_familyoffice.rules.spec`. This module turns
 a short expression string, such as ``return(price, lookback)`` or
 ``series(fred.VIXCLS) < $calm``, into that exact tree when the registry loads. Because it runs
 at load time, :func:`spec.check`, :func:`spec.family`, :func:`spec.trial` and the interpreter
@@ -17,8 +17,8 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
-from open_familyoffice import spec
 from open_familyoffice.overnight import opens
+from open_familyoffice.rules import spec
 
 Token = tuple[str, str]
 RULE_NODES = tuple(name.rstrip("?") for name, kind in spec.RULE.items() if kind == "node")

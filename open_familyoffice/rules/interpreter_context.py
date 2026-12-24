@@ -18,18 +18,19 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import cup_reads, dcf_reads, emotion_reads, fxcarry, greenwald, pair_reads
-from open_familyoffice.bartime import acting, hours, month_days, weekend
+from open_familyoffice import fxcarry
 from open_familyoffice.data.macro import wikipedia as wikipedia
 from open_familyoffice.data.macro.cot import DATASET as COT_DATASET
 from open_familyoffice.data.markets.actions import DIVIDEND, total_index
 from open_familyoffice.data.markets.fetchers import BACKFILL
-from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.overnight import reads as nights
-from open_familyoffice.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, PERIODS, Parameters
+from open_familyoffice.rules import cup_reads, dcf_reads, emotion_reads, greenwald, pair_reads
+from open_familyoffice.rules.bartime import acting, hours, month_days, weekend
+from open_familyoffice.rules.feed import Readings as Feed
+from open_familyoffice.rules.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, PERIODS, Parameters
+from open_familyoffice.rules.tracks import _extend_track as _extend_track
+from open_familyoffice.rules.tracks import _Track as _Track
 from open_familyoffice.store import KNOWN
-from open_familyoffice.tracks import _extend_track as _extend_track
-from open_familyoffice.tracks import _Track as _Track
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
 VOLUME = "Volume"  # the bar's field that volume reads
@@ -314,8 +315,9 @@ class Context:
             op = "series"
         if op in ("views", "carry", "emotion", "cup", "greenwald", "narrative", "piotroski",
                   "regime", "calm", "copied", "followed", *nights.INPUTS):  # fmt: skip
-            from open_familyoffice import piotroski_reads, regimes
+            from open_familyoffice import regimes
             from open_familyoffice.grammar import copy_reads, filer_reads
+            from open_familyoffice.rules import piotroski_reads
 
             xs = (self.views() if op == "views" else fxcarry.on_bars(self) if op == "carry"
                   else cup_reads.on_bars(self, args["field"]) if op == "cup"

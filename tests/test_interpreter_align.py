@@ -1,6 +1,6 @@
 """A series read beside the ticker's bars is aligned to them, point in time (#1074).
 
-Context is open_familyoffice.interpreter_context.Context, which interpreter re-exports. The
+Context is open_familyoffice.rules.interpreter_context.Context, which interpreter re-exports. The
 name lets scripts/mutation.py run these tests for that module (#1986).
 """
 
@@ -10,9 +10,10 @@ from datetime import UTC, datetime, timedelta
 import numpy as np
 import pytest
 
-from open_familyoffice import harness, interpreter, spec, tick, vintages
+from open_familyoffice import harness, tick, vintages
 from open_familyoffice.data.markets.actions import basis
-from open_familyoffice.interpreter import Context, Short, value
+from open_familyoffice.rules import interpreter, spec
+from open_familyoffice.rules.interpreter import Context, Short, value
 from open_familyoffice.schedule import bar_horizon
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.strategies import Data, targets_for

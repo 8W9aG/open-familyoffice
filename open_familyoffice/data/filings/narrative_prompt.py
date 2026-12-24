@@ -6,8 +6,8 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import dcf
 from open_familyoffice.data.filings import filings
+from open_familyoffice.rules import dcf
 
 MAX_SECTION_CHARS = 35_000  # per-section character cap so prompts fit cleanly in context
 PROB_TOLERANCE = 0.02  # allow small rounding drift before renormalising to sum to 1

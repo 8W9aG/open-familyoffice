@@ -6,9 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import ready, search, searched, spec
+from open_familyoffice import search, searched
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.harness import Settings, evaluate, market
+from open_familyoffice.rules import ready, spec
 from open_familyoffice.strategies import point_targets, targets_for
 from open_familyoffice.units import Source
 from tests.test_harness import AT, FREE, _registry, _walk

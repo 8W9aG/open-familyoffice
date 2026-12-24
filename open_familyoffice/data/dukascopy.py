@@ -41,10 +41,10 @@ from functools import partial
 
 from labinacan.progress import Progress
 
-from open_familyoffice.bartime import HOUR
 from open_familyoffice.data.dukascopy_line import DATASET as DATASET
 from open_familyoffice.data.dukascopy_line import FAILURES, MAX_BYTES, get
 from open_familyoffice.quotes import BAR_SPREAD
+from open_familyoffice.rules.bartime import HOUR
 from open_familyoffice.store import Bar
 
 FIRST = date(2003, 5, 1)  # the first month of Dukascopy's major currency pairs

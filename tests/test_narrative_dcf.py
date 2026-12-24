@@ -13,20 +13,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice import (
-    backtests,
-    dcf,
-    dcf_reads,
-    harness,
-    model_spec,
-    spec,
-    strategies,
-    units,
-    verdict,
-)
+from open_familyoffice import backtests, harness, model_spec, strategies, units, verdict
 from open_familyoffice.data.filings import filings, narrative
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.fields import RegistryError
+from open_familyoffice.rules import dcf, dcf_reads, spec
 from open_familyoffice.store import Bar
 from open_familyoffice.units import Source
 from tests.test_harness import FREE
@@ -193,6 +184,10 @@ def test_model_spec_parse_validate_and_schema():
 # --- dcf ---
 
 
+TG_ERROR = r"^rule\.score\.narrative\.terminal_growth: tg must be in \[0, 0\.\d+\)$"
+YEARS_ERROR = r"^rule\.score\.narrative\.forecast_years: yrs must be a whole number, at least 2$"
+
+
 def test_dcf_tax_rate_and_check_params():
     assert dcf.tax_rate(None, 50.0) == dcf.DEFAULT_TAX_RATE
     assert dcf.tax_rate(0.0, 50.0) == dcf.DEFAULT_TAX_RATE
@@ -206,10 +201,10 @@ def test_dcf_tax_rate_and_check_params():
     dcf_reads.check_params(args, {"tg": 0.025, "yrs": 10}, "rule.score")
     dcf_reads.check_params(args, {"tg": 0.0, "yrs": 2}, "rule.score")
     for bad_tg in (-0.01, dcf.MAX_TERMINAL_GROWTH, float("nan"), float("inf")):
-        with pytest.raises(spec.SpecError, match="terminal_growth"):
+        with pytest.raises(spec.SpecError, match=TG_ERROR):
             dcf_reads.check_params(args, {"tg": bad_tg, "yrs": 10}, "rule.score")
     for bad_yrs in (1, 2.5, 0):
-        with pytest.raises(spec.SpecError, match="forecast_years"):
+        with pytest.raises(spec.SpecError, match=YEARS_ERROR):
             dcf_reads.check_params(args, {"tg": 0.025, "yrs": bad_yrs}, "rule.score")
 
 
@@ -920,7 +915,7 @@ def test_narrative_rule_own_fingerprint_and_harness_leakage_warning():
 
 
 def test_a_ticker_with_two_ciks_reads_the_newest_cik_s_story_and_both_ciks_filings():
-    from open_familyoffice import dcf_reads
+    from open_familyoffice.rules import dcf_reads
 
     old, new = "34088@..2026-06-30", "2115436@2026-07-01.."  # XOM's two companies (#2531)
     xbrl = (Source("sec-xbrl", new), Source("sec-xbrl", old))

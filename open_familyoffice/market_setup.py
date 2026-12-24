@@ -15,10 +15,10 @@ from typing import TYPE_CHECKING
 from open_familyoffice import cash, futures, fxcarry
 from open_familyoffice.data.markets import paydates
 from open_familyoffice.dividend_tax import net_dividends
-from open_familyoffice.feed import Feed
 from open_familyoffice.fees import venues as fee_venues
 from open_familyoffice.overnight import opens
-from open_familyoffice.ready import first_ready
+from open_familyoffice.rules.feed import Feed
+from open_familyoffice.rules.ready import first_ready
 from open_familyoffice.storage.futures_rolls import own_times
 from open_familyoffice.units import Registry, Strategy
 from open_familyoffice.withholding import source_of
