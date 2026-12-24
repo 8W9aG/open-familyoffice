@@ -1,10 +1,11 @@
 """The summary "In brief" of each write-up, and how a unit's page shows it (#1354)."""
 
 import json
+import re
 
 import pytest
 
-from open_familyoffice import backtests, units, writeup
+from open_familyoffice import backtests, unit_papers, units, writeup
 from tests.test_backtests_site import _build
 from tests.test_units import root  # noqa: F401  (a fixture)
 
@@ -104,3 +105,45 @@ def test_a_page_without_a_summary_shows_description_and_whole_writeup(root, tmp_
 
 def test_a_unit_with_no_writeup_has_neither_part(tmp_path):
     assert writeup.render(tmp_path, "strategies", "none") == {"writeup": None, "brief": None}
+
+
+def test_a_built_page_links_to_the_sites_pages_and_not_to_a_readme(root, tmp_path):  # noqa: F811
+    paper = "[the paper](../../papers/mix/README.md#data)"
+    text = WRITEUP.replace("Pairs revert.", f"Pairs revert, as in {paper}.")
+    text += "\n| A |\n| - |\n| [B](../../docs/analyses/perf.md) |\n\n[C](other.md)\n"
+    (root / "strategies" / "pair.md").write_text(text, encoding="utf-8")
+    page, _ = _build(root, tmp_path)
+    assert '<a href="../research/mix/index.html#data">the paper</a>' in page
+    assert '/blob/main/docs/analyses/perf.md">B</a>' in page
+    assert '<a href="../strategies/other.html">C</a>' in page
+    assert not re.search(r'href="(?!https?:)[^"]*\.md[#"]', page)
+
+
+def test_the_parser_escapes_raw_html():
+    html = writeup.parser("strategies").render("A <b>word</b>.\n\n<script>x</script>\n")
+    assert "&lt;b&gt;word&lt;/b&gt;" in html and "&lt;script&gt;x" in html
+    assert "<b>" not in html and "<script>" not in html
+
+
+def _served(href):
+    """Whether the site has the page that a write-up's relative link names."""
+    folder, _, name = href.split("#")[0].removeprefix("../").partition("/")
+    repo = units.REGISTRY.parent
+    if folder == "research" and name.startswith("literature/"):
+        name = name.removeprefix("literature/").replace("index.html", "README.html")
+        return (repo / "docs" / "literature" / name).with_suffix(".md").is_file()
+    if folder == "research":
+        return unit_papers.published(name.removesuffix("/index.html"))
+    return (units.REGISTRY / folder / f"{name.removesuffix('.html')}.yaml").is_file()
+
+
+@pytest.mark.parametrize("kind", ["strategies", "portfolios"])
+def test_every_writeups_links_lead_to_a_page_of_the_site(kind):
+    """The renderer runs without the personal-data search, which takes minutes for them all."""
+    md = writeup.parser(kind)
+    links = {(path.name, href)
+             for path in (units.REGISTRY / kind).glob("*.md")
+             for href in re.findall(r'<a href="([^"]*)"', md.render(path.read_text("utf-8")))
+             if not re.match(r"https?:|#", href)}  # fmt: skip
+    assert links, "the write-ups have links to the site, so the test must find some"
+    assert [link for link in sorted(links) if not _served(link[1])] == []
