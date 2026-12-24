@@ -223,8 +223,8 @@ class Data:
                 and bisect_right(opens, e.public) >= start]  # fmt: skip
 
 
-def run(data: Data, first: str,
-        last: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:  # fmt: skip
+def run(data: Data, first: str, last: str) -> tuple[
+        list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:  # fmt: skip
     """The rows of one sample, from prices that end at its last day.
 
     Args:
@@ -233,12 +233,13 @@ def run(data: Data, first: str,
         last: The last day. No later price is used.
 
     Returns:
-        The trials' rows without q-values, then the rows that aren't trials.
+        The trials' rows without q-values, the rows that aren't trials, and the :func:`pairs`.
     """
     world = data.world(last)
     start = bisect_right([d.isoformat() for d in world.panel.days], first)
     counts: Counter[tuple[str, str]] = Counter()
-    found = spillover.spillovers(world, data.sources(world.opens, start), counts)
+    sources = data.sources(world.opens, start)
+    found = spillover.spillovers(world, sources, counts)
     names = world.panel.names[: world.panel.market]
     free = dict.fromkeys(names, 0.0) | {catalogue.MARKET: 1.0}  # each supplier's spread is below
     paid = costs(found, world, start)
@@ -255,9 +256,31 @@ def run(data: Data, first: str,
               "sources": len({e.public for e in found if e.type == name}),
               "suppliers": len({e.subject for e in found if e.type == name})}
              for name in sorted({n for n, _ in counts})]  # fmt: skip
-    return trials, [*spillover.reactions(world, found, start),
-                    *spillover.reactions(world, found, start, alone=True),
-                    *study.baseline(world.panel, inside, first), *tally]  # fmt: skip
+    checks = [*spillover.reactions(world, found, start),
+              *spillover.reactions(world, found, start, alone=True),
+              *study.baseline(world.panel, inside, first), *tally]  # fmt: skip
+    return trials, checks, pairs(data, sources)
+
+
+def pairs(data: Data, sources: Sequence[Event]) -> list[dict[str, Any]]:
+    """The pairs of a supplier and a customer, for the customers with news in the sample.
+
+    Args:
+        data: The staged data.
+        sources: The customers' news.
+
+    Returns:
+        One row a pair: the years of the first and last 10-K that names it, and how many do.
+    """
+    heard = {e.subject for e in sources}
+    years: dict[tuple[str, str], list[str]] = defaultdict(list)
+    for row in data.rows:
+        for customer in row["customers"]:
+            if customer in heard:
+                years[row["supplier"], customer].append(row["accepted"][:4])
+    return [{"sample": "links", "type": "customer named", "supplier": supplier,
+             "customer": customer, "first": min(found), "last": max(found), "reports": len(found)}
+            for (supplier, customer), found in sorted(years.items())]  # fmt: skip
 
 
 def options(args: Sequence[str] | None) -> argparse.Namespace:
@@ -314,9 +337,11 @@ def main(args: Sequence[str] | None = None) -> None:
     if given.holdout:
         surprise.held_out(given.out, lambda: run(data, study.HELD_OUT, study.HELD_END)[0])
         return
-    trials, checks = run(data, wide.FIRST, study.LAST)
+    trials, checks, links_found = run(data, wide.FIRST, study.LAST)
     before = [r for path in given.earlier for r in surprise.recorded(path)]
     surprise.record(given.out, trials, checks, surprise.tested(before))
+    with given.out.open("a", encoding="utf-8") as file:
+        file.writelines(study.rounded(row) for row in links_found)
 
 
 if __name__ == "__main__":  # pragma: no cover

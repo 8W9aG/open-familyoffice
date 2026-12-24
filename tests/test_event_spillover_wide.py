@@ -104,6 +104,8 @@ class Staged:
 
     def __init__(self, here, events):
         self.here, self.events, self.asked = here, events, []
+        self.rows = [{"supplier": "S0", "accepted": f"{y}-02-01", "customers": c}
+                     for y, c in (("2020", ["WMT", "OLD"]), ("2019", ["WMT"]))]  # fmt: skip
 
     def world(self, last):
         self.asked.append(last)
@@ -119,7 +121,7 @@ def test_the_trials_are_the_suppliers_signed_returns_after_the_news(few):
     here = world(panel, {"S0": ["WMT"], "S1": []})
     events = [news(panel, T, size=2.0), news(panel, T + 20, size=-2.0), news(panel, T - 60)]
     data = Staged(here, events)
-    trials, checks = mine.run(data, panel.days[T - 10].isoformat(), "2021-12-31")
+    trials, checks, pairs = mine.run(data, panel.days[T - 10].isoformat(), "2021-12-31")
     assert data.asked == ["2021-12-31"]
     held = here.fit.unexplained(panel.held(3))
     row = next(r for r in trials if r["holding"] == "3 sessions")
@@ -130,6 +132,9 @@ def test_the_trials_are_the_suppliers_signed_returns_after_the_news(few):
     assert [r["holding"] for r in checks[:2]] == [split.REACTION, spill.MARKET_ONLY]
     base = next(r for r in checks if r["type"] == study.BASELINE)
     assert base["events"] == 2 * (len(panel.days) - T + 9)  # S0 and S1, from the first day on
+    assert pairs == [{"sample": "links", "type": "customer named", "supplier": "S0",
+                      "customer": "WMT", "first": "2019", "last": "2020",
+                      "reports": 2}]  # fmt: skip
     assert checks[-1] == {"type": NAME, "holding": "", "check": True, "events": 2, "own event": 0,
                           "sources": 2, "suppliers": 1}  # fmt: skip
 
@@ -137,7 +142,7 @@ def test_the_trials_are_the_suppliers_signed_returns_after_the_news(few):
 def test_too_few_events_have_no_test_and_no_cost():
     panel = make(stocks=2)
     data = Staged(world(panel, {"S0": ["WMT"]}), [news(panel)])
-    trials, _ = mine.run(data, panel.days[T - 10].isoformat(), "2021-12-31")
+    trials, _, _ = mine.run(data, panel.days[T - 10].isoformat(), "2021-12-31")
     assert [("p" in r, "cost" in r) for r in trials] == [(False, False)] * 3
 
 
@@ -191,13 +196,19 @@ ROW = {"type": NAME, "holding": "5 sessions", "expected": 1, "events": 900, "day
 def test_the_five_studies_are_one_family_and_the_holdout_opens_once(tmp_path, monkeypatch, capsys):
     asked = []
     monkeypatch.setattr(mine, "load", lambda _: "data")
-    monkeypatch.setattr(mine, "run", lambda *a: asked.append(a) or ([ROW], [{"type": "check"}]))
+    monkeypatch.setattr(
+        mine,
+        "run",
+        lambda *a: asked.append(a) or ([ROW], [{"type": "check"}], [{"sample": "links"}]),
+    )
     early = tmp_path / "early.jsonl"
     early.write_text(json.dumps({**ROW, "sample": "study"}) + "\n")
     out = tmp_path / "out.jsonl"
     common = ["--out", str(out), "--earlier", str(early), str(early)]
     mine.main(common)
     assert "1 trials beside 2 earlier ones, 1 found at 10%, 1 clear" in capsys.readouterr().out
+    kinds = [json.loads(x)["sample"] for x in out.read_text().splitlines()]
+    assert kinds == ["study", "study", "links"]
     mine.main([*common, "--table"])
     assert len(capsys.readouterr().out.splitlines()) == 3
     for _ in range(2):
