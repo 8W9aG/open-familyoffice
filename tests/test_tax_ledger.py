@@ -160,6 +160,7 @@ def test_the_rolls_of_a_period_name_each_fill():
     assert total([]) == 0.0
 
 
+CUT = TIMES[45]  # between two rolls
 FIRST, SECOND = (TIMES[i].date().toordinal() for i in (30, 60))  # the contracts of two rolls
 
 
@@ -186,6 +187,9 @@ def test_a_roll_moves_the_position_to_the_new_contract_and_a_skipped_one_does_no
     assert book.of("GC", 0.0, TIMES[0]) == 0
     bad = RollFill("GC", TIMES[29], (-1.0, -1.0), (1.0, 1.0))
     assert ledger.rolled(units, [bad], TIMES[30], book) == [] and book.held == {"GC": 0}
+    # A resize after the skipped roll still trades the old contract.
+    (kept,) = ledger.resize(dict(units), {"GC": 1.0}, 45.0, {"GC": {CUT: 5.0}}, CUT, book)
+    assert (kept.quantity, kept.contract) == (-1.0, 0)
     good = RollFill("GC", TIMES[59], (5.0, 5.0), (1.0, 1.0))
     found = ledger.rolled(units, [good], TIMES[60], book)
     assert [(t.quantity, t.contract) for t in found] == [(-10.0, 0), (10.0, SECOND)]
@@ -252,3 +256,30 @@ def test_a_loss_at_a_roll_is_not_a_wash_sale():
     (same,), (apart,) = first_in(trades(0), wash=True), first_in(trades(9), wash=True)
     assert (same.amount, same.deferred) == (0.0, 100.0)  # one asset: the purchase defers it
     assert (apart.amount, apart.deferred) == (-100.0, 0.0)  # two contracts: the loss counts
+
+
+def test_the_uk_matches_a_sale_with_the_buys_of_its_own_contract_and_window():
+    def gc(day, units, price, contract=5):
+        return Trade("GC", START.date() + timedelta(days=day), units, price, contract=contract)
+
+    book = [gc(0, 10.0, 100.0), gc(50, -10.0, 150.0), gc(60, 4.0, 120.0), gc(81, 6.0, 90.0),
+            gc(55, 10.0, 110.0, contract=6)]  # fmt: skip
+    (gain,) = uk_matching(book)
+    # 4 units match the purchase 10 days later. The rest leave the pool at 100: the purchase 31
+    # days later is too late, and the other contract's is no match.
+    assert gain.amount == pytest.approx(10 * 150 - 4 * 120 - 6 * 100)
+    with pytest.raises(ValueError, match="exceeds the units held"):
+        uk_matching([gc(0, 10.0, 100.0, contract=6), gc(50, -10.0, 150.0)])
+    with pytest.raises(ValueError, match="exceeds the units held"):
+        first_in([gc(0, 10.0, 100.0, contract=6), gc(50, -10.0, 150.0)])
+
+
+def test_a_wash_sale_needs_a_purchase_of_the_same_contract_in_its_window():
+    def loss(day, contract):
+        trades = [Trade("GC", date(2020, 1, 1), 10.0, 100.0, contract=5),
+                  Trade("GC", date(2020, 6, 1), -10.0, 90.0, contract=5),
+                  Trade("GC", day, 10.0, 90.0, contract=contract)]  # fmt: skip
+        return first_in(trades, wash=True)[0].amount
+
+    assert loss(date(2020, 6, 20), 5) == 0.0
+    assert loss(date(2020, 6, 20), 6) == loss(date(2020, 7, 20), 5) == -100.0
