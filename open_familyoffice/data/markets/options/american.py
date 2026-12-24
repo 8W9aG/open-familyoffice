@@ -2,8 +2,8 @@
 
 The price comes from a binomial tree with the probabilities of Leisen and Reimer (1996). With an
 odd number of steps, its error falls smoothly as the steps grow, so a small tree is enough. Cash
-dividends are escrowed: the stock's price less their present value moves on the tree, and each
-node adds back the dividends still to come before it tests early exercise.
+dividends are escrowed: the stock's price less their present value moves on the tree. Each node
+adds back the dividends still to come before it tests early exercise.
 """
 
 from __future__ import annotations

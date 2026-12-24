@@ -4,8 +4,8 @@ Each request returns one trading day's US equity option chain with quotes, IV, a
 This module condenses each chain into one bar: ATM IV spread, term slope, volume ratio,
 and spread in basis points.
 
-Alpha Vantage rounds its implied volatility to a grid with steps of 0.976 volatility points, which
-is as large as the spread between a call and its put. So the volatilities here come from the
+Alpha Vantage rounds its implied volatility to a grid with steps of 0.976 volatility points. The
+spread between a call and its put is often no larger. So the volatilities here come from the
 quotes instead, with an American pricer (:mod:`options.american`, #4127). Alpha Vantage's own
 volatility and delta only choose the pair.
 """

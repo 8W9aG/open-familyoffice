@@ -71,8 +71,8 @@ def test_a_dividend_is_discounted_and_counts_only_before_the_expiry():
     assert price(gone, 0.3) == price(plain, 0.3)
     at_expiry = Option(False, 100, 90, 0.25, 0.05, ((0.25, 5.0),))
     assert price(at_expiry, 0.3) > price(plain, 0.3)
-    # A deep call is exercised just before the ex-date: it pays the stock less the strike's
-    # present value until then, so the dividend is not lost.
+    # A deep call is exercised just before the ex-date, so the dividend is not lost. It pays the
+    # stock less the strike's present value until then.
     deep = price(Option(True, 100, 20, 0.25, 0.05, ((0.2, 5.0),)), 0.2)
     assert deep == pytest.approx(100 - 20 * math.exp(-0.05 * 0.2), abs=0.02)
 
