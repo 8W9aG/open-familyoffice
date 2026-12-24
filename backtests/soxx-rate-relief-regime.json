@@ -2,7 +2,7 @@
   "strategy": "soxx-rate-relief-regime",
   "fingerprint": "59725e22ef40d6b95a847e283d93bd63ab11702caba03714b9a13f86287fdc89",
   "context": "aa0f7a8a06dc427cc6616a42d4b741caa748309e07f616b88ef7f80bd2c4a5a1",
-  "run": "2026-12-24T07:09:17.037639+00:00",
+  "run": "2026-12-24T07:46:12.756667+00:00",
   "start": "2002-01-23T05:00:00+00:00",
   "end": "2026-12-23T05:00:00+00:00",
   "periods": 6271,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0573, one-sided p 0.8067 over 300 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.011757 (#2948), and its mean excess over the benchmark is -0.000514"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1352, one-sided p 0.9758 over 300 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.027893 (#2948), and its mean excess over the benchmark is -0.000629"
     },
     {
       "name": "maximum drawdown",
@@ -86,7 +86,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000213 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000328 a period"
     },
     {
       "name": "data quality",
@@ -235,8 +235,8 @@
     "beta, market": 0.215908838511,
     "beta, market down": 0.248311512345,
     "beta, market up": 0.181328439129,
-    "excess over competitor": -0.000212748568427,
-    "excess over exposure-matched buy and hold": -8.37704015364e-07,
+    "excess over competitor": -0.000327760034198,
+    "excess over exposure-matched buy and hold": -8.40549622096e-05,
     "exposure null percentile": 0.514,
     "exposure null p-value": 0.486513486513,
     "in-market periods": 1916.0,

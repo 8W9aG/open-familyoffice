@@ -2,7 +2,7 @@
   "strategy": "soxx-smh-concentration-rotation",
   "fingerprint": "1411ae5f72e7b77b3c90bb68a4be43c70e4d05a6b5a486702993be4d705b32c3",
   "context": "6139d6c890fa7fd92bd9d014a0c2e820aaa4241c4054354972976d392a6ace47",
-  "run": "2026-12-24T07:08:28.946325+00:00",
+  "run": "2026-12-24T07:48:43.730616+00:00",
   "start": "2001-04-03T04:00:00+00:00",
   "end": "2026-12-23T05:00:00+00:00",
   "periods": 6470,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0340, one-sided p 0.7514 over 309 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.007663 (#2948), and its mean excess over the benchmark is -0.000398"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0551, one-sided p 0.8529 over 309 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.011672 (#2948), and its mean excess over the benchmark is -0.000440"
     },
     {
       "name": "maximum drawdown",
@@ -86,7 +86,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000084 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000126 a period"
     },
     {
       "name": "benchmark tickers",
@@ -360,8 +360,8 @@
     "beta, market": 0.477176974079,
     "beta, market down": 0.514559852454,
     "beta, market up": 0.437445698107,
-    "excess over competitor": -8.38647023606e-05,
-    "excess over exposure-matched buy and hold": -5.74945851339e-05,
+    "excess over competitor": -0.000125887379876,
+    "excess over exposure-matched buy and hold": -9.95172626489e-05,
     "exposure null percentile": 0.363,
     "exposure null p-value": 0.637362637363,
     "in-market periods": 4388.0,

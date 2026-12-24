@@ -2,7 +2,7 @@
   "strategy": "soxx-nvda-breadth-confirmation",
   "fingerprint": "957e5fc7cc32aea22738cd3778b84804c95603858d0ed432558765668f40c0f7",
   "context": "aa0f7a8a06dc427cc6616a42d4b741caa748309e07f616b88ef7f80bd2c4a5a1",
-  "run": "2026-12-24T07:09:17.503713+00:00",
+  "run": "2026-12-24T07:46:13.024630+00:00",
   "start": "2001-10-23T04:00:00+00:00",
   "end": "2026-12-23T05:00:00+00:00",
   "periods": 6333,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0868, one-sided p 0.9421 over 303 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.017749 (#2948), and its mean excess over the benchmark is -0.000537"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1737, one-sided p 0.9984 over 303 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.035798 (#2948), and its mean excess over the benchmark is -0.000710"
     },
     {
       "name": "maximum drawdown",
@@ -86,7 +86,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000226 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000399 a period"
     },
     {
       "name": "data quality",
@@ -235,8 +235,8 @@
     "beta, market": 0.339956319614,
     "beta, market down": 0.381879199877,
     "beta, market up": 0.295253628836,
-    "excess over competitor": -0.000225987762242,
-    "excess over exposure-matched buy and hold": -0.000132305081586,
+    "excess over competitor": -0.000398784545793,
+    "excess over exposure-matched buy and hold": -0.000266670465801,
     "exposure null percentile": 0.083,
     "exposure null p-value": 0.917082917083,
     "in-market periods": 3549.0,

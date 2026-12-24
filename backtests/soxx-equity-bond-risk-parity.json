@@ -2,7 +2,7 @@
   "strategy": "soxx-equity-bond-risk-parity",
   "fingerprint": "b27e25b4fe4d4e724474509263a60e0fd2e8d670eeda8f4066f4cbb24a02358b",
   "context": "9a90c55007621eecc041450b49f4bb320c42e9c54fd2ee8e95d1e5b4a52a92cc",
-  "run": "2026-12-24T07:09:13.215981+00:00",
+  "run": "2026-12-24T07:46:12.801571+00:00",
   "start": "2002-02-04T05:00:00+00:00",
   "end": "2026-12-23T05:00:00+00:00",
   "periods": 6263,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0141, one-sided p 0.6039 over 299 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.002927 (#2948), and its mean excess over the benchmark is -0.000111"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0630, one-sided p 0.8685 over 299 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.012629 (#2948), and its mean excess over the benchmark is -0.000215"
     },
     {
       "name": "maximum drawdown",
@@ -305,7 +305,7 @@
     "beta, market": 0.303125268417,
     "beta, market down": 0.313564803441,
     "beta, market up": 0.291991938157,
-    "excess over exposure-matched buy and hold": -0.000119804795951,
+    "excess over exposure-matched buy and hold": -0.000194441393974,
     "exposure null percentile": 0.839,
     "exposure null p-value": 0.161838161838,
     "in-market periods": 5267.0,

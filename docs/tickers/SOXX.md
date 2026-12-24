@@ -25,7 +25,7 @@ The index caps the top five holdings at 8% each and all remaining constituents a
 
 The fund's prospectus expense ratio is 0.33% per year. Its published 30-day median bid-ask spread is 0.01% (1 bp), recorded in `registry/tickers/SOXX.yaml` for our cost model. Assets under management sit near \$38B–\$48B in late 2026, with tens of millions of shares trading daily after its November 5, 2026 3-for-1 split.
 
-Under `open_familyoffice/tax.py`, `SOXX` is a regulated U.S. equity ETF. UK investors pay capital gains tax on disposal and dividend income tax on quarterly distributions (and should verify HMRC reporting-fund status outside tax wrappers). U.S. investors face short-term or long-term capital gains tax depending on holding period, plus dividend tax. Australian investors face capital gains tax with the 50% discount after 12 months.
+Under `open_familyoffice/tax.py` and `open_familyoffice/offshore_funds`, `SOXX` is a non-reporting U.S. offshore fund for UK investors. Gains on disposal face UK income tax as offshore income gains rather than capital gains tax. U.S. investors face short-term or long-term capital gains tax depending on holding period, plus dividend tax. Australian investors face capital gains tax with the 50% discount after 12 months.
 
 ## 2. Who runs it
 
