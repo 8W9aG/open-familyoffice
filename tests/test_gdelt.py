@@ -508,3 +508,40 @@ def test_no_two_series_share_a_file_on_a_disk_that_ignores_case() -> None:
 
     found = [*units.load().tickers, g.ALL]  # the ticker ids, and the totals series
     assert len({name.casefold() for name in found}) == len(found)
+
+
+def test_latest_uses_https_and_corrupt_batch_is_skipped_and_logged(tmp_path, caplog, monkeypatch):
+    import logging
+
+    assert g.LATEST == "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/lastupdate.txt"
+    caplog.set_level(logging.WARNING, logger=g.log.name)
+    # Bad zip
+    assert g.batch(lambda _: b"not a zip", {}, AT) is None
+    assert "skipping corrupt batch" in caplog.text and AT.isoformat() in caplog.text
+    # Empty zip (IndexError)
+    empty = io.BytesIO()
+    with zipfile.ZipFile(empty, "w"):
+        pass
+    assert g.batch(lambda _: empty.getvalue(), {}, AT) is None
+    # Oversized CSV (ValueError)
+    monkeypatch.setattr(g, "MAX_CSV", 5)
+    assert g.batch(lambda _: _zip([_row("nvidia", "wc:10")]), {}, AT) is None
+    monkeypatch.undo()
+
+    # One corrupt batch in a pull does not hold back the newer batch after it.
+    store = Store(tmp_path)
+    prev = AT - 2 * g.STEP
+    corrupt_at = AT - g.STEP
+    store.record(Source(g.DATASET, g.ALL), [g.bars([], {}, prev)[1]], prev, HOURLY)
+
+    def get(url):
+        if url == g.LATEST:
+            return f"1 a http://x/{AT:%Y%m%d%H%M%S}.gkg.csv.zip\n".encode()
+        if corrupt_at.strftime("%Y%m%d%H%M%S") in url:
+            return b"corrupt"
+        return _zip([_row("nvidia", "wc:10")])
+
+    counts = g.pull(store, REGISTRY, get, AT)
+    assert counts == {"batches": 1, "missing": 1, "bars": 1}
+    assert [b.time for b in store.bars(Source(g.DATASET, g.ALL), HOURLY)] == [
+        prev.isoformat(), AT.isoformat()]  # fmt: skip

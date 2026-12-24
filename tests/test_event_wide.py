@@ -319,3 +319,32 @@ def test_the_record_is_one_family_with_the_earlier_studies(staged, monkeypatch, 
     wide.main([*common, "--table"])
     assert len(capsys.readouterr().out.splitlines()) == 3
     assert units.load is wide.units.load
+
+
+def test_malformed_ciks_are_ignored_before_becoming_file_names(tmp_path):
+    def ask(**query):
+        if query["function"] == "LISTING_STATUS":
+            names = ["GOOD", "EVIL", "NONASCII"] if query["state"] == "active" else []
+            lines = [",".join(row(s).values()) for s in names]
+            return "\n".join([",".join(row("x")), *lines])
+        if query["function"] == "TIME_SERIES_MONTHLY_ADJUSTED":
+            return monthly(("2014-12-31", 1, 1))
+        if query["function"] == "EARNINGS":
+            return json.dumps({"quarterlyEarnings": [QUARTER]})
+        return DAILY
+
+    def bad_edgar(url):
+        if url == pull.CIKS:
+            return json.dumps(
+                {
+                    "0": {"cik_str": 7, "ticker": "GOOD"},
+                    "1": {"cik_str": "../evil", "ticker": "EVIL"},
+                    "2": {"cik_str": "²", "ticker": "NONASCII"},
+                }
+            ).encode()
+        return edgar(url)
+
+    pull.pull(tmp_path, ask, bad_edgar, frozenset())
+    assert json.loads((tmp_path / "ciks.json").read_text()) == {"GOOD": "7"}
+    assert [p.name for p in (tmp_path / "filings").iterdir()] == ["7.txt"]
+    assert not (tmp_path / "evil.txt").exists()

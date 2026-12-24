@@ -127,3 +127,41 @@ def test_the_lock_reads_the_clock_in_utc_by_default():
     with run_lock.alone(entries, "a", LONGEST, WAIT):
         at = datetime.fromisoformat(entries[run_lock.KEY]["at"])
         assert at.utcoffset() == timedelta(0) and abs(datetime.now(UTC) - at) < timedelta(minutes=1)
+
+
+def test_two_waiters_reading_the_same_dead_lock_cannot_both_take_it():
+    # Waiter C already holds the takeover key, so waiter B cannot take over.
+    entries = _held("dead", LONGEST)
+    entries[run_lock.TAKEOVER] = {"holder": "c", "at": T0.isoformat()}
+    assert run_lock._take(entries, "b", LONGEST, T0) is False
+    assert entries[run_lock.KEY]["holder"] == "dead"
+
+    # Waiter C took over between B's first read and B's takeover check: B leaves C's live lock.
+    seen = []
+
+    class ReplacedBeforeTakeover(Entries):
+        def put(self, key, value, *, skip_if_exists):
+            ok = super().put(key, value, skip_if_exists=skip_if_exists)
+            if ok and key == run_lock.TAKEOVER:
+                seen.append(value)
+                self[run_lock.KEY] = {"holder": "c", "at": T0.isoformat()}
+            return ok
+
+    raced = ReplacedBeforeTakeover(_held("dead", LONGEST))
+    assert run_lock._take(raced, "b", LONGEST, T0) is False
+    assert seen == [{"holder": "b", "at": T0.isoformat()}]
+    assert raced[run_lock.KEY]["holder"] == "c"
+    assert run_lock.TAKEOVER not in raced
+
+
+def test_takeover_cleans_up_its_guard_even_when_pop_fails():
+    class FailingPop(Entries):
+        def pop(self, key, default=None):
+            if key == run_lock.KEY:
+                raise RuntimeError("boom")
+            return super().pop(key, default)
+
+    entries = FailingPop(_held("dead", LONGEST))
+    with pytest.raises(RuntimeError, match="boom"):
+        run_lock._take(entries, "b", LONGEST, T0)
+    assert run_lock.TAKEOVER not in entries

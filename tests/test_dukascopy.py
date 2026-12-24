@@ -50,6 +50,13 @@ def test_unpack_refuses_a_file_that_unpacks_too_large(monkeypatch):
         dk.unpack(lzma.compress(bytes(72)), dk.CANDLE)
 
 
+def test_unpack_enforces_lzma_memlimit(monkeypatch):
+    assert dk.MEMLIMIT == 64 * 1024 * 1024
+    monkeypatch.setattr(dk, "MEMLIMIT", 1)
+    with pytest.raises(lzma.LZMAError):
+        dk.unpack(lzma.compress(bytes(24)), dk.CANDLE)
+
+
 def test_candles_scale_points_and_stamp_from_the_files_start():
     (start, values), = dk.candles(_candles([(3600, 110000, 110500, 109000, 111000, 2.5)]),
                                   T0, 1e5)  # fmt: skip
