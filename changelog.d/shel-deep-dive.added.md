@@ -1,0 +1,1 @@
+- Add `SHEL` ticker registration, four literature reviews, ticker research report, ten pre-registered strategies, and full deep-dive post.

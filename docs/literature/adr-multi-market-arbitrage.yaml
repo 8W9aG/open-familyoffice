@@ -1,0 +1,4 @@
+credit: Gagnon & Karolyi, 2010
+section: Market microstructure & costs
+status: used
+why: Measures intraday ADR-to-home-market parity deviations (4.9 bps mean) and links extremes to currency and holding-cost frictions; motivates docs/tickers/SHEL.md and shel-gbp-adr-fx-regime.

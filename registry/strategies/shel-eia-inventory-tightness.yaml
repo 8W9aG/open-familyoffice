@@ -1,0 +1,25 @@
+name: SHEL conditioned on EIA crude inventory tightness
+description: "Weekly physical-inventory rule on Shell plc (SHEL), grounded in Gorton, Hayashi and Rouwenhorst (2013) and docs/tickers/SHEL.md. Under the Theory of Storage, falling U.S. commercial crude stocks signal tight physical supply and rising convenience yield for integrated oil producers. Each week it holds SHEL scaled to a 20% annualized volatility target whenever U.S. commercial crude stocks (EIA WPSR, macro-calendar wpsr.crude) declined over the trailing 13 weekly releases and SHEL's trailing 126-day return is positive, holding three-month Treasury bills otherwise. The benchmark is SHEL bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [SHEL]
+datasets:
+  - {dataset: macro-calendar, symbol: wpsr.crude}
+parameters:
+  inv_lookback: 13
+  trend_lookback: 126
+  vol_window: 63
+  target_vol: 0.20
+  zero: 0.0
+rule:
+  score: difference($zero, return(series(macro-calendar.wpsr.crude, stocks), inv_lookback))
+  when: return(series(macro-calendar.wpsr.crude, stocks), inv_lookback) < $zero and return(price, trend_lookback) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Gorton, Hayashi and Rouwenhorst (2013)
+  sample_end: 2010
+  published: 2013
