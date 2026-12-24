@@ -527,6 +527,18 @@ def test_harder_of_two_picks_buy_and_hold_when_it_beats_reset_or_ties():
     assert "reset daily" in tied.check.reason
 
 
+def test_the_reset_benchmark_shares_the_book_among_the_tickers_listed_then():
+    from open_familyoffice.evaluation import one_over_n
+    from open_familyoffice.evaluation.harness import CAPITAL, simulate
+
+    # B lists on day 3. Until then A holds the whole book, which only the market can tell.
+    m = market({"A": [_line(d, 100.0 + d) for d in range(8)],
+                "B": [_line(d, 50.0 + d % 2) for d in range(3, 8)]}, AT)  # fmt: skip
+    want = simulate(m, one_over_n.reset(["A", "B"], m), FREE, CAPITAL)
+    assert want != simulate(m, one_over_n.reset(["A", "B"]), FREE, CAPITAL)
+    assert want in one_over_n.pair_runs(m, ["A", "B"], FREE, CAPITAL)[:2]
+
+
 def test_reset_policy_respects_horizon_charges_costs_and_shares_again_at_a_listing():
     from open_familyoffice.evaluation.harness import CAPITAL, Market, simulate
 

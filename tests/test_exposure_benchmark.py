@@ -530,11 +530,14 @@ def test_the_null_reads_a_risky_primary_benchmark_s_own_returns():
     prices = [100.0 + (i % 7) * 3.0 for i in range(60)]
     m = market({"AAA": _daily_bars(prices)}, AT)
     run = simulate(m, lambda now, _d: {"AAA": 1.0 if now.day % 3 else 0.0}, FREE, 10_000.0)
+    # The bills vary, so the null's result depends on them.
+    run = replace(run, bills=tuple(0.02 * (i % 5) for i in range(len(run.returns))))
     other = replace(run, returns=tuple(r * 0.5 + 0.001 for r in run.returns))
     settings = Settings(FREE, capital=10_000.0, seed=3)
     out = exposure_benchmark.report(run, m, settings, benchmark=other, excess=False)
     exposures = [sum(abs(w) for w in h.values()) for h in run.held]
     want = exposure_benchmark.exposure_null(run.returns, other.returns, exposures, run.bills,
                                             seed=3)  # fmt: skip
-    assert want is not None and exposure_benchmark.METRIC not in out
+    raw = exposure_benchmark.exposure_null(run.returns, other.returns, exposures, seed=3)
+    assert want is not None and want != raw and exposure_benchmark.METRIC not in out
     assert (out[exposure_benchmark.NULL_PCT].value, out[exposure_benchmark.NULL_P].value) == want
