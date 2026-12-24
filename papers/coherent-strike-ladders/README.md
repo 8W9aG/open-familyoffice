@@ -2,7 +2,7 @@
 
 Prediction markets list many contracts on one number, and each contract trades in a book of its own. So the prices of one board can contradict each other: a higher threshold can cost more than a lower one. We ask whether repairing such prices gives better chances, and whether a taker can earn the difference. The data are the hourly bids and asks of 165 Kalshi events on the consumer price index, payrolls, the Federal Reserve and gross domestic product, 12 months of Polymarket's Bitcoin ladders, and 4,309 football matches. Midpoints break the order of strikes on 13% to 28% of the macro boards, but the quotes themselves almost never do. A repair that treats all contracts alike must lower the Brier score, by a theorem, so its sign is no finding. It lowers the score by 0.0006, from 0.0848. A repair that trusts tight quotes more lowers it by 0.0013. Almost all of that gain comes from boards with a spread over 10 cents, and on the other boards it is 0.00001. The repaired chances never beat a quote by 2 cents after the fee, so they produced no trade. A smooth curve through the strikes does not score clearly better than the repair, and neither does a blend with public nowcasts. Eight rules traded on the curve or the blend, and none earned a profit that is clear of zero. On these boards, prices that contradict each other by much show a wide quote, and not money left by other traders.
 
-**Status:** Preprint. Work left: #4060 (a review of Predd et al., 2009).
+**Status:** Preprint.
 
 ## Introduction
 
@@ -22,7 +22,7 @@ The paper bears on question 13 of [the research questions](../../docs/research-q
 
 ## Related work
 
-Predd et al. (2009) prove the result on which our reading rests. A forecast of several related events is coherent if some probability distribution gives all of its chances. They show that, for any proper scoring rule, "If f is incoherent then it is strongly dominated by some coherent forecast g". The better forecast is the projection of the incoherent one onto the coherent set, in the distance that belongs to the score. They credit the idea to de Finetti, who used the quadratic score. We take from this that a board must score better after the projection that matches the score. The step from forecasts to market boards is ours.
+Predd et al. (2009, [review](../../docs/literature/probabilistic-coherence-proper-scoring.md)) prove the result on which our reading rests. A forecast of several related events is coherent if some probability distribution gives all of its chances. They show that, for any proper scoring rule, "If f is incoherent then it is strongly dominated by some coherent forecast g". The better forecast is the projection of the incoherent one onto the coherent set, in the distance that belongs to the score. They credit the idea to de Finetti, who used the quadratic score. We take from this that a board must score better after the projection that matches the score. The step from forecasts to market boards is ours.
 
 Gneiting and Raftery (2007, [review](../../docs/literature/proper-scoring-rules.md)) set out the scoring rules used here, the Brier score and the logarithmic score.
 
