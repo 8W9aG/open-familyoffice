@@ -238,7 +238,8 @@ def ciks(registry: units.Registry) -> list[int]:
 
 
 def pull(root: Path, numbers: Sequence[int], get: Get,
-         say: Callable[[str], None] = print, start: str = START) -> int:  # fmt: skip
+         say: Callable[[str], None] = print, start: str = START,
+         workers: int = WORKERS) -> int:  # fmt: skip
     """Write each company's rows under ``root``.
 
     Args:
@@ -247,6 +248,7 @@ def pull(root: Path, numbers: Sequence[int], get: Get,
         get: Reads one URL of the SEC's.
         say: Prints the summary.
         start: The first day, YYYY-MM-DD.
+        workers: The companies read at a time, all under the limit of ``get``.
 
     Returns:
         The number of rows.
@@ -256,7 +258,7 @@ def pull(root: Path, numbers: Sequence[int], get: Get,
     answers: dict[str, bool] = json.loads(kept.read_text()) if kept.is_file() else {}
     progress, total = Progress("companies read", len(numbers)), 0
     try:
-        with ThreadPoolExecutor(WORKERS) as pool:
+        with ThreadPoolExecutor(workers) as pool:
             for cik, (sic, rows) in zip(numbers, pool.map(
                     lambda c: company(c, get, answers, start), numbers), strict=True):  # fmt: skip
                 lines = [json.dumps({**row, "sic": sic}, sort_keys=True) + "\n" for row in rows]

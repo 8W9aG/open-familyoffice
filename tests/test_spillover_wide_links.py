@@ -264,3 +264,27 @@ def test_the_command_writes_the_links_and_prints_the_unread_pairs(
     pairs.write_text(json.dumps({"supplier": "UP", "customer": "WMT", "buys": False}) + "\n")
     links.main([*common, "--unread"])
     assert capsys.readouterr().out == ""
+
+
+def test_the_filings_step_stages_the_suppliers_that_have_a_customer(tmp_path, monkeypatch):
+    rows = [{"supplier": s, "cik": k, "customers": {"WMT": "x"}} for s, k in
+            (("B", 9), ("A", 7), ("AB", 7), ("NO", 8))]  # fmt: skip
+    (tmp_path / links.LINKS).write_text("".join(json.dumps(r) + "\n" for r in rows))
+    pairs = tmp_path / "pairs.jsonl"
+    verdicts = [{"supplier": r["supplier"], "customer": "WMT", "buys": r["supplier"] != "NO"}
+                for r in rows]  # fmt: skip
+    pairs.write_text("".join(json.dumps(v) + "\n" for v in verdicts))
+    seen = []
+    monkeypatch.setattr(
+        links.filings, "pull", lambda *given, **more: seen.append((*given[:2], more))
+    )
+    links.main(["--root", str(tmp_path), "--pairs", str(pairs), "--filings"])
+    assert seen == [(tmp_path, [7, 9], {"start": links.OWN, "workers": links.READERS})]
+
+
+def test_every_judged_pair_is_there_once():
+    lines = links.PAIRS.read_text().splitlines()
+    known = links.verdicts(links.PAIRS)
+    assert len(known) == len(lines)
+    assert not [pair for pair in known if pair[0] == pair[1]]
+    assert sum(known.values()) > 500

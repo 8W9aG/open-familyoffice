@@ -482,7 +482,8 @@ def main(args: Sequence[str] | None = None) -> None:
         text = (given.root / LINKS).read_text(encoding="utf-8")
         rows = judged(map(json.loads, text.splitlines()), verdicts(given.pairs))
         ciks = sorted({r["cik"] for r in rows if r["customers"]})
-        filings.pull(given.root, ciks, limited(retried(fetchers._sec)), start=OWN)
+        filings.pull(given.root, ciks, limited(retried(fetchers._sec)), start=OWN,
+                     workers=READERS)  # fmt: skip
         return
     if given.unread:
         known, seen = verdicts(given.pairs), set()
