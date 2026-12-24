@@ -1,0 +1,32 @@
+{
+  "id": "draw-1224072127",
+  "drawn_at": "2026-12-24T07:21:27.602418+00:00",
+  "seed": 602418,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [],
+  "suggestions": {
+    "tickers": [
+      "CBOE-BFLY",
+      "CBOE-VXTH",
+      "CBOE-BXM",
+      "CBOE-CNDR",
+      "CBOE-PPUT"
+    ],
+    "datasets": [
+      "cboe-indices"
+    ],
+    "signals": [
+      "optionsdx",
+      "spinco-prices",
+      "spinco-prices-av",
+      "polymarket-wallet-makers",
+      "dukascopy"
+    ]
+  },
+  "branch": "experiment/draw-1224072127"
+}
