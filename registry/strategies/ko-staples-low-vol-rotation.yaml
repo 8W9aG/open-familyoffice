@@ -1,0 +1,24 @@
+name: KO consumer staples low-volatility rotation
+description: "Monthly low-volatility selection rule across six mega-cap U.S. consumer staples franchises (KO, PEP, PG, CL.N, WMT, MO), grounded in Baker, Bradley and Wurgler (2011) and docs/tickers/KO.md. Tests whether preferring the calmest, lowest-volatility names inside a defensive staples peer group improves risk-adjusted returns over equal-weight staples. Each month it selects the 2 stocks with the lowest trailing 63-day volatility among those with positive 200-day return and sizes them equally to a 20% annualized volatility target, holding three-month Treasury bills for unfilled slots. The benchmark is 1/N of the six stocks held long. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [KO, PEP, PG, CL.N, WMT, MO]
+parameters:
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.20
+  top_k: 2
+  zero: 0.0
+rule:
+  score: difference($zero, volatility(price, vol_window))
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Baker, Bradley and Wurgler (2011)
+  sample_end: 2008
+  published: 2011
