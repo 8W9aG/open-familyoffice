@@ -55,6 +55,8 @@ Refuted if any of these is true:
 
 **The recorded benchmark is wrong.** USDJPY is the only pair with bars before September 2003. When the other pairs list, the harness's buy and hold resets USDJPY to 100% of the book on top of their shares. So it is levered, up to about 1.75 times the book (#4138). It shows +5.5% a year and a Sharpe ratio of +0.34. I ran the harness again in memory with the shares saved at each listing, and committed no record of that run. The table and the text call that benchmark "corrected". The verdict is "rejected" with either one.
 
+**Note, 2026-12-24 (#4138): the record now has the corrected benchmark.** The harness saves the shares at each listing, and a rerun gives buy and hold +189.8%, not +404.9%. That is the benchmark that this text calls "corrected". This rule's own returns and its verdict, rejected, did not change.
+
 ## The result
 
 **Rejected.** The deflated Sharpe ratio is 0.66 against the level of 0.95, and it doesn't read the benchmark.

@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1507, one-sided p 0.9863 over 317 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.032028 (#2948), and its mean excess over the benchmark is -0.000647"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1492, one-sided p 0.9877 over 317 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.032028 (#2948), and its mean excess over the benchmark is -0.000364"
     },
     {
       "name": "maximum drawdown",
@@ -87,7 +87,7 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (weekly) (buy and hold -34.0%, reset weekly +451.8%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (weekly) (buy and hold +428.7%, reset weekly +451.8%)"
     }
   ],
   "strategy, net": {
