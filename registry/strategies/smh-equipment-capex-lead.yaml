@@ -1,0 +1,25 @@
+name: SMH wafer-fab equipment capex lead filter
+description: "Weekly capex-lead filter on the VanEck Semiconductor ETF (SMH) driven by wafer-fab equipment bellwethers AMAT and LRCX, grounded in Glosten, Nallareddy and Zou (2021), Irwin and Klenow (1994), and docs/tickers/SMH.md. AMAT (+0.869 full-sample correlation) and LRCX (+0.838) track semiconductor fab capital spending across the supply chain. Each week it holds SMH scaled to a 20% annualized volatility target whenever both AMAT and LRCX have positive trailing 63-day returns, holding three-month Treasury bills otherwise. The benchmark is SMH bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [SMH]
+datasets:
+  - {dataset: yahoo-finance, symbol: AMAT}
+  - {dataset: yahoo-finance, symbol: LRCX}
+parameters:
+  lead_window: 63
+  vol_window: 63
+  target_vol: 0.20
+  zero: 0.0
+rule:
+  score: return(price, lead_window)
+  when: return(series(yahoo-finance.AMAT, Close), lead_window) > $zero and return(series(yahoo-finance.LRCX, Close), lead_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Glosten, Nallareddy and Zou (2021)
+  sample_end: 2013
+  published: 2021
