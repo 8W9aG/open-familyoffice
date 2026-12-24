@@ -35,7 +35,7 @@ from open_familyoffice.portfolios import (
     weight,
 )
 from open_familyoffice.storage import bad_prints as prints
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
 from tests.test_cash import _rate
 from tests.test_harness import AT, FLAT, FREE, _walk

@@ -14,7 +14,7 @@ from open_familyoffice.data.macro import central_banks as cb
 from open_familyoffice.data.macro.central_banks import BOC, BOE, BOJ, ECB, RBA, Decision
 from open_familyoffice.data.macro.fomc import NONE_KNOWN
 from open_familyoffice.data.markets import web
-from open_familyoffice.store import KNOWN
+from open_familyoffice.store.store import KNOWN
 
 NOW = datetime(2026, 12, 3, 12, tzinfo=UTC)
 

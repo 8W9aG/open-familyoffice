@@ -16,7 +16,7 @@ from open_familyoffice.betting.event_replay import NO, YES, Contract, Order, Sel
 from open_familyoffice.betting.prediction_series import PAYOUT
 from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.data.markets import kalshi
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.tearsheet import PAPER_TITLE
 from open_familyoffice.units import (
     LIVE,

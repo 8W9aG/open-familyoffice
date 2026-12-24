@@ -122,9 +122,9 @@ def pull_strategy(registry: Any, unit: Any, root: Path, fetchers: Mapping[str, A
     Returns:
         Per-series pull statuses from :func:`pullcache.pull_through`.
     """
-    from open_familyoffice.pullcache import pull_through, shared_store
     from open_familyoffice.schedule import DAILY
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.pullcache import pull_through, shared_store
+    from open_familyoffice.store.store import Store
     from open_familyoffice.strategies import bars_of, harness_series, reads
 
     # A daily-only series, such as page views, is daily for an hourly strategy too (#1334).
@@ -145,7 +145,7 @@ def seed_cache(shared: Any, plan: Any, volume: Any = None) -> None:
         plan: Each series, with its horizon.
         volume: The Volume, or None to look it up from the credentials.
     """
-    from open_familyoffice import volume_seed
+    from open_familyoffice.store import volume_seed
 
     if volume is not None:  # a Volume the caller holds, such as a test's
         print(volume_seed.report(volume_seed.seed(volume, shared, plan)), file=sys.stderr)
@@ -299,7 +299,7 @@ def run(
     from open_familyoffice.costs.costs import VENUES
     from open_familyoffice.data.markets.fetchers import FETCHERS
     from open_familyoffice.evaluation.harness import Settings, evaluated
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
     from open_familyoffice.strategies import filed, records, targets_for
 
     registry = registry if registry is not None else units.load()
@@ -417,7 +417,7 @@ def main() -> None:  # pragma: no cover  # long-function: its CLI options, then 
             print(split_report(strategy))
         return
     from open_familyoffice import units
-    from open_familyoffice.pullcache import CACHE, clear
+    from open_familyoffice.store.pullcache import CACHE, clear
 
     root = args.store or CACHE
     if args.fresh:

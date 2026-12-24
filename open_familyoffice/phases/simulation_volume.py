@@ -30,10 +30,10 @@ from typing import Any, Protocol
 
 from labinacan.progress import Progress
 
-from open_familyoffice import volume_seed
 from open_familyoffice.backtests import BACKTESTS, PORTFOLIO_BACKTESTS
 from open_familyoffice.phases import simulated
 from open_familyoffice.storage.files import digest, write_atomic
+from open_familyoffice.store import volume_seed
 
 NEWEST = 2  # the newest bundles of a unit that the Volume keeps, beside the one of main's record
 BUNDLE = ".pkl.gz"  # a bundle's suffix (``simulated.path``)

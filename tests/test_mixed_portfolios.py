@@ -28,7 +28,7 @@ from open_familyoffice.evaluation.runs import Run
 from open_familyoffice.fees import impact
 from open_familyoffice.price_sleeves import PriceSleeve, moving_cost
 from open_familyoffice.storage.bar_keys import DailyBars
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
 from tests.test_betting_portfolios import _back_home, _matches, _rep
 from tests.test_harness import AT, FLAT, FREE

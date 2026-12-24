@@ -25,7 +25,7 @@ from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
 
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 DATASET = "optionsdx"  # the dataset's id in registry/datasets/

@@ -34,7 +34,7 @@ from typing import Any
 from open_familyoffice.betting.prediction_series import PAYOUT as PAYOUT
 from open_familyoffice.betting.prediction_series import Listed, patient, pull
 from open_familyoffice.data.markets import web
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 DATASET = "kalshi"  # the dataset's registry id
 URL = "https://api.elections.kalshi.com/trade-api/v2"

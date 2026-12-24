@@ -62,7 +62,7 @@
 
 ## Use in this repo
 
-**Point-in-time rolling normalization as a template (#965).** Tetlock's prior-year day-of-week demeaning and prior-year PCA (`t − 1` weights applied to year `t`) give a clean blueprint for #965's point-in-time emotion series. Unlike full-sample PCA, this design respects `open_familyoffice/pointintime.py` and `Store.as_of`. Any orthogonalization of text tone to lagged returns in #965 or #966 must also fit its first-stage regression strictly on trailing data, verified by `open_familyoffice/evaluation/oracle.py`.
+**Point-in-time rolling normalization as a template (#965).** Tetlock's prior-year day-of-week demeaning and prior-year PCA (`t − 1` weights applied to year `t`) give a clean blueprint for #965's point-in-time emotion series. Unlike full-sample PCA, this design respects `open_familyoffice/store/pointintime.py` and `Store.as_of`. Any orthogonalization of text tone to lagged returns in #965 or #966 must also fit its first-stage regression strictly on trailing data, verified by `open_familyoffice/evaluation/oracle.py`.
 
 **Finance-specific dictionaries already sit in our GDELT feed (#963, #966).** Tetlock relied on Harvard IV-4 because finance-specific lexicons did not yet exist. Our registered `registry/datasets/gdelt.yaml` (#963, forward-only from 2026-12-01) already stores 16 GCAM emotion dimensions spanning WordNet Affect 1.1, LIWC, and Loughran–McDonald. In #966, we can compare Loughran–McDonald finance negative tone against general psychosocial negativity on the same GDELT articles. That test checks whether Tetlock's signal improves or vanishes under finance dictionaries.
 

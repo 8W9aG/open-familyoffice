@@ -8,7 +8,7 @@ import pytest
 from open_familyoffice.data.macro import auctions as a
 from open_familyoffice.data.macro.fomc import ET
 from open_familyoffice.data.markets import web
-from open_familyoffice.store import KNOWN
+from open_familyoffice.store.store import KNOWN
 
 NOW = datetime(2026, 12, 2, 20, tzinfo=UTC)
 

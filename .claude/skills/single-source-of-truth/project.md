@@ -17,7 +17,7 @@ The `single-source-of-truth` skill reads this file. It lists where each definiti
 | The lifecycle statuses, and the rule on a portfolio's strategies | `open_familyoffice/units.py` (`PRELIVE`, `LIVE`, `RETIRED`, `_lifecycle`) |
 | The statuses whose data the tick pulls | `open_familyoffice/tick.py` (`ACTIVE`) |
 | Each dataset's fetcher | `open_familyoffice/data/markets/fetchers.py` (`FETCHERS`) |
-| The files on the Modal Volume | `open_familyoffice/store.py` |
+| The files on the Modal Volume | `open_familyoffice/store/store.py` |
 | The Modal app, its schedule and its Volume | `scripts/modal_app.py` |
 
 When they first get code, each of these has one home in `open_familyoffice/`, and every other file imports it:

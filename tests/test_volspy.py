@@ -16,7 +16,7 @@ import volspy_figures as vfig  # noqa: E402
 import volspy_french as vf  # noqa: E402
 import volspy_model as vm  # noqa: E402
 
-from open_familyoffice.store import Bar  # noqa: E402
+from open_familyoffice.store.store import Bar  # noqa: E402
 
 
 def _synthetic_bars(months: int = 8, start_year: int = 2020) -> list[Bar]:

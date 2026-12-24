@@ -30,7 +30,7 @@ def _apply(state: dict[str, dict[str, str]], update: dict[str, str]) -> None:
 
 
 class TickState:
-    """The store's state. :class:`open_familyoffice.store.Store` gives the root and the files."""
+    """The store's state. :class:`open_familyoffice.store.store.Store` gives the root and files."""
 
     root: Path  # the store's folder
     _append: Callable[..., None]  # appends records to a JSON-lines file under the root

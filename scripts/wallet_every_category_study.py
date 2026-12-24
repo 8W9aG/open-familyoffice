@@ -46,7 +46,7 @@ import wallet_record_measures as rm  # noqa: E402
 from open_familyoffice.betting.event_contracts import Contract  # noqa: E402
 from open_familyoffice.data.markets.polymarket_wallets import DATASET, wallet_id  # noqa: E402
 from open_familyoffice.data.markets.wallets import positions  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 from open_familyoffice.strategies.polymarket.wallet_book import MIN_MARKETS  # noqa: E402
 from open_familyoffice.units import Source  # noqa: E402
 

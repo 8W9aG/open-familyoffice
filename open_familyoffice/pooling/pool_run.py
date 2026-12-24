@@ -28,7 +28,7 @@ from open_familyoffice.pooling.sleeves import Sleeve
 if TYPE_CHECKING:  # sleeve_pool reads this module
     from open_familyoffice.pooling.pool_spec import PoolSpec
     from open_familyoffice.pooling.sleeve_pool import Charge
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
 
 def labelled(spec: PoolSpec, replays: Mapping[str, Any], store: Store) -> PoolSpec:

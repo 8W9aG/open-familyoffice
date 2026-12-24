@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.macro import kalshi_macro_surprise_drift as k
 from open_familyoffice.units import Source
 

@@ -42,7 +42,7 @@ from industry_links_stats import (  # noqa: E402
     unexplained,
 )
 
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "industry-links-after-publication"
 # The month-end from which each table counts: the date of the file that the study holds.

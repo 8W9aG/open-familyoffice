@@ -9,7 +9,10 @@ import pytest
 
 from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.pricing import football_market_rating_momentum as mrm
-from open_familyoffice.strategies.football_season_start_reversion import AWAY, HOME
+from open_familyoffice.strategies.football.situational.football_season_start_reversion import (
+    AWAY,
+    HOME,
+)
 
 EVEN = {"B365": (2.6, 3.2, 2.6), "WH": (2.5, 3.3, 2.7)}
 HOME_FAV = {"B365": (1.5, 4.0, 6.0), "WH": (1.6, 3.8, 5.5)}

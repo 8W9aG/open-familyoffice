@@ -57,7 +57,7 @@ from open_familyoffice.graph.graphs import (  # noqa: E402
     graph,
     grid,
 )
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "graph-pcmci-discovery-counts"
 DAILY = "daily"  # the frequency that holds almost all the extra discoveries

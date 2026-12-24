@@ -50,7 +50,7 @@ from event_wide_pull import ROOT, members  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.data.macro.nyse_calendar import ET  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 OUT = links.PAPER / "results.jsonl"
 EARLIER = (study.OUT, surprise.OUT, wide.OUT, spillover.OUT)  # the records of the same family

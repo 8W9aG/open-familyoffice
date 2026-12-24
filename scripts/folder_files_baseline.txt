@@ -1,4 +1,4 @@
 # Tracked files allowed directly in each package folder over 25 (scripts/check_folder_files.py, #1518).
 # <files> <folder>. Lower a line as modules move out. Remove it at 25.
-75 open_familyoffice/strategies
-41 open_familyoffice
+37 open_familyoffice/strategies
+33 open_familyoffice

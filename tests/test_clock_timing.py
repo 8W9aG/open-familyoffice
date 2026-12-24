@@ -18,7 +18,7 @@ from open_familyoffice.evaluation.harness import market, simulate, strategy_poli
 from open_familyoffice.rules.bartime import HOUR, acting
 from open_familyoffice.rules.interpreter_context import Context
 from open_familyoffice.schedule import HOURLY
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.strategies import targets_for
 from tests.test_harness import FREE
 

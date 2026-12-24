@@ -1,0 +1,231 @@
+"""Seed the local backtest cache from the Modal Volume, read only, given credentials (#1108).
+
+The hourly tick already holds most series that the strategies read, in the Volume's store. A
+local backtest (#1093) can start from a copy of each one, not download its history from the
+provider. Then ``tick.pull`` tops up only what is newer.
+
+A seeded series is closer to point in time than a fresh download. Each line keeps the time the
+tick really fetched it, and each revision since is a line of its own. A fresh download stamps the
+history with the ``BACKFILL`` delays instead. Seeding also avoids providers' limits, such as the
+SEC's.
+
+The seed reads the Volume only, with ``read_file``. It also refreshes a local series that is due
+for a pull (``schedule.due``). It does this only if the Volume pulled the series later than the
+local cache did (#2426). Without this, a copy that is days old stays, and the top-up asks the
+provider for days that the Volume already holds. A local copy whose last pull is at or after the
+Volume's is never replaced. A local series that isn't due is left alone, and the Volume isn't read
+for it. The copy is private data in the cache folder, outside the repo, and is never committed.
+"""
+
+from __future__ import annotations
+
+import json
+import multiprocessing
+import os
+from collections.abc import Iterable
+from concurrent.futures import ProcessPoolExecutor
+from datetime import UTC, datetime
+from pathlib import Path, PurePosixPath
+from typing import Any, Protocol
+
+from open_familyoffice.schedule import due
+from open_familyoffice.storage.files import write_atomic
+from open_familyoffice.store.store import STATE, VOLUME, Store, series_key
+from open_familyoffice.units import Source
+
+SEEDED, LOCAL, MISSING = "seeded", "local", "not on the Volume"  # each series' status
+REFRESHED = "refreshed"  # the status of a local series that the Volume's newer copy replaced
+TOKENS = ("MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET")  # the environment's Modal credentials
+
+
+class Volume(Protocol):
+    """The part of ``modal.Volume`` that the seed reads."""
+
+    def read_file(self, path: str) -> Iterable[bytes]:
+        """A file's contents, in chunks.
+
+        Args:
+            path: The file, from the Volume's root.
+        """
+        ...
+
+
+def from_env(env: dict[str, str] | None = None, home: Path | None = None) -> Any:
+    """The Volume, when this machine has Modal credentials, else None.
+
+    Args:
+        env: The environment, or None for this process's.
+        home: The home folder, whose ``.modal.toml`` holds a user's credentials, or None for
+            this user's.
+
+    Returns:
+        ``modal.Volume.from_name(VOLUME)``, or None with no credentials.
+    """
+    found = os.environ if env is None else env
+    config = (Path.home() if home is None else home) / ".modal.toml"
+    if not all(found.get(t) for t in TOKENS) and not config.is_file():
+        return None
+    import modal  # noqa: PLC0415 (only a machine with credentials needs it)
+
+    return modal.Volume.from_name(VOLUME)
+
+
+def _read(volume: Volume, path: PurePosixPath) -> bytes | None:
+    """A file from the Volume, or None when it can't be read there.
+
+    Args:
+        volume: The Volume.
+        path: The file, from the store's root.
+
+    Returns:
+        Its bytes.
+    """
+    try:
+        return b"".join(volume.read_file(str(path)))
+    except Exception:  # noqa: BLE001 (a missing file is an error of Modal's own: use the provider)
+        return None
+
+
+def _settled(shared: Store, source: Source, horizon: str, now: datetime) -> bool:
+    """Whether the local cache holds the series and its last pull makes it not due at ``now``.
+
+    The top-up (``tick.pull``) asks the provider only for a due series, so the seed needn't read
+    the Volume for a settled one.
+
+    Args:
+        shared: The local shared cache.
+        source: The series.
+        horizon: Its bars' horizon.
+        now: The time of the run.
+
+    Returns:
+        True when the series is local and not due.
+    """
+    local = (shared.root / shared.file(source, horizon)).is_file()
+    return local and not due(shared.last_pull(source, horizon), horizon, now)
+
+
+def _newer(pulls: dict[str, str], key: str, local: datetime | None) -> bool:
+    """Whether the Volume's last pull of a series is later than the local cache's.
+
+    Args:
+        pulls: The Volume's last pulls, by series key.
+        key: The series' key.
+        local: The local cache's last pull of the series, or None.
+
+    Returns:
+        True when the Volume has a pull time, and the local cache has none or an earlier one.
+    """
+    if key not in pulls:  # the Volume can't show that its copy is newer: keep the local one
+        return False
+    return local is None or datetime.fromisoformat(pulls[key]) > local
+
+
+def seed(volume: Volume, shared: Store, needed: Iterable[tuple[Source, str]],
+         now: datetime | None = None) -> dict[str, str]:  # fmt: skip
+    """Copy each needed series from the Volume when the local cache lacks it or holds an older copy.
+
+    A local series is replaced only when it is due at ``now``. The Volume's last pull of it must
+    also be later than the local one (#2426). The copy takes the Volume's last pull with it.
+
+    Args:
+        volume: The Volume.
+        shared: The local shared cache (``pullcache.SHARED``).
+        needed: Each series, with its bars' horizon.
+        now: The time of the run, or None for the current time.
+
+    Returns:
+        Each series' status by its key (:func:`store.series_key`): :data:`SEEDED`,
+        :data:`REFRESHED`, :data:`LOCAL` or :data:`MISSING`.
+    """
+    now = datetime.now(UTC) if now is None else now
+    pulls: dict[str, str] | None = None  # the Volume's last pulls, read at the first read
+    out = {}
+    with shared.batch():  # one write of the state, not one for each series (#2229)
+        for source, horizon in needed:
+            key = series_key(source, horizon)
+            target = shared.root / shared.file(source, horizon)
+            local = target.is_file()
+            if _settled(shared, source, horizon, now):
+                out[key] = LOCAL
+                continue
+            if pulls is None:
+                raw = _read(volume, PurePosixPath(STATE))
+                pulls = json.loads(raw).get("pulls", {}) if raw is not None else {}
+            if local and not _newer(pulls, key, shared.last_pull(source, horizon)):
+                out[key] = LOCAL
+                continue
+            found = _read(volume, PurePosixPath(*shared.file(source, horizon).parts))
+            if found is None:
+                out[key] = LOCAL if local else MISSING
+                continue
+            write_atomic(target, found)  # a reader in another process never sees a part (#3198)
+            if key in pulls:  # so a series the tick pulled within its horizon is "not due"
+                shared.pulled(source, datetime.fromisoformat(pulls[key]), horizon)
+            out[key] = REFRESHED if local else SEEDED
+    return out
+
+
+def seed_apart(shared: Store, needed: Iterable[tuple[Source, str]],
+               now: datetime | None = None) -> dict[str, str]:  # fmt: skip
+    """:func:`seed` from the credentials' Volume, in a child process, so no Modal thread stays here.
+
+    Modal's client starts two threads at its first remote call: its event loop and an executor.
+    They then run for the life of the process, beside the harness's numpy and pandas work. An
+    hourly crypto backtest died now and then with a segfault in the interpreter while they ran
+    (#1771). So the seed runs in a child process, and its threads end with the child. When every
+    series is already local and not due, no child starts and the Volume isn't read.
+
+    Args:
+        shared: The local shared cache (``pullcache.SHARED``).
+        needed: Each series, with its bars' horizon.
+        now: The time of the run, or None for the current time.
+
+    Returns:
+        Each series' status by its key, as :func:`seed` gives it.
+    """
+    needed, now = list(needed), datetime.now(UTC) if now is None else now
+    if all(_settled(shared, s, h, now) for s, h in needed):
+        return {series_key(s, h): LOCAL for s, h in needed}
+    spawn = multiprocessing.get_context("spawn")  # a fork would copy this process's state
+    with ProcessPoolExecutor(max_workers=1, mp_context=spawn) as child:
+        return child.submit(seed_from_env, shared.root, needed, now, shared.locked).result()
+
+
+def seed_from_env(root: Path, needed: list[tuple[Source, str]], now: datetime,
+                  locked: bool = False) -> dict[str, str]:  # fmt: skip
+    """:func:`seed` from the credentials' Volume into the store at ``root``: the child's work.
+
+    Args:
+        root: The local shared cache's folder.
+        needed: Each series, with its bars' horizon.
+        now: The time of the run.
+        locked: True to write the state under a lock, as the parent's store does
+            (``Store``'s ``locked``, #3198).
+
+    Returns:
+        Each series' status by its key. With no credentials, each series that isn't local is
+        :data:`MISSING`.
+    """
+    volume = from_env()
+    shared = Store(root, locked)
+    if volume is None:
+        return {series_key(s, h): LOCAL if (root / shared.file(s, h)).is_file() else MISSING
+                for s, h in needed}  # fmt: skip
+    return seed(volume, shared, needed, now)
+
+
+def report(statuses: dict[str, str]) -> str:
+    """One line on what the seed did, for the backtest's output.
+
+    Args:
+        statuses: Each series' status (:func:`seed`).
+
+    Returns:
+        Such as "seeded 3 series from the Volume, 2 refreshed from it, 1 already local, 2 not
+        on the Volume".
+    """
+    counts = {s: sum(v == s for v in statuses.values())
+              for s in (SEEDED, REFRESHED, LOCAL, MISSING)}  # fmt: skip
+    return (f"seeded {counts[SEEDED]} series from the Volume, {counts[REFRESHED]} refreshed from "
+            f"it, {counts[LOCAL]} already local, {counts[MISSING]} not on the Volume")  # fmt: skip

@@ -19,7 +19,7 @@ from open_familyoffice.data.markets import (
     polymarket_wallet_makers,
     polymarket_wallets,
 )
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 TAKER = "0xfb30ac0f213c80db02881dbc411a93c06737c480"

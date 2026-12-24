@@ -23,9 +23,9 @@ from open_familyoffice.rules.interpreter_context import Node, _Track
 from open_familyoffice.rules.spec import Parameters
 from open_familyoffice.schedule import bar_horizon, due
 from open_familyoffice.storage.insider_days import InsiderCache
+from open_familyoffice.store.vintages import estimated, releases
 from open_familyoffice.strategies import Data, EarningsCache, filed, harness_series
 from open_familyoffice.units import Registry, Source, Strategy
-from open_familyoffice.vintages import estimated, releases
 
 Records = Mapping[Source, Sequence[dict[str, Any]]]
 

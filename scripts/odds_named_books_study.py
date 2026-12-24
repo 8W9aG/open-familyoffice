@@ -31,10 +31,10 @@ from taker_flow_fade_study import factor_line  # noqa: E402
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.betting import betting  # noqa: E402
 from open_familyoffice.data.markets import football  # noqa: E402
+from open_familyoffice.strategies.football.pricing.football_odds_dispersion import BEST, CONSENSUS  # noqa: E402
 from open_familyoffice.strategies.football.pricing.football_odds_dispersion_named_books import (  # noqa: E402
     named_books,
 )
-from open_familyoffice.strategies.football_odds_dispersion import BEST, CONSENSUS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIT = "football-odds-dispersion-named-books"
@@ -326,7 +326,7 @@ def main() -> None:  # pragma: no cover (local store)
 
     from open_familyoffice.costs.cash import RISK_FREE
     from open_familyoffice.schedule import DAILY
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     recorded = json.loads(RECORD.read_text())
     at = datetime.fromisoformat(recorded["run"])

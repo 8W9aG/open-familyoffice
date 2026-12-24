@@ -15,8 +15,11 @@ from typing import Any
 
 from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.football_leader_fade_run_in import Tables
-from open_familyoffice.strategies.football_heavy_defeat_rebound import priced
-from open_familyoffice.strategies.football_season_start_reversion import AWAY, HOME
+from open_familyoffice.strategies.football.situational.football_heavy_defeat_rebound import priced
+from open_familyoffice.strategies.football.situational.football_season_start_reversion import (
+    AWAY,
+    HOME,
+)
 
 
 def side(match: betting.Match, tables: Tables, run_in: float) -> int | None:

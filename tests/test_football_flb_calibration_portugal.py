@@ -12,8 +12,10 @@ from open_familyoffice.betting import betting
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import football
 from open_familyoffice.paper_trading import betting as betting_paper
-from open_familyoffice.store import Store
-from open_familyoffice.strategies import football_flb_calibration_margin_free as free
+from open_familyoffice.store.store import Store
+from open_familyoffice.strategies.football.calibration import (
+    football_flb_calibration_margin_free as free,
+)
 
 UNIT = "football-flb-calibration-portugal"
 NOW = datetime(2026, 12, 17, 9, 7, tzinfo=UTC)

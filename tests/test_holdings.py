@@ -9,7 +9,7 @@ import pytest
 from open_familyoffice import tick
 from open_familyoffice.data.filings import holdings
 from open_familyoffice.data.markets import fetchers
-from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source
 
 SUB_HEAD = "ACCESSION_NUMBER\tFILING_DATE\tSUBMISSIONTYPE\tCIK\tPERIODOFREPORT\n"

@@ -14,7 +14,7 @@ Price trend filters such as a 10-month moving average avoid protracted bear mark
 
 - **Universe:** `SPY` (total return, dividends reinvested) or `DTB3` three-month Treasury bills.
 - **Horizon:** Monthly rebalance.
-- **Macro gate:** Expansion if `RRSFS >= lag(RRSFS, 12)` and `INDPRO >= lag(INDPRO, 12)`, read strictly point-in-time from ALFRED vintages (`open_familyoffice.vintages`).
+- **Macro gate:** Expansion if `RRSFS >= lag(RRSFS, 12)` and `INDPRO >= lag(INDPRO, 12)`, read strictly point-in-time from ALFRED vintages (`open_familyoffice.store.vintages`).
 - **Trend filter:** `price(dividends: reinvested) > mean(price(dividends: reinvested), 210)`.
 - **Benchmark:** `SPY` bought and held (monthly reset).
 - **Source split:** 2018-12-31 (Allocate Smartly restatement published 2019-01-01).

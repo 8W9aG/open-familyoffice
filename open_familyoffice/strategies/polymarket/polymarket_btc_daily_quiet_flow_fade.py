@@ -22,7 +22,7 @@ from itertools import pairwise
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi_taker_flow_fade import imbalance, side
 from open_familyoffice.strategies.polymarket.polymarket_btc_daily_fair_value import (
     HOUR,

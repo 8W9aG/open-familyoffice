@@ -10,7 +10,7 @@ from labinacan.site import build as site_build
 from open_familyoffice import site, units
 from open_familyoffice.data.macro import emotions, gdelt
 from open_familyoffice.schedule import HOURLY
-from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source
 from tests.test_units import root  # noqa: F401  (a fixture)
 

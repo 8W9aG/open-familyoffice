@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 import pytest
 
 from open_familyoffice.storage import files as files_module
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 SPY = Source("yahoo-finance", "SPY")
@@ -250,7 +250,7 @@ def test_a_known_vintage_doesnt_stop_the_new_ones_after_it(tmp_path):
 def test_a_back_fill_delay_dates_only_the_first_line_of_each_time():
     from datetime import timedelta
 
-    from open_familyoffice.store import known_lines
+    from open_familyoffice.store.store import known_lines
 
     t = "2026-01-02T05:00:00+00:00"
     lines = [

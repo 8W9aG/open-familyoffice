@@ -10,7 +10,7 @@ from open_familyoffice import cli
 from open_familyoffice.data.filings import filings, spinoffs
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.storage.symbol_windows import windowed
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 
@@ -460,7 +460,7 @@ def test_incremental_submissions_skip_archive_pages_older_than_cutoff_minus_year
 def test_volume_seeded_backtest_does_not_reread_seeded_filings_from_edgar(tmp_path):
     import functools
 
-    from open_familyoffice import pullcache, volume_seed
+    from open_familyoffice.store import pullcache, volume_seed
 
     # Machine 1 ("Volume"): full pull records observations/sec-text/1.jsonl and filings/1/.
     volume_store = Store(tmp_path / "volume")

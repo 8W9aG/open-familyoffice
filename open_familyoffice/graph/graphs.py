@@ -43,7 +43,7 @@ from open_familyoffice.graph.panel import Graph as Graph
 from open_familyoffice.graph.panel import graph as graph
 from open_familyoffice.graph.panel import members as members
 from open_familyoffice.research.graph_compare import compare as compare  # re-exported
-from open_familyoffice.store import KNOWN, Store, known_times
+from open_familyoffice.store.store import KNOWN, Store, known_times
 
 HORIZON = "daily"  # how often the tick pulls a member
 MIN_YEARS = 10  # the history a member needs to join a joint PCMCI run (#559)

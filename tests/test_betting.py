@@ -12,8 +12,8 @@ from open_familyoffice.betting import betting, betting_checks
 from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.data.markets import football
 from open_familyoffice.evaluation.evaluation import Estimate
-from open_familyoffice.store import Bar, Store
-from open_familyoffice.strategies import dixon_coles_football as dcf
+from open_familyoffice.store.store import Bar, Store
+from open_familyoffice.strategies.football.pricing import dixon_coles_football as dcf
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
 NOW = datetime(2026, 1, 10, tzinfo=UTC)

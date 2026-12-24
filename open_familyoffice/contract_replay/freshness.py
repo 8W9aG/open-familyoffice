@@ -13,7 +13,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from open_familyoffice.store import VOLUME
+from open_familyoffice.store.store import VOLUME
 from open_familyoffice.units import Source
 
 if TYPE_CHECKING:

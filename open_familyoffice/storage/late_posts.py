@@ -38,7 +38,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from typing import TYPE_CHECKING, Any
 
 from open_familyoffice.data.macro.cot_calendar import closed
-from open_familyoffice.records import KNOWN
+from open_familyoffice.store.records import KNOWN
 
 if TYPE_CHECKING:
     from open_familyoffice.units import Source

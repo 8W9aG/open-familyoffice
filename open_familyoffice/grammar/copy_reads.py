@@ -43,7 +43,7 @@ from typing import Any
 from open_familyoffice.data.filings.insiders import BUY_VALUE, SELL_VALUE
 from open_familyoffice.data.markets.insider_owners import DATASET, OWNER
 from open_familyoffice.rules.tracks import _extend_track
-from open_familyoffice.store import KNOWN
+from open_familyoffice.store.store import KNOWN
 
 CLOSE = "Close"  # the field of a close, as ``price`` reads it
 PICKS = ("skill", "hash")  # how ``copied`` chooses its insiders

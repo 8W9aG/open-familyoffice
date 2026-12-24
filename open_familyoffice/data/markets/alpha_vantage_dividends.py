@@ -14,7 +14,7 @@ import urllib.request
 from datetime import date
 
 from open_familyoffice.data.markets import web
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.store.store import KNOWN, Bar
 
 DIVIDEND, PAY_LAG = "Dividend", "Pay lag"  # an Alpha Vantage dividend's fields (#274)
 

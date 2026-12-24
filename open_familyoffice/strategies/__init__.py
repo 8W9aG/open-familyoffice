@@ -50,7 +50,7 @@ from open_familyoffice.storage.bar_keys import at_bars as at_bars
 from open_familyoffice.storage.futures_rolls import adjusted_records
 from open_familyoffice.storage.insider_days import InsiderCache
 from open_familyoffice.storage.split_basis import SPLIT_FIELDS, Splits, on_basis
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.strategies.own import DAILY_ONLY as DAILY_ONLY
 from open_familyoffice.strategies.own import EDGAR as EDGAR
 from open_familyoffice.strategies.own import HOURLY_ONLY as HOURLY_ONLY

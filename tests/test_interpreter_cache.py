@@ -8,7 +8,7 @@ import pytest
 from open_familyoffice import portfolio_weights, portfolios
 from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.rules import bartime, feed, interpreter, tracks
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Source
 from tests.test_feed import T0, _series
 from tests.test_portfolios import _world

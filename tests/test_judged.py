@@ -10,7 +10,7 @@ from open_familyoffice.evaluation import verdict
 from open_familyoffice.evaluation.evaluation import WARNING, Estimate
 from open_familyoffice.phases import judged
 from open_familyoffice.site_parts.checks import checks
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from tests.test_backtests_site import NET, SERIES, _build, _kept
 from tests.test_tearsheet import _record, _series
 from tests.test_units import root  # noqa: F401  (a fixture)

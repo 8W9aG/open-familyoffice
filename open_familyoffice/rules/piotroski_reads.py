@@ -9,12 +9,12 @@ from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from open_familyoffice.data.markets.fetchers import BACKFILL
-from open_familyoffice.records import known_times
 from open_familyoffice.rules import piotroski
 from open_familyoffice.rules.spec import PIOTROSKI_FIELDS as FIELDS
 from open_familyoffice.rules.spec import Parameters, SpecError
 from open_familyoffice.storage.symbol_windows import joined, symbols
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.records import known_times
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Registry, Source
 
 if TYPE_CHECKING:

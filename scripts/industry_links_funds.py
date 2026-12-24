@@ -20,7 +20,7 @@ from typing import Any
 import numpy as np
 
 from open_familyoffice.data.markets.fetchers import yahoo
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import Source
 
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "industry-links-after-publication"

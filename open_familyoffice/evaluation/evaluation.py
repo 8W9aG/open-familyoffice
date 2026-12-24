@@ -1,7 +1,7 @@
 """The evaluation unit: how a strategy or a portfolio performed, and how far to trust it (#6).
 
 The harness (#87) makes an :class:`Evaluation` for a unit. The store keeps each one,
-append-only, beside the unit's ledger (:meth:`open_familyoffice.store.Store.evaluate`).
+append-only, beside the unit's ledger (:meth:`open_familyoffice.store.store.Store.evaluate`).
 
 This module fixes only the record's shape. The metrics and their errors come from #8, and
 the trial count from the ledger (#7). The rules that turn the checks into a verdict come

@@ -107,7 +107,7 @@ def polymarket_inputs() -> tuple[Any, Any, Any, Any]:  # pragma: no cover (reads
     from open_familyoffice import units
     from open_familyoffice.betting import event_replay as er
     from open_familyoffice.data.markets.polymarket_wallets import DATASET
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
     from open_familyoffice.units import Source
 
     print("loading the contracts", flush=True)

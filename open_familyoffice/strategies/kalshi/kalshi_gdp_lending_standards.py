@@ -21,7 +21,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi_gdp_credit_spread import side_of
 from open_familyoffice.strategies.kalshi_gdp_nowcast import nowcasts, threshold
 from open_familyoffice.units import Source

@@ -15,7 +15,7 @@ from open_familyoffice.pooling import climb_report, regimes
 from open_familyoffice.pooling.climb_pool import achievable, calendar_of, climb, path, with_variants
 from open_familyoffice.pooling.regimes import Points, Regime, holds, known_by
 from open_familyoffice.pooling.sleeves import Sleeve
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Source
 
 DAYS = [(date(2000, 1, 1) + timedelta(days=k)).isoformat() for k in range(3000)]
@@ -257,7 +257,7 @@ def test_the_command_gates_by_the_regimes_from_the_shared_cache(tmp_path, monkey
     reg = type("R", (), {"strategies": dict.fromkeys(world)})()
     monkeypatch.setattr(units, "load", lambda *_a: reg)
     monkeypatch.setattr("open_familyoffice.backtests.BACKTESTS", tmp_path)
-    monkeypatch.setattr("open_familyoffice.pullcache.CACHE", tmp_path / "cache")
+    monkeypatch.setattr("open_familyoffice.store.pullcache.CACHE", tmp_path / "cache")
     args = ["climb-pool", "p", "--cap", "1", "--reps", "20", "--since", DAYS[0]]
     result = CliRunner().invoke(cli.main, args)
     assert result.exit_code == 0, result.output

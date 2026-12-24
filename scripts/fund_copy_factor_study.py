@@ -44,7 +44,7 @@ from labinacan.progress import Progress  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.evaluation.factors import MODELS  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 MODEL = "FF5 + momentum"
 NAMES = tuple(MODELS[MODEL])  # the factors, in the model's order

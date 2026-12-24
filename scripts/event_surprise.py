@@ -44,7 +44,7 @@ from event_study_measures import Panel, hedges  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.data.filings.earnings import first_close  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 OUT = study.ROOT / "docs" / "analyses" / "event-surprise.jsonl"
 EARNINGS, FORECASTS = "alpha-vantage-earnings", "release-forecasts"

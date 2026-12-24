@@ -103,7 +103,7 @@ def replayed(member: str, store: str, at: str, folder: str) -> Path:  # pragma: 
     from open_familyoffice import units
     from open_familyoffice.betting import event_replay as er
     from open_familyoffice.costs import cash
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     st, reg, end = Store(Path(store)), units.load(), datetime.fromisoformat(at)
     unit = reg.strategies[member]

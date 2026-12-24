@@ -17,8 +17,8 @@ from typing import Any
 
 from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
-from open_familyoffice.strategies.football_favourites_best_price import BOOKS
-from open_familyoffice.strategies.football_season_start_reversion import HOME
+from open_familyoffice.strategies.football.pricing.football_favourites_best_price import BOOKS
+from open_familyoffice.strategies.football.situational.football_season_start_reversion import HOME
 
 FIRST_MONTH = 12  # December, with January as 1
 SPAN = 3  # December, January and February

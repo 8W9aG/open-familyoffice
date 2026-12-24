@@ -11,7 +11,7 @@ from open_familyoffice import autoeval, strategies
 from open_familyoffice.backtests import fingerprint
 from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.phases import simulated
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Registry, Source
 from tests.test_harness import _registry, _walk
 

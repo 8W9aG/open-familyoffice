@@ -120,7 +120,7 @@ def run(
         SystemExit: The run differs from the record, or the kept bets from a replay's.
     """
     from open_familyoffice.costs import cash
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     registry = units.load()
     portfolio = registry.portfolios[UNIT]

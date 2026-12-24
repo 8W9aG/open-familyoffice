@@ -34,7 +34,7 @@ from labinacan.progress import Progress  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.data.markets.filers.holdings import DATASET, FILER, SIGN  # noqa: E402
-from open_familyoffice.store import KNOWN, Store  # noqa: E402
+from open_familyoffice.store.store import KNOWN, Store  # noqa: E402
 from open_familyoffice.strategies import Data, records  # noqa: E402
 from open_familyoffice.strategies.own import _parts  # noqa: E402
 

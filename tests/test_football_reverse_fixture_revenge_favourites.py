@@ -7,9 +7,11 @@ from datetime import date
 import pytest
 
 from open_familyoffice.betting import betting
-from open_familyoffice.strategies import football_reverse_fixture_revenge as parent
 from open_familyoffice.strategies.football.fixtures import (
     football_reverse_fixture_revenge_favourites as frff,
+)
+from open_familyoffice.strategies.football.situational import (
+    football_reverse_fixture_revenge as parent,
 )
 
 FIRST = date(2023, 10, 7)

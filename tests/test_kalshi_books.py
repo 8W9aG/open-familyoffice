@@ -19,7 +19,7 @@ from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import kalshi
 from open_familyoffice.fees.rules import kalshi as fee
 from open_familyoffice.paper_trading import kalshi_books as kb
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))

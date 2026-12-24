@@ -65,7 +65,7 @@ from open_familyoffice.data.macro.cot_calendar import DATASET as DATASET
 from open_familyoffice.data.macro.cot_calendar import RELEASE as RELEASE
 from open_familyoffice.data.macro.fomc import ET
 from open_familyoffice.data.markets import web
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.store.store import KNOWN, Bar
 from open_familyoffice.units import Source
 
 LEGACY, DISAGG, TFF = "legacy", "disagg", "tff"  # the three reports

@@ -16,7 +16,7 @@ import industry_links_read as read  # noqa: E402
 import industry_links_stats as stats  # noqa: E402
 import industry_links_study as study  # noqa: E402
 
-from open_familyoffice.store import Bar, Store  # noqa: E402
+from open_familyoffice.store.store import Bar, Store  # noqa: E402
 from open_familyoffice.units import Source  # noqa: E402
 
 RANGES_TEXT = """ 1 Agric  Agriculture

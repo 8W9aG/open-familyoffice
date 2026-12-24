@@ -21,7 +21,7 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime
 
 from open_familyoffice.data.markets import web
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 DATASET = "cboe-indices"  # the dataset's id in the registry
 # cdn.cboe.com redirects here, and a pull refuses a redirect to another host (web.py).

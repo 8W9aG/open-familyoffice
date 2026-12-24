@@ -364,7 +364,7 @@ def test_point_in_time_hourly_events_earnings_and_ended_tickers():
     )
     assert events_called
     # Direct evaluable() check: before() requires ctx.now when price bars are empty.
-    from open_familyoffice.store import Bar
+    from open_familyoffice.store.store import Bar
 
     class _OnlyEvents:
         series = {

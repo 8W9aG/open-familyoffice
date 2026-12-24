@@ -7,7 +7,7 @@ import pytest
 from open_familyoffice.data.markets import alpha_vantage_earnings as ae
 from open_familyoffice.data.markets import alpha_vantage_intraday as intraday
 from open_familyoffice.data.markets.fetchers import BACKFILL, FETCHERS, FetchSkipped
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 
 def _row(reported="2026-04-30", when="post-market", eps="2.01", estimate="1.94"):

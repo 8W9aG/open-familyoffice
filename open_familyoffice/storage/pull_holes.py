@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from open_familyoffice.schedule import DAILY
-from open_familyoffice.store import series_key
+from open_familyoffice.store.store import series_key
 from open_familyoffice.units import Source
 
 # A series whose pulls in this time all failed is a hole (#2603). Two days give a daily-only

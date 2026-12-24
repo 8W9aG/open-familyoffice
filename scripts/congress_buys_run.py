@@ -24,12 +24,12 @@ import click
 import congress_buys as cb
 import numpy as np
 
-from open_familyoffice import pullcache
 from open_familyoffice.data.filings import congress
 from open_familyoffice.data.markets.fetchers import FETCHERS
 from open_familyoffice.evaluation.trials import Ledger
 from open_familyoffice.schedule import DAILY
-from open_familyoffice.store import Store
+from open_familyoffice.store import pullcache
+from open_familyoffice.store.store import Store
 from open_familyoffice.tick import pull
 from open_familyoffice.units import Source
 

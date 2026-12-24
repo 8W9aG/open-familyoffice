@@ -6,7 +6,10 @@ from datetime import date, timedelta
 
 from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.form import football_clean_sheet_fade as fcs
-from open_familyoffice.strategies.football_season_start_reversion import AWAY, HOME
+from open_familyoffice.strategies.football.situational.football_season_start_reversion import (
+    AWAY,
+    HOME,
+)
 
 BOOKS = {"B365": (2.0, 3.4, 3.6), "WH": (2.1, 3.3, 3.8)}
 PARAMS = {"min_clean": 2}

@@ -13,7 +13,7 @@ import urllib.request
 import zipfile
 
 from open_familyoffice.data.markets import web
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 FRENCH_URL = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/"
 FRENCH_FILES = {
@@ -34,7 +34,7 @@ def french(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     """Pull one daily series from the Kenneth R. French Data Library (#330).
 
     The library rebuilds the whole history each month, so each pull reads the whole file.
-    :meth:`open_familyoffice.store.Store.record` keeps only the values that changed, so a
+    :meth:`open_familyoffice.store.store.Store.record` keeps only the values that changed, so a
     revision becomes a new line.
 
     Args:

@@ -19,7 +19,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from open_familyoffice.store import KNOWN, Bar, known_lines
+from open_familyoffice.store.store import KNOWN, Bar, known_lines
 
 NEW_YORK = ZoneInfo("America/New_York")
 CLOSE = time(16)  # the New York close

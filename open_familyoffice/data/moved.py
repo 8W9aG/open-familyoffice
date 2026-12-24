@@ -56,6 +56,38 @@ MOVED = {
         "graph", "graphs", "graph_versions", "panel", "granger_pool", "pcmci_parallel", "edges",
         "reliance", "econometrics",
     ), "graph"),  # #2159
+    **dict.fromkeys((
+        "store", "records", "vintages", "pointintime", "quality", "pullcache", "volume_seed",
+        "migrations",
+    ), "store"),  # #2161
+}  # fmt: skip
+#: The folder of the package that each strategy module that left ``strategies/`` is in now.
+STRATEGIES = {
+    **dict.fromkeys((
+        "dixon_coles_football", "football_away_favourites", "football_close_match_draws",
+        "football_elo_disagreement", "football_elo_in_season", "football_favourites_best_price",
+        "football_favourites_pinnacle_value", "football_favourites_shin_consensus",
+        "football_favourites_southern_europe", "football_line_move_momentum",
+        "football_low_scoring_draws", "football_odds_dispersion",
+    ), "strategies/football/pricing"),  # #2162
+    **dict.fromkeys((
+        "football_flb_calibration", "football_flb_calibration_by_division",
+        "football_flb_calibration_margin_free", "football_flb_calibration_rolling",
+        "football_flb_calibration_southern_europe",
+    ), "strategies/football/calibration"),  # #2162
+    **dict.fromkeys((
+        "football_cod_overreaction", "football_cod_overreaction_contrast",
+        "football_cod_overreaction_deciles", "football_cod_overreaction_europe",
+        "football_cod_overreaction_favourites", "football_cod_overreaction_season",
+        "football_ghost_games_away", "football_goal_difference_table",
+        "football_heavy_defeat_rebound", "football_match_significance", "football_midweek_away",
+        "football_midweek_away_top_flights", "football_promoted_away_start",
+        "football_relegated_clubs", "football_relegation_desired_result",
+        "football_relegation_sensitive_games",
+        "football_relegation_sensitive_games_second_divisions", "football_rest_advantage",
+        "football_reverse_fixture_revenge", "football_season_start_reversion",
+        "football_winter_break_form",
+    ), "strategies/football/situational"),  # #2162
 }  # fmt: skip
 _PLACES = "|".join(rf"{f.replace('/', '[.]')}[.](?={name}\b)" for name, f in MOVED.items())
 _DOTTED = re.compile(rf"\bopen_familyoffice\.(?:{_PLACES})")
@@ -79,6 +111,16 @@ _REWORDED = (
 )
 _WRAPPED = re.compile(r"\(  # a moved module's name, #2158\n((?: {4}\w+,\n)+)\)$", re.M)
 _IMPORTS = re.compile(r"(?:^from open_familyoffice\.[\w.]+ import [\w, ]+\n)+", re.M)
+# A moved strategy's name after its folder, or after the ``import`` of its folder.
+_STRATEGY = re.compile("|".join(
+    rf"\b{f.replace('/', '[.]')}(?:[.](?={n}\b)|(?= import (?:\(\s*)?{n}\b))"
+    for n, f in STRATEGIES.items()
+))  # fmt: skip
+_STATEMENT = re.compile(r"^from (open_familyoffice[\w.]*) import (?:\([^)]*\)|[^\n(]+)\n", re.M)
+_STATEMENTS = re.compile(rf"(?:{_STATEMENT.pattern})+", re.M)
+# Marks an import that was on several lines before the move too, although it fits on one.
+_SPLIT = "  # on several lines before #2162"
+_WIDTH = 100  # ruff's line length: an import that fits in it is on one line
 
 
 def moved_module(name: str) -> str:
@@ -91,9 +133,12 @@ def moved_module(name: str) -> str:
         Such as ``open_familyoffice.data.markets.actions`` for a moved module, or ``name``.
     """
     head, _, rest = name.partition(".")
+    strategy = rest.removeprefix("strategies.")
+    if head == "open_familyoffice" and strategy != rest and strategy.split(".")[0] in STRATEGIES:
+        return f"{head}.{STRATEGIES[strategy.split('.')[0]].replace('/', '.')}.{strategy}"
     folder = MOVED.get(rest.split(".")[0], "").replace("/", ".")
-    # ``evaluation``, ``costs``, ``betting`` and ``graph`` are each a moved module and its
-    # folder, so a new name can start with one.
+    # ``evaluation``, ``costs``, ``betting``, ``graph`` and ``store`` are each a moved module
+    # and its folder, so a new name can start with one.
     if head != "open_familyoffice" or not folder or rest.startswith(f"{folder}."):
         return name
     return f"{head}.{folder}.{rest}"
@@ -108,8 +153,13 @@ def moved_path(name: str) -> str:
     Returns:
         Such as ``data/markets/actions.py`` for a moved module, or ``name``.
     """
-    stem, _, suffix = name.partition(".")
-    return f"{MOVED[stem]}/{name}" if suffix == "py" and stem in MOVED else name
+    stem = name.removesuffix(".py")
+    if stem == name:
+        return name
+    strategy = stem.removeprefix("strategies/")
+    if strategy != stem and strategy in STRATEGIES:
+        return f"{STRATEGIES[strategy]}/{strategy}.py"
+    return f"{MOVED[stem]}/{name}" if stem in MOVED else name
 
 
 def _old_lines(block: re.Match[str]) -> str:
@@ -129,6 +179,40 @@ def _old_lines(block: re.Match[str]) -> str:
     return "".join(lines)
 
 
+def _old_names(text: str) -> str:
+    """A text with each moved strategy's old dotted name.
+
+    Args:
+        text: The text now, such as an import.
+
+    Returns:
+        The text with no folder between ``strategies`` and a moved strategy's name.
+    """
+    return _STRATEGY.sub(lambda m: "strategies." if m[0].endswith(".") else "strategies", text)
+
+
+def _old_strategies(block: re.Match[str]) -> str:
+    """A run of imports with each moved strategy's old name, in their old order.
+
+    Args:
+        block: The match of :data:`_STATEMENTS`.
+
+    Returns:
+        The imports, sorted by module as ruff sorts them. One that the longer name put on
+        several lines is on one line again. A run with no moved strategy is as it was.
+    """
+    if _STRATEGY.search(block.group()) is None:
+        return block.group()
+    found = []
+    for statement in _STATEMENT.finditer(block.group()):
+        old = _old_names(statement.group())
+        if old != statement.group() and _SPLIT not in old:
+            line = re.sub(r"\(\s*(.*?),?\s*\)", lambda m: " ".join(m[1].split()), old, flags=re.S)
+            old = line if len(line) <= _WIDTH + 1 else old  # the line's end is a character too
+        found.append(old.replace(_SPLIT, ""))
+    return "".join(sorted(found))
+
+
 def legacy_source(text: str) -> str:
     """A module's source with its imports of moved modules written as before the moves.
 
@@ -145,7 +229,8 @@ def legacy_source(text: str) -> str:
         ...``, in name order. With no such line, a module that moved in #2158 or later gets a
         new one. A line that got too wide is as it was (:data:`_WIDER`). Each dotted
         ``open_familyoffice.data.markets.<module>`` is written ``open_familyoffice.<module>``,
-        and its import line is in its old place.
+        and its import line is in its old place. The strategies of :data:`STRATEGIES` go back
+        first, so the rest reads the text as it was before they moved.
     """
     moved: list[str] = []
 
@@ -164,6 +249,7 @@ def legacy_source(text: str) -> str:
         return line.group().replace(line.group(1), ", ".join(made)) if made else ""
 
     text = text.replace(_WIDER, "").replace(*_REWORDED)
+    text = _old_names(_STATEMENTS.sub(_old_strategies, text))
     text = _WRAPPED.sub(lambda m: " ".join(m.group(1).split())[:-1], text)
     # The first package import marks where a lost ``from open_familyoffice import`` line was.
     if _FROM_PACKAGE.search(text) is None:

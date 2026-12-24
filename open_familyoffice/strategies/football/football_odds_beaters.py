@@ -24,8 +24,8 @@ from typing import Any
 
 from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
-from open_familyoffice.strategies.football_cod_overreaction import best_prices
-from open_familyoffice.strategies.football_favourites_best_price import BOOKS
+from open_familyoffice.strategies.football.pricing.football_favourites_best_price import BOOKS
+from open_familyoffice.strategies.football.situational.football_cod_overreaction import best_prices
 
 POINTS = (3, 1, 0)  # the points for a win, a draw and a loss
 HOME, AWAY = 0, 2  # the outcomes of the home team and of the away team

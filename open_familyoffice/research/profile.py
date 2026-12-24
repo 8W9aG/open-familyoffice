@@ -32,7 +32,7 @@ from open_familyoffice.research.profile_types import (
 from open_familyoffice.schedule import DAILY
 from open_familyoffice.site_parts import graph as site_graph
 from open_familyoffice.storage import futures_rolls
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import Registry, Source, Ticker
 
 YEAR_DAYS = 365.25  # calendar days per year for annualisation

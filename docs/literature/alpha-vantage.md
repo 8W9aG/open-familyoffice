@@ -39,7 +39,7 @@ The premium page labels the annual prices "/month". Ten times the monthly price,
 
 **Listing dates are clipped.** In the same reply, AMR and H.J. Heinz show an IPO date of 2001-01-02, and Merrill Lynch shows 2006-12-28. All three listed decades before. Those dates look like starts of the vendor's data, not IPOs. So "25+ years" of history doesn't hold for these names.
 
-**Nothing on revisions.** The docs don't say whether past prices, dividends or fundamentals are revised in place. They give no date when each value became known, except the declared dividends. The only "revision history" is for analysts' estimates. So collection is point-in-time only from the tick's own `seen_at` (`open_familyoffice/store.py`), as with Yahoo.
+**Nothing on revisions.** The docs don't say whether past prices, dividends or fundamentals are revised in place. They give no date when each value became known, except the declared dividends. The only "revision history" is for analysts' estimates. So collection is point-in-time only from the tick's own `seen_at` (`open_familyoffice/store/store.py`), as with Yahoo.
 
 **FRED at one remove.** The economic series come from the FRED API. The docs don't say which vintage, so they are likely the latest, the problem that #295 fixed for FRED's own fetcher. Section 20 also binds the user to FRED's terms, so these series give nothing that `fetchers.fred` doesn't.
 
