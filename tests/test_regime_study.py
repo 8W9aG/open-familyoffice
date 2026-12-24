@@ -13,7 +13,7 @@ import regime_study as rs  # noqa: E402
 import regime_study_page as rp  # noqa: E402
 import regime_study_stats as st  # noqa: E402
 
-from open_familyoffice import spec  # noqa: E402
+from open_familyoffice.rules import spec  # noqa: E402
 
 LONG = {"weights": "equal", "side": "long"}
 VIX = {"series": {"dataset": "fred", "symbol": "VIXCLS"}}

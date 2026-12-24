@@ -1,7 +1,7 @@
 """What each strategy does, and the check of what it returns.
 
-A strategy says what it does in its YAML's ``rule``, which :mod:`open_familyoffice.spec`
-checks and :mod:`open_familyoffice.interpreter` runs (#612). :func:`targets_for` gives the
+A strategy says what it does in its YAML's ``rule``, which :mod:`open_familyoffice.rules.spec`
+checks and :mod:`open_familyoffice.rules.interpreter` runs (#612). :func:`targets_for` gives the
 function. No strategy needs code of its own: when the grammar can't say a rule, add an
 operator to the interpreter, with tests.
 
@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, cast
 
-from open_familyoffice import factors, fxcarry, spec
+from open_familyoffice import factors, fxcarry
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.betas import MARKET
 from open_familyoffice.cash import RISK_FREE
@@ -39,8 +39,9 @@ from open_familyoffice.data.macro import gdelt
 from open_familyoffice.data.markets import actions
 from open_familyoffice.data.markets.fetchers import backfill as backfill
 from open_familyoffice.data.markets.paydates import DATASET as PAY_DATASET
-from open_familyoffice.interpreter import interpret
 from open_familyoffice.overnight import split
+from open_familyoffice.rules import spec
+from open_familyoffice.rules.interpreter import interpret
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon
 from open_familyoffice.storage import insider_days, suspect_bars
 from open_familyoffice.storage.bar_keys import DailyBars as DailyBars

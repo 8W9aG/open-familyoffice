@@ -12,13 +12,10 @@ from labinacan.site import build as site_build
 
 from open_familyoffice import (
     backtests,
-    expr,
     fragility,
     harness,
     portfolios,
-    ready,
     site,
-    spec,
     strategies,
     tick,
     tick_reads,
@@ -27,6 +24,7 @@ from open_familyoffice import (
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.harness import Settings
 from open_familyoffice.quotes import Spread
+from open_familyoffice.rules import expr, ready, spec
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import (
     Contract,

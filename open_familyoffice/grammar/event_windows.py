@@ -15,12 +15,12 @@ from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice.bartime import event_stamps, in_window
-from open_familyoffice.interpreter_context import CLOSE, Short
-from open_familyoffice.tracks import _extend_track
+from open_familyoffice.rules.bartime import event_stamps, in_window
+from open_familyoffice.rules.interpreter_context import CLOSE, Short
+from open_familyoffice.rules.tracks import _extend_track
 
 if TYPE_CHECKING:
-    from open_familyoffice.interpreter_context import Context
+    from open_familyoffice.rules.interpreter_context import Context
 
 
 def event_window(op: str, args: Mapping[str, Any], ctx: Context, back: int) -> float:

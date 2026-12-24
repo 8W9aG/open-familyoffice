@@ -16,7 +16,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from open_familyoffice.spec import Parameters, SpecError
+from open_familyoffice.rules.spec import Parameters, SpecError
 
 HOUR = 3600.0  # seconds
 NAME = "gap"  # the operator

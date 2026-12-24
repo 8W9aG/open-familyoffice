@@ -42,8 +42,8 @@ from typing import Any
 
 from open_familyoffice.data.filings.insiders import BUY_VALUE, SELL_VALUE
 from open_familyoffice.data.markets.insider_owners import DATASET, OWNER
+from open_familyoffice.rules.tracks import _extend_track
 from open_familyoffice.store import KNOWN
-from open_familyoffice.tracks import _extend_track
 
 CLOSE = "Close"  # the field of a close, as ``price`` reads it
 PICKS = ("skill", "hash")  # how ``copied`` chooses its insiders
@@ -66,7 +66,7 @@ def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: 
             :data:`TRADES`, ``least`` isn't a whole number of at least 2, ``hold`` isn't a whole
             number of at least 1, or ``share`` isn't above 0 and at most 1.
     """
-    from open_familyoffice.spec import SpecError
+    from open_familyoffice.rules.spec import SpecError
 
     if args["pick"] not in PICKS:
         raise SpecError(f"{where}.copied.pick: one of {', '.join(PICKS)}")

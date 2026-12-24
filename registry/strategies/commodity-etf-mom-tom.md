@@ -29,7 +29,7 @@ There are three clear reasons why this test could fail:
 - **Main source:** Otto Van Hemert (2014), *The MOM-TOM Effect: Detecting the Market Impact of CTA Trading*, SSRN Working Paper #2515900, circulated October 2014 (sample: January 2000 through March 2014). Summary findings (that ~90% of cumulative Newedge Trend Index returns over 2000–2014 accrued in the 3-day window covering the last two trading days of the month and the first trading day of the next month, with strongest impact in commodities) were read via secondary summaries; the full working paper was not read, so a literature issue will be opened. The spec records `sample_end: 2014-03-31` and `published: 2014`.
 - **Trend-following benchmark:** Tobias J. Moskowitz, Yao Hua Ooi and Lasse Heje Pedersen (2012), *Time series momentum*, *Journal of Financial Economics* 104(2), 228–250 (reviewed in `docs/literature/time-series-momentum.md`), which defines the 12-month (252-day) sign signal and inverse-volatility weighting.
 - **Post-publication decay and cost limits:** R. David McLean and Jeffrey Pontiff (2016), *Does academic research destroy stock return predictability?* (`docs/literature/post-publication-decay.md`); Robert Carver (2023), *Advanced Futures Trading Strategies* (`docs/literature/advanced-futures-trading-strategies.md`) for the one-third trading-speed limit.
-- **Calendar operators:** `month_end(weekdays)` (#1203, `open_familyoffice/bartime.py`), as used in `treasury-month-end` and `equity-turn-of-month`.
+- **Calendar operators:** `month_end(weekdays)` (#1203, `open_familyoffice/rules/bartime.py`), as used in `treasury-month-end` and `equity-turn-of-month`.
 
 ## The exact rule
 

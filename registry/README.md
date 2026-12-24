@@ -176,9 +176,9 @@ A strategy that goes back to `prelive` keeps its paper record. A betting strateg
 
 ### The rule
 
-A rule is data. `open_familyoffice/spec.py` checks it when the registry loads, and `open_familyoffice/interpreter.py` runs it. There is no `eval`, no Python and no import. An unknown operator or field stops the load. **Every number in a rule is the name of a parameter**, such as `window: lookback` with `lookback: 252` under `parameters`.
+A rule is data. `open_familyoffice/rules/spec.py` checks it when the registry loads, and `open_familyoffice/rules/interpreter.py` runs it. There is no `eval`, no Python and no import. An unknown operator or field stops the load. **Every number in a rule is the name of a parameter**, such as `window: lookback` with `lookback: 252` under `parameters`.
 
-The canonical form is a YAML tree, and `registry/strategy.schema.json` gives its JSON Schema from `spec.GRAMMAR` (#643). Each of `score` and `when` may also be written as a short expression (`open_familyoffice/expr.py`), which the loader compiles to the exact same tree before checking or hashing. Both forms below give the same `spec.family` and `spec.trial` hash:
+The canonical form is a YAML tree, and `registry/strategy.schema.json` gives its JSON Schema from `spec.GRAMMAR` (#643). Each of `score` and `when` may also be written as a short expression (`open_familyoffice/rules/expr.py`), which the loader compiles to the exact same tree before checking or hashing. Both forms below give the same `spec.family` and `spec.trial` hash:
 
 ```yaml
 # Canonical tree form

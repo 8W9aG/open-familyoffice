@@ -34,9 +34,9 @@ import cryptovol_model as cm  # noqa: E402
 from labinacan.progress import Progress  # noqa: E402
 
 from open_familyoffice.benchmarks import buy_and_hold, reset  # noqa: E402
-from open_familyoffice.change_moments import moment  # noqa: E402
 from open_familyoffice.harness import Run, benchmark_runs  # noqa: E402
-from open_familyoffice.interpreter_context import Short  # noqa: E402
+from open_familyoffice.rules.change_moments import moment  # noqa: E402
+from open_familyoffice.rules.interpreter_context import Short  # noqa: E402
 from open_familyoffice.sharpe_test import hac_test  # noqa: E402
 
 UNIT = "crypto-low-skewness-quarterly"
@@ -61,7 +61,7 @@ def skewness(levels: Sequence[float]) -> float | None:
         levels: The closes, oldest first.
 
     Returns:
-        The moment coefficient of skewness, as ``open_familyoffice.change_moments.moment``.
+        The moment coefficient of skewness, as ``open_familyoffice.rules.change_moments.moment``.
     """
     try:
         return moment("skewness", levels)

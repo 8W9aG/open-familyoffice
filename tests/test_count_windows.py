@@ -6,9 +6,9 @@ from datetime import timedelta
 import pytest
 from test_spec import Fake
 
-from open_familyoffice import expr
 from open_familyoffice.grammar import count_windows
-from open_familyoffice.interpreter import Context, Short, value
+from open_familyoffice.rules import expr
+from open_familyoffice.rules.interpreter import Context, Short, value
 
 P = {"one": 1, "three": 3, "zero": 0, "low": 9, "high": 15, "month": 8, "open": 1,
      "close": 0, "hold": 12}  # fmt: skip
@@ -99,7 +99,7 @@ def test_a_band_over_counts_is_unchanged(seed, monkeypatch):
 
 def test_a_band_reads_the_bars_once(monkeypatch):
     reads = []
-    monkeypatch.setattr("open_familyoffice.interpreter._windowed", lambda *a: reads.append(a))
+    monkeypatch.setattr("open_familyoffice.rules.interpreter._windowed", lambda *a: reads.append(a))
     ctx = _ctx([9.0 + 0.1 * i for i in range(90)])
     assert value(expr.parse(f"band({UP}, open, close, hold)"), ctx) in (0.0, 1.0)
     assert reads == []

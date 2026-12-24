@@ -26,7 +26,6 @@ from typing import Any
 
 from labinacan.progress import Progress
 
-from open_familyoffice import dcf
 from open_familyoffice.data.filings import filings, xbrl
 from open_familyoffice.data.filings.narrative_prompt import (
     PROMPTS as PROMPTS,
@@ -45,6 +44,7 @@ from open_familyoffice.data.filings.narrative_prompt import (
 )
 from open_familyoffice.data.filings.spinoffs import FILING_URL, SUBMISSIONS_URL, Get
 from open_familyoffice.data.markets import web
+from open_familyoffice.rules import dcf
 from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.store import Bar
 

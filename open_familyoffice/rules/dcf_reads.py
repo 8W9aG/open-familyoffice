@@ -6,18 +6,18 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice import dcf
-from open_familyoffice.spec import NARRATIVE_FIELDS as FIELDS
-from open_familyoffice.spec import Parameters, SpecError
+from open_familyoffice.rules import dcf
+from open_familyoffice.rules.spec import NARRATIVE_FIELDS as FIELDS
+from open_familyoffice.rules.spec import Parameters, SpecError
 from open_familyoffice.storage.symbol_windows import symbols, window
 from open_familyoffice.store import Bar
 
 if TYPE_CHECKING:
-    from open_familyoffice.interpreter_context import Context
+    from open_familyoffice.rules.interpreter_context import Context
 
 
 def check_params(args: Mapping[str, Any], parameters: Parameters, where: str) -> None:
-    """Validate ``narrative`` node parameter bounds for :mod:`open_familyoffice.spec`.
+    """Validate ``narrative`` node parameter bounds for :mod:`open_familyoffice.rules.spec`.
 
     Args:
         args: Node fields (``field``, ``terminal_growth``, ``forecast_years``).

@@ -20,10 +20,10 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, cast
 
-from open_familyoffice.tracks import _extend_track
+from open_familyoffice.rules.tracks import _extend_track
 
 if TYPE_CHECKING:  # the context imports this module, so its type comes in only for checks
-    from open_familyoffice.interpreter_context import Context
+    from open_familyoffice.rules.interpreter_context import Context
 
 CLOSE = "Close"  # the field that a ticker's close is in, as ``price`` reads it
 PREFIX = "ticker"  # pragma: no mutate, equivalent: any prefix that no other cache key starts with

@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import greenwald
 from open_familyoffice.cli import main
+from open_familyoffice.rules import greenwald
 from open_familyoffice.storage.symbol_windows import clip
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.units import Dataset, Registry, Source, Ticker

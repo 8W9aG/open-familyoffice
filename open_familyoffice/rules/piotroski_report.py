@@ -14,9 +14,9 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from itertools import pairwise
 
-from open_familyoffice import piotroski, piotroski_reads
 from open_familyoffice.costs import VENUES
 from open_familyoffice.data.markets.actions import CLOSE, DIVIDEND
+from open_familyoffice.rules import piotroski, piotroski_reads
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Registry, Source

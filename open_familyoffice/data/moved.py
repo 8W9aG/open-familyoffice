@@ -1,4 +1,4 @@
-"""The data modules that left the package's root, and how to read what was saved before (#1518).
+"""The modules that left the package's root, and how to read what was saved before (#1518).
 
 Data saved before a move can name a module's old place. A cached simulation
 (``open_familyoffice.phases.simulated``) names source files and classes. The fingerprint of a
@@ -27,9 +27,14 @@ MOVED = {
         "xbrl", "filings", "tone", "earnings", "insiders", "holdings", "congress", "spinoffs",
         "spinoff_sections", "spinoff_terms", "spincos", "narrative", "narrative_prompt",
     ), "data/filings"),  # #2153
+    **dict.fromkeys((
+        "spec", "expr", "interpreter", "interpreter_context", "feed", "tracks", "bartime",
+        "change_moments", "ready", "cup_reads", "emotion_reads", "pair_reads", "dcf", "dcf_reads",
+        "greenwald", "piotroski", "piotroski_reads", "piotroski_report",
+    ), "rules"),  # #2154
 }  # fmt: skip
-_PLACES = "|".join(rf"{f.replace('/', '[.]')}[.]{name}" for name, f in MOVED.items())
-_DOTTED = re.compile(rf"\bopen_familyoffice\.(?=(?:{_PLACES})\b)(?:\w+\.){{2}}")
+_PLACES = "|".join(rf"{f.replace('/', '[.]')}[.](?={name}\b)" for name, f in MOVED.items())
+_DOTTED = re.compile(rf"\bopen_familyoffice\.(?:{_PLACES})")
 _FOLDERS = "|".join(sorted({f.replace("/", "[.]") for f in MOVED.values()}))
 _FROM_FOLDER = re.compile(rf"^from open_familyoffice\.(?:{_FOLDERS}) import ([\w, ]+)\n", re.M)
 # #2151 left these lines in their new places, and records were hashed with them there.

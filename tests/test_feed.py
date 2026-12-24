@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice.data.markets.actions import SPLIT, basis
-from open_familyoffice.feed import Basis, incremental
+from open_familyoffice.rules.feed import Basis, incremental
 from open_familyoffice.store import KNOWN
 
 T0 = datetime(2024, 1, 1, 21, tzinfo=UTC)
@@ -104,7 +104,7 @@ def test_a_run_is_the_same_on_the_incremental_feed():
 
 
 def test_the_feed_builds_one_index_per_series_and_reuses_it(monkeypatch):
-    from open_familyoffice import feed as module
+    from open_familyoffice.rules import feed as module
 
     built, fallbacks = [], []
     real_basis = module.basis
@@ -155,7 +155,7 @@ def test_the_harness_uses_the_incremental_feed_by_default(monkeypatch):
 
 
 def test_lazy_reads_only_accessed_sources_and_caches_per_bar():
-    from open_familyoffice.feed import Lazy
+    from open_familyoffice.rules.feed import Lazy
     from open_familyoffice.units import Source
 
     calls: list[Source] = []
@@ -271,7 +271,7 @@ def test_a_revision_with_no_split_in_view_keeps_the_raw_bars():  # (#3494)
 @pytest.mark.parametrize("seed", range(20))
 def test_the_split_factors_are_the_floats_of_actions(seed):  # (#3494)
     from open_familyoffice.data.markets.actions import Known, _factors
-    from open_familyoffice.feed import _factors as suffixed
+    from open_familyoffice.rules.feed import _factors as suffixed
 
     r = random.Random(seed)
     bars = []

@@ -198,7 +198,8 @@ def run_all(
     import backtest
     from labinacan.progress import Progress
 
-    from open_familyoffice import spec, units
+    from open_familyoffice import units
+    from open_familyoffice.rules import spec
     from open_familyoffice.sizing import rules
 
     registry = units.load()

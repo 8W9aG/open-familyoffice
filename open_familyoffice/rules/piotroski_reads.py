@@ -8,23 +8,23 @@ from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice import piotroski
 from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.records import known_times
-from open_familyoffice.spec import PIOTROSKI_FIELDS as FIELDS
-from open_familyoffice.spec import Parameters, SpecError
+from open_familyoffice.rules import piotroski
+from open_familyoffice.rules.spec import PIOTROSKI_FIELDS as FIELDS
+from open_familyoffice.rules.spec import Parameters, SpecError
 from open_familyoffice.storage.symbol_windows import joined, symbols
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Registry, Source
 
 if TYPE_CHECKING:
-    from open_familyoffice.interpreter_context import Context
+    from open_familyoffice.rules.interpreter_context import Context
 
 CUTOFF_FIELDS = ("bm_cutoff", "cheap")
 
 
 def check_params(args: Mapping[str, Any], parameters: Parameters, where: str) -> None:
-    """Validate ``piotroski`` node parameters for :mod:`open_familyoffice.spec`.
+    """Validate ``piotroski`` node parameters for :mod:`open_familyoffice.rules.spec`.
 
     Args:
         args: Node fields (``field`` and optional ``bm_quantile``).

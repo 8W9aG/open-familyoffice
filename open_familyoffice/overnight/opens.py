@@ -100,7 +100,7 @@ def parse(path: Path, data: Mapping[str, Any], rule: Any) -> str:
         RegistryError: ``fill: open`` is on a strategy that isn't daily or is live, or the
             rule reads ``overnight_news`` without it.
     """
-    from open_familyoffice.spec import uses
+    from open_familyoffice.rules.spec import uses
 
     fill = choice(path, "fill", data.get("fill", AT_CLOSE), FILLS)
     if fill == AT_OPEN and data["horizon"] != "daily":

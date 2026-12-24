@@ -1,6 +1,6 @@
 """When a rule's bars fall: weekend, hour of a zone, place in the month, count a year (#612).
 
-The interpreter (:mod:`open_familyoffice.interpreter`) reads bars by these rules. They read
+The interpreter (:mod:`open_familyoffice.rules.interpreter`) reads bars by these rules. They read
 only a bar's own time, so they are kept apart from the grammar.
 """
 

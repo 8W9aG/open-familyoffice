@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice.data.markets.actions import basis
-from open_familyoffice.feed import incremental
+from open_familyoffice.rules.feed import incremental
 from open_familyoffice.storage.insider_days import summed
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Data, targets_for
@@ -204,8 +204,9 @@ def _spied(monkeypatch, module):
 
 
 def test_each_act_of_a_run_reads_one_insider_cache(monkeypatch):
-    from open_familyoffice import harness, ready
-    from open_familyoffice.spec import check
+    from open_familyoffice import harness
+    from open_familyoffice.rules import ready
+    from open_familyoffice.rules.spec import check
     from open_familyoffice.units import Strategy
 
     reg, px, ins = _registry()

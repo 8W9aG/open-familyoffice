@@ -4,11 +4,12 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import expr, spec, strategies
+from open_familyoffice import strategies
 from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.filers.holdings import DATASET, FILER, SIGN
 from open_familyoffice.grammar import filer_reads
-from open_familyoffice.interpreter import Context, interpret
+from open_familyoffice.rules import expr, spec
+from open_familyoffice.rules.interpreter import Context, interpret
 from open_familyoffice.store import KNOWN, Bar
 from open_familyoffice.strategies import own
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker

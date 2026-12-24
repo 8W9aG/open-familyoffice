@@ -17,7 +17,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice.interpreter_context import Context, Node, Short
+from open_familyoffice.rules.interpreter_context import Context, Node, Short
 
 READ = ("price", "clock")  # the inputs that it reads
 COMPARED: dict[str, Callable[[Any, Any], Any]] = {

@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from datetime import timedelta
 
-from open_familyoffice import conditions, dcf, fxcarry, greenwald, piotroski
+from open_familyoffice import conditions, fxcarry
 from open_familyoffice.data.filings import earnings as pead
 from open_familyoffice.data.filings import filings, narrative
 from open_familyoffice.data.macro import (
@@ -19,8 +19,8 @@ from open_familyoffice.data.macro import (
 )
 from open_familyoffice.data.markets import cups
 from open_familyoffice.data.markets.fetchers import backfill
-from open_familyoffice.schedule import bar_horizon
-from open_familyoffice.spec import (
+from open_familyoffice.rules import dcf, greenwald, piotroski
+from open_familyoffice.rules.spec import (
     EARNINGS,
     earnings_fields,
     events,
@@ -30,6 +30,7 @@ from open_familyoffice.spec import (
     text_fields,
     uses,
 )
+from open_familyoffice.schedule import bar_horizon
 from open_familyoffice.storage import symbol_windows
 from open_familyoffice.store import Bar
 from open_familyoffice.units import Registry, Source, Strategy

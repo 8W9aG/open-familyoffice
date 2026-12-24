@@ -106,7 +106,8 @@ def command(
         start_str: Start timestamp for the historical report.
     """
     # Defer heavy module imports until invocation so CLI startup stays fast.
-    from open_familyoffice import piotroski_reads, piotroski_report, units
+    from open_familyoffice import units
+    from open_familyoffice.rules import piotroski_reads, piotroski_report
     from open_familyoffice.store import Store
 
     now = datetime.now(UTC)

@@ -38,7 +38,6 @@ from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
 from open_familyoffice.data.markets.actions import CLOSE, basis
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import Estimate, Evaluation
-from open_familyoffice.feed import Feed, incremental, incremental_scheduled
 from open_familyoffice.fees import venues as fee_venues
 from open_familyoffice.harness import (
     Records,
@@ -56,6 +55,7 @@ from open_familyoffice.phases.contributions import contributions as contribution
 from open_familyoffice.phases.contributions import in_force as in_force
 from open_familyoffice.phases.paced import Paced
 from open_familyoffice.phases.simulated import Simulated, used_sources, watched
+from open_familyoffice.rules.feed import Feed, incremental, incremental_scheduled
 from open_familyoffice.schedule import due, finest
 from open_familyoffice.sizing.weights import buffer_of, drift, net_buffer, prices_at
 from open_familyoffice.storage import bad_prints

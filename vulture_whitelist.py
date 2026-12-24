@@ -148,10 +148,10 @@ _.publisher  # unused variable (open_familyoffice/data/macro/releases.py)
 # Where a graph's label sits, which templates/_graph.html reads (#429).
 _.lx  # unused variable (open_familyoffice/site.py)
 _.ly  # unused variable (open_familyoffice/site.py)
-_.insider  # unused method (open_familyoffice/feed.py, open_familyoffice/strategies/__init__.py): interpreter getattr (#908)
-_.earnings  # unused method (open_familyoffice/feed.py, open_familyoffice/strategies/__init__.py): interpreter getattr (#915)
+_.insider  # unused method (open_familyoffice/rules/feed.py, open_familyoffice/strategies/__init__.py): interpreter getattr (#908)
+_.earnings  # unused method (open_familyoffice/rules/feed.py, open_familyoffice/strategies/__init__.py): interpreter getattr (#915)
 _.at_release  # unused function (open_familyoffice/data/filings/earnings.py): point-in-time release surprise (#915)
-_.schema  # unused function (open_familyoffice/expr.py): builds registry/strategy.schema.json (#643)
+_.schema  # unused function (open_familyoffice/rules/expr.py): builds registry/strategy.schema.json (#643)
 # Point-in-time futures continuation and contract-level market wiring, ready for a paid feed (#898).
 _.continuous  # unused function (open_familyoffice/futures.py)
 _.with_series  # unused function (open_familyoffice/futures.py)
@@ -172,9 +172,9 @@ _.daily_closes  # unused function (open_familyoffice/event_contracts.py)
 # The FOMC overlay model's shift of the eves, which tests/test_fomc_overlay.py checks (#1856).
 _.rotate  # unused function (scripts/fomc_overlay_model.py)
 # Multi-story Damodaran DCF valuation and proper scoring public API (#800).
-_.scenario_values  # unused variable (open_familyoffice/dcf.py)
-_.revenue_bucket  # unused function (open_familyoffice/dcf.py)
-_.score_stories  # unused function (open_familyoffice/dcf.py)
+_.scenario_values  # unused variable (open_familyoffice/rules/dcf.py)
+_.revenue_bucket  # unused function (open_familyoffice/rules/dcf.py)
+_.score_stories  # unused function (open_familyoffice/rules/dcf.py)
 # Research report fields read only by the ticker page and index templates (#1706).
 _.written_date  # unused variable (open_familyoffice/research/reports.py): templates/_ticker.html
 _.report_quarter  # unused variable (open_familyoffice/ticker_index.py): templates/_tickers.html

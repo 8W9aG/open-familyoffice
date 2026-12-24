@@ -27,7 +27,8 @@ from scipy.stats import fisher_exact, rankdata, spearmanr
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from open_familyoffice import spec, units  # noqa: E402
+from open_familyoffice import units  # noqa: E402
+from open_familyoffice.rules import spec  # noqa: E402
 from open_familyoffice.sizing.rules import SIZING, WEIGHTS  # noqa: E402
 from open_familyoffice.weightings import WEIGHTINGS  # noqa: E402
 

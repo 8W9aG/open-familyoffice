@@ -223,8 +223,9 @@ def test_at_release_and_release_bars_use_only_filings_known_at_the_event():
 def test_declarative_pead_rule_holds_extreme_sue_from_reacting_close(tmp_path):
     import pytest
 
-    from open_familyoffice import expr, harness, spec, strategies
+    from open_familyoffice import harness, strategies
     from open_familyoffice.data.markets.actions import basis
+    from open_familyoffice.rules import expr, spec
     from open_familyoffice.store import Bar, Store
     from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
@@ -438,8 +439,9 @@ def test_data_earnings_caches_and_invalidates_on_list_change(monkeypatch):
 
 
 def test_strategy_policy_reuses_earnings_cache_across_bars(tmp_path, monkeypatch):
-    from open_familyoffice import expr, harness, spec, strategies
+    from open_familyoffice import harness, strategies
     from open_familyoffice.data.markets.actions import basis
+    from open_familyoffice.rules import expr, spec
     from open_familyoffice.store import Bar, Store
     from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 

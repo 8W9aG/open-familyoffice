@@ -26,14 +26,12 @@ import yaml
 from open_familyoffice import (
     baskets,
     contracts,
-    expr,
     families,
     fields,
     model_spec,
     reliance,
     search,
     source_dates,
-    spec,
     wanted,
 )
 from open_familyoffice.baskets import Basket
@@ -54,7 +52,8 @@ from open_familyoffice.overnight import opens
 from open_familyoffice.pairs import FX, Rates, rates
 from open_familyoffice.pooling import pool_spec
 from open_familyoffice.quotes import Spread, spread
-from open_familyoffice.spec import MAX_LEVERAGE
+from open_familyoffice.rules import expr, spec
+from open_familyoffice.rules.spec import MAX_LEVERAGE
 from open_familyoffice.switching import regime as regime_switch
 from open_familyoffice.weightings import (
     SHARED_POOL,

@@ -1,4 +1,4 @@
-"""The names of the data modules from before they moved (``open_familyoffice.data.moved``)."""
+"""The names of the modules from before they moved (``open_familyoffice.data.moved``)."""
 
 import importlib
 
@@ -13,6 +13,8 @@ from open_familyoffice.data import moved
     ("open_familyoffice.fetchers.sub", "open_familyoffice.data.markets.fetchers.sub"),
     ("open_familyoffice.wikipedia", "open_familyoffice.data.macro.wikipedia"),
     ("open_familyoffice.filings", "open_familyoffice.data.filings.filings"),
+    ("open_familyoffice.interpreter", "open_familyoffice.rules.interpreter"),
+    ("open_familyoffice.rules.spec", "open_familyoffice.rules.spec"),
     ("open_familyoffice.spinoff.parent", "open_familyoffice.spinoff.parent"),
     ("open_familyoffice.harness", "open_familyoffice.harness"),
     ("open_familyoffice.data.markets.actions", "open_familyoffice.data.markets.actions"),
@@ -29,6 +31,8 @@ def test_moved_module_gives_a_moved_module_s_name_now(old, now):
     ("yahoo_fx.py", "data/markets/yahoo_fx.py"),
     ("cot.py", "data/macro/cot.py"),
     ("filings.py", "data/filings/filings.py"),
+    ("dcf_reads.py", "rules/dcf_reads.py"),
+    ("rules/spec.py", "rules/spec.py"),
     ("harness.py", "harness.py"),
     ("data/markets/actions.py", "data/markets/actions.py"),
     ("sub/actions.py", "sub/actions.py"),
@@ -125,4 +129,18 @@ def test_legacy_source_gives_a_filings_module_its_old_name():
     assert moved.legacy_source(now) == (
         "from open_familyoffice import betting, filings, odds, spincos\n"
         "from open_familyoffice.filings import FIELDS\n"
+    )
+
+
+def test_legacy_source_gives_a_rules_module_its_old_name():
+    now = ("from open_familyoffice import betting, units\n"
+           "from open_familyoffice.rules import dcf, spec\n"
+           "from open_familyoffice.rules.dcf_reads import FIELDS\n"
+           "from open_familyoffice.sizing.rules import check_sizing\n\n"
+           "x = open_familyoffice.rules.spec.GRAMMAR, open_familyoffice.rules.new.X\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice import betting, dcf, spec, units\n"
+        "from open_familyoffice.dcf_reads import FIELDS\n"
+        "from open_familyoffice.sizing.rules import check_sizing\n\n"
+        "x = open_familyoffice.spec.GRAMMAR, open_familyoffice.rules.new.X\n"
     )

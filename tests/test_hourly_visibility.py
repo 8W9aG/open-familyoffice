@@ -10,8 +10,8 @@ import pytest
 
 from open_familyoffice import units
 from open_familyoffice.data.markets import fetchers
-from open_familyoffice.feed import basis
 from open_familyoffice.harness import strategy_policy
+from open_familyoffice.rules.feed import basis
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.strategies import _ticker_delays, targets_for
 

@@ -11,7 +11,7 @@ from collections.abc import Sequence
 import numpy as np
 from scipy.stats import skew
 
-from open_familyoffice.interpreter_context import Short
+from open_familyoffice.rules.interpreter_context import Short
 
 LEAST = {"volatility": 2, "skewness": 3}  # the smallest window that each moment reads
 OPS = (*LEAST, "efficiency")  # every windowed operator that reads window + 1 levels

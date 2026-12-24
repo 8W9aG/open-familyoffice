@@ -34,7 +34,7 @@ from open_familyoffice.units import Registry, Source
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
     from open_familyoffice.benchmarks import Policy
     from open_familyoffice.harness import Market
-    from open_familyoffice.interpreter_context import Context
+    from open_familyoffice.rules.interpreter_context import Context
     from open_familyoffice.runs import Run
 
 # The days in a year of a short rate: the money-market convention of the US dollar and the

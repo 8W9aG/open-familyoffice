@@ -154,9 +154,9 @@ _FIELD_CHOICES = (("filed", NAMES), ("cup", CUP_FIELDS), ("greenwald", GREENWALD
 # Operators whose module checks its own numbers with check_params. Each module imports this one,
 # directly or not, so it is imported at check time.
 CHECKS_FROM = {
-    "greenwald": "greenwald", "narrative": "dcf_reads", "piotroski": "piotroski_reads",
-    "panel_forecast": "overnight.panel", "band": "sizing.band", "gap": "overnight.gaps",
-    **dict.fromkeys(PERIODS, "grammar.periods"), "comps": "grammar.comps",
+    "greenwald": "rules.greenwald", "narrative": "rules.dcf_reads", "band": "sizing.band",
+    "piotroski": "rules.piotroski_reads", "panel_forecast": "overnight.panel",
+    **dict.fromkeys(PERIODS, "grammar.periods"), "comps": "grammar.comps", "gap": "overnight.gaps",
     "copied": "grammar.copy_reads", "followed": "grammar.filer_reads",
 }  # fmt: skip
 

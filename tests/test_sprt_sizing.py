@@ -9,7 +9,8 @@ from typing import Any
 
 import pytest
 
-from open_familyoffice.interpreter import interpret
+from open_familyoffice.rules.interpreter import interpret
+from open_familyoffice.rules.spec import SpecError
 from open_familyoffice.sizing.rules import check_sizing
 from open_familyoffice.sizing.sprt import (
     LOWER,
@@ -22,7 +23,6 @@ from open_familyoffice.sizing.sprt import (
     scale_from_llr,
     scale_series,
 )
-from open_familyoffice.spec import SpecError
 
 
 def test_llr_series_is_strictly_causal() -> None:
