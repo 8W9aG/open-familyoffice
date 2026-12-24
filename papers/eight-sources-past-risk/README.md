@@ -202,7 +202,7 @@ The pool's returns are also autocorrelated. Lo's correction on eleven monthly la
 
 ## Limitations
 
-- **Tax on gains.** The returns in this paper are before UK tax on gains and dividends. The verdict's check is after it (#3970). In the record of 23 December 2026, the tax lowers the pool's monthly Sharpe ratio over bills from 0.35 to 0.25, which is 1.23 to 0.85 a year. The pool still passes the check. The harness counts gains on futures that the rules did not make (#4000), so this tax is too high.
+- **Tax on gains.** The returns in this paper are before UK tax on gains and dividends. The verdict's check is after it (#3970). In the record of 24 December 2026, the tax lowers the pool's monthly Sharpe ratio over bills from 0.35 to 0.25, which is 1.23 to 0.86 a year. The pool still passes the check. The record includes a correction to the harness's tax on futures (#4000).
 - **The choice of members.** The thesis chose the eight from strategies that had passed their own tests on the same years. Sizes from the past do not change that. The DSR counts 101 trials but not the strategies rejected before them (#1554).
 - **The target and the shares have some hindsight.** The target of 2% and the share of two-thirds for three members come from the parent, whose author knew the records. They are round numbers, but they were not set in 1990.
 - **One set of members.** The split rests on eight members and eight warm-up years. The bootstrap resamples days, not members, so its intervals do not show how the split would vary across other pools.

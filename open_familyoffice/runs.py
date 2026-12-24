@@ -23,7 +23,7 @@ class Run:
         returns: Each period's return, net of costs.
         turnover: The mean of each rebalance's summed absolute weight changes.
         costs: The total cost, in currency.
-        trades: Every fill, in currency, for the tax.
+        trades: Every fill, in currency.
         short: Whether it ever held a short position, which puts the tax out of scope.
         held: The weights held over each period (#219).
         bills: The bill return of each period, which idle cash earned, or none when no
@@ -46,6 +46,8 @@ class Run:
             fund and that day, for the UK's deemed-disposal election (#2915).
         unimpacted: The fills that paid no price impact because their ticker had no volume or
             too few closes before the fill's day (``impact.Impact.missing``, #699).
+        resized: The trades that the tax needs beside the fills: the units given up for the
+            costs, and each roll's sale and purchase (``fees.ledger``, #4000).
     """
 
     times: tuple[str, ...]
@@ -68,3 +70,9 @@ class Run:
     drags: tuple[float, ...] = ()
     marks: Mapping[tuple[str, date], float] = field(default_factory=dict)
     unimpacted: int = 0
+    resized: tuple[Trade, ...] = ()
+
+    @property
+    def taxed(self) -> tuple[Trade, ...]:
+        """Every trade that the tax reads: the fills, then the resized units and the rolls."""
+        return self.trades + self.resized

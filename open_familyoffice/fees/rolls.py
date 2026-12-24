@@ -9,7 +9,9 @@ the day's order (#3492).
 from __future__ import annotations
 
 import bisect
-from collections.abc import Mapping
+import math
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -22,15 +24,32 @@ if TYPE_CHECKING:  # the harness imports this module, so its types come in only 
     from open_familyoffice.harness import Market
 
 
-def roll_trade_cost(
+@dataclass(frozen=True)
+class RollFill:
+    """One roll of a position: the exit of the old contract and the entry into the new one.
+
+    Attributes:
+        ticker: The future.
+        at: The time of both fills.
+        prices: The exit's price and the entry's price.
+        costs: The exit's cost and the entry's cost, in currency.
+    """
+
+    ticker: str
+    at: datetime
+    prices: tuple[float, float]
+    costs: tuple[float, float]
+
+
+def leg_costs(
     model: CostModel,
     quantity: float,
     roll: Roll,
     spread_rate: float,
     multiplier: float,
     impacts: tuple[float, float] = (0.0, 0.0),
-) -> float:
-    """The cost of one contract roll: exit the departing contract and enter the next (#898).
+) -> tuple[float, float]:
+    """The costs of a realized roll: exit the departing contract and enter the next (#898).
 
     Args:
         model: The venue's cost model.
@@ -42,16 +61,29 @@ def roll_trade_cost(
             price (``impact.Impact.share``, #3492).
 
     Returns:
-        The cost of both fills, in currency.
+        The exit's cost and the entry's cost, in currency.
     """
     legs = zip((roll.old_close, roll.new_close), impacts, strict=True)
-    return sum(futures.fill(model, price, quantity, spread_rate * price, multiplier, impact=share)
-               for price, share in legs)  # fmt: skip
+    leave, enter = (futures.fill(model, price, quantity, spread_rate * price, multiplier,
+                                 impact=share) for price, share in legs)  # fmt: skip
+    return leave, enter
 
 
-def roll_cost(model: CostModel, units: Mapping[str, float], m: Market, start: datetime,
-              end: datetime, impact: Impact | None = None) -> float:  # fmt: skip
-    """The cost of the rolls in a period: two fills of each position held through a roll.
+def total(fills: Sequence[RollFill]) -> float:
+    """The cost of some rolls.
+
+    Args:
+        fills: The rolls.
+
+    Returns:
+        The sum of both fills' costs over the rolls, in currency.
+    """
+    return math.fsum(cost for f in fills for cost in f.costs)
+
+
+def roll_fills(model: CostModel, units: Mapping[str, float], m: Market, start: datetime,
+               end: datetime, impact: Impact | None = None) -> list[RollFill]:  # fmt: skip
+    """The rolls in a period: two fills of each position held through a roll.
 
     Each of the two fills adds the units held to the ticker's order on the roll's day. It pays
     the price impact of that order (#3492). A realized roll fills at ``end``, and an estimated
@@ -68,7 +100,7 @@ def roll_cost(model: CostModel, units: Mapping[str, float], m: Market, start: da
         impact: The run's price impact, with each day's order so far, or None for no impact.
 
     Returns:
-        The cost, in currency.
+        One :class:`RollFill` for each position that rolls. A ticker's realized rolls come first.
     """
 
     def share(ticker: str, at: datetime, held: float) -> float:
@@ -84,14 +116,15 @@ def roll_cost(model: CostModel, units: Mapping[str, float], m: Market, start: da
         """
         return impact.share(ticker, at, held) if impact is not None else 0.0
 
-    total = 0.0
+    found: list[RollFill] = []
     for ticker, events in m.roll_events.items():
         held = abs(units.get(ticker, 0.0))
         roll = events.get(end)
         if held and roll is not None:
             rate = m.spreads[ticker].get(start.strftime("%Y-%m"), 0.0)
             legs = share(ticker, end, held), share(ticker, end, held)
-            total += roll_trade_cost(model, held, roll, rate, m.multipliers[ticker], legs)
+            costs = leg_costs(model, held, roll, rate, m.multipliers[ticker], legs)
+            found.append(RollFill(ticker, end, (roll.old_close, roll.new_close), costs))
     for ticker in sorted({*m.rolls, *m.roll_bars}):
         held, bars = abs(units.get(ticker, 0.0)), m.roll_bars.get(ticker, [])
         k = bisect.bisect_right(bars, start)  # a stated rule's first roll bar after start
@@ -100,7 +133,8 @@ def roll_cost(model: CostModel, units: Mapping[str, float], m: Market, start: da
             price = m.closes[ticker][start]
             spread = m.spreads[ticker].get(start.strftime("%Y-%m"), 0.0) * price
             size = m.multipliers[ticker]
-            for _ in range(2):
-                leg = share(ticker, start, held)
-                total += futures.fill(model, price, held, spread, size, impact=leg)
-    return total
+            leave, enter = (futures.fill(model, price, held, spread, size,
+                                         impact=share(ticker, start, held))
+                            for _ in range(2))  # fmt: skip
+            found.append(RollFill(ticker, start, (price, price), (leave, enter)))
+    return found
