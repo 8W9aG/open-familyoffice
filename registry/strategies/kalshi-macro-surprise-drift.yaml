@@ -1,0 +1,34 @@
+name: Buy the side of Kalshi's next CPI and payrolls markets that the last release's surprise favours
+description: "Bernard and Thomas (1989) find that stock prices keep moving in the direction of an earnings surprise, much of it at the next announcement. This rule asks the same of economic releases. Each day, it reads the last CPI and payrolls surprise known then: the print less the median that Kalshi's prices implied before the release. After a surprise of 0.1 points of CPI or 25,000 jobs or more it buys yes, and after a miss of that size or more it buys no, in each of that release's markets that closes within 28 days, if that side's last traded price is from 15c to 85c. A surprise older than 40 days doesn't count. Each order is 5% of the bankroll, as a taker who pays Kalshi's fee, and it holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [KALSHI-CPI, KALSHI-PAYROLLS]
+datasets:
+  - {dataset: release-forecasts, symbol: cpi.surprise}
+  - {dataset: release-forecasts, symbol: payrolls.surprise}
+benchmark: cash
+parameters:
+  days_to_close: 28
+  max_age: 40
+  cpi_surprise: 0.1
+  payrolls_surprise: 25000
+  low: 0.15
+  high: 0.85
+  stake: 0.05
+source:
+  cite: Bernard and Thomas (1989)
+  sample_end: 1986
+  published: 1989
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes on each CPI and payrolls market each day, in place of trades alone."
+    expected: "Fills at the stake on the day of the signal. Here 321 of 6,722 orders filled, at later trades, so the size held followed the trades and not the rule."
+    impact: medium
+  - dataset: economic consensus forecasts
+    provider: a survey such as Bloomberg's or Trading Economics'
+    access: paid
+    adds: "The economists' median forecast of each CPI and payrolls release, known before it, from before 2021."
+    expected: "A surprise that doesn't rest on Kalshi's thin strikes, with the inflation run of 2021 and 2022 that these surprises miss."
+    impact: high
