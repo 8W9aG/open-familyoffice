@@ -1,0 +1,29 @@
+name: Commodity futures while the real bill yield falls
+description: "The real short rate as the cost of holding commodities, after Frankel (2006). At the start of each quarter it holds eight CME Group commodity futures (CL, ZC, ZW, ZS, LE, GC, SI, HG) in equal shares while the real three-month bill yield is below its value a year earlier, and bills otherwise. The real yield is FRED's DTB3 less twelve-month inflation in CPIAUCSL, each as known then. So the rule compares the bill yield's change over 252 daily values with the change in inflation over 12 months. The benchmark is 1/N of the eight futures. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [CL, ZC, ZW, ZS, LE, GC, SI, HG]
+datasets:
+  - {dataset: fred, symbol: DTB3}
+  - {dataset: fred, symbol: CPIAUCSL}
+parameters:
+  days: 252
+  year: 12
+  percent: 0.01
+rule:
+  score: price
+  when: difference(series(fred.DTB3), lag(series(fred.DTB3), days)) < ratio(difference(return(series(fred.CPIAUCSL), year), lag(return(series(fred.CPIAUCSL), year), year)), $percent)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Frankel (2006)
+  published: 2006
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: back-adjusted continuous series with a stated roll for the eight commodity futures, and history before 2000
+    expected: adds the falls in the real rate of the 1970s and early 1990s and its rise of the early 1980s, so the test rests on more than a few cycles
+    impact: medium
