@@ -1,0 +1,4 @@
+credit: Jones & Kaul, 1996
+section: Bonds, FX and commodities
+status: used
+why: Tests whether oil price shocks move U.S. stock returns through real cash flows alone; motivates xom-oil-equity-lead-lag, xom-inflation-rate-regime, and docs/tickers/XOM.md.

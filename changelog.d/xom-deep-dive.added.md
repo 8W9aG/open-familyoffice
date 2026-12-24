@@ -1,0 +1,1 @@
+- Add `XOM` deep dive: four literature reviews (closing #3827), updated `docs/tickers/XOM.md`, ten pre-registered `xom-*` strategies and backtests, and the full deep-dive post in `posts/xom-untimable-supermajor/README.md`.
