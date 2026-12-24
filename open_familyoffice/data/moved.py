@@ -76,7 +76,7 @@ def _old_lines(block: re.Match[str]) -> str:
     text = block.group()
     lines = _DOTTED.sub("open_familyoffice.", text).splitlines(keepends=True)
     if any(found.group() != _IN_PLACE for found in _DOTTED.finditer(text)):
-        lines.sort(key=lambda line: line.split()[1])
+        lines.sort()
     return "".join(lines)
 
 
