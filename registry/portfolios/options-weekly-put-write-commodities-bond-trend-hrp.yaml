@@ -1,0 +1,9 @@
+name: Put-writing with a commodity index and bond trend, under hierarchical risk parity
+description: "Three rules that are each paid for a different risk. The first, put-write-variance-ratio, holds the Cboe PutWrite index (CBOE-PUT) at a share of min(1, VIX squared over SPY's realised variance), weekly. The second, commodity-futures-equal-weight-index, holds 15 commodity futures long in equal shares, monthly. The third, bond-etf-tsmom-12m, holds each of AGG, IEF, HYG and TLT whose 12-month total return is above bills', weekly. Hierarchical risk parity over each member's last 252 daily book returns sets the weights. A member in bills has weight 0. The claim is a higher Sharpe ratio than the put rule alone, and less than half of its drawdown. Orders are netted across members before costs."
+status: prelive
+weighting: hrp
+window: 252
+strategies:
+  - strategy: put-write-variance-ratio
+  - strategy: commodity-futures-equal-weight-index
+  - strategy: bond-etf-tsmom-12m
