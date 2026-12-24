@@ -86,7 +86,7 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (hourly) (buy and hold -26.0%, reset hourly +3.2%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (hourly) (buy and hold -14.1%, reset hourly +3.2%)"
     },
     {
       "name": "benchmark tickers",
