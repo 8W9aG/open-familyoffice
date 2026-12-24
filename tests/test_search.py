@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import fragility
 from open_familyoffice.evaluation import search, searched
 from open_familyoffice.evaluation.harness import Settings, evaluate, market
+from open_familyoffice.evaluation.stats import fragility
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.rules import ready, spec
 from open_familyoffice.strategies import point_targets, targets_for

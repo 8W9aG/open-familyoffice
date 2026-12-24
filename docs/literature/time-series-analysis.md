@@ -9,7 +9,7 @@
 
 The book's unit-root chapters are left to #137, and its Kalman filter to the Brunton & Kutz review (`docs/literature/data-driven-science-engineering.md`).
 
-**Status.** **Planned.** #8 holds the metrics with their errors, #29 the Sortino ratio's inference, and #10 and #31 the splitters and the purge length. These sources give the standard error of a metric under serial correlation, a model of changing volatility, and regimes found from data. No code in the repo uses them yet, though `open_familyoffice/scoring.py` uses Newey–West weights (#109).
+**Status.** **Planned.** #8 holds the metrics with their errors, #29 the Sortino ratio's inference, and #10 and #31 the splitters and the purge length. These sources give the standard error of a metric under serial correlation, a model of changing volatility, and regimes found from data. No code in the repo uses them yet, though `open_familyoffice/evaluation/stats/scoring.py` uses Newey–West weights (#109).
 
 **Read.** Read on 2026-11-27. A subagent read all four. It used `pdftotext`, and read the Newey–West paper, a scan with no text layer, as page images. It skimmed the algebra of the Handbook chapter's estimation sections. I checked three quotes, and recomputed Engle's model from his Table II.
 

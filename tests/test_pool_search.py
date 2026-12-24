@@ -11,8 +11,8 @@ import numpy as np
 import pytest
 
 from open_familyoffice import betting_portfolios
+from open_familyoffice.evaluation.stats.metrics import dsr, psr
 from open_familyoffice.evaluation.verdict import Case
-from open_familyoffice.metrics import dsr, psr
 from open_familyoffice.pooling import climb_report
 from open_familyoffice.pooling.climb_pool import calendar_of, climb, path, scorer
 from open_familyoffice.pooling.pool_spec import PoolSpec

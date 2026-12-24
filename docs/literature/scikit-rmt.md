@@ -2,7 +2,7 @@
 
 **Citation.** Alejandro Santorum Varela. *scikit-rmt*, a Python package for random matrix theory. [GitHub: AlejandroSantorum/scikit-rmt](https://github.com/AlejandroSantorum/scikit-rmt), version 2.2.3, released on 19 November 2026, BSD 3-Clause licence. The [documentation](https://scikit-rmt.readthedocs.io/en/latest/) is on Read the Docs. The README says the package began as a computer science degree project at the Autonomous University of Madrid. It asks users to cite the GitHub repository (Santorum, 2021). It names no paper about the package. The repository holds notebooks named for JSS and SoftwareX submissions, but no published article.
 
-**Status.** **Not applicable.** The project already computes the one quantity it needs from random matrix theory, the Marchenko–Pastur edge, in `open_familyoffice/independence.py` (`noise_edge`, #89). The package's pins don't fit the project's NumPy, SciPy and scikit-learn. It also has no covariance estimators for finance.
+**Status.** **Not applicable.** The project already computes the one quantity it needs from random matrix theory, the Marchenko–Pastur edge, in `open_familyoffice/evaluation/stats/independence.py` (`noise_edge`, #89). The package's pins don't fit the project's NumPy, SciPy and scikit-learn. It also has no covariance estimators for finance.
 
 **Read.** Read on 2026-11-28 from the repository at v2.2.3, through the GitHub API. I read the file tree, the README, `CITATION.cff` and `pyproject.toml`. I also read the code of the Marchenko–Pastur law (`skrmt/ensemble/spectral_law.py`), the Tracy–Widom approximator and the MP-PCA denoiser (`skrmt/denoise/mp_pca.py`). I didn't run it, and I read the notebooks only by name.
 

@@ -11,9 +11,9 @@ from open_familyoffice.evaluation import verdict
 from open_familyoffice.evaluation.evaluation import Evaluation
 from open_familyoffice.evaluation.harness import Settings, evaluate
 from open_familyoffice.evaluation.source_dates import Source
+from open_familyoffice.evaluation.stats.metrics import psr, sharpe_ratio
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.graph import Edge
-from open_familyoffice.metrics import psr, sharpe_ratio
 from open_familyoffice.phases import strategy_phases
 from open_familyoffice.reliance import Reliance, parse
 from open_familyoffice.store import Store

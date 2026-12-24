@@ -6,8 +6,8 @@ sales-to-capital ratio, cost of capital and failure probability.
 
 Three mutually exclusive stories (``bear``, ``base``, ``bull``) carry probabilities summing
 to 1. Each maps to next year's revenue growth bucket (``< 0%``, ``[0%, 10%]``, ``> 10%``).
-:func:`score_stories` scores those probabilities with :mod:`open_familyoffice.scoring` (#109)
-against realised ``sec-xbrl`` revenue.
+:func:`score_stories` scores those probabilities with
+:mod:`open_familyoffice.evaluation.stats.scoring` (#109) against realised ``sec-xbrl`` revenue.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import statistics
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-from open_familyoffice import scoring
+from open_familyoffice.evaluation.stats import scoring
 
 DATASET = "sec-narrative"
 SCENARIOS = ("bear", "base", "bull")
@@ -273,7 +273,7 @@ def score_stories(
     """Score multi-story probability forecasts with Brier and log proper scoring rules (#109).
 
     Compares the model's 3-outcome probability forecasts against a uniform ``(1/3, 1/3, 1/3)``
-    baseline using :func:`open_familyoffice.scoring.compare`.
+    baseline using :func:`open_familyoffice.evaluation.stats.scoring.compare`.
 
     Args:
         forecasts: Sequence of ``((p_bear, p_base, p_bull), outcome_index)`` pairs.

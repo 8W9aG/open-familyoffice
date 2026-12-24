@@ -10,8 +10,8 @@ the delta method gives its error from their long-run covariance Ψ.
 - :func:`hac_test` estimates Ψ with a Parzen or QS kernel and Andrews' (1991) automatic
   bandwidth. It is the fast first check on long series, but often liberal in small ones.
 - :func:`bootstrap_test` is the studentized circular block bootstrap, with the shared
-  :func:`open_familyoffice.bootstrap.circular`. Its size stayed near the nominal level in
-  every design of the paper's Table 1.
+  :func:`open_familyoffice.evaluation.stats.bootstrap.circular`. Its size stayed near the
+  nominal level in every design of the paper's Table 1.
 - :func:`calibrate_block` picks the bootstrap's block size by the paper's Algorithm 3.1.
 
 **Never the JKM test.** Jobson & Korkie's test, as Memmel corrected it, assumes i.i.d.
@@ -31,7 +31,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
-from open_familyoffice.bootstrap import circular
+from open_familyoffice.evaluation.stats.bootstrap import circular
 
 MIN_PERIODS = 6  # the fewest paired periods: Ψ's small-sample factor is T/(T − 4)
 BLOCKS = (1, 2, 4, 6, 8, 10)  # the block sizes that Algorithm 3.1 tries, for T = 120

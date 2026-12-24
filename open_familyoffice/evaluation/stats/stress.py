@@ -26,12 +26,13 @@ from datetime import datetime
 from itertools import combinations, pairwise
 from typing import TYPE_CHECKING
 
-from open_familyoffice import bootstrap, futures
+from open_familyoffice import futures
 from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.evaluation import conditions, exposure_benchmark
 from open_familyoffice.evaluation.evaluation import WARNING, Check, Estimate
-from open_familyoffice.metrics import capital_efficiency, max_drawdown, sortino
+from open_familyoffice.evaluation.stats import bootstrap
+from open_familyoffice.evaluation.stats.metrics import capital_efficiency, max_drawdown, sortino
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
     from open_familyoffice.evaluation.harness import Market, Records, Run, Settings
@@ -165,9 +166,8 @@ def crises(run: Run, m: Market) -> dict[str, Estimate]:
         m: Its market.
 
     Returns:
-        Three numbers for each window that has a period ending in it. They are the
-        compounded return, the maximum drawdown and, where it can, the positions' mean
-        correlation.
+        Three numbers for each window that has a period ending in it: the compounded return,
+        the maximum drawdown and, where it can, the positions' mean correlation.
     """
     out = {}
     for name, first, last in CRISES:

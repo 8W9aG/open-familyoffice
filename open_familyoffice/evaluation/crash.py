@@ -21,10 +21,10 @@ import random
 import statistics
 from collections.abc import Callable, Mapping, Sequence
 
-from open_familyoffice.bootstrap import stationary
 from open_familyoffice.evaluation import conditions
 from open_familyoffice.evaluation.evaluation import Estimate
-from open_familyoffice.metrics import cvar, exceedances
+from open_familyoffice.evaluation.stats.bootstrap import stationary
+from open_familyoffice.evaluation.stats.metrics import cvar, exceedances
 
 SHARE = 0.05  # the pool's worst share of periods: a crash, as for M10's CVaR at 5%
 MIN_PERIODS = 3  # the fewest periods that a correlation here is computed on

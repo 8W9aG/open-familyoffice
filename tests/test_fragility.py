@@ -9,7 +9,13 @@ import pytest
 
 from open_familyoffice import labels
 from open_familyoffice.evaluation.harness import Market, Settings, evaluate, simulate
-from open_familyoffice.fragility import DELTAS, FLOOR, for_portfolio, scale_market, scale_records
+from open_familyoffice.evaluation.stats.fragility import (
+    DELTAS,
+    FLOOR,
+    for_portfolio,
+    scale_market,
+    scale_records,
+)
 from open_familyoffice.portfolios import evaluate_portfolio
 from open_familyoffice.units import Holding, Portfolio, Registry, Source
 from tests.test_harness import FREE, _registry
@@ -227,7 +233,7 @@ def test_a_ticker_that_ended_before_a_crisis_doesnt_stop_its_probe():
 
 
 def test_a_crisis_policy_drops_a_target_with_no_close_in_the_crisis_market():
-    from open_familyoffice.fragility import priced
+    from open_familyoffice.evaluation.stats.fragility import priced
 
     t = datetime(2020, 2, 3, 21, tzinfo=UTC)
     sm = Market([t], {"AAA": {t: 1.0}, "GONE": {}}, {"AAA": {}, "GONE": {}}, {})
@@ -253,8 +259,8 @@ def test_the_probe_reruns_with_the_settings_maker_orders(monkeypatch):
 
 
 def test_a_portfolios_crisis_rerun_acts_at_its_finest_members_horizon(monkeypatch):
-    from open_familyoffice import fragility
     from open_familyoffice.evaluation import harness
+    from open_familyoffice.evaluation.stats import fragility
 
     closes = [100.0 + 0.1 * i for i in range(7)] + [100.0 * (0.98**i) for i in range(1, 15)]
     reg, s, records, at = _gfc_setup(closes)

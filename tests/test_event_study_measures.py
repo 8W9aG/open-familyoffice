@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import event_study_measures as em  # noqa: E402
 from test_event_catalogue import make  # noqa: E402
 
-from open_familyoffice.haircut import t_tail  # noqa: E402
+from open_familyoffice.evaluation.stats.haircut import t_tail  # noqa: E402
 
 
 def test_the_panel_puts_each_bar_on_the_adjusted_basis_and_leaves_holes():

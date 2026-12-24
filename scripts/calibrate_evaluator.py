@@ -31,6 +31,11 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from open_familyoffice.costs import VENUES
+from open_familyoffice.evaluation.stats.independence import above_noise, clustered
+from open_familyoffice.evaluation.stats.metrics import dsr, psr, sharpe_ratio
+from open_familyoffice.evaluation.stats.overfitting import pbo
+from open_familyoffice.evaluation.stats.selection import stepm
+from open_familyoffice.evaluation.stats.sharpe_test import bootstrap_test
 from open_familyoffice.evaluation.verdict import (
     DSR_LEVEL,
     FWER,
@@ -39,11 +44,6 @@ from open_familyoffice.evaluation.verdict import (
     alphas,
     judge,
 )
-from open_familyoffice.independence import above_noise, clustered
-from open_familyoffice.metrics import dsr, psr, sharpe_ratio
-from open_familyoffice.overfitting import pbo
-from open_familyoffice.selection import stepm
-from open_familyoffice.sharpe_test import bootstrap_test
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "papers" / "evaluator-calibration" / "results.jsonl"

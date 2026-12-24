@@ -16,8 +16,8 @@ from itertools import combinations
 
 import numpy as np
 
-from open_familyoffice.metrics import sharpe_ratio
-from open_familyoffice.splits import blocks
+from open_familyoffice.evaluation.stats.metrics import sharpe_ratio
+from open_familyoffice.evaluation.stats.splits import blocks
 
 
 @dataclass(frozen=True)

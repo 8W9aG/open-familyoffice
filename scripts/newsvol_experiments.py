@@ -31,10 +31,11 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import cash, metrics, sharpe_test
-from open_familyoffice.bootstrap import circular_batch
+from open_familyoffice import cash
 from open_familyoffice.evaluation.runs import Run
-from open_familyoffice.scoring import default_lags
+from open_familyoffice.evaluation.stats import metrics, sharpe_test
+from open_familyoffice.evaluation.stats.bootstrap import circular_batch
+from open_familyoffice.evaluation.stats.scoring import default_lags
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "papers" / "news-managed-volatility" / "results.jsonl"

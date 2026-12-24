@@ -10,7 +10,7 @@ from open_familyoffice import fills, futures
 from open_familyoffice.evaluation.evaluation import WARNING, Estimate
 from open_familyoffice.evaluation.harness import CAPITAL, Settings, simulate
 from open_familyoffice.evaluation.harness_checks import _warnings
-from open_familyoffice.stress import PARTICIPATION, liquidity
+from open_familyoffice.evaluation.stats.stress import PARTICIPATION, liquidity
 from tests.test_harness import FLAT, FREE, _registry
 from tests.test_stress import _market
 

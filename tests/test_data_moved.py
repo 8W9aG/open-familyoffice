@@ -23,7 +23,9 @@ from open_familyoffice.evaluation.evaluation import Check
     ("open_familyoffice.evaluation", "open_familyoffice.evaluation.evaluation"),
     ("open_familyoffice.evaluation.evaluation", "open_familyoffice.evaluation.evaluation"),
     ("open_familyoffice.evaluation.runs", "open_familyoffice.evaluation.runs"),
-    ("open_familyoffice.metrics", "open_familyoffice.metrics"),
+    ("open_familyoffice.metrics", "open_familyoffice.evaluation.stats.metrics"),
+    ("open_familyoffice.evaluation.stats.tails", "open_familyoffice.evaluation.stats.tails"),
+    ("open_familyoffice.costs", "open_familyoffice.costs"),
     ("open_familyoffice.data.markets.actions", "open_familyoffice.data.markets.actions"),
     ("open_familyoffice", "open_familyoffice"),
     ("other.actions", "other.actions"),
@@ -43,7 +45,9 @@ def test_moved_module_gives_a_moved_module_s_name_now(old, now):
     ("harness.py", "evaluation/harness.py"),
     ("evaluation.py", "evaluation/evaluation.py"),
     ("evaluation/evaluation.py", "evaluation/evaluation.py"),
-    ("metrics.py", "metrics.py"),
+    ("metrics.py", "evaluation/stats/metrics.py"),
+    ("evaluation/stats/metrics.py", "evaluation/stats/metrics.py"),
+    ("costs.py", "costs.py"),
     ("data/markets/actions.py", "data/markets/actions.py"),
     ("sub/actions.py", "sub/actions.py"),
     ("actions.pyc", "actions.pyc"),
@@ -167,6 +171,19 @@ def test_legacy_source_gives_an_evaluation_module_its_old_name():
         "from open_familyoffice.evaluation import Check\n"
         "from open_familyoffice.fills import partial\n"
         "from open_familyoffice.runs import Run\n"
+    )
+
+
+def test_legacy_source_gives_a_stats_module_its_old_name():
+    now = ("from open_familyoffice import cash, futures\n"
+           "from open_familyoffice.evaluation import harness\n"
+           "from open_familyoffice.evaluation.stats import metrics, stress\n"
+           "from open_familyoffice.evaluation.stats.bootstrap import circular\n"
+           "from open_familyoffice.units import Source\n\nx = 1\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice import cash, futures, harness, metrics, stress\n"
+        "from open_familyoffice.bootstrap import circular\n"
+        "from open_familyoffice.units import Source\n\nx = 1\n"
     )
 
 

@@ -10,9 +10,9 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from open_familyoffice import placebo
 from open_familyoffice.evaluation import search
 from open_familyoffice.evaluation.evaluation import Check, Estimate
+from open_familyoffice.evaluation.stats import placebo
 from open_familyoffice.strategies import point_targets
 
 if TYPE_CHECKING:

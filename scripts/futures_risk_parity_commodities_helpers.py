@@ -11,12 +11,12 @@ from pathlib import Path
 
 import numpy as np
 
-from open_familyoffice.bootstrap import circular_batch
+from open_familyoffice.evaluation.stats.bootstrap import circular_batch
+from open_familyoffice.evaluation.stats.independence import sharpe_variance
+from open_familyoffice.evaluation.stats.metrics import dsr, psr
+from open_familyoffice.evaluation.stats.selection import stepm
 from open_familyoffice.evaluation.verdict import FWER, alphas
 from open_familyoffice.families import aligned
-from open_familyoffice.independence import sharpe_variance
-from open_familyoffice.metrics import dsr, psr
-from open_familyoffice.selection import stepm
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIT = "futures-risk-parity-commodities"

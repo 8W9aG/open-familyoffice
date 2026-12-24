@@ -1,0 +1,36 @@
+name: S&P 500 put-writing, sized by implied over realised variance
+description: "Each week, holds CBOE-PUT (Treasury bills with a one-month at-the-money S&P 500 put sold each month) at a share of min(1, VIX² / RV²), with three-month Treasury bills for the rest. The VIX is FRED's VIXCLS, as known then, and RV is SPY's realised volatility over the last 21 trading days in the same units. Revises put-write-variance-premium, which sold the whole position at any shortfall of the VIX under realised volatility. The parameter annual_variance is 100² times 252, which puts a daily variance in the units of VIX². SPY is read and never held. The benchmark is CBOE-PUT bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: put-write-variance-managed
+tickers: [CBOE-PUT]
+reads: [SPY]
+benchmark: CBOE-PUT
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  window: 21
+  annual_variance: 2520000
+rule:
+  score: price
+  scale: ratio(ratio(ratio(series(fred.VIXCLS), volatility(ticker(SPY), window)), ratio(volatility(ticker(SPY), window), series(fred.VIXCLS))), $annual_variance)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Bollerslev, Tauchen and Zhou (2009)
+  sample_end: 2007-12-31
+  published: 2009
+wanted:
+  - dataset: cboe-spx-intraday-5m
+    provider: Cboe DataShop / FirstRate Data
+    access: paid
+    adds: "Five-minute S&P 500 index returns from 1990 for intraday realised variance."
+    expected: "Replaces the daily close-to-close realised volatility proxy with the five-minute realised variance measure used by Bollerslev, Tauchen and Zhou (2009)."
+    impact: medium
+  - dataset: cboe-spx-option-chains-1990
+    provider: Cboe DataShop / OptionMetrics
+    access: paid
+    adds: "Historical S&P 500 option chains with bid and ask quotes at each monthly roll from 1990."
+    expected: "Extends the put-writing history before 2007 and measures crisis-specific roll spreads instead of a single 2008 to 2026 mean."
+    impact: high

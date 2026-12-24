@@ -13,7 +13,7 @@ import statistics
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from open_familyoffice import cash, scoring, stress, tails
+from open_familyoffice import cash
 from open_familyoffice.autocorrelation import lag1
 from open_familyoffice.econometrics import serial
 from open_familyoffice.evaluation.evaluation import Check, Estimate
@@ -27,7 +27,8 @@ from open_familyoffice.evaluation.exposure_benchmark import (
     pool_candidate,
 )
 from open_familyoffice.evaluation.harness_checks import averages
-from open_familyoffice.metrics import (
+from open_familyoffice.evaluation.stats import scoring, stress, tails
+from open_familyoffice.evaluation.stats.metrics import (
     long_run_variance,
     min_track_record,
     moments,

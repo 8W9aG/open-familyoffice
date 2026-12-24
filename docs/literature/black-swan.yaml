@@ -3,5 +3,5 @@ credit: Taleb, 2007
 section: 'Evaluation: Sharpe inference and overfitting'
 status: used
 why: 'Market moves have a tail exponent "3 (or lower)", so the kurtosis behind PSR, DSR and the Sortino
-  error may not exist. open_familyoffice/tails.py (#455) estimates the exponent and warns. Silent evidence
+  error may not exist. open_familyoffice/evaluation/stats/tails.py (#455) estimates the exponent and warns. Silent evidence
   is the ledger and the survivorship flag.'

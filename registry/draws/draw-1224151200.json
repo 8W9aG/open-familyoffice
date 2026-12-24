@@ -1,0 +1,16 @@
+{
+  "id": "draw-1224151200",
+  "drawn_at": "2026-12-24T15:12:00.945813+00:00",
+  "seed": 945813,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "daily",
+  "unit": "hyg-crude-oil-slump-exit",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1224151200"
+}

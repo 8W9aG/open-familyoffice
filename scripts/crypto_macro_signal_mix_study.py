@@ -17,8 +17,8 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice.bootstrap import circular_batch
-from open_familyoffice.selection import stepm
+from open_familyoffice.evaluation.stats.bootstrap import circular_batch
+from open_familyoffice.evaluation.stats.selection import stepm
 
 ROOT = Path(__file__).resolve().parent.parent
 PORTFOLIO_JSON = ROOT / "backtests/portfolios/crypto-macro-signal-mix.json"

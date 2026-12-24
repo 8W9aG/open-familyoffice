@@ -28,8 +28,12 @@ from pathlib import Path
 
 import numpy as np
 
-from open_familyoffice.metrics import capital_efficiency, expected_max, long_run_variance
-from open_familyoffice.scoring import default_lags as lags  # ⌊4(n/100)^(2/9)⌋
+from open_familyoffice.evaluation.stats.metrics import (
+    capital_efficiency,
+    expected_max,
+    long_run_variance,
+)
+from open_familyoffice.evaluation.stats.scoring import default_lags as lags  # ⌊4(n/100)^(2/9)⌋
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "papers" / "capital-efficiency" / "results.jsonl"

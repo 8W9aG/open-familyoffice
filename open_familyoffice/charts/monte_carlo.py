@@ -21,8 +21,8 @@ import numpy as np
 from labinacan.figures.svg import Figure, Panel
 from markupsafe import Markup
 
-from open_familyoffice.bootstrap import REPS, RUIN, MonteCarlo, monte_carlo
 from open_familyoffice.charts.time_axis import LABEL_OFFSET, draw_time_axis, span_prefix
+from open_familyoffice.evaluation.stats.bootstrap import REPS, RUIN, MonteCarlo, monte_carlo
 from open_familyoffice.labels import label, text
 from open_familyoffice.tearsheet import MIN_RETURNS
 

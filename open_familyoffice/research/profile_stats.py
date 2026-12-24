@@ -10,8 +10,8 @@ from itertools import pairwise
 
 import numpy as np
 
-from open_familyoffice import metrics, tails
 from open_familyoffice.evaluation.evaluation import Estimate
+from open_familyoffice.evaluation.stats import metrics, tails
 from open_familyoffice.research.profile_types import (
     Autocorr,
     BucketStat,

@@ -25,10 +25,10 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from open_familyoffice.bootstrap import stationary
 from open_familyoffice.capital import gross, pool_use
 from open_familyoffice.evaluation.crash import Q, weights
 from open_familyoffice.evaluation.evaluation import Estimate
+from open_familyoffice.evaluation.stats.bootstrap import stationary
 
 if TYPE_CHECKING:  # the harness imports modules that this one would import
     from open_familyoffice.evaluation.harness import Run

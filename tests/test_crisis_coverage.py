@@ -2,7 +2,7 @@
 
 from datetime import UTC, date, datetime, timedelta
 
-from open_familyoffice import stress
+from open_familyoffice.evaluation.stats import stress
 
 
 def _months(first, last):

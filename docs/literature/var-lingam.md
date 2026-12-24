@@ -38,7 +38,7 @@ The authors read "N225t → DJIt" and "HSIt → DJIt" as effects that, "although
 
 **Interpolated prices look ahead.** "For the few days when the price is not available, we use simple linear interpolation". An interpolated close uses the next close, so a holiday's return carries tomorrow's price. On a few days in 1,200 it matters little, but in a backtest it is a leak.
 
-**The package's bootstrap is too narrow for returns.** It draws residuals independently, so each bootstrap sample has no volatility clustering. Intervals from it would be too narrow for returns, which do cluster. A block bootstrap would keep that structure (`open_familyoffice/bootstrap.py`).
+**The package's bootstrap is too narrow for returns.** It draws residuals independently, so each bootstrap sample has no volatility clustering. Intervals from it would be too narrow for returns, which do cluster. A block bootstrap would keep that structure (`open_familyoffice/evaluation/stats/bootstrap.py`).
 
 **Credit.** The paper states its assumptions plainly, and it cites later work on the case with hidden confounders (Hoyer et al., 2008). Its authors flag the time-zone reading of their own result.
 
@@ -54,7 +54,7 @@ The authors read "N225t → DJIt" and "HSIt → DJIt" as effects that, "although
 **Checks before any graph uses it.**
 
 - **Shocks.** Test the residuals' non-Gaussianity, and their dependence over time, such as an ARCH test on squared residuals. If volatility clusters, standardise the residuals by a volatility model before the LiNGAM step, and report it.
-- **Errors.** Use a block bootstrap of the whole series, not i.i.d. residuals. Count every edge tested as a trial, and adjust for multiple testing (`open_familyoffice/haircut.py`).
+- **Errors.** Use a block bootstrap of the whole series, not i.i.d. residuals. Count every edge tested as a trial, and adjust for multiple testing (`open_familyoffice/evaluation/stats/haircut.py`).
 - **Stability.** Fit on rolling windows, and report how often each edge and its direction survive. A direction that flips between windows isn't an edge.
 - **Confounders.** The model assumes none. A common factor, such as the market, drives most pairs of stocks. Take out the market factor first, or include it as a node.
 

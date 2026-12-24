@@ -1,11 +1,18 @@
-"""Time-series splits (open_familyoffice/splits.py): no test period leaks into training."""
+"""Time-series splits (``evaluation/stats/splits.py``): no test period leaks into training."""
 
 import math
 import re
 
 import pytest
 
-from open_familyoffice.splits import Split, blocks, cpcv, cpcv_paths, purged_kfold, walk_forward
+from open_familyoffice.evaluation.stats.splits import (
+    Split,
+    blocks,
+    cpcv,
+    cpcv_paths,
+    purged_kfold,
+    walk_forward,
+)
 
 
 def _no_leak(split, n, purge, embargo):

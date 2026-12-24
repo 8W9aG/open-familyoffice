@@ -236,3 +236,5 @@ The counts, overnight windows, HAR features, walk-forward, Clark–West adjustme
 ### 2026-12-24
 
 **The trial ledger's code moved (#2155).** Appendix A links to `open_familyoffice/trials.py`. That file is now [`open_familyoffice/evaluation/trials.py`](../../open_familyoffice/evaluation/trials.py). The paper's results don't change.
+
+**The scoring rules' code moved (#2156).** Appendix A links to `open_familyoffice/scoring.py`. That file is now [`open_familyoffice/evaluation/stats/scoring.py`](../../open_familyoffice/evaluation/stats/scoring.py). The paper's results don't change.

@@ -27,7 +27,7 @@ from typing import Any
 import numpy as np
 from regime_switching_study import BLEND, CONDITIONS, PAIRS, REGIMES, STATIC
 
-from open_familyoffice import metrics
+from open_familyoffice.evaluation.stats import metrics
 
 PPY = 252  # the runs' periods are trading days
 BLOCK = 63  # the bootstrap's block: a quarter of trading days

@@ -53,7 +53,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from open_familyoffice import cash, stress, tails
+from open_familyoffice import cash
 from open_familyoffice.bootstrap_blocks.harness_gap import cash_gap_test
 from open_familyoffice.contract_fills import FILL_WINDOW as FILL_WINDOW
 from open_familyoffice.contract_fills import Fill as Fill
@@ -74,6 +74,7 @@ from open_familyoffice.evaluation import exposure_benchmark
 from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.evaluation.harness import CAPITAL, Family, FamilyOf
 from open_familyoffice.evaluation.harness_checks import after_tax_cash, averages, tax_check
+from open_familyoffice.evaluation.stats import stress, tails
 from open_familyoffice.evaluation.verdict import Case, judge
 from open_familyoffice.event_contracts import FEE_VENUE as FEE_VENUE
 from open_familyoffice.event_contracts import NO as NO

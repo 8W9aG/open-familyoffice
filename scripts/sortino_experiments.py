@@ -50,7 +50,7 @@ from sortino_inference import (  # noqa: E402
     wilson,
 )
 
-from open_familyoffice.metrics import dsr, expected_max  # noqa: E402
+from open_familyoffice.evaluation.stats.metrics import dsr, expected_max  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "papers" / "sortino-inference" / "results.jsonl"

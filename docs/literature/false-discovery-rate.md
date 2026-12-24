@@ -2,7 +2,7 @@
 
 **Citation.** Yoav Benjamini and Yosef Hochberg (Tel Aviv University). "Controlling the false discovery rate: a practical and powerful approach to multiple testing". *Journal of the Royal Statistical Society: Series B (Methodological)* 57(1), 1995, pp. 289–300. [doi.org/10.1111/j.2517-6161.1995.tb02031.x](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x). The journal details come from Crossref. The authors' copy is on [Benjamini's page](http://www.math.tau.ac.il/~ybenja/MyPapers/benjamini_hochberg1995.pdf), as a scan of the JSTOR copy. No code or data.
 
-**Status.** **Used.** `haircut.bh` (`open_familyoffice/haircut.py`) implements the procedure, and the dependency graph's search uses it for the q-values of its tests (`open_familyoffice/graph.py`, `open_familyoffice/graphs.py`). The graph's paper cites it (#431).
+**Status.** **Used.** `haircut.bh` (`open_familyoffice/evaluation/stats/haircut.py`) implements the procedure, and the dependency graph's search uses it for the q-values of its tests (`open_familyoffice/graph.py`, `open_familyoffice/graphs.py`). The graph's paper cites it (#431).
 
 **Read.** Read on 2026-11-29 from the authors' copy, 13 pages, a scan with no text layer. I read it by OCR (Tesseract) and read all of it: Sections 1 to 5 and Appendix A, the proof. OCR garbles some formulas, so I read the procedure's inequality from its context and the paper's later description of it. I didn't see Figure 1 as a figure, only its axis labels.
 

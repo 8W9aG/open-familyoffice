@@ -40,9 +40,9 @@
 **The project's goal and rules are its highest leverage points.** The project hill-climbs a metric under a set of rules: the north star and the verdict. By the essay's ranking, a wrong goal twists everything below it. If the metric can rise while the strategy gets worse, the search will find that way. Three guards already exist:
 
 - The trial ledger counts every attempt, so the search's luck is charged (#7).
-- The selection tests compare the best with its rivals (`open_familyoffice/selection.py`, #11).
+- The selection tests compare the best with its rivals (`open_familyoffice/evaluation/stats/selection.py`, #11).
 - The look-ahead oracle catches one way to beat the rules (#87).
 
 A fourth would check the result against a measure that the search didn't optimise, such as a second metric or a later period.
 
-**Keep the rarely used safeguards.** Costs, the stress windows and the risk checks rarely change a verdict. That makes them the ones that look costly and get removed. The essay's point is that they matter most in the conditions the backtest saw least (`open_familyoffice/stress.py`, #219).
+**Keep the rarely used safeguards.** Costs, the stress windows and the risk checks rarely change a verdict. That makes them the ones that look costly and get removed. The essay's point is that they matter most in the conditions the backtest saw least (`open_familyoffice/evaluation/stats/stress.py`, #219).
