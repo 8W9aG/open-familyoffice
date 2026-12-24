@@ -24,6 +24,8 @@ SHARES = tuple(k / 10 for k in range(11))  # the weights tried for the outside c
 FEWEST_PAST = 6  # the least settled events before a weight is fitted
 GAPS = (0.02, 0.05)  # the trading rule's least edge after fees, in dollars
 SETTLE = 2 * cb.DAY  # an event counts as settled this long after its cutoff
+FRESH = cb.DAY  # seconds: the oldest candle of a quote on a fresh board
+HOUR = 3600  # seconds: the oldest candle of a quote in a fresh trade
 EPS = 1e-9
 Rows = list[dict[str, Any]]
 
@@ -265,7 +267,8 @@ def scores(priced: Sequence[Mapping[str, Any]]) -> Rows:
     tight = [r for r in macro if max(np.subtract(r["asks"], r["bids"])) <= TIGHT + EPS]
     wide = [r for r in macro if max(np.subtract(r["asks"], r["bids"])) > TIGHT + EPS]
     broken = [r for r in rows if any(b > a + EPS for a, b in pairwise(r["mids"]))]
-    groups = [("macro", macro), ("macro, tight", tight), ("macro, wide", wide), ("broken", broken),
+    groups = [("macro", macro), ("macro, tight", tight), ("macro, wide", wide),
+              ("macro, fresh", [r for r in macro if max(r["ages"]) <= FRESH]), ("broken", broken),
               *[(f, [r for r in rows if r["family"] == f]) for f in LADDERS],
               *[(f"macro, lead {d}", [r for r in macro if r["lead"] == d])
                 for d in cb.LEADS]]  # fmt: skip
@@ -285,20 +288,30 @@ def scores(priced: Sequence[Mapping[str, Any]]) -> Rows:
 
 
 def certain(priced: Sequence[Mapping[str, Any]]) -> Rows:
-    """How often the equal-weight repair lowers the squared error of a board that is broken.
+    """How often each repair lowers the Brier score of a macro board that is out of order.
 
-    The outcomes of a ladder are coherent, so this projection can't raise it (Predd et al.).
-    The repair weighted by the spreads has no such promise in the unweighted score.
+    The outcomes of a ladder are coherent, so the equal repair can't raise it (Predd et al.).
+    The repair weighted by the spreads has no such promise in the unweighted score. The line
+    also says how many of these boards are tight, and how far the repair moves each kind.
 
     Args:
         priced: The boards, from :func:`chances`.
     """
-    out = {"kind": "certain"}
+    macro = [r for r in priced if "bids" in r and scored(r)]
+    broken = [r for r in macro if any(b > a + EPS for a, b in pairwise(r["mids"]))]
+    out: dict[str, Any] = {"kind": "certain", "boards": len(broken)}
     for method in ("level", "coherent"):
         gains = [cm.losses(r["chance"]["raw"], r["paid"])[0]
-                 - cm.losses(r["chance"][method], r["paid"])[0] for r in priced if scored(r)
-                 and np.abs(r["chance"][method] - r["chance"]["raw"]).max() > EPS]  # fmt: skip
-        out[method] = {"boards": len(gains), "better": float(np.mean(np.array(gains) > 0))}
+                 - cm.losses(r["chance"][method], r["paid"])[0] for r in broken]  # fmt: skip
+        out[method] = float(np.mean(np.array(gains) > 0))
+    for name, wanted in (("tight", True), ("wide", False)):
+        moves = [float(np.abs(r["chance"]["coherent"] - r["chance"]["raw"]).mean())
+                 for r in broken
+                 if (max(np.subtract(r["asks"], r["bids"])) <= TIGHT + EPS) == wanted]  # fmt: skip
+        out[name] = {"boards": len(moves), "move": float(np.mean(moves)) if moves else None}
+    ages = np.array([a for r in macro for a in r["ages"]])
+    out["ages"] = {k: float((ages > v).mean())
+                   for k, v in (("hour", HOUR), ("day", cb.DAY), ("week", 7 * cb.DAY))}  # fmt: skip
     return [out]
 
 
@@ -363,20 +376,18 @@ def summary(trades: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         trades: Each trade, with its ``event``.
 
     Returns:
-        The trades, the mean edge, cost and profit, the profit's error and t-statistic, and
-        the return a dollar at equal contracts (``per_dollar``) and when each stake is in
-        proportion to its Kelly share (``sized``).
+        The trades, the mean edge, cost and profit, and the profit's error and t-statistic.
+        ``sized`` is the mean profit with each trade weighted by its edge. ``short`` is how many
+        standard errors the profit fell below the edge that the rule expected.
     """
     if not trades:
         return {"trades": 0}
     got = clustered_mean([t["profit"] for t in trades], [t["event"] for t in trades])
-    edge, cost, profit, most = (np.array([t[k] for t in trades])
-                                for k in ("edge", "cost", "profit", "most"))  # fmt: skip
-    kelly = edge / (most - cost)
+    edge, cost, profit = (np.array([t[k] for t in trades]) for k in ("edge", "cost", "profit"))
     return {"trades": len(trades), "events": got["clusters"], "edge": float(edge.mean()),
             "cost": float(cost.mean()), "profit": got["mean"], "se": got["se"], "t": got["t"],
-            "per_dollar": float(profit.sum() / cost.sum()),
-            "sized": float((kelly * profit / cost).sum() / kelly.sum())}  # fmt: skip
+            "short": (float(edge.mean()) - got["mean"]) / got["se"],
+            "sized": float((edge * profit).sum() / edge.sum())}  # fmt: skip
 
 
 RULES = {"single": cm.singles, "vertical": cm.verticals}
@@ -392,20 +403,22 @@ def taken(rows: Sequence[Mapping[str, Any]], fair: str, shape: str, gap: float) 
         gap: The least edge after fees.
 
     Returns:
-        The trades, each with its ``event``, its ``family`` and ``standing``: whether its price
-        could still be had an hour later.
+        The trades, each with its ``event`` and its ``family``. ``standing`` is whether its price
+        could still be had an hour later, and ``age`` the seconds since its oldest quote's candle.
     """
-    seen, out = set(), []
+    seen: set[tuple] = set()
+    out: Rows = []
     for r in sorted(rows, key=lambda r: r["at"]):
         if fair not in r["chance"] or r["lead"] == 0:
             continue
         now = list(zip(r["bids"], r["asks"], strict=True))
         for t in RULES[shape](r["chance"][fair], r["bids"], r["asks"], r["paid"], gap, fee):
-            key = (r["event"], r["keep"][t["legs"][0][0]])
-            if key not in seen:
-                seen.add(key)
+            keys = {(r["event"], r["keep"][i]) for i, _ in t["legs"]}
+            if not keys & seen:
+                seen |= keys
                 out.append(t | {"event": r["event"], "family": r["family"],
-                                "standing": cm.standing(t, now, r["next"])})  # fmt: skip
+                                "standing": cm.standing(t, now, r["next"]),
+                                "age": max(r["ages"][i] for i, _ in t["legs"])})  # fmt: skip
     return out
 
 
@@ -424,6 +437,8 @@ def trading(priced: Sequence[Mapping[str, Any]]) -> Rows:
                 out.append(line | {"group": "all"} | summary(found))
                 late = [t for t in found if t["standing"]]
                 out.append(line | {"group": "an hour later"} | summary(late))
+                fresh = [t for t in found if t["age"] <= HOUR]
+                out.append(line | {"group": "quoted within the hour"} | summary(fresh))
                 out += [line | {"group": f} | summary(mine)
                         for f, mine in by(found, "family").items()]  # fmt: skip
     return out

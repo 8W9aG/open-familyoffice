@@ -119,7 +119,7 @@ def gains(lines: list[dict[str, Any]]) -> str:
     rows = [(said, *(1000 * found[g][k] for k in ("difference", "low", "high")),
              "fc1" if g == "macro" else "fneutral") for g, said in GROUPS]  # fmt: skip
     fig = Figure(
-        ["The repair improves the score only where the quotes are wide"],
+        ["The repair improves the score almost only where the quotes are wide"],
         ["The Brier score of the repaired chances less that of the midpoints, in thousandths.",
          "Left of zero is better. Bars are 95% intervals from resampled events."],
         "Points with intervals. " + "; ".join(f"{n}: {v:+.2f} ({a:+.2f} to {b:+.2f})"
@@ -149,7 +149,7 @@ def profits(lines: list[dict[str, Any]]) -> str:
         "Points with intervals. " + "; ".join(f"{n}: {v:+.1f}c ({a:+.1f} to {b:+.1f})"
                                               for n, v, a, b, _ in rows) + ".",
     )  # fmt: skip
-    _forest(fig, rows, (-25, 15), [-20, -10, 0, 10], "profit of a trade, cents", 0)
+    _forest(fig, rows, (-40, 15), [-40, -30, -20, -10, 0, 10], "profit of a trade, cents", 0)
     return fig.render()
 
 

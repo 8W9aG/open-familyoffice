@@ -54,6 +54,7 @@ def test_board_keeps_the_usable_contracts():
     assert got["strikes"] == [1.0, 3.0, 4.0]
     assert got["paid"] == [1, 0, 0]
     assert got["mids"] == pytest.approx([0.85, 0.5, 0.15])
+    assert got["ages"] == [100, 100, 100]
     assert got["next"][0] == (0.8, 0.99)
     assert cb.board(_event(each[:3]), 100) is None
 

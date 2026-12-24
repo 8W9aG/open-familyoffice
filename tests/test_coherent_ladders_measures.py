@@ -111,14 +111,14 @@ def test_crossings_need_the_bid_above_the_ask():
 
 
 def _said(trade):
-    return [trade["edge"], trade["cost"], trade["profit"], trade["most"]]
+    return [trade["edge"], trade["cost"], trade["profit"]]
 
 
 def test_singles_buys_each_side_net_of_the_fee():
     got = cm.singles([0.6, 0.2, 0.5], [0.4, 0.3, 0.45], [0.5, 0.35, 0.55], [1, 1, 0], 0.05, _free)
     assert [t["legs"] for t in got] == [((0, "yes"),), ((1, "no"),)]
-    assert _said(got[0]) == pytest.approx([0.1, 0.5, 0.5, 1])
-    assert _said(got[1]) == pytest.approx([0.1, 0.7, -0.7, 1])
+    assert _said(got[0]) == pytest.approx([0.1, 0.5, 0.5])
+    assert _said(got[1]) == pytest.approx([0.1, 0.7, -0.7])
     assert cm.singles([0.6], [0.4], [0.5], [1], 0.05, lambda p: 0.06) == []
 
 
@@ -129,10 +129,10 @@ def test_singles_skips_a_side_that_is_not_for_sale():
 def test_verticals_trades_both_directions():
     (long,) = cm.verticals([0.7, 0.3], [0.5, 0.4], [0.6, 0.5], [1, 0], 0.05, _free)
     assert long["legs"] == ((0, "yes"), (1, "no"))
-    assert _said(long) == pytest.approx([0.2, 1.2, 0.8, 2])
+    assert _said(long) == pytest.approx([0.2, 1.2, 0.8])
     (short,) = cm.verticals([0.5, 0.5], [0.6, 0.3], [0.7, 0.4], [1, 0], 0.05, _free)
     assert short["legs"] == ((0, "no"), (1, "yes"))
-    assert _said(short) == pytest.approx([0.2, 0.8, -0.8, 1])
+    assert _said(short) == pytest.approx([0.2, 0.8, -0.8])
 
 
 def test_verticals_skips_a_missing_leg_and_pays_both_fees():

@@ -3,8 +3,8 @@
 A board is a dict with the event, its family, the decision time and one entry a contract in
 ``strikes``, ``bids``, ``asks``, ``mids`` and ``paid``. Contracts are in rising strike order, and
 contract ``k`` pays when the event's number is above its strike. ``anchor`` holds the outside
-chance of each contract, or None. Nothing in a board was known after its decision time, apart
-from ``paid`` and the quotes one hour later (``next``), which only the trading test reads.
+chance of each contract, or None. Two fields come from after the decision time: ``paid``, and
+the quotes one hour later in ``next``. Only the trading test reads ``next``.
 """
 
 from __future__ import annotations
@@ -74,6 +74,16 @@ def quote_at(found: Quotes, at: float) -> tuple[float | None, float | None]:
     return found[1][k - 1] if k else (None, None)
 
 
+def quote_age(found: Quotes, at: float) -> float:
+    """The seconds since the end of the candle that a quote at a time comes from.
+
+    Args:
+        found: The contract's quotes, with one or more by ``at``.
+        at: The time, as a UNIX time.
+    """
+    return at - found[0][bisect_right(found[0], at) - 1]
+
+
 def ladders(cache: Path) -> list[dict[str, Any]]:  # pragma: no cover (local cache)
     """Every settled macro event, with its contracts by rising strike and its cutoff.
 
@@ -136,6 +146,7 @@ def board(event: Mapping[str, Any], at: float) -> dict[str, Any] | None:
         "paid": [event["paid"][i] for i in keep],
         "bids": bids, "asks": asks, "keep": keep,
         "mids": [(b + a) / 2 for b, a in zip(bids, asks, strict=True)],
+        "ages": [quote_age(event["quotes"][i], at) for i in keep],
         "next": [quote_at(event["quotes"][i], at + 3600) for i in keep],
     }  # fmt: skip
 

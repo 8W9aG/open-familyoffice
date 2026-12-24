@@ -221,18 +221,17 @@ def crossings(bids: Sequence[float], asks: Sequence[float]) -> list[tuple[int, i
             if bids[j] > asks[i]]  # fmt: skip
 
 
-def _trade(chance: float, cost: float, won: float, most: float, *legs: tuple[int, str]) -> Trade:
+def _trade(chance: float, cost: float, won: float, *legs: tuple[int, str]) -> Trade:
     """One purchase, held to its payout.
 
     Args:
         chance: The fair value of what it pays, in dollars.
         cost: Its price with the fees.
         won: What it paid.
-        most: The most that it can pay.
         legs: Its contracts, each with the side bought. The first one names the trade.
     """
     return {"legs": legs, "edge": float(chance - cost), "cost": float(cost),
-            "profit": float(won - cost), "most": most}  # fmt: skip
+            "profit": float(won - cost)}  # fmt: skip
 
 
 def singles(fair: Sequence[float], bids: Sequence[float], asks: Sequence[float],
@@ -255,7 +254,7 @@ def singles(fair: Sequence[float], bids: Sequence[float], asks: Sequence[float],
             if 0 < price < 1:  # nobody sells at 1
                 cost = price + fee(price)
                 if chance - cost >= gap:
-                    out.append(_trade(chance, cost, won, 1, (i, side)))
+                    out.append(_trade(chance, cost, won, (i, side)))
     return out
 
 
@@ -285,7 +284,7 @@ def verticals(fair: Sequence[float], bids: Sequence[float], asks: Sequence[float
             if 0 < a < 1 and 0 < b < 1:
                 cost, value = a + b + fee(a) + fee(b), 1 + sign * inside
                 if value - cost >= gap:
-                    out.append(_trade(value, cost, 1 + sign * hit, 2 if sign > 0 else 1,
+                    out.append(_trade(value, cost, 1 + sign * hit,
                                       (i, sides[0]), (j, sides[1])))  # fmt: skip
     return out
 

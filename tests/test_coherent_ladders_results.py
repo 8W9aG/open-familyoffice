@@ -20,7 +20,7 @@ def _board(event="A", at=0.0, lead=1, family="cpi", quotes=None, paid=(1, 0, 0),
     bids, asks = zip(*quotes, strict=True)
     return {"family": family, "event": event, "end": at + lead * cb.DAY, "at": at, "lead": lead,
             "strikes": [1.0, 2.0, 3.0], "bids": list(bids), "asks": list(asks), "paid": list(paid),
-            "mids": [(b + a) / 2 for b, a in quotes], "keep": [0, 1, 2],
+            "mids": [(b + a) / 2 for b, a in quotes], "keep": [0, 1, 2], "ages": [60.0, 60.0, 60.0],
             "next": list(quotes)} | more  # fmt: skip
 
 
@@ -100,8 +100,10 @@ def test_the_equal_repair_lowers_the_error_of_every_broken_board():
                              paid=[int(i < won) for i in range(3)]))  # fmt: skip
     rows = cr.chances(boards)
     (got,) = cr.certain(rows)
-    assert got["level"]["boards"] > 20
-    assert got["level"]["better"] == 1
+    assert got["boards"] == got["tight"]["boards"] > 20
+    assert got["level"] == 1 > got["coherent"] - 1e-9
+    assert got["wide"] == {"boards": 0, "move": None}
+    assert got["ages"] == {"hour": 0, "day": 0, "week": 0}
     assert cr.example(rows)[0]["event"] in {str(k) for k in range(60)}
 
 
@@ -130,12 +132,21 @@ def test_a_contract_is_bought_once_and_not_at_the_cutoff():
     assert cr.taken(rows, "blend", "single", 0.05) == []
 
 
+def test_a_spread_holds_both_of_its_contracts():
+    cheap = {"chance": {"curve": np.array([0.99, 0.2, 0.1])}}
+    quotes = [(0.5, 0.6), (0.5, 0.6), (0.5, 0.6)]
+    found = cr.taken([_board(quotes=quotes) | cheap], "curve", "vertical", 0.02)
+    # The first pair takes strikes 1 and 2, so strikes 2 and 3 can't pair as well.
+    assert [[i for i, _ in t["legs"]] for t in found] == [[0, 1]]
+
+
 def test_summary_clusters_and_sizes():
-    trades = [{"event": e, "edge": g, "cost": 0.5, "profit": p, "most": 1}
+    trades = [{"event": e, "edge": g, "cost": 0.5, "profit": p}
               for e, g, p in (("A", 0.1, 0.5), ("B", 0.3, -0.5))]  # fmt: skip
     got = cr.summary(trades)
-    assert got["profit"] == got["per_dollar"] == 0
-    assert got["sized"] == pytest.approx((0.2 * 1 - 0.6 * 1) / 0.8)
+    assert got["profit"] == 0
+    assert got["sized"] == pytest.approx(-0.25)
+    assert got["short"] == pytest.approx(0.2 / got["se"])
     assert cr.summary([]) == {"trades": 0}
 
 

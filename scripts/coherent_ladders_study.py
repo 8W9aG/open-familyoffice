@@ -234,6 +234,7 @@ def main(argv: Sequence[str] | None = None) -> None:  # pragma: no cover (local 
     parser.add_argument("--pull", action="store_true", help="read what the cache lacks")
     if parser.parse_args(argv).pull:
         pull()
+    # Every day of the macro ladders is priced once: the scores read some days, the rules all.
     events, boards = macro()
     print(f"{len(events)} macro events, {len(boards)} boards", flush=True)
     btc = bitcoin()
