@@ -7,7 +7,7 @@ from datetime import date
 import pytest
 
 from open_familyoffice.betting import betting
-from open_familyoffice.strategies import football_odds_dispersion as fod
+from open_familyoffice.strategies.football.pricing import football_odds_dispersion as fod
 
 Odds = tuple[float, float, float] | None
 

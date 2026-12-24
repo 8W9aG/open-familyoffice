@@ -8,10 +8,15 @@ import pytest
 
 from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.football_leader_fade_run_in import Tables
+from open_familyoffice.strategies.football.situational.football_relegation_desired_result import (
+    DRAW,
+)
+from open_familyoffice.strategies.football.situational.football_relegation_sensitive_games import (
+    AWAY,
+    HOME,
+)
 from open_familyoffice.strategies.football.table import football_clinched_champion_fade as fcc
 from open_familyoffice.strategies.football.table import football_clinched_champion_lay as fcl
-from open_familyoffice.strategies.football_relegation_desired_result import DRAW
-from open_familyoffice.strategies.football_relegation_sensitive_games import AWAY, HOME
 
 Prices = tuple[float, float, float]
 BOOKS = {"B365": (1.5, 4.0, 6.0), "WH": (1.6, 3.8, 7.0)}

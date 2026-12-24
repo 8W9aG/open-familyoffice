@@ -34,7 +34,7 @@ The first trial showed that in the first divisions, the market prices most of th
 
 ## The exact rule
 
-The rule is the first trial's rule (`open_familyoffice/strategies/football_relegation_sensitive_games.py`). Only the divisions and their parameters change.
+The rule is the first trial's rule (`open_familyoffice/strategies/football/situational/football_relegation_sensitive_games.py`). Only the divisions and their parameters change.
 
 - Tickers: SP2 (the Segunda División) and I2 (Serie B) from football-data.co.uk, on pre-closing odds. They are registered in this PR.
 - The table: before each match date, the rule builds each division's table for the current season from the season's earlier results. A win gets 3 points and a draw 1 point. Point deductions are not in the data, so they are not applied. The number of teams `n` is the number of teams seen in the season, and each team plays `2(n − 1)` matches.

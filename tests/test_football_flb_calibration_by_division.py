@@ -1,4 +1,4 @@
-"""Tests for open_familyoffice.strategies.football_flb_calibration_by_division."""
+"""Tests for the strategy module football_flb_calibration_by_division."""
 
 from __future__ import annotations
 
@@ -7,8 +7,10 @@ from datetime import date, timedelta
 import pytest
 
 from open_familyoffice.betting import betting
-from open_familyoffice.strategies import football_flb_calibration as flb
-from open_familyoffice.strategies import football_flb_calibration_by_division as div
+from open_familyoffice.strategies.football.calibration import football_flb_calibration as flb
+from open_familyoffice.strategies.football.calibration import (
+    football_flb_calibration_by_division as div,
+)
 
 DAY = date(2024, 1, 6)
 

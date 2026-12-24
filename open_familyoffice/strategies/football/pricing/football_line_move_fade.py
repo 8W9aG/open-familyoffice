@@ -18,10 +18,15 @@ from typing import Any
 
 from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
-from open_familyoffice.strategies import football_favourites_pinnacle_value as pinnacle_value
-from open_familyoffice.strategies import football_line_move_momentum as parent
+from open_familyoffice.strategies.football.pricing import (
+    football_favourites_pinnacle_value as pinnacle_value,
+)
+from open_familyoffice.strategies.football.pricing import football_line_move_momentum as parent
 from open_familyoffice.strategies.football.pricing import football_line_move_reversal as reversal
-from open_familyoffice.strategies.football_season_start_reversion import AWAY, HOME
+from open_familyoffice.strategies.football.situational.football_season_start_reversion import (
+    AWAY,
+    HOME,
+)
 
 
 def opponent(drifting: int | None) -> int | None:

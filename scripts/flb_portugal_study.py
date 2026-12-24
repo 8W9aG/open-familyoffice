@@ -30,7 +30,7 @@ from taker_flow_fade_study import factor_line  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.betting import betting  # noqa: E402
-from open_familyoffice.strategies.football_flb_calibration_margin_free import (  # noqa: E402
+from open_familyoffice.strategies.football.calibration.football_flb_calibration_margin_free import (  # noqa: E402
     best_three,
 )
 

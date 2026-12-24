@@ -13,16 +13,16 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from open_familyoffice.betting import betting
-from open_familyoffice.strategies.football_flb_calibration import (
+from open_familyoffice.strategies.football.calibration.football_flb_calibration import (
     DEFAULT_MIN_MATCHES,
     DEFAULT_REFIT_DAYS,
     DEFAULT_Z_SCORE,
 )
-from open_familyoffice.strategies.football_flb_calibration_margin_free import (
+from open_familyoffice.strategies.football.calibration.football_flb_calibration_margin_free import (
     State,
-    forecast,
+    forecast,  # on several lines before #2162
 )
-from open_familyoffice.strategies.football_flb_calibration_rolling import (
+from open_familyoffice.strategies.football.calibration.football_flb_calibration_rolling import (
     DEFAULT_WINDOW_MATCHES,
     refit,
 )
