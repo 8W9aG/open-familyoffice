@@ -1,4 +1,4 @@
-"""Links and anchors in a ticker research report's page on the site (#2433).
+"""Links and anchors in the site's page of a report (#2433) or a write-up (#4049).
 
 A report is Markdown in ``docs/tickers/``. It names issues as ``#<number>`` and units as ids
 in backticks, and it links other files of the repo by relative paths. On the site, these
@@ -7,15 +7,20 @@ functions change the parsed Markdown tokens, not the HTML text:
 - Each ``##`` heading gets an ``id``, so that a contents list can link to it.
 - ``#<number>`` in text links to the GitHub issue.
 - A backticked id links to its page, when it is a registered unit's id.
-- A relative link to a review, a paper or another report links to its page on the site.
+- A relative link to another file of the repo links to its page on the site, or to the
+  file on GitHub when the site has no page for it (:func:`site_page`).
+
+A unit's write-up (:mod:`open_familyoffice.writeup`) uses only :func:`site_page`.
 
 Text in a link that the author wrote stays as it is.
 """
 
 from __future__ import annotations
 
+import posixpath
 import re
 from collections.abc import Callable, Sequence
+from urllib.parse import urlsplit
 
 from markdown_it.token import Token
 
@@ -24,12 +29,16 @@ from open_familyoffice.data.markets.web import REPOSITORY
 ISSUES = f"{REPOSITORY}/issues/"  # an issue's page is this, then its number
 _ISSUE = re.compile(r"(?<![\w&/])#(\d+)\b")  # "#2297", not "&#39;" nor "page#2"
 _SLUG = re.compile(r"[^a-z0-9]+")
-# A relative link in a report, and its page on the site, from the ticker's page.
+FOLDER = "docs/tickers"  # the reports' folder in the repository
+# A file of the repository, and its page from the site's root. The first match counts.
 _PAGES = (
-    (re.compile(r"^\.\./literature/([\w.-]+)\.md$"), r"../research/literature/\1.html"),
-    (re.compile(r"^\.\./\.\./papers/([\w.-]+)/README\.md$"), r"../research/\1/index.html"),
-    (re.compile(r"^([\w.-]+)\.md$"), r"\1.html"),
-)
+    (re.compile(r"papers/([\w.-]+)/README\.md"), r"research/\1/index.html"),
+    (re.compile(r"docs/literature/README\.md"), "research/literature/index.html"),
+    (re.compile(r"docs/literature/([\w.-]+)\.md"), r"research/literature/\1.html"),
+    (re.compile(r"docs/tickers/([\w.-]+)\.md"), r"tickers/\1.html"),
+    (re.compile(r"registry/(datasets|tickers|strategies|portfolios)/([\w.-]+)\.(?:md|yaml)"),
+     r"\1/\2.html"),
+)  # fmt: skip
 
 
 def slug(title: str) -> str:
@@ -112,29 +121,42 @@ def _linked(children: list[Token], units: Units) -> list[Token]:
     return out
 
 
-def site_page(href: str) -> str:
-    """The site's page for a relative link in a report, or the link as it is.
+def site_page(href: str, folder: str = FOLDER) -> str:
+    """The link that a page of the site needs for a link in a file of the repository.
 
     Args:
-        href: The link's target.
+        href: The link's target, relative to ``folder``.
+        folder: The folder of the file that holds the link, from the repository's root. The
+            file's page must be one folder below the site's root, as a unit's page is.
 
     Returns:
-        The target on the site.
+        The target's page on the site, or its file on GitHub when the site has no page for
+        it. An anchor stays. An external link, an anchor alone, a link from the host's root
+        and a link that leaves the repository are not changed.
 
     Examples:
         >>> site_page("../literature/expected-returns-ilmanen.md")
         '../research/literature/expected-returns-ilmanen.html'
-        >>> site_page("../../papers/soccer-loss-effect/README.md")
-        '../research/soccer-loss-effect/index.html'
+        >>> site_page("../../papers/soccer-loss-effect/README.md#data", "registry/strategies")
+        '../research/soccer-loss-effect/index.html#data'
         >>> site_page("SPINCO-2078008.md")
-        'SPINCO-2078008.html'
+        '../tickers/SPINCO-2078008.html'
+        >>> site_page("../analyses/perf.md")
+        'https://github.com/8W9aG/open-familyoffice/blob/main/docs/analyses/perf.md'
         >>> site_page("https://example.com/a.md")
         'https://example.com/a.md'
     """
+    parts = urlsplit(href)
+    if parts.scheme or parts.netloc or not parts.path or parts.path.startswith("/"):
+        return href
+    path = posixpath.normpath(posixpath.join(folder, parts.path))
+    if path.split("/")[0] == "..":
+        return href
+    anchor = f"#{parts.fragment}" if parts.fragment else ""
     for pattern, page in _PAGES:
-        if pattern.match(href):
-            return pattern.sub(page, href)
-    return href
+        if found := pattern.fullmatch(path):
+            return f"../{found.expand(page)}{anchor}"
+    return f"{REPOSITORY}/blob/main/{path}{anchor}"
 
 
 def _open(href: str) -> Token:
