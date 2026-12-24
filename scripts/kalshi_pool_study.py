@@ -31,6 +31,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import kalshi_pool_measures as km  # noqa: E402
+import studentised_gap  # noqa: E402
 from taker_flow_fade_measures import SHARPE_YEARS  # noqa: E402
 
 from open_familyoffice.metrics import dsr, psr  # noqa: E402
@@ -156,7 +157,8 @@ def gap(first: np.ndarray, second: np.ndarray) -> dict[str, float]:
         second: The other's, on the same days.
 
     Returns:
-        The difference, and its 95% percentile interval.
+        The difference, its 95% percentile interval, and the two-sided p-value of Ledoit and
+        Wolf's studentised test in the same blocks (#4022).
     """
     rng, n = np.random.default_rng(SEED), len(first)
     starts = rng.integers(0, n, size=(DRAWS, -(-n // BLOCK)))
@@ -167,7 +169,8 @@ def gap(first: np.ndarray, second: np.ndarray) -> dict[str, float]:
         means, sds = got.mean(axis=1), got.std(axis=1, ddof=1)
         draws[k] = (means[0] / sds[0] - means[1] / sds[1]) * YEAR**0.5
     low, high = np.percentile(draws, [2.5, 97.5])
-    return {"diff": ratio(first) - ratio(second), "low": float(low), "high": float(high)}
+    return {"diff": ratio(first) - ratio(second), "low": float(low), "high": float(high),
+            "p_studentised": studentised_gap.p_value(first, second, BLOCK)}  # fmt: skip
 
 
 def on_calendar(run: Any, times: Sequence[str]) -> np.ndarray:
