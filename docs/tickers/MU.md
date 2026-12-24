@@ -99,7 +99,7 @@ Executive roles and appointments come from Micron's SEC proxy statements (DEF 14
 1. **`yahoo-finance` (`MU`):** 10,723 daily bars from 1984-06-01 to 2026-12-22, adjusted for splits and dividends, with zero gaps exceeding 7 days (longest: 2001-09-10 to 2001-09-17).
 2. **`sec-xbrl` (`723125.*`):** 18 annual observations (`revenue`, `cogs`, `capex`, `operating_income`, `net_income`, `eps_diluted`, `operating_cash_flow`) and 64–72 quarterly balance-sheet and EPS rows (`eps_diluted_q`, `cash`, `assets`, `equity`, `shares_outstanding`).
 3. **`sec-edgar` (`723125`):** 39 Form 8-K Item 2.02 earnings timestamps through 2026-12-17.
-4. **`alpha-vantage-options` (`MU`):** 302 weekly options surface snapshots from 2021-01-08 to 2026-12-21 (`atm_iv`, `call_iv`, `put_iv`, `iv_spread`, `front_iv`, `back_iv`, `term_slope`, `cp_vol_ratio`, `call_oi`, `put_oi`).
+4. **`alpha-vantage-options` (`MU`):** 302 weekly options surface snapshots from 2021-01-08 to 2026-12-21 (`atm_iv`, `call_iv`, `put_iv`, `iv_spread`, `front_iv`, `back_iv`, `term_slope`, `cp_vol_ratio`, `call_oi`, `put_oi`). We compute the volatilities from the quotes, because Alpha Vantage rounds its own to steps of about one point. On 96% of the bars, `iv_spread` is within the error that the bid-ask spread gives (`iv_spread_error`, #4127).
 5. **`sec-insiders` (`723125`):** 641 Form 4 daily aggregates through 2026-10-20.
 6. **`sec-13f-filers` & `sec-13f-filer-sizes` (`595112103`):** 13,750 institutional position rows through 2026-11-25.
 7. **`gdelt` (`MU@hourly`):** Hourly news mention and emotion counts from 2023Q1 to 2026-12-13.

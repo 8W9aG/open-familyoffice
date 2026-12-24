@@ -89,6 +89,23 @@ def test_a_price_that_no_volatility_gives_has_no_implied_volatility():
     assert implied_vol(put, 101.0) is None
 
 
+@pytest.mark.parametrize(
+    ("call", "spot", "worth"),
+    [
+        (True, 2.0, 0.0),
+        (False, 3.2, 0.0),
+        (False, 2.0, 0.5),
+        # A call in the money is worth the stock less the strike's present value.
+        (True, 3.2, 3.2 - 2.5 * math.exp(-0.05 * 0.12)),
+    ],
+)
+def test_a_tiny_volatility_gives_the_riskless_value(call, spot, worth):
+    option = Option(call, spot, 2.5, 0.12, 0.05)
+    assert price(option, american.LOW_VOL) == pytest.approx(worth, abs=1e-6)
+    assert price(option, 1e-5) == pytest.approx(worth, abs=1e-6)
+    assert implied_vol(option, price(option, 1.1)) == pytest.approx(1.1, abs=1e-6)
+
+
 def test_vega_is_the_slope_of_the_price():
     option = Option(True, 100, 100, 0.25, 0.03)
     d1 = (0.03 * 0.25 + 0.3**2 / 2 * 0.25) / (0.3 * 0.5)

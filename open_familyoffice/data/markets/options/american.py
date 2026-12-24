@@ -15,6 +15,9 @@ import numpy as np
 from scipy.optimize import brentq
 
 STEPS = 101  # odd, as the Leisen-Reimer probabilities need
+# The least probability of a step. At a tiny volatility, a probability rounds to 0 or 1, and the
+# tree would divide by zero. At this limit both steps grow at the riskless rate, as they should.
+LEAST = 1e-9
 LOW_VOL, HIGH_VOL = 0.01, 5.0  # the volatilities that the search covers
 
 
@@ -38,11 +41,11 @@ def _probability(z: float, steps: int) -> float:
         steps: The tree's steps, an odd number.
 
     Returns:
-        The probability of an up step.
+        The probability of an up step, at least :data:`LEAST` from 0 and from 1.
     """
     ratio = z / (steps + 1 / 3 + 0.1 / (steps + 1))
     root = math.sqrt(0.25 - 0.25 * math.exp(-ratio * ratio * (steps + 1 / 6)))
-    return 0.5 + math.copysign(root, z)
+    return 0.5 + math.copysign(min(root, 0.5 - LEAST), z)
 
 
 def price(option: Option, vol: float) -> float:

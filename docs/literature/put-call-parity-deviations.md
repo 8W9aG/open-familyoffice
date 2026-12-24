@@ -31,5 +31,6 @@
 
 ## Use in this repo
 
-- **Validated memory signal:** `mu-sndk-options-iv-regime` (`candidate`, net Sharpe +1.63) already uses `MU`'s `iv_spread` to time `MU` and `SNDK`.
+- **Memory signal:** `mu-sndk-options-iv-regime` uses `MU`'s `iv_spread` to time `MU` and `SNDK`. It is a `candidate`, but its net Sharpe of +1.42 is below the +1.54 of 1/N.
+- **One pair is too noisy:** Our `iv_spread` reads one matched pair a week. On 96% of `MU`'s bars, it is within the error that the bid-ask spread gives (#4127). The paper averages over all pairs, weighted by open interest.
 - **Standalone MU test:** `mu-options-put-call-spread` tests `iv_spread` and call-put volume ratio on `MU` alone across the full 2021–2026 options history.

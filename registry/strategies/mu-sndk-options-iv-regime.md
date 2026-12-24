@@ -6,7 +6,7 @@ Built for the `SNDK` deep dive to test Cremers and Weinbaum's (2010) put-call pa
 
 - **Claim:** Positive call-minus-put IV spread on `MU` without extreme front-month IV inversion forecasts positive forward returns across memory stocks (`MU`, `SNDK`) while capping left-tail drawdowns.
 - **Rule:** Weekly, hold `MU` and `SNDK` inverse-63-day-volatility weighted when `MU`'s `iv_spread` exceeds its trailing 126-bar mean and `term_slope < 0.15`. Otherwise hold bills.
-- **Result:** Net Sharpe +1.63 vs. +1.54 for 1/N (2023–2026), annualized return +118.8%, max drawdown −39.1% vs. −63.8%, DSR 0.9988; candidate.
+- **Result:** Net Sharpe +1.42 vs. +1.54 for 1/N (2023–2026), annualized return +92.5%, max drawdown −56.5% vs. −63.8%, DSR 0.996; candidate, but it no longer beats 1/N.
 
 ## The claim and mechanism
 
@@ -18,8 +18,20 @@ Cremers and Weinbaum (2010) show that matched-strike call-minus-put implied vola
 
 ## The result
 
-`scripts/backtest.py mu-sndk-options-iv-regime` ran from 2023-07-05 to 2026-12-21 (871 periods) using `alpha-vantage-options/MU` weekly bars uploaded to the Volume, with one trial.
+`scripts/backtest.py mu-sndk-options-iv-regime` ran from 2023-07-05 to 2026-12-21 (871 periods). This is the second trial. The first read Alpha Vantage's own implied volatility, which is rounded to steps of 0.976 points. The second reads volatilities that we compute from the quotes (#4127). The rule and its parameters are the same.
 
-**Verdict label: candidate.** Net annualized return was +118.8% (total +1,404.9%, Sharpe +1.63, Sortino +2.70, volatility 56.6%, max drawdown −39.1%, turnover 8.2%, DSR 0.9988) against +143.4% a year (Sharpe +1.54, max drawdown −63.8%) for 1/N buy-and-hold.
+**Verdict label: candidate.** The deflated Sharpe ratio (DSR) of 0.996 keeps the label. The maximum drawdown now fails its cap of 50%, which it passed before.
 
-**What the result means.** Unlike weekly options timing on single-name biotech (`kod-options-iv-spread`, rejected), applying `MU`'s IV-spread and term-slope regime filter across memory equities improved net Sharpe (+1.63 vs. +1.54), cut maximum drawdown by 24.7 percentage points (−39.1% vs. −63.8%), and cleared DSR (0.9988). The short 3.5-year sample (871 bars) spans one AI memory supercycle and warrants continued out-of-sample monitoring.
+| Metric | Computed volatility | Rounded volatility (first trial) | 1/N of MU and SNDK |
+| --- | --- | --- | --- |
+| A year | +92.5% | +118.2% | +143.3% |
+| Sharpe ratio | +1.42 | +1.63 | +1.54 |
+| Max drawdown | −56.5% | −39.2% | −63.8% |
+| DSR | 0.996 | 0.999 | |
+
+- **Costs and exposure:** Costs took 10.9% of capital at 7.6% turnover a rebalance. Volatility was 55.0%, the Sortino ratio +2.34, and the mean gross exposure and time in market 55.6%.
+- **Against the same exposure:** The exposure-matched null has p = 0.31. So timing with this signal does no better than holding the two stocks for the same share of the time.
+
+**What the result means.** The first result was fragile. With volatilities that differ by less than one point at the money, the position differs on 19.7% of the days. The advantage over 1/N is gone, and so is most of the smaller drawdown. The label rests on the DSR, which tests the return against zero, and both stocks rose strongly in this window.
+
+**The signal is smaller than its own error.** The median size of `MU`'s `iv_spread` is 0.55 volatility points. Half of the bid-ask spread of the two options gives a median error of 2.11 points, and 96% of the 303 bars are within their error. So the quotes don't show on most weeks whether calls or puts were dearer. A spread averaged over many pairs, as Cremers and Weinbaum use, would have less noise.
