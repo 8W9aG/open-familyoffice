@@ -1,0 +1,34 @@
+{
+  "id": "draw-1224065054",
+  "drawn_at": "2026-12-24T06:50:54.846070+00:00",
+  "seed": 846070,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [
+    "mode: no strategies in options at quarterly to revise, so explore"
+  ],
+  "redraws": [],
+  "suggestions": {
+    "tickers": [
+      "CBOE-BXMD",
+      "CBOE-CLL",
+      "CBOE-PPUT",
+      "CBOE-BFLY",
+      "CBOE-BXM"
+    ],
+    "datasets": [
+      "cboe-indices"
+    ],
+    "signals": [
+      "polymarket-wallets",
+      "orats",
+      "polymarket-prices",
+      "international-results",
+      "sec-insiders"
+    ]
+  },
+  "branch": "experiment/draw-1224065054"
+}
