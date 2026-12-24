@@ -1,13 +1,12 @@
 """News emotion counts per ticker, from GDELT's Global Knowledge Graph, fetched forward (#963).
 
-GDELT publishes a GKG batch every 15 minutes with each article's organisations and GCAM word counts.
-The maintainer chose a fixed set of GCAM dimensions (#963); #965's definitions map them.
-An article counts for an equity when a cleaned organisation matches its cleaned name or ``aliases``
-(``units.Ticker``), or when its cleaned ``<PAGE_TITLE>`` holds a ``title_names`` entry as whole
-words (#3447). Each mentioned ticker gets a bar per batch (mentions, words, :data:`DIMENSIONS`)
-known at the batch's time. :data:`ALL` holds total articles and words. The tick fetches forward
-and retries missing batches of the last day (#3935); :func:`backfill` reads archived batches
-locally with no BigQuery (#966).
+GDELT publishes a GKG batch every 15 minutes with organisations and GCAM word counts.
+The maintainer chose a fixed set of GCAM dimensions (#963), mapped in #965's definitions.
+An article counts when an organisation matches an equity's cleaned name or ``aliases``.
+It also counts when ``<PAGE_TITLE>`` holds a ``title_names`` entry as whole words (#3447).
+Each mentioned ticker gets a bar per batch, known at the batch's time.
+:data:`ALL` holds total articles and words. The tick fetches forward and retries missing
+batches of the last day (#3935). :func:`backfill` reads archived batches locally (#966).
 """
 
 from __future__ import annotations
