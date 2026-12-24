@@ -43,9 +43,9 @@ I didn't read the book's text, run the notebooks, or read the other 151 notebook
 
 ## Use in this repo
 
-**Count the grid as trials.** A strategy built this way enters the trial ledger once for each scored combination, not once for the model chosen (#7). With N in the thousands, the haircut and the deflated Sharpe ratio charge heavily (`open_familyoffice/haircut.py`, #94), as they should. The held-out year's result is the one to report.
+**Count the grid as trials.** A strategy built this way enters the trial ledger once for each scored combination, not once for the model chosen (#7). With N in the thousands, the haircut and the deflated Sharpe ratio charge heavily (`open_familyoffice/evaluation/stats/haircut.py`, #94), as they should. The held-out year's result is the one to report.
 
-**Fit every transform inside the window.** Clipping, ranking and scaling must use only the training window's data. The project's splitters give the windows (`open_familyoffice/splits.py`, #10).
+**Fit every transform inside the window.** Clipping, ranking and scaling must use only the training window's data. The project's splitters give the windows (`open_familyoffice/evaluation/stats/splits.py`, #10).
 
 **The splitter matches the project's own.** A walk-forward with a gap of the label's horizon is what `splits.py` does for forward labels. The book adds nothing the project lacks, and its faults are reasons not to import it.
 

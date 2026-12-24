@@ -19,7 +19,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from open_familyoffice.metrics import long_run_variance
+from open_familyoffice.evaluation.stats.metrics import long_run_variance
 
 # How far the probabilities of a forecast may sum from 1: about 1e-9. It is a power of 2,
 # so that a sum at exactly the tolerance is exact in floating point, and can be tested.

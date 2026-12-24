@@ -31,7 +31,7 @@ from afl_credit_dollar_study import (  # noqa: E402
 )
 from earning_families_hrp_study import load, rows  # noqa: E402
 
-from open_familyoffice import metrics  # noqa: E402
+from open_familyoffice.evaluation.stats import metrics  # noqa: E402
 
 STARTS = {DOLLAR: ("2003-12-29", "2005-01-01"), RATING: ("2013-03-18", "2014-01-01"),
           LUCK: ("2013-03-18", "2014-01-01")}  # fmt: skip

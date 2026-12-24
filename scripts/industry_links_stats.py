@@ -11,7 +11,7 @@ from collections.abc import Mapping, Sequence
 
 import numpy as np
 
-from open_familyoffice.bootstrap import circular_batch
+from open_familyoffice.evaluation.stats.bootstrap import circular_batch
 
 YEAR = 12  # the months in a year
 BLOCK, DRAWS, SEED = 6, 10_000, 3887

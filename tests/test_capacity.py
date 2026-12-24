@@ -7,9 +7,9 @@ from datetime import UTC, datetime, time, timedelta
 
 import pytest
 
-from open_familyoffice import stress
 from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.evaluation.harness import Market, Settings, simulate
+from open_familyoffice.evaluation.stats import stress
 from open_familyoffice.fees import capacity
 from open_familyoffice.fees.impact import Impact
 from open_familyoffice.matching import Trade

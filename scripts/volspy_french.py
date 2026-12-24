@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import volspy_model as vm  # noqa: E402
 
-from open_familyoffice import metrics  # noqa: E402
+from open_familyoffice.evaluation.stats import metrics  # noqa: E402
 
 FRENCH_WINDOWS = (
     ("1926-2015", (1926, 7), (2015, 12)),

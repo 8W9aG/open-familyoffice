@@ -10,8 +10,8 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import metrics, selection
-from open_familyoffice.bootstrap import circular_batch
+from open_familyoffice.evaluation.stats import metrics, selection
+from open_familyoffice.evaluation.stats.bootstrap import circular_batch
 
 ROOT = Path(__file__).resolve().parents[1]
 COST_BPS = 10.0

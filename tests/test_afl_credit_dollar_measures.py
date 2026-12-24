@@ -18,7 +18,8 @@ import afl_credit_dollar_measures as am  # noqa: E402
 import afl_credit_dollar_records as records  # noqa: E402
 import afl_credit_dollar_study as study  # noqa: E402
 
-from open_familyoffice import metrics, portfolio_weights  # noqa: E402
+from open_familyoffice import portfolio_weights  # noqa: E402
+from open_familyoffice.evaluation.stats import metrics  # noqa: E402
 
 BILL = 0.0001
 DAY = timedelta(days=1)

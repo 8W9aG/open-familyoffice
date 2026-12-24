@@ -36,8 +36,8 @@ from labinacan.progress import Progress  # noqa: E402
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.evaluation.benchmarks import buy_and_hold, one_over_n  # noqa: E402
 from open_familyoffice.evaluation.harness import Market, Run  # noqa: E402
+from open_familyoffice.evaluation.stats.sharpe_test import hac_test  # noqa: E402
 from open_familyoffice.evaluation.verdict import DSR_LEVEL  # noqa: E402
-from open_familyoffice.sharpe_test import hac_test  # noqa: E402
 
 UNIT = "crypto-vol-managed-trend"  # the default unit; the 12-month revision has a paper too
 UNITS = (UNIT, "crypto-vol-managed-trend-12m")  # the gated members, each with its paper (#2446)

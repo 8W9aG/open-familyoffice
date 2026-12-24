@@ -166,7 +166,12 @@ def test_replay_and_evaluate_produce_verdict_scores_clv_and_benchmarks():
     assert "mean margin" in ev.metrics
     # ρ̂₁ of the excess beside the Sharpe ratio, and in MinTRL's error (#2745).
     from open_familyoffice import cash
-    from open_familyoffice.metrics import lag1, min_track_record, moments, sharpe_ratio
+    from open_familyoffice.evaluation.stats.metrics import (
+        lag1,
+        min_track_record,
+        moments,
+        sharpe_ratio,
+    )
 
     returns = [r[1] for r in ev.series]
     assert ev.metrics["autocorrelation"].value == pytest.approx(

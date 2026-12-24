@@ -18,12 +18,12 @@ from open_familyoffice import (
     betting_portfolios,
     cash,
     cli,
-    metrics,
     portfolio_weights,
     units,
 )
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.evaluation.harness_checks import tax_check
+from open_familyoffice.evaluation.stats import metrics
 from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.pooling.pool_spec import PoolSpec
 from open_familyoffice.store import Bar, Store

@@ -24,7 +24,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
-from open_familyoffice.metrics import long_run_variance
+from open_familyoffice.evaluation.stats.metrics import long_run_variance
 
 Z = NormalDist()  # the standard normal, for Clark and West's one-sided test
 

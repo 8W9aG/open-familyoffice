@@ -23,7 +23,13 @@ from open_familyoffice.evaluation.harness import (
     simulate,
     strategy_policy,
 )
-from open_familyoffice.metrics import lag1, min_track_record, moments, sharpe, sharpe_ratio
+from open_familyoffice.evaluation.stats.metrics import (
+    lag1,
+    min_track_record,
+    moments,
+    sharpe,
+    sharpe_ratio,
+)
 from open_familyoffice.store import KNOWN
 from open_familyoffice.tick import needs
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker

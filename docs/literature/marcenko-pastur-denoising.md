@@ -45,7 +45,7 @@ The post gives no sample period, no out-of-sample test, no costs and no comparis
 
 ## Use in this repo
 
-**The edge already exists (point 1).** `open_familyoffice/independence.py`'s `noise_edge(m, t)` is (1 + √(M/T))², the post's λ₊ with σ = 1 and q = T/N. `above_noise` counts the eigenvalues above it, to count trials for the deflated Sharpe ratio (#89). The calibration found that count measures common factors, not independent bets (#325, #307). If the repo ever denoises a matrix to allocate capital, it should reuse `noise_edge`, so the edge has one definition.
+**The edge already exists (point 1).** `open_familyoffice/evaluation/stats/independence.py`'s `noise_edge(m, t)` is (1 + √(M/T))², the post's λ₊ with σ = 1 and q = T/N. `above_noise` counts the eigenvalues above it, to count trials for the deflated Sharpe ratio (#89). The calibration found that count measures common factors, not independent bets (#325, #307). If the repo ever denoises a matrix to allocate capital, it should reuse `noise_edge`, so the edge has one definition.
 
 **Denoising for allocation (point 2).** The post gives no denoising rule. `nested-clustered-optimization.md` reviews the primary one. It fits the Marčenko–Pastur density to the eigenvalues, then replaces those below the edge with their mean. That page also finds the pool's 10 or so strategies too few for these tools, because the edge's fit is loose with so few assets.
 

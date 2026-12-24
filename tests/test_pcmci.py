@@ -11,8 +11,8 @@ from scipy.stats import norm
 
 from open_familyoffice import graph as g
 from open_familyoffice import graphs
+from open_familyoffice.evaluation.stats.haircut import bh
 from open_familyoffice.graphs import BUILDERS, Graph, Member, build
-from open_familyoffice.haircut import bh
 from open_familyoffice.research.graph_compare import compare
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source

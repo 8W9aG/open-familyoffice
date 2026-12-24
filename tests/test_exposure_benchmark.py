@@ -8,11 +8,12 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import backtests, cash, labels, portfolios, stress
+from open_familyoffice import backtests, cash, labels, portfolios
 from open_familyoffice.cash import TOLERANCE
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import exposure_benchmark
 from open_familyoffice.evaluation.harness import Market, Run, Settings, evaluate, market, simulate
+from open_familyoffice.evaluation.stats import stress
 from open_familyoffice.evaluation.verdict import PROTOCOL_VERSION, mean_gross
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
 
@@ -422,7 +423,7 @@ def test_in_market_reports_paired_returns_sharpe_and_handles_edge_cases():
     # Exact Memmel (2003) SE, exact Newey-West lag count, and exact TOLERANCE boundary on ties.
     import statistics
 
-    from open_familyoffice.metrics import long_run_variance, sharpe_ratio
+    from open_familyoffice.evaluation.stats.metrics import long_run_variance, sharpe_ratio
 
     ours_p, theirs_p = [0.02, 0.04, 0.01, 0.05], [0.01, 0.02, -0.01, 0.03]
     diff_p = exposure_benchmark._paired_sharpe_diff(ours_p, theirs_p)

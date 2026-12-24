@@ -13,7 +13,8 @@ import statistics
 from collections.abc import Mapping, Sequence
 from datetime import datetime
 
-from open_familyoffice import labels, metrics
+from open_familyoffice import labels
+from open_familyoffice.evaluation.stats import metrics
 
 DAYS_A_YEAR = 365.25  # the span's days to years, as the record's "a year" reads them
 Z = statistics.NormalDist()

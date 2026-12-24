@@ -31,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import metalabel_model as mm  # noqa: E402
 from backtest_format import YEAR  # noqa: E402
 
-from open_familyoffice import fills, futures, metrics, scoring, units  # noqa: E402
+from open_familyoffice import fills, futures, units  # noqa: E402
 from open_familyoffice.capital import return_on_capital  # noqa: E402
 from open_familyoffice.costs import VENUES, CostModel  # noqa: E402
 from open_familyoffice.evaluation.harness import (  # noqa: E402
@@ -43,10 +43,11 @@ from open_familyoffice.evaluation.harness import (  # noqa: E402
     strategy_market,
     strategy_policy,
 )
+from open_familyoffice.evaluation.stats import metrics, scoring  # noqa: E402
+from open_familyoffice.evaluation.stats.sharpe_test import hac_test  # noqa: E402
 from open_familyoffice.evaluation.trials import Ledger  # noqa: E402
 from open_familyoffice.labels import summary  # noqa: E402
 from open_familyoffice.schedule import DAILY  # noqa: E402
-from open_familyoffice.sharpe_test import hac_test  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 from open_familyoffice.strategies import Targets, records, targets_for  # noqa: E402
 

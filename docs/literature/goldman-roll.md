@@ -53,4 +53,4 @@ Table 4.3 annualises the 2000–2010 returns in two ways. Annualised by month, S
 
 **Front-running the roll is a strategy, and a trial.** The idea is simple to test once the project has every contract, which Norgate Futures gives (`registry/datasets/norgate-futures.yaml`). It needs data after 2010, real costs per leg, and a window fixed before the test. Each window and each commodity set is a trial (#7). It is a short-horizon trade with capacity limits, so its result should be reported by calendar month, not by trading day.
 
-**Index roll windows are known in advance.** The index rules fix the roll days, as the paper's own description shows. A strategy's report could mark those days, as the stress report marks crisis windows (`open_familyoffice/stress.py`, #219).
+**Index roll windows are known in advance.** The index rules fix the roll days, as the paper's own description shows. A strategy's report could mark those days, as the stress report marks crisis windows (`open_familyoffice/evaluation/stats/stress.py`, #219).

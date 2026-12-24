@@ -30,8 +30,8 @@ import afl_credit_dollar_measures as am  # noqa: E402
 import flb_margin_free_equal_measures as fm  # noqa: E402
 from earning_families_hrp_study import _plain, load, rows, run_line  # noqa: E402
 
-from open_familyoffice import sharpe_test  # noqa: E402
 from open_familyoffice.bootstrap_blocks import gap_test  # noqa: E402
+from open_familyoffice.evaluation.stats import sharpe_test  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIT = "sports-weekly-afl-credit-dollar-hrp"

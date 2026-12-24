@@ -14,13 +14,14 @@ import pytest
 from click.testing import CliRunner
 from labinacan.progress import Progress
 
-from open_familyoffice import cli, metrics
+from open_familyoffice import cli
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.data.markets.actions import known_at
 from open_familyoffice.evaluation import betas, verdict
 from open_familyoffice.evaluation import exposure_benchmark as eb
 from open_familyoffice.evaluation.harness import Settings, benchmark_runs, market, simulate
+from open_familyoffice.evaluation.stats import metrics
 from open_familyoffice.phases import paced
 from open_familyoffice.phases.paced import Paced
 from open_familyoffice.portfolios import (
@@ -624,7 +625,7 @@ def _gaps(seen):
 
 
 def test_a_portfolio_holds_an_hourly_and_a_monthly_member_of_one_ticker(monkeypatch):
-    from open_familyoffice import fragility
+    from open_familyoffice.evaluation.stats import fragility
     from open_familyoffice.strategies import DailyBars
 
     reg, p, records = _mixed_bars_world()

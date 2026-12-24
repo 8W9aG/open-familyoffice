@@ -9,8 +9,8 @@ import pytest
 from open_familyoffice.bootstrap_blocks.gap_test import GapTest, against
 from open_familyoffice.evaluation import verdict as v
 from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
-from open_familyoffice.metrics import dsr, psr, sharpe_ratio
-from open_familyoffice.overfitting import Pbo
+from open_familyoffice.evaluation.stats.metrics import dsr, psr, sharpe_ratio
+from open_familyoffice.evaluation.stats.overfitting import Pbo
 
 T = 240
 

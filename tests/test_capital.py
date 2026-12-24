@@ -109,7 +109,7 @@ def test_the_errors_come_from_one_seeded_draw_of_the_same_periods_for_every_stra
 
 
 def test_every_error_of_the_report_shares_one_draw(monkeypatch):
-    from open_familyoffice import metrics
+    from open_familyoffice.evaluation.stats import metrics
 
     r = random.Random(5)
     held = [{"A": r.random()} if r.random() < 0.7 else OFF for _ in range(40)]

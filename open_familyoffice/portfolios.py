@@ -23,7 +23,7 @@ from typing import cast
 from labinacan.progress import Stages
 
 from open_familyoffice import capital as use
-from open_familyoffice import cash, fragility, futures, fxcarry, portfolio_weights
+from open_familyoffice import cash, futures, fxcarry, portfolio_weights
 from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
 from open_familyoffice.data.markets.actions import CLOSE, basis
 from open_familyoffice.dividend_tax import net_dividends
@@ -42,6 +42,8 @@ from open_familyoffice.evaluation.harness_checks import _excess, _versus
 from open_familyoffice.evaluation.harness_checks import with_checks as _report
 from open_familyoffice.evaluation.market_setup import Market
 from open_familyoffice.evaluation.oracle import Oracle
+from open_familyoffice.evaluation.stats import fragility
+from open_familyoffice.evaluation.stats.stress import excess_runs, report
 from open_familyoffice.evaluation.verdict import Case, judge, mean_gross
 from open_familyoffice.fees import venues as fee_venues
 from open_familyoffice.phases.contributions import contributions as contributions  # re-exported
@@ -55,7 +57,6 @@ from open_familyoffice.storage import bad_prints
 from open_familyoffice.storage.futures_rolls import own_times
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import DailyBars, Targets, _ticker_delays, at_bars, targets_for
-from open_familyoffice.stress import excess_runs, report
 from open_familyoffice.switching import regime as regime_switch
 from open_familyoffice.switching.regime import Regime
 from open_familyoffice.units import SHARED_POOL, Holding, Portfolio, Registry

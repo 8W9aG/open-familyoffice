@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import studentised_gap
 
-from open_familyoffice import metrics
+from open_familyoffice.evaluation.stats import metrics
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIT = "bonds-hourly-events-credit-equal"

@@ -54,7 +54,7 @@ A ratio above 1 means a larger error than FI(0.5).
 
 ## Use in this repo
 
-**Regress returns, not prices.** A regression of one price level on another finds a relation most of the time even when none exists. A signal tested that way passes the selection tests (`open_familyoffice/selection.py`, #11) for the wrong reason. Test on returns or other stationary series. Use Newey–West errors when the series are persistent (`metrics.long_run_variance`). A predictor close to a unit root, such as a valuation ratio, is a milder case that I didn't simulate. Its coefficient is biased and its tests are too lenient, so an embargo and a held-out period matter more (#10).
+**Regress returns, not prices.** A regression of one price level on another finds a relation most of the time even when none exists. A signal tested that way passes the selection tests (`open_familyoffice/evaluation/stats/selection.py`, #11) for the wrong reason. Test on returns or other stationary series. Use Newey–West errors when the series are persistent (`metrics.long_run_variance`). A predictor close to a unit root, such as a valuation ratio, is a milder case that I didn't simulate. Its coefficient is biased and its tests are too lenient, so an embargo and a held-out period matter more (#10).
 
 **A half-life from one year is a guess.** A mean-reversion strategy that sets its holding period from an estimated half-life should report the interval, not the point. From one year of daily data, a true 20 days can show as anything from 7 to 32, with a median of 14.5. The estimate is biased short, so a strategy fitted that way trades too fast. The same caution applies to an embargo set from an estimated decay of serial correlation (#31).
 

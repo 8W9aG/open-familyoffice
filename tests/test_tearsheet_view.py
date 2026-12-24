@@ -13,7 +13,7 @@ from open_familyoffice import labels
 from open_familyoffice import tearsheet_view as v
 from open_familyoffice.backtests import BENCHMARK, NET, Recorded
 from open_familyoffice.evaluation.evaluation import WARNING, Check, Estimate, Evaluation
-from open_familyoffice.metrics import eta, lag1
+from open_familyoffice.evaluation.stats.metrics import eta, lag1
 from open_familyoffice.overnight.opens import AT_CLOSE
 from open_familyoffice.tearsheet import CVAR, SORTINO, part
 from tests.test_tearsheet import _record, _series

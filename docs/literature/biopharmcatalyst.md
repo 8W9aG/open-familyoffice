@@ -47,7 +47,7 @@
 
 **Record the calendar first.** A backtest needs each event's date as it stood on each day, because PDUFA dates move and readouts slip. Neither free source keeps that. ClinicalTrials.gov marks a date `ESTIMATED` or `ACTUAL`, but its API gives only the current version. So the only point-in-time calendar is one that the project records itself, with `seen_at`, from the day it starts (`open_familyoffice/store.py`). The trial dates and the SEC 8-Ks that announce events (`registry/datasets/sec-edgar.yaml`) are the free sources to record.
 
-**The event test is ready.** `docs/literature/event-studies.md` and `event-study-cross-correlation.md` give the tests for clustered event dates. The payoff is a few large jumps, so Sortino or CVaR describe it better than Sharpe (`open_familyoffice/metrics.py`).
+**The event test is ready.** `docs/literature/event-studies.md` and `event-study-cross-correlation.md` give the tests for clustered event dates. The payoff is a few large jumps, so Sortino or CVaR describe it better than Sharpe (`open_familyoffice/evaluation/stats/metrics.py`).
 
 **Options need quotes.** Implied volatility near 41% before the event, then its collapse, is the trade. A model can't price it, so an options strategy needs real chains (#221).
 

@@ -26,8 +26,8 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from open_familyoffice.evaluation.evaluation import Estimate
+from open_familyoffice.evaluation.stats.stress import CRISES
 from open_familyoffice.schedule import finest
-from open_familyoffice.stress import CRISES
 
 if TYPE_CHECKING:
     from open_familyoffice.evaluation.benchmarks import Policy

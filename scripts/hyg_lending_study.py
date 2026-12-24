@@ -41,8 +41,8 @@ from statistics import NormalDist
 
 import numpy as np
 
-from open_familyoffice.bootstrap import circular_batch
-from open_familyoffice.metrics import max_drawdown, sharpe_ratio
+from open_familyoffice.evaluation.stats.bootstrap import circular_batch
+from open_familyoffice.evaluation.stats.metrics import max_drawdown, sharpe_ratio
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT / "backtests" / "hyg-lending-standards.json"

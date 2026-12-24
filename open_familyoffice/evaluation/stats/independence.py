@@ -30,7 +30,7 @@ import statistics
 from collections.abc import Sequence
 from itertools import combinations
 
-from open_familyoffice.metrics import sharpe_ratio
+from open_familyoffice.evaluation.stats.metrics import sharpe_ratio
 
 SWEEPS = 100  # pragma: no mutate, equivalent: Jacobi settles in far fewer sweeps
 SETTLED = 2.0**-80  # about 8e-25: the off-diagonal mass at which a matrix counts as diagonal

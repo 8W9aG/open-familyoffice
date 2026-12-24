@@ -38,6 +38,11 @@ MOVED = {
         "exposure_benchmark", "betas", "factors", "conditions", "pool_score", "crash", "search",
         "searched", "trials",
     ), "evaluation"),  # #2155
+    **dict.fromkeys((
+        "metrics", "growth", "bootstrap", "sharpe_test", "haircut", "independence", "selection",
+        "overfitting", "placebo", "splits", "scoring", "stress", "fragility", "tails",
+        "premium_forecasts",
+    ), "evaluation/stats"),  # #2156
 }  # fmt: skip
 _PLACES = "|".join(rf"{f.replace('/', '[.]')}[.](?={name}\b)" for name, f in MOVED.items())
 _DOTTED = re.compile(rf"\bopen_familyoffice\.(?:{_PLACES})")

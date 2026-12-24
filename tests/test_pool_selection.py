@@ -72,7 +72,7 @@ def test_weeks_end_on_the_day_before_the_choice():
 def test_the_z_score_is_that_of_the_probabilistic_sharpe_ratio():
     from statistics import NormalDist
 
-    from open_familyoffice.metrics import psr
+    from open_familyoffice.evaluation.stats.metrics import psr
 
     row = noise(1, 0.001, 200)
     assert NormalDist().cdf(model.z_score(row)) == pytest.approx(psr(row))

@@ -9,6 +9,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 
 from open_familyoffice import graphs
+from open_familyoffice.evaluation.stats.haircut import bh
 from open_familyoffice.evaluation.trials import Ledger
 from open_familyoffice.graphs import (
     FREQUENCIES,
@@ -22,7 +23,6 @@ from open_familyoffice.graphs import (
     grid,
     save,
 )
-from open_familyoffice.haircut import bh
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source, load
 from tests.test_units import root  # noqa: F401  (a fixture)

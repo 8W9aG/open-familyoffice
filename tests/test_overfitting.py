@@ -10,11 +10,18 @@ import warnings
 import numpy as np
 import pytest
 
-from open_familyoffice import selection
-from open_familyoffice.bootstrap import circular, circular_batch, stationary
-from open_familyoffice.metrics import long_run_variance
-from open_familyoffice.overfitting import Pbo, Profile, _relative_rank, _score, pbo, sensitivity
-from open_familyoffice.selection import Spa, recentred, spa, stepm
+from open_familyoffice.evaluation.stats import selection
+from open_familyoffice.evaluation.stats.bootstrap import circular, circular_batch, stationary
+from open_familyoffice.evaluation.stats.metrics import long_run_variance
+from open_familyoffice.evaluation.stats.overfitting import (
+    Pbo,
+    Profile,
+    _relative_rank,
+    _score,
+    pbo,
+    sensitivity,
+)
+from open_familyoffice.evaluation.stats.selection import Spa, recentred, spa, stepm
 
 
 def _noise(trials, n, seed):
@@ -356,7 +363,7 @@ def test_circular_batch_matches_circular_and_validates():
 
 def test_block_starts_give_the_rows_of_circular_and_the_same_bootstrap_error():
     from open_familyoffice import bootstrap_blocks as bootstrap
-    from open_familyoffice import metrics
+    from open_familyoffice.evaluation.stats import metrics
 
     for n, block, count in ((5, 3, 12), (10, 10, 8), (17, 5, 15), (3, 1, 6), (1, 1, 1)):
         r1, r2 = random.Random(7), random.Random(7)

@@ -19,7 +19,7 @@ A work with no formula still bears on strategy construction when its judgement c
 
 - **A checklist scored on point-in-time data.** Each criterion becomes a test on data as it was known then. An example is Graham's criteria on the SEC's XBRL fundamentals (`registry/datasets/sec-xbrl.yaml`, #473), each value read as of its filing date.
 - **A language model's reading of dated text.** Filings, letters or news, each read as of its date. Test it only after the model's release, and keep `verdict.py`'s leakage note. Masked inputs (#419, #420) don't stand in for that test. A model can still date masked text, and its skill falls to chance on the texts it misdates (`undated-but-datable.md`). A masked run can only measure the leak, with accuracy split by whether the model dates each text to the right year. `real-time-versus-replay.md` measures how far a replay overstates.
-- **A stated forecast with a probability.** Score it with a proper scoring rule (`open_familyoffice/scoring.py`, #109).
+- **A stated forecast with a probability.** Score it with a proper scoring rule (`open_familyoffice/evaluation/stats/scoring.py`, #109).
 - **Expert cues with unit weights.** A few cues, each signed in advance, added with equal weights (Dawes, `improper-linear-models.md`, #421).
 
 For each form that fits, the review names the data it needs and whether a registered dataset has it. It also says which parts of the judgement can't be made testable, and why. Some judgements are about the investor, not the asset, such as knowing the edge of one's competence.

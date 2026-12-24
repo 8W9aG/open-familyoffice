@@ -6,7 +6,7 @@ import statistics
 
 import pytest
 
-from open_familyoffice import sharpe_test as st
+from open_familyoffice.evaluation.stats import sharpe_test as st
 
 
 def pair(n=120, seed=1, shift=0.0):

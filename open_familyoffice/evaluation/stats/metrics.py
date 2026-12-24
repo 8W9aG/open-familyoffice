@@ -33,8 +33,8 @@ from open_familyoffice.autocorrelation import lag1, sr_variance
 from open_familyoffice.bootstrap_blocks import bootstrap_starts as bootstrap_starts
 from open_familyoffice.bootstrap_blocks import rows
 from open_familyoffice.evaluation.evaluation import Estimate
-from open_familyoffice.tails import TailIndex as TailIndex
-from open_familyoffice.tails import tail_index as tail_index
+from open_familyoffice.evaluation.stats.tails import TailIndex as TailIndex
+from open_familyoffice.evaluation.stats.tails import tail_index as tail_index
 
 EULER = 0.5772156649015329  # the Euler–Mascheroni constant, in DSR's expected maximum
 Z = NormalDist()  # the standard normal distribution

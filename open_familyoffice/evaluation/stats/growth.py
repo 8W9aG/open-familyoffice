@@ -16,7 +16,7 @@ import math
 from collections.abc import Sequence
 
 from open_familyoffice.evaluation.evaluation import Estimate
-from open_familyoffice.metrics import long_run_variance
+from open_familyoffice.evaluation.stats.metrics import long_run_variance
 
 
 def _mean(values: Sequence[float], lags: int, name: str) -> Estimate:

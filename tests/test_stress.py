@@ -13,7 +13,7 @@ from open_familyoffice.evaluation import conditions
 from open_familyoffice.evaluation.benchmarks import buy_and_hold
 from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.evaluation.harness import Market, Settings, evaluate, simulate
-from open_familyoffice.stress import (
+from open_familyoffice.evaluation.stats.stress import (
     CRISES,
     MODELS,
     PARTICIPATION,
@@ -445,7 +445,7 @@ def test_liquidity_skips_bars_before_a_ticker_s_first_volume():
 
 
 def test_report_merges_crisis_comovement_conditions_and_inverse_volatility():
-    from open_familyoffice.stress import INVERSE_VOLATILITY, excess_runs, report
+    from open_familyoffice.evaluation.stats.stress import INVERSE_VOLATILITY, excess_runs, report
 
     start = datetime(2020, 2, 10, 21, tzinfo=UTC)
     n = conditions.FIRST + 10

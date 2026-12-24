@@ -24,12 +24,13 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import cash, odds, scoring
+from open_familyoffice import cash, odds
 from open_familyoffice.betting_checks import extra_reports
 from open_familyoffice.data import atp, kalshi_matches
 from open_familyoffice.data.markets import afl, football
 from open_familyoffice.evaluation.evaluation import Evaluation
 from open_familyoffice.evaluation.harness import CAPITAL, Family, FamilyOf
+from open_familyoffice.evaluation.stats import scoring
 from open_familyoffice.evaluation.verdict import Case, judge
 from open_familyoffice.sports import matches as sports
 from open_familyoffice.units import Registry, Strategy
