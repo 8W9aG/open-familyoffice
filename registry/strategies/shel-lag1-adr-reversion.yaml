@@ -1,0 +1,23 @@
+name: SHEL short-horizon ADR pullback reversion in uptrends
+description: "Daily short-term reversal rule on Shell plc (SHEL), grounded in Lehmann (1990), Gagnon and Karolyi (2010), and docs/tickers/SHEL.md. Over the clean 1995-2026 history SHEL displays statistically significant negative lag-1 autocorrelation (-0.043), reflecting cross-border ADR liquidity shocks and overnight London-to-New-York order-flow reversals. Each day it holds SHEL scaled to a 20% annualized volatility target whenever SHEL's trailing 5-day return is negative while its trailing 200-day return is positive, holding three-month Treasury bills otherwise. The benchmark is SHEL bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [SHEL]
+parameters:
+  rev_window: 5
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.20
+  zero: 0.0
+rule:
+  score: difference($zero, return(price, rev_window))
+  when: return(price, rev_window) < $zero and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Lehmann (1990)
+  sample_end: 1986
+  published: 1990

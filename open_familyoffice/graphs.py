@@ -30,7 +30,6 @@ from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.granger_pool import Moved
 from open_familyoffice.graph import DEFAULT_SCORES, FDR, SCORES, Edge, NoSpread, pcmci_edges
-from open_familyoffice.graph import compare as compare  # re-exported: it lives in graph
 from open_familyoffice.graph_versions import MethodBuild, record_method
 from open_familyoffice.haircut import bh
 from open_familyoffice.panel import FRED as FRED
@@ -42,6 +41,7 @@ from open_familyoffice.panel import TRANSFORMS as TRANSFORMS
 from open_familyoffice.panel import Graph as Graph
 from open_familyoffice.panel import graph as graph
 from open_familyoffice.panel import members as members
+from open_familyoffice.research.graph_compare import compare as compare  # re-exported
 from open_familyoffice.store import KNOWN, Store, known_times
 from open_familyoffice.trials import Ledger, Value
 

@@ -1,0 +1,26 @@
+name: Momentum between sellers and buyers of S&P 500 options
+description: "Each month it ranks four Cboe indices by their return over the last 12 months without the most recent one, and holds the top two in equal shares. Each index holds the S&P 500 and adds one monthly option trade. CBOE-BXM and CBOE-BXMD sell calls. CBOE-PPUT buys puts, and CBOE-VXTH buys VIX calls. All four hold the same stocks, so the rank is mostly a rank of the option trades. The signal is that of Asness, Moskowitz and Pedersen (2013), who do not test option strategies. The tickers are Cboe indices copied with listed options, and the harness charges their rolls. The benchmark is the four indices held in equal shares. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [CBOE-BXM, CBOE-BXMD, CBOE-PPUT, CBOE-VXTH]
+parameters:
+  lookback: 231
+  skip: 21
+  holdings: 2
+rule:
+  score: lag(return(price, lookback), skip)
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011-07-31
+  published: 2013
+wanted:
+  - dataset: vix-option-quotes
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of VIX options from 2006, at each monthly roll of CBOE-VXTH."
+    expected: "Replaces the estimated roll cost and spread of CBOE-VXTH with measured ones. The rule loses before costs, so this would not change its verdict."
+    impact: low
