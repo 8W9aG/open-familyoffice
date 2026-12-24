@@ -71,6 +71,7 @@ from open_familyoffice.data.markets.filers import holdings as filer_holdings
 from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.french_library import french
 from open_familyoffice.data.markets.options import alpha_vantage as alpha_vantage_options
+from open_familyoffice.data.markets.options import cboe_indices
 from open_familyoffice.data.markets.wallets import positions as wallet_positions
 from open_familyoffice.data.markets.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACTIONS
 from open_familyoffice.data.markets.yahoo_rows import kept as _kept
@@ -98,6 +99,7 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             filings.DATASET: timedelta(0),  # accepted (#928)
             narrative.DATASET: timedelta(0),  # stamped at filing acceptance time (#800)
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
+            cboe_indices.DATASET: timedelta(days=1),  # out at 22:30 UTC that day (#3925)
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),  # with release times
             release_forecasts.DATASET: timedelta(0),  # stamped at cutoff or settlement (#1405)
             cot.DATASET: timedelta(0),  # each bar stores its release (#1398)
@@ -461,4 +463,5 @@ FETCHERS: dict[str, Fetcher] = {
     cleveland_nowcast.DATASET: cleveland_nowcast.fetch, **{m.DATASET: m.fetch for m in _MARKETS},
     dukascopy.DATASET: dukascopy.fetch, wallet_positions.DATASET: wallet_positions.fetch,
     alpha_vantage_options.DATASET: alpha_vantage_options.fetch,
+    cboe_indices.DATASET: cboe_indices.fetch,  # #3925
 }  # fmt: skip

@@ -1,5 +1,6 @@
 """Tests for the links and anchors in a ticker report's page (#2433)."""
 
+import pytest
 from markdown_it import MarkdownIt
 
 from open_familyoffice.research import report_links as rl
@@ -39,7 +40,7 @@ def test_links_inside_tables_and_emphasis_and_nested_links_left_alone():
 
 def test_text_after_a_link_is_linked_again():
     html, _ = _html("[a](b.md) then #4")
-    assert html == f'<p><a href="b.html">a</a> then <a href="{rl.ISSUES}4">#4</a></p>\n'
+    assert html == f'<p><a href="../tickers/b.html">a</a> then <a href="{rl.ISSUES}4">#4</a></p>\n'
 
 
 def test_added_links_are_whole_link_tokens_and_text_keeps_its_token():
@@ -55,3 +56,36 @@ def test_added_links_are_whole_link_tokens_and_text_keeps_its_token():
 def test_slug_drops_dashes_at_the_ends():
     assert rl.slug(" The data! ") == "the-data"
     assert rl.slug("7. Ideas?") == "7-ideas"
+
+
+GITHUB = "https://github.com/8W9aG/open-familyoffice/blob/main/"
+
+
+@pytest.mark.parametrize(
+    ("href", "page"),
+    [
+        ("../../papers/p-1/README.md", "../research/p-1/index.html"),
+        ("../../papers/p-1/README.md#addenda", "../research/p-1/index.html#addenda"),
+        ("../../papers/p-1/data.csv", GITHUB + "papers/p-1/data.csv"),
+        ("../../papers/README.md", GITHUB + "papers/README.md"),
+        ("../../docs/literature/carry.md#summary", "../research/literature/carry.html#summary"),
+        ("../../docs/literature/README.md", "../research/literature/index.html"),
+        ("../../docs/tickers/XTZ-USD.md", "../tickers/XTZ-USD.html"),
+        ("../../docs/analyses/perf.md#runs", GITHUB + "docs/analyses/perf.md#runs"),
+        ("es-vol-target.md", "../strategies/es-vol-target.html"),
+        ("equity-premium.yaml", "../strategies/equity-premium.html"),
+        ("../portfolios/mix.md", "../portfolios/mix.html"),
+        ("../tickers/SPY.yaml", "../tickers/SPY.html"),
+        ("../datasets/fred.yaml", "../datasets/fred.html"),
+        ("../README.md", GITHUB + "registry/README.md"),
+        ("../../../elsewhere/a.md", "../../../elsewhere/a.md"),
+        ("../../..", "../../.."),
+        ("#costs", "#costs"),
+        ("/about.html", "/about.html"),
+        ("//example.com/a.md", "//example.com/a.md"),
+        ("mailto:a@example.com", "mailto:a@example.com"),
+        ("https://example.com/a.md#b", "https://example.com/a.md#b"),
+    ],
+)
+def test_a_writeups_link_goes_to_its_page_or_to_github(href, page):
+    assert rl.site_page(href, "registry/strategies") == page
