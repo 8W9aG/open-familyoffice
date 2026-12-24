@@ -659,6 +659,8 @@ def test_a_filing_in_xml_is_corrected_and_so_is_an_earlier_one_that_it_repeats(m
     found = insiders.read("320193", "2025-09-15T00:00:00+00:00", _late)
     assert {t.price for f in [*found.filings, *found.older] for t in f.trades} == {0.01}
     assert found.closings == ["2025-09-11"] and found.older
+    # No filing is read into both lists.
+    assert not {f.accession for f in found.older} & {f.accession for f in found.filings}
 
 
 def test_the_tick_gives_both_form_4_datasets_the_store():

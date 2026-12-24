@@ -76,7 +76,8 @@ def _owner_days(owner: int, found: Sequence[Filing], older: Sequence[Filing],
             count, worth = insiders.TRADES[trade.code]
             day[count] += trade.shares
             day[worth] += trade.shares * trade.price
-        for cik, roles in zip(filing.owners, filing.roles, strict=True):
+        # pragma: no mutate, equivalent: the parsers give each owner its roles
+        for cik, roles in zip(filing.owners, filing.roles, strict=True):  # pragma: no mutate
             if cik == owner:
                 day |= dict.fromkeys(roles, 1.0)
         day[KNOWN] = max(day.get(KNOWN, filing.known), filing.known)

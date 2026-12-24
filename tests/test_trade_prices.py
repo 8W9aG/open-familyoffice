@@ -86,11 +86,18 @@ def test_the_stored_closes_are_put_back_on_the_basis_of_their_own_day():
         _line("2024-06-06", "2024-07-01", close=121.0),  # stored after it, divided by it
         _line("2024-06-10", "2024-07-01", close=122.0, split=10.0),  # the split's own day
         _line("2024-06-11", "2024-07-01", close=0.0),  # no close
+        _line("2024-06-13", "2024-07-01"),  # nor here
         _line("2024-06-12", "2024-07-01", close=99.0),
         _line("2024-06-12", "2024-07-02", close=123.0),  # a revision
     ]
     assert tp.as_traded(lines) == (["2024-06-05", "2024-06-06", "2024-06-10", "2024-06-12"],
                                    [1220.0, 1210.0, 122.0, 123.0])  # fmt: skip
+
+
+def test_a_close_stored_on_the_day_of_a_split_is_on_the_basis_after_it():
+    lines = [_line("2024-06-07", "2024-06-10", close=121.0),
+             _line("2024-06-10", "2024-06-10", close=122.0, split=10.0)]  # fmt: skip
+    assert tp.as_traded(lines)[1] == [1210.0, 122.0]
 
 
 def test_a_close_from_the_store_is_the_last_one_in_the_week_before_the_trade(tmp_path, monkeypatch):
