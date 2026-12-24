@@ -1,0 +1,42 @@
+{
+  "id": "draw-1224173209",
+  "drawn_at": "2026-12-24T17:32:09.328125+00:00",
+  "seed": 328125,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "XRP-USD",
+      "BITO",
+      "FIL-USD",
+      "ALGO-USD",
+      "ZRX-USD"
+    ],
+    "datasets": [
+      "coinbase-exchange",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "alpha-vantage-prices",
+      "polymarket-wallet-makers",
+      "sec-narrative",
+      "squiggle",
+      "databento-cme"
+    ],
+    "ideas": [
+      "ALGO-USD (data_through 2026-12-22): **Proof-of-stake crypto carry on regulated coins.** First add a point-in-time staking dataset for regulated Proof-of-Stake coins on Coinbase (`ALGO-USD`, `XTZ-USD`, `ETH-USD`, and peers). Rank coins monthly by staking reward rate or staking-ratio change and hold the top quartile. Source: Cong, He, and Tang (2025) on staking ratios and crypto carry (literature issue #3921). Test: against an equal-weighted basket of the same PoS coins, net of `coinbase-advanced-us` fees and spreads. Refuted if net Sharpe after 2026-12-22 fails to beat the equal-weighted basket. `data_through: 2026-12-22`.",
+      "ALGO-USD (data_through 2026-12-22): **Volatility-managed scaling on `ALGO-USD`.** Scale `ALGO-USD` weight inversely to its trailing 20-day realized volatility, capped at 1.0, with the rest in `DTB3`. Absolute-return autocorrelation is 0.186 at lag 1 and 0.118 at lag 21. Source: Baur and Dimpfl (2018) ([asymmetric-volatility-cryptocurrencies](../literature/asymmetric-volatility-cryptocurrencies.md)) and this report's profile. Test: against buy-and-hold `ALGO-USD` net of taker fees, counted in the `crypto-vol-managed` family. Refuted if drawdown after 2026-12-22 is not smaller or net Sharpe falls below buy-and-hold. `data_through: 2026-12-22`.",
+      "ALGO-USD (data_through 2026-12-22): **Three-week relative-strength switch between `ALGO-USD` and `BTC-USD`.** Hold `ALGO-USD` only when its trailing 21-day return exceeds `BTC-USD`'s by a buffer such as 5 percentage points. Exit back to `BTC-USD` when relative return turns non-positive. Source: Liu, Tsyvinski, and Wu (2022) ([crypto-risk-factors](../literature/crypto-risk-factors.md)) and this report's `ALGO-USD`/`BTC-USD` ratio history. Test: against a 50/50 mix of `ALGO-USD` and `BTC-USD` net of fees, counted in the `crypto-momentum` family. Refuted if net Sharpe after 2026-12-22 fails to beat the 50/50 benchmark. `data_through: 2026-12-22`.",
+      "ALGO-USD (data_through 2026-12-22): **Liquidity-screened low-volatility altcoin sleeve.** Add a rolling 90-day median dollar-volume floor to `crypto-low-volatility-monthly` so shrinking altcoins drop to bills before illiquidity or delisting strikes. Source: Ammann and others ([crypto-survivorship-bias](../literature/crypto-survivorship-bias.md)), Kaya and Mostowfi (2022) ([kaya-mostowfi-low-volatility-crypto](../literature/kaya-mostowfi-low-volatility-crypto.md)), and `ALGO-USD`'s volume decline from 2021 to 2026. Test: rerun as a revision in the `crypto-low-volatility-monthly` family. Refuted if net Sharpe after 2026-12-22 fails to match or beat the unscreened parent with lower tail risk. `data_through: 2026-12-22`.",
+      "LINK-USD (data_through 2026-12-23): **Scale the coin by its own recent volatility.** Hold LINK-USD at a weight that targets a fixed annual volatility, capped at one, with the rest in bills. Source: the autocorrelation of absolute returns in this report (0.195 at lag 1, 0.086 at lag 21), and [volatility-managed-portfolios](../literature/volatility-managed-portfolios.md). Prior evidence is mixed: `crypto-vol-managed` on bitcoin and ether is a candidate, but `crypto-vol-managed-altcoins-hourly` on two altcoins was rejected. So it counts in the `crypto-vol-managed` family. Test: against a constant mix of LINK-USD and bills with the same mean weight, after taker fees. Refuted if its Sharpe ratio after 2026-12-23 is not above the mix's. `data_through: 2026-12-23`."
+    ]
+  },
+  "branch": "experiment/draw-1224173209"
+}
