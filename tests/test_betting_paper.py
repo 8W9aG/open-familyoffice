@@ -775,3 +775,62 @@ def test_an_account_that_lost_everything_earns_and_stakes_nothing():
     bills = [{"time": old, "seen_at": old, "values": {"value": 3.6}}]
     rows = betting_paper.periods(ledger, day + 3 * DAY, bills)
     assert [(r[1], r[3]) for r in rows] == [(-1.0, 1.0), (0.0, 0.0), (0.0, 0.0)]
+
+
+def test_a_failing_division_is_logged_and_the_other_divisions_still_pull(tmp_path, monkeypatch):
+    monkeypatch.setenv("ODDS_API_KEY", "secret-odds-key")
+    monkeypatch.setattr(betting_paper, "STANDING", {"AFL": timedelta(hours=6)})
+    registry, store, api = _registry(_strategy()), Store(tmp_path), Api()
+    # A corrupt odds file for P1 raises JSONDecodeError inside _pull_division.
+    corrupt = tmp_path / "odds" / "P1.jsonl"
+    corrupt.parent.mkdir(parents=True)
+    corrupt.write_text("{truncated", encoding="utf-8")
+    statuses = betting_paper.pull(registry, store, T0, api)
+    assert statuses["the-odds-api/P1/odds"].startswith("error: JSONDecodeError:")
+    assert statuses["the-odds-api/AFL/odds"] == "ok"
+    logged = [p for p in store.pulls() if p["symbol"] == "P1/odds"]
+    assert logged[-1]["status"] == statuses["the-odds-api/P1/odds"]
+
+    # Secrets in an unexpected division error are redacted and capped at 300 chars.
+    def boom(*_args):
+        raise RuntimeError("secret-odds-key " + "x" * 400)
+
+    monkeypatch.setattr(odds_api, "read", boom)
+    failed = betting_paper.pull(registry, store, T0, api)
+    msg = failed["the-odds-api/P1/odds"]
+    assert "secret-odds-key" not in msg and len(msg) == 300
+    assert msg.startswith("error: RuntimeError:")
+
+
+def test_at_start_division_pulls_and_continues_to_next_division(tmp_path, monkeypatch):
+    # Ensure AT_START (ATP) delegates to at_start.pull and continues to later divisions.
+    monkeypatch.setattr(
+        betting_paper, "STANDING", {"ATP": timedelta(hours=24), "AFL": timedelta(hours=6)}
+    )
+    atp_ticker = Ticker("ATP", "ATP", betting.MARKET, "ESPN", True, "USD",
+                        (Source("espn-tennis", "ATP"),))  # fmt: skip
+    s = Strategy("atp-live", "ATP", "ATP rule.", "quarterly", "live", ("ATP",), (), {},
+                 benchmark="cash")  # fmt: skip
+    registry = Registry({}, {"ATP": atp_ticker}, {"atp-live": s}, {})
+    store = Store(tmp_path)
+    calls: list[tuple[str, dict[str, str]]] = []
+
+    def get(url, query):
+        calls.append((url, dict(query)))
+        if url == odds_api.LIST:
+            return [{"key": "tennis_atp_open", "active": True}]
+        if url.endswith("/events"):
+            return [{"id": "m1", "commence_time": (T0 + timedelta(minutes=30)).isoformat()}]
+        if "tennis_atp_open" in url:
+            return []
+        return []
+
+    seasons_called: list[int] = []
+    statuses = betting_paper.pull(
+        registry, store, T0, get, seasons=lambda y: seasons_called.append(y) or {"events": []}
+    )
+    assert statuses["the-odds-api/ATP/events"] == "ok"
+    assert statuses["the-odds-api/ATP/odds"] == "ok"
+    assert statuses["espn-tennis/ATP"] == "ok"
+    assert statuses["the-odds-api/AFL/odds"] == "ok"
+    assert seasons_called == [T0.year]

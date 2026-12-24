@@ -50,6 +50,7 @@ keeps each completed match once.
 from __future__ import annotations
 
 import json
+import math
 import os
 import urllib.parse
 import urllib.request
@@ -61,12 +62,14 @@ from urllib.parse import quote
 
 from open_familyoffice.data.markets import web  # also installs the redirect rules for every request
 from open_familyoffice.data.markets.fetchers import FetchSkipped
+from open_familyoffice.storage.files import write_atomic
 
 DATASET = "the-odds-api"  # the dataset's id in registry/datasets/
 KEY = "ODDS_API_KEY"  # the environment variable of the API key
 URL = "https://api.the-odds-api.com/v4/sports/{sport}/{endpoint}"
 LIST = "https://api.the-odds-api.com/v4/sports/"  # the active sports, at no cost
 MAX_BYTES = 2 * 1024 * 1024  # the most one reply may hold: a league's odds are about 50 KB
+MAX_PRICE = 1000.0  # the highest plausible decimal price on a match outcome
 ODDS, SCORES = "odds", "scores"  # the two tables, and the endpoints that fill them
 EVENTS = "events"  # the endpoint of a league's upcoming matches, with no price and at no cost
 DAYS_FROM = 3  # the days of completed matches that a scores request asks for: the API's most
@@ -200,14 +203,21 @@ def _prices(event: Mapping[str, Any], book: Mapping[str, Any],
         two_way: Whether the market can have no draw price, as AFL's (:data:`TWO_WAY`).
 
     Returns:
-        ``[home, draw, away]``, or None when the head-to-head market lacks one of them. In a
-        two-way market, a missing draw is None in the list.
+        ``[home, draw, away]``, or None when the head-to-head market lacks one of them or gives
+        a price that isn't finite, is at most 1, or is above :data:`MAX_PRICE`. In a two-way
+        market, a missing draw is None in the list.
     """
     names = (event["home_team"], DRAW, event["away_team"])
     for market in book.get("markets", []):
         if market.get("key") == "h2h":
-            found: dict[str, float | None] = {o["name"]: float(o["price"])
-                                              for o in market.get("outcomes", [])}  # fmt: skip
+            found: dict[str, float | None] = {}
+            for outcome in market.get("outcomes", []):
+                try:
+                    price = float(outcome["price"])
+                except (TypeError, ValueError):
+                    continue
+                if math.isfinite(price) and 1.0 < price <= MAX_PRICE:
+                    found[outcome["name"]] = price
             if two_way:
                 found.setdefault(DRAW, None)
             if all(n in found for n in names):
@@ -390,7 +400,8 @@ def save(root: Path, table: str, division: str, found: list[dict[str, Any]],
     new = [{**r, "pulled": pulled.isoformat()} for r in found if r["id"] not in known]
     if new:
         path = _file(root, table, division)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a", encoding="utf-8") as f:  # pragma: no mutate (ASCII JSON, any codec)
-            f.writelines(json.dumps(r, sort_keys=True) + "\n" for r in new)
+        # pragma: no mutate, equivalent: ASCII JSON, any UTF-8 codec
+        existing = path.read_text(encoding="utf-8") if path.is_file() else ""  # pragma: no mutate
+        added = "".join(json.dumps(r, sort_keys=True) + "\n" for r in new)
+        write_atomic(path, existing + added)
     return len(new)

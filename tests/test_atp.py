@@ -342,3 +342,20 @@ def test_the_registry_has_the_atp_ticker_and_a_sports_draw_suggests_it():
     assert atp.DATASET in betting.MATCH_DATASETS
     stub = d.Draw("x", PULLED.isoformat(), 0, "strategies", "explore", betting.MARKET, "daily")
     assert "ATP" in d._ingredients(random.Random(0), registry, stub, {}, {})["tickers"]
+
+
+def test_a_malformed_match_is_skipped_and_counted_without_rejecting_the_season(caplog):
+    import logging
+
+    caplog.set_level(logging.WARNING, logger=atp.log.name)
+    bad_date = _found(at="not-a-date")
+    bad_score = _found()
+    bad_score["competitors"][0]["linescores"] = [{"value": "x"}]
+    missing_status = {"competitors": []}
+    rows = _rows(bad_date, bad_score, missing_status, None, _found())
+    assert len(rows) == 1 and rows[0]["home"] == "Alexei Popyrin"
+    assert [r.getMessage() for r in caplog.records] == ["ATP: skipped 4 malformed match(es)"]
+
+    caplog.clear()
+    assert len(_rows(_found())) == 1
+    assert caplog.text == ""

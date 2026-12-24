@@ -178,7 +178,7 @@ def filings(data: bytes) -> dict[int, list[Filing]]:
         accession = row["ACCESSION_NUMBER"]
         if accession not in heads:
             continue
-        if row["RPTOWNERCIK"].strip().isdigit():
+        if row["RPTOWNERCIK"].strip().isdecimal():
             owners.setdefault(accession, []).append(int(row["RPTOWNERCIK"]))
         for role in row["RPTOWNER_RELATIONSHIP"].split(","):
             if role in ROLES:
@@ -327,7 +327,7 @@ def parse_filing(data: bytes, accession: str = "", filed: str = "",
         return None
     form = (root.findtext("./documentType") or "").strip()
     cik_text = (root.findtext("./issuer/issuerCik") or "").strip()  # pragma: no mutate, equivalent
-    if form not in FORMS or not cik_text.isdigit():
+    if form not in FORMS or not cik_text.isdecimal():
         return None
     fields = _counts(form, _flag(root, "./aff10b5One"))
     # A role counts once per filing across all reporting owners, as in filings().
@@ -339,7 +339,7 @@ def parse_filing(data: bytes, accession: str = "", filed: str = "",
     rows = root.findall("./nonDerivativeTable/nonDerivativeTransaction")
     trades = tuple(t for t in map(_xml_trade, rows) if t.code in TRADES)
     return int(cik_text), Filing(accession, filed, known, form,
-                                 tuple(int(c) for c in ciks if c.isdigit()),
+                                 tuple(int(c) for c in ciks if c.isdecimal()),
                                  fields[TEN_PERCENT] > 0, fields, trades)  # fmt: skip
 
 
@@ -469,7 +469,7 @@ def fetch(symbol: str, horizon: str, last: str | None, get: Get) -> list[Bar]:
         ValueError: The symbol isn't a CIK.
     """
     del horizon  # a filing has no horizon
-    if not symbol.isdigit():
+    if not symbol.isdecimal():
         raise ValueError(f"{symbol!r} is not a CIK, such as 320193")
     cik, start = int(symbol), FIRST
     since = f"{FIRST[0]}-01-01"
