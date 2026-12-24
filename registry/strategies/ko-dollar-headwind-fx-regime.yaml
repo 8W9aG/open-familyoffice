@@ -1,0 +1,25 @@
+name: KO weak-dollar multinational FX regime filter
+description: "Weekly foreign-exchange regime rule on The Coca-Cola Company (KO), grounded in Bartov and Bodnar (1994) and docs/tickers/KO.md. Coca-Cola earns most of its revenue outside the United States and exhibits a -0.152 daily return correlation with the broad trade-weighted U.S. dollar index (DTWEXBGS) from 2006 to 2026. Each week it holds KO scaled to a 20% annualized volatility target whenever DTWEXBGS has fallen over the prior 63 trading days and KO's trailing 126-day return is positive, holding three-month Treasury bills otherwise. The benchmark is KO bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [KO]
+datasets:
+  - {dataset: fred, symbol: DTWEXBGS}
+parameters:
+  fx_window: 63
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.20
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(series(fred.DTWEXBGS), fx_window) < $zero and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Bartov and Bodnar (1994)
+  sample_end: 1989
+  published: 1994
