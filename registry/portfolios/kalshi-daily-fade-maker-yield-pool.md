@@ -6,7 +6,7 @@ Draw `draw-1224000645`: a revise draw for a daily portfolio in the prediction ma
 
 - **Claim:** A shared pool of quiet-day fade, early YES-optimism maker, and payrolls yield lead beats both the parent and every member.
 - **Rule:** Run all three daily Kalshi rules in one shared pool of capital (`weighting: shared_pool`), with idle cash in three-month bills.
-- **Result:** Sharpe +0.90 and +14.2% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 14.7%; paper trade.
+- **Result:** Sharpe +0.88 and +13.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 15.9%; paper trade.
 
 ## What failed, and what this revision changes
 
@@ -110,3 +110,7 @@ The portfolio returned +14.23% a year (+107.3% total) against bills' +3.74% a ye
 ## Literature issues
 
 None opened. Sung et al. (2019) has #1743, Bartlett and O'Hara (2026) has #1782, and `docs/literature/prediction-markets-survey.md` covers Wolfers and Zitzewitz (2004).
+
+## Note, 2026-12-24: rerun on complete Kalshi data
+
+The run above read a Kalshi copy that stopped on 10 December 2026 (#4045). So it missed the payouts of 10 December and the trades after that date. We reran the portfolio at the same run time on the complete Kalshi data through 24 December 2026. The largest daily change is on 11 December, the day after the CPI report: −1.36% against the recorded +0.06%. On complete data, the portfolio returns +13.93% a year (+104.3% total) with 11.67% volatility. Its net Sharpe ratio is +0.88 (+0.86 over cash), its Sortino ratio is +1.42, and its maximum drawdown is 15.9% over 704 filled orders. The verdict stays **paper trade**. The deflated Sharpe ratio is 0.980 over 1 trial, and StepM rejects zero alpha at 10%. The monthly Sharpe gap over bills is +0.2016 (one-sided p = 0.0590, mean daily excess +0.0230%). Separately, the rerun of `kalshi-payrolls-two-year-yield` on complete data moved that member's own verdict from "paper trade" to "rejected" (#4034).
