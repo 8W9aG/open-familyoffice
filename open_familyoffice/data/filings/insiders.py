@@ -372,7 +372,8 @@ def _xml_trade(row: ElementTree.Element) -> Trade:
 
 
 def from_filings(cik: int, missing: Collection[Quarter], get: Get, since: str,
-                 until: str = "9999") -> list[Filing]:  # fmt: skip
+                 until: str = "9999"  # pragma: no mutate, equivalent: any text after a date
+                 ) -> list[Filing]:  # fmt: skip
     """An issuer's Form 4 XML filings of the quarters with no zip yet (#907).
 
     Args:

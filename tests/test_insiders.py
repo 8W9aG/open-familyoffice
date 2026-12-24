@@ -663,3 +663,30 @@ def test_a_filing_in_xml_is_corrected_and_so_is_an_earlier_one_that_it_repeats(m
 
 def test_the_tick_gives_both_form_4_datasets_the_store():
     assert {"sec-insiders", insider_owners.DATASET} <= fetchers.ROOTED
+
+
+@pytest.mark.parametrize(("accession", "document", "what"), [
+    ("../x", "a.xml", "accession: '../x'"),
+    ("0000000000-25-000001", "a b.xml", "document: 'a b.xml'"),
+])  # fmt: skip
+def test_a_bad_name_of_a_filing_is_refused(accession, document, what):
+    page = _submissions([("4", "2025-10-02", "", accession, document)])
+    with pytest.raises(ValueError, match=f"unexpected SEC {what}"):
+        insiders.from_filings(320193, {(2025, 4)}, lambda _: page, "2025-10-01")
+
+
+def test_the_table_gives_the_title_of_the_security():
+    data = _zip(SUBMISSION[:2], OWNERS[:2], [TRADES[0], "a1\tS\t5\t2\t\t\tD\tPreferred Stock"])
+    [filing] = insiders.filings(data)[320193]
+    assert filing.trades[0].title == "Preferred Stock"
+
+
+def test_the_filings_read_run_from_the_first_day_to_the_day_before_the_last():
+    days = ("2025-10-01", "2025-10-02", "2025-10-03", "2025-10-04")
+    page = _submissions([("4", d, "", f"0000000000-25-00000{i}", "a.xml")
+                         for i, d in enumerate(days)])  # fmt: skip
+    form = _form4_xml("0000320193", "4", owners=((),), trades=(("P", "1", "1"),))
+    found = insiders.from_filings(320193, {(2025, 4)},
+                                  lambda u: page if "submissions" in u else form,
+                                  "2025-10-02", "2025-10-04")  # fmt: skip
+    assert [f.filed for f in found] == ["2025-10-02", "2025-10-03"]
