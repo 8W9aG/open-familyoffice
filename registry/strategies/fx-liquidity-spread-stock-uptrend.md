@@ -1,5 +1,11 @@
 # The risky G10 currencies against the havens while US stocks are above their level a year ago
 
+## In brief
+
+- **Claim:** The Australian and New Zealand dollars beat the yen and the franc, after carry and costs, while US stocks are above their level a year ago.
+- **Rule:** Each month, hold AUDUSD, NZDUSD, USDJPY and USDCHF long in equal shares while SPY's close is above its close 252 bars before, else bills.
+- **Result:** Return +2.6% a year against bills' +2.3% from 1996 to 2026, with a Sharpe of +0.07 and a drawdown of 27%; rejected.
+
 ## The claim
 
 At the start of each month, hold AUDUSD, NZDUSD, USDJPY and USDCHF long in equal shares while SPY's close is above its close 252 daily bars before. Hold three-month Treasury bills otherwise. The book is long the Australian and New Zealand dollars and short the yen and the Swiss franc, with no net US dollar position. Over the whole sample, this earns more than bills after spreads and carry. It also earns a higher Sharpe ratio than the four pairs bought and held, with a smaller largest loss.
@@ -42,3 +48,42 @@ Refuted if any of these is true:
 - the net return a year is not above bills'.
 - the net Sharpe ratio is not above that of the four pairs bought and held.
 - the mean excess over the benchmark after 2009-12-31 (the `after the source` check) is not above zero.
+
+## The test
+
+`uv run python scripts/backtest.py fx-liquidity-spread-stock-uptrend`, on daily bars from 1996-11-04 to 2026-12-23 (7,836 bars), with a monthly rebalance. Each held pair earns its own short-rate gap as carry, and pays its spread and IBKR's FX commission. The figures are net of costs and before UK tax, except the verdict's excess and Sharpe gap over the benchmark, which are after UK tax. The record is `backtests/fx-liquidity-spread-stock-uptrend.json`. It is the only trial.
+
+**The recorded benchmark is wrong.** USDJPY is the only pair with bars before September 2003. When the other pairs list, the harness's buy and hold resets USDJPY to 100% of the book on top of their shares. So it is levered, up to about 1.75 times the book (#4138). It shows +5.5% a year and a Sharpe ratio of +0.34. I ran the harness again in memory with the shares saved at each listing, and committed no record of that run. The table and the text call that benchmark "corrected". The verdict is "rejected" with either one.
+
+## The result
+
+**Rejected.** The deflated Sharpe ratio is 0.66 against the level of 0.95, and it doesn't read the benchmark.
+
+| Span | The rule, a year | Corrected benchmark, a year | Bills, a year | Rule's Sharpe | Corrected benchmark's Sharpe |
+| --- | --- | --- | --- | --- | --- |
+| 1996-11 to 2026-12, all | +2.6% | +3.6% | +2.3% | +0.07 | +0.20 |
+| 1996-11 to 2006-05, not all four pairs listed | +2.2% | +3.9% | +3.6% | −0.11 | +0.08 |
+| 2006-05 to 2026-12, all four pairs | +2.8% | +3.5% | +1.7% | +0.25 | +0.30 |
+| 2010 to 2026, after the source's sample | +2.0% | +3.0% | +1.6% | +0.12 | +0.29 |
+
+Against the thesis's three tests:
+
+- **A return above bills': passed, by 0.3 points a year.** That is too small to tell from zero.
+- **A Sharpe ratio above the four pairs bought and held: failed.** It is +0.07 against +0.34 as recorded, and against +0.20 corrected.
+- **A mean excess after 2009-12-31 above zero: failed.** It is −0.019% a bar as recorded, and −0.004% corrected.
+
+So the thesis did not hold. The largest loss was 27%, the same as the corrected benchmark's, because both held USDJPY alone in 1998. From May 2006, with all four pairs, it was 10% against 18%.
+
+**The gate is slow in both directions.** It did its work in 2008: the rule made +1.2% while the corrected benchmark lost 12.9%. But it stayed out for most of 2009, and missed a rebound: +1.4% against +15.9%. The two years nearly cancel. In short shocks it left after the loss and missed the recovery, as in 2015 (−7.1% against −4.0%) and 2020 (−2.5% against +1.7%). Against random entries with the same time in the market, the rule is at the 11th percentile with the corrected benchmark. So the timing did a little worse than chance.
+
+**What the book earned was carry and bills, not timing.** Held all the time since May 2006, the four pairs had a Sharpe ratio of +0.30, which is also too small to tell from zero over 20 years.
+
+## What it had to do without
+
+- **The early years test another book.** USDCHF has bars from 2003-09-18, NZDUSD from 2003-12-02 and AUDUSD from 2006-05-17. Before then the rule held one to three pairs, so it had a net long US dollar position. Only the span from May 2006 tests the thesis's dollar-neutral book. I found this after the test, so that span is a description and not a new trial.
+- For USDJPY, a short rate wasn't known yet in 1,074 of its 6,122 held bars, so those bars earn no carry.
+- SPY's close, without dividends, stands in for US stocks. The paper's own state is FX liquidity from EBS quotes, which the registry doesn't have. `fx-illiquid-minus-liquid` already records that dataset under `wanted`.
+
+## Literature issues
+
+None opened. Both sources have reviews in `docs/literature/`.
