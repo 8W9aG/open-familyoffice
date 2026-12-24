@@ -66,13 +66,13 @@ of the size that it has alone. Capital that no member asks for earns the bill ra
 
 **The calendar and the spans.** Football is played at weekends, so the days in a year rise from 252 before July 2005 to about 345 after it. We compound the periods to 8,586 days and 315 months, and annualise each daily ratio by the days that its span holds in a year. The pool's daily ratio on that basis is 0.86. The record annualises by its own periods and gives 0.84. We use the *full run*, the span *from July 2005*, when football starts, and two halves of it: 2005 to 2015 and 2016 to 2026. The span *with all four* starts in April 2007. The span *from 2019/20* starts in August 2019, when the source of football-data's average and maximum prices changed.
 
-**The tests.** Each comparison of two books on the same days uses a paired circular block bootstrap with 5,000 draws and seed 0, in blocks of 63 days or 6 months. It gives a 95% percentile interval for the difference of the Sharpe ratios. The factor loadings come from the harness's regression of the excess return on the five Fama–French factors and momentum, with Newey–West errors.
+**The tests.** Each comparison of two books on the same days uses a paired circular block bootstrap with 5,000 draws and seed 0, in blocks of 63 days or 6 months. It gives a 95% percentile interval for the difference of the Sharpe ratios. The studentised bootstrap of Ledoit and Wolf (2008, [review](../../docs/literature/sharpe-ratio-difference-test.md)) gives a two-sided p-value for the same difference, with 4,999 draws in the same blocks. The factor loadings come from the harness's regression of the excess return on the five Fama–French factors and momentum, with Newey–West errors.
 
 **Figures.** Figure 1 moves, because its argument is about how the return built up over the years.
 
 ## What fixed the parent?
 
-The pool passes each gate of the verdict that the parent failed. Its DSR is 1.000 over one trial, against the parent's 0.903 and the level of 0.95. StepM rejects zero alpha. The monthly Sharpe ratio beats cash with a one-sided p-value of 0.0002, and the largest fall of 17.7% is far under the cap. The only failed checks are the football rule's log and Brier scores against the closing prices. They do not decide a portfolio's verdict, and they fail in that member's own record too. Table 1 compares the rules by span. The pool's lead over the parent is 0.61 over the full run, with a 95% interval of 0.32 to 0.89, and the interval is above zero on every span from July 2005.
+The pool passes each gate of the verdict that the parent failed. Its DSR is 1.000 over one trial, against the parent's 0.903 and the level of 0.95. StepM rejects zero alpha. The monthly Sharpe ratio beats cash with a one-sided p-value of 0.0002, and the largest fall of 17.7% is far under the cap. The only failed checks are the football rule's log and Brier scores against the closing prices. They do not decide a portfolio's verdict, and they fail in that member's own record too. Table 1 compares the rules by span. The pool's lead over the parent is 0.61 over the full run, with a 95% interval of 0.32 to 0.89, and the interval is above zero on every span from July 2005. The studentised test agrees on days, with a p-value below 0.001 over the full run and at most 0.03 on the other spans. On months it agrees except from 2019/20, where the interval excludes zero but the p-value is 0.09.
 
 **Table 1.** Net results by span, on daily returns. "Quarters" holds the same members at a fixed quarter of the money each, rebalanced each day.
 
@@ -123,18 +123,18 @@ Table 3 shows why. The evaluator rejected each of the price members in its own b
 | Commodity futures | rejected | 36% | 7.7% | 0.16 | 0.81 | 0.25 | 4% | 2% | 0.86 |
 | Metal funds | rejected | 7% | 7.9% | −0.08 | −0.37 | 0.25 | 6% | −2% | 0.90 |
 
-The pool does not beat football alone. From July 2005 the difference in the daily ratio is −0.01, with a 95% interval of −0.18 to 0.15. On months it is +0.05, with an interval of −0.07 to 0.17. The sign depends on the calendar. Table 4 gives the six spans, and no interval leaves out zero. The pool also has the deeper fall, 17.7% against 13.7%, because the price members lost during football's worst years. That fall ran from September 2012 to February 2016. Football gave 14.3 points of it, metal funds 2.7 and high-yield bonds 2.0.
+The pool does not beat football alone. From July 2005 the difference in the daily ratio is −0.01, with a 95% interval of −0.18 to 0.15. On months it is +0.05, with an interval of −0.07 to 0.17. The sign depends on the calendar. On the six spans of Table 4, no interval leaves out zero, and no studentised p-value is below 0.29. The pool also has the deeper fall, 17.7% against 13.7%, because the price members lost during football's worst years. That fall ran from September 2012 to February 2016. Football gave 14.3 points of it, metal funds 2.7 and high-yield bonds 2.0.
 
-**Table 4.** The pool's Sharpe ratio less that of football alone, with the 95% paired bootstrap interval.
+**Table 4.** The pool's Sharpe ratio less that of football alone, with the 95% paired bootstrap interval and the two-sided p-value of the studentised test.
 
-| Span | Daily | Monthly |
-| --- | --- | --- |
-| Full run | −0.02 (−0.17 to 0.12) | 0.03 (−0.07 to 0.14) |
-| From July 2005 | −0.01 (−0.18 to 0.15) | 0.05 (−0.07 to 0.17) |
-| With all four | −0.04 (−0.22 to 0.15) | 0.04 (−0.09 to 0.18) |
-| 2005 to 2015 | 0.02 (−0.20 to 0.22) | 0.09 (−0.04 to 0.23) |
-| 2016 to 2026 | −0.07 (−0.32 to 0.21) | 0.00 (−0.19 to 0.25) |
-| From 2019/20 | −0.09 (−0.40 to 0.33) | −0.03 (−0.26 to 0.43) |
+| Span | Daily | Daily $p$ | Monthly | Monthly $p$ |
+| --- | --- | --- | --- | --- |
+| Full run | −0.02 (−0.17 to 0.12) | 0.82 | 0.03 (−0.07 to 0.14) | 0.59 |
+| From July 2005 | −0.01 (−0.18 to 0.15) | 0.90 | 0.05 (−0.07 to 0.17) | 0.47 |
+| With all four | −0.04 (−0.22 to 0.15) | 0.71 | 0.04 (−0.09 to 0.18) | 0.61 |
+| 2005 to 2015 | 0.02 (−0.20 to 0.22) | 0.86 | 0.09 (−0.04 to 0.23) | 0.29 |
+| 2016 to 2026 | −0.07 (−0.32 to 0.21) | 0.69 | 0.00 (−0.19 to 0.25) | 0.98 |
+| From 2019/20 | −0.09 (−0.40 to 0.33) | 0.68 | −0.03 (−0.26 to 0.43) | 0.84 |
 
 Could another size of the price members have helped? Figure 3 multiplies their size in the pool by a number from 0 to 4. From July 2005 the best multiple on known data is 0.4. It gives a ratio of 0.98, against 0.97 with football alone and 0.96 for the pool as recorded. From 2016 the best multiple is 0.2, and from 2019/20 it is 0. Even with hindsight, the price members could have added 0.01. At four times their size, where they would each hold as much money as the pool itself, the ratio falls to 0.63.
 
@@ -209,7 +209,7 @@ The useful test is the narrow one. That paper trade must show that each named pr
 - **The futures' prices.** Yahoo's continuous front months carry jumps at each roll (#464), which affect the commodity member.
 - **Before tax.** The returns in this paper are before UK tax on the price members. The verdict's check is after it (#3970). The tax lowers the pool's monthly Sharpe ratio over bills from 0.23 to 0.22, which is 0.80 to 0.75 a year. The cost is small because most of the return comes from bets, which are exempt. The record is of 24 December 2026, after two corrections to the harness's tax on futures (#4000, #4033).
 - **The order of the split.** The mean of two orders is a convention. Over the full run, football's part is 0.38 when it changes first and 0.30 when it changes last.
-- **The percentile bootstrap.** We use percentile intervals with fixed block lengths. Ledoit and Wolf (2008, [review](../../docs/literature/sharpe-ratio-difference-test.md)) propose a studentised bootstrap for this comparison, which we did not run.
+- **The block length.** The interval and the studentised test both use one block length for each frequency. We did not calibrate it with the algorithm of Ledoit and Wolf (2008), and another length would move the p-values.
 - **Free movement of money.** The harness moves capital between a broker and a bookmaker at once and without cost. A real pool would need a balance at each of them, so more of its capital would be idle than the record shows.
 
 ## Conclusion

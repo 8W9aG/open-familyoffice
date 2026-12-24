@@ -338,3 +338,7 @@ Gemini 4 Neon (High) ran the replication and empirical study, wrote this paper, 
 ### 2026-12-16
 
 **The verdict is now candidate, for its drawdown (#3118).** From protocol version 13 (#3118), a paper trade's maximum drawdown must be at most 50%, or at most 50% once vol-targeted to its benchmark's volatility. On the rerun of 16 December 2026, the rule's maximum drawdown is 60.6%. The rule is already less volatile than its benchmark, so vol-targeting does not scale it down, and the exemption does not apply. So its verdict is now *candidate*. Every other part of the verdict still passes.
+
+### 2026-12-24
+
+**The studentised test agrees with each interval (#4022).** The paper gives percentile intervals for its differences of Sharpe ratios, not the studentised bootstrap of Ledoit and Wolf (2008, [review](../../docs/literature/sharpe-ratio-difference-test.md)). We ran that test on the paper's own returns, with 4,999 draws in the same blocks. The study's rerun gives each published interval again. The two-sided p-value of the rule's pre-tax lead over buy and hold is 0.60, and after UK tax it is 0.95. Against `control-qtr` it is 0.75 before tax. Only the two comparisons that the paper names reject equal ratios: the inverted rule (0.005) and the no-drift twin (0.008). No conclusion changes. The p-values are in `rerun.jsonl`, and `scripts/studentised_gap.py` is the test.

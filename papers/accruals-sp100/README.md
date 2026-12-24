@@ -54,7 +54,7 @@ The evaluation protocol of this repository gives each strategy one of three verd
 
 No run is recorded as a backtest, so none adds a trial to the family. The diagnostics are not trials either. A registered revision with either new score would be a new trial.
 
-**The tests.** The block bootstrap draws circular blocks of 20 trading days (Politis & Romano, 1992, [review](../../docs/literature/circular-block-bootstrap.md)), with 5,000 replicates and seed 0, and takes the same days for both runs in each replicate. It gives percentile intervals, not the studentized intervals that Ledoit and Wolf (2008, [review](../../docs/literature/sharpe-ratio-difference-test.md)) recommend for a difference of Sharpe ratios, so its coverage may differ from the nominal 95%. The quarterly comparison takes each run's compound return over each quarter from April 2010, when the book first held ten names. It gives the mean gap of two runs and a paired t-statistic over 67 quarters.
+**The tests.** The block bootstrap draws circular blocks of 20 trading days (Politis & Romano, 1992, [review](../../docs/literature/circular-block-bootstrap.md)), with 5,000 replicates and seed 0, and takes the same days for both runs in each replicate. It gives percentile intervals, whose coverage may differ from the nominal 95%. So we also give the two-sided p-value of the studentized bootstrap that Ledoit and Wolf (2008, [review](../../docs/literature/sharpe-ratio-difference-test.md)) recommend for a difference of Sharpe ratios, with 4,999 draws in the same blocks. The book with pay in shares added back has no p-value, because its input series is no longer in the local store. The quarterly comparison takes each run's compound return over each quarter from April 2010, when the book first held ten names. It gives the mean gap of two runs and a paired t-statistic over 67 quarters.
 
 **The figures.** Figure 1 moves: it adds the quarters one year at a time, because its argument is the order in which the rule took up its main names. The other figures are still.
 
@@ -85,7 +85,7 @@ The ranking by accruals did better than the other ways to hold the same scored m
 | Buy-and-hold of the universe | 16.1 | 17.6% | 18.3% | 0.89 | 36.2% | 0.86 |
 | 1/N of the universe | 8.8 | 13.5% | 17.7% | 0.72 | 38.1% | 0.69 |
 
-Random books of the same size show that the rule's result is far in the tail. Figure 3 gives the Sharpe ratios of 1,000 books of ten names, drawn at random each quarter from the scored members. Their median is 0.71, and 90% of them lie from 0.56 to 0.86. Only one of the 1,000, 0.1%, reached the rule's 0.98. The book of every scored member, at 0.78, beat the median random book because it is more diversified. The book of the highest accruals, at 0.66, sits near the middle of the random books, so it does not show the reverse effect that Sloan's short side would predict. The rule also passes the test that its thesis set: its Sharpe ratio is above 1/N's 0.72, by 0.26 with an interval from 0.01 to 0.49 (Table 2).
+Random books of the same size show that the rule's result is far in the tail. Figure 3 gives the Sharpe ratios of 1,000 books of ten names, drawn at random each quarter from the scored members. Their median is 0.71, and 90% of them lie from 0.56 to 0.86. Only one of the 1,000, 0.1%, reached the rule's 0.98. The book of every scored member, at 0.78, beat the median random book because it is more diversified. The book of the highest accruals, at 0.66, sits near the middle of the random books, so it does not show the reverse effect that Sloan's short side would predict. The rule also passes the test that its thesis set: its Sharpe ratio is above 1/N's 0.72, by 0.26 with an interval from 0.01 to 0.49 and a studentized p-value of 0.046 (Table 2).
 
 ## Does the result depend on Amazon and Meta?
 
@@ -95,7 +95,7 @@ The rule's lead over the market depends on Amazon and Meta. Over the whole recor
 
 **Figure 2.** The growth of 1, net of costs and before tax, each week, on a log scale. It shows the rule, the score with depreciation added back, the score with pay in shares also added back, the rule without Amazon and Meta, and buy-and-hold of the universe. The book without Amazon and Meta held cash in the fourth quarter of 2009, when the rule held Amazon alone.
 
-The ranking still has some value without the two names. Over the whole record, the book without them beats 92.3% of the random books, which can hold Amazon and Meta, although in 2009 it held cash while each random book held Amazon. From April 2010, its Sharpe ratio of 0.85 is above every scored member's 0.71. So the accrual ranking selects better than chance among the rest of the members. But it does not beat the market's own buy-and-hold, which the verdict reads. The rule's lead over buy-and-hold, 0.09 in the Sharpe ratio, has an interval from −0.19 to 0.34, and from April 2010 its lead of 0.06 has an interval from −0.21 to 0.32. The quarterly gap of 0.62 points has a t-statistic of only 0.99.
+The ranking still has some value without the two names. Over the whole record, the book without them beats 92.3% of the random books, which can hold Amazon and Meta, although in 2009 it held cash while each random book held Amazon. From April 2010, its Sharpe ratio of 0.85 is above every scored member's 0.71. So the accrual ranking selects better than chance among the rest of the members. But it does not beat the market's own buy-and-hold, which the verdict reads. The rule's lead over buy-and-hold, 0.09 in the Sharpe ratio, has an interval from −0.19 to 0.34 ($p = 0.56$), and from April 2010 its lead of 0.06 has an interval from −0.21 to 0.32. The quarterly gap of 0.62 points has a t-statistic of only 0.99.
 
 ## Does depreciation explain the result?
 
@@ -113,17 +113,17 @@ Pay in shares explains why the score chose Amazon and Meta, but it does not expl
 
 The result is almost the same. The Sharpe ratio with both charges added back is 0.96, against 0.98 for the rule and 0.99 with depreciation alone added back. The rule's lead over it is 0.02, with an interval from −0.18 to 0.21 (Table 2). Only 0.2% of the random books reached its Sharpe ratio (Figure 3). Its quarterly lead over every scored member is 1.12 points (t = 2.66). Its yearly return is lower, 20.1% against the rule's 22.1%, but its maximum drawdown is also lower, 25.6% against 34.4%. So a score without the two non-cash charges ranks almost as well against random books, and it holds mostly other names. The rule's result did not come only from the two firms' non-cash charges. But the lead of each form of the score over buy-and-hold is still less than one standard error, and a registered revision with either score would be a new trial that needs its own record.
 
-**Table 2.** The rule's Sharpe ratio less each other run's, over bills, with a 95% interval from a circular block bootstrap of 20 days, 5,000 replicates and seed 0, and the share of replicates at or below zero. The log gap is the log of the rule's final wealth over the other run's. The last two columns start on 1 April 2010.
+**Table 2.** The rule's Sharpe ratio less each other run's, over bills, with a 95% interval from a circular block bootstrap of 20 days, 5,000 replicates and seed 0. The next columns give the share of replicates at or below zero and the two-sided p-value of the studentized test. The log gap is the log of the rule's final wealth over the other run's. The last three columns start on 1 April 2010. Against the book without Amazon and Meta, the interval over the whole record just excludes zero, but the studentized test does not reject equal ratios.
 
-| Against | Gap in the Sharpe ratio | 95% interval | At or below zero | Log gap | Gap from April 2010 | 95% interval from April 2010 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Every scored member | 0.19 | −0.02 to 0.40 | 3.8% | 1.00 | 0.21 | −0.03 to 0.43 |
-| The highest accruals | 0.32 | 0.02 to 0.61 | 1.8% | 1.14 | 0.34 | 0.02 to 0.66 |
-| Depreciation added back | −0.01 | −0.21 to 0.17 | 56.2% | 0.01 | −0.02 | −0.22 to 0.19 |
-| Pay in shares also added back | 0.02 | −0.18 to 0.21 | 45.2% | 0.28 | 0.02 | −0.20 to 0.23 |
-| Without Amazon and Meta | 0.14 | 0.00 to 0.28 | 2.2% | 0.66 | 0.08 | −0.02 to 0.18 |
-| Buy-and-hold of the universe | 0.09 | −0.19 to 0.34 | 27.7% | 0.64 | 0.06 | −0.21 to 0.32 |
-| 1/N of the universe | 0.26 | 0.01 to 0.49 | 2.0% | 1.24 | 0.24 | −0.02 to 0.46 |
+| Against | Gap in the Sharpe ratio | 95% interval | At or below zero | Studentized $p$ | Log gap | Gap from April 2010 | 95% interval from April 2010 | $p$ from April 2010 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Every scored member | 0.19 | −0.02 to 0.40 | 3.8% | 0.07 | 1.00 | 0.21 | −0.03 to 0.43 | 0.07 |
+| The highest accruals | 0.32 | 0.02 to 0.61 | 1.8% | 0.04 | 1.14 | 0.34 | 0.02 to 0.66 | 0.04 |
+| Depreciation added back | −0.01 | −0.21 to 0.17 | 56.2% | 0.87 | 0.01 | −0.02 | −0.22 to 0.19 | 0.88 |
+| Pay in shares also added back | 0.02 | −0.18 to 0.21 | 45.2% | – | 0.28 | 0.02 | −0.20 to 0.23 | – |
+| Without Amazon and Meta | 0.14 | 0.00 to 0.28 | 2.2% | 0.09 | 0.66 | 0.08 | −0.02 to 0.18 | 0.14 |
+| Buy-and-hold of the universe | 0.09 | −0.19 to 0.34 | 27.7% | 0.56 | 0.64 | 0.06 | −0.21 to 0.32 | 0.65 |
+| 1/N of the universe | 0.26 | 0.01 to 0.49 | 2.0% | 0.046 | 1.24 | 0.24 | −0.02 to 0.46 | 0.048 |
 
 ## Did the result hold in both halves of the record?
 
