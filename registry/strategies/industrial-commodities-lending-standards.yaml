@@ -1,0 +1,23 @@
+name: Energy and base metals while banks ease their lending standards
+description: "At the start of each quarter it holds DBE and DBB (Invesco DB Energy and Base Metals), half each, when the net share of US banks that tightened standards on commercial and industrial loans to large and middle-market firms (the Federal Reserve's Senior Loan Officer Opinion Survey, FRED DRTSCILM, read as it was public then) is lower than in the survey before. It holds three-month Treasury bills otherwise. Lown and Morgan (2006) find that lending standards lead business loans and output. No source tests the rule on commodities, so that step is this unit's own. The benchmark is the two funds held in equal parts. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [DBE, DBB]
+datasets:
+  - {dataset: fred, symbol: DRTSCILM}
+parameters:
+  surveys: 1
+rule:
+  score: price
+  when: series(fred.DRTSCILM) < lag(series(fred.DRTSCILM), surveys)
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: continuous commodity futures with stated rolls
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: "Back-adjusted futures for energy and copper from before 1990, in place of ETFs from 2007, so the rule sees the lending squeezes of 1990 to 1991, 1998 and 2000 to 2001."
+    expected: "Three more squeezes. They show whether missing the crashes of 2008 and 2020, which carry the whole gap over the funds, was typical or luck."
+    impact: high

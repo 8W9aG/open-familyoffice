@@ -2,6 +2,12 @@
 
 Draw `draw-1224041318`: an explore draw for a quarterly strategy in the commodities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Energy and base metals earn more per unit of risk in the quarters after banks ease their business-loan standards.
+- **Rule:** Each quarter, hold DBE and DBB, half each, while the Fed survey's net tightening of loan standards fell, else bills.
+- **Result:** Sharpe +0.43 against the two funds' +0.13 from 2007 to 2026, with a drawdown of 29% against 72%; candidate.
+
 ## The claim
 
 At the start of each quarter, hold energy and base metals when the net share of US banks that tighten their standards on business loans is lower than in the survey before. Hold bills otherwise. The claim is that these commodities earn more per unit of risk in the quarters after credit gets easier than they earn on average.
@@ -52,3 +58,61 @@ Any one of these refutes it:
 - The benchmark's mean return in the quarters that the rule holds is no higher than in the quarters that it doesn't.
 
 If the first two pass only because of 2007 to 2009, the thesis has the support of one crisis, not of a cycle that repeats.
+
+## The test
+
+`uv run python scripts/backtest.py industrial-commodities-lending-standards`, on daily bars from 2007-04-03 to 2026-12-23 (4,964 periods). It is one trial of a new family. A second run, after `wanted` was added to the spec, read the same data. Results are after costs and UK tax, and idle cash earns the three-month bill rate.
+
+## The result
+
+**Verdict: `candidate`.** The rule beat the two funds, but the check on that gap did not pass.
+
+| | The rule, net | The two funds, reset each quarter |
+| --- | --- | --- |
+| Return a year | +6.6% | +2.0% |
+| Volatility | 13.9% | 21.3% |
+| Sharpe ratio | +0.43 | +0.13 |
+| Maximum drawdown | −29.5% | −71.7% |
+
+- **Passed:** the look-ahead oracle, the deflated Sharpe ratio (0.973 against the level of 0.95, over one trial), StepM and the cap on drawdown.
+- **Failed:** the excess after costs and tax. The rule's monthly Sharpe ratio is 0.028 above the funds', with a one-sided p of 0.36 against the level of 0.10.
+- **Exposure:** the rule held the funds 50% of the time and switched 29 times. A random book with the same time in the market does as well 7% of the time (p = 0.072).
+
+**The funds' return by quarter.** This and the two tables below it are my own computations from the record's series, not harness checks. The first and last quarters are not complete.
+
+| Quarters | Count | Mean | Median | Up |
+| --- | --- | --- | --- | --- |
+| Signal on (held) | 39 | +3.8% | +4.2% | 27 |
+| Signal off (bills) | 40 | −1.1% | −1.6% | 19 |
+
+The means differ by 4.9 points, with a t-statistic of 1.8. From 2010 on, they differ by 3.4 points, with a t-statistic of 1.2.
+
+| Span | The rule: Sharpe, return a year | The funds: Sharpe, return a year |
+| --- | --- | --- |
+| 2007 to 2009 | +1.00, +18.4% | +0.09, −0.4% |
+| 2010 to 2019 | +0.03, +0.1% | −0.17, −3.9% |
+| 2020 to 2026 | +0.69, +12.0% | +0.52, +12.4% |
+
+**Two crashes carry the gap.** The rule was in bills in the third and fourth quarters of 2008, when the funds lost 24% and 43%, and in the first quarter of 2020, when they lost 31%. I took those three quarters out after I saw the result, so this split describes the result and tests nothing:
+
+| | The rule: Sharpe, return a year | The funds: Sharpe, return a year |
+| --- | --- | --- |
+| All quarters but those three | +0.43, +6.9% | +0.44, +8.9% |
+
+**The exit before the Covid crash was luck.** The rule was out in the first quarter of 2020 because of the survey of October 2019, which nobody could have based on the pandemic. The thesis expected the rule to be out in the second quarter of 2020. It was in, because the newest survey at the start of April was January's. The funds rose 12% that quarter, so the late signal helped. The rule was out in late 2008, as the thesis expected.
+
+**Did the thesis hold?** None of the three results that would refute it came about. The Sharpe ratio is above the funds', the mean excess is above zero (+0.0035% a day), and the funds did better in the quarters that the rule held. The rule was also ahead of the funds in each span of the table by Sharpe ratio. But the support is weak. The gap is not significant, and it is gone without three quarters, one of which the rule missed by luck. So the evidence is mostly one credit crisis, which is what `hyg-lending-standards` found for high-yield bonds.
+
+## What it had to do without
+
+- **A long sample.** The two funds start in 2007, and the survey in 1990. So the test misses the lending squeezes of 1990 to 1991, 1998 and 2000 to 2001.
+- **Release dates before 2010.** The store estimates when each survey before 2010 came out, so the exit of 2008 rests on estimated dates.
+- **The source's full text.** The project has read only the abstract of Lown and Morgan (2006).
+
+## Datasets that would make it better
+
+The YAML lists one under `wanted`: back-adjusted energy and copper futures from before 1990, to add three more lending squeezes.
+
+## Literature
+
+No issue was opened. #1628 already asks for a review of Lown and Morgan (2006), and the project has reviewed Gorton and Rouwenhorst (2006).
