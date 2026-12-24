@@ -14,31 +14,28 @@ from datetime import datetime
 
 from labinacan.progress import Stages
 
-from open_familyoffice import (
-    betas,
-    edges,
-    factors,
-    fxcarry,
-    harness,
-    out_of_sample,
-    pointintime,
-    quality,
-    survivorship,
-)
-from open_familyoffice.benchmarks import CASH, competitor_check, named_runs, side_simulated
+from open_familyoffice import edges, pointintime, quality
 from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
-from open_familyoffice.evaluation import Estimate, Evaluation
-from open_familyoffice.fragility import for_strategy as fragility
-from open_familyoffice.harness import STAGES, Family, FamilyOf, Records, Settings
-from open_familyoffice.harness_checks import _excess, _versus, with_checks
-from open_familyoffice.oracle import Oracle
+from open_familyoffice.costs import fxcarry
+from open_familyoffice.evaluation import betas, factors, harness, out_of_sample, survivorship
+from open_familyoffice.evaluation.benchmarks import (
+    CASH,
+    competitor_check,
+    named_runs,
+    side_simulated,
+)
+from open_familyoffice.evaluation.evaluation import Estimate, Evaluation
+from open_familyoffice.evaluation.harness import STAGES, Family, FamilyOf, Records, Settings
+from open_familyoffice.evaluation.harness_checks import _excess, _versus, with_checks
+from open_familyoffice.evaluation.oracle import Oracle
+from open_familyoffice.evaluation.searched import searched
+from open_familyoffice.evaluation.stats.fragility import for_strategy as fragility
+from open_familyoffice.evaluation.stats.stress import excess_runs, report
+from open_familyoffice.evaluation.verdict import Case, judge, mean_gross
 from open_familyoffice.phases.simulated import Simulated
-from open_familyoffice.searched import searched
 from open_familyoffice.storage import bad_prints, suspect_bars
 from open_familyoffice.strategies import Targets
-from open_familyoffice.stress import excess_runs, report
 from open_familyoffice.units import Registry, Strategy
-from open_familyoffice.verdict import Case, judge, mean_gross
 
 COMPETITOR = "excess over competitor"  # the metric's name (#961)
 

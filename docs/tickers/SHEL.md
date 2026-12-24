@@ -36,7 +36,7 @@ sources:
 
 **Business mix and capital allocation.** Shell is the world's largest liquefied natural gas trader and runs major deepwater upstream and refining operations. In September 2026, Shell completed its $16.5 billion enterprise-value acquisition of Canadian Montney producer ARC Resources (Shell plc, 2026). That deal added roughly 370,000 barrels of oil equivalent per day to supply LNG Canada. Management targets returning 40% to 50% of operating cash flow through progressive dividends and quarterly share buybacks. Dividends drive most long-run wealth: from 1984-03-12 to 2026-12-23, `Close` rose 32.16-fold while dividend-adjusted `Adj Close` rose 266.26-fold.
 
-**Trading, costs, and tax.** `SHEL` trades on the NYSE from 09:30 to 16:00 Eastern with typical daily volume of 3 to 9 million shares. `registry/tickers/SHEL.yaml` uses the backtester's default equity cost model. UK and US investors face capital gains and dividend income rules modeled in `open_familyoffice/tax.py`.
+**Trading, costs, and tax.** `SHEL` trades on the NYSE from 09:30 to 16:00 Eastern with typical daily volume of 3 to 9 million shares. `registry/tickers/SHEL.yaml` uses the backtester's default equity cost model. UK and US investors face capital gains and dividend income rules modeled in `open_familyoffice/costs/tax.py`.
 
 ## 2. Who runs it
 

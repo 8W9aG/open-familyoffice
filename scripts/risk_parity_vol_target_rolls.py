@@ -30,7 +30,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice.contracts import Contract, LastDay
+from open_familyoffice.costs.contracts import Contract, LastDay
 from open_familyoffice.storage.futures_rolls import roll_bars
 
 UNIT = "futures-risk-parity-commodities-vol-target"
@@ -158,8 +158,8 @@ def harness_runs(record: dict) -> tuple[dict[str, dict], list[dict]]:  # pragma:
 
     from open_familyoffice import units
     from open_familyoffice.backtests import recorded_family
-    from open_familyoffice.costs import VENUES
-    from open_familyoffice.harness import Settings, evaluate
+    from open_familyoffice.costs.costs import VENUES
+    from open_familyoffice.evaluation.harness import Settings, evaluate
     from open_familyoffice.pullcache import CACHE
     from open_familyoffice.store import Store
     from open_familyoffice.strategies import records, targets_for

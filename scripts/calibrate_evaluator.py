@@ -1,11 +1,11 @@
 """Calibrate the verdict on synthetic strategies with a known edge or none (#5, RQ1).
 
 Each replicate builds a synthetic market and a family of trials. It selects the trial with
-the best Sharpe ratio, and judges it with the verdict (``open_familyoffice.verdict``). Each
-row records the rule's ``PROTOCOL_VERSION``. The paper's results are for version 1, and
-version 2 runs StepM on each trial's alpha (#324). Where no trial has an edge, the rates of
-"candidate" and "paper trade" are the evaluator's false-positive rates. Where one has, they
-measure its power.
+the best Sharpe ratio, and judges it with the verdict
+(``open_familyoffice.evaluation.verdict``). Each row records the rule's ``PROTOCOL_VERSION``.
+The paper's results are for version 1, and version 2 runs StepM on each trial's alpha
+(#324). Where no trial has an edge, the rates of "candidate" and "paper trade" are the
+evaluator's false-positive rates. Where one has, they measure its power.
 
 The world:
 
@@ -30,13 +30,20 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from open_familyoffice.costs import VENUES
-from open_familyoffice.independence import above_noise, clustered
-from open_familyoffice.metrics import dsr, psr, sharpe_ratio
-from open_familyoffice.overfitting import pbo
-from open_familyoffice.selection import stepm
-from open_familyoffice.sharpe_test import bootstrap_test
-from open_familyoffice.verdict import DSR_LEVEL, FWER, PROTOCOL_VERSION, Case, alphas, judge
+from open_familyoffice.costs.costs import VENUES
+from open_familyoffice.evaluation.stats.independence import above_noise, clustered
+from open_familyoffice.evaluation.stats.metrics import dsr, psr, sharpe_ratio
+from open_familyoffice.evaluation.stats.overfitting import pbo
+from open_familyoffice.evaluation.stats.selection import stepm
+from open_familyoffice.evaluation.stats.sharpe_test import bootstrap_test
+from open_familyoffice.evaluation.verdict import (
+    DSR_LEVEL,
+    FWER,
+    PROTOCOL_VERSION,
+    Case,
+    alphas,
+    judge,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "papers" / "evaluator-calibration" / "results.jsonl"

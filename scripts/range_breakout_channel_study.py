@@ -31,10 +31,11 @@ import mayer_multiple_model as mm  # noqa: E402
 import range_breakout_channel_diagnostics as diag  # noqa: E402
 import range_breakout_channel_model as rbm  # noqa: E402
 
-from open_familyoffice import cash, units  # noqa: E402
-from open_familyoffice.benchmarks import buy_and_hold, one_over_n  # noqa: E402
-from open_familyoffice.costs import VENUES, CostModel  # noqa: E402
-from open_familyoffice.harness import (  # noqa: E402
+from open_familyoffice import units  # noqa: E402
+from open_familyoffice.costs import cash  # noqa: E402
+from open_familyoffice.costs.costs import VENUES, CostModel  # noqa: E402
+from open_familyoffice.evaluation.benchmarks import buy_and_hold, one_over_n  # noqa: E402
+from open_familyoffice.evaluation.harness import (  # noqa: E402
     Market,
     Run,
     Settings,
@@ -42,7 +43,7 @@ from open_familyoffice.harness import (  # noqa: E402
     strategy_market,
     strategy_policy,
 )
-from open_familyoffice.harness_checks import _after_tax  # noqa: E402
+from open_familyoffice.evaluation.harness_checks import _after_tax  # noqa: E402
 from open_familyoffice.pullcache import CACHE  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 from open_familyoffice.strategies import records, targets_for  # noqa: E402

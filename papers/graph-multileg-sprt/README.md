@@ -43,7 +43,7 @@ $$
 w(B, t) = d(t) \cdot \frac{\hat{\sigma}(B, t)^{-1}}{\hat{\sigma}(B, t)^{-1} + \hat{\sigma}(H, t)^{-1}}
 $$
 
-and $w(H, t) = -d(t) \cdot (1 - |w(B, t)|)$, where $d(t) \in \{-1, +1\}$ is the causal signal direction. Gross unscaled exposure sums to 1.0. The single-leg control holds $w(B, t) = d(t)$ with no hedge leg. All legs run inside the repository's evaluation harness (`open_familyoffice/harness.py`) using Interactive Brokers fee schedules, lagged spread estimates, futures contract multipliers, short-borrow fees, and three-month Treasury bill returns (`DTB3`) on idle cash.
+and $w(H, t) = -d(t) \cdot (1 - |w(B, t)|)$, where $d(t) \in \{-1, +1\}$ is the causal signal direction. Gross unscaled exposure sums to 1.0. The single-leg control holds $w(B, t) = d(t)$ with no hedge leg. All legs run inside the repository's evaluation harness (`open_familyoffice/evaluation/harness.py`) using Interactive Brokers fee schedules, lagged spread estimates, futures contract multipliers, short-borrow fees, and three-month Treasury bill returns (`DTB3`) on idle cash.
 
 **Strictly causal SPRT sizing.** Let $r(1), \dots, r(t)$ be the realized unscaled returns of a multi-legged sleeve over active post-build periods ending strictly before decision time $t$. Under $H_0: \mu = 0$ against the planned live alternative $H_1: \mu = \delta \hat{\sigma}(t)$ with $\delta = \mathrm{SR}_1 / \sqrt{P}$, planned annualised Sharpe ratio $\mathrm{SR}_1 = 0.5$, and $P$ periods per year, the causal Gaussian log-likelihood ratio is
 

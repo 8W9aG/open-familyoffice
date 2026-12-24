@@ -11,13 +11,13 @@ import numpy as np
 import pytest
 
 from open_familyoffice import betting_portfolios
-from open_familyoffice.metrics import dsr, psr
+from open_familyoffice.evaluation.stats.metrics import dsr, psr
+from open_familyoffice.evaluation.verdict import Case
 from open_familyoffice.pooling import climb_report
 from open_familyoffice.pooling.climb_pool import calendar_of, climb, path, scorer
 from open_familyoffice.pooling.pool_spec import PoolSpec
 from open_familyoffice.pooling.search import Search, deflated, found, joined, per_period
 from open_familyoffice.units import SHARED_POOL
-from open_familyoffice.verdict import Case
 from tests.test_betting_portfolios import NOW, _portfolio, _rep
 from tests.test_climb_pool import DAYS, RISK, _sleeve, _world
 

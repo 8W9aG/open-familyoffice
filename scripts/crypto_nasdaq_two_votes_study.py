@@ -15,10 +15,10 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice.bootstrap import circular_batch
-from open_familyoffice.metrics import dsr, psr
-from open_familyoffice.selection import _lrv_root
-from open_familyoffice.verdict import alphas
+from open_familyoffice.evaluation.stats.bootstrap import circular_batch
+from open_familyoffice.evaluation.stats.metrics import dsr, psr
+from open_familyoffice.evaluation.stats.selection import _lrv_root
+from open_familyoffice.evaluation.verdict import alphas
 
 ROOT = Path(__file__).resolve().parent.parent
 CHILD_BT = ROOT / "backtests" / "crypto-nasdaq-trend-two-votes.json"

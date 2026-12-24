@@ -60,7 +60,7 @@ Three of the four papers' author lists include CFM staff, and CFM trades on the 
 
 ## Use in this repo
 
-**The repo charges no impact yet.** `CostModel.charge` (`open_familyoffice/costs.py`) accepts an `impact`, but no caller passes one. So each fill pays its fee and half its spread, both linear in the trade's size. The book's own framing shows what that leaves out: the spread pays for the impact of small trades only. A trade that is a real share of the day's volume moves the price further.
+**The repo charges no impact yet.** `CostModel.charge` (`open_familyoffice/costs/costs.py`) accepts an `impact`, but no caller passes one. So each fill pays its fee and half its spread, both linear in the trade's size. The book's own framing shows what that leaves out: the spread pays for the impact of small trades only. A trade that is a real share of the day's volume moves the price further.
 
 **The formula for #699.** Charge each fill $Y\sigma\sqrt{Q/V}$ of its price, as a share of the price:
 

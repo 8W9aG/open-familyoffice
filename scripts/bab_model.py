@@ -18,7 +18,7 @@ import numpy as np
 
 from open_familyoffice.data.markets import paydates
 from open_familyoffice.data.markets.align import trading_date
-from open_familyoffice.harness import Market, Run
+from open_familyoffice.evaluation.harness import Market, Run
 
 MIN_BETA = 0.20  # floor on beta_L/beta_H (caps one leg at 5x capital, above FP's 4.8x)
 

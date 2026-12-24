@@ -40,9 +40,9 @@ sources:
 - Schwab bought Forge Global Holdings, a private-market trading platform, on 2026-03-02 for $636 million. In May 2026 it began to offer spot trading in bitcoin and ether to retail clients.
 - `sec-xbrl` gives total assets of $520.7 billion and stockholders' equity of $51.4 billion on 2026-09-30, of which $6.2 billion is preferred stock.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 9.14 million shares, or about $868 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $92.46 a share, that is about 0.54 basis points. The registry gives `SCHW` a quoted spread of 4.79 bp from 2013, from the SEC's market data (`registry/tickers/SCHW.yaml`). That is wider than `MCD`'s 1.36 bp.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 9.14 million shares, or about $868 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $92.46 a share, that is about 0.54 basis points. The registry gives `SCHW` a quoted spread of 4.79 bp from 2013, from the SEC's market data (`registry/tickers/SCHW.yaml`). That is wider than `MCD`'s 1.36 bp.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

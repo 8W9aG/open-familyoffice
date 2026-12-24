@@ -15,7 +15,7 @@ a later gain is a capital gain.
 
 :func:`elections` finds each election that a holder can make. :func:`matched` gives the UK
 gains with the chosen elections. :func:`cheapest` makes an election only where it lowers the
-tax, for :func:`open_familyoffice.tax.yearly_tax`.
+tax, for :func:`open_familyoffice.costs.tax.yearly_tax`.
 
 **Assumptions.**
 
@@ -32,7 +32,7 @@ import math
 from collections.abc import Callable, Mapping, Sequence
 from datetime import date, timedelta
 
-from open_familyoffice.matching import DRIFT, Gain, Trade, uk_matching
+from open_familyoffice.costs.matching import DRIFT, Gain, Trade, uk_matching
 from open_familyoffice.offshore_funds import relabelled
 
 Election = tuple[str, date]  # a fund, and its disposal date

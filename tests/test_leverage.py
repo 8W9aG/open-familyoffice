@@ -11,9 +11,11 @@ from pathlib import Path
 import pytest
 import yaml
 
-from open_familyoffice import backtests, cash, harness, strategies, units
-from open_familyoffice.costs import VENUES
-from open_familyoffice.harness import Settings, evaluate
+from open_familyoffice import backtests, strategies, units
+from open_familyoffice.costs import cash
+from open_familyoffice.costs.costs import VENUES
+from open_familyoffice.evaluation import harness
+from open_familyoffice.evaluation.harness import Settings, evaluate
 
 
 def _write_registry(root: Path, strategy_extra: dict | None = None) -> Path:

@@ -68,7 +68,7 @@ The vendor also forecasts the monthly CPI print, "since the launch of Truflation
 1. **The target.** Each month's CPI print, year on year and not seasonally adjusted, as first released. ALFRED gives first releases (`fred-api-point-in-time.md`).
 2. **The forecast.** The frozen Truflation value on the day before each release, from launch on. A simple mapping fitted only on earlier months turns it into a forecast of the print.
 3. **The baselines.** The last print, and the Cleveland Fed's inflation nowcast if its archive allows. Add the consensus forecast if a free source exists.
-4. **The test.** The errors of each forecast, compared with `open_familyoffice/scoring.py`'s Diebold–Mariano test, with Newey–West errors (#109).
+4. **The test.** The errors of each forecast, compared with `open_familyoffice/evaluation/stats/scoring.py`'s Diebold–Mariano test, with Newey–West errors (#109).
 5. **The power.** From November 2022 to now is about 48 prints. That sample can show only a large gain, so say so with the result.
 
 **A trading edge needs more than a good forecast.** If Truflation did forecast the print, the edge would sit in instruments that move on the release. Examples are CPI prediction markets, rate futures and TIPS. Their prices already hold the consensus. The vendor also runs its own prediction market on the prints. Its fees and liquidity would decide whether an edge survives, as on Kalshi (`kalshi-makers-takers.md`).

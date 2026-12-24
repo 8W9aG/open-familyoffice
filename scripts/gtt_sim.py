@@ -11,7 +11,8 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import metrics, vintages
+from open_familyoffice import vintages
+from open_familyoffice.evaluation.stats import metrics
 from open_familyoffice.store import Source, Store
 
 ROOT = Path(__file__).resolve().parents[1]

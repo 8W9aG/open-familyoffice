@@ -2,7 +2,7 @@
 
 **Citation.** Amaze Lusompa (Federal Reserve Bank of Kansas City). "A Note on the Finite Sample Bias in Time Series Cross-Validation". Preprint, [arXiv 2512.05900](https://arxiv.org/abs/2512.05900), v1, 5 December 2025, stat.ME, 9 pages. No venue given. The note is theory only, with no data or code. It states that its views are not the Federal Reserve's, and thanks one research assistant.
 
-**Status.** **Planned.** RQ4 (#31) plans a paper, `papers/purge-embargo/`, that measures the leak of the repo's splitters by simulation, and cites this note. `open_familyoffice/splits.py` (#10) already has purged k-fold and walk-forward splits.
+**Status.** **Planned.** RQ4 (#31) plans a paper, `papers/purge-embargo/`, that measures the leak of the repo's splitters by simulation, and cites this note. `open_familyoffice/evaluation/stats/splits.py` (#10) already has purged k-fold and walk-forward splits.
 
 **Read.** Read on 2026-11-29 from the arXiv PDF, 9 pages, with a text layer. I read the whole text in the source's own words: the set-up, the argument, the AR(1) counterexample, the footnotes and the conclusion. The text layer garbles the equations, so I read each one against the surrounding words.
 

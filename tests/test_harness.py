@@ -1,6 +1,6 @@
 """The evaluation harness (#87) and its benchmarks (#261).
 
-Its evaluations also test `open_familyoffice.harness_checks.with_checks`: the tax,
+Its evaluations also test `open_familyoffice.evaluation.harness_checks.with_checks`: the tax,
 survivorship and venue checks that each record carries.
 """
 
@@ -15,14 +15,18 @@ from itertools import pairwise
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import benchmarks, cli, dividend_tax, harness, tax, verdict
+from open_familyoffice import cli
 from open_familyoffice.bootstrap_blocks import gap_test
 from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
-from open_familyoffice.costs import CHECKED, FX_VENUE, IBKR_FX_MINIMUM, VENUES, CostModel
+from open_familyoffice.costs import dividend_tax, tax
+from open_familyoffice.costs.costs import CHECKED, FX_VENUE, IBKR_FX_MINIMUM, VENUES, CostModel
+from open_familyoffice.costs.dividend_tax import Dividend
+from open_familyoffice.costs.fxcarry import resized
+from open_familyoffice.costs.matching import Trade
+from open_familyoffice.costs.tax import after_tax
 from open_familyoffice.data.markets.actions import known_at
-from open_familyoffice.dividend_tax import Dividend
-from open_familyoffice.fxcarry import resized
-from open_familyoffice.harness import (
+from open_familyoffice.evaluation import benchmarks, harness, verdict
+from open_familyoffice.evaluation.harness import (
     CAPITAL,
     Market,
     Run,
@@ -37,13 +41,11 @@ from open_familyoffice.harness import (
     one_over_n,
     simulate,
 )
-from open_familyoffice.harness_checks import _after_tax, _sharpe_gap, _versus
-from open_familyoffice.matching import Trade
-from open_familyoffice.oracle import Oracle
+from open_familyoffice.evaluation.harness_checks import _after_tax, _sharpe_gap, _versus
+from open_familyoffice.evaluation.oracle import Oracle
 from open_familyoffice.phases import strategy_phases
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies import StrategyError
-from open_familyoffice.tax import after_tax
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 from open_familyoffice.vintages import released
 
@@ -292,7 +294,7 @@ def test_a_family_of_trials_is_judged_together():
 
 
 def test_a_strategy_s_own_search_is_judged_over_the_run_s_bills(monkeypatch):
-    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.costs.cash import RISK_FREE
 
     reg, s = _registry(["AAA"])
     seen = []
@@ -710,7 +712,7 @@ def test_a_flip_from_long_to_short_trades_both_legs_in_one_sale():
 
 
 def test_the_benchmarks_are_buy_and_hold_then_one_over_n_for_two_or_more():
-    from open_familyoffice.benchmarks import reset
+    from open_familyoffice.evaluation.benchmarks import reset
 
     m = _two()
     one, two, three = benchmark_runs(m, ["A", "B"], FLAT, 1000.0)
@@ -766,7 +768,7 @@ def test_the_strategy_sees_the_feed_of_the_settings():
 
 
 def test_the_ready_start_reads_through_the_settings_feed(monkeypatch):
-    from open_familyoffice import market_setup
+    from open_familyoffice.evaluation import market_setup
 
     reg, s = _registry(["AAA"])
     feeds = []
@@ -1268,9 +1270,9 @@ def test_a_zero_weight_is_not_a_short():
 
 
 def test_the_benchmarks_share_among_the_tickers_listed_then():
-    from open_familyoffice.benchmarks import buy_and_hold as hold
-    from open_familyoffice.benchmarks import listed
-    from open_familyoffice.benchmarks import one_over_n as even
+    from open_familyoffice.evaluation.benchmarks import buy_and_hold as hold
+    from open_familyoffice.evaluation.benchmarks import listed
+    from open_familyoffice.evaluation.benchmarks import one_over_n as even
 
     m = _span_market()  # EARLY trades days 0 to 3, LATE days 2 to 5
     assert even(["EARLY", "LATE"], m)(m.times[0], {}) == {"EARLY": 1.0}
@@ -1289,7 +1291,7 @@ def test_the_benchmarks_share_among_the_tickers_listed_then():
 
 
 def test_a_strategy_holding_an_unadjusted_future_is_warned_of_its_rolls():
-    from open_familyoffice.contracts import Contract
+    from open_familyoffice.costs.contracts import Contract
 
     reg, s = _registry(["AAA", "BBB"])
     future = replace(reg.tickers["AAA"], market="futures",
@@ -1313,7 +1315,7 @@ def test_a_strategy_holding_an_unadjusted_future_is_warned_of_its_rolls():
 
 
 def test_a_ticker_s_quoted_spread_reaches_the_evaluation_s_costs():
-    from open_familyoffice.quotes import Spread
+    from open_familyoffice.costs.quotes import Spread
 
     reg, s = _registry(["AAA"])
     records = {Source("prices", "AAA"): _walk(60, seed=1)}
@@ -1325,8 +1327,8 @@ def test_a_ticker_s_quoted_spread_reaches_the_evaluation_s_costs():
 
 
 def test_a_ticker_s_quoted_spread_reaches_a_portfolio_s_costs():
+    from open_familyoffice.costs.quotes import Spread
     from open_familyoffice.portfolios import evaluate_portfolio
-    from open_familyoffice.quotes import Spread
     from tests.test_portfolios import TARGETS, _world
 
     reg, p, records = _world()

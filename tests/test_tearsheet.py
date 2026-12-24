@@ -12,11 +12,19 @@ from labinacan.site import build as site_build
 
 from open_familyoffice import backtests, site
 from open_familyoffice.charts.trades import MARKED
-from open_familyoffice.costs import CHECKED, VENUES, CostModel
-from open_familyoffice.evaluation import Check, Estimate, Evaluation
-from open_familyoffice.harness import Settings, evaluate
+from open_familyoffice.costs.costs import CHECKED, VENUES, CostModel
+from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.evaluation.harness import Settings, evaluate
+from open_familyoffice.evaluation.stats.metrics import (
+    cvar,
+    eta,
+    lag1,
+    max_drawdown,
+    psr,
+    sharpe,
+    sortino,
+)
 from open_familyoffice.labels import periods_a_year
-from open_familyoffice.metrics import cvar, eta, lag1, max_drawdown, psr, sharpe, sortino
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import (
     SORTINO,
@@ -328,7 +336,7 @@ def test_the_ratios_need_a_bill_for_each_return():
 
 
 def test_the_paper_s_excess_ratio_is_a_year_s_over_its_whole_span():
-    from open_familyoffice import cash
+    from open_familyoffice.costs import cash
     from open_familyoffice.labels import periods_a_year, yearly
 
     prices = [100.0, 101.0, 99.5, 102.0, 101.0, 103.5, 102.5, 104.0]

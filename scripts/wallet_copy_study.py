@@ -31,8 +31,8 @@ import wallet_copy_measures as wm  # noqa: E402
 
 from open_familyoffice import event_replay as er  # noqa: E402
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.cash import RISK_FREE  # noqa: E402
 from open_familyoffice.contract_fills import venue_fee  # noqa: E402
+from open_familyoffice.costs.cash import RISK_FREE  # noqa: E402
 from open_familyoffice.event_contracts import Contract  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]

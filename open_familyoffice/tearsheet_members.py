@@ -16,8 +16,8 @@ from typing import Any
 
 from markupsafe import Markup
 
-from open_familyoffice import cash
-from open_familyoffice.exposure_benchmark import (
+from open_familyoffice.costs import cash
+from open_familyoffice.evaluation.exposure_benchmark import (
     IN_BENCH_RETURN,
     IN_BENCH_SHARPE,
     IN_EXCESS,
@@ -31,8 +31,8 @@ from open_familyoffice.exposure_benchmark import (
     POOL_CHECK,
     SECTION,
 )
+from open_familyoffice.evaluation.stats.metrics import annual, max_drawdown
 from open_familyoffice.labels import periods_a_year
-from open_familyoffice.metrics import annual, max_drawdown
 
 # The members' line colours, light then dark: slots 2 to 7 of the dataviz skill's reference
 # categorical order. The skill validates that order on adjacent pairs in both modes. Slot 1,

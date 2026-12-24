@@ -4,9 +4,10 @@ import math
 
 import pytest
 
-from open_familyoffice import growth, harness_checks
+from open_familyoffice.evaluation import harness_checks
+from open_familyoffice.evaluation.stats import growth
+from open_familyoffice.evaluation.stats.metrics import long_run_variance
 from open_familyoffice.labels import label
-from open_familyoffice.metrics import long_run_variance
 
 
 def test_plus_fifty_minus_forty_averages_five_percent_but_loses_over_five():

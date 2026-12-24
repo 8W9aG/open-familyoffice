@@ -1,6 +1,6 @@
 """Portfolios of strategies through the harness (#299).
 
-A portfolio's record also tests `open_familyoffice.harness_checks.with_checks` and its
+A portfolio's record also tests `open_familyoffice.evaluation.harness_checks.with_checks` and its
 checks, in order. The default gross cap is 1, so no record has a check of a higher cap.
 """
 
@@ -14,12 +14,15 @@ import pytest
 from click.testing import CliRunner
 from labinacan.progress import Progress
 
-from open_familyoffice import betas, cli, metrics, verdict
-from open_familyoffice import exposure_benchmark as eb
-from open_familyoffice.cash import RISK_FREE
+from open_familyoffice import cli
+from open_familyoffice.costs.cash import RISK_FREE
+from open_familyoffice.costs.quotes import Spread
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.data.markets.actions import known_at
-from open_familyoffice.harness import Settings, benchmark_runs, market, simulate
+from open_familyoffice.evaluation import betas, verdict
+from open_familyoffice.evaluation import exposure_benchmark as eb
+from open_familyoffice.evaluation.harness import Settings, benchmark_runs, market, simulate
+from open_familyoffice.evaluation.stats import metrics
 from open_familyoffice.phases import paced
 from open_familyoffice.phases.paced import Paced
 from open_familyoffice.portfolios import (
@@ -31,7 +34,6 @@ from open_familyoffice.portfolios import (
     portfolio_market,
     weight,
 )
-from open_familyoffice.quotes import Spread
 from open_familyoffice.storage import bad_prints as prints
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
@@ -339,7 +341,7 @@ def test_the_market_takes_the_backfill_delays_and_stepm_fits_a_short_run(monkeyp
 
 def test_the_verdict_reads_the_run_s_exposure_and_each_holding_runs_at_its_horizon(monkeypatch):
     from open_familyoffice import portfolios
-    from open_familyoffice.verdict import mean_gross
+    from open_familyoffice.evaluation.verdict import mean_gross
 
     reg, p, records = _world()
     reg.strategies["a"] = replace(reg.strategies["a"], horizon="weekly")
@@ -515,9 +517,9 @@ def test_each_member_s_returns_alone_line_up_with_the_portfolio_s_times():
 
 
 def test_a_futures_holding_pays_its_fees_by_the_contract_and_its_rolls():
-    from open_familyoffice import futures
-    from open_familyoffice.contracts import Contract
-    from open_familyoffice.costs import VENUES
+    from open_familyoffice.costs import futures
+    from open_familyoffice.costs.contracts import Contract
+    from open_familyoffice.costs.costs import VENUES
 
     reg, p, records = _world()
     front = Contract(50, ("H", "M", "U", "Z"), "Yahoo's front month", "provider", "none")
@@ -623,7 +625,7 @@ def _gaps(seen):
 
 
 def test_a_portfolio_holds_an_hourly_and_a_monthly_member_of_one_ticker(monkeypatch):
-    from open_familyoffice import fragility
+    from open_familyoffice.evaluation.stats import fragility
     from open_familyoffice.strategies import DailyBars
 
     reg, p, records = _mixed_bars_world()

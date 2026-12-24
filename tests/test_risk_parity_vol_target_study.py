@@ -16,8 +16,8 @@ import hyg_ief_checks as checks  # noqa: E402
 import risk_parity_vol_target_rolls as rolls  # noqa: E402
 import risk_parity_vol_target_study as study  # noqa: E402
 
-from open_familyoffice.contracts import MONTH_CODES, Contract, LastDay  # noqa: E402
-from open_familyoffice.metrics import sharpe_ratio  # noqa: E402
+from open_familyoffice.costs.contracts import MONTH_CODES, Contract, LastDay  # noqa: E402
+from open_familyoffice.evaluation.stats.metrics import sharpe_ratio  # noqa: E402
 
 # A future that rolls on the first bar of each month, as the registry rolls the metals.
 MONTHLY = Contract(

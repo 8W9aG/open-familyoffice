@@ -56,9 +56,9 @@ sources:
 - Its mobile service runs on Verizon's network as a mobile virtual network operator, with Charter's WiFi and CBRS spectrum (the 10-K for 2025). AT&T and Verizon offer fibre to the home in about 27% and 16% of its footprint (the 10-K for 2025).
 - Net debt was 3.93 times the last twelve months' Adjusted EBITDA, without transition costs. Charter plans to bring this to 3.5 times within three years of the Cox close. `sec-xbrl` gives long-term debt of $105.1 billion and equity of $11.0 billion on 2026-09-30.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 2.30 million shares, or about $365 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $174.56 a share, that is about 0.29 basis points. The registry gives `CHTR` a quoted spread of 7.21 bp from 2013, from the SEC's market data (`registry/tickers/CHTR.yaml`).
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 2.30 million shares, or about $365 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $174.56 a share, that is about 0.29 basis points. The registry gives `CHTR` a quoted spread of 7.21 bp from 2013, from the SEC's market data (`registry/tickers/CHTR.yaml`).
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

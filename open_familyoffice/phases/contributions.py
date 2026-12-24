@@ -12,7 +12,7 @@ from bisect import bisect_right
 from collections.abc import Mapping, Sequence
 from datetime import datetime
 
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.evaluation.evaluation import Estimate
 
 
 def in_force(seen: Mapping[datetime, Mapping[str, float]], starts: Sequence[datetime],

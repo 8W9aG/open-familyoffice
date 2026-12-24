@@ -19,9 +19,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import volspy_model as vm  # noqa: E402
 
-from open_familyoffice import cash, dividend_tax, harness, metrics, units  # noqa: E402
-from open_familyoffice.costs import VENUES, CostModel  # noqa: E402
-from open_familyoffice.harness import Market, Run, simulate  # noqa: E402
+from open_familyoffice import units  # noqa: E402
+from open_familyoffice.costs import cash, dividend_tax  # noqa: E402
+from open_familyoffice.costs.costs import VENUES, CostModel  # noqa: E402
+from open_familyoffice.evaluation import harness  # noqa: E402
+from open_familyoffice.evaluation.harness import Market, Run, simulate  # noqa: E402
+from open_familyoffice.evaluation.stats import metrics  # noqa: E402
 from open_familyoffice.units import Source, Strategy  # noqa: E402
 
 ANN_DAYS = 252.0

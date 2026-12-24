@@ -17,8 +17,8 @@ sources:
   - registry/tickers/IWM.yaml
   - registry/tickers/MARKET-RUSSELL.yaml
   - open_familyoffice/data/macro/russell_calendar.py
-  - open_familyoffice/costs.py
-  - open_familyoffice/tax.py
+  - open_familyoffice/costs/costs.py
+  - open_familyoffice/costs/tax.py
 ---
 
 ## 1. What it is
@@ -31,16 +31,16 @@ sources:
 - From 2026 there is a second reconstitution in December, on the Friday a week before the third Friday. Its rank day is the last session of October.
 - Russell adds IPOs after the close of the third Friday of March and September (and of December before 2026).
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars in the store traded 26.9 million shares, or about $7.5 billion. The registry gives a quoted spread of 1 basis point from 2001-04-09 (`registry/tickers/IWM.yaml`, checked 2026-11-29). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share with a $1.00 minimum. At the close of $272.44 on 2026-12-09, that is about 0.02 basis points.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars in the store traded 26.9 million shares, or about $7.5 billion. The registry gives a quoted spread of 1 basis point from 2001-04-09 (`registry/tickers/IWM.yaml`, checked 2026-11-29). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share with a $1.00 minimum. At the close of $272.44 on 2026-12-09, that is about 0.02 basis points.
 
 **Dividends.** The store's adjusted closes show four distributions a year. The ex-dates in 2026 were 2026-03-17, 2026-06-15 and 2026-09-15, and in 2025 they were in mid-March, mid-June, mid-September and mid-December. Each was 0.18% to 0.34% of the price, so the yield is about 1% a year.
 
-**Tax (`open_familyoffice/tax.py`).** The model treats the fund as a share:
+**Tax (`open_familyoffice/costs/tax.py`).** The model treats the fund as a share:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption. The model has no rule for offshore funds. So it does not check whether the UK taxes a gain on a US fund as income.
 - **Australia (2026-27):** first in, first out, with the 50% discount after 12 months.
-- **New Zealand (2026-27):** trading gains are income. A buy-and-hold book of foreign shares over NZD 50,000 is under the FIF rules (`open_familyoffice/nz_fif.py`).
+- **New Zealand (2026-27):** trading gains are income. A buy-and-hold book of foreign shares over NZD 50,000 is under the FIF rules (`open_familyoffice/costs/nz_fif.py`).
 - **UAE (2026):** no personal tax on gains.
 
 ## 2. Who runs it

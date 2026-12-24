@@ -31,7 +31,7 @@ import lending_experiments as le  # noqa: E402
 import lending_model as lm  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.harness import Run, strategy_policy  # noqa: E402
+from open_familyoffice.evaluation.harness import Run, strategy_policy  # noqa: E402
 from open_familyoffice.pullcache import CACHE  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 from open_familyoffice.strategies import records, targets_for  # noqa: E402

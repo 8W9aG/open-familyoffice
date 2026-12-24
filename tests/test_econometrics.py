@@ -168,7 +168,7 @@ def test_diagnostics_pass_their_lags_to_each_test():
 
 def test_serial_gives_the_lag_one_autocorrelation_and_the_ljung_box_p_value():
     """M1's ρ̂₁ and Ljung–Box test beside every Sharpe ratio (#2745)."""
-    from open_familyoffice.metrics import lag1
+    from open_familyoffice.evaluation.stats.metrics import lag1
 
     rng = np.random.default_rng(4)
     noise = rng.normal(size=500)

@@ -68,7 +68,7 @@
 
 ## Use in this repo
 
-**The interval score matches.** `open_familyoffice/scoring.py`'s `interval_score` is the paper's equation 5. `scoring.compare` gives the Diebold–Mariano test with Newey–West errors that the paper uses. So a stated interval forecast is testable here as written.
+**The interval score matches.** `open_familyoffice/evaluation/stats/scoring.py`'s `interval_score` is the paper's equation 5. `scoring.compare` gives the Diebold–Mariano test with Newey–West errors that the paper uses. So a stated interval forecast is testable here as written.
 
 **The release gate matches O10.** `docs/soundness.md` O10 counts only evidence after a model's release, and `verdict.py`'s `LEAKAGE` note asks for a longer paper test. The paper's gate is the same rule, applied before the test starts. Its probes show why: four models recalled 2024 closes within 9%, but missed the window by 22% to 34%.
 

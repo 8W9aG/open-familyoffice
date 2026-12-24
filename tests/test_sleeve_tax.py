@@ -9,19 +9,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice import (
-    backtests,
-    betting_portfolios,
-    dividend_tax,
-    event_replay,
-    mixed_portfolios,
-    units,
-)
-from open_familyoffice.dividend_tax import Dividend
-from open_familyoffice.harness import Settings
-from open_familyoffice.matching import PREDICTION, Payoff, Trade, uk_matching
+from open_familyoffice import backtests, betting_portfolios, event_replay, mixed_portfolios, units
+from open_familyoffice.costs import dividend_tax
+from open_familyoffice.costs.dividend_tax import Dividend
+from open_familyoffice.costs.matching import PREDICTION, Payoff, Trade, uk_matching
+from open_familyoffice.costs.tax import yearly_tax
+from open_familyoffice.evaluation.harness import Settings
 from open_familyoffice.pooling import sleeve_tax
-from open_familyoffice.tax import yearly_tax
 from tests.test_betting_portfolios import _rep
 from tests.test_harness import FREE
 from tests.test_mixed_portfolios import CAPITAL, NOW, _at, _sleeve, _two

@@ -48,7 +48,7 @@
 
 ## Use in this repo
 
-**The premium and the risk (point 1).** The paper's carry return isn't free money. It pays for losses when global FX volatility jumps, which happens in a crisis. That is a crash risk shared with equities, so carry would join the pool as a strategy that loses with the others. The crash tests (`open_familyoffice/crash.py`) measure this: the strategy's return in the pool's worst 5% of periods, and the change in the pool's CVaR at 5% (M10).
+**The premium and the risk (point 1).** The paper's carry return isn't free money. It pays for losses when global FX volatility jumps, which happens in a crisis. That is a crash risk shared with equities, so carry would join the pool as a strategy that loses with the others. The crash tests (`open_familyoffice/evaluation/crash.py`) measure this: the strategy's return in the pool's worst 5% of periods, and the change in the pool's CVaR at 5% (M10).
 
 **The skew, and how the metrics judge it (point 2).** H/L has a skewness of −1.03 and a kurtosis of 4.79. The metrics treat that in different ways:
 

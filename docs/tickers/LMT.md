@@ -28,9 +28,9 @@ This report comes from an unattended run, which reads no outside page. So this s
 - **Business, as filed (`sec-xbrl`).** Revenue was $75.05 billion in 2025, against $71.04 billion in 2024 and $67.57 billion in 2023. Operating income was $7.73 billion in 2025, and net income $5.02 billion. Diluted earnings per share were $21.49 in 2025, $22.31 in 2024 and $27.55 in 2023. Long-term debt has been about $20.5 billion in each quarter since September 2025. Shareholders' equity rose from $6.18 billion on 2025-09-28 to $10.06 billion on 2026-09-27.
 - **What the news says.** [Which Emotions Does Each Stock Bring Out in the News?](../../papers/market-psychology/README.md) measures the words in GDELT's news on 132 S&P 100 stocks from 2023. `LMT` has the most anger words of all of them: 9.42 words per 1,000, 2.7 times the mean, "through military conflict reporting". The same paper calls General Dynamics (`GD`) a defence firm.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 1.27 million shares, or $699 million. The registry gives a quoted spread of 2.38 basis points, from the SEC's spread and depth data since 2013. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $621.81 a share, $0.005 is about 0.08 basis points. The model's default borrow fee is 0.20% a year.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 1.27 million shares, or $699 million. The registry gives a quoted spread of 2.38 basis points, from the SEC's spread and depth data since 2013. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $621.81 a share, $0.005 is about 0.08 basis points. The model's default borrow fee is 0.20% a year.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

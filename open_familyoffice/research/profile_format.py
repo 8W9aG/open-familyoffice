@@ -13,7 +13,7 @@ from typing import Any
 
 from markupsafe import Markup
 
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.research import history_chart, ticker_units
 from open_familyoffice.research.profile import compute
 from open_familyoffice.research.profile_types import (

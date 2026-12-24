@@ -37,10 +37,10 @@ from datetime import date
 
 import numpy as np
 
-from open_familyoffice.bootstrap import stationary
-from open_familyoffice.crash import Q
-from open_familyoffice.evaluation import Estimate
-from open_familyoffice.pool_score import LOW, Step
+from open_familyoffice.evaluation.crash import Q
+from open_familyoffice.evaluation.evaluation import Estimate
+from open_familyoffice.evaluation.pool_score import LOW, Step
+from open_familyoffice.evaluation.stats.bootstrap import stationary
 from open_familyoffice.pooling.regimes import parent
 from open_familyoffice.pooling.sleeve_pool import pooled
 from open_familyoffice.pooling.sleeves import Sleeve, on

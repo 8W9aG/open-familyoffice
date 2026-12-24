@@ -20,10 +20,10 @@ sources:
   - registry/tickers/CADUSD.yaml
   - registry/tickers/USDCAD.yaml
   - registry/README.md
-  - open_familyoffice/costs.py
-  - open_familyoffice/tax.py
+  - open_familyoffice/costs/costs.py
+  - open_familyoffice/costs/tax.py
   - open_familyoffice/storage/false_bars.py
-  - open_familyoffice/conditions.py
+  - open_familyoffice/evaluation/conditions.py
   - "backtests/*.json for the strategies in section 6"
   - "scripts/ticker_news.py CADUSD --benchmark DXY, run on 2026-12-12 for the sessions in section 7"
   - "GLD.md, section 7, for the FOMC decision of 2026-12-09 (from Kitco, 2026-12-09)"
@@ -41,11 +41,11 @@ sources:
 
 **Venue.** The registry gives the venue as "the interbank market, as Yahoo Finance quotes it". The market has no exchange of its own, and the registry marks the ticker `regulated: false`. Each daily close is the price at the next day's 00:00 UTC (#933, #2314). So a daily bar does not end at a New York or a Toronto close.
 
-**Costs.** The registry gives a quoted spread of 2 basis points from 2024-01-01, checked on 2026-12-02, from tastyfx's product page that `registry/tickers/CADUSD.yaml` names. Every fill of a currency pair goes to the `ibkr-fx` venue in `open_familyoffice/costs.py`: 0.20 basis point of the trade's value, with a minimum of USD 2.00. So on a trade of USD 100,000 the commission is USD 2.00 and the spread is most of the cost.
+**Costs.** The registry gives a quoted spread of 2 basis points from 2024-01-01, checked on 2026-12-02, from tastyfx's product page that `registry/tickers/CADUSD.yaml` names. Every fill of a currency pair goes to the `ibkr-fx` venue in `open_familyoffice/costs/costs.py`: 0.20 basis point of the trade's value, with a minimum of USD 2.00. So on a trade of USD 100,000 the commission is USD 2.00 and the spread is most of the cost.
 
 **Carry.** A held pair earns its base currency's short rate less its quote currency's, each day, and a short position pays it (`registry/README.md`, #1081). For `CADUSD` the base rate is the OECD's Canadian three-month interbank rate (`IR3TIB01CAM156N`) and the quote rate is the US one (`IR3TIB01USM156N`). Their latest values in our copy are for October 2026, known from 2026-11-17: 2.4475% for Canada and 4.12% for the United States. So a long position now pays about 1.67 points a year, and a short position earns it. The profile numbers in section 4 are the price alone, without this carry.
 
-**Tax (`open_familyoffice/tax.py`).** The tax model has no rule of its own for currency gains. It taxes a gain on a pair as it taxes a gain on a share, by the holding period:
+**Tax (`open_familyoffice/costs/tax.py`).** The tax model has no rule of its own for currency gains. It taxes a gain on a pair as it taxes a gain on a share, by the holding period:
 
 - **US (2026):** short-term gains at the income rate, long-term gains at the gains rate.
 - **UK (2026/27):** net gains over the GBP 3,000 exemption, at the gains rate.
@@ -91,7 +91,7 @@ These numbers come from `scripts/ticker_profile.py CADUSD` through 2026-12-11, a
 - **Shape:** the skew is −0.11 and the kurtosis 6.26, against 3 for a normal distribution. The tail exponents are 2.98 ± 0.17 for losses and 3.14 ± 0.18 for gains, so the two tails are about as heavy. Before the false bar of section 3 was left out, the kurtosis was 6.51.
 - **Autocorrelation:** at lags 1, 5 and 21 the daily return shows −0.017, −0.044 and +0.001, against a standard error of 0.013. Absolute returns show 0.206, 0.194 and 0.172, so volatility clusters strongly.
 - **Calendar:** the day-of-week rows mix two eras (section 3). April has the highest monthly mean (+0.048% ± 0.022%) and January the lowest (−0.024% ± 0.024%). These are the extremes of 12 means, so they are not evidence of a pattern.
-- **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by `VIXCLS` and `T10Y2Y` (`open_familyoffice/conditions.py`). The daily mean was +0.007% ± 0.010% in condition 1 (44% of days) and +0.002% ± 0.009% in condition 2 (47%). It was −0.110% ± 0.065% in condition 3 (95 days) and −0.022% ± 0.040% in condition 4 (452 days). The daily volatility in condition 4 was 0.84%, against about 0.49% in the calm conditions. So the Canadian dollar tended to fall against the US dollar in the turbulent days, but neither mean is reliably below zero.
+- **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by `VIXCLS` and `T10Y2Y` (`open_familyoffice/evaluation/conditions.py`). The daily mean was +0.007% ± 0.010% in condition 1 (44% of days) and +0.002% ± 0.009% in condition 2 (47%). It was −0.110% ± 0.065% in condition 3 (95 days) and −0.022% ± 0.040% in condition 4 (452 days). The daily volatility in condition 4 was 0.84%, against about 0.49% in the calm conditions. So the Canadian dollar tended to fall against the US dollar in the turbulent days, but neither mean is reliably below zero.
 - **Benchmarks:** the correlation with `SPY` is 0.468, with a beta of 0.21 ± 0.01. With `GLD` it is 0.309 (beta 0.14), with `AGG` only 0.063, and with `BTC-USD` 0.132. So the Canadian dollar moves with US stocks, as a currency that rises when investors take risk, and almost not with US bonds.
 - **Dependency graph:** the latest build has no usable edge into `CADUSD`.
 

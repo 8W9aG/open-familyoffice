@@ -17,7 +17,7 @@ import kalshi_pool_study as kalshi  # noqa: E402
 import mayer_multiple_model as mayer  # noqa: E402
 import studentised_gap as sg  # noqa: E402
 
-from open_familyoffice import sharpe_test  # noqa: E402
+from open_familyoffice.evaluation.stats import sharpe_test  # noqa: E402
 
 
 def _pair(n: int, lead: float, seed: int = 3) -> tuple[list[float], list[float]]:

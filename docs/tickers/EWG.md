@@ -16,8 +16,8 @@ sources:
   - "Registry dataset international-results (finals of the cups only; registry/datasets/international-results.yaml)"
   - "Registry dataset gdelt (no EWG series; registry/datasets/gdelt.yaml)"
   - registry/tickers/EWG.yaml
-  - open_familyoffice/costs.py
-  - open_familyoffice/tax.py
+  - open_familyoffice/costs/costs.py
+  - open_familyoffice/costs/tax.py
   - open_familyoffice/withholding/__init__.py
 ---
 
@@ -25,11 +25,11 @@ sources:
 
 `EWG` is the iShares MSCI Germany ETF (`registry/tickers/EWG.yaml`). It is a US exchange-traded fund, and its name says that it holds German shares and follows an MSCI index of them. It trades on NYSE Arca in US dollars, and the registry marks the venue as regulated. The registry gives it the team `Germany`, so the football strategies map the German national team to it. This unattended run read no page from the issuer or from MSCI. So this report gives no index rules, member count, weights, expense ratio or assets.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars in the store traded about 1.17 million shares, or about $48 million. The registry has no quoted spread for `EWG`, so the harness estimates its spread from the bars' ranges. The fee model is `ibkr-us-stocks` (`open_familyoffice/costs.py`). An order pays $0.005 a share, with a $1.00 minimum. At the close of $39.41 on 2026-12-11, that is about 1.3 basis points. The model's default borrow fee applies to a short, because the repo has no borrow rate for this fund.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars in the store traded about 1.17 million shares, or about $48 million. The registry has no quoted spread for `EWG`, so the harness estimates its spread from the bars' ranges. The fee model is `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`). An order pays $0.005 a share, with a $1.00 minimum. At the close of $39.41 on 2026-12-11, that is about 1.3 basis points. The model's default borrow fee applies to a short, because the repo has no borrow rate for this fund.
 
 **Dividends.** The store's adjusted closes show one distribution a year, in June. The ex-dates were 2022-06-09, 2023-06-07, 2024-06-11, 2025-06-16 and 2026-06-15. They were 3.0%, 2.7%, 2.4%, 1.7% and 2.0% of the price. A rule that reads closes, not adjusted closes, sees a false fall of that size in each June.
 
-**Tax (`open_familyoffice/tax.py`, `open_familyoffice/withholding/__init__.py`).** The model treats the fund as a share of a US company.
+**Tax (`open_familyoffice/costs/tax.py`, `open_familyoffice/withholding/__init__.py`).** The model treats the fund as a share of a US company.
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption. The model has no rule for offshore funds without reporting status, and this report did not check the fund's status.

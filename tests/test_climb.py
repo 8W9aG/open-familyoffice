@@ -13,9 +13,9 @@ from labinacan.site import build as site_build
 from open_familyoffice import cli, climb, site, strategies, units
 from open_familyoffice.climb import Climb, Climbs, Entry
 from open_familyoffice.data.markets import fetchers
-from open_familyoffice.evaluation import Check, Estimate, Evaluation
-from open_familyoffice.harness import Run, Settings
-from open_familyoffice.trials import Ledger
+from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.evaluation.harness import Run, Settings
+from open_familyoffice.evaluation.trials import Ledger
 from tests.test_harness import AT, FREE
 from tests.test_portfolios import TARGETS, _world
 from tests.test_units import root  # noqa: F401  (root is a fixture)
@@ -286,7 +286,7 @@ def test_each_strategy_runs_alone_at_its_own_horizon():
 
 
 def test_a_strategy_alone_earns_the_bill_rate_on_its_idle_cash():
-    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.costs.cash import RISK_FREE
     from tests.test_cash import _rate
 
     reg, _p, records = _world()

@@ -5,8 +5,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import cash, harness_checks
-from open_familyoffice.cash import (
+from open_familyoffice.costs import cash
+from open_familyoffice.costs.cash import (
     RISK_FREE,
     TOLERANCE,
     bill_returns,
@@ -14,9 +14,22 @@ from open_familyoffice.cash import (
     excess_sharpe,
     known_rates,
 )
-from open_familyoffice.cash import excess as cash_excess
-from open_familyoffice.harness import Market, Settings, evaluate, simulate, strategy_policy
-from open_familyoffice.metrics import lag1, min_track_record, moments, sharpe, sharpe_ratio
+from open_familyoffice.costs.cash import excess as cash_excess
+from open_familyoffice.evaluation import harness_checks
+from open_familyoffice.evaluation.harness import (
+    Market,
+    Settings,
+    evaluate,
+    simulate,
+    strategy_policy,
+)
+from open_familyoffice.evaluation.stats.metrics import (
+    lag1,
+    min_track_record,
+    moments,
+    sharpe,
+    sharpe_ratio,
+)
 from open_familyoffice.store import KNOWN
 from open_familyoffice.tick import needs
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
@@ -294,7 +307,7 @@ def test_the_bad_tick_threshold_reaches_the_quality_checks():
 
 
 def test_gaps_count_the_periods_before_the_first_rate_and_after_it():
-    from open_familyoffice import cash
+    from open_familyoffice.costs import cash
 
     t = _times(6)
     ends = t[1:]
@@ -309,7 +322,7 @@ def test_gaps_count_the_periods_before_the_first_rate_and_after_it():
 
 
 def test_the_check_fails_on_a_gap_after_the_first_rate_and_passes_a_late_start():
-    from open_familyoffice import cash
+    from open_familyoffice.costs import cash
 
     lead = "a warning that doesn't change the verdict (#461): "
     whole = cash.check((0.001, 0.001))

@@ -58,9 +58,9 @@ sources:
 - It recognized about $1.1 billion of insurance recoveries to 2025-12-31, and used up its liability insurance for the Incident in 2025.
 - Its environmental liabilities for the Incident were $191 million at 2025-12-31. The 10-K says that the Federal Railroad Administration's investigation "will likely result in the assessment of civil penalties", of an amount that it can't estimate.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 1.10 million shares, or about $342 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $320.57 a share, that is about 0.2 basis points. The registry gives `NSC` a quoted spread of 2.49 bp from 2013 (`registry/tickers/NSC.yaml`). The 10-K gives 17,030 stockholders of record at 2025-12-31.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 1.10 million shares, or about $342 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $320.57 a share, that is about 0.2 basis points. The registry gives `NSC` a quoted spread of 2.49 bp from 2013 (`registry/tickers/NSC.yaml`). The 10-K gives 17,030 stockholders of record at 2025-12-31.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

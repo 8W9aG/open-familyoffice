@@ -15,8 +15,8 @@ sources:
   - "Registry dataset coinbase-exchange, series BTC-USD (daily candles, for the ratio of XTZ-USD to BTC-USD)"
   - "Registry dataset gdelt (no XTZ-USD series; registry/datasets/gdelt.yaml)"
   - registry/tickers/XTZ-USD.yaml
-  - open_familyoffice/costs.py
-  - open_familyoffice/tax.py
+  - open_familyoffice/costs/costs.py
+  - open_familyoffice/costs/tax.py
   - scripts/ticker_profile.py
   - scripts/ticker_news.py
 ---
@@ -29,9 +29,9 @@ This report gives no facts about the Tezos protocol itself: how it makes new coi
 
 **Hours and liquidity.** The coin trades all day, every day, so its daily bars have seven days a week. The median day of the last 365 in our copy traded about $227,000 of XTZ-USD on Coinbase. The median day of 2020 traded about $6.3 million. That is a fall of more than 96% in the dollar volume of a typical day.
 
-**Costs.** The fee model is `coinbase-advanced-us` (`open_familyoffice/costs.py`): 0.50% of the fill's value for a maker and 0.90% for a taker. That is the Intro tier, under $10,000 of volume in 30 days. The model's figures come from a search extract of Coinbase's fee page, not from the page itself. The ticker has no quoted spread in the registry, so the harness estimates the spread from each bar's range. A round trip as a taker costs 1.8% in fees alone, before the spread.
+**Costs.** The fee model is `coinbase-advanced-us` (`open_familyoffice/costs/costs.py`): 0.50% of the fill's value for a maker and 0.90% for a taker. That is the Intro tier, under $10,000 of volume in 30 days. The model's figures come from a search extract of Coinbase's fee page, not from the page itself. The ticker has no quoted spread in the registry, so the harness estimates the spread from each bar's range. A round trip as a taker costs 1.8% in fees alone, before the spread.
 
-**Tax (`open_familyoffice/tax.py`).** The coin pays no income, so all of a holder's return is a gain. The model treats a sale of XTZ-USD like a sale of any other asset under each of its five regimes. The UK matches same-day buys first, then buys in the next 30 days, then the pool's average cost. The US, Australia and New Zealand match first in, first out. The US model applies its 30-day wash-sale rule to every trade, and its long-term rate after more than a year. Australia discounts a gain held at least 12 months by 50%. The UAE regime charges no tax. The model doesn't check whether each country's law taxes a coin like a share. This report has no source that says.
+**Tax (`open_familyoffice/costs/tax.py`).** The coin pays no income, so all of a holder's return is a gain. The model treats a sale of XTZ-USD like a sale of any other asset under each of its five regimes. The UK matches same-day buys first, then buys in the next 30 days, then the pool's average cost. The US, Australia and New Zealand match first in, first out. The US model applies its 30-day wash-sale rule to every trade, and its long-term rate after more than a year. Australia discounts a gain held at least 12 months by 50%. The UAE regime charges no tax. The model doesn't check whether each country's law taxes a coin like a share. This report has no source that says.
 
 ## 2. Who runs it
 

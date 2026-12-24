@@ -1,9 +1,9 @@
 """How long a purge and an embargo keep cross-validation clean, by horizon (#31, RQ4).
 
 Each replicate draws one long path of returns. It scores a model on the first part by
-purged k-fold (``open_familyoffice.splits.purged_kfold``). Then it fits the same model on
-all of that part, and scores it on a later stretch of the path. The gap between the two
-scores is the leak: with a clean split, the two agree on average.
+purged k-fold (``open_familyoffice.evaluation.stats.splits.purged_kfold``). Then it fits
+the same model on all of that part, and scores it on a later stretch of the path. The gap
+between the two scores is the leak: with a clean split, the two agree on average.
 
 The world:
 
@@ -39,7 +39,7 @@ from pathlib import Path
 
 import numpy as np
 
-from open_familyoffice.splits import purged_kfold
+from open_familyoffice.evaluation.stats.splits import purged_kfold
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "papers" / "purge-embargo" / "results.jsonl"

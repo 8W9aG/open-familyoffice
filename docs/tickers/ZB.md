@@ -16,8 +16,8 @@ sources:
   - "registry/datasets/yahoo-finance.yaml: the one registered price source, symbol ZB=F"
   - "registry/datasets/cftc-cot.yaml, registry/tickers/COT-ZB.yaml and COT-ZB-TFF.yaml: the weekly positions in the bond future and their release rule"
   - "registry/datasets/macro-calendar.yaml: the FOMC, CPI, Employment Situation and 30-year auction dates"
-  - "open_familyoffice/costs.py: the ibkr-us-futures commission of USD 0.85 a contract"
-  - "open_familyoffice/tax.py: the tax rules for a gain on a future"
+  - "open_familyoffice/costs/costs.py: the ibkr-us-futures commission of USD 0.85 a contract"
+  - "open_familyoffice/costs/tax.py: the tax rules for a gain on a future"
   - "Issue #2910: the bar of 2015-03-23 against ZN=F and TLT"
   - "CME Group, The March-June 2015 Treasury Bond Futures Roll: Mind the Gap (2015-01-16), https://www.cmegroup.com/trading/interest-rates/files/mar-15-jun-15-roll-analysis.pdf: the prices and cheapest-to-deliver bonds of ZBH5 and ZBM5"
 ---
@@ -30,11 +30,11 @@ sources:
 
 **Contract.** The price is quoted in points of par, in 32nds. The registry gives a multiplier of 1,000: one point of the quoted price is worth $1,000 a contract. CBOT lists four months: March (H), June (M), September (U) and December (Z). The registry's series is Yahoo's continuous front month, `ZB=F`. Yahoo moves it to the next contract after the last trading day, the 7th business day before the last business day of the contract month. The harness back-adjusts it by ratio on the first bar after that day (`registry/tickers/ZB.yaml`, #464, #2836). Section 3 checks the day against the data.
 
-**Size, liquidity and costs.** At the last stored close of 108.40625, one contract is worth about $108,400. The median day of the last 252 bars traded about 447,900 contracts. `ibkr-us-futures` (`open_familyoffice/costs.py`) charges $0.85 a contract, under 0.1 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra. The registry gives `ZB` no quoted spread, so the harness estimates the spread from the bar's range. A position held through an expiry also pays for a roll, four times a year.
+**Size, liquidity and costs.** At the last stored close of 108.40625, one contract is worth about $108,400. The median day of the last 252 bars traded about 447,900 contracts. `ibkr-us-futures` (`open_familyoffice/costs/costs.py`) charges $0.85 a contract, under 0.1 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra. The registry gives `ZB` no quoted spread, so the harness estimates the spread from the bar's range. A position held through an expiry also pays for a roll, four times a year.
 
 **A future's return is already over financing.** The buyer pays nothing up front and posts margin, which can earn the bill rate. So a change in the future's price is a return over financing, as `bond-etf-tsmom-12m`'s `wanted` entry for `ZN` and `ZB` says. The profile's Sharpe ratio over `DTB3` (section 4) subtracts the bill rate from that return again. It understates a holder who keeps the margin in bills.
 
-**Tax (`open_familyoffice/tax.py`).** These are the model's rules for a gain on a future:
+**Tax (`open_familyoffice/costs/tax.py`).** These are the model's rules for a gain on a future:
 
 - **US (2026):** Section 1256. The model taxes 60% of the gain at the long-term rate and 40% at the short-term rate, whatever the holding period.
 - **UK (2026/27):** the capital gains rate, after the yearly exemption.

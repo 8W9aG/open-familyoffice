@@ -28,10 +28,11 @@ from pathlib import Path
 from open_familyoffice import granger_pool, pcmci_parallel
 from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.data.markets.fetchers import BACKFILL
+from open_familyoffice.evaluation.stats.haircut import bh
+from open_familyoffice.evaluation.trials import Ledger, Value
 from open_familyoffice.granger_pool import Moved
 from open_familyoffice.graph import DEFAULT_SCORES, FDR, SCORES, Edge, NoSpread, pcmci_edges
 from open_familyoffice.graph_versions import MethodBuild, record_method
-from open_familyoffice.haircut import bh
 from open_familyoffice.panel import FRED as FRED
 from open_familyoffice.panel import FREQUENCIES, Member
 from open_familyoffice.panel import MACRO as MACRO
@@ -43,7 +44,6 @@ from open_familyoffice.panel import graph as graph
 from open_familyoffice.panel import members as members
 from open_familyoffice.research.graph_compare import compare as compare  # re-exported
 from open_familyoffice.store import KNOWN, Store, known_times
-from open_familyoffice.trials import Ledger, Value
 
 HORIZON = "daily"  # how often the tick pulls a member
 MIN_YEARS = 10  # the history a member needs to join a joint PCMCI run (#559)

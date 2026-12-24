@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import one_over_n
-from open_familyoffice.fxcarry import resized
-from open_familyoffice.harness import CAPITAL, Market, benchmark_runs, simulate
+from open_familyoffice.costs.fxcarry import resized
+from open_familyoffice.evaluation import one_over_n
+from open_familyoffice.evaluation.harness import CAPITAL, Market, benchmark_runs, simulate
 from open_familyoffice.labels import summary, text
 from tests.test_harness import FREE, _span_market
 

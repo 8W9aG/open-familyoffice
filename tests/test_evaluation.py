@@ -1,4 +1,4 @@
-"""The evaluation unit (open_familyoffice/evaluation.py) and where the store keeps it."""
+"""The evaluation unit (open_familyoffice/evaluation/evaluation.py) and where the store keeps it."""
 
 import copy
 import json
@@ -8,7 +8,7 @@ from dataclasses import replace
 
 import pytest
 
-from open_familyoffice.evaluation import Check, Estimate, Evaluation, EvaluationError
+from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation, EvaluationError
 from open_familyoffice.store import Store
 
 GOOD = {

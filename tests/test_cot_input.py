@@ -6,7 +6,7 @@ import pytest
 
 from open_familyoffice import strategies
 from open_familyoffice.data.macro import cot
-from open_familyoffice.harness import Settings, evaluate, strategy_policy
+from open_familyoffice.evaluation.harness import Settings, evaluate, strategy_policy
 from open_familyoffice.rules import expr, spec
 from open_familyoffice.rules.interpreter import Context, Short, clock_of, interpret, value
 from open_familyoffice.store import KNOWN
@@ -159,7 +159,7 @@ def test_filed_and_bars_of_cover_cot_sources():
 
     # Combining views + carry + cot keeps earlier series (kills ``=`` vs ``+=`` mutants),
     # and sec-text alone (no sec-xbrl) still resolves through its own TEXT source.
-    from open_familyoffice.pairs import Rates
+    from open_familyoffice.costs.pairs import Rates
 
     r_base, r_quote = Source("fred", "B"), Source("fred", "Q")
     t_text = Source("sec-text", "0001")

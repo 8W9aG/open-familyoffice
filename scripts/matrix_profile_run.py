@@ -65,8 +65,9 @@ def market_readings() -> list[Reading]:  # pragma: no cover (reads the store)
     Returns:
         The readings of ``regime_conditions.readings``.
     """
-    from open_familyoffice import conditions, vintages
+    from open_familyoffice import vintages
     from open_familyoffice.data.markets.fetchers import BACKFILL
+    from open_familyoffice.evaluation import conditions
     from open_familyoffice.pullcache import CACHE
     from open_familyoffice.store import Store
 
@@ -89,7 +90,7 @@ def _load(base_id: str, letter: str) -> tuple[Any, rrr.Wrapped, Any]:  # pragma:
     Returns:
         The market, the wrapped variant and the harness's settings.
     """
-    from open_familyoffice.harness import strategy_market
+    from open_familyoffice.evaluation.harness import strategy_market
     from open_familyoffice.pullcache import CACHE
     from open_familyoffice.storage import bad_prints
     from open_familyoffice.store import Store

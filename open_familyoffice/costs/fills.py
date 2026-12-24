@@ -1,0 +1,225 @@
+"""Fill rules for the harness: volume caps (#383), trade-through limit fills (#439) and holds.
+
+``harness.simulate`` caps each fill at :data:`stress.PARTICIPATION` of its bar's volume (#383).
+For maker orders, :func:`limit_fill` fills only when the next bar trades strictly through the
+limit, never on a touch (#439).
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping
+from datetime import datetime
+from typing import TYPE_CHECKING
+
+from open_familyoffice.costs.costs import FX_VENUE, VENUES, CostModel
+from open_familyoffice.evaluation.evaluation import WARNING, Check
+from open_familyoffice.evaluation.stats.stress import PARTICIPATION
+
+if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
+    from open_familyoffice.evaluation.harness import Market
+
+LIMIT_WARNING = f"{WARNING} (#439)"
+
+
+def tradable(
+    closes: Mapping[str, Mapping[datetime, float]],
+    start: datetime,
+    end: datetime,
+    target: Mapping[str, float],
+    *,
+    check: bool,
+) -> dict[str, float]:
+    """Validate a policy's targets and keep only tickers priced at both ends (#1191).
+
+    Args:
+        closes: Each market ticker's closes by time.
+        start: Period start time, when the policy acted.
+        end: Period end time.
+        target: Target weights keyed by ticker.
+        check: When True, reject non-finite weights and tickers with no closes in the market.
+
+    Returns:
+        Targets whose tickers have closes at both ``start`` and ``end``.
+
+    Raises:
+        ValueError: ``check`` is True and a ticker has no closes or a weight is non-finite.
+    """
+    if check:
+        for ticker, weight in target.items():
+            if not closes.get(ticker):
+                raise ValueError(f"{start.isoformat()}: {ticker!r} has no closes in the market")
+            if isinstance(weight, bool) or not math.isfinite(weight):
+                raise ValueError(
+                    f"{start.isoformat()}: weight for {ticker!r} is not finite: {weight!r}"
+                )
+    return {k: w for k, w in target.items() if {start, end} <= closes[k].keys()}
+
+
+def capped(m: Market, ticker: str, at: datetime, quantity: float) -> tuple[float, float | None]:
+    """A fill's quantity, at most :data:`stress.PARTICIPATION` of its bar's volume (#383).
+
+    A future's volume counts contracts, so its quantity is compared in contracts (#652).
+    ``Market.reported`` gives the ticker's first volume above 0. From that time, a bar of volume
+    0 is a bar in which nothing traded, so nothing fills in it (#2646). Before that time, the
+    source reports no volume, so nothing is capped. A spot currency pair reports no volume.
+
+    Args:
+        m: The market.
+        ticker: The ticker.
+        at: The bar's time, when the fill trades.
+        quantity: The quantity the policy wants, in points.
+
+    Returns:
+        The quantity to fill, in points, and the wanted quantity's share of the bar's volume.
+        The share is None when the bar has no volume or a volume of 0. Then the quantity is 0
+        when the ticker reports volume by ``at``, and the whole quantity when it doesn't.
+    """
+    volume = m.volumes.get(ticker, {}).get(at)
+    if volume is None or volume < 0:
+        return quantity, None
+    if not volume:  # a bar of 0: nothing traded, if the ticker reports volume by now
+        first = m.reported.get(ticker)
+        return (0.0 if first is not None and first <= at else quantity), None
+    # Futures bar volume is in contracts while quantity is in underlying units (#652).
+    capacity = volume * m.multipliers.get(ticker, 1.0)
+    return min(quantity, PARTICIPATION * capacity), quantity / capacity
+
+
+def hold(target: dict[str, float], weights: Mapping[str, float], ticker: str) -> None:
+    """Keep ``ticker`` at its drifted weight in ``target``, for an order that makes no trade.
+
+    A maker order that doesn't trade through makes no trade (#439). So does an order at a close
+    at or below 0, because no quantity can be sized at such a price (#1069). A ticker that isn't
+    held stays out of ``target``.
+
+    Args:
+        target: The weights to trade to, which this changes.
+        weights: The weights drifted to the bar.
+        ticker: The ticker that makes no trade.
+
+    Examples:
+        >>> target = {"A": 0.5, "B": 0.5}
+        >>> hold(target, {"A": 0.4}, "A")
+        >>> hold(target, {"A": 0.4}, "B")
+        >>> target
+        {'A': 0.4}
+    """
+    if ticker in weights:
+        target[ticker] = weights[ticker]
+    else:
+        target.pop(ticker, None)
+
+
+def trades_through(side: float, limit: float, high: float, low: float) -> bool:
+    """Whether a bar trades strictly through a resting limit order (#439).
+
+    Highs and lows are noisy, so a limit order that only touches the bar's range may not have
+    filled. A buy limit (``side > 0``) fills only when ``low < limit``, never at
+    ``low == limit``. A sell limit (``side < 0``) fills only when ``high > limit``, never at
+    ``high == limit``.
+
+    Args:
+        side: Positive for a buy limit, negative for a sell limit.
+        limit: The resting limit price.
+        high: The next bar's high price.
+        low: The next bar's low price.
+
+    Returns:
+        True when the bar trades strictly through ``limit``.
+
+    Raises:
+        ValueError: ``side`` is 0, any price isn't finite, or ``low > high``.
+    """
+    if not math.isfinite(side) or side == 0:
+        raise ValueError(f"side must be a finite non-zero number: {side}")
+    if not (math.isfinite(limit) and math.isfinite(high) and math.isfinite(low)):
+        raise ValueError(f"limit, high and low must be finite: {limit}, {high}, {low}")
+    if low > high:
+        raise ValueError(f"low {low} exceeds high {high}")
+    return low < limit if side > 0 else high > limit
+
+
+def limit_fill(
+    m: Market, ticker: str, at: datetime, side: float, limit: float
+) -> tuple[bool, bool]:
+    """Whether a resting limit order fills on bar ``at``, or only touches ``limit`` (#439).
+
+    Args:
+        m: The market, with each ticker's highs and lows.
+        ticker: The ticker.
+        at: The next bar's time, whose range decides the fill.
+        side: Positive for a buy limit, negative for a sell limit.
+        limit: The resting limit price.
+
+    Returns:
+        ``(filled, touched_only)``. Missing high or low gives ``(False, False)`` so a bar
+        without a range never fills a maker order optimistically.
+    """
+    high = m.highs.get(ticker, {}).get(at)
+    low = m.lows.get(ticker, {}).get(at)
+    if high is None or low is None:
+        return False, False
+    if trades_through(side, limit, high, low):
+        return True, False
+    touched = low == limit if side > 0 else high == limit
+    return False, touched
+
+
+def limit_check(unfilled: int, touched: int) -> Check:
+    """A warning reporting resting limit orders that didn't trade through (#439).
+
+    Args:
+        unfilled: How many maker orders didn't fill because the next bar didn't trade through.
+        touched: How many of those touched the limit price without trading through it.
+
+    Returns:
+        The check, named ``limit fills``. It never changes the verdict.
+    """
+    if not unfilled:
+        return Check(
+            "limit fills",
+            True,
+            f"{LIMIT_WARNING}: every maker order traded through its limit",
+        )
+    return Check(
+        "limit fills",
+        False,
+        f"{LIMIT_WARNING}: {unfilled} maker orders didn't fill "
+        f"({touched} touched the limit without trading through)",
+    )
+
+
+def partial(held: float, moved: float, aim: float) -> float:
+    """A ticker's weight after a capped fill: what it held plus what moved, never past its aim.
+
+    Selling out sizes the sale by the units held, whose value can exceed the drifted weight.
+    So a capped sale could cross zero, and mark a long-only run short (#1223). The weight
+    stays between ``held`` and ``aim``. A deliberate flip from long to short, whose aim is
+    past zero, still crosses.
+
+    Args:
+        held: The weight before the fill.
+        moved: The weight the capped fill moved, with its sign.
+        aim: The weight the policy wanted.
+
+    Returns:
+        ``held + moved``, kept between ``held`` and ``aim``.
+    """
+    return min(max(held + moved, min(held, aim)), max(held, aim))
+
+
+def payer(m: Market, ticker: str, model: CostModel) -> CostModel:
+    """The cost model that charges a ticker's fills.
+
+    Args:
+        m: The market.
+        ticker: The ticker.
+        model: The run's cost model.
+
+    Returns:
+        The ticker's own venue (#1347), or the FX venue for a currency pair (#1189), or
+        ``model``.
+    """
+    venue = m.fees.get(ticker) or (FX_VENUE if ticker in m.carry else None)
+    return VENUES[venue] if venue else model

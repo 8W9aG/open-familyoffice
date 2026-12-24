@@ -79,7 +79,7 @@ def run_contracts(
 
     from open_familyoffice import event_replay as contracts
     from open_familyoffice.backtests import recorded_family
-    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.costs.cash import RISK_FREE
     from open_familyoffice.data.markets.fetchers import FETCHERS
     from open_familyoffice.event_contracts import events_of
     from open_familyoffice.pullcache import pull_through, shared_store

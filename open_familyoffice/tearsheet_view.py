@@ -17,7 +17,8 @@ from typing import Any
 
 from open_familyoffice.backtests import BENCHMARK, NET, Recorded
 from open_familyoffice.charts.monte_carlo import section as monte_carlo
-from open_familyoffice.evaluation import Evaluation
+from open_familyoffice.evaluation.evaluation import Evaluation
+from open_familyoffice.evaluation.verdict import PROTOCOL
 from open_familyoffice.heat_table import heat
 from open_familyoffice.labels import SUMMARY, label, periods_a_year, rho_of, summary, text, yearly
 from open_familyoffice.phases.judged import Choice
@@ -35,7 +36,6 @@ from open_familyoffice.tearsheet_members import (
 from open_familyoffice.tearsheet_members import (
     group_warnings as group_warnings,
 )
-from open_familyoffice.verdict import PROTOCOL
 
 REPO = "backtest in the repo"  # the badge's source for a recorded backtest (#874)
 VOLUME = "evaluation on the Volume"  # the badge's source for the store's latest evaluation
@@ -279,7 +279,7 @@ def _beta_tile(record: Evaluation | None, kept: Recorded | None) -> Tile | None:
         The tile, with the beta's kind and, when known, its down-market beta in the note.
         None when there is no beta and no series to find one.
     """
-    from open_familyoffice import betas
+    from open_familyoffice.evaluation import betas
 
     # The tiles ask only when one of the records exists.
     source: Mapping[str, Any] = record.metrics if record is not None else kept.record["metrics"]  # type: ignore[union-attr]

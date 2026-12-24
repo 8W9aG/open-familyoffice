@@ -19,8 +19,8 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:  # the portfolio's spec reads neither
+    from open_familyoffice.evaluation.verdict import Case
     from open_familyoffice.pooling.pool_spec import PoolSpec
-    from open_familyoffice.verdict import Case
 
 YEAR = 365.25 * 86400  # the seconds of a year, to count a calendar's periods a year
 

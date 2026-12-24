@@ -30,7 +30,7 @@ Its U.S. shares trade on NASDAQ as New York Registry Shares under `ASML` rather 
 
 U.S. regular trading runs 09:30 to 16:00 Eastern Time with deep institutional liquidity. Transaction costs stay tight for a single equity, though large moves around European open create overnight gaps.
 
-Under `open_familyoffice/tax.py`, U.S. investors treat capital gains as short-term or long-term equity gains. Dividends from a Dutch issuer face Dutch statutory dividend withholding tax (15%), which U.S. and U.K. treaties normally credit against domestic tax.
+Under `open_familyoffice/costs/tax.py`, U.S. investors treat capital gains as short-term or long-term equity gains. Dividends from a Dutch issuer face Dutch statutory dividend withholding tax (15%), which U.S. and U.K. treaties normally credit against domestic tax.
 
 ## 2. Who runs it
 

@@ -1,7 +1,7 @@
 """Proper scoring, CLV, and benchmark reports for sports-betting evaluations (#742).
 
 Separates reporting from the replay loop in :mod:`open_familyoffice.betting`, mirroring
-:mod:`open_familyoffice.harness_checks`. Reports log and Brier losses against Shin
+:mod:`open_familyoffice.evaluation.harness_checks`. Reports log and Brier losses against Shin
 closing odds (:mod:`scoring`, :mod:`odds`), CLV (RQ6 #33), and random/favourite nulls.
 """
 
@@ -13,11 +13,11 @@ import statistics
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from open_familyoffice import cash, scoring, stress, tails
 from open_familyoffice.autocorrelation import lag1
+from open_familyoffice.costs import cash
 from open_familyoffice.econometrics import serial
-from open_familyoffice.evaluation import Check, Estimate
-from open_familyoffice.exposure_benchmark import (
+from open_familyoffice.evaluation.evaluation import Check, Estimate
+from open_familyoffice.evaluation.exposure_benchmark import (
     NULL_P,
     NULL_PCT,
     REPS,
@@ -26,8 +26,9 @@ from open_familyoffice.exposure_benchmark import (
     in_market,
     pool_candidate,
 )
-from open_familyoffice.harness_checks import averages
-from open_familyoffice.metrics import (
+from open_familyoffice.evaluation.harness_checks import averages
+from open_familyoffice.evaluation.stats import scoring, stress, tails
+from open_familyoffice.evaluation.stats.metrics import (
     long_run_variance,
     min_track_record,
     moments,

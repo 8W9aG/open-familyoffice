@@ -31,9 +31,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gdelt_volume_model as gm  # noqa: E402
 import gdelt_volume_study as gvs  # noqa: E402
 
-from open_familyoffice import scoring, units  # noqa: E402
+from open_familyoffice import units  # noqa: E402
+from open_familyoffice.evaluation.stats import scoring  # noqa: E402
+from open_familyoffice.evaluation.trials import Ledger  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
-from open_familyoffice.trials import Ledger  # noqa: E402
 
 FAMILY = "gdelt-overnight-forecast"  # the ledger's family of #2076's three forward trials
 FORWARD = (

@@ -16,8 +16,8 @@ sources:
   - registry/datasets/macro-calendar.yaml
   - registry/datasets/cftc-cot.yaml
   - open_familyoffice/storage/futures_rolls.py
-  - open_familyoffice/costs.py
-  - open_familyoffice/tax.py
+  - open_familyoffice/costs/costs.py
+  - open_familyoffice/costs/tax.py
   - "Registry dataset yahoo-finance, symbol CL=F (6,610 daily bars from 2000-08-23 to 2026-12-15)"
   - "Registry dataset macro-calendar, symbols wpsr.crude and wpsr.release (EIA Weekly Petroleum Status Report)"
   - "Registry dataset cftc-cot, symbol legacy.CL"
@@ -39,9 +39,9 @@ sources:
 
 **Contract.** One contract is 1,000 barrels, priced in dollars a barrel. There is a contract for every month (`registry/tickers/CL.yaml`). A contract stops trading 3 business days before the 25th of the month before its delivery month. When the 25th is not a business day, it stops 4 business days before. So the December contract stopped on 2026-11-20, and the January 2027 contract stops on 2026-12-21. The registry gives this rule. This report read no CME page, so it gives no tick size or delivery terms.
 
-**Size, liquidity and costs.** At the last stored close of $75.90, one contract is worth about $75,900. That is large for a small account. The median day of the last 252 bars traded about 281,000 contracts. `ibkr-us-futures` (`open_familyoffice/costs.py`) charges $0.85 a contract, and its notes say that exchange and clearing fees may be extra. A position held through a roll also pays for a second trade: one contract sold and the next one bought.
+**Size, liquidity and costs.** At the last stored close of $75.90, one contract is worth about $75,900. That is large for a small account. The median day of the last 252 bars traded about 281,000 contracts. `ibkr-us-futures` (`open_familyoffice/costs/costs.py`) charges $0.85 a contract, and its notes say that exchange and clearing fees may be extra. A position held through a roll also pays for a second trade: one contract sold and the next one bought.
 
-**Tax (`open_familyoffice/tax.py`).** These are the model's rules for a gain on a future:
+**Tax (`open_familyoffice/costs/tax.py`).** These are the model's rules for a gain on a future:
 
 - **US (2026):** Section 1256. The model taxes 60% of the gain at the long-term rate and 40% at the short-term rate, whatever the holding period.
 - **UK (2026/27):** the capital gains rate, after the yearly exemption.

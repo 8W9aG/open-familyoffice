@@ -32,6 +32,21 @@ MOVED = {
         "change_moments", "ready", "cup_reads", "emotion_reads", "pair_reads", "dcf", "dcf_reads",
         "greenwald", "piotroski", "piotroski_reads", "piotroski_report",
     ), "rules"),  # #2154
+    **dict.fromkeys((
+        "harness", "harness_checks", "market_setup", "runs", "evaluation", "verdict", "oracle",
+        "survivorship", "out_of_sample", "source_dates", "benchmarks", "one_over_n",
+        "exposure_benchmark", "betas", "factors", "conditions", "pool_score", "crash", "search",
+        "searched", "trials",
+    ), "evaluation"),  # #2155
+    **dict.fromkeys((
+        "metrics", "growth", "bootstrap", "sharpe_test", "haircut", "independence", "selection",
+        "overfitting", "placebo", "splits", "scoring", "stress", "fragility", "tails",
+        "premium_forecasts",
+    ), "evaluation/stats"),  # #2156
+    **dict.fromkeys((
+        "costs", "fills", "spreads", "quotes", "tax", "dividend_tax", "nz_fif", "matching",
+        "cash", "capital", "futures", "contracts", "fxcarry", "pairs",
+    ), "costs"),  # #2157
 }  # fmt: skip
 _PLACES = "|".join(rf"{f.replace('/', '[.]')}[.](?={name}\b)" for name, f in MOVED.items())
 _DOTTED = re.compile(rf"\bopen_familyoffice\.(?:{_PLACES})")
@@ -53,10 +68,12 @@ def moved_module(name: str) -> str:
         Such as ``open_familyoffice.data.markets.actions`` for a moved module, or ``name``.
     """
     head, _, rest = name.partition(".")
-    folder = MOVED.get(rest.split(".")[0])
-    if head != "open_familyoffice" or folder is None:
+    folder = MOVED.get(rest.split(".")[0], "").replace("/", ".")
+    # ``evaluation`` and ``costs`` are each a moved module and its folder, so a new name can
+    # start with one.
+    if head != "open_familyoffice" or not folder or rest.startswith(f"{folder}."):
         return name
-    return f"{head}.{folder.replace('/', '.')}.{rest}"
+    return f"{head}.{folder}.{rest}"
 
 
 def moved_path(name: str) -> str:

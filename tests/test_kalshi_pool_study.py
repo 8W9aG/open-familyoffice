@@ -15,8 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import kalshi_pool_measures as km  # noqa: E402
 import kalshi_pool_study as ks  # noqa: E402
 
-from open_familyoffice.harness import CAPITAL  # noqa: E402
-from open_familyoffice.metrics import psr  # noqa: E402
+from open_familyoffice.evaluation.harness import CAPITAL  # noqa: E402
+from open_familyoffice.evaluation.stats.metrics import psr  # noqa: E402
 
 RNG = np.random.default_rng(1)
 

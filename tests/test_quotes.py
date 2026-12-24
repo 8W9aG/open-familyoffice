@@ -6,10 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import quotes, units
+from open_familyoffice import units
 from open_familyoffice.backtests import context_fingerprint
+from open_familyoffice.costs import quotes
+from open_familyoffice.costs.quotes import Spread, hourly_key, own_spreads, quoted, spread, traded
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.quotes import Spread, hourly_key, own_spreads, quoted, spread, traded
 
 PATH = Path("registry/tickers/X.yaml")
 BLOCK = {"bps": 1, "since": date(2001, 4, 9), "source": "https://example.org/x",
@@ -68,7 +69,7 @@ def test_every_held_tradable_currency_pair_has_a_quoted_spread():
 
 
 def test_the_harness_charges_the_quoted_spread():
-    from open_familyoffice.harness import market
+    from open_familyoffice.evaluation.harness import market
     from tests.test_harness import AT, _walk
 
     lines = _walk(120, seed=3)
@@ -108,7 +109,7 @@ def test_a_bar_s_own_quote_is_charged_when_it_is_wider_than_the_registry_s():
 
 
 def test_a_fill_pays_its_own_bar_s_quote_and_the_month_s_spread_without_one():
-    from open_familyoffice.harness import market
+    from open_familyoffice.evaluation.harness import market
 
     end = datetime(2026, 1, 1, tzinfo=UTC)
     m = market({"P": _hourly([0.002, None, 0.004, 0.00001])}, end, None, {"P": QUOTE})
@@ -120,7 +121,7 @@ def test_a_fill_pays_its_own_bar_s_quote_and_the_month_s_spread_without_one():
 
 
 def test_the_simulation_charges_each_fill_its_bar_s_quote():
-    from open_familyoffice.harness import market, simulate
+    from open_familyoffice.evaluation.harness import market, simulate
     from tests.test_harness import FREE
 
     end = datetime(2026, 1, 1, tzinfo=UTC)
@@ -140,7 +141,7 @@ def test_a_dealer_s_own_volume_is_not_the_market_s():
 
 
 def test_a_dealer_s_volume_never_caps_a_fill():
-    from open_familyoffice.harness import market, simulate
+    from open_familyoffice.evaluation.harness import market, simulate
     from tests.test_harness import FREE
 
     def held(spread):

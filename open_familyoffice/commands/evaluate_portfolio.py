@@ -31,8 +31,8 @@ def command(portfolio: str, root: Path, venue: str, regime: str,
     """
     from open_familyoffice import units
     from open_familyoffice.betting_portfolios import MIXED, PRICES, held_kind
-    from open_familyoffice.costs import VENUES
-    from open_familyoffice.harness import Settings
+    from open_familyoffice.costs.costs import VENUES
+    from open_familyoffice.evaluation.harness import Settings
     from open_familyoffice.store import Store
 
     registry = units.load(registry_root) if registry_root else units.load()

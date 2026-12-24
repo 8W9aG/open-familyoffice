@@ -6,9 +6,11 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from open_familyoffice import labels, metrics, placebo, search, searched
-from open_familyoffice.evaluation import WARNING
-from open_familyoffice.harness import Settings, evaluate, market
+from open_familyoffice import labels
+from open_familyoffice.evaluation import search, searched
+from open_familyoffice.evaluation.evaluation import WARNING
+from open_familyoffice.evaluation.harness import Settings, evaluate, market
+from open_familyoffice.evaluation.stats import metrics, placebo
 from open_familyoffice.rules import ready, spec
 from open_familyoffice.strategies import targets_for
 from open_familyoffice.units import Source

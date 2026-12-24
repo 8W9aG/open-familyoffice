@@ -56,7 +56,7 @@ A negative gap means that the price overstates the chance. So, counted market by
 
 **The abstract's BSS range has no source in the body.** The abstract gives 0.54 to 0.73 "across all horizons". Table 1 gives 0.28 to 0.91 at one horizon, and no table gives the range.
 
-**The trading tests are small and their costs are vague.** Each taker family has 30 to 209 trades in the holdout. The fee is a flat 2%, which is not Polymarket's schedule. Polymarket charged no fee on most markets for much of the sample, and its taker fee is a curve in the price (`open_familyoffice/costs.py`). The paper gives no spread estimate, fill rule or holding period. So the −14% to −53% shows that these signals fail, but not by how much under real costs.
+**The trading tests are small and their costs are vague.** Each taker family has 30 to 209 trades in the holdout. The fee is a flat 2%, which is not Polymarket's schedule. Polymarket charged no fee on most markets for much of the sample, and its taker fee is a curve in the price (`open_familyoffice/costs/costs.py`). The paper gives no spread estimate, fill rule or holding period. So the −14% to −53% shows that these signals fail, but not by how much under real costs.
 
 **The equal-stake and liquidity-weighted returns have no setting.** The text does not say whether +25.0% and −50.7% are in sample or out, or how long a position lasts.
 

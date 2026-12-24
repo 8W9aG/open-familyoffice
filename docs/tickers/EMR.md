@@ -53,9 +53,9 @@ sources:
 - Long-term debt was $7.51 billion and short-term borrowings $4.67 billion on 2026-09-30, against equity of $20.74 billion (`sec-xbrl`). Emerson had about 70,000 employees.
 - **Pension accounting.** From fiscal 2026, Emerson puts actuarial gains and losses on its pension plans into earnings each fourth quarter (mark-to-market). Before, it spread them over later years. It recast its results for 2024, 2025 and the first nine months of 2026 (the 8-K of 2026-10-13). The change was small for 2026: $0.01 a share over nine months.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 2.72 million shares, or about $403 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $154.38 a share, that is about 0.32 basis points. The registry gives `EMR` a quoted spread of 1.92 bp from 2013, from the SEC's market data (`registry/tickers/EMR.yaml`). Emerson also has euro bonds listed on the NYSE (`EMR 29`, `EMR 31A`, `EMR 37`). They are not this stock.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 2.72 million shares, or about $403 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $154.38 a share, that is about 0.32 basis points. The registry gives `EMR` a quoted spread of 1.92 bp from 2013, from the SEC's market data (`registry/tickers/EMR.yaml`). Emerson also has euro bonds listed on the NYSE (`EMR 29`, `EMR 31A`, `EMR 37`). They are not this stock.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

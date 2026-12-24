@@ -11,10 +11,11 @@ import pytest
 from labinacan.site import build as site_build
 from markupsafe import Markup
 
-from open_familyoffice import backtests, bootstrap, site
+from open_familyoffice import backtests, site
 from open_familyoffice.charts import monte_carlo as mc_charts
-from open_familyoffice.evaluation import Evaluation
-from open_familyoffice.metrics import max_drawdown
+from open_familyoffice.evaluation.evaluation import Evaluation
+from open_familyoffice.evaluation.stats import bootstrap
+from open_familyoffice.evaluation.stats.metrics import max_drawdown
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import equity, underwater_chart
 from tests.test_backtests_site import _portfolio_record

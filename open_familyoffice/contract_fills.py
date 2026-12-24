@@ -13,7 +13,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from open_familyoffice.costs import VENUES, FeeAt
+from open_familyoffice.costs.costs import VENUES, FeeAt
 from open_familyoffice.event_contracts import YES, Contract, Order
 from open_familyoffice.fees.rules import Fee
 
@@ -85,7 +85,7 @@ def venue_fee(contract: Contract, fee: Fee | None) -> FeeAt:
 
     Returns:
         ``fee`` at every time when it is given. Otherwise the fee that the venue's schedule
-        gives this contract at each time (:meth:`~open_familyoffice.costs.CostModel.fee_at`).
+        gives this contract at each time (:meth:`~open_familyoffice.costs.costs.CostModel.fee_at`).
     """
     if fee is not None:
         return lambda _when: fee

@@ -73,9 +73,9 @@ The 10-K explains the fall in EPS in fiscal 2026. Fiscal 2025 had tax benefits f
 
 **Payouts.** Disney paid no dividend from 2020 to 2023: `yahoo-finance` has a payment on 2019-12-13 and the next on 2023-12-08. Payments were $0.30 in 2023, $0.45 and $0.50 in 2024, $0.50 and $0.75 in 2025, and $0.75 on 2026-06-30. On 2026-11-17 the board declared $2.00 a share, payable as $1.00 on 2027-01-22 and $1.00 on 2027-07-13. That is about 1.5% at $131.70. Disney bought back 86 million shares for $9.0 billion in fiscal 2026, against 32 million for $3.5 billion in fiscal 2025. It targets $9 billion of buybacks in fiscal 2027. Its authorisation still covers about 254 million shares (the 10-K, Note 11 and Item 7). The share count fell from 1,807.8 million on 2025-01-29 to 1,708.0 million on 2026-11-11 (`sec-xbrl`).
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 9.14 million shares, or about $962 million (`yahoo-finance`). The median daily range was 1.9% of the close. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum: about 0.4 basis points at $131.70. The registry gives `DIS` a quoted spread of 1.68 basis points since 2013, from the SEC's market data (`registry/tickers/DIS.yaml`). The 10-K gives about 674,000 holders of record on 2026-10-03.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 9.14 million shares, or about $962 million (`yahoo-finance`). The median daily range was 1.9% of the close. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum: about 0.4 basis points at $131.70. The registry gives `DIS` a quoted spread of 1.68 basis points since 2013, from the SEC's market data (`registry/tickers/DIS.yaml`). The 10-K gives about 674,000 holders of record on 2026-10-03.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

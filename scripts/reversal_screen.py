@@ -46,7 +46,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice.metrics import expected_max, psr
+from open_familyoffice.evaluation.stats.metrics import expected_max, psr
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORDS = ROOT / "backtests"

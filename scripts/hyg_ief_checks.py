@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from hyg_lending_study import BLOCK, PERIODS_A_YEAR, REPLICATES, SEED, annual_sharpe  # noqa: E402
 
-from open_familyoffice.bootstrap import circular_batch  # noqa: E402
+from open_familyoffice.evaluation.stats.bootstrap import circular_batch  # noqa: E402
 
 DRAWS = 10000  # the random-timing null's draws
 BIN = 0.05  # the width of the random-timing histogram's bins, in annual Sharpe ratio

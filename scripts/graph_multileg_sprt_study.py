@@ -1,7 +1,8 @@
 """Controlled empirical study of causality-graph multi-legged trades with SPRT sizing (#3039).
 
 Extracts 20 pre-registered multi-legged motifs from ``all-2020-01-01.jsonl``. Simulates every
-motif strictly out-of-time from 2020-01-02 through ``open_familyoffice.harness.simulate``.
+motif strictly out-of-time from 2020-01-02 through
+``open_familyoffice.evaluation.harness.simulate``.
 Compares five arms per motif and as a 20-motif portfolio against 50 circular-shift controls.
 """
 
@@ -43,12 +44,13 @@ from graph_multileg_sprt_helpers import (
     select_study_motifs as _select_study_motifs,
 )
 
-from open_familyoffice import cash, costs, futures, fxcarry, pullcache, units
-from open_familyoffice.cash import RISK_FREE
+from open_familyoffice import pullcache, units
+from open_familyoffice.costs import cash, costs, futures, fxcarry
+from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.data.markets.fetchers import BACKFILL
+from open_familyoffice.evaluation.harness import CAPITAL, Market, Run, market, simulate
 from open_familyoffice.fees import venues as fee_venues
-from open_familyoffice.harness import CAPITAL, Market, Run, market, simulate
 from open_familyoffice.research.graph_motifs import MultiLegMotif
 from open_familyoffice.schedule import DAILY
 from open_familyoffice.sizing.sprt import HELD, MIN_OBS, SPRTTracker

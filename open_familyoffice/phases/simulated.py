@@ -33,17 +33,17 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice.data.moved import Unpickler, moved_path
-from open_familyoffice.evaluation import Check, Estimate
-from open_familyoffice.runs import Run
+from open_familyoffice.evaluation.evaluation import Check, Estimate
+from open_familyoffice.evaluation.runs import Run
 from open_familyoffice.storage.files import digest, write_atomic
 
 PACKAGE = Path(__file__).resolve().parents[1]  # only this package's files are hashed
 SIMULATIONS = "simulations"  # the cache's folder, beside the backtests' store, never in git
-# The judge phase's own modules. The import walk of :func:`source_hashes` doesn't follow
-# them, so a change to them keeps the bundle. A function of one that the simulate phase runs
-# is still hashed, so the key stays right if that happens (tests/test_simulated.py).
-JUDGING = frozenset({"verdict", "harness_checks", "tax", "out_of_sample", "selection",
-                     "overfitting"})  # fmt: skip
+# The judge phase's own modules. :func:`source_hashes` doesn't follow an import of one, so a
+# change to it keeps the bundle. It does hash one that the simulate phase runs.
+JUDGING = frozenset({"evaluation/verdict.py", "evaluation/harness_checks.py",
+                     "evaluation/out_of_sample.py", "evaluation/stats/selection.py",
+                     "evaluation/stats/overfitting.py", "costs/tax.py"})  # fmt: skip
 VERSIONED = "__init__.py"  # the root file has only a docstring and __version__: not hashed (#3738)
 TOOL_NAME = "open-familyoffice simulation"  # its name in sys.monitoring
 
@@ -213,7 +213,7 @@ def _module_file(name: str) -> Path | None:
     """The package file of a dotted module name, or None when it isn't in the package.
 
     Args:
-        name: Such as ``open_familyoffice.harness`` or ``open_familyoffice.storage``.
+        name: Such as ``open_familyoffice.evaluation.harness`` or ``open_familyoffice.storage``.
 
     Returns:
         The module's file, or the package's ``__init__.py``.
@@ -257,9 +257,9 @@ def _judging(path: Path) -> bool:
         path: A package source file.
 
     Returns:
-        True for a top-level module named in :data:`JUDGING`.
+        True for a file whose path in the package is in :data:`JUDGING`.
     """
-    return path.parent == PACKAGE and path.stem in JUDGING
+    return path.relative_to(PACKAGE).as_posix() in JUDGING
 
 
 def source_hashes(used: set[str]) -> dict[str, str]:

@@ -1,10 +1,13 @@
 """The names of the modules from before they moved (``open_familyoffice.data.moved``)."""
 
 import importlib
+import io
+import pickle
 
 import pytest
 
 from open_familyoffice.data import moved
+from open_familyoffice.evaluation.evaluation import Check
 
 
 @pytest.mark.parametrize(("old", "now"), [
@@ -16,7 +19,17 @@ from open_familyoffice.data import moved
     ("open_familyoffice.interpreter", "open_familyoffice.rules.interpreter"),
     ("open_familyoffice.rules.spec", "open_familyoffice.rules.spec"),
     ("open_familyoffice.spinoff.parent", "open_familyoffice.spinoff.parent"),
-    ("open_familyoffice.harness", "open_familyoffice.harness"),
+    ("open_familyoffice.harness", "open_familyoffice.evaluation.harness"),
+    ("open_familyoffice.evaluation", "open_familyoffice.evaluation.evaluation"),
+    ("open_familyoffice.evaluation.evaluation", "open_familyoffice.evaluation.evaluation"),
+    ("open_familyoffice.evaluation.runs", "open_familyoffice.evaluation.runs"),
+    ("open_familyoffice.metrics", "open_familyoffice.evaluation.stats.metrics"),
+    ("open_familyoffice.evaluation.stats.tails", "open_familyoffice.evaluation.stats.tails"),
+    ("open_familyoffice.costs", "open_familyoffice.costs.costs"),
+    ("open_familyoffice.costs.costs", "open_familyoffice.costs.costs"),
+    ("open_familyoffice.tax", "open_familyoffice.costs.tax"),
+    ("open_familyoffice.costs.tax", "open_familyoffice.costs.tax"),
+    ("open_familyoffice.betting", "open_familyoffice.betting"),
     ("open_familyoffice.data.markets.actions", "open_familyoffice.data.markets.actions"),
     ("open_familyoffice", "open_familyoffice"),
     ("other.actions", "other.actions"),
@@ -33,7 +46,15 @@ def test_moved_module_gives_a_moved_module_s_name_now(old, now):
     ("filings.py", "data/filings/filings.py"),
     ("dcf_reads.py", "rules/dcf_reads.py"),
     ("rules/spec.py", "rules/spec.py"),
-    ("harness.py", "harness.py"),
+    ("harness.py", "evaluation/harness.py"),
+    ("evaluation.py", "evaluation/evaluation.py"),
+    ("evaluation/evaluation.py", "evaluation/evaluation.py"),
+    ("metrics.py", "evaluation/stats/metrics.py"),
+    ("evaluation/stats/metrics.py", "evaluation/stats/metrics.py"),
+    ("costs.py", "costs/costs.py"),
+    ("costs/costs.py", "costs/costs.py"),
+    ("fills.py", "costs/fills.py"),
+    ("betting.py", "betting.py"),
     ("data/markets/actions.py", "data/markets/actions.py"),
     ("sub/actions.py", "sub/actions.py"),
     ("actions.pyc", "actions.pyc"),
@@ -144,3 +165,56 @@ def test_legacy_source_gives_a_rules_module_its_old_name():
         "from open_familyoffice.sizing.rules import check_sizing\n\n"
         "x = open_familyoffice.spec.GRAMMAR, open_familyoffice.rules.new.X\n"
     )
+
+
+def test_legacy_source_gives_an_evaluation_module_its_old_name():
+    now = ("from open_familyoffice import betting, units\n"
+           "from open_familyoffice.evaluation import evaluation, harness\n"
+           "from open_familyoffice.evaluation.evaluation import Check\n"
+           "from open_familyoffice.evaluation.runs import Run\n"
+           "from open_familyoffice.fills import partial\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice import betting, evaluation, harness, units\n"
+        "from open_familyoffice.evaluation import Check\n"
+        "from open_familyoffice.fills import partial\n"
+        "from open_familyoffice.runs import Run\n"
+    )
+
+
+def test_legacy_source_gives_a_stats_module_its_old_name():
+    now = ("from open_familyoffice import cash, futures\n"
+           "from open_familyoffice.evaluation import harness\n"
+           "from open_familyoffice.evaluation.stats import metrics, stress\n"
+           "from open_familyoffice.evaluation.stats.bootstrap import circular\n"
+           "from open_familyoffice.units import Source\n\nx = 1\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice import cash, futures, harness, metrics, stress\n"
+        "from open_familyoffice.bootstrap import circular\n"
+        "from open_familyoffice.units import Source\n\nx = 1\n"
+    )
+
+
+def test_legacy_source_gives_a_costs_module_its_old_name():
+    now = ("from open_familyoffice import betting, units\n"
+           "from open_familyoffice.costs import costs, futures\n"
+           "from open_familyoffice.costs.costs import Costs\n"
+           "from open_familyoffice.costs.fills import partial\n"
+           "from open_familyoffice.evaluation.runs import Run\n\n"
+           "x = open_familyoffice.costs.tax.NONE\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice import betting, costs, futures, units\n"
+        "from open_familyoffice.costs import Costs\n"
+        "from open_familyoffice.fills import partial\n"
+        "from open_familyoffice.runs import Run\n\n"
+        "x = open_familyoffice.tax.NONE\n"
+    )
+
+
+def test_a_file_pickled_before_2155_still_loads():
+    check = Check("tax", True, "none due")
+    # Protocol 0 writes the module's name as plain text, so the old name can be put in.
+    new, old = b"open_familyoffice.evaluation.evaluation", b"open_familyoffice.evaluation"
+    data = pickle.dumps(check, protocol=0)
+    assert new in data
+    for saved in (data, data.replace(new, old)):
+        assert moved.Unpickler(io.BytesIO(saved)).load() == check

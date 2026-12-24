@@ -9,9 +9,10 @@ import numpy as np
 import pytest
 import statsmodels.api as sm
 
-from open_familyoffice import betas, factors, labels
-from open_familyoffice.evaluation import Estimate
-from open_familyoffice.harness import Run
+from open_familyoffice import labels
+from open_familyoffice.evaluation import betas, factors
+from open_familyoffice.evaluation.evaluation import Estimate
+from open_familyoffice.evaluation.harness import Run
 from open_familyoffice.store import KNOWN
 
 DAY = timedelta(days=1)

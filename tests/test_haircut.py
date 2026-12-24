@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from open_familyoffice.haircut import (
+from open_familyoffice.evaluation.stats.haircut import (
     Haircut,
     _beta,
     _beta_fraction,
@@ -150,7 +150,7 @@ def test_the_hurdle_uses_the_t_distribution_when_asked():
 
 
 def test_a_hurdle_that_nothing_passes_is_refused(monkeypatch):
-    from open_familyoffice import haircut as module
+    from open_familyoffice.evaluation.stats import haircut as module
 
     monkeypatch.setitem(module.ADJUST, "holm", lambda p: [1.0] * len(p))
     with pytest.raises(ValueError, match="^no mean return passes"):

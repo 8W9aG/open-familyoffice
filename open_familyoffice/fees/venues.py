@@ -13,11 +13,11 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
-from open_familyoffice.costs import VENUES
+from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.units import Registry
 
 if TYPE_CHECKING:
-    from open_familyoffice.harness import Market
+    from open_familyoffice.evaluation.harness import Market
 
 
 def venues(registry: Registry, tickers: list[str]) -> dict[str, str]:

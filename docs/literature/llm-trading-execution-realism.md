@@ -2,7 +2,7 @@
 
 **Citation.** Junyi Yao, Zihao Zheng (Washington University in St. Louis) and Baichuan Li (Southern Methodist University). "Execution Realism and Reproducibility in LLM-Based Trading Systems: A Systematic Scoping Review and Evidence Audit." Preprint, [arXiv 2606.08285](https://arxiv.org/abs/2606.08285), v3, 7 October 2026 (v1 6 June 2026, v2 22 September 2026), cs.AI, cs.CE, q-fin.CP and q-fin.TR. No venue. The authors call v3 an internal draft from a post-rejection redesign. Mismatch: arXiv metadata lists a fourth author, Jiayu Long, who never appears anywhere in the 17-page PDF. The paper gives no repository URL for its accompanying review package. The authors report no external funding and no conflicts. Their AI statement says AI tools helped with organization, passage retrieval, drafting, code editing, tables and build checks, not final coding decisions.
 
-**Status.** **Planned.** Follow-up #1001 states and enforces execution-timing semantics in `open_familyoffice/harness.py` and `docs/soundness.md`. The paper's prompt-separation and artifact rules also bear on #800.
+**Status.** **Planned.** Follow-up #1001 states and enforces execution-timing semantics in `open_familyoffice/evaluation/harness.py` and `docs/soundness.md`. The paper's prompt-separation and artifact rules also bear on #800.
 
 **Read.** Read on 2026-12-01 from the arXiv v3 PDF (17 pages, extracted to text) and the arXiv abstract HTML. A research subagent read the abstract, Sections 1 to 5, Tables 1 to 7, all backmatter statements and References [1] to [100] verbatim. I did not see Figure 1's visual diagram (only its caption), v1 or v2, or the unlinked external review package.
 
@@ -52,7 +52,7 @@
 
 ## Use in this repo
 
-**Execution timing needs an explicit rule (#1001).** Table 2 warns that same-close fills overstate returns when signals read closing prices. In `open_familyoffice/harness.py::simulate`, `policy(start, weights)` sees bars known at `start` and fills at `m.closes[ticker][start]`. Back-filled Yahoo daily bars carry a one-day delay (`fetchers.BACKFILL`), so strategies effectively trade next-close. Live-pulled bars or zero-delay datasets can expose `start`'s own close before filling at `start`. Follow-up #1001 documents and enforces execution-timing semantics in `docs/soundness.md` and `harness.py`.
+**Execution timing needs an explicit rule (#1001).** Table 2 warns that same-close fills overstate returns when signals read closing prices. In `open_familyoffice/evaluation/harness.py::simulate`, `policy(start, weights)` sees bars known at `start` and fills at `m.closes[ticker][start]`. Back-filled Yahoo daily bars carry a one-day delay (`fetchers.BACKFILL`), so strategies effectively trade next-close. Live-pulled bars or zero-delay datasets can expose `start`'s own close before filling at `start`. Follow-up #1001 documents and enforces execution-timing semantics in `docs/soundness.md` and `harness.py`.
 
 **Most other audit fields already exist in the harness.** Point-in-time feeds (`feed.py`, `actions.py`, `oracle.py`), explicit costs (`costs.py`, `spreads.py`, `quotes.py`, `futures.py`, `fills.py`) and survivorship checks (`harness_checks.py`) cover four fields. Strategy plus context hashes (`backtests.py`, #988) cover artifact tracking. The repo goes further by enforcing passive benchmarks (`M7`), statistical testing (`verdict.py`) and a trial ledger (`trials.py`). It also enforces post-release LLM testing (`O10`, `real-time-versus-replay.md`, `ktd-fin.md`).
 

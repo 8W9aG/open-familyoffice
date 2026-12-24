@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice import unit_index
-from open_familyoffice.evaluation import PROMOTED  # the verdict the best portfolio needs
+from open_familyoffice.evaluation.evaluation import PROMOTED  # the verdict the best portfolio needs
 from open_familyoffice.phases import judged
 from open_familyoffice.store import Store
 from open_familyoffice.units import LIVE

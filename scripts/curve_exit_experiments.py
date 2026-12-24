@@ -29,9 +29,9 @@ import lending_experiments as le  # noqa: E402
 import lending_model as lm  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.benchmarks import buy_and_hold  # noqa: E402
-from open_familyoffice.costs import VENUES  # noqa: E402
-from open_familyoffice.harness import (  # noqa: E402
+from open_familyoffice.costs.costs import VENUES  # noqa: E402
+from open_familyoffice.evaluation.benchmarks import buy_and_hold  # noqa: E402
+from open_familyoffice.evaluation.harness import (  # noqa: E402
     Run,
     Settings,
     strategy_market,

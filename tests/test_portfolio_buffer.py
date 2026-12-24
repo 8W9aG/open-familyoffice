@@ -6,8 +6,8 @@ from datetime import UTC, datetime
 import pytest
 
 from open_familyoffice import tick
+from open_familyoffice.evaluation.harness import Settings, market, simulate, strategy_policy
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.harness import Settings, market, simulate, strategy_policy
 from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.portfolios import combined, simulated_portfolio
 from open_familyoffice.sizing.weights import apply_buffer, net_buffer

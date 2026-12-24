@@ -43,8 +43,8 @@ from open_familyoffice.backtests import (
     recorded_family,
     with_split,
 )
-from open_familyoffice.evaluation import EXPOSURES
-from open_familyoffice.factors import kept as factor_fits
+from open_familyoffice.evaluation.evaluation import EXPOSURES
+from open_familyoffice.evaluation.factors import kept as factor_fits
 from open_familyoffice.families import root as family_root
 from open_familyoffice.labels import summary
 from open_familyoffice.phases import simulated, simulation_volume
@@ -295,9 +295,9 @@ def run(
         SystemExit: The strategy has neither a rule nor code.
     """
     from open_familyoffice import betting, event_replay, units
-    from open_familyoffice.costs import VENUES
+    from open_familyoffice.costs.costs import VENUES
     from open_familyoffice.data.markets.fetchers import FETCHERS
-    from open_familyoffice.harness import Settings, evaluated
+    from open_familyoffice.evaluation.harness import Settings, evaluated
     from open_familyoffice.store import Store
     from open_familyoffice.strategies import filed, records, targets_for
 

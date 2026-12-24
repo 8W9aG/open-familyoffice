@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from open_familyoffice import graph as g
-from open_familyoffice.haircut import bh
+from open_familyoffice.evaluation.stats.haircut import bh
 from open_familyoffice.store import Store
 
 N = 600

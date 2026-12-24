@@ -1,0 +1,20 @@
+name: The risky G10 currencies against the havens while US stocks are above their level a year ago
+description: "At the start of each month, holds AUDUSD, NZDUSD, USDJPY and USDCHF long in equal shares while SPY's close is above its close 252 daily bars before, and three-month Treasury bills otherwise. So the book is long the Australian and New Zealand dollars and short the yen and the Swiss franc, with no net US dollar position. SPY is read only as a signal. Mancini, Ranaldo and Wrampelmeyer (2013) find that the first two currencies lose when FX liquidity dries up, and that the last two gain. The stock trend as a gate is this test's own step. Each pair earns or pays its short-rate gap as carry (#1081). The benchmark is 1/N of the four pairs. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [AUDUSD, NZDUSD, USDJPY, USDCHF]
+datasets:
+  - {dataset: yahoo-finance, symbol: SPY}
+parameters:
+  year: 252
+  zero: 0
+rule:
+  score: price
+  when: return(series(yahoo-finance.SPY, Close), year) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Mancini, Ranaldo and Wrampelmeyer (2013)
+  sample_end: 2009-12-31
+  published: 2013

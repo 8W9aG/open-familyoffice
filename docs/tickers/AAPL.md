@@ -31,9 +31,9 @@ sources:
 
 In fiscal 2026 the revenue rose 15.1% and the net income 18.0%. Operating cash flow was $145.1 billion, and capital spending $9.0 billion, about 6% of it. On 2026-09-26 the balance sheet held $36.3 billion of cash, $20.4 billion of short-term investments and $68.2 billion of long-term debt. Equity was $112.1 billion against assets of $404.5 billion.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 41.9 million shares, or $12.8 billion. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $352.27 a share, $0.005 is about 0.1 basis points. The registry gives a quoted spread of 2.37 basis points from the SEC's spread data, from 2013 (`registry/tickers/AAPL.yaml`, checked 2026-12-08). The model's default borrow fee is 0.20% a year.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 41.9 million shares, or $12.8 billion. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $352.27 a share, $0.005 is about 0.1 basis points. The registry gives a quoted spread of 2.37 basis points from the SEC's spread data, from 2013 (`registry/tickers/AAPL.yaml`, checked 2026-12-08). The model's default borrow fee is 0.20% a year.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.
@@ -83,7 +83,7 @@ These numbers come from `scripts/ticker_profile.py AAPL` through 2026-12-09. The
 - **Shape:** the skew is −0.36 and the kurtosis 21.78, against 3 for a normal distribution. The tail exponents are 2.86 ± 0.12 for losses and 2.88 ± 0.12 for gains. Both tails are heavy, and about equally so.
 - **Autocorrelation:** returns show almost none at lags 1, 5 and 21 (0.017, 0.001 and −0.019, standard error 0.009). Absolute returns do (0.213, 0.162 and 0.106), so volatility clusters.
 - **Calendar:** Wednesday has the highest daily mean (+0.226% ± 0.057%) and Friday the lowest (−0.054% ± 0.059%). October (+0.280% ± 0.103%) and August (+0.246% ± 0.081%) have the highest monthly means, and September (−0.191% ± 0.105%) and June (−0.100% ± 0.075%) the lowest. These are the extremes of 17 means, so some extremes this large come by chance.
-- **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by the VIX and the 10-year less 2-year Treasury spread (`open_familyoffice/conditions.py`). The daily mean was +0.183% and +0.180% in conditions 1 and 2, +0.074% in condition 3, and −0.066% ± 0.069% in condition 4. The daily standard deviation was 2.34% and 2.25% in the calm two, and 3.31% and 3.09% in the others.
+- **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by the VIX and the 10-year less 2-year Treasury spread (`open_familyoffice/evaluation/conditions.py`). The daily mean was +0.183% and +0.180% in conditions 1 and 2, +0.074% in condition 3, and −0.066% ± 0.069% in condition 4. The daily standard deviation was 2.34% and 2.25% in the calm two, and 3.31% and 3.09% in the others.
 - **Benchmarks:** the correlation with SPY is 0.486, with a beta of 1.10 ± 0.03. With AGG it is −0.011, with GLD 0.014 and with BTC-USD 0.184. `AAPL` is a large part of SPY, so part of that first correlation is the stock with itself.
 - **Dependency graph:** the latest build has no usable edge.
 

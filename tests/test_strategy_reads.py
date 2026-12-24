@@ -10,20 +10,12 @@ from typing import Any
 import pytest
 from labinacan.site import build as site_build
 
-from open_familyoffice import (
-    backtests,
-    fragility,
-    harness,
-    portfolios,
-    site,
-    strategies,
-    tick,
-    tick_reads,
-    units,
-)
+from open_familyoffice import backtests, portfolios, site, strategies, tick, tick_reads, units
+from open_familyoffice.costs.quotes import Spread
+from open_familyoffice.evaluation import harness
+from open_familyoffice.evaluation.harness import Settings
+from open_familyoffice.evaluation.stats import fragility
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.harness import Settings
-from open_familyoffice.quotes import Spread
 from open_familyoffice.rules import expr, ready, spec
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import (

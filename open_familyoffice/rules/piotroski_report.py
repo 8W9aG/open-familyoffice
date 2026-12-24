@@ -2,7 +2,7 @@
 
 Evaluates the four paper-fixed portfolios (``all_cheap``, ``high_8_9``, ``low_0_1``,
 ``long_short``) on quarterly rebalances among cheap firms. Charges Abdi-Ranaldo spreads
-(:mod:`open_familyoffice.spreads`), IBKR commissions, and short borrow by size tercile.
+(:mod:`open_familyoffice.costs.spreads`), IBKR commissions, and short borrow by size tercile.
 """
 
 from __future__ import annotations
@@ -14,10 +14,10 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from itertools import pairwise
 
-from open_familyoffice.costs import VENUES
+from open_familyoffice.costs.costs import VENUES
+from open_familyoffice.costs.spreads import lagged, monthly
 from open_familyoffice.data.markets.actions import CLOSE, DIVIDEND
 from open_familyoffice.rules import piotroski, piotroski_reads
-from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Registry, Source
 

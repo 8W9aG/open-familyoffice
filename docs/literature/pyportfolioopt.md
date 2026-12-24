@@ -26,7 +26,7 @@
 
 **Maximising the Sharpe ratio maximises estimation error.** With historical means as expected returns, the optimiser puts most weight where the mean was overestimated. DeMiguel et al. found that 1/N beats most optimisers out of sample (`optimal-versus-naive-diversification.md`).
 
-**The cost model is flat.** A fixed 10 basis points of turnover ignores the spread, which varies by asset and by month, and the price impact of size. The project's cost model charges both legs of each trade by venue and size (`open_familyoffice/costs.py`, #9).
+**The cost model is flat.** A fixed 10 basis points of turnover ignores the spread, which varies by asset and by month, and the price impact of size. The project's cost model charges both legs of each trade by venue and size (`open_familyoffice/costs/costs.py`, #9).
 
 **No splitters.** Like most optimisers, it fits once. Any backtest of its portfolios has to come from the user's own walk-forward.
 

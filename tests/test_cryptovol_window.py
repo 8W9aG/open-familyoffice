@@ -20,7 +20,7 @@ import cryptovol_window_experiments as we  # noqa: E402
 import cryptovol_window_model as wm  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.harness import Run  # noqa: E402
+from open_familyoffice.evaluation.harness import Run  # noqa: E402
 
 NAMES = ("rule-net", "rule-gross", "variance-net", "root-net", "book-gross", "equal-net",
          "btc-hold", "rule-at-variance", "root-matched")  # fmt: skip

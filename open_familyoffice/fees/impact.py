@@ -31,10 +31,10 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import TYPE_CHECKING
 
-from open_familyoffice.stress import VOLUME_DAYS
+from open_familyoffice.evaluation.stats.stress import VOLUME_DAYS
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
-    from open_familyoffice.harness import Market
+    from open_familyoffice.evaluation.harness import Market
 
 # The harness's Y, from protocol version 15 (#3492). Tóth et al. find Y "of order unity" (#497).
 # Webster's magnitudes fit 0.5 to 1 (#498). It is one trial of Y: no other value was run (#7).
@@ -152,7 +152,7 @@ class Impact:
 
         Examples:
             >>> from datetime import UTC, datetime, timedelta
-            >>> from open_familyoffice.harness import Market
+            >>> from open_familyoffice.evaluation.harness import Market
             >>> days = [datetime(2024, 1, 1, tzinfo=UTC) + timedelta(days=d) for d in range(4)]
             >>> closes = {"A": dict(zip(days, (100.0, 101.0, 100.0, 102.0)))}
             >>> m = Market(days, closes, {}, {}, volumes={"A": dict.fromkeys(days, 1000.0)})

@@ -51,9 +51,9 @@ sources:
 - Operating cash flow reached $57.91 billion in the first nine months of 2026, against $20.18 billion of additions to property, plant and equipment. Share repurchases totaled $15.1 billion over those nine months, including $5.17 billion in Q3 2026.
 - At 2026-09-30, total debt was $34.3 billion ($29.73 billion long-term and $4.52 billion short-term), and cash was $12.15 billion. ExxonMobil stockholders' equity stood at $265.79 billion ($272.5 billion including noncontrolling interests).
 
-**Venue, hours and costs.** `XOM` trades on the New York Stock Exchange from 09:30 to 16:00 Eastern Time. Over the last 252 trading days to 2026-12-21, median daily volume was 15.39 million shares, or $2.31 billion a day (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), commission is $0.005 a share with a $1.00 minimum, or about 0.32 basis points at $155.90. The registry records a quoted spread of 1.17 basis points since 2013-01-01 (`registry/tickers/XOM.yaml`). Registered shareholders numbered 273,961 at 2026-01-31 (FY 2025 Form 10-K).
+**Venue, hours and costs.** `XOM` trades on the New York Stock Exchange from 09:30 to 16:00 Eastern Time. Over the last 252 trading days to 2026-12-21, median daily volume was 15.39 million shares, or $2.31 billion a day (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), commission is $0.005 a share with a $1.00 minimum, or about 0.32 basis points at $155.90. The registry records a quoted spread of 1.17 basis points since 2013-01-01 (`registry/tickers/XOM.yaml`). Registered shareholders numbered 273,961 at 2026-01-31 (FY 2025 Form 10-K).
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's standard rules for US corporate shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's standard rules for US corporate shares:
 
 - **US (2026):** first in, first out with the wash-sale rule. Positions held more than a year qualify for the long-term rate.
 - **UK (2026/27):** same-day, 30-day and Section 104 pool matching, with a GBP 3,000 annual exemption.

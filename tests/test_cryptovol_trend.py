@@ -19,9 +19,9 @@ import cryptovol_model as cm  # noqa: E402
 import cryptovol_trend_experiments as te  # noqa: E402
 import cryptovol_trend_model as tm  # noqa: E402
 
-from open_familyoffice.harness import Market, Run  # noqa: E402
-from open_familyoffice.independence import sharpe_variance  # noqa: E402
-from open_familyoffice.metrics import dsr  # noqa: E402
+from open_familyoffice.evaluation.harness import Market, Run  # noqa: E402
+from open_familyoffice.evaluation.stats.independence import sharpe_variance  # noqa: E402
+from open_familyoffice.evaluation.stats.metrics import dsr  # noqa: E402
 
 
 def _times(n, start=datetime(2016, 1, 2, tzinfo=UTC)):

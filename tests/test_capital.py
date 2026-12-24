@@ -4,8 +4,9 @@ import random
 
 import pytest
 
-from open_familyoffice import capital, portfolios
-from open_familyoffice.harness import Run, Settings
+from open_familyoffice import portfolios
+from open_familyoffice.costs import capital
+from open_familyoffice.evaluation.harness import Run, Settings
 from open_familyoffice.portfolios import evaluate_portfolio
 from tests.test_harness import AT, FREE
 from tests.test_portfolios import TARGETS, _world
@@ -109,7 +110,7 @@ def test_the_errors_come_from_one_seeded_draw_of_the_same_periods_for_every_stra
 
 
 def test_every_error_of_the_report_shares_one_draw(monkeypatch):
-    from open_familyoffice import metrics
+    from open_familyoffice.evaluation.stats import metrics
 
     r = random.Random(5)
     held = [{"A": r.random()} if r.random() < 0.7 else OFF for _ in range(40)]

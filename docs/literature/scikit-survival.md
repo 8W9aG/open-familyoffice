@@ -32,7 +32,7 @@
 
 **The example splits at random.** The paper's example uses `train_test_split`. That suits heart-attack patients, who are independent. It doesn't suit strategies, delistings or trades, which are ordered in time and share market conditions. A random split puts the future in the training set (#10).
 
-**The default score isn't proper.** Harrell's concordance index ranks risk scores. It doesn't score the predicted probabilities, so a model can rank well and be badly calibrated. The time-dependent Brier score is a squared error on probabilities, the closer match to `open_familyoffice/scoring.py` (`proper-scoring-rules.md`). It stays proper only if its censoring weights are right.
+**The default score isn't proper.** Harrell's concordance index ranks risk scores. It doesn't score the predicted probabilities, so a model can rank well and be badly calibrated. The time-dependent Brier score is a squared error on probabilities, the closer match to `open_familyoffice/evaluation/stats/scoring.py` (`proper-scoring-rules.md`). It stays proper only if its censoring weights are right.
 
 **Censoring must be independent.** The Brier score's weights assume "censoring is random and independent of the features". In this project, that can fail. A strategy whose paper record looks weak may be stopped early, so its censoring depends on its edge.
 
@@ -40,7 +40,7 @@
 
 ## Use in this repo
 
-**How long to paper trade (RQ5, #32).** Each strategy's time origin is the day it enters paper trading. Its event is the day its verdict turns from promotion to rejection (`open_familyoffice/verdict.py`, #12). A strategy still passing today is censored at today. A Kaplan–Meier curve over the strategies then estimates how long candidates last. The sample size matters. With Greenwood's formula, and no censoring before the events:
+**How long to paper trade (RQ5, #32).** Each strategy's time origin is the day it enters paper trading. Its event is the day its verdict turns from promotion to rejection (`open_familyoffice/evaluation/verdict.py`, #12). A strategy still passing today is censored at today. A Kaplan–Meier curve over the strategies then estimates how long candidates last. The sample size matters. With Greenwood's formula, and no censoring before the events:
 
 | Strategies | Events | Estimated share still passing | 95% interval |
 | --- | --- | --- | --- |

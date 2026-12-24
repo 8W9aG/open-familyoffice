@@ -34,7 +34,7 @@ import kalshi_pool_measures as km  # noqa: E402
 import studentised_gap  # noqa: E402
 from taker_flow_fade_measures import SHARPE_YEARS  # noqa: E402
 
-from open_familyoffice.metrics import dsr, psr  # noqa: E402
+from open_familyoffice.evaluation.stats.metrics import dsr, psr  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIT = "kalshi-daily-fade-maker-yield-pool"
@@ -100,8 +100,9 @@ def replayed(member: str, store: str, at: str, folder: str) -> Path:  # pragma: 
         return path
     import gdp_stock_quarter_measures as gm
 
-    from open_familyoffice import cash, units
     from open_familyoffice import event_replay as er
+    from open_familyoffice import units
+    from open_familyoffice.costs import cash
     from open_familyoffice.store import Store
 
     st, reg, end = Store(Path(store)), units.load(), datetime.fromisoformat(at)

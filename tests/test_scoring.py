@@ -1,12 +1,12 @@
-"""Proper scoring rules (open_familyoffice/scoring.py), with Gneiting & Raftery's values."""
+"""Proper scoring rules (``evaluation/stats/scoring.py``), with Gneiting & Raftery's values."""
 
 import math
 import random
 
 import pytest
 
-from open_familyoffice import scoring
-from open_familyoffice.scoring import (
+from open_familyoffice.evaluation.stats import scoring
+from open_familyoffice.evaluation.stats.scoring import (
     brier,
     compare,
     default_lags,

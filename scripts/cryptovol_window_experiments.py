@@ -37,9 +37,9 @@ import cryptovol_window_model as wm  # noqa: E402
 from labinacan.progress import Progress  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.benchmarks import buy_and_hold, one_over_n  # noqa: E402
-from open_familyoffice.harness import Run  # noqa: E402
-from open_familyoffice.sharpe_test import hac_test  # noqa: E402
+from open_familyoffice.evaluation.benchmarks import buy_and_hold, one_over_n  # noqa: E402
+from open_familyoffice.evaluation.harness import Run  # noqa: E402
+from open_familyoffice.evaluation.stats.sharpe_test import hac_test  # noqa: E402
 
 UNIT = "crypto-vol-managed-variance-30d"
 VARIANCE = "crypto-vol-managed-variance"  # the rule's parent: the same rule on 90 days

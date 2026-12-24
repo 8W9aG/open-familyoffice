@@ -255,9 +255,9 @@ def main() -> None:  # pragma: no cover (network and harness)  # long-function: 
 
     from open_familyoffice import units
     from open_familyoffice.backtests import BACKTESTS, NET, recorded_family
-    from open_familyoffice.costs import VENUES
+    from open_familyoffice.costs.costs import VENUES
     from open_familyoffice.data.markets.fetchers import FETCHERS
-    from open_familyoffice.harness import Settings, evaluate
+    from open_familyoffice.evaluation.harness import Settings, evaluate
     from open_familyoffice.pullcache import CACHE
     from open_familyoffice.store import Store
     from open_familyoffice.strategies import filed, records, targets_for

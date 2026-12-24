@@ -69,9 +69,9 @@ So Allstate lost money in 2022 and 2023, and earned more in 2025 than in any yea
 
 **Ratings.** At 2025-12-31, the holding company's senior debt was rated A3 by Moody's, BBB+ by S&P Global Ratings and a- by A.M. Best. Allstate Insurance Company's financial strength was rated Aa3, A+ and A+ (the 10-K, Item 7).
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 1.51 million shares, or about $354 million (`yahoo-finance`). The median daily range was 2.1% of the close. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum: about 0.2 basis points at $251.04. The registry gives `ALL` a quoted spread of 2.17 basis points since 2013, from the SEC's market data (`registry/tickers/ALL.yaml`). The 10-K gives 51,225 holders of record on 2026-01-30.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 1.51 million shares, or about $354 million (`yahoo-finance`). The median daily range was 2.1% of the close. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum: about 0.2 basis points at $251.04. The registry gives `ALL` a quoted spread of 2.17 basis points since 2013, from the SEC's market data (`registry/tickers/ALL.yaml`). The 10-K gives 51,225 holders of record on 2026-01-30.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

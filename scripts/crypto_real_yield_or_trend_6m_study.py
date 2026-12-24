@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import selection
+from open_familyoffice.evaluation.stats import selection
 from scripts.crypto_real_yield_or_trend_6m_helpers import (
     COMMON_DATE,
     build_monthly_placebo,

@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import earning_families_hrp_measures as hm  # noqa: E402
 import flb_margin_free_equal_measures as fm  # noqa: E402
 
-from open_familyoffice import sharpe_test  # noqa: E402
+from open_familyoffice.evaluation.stats import sharpe_test  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIT = "futures-monthly-earning-families-hrp"

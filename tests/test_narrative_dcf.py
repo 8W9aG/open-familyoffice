@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import math
 import re
 import urllib.error
 from dataclasses import replace
@@ -13,9 +14,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice import backtests, harness, model_spec, strategies, units, verdict
+from open_familyoffice import backtests, model_spec, strategies, units
 from open_familyoffice.data.filings import filings, narrative
 from open_familyoffice.data.markets import fetchers
+from open_familyoffice.evaluation import harness, verdict
+from open_familyoffice.evaluation.stats import scoring
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.rules import dcf, dcf_reads, spec
 from open_familyoffice.store import Bar
@@ -329,8 +332,22 @@ def test_dcf_revenue_bucket_and_score_stories():
     # Single-event or constant-diff forecasts still report mean scores with NaN t-stat.
     one = dcf.score_stories([((0.1, 0.7, 0.2), 1)])
     assert one["count"] == 1.0 and one["brier_t"] != one["brier_t"]
-    with pytest.raises(ValueError, match="not be empty"):
+    with pytest.raises(ValueError, match="^forecasts must not be empty$"):
         dcf.score_stories([])
+
+
+def test_score_stories_gives_each_mean_score_and_the_test_of_their_difference():
+    res = dcf.score_stories([((0.1, 0.7, 0.2), 1), ((0.8, 0.1, 0.1), 0), ((0.2, 0.2, 0.6), 2)])
+    briers = [0.14, 0.06, 0.24]  # by hand: the sum of (p - outcome)^2 over the three stories
+    assert res == pytest.approx({
+        "count": 3.0,
+        "brier": 0.44 / 3,
+        "log_score": -math.log(0.7 * 0.8 * 0.6) / 3,
+        "baseline_brier": 2 / 3,
+        "baseline_log": math.log(3),
+        "brier_diff": 0.44 / 3 - 2 / 3,
+        "brier_t": scoring.compare(briers, [2 / 3] * 3).statistic,
+    })  # fmt: skip
 
 
 # --- narrative module ---

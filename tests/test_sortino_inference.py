@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 
 import sortino_inference as si  # noqa: E402
 
-from open_familyoffice.metrics import sortino  # noqa: E402
+from open_familyoffice.evaluation.stats.metrics import sortino  # noqa: E402
 
 
 def test_the_vectorised_ratio_and_error_match_metrics_sortino():

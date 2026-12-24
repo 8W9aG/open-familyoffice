@@ -22,10 +22,10 @@ sources:
   - registry/tickers/CHFUSD.yaml
   - registry/datasets/dukascopy.yaml
   - registry/README.md
-  - open_familyoffice/costs.py
-  - open_familyoffice/tax.py
+  - open_familyoffice/costs/costs.py
+  - open_familyoffice/costs/tax.py
   - open_familyoffice/storage/false_bars.py
-  - open_familyoffice/conditions.py
+  - open_familyoffice/evaluation/conditions.py
   - "registry/strategies/chf-us-rate-easing.md and registry/strategies/haven-fx-weekly-continuation.md, for the Swiss National Bank's floor of 2011 and its end on 2015-01-15"
   - "backtests/*.json and backtests/portfolios/*.json for the units in section 6"
   - "scripts/ticker_profile.py USDCHF, run on 2026-12-23"
@@ -45,11 +45,11 @@ sources:
 
 **Venue.** The registry gives the venue as "the interbank market, as Yahoo Finance quotes it", with the symbol `USDCHF=X`. The market has no exchange of its own, and the registry marks the ticker `regulated: false`. Each daily close is the price at the next day's 00:00 UTC (#933, #2314). So a daily bar does not end at a New York or a Zurich close.
 
-**Costs.** The registry gives a quoted spread of 2 basis points from 2024-01-01, checked on 2026-12-02, from the tastyfx product page that `registry/tickers/USDCHF.yaml` names. Every fill of a currency pair goes to the `ibkr-fx` venue in `open_familyoffice/costs.py`: 0.20 basis point of the trade's value, with a minimum of USD 2.00. So on a trade of USD 100,000 the commission is USD 2.00, and the spread is USD 20. An hourly fill pays the spread of the `dukascopy` bar when that is wider than the registry's (#3296). In 2026 the median spread of those bars was about 1 basis point at most hours. It was about 4 in the hour from 20:00 UTC and 7.5 in the hour from 21:00.
+**Costs.** The registry gives a quoted spread of 2 basis points from 2024-01-01, checked on 2026-12-02, from the tastyfx product page that `registry/tickers/USDCHF.yaml` names. Every fill of a currency pair goes to the `ibkr-fx` venue in `open_familyoffice/costs/costs.py`: 0.20 basis point of the trade's value, with a minimum of USD 2.00. So on a trade of USD 100,000 the commission is USD 2.00, and the spread is USD 20. An hourly fill pays the spread of the `dukascopy` bar when that is wider than the registry's (#3296). In 2026 the median spread of those bars was about 1 basis point at most hours. It was about 4 in the hour from 20:00 UTC and 7.5 in the hour from 21:00.
 
 **Carry.** A held pair earns its base currency's short rate less its quote currency's, each day, and a short position pays it (`registry/README.md`, #1081). For `USDCHF` the base rate is the OECD's US three-month interbank rate (`IR3TIB01USM156N`) and the quote rate is the Swiss one (`IR3TIB01CHM156N`). Their latest values in our copy are for November 2026: 4.19% for the United States and −0.045% for Switzerland. So a long position now earns about 4.2 points a year, and a short position pays it. In our copy the US rate was above the Swiss rate in every month from October 2003 to November 2026. The profile numbers in section 4 are the price alone, without this carry.
 
-**Tax (`open_familyoffice/tax.py`).** The tax model has no rule of its own for currency gains. It taxes a gain on a pair as it taxes a gain on a share, by the holding period:
+**Tax (`open_familyoffice/costs/tax.py`).** The tax model has no rule of its own for currency gains. It taxes a gain on a pair as it taxes a gain on a share, by the holding period:
 
 - **US (2026):** short-term gains at the income rate, long-term gains at the gains rate.
 - **UK (2026/27):** net gains over the GBP 3,000 exemption, at the gains rate.
@@ -96,7 +96,7 @@ These numbers come from `scripts/ticker_profile.py USDCHF` through 2026-12-22, a
 - **Shape:** the skew is −2.27 and the kurtosis 82.93, against 3 for a normal distribution. One bar makes most of this. Without the bar of 2015-01-15 the skew is +0.51 and the kurtosis 17.4. The tail exponents are 3.30 ± 0.19 for losses and 3.33 ± 0.19 for gains, so the two tails are about as heavy.
 - **Autocorrelation:** at lags 1, 5 and 21 the daily return shows −0.009, +0.004 and −0.013, against a standard error of 0.013. None differs from zero. Absolute returns show 0.109, 0.106 and 0.092, so volatility clusters.
 - **Calendar:** the day-of-week rows mix two eras (section 3). December has the lowest monthly mean (−0.056% ± 0.026%) and September the highest (+0.030% ± 0.031%). These are the extremes of 12 means, so they are not evidence of a pattern.
-- **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by `VIXCLS` and `T10Y2Y` (`open_familyoffice/conditions.py`). The daily mean was −0.001% ± 0.013% in condition 1 (44.0% of days) and −0.003% ± 0.009% in condition 2 (46.9%). It was −0.211% ± 0.085% in condition 3, which has only 95 days, and −0.009% ± 0.049% in condition 4 (451 days). So the franc did not reliably gain on the dollar on the most turbulent days.
+- **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by `VIXCLS` and `T10Y2Y` (`open_familyoffice/evaluation/conditions.py`). The daily mean was −0.001% ± 0.013% in condition 1 (44.0% of days) and −0.003% ± 0.009% in condition 2 (46.9%). It was −0.211% ± 0.085% in condition 3, which has only 95 days, and −0.009% ± 0.049% in condition 4 (451 days). So the franc did not reliably gain on the dollar on the most turbulent days.
 - **Benchmarks:** the correlation with `GLD` is −0.363, with a beta of −0.20 ± 0.01. With `AGG` it is −0.219 (beta −0.43). With `SPY` it is only −0.022, and with `BTC-USD` −0.034. So over the whole sample the pair was not a bet on US stocks. On matching bar dates, its correlation with `EURUSD` is −0.71 and with `JPYUSD` −0.36. So most of its moves are the dollar's moves against Europe.
 - **Dependency graph:** the latest build has no usable edge into `USDCHF`.
 

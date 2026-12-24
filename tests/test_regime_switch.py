@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 
 from open_familyoffice import unit_links, units
+from open_familyoffice.evaluation.harness import Settings
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.harness import Settings
 from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.portfolios import combined, evaluate_portfolio, regime_reader
 from open_familyoffice.switching import regime as regime_switch

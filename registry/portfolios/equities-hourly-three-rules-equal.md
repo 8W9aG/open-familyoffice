@@ -72,7 +72,7 @@ On the span of the revised unit's run, 2024-01-04 to 2026-12-02 (5,117 bars of t
 
 - **Its family's trials.** A portfolio spec has no `family` field, so the deflated Sharpe ratio counts 1 trial, and not the HRP trial of the same three members (#1554).
 - **A comparison on the same bars.** The revised unit's record is on Yahoo's bars from 2024. Its rerun on Alpha Vantage's bars from 2000 would replace its published record, so this PR doesn't do it.
-- **Quoted spreads for VNQ and SMH.** No page that could be read states them, so they take the estimate from the bars' ranges (`open_familyoffice/spreads.py`).
+- **Quoted spreads for VNQ and SMH.** No page that could be read states them, so they take the estimate from the bars' ranges (`open_familyoffice/costs/spreads.py`).
 - **The official open.** The hourly bars' first bar ends at 10:30, so the overnight sleeve holds the first hour of trading too.
 
 The dataset that would make the unit better, Polygon.io's intraday ETF bars with quoted spreads, is under `wanted` in the spec.

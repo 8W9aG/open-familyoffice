@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice.backtests import BACKTESTS
-from open_familyoffice.evaluation import PROMOTED
+from open_familyoffice.evaluation.evaluation import PROMOTED
 from open_familyoffice.units import LIVE, PRELIVE
 
 GRACE = timedelta(days=30)  # how long a live strategy keeps its status as a "candidate"

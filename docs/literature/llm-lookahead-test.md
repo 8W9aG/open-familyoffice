@@ -53,7 +53,7 @@
 - **One recall query per firm-date** the strategy trades. That costs one short prompt per trade, which the authors call "cost-efficient".
 - **A regression with the product term,** on the backtest's own forecasts and outcomes.
 
-A positive coefficient would reject the backtest inside the training window. A zero coefficient wouldn't clear it, because the test is one-sided. So the rule from `gpt-sentiment-lookahead.md` still stands: the verdict should rest on dates after the model's release. The look-ahead oracle (`open_familyoffice/oracle.py`) checks the feed's dates, and can't run this test. The test would be a new check, and a change to the verdict is the maintainer's decision.
+A positive coefficient would reject the backtest inside the training window. A zero coefficient wouldn't clear it, because the test is one-sided. So the rule from `gpt-sentiment-lookahead.md` still stands: the verdict should rest on dates after the model's release. The look-ahead oracle (`open_familyoffice/evaluation/oracle.py`) checks the feed's dates, and can't run this test. The test would be a new check, and a change to the verdict is the maintainer's decision.
 
 **Against masking and Look-Ahead-Bench (point 3).** Glasserman and Lin mask names in the input and compare returns. That measures look-ahead and distraction together, and can't hide the event. This paper asks the model directly what it recalls, which separates the two. Benhenda's Look-Ahead-Bench (arXiv 2601.13770) is a benchmark, which I haven't read. I'd review it at medium priority, after this page. That is a question for the maintainer.
 

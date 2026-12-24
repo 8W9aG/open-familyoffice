@@ -31,9 +31,9 @@ import cryptovol_experiments as ce  # noqa: E402
 import cryptovol_model as cm  # noqa: E402
 from labinacan.progress import Progress  # noqa: E402
 
-from open_familyoffice.benchmarks import buy_and_hold, one_over_n  # noqa: E402
-from open_familyoffice.harness import Run  # noqa: E402
-from open_familyoffice.sharpe_test import hac_test  # noqa: E402
+from open_familyoffice.evaluation.benchmarks import buy_and_hold, one_over_n  # noqa: E402
+from open_familyoffice.evaluation.harness import Run  # noqa: E402
+from open_familyoffice.evaluation.stats.sharpe_test import hac_test  # noqa: E402
 
 UNIT = "crypto-low-volatility-monthly"
 OUT = ce.ROOT / "papers" / UNIT / "results.jsonl"

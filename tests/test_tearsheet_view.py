@@ -12,8 +12,8 @@ from open_familyoffice import heat_table as h
 from open_familyoffice import labels
 from open_familyoffice import tearsheet_view as v
 from open_familyoffice.backtests import BENCHMARK, NET, Recorded
-from open_familyoffice.evaluation import WARNING, Check, Estimate, Evaluation
-from open_familyoffice.metrics import eta, lag1
+from open_familyoffice.evaluation.evaluation import WARNING, Check, Estimate, Evaluation
+from open_familyoffice.evaluation.stats.metrics import eta, lag1
 from open_familyoffice.overnight.opens import AT_CLOSE
 from open_familyoffice.tearsheet import CVAR, SORTINO, part
 from tests.test_tearsheet import _record, _series
@@ -79,7 +79,7 @@ def _with_series(metrics=None, table=None):
 
 
 def test_an_older_backtest_takes_its_sortino_and_beta_from_its_series():
-    from open_familyoffice import betas
+    from open_familyoffice.evaluation import betas
 
     kept, series = _with_series()
     tiles = {t.label: t for t in v.tiles(None, kept)}
@@ -473,8 +473,8 @@ def test_in_market_serialization_view_and_site_rendering():
 
     from jinja2 import Environment, FileSystemLoader
 
-    from open_familyoffice import exposure_benchmark as eb
     from open_familyoffice import tearsheet_members as tm
+    from open_familyoffice.evaluation import exposure_benchmark as eb
 
     assert tm.in_market_recorded({}) == {}
     assert tm.in_market_kept({}) == {}

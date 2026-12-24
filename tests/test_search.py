@@ -6,9 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import search, searched
+from open_familyoffice.evaluation import search, searched
+from open_familyoffice.evaluation.harness import Settings, evaluate, market
+from open_familyoffice.evaluation.stats import fragility
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.harness import Settings, evaluate, market
 from open_familyoffice.rules import ready, spec
 from open_familyoffice.strategies import point_targets, targets_for
 from open_familyoffice.units import Source
@@ -119,10 +120,26 @@ def test_a_searched_strategy_gets_the_dsr_of_its_points_run_as_separate_trials()
     assert tuned.metrics["dsr"].value < alone.metrics["dsr"].value  # one trial deflates less
 
 
+def test_a_search_s_point_and_a_fragility_rerun_act_at_the_strategy_s_horizon(monkeypatch):
+    registry, s, records = _setup()
+    monthly = replace(s, horizon="monthly")
+    m = market({t: records[registry.tickers[t].sources[0]] for t in s.tickers}, AT)
+    settings = Settings(FREE)
+    by_day = searched.point(registry, records, s, m, settings)
+    by_month = searched.point(registry, records, monthly, m, settings)
+    assert 0 < len(by_month.trades) < len(by_day.trades)
+    # The rerun on an unscaled market is the point's own run.
+    monkeypatch.setattr(fragility, "probe", lambda _run, m, records, _sources, rerun:
+                        rerun(m, records))  # fmt: skip
+    again = fragility.for_strategy(by_month, m, records, registry, monthly, targets_for(s),
+                                   settings)  # fmt: skip
+    assert again == by_month
+
+
 def test_a_code_strategy_with_a_grid_needs_with_parameters(monkeypatch):
     registry, s, records = _setup()
     coded = replace(s, id="coded", rule=None, search={"lookback": (5, 10)})
-    monkeypatch.setattr("open_familyoffice.searched.point_targets", lambda p: None)
+    monkeypatch.setattr("open_familyoffice.evaluation.searched.point_targets", lambda p: None)
     with pytest.raises(ValueError, match="coded declares a search, but its code has no with_"):
         evaluate(registry, records, coded, targets_for(s), AT, Settings(FREE))
 
@@ -149,7 +166,7 @@ def test_a_ratio_needs_two_returns_that_differ():
 
 
 def test_each_point_runs_through_the_evaluation_s_feed(monkeypatch):
-    import open_familyoffice.harness as harness
+    import open_familyoffice.evaluation.harness as harness
 
     registry, s, records = _setup()
     feeds = []

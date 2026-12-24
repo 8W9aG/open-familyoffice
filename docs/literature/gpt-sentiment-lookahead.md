@@ -54,13 +54,13 @@
 
 **How strong the anonymisation evidence is (point 2).** Weak, for the question the repo cares about. The paper shows that hiding names changes GPT-3.5's answers and, in sample, its returns. It doesn't show that look-ahead is small, because the test can't split look-ahead from distraction, and anonymisation can't hide the event. A backtest inside the training window stays suspect even with masked names.
 
-**The rule for the harness (point 3, #12).** The look-ahead oracle (`open_familyoffice/oracle.py`) checks that the feed never shows a bar after `now`. It can't see what a model's weights know. So an LLM strategy needs its own rule:
+**The rule for the harness (point 3, #12).** The look-ahead oracle (`open_familyoffice/evaluation/oracle.py`) checks that the feed never shows a bar after `now`. It can't see what a model's weights know. So an LLM strategy needs its own rule:
 
 - **Dates after the cut-off only.** The test period starts after the model's release date, which is a stricter bound than its stated cut-off (`llm-forecaster-pitfalls.md`). A strategy unit names the model and its version.
 - **Masked input is a supplement, not a substitute.** Anonymised text can show distraction, but it doesn't make a test inside the window out of sample.
 - **Each model version is a trial (#7).** A new model, with a later cut-off, shortens the test period of every strategy that uses it.
 
-This is a change to how the verdict treats LLM strategies, so it is for the maintainer to decide. It may need a bump of `PROTOCOL_VERSION`, now 2 (`open_familyoffice/verdict.py`).
+This is a change to how the verdict treats LLM strategies, so it is for the maintainer to decide. It may need a bump of `PROTOCOL_VERSION`, now 2 (`open_familyoffice/evaluation/verdict.py`).
 
 **Lopez-Lira and Tang (2023) (point 4).** This paper tests their prompt and trade. A review of theirs would give the original claim, and the size of its out-of-sample result. I'd review it at medium priority, after #420, which tests look-ahead directly. That is a question for the maintainer.
 

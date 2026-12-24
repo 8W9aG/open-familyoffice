@@ -12,7 +12,7 @@ import pytest
 
 from open_familyoffice import autoeval, betting, tick, units
 from open_familyoffice import draw as d
-from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import football
 from open_familyoffice.paper_trading import betting as betting_paper
