@@ -8,8 +8,8 @@ PROJECT_LINT := project-lint
 # paper data.
 STORE_COPY := .store
 DEPLOY_PREPARE := store-from-volume literature-map
-# The site, with the units' pages (open_familyoffice/site.py).
-BUILD_COMMAND = $(BUILD_WRAPPER) $(if $(wildcard $(STORE_COPY)/read_at.txt),env OPENFAMILYOFFICE_STORE=$(STORE_COPY)) uv run python -m open_familyoffice.site --output-dir $(DIST_DIR) --pdfs
+# The site, with the units' pages (open_familyoffice/site/site.py).
+BUILD_COMMAND = $(BUILD_WRAPPER) $(if $(wildcard $(STORE_COPY)/read_at.txt),env OPENFAMILYOFFICE_STORE=$(STORE_COPY)) uv run python -m open_familyoffice.site.site --output-dir $(DIST_DIR) --pdfs
 
 include labinacan.mk
 
@@ -21,11 +21,11 @@ store-from-volume:
 
 # Build docs/literature/README.md from per-review docs/literature/*.yaml files (#1086).
 literature-index:
-	uv run python -m open_familyoffice.literature
+	uv run python -m open_familyoffice.site.literature
 
 # Build papers/README.md from each paper's paper.yml metadata file (#1087).
 papers-index:
-	uv run python -m open_familyoffice.paper_index
+	uv run python -m open_familyoffice.site.paper_index
 
 # Build and verify docs/literature/map.json outside review PRs, with cache (#1086).
 literature-map:
@@ -38,9 +38,9 @@ project-lint:
 # The real registry loads, and one tick runs on it with no network (#105).
 	uv run python scripts/check_registry.py
 # Every literature review has valid per-review index metadata (#1086).
-	uv run python -m open_familyoffice.literature --check
+	uv run python -m open_familyoffice.site.literature --check
 # Every paper has valid paper.yml metadata for papers/README.md (#1087).
-	uv run python -m open_familyoffice.paper_index --check
+	uv run python -m open_familyoffice.site.paper_index --check
 
 # The site that CI's accessibility check opens: here, the example project's own site.
 sample-run: build

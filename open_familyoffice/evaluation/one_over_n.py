@@ -18,8 +18,8 @@ from typing import TYPE_CHECKING
 
 from open_familyoffice.costs import fxcarry
 from open_familyoffice.evaluation.evaluation import WARNING, Check, Estimate
-from open_familyoffice.labels import summary
 from open_familyoffice.schedule import DAILY, due
+from open_familyoffice.site.labels import summary
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
     from open_familyoffice.costs.costs import CostModel

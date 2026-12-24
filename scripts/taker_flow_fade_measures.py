@@ -19,7 +19,7 @@ from typing import Any
 from open_familyoffice.betting.event_contracts import NO, YES, Contract
 from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.evaluation.harness import CAPITAL
-from open_familyoffice.labels import summary
+from open_familyoffice.site.labels import summary
 from open_familyoffice.strategies.kalshi.trading import kalshi_taker_flow_fade as rule
 
 HOUR = timedelta(hours=1)

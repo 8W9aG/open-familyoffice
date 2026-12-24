@@ -5,7 +5,8 @@ import re
 
 import pytest
 
-from open_familyoffice import backtests, unit_papers, units, writeup
+from open_familyoffice import backtests, units
+from open_familyoffice.site import unit_papers, writeup
 from tests.test_backtests_site import _build
 from tests.test_units import root  # noqa: F401  (a fixture)
 

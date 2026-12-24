@@ -10,7 +10,7 @@ functions change the parsed Markdown tokens, not the HTML text:
 - A relative link to another file of the repo links to its page on the site. When the site
   has no page for it, the link goes to the file on GitHub (:func:`site_page`).
 
-A unit's write-up (:mod:`open_familyoffice.writeup`) uses only :func:`site_page`.
+A unit's write-up (:mod:`open_familyoffice.site.writeup`) uses only :func:`site_page`.
 
 Text in a link that the author wrote stays as it is.
 """

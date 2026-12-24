@@ -60,6 +60,11 @@ MOVED = {
         "store", "records", "vintages", "pointintime", "quality", "pullcache", "volume_seed",
         "migrations",
     ), "store"),  # #2161
+    **dict.fromkeys((
+        "site", "home", "tearsheet", "tearsheet_members", "tearsheet_view", "heat_table",
+        "labels", "writeup", "unit_index", "ticker_index", "paper_index", "unit_papers",
+        "literature", "wanted",
+    ), "site"),  # #2160
 }  # fmt: skip
 #: The folder of the package that each strategy module that left ``strategies/`` is in now.
 STRATEGIES = {
@@ -160,8 +165,8 @@ def moved_module(name: str) -> str:
     if head == "open_familyoffice" and strategy != rest and strategy.split(".")[0] in STRATEGIES:
         return f"{head}.{STRATEGIES[strategy.split('.')[0]].replace('/', '.')}.{strategy}"
     folder = MOVED.get(rest.split(".")[0], "").replace("/", ".")
-    # ``evaluation``, ``costs``, ``betting``, ``graph`` and ``store`` are each a moved module
-    # and its folder, so a new name can start with one.
+    # ``evaluation``, ``costs``, ``betting``, ``graph``, ``store`` and ``site`` are each a moved
+    # module and its folder, so a new name can start with one.
     if head != "open_familyoffice" or not folder or rest.startswith(f"{folder}."):
         return name
     return f"{head}.{folder}.{rest}"

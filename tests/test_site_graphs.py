@@ -1,13 +1,13 @@
-"""The dependency graphs' pages that open_familyoffice/site.py adds to the site (#429)."""
+"""The dependency graphs' pages that open_familyoffice/site/site.py adds to the site (#429)."""
 
 import math
 from datetime import UTC, datetime
 
 from labinacan.site import build as site_build
 
-from open_familyoffice import site
 from open_familyoffice.graph.graph import FDR, Edge
 from open_familyoffice.graph.graphs import MACRO, NAME, Graph, Member
+from open_familyoffice.site import site
 from open_familyoffice.store.store import Store
 from open_familyoffice.units import Source
 from tests.test_site_units import TEMPLATES

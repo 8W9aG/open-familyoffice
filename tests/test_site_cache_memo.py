@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import labels, tearsheet, writeup
+from open_familyoffice.site import labels, tearsheet, writeup
 from open_familyoffice.site_cache import memo as site_memo
 
 CALLS: list[tuple] = []
@@ -153,8 +153,9 @@ def test_the_site_s_slow_functions_are_memoed(tmp_path):
         cold = (tearsheet.part("t", series), labels.summary([0.1, -0.05], 1.0),
                 writeup.html("Call 555-0100.\n", "strategies"))  # fmt: skip
     names = sorted(p.name.rsplit("-", 1)[0] for p in (tmp_path / site_memo.FOLDER).iterdir())
-    assert names == ["open_familyoffice.labels.summary", "open_familyoffice.tearsheet.part",
-                     "open_familyoffice.writeup.html"]  # fmt: skip
+    assert names == ["open_familyoffice.site.labels.summary",
+                     "open_familyoffice.site.tearsheet.part",
+                     "open_familyoffice.site.writeup.html"]  # fmt: skip
     for memo in site_memo._MEMOS:
         memo._folder = None  # as a new process
     with site_memo.active(tmp_path):

@@ -1,0 +1,24 @@
+name: SMH trend-gated short-term ETF arbitrage reversal
+description: "Daily short-horizon mean-reversion rule on the VanEck Semiconductor ETF (SMH), grounded in Ben-David, Franzoni and Moussawi (2018), Brown, Davies and Ringgenberg (2021), Da and Shive (2018), and docs/tickers/SMH.md. SMH displays statistically significant negative lag-1 daily autocorrelation (-0.053, -4.4 SE), consistent with temporary ETF arbitrage and flow pressure. Each day it holds SMH scaled to a 20% annualized volatility target whenever SMH's trailing 5-day return is below -3% inside a positive 200-day uptrend, holding three-month Treasury bills otherwise. The benchmark is SMH bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [SMH]
+parameters:
+  dip_window: 5
+  dip_threshold: -0.03
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.20
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero and return(price, dip_window) < $dip_threshold
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Ben-David, Franzoni and Moussawi (2018)
+  sample_end: 2015
+  published: 2018

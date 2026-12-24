@@ -31,6 +31,7 @@ sources:
   - docs/literature/campbell-sunderam-viceira-bonds.md
   - docs/literature/commodity-futures-facts.md
   - docs/literature/inflation-narratives-fomc-media.md
+  - docs/literature/tips-from-tips.md
 ---
 
 ## 1. What it is
@@ -112,13 +113,12 @@ These numbers come from `scripts/ticker_profile.py T10YIE` through 2026-12-23. T
 - **Expected inflation.** The policy path, wages and energy prices change what investors expect. The FOMC's own stories matter for households: each one that the press repeats raises their expectations by about half a percentage point ([review](../literature/inflation-narratives-fomc-media.md)). That paper measures a survey, and uses breakevens only as a control.
 - **Oil.** Section 4 shows the link. A ten-year rate has little reason to follow this month's oil price, yet it does. The report on `CL` names the supply news that moved oil in 2026 ([CL](CL.md), section 5). `commodities-breakeven-trend` warned that a rule on this rate may be a commodity trend rule in disguise.
 - **The risk of inflation, and its sign.** Campbell, Sunderam and Viceira find that the covariance of US bonds and stocks changed sign. It was positive in the early 1980s, when bonds were "inflation bets", and negative in the 2000s, when they were "deflation hedges" ([review](../literature/campbell-sunderam-viceira-bonds.md)). In their model that shift lowers the ten-year nominal term premium by about 2 points. The breakeven's positive correlation with `SPY` fits a market in which falling inflation is bad news.
-- **How well TIPS trade.** In a rush for cash, investors sell TIPS more than nominal Treasuries. Then the breakeven falls with no change in expected inflation. The write-up of `ief-breakeven-trend` gives this as the reason for the depth of the fall of 2008. This report read no source that measures it.
+- **How well TIPS trade.** In a rush for cash, investors sell TIPS more than nominal Treasuries. Then the breakeven falls with no change in expected inflation. The write-up of `ief-breakeven-trend` gives this as the reason for the depth of the fall of 2008. A model by D'Amico, Kim and Wei agrees: it puts this premium near 3 points after the Lehman bankruptcy ([review](../literature/tips-from-tips.md)).
 - **Commodities as the other side.** Gorton and Rouwenhorst find a correlation of commodity futures with inflation of only 0.01 over a month and 0.45 over five years ([review](../literature/commodity-futures-facts.md)). So a monthly rule that joins the two asks for a link that is weak at that span.
 
 **Literature still to review.** This run was unattended and read no web page.
 
 - **#4155:** Fleckenstein, Longstaff and Lustig (2014), on the prices of TIPS against nominal Treasuries. This report opened the issue.
-- **#4156:** D'Amico, Kim and Wei (2018), on splitting the breakeven into its parts. This report opened the issue.
 - **#1541:** Brooks (2017), on macro momentum, the source of `ief-breakeven-trend`.
 - **#3966 and #3967:** two papers on bitcoin and inflation, behind `crypto-breakeven-rising`.
 

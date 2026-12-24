@@ -13,7 +13,7 @@ The project studies four kinds of unit. Each one is a YAML file in `registry/`, 
 - **Strategies** (`registry/strategies/`): the rules that turn data into actions on one or more tickers. A strategy's page lists the portfolios that hold it.
 - **Portfolios** (`registry/portfolios/`): pools of strategies that work together for a better risk-return.
 
-`registry/README.md` gives the fields of each kind. `open_familyoffice/units.py` reads and checks them, and works out the links back, so a file never lists the units that use it. `open_familyoffice/site.py` writes the pages, and `templates/` holds their templates and the top bar.
+`registry/README.md` gives the fields of each kind. `open_familyoffice/units.py` reads and checks them, and works out the links back, so a file never lists the units that use it. `open_familyoffice/site/site.py` writes the pages, and `templates/` holds their templates and the top bar.
 
 ## The hourly tick
 

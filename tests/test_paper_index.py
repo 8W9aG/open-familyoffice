@@ -11,8 +11,8 @@ import pytest
 import yaml
 from labinacan.site.research import load_papers
 
-from open_familyoffice import paper_index
-from open_familyoffice.paper_index import Entry, check_index, load_entries, main, render_index
+from open_familyoffice.site import paper_index
+from open_familyoffice.site.paper_index import Entry, check_index, load_entries, main, render_index
 
 REPO_PAPERS = Path(__file__).parents[1] / "papers"
 
