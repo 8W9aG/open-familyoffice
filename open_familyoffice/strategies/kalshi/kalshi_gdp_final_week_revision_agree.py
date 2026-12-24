@@ -6,7 +6,7 @@ the side from the change in the nowcast over ``lookback`` days. This rule keeps 
 when the latest nowcast is at least ``margin`` points past the market's threshold on that
 side. For yes, the nowcast must be above the threshold. For no, it must be below it. Each
 order that it keeps rests on the book until the market closes.
-:mod:`open_familyoffice.event_replay` fills it as a taker, and stops it at the advance
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker, and stops it at the advance
 estimate's release.
 """
 
@@ -17,7 +17,7 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Order
 from open_familyoffice.strategies.kalshi import kalshi_gdp_final_week_revision as revision
 from open_familyoffice.strategies.kalshi_gdp_nowcast import (
     SIGNAL,

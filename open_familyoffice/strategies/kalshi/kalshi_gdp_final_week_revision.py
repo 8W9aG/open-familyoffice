@@ -7,7 +7,7 @@ close within ``days_to_close`` days, the last week before the advance estimate. 
 of ``revision`` points or more, the side is yes. After a fall of ``revision`` points or more,
 the side is no. The rule buys that side when its last traded price is from ``low`` to
 ``high``. Each order spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout.
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout.
 
 The replay gives only the latest nowcast of each quarter. So at each decision the rule notes
 that nowcast in its state, and it reads the nowcast of ``lookback`` days earlier from there.
@@ -19,7 +19,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
 from open_familyoffice.strategies.kalshi_gdp_nowcast import (
     SIGNAL,
     nowcasts,

@@ -5,9 +5,9 @@ the markets and sides with that unit's ``step`` and the spec's parameters. Then 
 Atlanta Fed's GDPNow nowcast of each market's quarter, as known at the decision. It keeps an
 order only when the nowcast agrees with the side (:func:`agrees`). The nowcast agrees with yes
 when it is ``margin`` points or more above the market's threshold. It agrees with no when it is
-``margin`` points or more below it. :mod:`open_familyoffice.event_replay` fills each order as a
+``margin`` points or more below it. :mod:`open_familyoffice.betting.event_replay` fills each order as a
 taker and holds it to its payout.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Order
 from open_familyoffice.strategies.kalshi.gdp.kalshi_gdp_industrial_production import (
     step as output_step,
 )

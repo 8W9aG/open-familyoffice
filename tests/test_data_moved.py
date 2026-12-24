@@ -29,7 +29,11 @@ from open_familyoffice.evaluation.evaluation import Check
     ("open_familyoffice.costs.costs", "open_familyoffice.costs.costs"),
     ("open_familyoffice.tax", "open_familyoffice.costs.tax"),
     ("open_familyoffice.costs.tax", "open_familyoffice.costs.tax"),
-    ("open_familyoffice.betting", "open_familyoffice.betting"),
+    ("open_familyoffice.betting", "open_familyoffice.betting.betting"),
+    ("open_familyoffice.betting.betting", "open_familyoffice.betting.betting"),
+    ("open_familyoffice.event_contracts", "open_familyoffice.betting.event_contracts"),
+    ("open_familyoffice.betting.odds", "open_familyoffice.betting.odds"),
+    ("open_familyoffice.graph", "open_familyoffice.graph"),
     ("open_familyoffice.data.markets.actions", "open_familyoffice.data.markets.actions"),
     ("open_familyoffice", "open_familyoffice"),
     ("other.actions", "other.actions"),
@@ -54,7 +58,10 @@ def test_moved_module_gives_a_moved_module_s_name_now(old, now):
     ("costs.py", "costs/costs.py"),
     ("costs/costs.py", "costs/costs.py"),
     ("fills.py", "costs/fills.py"),
-    ("betting.py", "betting.py"),
+    ("betting.py", "betting/betting.py"),
+    ("betting/betting.py", "betting/betting.py"),
+    ("event_replay.py", "betting/event_replay.py"),
+    ("graph.py", "graph.py"),
     ("data/markets/actions.py", "data/markets/actions.py"),
     ("sub/actions.py", "sub/actions.py"),
     ("actions.pyc", "actions.pyc"),
@@ -208,6 +215,65 @@ def test_legacy_source_gives_a_costs_module_its_old_name():
         "from open_familyoffice.runs import Run\n\n"
         "x = open_familyoffice.tax.NONE\n"
     )
+
+
+def test_legacy_source_gives_a_betting_module_its_old_name():
+    now = ("from open_familyoffice import units\n"
+           "from open_familyoffice.betting import betting, odds\n"
+           "from open_familyoffice.betting.betting import Bet\n"
+           "from open_familyoffice.betting.event_contracts import YES\n"
+           "from open_familyoffice.data.markets import football\n"
+           "from open_familyoffice.units import Source\n\n"
+           "x = open_familyoffice.betting.dixon_coles.fit\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice import betting, football, odds, units\n"
+        "from open_familyoffice.betting import Bet\n"
+        "from open_familyoffice.event_contracts import YES\n"
+        "from open_familyoffice.units import Source\n\n"
+        "x = open_familyoffice.dixon_coles.fit\n"
+    )
+
+
+def test_legacy_source_puts_back_a_package_line_that_lost_all_its_modules():
+    now = ("import os\n\n"
+           "from open_familyoffice.baskets import weights\n"
+           "from open_familyoffice.betting import betting, odds\n"
+           "from open_familyoffice.data.markets import football\n"
+           "from open_familyoffice.units import Source\n\nx = 1\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "import os\n\n"
+        "from open_familyoffice import betting, football, odds\n"
+        "from open_familyoffice.baskets import weights\n"
+        "from open_familyoffice.units import Source\n\nx = 1\n"
+    )
+
+
+def test_legacy_source_joins_an_import_that_a_longer_name_wrapped():
+    now = ("from open_familyoffice.betting.event_contracts import ("
+           "  # a moved module's name, #2158\n"
+           "    NO,\n    daily_closes,\n)\n"
+           "from open_familyoffice.units import Source\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice.event_contracts import NO, daily_closes\n"
+        "from open_familyoffice.units import Source\n"
+    )
+
+
+def test_legacy_source_leaves_an_import_that_was_always_wrapped():
+    now = "from open_familyoffice.betting.odds import (\n    a,\n    b,\n)\n"
+    assert moved.legacy_source(now) == now.replace("betting.odds", "odds")
+
+
+def test_legacy_source_takes_out_the_mark_of_a_docstring_that_a_longer_name_made_wide():
+    now = '"""Uses :mod:`open_familyoffice.betting.event_replay`.\n"""'
+    mark = "  # noqa: E501  (a moved module's name, #2158)"
+    old = '"""Uses :mod:`open_familyoffice.event_replay`.\n"""\n\nx = 1\n'
+    assert moved.legacy_source(f"{now}{mark}\n\nx = 1\n") == old
+
+
+def test_legacy_source_gives_a_sentence_that_a_longer_name_split_its_old_words():
+    now = "fills it, for one day. It fills only when a taker who\nbuys\n"
+    assert moved.legacy_source(now) == "fills it, for one day, only when a taker who\nbuys\n"
 
 
 def test_a_file_pickled_before_2155_still_loads():

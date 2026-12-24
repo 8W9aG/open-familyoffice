@@ -168,7 +168,7 @@ _.swatch  # unused property (open_familyoffice/tearsheet_members.py): templates/
 _.varies  # unused property (open_familyoffice/tearsheet_members.py): templates/_tearsheet.html
 _.noun  # unused property (open_familyoffice/ticker_index.py): templates/_tickers.html (#1364)
 # A contract strategy's daily closes, tested now, read first by #1663's rule (#1496).
-_.daily_closes  # unused function (open_familyoffice/event_contracts.py)
+_.daily_closes  # unused function (open_familyoffice/betting/event_contracts.py)
 # The FOMC overlay model's shift of the eves, which tests/test_fomc_overlay.py checks (#1856).
 _.rotate  # unused function (scripts/fomc_overlay_model.py)
 # Multi-story Damodaran DCF valuation and proper scoring public API (#800).

@@ -7,7 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import autoeval, betting, betting_checks, tick
+from open_familyoffice import autoeval, tick
+from open_familyoffice.betting import betting, betting_checks
 from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.data.markets import football
 from open_familyoffice.evaluation.evaluation import Estimate

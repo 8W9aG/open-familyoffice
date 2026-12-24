@@ -6,9 +6,9 @@ Its last yes price is p. Its yes price before is q, from its last trade strictly
 ``fresh`` before the decision. That trade must be in the last ``base`` hours. When yes rose by
 ``move`` or more, the rule buys no, and when it fell by ``move`` or more, the rule buys yes.
 It buys only a side priced from ``low`` to ``high``, with ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker within the hour and holds it to its
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker within the hour and holds it to its
 payout. The replay buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order
 
 DAYS_TO_CLOSE = 30  # buy only in a market's last month
 FRESH = 1  # the oldest last trade, in hours, that is read as the price now

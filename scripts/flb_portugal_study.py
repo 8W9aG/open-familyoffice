@@ -28,7 +28,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import flb_portugal_measures as fm  # noqa: E402
 from taker_flow_fade_study import factor_line  # noqa: E402
 
-from open_familyoffice import betting, units  # noqa: E402
+from open_familyoffice import units  # noqa: E402
+from open_familyoffice.betting import betting  # noqa: E402
 from open_familyoffice.strategies.football_flb_calibration_margin_free import (  # noqa: E402
     best_three,
 )

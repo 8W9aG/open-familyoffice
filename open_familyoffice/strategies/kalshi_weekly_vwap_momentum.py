@@ -6,9 +6,9 @@ from two single trades. Each day, the rule reads each open market that closes wi
 ``lookback`` days. It also takes that price for the ``lookback`` days before them. It skips a market
 where either span traded fewer than ``min_contracts`` contracts. A rise of ``move`` or more to at
 most ``cap`` buys yes. A fall of ``move`` or more to at least 1 − ``cap`` buys no. Each order
-spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker and
+spends ``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker and
 holds it to its payout. The replay buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
+from open_familyoffice.betting.event_contracts import Contract, Order
 from open_familyoffice.strategies.kalshi_daily_vwap_reversal import MIN_CONTRACTS, vwap
 from open_familyoffice.strategies.kalshi_momentum import (
     CAP,

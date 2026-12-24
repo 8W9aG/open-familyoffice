@@ -9,7 +9,9 @@ from typing import Any
 
 import pytest
 
-from open_familyoffice import event_contracts, event_replay
+from open_familyoffice.betting import event_contracts, event_replay
+from open_familyoffice.betting.event_replay import Trade
+from open_familyoffice.betting.prediction_series import PAYOUT
 from open_familyoffice.data.markets import (
     fetchers,
     kalshi,
@@ -17,8 +19,6 @@ from open_familyoffice.data.markets import (
     polymarket_wallet_makers,
     polymarket_wallets,
 )
-from open_familyoffice.event_replay import Trade
-from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source
 

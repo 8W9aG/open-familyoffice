@@ -16,7 +16,7 @@ sources:
   - "Registry dataset polymarket, symbol series:bitcoin-hit-price-monthly and each of its 670 markets (3,476,587 trades from 2024-10-01 to 2026-12-16), read from the Modal Volume on 2026-12-16"
   - "Registry dataset coinbase-exchange, BTC-USD daily bars to 2026-12-12, from the local store on 2026-12-16"
   - open_familyoffice/data/markets/polymarket.py
-  - open_familyoffice/prediction_series.py
+  - open_familyoffice/betting/prediction_series.py
   - open_familyoffice/costs/costs.py
   - open_familyoffice/costs/tax.py
   - "backtests/*.json for the units in section 6"
@@ -83,7 +83,7 @@ APIs with no key (`registry/datasets/polymarket.yaml`, `open_familyoffice/data/m
 
 - **The series' bars are membership, not prices.** A bar of the series lists the markets
   that opened at its time, with each market's close as the field's value
-  (`open_familyoffice/prediction_series.py`). So `scripts/ticker_profile.py` finds no usable
+  (`open_familyoffice/betting/prediction_series.py`). So `scripts/ticker_profile.py` finds no usable
   bars and prints no numbers block, and the site has no price chart for this ticker. The
   numbers in this report come from the markets' own bars in the Volume's copy, read on
   2026-12-16.

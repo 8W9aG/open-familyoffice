@@ -6,8 +6,8 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import betting, contract_paper
-from open_familyoffice.betting_checks import score_reports
+from open_familyoffice.betting import betting, contract_paper
+from open_familyoffice.betting.betting_checks import score_reports
 from open_familyoffice.data import atp, odds_api
 from open_familyoffice.data.markets import football
 from open_familyoffice.paper_trading import at_start, closing

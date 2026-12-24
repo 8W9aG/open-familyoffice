@@ -49,8 +49,9 @@ from pathlib import Path
 
 from labinacan.progress import Stages, quiet
 
-from open_familyoffice import betting, contract_paper, event_replay
 from open_familyoffice import strategies as code
+from open_familyoffice.betting import betting, contract_paper, event_replay
+from open_familyoffice.betting.event_contracts import events_of
 from open_familyoffice.costs.costs import PAPER_VENUE, VENUES
 from open_familyoffice.data import atp, odds_api
 from open_familyoffice.data.filings import holdings, insiders
@@ -66,7 +67,6 @@ from open_familyoffice.data.markets.fetchers import (
 from open_familyoffice.data.markets.filers import holdings as filer_holdings
 from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.web import redact
-from open_familyoffice.event_contracts import events_of
 from open_familyoffice.graphs import HORIZON, Graph, graph
 from open_familyoffice.paper_trading import betting as betting_paper
 from open_familyoffice.paper_trading import kalshi_books

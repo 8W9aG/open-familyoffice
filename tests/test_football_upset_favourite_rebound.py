@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies import football_heavy_defeat_rebound as rebound
 from open_familyoffice.strategies.football.form import football_upset_favourite_rebound as fur
 from open_familyoffice.strategies.football_season_start_reversion import AWAY, HOME

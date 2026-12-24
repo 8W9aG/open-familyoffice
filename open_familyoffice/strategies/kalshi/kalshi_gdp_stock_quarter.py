@@ -10,7 +10,7 @@ For each one, it reads the fund's log change over the market's quarter so far
 (:func:`quarter_move`).
 After a rise of ``move`` or more, the side is yes. After a fall of ``move`` or more, the side
 is no. The rule buys that side when its last traded price is from ``low`` to ``high``. Each
-order spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a
+order spends ``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a
 taker and holds it to its payout.
 """
 
@@ -21,7 +21,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.kalshi_gdp_nowcast import quarter_of, threshold
 from open_familyoffice.units import Source

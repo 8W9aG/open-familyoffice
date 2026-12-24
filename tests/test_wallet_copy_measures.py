@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import wallet_copy_measures as wm  # noqa: E402
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Trade  # noqa: E402
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Trade  # noqa: E402
 from open_familyoffice.strategies.polymarket.wallet_book import Record  # noqa: E402
 
 T0 = datetime(2025, 3, 1, tzinfo=UTC)

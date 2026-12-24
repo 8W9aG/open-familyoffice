@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import kalshi_daily_vwap_reversal as vwap_reversal
 from open_familyoffice.strategies.kalshi_daily_vwap_reversal import LOOKBACK

@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from datetime import UTC, datetime, timedelta
 
-from open_familyoffice.event_contracts import NO, SIGNALS, Contract, Order, Trade
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, Contract, Order, Trade
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.kalshi.fed import kalshi_fed_stock_selloff as m
 

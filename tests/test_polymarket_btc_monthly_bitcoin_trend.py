@@ -9,8 +9,8 @@ from itertools import accumulate
 import pytest
 
 from open_familyoffice import units
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
-from open_familyoffice.event_replay import step_for
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
+from open_familyoffice.betting.event_replay import step_for
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.polymarket import polymarket_btc_monthly_bitcoin_trend as m
 

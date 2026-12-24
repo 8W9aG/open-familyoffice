@@ -9,7 +9,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice import backtests, betting_portfolios, event_replay, mixed_portfolios, units
+from open_familyoffice import backtests, mixed_portfolios, units
+from open_familyoffice.betting import betting_portfolios, event_replay
 from open_familyoffice.costs import dividend_tax
 from open_familyoffice.costs.dividend_tax import Dividend
 from open_familyoffice.costs.matching import PREDICTION, Payoff, Trade, uk_matching

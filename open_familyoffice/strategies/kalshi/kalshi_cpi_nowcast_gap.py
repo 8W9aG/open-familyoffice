@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 from statistics import NormalDist
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Order
 from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_momentum import NOWCAST, nowcast
 from open_familyoffice.strategies.kalshi_cpi_gasoline_momentum import reference_month
 from open_familyoffice.strategies.kalshi_ladder_arbitrage import DIGITS, GAP, threshold

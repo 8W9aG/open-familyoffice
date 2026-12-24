@@ -16,7 +16,7 @@ market's condition id, ``series:<slug>`` or ``tag:<slug>``. A market's bars are:
   :func:`polymarket.bars`.
 
 A point holds a price only. It has no size and no side, so it can mark a position but can't
-fill one. The contract replay (:mod:`open_familyoffice.event_contracts`) does not read it.
+fill one. The contract replay (:mod:`open_familyoffice.betting.event_contracts`) does not read it.
 
 What the data API gives, as tested on 2026-12-16 (#3183):
 
@@ -44,9 +44,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice.betting.prediction_series import pull
 from open_familyoffice.data.markets import polymarket, web
 from open_familyoffice.data.markets.kalshi import PRICE
-from open_familyoffice.prediction_series import pull
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.store import Bar
 

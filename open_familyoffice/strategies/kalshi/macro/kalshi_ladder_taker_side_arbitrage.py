@@ -9,7 +9,7 @@ which a taker bought yes. It reads the higher one's only from its last trade in 
 bought no. Each trade is at most ``fresh`` days old.
 
 Within a ladder, the pairs are taken from the largest gap down, and each market is in at most
-one pair a day. :mod:`open_familyoffice.event_replay` fills each leg apart as a taker, and
+one pair a day. :mod:`open_familyoffice.betting.event_replay` fills each leg apart as a taker, and
 holds it to its payout. The replay buys a market at most once.
 """
 
@@ -20,7 +20,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any, NamedTuple
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order
 from open_familyoffice.strategies.kalshi_ladder_arbitrage import DIGITS, threshold
 
 

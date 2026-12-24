@@ -10,7 +10,7 @@ least ``min_contracts`` contracts. A rise of ``move`` or more to at most ``cap``
 ``move`` or more to at least 1 − ``cap`` buys no. The rule reads the other markets of the
 same ladder that have both prices. It buys only when their mean change has the sign of the
 move. Each
-order spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a
+order spends ``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a
 taker and holds it to its payout. The replay buys a market at most once.
 """
 
@@ -21,7 +21,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import YES, Contract, Order
+from open_familyoffice.betting.event_contracts import YES, Contract, Order
 from open_familyoffice.strategies.kalshi_daily_vwap_reversal import MIN_CONTRACTS, vwap
 from open_familyoffice.strategies.kalshi_ladder_arbitrage import _THRESHOLD, DIGITS
 from open_familyoffice.strategies.kalshi_momentum import (

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.calibration import (
     football_draw_return_persistence as fdp,
 )

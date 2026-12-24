@@ -51,7 +51,7 @@ Refuted, as the report states, by a mean excess over bills at or below 0, or by 
 
 ## The test
 
-`uv run python scripts/backtest.py kalshi-fed-doubt-bill-lead --family` ran the rule once through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's Fed decision markets (`KXFED` and the earlier `FED` series), from 4 July 2021 to 16 December 2026, with FRED's DTB3 read as known at each decision. It reran `kalshi-fed-bill-lead` too, whose record now counts 2 trials. Its verdict stays `rejected`. The rule is `open_familyoffice/strategies/kalshi/fed/kalshi_fed_doubt_bill_lead.py`, and its tests are in `tests/test_kalshi_fed_doubt_bill_lead.py`. It is one trial.
+`uv run python scripts/backtest.py kalshi-fed-doubt-bill-lead --family` ran the rule once through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's Fed decision markets (`KXFED` and the earlier `FED` series), from 4 July 2021 to 16 December 2026, with FRED's DTB3 read as known at each decision. It reran `kalshi-fed-bill-lead` too, whose record now counts 2 trials. Its verdict stays `rejected`. The rule is `open_familyoffice/strategies/kalshi/fed/kalshi_fed_doubt_bill_lead.py`, and its tests are in `tests/test_kalshi_fed_doubt_bill_lead.py`. It is one trial.
 
 ## The result
 

@@ -70,7 +70,7 @@ The claim is refuted if the mean excess over bills is at or below 0, if the Shar
 
 ## The test
 
-`scripts/backtest.py kalshi-fed-blackout-bill-agree-favourites --family` replayed the rule on every `KXFED` and `FED-` market from 4 July 2021 to 24 December 2026, 2,000 daily periods, with `open_familyoffice/event_replay.py`. It read each FRED series as known at each decision. It is one trial, and no parameter changed after it. The rule is `open_familyoffice/strategies/kalshi/fed/kalshi_fed_blackout_bill_agree_favourites.py`: the `step` of `kalshi-fed-blackout-resting-favourites`, with the implied rate of `kalshi-fed-doubt-bill-path` as a filter. Its tests are in `tests/test_kalshi_fed_blackout_bill_agree_favourites.py`.
+`scripts/backtest.py kalshi-fed-blackout-bill-agree-favourites --family` replayed the rule on every `KXFED` and `FED-` market from 4 July 2021 to 24 December 2026, 2,000 daily periods, with `open_familyoffice/betting/event_replay.py`. It read each FRED series as known at each decision. It is one trial, and no parameter changed after it. The rule is `open_familyoffice/strategies/kalshi/fed/kalshi_fed_blackout_bill_agree_favourites.py`: the `step` of `kalshi-fed-blackout-resting-favourites`, with the implied rate of `kalshi-fed-doubt-bill-path` as a filter. Its tests are in `tests/test_kalshi_fed_blackout_bill_agree_favourites.py`.
 
 The family's five other trials ran again with it, so each record counts 6 trials. All five stay `rejected`. The positions and margins below come from the same replay, read again after the run.
 

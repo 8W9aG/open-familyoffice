@@ -9,7 +9,7 @@ most ``fresh`` hours old. Then :func:`open_familyoffice.strategies.kalshi_macro_
 chooses the favourite side in the band from ``low`` to ``high``. The last trade at or before
 ``settled`` hours before the decision must choose the same side in the same band. So the rule
 doesn't buy a side that a move has just pushed into the band. Each order spends ``stake`` of the
-bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker within the hour and
+bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker within the hour and
 holds it to its payout. The replay buys a market at most once, so the rule buys at the first
 hour at which both prices choose the side.
 
@@ -24,7 +24,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order, Trade
+from open_familyoffice.betting.event_contracts import Contract, Order, Trade
 from open_familyoffice.strategies.kalshi_macro_favourites import side
 from open_familyoffice.strategies.polymarket.polymarket_btc_daily_fair_value import HOUR, window
 

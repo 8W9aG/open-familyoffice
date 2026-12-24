@@ -46,7 +46,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-quiet-dip-buy` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026, deciding each hour. Positions are marked and settled at 00:00 UTC, so the returns are daily (1,981 periods). The data are the stored pull that `kalshi-hourly-dip-buy` read. The rule is `open_familyoffice/strategies/kalshi_quiet_dip_buy.py`: it gives the parent's rule only the markets that close 7 days or more after the decision. Its tests are in `tests/test_kalshi_quiet_dip_buy.py`. The family now has two trials, and `kalshi-hourly-dip-buy`'s record was rerun to count both.
+`scripts/backtest.py kalshi-quiet-dip-buy` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026, deciding each hour. Positions are marked and settled at 00:00 UTC, so the returns are daily (1,981 periods). The data are the stored pull that `kalshi-hourly-dip-buy` read. The rule is `open_familyoffice/strategies/kalshi_quiet_dip_buy.py`: it gives the parent's rule only the markets that close 7 days or more after the decision. Its tests are in `tests/test_kalshi_quiet_dip_buy.py`. The family now has two trials, and `kalshi-hourly-dip-buy`'s record was rerun to count both.
 
 ## The result
 

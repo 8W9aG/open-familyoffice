@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football import football_outcome_bias_persistence as parent
 from open_familyoffice.strategies.football_flb_calibration_margin_free import best_three
 

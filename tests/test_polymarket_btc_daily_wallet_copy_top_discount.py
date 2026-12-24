@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice.event_contracts import NO, SETTLED, YES, Contract, Order, Trade
+from open_familyoffice.betting.event_contracts import NO, SETTLED, YES, Contract, Order, Trade
 from open_familyoffice.strategies.polymarket.wallets import (
     polymarket_btc_daily_wallet_copy_top_discount as m,
 )

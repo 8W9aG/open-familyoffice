@@ -7,7 +7,7 @@ the last ``base``. Volatility persists (Corsi, 2009). So while the first is at m
 times the second, a far strike is less likely to be touched than in a usual month. Then the
 rule buys no in each open market that closes within ``days_to_close`` days and whose last
 traded yes price is from ``low`` to ``high``. Each order spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout. The
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout. The
 replay buys a market at most once.
 """
 
@@ -20,7 +20,7 @@ from itertools import pairwise
 from statistics import pstdev
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, SIGNALS, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, Contract, Order
 from open_familyoffice.store import Bar
 from open_familyoffice.units import Source
 

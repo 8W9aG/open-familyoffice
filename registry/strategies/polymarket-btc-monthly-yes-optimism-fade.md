@@ -41,7 +41,7 @@ Refuted: a return on each dollar staked at or below zero after fees, or a return
 
 ## The test
 
-`scripts/backtest.py polymarket-btc-monthly-yes-optimism-fade` ran the rule once through the contract replay (`open_familyoffice/event_replay.py`), with the parameters in the thesis, on Polymarket's `bitcoin-hit-price-monthly` series, from 3 October 2024 to 4 December 2026. The data are the stored pull that `polymarket-btc-monthly-favourites` read, from the Volume's `observations/polymarket/`. No parameter was tried twice. The breakdown below comes from the same replay, with each settled position recorded and no bill rate on idle cash. The orders are the same, and the fills and stakes differ a little (218 fills against 224). It is not a second trial.
+`scripts/backtest.py polymarket-btc-monthly-yes-optimism-fade` ran the rule once through the contract replay (`open_familyoffice/betting/event_replay.py`), with the parameters in the thesis, on Polymarket's `bitcoin-hit-price-monthly` series, from 3 October 2024 to 4 December 2026. The data are the stored pull that `polymarket-btc-monthly-favourites` read, from the Volume's `observations/polymarket/`. No parameter was tried twice. The breakdown below comes from the same replay, with each settled position recorded and no bill rate on idle cash. The orders are the same, and the fills and stakes differ a little (218 fills against 224). It is not a second trial.
 
 ## The result
 

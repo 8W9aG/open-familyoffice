@@ -4,7 +4,7 @@ Bartlett and O'Hara (2026) find that Kalshi's takers buy yes more often than yes
 macro markets too. So a mid-priced market's yes price may be too high. Each day, the rule reads
 each open market that closes within ``days_to_close`` days. When its last traded yes price is
 from ``low`` to ``high``, the rule buys no. Each order spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout. The
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout. The
 replay buys a market at most once.
 """
 
@@ -14,7 +14,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, Contract, Order
 
 DAYS_TO_CLOSE = 30  # buy only in a market's last 30 days
 LOW, HIGH = 0.30, 0.70  # the band of the yes price in which the rule buys no

@@ -52,7 +52,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-gdp-favourites-maker --family` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's GDP markets, from July 2021 to 3 December 2026, with the parent's stored `KALSHI-GDP` series. It ran once. The same command reran the parent, so that its record counts the family's 2 trials.
+`scripts/backtest.py kalshi-gdp-favourites-maker --family` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's GDP markets, from July 2021 to 3 December 2026, with the parent's stored `KALSHI-GDP` series. It ran once. The same command reran the parent, so that its record counts the family's 2 trials.
 
 ## The result
 

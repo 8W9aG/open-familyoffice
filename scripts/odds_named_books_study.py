@@ -28,7 +28,8 @@ import flb_portugal_measures as fm  # noqa: E402
 import odds_named_books_measures as nm  # noqa: E402
 from taker_flow_fade_study import factor_line  # noqa: E402
 
-from open_familyoffice import betting, units  # noqa: E402
+from open_familyoffice import units  # noqa: E402
+from open_familyoffice.betting import betting  # noqa: E402
 from open_familyoffice.data.markets import football  # noqa: E402
 from open_familyoffice.strategies.football.pricing.football_odds_dispersion_named_books import (  # noqa: E402
     named_books,

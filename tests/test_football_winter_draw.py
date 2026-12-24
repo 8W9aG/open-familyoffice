@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.seasonal import football_winter_draw as fwd
 from open_familyoffice.strategies.football.seasonal import football_winter_home as fwh
 

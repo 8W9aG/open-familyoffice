@@ -21,8 +21,8 @@ from typing import Any
 
 from taker_flow_fade_measures import at_least, group
 
-from open_familyoffice.contract_fills import FILL_WINDOW
-from open_familyoffice.event_contracts import SIGNALS, YES, Contract
+from open_familyoffice.betting.contract_fills import FILL_WINDOW
+from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract
 from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_gap import ERROR, chance
 from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_momentum import NOWCAST, nowcast
 from open_familyoffice.strategies.kalshi_cpi_gasoline_momentum import reference_month

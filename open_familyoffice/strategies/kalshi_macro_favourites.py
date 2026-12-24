@@ -4,9 +4,9 @@ Bürgi, Deng and Whelan (2025) find a favourite–longshot bias on Kalshi: cheap
 too rarely, and dear ones slightly too often. Each day, for each open market that closes
 within ``days_to_close`` days, the rule reads the last traded yes price. From ``low`` to
 ``high`` it buys yes. From 1 − ``high`` to 1 − ``low`` it buys no. Each order spends ``stake``
-of the bankroll, and :mod:`open_familyoffice.event_replay` fills it as a taker and holds it to
+of the bankroll, and :mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to
 its payout. The replay buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order
 
 DAYS_TO_CLOSE = 7  # buy only in a market's last week
 LOW, HIGH = 0.85, 0.97  # the band of a favourite's price

@@ -294,7 +294,8 @@ def run(
     Raises:
         SystemExit: The strategy has neither a rule nor code.
     """
-    from open_familyoffice import betting, event_replay, units
+    from open_familyoffice import units
+    from open_familyoffice.betting import betting, event_replay
     from open_familyoffice.costs.costs import VENUES
     from open_familyoffice.data.markets.fetchers import FETCHERS
     from open_familyoffice.evaluation.harness import Settings, evaluated
@@ -318,8 +319,7 @@ def run(
     statuses = pull_strategy(registry, unit, root, FETCHERS, datetime.now(UTC))
     if verbose:
         print(statuses)
-    failed = failed_reads(statuses, [*unit.datasets, *filed(registry, unit)])
-    if failed:
+    if failed := failed_reads(statuses, [*unit.datasets, *filed(registry, unit)]):
         raise SystemExit(f"{strategy}: the pull failed for {', '.join(failed)}; fix or rerun")
     data = records(registry, store, [unit])
     missing = missing_tickers(registry, unit, data)

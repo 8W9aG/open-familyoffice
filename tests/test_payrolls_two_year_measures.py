@@ -15,8 +15,8 @@ import gdp_stock_quarter_measures as gm  # noqa: E402
 import payrolls_two_year_measures as pm  # noqa: E402
 import payrolls_two_year_study as study  # noqa: E402
 
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade  # noqa: E402
 from open_familyoffice.evaluation.stats.metrics import dsr, psr  # noqa: E402
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade  # noqa: E402
 from open_familyoffice.store import Bar  # noqa: E402
 from open_familyoffice.strategies.kalshi import kalshi_payrolls_two_year_yield as rule  # noqa: E402
 

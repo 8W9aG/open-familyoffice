@@ -12,7 +12,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football_flb_calibration import (
     DEFAULT_MIN_MATCHES,
     DEFAULT_REFIT_DAYS,

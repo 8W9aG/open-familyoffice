@@ -5,7 +5,7 @@ A revision of :mod:`open_familyoffice.strategies.kalshi.kalshi_cpi_gasoline_mont
 ``step`` and the spec's parameters. That unit bought as a taker, at the prices of later trades.
 One of its fills, at 5c after a last price of 37c, made almost half of its profit. Here each order
 gets a limit: its side's price at the market's last trade. So
-:func:`open_familyoffice.event_replay.fill` fills it as a maker, at that limit, only when a
+:func:`open_familyoffice.betting.event_replay.fill` fills it as a maker, at that limit, only when a
 taker of the other side trades through it. No fill is at a price below the last trade's.
 """
 
@@ -16,7 +16,7 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
+from open_familyoffice.betting.event_contracts import Contract, Order
 from open_familyoffice.strategies.kalshi.kalshi_cpi_gasoline_month_momentum import step as month
 
 

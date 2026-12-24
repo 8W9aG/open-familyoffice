@@ -21,7 +21,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
 from open_familyoffice.strategies.football_favourites_best_price import BOOKS
 from open_familyoffice.strategies.football_goal_difference_table import Record, Tables

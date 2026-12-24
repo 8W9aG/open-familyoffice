@@ -58,7 +58,7 @@ Refuted if the mean excess return over bills is at or below 0, if the harness re
 
 ## The test
 
-`scripts/backtest.py kalshi-fed-far-favourites-bill-veto --family` replayed the rule on every `KXFED` and `FED-` market from 4 July 2021 to 18 December 2026, 1,994 daily periods, with `open_familyoffice/event_replay.py`. The step is `open_familyoffice/strategies/kalshi/fed/kalshi_fed_far_favourites_bill_veto.py`. It takes the family's `step` with this spec's parameters and removes the orders that the DTB3 move opposes. `lookback` and `move` are `kalshi-fed-bill-lead`'s, not tuned. It ran once.
+`scripts/backtest.py kalshi-fed-far-favourites-bill-veto --family` replayed the rule on every `KXFED` and `FED-` market from 4 July 2021 to 18 December 2026, 1,994 daily periods, with `open_familyoffice/betting/event_replay.py`. The step is `open_familyoffice/strategies/kalshi/fed/kalshi_fed_far_favourites_bill_veto.py`. It takes the family's `step` with this spec's parameters and removes the orders that the DTB3 move opposes. `lookback` and `move` are `kalshi-fed-bill-lead`'s, not tuned. It ran once.
 
 The family now has five trials, and the run refreshed each member's record to count them. No member's verdict changed. On the newer data the long-dated unit made +4.5% a year with a Sharpe of +0.37, and the root unit a Sharpe of +0.05.
 

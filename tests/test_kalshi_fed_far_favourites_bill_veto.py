@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from open_familyoffice import event_contracts, units
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
+from open_familyoffice import units
+from open_familyoffice.betting import event_contracts
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.kalshi.fed import kalshi_fed_far_favourites_bill_veto as k
 from open_familyoffice.strategies.kalshi_fed_bill_lead import SIGNAL

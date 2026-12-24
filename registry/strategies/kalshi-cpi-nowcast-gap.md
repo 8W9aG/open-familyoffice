@@ -56,7 +56,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-cpi-nowcast-gap --family` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `CPI` and `KXCPI` markets, from July 2021 to 8 December 2026. These are the stored markets that the family's other CPI rules read. The rule is `open_familyoffice/strategies/kalshi/kalshi_cpi_nowcast_gap.py`, with its tests in `tests/test_kalshi_cpi_nowcast_gap.py`. It ran with the parameters above and with no others. The family's other five trials ran again, so that each record counts six trials. No verdict changed. The gasoline filter's deflated Sharpe ratio falls from 0.924 to 0.918.
+`scripts/backtest.py kalshi-cpi-nowcast-gap --family` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `CPI` and `KXCPI` markets, from July 2021 to 8 December 2026. These are the stored markets that the family's other CPI rules read. The rule is `open_familyoffice/strategies/kalshi/kalshi_cpi_nowcast_gap.py`, with its tests in `tests/test_kalshi_cpi_nowcast_gap.py`. It ran with the parameters above and with no others. The family's other five trials ran again, so that each record counts six trials. No verdict changed. The gasoline filter's deflated Sharpe ratio falls from 0.924 to 0.918.
 
 ## The result
 

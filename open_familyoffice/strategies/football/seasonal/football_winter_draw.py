@@ -16,7 +16,7 @@ import statistics
 from collections.abc import Collection, Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
 from open_familyoffice.strategies.football.seasonal.football_winter_home import (
     FIRST_MONTH,

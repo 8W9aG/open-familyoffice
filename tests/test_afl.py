@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import afl, football
 
 PULLED = datetime(2026, 12, 18, 9, tzinfo=UTC)

@@ -8,9 +8,9 @@ each trade with a notional of ``large`` dollars or more. It adds their notional 
 and L_no. The rule buys the side with the larger sum. It buys nothing when the sums are equal,
 which includes no large trade. It trades only when the last traded price of that side is from
 ``low`` to ``high``. Each order spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout. The replay
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout. The replay
 buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Order, Trade
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order, Trade
 
 DAYS_TO_CLOSE = 30  # buy only in a market's last month
 LOOKBACK = 1  # the days of trades that are read

@@ -8,7 +8,7 @@ each decision, the rule reads nonfarm payroll employment (FRED's ``PAYEMS``), as
 When that is below ``growth``, it reads each open market that closes from
 ``min_days_to_close`` to ``days_to_close`` days later. It buys no when the last traded price
 of no is from ``low`` to ``high``. Each order spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout. The
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout. The
 replay buys a market at most once.
 """
 
@@ -19,7 +19,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, SIGNALS, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, Contract, Order
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.kalshi_ladder_arbitrage import threshold
 from open_familyoffice.units import Source

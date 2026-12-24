@@ -7,7 +7,7 @@ last ``months`` monthly changes. That gives a base rate for each threshold: the 
 change like those of the last year is above it. The rule reads each market that closes within
 ``days_to_close`` days and last traded within ``fresh`` days. It buys the side whose base rate
 is above its price by ``gap`` or more, when that price is from ``low`` to ``high``. Each order
-spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker
+spends ``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker
 and holds it to its payout. The replay buys a market at most once.
 """
 
@@ -19,7 +19,7 @@ from itertools import pairwise
 from statistics import NormalDist
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_fed_employment_premium import SIGNAL
 from open_familyoffice.strategies.kalshi.kalshi_payrolls_claims import (

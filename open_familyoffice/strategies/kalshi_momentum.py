@@ -6,7 +6,7 @@ Each day, the rule reads each open market that closes within ``days_to_close`` d
 compares the last traded yes price with the last one ``lookback`` days earlier or before. A rise
 of ``move`` or more to at most ``cap`` buys yes. A fall of ``move`` or more to at least
 1 − ``cap`` buys no. A market whose last trade is older than ``fresh`` days is skipped. Each
-order spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a
+order spends ``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a
 taker and holds it to its payout. The replay buys a market at most once.
 """
 
@@ -16,7 +16,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order
 
 DAYS_TO_CLOSE = 30  # buy only in a market's last month
 LOOKBACK = 7  # the days over which the move is read

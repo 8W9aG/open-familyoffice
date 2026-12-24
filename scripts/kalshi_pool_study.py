@@ -100,8 +100,8 @@ def replayed(member: str, store: str, at: str, folder: str) -> Path:  # pragma: 
         return path
     import gdp_stock_quarter_measures as gm
 
-    from open_familyoffice import event_replay as er
     from open_familyoffice import units
+    from open_familyoffice.betting import event_replay as er
     from open_familyoffice.costs import cash
     from open_familyoffice.store import Store
 

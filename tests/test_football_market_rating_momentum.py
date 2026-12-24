@@ -7,7 +7,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.pricing import football_market_rating_momentum as mrm
 from open_familyoffice.strategies.football_season_start_reversion import AWAY, HOME
 

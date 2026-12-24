@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import price_beats_reference_measures as pm  # noqa: E402
 import price_beats_reference_study as ps  # noqa: E402
 
-from open_familyoffice import betting  # noqa: E402
+from open_familyoffice.betting import betting  # noqa: E402
 
 DAY = date(2020, 1, 4)  # a Saturday
 

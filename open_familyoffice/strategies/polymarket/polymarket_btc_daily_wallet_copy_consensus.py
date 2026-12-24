@@ -7,9 +7,9 @@ t-statistic of its return per dollar is at least ``t_min``, over at least ``min_
 markets. The rule reads each open market's trades of the last ``window`` hours. At least
 ``agree`` skilled wallets must have bought one side on net, and none the other side. That side
 must have last traded from ``low`` to ``high``. Then the rule buys it with ``stake`` of the
-bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker at the trades of the next
+bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker at the trades of the next
 hour, and holds it to its payout. It buys each market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
+from open_familyoffice.betting.event_contracts import Contract, Order
 from open_familyoffice.strategies.polymarket.wallet_book import Book, Record, follow
 
 __all__ = ["step"]

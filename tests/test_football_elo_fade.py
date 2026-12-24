@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies import football_elo_disagreement as fed
 from open_familyoffice.strategies.football.pricing import football_elo_fade as fef
 

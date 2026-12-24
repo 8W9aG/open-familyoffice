@@ -89,7 +89,8 @@ def test_a_portfolio_record_without_contributions_keeps_none():
 
 
 def test_a_mixed_portfolio_s_record_keeps_each_sleeve_for_its_page():
-    from open_familyoffice import backtests, betting_portfolios
+    from open_familyoffice import backtests
+    from open_familyoffice.betting import betting_portfolios
     from tests.test_mixed_portfolios import NOW, _at, _mixed_registry, _rep, _sleeve, _strategies
 
     reg = _mixed_registry(*_strategies())

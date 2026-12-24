@@ -33,7 +33,7 @@ from portfolio_pull import pull_held  # noqa: E402
 from portfolio_record import portfolio_record as _portfolio_record  # noqa: E402
 
 from open_familyoffice import backtests, climb, units  # noqa: E402
-from open_familyoffice.betting_portfolios import PRICES, held_kind  # noqa: E402
+from open_familyoffice.betting.betting_portfolios import PRICES, held_kind  # noqa: E402
 from open_familyoffice.costs import cash  # noqa: E402
 from open_familyoffice.costs.costs import VENUES  # noqa: E402
 from open_familyoffice.evaluation import crash, pool_score  # noqa: E402

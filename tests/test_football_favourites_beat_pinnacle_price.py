@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football import football_favourites_beat_pinnacle_price as fbp
 
 Prices = tuple[float, float, float]

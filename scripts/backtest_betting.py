@@ -55,8 +55,8 @@ def run_betting(
     """
     from backtest import seed_cache
 
-    from open_familyoffice import betting
     from open_familyoffice.backtests import recorded_family
+    from open_familyoffice.betting import betting
     from open_familyoffice.costs.cash import RISK_FREE
     from open_familyoffice.data.markets import football
     from open_familyoffice.data.markets.fetchers import FETCHERS

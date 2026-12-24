@@ -34,7 +34,7 @@ Those who lose to a favourite–longshot calibration strategy (when it works) ar
 ## The exact rule
 
 - Tickers: `[E0, E1, E2, E3]` (English Premier League, Championship, League One, League Two via `football-data`).
-- Horizon: `quarterly` (`refit_days: 90` calendar days between causal WLS refits; evaluated match-by-match on blind pre-match fixtures in `open_familyoffice/betting.py`).
+- Horizon: `quarterly` (`refit_days: 90` calendar days between causal WLS refits; evaluated match-by-match on blind pre-match fixtures in `open_familyoffice/betting/betting.py`).
 - Benchmark: `cash` (`DTB3`), plus proper scoring against Shin de-margined closing odds, CLV, random-betting null, and favourite benchmark.
 - Parameters: `bookmaker: Max`, `z_score: 1.96`, `unit_stake: 0.01`, `min_matches: 1000`, `refit_days: 90`.
 - Probability forecast: on every upcoming match with `Max` pre-match odds, adjust Home and Away implied probabilities by $\hat{\alpha} + \hat{\beta} p_k$ (clipped into $(0, 1)$), set Draw probability to the remainder (clipped positive), and renormalize to sum to 1.0 for proper scoring against Shin closing odds.

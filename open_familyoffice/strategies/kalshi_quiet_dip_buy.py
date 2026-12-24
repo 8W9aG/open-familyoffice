@@ -12,7 +12,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
+from open_familyoffice.betting.event_contracts import Contract, Order
 from open_familyoffice.strategies import kalshi_hourly_dip_buy as parent
 
 MIN_DAYS = 7  # don't buy in a market's last week, when the news on its release arrives

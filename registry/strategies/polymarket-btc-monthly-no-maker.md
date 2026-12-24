@@ -47,7 +47,7 @@ Refuted: a return a year at or below bills', or a return on each dollar staked a
 
 ## The test
 
-`scripts/backtest.py polymarket-btc-monthly-no-maker` ran the rule once through the contract replay (`open_familyoffice/event_replay.py`), with the parameters in the thesis, on Polymarket's `bitcoin-hit-price-monthly` series, from 3 October 2024 to 4 December 2026. The data are the stored pull that the parent read. No parameter was tried twice. The family now has 2 trials, so `scripts/backtest.py polymarket-btc-monthly-no-maker --family` also reran the parent, whose verdict stays rejected. The breakdown below comes from the same replay, with each fill recorded and no bill rate on idle cash. It is not a second trial.
+`scripts/backtest.py polymarket-btc-monthly-no-maker` ran the rule once through the contract replay (`open_familyoffice/betting/event_replay.py`), with the parameters in the thesis, on Polymarket's `bitcoin-hit-price-monthly` series, from 3 October 2024 to 4 December 2026. The data are the stored pull that the parent read. No parameter was tried twice. The family now has 2 trials, so `scripts/backtest.py polymarket-btc-monthly-no-maker --family` also reran the parent, whose verdict stays rejected. The breakdown below comes from the same replay, with each fill recorded and no bill rate on idle cash. It is not a second trial.
 
 ## The result
 

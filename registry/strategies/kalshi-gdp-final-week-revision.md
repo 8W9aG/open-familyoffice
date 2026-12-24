@@ -54,7 +54,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-gdp-final-week-revision` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `GDP` and `KXGDP` markets, from 2 July 2021 to 10 December 2026 (1,988 days). The rule is `open_familyoffice/strategies/kalshi/kalshi_gdp_final_week_revision.py`, with its tests in `tests/test_kalshi_gdp_final_week_revision.py`. It ran with the parameters above and with no others, so the record counts 1 trial. The unit names no `family`: it is a new rule, not a revision of `kalshi-gdp-nowcast`, though both read GDPNow.
+`scripts/backtest.py kalshi-gdp-final-week-revision` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `GDP` and `KXGDP` markets, from 2 July 2021 to 10 December 2026 (1,988 days). The rule is `open_familyoffice/strategies/kalshi/kalshi_gdp_final_week_revision.py`, with its tests in `tests/test_kalshi_gdp_final_week_revision.py`. It ran with the parameters above and with no others, so the record counts 1 trial. The unit names no `family`: it is a new rule, not a revision of `kalshi-gdp-nowcast`, though both read GDPNow.
 
 ## The result
 

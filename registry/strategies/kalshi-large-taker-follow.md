@@ -1,6 +1,6 @@
 # Follow a day's large taker trades in Kalshi's Fed, CPI and payrolls markets
 
-Draw `draw-1203162624`: an explore draw for a daily strategy in the prediction markets market. This thesis was written before any test. The draw suggested Polymarket's daily Bitcoin markets first, but the contract replay reads only Kalshi (`open_familyoffice/event_replay.py`, #1490, #1496). So this unit uses Kalshi's Fed, CPI and payrolls series. The existing Kalshi units read a price's level, its change, or the sum of a week's taker flow (`kalshi-taker-flow-fade`). This unit reads the size of each taker trade, and follows only the large ones.
+Draw `draw-1203162624`: an explore draw for a daily strategy in the prediction markets market. This thesis was written before any test. The draw suggested Polymarket's daily Bitcoin markets first, but the contract replay reads only Kalshi (`open_familyoffice/betting/event_replay.py`, #1490, #1496). So this unit uses Kalshi's Fed, CPI and payrolls series. The existing Kalshi units read a price's level, its change, or the sum of a week's taker flow (`kalshi-taker-flow-fade`). This unit reads the size of each taker trade, and follows only the large ones.
 
 ## In brief
 
@@ -42,7 +42,7 @@ Refuted: a return a dollar staked at or below zero after fees, or a return a yea
 
 ## The test
 
-`scripts/backtest.py kalshi-large-taker-follow` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from 2 July 2021 to 3 December 2026. The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi_large_taker_follow.py`, with its tests in `tests/test_kalshi_large_taker_follow.py`. The breakdown below comes from the same replay, with each fill recorded and no bill rate on idle cash. The orders and fills are the same, and the stakes differ a little. It is not a second trial.
+`scripts/backtest.py kalshi-large-taker-follow` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from 2 July 2021 to 3 December 2026. The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi_large_taker_follow.py`, with its tests in `tests/test_kalshi_large_taker_follow.py`. The breakdown below comes from the same replay, with each fill recorded and no bill rate on idle cash. The orders and fills are the same, and the stakes differ a little. It is not a second trial.
 
 ## The result
 

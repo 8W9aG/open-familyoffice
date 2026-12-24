@@ -8,9 +8,9 @@ The rule then reads each open market that closes within ``days_to_close`` days. 
 contracts that takers bought on each side in the last ``lookback`` hours.
 :func:`open_familyoffice.strategies.kalshi_taker_flow_fade.side` chooses the side against the
 flow, with ``min_volume``, ``imbalance``, ``low`` and ``high``. Each order spends ``stake`` of the
-bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker within the hour and holds it
+bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker within the hour and holds it
 to its payout. The replay buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.strategies.kalshi_taker_flow_fade import imbalance, side
 from open_familyoffice.strategies.polymarket.polymarket_btc_daily_quiet_flow_fade import (
     DAYS,

@@ -183,7 +183,7 @@ def settled_counts(store: Store) -> dict[float, int]:  # pragma: no cover (local
     Returns:
         The counts.
     """
-    from open_familyoffice import event_replay as er
+    from open_familyoffice.betting import event_replay as er
 
     at = datetime.fromisoformat(json.loads((study.ROOT / "backtests" / f"{study.FAMILY}.json")
                                            .read_text())["run"])  # fmt: skip

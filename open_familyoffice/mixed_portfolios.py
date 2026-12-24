@@ -20,7 +20,7 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice import betting_portfolios as bp
+from open_familyoffice.betting import betting_portfolios as bp
 from open_familyoffice.costs import cash
 from open_familyoffice.evaluation.benchmarks import benchmark_tickers
 from open_familyoffice.evaluation.evaluation import Evaluation

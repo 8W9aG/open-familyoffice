@@ -6,9 +6,9 @@ rolling minimum tends to rise. Each hour, the rule reads each open market that c
 is read at that trade's price, p. Its lowest price over the market's earlier trades, from
 ``lookback`` before the decision to ``fresh`` before it, is m. When p ≤ m and p is from
 ``low`` to ``high``, the rule buys that side with ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker within the hour and holds it to its
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker within the hour and holds it to its
 payout. The replay buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order
 
 DAYS_TO_CLOSE = 30  # buy only in a market's last month
 LOOKBACK = 5  # the days over which the low is read

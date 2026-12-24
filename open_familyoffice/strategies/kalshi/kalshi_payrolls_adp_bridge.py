@@ -10,9 +10,9 @@ the last ``months`` months in which both are known. The gaps' sample standard de
 forecast's spread. The rule reads each market that closes within ``days_to_close`` days and last
 traded within ``fresh`` days. It buys the side whose chance from the forecast is above its price by
 ``gap`` or more, when that price is from ``low`` to ``high``. Each order spends ``stake`` of the
-bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout. The
+bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout. The
 replay buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from itertools import pairwise
 from statistics import NormalDist
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_fed_employment_premium import SIGNAL as PAYROLLS
 from open_familyoffice.strategies.kalshi.kalshi_payrolls_base_rate import GAP, JOBS

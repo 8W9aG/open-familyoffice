@@ -6,7 +6,8 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import betting, contract_paper, tick
+from open_familyoffice import tick
+from open_familyoffice.betting import betting, contract_paper
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import football
 from open_familyoffice.paper_trading import betting as betting_paper
@@ -596,7 +597,7 @@ def test_a_bet_closes_at_its_last_quote_before_kick_off_over_the_rule_s_bookmake
     ledger = store.ledger("strategies", SID)
     assert closing.close(store, ledger, kickoff - timedelta(minutes=1)) == []
     home, away = closing.close(store, ledger, kickoff + timedelta(minutes=7))
-    from open_familyoffice import odds
+    from open_familyoffice.betting import odds
 
     fair, _ = odds.probabilities((1.7, 4.0, 5.5))
     # The exchange's 1.9 isn't a bookmaker that a rule bets with, and the in-play quote is late.

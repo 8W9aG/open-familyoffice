@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies import football_flb_calibration as flb
 from open_familyoffice.strategies import football_flb_calibration_by_division as div
 from open_familyoffice.strategies import football_flb_calibration_rolling as roll

@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.kalshi.gdp import kalshi_gdp_two_year_yield as m
 

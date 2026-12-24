@@ -21,7 +21,6 @@ from labinacan.site import build
 
 from open_familyoffice import (
     autoeval,
-    contract_paper,
     home,
     literature,
     paper_index,
@@ -34,6 +33,7 @@ from open_familyoffice import (
 )
 from open_familyoffice import backtests as recorded
 from open_familyoffice.baskets import pages as basket_pages
+from open_familyoffice.betting import contract_paper
 from open_familyoffice.charts import zoom
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs.capital import used_by

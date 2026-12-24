@@ -9,9 +9,9 @@ when its log move over the same hours is at most ``quiet`` times the volatility 
 The volatility is from the last ``days`` × 24 hourly returns. When Bitcoin is quiet, the flow
 has no news behind it. Then :func:`open_familyoffice.strategies.kalshi_taker_flow_fade.side`
 chooses the side against the flow, with ``min_volume``, ``imbalance``, ``low`` and ``high``.
-Each order spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a
+Each order spends ``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a
 taker within the hour and holds it to its payout. The replay buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from datetime import datetime, timedelta
 from itertools import pairwise
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.kalshi_taker_flow_fade import imbalance, side
 from open_familyoffice.strategies.polymarket.polymarket_btc_daily_fair_value import (

@@ -9,9 +9,9 @@ strike. That pair pays at least 1 in each outcome, and costs less than 1.
 Each day, the rule reads each open market that closes within ``days_to_close`` days and whose
 last trade is at most ``fresh`` days old. It groups the markets by event and, in each event,
 takes the crossed pair with the largest gap. Each leg spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills each leg as a taker and holds it to its payout. The
+:mod:`open_familyoffice.betting.event_replay` fills each leg as a taker and holds it to its payout. The
 replay buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order
 
 DAYS_TO_CLOSE = 30  # buy only in a market's last month
 FRESH = 1  # the oldest last trade, in days, that is read as the price now

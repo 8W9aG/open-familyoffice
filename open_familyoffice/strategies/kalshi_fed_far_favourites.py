@@ -5,9 +5,9 @@ Traders who discount the future won't tie up money for months. Each day, for eac
 market that closes from ``min_days_to_close`` to ``days_to_close`` days later, the rule reads
 the last traded yes price. From ``low`` to ``high`` it buys yes. From 1 − ``high`` to
 1 − ``low`` it buys no. Each order spends ``stake`` of the bankroll, and
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout. The replay
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout. The replay
 buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
+from open_familyoffice.betting.event_contracts import Contract, Order
 from open_familyoffice.strategies.kalshi_macro_favourites import side
 
 MIN_DAYS_TO_CLOSE, DAYS_TO_CLOSE = 30, 100  # buy from 100 to 30 days before the close

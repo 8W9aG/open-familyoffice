@@ -15,8 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import gdp_stock_quarter_measures as gm  # noqa: E402
 import gdp_stock_quarter_study as study  # noqa: E402
 
-from open_familyoffice.contract_fills import Fill  # noqa: E402
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade  # noqa: E402
+from open_familyoffice.betting.contract_fills import Fill  # noqa: E402
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade  # noqa: E402
 from open_familyoffice.store import Bar  # noqa: E402
 from open_familyoffice.strategies.kalshi import kalshi_gdp_stock_quarter as rule  # noqa: E402
 

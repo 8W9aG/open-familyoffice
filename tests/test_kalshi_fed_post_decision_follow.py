@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Order, Trade
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order, Trade
 from open_familyoffice.strategies.kalshi import kalshi_fed_post_decision_follow as k
 
 SAID = datetime(2026, 10, 28, 18, tzinfo=UTC)  # a statement

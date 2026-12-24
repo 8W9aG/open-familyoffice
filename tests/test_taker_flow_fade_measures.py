@@ -14,8 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import taker_flow_fade_measures as st  # noqa: E402
 import taker_flow_fade_nulls as tn  # noqa: E402
 
-from open_familyoffice.contract_fills import Fill  # noqa: E402
-from open_familyoffice.event_contracts import NO, YES, Contract, Order, Trade  # noqa: E402
+from open_familyoffice.betting.contract_fills import Fill  # noqa: E402
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order, Trade  # noqa: E402
 
 T0 = datetime(2025, 3, 1, tzinfo=UTC)
 

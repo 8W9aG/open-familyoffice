@@ -47,6 +47,11 @@ MOVED = {
         "costs", "fills", "spreads", "quotes", "tax", "dividend_tax", "nz_fif", "matching",
         "cash", "capital", "futures", "contracts", "fxcarry", "pairs",
     ), "costs"),  # #2157
+    **dict.fromkeys((
+        "betting", "betting_checks", "betting_portfolios", "dixon_coles", "odds",
+        "event_contracts", "event_replay", "contract_fills", "contract_paper",
+        "prediction_series",
+    ), "betting"),  # #2158
 }  # fmt: skip
 _PLACES = "|".join(rf"{f.replace('/', '[.]')}[.](?={name}\b)" for name, f in MOVED.items())
 _DOTTED = re.compile(rf"\bopen_familyoffice\.(?:{_PLACES})")
@@ -55,6 +60,20 @@ _FROM_FOLDER = re.compile(rf"^from open_familyoffice\.(?:{_FOLDERS}) import ([\w
 # #2151 left these lines in their new places, and records were hashed with them there.
 _IN_PLACE = "open_familyoffice.data.markets."
 _FROM_PACKAGE = re.compile(r"^from open_familyoffice import ([\w, ]+)$", re.M)
+# The folders that modules moved to before #2158. A module of theirs with no package line to join
+# is dropped, as when its records were hashed. Any later one gets its old package line back.
+_DROPPED = frozenset({"data/markets", "data/macro", "data/filings", "rules", "evaluation",
+                      "evaluation/stats", "costs"})  # fmt: skip
+_FIRST = re.compile(r"^(?=from open_familyoffice[. ])", re.M)
+_NO_NAMES = "from open_familyoffice import\n"  # holds the place of a package line
+# Marks a hashed docstring's end, or a wrapped import, that a moved module's longer name made wide.
+_WIDER = "  # noqa: E501  (a moved module's name, #2158)"
+# A hashed sentence that the longer name put over the word limit (now, before).
+_REWORDED = (
+    "for one day. It fills only when a taker who\n",
+    "for one day, only when a taker who\n",
+)
+_WRAPPED = re.compile(r"\(  # a moved module's name, #2158\n((?: {4}\w+,\n)+)\)$", re.M)
 _IMPORTS = re.compile(r"(?:^from open_familyoffice\.[\w.]+ import [\w, ]+\n)+", re.M)
 
 
@@ -69,8 +88,8 @@ def moved_module(name: str) -> str:
     """
     head, _, rest = name.partition(".")
     folder = MOVED.get(rest.split(".")[0], "").replace("/", ".")
-    # ``evaluation`` and ``costs`` are each a moved module and its folder, so a new name can
-    # start with one.
+    # ``evaluation``, ``costs`` and ``betting`` are each a moved module and its folder, so a new
+    # name can start with one.
     if head != "open_familyoffice" or not folder or rest.startswith(f"{folder}."):
         return name
     return f"{head}.{folder}.{rest}"
@@ -119,8 +138,10 @@ def legacy_source(text: str) -> str:
     Returns:
         The source with each ``from open_familyoffice.data.markets import ...`` (or another
         folder of :data:`MOVED`) joined to the first one-line ``from open_familyoffice import
-        ...``, in name order. Each dotted ``open_familyoffice.data.markets.<module>`` is
-        written ``open_familyoffice.<module>``, and its import line is in its old place.
+        ...``, in name order. With no such line, a module that moved in #2158 or later gets a
+        new one. A line that got too wide is as it was (:data:`_WIDER`). Each dotted
+        ``open_familyoffice.data.markets.<module>`` is written ``open_familyoffice.<module>``,
+        and its import line is in its old place.
     """
     moved: list[str] = []
 
@@ -138,13 +159,20 @@ def legacy_source(text: str) -> str:
         moved.extend(n for n in names if n not in made)
         return line.group().replace(line.group(1), ", ".join(made)) if made else ""
 
+    text = text.replace(_WIDER, "").replace(*_REWORDED)
+    text = _WRAPPED.sub(lambda m: " ".join(m.group(1).split())[:-1], text)
+    # The first package import marks where a lost ``from open_familyoffice import`` line was.
+    if _FROM_PACKAGE.search(text) is None:
+        text = _FIRST.sub(_NO_NAMES, text, count=1)
     # The whole-module imports go first: the dotted lines that stay are then one block to sort.
     text = _IMPORTS.sub(_old_lines, _FROM_FOLDER.sub(without_moved, text))
     text = _DOTTED.sub("open_familyoffice.", text)
-    if not moved or (line := _FROM_PACKAGE.search(text)) is None:
-        return text
+    if (line := _FROM_PACKAGE.search(text)) is None:
+        late = any(MOVED[n.split()[0]] not in _DROPPED for n in moved)
+        lost = f"from open_familyoffice import {', '.join(sorted(moved))}\n" if late else ""
+        return text.replace(_NO_NAMES, lost)
     names = sorted([n.strip() for n in line.group(1).split(",")] + moved)
-    return text[: line.start(1)] + ", ".join(names) + text[line.end(1) :]
+    return text[: line.start(1)] + ", ".join(names) + text[line.end(1) :] if moved else text
 
 
 class Unpickler(pickle.Unpickler):  # noqa: S301  (only this machine's own cache files)

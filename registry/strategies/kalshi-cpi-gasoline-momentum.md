@@ -48,7 +48,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-cpi-gasoline-momentum` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `CPI` and `KXCPI` markets, from July 2021 to 4 December 2026. These are the stored markets that `kalshi-momentum` read. The gasoline price is FRED's `GASREGW`, read from ALFRED's vintages: each weekly value is known from the day after its Monday date. It is a new ticker (`registry/tickers/GASREGW.yaml`), and its first pull is on the Volume. The rule is `open_familyoffice/strategies/kalshi_cpi_gasoline_momentum.py`, with its tests in `tests/test_kalshi_cpi_gasoline_momentum.py`. The family's other three trials were run again, so that each record counts four trials. No verdict changed.
+`scripts/backtest.py kalshi-cpi-gasoline-momentum` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `CPI` and `KXCPI` markets, from July 2021 to 4 December 2026. These are the stored markets that `kalshi-momentum` read. The gasoline price is FRED's `GASREGW`, read from ALFRED's vintages: each weekly value is known from the day after its Monday date. It is a new ticker (`registry/tickers/GASREGW.yaml`), and its first pull is on the Volume. The rule is `open_familyoffice/strategies/kalshi_cpi_gasoline_momentum.py`, with its tests in `tests/test_kalshi_cpi_gasoline_momentum.py`. The family's other three trials were run again, so that each record counts four trials. No verdict changed.
 
 ## The result
 

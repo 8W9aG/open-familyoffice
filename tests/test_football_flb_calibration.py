@@ -8,7 +8,7 @@ from datetime import date
 import numpy as np
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies import football_flb_calibration as flb
 
 

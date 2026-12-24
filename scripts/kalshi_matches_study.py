@@ -25,8 +25,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import betting, odds, units
-from open_familyoffice.betting_checks import mean_estimate
+from open_familyoffice import units
+from open_familyoffice.betting import betting, odds
+from open_familyoffice.betting.betting_checks import mean_estimate
 from open_familyoffice.data import kalshi_matches as km
 from open_familyoffice.data.markets import football
 from open_familyoffice.evaluation.harness import CAPITAL

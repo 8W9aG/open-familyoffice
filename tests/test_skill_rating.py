@@ -20,7 +20,7 @@ import skill_rating_polymarket as sp  # noqa: E402
 import skill_rating_simulation as ss  # noqa: E402
 import wallet_copy_measures as wm  # noqa: E402
 
-from open_familyoffice.event_contracts import Contract, Trade  # noqa: E402
+from open_familyoffice.betting.event_contracts import Contract, Trade  # noqa: E402
 from open_familyoffice.sports.matches import Match  # noqa: E402
 
 T0 = datetime(2025, 3, 1, tzinfo=UTC)

@@ -11,9 +11,9 @@ market's quarter. It compares that with the mean of the ``base_weeks`` weeks bef
 (:func:`claims_rise`). After a fall of ``move`` or more, the side is yes. After a rise of
 ``move`` or more, the side is no (:func:`kalshi_gdp_stock_quarter.side_of`). The rule buys
 that side when its last traded price is from ``low`` to ``high``. Each order spends ``stake``
-of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its
+of the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its
 payout.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from datetime import datetime, timedelta
 from statistics import fmean
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_gdp_stock_quarter import (
     DAYS_TO_CLOSE,

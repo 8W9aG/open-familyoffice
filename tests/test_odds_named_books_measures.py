@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import odds_named_books_measures as nm  # noqa: E402
 
-from open_familyoffice import betting  # noqa: E402
+from open_familyoffice.betting import betting  # noqa: E402
 
 DAY = date(2010, 1, 4)
 

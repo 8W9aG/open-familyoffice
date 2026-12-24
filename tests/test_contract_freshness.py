@@ -13,10 +13,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import backtest_contracts  # noqa: E402
 
+from open_familyoffice.betting.event_contracts import Contract, Trade  # noqa: E402
+from open_familyoffice.betting.prediction_series import PAYOUT  # noqa: E402
 from open_familyoffice.contract_replay import freshness  # noqa: E402
 from open_familyoffice.data.markets import kalshi  # noqa: E402
-from open_familyoffice.event_contracts import Contract, Trade  # noqa: E402
-from open_familyoffice.prediction_series import PAYOUT  # noqa: E402
 from open_familyoffice.store import Bar, Store  # noqa: E402
 from open_familyoffice.units import (  # noqa: E402
     Holding,

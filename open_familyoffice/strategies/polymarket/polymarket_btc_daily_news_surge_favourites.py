@@ -11,9 +11,9 @@ noon to 1 hour before its second. It reads the last traded Up price, which must 
 ``fresh`` hours old. Then
 :func:`open_familyoffice.strategies.kalshi_macro_favourites.side` chooses the favourite side in
 the band from ``low`` to ``high``. Each order spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker within the hour and holds it to its
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker within the hour and holds it to its
 payout. The replay buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.kalshi_macro_favourites import side
 from open_familyoffice.strategies.polymarket.polymarket_btc_daily_fair_value import HOUR, window

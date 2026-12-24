@@ -44,7 +44,7 @@ Expected: a mean return on each position, after fees, above zero, with most of t
 
 ## The test
 
-`scripts/backtest.py kalshi-fed-post-decision-follow` ran the rule once through the hourly contract replay (`open_familyoffice/event_replay.py`) on Kalshi's Fed decision markets (`KXFED` and the earlier `FED` series), from 4 July 2021 to 15 December 2026. The statement times are the bars of `FOMC-STATEMENT`, the ticker's `events`. The rule is `open_familyoffice/strategies/kalshi/kalshi_fed_post_decision_follow.py`, and its tests are in `tests/test_kalshi_fed_post_decision_follow.py`. It is one trial.
+`scripts/backtest.py kalshi-fed-post-decision-follow` ran the rule once through the hourly contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's Fed decision markets (`KXFED` and the earlier `FED` series), from 4 July 2021 to 15 December 2026. The statement times are the bars of `FOMC-STATEMENT`, the ticker's `events`. The rule is `open_familyoffice/strategies/kalshi/kalshi_fed_post_decision_follow.py`, and its tests are in `tests/test_kalshi_fed_post_decision_follow.py`. It is one trial.
 
 ## The result
 

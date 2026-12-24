@@ -26,8 +26,9 @@ from datetime import datetime
 from itertools import pairwise
 from typing import Any, cast
 
-from open_familyoffice import betting, event_replay, tearsheet
-from open_familyoffice.betting_portfolios import aligned
+from open_familyoffice import tearsheet
+from open_familyoffice.betting import betting, event_replay
+from open_familyoffice.betting.betting_portfolios import aligned
 from open_familyoffice.costs import cash
 from open_familyoffice.costs.costs import CostModel
 from open_familyoffice.evaluation.harness import CAPITAL, simulate
