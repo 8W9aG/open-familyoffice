@@ -27,17 +27,17 @@ from datetime import date, datetime, timedelta
 from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice.betas import LAGS, regression
 from open_familyoffice.data.markets import paydates
 from open_familyoffice.data.markets.actions import CLOSE, basis
 from open_familyoffice.data.markets.align import trading_date
 from open_familyoffice.data.markets.fetchers import BACKFILL
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.evaluation.betas import LAGS, regression
+from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.overnight.opens import AT_CLOSE
 from open_familyoffice.schedule import DAILY, bar_horizon
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
-    from open_familyoffice.harness import Market, Records, Run
+    from open_familyoffice.evaluation.harness import Market, Records, Run
     from open_familyoffice.units import Registry, Strategy
 
 SPY = "SPY"  # the ticker whose parts the alphas are against, the paper's market
@@ -84,7 +84,7 @@ def parts(m: Market, ticker: str, start: datetime, end: datetime, intraday: Sess
 
     Examples:
         >>> from datetime import UTC
-        >>> from open_familyoffice.harness import Market
+        >>> from open_familyoffice.evaluation.harness import Market
         >>> a, b = datetime(2024, 1, 2, 21, tzinfo=UTC), datetime(2024, 1, 3, 21, tzinfo=UTC)
         >>> m = Market([a, b], {"X": {a: 100.0, b: 110.0}}, {}, {})
         >>> [round(p, 4) for p in parts(m, "X", a, b, {trading_date(b): 110 / 105 - 1})]
@@ -163,7 +163,7 @@ def spy_parts(registry: Registry, records: Records, at: datetime) -> dict[date, 
         SPY's parts, or None when the registry has no SPY or the records have fewer than 2
         of its bars.
     """
-    from open_familyoffice.harness import market  # the harness imports this module
+    from open_familyoffice.evaluation.harness import market  # the harness imports this module
 
     if SPY not in registry.tickers:
         return None

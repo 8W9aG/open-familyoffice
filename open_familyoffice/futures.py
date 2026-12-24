@@ -25,7 +25,7 @@ from open_familyoffice.storage.futures_rolls import roll_bars
 from open_familyoffice.store import Bar
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
-    from open_familyoffice.harness import Market
+    from open_familyoffice.evaluation.harness import Market
 
 LEAD = timedelta(days=5)  # how long before the end of the month before expiry a roll is taken
 PRICE_FIELDS = ("Open", "High", "Low", "Close")  # price fields shifted by a roll adjustment
@@ -104,7 +104,7 @@ def contracts(m: Market, ticker: str, quantity: float) -> float:
 
     Examples:
         >>> from datetime import UTC, datetime
-        >>> from open_familyoffice.harness import Market
+        >>> from open_familyoffice.evaluation.harness import Market
         >>> m = Market([datetime(2024, 1, 2, tzinfo=UTC)], {}, {}, {}, multipliers={"HG": 25_000})
         >>> contracts(m, "HG", 50_000.0), contracts(m, "SPY", 50.0)
         (2.0, 50.0)

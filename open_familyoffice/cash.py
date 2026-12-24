@@ -18,7 +18,7 @@ from itertools import pairwise
 from typing import Any
 
 from open_familyoffice.costs import CostModel
-from open_familyoffice.evaluation import WARNING, Check, Estimate
+from open_familyoffice.evaluation.evaluation import WARNING, Check, Estimate
 from open_familyoffice.metrics import max_drawdown, sharpe
 from open_familyoffice.store import public
 from open_familyoffice.units import Source

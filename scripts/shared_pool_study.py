@@ -32,13 +32,13 @@ import backtest_portfolios as bp  # noqa: E402
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.capital import CAPITAL_USED, SCALED_DOWN  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
-from open_familyoffice.harness import Settings  # noqa: E402
+from open_familyoffice.evaluation.harness import Settings  # noqa: E402
+from open_familyoffice.evaluation.trials import Ledger  # noqa: E402
 from open_familyoffice.labels import summary  # noqa: E402
 from open_familyoffice.portfolios import evaluate_portfolio  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 from open_familyoffice.strategies import records as strategy_records  # noqa: E402
 from open_familyoffice.strategies import targets_for  # noqa: E402
-from open_familyoffice.trials import Ledger  # noqa: E402
 from open_familyoffice.units import SHARED_POOL, Holding, Portfolio  # noqa: E402
 
 PAGE = Path(__file__).resolve().parents[1] / "docs" / "analyses" / "shared-pool.md"

@@ -16,7 +16,7 @@ sources:
   - registry/tickers/DGS10.yaml
   - registry/datasets/fred.yaml
   - registry/graphs/suggested-edges.json
-  - open_familyoffice/conditions.py
+  - open_familyoffice/evaluation/conditions.py
   - "backtests/*.json for the strategies in section 6"
   - "scripts/ticker_news.py IEF, run on 2026-12-12 for the sessions in section 7"
   - docs/literature/fred-api-point-in-time.md
@@ -79,7 +79,7 @@ These numbers come from `scripts/ticker_profile.py DGS10` through 2026-12-10. Th
 - **Shape:** the skew is −0.25 and the kurtosis 12.08, against 3 for a normal distribution. The two tails have about the same weight, with Hill exponents of 2.85 ± 0.10 for falls and 2.77 ± 0.10 for rises. So days of 30 to 75 basis points come far more often than a normal distribution allows.
 - **Autocorrelation:** 0.063 at lag 1, 0.023 at lag 5 and −0.005 at lag 21, with a standard error of 0.008. The size of the change correlates much more: 0.278 at lag 1 and 0.241 at lag 21. So a calm or a turbulent month tends to continue, but its direction does not.
 - **Day of week and month:** Monday's mean change is +0.005 ± 0.001 points, and the other days are between −0.002 and 0.000. A Monday change spans the weekend. November has the lowest monthly mean, −0.004 ± 0.002. This report reads no season into these. They are 17 comparisons on one history.
-- **Market conditions:** the conditions come from VIX and the 2-to-10-year spread (`open_familyoffice/conditions.py`), so they start in 1990 and cover 8,992 days. Condition 1 is the calmest. The standard deviation of the change rises from 0.050 points in condition 1 to 0.065 to 0.068 in conditions 3 and 4. The mean change is −0.003 ± 0.001 in condition 4, against +0.000 to +0.001 in conditions 1 to 3. So on average the yield fell in condition 4, the most turbulent by the factors.
+- **Market conditions:** the conditions come from VIX and the 2-to-10-year spread (`open_familyoffice/evaluation/conditions.py`), so they start in 1990 and cover 8,992 days. Condition 1 is the calmest. The standard deviation of the change rises from 0.050 points in condition 1 to 0.065 to 0.068 in conditions 3 and 4. The mean change is −0.003 ± 0.001 in condition 4, against +0.000 to +0.001 in conditions 1 to 3. So on average the yield fell in condition 4, the most turbulent by the factors.
 - **Benchmarks:** the change has a correlation of −0.756 with `AGG`'s return on the same day, with a beta of −13.24 ± 1.44. A rise of one point in the yield goes with a fall of about 13% in `AGG`. The correlation is +0.181 with `SPY` and −0.188 with `GLD`, and −0.009 with `BTC-USD`. So since 1993 the yield has tended to rise on days when stocks rose.
 - **Dependency graph:** the latest build has no usable edge. The build as of 2020-01-01 suggests one edge from `DGS10`: it predicts `CL` at a lag of two days, with a negative sign and q = 0.00067 (`registry/graphs/suggested-edges.json`). That build saw no data after 2019.
 

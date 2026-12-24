@@ -25,8 +25,8 @@ from open_familyoffice.data.markets.align import trading_date
 from open_familyoffice.futures import Roll
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
+    from open_familyoffice.evaluation.harness import Market
     from open_familyoffice.fees.impact import Impact
-    from open_familyoffice.harness import Market
 
 
 @dataclass(frozen=True)

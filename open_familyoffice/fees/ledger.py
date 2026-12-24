@@ -34,7 +34,7 @@ from open_familyoffice.fees.rolls import RollFill
 from open_familyoffice.matching import Trade
 
 if TYPE_CHECKING:  # the harness imports this module, so its type comes in only for checks
-    from open_familyoffice.harness import Market
+    from open_familyoffice.evaluation.harness import Market
 
 # A smaller relative change of the units is rounding. It stays in the count, so it isn't lost.
 ROUNDING = 1e-9

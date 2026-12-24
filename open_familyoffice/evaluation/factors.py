@@ -26,13 +26,13 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from open_familyoffice.betas import LAGS, compounded, regression
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.evaluation.betas import LAGS, compounded, regression
+from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.labels import FLAT
 from open_familyoffice.units import Source
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
-    from open_familyoffice.harness import Records, Run
+    from open_familyoffice.evaluation.harness import Records, Run
 
 DATASET = "french-library"
 # Each model's factors, by column. The ff3 and ff5 files define SMB and HML differently, so

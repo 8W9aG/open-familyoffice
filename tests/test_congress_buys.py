@@ -15,7 +15,7 @@ import congress_buys as cb  # noqa: E402
 import congress_buys_run as run  # noqa: E402
 
 from open_familyoffice.data.filings import congress  # noqa: E402
-from open_familyoffice.trials import Ledger  # noqa: E402
+from open_familyoffice.evaluation.trials import Ledger  # noqa: E402
 
 
 def _trade(ticker="AAA", filed="2020-01-02", side="buy", kind="stock", owner="self",

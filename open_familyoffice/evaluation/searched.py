@@ -10,12 +10,13 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from open_familyoffice import placebo, search
-from open_familyoffice.evaluation import Check, Estimate
+from open_familyoffice import placebo
+from open_familyoffice.evaluation import search
+from open_familyoffice.evaluation.evaluation import Check, Estimate
 from open_familyoffice.strategies import point_targets
 
 if TYPE_CHECKING:
-    from open_familyoffice.harness import Market, Records, Run, Settings
+    from open_familyoffice.evaluation.harness import Market, Records, Run, Settings
     from open_familyoffice.units import Registry, Strategy
 
 
@@ -74,7 +75,10 @@ def point(registry: Registry, records: Records, point: Strategy, m: Market,
     Raises:
         ValueError: The strategy's code can't set the parameters of a point.
     """
-    from open_familyoffice.harness import simulate, strategy_policy  # harness imports this module
+    from open_familyoffice.evaluation.harness import (  # harness imports this module
+        simulate,
+        strategy_policy,
+    )
 
     code = point_targets(point)
     if code is None:

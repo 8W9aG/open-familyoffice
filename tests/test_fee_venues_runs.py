@@ -1,14 +1,14 @@
 """Every run's market carries the pairs' carry and the tickers' own fee venues (#1347).
 
-The tests name ``open_familyoffice.portfolios``, ``open_familyoffice.benchmarks`` and
-``open_familyoffice.harness``: the places that build a run's market.
+The tests name ``open_familyoffice.portfolios``, ``open_familyoffice.evaluation.benchmarks`` and
+``open_familyoffice.evaluation.harness``: the places that build a run's market.
 """
 
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
-from open_familyoffice import benchmarks
-from open_familyoffice.harness import Market, Settings, simulate
+from open_familyoffice.evaluation import benchmarks
+from open_familyoffice.evaluation.harness import Market, Settings, simulate
 from open_familyoffice.portfolios import evaluate_portfolio
 from open_familyoffice.units import Holding, Portfolio
 from tests.test_fxcarry import GAP, SPOT, _registry

@@ -11,7 +11,7 @@ import pytest
 from open_familyoffice import units
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.data.markets.actions import known_at
-from open_familyoffice.harness import Settings, evaluate
+from open_familyoffice.evaluation.harness import Settings, evaluate
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.units import Source
 from tests.test_harness import AT, FREE, _registry, _walk

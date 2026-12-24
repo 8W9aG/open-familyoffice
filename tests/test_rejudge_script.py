@@ -19,7 +19,7 @@ from portfolio_record import portfolio_record  # noqa: E402
 from test_simulated import AT, FREE, _fixture, _timed  # noqa: E402
 
 from open_familyoffice import __version__, backtests, portfolios  # noqa: E402
-from open_familyoffice.harness import Settings, evaluated  # noqa: E402
+from open_familyoffice.evaluation.harness import Settings, evaluated  # noqa: E402
 from open_familyoffice.phases import simulated  # noqa: E402
 
 
@@ -69,9 +69,10 @@ def test_a_version_bump_alone_leaves_a_record_judged_from_its_simulation(
     assert '__version__ = "999.0.0"' in init.read_text()
     monkeypatch.setattr(simulated, "PACKAGE", released)
     assert rejudge.rejudge(reg, "strategies", "s", base, root).status == rejudge.SAME
-    (released / "harness.py").write_text("changed = True\n")  # the copy is what is compared
+    harness = released / "evaluation" / "harness.py"
+    harness.write_text("changed = True\n")  # the copy is what is compared
     found = rejudge.rejudge(reg, "strategies", "s", base, root)
-    assert found.reason == "simulation code changed: harness.py"
+    assert found.reason == "simulation code changed: evaluation/harness.py"
 
 
 def _edit(path: Path, root: Path, *, bind: bool = True, **kw) -> dict:

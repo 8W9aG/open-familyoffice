@@ -22,11 +22,13 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice import edges, evaluation, labels
-from open_familyoffice.benchmarks import CASH, named_runs
+from open_familyoffice import edges, labels
 from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
-from open_familyoffice.evaluation import Check
-from open_familyoffice.harness_checks import _versus
+from open_familyoffice.evaluation import evaluation
+from open_familyoffice.evaluation.benchmarks import CASH, named_runs
+from open_familyoffice.evaluation.evaluation import Check
+from open_familyoffice.evaluation.harness_checks import _versus
+from open_familyoffice.evaluation.verdict import Case, judge, mean_gross
 from open_familyoffice.phases.simulated import Rerun, Suspect, Unsimulated
 from open_familyoffice.storage.suspect_data import (
     CONFIRM_RATIO,
@@ -39,10 +41,9 @@ from open_familyoffice.storage.suspect_data import (
     unconfirmed_dates,
 )
 from open_familyoffice.units import Registry, Source, Strategy
-from open_familyoffice.verdict import Case, judge, mean_gross
 
 if TYPE_CHECKING:
-    from open_familyoffice.harness import Family, FamilyOf, Records, Settings
+    from open_familyoffice.evaluation.harness import Family, FamilyOf, Records, Settings
     from open_familyoffice.strategies import Targets
 
 WARNING = f"{evaluation.WARNING} (#3051)"
@@ -88,7 +89,7 @@ def _simulate_rerun(registry: Registry, records: Records, strategy: Strategy,
     Returns:
         The rerun's runs (``simulated.Rerun``).
     """
-    from open_familyoffice import harness
+    from open_familyoffice.evaluation import harness
 
     m = harness.strategy_market(registry, records, strategy, at, settings)
     pol = harness.strategy_policy(registry, strategy, records, targets, settings.feed)

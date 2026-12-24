@@ -10,7 +10,7 @@ import pytest
 from open_familyoffice import autoeval, betting, betting_checks, tick
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.data.markets import football
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies import dixon_coles_football as dcf
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
@@ -496,7 +496,7 @@ def _bet_home(history, upcoming, params, state):
 
 @pytest.mark.parametrize(("days", "blocks"), [(16, 16), (15, None), (3, None)])
 def test_evaluate_judges_its_excess_over_cash_with_its_exposure(monkeypatch, days, blocks):
-    from open_familyoffice import verdict
+    from open_familyoffice.evaluation import verdict
 
     seen = []
     monkeypatch.setattr(betting, "judge", lambda case: seen.append(case) or verdict.judge(case))
@@ -551,7 +551,7 @@ def test_betting_null_matches_price_range_and_bet_count():
 
 
 def test_betting_evaluate_reports_in_market_capital_efficiency_and_pool_candidate():
-    from open_familyoffice import exposure_benchmark
+    from open_familyoffice.evaluation import exposure_benchmark
 
     start = date(2025, 1, 1)
     # 210 match days, 7 months: the excess check's monthly test needs 6 (#3583). The strategy
@@ -666,7 +666,7 @@ def test_betting_evaluate_reports_in_market_capital_efficiency_and_pool_candidat
 
 
 def test_the_extra_reports_use_the_seed_and_charge_capital_efficiency_over_the_bills():
-    from open_familyoffice import exposure_benchmark
+    from open_familyoffice.evaluation import exposure_benchmark
 
     n = 30
     times = tuple(f"2025-01-{d:02d}T00:00:00+00:00" for d in range(1, n + 1))

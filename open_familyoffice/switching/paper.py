@@ -29,7 +29,7 @@ from typing import Any, cast
 from open_familyoffice import strategies as code
 from open_familyoffice.data.markets.actions import CLOSE, basis
 from open_familyoffice.data.markets.align import by_day, carry
-from open_familyoffice.harness import strategy_policy
+from open_familyoffice.evaluation.harness import strategy_policy
 from open_familyoffice.schedule import due, finest, period
 from open_familyoffice.store import Store
 from open_familyoffice.switching.regime import Regime, Switch, blended, holds, weights

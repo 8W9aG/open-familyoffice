@@ -8,7 +8,7 @@ import pytest
 
 from open_familyoffice import bootstrap, stress
 from open_familyoffice.costs import VENUES
-from open_familyoffice.harness import Run, Settings, evaluate
+from open_familyoffice.evaluation.harness import Run, Settings, evaluate
 from open_familyoffice.metrics import max_drawdown
 from open_familyoffice.units import Source
 from tests.test_harness import _hold, _registry, _walk

@@ -17,7 +17,7 @@ import halving_cycle_study as hs  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
-from open_familyoffice.harness import CAPITAL, Market, Run, Settings  # noqa: E402
+from open_familyoffice.evaluation.harness import CAPITAL, Market, Run, Settings  # noqa: E402
 
 HALVINGS = ["2016-07-09T16:46:13+00:00", "2020-05-11T19:23:43+00:00"]
 

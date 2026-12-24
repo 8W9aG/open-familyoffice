@@ -9,11 +9,12 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import benchmarks, cash, units
+from open_familyoffice import cash, units
 from open_familyoffice.costs import CostModel
 from open_familyoffice.data.markets import paydates
 from open_familyoffice.data.markets.actions import DIVIDEND
-from open_familyoffice.harness import Settings, evaluate, market
+from open_familyoffice.evaluation import benchmarks
+from open_familyoffice.evaluation.harness import Settings, evaluate, market
 from open_familyoffice.quotes import Spread
 from open_familyoffice.strategies import reads
 from tests.test_futures_rolls import HOGS
@@ -467,8 +468,13 @@ def _dividend_spy_records(
 
 
 def test_constant_weight_one_spy_has_zero_excess_over_new_primary_benchmark():
-    from open_familyoffice.harness import CAPITAL, benchmark_runs, simulate, strategy_market
-    from open_familyoffice.one_over_n import total_return
+    from open_familyoffice.evaluation.harness import (
+        CAPITAL,
+        benchmark_runs,
+        simulate,
+        strategy_market,
+    )
+    from open_familyoffice.evaluation.one_over_n import total_return
 
     reg, strat, recs = _dividend_spy_records(days=120, growth=0.002)
     m = strategy_market(reg, recs, strat, AT, Settings(FREE))
@@ -494,9 +500,14 @@ def test_constant_weight_one_spy_has_zero_excess_over_new_primary_benchmark():
 
 
 def test_harder_of_two_picks_buy_and_hold_when_it_beats_reset_or_ties():
-    from open_familyoffice import one_over_n
-    from open_familyoffice.harness import CAPITAL, benchmark_runs, simulate, strategy_market
-    from open_familyoffice.one_over_n import total_return
+    from open_familyoffice.evaluation import one_over_n
+    from open_familyoffice.evaluation.harness import (
+        CAPITAL,
+        benchmark_runs,
+        simulate,
+        strategy_market,
+    )
+    from open_familyoffice.evaluation.one_over_n import total_return
 
     # Falling dividend payer: keeping dividends in cash beats reinvesting them.
     reg, strat, recs = _dividend_spy_records(days=120, growth=-0.003)
@@ -517,7 +528,7 @@ def test_harder_of_two_picks_buy_and_hold_when_it_beats_reset_or_ties():
 
 
 def test_reset_policy_respects_horizon_charges_costs_and_shares_again_at_a_listing():
-    from open_familyoffice.harness import CAPITAL, Market, simulate
+    from open_familyoffice.evaluation.harness import CAPITAL, Market, simulate
 
     # 30 and 31 Jan, then 1 and 2 Feb: monthly reset acts on 1 Feb only.
     times = [
@@ -587,7 +598,7 @@ def test_ticker_runs_passes_bar_horizon_to_aligned_market(monkeypatch):
 
 
 def test_rolling_volatility_forces_exact_zero_on_a_flat_window_among_varying_windows():
-    from open_familyoffice.harness import Market
+    from open_familyoffice.evaluation.harness import Market
 
     # Three identical returns give std ~1.36e-16 without the axis=1 guard.
     # A trailing 0% return gives the full 2D window matrix non-zero ptp.

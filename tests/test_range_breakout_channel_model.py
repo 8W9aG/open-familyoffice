@@ -16,7 +16,7 @@ import range_breakout_channel_model as rbm  # noqa: E402
 import range_breakout_channel_study as study  # noqa: E402
 
 from open_familyoffice.costs import VENUES  # noqa: E402
-from open_familyoffice.harness import Market  # noqa: E402
+from open_familyoffice.evaluation.harness import Market  # noqa: E402
 
 
 def test_channel_signal_warmup_flat_and_crossover():

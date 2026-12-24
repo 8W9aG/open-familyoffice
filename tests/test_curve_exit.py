@@ -18,7 +18,7 @@ import curve_exit_figures as xf  # noqa: E402
 import curve_exit_model as xm  # noqa: E402
 import lending_model as lm  # noqa: E402
 
-from open_familyoffice.harness import CAPITAL, Run  # noqa: E402
+from open_familyoffice.evaluation.harness import CAPITAL, Run  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "papers" / "vwehx-curve-inversion-exit" / "results.jsonl"

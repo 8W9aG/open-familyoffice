@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import conditions, crash
+from open_familyoffice.evaluation import conditions, crash
 from open_familyoffice.metrics import cvar
 from open_familyoffice.stress import MODELS, condition_labels
 from open_familyoffice.units import Source

@@ -32,7 +32,7 @@ from dataclasses import dataclass
 
 from open_familyoffice.bootstrap_blocks.gap_test import GapTest, case_gap, excess_check
 from open_familyoffice.cash import TOLERANCE, drawdown_check, excess_sharpe
-from open_familyoffice.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.metrics import dsr, psr, sharpe
 from open_familyoffice.metrics import mean_gross as mean_gross  # a simulate phase reads it (#3196)
 from open_familyoffice.overfitting import pbo

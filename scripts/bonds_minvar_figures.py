@@ -16,7 +16,7 @@ from bonds_minvar_study import PAPER  # noqa: E402
 from figure_motion import counter, reveal  # noqa: E402
 from figure_svg import Figure, Panel  # noqa: E402
 
-from open_familyoffice.verdict import DSR_LEVEL  # noqa: E402
+from open_familyoffice.evaluation.verdict import DSR_LEVEL  # noqa: E402
 
 CYCLE = "10s"  # loop duration for the animated build-up in Figure 1
 WEALTH_SERIES = (

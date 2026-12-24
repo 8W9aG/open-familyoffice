@@ -3,7 +3,7 @@
 The paper measures a follower's return after each 13F event over an equal-weighted book of the
 140 stocks (``scripts/fund_copy_study.py``). This study asks whether the factors explain that
 excess. These are the Fama-French five factors and momentum, the model ``FF5 + momentum`` of
-:mod:`open_familyoffice.factors`. The benchmark was set on the issue before any run:
+:mod:`open_familyoffice.evaluation.factors`. The benchmark was set on the issue before any run:
 
 - A stock's daily *excess* is its return less the universe's return over the same bars.
 - Its *loadings* in a month come from an OLS of the excess on an intercept and the six daily
@@ -43,7 +43,7 @@ from insider_copy_study import STORE  # noqa: E402
 from labinacan.progress import Progress  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.factors import MODELS  # noqa: E402
+from open_familyoffice.evaluation.factors import MODELS  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 
 MODEL = "FF5 + momentum"

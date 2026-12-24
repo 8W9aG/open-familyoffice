@@ -8,7 +8,7 @@ import pytest
 from open_familyoffice import dividend_tax, units
 from open_familyoffice.data.markets import paydates
 from open_familyoffice.dividend_tax import Dividend
-from open_familyoffice.harness import Market, Settings, evaluate, simulate
+from open_familyoffice.evaluation.harness import Market, Settings, evaluate, simulate
 from open_familyoffice.strategies import reads
 from open_familyoffice.tax import Profile
 from tests.test_harness import AT, FREE, _hold, _line, _registry, _walk
@@ -146,7 +146,7 @@ def test_a_strategy_reads_its_tickers_alpha_vantage_dividends(monkeypatch):
         units.Source("prices", "AAA"): _walk(60, seed=1),
         alpha: [_line(10, {"Dividend": 0.5, "Pay lag": 20.0})],
     }
-    import open_familyoffice.harness as harness
+    import open_familyoffice.evaluation.harness as harness
 
     seen = []
     real = harness.simulate

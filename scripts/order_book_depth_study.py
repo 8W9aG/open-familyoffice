@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice import futures, units
-from open_familyoffice.harness import CAPITAL
+from open_familyoffice.evaluation.harness import CAPITAL
 from open_familyoffice.pullcache import CACHE
 from open_familyoffice.stress import PARTICIPATION, VOLUME_DAYS
 

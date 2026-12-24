@@ -8,8 +8,8 @@ import pytest
 from open_familyoffice import futures
 from open_familyoffice.contracts import Contract, LastDay
 from open_familyoffice.costs import VENUES
+from open_familyoffice.evaluation.harness import Market
 from open_familyoffice.fees import rolls
-from open_familyoffice.harness import Market
 from open_familyoffice.storage import futures_rolls
 from open_familyoffice.storage.futures_rolls import (
     adjusted,

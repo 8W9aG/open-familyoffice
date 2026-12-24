@@ -17,13 +17,13 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from open_familyoffice import fxcarry
-from open_familyoffice.evaluation import WARNING, Check, Estimate
+from open_familyoffice.evaluation.evaluation import WARNING, Check, Estimate
 from open_familyoffice.labels import summary
 from open_familyoffice.schedule import DAILY, due
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
     from open_familyoffice.costs import CostModel
-    from open_familyoffice.harness import Market, Run
+    from open_familyoffice.evaluation.harness import Market, Run
 
 Policy = Callable[[datetime, dict[str, float]], dict[str, float]]  # (now, drifted) to targets
 YEAR = 365.25  # days a year, for the 1/N run's yearly numbers
@@ -219,7 +219,7 @@ def pair_runs(
         :class:`BenchmarkRuns`: the higher-returning of buy-and-hold and reset first (ties keep
         buy-and-hold first), the other second, and 1/N third when ``len(tickers) > 1``.
     """
-    from open_familyoffice import harness  # a cycle
+    from open_familyoffice.evaluation import harness  # a cycle
 
     hold = harness.simulate(
         m,

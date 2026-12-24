@@ -28,11 +28,11 @@ from open_familyoffice import cash, odds, scoring
 from open_familyoffice.betting_checks import extra_reports
 from open_familyoffice.data import atp, kalshi_matches
 from open_familyoffice.data.markets import afl, football
-from open_familyoffice.evaluation import Evaluation
-from open_familyoffice.harness import CAPITAL, Family, FamilyOf
+from open_familyoffice.evaluation.evaluation import Evaluation
+from open_familyoffice.evaluation.harness import CAPITAL, Family, FamilyOf
+from open_familyoffice.evaluation.verdict import Case, judge
 from open_familyoffice.sports import matches as sports
 from open_familyoffice.units import Registry, Strategy
-from open_familyoffice.verdict import Case, judge
 
 # The match types live in sports.matches (#3508). They stay importable from here as before.
 OUTCOMES = sports.OUTCOMES

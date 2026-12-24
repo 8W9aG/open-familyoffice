@@ -22,24 +22,15 @@ from typing import cast
 
 from labinacan.progress import Stages
 
-from open_familyoffice import (
-    betas,
-    cash,
-    factors,
-    fragility,
-    futures,
-    fxcarry,
-    portfolio_weights,
-    survivorship,
-)
 from open_familyoffice import capital as use
-from open_familyoffice.benchmarks import Policy
+from open_familyoffice import cash, fragility, futures, fxcarry, portfolio_weights
 from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
 from open_familyoffice.data.markets.actions import CLOSE, basis
 from open_familyoffice.dividend_tax import net_dividends
-from open_familyoffice.evaluation import Estimate, Evaluation
-from open_familyoffice.fees import venues as fee_venues
-from open_familyoffice.harness import (
+from open_familyoffice.evaluation import betas, factors, survivorship
+from open_familyoffice.evaluation.benchmarks import Policy
+from open_familyoffice.evaluation.evaluation import Estimate, Evaluation
+from open_familyoffice.evaluation.harness import (
     Records,
     Settings,
     benchmark_runs,
@@ -47,10 +38,12 @@ from open_familyoffice.harness import (
     simulate,
     strategy_policy,
 )
-from open_familyoffice.harness_checks import _excess, _versus
-from open_familyoffice.harness_checks import with_checks as _report
-from open_familyoffice.market_setup import Market
-from open_familyoffice.oracle import Oracle
+from open_familyoffice.evaluation.harness_checks import _excess, _versus
+from open_familyoffice.evaluation.harness_checks import with_checks as _report
+from open_familyoffice.evaluation.market_setup import Market
+from open_familyoffice.evaluation.oracle import Oracle
+from open_familyoffice.evaluation.verdict import Case, judge, mean_gross
+from open_familyoffice.fees import venues as fee_venues
 from open_familyoffice.phases.contributions import contributions as contributions  # re-exported
 from open_familyoffice.phases.contributions import in_force as in_force
 from open_familyoffice.phases.paced import Paced
@@ -66,7 +59,6 @@ from open_familyoffice.stress import excess_runs, report
 from open_familyoffice.switching import regime as regime_switch
 from open_familyoffice.switching.regime import Regime
 from open_familyoffice.units import SHARED_POOL, Holding, Portfolio, Registry
-from open_familyoffice.verdict import Case, judge, mean_gross
 from open_familyoffice.withholding import source_of
 
 # The steps of one portfolio's simulate phase, which :func:`simulated_portfolio` names (#1748).

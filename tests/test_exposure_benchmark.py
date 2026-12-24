@@ -8,12 +8,13 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import backtests, cash, exposure_benchmark, labels, portfolios, stress
+from open_familyoffice import backtests, cash, labels, portfolios, stress
 from open_familyoffice.cash import TOLERANCE
 from open_familyoffice.costs import CostModel
-from open_familyoffice.harness import Market, Run, Settings, evaluate, market, simulate
+from open_familyoffice.evaluation import exposure_benchmark
+from open_familyoffice.evaluation.harness import Market, Run, Settings, evaluate, market, simulate
+from open_familyoffice.evaluation.verdict import PROTOCOL_VERSION, mean_gross
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
-from open_familyoffice.verdict import PROTOCOL_VERSION, mean_gross
 
 FREE = CostModel("test", lambda *_a: 0.0, "https://example.org/", "2026-01-01", "direct")
 PER_TRADE = CostModel("fee", lambda _p, _q, _m: 1.0, "https://example.org/", "2026-01-01", "direct")
@@ -232,7 +233,7 @@ def test_report_caps_hourly_horizon_to_daily_and_respects_monthly_horizon():
         10_000.0,
         horizon="monthly",
     )
-    from open_familyoffice.harness import _excess
+    from open_familyoffice.evaluation.harness import _excess
 
     assert monthly_res[exposure_benchmark.METRIC].value == pytest.approx(
         _excess(daily_run, bench_m, settings)
@@ -437,7 +438,7 @@ def test_in_market_reports_paired_returns_sharpe_and_handles_edge_cases():
 
 
 def test_capital_efficiency_metric_and_pool_candidate_verdict_checks():
-    from open_familyoffice.evaluation import Estimate
+    from open_familyoffice.evaluation.evaluation import Estimate
 
     assert exposure_benchmark.capital_efficiency_metric([], [], [], []) == {}
     t0, t1 = "2024-01-01T00:00:00+00:00", "2024-01-02T00:00:00+00:00"

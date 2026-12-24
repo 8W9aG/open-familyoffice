@@ -9,7 +9,7 @@ import pytest
 
 from open_familyoffice import tick, units
 from open_familyoffice.costs import VENUES
-from open_familyoffice.harness import Market, simulate, strategy_policy
+from open_familyoffice.evaluation.harness import Market, simulate, strategy_policy
 from open_familyoffice.rules import spec
 from open_familyoffice.rules.interpreter import interpret
 from open_familyoffice.sizing import rules as sizing_rules

@@ -24,8 +24,8 @@ from labinacan.progress import Progress  # noqa: E402
 
 from open_familyoffice import cash  # noqa: E402
 from open_familyoffice.costs import VENUES, CostModel  # noqa: E402
-from open_familyoffice.harness import Run  # noqa: E402
-from open_familyoffice.harness_checks import _after_tax  # noqa: E402
+from open_familyoffice.evaluation.harness import Run  # noqa: E402
+from open_familyoffice.evaluation.harness_checks import _after_tax  # noqa: E402
 
 SPLIT_DATE = "2023-04-18"
 SPANS = (

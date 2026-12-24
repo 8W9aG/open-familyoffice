@@ -34,7 +34,7 @@ from typing import Any
 import yaml
 
 from open_familyoffice import backtests
-from open_familyoffice.benchmarks import benchmark_tickers
+from open_familyoffice.evaluation.benchmarks import benchmark_tickers
 from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.units import HOURLY
 

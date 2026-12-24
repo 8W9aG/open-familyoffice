@@ -14,7 +14,7 @@ from labinacan.site import build as site_build
 from open_familyoffice import labels, site
 from open_familyoffice import unit_index as si
 from open_familyoffice.backtests import BENCHMARK, NET
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.phases import portfolio_backtests
 from tests.test_tearsheet import _record, _series
 from tests.test_units import root  # noqa: F401  (a fixture)

@@ -11,7 +11,7 @@ import pytest
 from open_familyoffice import betting, contract_paper, event_replay, tick
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.costs import PAPER_VENUE, VENUES
-from open_familyoffice.harness import CAPITAL
+from open_familyoffice.evaluation.harness import CAPITAL
 from open_familyoffice.pooling import paper
 from open_familyoffice.pooling.pool_spec import PoolSpec
 from open_familyoffice.store import Bar, Store

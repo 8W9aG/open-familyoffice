@@ -53,7 +53,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from open_familyoffice import cash, exposure_benchmark, stress, tails
+from open_familyoffice import cash, stress, tails
 from open_familyoffice.bootstrap_blocks.harness_gap import cash_gap_test
 from open_familyoffice.contract_fills import FILL_WINDOW as FILL_WINDOW
 from open_familyoffice.contract_fills import Fill as Fill
@@ -70,7 +70,11 @@ from open_familyoffice.contract_fills import Sale as Sale
 from open_familyoffice.contract_fills import _add as _add
 from open_familyoffice.contract_fills import _Position as _Position
 from open_familyoffice.contract_replay.feeds import SettledFeed, SignalFeed
-from open_familyoffice.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.evaluation import exposure_benchmark
+from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.evaluation.harness import CAPITAL, Family, FamilyOf
+from open_familyoffice.evaluation.harness_checks import after_tax_cash, averages, tax_check
+from open_familyoffice.evaluation.verdict import Case, judge
 from open_familyoffice.event_contracts import FEE_VENUE as FEE_VENUE
 from open_familyoffice.event_contracts import NO as NO
 from open_familyoffice.event_contracts import SIGNALS as SIGNALS
@@ -90,12 +94,9 @@ from open_familyoffice.event_contracts import signal_records as signal_records
 from open_familyoffice.event_contracts import step_for as step_for
 from open_familyoffice.event_contracts import venues_of as venues_of
 from open_familyoffice.fees.rules import Fee
-from open_familyoffice.harness import CAPITAL, Family, FamilyOf
-from open_familyoffice.harness_checks import after_tax_cash, averages, tax_check
 from open_familyoffice.matching import PREDICTION, Payoff
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.units import Strategy
-from open_familyoffice.verdict import Case, judge
 
 DAY = timedelta(days=1)  # the replay's period: its returns are daily
 TICK = timedelta(microseconds=1)  # the resolution of datetime

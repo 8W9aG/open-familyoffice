@@ -104,7 +104,7 @@ main_runs = ["labinacan-ci.yml", "deploy.yml", "modal.yml"]
 
 [tool.labinacan.breaking]
 # A change to the decision rule's version is breaking (scripts/changelog.py next, #12).
-file = "open_familyoffice/verdict.py"
+file = "open_familyoffice/evaluation/verdict.py"
 marker = "PROTOCOL_VERSION ="
 
 [tool.labinacan.brand]

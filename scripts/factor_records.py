@@ -22,9 +22,9 @@ from typing import Any
 
 from labinacan.progress import Progress
 
-from open_familyoffice import factors
 from open_familyoffice.backtests import BACKTESTS, BILLS, PORTFOLIO_BACKTESTS, SERIES, dumps
-from open_familyoffice.betas import MARKET
+from open_familyoffice.evaluation import factors
+from open_familyoffice.evaluation.betas import MARKET
 
 
 def refit(record: Mapping[str, Any], factor_lines: Mapping[Any, Sequence[dict[str, Any]]],

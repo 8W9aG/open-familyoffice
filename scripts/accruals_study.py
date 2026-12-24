@@ -37,9 +37,9 @@ import mayer_multiple_model as mm  # noqa: E402
 from labinacan.progress import Progress  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.benchmarks import one_over_n  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
-from open_familyoffice.harness import (  # noqa: E402
+from open_familyoffice.evaluation.benchmarks import one_over_n  # noqa: E402
+from open_familyoffice.evaluation.harness import (  # noqa: E402
     Market,
     Run,
     Settings,

@@ -39,9 +39,9 @@ from open_familyoffice import betting, cash, dividend_tax
 from open_familyoffice.bootstrap_blocks.gap_test import GapTest, against
 from open_familyoffice.bootstrap_blocks.harness_gap import contract_portfolio_excess
 from open_familyoffice.dividend_tax import Dividend
-from open_familyoffice.evaluation import Check
+from open_familyoffice.evaluation.evaluation import Check
+from open_familyoffice.evaluation.harness_checks import contract_payoffs, tax_check, tax_shares
 from open_familyoffice.event_replay import Replay
-from open_familyoffice.harness_checks import contract_payoffs, tax_check, tax_shares
 from open_familyoffice.matching import Trade
 from open_familyoffice.price_sleeves import PriceSleeve
 from open_familyoffice.tax import yearly_tax

@@ -10,8 +10,9 @@ from datetime import UTC, datetime, timedelta
 import numpy as np
 import pytest
 
-from open_familyoffice import harness, tick, vintages
+from open_familyoffice import tick, vintages
 from open_familyoffice.data.markets.actions import basis
+from open_familyoffice.evaluation import harness
 from open_familyoffice.rules import interpreter, spec
 from open_familyoffice.rules.interpreter import Context, Short, value
 from open_familyoffice.schedule import bar_horizon

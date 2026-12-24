@@ -18,7 +18,7 @@ from open_familyoffice import (
     units,
 )
 from open_familyoffice.dividend_tax import Dividend
-from open_familyoffice.harness import Settings
+from open_familyoffice.evaluation.harness import Settings
 from open_familyoffice.matching import PREDICTION, Payoff, Trade, uk_matching
 from open_familyoffice.pooling import sleeve_tax
 from open_familyoffice.tax import yearly_tax

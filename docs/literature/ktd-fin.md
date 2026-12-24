@@ -61,7 +61,7 @@
 
 ## Use in this repo
 
-**Factor attribution changes who wins.** Five of ten LLMs beat CSI300 buy-and-hold on total return, yet nine of ten had negative Barra selection alpha. `gpt-5.5` dropped from #2 in return to #6 in selection alpha. `open_familyoffice/verdict.py` strips single-factor market beta via `verdict.alphas`, but doesn't strip style tilts such as momentum or volatility. This strengthens #731 (factor-versus-idiosyncratic attribution in the tearsheet), which should report style exposures beside alpha and its error.
+**Factor attribution changes who wins.** Five of ten LLMs beat CSI300 buy-and-hold on total return, yet nine of ten had negative Barra selection alpha. `gpt-5.5` dropped from #2 in return to #6 in selection alpha. `open_familyoffice/evaluation/verdict.py` strips single-factor market beta via `verdict.alphas`, but doesn't strip style tilts such as momentum or volatility. This strengthens #731 (factor-versus-idiosyncratic attribution in the tearsheet), which should report style exposures beside alpha and its error.
 
 **Masking doesn't replace post-release testing.** Under full ticker and date masking, frontier models still recovered dates within a week up to eight times the random rate. Top-5 ticker recovery reached seven times random. That supports `docs/soundness.md` O10 and `verdict.py`'s `uses_model` warning. Anonymising past data lowers narrative fabrication, as in `gpt-sentiment-lookahead.md`, yet clean evidence still needs a forward paper trade after release (`papers/paper-trading-length/`, #32).
 

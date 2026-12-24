@@ -784,7 +784,7 @@ def test_evaluate_gives_judge_the_runs_case(monkeypatch):
     assert case.oracle_caught is True
     assert case.bets == rep.filled > 0  # judged on its filled orders, not exposure (#3123)
     assert given == [rep.returns]
-    from open_familyoffice.harness_checks import after_tax_cash
+    from open_familyoffice.evaluation.harness_checks import after_tax_cash
 
     excess, gap = after_tax_cash(rep.times, rep.returns, rep.bills, rep.payoffs, "uk",
                                  event_replay.CAPITAL)  # fmt: skip
@@ -1417,7 +1417,7 @@ def test_autoeval_forwards_regime_to_contract_evaluate(tmp_path: Path, monkeypat
 def test_tax_shares_edge_cases_ruin_and_early_tax_year():
     from datetime import date
 
-    from open_familyoffice.harness_checks import tax_shares
+    from open_familyoffice.evaluation.harness_checks import tax_shares
 
     times = ["2025-05-01T00:00:00+00:00", "2025-05-02T00:00:00+00:00"]
     # A tax year earlier than any period comes off period 0; a ruined period adds 0.
@@ -1430,7 +1430,7 @@ def test_tax_shares_take_at_most_the_equity_left():
     """A tax over the equity left takes all of it, so the return after tax is -1 (#2810)."""
     from datetime import date
 
-    from open_familyoffice.harness_checks import tax_shares
+    from open_familyoffice.evaluation.harness_checks import tax_shares
 
     times = ["2025-05-01T00:00:00+00:00", "2025-05-02T00:00:00+00:00",
              "2025-05-03T00:00:00+00:00"]  # fmt: skip
@@ -1457,7 +1457,7 @@ def test_a_ruinous_tax_keeps_the_mean_excess_bounded():
     """A ruined run's mean excess after tax is at least -1 plus its gap before tax (#2810)."""
     from datetime import date
 
-    from open_familyoffice.harness_checks import after_tax_cash
+    from open_familyoffice.evaluation.harness_checks import after_tax_cash
     from open_familyoffice.tax import PREDICTION, Payoff
 
     times = [f"2025-05-0{d}T00:00:00+00:00" for d in range(1, 5)]

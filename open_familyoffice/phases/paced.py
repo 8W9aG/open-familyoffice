@@ -13,7 +13,7 @@ from datetime import datetime
 
 from labinacan.progress import Progress
 
-from open_familyoffice.benchmarks import Policy
+from open_familyoffice.evaluation.benchmarks import Policy
 
 
 class Paced:

@@ -15,7 +15,8 @@ CHOICES_FROM = (
     ("insider", "field", "data.filings.insiders", "FIELDS"),
     ("earnings", "field", "data.filings.earnings", "FIELDS"),
     ("member", "index", "data.macro.membership", "ARTICLES"),
-    ("regime", "model", "conditions", "MODELS"), ("calm", "model", "conditions", "MODELS"),
+    ("regime", "model", "evaluation.conditions", "MODELS"),
+    ("calm", "model", "evaluation.conditions", "MODELS"),
     ("volume", "units", "rules.interpreter_context", "VOLUMES"),  # optional: its default is first
 )  # fmt: skip
 

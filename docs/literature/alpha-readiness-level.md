@@ -82,7 +82,7 @@ In the parity arm, the hidden-trials and survivor-universe traps were 5,346 of t
 
 ## Use in this repo
 
-**The verdict already orders most of the levels.** The three labels in `open_familyoffice/verdict.py` (protocol version 13) map onto ARL as follows:
+**The verdict already orders most of the levels.** The three labels in `open_familyoffice/evaluation/verdict.py` (protocol version 13) map onto ARL as follows:
 
 | ARL level | What the repo does | Where |
 | --- | --- | --- |

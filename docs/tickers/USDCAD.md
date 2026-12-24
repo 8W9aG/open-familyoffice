@@ -24,7 +24,7 @@ sources:
   - open_familyoffice/costs.py
   - open_familyoffice/tax.py
   - open_familyoffice/storage/false_bars.py
-  - open_familyoffice/conditions.py
+  - open_familyoffice/evaluation/conditions.py
   - "backtests/*.json and the write-ups in registry/strategies/ for the strategies in section 6"
   - "scripts/ticker_profile.py USDCAD --no-pull, run on 2026-12-18 on the shared cache"
   - "scripts/ticker_news.py USDCAD --benchmark DXY --no-pull, run on 2026-12-18 for the sessions in section 7"
@@ -95,7 +95,7 @@ These numbers come from `scripts/ticker_profile.py USDCAD` through 2026-12-17, a
 - **Shape:** the skew is +0.19 and the kurtosis 6.33, against 3 for a normal distribution. The tail exponents are 3.18 ± 0.18 for losses and 2.95 ± 0.17 for gains, so the gains' tail is a little heavier. Large rises of the US dollar against the Canadian dollar came in the crashes (below).
 - **Autocorrelation:** at lags 1, 5 and 21 the daily return shows −0.017, −0.043 and +0.002, against a standard error of 0.013. The lag-5 value is about three standard errors below zero, but it is one of six values read. Absolute returns show 0.206, 0.194 and 0.173, so volatility clusters strongly.
 - **Calendar:** the day-of-week rows mix two eras (section 3). April has the lowest monthly mean (−0.046% ± 0.022%) and January the highest (+0.027% ± 0.024%). These are the extremes of 12 means, so they are not evidence of a pattern.
-- **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by `VIXCLS` and `T10Y2Y` (`open_familyoffice/conditions.py`). The daily mean was −0.005% ± 0.010% in condition 1 (44.0% of days) and +0.001% ± 0.009% in condition 2 (46.9%). It was +0.115% ± 0.065% in condition 3 (95 days) and +0.030% ± 0.040% in condition 4 (452 days). The daily volatility in condition 4 was 0.84%, against 0.49% in the calm conditions. So the US dollar tended to rise against the Canadian dollar on turbulent days, but neither mean is reliably above zero.
+- **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by `VIXCLS` and `T10Y2Y` (`open_familyoffice/evaluation/conditions.py`). The daily mean was −0.005% ± 0.010% in condition 1 (44.0% of days) and +0.001% ± 0.009% in condition 2 (46.9%). It was +0.115% ± 0.065% in condition 3 (95 days) and +0.030% ± 0.040% in condition 4 (452 days). The daily volatility in condition 4 was 0.84%, against 0.49% in the calm conditions. So the US dollar tended to rise against the Canadian dollar on turbulent days, but neither mean is reliably above zero.
 - **Benchmarks:** the correlation with `SPY` is −0.468, with a beta of −0.21 ± 0.01. With `GLD` it is −0.309 (beta −0.14), with `AGG` only −0.061, and with `BTC-USD` −0.130. So a long position is a bet against risk appetite: it rises when US stocks fall.
 - **Dependency graph:** the latest build has no usable edge into `USDCAD`.
 

@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import search, searched
+from open_familyoffice.evaluation import search, searched
+from open_familyoffice.evaluation.harness import Settings, evaluate, market
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.harness import Settings, evaluate, market
 from open_familyoffice.rules import ready, spec
 from open_familyoffice.strategies import point_targets, targets_for
 from open_familyoffice.units import Source
@@ -122,7 +122,7 @@ def test_a_searched_strategy_gets_the_dsr_of_its_points_run_as_separate_trials()
 def test_a_code_strategy_with_a_grid_needs_with_parameters(monkeypatch):
     registry, s, records = _setup()
     coded = replace(s, id="coded", rule=None, search={"lookback": (5, 10)})
-    monkeypatch.setattr("open_familyoffice.searched.point_targets", lambda p: None)
+    monkeypatch.setattr("open_familyoffice.evaluation.searched.point_targets", lambda p: None)
     with pytest.raises(ValueError, match="coded declares a search, but its code has no with_"):
         evaluate(registry, records, coded, targets_for(s), AT, Settings(FREE))
 
@@ -149,7 +149,7 @@ def test_a_ratio_needs_two_returns_that_differ():
 
 
 def test_each_point_runs_through_the_evaluation_s_feed(monkeypatch):
-    import open_familyoffice.harness as harness
+    import open_familyoffice.evaluation.harness as harness
 
     registry, s, records = _setup()
     feeds = []

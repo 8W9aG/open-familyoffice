@@ -120,7 +120,7 @@ def harness_runs(record: dict) -> tuple[dict[str, dict], dict[str, list[dict]]]:
 
     from open_familyoffice import units
     from open_familyoffice.costs import VENUES
-    from open_familyoffice.harness import Settings, evaluate
+    from open_familyoffice.evaluation.harness import Settings, evaluate
     from open_familyoffice.pullcache import CACHE
     from open_familyoffice.store import Store
     from open_familyoffice.strategies import records, targets_for

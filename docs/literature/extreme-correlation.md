@@ -2,7 +2,7 @@
 
 **Citation.** François Longin (ESSEC, and director of research and innovation at HSBC CCF Group) and Bruno Solnik (HEC). `Extreme correlation of international equity markets`. *The Journal of Finance* 56(2), April 2001, pp. 649–676. [doi.org/10.1111/0022-1082.00340](https://doi.org/10.1111/0022-1082.00340). Crossref gives the volume, issue and pages, which match the issue. Longin acknowledges funding from the CERESSEC research fund and the BSI GAMMA Foundation, and Solnik from the Fondation HEC. The data are MSCI's, and the authors release no code.
 
-**Status.** **Planned.** #614 builds the first portfolios, and `open_familyoffice/crash.py` (#594) already measures a strategy's correlation with the pool in the pool's worst periods. This paper shows how to read that number: against what it would be with no change in correlation. #775 adds that baseline.
+**Status.** **Planned.** #614 builds the first portfolios, and `open_familyoffice/evaluation/crash.py` (#594) already measures a strategy's correlation with the pool in the pool's worst periods. This paper shows how to read that number: against what it would be with no change in correlation. #775 adds that baseline.
 
 **Read.** Read on 2026-11-29 from the PDF that the maintainer attached to the issue, 28 pages of the published article, with a text layer. I read the introduction, Sections I to III and the conclusion, with Tables I and II as the text layer gives them. I skimmed Tables III and IV and the appendix on choosing the threshold. I didn't see Figures 1 to 4.
 
