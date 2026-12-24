@@ -178,3 +178,9 @@ The maintainer asked the question, and chose to sign the news by its surprise ra
 
 - **Their coverage result is about single stocks.** The section *Related work* says that our sample is where a spillover should be smallest, if their finding extends to single companies. The section *Limitations* says that they report it for industries. In fact they rank single stocks by analyst coverage and by institutional ownership. The signal is the past month's return of the related industries. So the finding needs no extension to single companies, though it still concerns another signal than ours.
 - **Their estimate for the most covered stocks is imprecise.** The coefficient falls from 0.287 in the fifth of stocks with the least coverage to −0.003 in the fifth with the most. The standard error of the last is 0.135. Their result therefore agrees with a small effect in the S&P 100, but it does not prove that there is none.
+
+### 2026-12-24
+
+**The comparison with Cohen and Frazzini (2008) used the wrong scale (#3884).** The section *Discussion* spreads their 150 basis points a month over five sessions, and gets about 36. Their figure is for a long and a short position together, whereas our mean is for one position. If each leg gave half, the comparable figure would be about 18 basis points. That also lies inside our interval of −15 to +49, so the conclusion does not change.
+
+**The wider test of suppliers is done.** [Do Suppliers Follow Their Customers' Earnings News?](../supplier-spillovers-wide/README.md) tests 1,222 events after unusual news, for suppliers outside the S&P 100. None of its 6 trials passes, and its interval is only 13% narrower than the one here.

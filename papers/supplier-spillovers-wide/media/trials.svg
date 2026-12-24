@@ -29,8 +29,8 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 .sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
 @keyframes then{0%{opacity:0}5.0%{opacity:1}100%{opacity:1}}.then{animation:then 10s step-end infinite;opacity:1}@keyframes now{0%{opacity:0}35.0%{opacity:1}100%{opacity:1}}.now{animation:now 10s step-end infinite;opacity:1}</style>
 <rect class="bg" width="760" height="387" rx="10"/>
-<text x="20.0" y="30.0" class="title">8 times the events narrow the intervals only a little, and none of</text>
-<text x="20.0" y="53.0" class="title">the 6 trials passes</text>
+<text x="20.0" y="30.0" class="title">With 8 times the events, the intervals narrow only a little,</text>
+<text x="20.0" y="53.0" class="title">and none of the 6 trials passes</text>
 <text x="20.0" y="73.0" class="sub">The mean hedged return of a supplier after its customer&#x27;s earnings news, in basis points, positive in the</text>
 <text x="20.0" y="91.0" class="sub">expected direction, with its 95% interval. The short grey bar is the round-trip cost</text>
 <path class="grid" d="M235.0 131.0L235.0 339.0"/>
@@ -52,42 +52,42 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <path class="dip" d="M449.7 131.0L449.7 339.0"/>
 <text x="485.5" y="370.0" class="small" text-anchor="middle">basis points, in the expected direction</text>
 <text x="20.0" y="149.0" class="head">unusual</text>
-<text x="157.0" y="149.0" class="small" text-anchor="end">1</text>
-<text x="229.0" y="149.0" class="small" text-anchor="end">S&amp;amp;P 100</text>
+<text x="147.0" y="149.0" class="small" text-anchor="end">1</text>
+<text x="229.0" y="149.0" class="small" text-anchor="end">S&amp;P 100</text>
 <g class="then">
 <path class="line sc3" d="M412.3 145.0L518.3 145.0"/>
 <circle class="fc3" cx="465.3" cy="145.0" r="4"/>
 <path class="dip" d="M471.6 139.0L471.6 151.0"/>
 </g>
-<text x="157.0" y="171.0" class="small" text-anchor="end">1</text>
+<text x="147.0" y="171.0" class="small" text-anchor="end">1</text>
 <text x="229.0" y="171.0" class="small" text-anchor="end">1,000</text>
 <g class="now">
 <path class="line sc1" d="M434.2 167.0L521.2 167.0"/>
 <circle class="fc1" cx="477.7" cy="167.0" r="4"/>
 <path class="dip" d="M507.3 161.0L507.3 173.0"/>
 </g>
-<text x="157.0" y="193.0" class="small" text-anchor="end">3</text>
-<text x="229.0" y="193.0" class="small" text-anchor="end">S&amp;amp;P 100</text>
+<text x="147.0" y="193.0" class="small" text-anchor="end">3</text>
+<text x="229.0" y="193.0" class="small" text-anchor="end">S&amp;P 100</text>
 <g class="then">
 <path class="line sc3" d="M389.2 189.0L581.3 189.0"/>
 <circle class="fc3" cx="485.3" cy="189.0" r="4"/>
 <path class="dip" d="M471.6 183.0L471.6 195.0"/>
 </g>
-<text x="157.0" y="215.0" class="small" text-anchor="end">3</text>
+<text x="147.0" y="215.0" class="small" text-anchor="end">3</text>
 <text x="229.0" y="215.0" class="small" text-anchor="end">1,000</text>
 <g class="now">
 <path class="line sc1" d="M420.8 211.0L578.1 211.0"/>
 <circle class="fc1" cx="499.4" cy="211.0" r="4"/>
 <path class="dip" d="M507.3 205.0L507.3 217.0"/>
 </g>
-<text x="157.0" y="237.0" class="small" text-anchor="end">5</text>
-<text x="229.0" y="237.0" class="small" text-anchor="end">S&amp;amp;P 100</text>
+<text x="147.0" y="237.0" class="small" text-anchor="end">5</text>
+<text x="229.0" y="237.0" class="small" text-anchor="end">S&amp;P 100</text>
 <g class="then">
 <path class="line sc3" d="M396.0 233.0L626.0 233.0"/>
 <circle class="fc3" cx="511.0" cy="233.0" r="4"/>
 <path class="dip" d="M471.6 227.0L471.6 239.0"/>
 </g>
-<text x="157.0" y="259.0" class="small" text-anchor="end">5</text>
+<text x="147.0" y="259.0" class="small" text-anchor="end">5</text>
 <text x="229.0" y="259.0" class="small" text-anchor="end">1,000</text>
 <g class="now">
 <path class="line sc1" d="M381.9 255.0L582.7 255.0"/>
@@ -95,21 +95,21 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <path class="dip" d="M507.3 249.0L507.3 261.0"/>
 </g>
 <text x="20.0" y="281.0" class="head">misses</text>
-<text x="157.0" y="281.0" class="small" text-anchor="end">1</text>
+<text x="147.0" y="281.0" class="small" text-anchor="end">1</text>
 <text x="229.0" y="281.0" class="small" text-anchor="end">1,000</text>
 <g class="now">
 <path class="line sc1" d="M421.4 277.0L537.6 277.0"/>
 <circle class="fc1" cx="479.5" cy="277.0" r="4"/>
 <path class="dip" d="M508.3 271.0L508.3 283.0"/>
 </g>
-<text x="157.0" y="303.0" class="small" text-anchor="end">3</text>
+<text x="147.0" y="303.0" class="small" text-anchor="end">3</text>
 <text x="229.0" y="303.0" class="small" text-anchor="end">1,000</text>
 <g class="now">
 <path class="line sc1" d="M455.2 299.0L655.8 299.0"/>
 <circle class="fc1" cx="555.5" cy="299.0" r="4"/>
 <path class="dip" d="M508.3 293.0L508.3 305.0"/>
 </g>
-<text x="157.0" y="325.0" class="small" text-anchor="end">5</text>
+<text x="147.0" y="325.0" class="small" text-anchor="end">5</text>
 <text x="229.0" y="325.0" class="small" text-anchor="end">1,000</text>
 <g class="now">
 <path class="line sc1" d="M471.3 321.0L708.4 321.0"/>

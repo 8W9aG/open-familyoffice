@@ -307,6 +307,7 @@ def run(data: Data, first: str, last: str) -> tuple[
                        for d in world.panel.days])  # fmt: skip
     tally = [{"type": name, "holding": "", "check": True, "events": counts[name, "kept"],
               "own event": counts[name, "own event"],
+              "entries": sum(e.type == name for e in found),
               "sources": len({e.public for e in found if e.type == name}),
               "suppliers": len({e.subject for e in found if e.type == name}),
               "largest": list(largest(world, sources, name))}

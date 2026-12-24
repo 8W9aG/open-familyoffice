@@ -17,8 +17,8 @@
 {"sample": "study", "type": "supplier: miss", "holding": "spread, 3 sessions", "check": true, "events": 657, "deviation": 0.0335597}
 {"sample": "study", "type": "supplier: better less worse", "holding": "spread, 5 sessions", "check": true, "events": 1222, "deviation": 0.0421241}
 {"sample": "study", "type": "supplier: miss", "holding": "spread, 5 sessions", "check": true, "events": 657, "deviation": 0.0402557}
-{"sample": "study", "type": "supplier: better less worse", "holding": "", "check": true, "events": 1273, "own event": 717, "sources": 562, "suppliers": 218, "largest": ["WMT", 232]}
-{"sample": "study", "type": "supplier: miss", "holding": "", "check": true, "events": 672, "own event": 355, "sources": 280, "suppliers": 166, "largest": ["WMT", 216]}
+{"sample": "study", "type": "supplier: better less worse", "holding": "", "check": true, "events": 1273, "own event": 717, "entries": 1258, "sources": 562, "suppliers": 218, "largest": ["WMT", 232]}
+{"sample": "study", "type": "supplier: miss", "holding": "", "check": true, "events": 672, "own event": 355, "entries": 671, "sources": 280, "suppliers": 166, "largest": ["WMT", 216]}
 {"sample": "study", "type": "S&P 100, supplier: better less worse", "holding": "spread, 1 sessions", "check": true, "events": 149, "deviation": 0.00851254}
 {"sample": "study", "type": "S&P 100, supplier: miss", "holding": "spread, 1 sessions", "check": true, "events": 94, "deviation": 0.00945421}
 {"sample": "study", "type": "S&P 100, supplier: better less worse", "holding": "spread, 3 sessions", "check": true, "events": 149, "deviation": 0.0165978}

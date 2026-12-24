@@ -25,7 +25,7 @@ LINK = "supplier"
 OLD, NEW = "c3", "c1"  # the colours of the first study and of this one
 SHOWN = 15  # the customers with a bar of their own
 NAMES = {"WMT": "Walmart", "AMZN": "Amazon", "AAPL": "Apple", "COR": "Cencora", "MCK": "McKesson",
-         "CAH": "Cardinal Health", "AVT": "Avnet", "GOOGL": "Alphabet", "T": "AT&amp;T",
+         "CAH": "Cardinal Health", "AVT": "Avnet", "GOOGL": "Alphabet", "T": "AT&T",
          "MSFT": "Microsoft", "HD": "Home Depot", "F": "Ford", "ARW": "Arrow Electronics",
          "LOW": "Lowe's", "CSCO": "Cisco", "CVS": "CVS", "GM": "General Motors", "BA": "Boeing",
          "PAA": "Plains", "TGT": "Target", "COST": "Costco", "VZ": "Verizon",
@@ -45,7 +45,7 @@ def trials(lines: Rows, before: Path = EARLIER) -> str:
         The SVG.
     """
     old = [json.loads(x) for x in before.read_text(encoding="utf-8").splitlines()]
-    studies = (("S&amp;P 100", OLD, old), ("1,000", NEW, lines))
+    studies = (("S&P 100", OLD, old), ("1,000", NEW, lines))
     rows = [(group, n, name, cls, found(source, LINK, group, f"{n} sessions"))
             for group in (SIGNED, MISS) for n in SESSIONS
             for name, cls, source in studies]  # fmt: skip
@@ -53,10 +53,11 @@ def trials(lines: Rows, before: Path = EARLIER) -> str:
     passed = sum(r[4]["found"] for r in rows if r[3] == NEW)
     wide = found(lines, LINK, SIGNED, "5 sessions")
     before_wide = found(old, LINK, SIGNED, "5 sessions")
+    times = wide["events"] / before_wide["events"]
     count = sum(r[3] == NEW for r in rows)
     fig = Figure(
-        [f"{wide['events'] / before_wide['events']:.0f} times the events narrow the intervals only "
-         f"a little, and {passed or 'none'} of", f"the {count} trials passes"],
+        [f"With {times:.0f} times the events, the intervals narrow only a little,",
+         f"and {passed or 'none'} of the {count} trials passes"],
         ["The mean hedged return of a supplier after its customer's earnings news, in basis "
          "points, positive in the", "expected direction, with its 95% interval. The short grey "
          "bar is the round-trip cost"],
@@ -73,7 +74,7 @@ def trials(lines: Rows, before: Path = EARLIER) -> str:
         y, (low, mean, high) = panel.top + 14 + 22 * k, ahead(row)
         if n == SESSIONS[0] and (k == 0 or rows[k - 1][0] != group):
             fig.text(20, y + 4, {SIGNED: "unusual", MISS: "misses"}[group], "head")
-        fig.text(panel.left - 78, y + 4, str(n), "small", "end")
+        fig.text(panel.left - 88, y + 4, str(n), "small", "end")
         fig.text(panel.left - 6, y + 4, name, "small", "end")
         fig.marks.append(f'<g class="{"now" if cls == NEW else "then"}">')
         fig.line(panel.x(low), y, panel.x(high), y, f"line s{cls}")
