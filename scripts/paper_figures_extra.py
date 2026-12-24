@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import coherent_ladders_figures as coherent_ladders
 import matrix_profile_figures as matrix_profile
 import orb_figures
 import retinal_biotech_figures as retinal_biotech
@@ -18,4 +19,5 @@ FIGURES = {
     **orb_figures.FIGURES,
     **spillover_figures.FIGURES,
     **matrix_profile.FIGURES,
+    **coherent_ladders.FIGURES,
 }

@@ -226,6 +226,8 @@ Each strategy and portfolio that the evaluator gives the verdict "paper trade" g
 
 *So far* (2026-12-24): [Better Members, Not a Better Pool](../papers/kalshi-daily-fade-maker-yield-pool/README.md) tests the portfolio `kalshi-daily-fade-maker-yield-pool`. It holds three daily Kalshi rules in one shared pool, and it earned 14.2% a year with a Sharpe ratio over bills of 0.89. The same members in equal thirds have the same 0.89, and the rejected parent's members have 0.01 under both rules. So the gain comes from members chosen with their results known. The DSR is 0.98 over one trial and 0.69 over the line's five. The positions settle on 147 releases (t = 1.98), and payrolls reports gave 63% of the profit (#4021).
 
+*So far* (2026-12-24): [Coherent Prices Are Not Better Forecasts](../papers/coherent-strike-ladders/README.md) tests whether to repair the prices of a strike ladder that contradict each other. It reads the bids and asks of 165 Kalshi events. Midpoints break the order of strikes on 13% to 28% of the boards, but the quotes almost never do. The repair lowers the Brier score from 0.0848 to 0.0835, and all of that comes from boards with a spread over 10c. Twelve taker rules on repaired, fitted or blended chances earned nothing: four never traded, and the other eight have a mean profit within 1.1 standard errors of zero (#3785).
+
 ## 14. Do published mood effects survive out of sample, on instruments the project can trade?
 
 A mood effect has an event outside the market, a known time and a sign that psychology gives before the test. Does such an effect hold after its source's sample ends, on funds that an investor outside each country can trade, after costs? Issue #1912.
