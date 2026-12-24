@@ -2,7 +2,7 @@
 
 A portfolio of trading strategies can fail because its weights must sum to one. A strategy that is seldom in the market then holds a full share of the money while it waits. We study a pool that removes this rule. Four strategies share one pool of capital, each asks only for the capital that it uses, and none can ask for more than a quarter. They trade commodity futures, high-yield bonds, metal funds and football bets. From October 2000 to December 2026, net of costs, the pool earned 9.6% a year with a Sharpe ratio over bills of 0.84 and a largest fall of 17.7%. The same four strategies under minimum-variance weights had a ratio of 0.25 and were rejected. The change fixed the weights, but it did not make a diversified portfolio. Football bets give 94% of the return over bills and 84% of the risk, and each of the other three strategies is rejected on its own. The pool does not beat the football rule alone: from July 2005 the difference in Sharpe ratio is −0.01, with a 95% interval of −0.18 to 0.15. When each football bet is cut to the market's maximum price in the same data, the pool's ratio falls to 0.50. At the average price it is 0.11. The verdict "paper trade" is thus a verdict on one strategy, and on prices that may not have been on offer.
 
-**Status:** Preprint. Work left: #1554 (a family trial count for portfolios, which would deflate the second weighting tried).
+**Status:** Preprint. Work left: #1554 (a family trial count for portfolios, which would deflate the second weighting tried), #4096 (the verdict of one row of Table 6, after tax).
 
 ## Introduction
 
