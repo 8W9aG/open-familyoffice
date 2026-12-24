@@ -41,7 +41,7 @@ from open_familyoffice import units  # noqa: E402
 from open_familyoffice.data.filings.insiders import BUY_VALUE, SELL_VALUE  # noqa: E402
 from open_familyoffice.data.markets.insider_owners import DATASET, OWNER  # noqa: E402
 from open_familyoffice.grammar import copy_reads as cr  # noqa: E402
-from open_familyoffice.store import KNOWN, Store  # noqa: E402
+from open_familyoffice.store.store import KNOWN, Store  # noqa: E402
 from open_familyoffice.strategies import Data, records  # noqa: E402
 from open_familyoffice.strategies.own import INSIDERS, _parts, _series_of  # noqa: E402
 

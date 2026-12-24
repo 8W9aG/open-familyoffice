@@ -41,7 +41,7 @@ def command(strategy: str, root: Path, venue: str, regime: str,
 
     from open_familyoffice import units
     from open_familyoffice.autoeval import evaluate_one
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     registry = units.load(registry_root) if registry_root else units.load()
     unit = registry.strategies.get(strategy)

@@ -16,7 +16,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from open_familyoffice.paper_trading import betting, kalshi_books
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import load
 
 STRATEGY = "football-odds-dispersion-named-books"

@@ -17,7 +17,7 @@ sources:
   - registry/tickers/DEXBZUS.yaml
   - registry/datasets/fred.yaml
   - registry/graphs/all.json
-  - open_familyoffice/vintages.py
+  - open_familyoffice/store/vintages.py
   - open_familyoffice/evaluation/conditions.py
   - "backtests/*.json for the strategies in section 6"
   - "scripts/ticker_news.py EWZ, run on 2026-12-24 for the sessions in section 7"
@@ -57,7 +57,7 @@ Not applicable. The series is untradable. The Federal Reserve publishes it on it
 | `gdelt` | No series for `DEXBZUS` or `EWZ` | No news count for this report |
 
 - **History:** 8,016 daily values from 1995-01-02 to 2026-12-18. The profile finds no gap over 7 days. The longest is 6 days, from 1995-12-27 to 1996-01-02.
-- **Point in time before 2014.** ALFRED's first vintage of the series is 2014-03-19. It holds 4,825 values, up to 2014-03-14. For those values the store has no record of the true release. The harness estimates it, as the value's date plus the usual lag for its weekday (`open_familyoffice/vintages.py`). So 60% of the history rests on a model of the release, not on a record. The estimate takes the first vintage's value as the value first published. A revision before March 2014 would not show ([review](../literature/fred-api-point-in-time.md)).
+- **Point in time before 2014.** ALFRED's first vintage of the series is 2014-03-19. It holds 4,825 values, up to 2014-03-14. For those values the store has no record of the true release. The harness estimates it, as the value's date plus the usual lag for its weekday (`open_familyoffice/store/vintages.py`). So 60% of the history rests on a model of the release, not on a record. The estimate takes the first vintage's value as the value first published. A revision before March 2014 would not show ([review](../literature/fred-api-point-in-time.md)).
 - **The release lag.** From March 2014, 3,175 of 3,190 values became known 4 to 9 days after their date. The longest lag was 15 days, for 2015-05-18. So a daily rule that reads the series sees the rate of about a week before.
 - **The lag was long when it mattered this quarter.** The values of 2026-11-24, 2026-11-25 and 2026-11-27 all became known on 2026-12-08. The 5.0% fall of 2026-11-27 was 11 days old when a rule could first read it.
 - **Revisions.** The value of 2026-08-03 went from 5.1041 to 5.0769 in a later vintage, a change of 0.5%. The value of 2020-08-28 got a second vintage with no change. The value of 1995-04-10 was missing from the first vintage, and came in July 2014.

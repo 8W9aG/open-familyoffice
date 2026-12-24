@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi import kalshi_cpi_gasoline_month_momentum as taker
 from open_familyoffice.strategies.kalshi.trading import kalshi_cpi_gasoline_month_maker as k
 

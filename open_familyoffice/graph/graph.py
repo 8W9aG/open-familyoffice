@@ -10,7 +10,7 @@ The maintainer decided on 2026-11-28 (#187):
   "predictive" edge. Only an identified effect, such as an event study or an instrument,
   gives a "causal" one. A strategy may rest on either, and its verdict shows the kind.
 - **The graph is a dataset in the store.** Each version is saved with its "as of" date
-  (:meth:`open_familyoffice.store.Store.save_graph`).
+  (:meth:`open_familyoffice.store.store.Store.save_graph`).
 - **The first nodes** are the FRED and Yahoo series of #186. Sentiment comes later.
 
 :func:`granger_edges` is the first method. It takes series that are already stationary,

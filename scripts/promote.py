@@ -34,7 +34,7 @@ from store_from_volume import Volume, VolumeError, copy  # noqa: E402
 
 from open_familyoffice import backtests, units  # noqa: E402
 from open_familyoffice.site import home, unit_index  # noqa: E402
-from open_familyoffice.store import EVALUATIONS, VOLUME  # noqa: E402
+from open_familyoffice.store.store import EVALUATIONS, VOLUME  # noqa: E402
 from open_familyoffice.units import LIVE, PRELIVE, RETIRED  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]

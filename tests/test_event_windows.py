@@ -7,7 +7,7 @@ import pytest
 
 from open_familyoffice.grammar.event_windows import event_window
 from open_familyoffice.rules import expr, interpreter, spec
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies import Data
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 

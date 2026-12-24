@@ -17,7 +17,7 @@ from open_familyoffice.betting.event_contracts import Contract, Trade  # noqa: E
 from open_familyoffice.betting.prediction_series import PAYOUT  # noqa: E402
 from open_familyoffice.contract_replay import freshness  # noqa: E402
 from open_familyoffice.data.markets import kalshi  # noqa: E402
-from open_familyoffice.store import Bar, Store  # noqa: E402
+from open_familyoffice.store.store import Bar, Store  # noqa: E402
 from open_familyoffice.units import (  # noqa: E402
     Holding,
     Portfolio,

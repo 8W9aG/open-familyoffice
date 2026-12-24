@@ -14,7 +14,7 @@ from datetime import datetime
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_cpi_gasoline_month_momentum import (
     YEARS,
     gasoline_change,

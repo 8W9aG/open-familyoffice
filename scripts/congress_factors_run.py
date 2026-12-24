@@ -28,11 +28,11 @@ import congress_factors as cf
 import numpy as np
 from labinacan.progress import Stages
 
-from open_familyoffice import pullcache
 from open_familyoffice.data.filings import congress
 from open_familyoffice.data.markets.fetchers import FETCHERS
 from open_familyoffice.schedule import DAILY
-from open_familyoffice.store import Store
+from open_familyoffice.store import pullcache
+from open_familyoffice.store.store import Store
 from open_familyoffice.tick import pull
 
 OUT = Path("papers/congress-trades/results.jsonl")

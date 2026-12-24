@@ -33,7 +33,7 @@ from labinacan.progress import quiet
 
 from open_familyoffice.data.markets import web
 from open_familyoffice.storage import symbol_windows
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.store.store import KNOWN, Bar
 
 API = "https://en.wikipedia.org/w/api.php"
 ARTICLES = {"sp100": "S&P 100"}  # each index's Wikipedia article

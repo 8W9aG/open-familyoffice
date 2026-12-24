@@ -17,7 +17,7 @@ import payrolls_two_year_study as study  # noqa: E402
 
 from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade  # noqa: E402
 from open_familyoffice.evaluation.stats.metrics import dsr, psr  # noqa: E402
-from open_familyoffice.store import Bar  # noqa: E402
+from open_familyoffice.store.store import Bar  # noqa: E402
 from open_familyoffice.strategies.kalshi import kalshi_payrolls_two_year_yield as rule  # noqa: E402
 
 CLOSES = datetime(2025, 3, 7, 13, 30, tzinfo=UTC)  # the report of 7 March 2025

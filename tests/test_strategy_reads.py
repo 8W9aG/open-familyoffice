@@ -18,7 +18,7 @@ from open_familyoffice.evaluation.stats import fragility
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.rules import expr, ready, spec
 from open_familyoffice.site import site
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import (
     Contract,
     Dataset,

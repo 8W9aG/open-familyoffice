@@ -34,7 +34,7 @@ from open_familyoffice.baskets import pages as basket_pages
 from open_familyoffice.paper_trading.kalshi_books import FOLDER as KALSHI_BOOKS
 from open_familyoffice.research import profile, reports
 from open_familyoffice.site.site import STORE_READ_AT
-from open_familyoffice.store import EVALUATIONS, GRAPHS, LEDGERS, OBSERVATIONS, VOLUME, Store
+from open_familyoffice.store.store import EVALUATIONS, GRAPHS, LEDGERS, OBSERVATIONS, VOLUME, Store
 from open_familyoffice.units import REGISTRY, load
 
 # What the site build reads from the store.

@@ -29,7 +29,7 @@ from open_familyoffice import tick
 from open_familyoffice.data.markets import coinbase
 from open_familyoffice.data.markets.fetchers import FETCHERS
 from open_familyoffice.schedule import DAILY, HOURLY
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import Source
 
 STAGING = Path.home() / ".cache/open-familyoffice/volume-staging/fil-overnight"

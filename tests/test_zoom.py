@@ -111,7 +111,7 @@ def test_a_part_has_its_chart_s_data():
 
 
 def test_the_page_carries_the_data_and_the_script(root, tmp_path):  # noqa: F811
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     store = Store(tmp_path / "store")
     store.evaluate(_record(_series([0.01, -0.02, 0.03, 0.01])))

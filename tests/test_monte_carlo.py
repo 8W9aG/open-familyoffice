@@ -18,7 +18,7 @@ from open_familyoffice.evaluation.stats import bootstrap
 from open_familyoffice.evaluation.stats.metrics import max_drawdown
 from open_familyoffice.site import site
 from open_familyoffice.site.tearsheet import equity, underwater_chart
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from tests.test_backtests_site import _portfolio_record
 from tests.test_tearsheet import TEMPLATES, _monthly_times, _record, _series
 from tests.test_units import root  # noqa: F401  (pytest fixture)
@@ -269,6 +269,24 @@ def test_fan_chart_and_drawdown_histogram_svgs_align_with_time_axis():
     assert "<title>Monte Carlo wealth fan chart" in flat_fan
     assert 'class="small" text-anchor="middle">0.0%</text>' in flat_hist
     assert '<rect class="fbar"' in flat_hist
+
+
+def test_tiles_show_each_figure_with_its_note():
+    mc = mc_charts.MonteCarlo(**{
+        **dict.fromkeys(mc_charts.MonteCarlo.__dataclass_fields__),
+        "reps": 1000, "block": 3, "seed": 7,
+        "p05": (1.0, 0.5), "p50": (1.0, 1.25), "p95": (1.0, 2.0),
+        "below_start": 0.1, "below_benchmark": 0.2,
+        "median_drawdown": -0.3, "worst_drawdown": -0.4, "ruin": 0.05,
+    })  # fmt: skip
+    meta = "1,000 paths, block 3, seed 7"
+    assert [(t.label, t.value, t.note) for t in mc_charts.tiles(mc)] == [
+        ("Median final wealth", "1.25×", f"5-95%: 0.50× to 2.00× · {meta}"),
+        ("End below start", "10.0%", meta),
+        ("End below benchmark", "20.0%", meta),
+        ("Median max drawdown", "-30.0%", f"95th pct: -40.0% · {meta}"),
+        ("Ruin (>50% drawdown)", "5.0%", meta),
+    ]
 
 
 def test_tiles_and_section_precedence_and_cache(tmp_path):

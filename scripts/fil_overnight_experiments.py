@@ -33,7 +33,7 @@ from open_familyoffice.data.markets import coinbase  # noqa: E402
 from open_familyoffice.evaluation.stats.haircut import bh  # noqa: E402
 from open_familyoffice.evaluation.stats.selection import stepm  # noqa: E402
 from open_familyoffice.schedule import DAILY, HOURLY  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 from open_familyoffice.units import Source  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]

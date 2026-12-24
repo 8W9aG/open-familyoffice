@@ -51,7 +51,7 @@ from open_familyoffice.pooling.sleeve_pool import charges, weighed
 from open_familyoffice.portfolios import contributions, weight
 from open_familyoffice.price_sleeves import PriceSleeve, trades
 from open_familyoffice.schedule import due, finest
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import SHARED_POOL, Portfolio, Registry, Source, Strategy
 
 IDLE = 1e-12  # an excess return smaller than this is rounding, so the sleeve didn't bet

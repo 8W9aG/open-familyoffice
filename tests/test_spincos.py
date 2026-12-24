@@ -9,7 +9,7 @@ from click.testing import CliRunner
 
 from open_familyoffice.data.filings import spincos
 from open_familyoffice.data.filings.spinoffs import DISTRIBUTION, REGISTRATION, SPINCO
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 DAY = datetime(2025, 2, 21, tzinfo=UTC)  # the distribution date

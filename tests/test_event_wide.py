@@ -19,7 +19,7 @@ import event_wide_pull as pull  # noqa: E402
 from test_event_catalogue import _record  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 
 def row(symbol, name="A Company", gone="null", kind="Stock", exchange="NYSE"):

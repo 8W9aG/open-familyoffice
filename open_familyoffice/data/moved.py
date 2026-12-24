@@ -57,6 +57,10 @@ MOVED = {
         "reliance", "econometrics",
     ), "graph"),  # #2159
     **dict.fromkeys((
+        "store", "records", "vintages", "pointintime", "quality", "pullcache", "volume_seed",
+        "migrations",
+    ), "store"),  # #2161
+    **dict.fromkeys((
         "site", "home", "tearsheet", "tearsheet_members", "tearsheet_view", "heat_table",
         "labels", "writeup", "unit_index", "ticker_index", "paper_index", "unit_papers",
         "literature", "wanted",
@@ -97,8 +101,8 @@ def moved_module(name: str) -> str:
     """
     head, _, rest = name.partition(".")
     folder = MOVED.get(rest.split(".")[0], "").replace("/", ".")
-    # ``evaluation``, ``costs``, ``betting``, ``graph`` and ``site`` are each a moved module and
-    # its folder, so a new name can start with one.
+    # ``evaluation``, ``costs``, ``betting``, ``graph``, ``store`` and ``site`` are each a moved
+    # module and its folder, so a new name can start with one.
     if head != "open_familyoffice" or not folder or rest.startswith(f"{folder}."):
         return name
     return f"{head}.{folder}.{rest}"

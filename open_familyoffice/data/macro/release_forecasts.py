@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 from labinacan.progress import Progress
 
 from open_familyoffice.data.markets import kalshi
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.store.store import KNOWN, Bar
 
 DATASET = "release-forecasts"
 FORECAST, SURPRISE = "forecast", "surprise"

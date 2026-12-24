@@ -30,7 +30,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from open_familyoffice.data.macro.fomc import NONE_KNOWN, weekdays
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.store.store import KNOWN, Bar
 
 ECB, BOE, BOJ, BOC, RBA = "ecb", "boe", "boj", "boc", "rba"
 BANKS = (ECB, BOE, BOJ, BOC, RBA)  # the families of symbols in macro-calendar

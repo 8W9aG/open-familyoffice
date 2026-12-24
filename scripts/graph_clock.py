@@ -37,7 +37,7 @@ from open_familyoffice.graph.graph import DAILY, FDR, GRANGER, Edge, _fit, _sign
 from open_familyoffice.graph.graphs import changes, events, graph, grid  # noqa: E402
 from open_familyoffice.research import closes  # noqa: E402
 from open_familyoffice.research.suggested_edges import MAX_Q  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "graph-edges-clock"
 ALPHA = 0.05  # the level at which a refit is significant

@@ -94,7 +94,7 @@ Before 2020, the span that the graph's build saw, the rule earned less per unit 
 
 - **A dated graph name in the spec.** The spec names the edge with `graph: all`, the only name for the full graph that the registry takes. The build's date, 2020-01-01, is in `source` as `published`, so the split is at that date.
 
-- **Release dates of the CPI before 1994.** ALFRED's vintages of `CPIAUCSL` hold the observations before 1994 in their first vintage. Each of them counts from an estimated release, its own date plus the series' median lag (`open_familyoffice/vintages.py`). That is a model of when it was public, not a record. The values are also the latest ones, with seasonal factors revised since.
+- **Release dates of the CPI before 1994.** ALFRED's vintages of `CPIAUCSL` hold the observations before 1994 in their first vintage. Each of them counts from an estimated release, its own date plus the series' median lag (`open_familyoffice/store/vintages.py`). That is a model of when it was public, not a record. The values are also the latest ones, with seasonal factors revised since.
 - **Clean early prices.** The data-quality check warns of 363 runs of five or more equal closes and many moves over 4σ, mostly before 1990. Some later ones are real, such as −4.9% on 2001-09-17.
 - **A fund with a price during the day.** VWEHX is an open-end mutual fund, priced once a day. Vanguard limits round trips, but a quarterly rule trades at most four times a year.
 - **A forward-looking inflation measure.** The rule reads past inflation, which a market already knows. An expected inflation measure could step out sooner.

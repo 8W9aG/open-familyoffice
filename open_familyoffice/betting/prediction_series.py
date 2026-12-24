@@ -30,7 +30,7 @@ from typing import Any, NamedTuple
 from labinacan.progress import Progress
 
 from open_familyoffice.schedule import DAILY
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 PAYOUT = "payout"  # the field of a market's result bar, in both venues' series

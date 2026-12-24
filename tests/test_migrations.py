@@ -4,9 +4,9 @@ import json
 from dataclasses import replace
 from datetime import UTC, datetime
 
-from open_familyoffice import migrations
-from open_familyoffice.records import line_text
-from open_familyoffice.store import EVALUATIONS, Bar, Store
+from open_familyoffice.store import migrations
+from open_familyoffice.store.records import line_text
+from open_familyoffice.store.store import EVALUATIONS, Bar, Store
 from open_familyoffice.units import Registry, Source
 from tests.test_harness import _registry
 

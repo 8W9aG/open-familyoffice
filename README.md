@@ -26,7 +26,7 @@ The project's one Modal app, `scripts/modal_app.py`, runs `open_familyoffice/tic
 
 Two runs never work at the same time. A run that is due while another one works waits for it, up to 55 minutes (`open_familyoffice/storage/run_lock.py`).
 
-No real money moves. What the tick records stays on the Modal Volume `open-familyoffice-data` (`open_familyoffice/store.py`):
+No real money moves. What the tick records stays on the Modal Volume `open-familyoffice-data` (`open_familyoffice/store/store.py`):
 
 - `observations/<dataset>/<symbol>.jsonl`: each value of a series, when the tick first saw it, and again each time the source revised it. So the record says when a value appeared or changed, also for a source that doesn't say so.
 - `pulls.jsonl`: each pull, with its status and how many values were new or revised.

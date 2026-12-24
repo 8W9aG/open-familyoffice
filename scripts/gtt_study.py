@@ -32,7 +32,7 @@ from open_familyoffice.evaluation.stats import (  # noqa: E402
     sharpe_test,
 )
 from open_familyoffice.evaluation.stats.bootstrap import circular_batch  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 STAGING = Path.home() / ".cache" / "open-familyoffice" / "volume-staging" / "gtt-study"

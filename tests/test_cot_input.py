@@ -9,7 +9,7 @@ from open_familyoffice.data.macro import cot
 from open_familyoffice.evaluation.harness import Settings, evaluate, strategy_policy
 from open_familyoffice.rules import expr, spec
 from open_familyoffice.rules.interpreter import Context, Short, clock_of, interpret, value
-from open_familyoffice.store import KNOWN
+from open_familyoffice.store.store import KNOWN
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 from tests.test_harness import FREE
 

@@ -89,7 +89,7 @@ def _no_modal_volume(monkeypatch):
 
     A test that wants a Volume passes a fake one.
     """
-    from open_familyoffice import volume_seed
+    from open_familyoffice.store import volume_seed
 
     monkeypatch.setattr(volume_seed, "from_env", lambda *_a, **_k: None)
 

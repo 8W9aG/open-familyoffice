@@ -48,7 +48,7 @@ from open_familyoffice.betting.prediction_series import pull
 from open_familyoffice.data.markets import polymarket, web
 from open_familyoffice.data.markets.kalshi import PRICE
 from open_familyoffice.schedule import DAILY, HOURLY
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 DATASET = "polymarket-prices"  # the dataset's registry id
 HISTORY_URL = "https://data-api.polymarket.com/v2/prices-history"

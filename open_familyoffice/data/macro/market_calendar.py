@@ -47,7 +47,7 @@ import numpy as np
 
 from open_familyoffice.data.macro.fomc import NONE_KNOWN
 from open_familyoffice.data.macro.nyse_calendar import ET, START, Calendar, read
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.store.store import KNOWN, Bar
 
 FAMILY = "market"  # the family of symbols in macro-calendar
 SERIES = ("holiday", "early_close", "expiry", "period_end", "uk_tax_year", "ahead")

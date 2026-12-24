@@ -18,7 +18,7 @@ from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.data.markets import kalshi
 from open_familyoffice.site import site
 from open_familyoffice.site.tearsheet import PAPER_TITLE
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import (
     LIVE,
     Dataset,

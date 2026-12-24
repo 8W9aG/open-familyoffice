@@ -56,7 +56,7 @@ from open_familyoffice.data.markets.fetchers import (
 )
 from open_familyoffice.data.markets.french_library import french, french_bars
 from open_familyoffice.data.markets.wallets import positions as wallet_positions
-from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source
 
 

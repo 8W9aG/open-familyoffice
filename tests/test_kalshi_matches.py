@@ -15,7 +15,7 @@ from open_familyoffice import autoeval, tick, units
 from open_familyoffice.betting import betting
 from open_familyoffice.data import kalshi_matches as km
 from open_familyoffice.data.markets import football
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 

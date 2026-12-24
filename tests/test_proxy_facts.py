@@ -5,9 +5,9 @@ from datetime import UTC, datetime
 import pytest
 
 from open_familyoffice.data.markets.fetchers import fred_known
-from open_familyoffice.records import KNOWN
 from open_familyoffice.storage import proxy_facts
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.records import KNOWN
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 NOW = datetime(2026, 12, 11, tzinfo=UTC)

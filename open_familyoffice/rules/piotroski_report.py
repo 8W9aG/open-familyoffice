@@ -18,7 +18,7 @@ from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.costs.spreads import lagged, monthly
 from open_familyoffice.data.markets.actions import CLOSE, DIVIDEND
 from open_familyoffice.rules import piotroski, piotroski_reads
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Registry, Source
 
 PORTFOLIOS = ("all_cheap", "high_8_9", "low_0_1", "long_short")

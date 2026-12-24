@@ -41,7 +41,7 @@ from open_familyoffice.data.markets import kalshi
 from open_familyoffice.data.markets.web import redact
 from open_familyoffice.fees.rules import kalshi as kalshi_fee
 from open_familyoffice.paper_trading.closing import placed
-from open_familyoffice.store import Store, series_key
+from open_familyoffice.store.store import Store, series_key
 from open_familyoffice.units import LIVE, Registry, Source
 
 FOLDER = "kalshi_books"  # the store's folder of each division's rows

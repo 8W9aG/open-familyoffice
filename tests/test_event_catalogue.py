@@ -14,7 +14,7 @@ import event_catalogue as cat  # noqa: E402
 from event_study_measures import Panel  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 from open_familyoffice.units import Source  # noqa: E402
 
 

@@ -35,7 +35,7 @@ from pathlib import Path
 
 from open_familyoffice.data.markets.fetchers import Fetcher
 from open_familyoffice.storage.files import hold_locks
-from open_familyoffice.store import Store, series_key
+from open_familyoffice.store.store import Store, series_key
 from open_familyoffice.tick import Series, pull
 
 SHARED = "shared"  # the cache's folder of one copy of each series

@@ -13,7 +13,7 @@ from open_familyoffice.data.macro import gdelt as g
 from open_familyoffice.data.markets import web
 from open_familyoffice.fields import RegistryError, aliases
 from open_familyoffice.schedule import HOURLY
-from open_familyoffice.store import KNOWN, Store
+from open_familyoffice.store.store import KNOWN, Store
 from open_familyoffice.units import Registry, Source, Ticker
 
 AT = datetime(2026, 12, 1, 22, 0, tzinfo=UTC)

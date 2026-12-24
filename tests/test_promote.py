@@ -12,7 +12,7 @@ import pytest
 
 from open_familyoffice import units
 from open_familyoffice.site import home, site
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from tests.test_home import _paper_trade_store
 from tests.test_store_from_volume import FakeVolume
 from tests.test_units import root  # noqa: F401  (a fixture)

@@ -16,7 +16,7 @@ from open_familyoffice.rules import spec
 from open_familyoffice.rules.bartime import HOUR
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.site import tearsheet
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.strategies import targets_for
 from open_familyoffice.units import Holding, Portfolio, Registry, Strategy
 from tests.test_harness import FREE

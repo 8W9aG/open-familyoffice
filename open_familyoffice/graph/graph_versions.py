@@ -3,7 +3,7 @@
 Each line of a graph's file is one edge, with the time of its build. Each edge records its
 method, so each method's edges are a build of their own. Granger's build is kept when Granger
 ends, before PCMCI starts, so a PCMCI run that fails doesn't lose it (#1510).
-:class:`GraphVersions` gives :class:`open_familyoffice.store.Store` these methods.
+:class:`GraphVersions` gives :class:`open_familyoffice.store.store.Store` these methods.
 """
 
 from __future__ import annotations
@@ -197,7 +197,7 @@ def merged(builds: Builds) -> tuple[datetime | None, list[Edge]]:
 
 
 class GraphVersions:
-    """The store's dependency graphs. :class:`open_familyoffice.store.Store` gives the files."""
+    """The store's graphs. :class:`open_familyoffice.store.store.Store` gives the files."""
 
     _append: Callable[..., None]  # appends records to a JSON-lines file under the root
     _lines: Callable[[Path], list[dict[str, Any]]]  # a JSON-lines file's records

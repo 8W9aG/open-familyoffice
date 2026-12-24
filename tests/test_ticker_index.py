@@ -142,7 +142,7 @@ def test_tickers_index_and_ticker_pages_show_reports_badges_coverage_and_profile
     from datetime import UTC, datetime
 
     from open_familyoffice.schedule import DAILY
-    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.store.store import Bar, Store
     from open_familyoffice.units import Source
 
     now = datetime(2025, 12, 7, 12, 0, tzinfo=UTC)

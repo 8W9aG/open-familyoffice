@@ -9,7 +9,7 @@ import pytest
 from open_familyoffice import units
 from open_familyoffice.betting import event_contracts
 from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.fed import (
     kalshi_fed_blackout_bill_agree_favourites as m,
 )

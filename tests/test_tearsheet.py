@@ -39,7 +39,7 @@ from open_familyoffice.site.tearsheet import (
     underwater_chart,
     years,
 )
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from tests.test_harness import _hold, _registry, _walk
 from tests.test_units import STRATEGY, _write, root  # noqa: F401  (root is a fixture)
 

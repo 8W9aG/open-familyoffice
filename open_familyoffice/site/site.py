@@ -56,7 +56,7 @@ from open_familyoffice.site.tearsheet_members import in_market
 from open_familyoffice.site_cache import caches as site_caches
 from open_familyoffice.site_parts import graph as site_graph
 from open_familyoffice.site_parts import stages as site_stages
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import KINDS, REGISTRY, load
 
 STORE_ENV = "OPENFAMILYOFFICE_STORE"  # the store folder whose records the tearsheets show

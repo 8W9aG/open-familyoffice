@@ -38,7 +38,7 @@ from statistics import median
 from typing import Any
 
 from open_familyoffice.rules.feed import SCHEDULED, _ahead
-from open_familyoffice.store import KNOWN, known_times
+from open_familyoffice.store.store import KNOWN, known_times
 
 # The datasets whose first vintage holds back-filled history: ALFRED's (#1102).
 ESTIMATED = frozenset({"fred"})

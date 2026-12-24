@@ -8,7 +8,7 @@ from labinacan.site import build as site_build
 from open_familyoffice.baskets import pages as basket_pages
 from open_familyoffice.baskets.pages import Span, spans
 from open_familyoffice.site import site
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source, load
 from tests.test_baskets import ON_BASKET, PAIR
 from tests.test_units import TICKER, _write, root  # noqa: F401  (root is a fixture)

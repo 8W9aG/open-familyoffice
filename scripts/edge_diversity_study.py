@@ -34,7 +34,7 @@ from open_familyoffice import units  # noqa: E402
 from open_familyoffice.graph.graph import Edge  # noqa: E402
 from open_familyoffice.graph.graphs import NAME, changes, events, grid  # noqa: E402
 from open_familyoffice.graph.panel import Member, members  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "graph-edges-portfolio-diversity"
 BUILDS = ("2019-11-01", "2019-12-01", "2020-01-01")  # three monthly builds, as #967 reads them

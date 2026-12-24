@@ -33,7 +33,7 @@ from open_familyoffice.data.markets import fetchers  # noqa: E402
 from open_familyoffice.evaluation import harness, verdict  # noqa: E402
 from open_familyoffice.evaluation.harness import Market, Run, Settings, evaluate, simulate  # noqa: E402
 from open_familyoffice.evaluation.stats import metrics, overfitting, selection
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 from open_familyoffice.units import Source, Strategy  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]

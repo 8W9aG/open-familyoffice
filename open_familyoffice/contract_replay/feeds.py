@@ -15,9 +15,9 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
 from open_familyoffice.data.markets.fetchers import backfill
-from open_familyoffice.records import known_times
 from open_familyoffice.schedule import DAILY
-from open_familyoffice.store import Bar
+from open_familyoffice.store.records import known_times
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Source
 
 if TYPE_CHECKING:

@@ -9,7 +9,7 @@ from open_familyoffice import strategies
 from open_familyoffice.overnight import gaps, reads
 from open_familyoffice.rules import spec
 from open_familyoffice.rules.interpreter import Context, value
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Dataset, Registry, Source, Ticker
 
 YAHOO = "yahoo-finance"

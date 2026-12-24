@@ -71,7 +71,7 @@ from open_familyoffice.data.macro.market_rules import (
 )
 from open_familyoffice.data.macro.nyse_calendar import ET, Calendar, read
 from open_familyoffice.data.macro.russell_calendar import russell
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 FAMILY = market_calendar.FAMILY  # the family of symbols in macro-calendar
 

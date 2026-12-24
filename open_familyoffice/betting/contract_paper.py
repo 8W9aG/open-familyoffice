@@ -40,7 +40,7 @@ from open_familyoffice.paper_trading import closing, kalshi_books
 from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.site import tearsheet
 from open_familyoffice.site.tearsheet import PAPER_TITLE, Part, part
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import Registry, Strategy
 
 KIND = "strategies"  # the ledger kind of a contract strategy

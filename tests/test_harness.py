@@ -44,10 +44,10 @@ from open_familyoffice.evaluation.harness import (
 from open_familyoffice.evaluation.harness_checks import _after_tax, _sharpe_gap, _versus
 from open_familyoffice.evaluation.oracle import Oracle
 from open_familyoffice.phases import strategy_phases
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
+from open_familyoffice.store.vintages import released
 from open_familyoffice.strategies import StrategyError
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
-from open_familyoffice.vintages import released
 
 T0 = datetime(2020, 1, 1, 21, tzinfo=UTC)
 AT = datetime(2022, 6, 1, tzinfo=UTC)

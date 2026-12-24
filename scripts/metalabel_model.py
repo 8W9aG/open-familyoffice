@@ -28,7 +28,7 @@ import numpy as np
 
 from open_familyoffice.data.markets.actions import CLOSE, DIVIDEND
 from open_familyoffice.schedule import due
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies import Data, Targets
 
 MIN_CLOSED = 150  # the closed trades that the first fit needs

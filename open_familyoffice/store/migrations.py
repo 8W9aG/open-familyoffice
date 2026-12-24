@@ -17,9 +17,9 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from open_familyoffice.data.markets import yahoo_fx
-from open_familyoffice.records import latest_values, line_text
 from open_familyoffice.schedule import HOURLY
-from open_familyoffice.store import EVALUATIONS, Bar, Store
+from open_familyoffice.store.records import latest_values, line_text
+from open_familyoffice.store.store import EVALUATIONS, Bar, Store
 from open_familyoffice.strategies import reads
 from open_familyoffice.units import Registry, Source
 

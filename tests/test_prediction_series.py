@@ -27,7 +27,7 @@ from open_familyoffice.data.markets import (
     web,
 )
 from open_familyoffice.schedule import DAILY, HOURLY
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import PREDICTION, Source, load
 
 FIXTURES = Path(__file__).parent / "fixtures" / "prediction_series"
