@@ -1,0 +1,16 @@
+{
+  "id": "draw-1224204924",
+  "drawn_at": "2026-12-24T20:49:24.976139+00:00",
+  "seed": 976139,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "daily",
+  "unit": "futures-dual-ma-trend",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1224204924"
+}

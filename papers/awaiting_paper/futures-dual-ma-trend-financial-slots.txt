@@ -1,0 +1,1 @@
+strategies/futures-dual-ma-trend-financial-slots #4179
