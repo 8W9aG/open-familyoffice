@@ -1,11 +1,55 @@
-"""The contract replay of ``scripts/backtest.py``, for a prediction-market strategy (#1496)."""
+"""The contract replay of ``scripts/backtest.py``, for a prediction-market strategy (#1496).
+
+:func:`guard` stops a backtest whose local contracts end before its run does (#4034).
+"""
 
 from __future__ import annotations
 
 import sys
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+
+def guard(contracts: Sequence[Any], sources: Sequence[Any], at: datetime, root: Path) -> None:
+    """Stop a backtest on contracts that end too early, and print each warning (#4034).
+
+    Args:
+        contracts: The contracts of every series, from ``event_contracts.load``.
+        sources: The series (``units.Source``).
+        at: The end of the run.
+        root: The root of the store that the contracts came from.
+
+    Raises:
+        SystemExit: A series ends too long before ``at`` (``freshness.require``).
+    """
+    from open_familyoffice.contract_replay import freshness
+
+    try:
+        found = freshness.require(
+            {s: [c for c in contracts if c.series == s.symbol] for s in sources}, at, root)  # fmt: skip
+    except ValueError as e:
+        raise SystemExit(str(e)) from e
+    for line in found:
+        print(f"warning: {line}", file=sys.stderr, flush=True)
+
+
+def guard_portfolio(registry: Any, unit: Any, store: Any, at: datetime) -> None:
+    """:func:`guard` the contracts of a portfolio's contract strategies.
+
+    Args:
+        registry: The loaded registry.
+        unit: The portfolio (``units.Portfolio``). One with no contract strategy passes.
+        store: The portfolio's store.
+        at: The end of the run.
+    """
+    from open_familyoffice import event_replay as contracts
+
+    held = [registry.strategies[h.strategy] for h in unit.holdings]
+    held = [s for s in held if contracts.is_contracts(registry, s)]
+    sources = list(dict.fromkeys(x for s in held for x in contracts.series_of(registry, s)))
+    guard(contracts.load(store, sources, at), sources, at, store.root)
 
 
 def run_contracts(
@@ -28,7 +72,8 @@ def run_contracts(
         The strategy unit and its :class:`Evaluation`.
 
     Raises:
-        SystemExit: No contract ``step`` function, or no store holds the series.
+        SystemExit: No contract ``step`` function, no store holds the series, or the store
+            ends before the run does (:func:`guard`).
     """
     from backtest import seed_cache
 
@@ -61,7 +106,9 @@ def run_contracts(
         contracts.venues_of(registry, [unit]),
         contracts.event_times(store, registry, [unit]),
     )
-    result = contracts.evaluate(unit, contracts.load(found, sources, now, venues, cuts), step, now,
+    loaded = contracts.load(found, sources, now, venues, cuts)
+    guard(loaded, sources, now, found.root)
+    result = contracts.evaluate(unit, loaded, step, now,
                                 bill_records=store.records(RISK_FREE, DAILY),
                                 family=None if lone else recorded_family(registry, unit),
                                 signals=contracts.signal_records(store, unit),
