@@ -21,7 +21,7 @@ from datetime import datetime
 from typing import Any
 
 from open_familyoffice import betting_portfolios as bp
-from open_familyoffice import cash
+from open_familyoffice.costs import cash
 from open_familyoffice.evaluation.benchmarks import benchmark_tickers
 from open_familyoffice.evaluation.evaluation import Evaluation
 from open_familyoffice.evaluation.harness import Settings

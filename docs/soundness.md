@@ -301,7 +301,7 @@ The rule rests on when each price became public (`records.known_times`). A line 
 
 The cost models and the tax regimes are code, so that every evaluation charges and taxes the same way (#9).
 
-- **Costs.** `open_familyoffice/costs.py` has one model per venue: IBKR US stocks, Kalshi, Polymarket, Polymarket US, Betfair Exchange, Coinbase Advanced and a bookmaker. Each names its source and the date read.
+- **Costs.** `open_familyoffice/costs/costs.py` has one model per venue: IBKR US stocks, Kalshi, Polymarket, Polymarket US, Betfair Exchange, Coinbase Advanced and a bookmaker. Each names its source and the date read.
   - The spread comes from the data's bid and ask, never from the model. A maker fill pays the fee only.
   - `round_trip` charges both legs (O12), and `carry` charges margin, a borrow or cash locked until a market resolves.
 - **Depth.** No dataset holds an order book. So each fill is cut to 10% of its bar's volume (`fills.capped`, #383). From protocol version 15, each fill also pays the square-root law's price impact (#699, #3492), as *Price impact* below says. The rest of a cut fill trades at the next bar (#1069, #1414). The paper [How Far Does a Backtest's Size Reach Into Its Market's Volume?](../papers/order-book-depth/README.md) counts where the cap binds, by market (#2436).
@@ -315,7 +315,7 @@ The cost models and the tax regimes are code, so that every evaluation charges a
   - The two fills of a futures roll pay it, against the continuous contract's volume. A mixed portfolio's move of money in or out of a price sleeve pays it too, after the sleeve's own fills on that day.
   - A ticker with no volume or fewer than 3 closes before the day pays none. The "fills with no impact" stress counts those fills. A spot currency pair is one.
   - Each day is charged alone. The model has no memory of the days before. So it undercharges a strategy that trades the same way for several days in a row. Bucci et al. (2018) find that impact decays over about 50 days (#498).
-- **Tax.** `open_familyoffice/tax.py` has a regime for each of the UK, the US, Australia, New Zealand and the UAE, for an individual resident. `open_familyoffice/matching.py` matches sells with buys under each regime's rules.
+- **Tax.** `open_familyoffice/costs/tax.py` has a regime for each of the UK, the US, Australia, New Zealand and the UAE, for an individual resident. `open_familyoffice/costs/matching.py` matches sells with buys under each regime's rules.
   - It applies the US wash-sale rule, the UK's same-day and 30-day matching, the US long-term rate and Australia's 50% discount.
   - It applies each regime's loss offsets and carry-forward, and its treatment of bets.
   - No government has guidance on prediction-market contracts. Each regime takes the reading that charges tax, and the result says so.
@@ -382,7 +382,7 @@ The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the s
   - The overlap: $O_s = (\hat c_{P \cup \{s\}} - \hat c_P) / (w_s\,\hat g_s)$, with $\hat g_s$ the strategy's own peak. $O_s = 0$ means that its capital is used only when the pool's isn't. $O_s = 1$ means that the two peak together. Both peaks take the other strategies at the same weights, those of the pool with $s$ in it, so $O_s$ is between 0 and 1.
   - The return on capital, `metrics.capital_efficiency`, with gross exposure as the margin.
 - *Error:* the block bootstrap (S6). #30 asks for a better inference on capital efficiency.
-- *Code:* `open_familyoffice/capital.py`. A portfolio's evaluation reports its peak, and each holding's overlap and return on capital.
+- *Code:* `open_familyoffice/costs/capital.py`. A portfolio's evaluation reports its peak, and each holding's overlap and return on capital.
 - *Warning:* none in the literature.
 
 **S6. Errors, ties and the order of selection (#596).**

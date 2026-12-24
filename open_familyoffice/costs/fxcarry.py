@@ -25,9 +25,9 @@ from datetime import datetime
 from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice.cash import days, known_rates
+from open_familyoffice.costs.cash import days, known_rates
+from open_familyoffice.costs.pairs import FX
 from open_familyoffice.evaluation.evaluation import WARNING, Check
-from open_familyoffice.pairs import FX
 from open_familyoffice.schedule import DAILY, HOURLY, due
 from open_familyoffice.units import Registry, Source
 

@@ -42,9 +42,9 @@ An unattended run wrote this report. It reads only the project's registered data
 
 **Payouts.** These amounts are on the shares of the time, before the split of 2026. The store's dividends give $0.30 a quarter from 2019 to 2021 and $0.33 in 2022. They give $0.36 in 2023, $0.38 in 2024 and $0.41 in 2025. After the separation, the dividend was $0.20, which is $0.60 on the shares after the split. `sec-xbrl` gives $1.43 a share for 2025, which agrees: three payments of $0.41 and one of $0.20. Four payments of $0.60 are about 1.5% a year at $159.39. The store also has a second, unexplained payment each quarter from August 2026 (section 3).
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 1.19 million shares, or $169 million. The median daily range was 2.2% of the close. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum: about 0.3 basis points at $159. The registry gives `DD` a quoted spread of 9.13 basis points since 2013 (`registry/tickers/DD.yaml`). The model's default borrow fee is 0.20% a year.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 1.19 million shares, or $169 million. The median daily range was 2.2% of the close. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum: about 0.3 basis points at $159. The registry gives `DD` a quoted spread of 9.13 basis points since 2013 (`registry/tickers/DD.yaml`). The model's default borrow fee is 0.20% a year.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

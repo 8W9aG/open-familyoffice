@@ -278,7 +278,7 @@ def main() -> None:  # pragma: no cover (local store)
     """Run every experiment, and write the results."""
     from labinacan.progress import Progress
 
-    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.costs.cash import RISK_FREE
     from open_familyoffice.schedule import DAILY
     from open_familyoffice.store import Store
 

@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 
 from open_familyoffice import contract_paper, event_replay, site, tick
-from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.data.markets import kalshi
 from open_familyoffice.event_replay import NO, YES, Contract, Order, Sell
 from open_familyoffice.prediction_series import PAYOUT
@@ -316,7 +316,7 @@ def test_the_site_shows_a_contract_strategys_paper_part_from_its_ledger(tmp_path
 
 
 def test_paper_gives_a_price_strategys_part_from_its_targets(tmp_path: Path):
-    from open_familyoffice.costs import VENUES
+    from open_familyoffice.costs.costs import VENUES
 
     store = Store(tmp_path)
     price = replace(_strategy(sid="test-prices"), tickers=("SPY",))

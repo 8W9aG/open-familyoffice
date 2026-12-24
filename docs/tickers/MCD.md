@@ -49,9 +49,9 @@ sources:
 
 By segment, revenue in the quarter was $2,785 million in the U.S. (39%). It was $3,663 million in the International Operated Markets (51%), and $709 million in the Developmental Licensed Markets and Corporate (10%).
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 4.06 million shares, or $1.14 billion. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $282.30 a share, $0.005 is about 0.18 basis points. The registry gives `MCD` a quoted spread of 1.36 bp from 2013, from the SEC's market data (`registry/tickers/MCD.yaml`). The model's default borrow fee is 0.20% a year.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 4.06 million shares, or $1.14 billion. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $282.30 a share, $0.005 is about 0.18 basis points. The registry gives `MCD` a quoted spread of 1.36 bp from 2013, from the SEC's market data (`registry/tickers/MCD.yaml`). The model's default borrow fee is 0.20% a year.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

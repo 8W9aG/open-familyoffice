@@ -16,13 +16,13 @@ from collections.abc import Callable, Sequence
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from open_familyoffice import fxcarry
+from open_familyoffice.costs import fxcarry
 from open_familyoffice.evaluation.evaluation import WARNING, Check, Estimate
 from open_familyoffice.labels import summary
 from open_familyoffice.schedule import DAILY, due
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
-    from open_familyoffice.costs import CostModel
+    from open_familyoffice.costs.costs import CostModel
     from open_familyoffice.evaluation.harness import Market, Run
 
 Policy = Callable[[datetime, dict[str, float]], dict[str, float]]  # (now, drifted) to targets

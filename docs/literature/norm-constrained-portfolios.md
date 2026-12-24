@@ -54,7 +54,7 @@
 
 **With few strategies and short histories.** The paper never tests fewer than six assets or a window shorter than 120 months, which it says gives similar results to 60. The pool has about 10 strategies and only a few years of returns. Each cross-validation fold would then hold only a few dozen months, so its choice of $\delta$ would be noisy. Setting $\delta$ in advance avoids that, at the cost of not tuning it.
 
-**Costs.** A backtest here charges costs (`open_familyoffice/costs.py`), which the paper doesn't. The V rules' turnover, 14% to 58% a month, is modest. The R rules' turnover, over 100% a month, would lose much of their edge to costs.
+**Costs.** A backtest here charges costs (`open_familyoffice/costs/costs.py`), which the paper doesn't. The V rules' turnover, 14% to 58% a month, is modest. The R rules' turnover, over 100% a month, would lose much of their edge to costs.
 
 **Against the other reviews.** `optimal-versus-naive-diversification.md` is the same group's study that found 1/N hard to beat. This paper is their answer: shrink toward 1/N rather than choose between it and optimisation. `nonlinear-shrinkage.md` reviews Ledoit and Wolf's later covariance estimator, which this paper's framework nests in its linear form.
 

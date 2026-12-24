@@ -43,6 +43,10 @@ MOVED = {
         "overfitting", "placebo", "splits", "scoring", "stress", "fragility", "tails",
         "premium_forecasts",
     ), "evaluation/stats"),  # #2156
+    **dict.fromkeys((
+        "costs", "fills", "spreads", "quotes", "tax", "dividend_tax", "nz_fif", "matching",
+        "cash", "capital", "futures", "contracts", "fxcarry", "pairs",
+    ), "costs"),  # #2157
 }  # fmt: skip
 _PLACES = "|".join(rf"{f.replace('/', '[.]')}[.](?={name}\b)" for name, f in MOVED.items())
 _DOTTED = re.compile(rf"\bopen_familyoffice\.(?:{_PLACES})")
@@ -65,7 +69,8 @@ def moved_module(name: str) -> str:
     """
     head, _, rest = name.partition(".")
     folder = MOVED.get(rest.split(".")[0], "").replace("/", ".")
-    # ``evaluation`` is both a moved module and its folder, so a new name can start with it.
+    # ``evaluation`` and ``costs`` are each a moved module and its folder, so a new name can
+    # start with one.
     if head != "open_familyoffice" or not folder or rest.startswith(f"{folder}."):
         return name
     return f"{head}.{folder}.{rest}"

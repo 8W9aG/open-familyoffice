@@ -19,8 +19,8 @@ sources:
   - "Registry dataset yahoo-finance, series NQ=F (daily bars of the continuous front contract, 2000-09-18 to 2026-12-10)"
   - "Registry dataset cftc-cot, series legacy.NQ and tff.NQ (CFTC market code 209742, open_familyoffice/data/macro/cot.py)"
   - registry/tickers/NQ.yaml
-  - open_familyoffice/costs.py
-  - open_familyoffice/tax.py
+  - open_familyoffice/costs/costs.py
+  - open_familyoffice/costs/tax.py
 ---
 
 ## 1. What it is
@@ -29,9 +29,9 @@ sources:
 
 **Contract.** One contract is $20 times the index (`registry/tickers/NQ.yaml`). The tick is 0.25 of an index point, or $5. Contracts expire each March, June, September and December. They trade almost 24 hours a day, from Sunday afternoon to Friday afternoon (Wikipedia's E-mini and NASDAQ futures pages). A Micro E-mini, `MNQ`, is $2 times the index, with a tick of $0.50. The registry does not have it. CME's own pages did not load for this report, so it gives no last trading day, settlement price or margin from CME.
 
-**Size, liquidity and costs.** At the last stored close of 25,834.75, one contract is worth about $517,000, and a micro contract about $52,000. The median day of the last 252 bars traded about 573,000 contracts. Do not trust the volumes of the last bars (section 3). `ibkr-us-futures` (`open_familyoffice/costs.py`) charges $0.85 a contract, about 0.02 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra. A position held through an expiry also pays for a roll: one contract sold and the next one bought.
+**Size, liquidity and costs.** At the last stored close of 25,834.75, one contract is worth about $517,000, and a micro contract about $52,000. The median day of the last 252 bars traded about 573,000 contracts. Do not trust the volumes of the last bars (section 3). `ibkr-us-futures` (`open_familyoffice/costs/costs.py`) charges $0.85 a contract, about 0.02 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra. A position held through an expiry also pays for a roll: one contract sold and the next one bought.
 
-**Tax (`open_familyoffice/tax.py`).** These are the model's rules for a gain on a future:
+**Tax (`open_familyoffice/costs/tax.py`).** These are the model's rules for a gain on a future:
 
 - **US (2026):** Section 1256. The model taxes 60% of the gain at the long-term rate and 40% at the short-term rate, whatever the holding period.
 - **UK (2026/27):** the capital gains rate, after the yearly exemption.

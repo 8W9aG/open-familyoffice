@@ -36,7 +36,7 @@ from factor_records import refit  # noqa: E402
 
 from open_familyoffice import event_replay as er  # noqa: E402
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.cash import RISK_FREE  # noqa: E402
+from open_familyoffice.costs.cash import RISK_FREE  # noqa: E402
 from open_familyoffice.evaluation import factors  # noqa: E402
 from open_familyoffice.evaluation.betas import MARKET  # noqa: E402
 from open_familyoffice.evaluation.harness import CAPITAL  # noqa: E402

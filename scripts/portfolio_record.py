@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest as bt  # noqa: E402
 
 from open_familyoffice import backtests, units  # noqa: E402
-from open_familyoffice.capital import CAPITAL_USED  # noqa: E402
+from open_familyoffice.costs.capital import CAPITAL_USED  # noqa: E402
 from open_familyoffice.evaluation.verdict import PROTOCOL  # noqa: E402
 from open_familyoffice.phases import portfolio_backtests  # noqa: E402
 from open_familyoffice.switching.regime import ON_SHARE, SWITCHES  # noqa: E402

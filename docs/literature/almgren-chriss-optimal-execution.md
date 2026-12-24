@@ -52,7 +52,7 @@
 
 ## Use in this repo
 
-**The harness already charges ε.** `CostModel.charge` (`open_familyoffice/costs.py`) charges the fee and half the quoted spread on each fill. That is the paper's ε, "half the bid-ask spread plus fees". `charge` accepts an `impact`, but no caller passes one. So the harness has ε, and neither η nor γ (#699).
+**The harness already charges ε.** `CostModel.charge` (`open_familyoffice/costs/costs.py`) charges the fee and half the quoted spread on each fill. That is the paper's ε, "half the bid-ask spread plus fees". `charge` accepts an `impact`, but no caller passes one. So the harness has ε, and neither η nor γ (#699).
 
 **The frontier needs a schedule that the harness doesn't have.** The harness fills each order at one bar's price. It splits an order only when the 10% volume cap cuts a fill, and then trades the rest at the next bar. The paper's frontier chooses how to spread one order over many intervals. The strategy-families paper lists "orders split across the bars of a day" as missing from family 7. This page doesn't propose to build it, for the reason in the third point below.
 

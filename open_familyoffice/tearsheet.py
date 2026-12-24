@@ -19,12 +19,12 @@ from typing import Any, ClassVar
 from labinacan.figures.svg import Figure, Panel
 from markupsafe import Markup
 
-from open_familyoffice import cash
 from open_familyoffice.autocorrelation import lag1
 from open_familyoffice.charts import trades as trade_marks
 from open_familyoffice.charts import zoom as chart_zoom
 from open_familyoffice.charts.time_axis import draw_time_axis, span_prefix
-from open_familyoffice.costs import CostModel
+from open_familyoffice.costs import cash
+from open_familyoffice.costs.costs import CostModel
 from open_familyoffice.evaluation.benchmarks import Policy, buy_and_hold
 from open_familyoffice.evaluation.evaluation import Estimate, Evaluation
 from open_familyoffice.evaluation.harness import CAPITAL, Market, simulate, spells

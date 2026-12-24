@@ -75,9 +75,9 @@ The 10-K says that Walmart Inc. and its affiliates gave about 16% of net sales i
 
 **Payouts.** The 2026 10-K says that P&G has paid a dividend for 136 consecutive years and has raised it for 70 consecutive years, since 1956. The store's last four dividends are $1.089 each, ex-dates from 2026-04-24 to 2026-10-23. Four payments of $1.089 are $4.356 a year, about 2.5% at $176.53. In the store, each year's raise comes with the April ex-date ($1.007 to $1.057 in April 2025, $1.057 to $1.089 in April 2026).
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 9.11 million shares, or about $1.37 billion. The median daily range was 1.54% of the close. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum: about 0.28 basis points at $176.53. The registry gives `PG` a quoted spread of 1.34 basis points since 2013, from the SEC's market data (`registry/tickers/PG.yaml`). The model's default borrow fee is 0.20% a year.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 9.11 million shares, or about $1.37 billion. The median daily range was 1.54% of the close. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum: about 0.28 basis points at $176.53. The registry gives `PG` a quoted spread of 1.34 basis points since 2013, from the SEC's market data (`registry/tickers/PG.yaml`). The model's default borrow fee is 0.20% a year.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

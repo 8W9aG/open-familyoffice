@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice import labels
-from open_familyoffice.pairs import FX
+from open_familyoffice.costs.pairs import FX
 from open_familyoffice.research import reports as ticker_reports
 from open_familyoffice.research.reports import FRESH, MISSING, STALE, Coverage, Report
 from open_familyoffice.research.ticker_units import by_sharpe, touches

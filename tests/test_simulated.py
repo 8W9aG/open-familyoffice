@@ -14,8 +14,9 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import cash, portfolios
-from open_familyoffice.costs import CostModel
+from open_familyoffice import portfolios
+from open_familyoffice.costs import cash
+from open_familyoffice.costs.costs import CostModel
 from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.evaluation.evaluation import Check
 from open_familyoffice.evaluation.harness import Run, Settings, evaluate, evaluated
@@ -218,7 +219,7 @@ def test_a_judging_module_that_ran_is_hashed_like_any_other(tmp_path, monkeypatc
     root = _package(tmp_path, monkeypatch)
     verdict = root / "evaluation" / "verdict.py"
     assert "evaluation/verdict.py" in simulated.source_hashes({str(verdict)})
-    assert simulated._judging(verdict) and simulated._judging(root / "tax.py")
+    assert simulated._judging(verdict) and simulated._judging(root / "costs" / "tax.py")
     assert not simulated._judging(root / "near.py")
     assert not simulated._judging(root / "verdict.py")
 

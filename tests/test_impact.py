@@ -7,8 +7,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import futures
-from open_familyoffice.costs import CHECKED, CostModel
+from open_familyoffice.costs import futures
+from open_familyoffice.costs.costs import CHECKED, CostModel
 from open_familyoffice.evaluation.harness import Market, simulate
 from open_familyoffice.evaluation.stats.stress import VOLUME_DAYS
 from open_familyoffice.fees import impact, rolls

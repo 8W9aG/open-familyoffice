@@ -65,7 +65,7 @@ def test_the_data_gives_a_tickers_first_source():
 def test_each_strategy_reads_its_series_at_its_own_bars_in_one_run(tmp_path):
     from dataclasses import replace
 
-    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.costs.cash import RISK_FREE
     from open_familyoffice.schedule import bar_horizon
     from open_familyoffice.store import Bar, Store
     from tests.test_harness import _registry
@@ -176,7 +176,7 @@ def test_a_text_rule_reads_each_ticker_s_sec_text_daily_by_its_cik(tmp_path):
 
 
 def test_own_sources_add_up_and_a_shared_cik_s_eps_is_read_once(monkeypatch):
-    from open_familyoffice import fxcarry
+    from open_familyoffice.costs import fxcarry
     from open_familyoffice.units import Dataset, Registry, Strategy, Ticker
 
     xbrl, edgar = Source("sec-xbrl", "320193"), Source("sec-edgar", "320193")

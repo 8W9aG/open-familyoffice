@@ -13,7 +13,7 @@ Governance follows the Dutch two-tier board model:
 - **Nils Andersen (Chair of the Supervisory Board, appointed April 2023):** Former Group CEO of A.P. Moller-Maersk (2007–2016) and Carlsberg (2001–2007), and Chair of Unilever and formerly AkzoNobel.
 - **Marco Pieters (CTO, appointed ahead of the April 2026 AGM):** Added to an expanded Board of Management to anchor ASML's High-NA EUV roadmap.
 
-Because ASML is a Dutch foreign private issuer filing Form 20-F and Form 6-K (SEC CIK `0000937966`), its executives are exempt from U.S. Section 16(a) Form 4 insider-transaction reporting. Our `sec-insiders` dataset therefore holds zero Form 4 filings for ASML; any future insider-trading signal must ingest Netherlands AFM notifications instead. For U.S. and U.K. taxable accounts (`open_familyoffice/tax.py`), ASML dividends also incur a 15% Dutch statutory withholding tax, typically recoverable via foreign tax credits.
+Because ASML is a Dutch foreign private issuer filing Form 20-F and Form 6-K (SEC CIK `0000937966`), its executives are exempt from U.S. Section 16(a) Form 4 insider-transaction reporting. Our `sec-insiders` dataset therefore holds zero Form 4 filings for ASML; any future insider-trading signal must ingest Netherlands AFM notifications instead. For U.S. and U.K. taxable accounts (`open_familyoffice/costs/tax.py`), ASML dividends also incur a 15% Dutch statutory withholding tax, typically recoverable via foreign tax credits.
 
 ## 2. Thirty-One Years in the Tape
 

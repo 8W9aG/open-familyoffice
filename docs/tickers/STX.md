@@ -46,7 +46,7 @@ sources:
 
 Between FY2023 and FY2026, revenue rose 65.2% while cost of goods sold rose only 10.0%. Gross margin expanded by 27.3 percentage points to 45.6%, and FY2026 free cash flow reached $3.11 billion (25.5% of revenue). On the balance sheet (`sec-xbrl`, through 2026-10-02), long-term debt fell from $3.50 billion on 2026-01-02 to $2.35 billion on 2026-10-02. Shareholders' equity recovered from $0.46 billion on 2026-01-02 to $3.45 billion on 2026-10-02, alongside $1.26 billion in cash.
 
-**Trading, costs, and tax.** `STX` trades during standard U.S. Nasdaq hours (09:30 to 16:00 Eastern) with high institutional liquidity. `registry/tickers/STX.yaml` does not yet carry a custom SEC spread override, so the backtester applies its default equity transaction-cost model. Under `open_familyoffice/tax.py`, U.S., U.K., and Australian regimes tax realized gains as short-term or long-term capital gains. Because Seagate is Irish-domiciled, investors should check Irish dividend withholding exemptions. The cash dividend was $2.94 per share in FY2026 and rose to $0.76 quarterly in Q1 FY2027.
+**Trading, costs, and tax.** `STX` trades during standard U.S. Nasdaq hours (09:30 to 16:00 Eastern) with high institutional liquidity. `registry/tickers/STX.yaml` does not yet carry a custom SEC spread override, so the backtester applies its default equity transaction-cost model. Under `open_familyoffice/costs/tax.py`, U.S., U.K., and Australian regimes tax realized gains as short-term or long-term capital gains. Because Seagate is Irish-domiciled, investors should check Irish dividend withholding exemptions. The cash dividend was $2.94 per share in FY2026 and rose to $0.76 quarterly in Q1 FY2027.
 
 ## 2. Who runs it
 

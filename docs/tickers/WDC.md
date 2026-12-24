@@ -22,7 +22,7 @@ Western Digital Corporation (`WDC`) is a U.S.-domiciled manufacturer of high-cap
 
 Shares trade in USD during regular U.S. equity hours (09:30–16:00 Eastern) with high liquidity. Across the trailing 252 trading days through `2026-12-21`, median daily volume was 7.63 million shares and median daily dollar turnover was USD 2.80 billion. Execution costs in our backtester follow Interactive Brokers tiered U.S. equity commissions plus a conservative volatility-scaled half-spread proxy.
 
-Under `open_familyoffice/tax.py`, `WDC` is a standard U.S. domestic C-corporation equity. Capital gains incur U.S. short-term or long-term rates for U.S. investors and UK capital-gains tax for UK residents. Standard domestic withholding rules apply to its regular quarterly cash dividend (USD 0.15 per share in 2026).
+Under `open_familyoffice/costs/tax.py`, `WDC` is a standard U.S. domestic C-corporation equity. Capital gains incur U.S. short-term or long-term rates for U.S. investors and UK capital-gains tax for UK residents. Standard domestic withholding rules apply to its regular quarterly cash dividend (USD 0.15 per share in 2026).
 
 ## 2. Who runs it
 

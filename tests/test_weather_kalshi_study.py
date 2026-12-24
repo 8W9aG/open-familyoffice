@@ -16,7 +16,7 @@ import weather_kalshi_measures as wm  # noqa: E402
 import weather_kalshi_results as wr  # noqa: E402
 import weather_kalshi_study as study  # noqa: E402
 
-from open_familyoffice.costs import VENUES  # noqa: E402
+from open_familyoffice.costs.costs import VENUES  # noqa: E402
 
 
 def test_bucket_reads_each_strike_kind() -> None:

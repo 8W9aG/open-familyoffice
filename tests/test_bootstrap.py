@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 import numpy as np
 import pytest
 
-from open_familyoffice.costs import VENUES
+from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.evaluation.harness import Run, Settings, evaluate
 from open_familyoffice.evaluation.stats import bootstrap, stress
 from open_familyoffice.evaluation.stats.metrics import max_drawdown

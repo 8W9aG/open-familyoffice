@@ -51,7 +51,7 @@ from labinacan.progress import Stages, quiet
 
 from open_familyoffice import betting, contract_paper, event_replay
 from open_familyoffice import strategies as code
-from open_familyoffice.costs import PAPER_VENUE, VENUES
+from open_familyoffice.costs.costs import PAPER_VENUE, VENUES
 from open_familyoffice.data import atp, odds_api
 from open_familyoffice.data.filings import holdings, insiders
 from open_familyoffice.data.macro import wikipedia

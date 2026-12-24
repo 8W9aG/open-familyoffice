@@ -24,8 +24,9 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import cash, odds
+from open_familyoffice import odds
 from open_familyoffice.betting_checks import extra_reports
+from open_familyoffice.costs import cash
 from open_familyoffice.data import atp, kalshi_matches
 from open_familyoffice.data.markets import afl, football
 from open_familyoffice.evaluation.evaluation import Evaluation

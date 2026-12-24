@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 from open_familyoffice import backtests, draw, families, units
-from open_familyoffice.contracts import LastDay
+from open_familyoffice.costs.contracts import LastDay
 from open_familyoffice.evaluation.evaluation import VERDICTS
 from open_familyoffice.evaluation.stats.metrics import sharpe_ratio
 from open_familyoffice.labels import rounded

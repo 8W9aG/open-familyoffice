@@ -15,7 +15,8 @@ from click.testing import CliRunner
 from labinacan.progress import Progress
 
 from open_familyoffice import cli
-from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.costs.cash import RISK_FREE
+from open_familyoffice.costs.quotes import Spread
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.data.markets.actions import known_at
 from open_familyoffice.evaluation import betas, verdict
@@ -33,7 +34,6 @@ from open_familyoffice.portfolios import (
     portfolio_market,
     weight,
 )
-from open_familyoffice.quotes import Spread
 from open_familyoffice.storage import bad_prints as prints
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
@@ -517,9 +517,9 @@ def test_each_member_s_returns_alone_line_up_with_the_portfolio_s_times():
 
 
 def test_a_futures_holding_pays_its_fees_by_the_contract_and_its_rolls():
-    from open_familyoffice import futures
-    from open_familyoffice.contracts import Contract
-    from open_familyoffice.costs import VENUES
+    from open_familyoffice.costs import futures
+    from open_familyoffice.costs.contracts import Contract
+    from open_familyoffice.costs.costs import VENUES
 
     reg, p, records = _world()
     front = Contract(50, ("H", "M", "U", "Z"), "Yahoo's front month", "provider", "none")

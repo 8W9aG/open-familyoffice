@@ -28,7 +28,7 @@ import cryptovol_model as cm  # noqa: E402
 import cryptovol_variance_model as vm  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.costs import VENUES, CostModel  # noqa: E402
+from open_familyoffice.costs.costs import VENUES, CostModel  # noqa: E402
 from open_familyoffice.evaluation.benchmarks import buy_and_hold, listed, one_over_n  # noqa: E402
 from open_familyoffice.evaluation.harness import (  # noqa: E402
     CAPITAL,

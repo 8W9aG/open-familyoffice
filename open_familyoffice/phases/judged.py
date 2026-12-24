@@ -18,7 +18,7 @@ from datetime import datetime
 from typing import Any
 
 from open_familyoffice.backtests import Recorded, context_fingerprint
-from open_familyoffice.contracts import reads_future
+from open_familyoffice.costs.contracts import reads_future
 from open_familyoffice.evaluation.evaluation import Evaluation
 from open_familyoffice.evaluation.verdict import PROTOCOL, PROTOCOL_VERSION, applies
 

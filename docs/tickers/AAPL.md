@@ -31,9 +31,9 @@ sources:
 
 In fiscal 2026 the revenue rose 15.1% and the net income 18.0%. Operating cash flow was $145.1 billion, and capital spending $9.0 billion, about 6% of it. On 2026-09-26 the balance sheet held $36.3 billion of cash, $20.4 billion of short-term investments and $68.2 billion of long-term debt. Equity was $112.1 billion against assets of $404.5 billion.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 41.9 million shares, or $12.8 billion. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $352.27 a share, $0.005 is about 0.1 basis points. The registry gives a quoted spread of 2.37 basis points from the SEC's spread data, from 2013 (`registry/tickers/AAPL.yaml`, checked 2026-12-08). The model's default borrow fee is 0.20% a year.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 41.9 million shares, or $12.8 billion. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $352.27 a share, $0.005 is about 0.1 basis points. The registry gives a quoted spread of 2.37 basis points from the SEC's spread data, from 2013 (`registry/tickers/AAPL.yaml`, checked 2026-12-08). The model's default borrow fee is 0.20% a year.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

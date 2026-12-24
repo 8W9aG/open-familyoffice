@@ -25,7 +25,7 @@ Cheniere generates most of its earnings from 20-year Sale and Purchase Agreement
 
 The common stock trades on the New York Stock Exchange (`NYSE: LNG`, CUSIP `16411R208`, SEC CIK `0000003570`) during regular U.S. equity hours (09:30 to 16:00 Eastern). Over the 252 trading days ending `2026-12-23`, median daily dollar turnover was \$502.2M at a closing price of \$309.48.
 
-In `open_familyoffice/tax.py`, the tax engine treats `LNG` as a U.S. corporate common equity. U.S. taxable accounts pay short-term ordinary rates on gains held one year or less and long-term capital gains rates above one year. Non-U.S. holders face standard U.S. dividend withholding on Cheniere's quarterly cash dividend.
+In `open_familyoffice/costs/tax.py`, the tax engine treats `LNG` as a U.S. corporate common equity. U.S. taxable accounts pay short-term ordinary rates on gains held one year or less and long-term capital gains rates above one year. Non-U.S. holders face standard U.S. dividend withholding on Cheniere's quarterly cash dividend.
 
 ## 2. Who runs it
 

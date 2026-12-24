@@ -6,12 +6,12 @@ from types import SimpleNamespace
 
 import pytest
 
+from open_familyoffice.costs.matching import SECURITY, Trade
+from open_familyoffice.costs.tax import REGIMES, yearly_tax
 from open_familyoffice.evaluation import harness_checks
 from open_familyoffice.evaluation.runs import Run
-from open_familyoffice.matching import SECURITY, Trade
 from open_familyoffice.offshore_funds import FUNDS, OFFSHORE, Fund, disposal_days, marks
 from open_familyoffice.offshore_funds.election import elections, matched
-from open_familyoffice.tax import REGIMES, yearly_tax
 
 D = date
 DAY = D(2011, 9, 30)  # GLD's disposal date: it became a reporting fund on 2011-10-01

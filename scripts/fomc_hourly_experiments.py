@@ -28,8 +28,9 @@ import fomc_hourly_model as hm  # noqa: E402
 from cryptovol_experiments import check_speed, exposure, free, own_fees_off, unspread  # noqa: E402
 from lending_experiments import Policy, years_per  # noqa: E402
 
-from open_familyoffice import cash, units  # noqa: E402
-from open_familyoffice.costs import VENUES  # noqa: E402
+from open_familyoffice import units  # noqa: E402
+from open_familyoffice.costs import cash  # noqa: E402
+from open_familyoffice.costs.costs import VENUES  # noqa: E402
 from open_familyoffice.evaluation.benchmarks import buy_and_hold  # noqa: E402
 from open_familyoffice.evaluation.harness import (  # noqa: E402
     Market,

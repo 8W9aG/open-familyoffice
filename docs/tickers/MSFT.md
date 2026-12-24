@@ -35,9 +35,9 @@ sources:
 | Agents and Infra | $76.8 billion | +25% |
 | Devices and Consumer | $15.5 billion | −3% |
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 29.0 million shares, or $12.9 billion. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $458.57 a share, $0.005 is about 0.1 basis points. The registry has no quoted spread for `MSFT`, so the harness estimates one from daily ranges. That estimate is mostly volatility, so it probably overstates the cost. The model's default borrow fee is 0.20% a year.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 29.0 million shares, or $12.9 billion. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $458.57 a share, $0.005 is about 0.1 basis points. The registry has no quoted spread for `MSFT`, so the harness estimates one from daily ranges. That estimate is mostly volatility, so it probably overstates the cost. The model's default borrow fee is 0.20% a year.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

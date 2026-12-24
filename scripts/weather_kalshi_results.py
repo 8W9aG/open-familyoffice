@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import weather_kalshi_measures as wm  # noqa: E402
 
-from open_familyoffice.costs import VENUES  # noqa: E402
+from open_familyoffice.costs.costs import VENUES  # noqa: E402
 
 # city: (Kalshi series, ACIS station, latitude, longitude, standard offset from UTC in hours)
 CITIES: dict[str, tuple[str, str, float, float, int]] = {

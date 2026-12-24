@@ -44,9 +44,9 @@ sources:
 - **Debt** (`sec-xbrl`): long-term debt was $28.42 billion at 2026-09-30, against equity of $4.09 billion and cash of $0.57 billion. The 10-Q gives an effective borrowing rate of 3.63% at 2025-06-30, and 7.5 years to maturity on average. It also names a $5.0 billion revolving credit facility, a $3.5 billion supplemental facility and a $2.0 billion commercial paper program.
 - **People:** about 3,000 employees at 2024-12-31, about 1,000 of them at the head office in Indianapolis (the 10-K).
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 1.38 million shares, or about $282 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $227.78 a share, that is about 0.2 basis points. The registry gives `SPG` a quoted spread of 9.13 bp from 2013 (`registry/tickers/SPG.yaml`). The 10-K gives 1,023 holders of record of common stock at 2025-01-31. The Class B common stock is held in two voting trusts, with Herbert Simon and David Simon as trustees (the 10-K).
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 1.38 million shares, or about $282 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $227.78 a share, that is about 0.2 basis points. The registry gives `SPG` a quoted spread of 9.13 bp from 2013 (`registry/tickers/SPG.yaml`). The 10-K gives 1,023 holders of record of common stock at 2025-01-31. The Class B common stock is held in two voting trusts, with Herbert Simon and David Simon as trustees (the 10-K).
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

@@ -85,4 +85,4 @@ Both show that the monthly effect lives in small stocks and doesn't survive cost
 - the universe's filters on price, size or volume, which the paper doesn't use but a cost-aware version needs.
 - equal deviations or ranks for the weights.
 
-**The benchmark (#261).** The strategy has no net exposure, so buy-and-hold of the market is the wrong comparison for its return. Its comparison is the excess return over the bill rate, which `excess_sharpe` (`open_familyoffice/cash.py`) gives. The French library has no weekly reversal factor, and its monthly short-term reversal file isn't registered here.
+**The benchmark (#261).** The strategy has no net exposure, so buy-and-hold of the market is the wrong comparison for its return. Its comparison is the excess return over the bill rate, which `excess_sharpe` (`open_familyoffice/costs/cash.py`) gives. The French library has no weekly reversal factor, and its monthly short-term reversal file isn't registered here.

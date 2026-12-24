@@ -16,7 +16,7 @@ from typing import Any
 
 from markupsafe import Markup
 
-from open_familyoffice import cash
+from open_familyoffice.costs import cash
 from open_familyoffice.evaluation.exposure_benchmark import (
     IN_BENCH_RETURN,
     IN_BENCH_SHARPE,

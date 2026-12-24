@@ -21,8 +21,8 @@ sources:
   - "Registry dataset gdelt (no EURUSD series; registry/datasets/gdelt.yaml)"
   - registry/tickers/EURUSD.yaml
   - registry/README.md
-  - open_familyoffice/costs.py
-  - open_familyoffice/tax.py
+  - open_familyoffice/costs/costs.py
+  - open_familyoffice/costs/tax.py
   - open_familyoffice/storage/false_bars.py
   - open_familyoffice/evaluation/conditions.py
   - "backtests/*.json and backtests/portfolios/*.json for the units in section 6"
@@ -43,11 +43,11 @@ sources:
 
 **Venue.** The registry gives the venue as "the interbank market, as Yahoo Finance quotes it", with the symbol `EURUSD=X`. The market has no exchange of its own, and the registry marks the ticker `regulated: false`. Each daily close is the price at the next day's 00:00 UTC (#933, #2314). So a daily bar does not end at a New York, London or Frankfurt close.
 
-**Costs.** The registry gives a quoted spread of 1 basis point from 2024-01-01, checked on 2026-12-01, from the tastyfx product page that `registry/tickers/EURUSD.yaml` names. Every fill of a currency pair goes to the `ibkr-fx` venue in `open_familyoffice/costs.py`: 0.20 basis point of the trade's value, with a minimum of USD 2.00. So on a trade of USD 100,000 the commission is USD 2.00, and the spread is USD 10.
+**Costs.** The registry gives a quoted spread of 1 basis point from 2024-01-01, checked on 2026-12-01, from the tastyfx product page that `registry/tickers/EURUSD.yaml` names. Every fill of a currency pair goes to the `ibkr-fx` venue in `open_familyoffice/costs/costs.py`: 0.20 basis point of the trade's value, with a minimum of USD 2.00. So on a trade of USD 100,000 the commission is USD 2.00, and the spread is USD 10.
 
 **Carry.** A held pair earns its base currency's short rate less its quote currency's, each day, and a short position pays it (`registry/README.md`, #1081). For `EURUSD` the base rate is the OECD's three-month interbank rate of the euro area (`IR3TIB01EZM156N`), and the quote rate is the US one (`IR3TIB01USM156N`). The latest US value in our copy is 4.19% for November 2026, known from 2026-12-16. The latest euro value is 2.03% for January 2026, known from 2026-02-17. The pull of 2026-12-14 found no later euro value. So a long position pays about 2.16 points a year on these values, but the euro side is ten months old (section 3). The profile numbers in section 4 are the price alone, without this carry.
 
-**Tax (`open_familyoffice/tax.py`).** The tax model has no rule of its own for currency gains. It taxes a gain on a pair as it taxes a gain on a share, by the holding period:
+**Tax (`open_familyoffice/costs/tax.py`).** The tax model has no rule of its own for currency gains. It taxes a gain on a pair as it taxes a gain on a share, by the holding period:
 
 - **US (2026):** short-term gains at the income rate, long-term gains at the gains rate.
 - **UK (2026/27):** net gains over the GBP 3,000 exemption, at the gains rate.

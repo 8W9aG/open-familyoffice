@@ -37,8 +37,9 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice import betting, betting_checks, cash, event_replay, portfolio_weights
+from open_familyoffice import betting, betting_checks, event_replay, portfolio_weights
 from open_familyoffice.betting import Match, StepFn
+from open_familyoffice.costs import cash
 from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.evaluation.harness import CAPITAL
 from open_familyoffice.evaluation.verdict import Case, judge

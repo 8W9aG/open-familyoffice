@@ -13,7 +13,7 @@ import backtest_portfolios as bp  # noqa: E402
 import portfolio_pull  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.cash import RISK_FREE  # noqa: E402
+from open_familyoffice.costs.cash import RISK_FREE  # noqa: E402
 from open_familyoffice.schedule import DAILY, HOURLY  # noqa: E402
 from open_familyoffice.units import Source  # noqa: E402
 from tests.test_contract_portfolios import _folio, _registry, _strategy  # noqa: E402

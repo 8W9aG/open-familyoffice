@@ -3,7 +3,7 @@
 :func:`first_in` matches first in, first out, as the US, Australia and New Zealand do, with
 the US wash-sale rule when asked. :func:`uk_matching` follows the UK's order: same-day buys,
 then buys in the next 30 days, then the Section 104 pool (HS284). Both give a :class:`Gain`
-per sell, which :mod:`open_familyoffice.tax` taxes.
+per sell, which :mod:`open_familyoffice.costs.tax` taxes.
 """
 
 from __future__ import annotations

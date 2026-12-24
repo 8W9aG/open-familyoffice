@@ -18,7 +18,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import fxcarry
+from open_familyoffice.costs import fxcarry
 from open_familyoffice.data.macro import wikipedia as wikipedia
 from open_familyoffice.data.macro.cot import DATASET as COT_DATASET
 from open_familyoffice.data.markets.actions import DIVIDEND, total_index

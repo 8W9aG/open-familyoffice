@@ -9,13 +9,14 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import cash, units
-from open_familyoffice.costs import CostModel
+from open_familyoffice import units
+from open_familyoffice.costs import cash
+from open_familyoffice.costs.costs import CostModel
+from open_familyoffice.costs.quotes import Spread
 from open_familyoffice.data.markets import paydates
 from open_familyoffice.data.markets.actions import DIVIDEND
 from open_familyoffice.evaluation import benchmarks
 from open_familyoffice.evaluation.harness import Settings, evaluate, market
-from open_familyoffice.quotes import Spread
 from open_familyoffice.strategies import reads
 from tests.test_futures_rolls import HOGS
 

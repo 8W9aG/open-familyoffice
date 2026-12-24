@@ -12,7 +12,7 @@ Governance has separated the Chair and CEO roles since 2013:
 - **Jayshree Desai (CFO):** Promoted from Chief Corporate Development Officer after architecting Quanta's private M&A pipeline, following executive roles as CFO of EDP Renewables North America, COO of Clean Line Energy Partners, and President of ConnectGen.
 - **Doyle N. Beneby (Independent Chairman, appointed May 2024):** Former CEO of Midland Cogeneration Venture (2018–2022), New General Power International (2015–2016), and CPS Energy (2010–2015), giving the board direct utility-customer perspective.
 
-For taxable U.S. investors (`open_familyoffice/tax.py`), `PWR` is a domestic equity generating capital gains and qualified dividends—though because Quanta only initiated its dividend in 2019, **nearly 98% of its 28.9-year total return came from price appreciation** (`Close` rose **88.65x** from `$7.50` to `$664.85`, versus `Adj Close` **90.42x**).
+For taxable U.S. investors (`open_familyoffice/costs/tax.py`), `PWR` is a domestic equity generating capital gains and qualified dividends—though because Quanta only initiated its dividend in 2019, **nearly 98% of its 28.9-year total return came from price appreciation** (`Close` rose **88.65x** from `$7.50` to `$664.85`, versus `Adj Close` **90.42x**).
 
 ## 2. Twenty-Nine Years in the Tape: Extreme Left Tails and the 2026 Identity Shift
 

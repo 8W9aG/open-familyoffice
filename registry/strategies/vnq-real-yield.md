@@ -64,7 +64,7 @@ The rule was in VNQ on 50.7% of the days, near the half that the thesis expected
 
 ## What it did without
 
-- VNQ's own spread: no page states one, so the harness estimates it from daily ranges (`open_familyoffice/spreads.py`). That estimate is mostly volatility, and it may overstate the cost. The `wanted` entry asks for quoted spreads.
+- VNQ's own spread: no page states one, so the harness estimates it from daily ranges (`open_familyoffice/costs/spreads.py`). That estimate is mostly volatility, and it may overstate the cost. The `wanted` entry asks for quoted spreads.
 - `DFII10` starts in 2003, so the test can't cover the REIT cycles before then.
 
 ## Literature issues

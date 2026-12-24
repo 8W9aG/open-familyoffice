@@ -11,7 +11,7 @@ import pytest
 
 from open_familyoffice import event_replay
 from open_familyoffice.contract_fills import fill
-from open_familyoffice.costs import VENUES
+from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.data.markets import kalshi, polymarket
 from open_familyoffice.event_replay import NO, YES, Contract, Order, Trade
 from open_familyoffice.prediction_series import PAYOUT

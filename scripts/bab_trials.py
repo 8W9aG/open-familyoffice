@@ -15,7 +15,7 @@ from typing import Any
 import bab_model as bm
 import numpy as np
 
-from open_familyoffice.costs import VENUES, CostModel
+from open_familyoffice.costs.costs import VENUES, CostModel
 from open_familyoffice.evaluation import benchmarks, betas
 from open_familyoffice.evaluation.harness import CAPITAL, Market, Run, Settings, simulate
 from open_familyoffice.evaluation.harness_checks import _excess

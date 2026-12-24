@@ -26,7 +26,7 @@ from datetime import datetime
 from itertools import combinations, pairwise
 from typing import TYPE_CHECKING
 
-from open_familyoffice import futures
+from open_familyoffice.costs import futures
 from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.evaluation import conditions, exposure_benchmark

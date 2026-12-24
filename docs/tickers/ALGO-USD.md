@@ -30,9 +30,9 @@ sources:
 
 **Hours and liquidity.** The pair trades 24 hours a day, seven days a week. Over the last 365 days in our copy, median daily dollar volume on Coinbase was $1.30 million. That compares with $2.53 million in 2020, $38.69 million in 2021, and $3.63 million in 2025.
 
-**Costs.** The fee model is `coinbase-advanced-us` (`open_familyoffice/costs.py`). At the Intro tier (under $10,000 of 30-day volume), maker fees are 0.50% and taker fees are 0.90% per side. Those figures come from a search extract of Coinbase's fee schedule. The registry has no quoted bid-ask spread, so the harness estimates spreads from each bar's high-low range. A round trip as a taker costs 1.80% in fees alone before spread.
+**Costs.** The fee model is `coinbase-advanced-us` (`open_familyoffice/costs/costs.py`). At the Intro tier (under $10,000 of 30-day volume), maker fees are 0.50% and taker fees are 0.90% per side. Those figures come from a search extract of Coinbase's fee schedule. The registry has no quoted bid-ask spread, so the harness estimates spreads from each bar's high-low range. A round trip as a taker costs 1.80% in fees alone before spread.
 
-**Tax (`open_familyoffice/tax.py`).** Spot `ALGO-USD` in our backtests pays no staking yield, so all return is capital gain or loss. The tax model treats spot crypto sales like other asset sales across five regimes. The UK matches same-day buys, then buys within 30 days, then the Section 104 pool average cost. The US, Australia, and New Zealand use first in, first out. The US model applies the 30-day wash-sale rule and its long-term rate after one year. Australia applies a 50% discount after 12 months. The UAE charges no personal tax.
+**Tax (`open_familyoffice/costs/tax.py`).** Spot `ALGO-USD` in our backtests pays no staking yield, so all return is capital gain or loss. The tax model treats spot crypto sales like other asset sales across five regimes. The UK matches same-day buys, then buys within 30 days, then the Section 104 pool average cost. The US, Australia, and New Zealand use first in, first out. The US model applies the 30-day wash-sale rule and its long-term rate after one year. Australia applies a 50% discount after 12 months. The UAE charges no personal tax.
 
 ## 2. Who runs it
 

@@ -18,8 +18,8 @@ sources:
   - "Registry dataset gdelt (no LINK-USD series; registry/datasets/gdelt.yaml)"
   - "Polymarket's developer documentation, as reviewed in docs/literature/prediction-market-data.md (read on 2026-11-29)"
   - registry/tickers/LINK-USD.yaml
-  - open_familyoffice/costs.py
-  - open_familyoffice/tax.py
+  - open_familyoffice/costs/costs.py
+  - open_familyoffice/costs/tax.py
   - scripts/ticker_profile.py
   - scripts/ticker_news.py
 ---
@@ -34,9 +34,9 @@ This report gives no other facts about the Chainlink network: its supply, its fe
 
 **Hours and liquidity.** The coin trades all day, every day, so its daily bars have seven days a week. The median day of the last 365 traded about $11.5 million on Coinbase. The median day of 2021 traded $77.1 million, and that of 2025 traded $31.0 million. So the volume has fallen, but a small account's order is still a tiny share of a day.
 
-**Costs.** The fee model is `coinbase-advanced-us` (`open_familyoffice/costs.py`). At the Intro tier, under $10,000 of volume in 30 days, a maker pays 0.50% and a taker 0.90% on each side. A round trip as a taker costs 1.80% in fees before the spread. The registry has no quoted spread for this coin, so the harness estimates one from each bar's range.
+**Costs.** The fee model is `coinbase-advanced-us` (`open_familyoffice/costs/costs.py`). At the Intro tier, under $10,000 of volume in 30 days, a maker pays 0.50% and a taker 0.90% on each side. A round trip as a taker costs 1.80% in fees before the spread. The registry has no quoted spread for this coin, so the harness estimates one from each bar's range.
 
-**Tax (`open_familyoffice/tax.py`).** The coin pays no income in our data, so every return is a capital gain or loss. The UK matches buys on the same day first, then buys in the next 30 days, then the average cost of the Section 104 pool. The US, Australia and New Zealand match first in, first out. The US model has a lower rate after one year and applies the 30-day wash-sale rule. Australia gives a 50% discount after at least 12 months. The UAE model charges no personal tax.
+**Tax (`open_familyoffice/costs/tax.py`).** The coin pays no income in our data, so every return is a capital gain or loss. The UK matches buys on the same day first, then buys in the next 30 days, then the average cost of the Section 104 pool. The US, Australia and New Zealand match first in, first out. The US model has a lower rate after one year and applies the 30-day wash-sale rule. Australia gives a 50% discount after at least 12 months. The UAE model charges no personal tax.
 
 ## 2. Who runs it
 

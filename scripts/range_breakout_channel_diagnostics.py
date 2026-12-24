@@ -22,8 +22,8 @@ import mayer_multiple_model as mm  # noqa: E402
 import range_breakout_channel_model as rbm  # noqa: E402
 from labinacan.progress import Progress  # noqa: E402
 
-from open_familyoffice import cash  # noqa: E402
-from open_familyoffice.costs import VENUES, CostModel  # noqa: E402
+from open_familyoffice.costs import cash  # noqa: E402
+from open_familyoffice.costs.costs import VENUES, CostModel  # noqa: E402
 from open_familyoffice.evaluation.harness import Run  # noqa: E402
 from open_familyoffice.evaluation.harness_checks import _after_tax  # noqa: E402
 

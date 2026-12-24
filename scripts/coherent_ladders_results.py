@@ -15,7 +15,7 @@ import coherent_ladders_measures as cm
 import numpy as np
 from weather_kalshi_measures import clustered_mean
 
-from open_familyoffice.costs import VENUES
+from open_familyoffice.costs.costs import VENUES
 
 LADDERS = ("cpi", "payrolls", "fed", "gdp", "btc")
 DRAWS, SEED = 10_000, 3785

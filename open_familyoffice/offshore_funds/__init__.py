@@ -10,7 +10,7 @@ fund is still an allowable capital loss.
 
 :data:`FUNDS` gives each fund's periods as a reporting fund, from HMRC's list of approved
 reporting funds. :func:`relabelled` marks the UK gains that are offshore income gains, and
-:mod:`open_familyoffice.tax` taxes them.
+:mod:`open_familyoffice.costs.tax` taxes them.
 
 **Assumptions.**
 
@@ -19,7 +19,7 @@ reporting funds. :func:`relabelled` marks the UK gains that are offshore income 
   reporting fund, each later disposal from the pool is an offshore income gain. HMRC lets a
   holder elect a deemed disposal on the day before the fund becomes a reporting fund (SI
   2009/3001, reg 48). :mod:`open_familyoffice.offshore_funds.election` models that election,
-  and :func:`open_familyoffice.tax.yearly_tax` makes it where it lowers the tax (#2915).
+  and :func:`open_familyoffice.costs.tax.yearly_tax` makes it where it lowers the tax (#2915).
 - A commodity pool, such as USO or DBA, is a partnership for US tax. It is taken as an
   offshore fund, as HMRC takes SPDR Gold Trust, a grantor trust. This is the reading that
   charges the most tax. None of these pools is on HMRC's list.
@@ -35,7 +35,7 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from itertools import groupby
 
-from open_familyoffice.matching import DRIFT, SECURITY, Gain, Trade
+from open_familyoffice.costs.matching import DRIFT, SECURITY, Gain, Trade
 
 OFFSHORE = "offshore income gain"  # a Gain's kind: a gain on a non-reporting offshore fund
 HMRC_LIST = "https://www.gov.uk/government/publications/approved-offshore-reporting-funds"

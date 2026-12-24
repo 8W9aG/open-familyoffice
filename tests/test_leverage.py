@@ -11,8 +11,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-from open_familyoffice import backtests, cash, strategies, units
-from open_familyoffice.costs import VENUES
+from open_familyoffice import backtests, strategies, units
+from open_familyoffice.costs import cash
+from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.evaluation import harness
 from open_familyoffice.evaluation.harness import Settings, evaluate
 

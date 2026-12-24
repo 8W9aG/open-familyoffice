@@ -1,6 +1,6 @@
 """New Zealand's foreign investment fund (FIF) rules for a portfolio of foreign shares (#253).
 
-:func:`open_familyoffice.tax.after_tax` taxes a New Zealand strategy on revenue account.
+:func:`open_familyoffice.costs.tax.after_tax` taxes a New Zealand strategy on revenue account.
 Foreign shares that cost an individual more than :data:`THRESHOLD` on any day of the year
 are under the FIF rules instead. These tax the portfolio's market value, not its trades.
 The rules are those of Inland Revenue's guide IR461, April 2026 (:data:`SOURCE`).
@@ -30,7 +30,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 
-from open_familyoffice.tax import REGIMES, Profile, Result
+from open_familyoffice.costs.tax import REGIMES, Profile, Result
 
 FDR = 0.05  # the fair dividend rate, on the opening market value
 THRESHOLD = 50_000.0  # NZD: the total cost at or below which no FIF income arises

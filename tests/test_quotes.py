@@ -6,10 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import quotes, units
+from open_familyoffice import units
 from open_familyoffice.backtests import context_fingerprint
+from open_familyoffice.costs import quotes
+from open_familyoffice.costs.quotes import Spread, hourly_key, own_spreads, quoted, spread, traded
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.quotes import Spread, hourly_key, own_spreads, quoted, spread, traded
 
 PATH = Path("registry/tickers/X.yaml")
 BLOCK = {"bps": 1, "since": date(2001, 4, 9), "source": "https://example.org/x",

@@ -25,8 +25,9 @@ from unittest.mock import patch
 import numpy as np
 
 from open_familyoffice import betting_portfolios as bp
-from open_familyoffice import cash, units
-from open_familyoffice.costs import VENUES
+from open_familyoffice import units
+from open_familyoffice.costs import cash
+from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.evaluation.harness import Settings
 from open_familyoffice.mixed_portfolios import evaluate_mixed
 from open_familyoffice.pooling import pool_run

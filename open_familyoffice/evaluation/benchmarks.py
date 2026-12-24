@@ -19,12 +19,14 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from open_familyoffice import futures, fxcarry
+from open_familyoffice.costs import futures, fxcarry
+from open_familyoffice.costs.dividend_tax import net_dividends
+from open_familyoffice.costs.quotes import own_spreads, quoted, traded
+from open_familyoffice.costs.spreads import lagged, monthly
 from open_familyoffice.data.markets import paydates
 from open_familyoffice.data.markets.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.data.markets.align import daily, trading_date
 from open_familyoffice.data.markets.fetchers import backfill
-from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation.evaluation import WARNING, Check, Estimate
 from open_familyoffice.evaluation.one_over_n import (
     BenchmarkRuns,
@@ -37,9 +39,7 @@ from open_familyoffice.evaluation.one_over_n import (
 )
 from open_familyoffice.fees import venues as fee_venues
 from open_familyoffice.overnight import opens, split
-from open_familyoffice.quotes import own_spreads, quoted, traded
 from open_familyoffice.schedule import DAILY, bar_horizon
-from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.storage.futures_rolls import own_times
 from open_familyoffice.withholding import source_of
 
