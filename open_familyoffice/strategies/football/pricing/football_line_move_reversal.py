@@ -17,9 +17,14 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from open_familyoffice.betting import betting
-from open_familyoffice.strategies import football_line_move_momentum as parent
-from open_familyoffice.strategies.football_favourites_pinnacle_value import PINNACLE_STALE_FROM
-from open_familyoffice.strategies.football_season_start_reversion import AWAY, HOME
+from open_familyoffice.strategies.football.pricing import football_line_move_momentum as parent
+from open_familyoffice.strategies.football.pricing.football_favourites_pinnacle_value import (
+    PINNACLE_STALE_FROM,
+)
+from open_familyoffice.strategies.football.situational.football_season_start_reversion import (
+    AWAY,
+    HOME,
+)
 
 
 def side(home: float | None, away: float | None, min_move: float) -> int | None:

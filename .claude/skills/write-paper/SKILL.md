@@ -129,7 +129,7 @@ Each paper needs figures that let a reader see the argument. Be imaginative, and
 
 The maintainer decided on 2026-12-04 that each strategy and portfolio with the verdict "paper trade" (`evaluation.PROMOTED`) gets a paper (#1846). The verdict comes from the unit's recorded backtest in the repo.
 
-- **The folder is `papers/<unit-id>/`.** Until the paper is written, `papers/awaiting_paper/<unit-id>.txt` holds one line, `<kind>/<unit-id> #<issue>`, that names the paper's issue. The PR that adds the paper deletes that file. `tests/test_unit_papers.py` (`open_familyoffice/unit_papers.py`) fails when a promoted unit has neither, and when an awaiting file is stale.
+- **The folder is `papers/<unit-id>/`.** Until the paper is written, `papers/awaiting_paper/<unit-id>.txt` holds one line, `<kind>/<unit-id> #<issue>`, that names the paper's issue. The PR that adds the paper deletes that file. `tests/test_unit_papers.py` (`open_familyoffice/site/unit_papers.py`) fails when a promoted unit has neither, and when an awaiting file is stale.
 - **The PR that gives a unit the verdict opens the paper's issue** (`area: papers`, priority high) and adds the awaiting file. `next_issue.py --preflight` prints `paper missing: <kind>/<id>` for a promoted unit with no paper, no awaiting file and no open paper issue.
 - **What it covers.**
   - The claim and the mechanism: why it should earn money, and who loses to it.

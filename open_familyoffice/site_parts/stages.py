@@ -1,6 +1,6 @@
 """The command line's helpers of the site build: its stages and its output folder (#2803).
 
-:mod:`open_familyoffice.site` gives labinacan's build its sections. This module says the stage
+:mod:`open_familyoffice.site.site` gives labinacan's build its sections. This module says the stage
 of each section when it starts, so a build that runs for many minutes is never silent.
 """
 

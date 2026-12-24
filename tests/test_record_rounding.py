@@ -4,7 +4,7 @@ import json
 import math
 
 from open_familyoffice import backtests
-from open_familyoffice.labels import SIGNIFICANT, rounded
+from open_familyoffice.site.labels import SIGNIFICANT, rounded
 
 
 def test_rounded_drops_a_machines_last_digits():

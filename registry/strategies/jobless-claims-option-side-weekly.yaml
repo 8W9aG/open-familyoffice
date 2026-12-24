@@ -1,0 +1,28 @@
+name: Buy puts while jobless claims rise, sell calls while they fall
+description: "At the start of each week, reads the weekly initial claims for unemployment insurance (FRED's ICSA, as known then). While the mean of the last 4 is above the mean of the last 26, it holds CBOE-PPUT, the S&P 500 with a one-month 95% put bought each month. Otherwise it holds CBOE-BXMD, the S&P 500 with a one-month 30-delta call sold each month. The book is always 100% in one of the two, so claims choose only the side of the option trade. Carr and Wu (2009) report that sellers of S&P 500 variance earn a premium on average; they do not test claims. Both tickers are Cboe indices copied with listed options, and the harness charges their rolls. The benchmark is the two held in equal shares. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [CBOE-BXMD, CBOE-PPUT]
+datasets:
+  - {dataset: fred, symbol: ICSA}
+parameters:
+  short: 4
+  long: 26
+  one: 1
+rule:
+  score: price
+  when: (ratio(price, ticker(CBOE-BXMD)) >= $one and ratio(price, ticker(CBOE-BXMD)) <= $one and mean(series(fred.ICSA), short) <= mean(series(fred.ICSA), long)) or (ratio(price, ticker(CBOE-PPUT)) >= $one and ratio(price, ticker(CBOE-PPUT)) <= $one and mean(series(fred.ICSA), short) > mean(series(fred.ICSA), long))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Carr and Wu (2009)
+  sample_end: 2003-02-28
+  published: 2009
+wanted:
+  - dataset: spx-option-quotes-before-2008
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of S&P 500 index options from before 2008, at each monthly roll of the two indices."
+    expected: "Gives the cost of the rolls and of the switches in 1986 to 2007, where the registry's cost from later quotes is too low. The rule loses to its benchmark at today's costs, so this would not change the thesis's result."
+    impact: low

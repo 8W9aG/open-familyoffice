@@ -23,8 +23,8 @@ from markupsafe import Markup
 
 from open_familyoffice.charts.time_axis import LABEL_OFFSET, draw_time_axis, span_prefix
 from open_familyoffice.evaluation.stats.bootstrap import REPS, RUIN, MonteCarlo, monte_carlo
-from open_familyoffice.labels import label, text
-from open_familyoffice.tearsheet import MIN_RETURNS
+from open_familyoffice.site.labels import label, text
+from open_familyoffice.site.tearsheet import MIN_RETURNS
 
 CACHE_VERSION = 1  # bump when bootstrap output schema or block rule changes
 FAN_CSS = (
@@ -41,7 +41,7 @@ class Stat:
     """One summary tile under the Monte Carlo charts.
 
     Attributes:
-        label: Metric label from :mod:`open_familyoffice.labels`.
+        label: Metric label from :mod:`open_familyoffice.site.labels`.
         value: Formatted primary number.
         note: Secondary range and simulation metadata (paths, block length, seed).
     """
@@ -394,7 +394,7 @@ def tiles(mc: MonteCarlo) -> tuple[Stat, ...]:
         mc: Bootstrapped summary statistics.
 
     Returns:
-        Five :class:`Stat` tiles formatted through :mod:`open_familyoffice.labels`.
+        Five :class:`Stat` tiles formatted through :mod:`open_familyoffice.site.labels`.
     """
     meta = f"{mc.reps:,} paths, block {mc.block}, seed {mc.seed}"
     low, high = text("mc final wealth", mc.p05[-1]), text("mc final wealth", mc.p95[-1])

@@ -8,14 +8,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice import heat_table as h
-from open_familyoffice import labels
-from open_familyoffice import tearsheet_view as v
 from open_familyoffice.backtests import BENCHMARK, NET, Recorded
 from open_familyoffice.evaluation.evaluation import WARNING, Check, Estimate, Evaluation
 from open_familyoffice.evaluation.stats.metrics import eta, lag1
 from open_familyoffice.overnight.opens import AT_CLOSE
-from open_familyoffice.tearsheet import CVAR, SORTINO, part
+from open_familyoffice.site import heat_table as h
+from open_familyoffice.site import labels
+from open_familyoffice.site import tearsheet_view as v
+from open_familyoffice.site.tearsheet import CVAR, SORTINO, part
 from tests.test_tearsheet import _record, _series
 
 SIDE = {"total": 0.25, "a year": 0.1, "volatility": 0.2, "sharpe": 0.5, "max drawdown": -0.3}
@@ -473,8 +473,8 @@ def test_in_market_serialization_view_and_site_rendering():
 
     from jinja2 import Environment, FileSystemLoader
 
-    from open_familyoffice import tearsheet_members as tm
     from open_familyoffice.evaluation import exposure_benchmark as eb
+    from open_familyoffice.site import tearsheet_members as tm
 
     assert tm.in_market_recorded({}) == {}
     assert tm.in_market_kept({}) == {}
@@ -527,7 +527,7 @@ def test_in_market_serialization_view_and_site_rendering():
     )
 
     # site._tearsheet passes the unit's benchmark name ("Cash") to in_market.
-    from open_familyoffice import site
+    from open_familyoffice.site import site
 
     cash_unit = SimpleNamespace(
         id="s", benchmark="cash", tickers=(), datasets=(), reads=(), horizon="daily",

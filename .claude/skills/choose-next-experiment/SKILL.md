@@ -46,7 +46,7 @@ description: Draw the next strategy, portfolio, or ticker to research with `open
    - What the unit had to do without, such as a proxy or a short sample.
    - Any datasets that would make the unit better, recorded under `wanted` in its YAML (#1039). Each entry gives `dataset`, `provider`, `access` (`free`, `key`, or `paid`), `adds`, `expected`, and optional `cost` and `impact` (`high`, `medium`, or `low`). The site ranks them on `/datasets/wanted/`.
    - The literature issues opened.
-   - **The summary, last, once the result is known.** Put a section `## In brief` directly before the write-up's first `##` heading, with exactly three lines (`open_familyoffice/writeup.py`, #1354):
+   - **The summary, last, once the result is known.** Put a section `## In brief` directly before the write-up's first `##` heading, with exactly three lines (`open_familyoffice/site/writeup.py`, #1354):
      ```markdown
      ## In brief
 

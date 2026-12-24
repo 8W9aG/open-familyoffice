@@ -5,8 +5,8 @@ from __future__ import annotations
 from datetime import date
 
 from open_familyoffice.betting import betting
-from open_familyoffice.strategies import football_favourites_best_price as ffb
-from open_familyoffice.strategies import football_favourites_southern_europe as ffs
+from open_familyoffice.strategies.football.pricing import football_favourites_best_price as ffb
+from open_familyoffice.strategies.football.pricing import football_favourites_southern_europe as ffs
 
 Prices = tuple[float, float, float]
 RANGES = {"SP1_min_odds": 1.09, "SP1_max_odds": 3.12, "I1_max_odds": 1.67}

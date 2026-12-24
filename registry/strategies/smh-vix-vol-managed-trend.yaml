@@ -1,0 +1,25 @@
+name: SMH VIX-gated volatility-managed trend
+description: "Weekly volatility-managed trend rule on the VanEck Semiconductor ETF (SMH), grounded in Moreira and Muir (2017), Brown, Davies and Ringgenberg (2021), Ben-David, Franzoni and Moussawi (2018), and docs/tickers/SMH.md. SMH displays strong volatility clustering (lag-1 absolute autocorrelation 0.249) and suffers negative daily means at nearly double normal volatility when VIX spikes. Each week it holds SMH scaled to a 20% annualized volatility target whenever SMH's trailing 200-day return is positive and VIX (VIXCLS) is below 30, holding three-month Treasury bills otherwise. The benchmark is SMH bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [SMH]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.20
+  max_vix: 30.0
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero and series(fred.VIXCLS) < $max_vix
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017

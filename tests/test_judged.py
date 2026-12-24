@@ -5,10 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice import backtests, climb, home, site, tearsheet_view, unit_index, units
+from open_familyoffice import backtests, climb, units
 from open_familyoffice.evaluation import verdict
 from open_familyoffice.evaluation.evaluation import WARNING, Estimate
 from open_familyoffice.phases import judged
+from open_familyoffice.site import home, site, tearsheet_view, unit_index
 from open_familyoffice.site_parts.checks import checks
 from open_familyoffice.store.store import Store
 from tests.test_backtests_site import NET, SERIES, _build, _kept

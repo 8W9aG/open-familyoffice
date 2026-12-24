@@ -28,7 +28,7 @@ from open_familyoffice.betting import betting_portfolios as bp
 from open_familyoffice.costs import cash
 from open_familyoffice.data.markets import football
 from open_familyoffice.schedule import DAILY
-from open_familyoffice.strategies.football_odds_dispersion import BEST, CONSENSUS
+from open_familyoffice.strategies.football.pricing.football_odds_dispersion import BEST, CONSENSUS
 
 UNIT = "commodities-daily-four-drawn-rules-shared-pool"
 PARENT = "commodities-daily-four-drawn-rules-minvar"

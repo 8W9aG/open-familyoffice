@@ -21,9 +21,11 @@ from typing import Any
 
 from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
-from open_familyoffice.strategies import football_season_start_reversion as parent
 from open_familyoffice.strategies.football import football_season_start_goal_difference as gd
-from open_familyoffice.strategies.football_favourites_best_price import BOOKS
+from open_familyoffice.strategies.football.pricing.football_favourites_best_price import BOOKS
+from open_familyoffice.strategies.football.situational import (
+    football_season_start_reversion as parent,
+)
 
 
 def stronger(match: betting.Match, records: gd.Records, min_gd_gap: float) -> int | None:

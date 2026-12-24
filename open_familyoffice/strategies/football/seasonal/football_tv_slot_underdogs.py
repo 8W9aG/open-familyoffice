@@ -18,8 +18,13 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from open_familyoffice.betting import betting
-from open_familyoffice.strategies import football_heavy_defeat_rebound as rebound
-from open_familyoffice.strategies.football_season_start_reversion import AWAY, HOME
+from open_familyoffice.strategies.football.situational import (
+    football_heavy_defeat_rebound as rebound,
+)
+from open_familyoffice.strategies.football.situational.football_season_start_reversion import (
+    AWAY,
+    HOME,
+)
 
 MAX_MATCHES = 2  # the most fixtures of a division on a television-slot date
 SLOT_DAYS = frozenset({0, 4})  # Monday and Friday, with Monday as 0

@@ -1,0 +1,25 @@
+name: SMH mega-cap NVDA and ASML breadth confirmation
+description: "Weekly mega-cap breadth confirmation rule on the VanEck Semiconductor ETF (SMH), grounded in Glosten, Nallareddy and Zou (2021), Huang, O'Hara and Zhong (2021), and docs/tickers/SMH.md. Because SMH permits single-stock weights up to 20%, healthy sector trends require confirmation across both U.S. AI design (NVDA) and European EUV lithography (ASML). Each week it holds SMH scaled to a 20% annualized volatility target whenever both NVDA and ASML have positive trailing 63-day returns, holding three-month Treasury bills otherwise. The benchmark is SMH bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [SMH]
+datasets:
+  - {dataset: yahoo-finance, symbol: NVDA}
+  - {dataset: yahoo-finance, symbol: ASML}
+parameters:
+  breadth_window: 63
+  vol_window: 63
+  target_vol: 0.20
+  zero: 0.0
+rule:
+  score: return(price, breadth_window)
+  when: return(series(yahoo-finance.NVDA, Close), breadth_window) > $zero and return(series(yahoo-finance.ASML, Close), breadth_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Glosten, Nallareddy and Zou (2021)
+  sample_end: 2013
+  published: 2021

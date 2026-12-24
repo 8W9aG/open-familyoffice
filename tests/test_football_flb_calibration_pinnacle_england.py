@@ -8,10 +8,14 @@ from datetime import date, timedelta
 import pytest
 
 from open_familyoffice.betting import betting
-from open_familyoffice.strategies import football_flb_calibration as flb
-from open_familyoffice.strategies import football_flb_calibration_margin_free as mf
 from open_familyoffice.strategies.football import football_flb_calibration_pinnacle_england as pin
-from open_familyoffice.strategies.football_favourites_pinnacle_value import PINNACLE_STALE_FROM
+from open_familyoffice.strategies.football.calibration import football_flb_calibration as flb
+from open_familyoffice.strategies.football.calibration import (
+    football_flb_calibration_margin_free as mf,
+)
+from open_familyoffice.strategies.football.pricing.football_favourites_pinnacle_value import (
+    PINNACLE_STALE_FROM,
+)
 from open_familyoffice.units import Strategy
 
 DAY = date(2024, 1, 6)
@@ -176,7 +180,9 @@ def test_step_bets_the_favourite_that_history_says_wins() -> None:
 
 
 def test_step_defaults_wait_for_a_thousand_matches(monkeypatch: pytest.MonkeyPatch) -> None:
-    from open_familyoffice.strategies import football_flb_calibration_by_division as div
+    from open_familyoffice.strategies.football.calibration import (
+        football_flb_calibration_by_division as div,
+    )
 
     sizes: list[int] = []
 

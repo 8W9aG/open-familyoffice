@@ -46,7 +46,7 @@ from open_familyoffice.data.markets import football
 from open_familyoffice.strategies.football.pricing import (
     football_odds_dispersion_named_books as rule,
 )
-from open_familyoffice.strategies.football_odds_dispersion import ALPHA
+from open_familyoffice.strategies.football.pricing.football_odds_dispersion import ALPHA
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "analyses" / "odds-api-market-average.jsonl"

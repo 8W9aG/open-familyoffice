@@ -43,8 +43,19 @@ from open_familyoffice.evaluation.evaluation import Check
     ("open_familyoffice.volume_seed", "open_familyoffice.store.volume_seed"),
     ("open_familyoffice.store.vintages", "open_familyoffice.store.vintages"),
     ("open_familyoffice.storage.files", "open_familyoffice.storage.files"),
-    ("open_familyoffice.site", "open_familyoffice.site"),
+    ("open_familyoffice.labels", "open_familyoffice.site.labels"),
+    ("open_familyoffice.site", "open_familyoffice.site.site"),
+    ("open_familyoffice.site.site", "open_familyoffice.site.site"),
     ("open_familyoffice.data.markets.actions", "open_familyoffice.data.markets.actions"),
+    ("open_familyoffice.strategies.football_rest_advantage",
+     "open_familyoffice.strategies.football.situational.football_rest_advantage"),
+    ("open_familyoffice.strategies.dixon_coles_football.State",
+     "open_familyoffice.strategies.football.pricing.dixon_coles_football.State"),
+    ("open_familyoffice.strategies.football.situational.football_rest_advantage",
+     "open_familyoffice.strategies.football.situational.football_rest_advantage"),
+    ("open_familyoffice.strategies.own", "open_familyoffice.strategies.own"),
+    ("open_familyoffice.football_rest_advantage", "open_familyoffice.football_rest_advantage"),
+    ("other.strategies.football_rest_advantage", "other.strategies.football_rest_advantage"),
     ("open_familyoffice", "open_familyoffice"),
     ("other.actions", "other.actions"),
     ("actions", "actions"),
@@ -79,9 +90,18 @@ def test_moved_module_gives_a_moved_module_s_name_now(old, now):
     ("store/store.py", "store/store.py"),
     ("records.py", "store/records.py"),
     ("storage/files.py", "storage/files.py"),
-    ("site.py", "site.py"),
+    ("site.py", "site/site.py"),
+    ("site/site.py", "site/site.py"),
+    ("wanted.py", "site/wanted.py"),
     ("data/markets/actions.py", "data/markets/actions.py"),
     ("sub/actions.py", "sub/actions.py"),
+    ("strategies/football_flb_calibration.py",
+     "strategies/football/calibration/football_flb_calibration.py"),
+    ("strategies/football/calibration/football_flb_calibration.py",
+     "strategies/football/calibration/football_flb_calibration.py"),
+    ("strategies/own.py", "strategies/own.py"),
+    ("strategies/football_flb_calibration.pyc", "strategies/football_flb_calibration.pyc"),
+    ("football_flb_calibration.py", "football_flb_calibration.py"),
     ("actions.pyc", "actions.pyc"),
     ("actions", "actions"),
 ])  # fmt: skip
@@ -92,6 +112,8 @@ def test_moved_path_gives_a_moved_file_s_path_now(old, now):
 def test_each_moved_module_is_in_the_folder_now():
     for name in moved.MOVED:
         importlib.import_module(moved.moved_module(f"open_familyoffice.{name}"))
+    for name in moved.STRATEGIES:
+        importlib.import_module(moved.moved_module(f"open_familyoffice.strategies.{name}"))
 
 
 OLD = """from open_familyoffice import betting, dixon_coles, football
@@ -349,3 +371,77 @@ def test_a_file_pickled_before_2155_still_loads():
     assert new in data
     for saved in (data, data.replace(new, old)):
         assert moved.Unpickler(io.BytesIO(saved)).load() == check
+
+
+FOOTBALL = "open_familyoffice.strategies.football"
+
+
+def test_legacy_source_gives_a_moved_strategy_its_old_name_and_order():
+    now = (f"from {FOOTBALL}.pricing.football_elo_fade import step\n"
+           f"from {FOOTBALL}.pricing.football_odds_dispersion import ALPHA\n"
+           f"from {FOOTBALL}.situational import football_midweek_away as parent\n"
+           f"from {FOOTBALL}.situational.football_cod_overreaction import best\n"
+           "from open_familyoffice.units import Source\n\n"
+           f"x = {FOOTBALL}.calibration.football_flb_calibration_rolling.step\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice.strategies import football_midweek_away as parent\n"
+        "from open_familyoffice.strategies.football.pricing.football_elo_fade import step\n"
+        "from open_familyoffice.strategies.football_cod_overreaction import best\n"
+        "from open_familyoffice.strategies.football_odds_dispersion import ALPHA\n"
+        "from open_familyoffice.units import Source\n\n"
+        "x = open_familyoffice.strategies.football_flb_calibration_rolling.step\n"
+    )
+
+
+def test_legacy_source_gives_an_import_in_a_function_its_old_name():
+    now = f"def f():\n    from {FOOTBALL}.pricing import dixon_coles_football as dcf\n"
+    assert moved.legacy_source(now) == (
+        "def f():\n    from open_familyoffice.strategies import dixon_coles_football as dcf\n"
+    )
+
+
+@pytest.mark.parametrize(("name", "joined"), [("n" * 34, True), ("n" * 35, False)])
+def test_legacy_source_puts_a_strategy_s_import_on_one_line_where_it_fits(name, joined):
+    old = f"from open_familyoffice.strategies.football_midweek_away import A, {name}\n"
+    split = (
+        "from open_familyoffice.strategies.football_midweek_away import (\n"
+        f"    A,\n    {name},\n)\n"
+    )
+    now = split.replace("strategies.", "strategies.football.situational.")
+    assert len(old) == (101 if joined else 102)  # with the line's end
+    assert moved.legacy_source(now) == (old if joined else split)
+
+
+def test_legacy_source_joins_the_import_of_a_moved_strategy_s_folder():
+    now = (f"from {FOOTBALL}.pricing import (\n"
+           "    football_favourites_pinnacle_value as pinnacle_value,\n)\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice.strategies import "
+        "football_favourites_pinnacle_value as pinnacle_value\n"
+    )
+
+
+def test_legacy_source_keeps_an_import_that_was_on_several_lines_before():
+    now = (f"from {FOOTBALL}.calibration.football_flb_calibration import (  # on several lines"
+           " before #2162\n    State,\n)\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice.strategies.football_flb_calibration import (\n    State,\n)\n"
+    )
+
+
+def test_legacy_source_leaves_a_block_with_no_moved_strategy_as_it_was():
+    now = (f"from {FOOTBALL}.pricing.football_elo_fade import (\n    step,\n)\n"
+           "from open_familyoffice.betting_x import a\n")  # fmt: skip
+    assert moved.legacy_source(now) == now
+
+
+def test_legacy_source_leaves_a_split_import_beside_a_moved_strategy_s():
+    now = (f"from {FOOTBALL}.pricing.football_odds_dispersion import ALPHA\n"
+           "from open_familyoffice.units import (\n    Source,\n)\n")  # fmt: skip
+    assert moved.legacy_source(now) == now.replace("football.pricing.", "")
+
+
+def test_legacy_source_leaves_a_later_strategy_in_its_folder():
+    now = (f"from {FOOTBALL}.pricing import football_elo_fade\n"
+           f"from {FOOTBALL}.pricing.football_odds_dispersion_kalshi import step\n")  # fmt: skip
+    assert moved.legacy_source(now) == now

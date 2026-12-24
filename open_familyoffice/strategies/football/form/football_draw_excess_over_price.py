@@ -30,7 +30,7 @@ from open_familyoffice.data.markets import football
 from open_familyoffice.strategies.football.form.football_low_scoring_close_draws_fair_price import (
     eligible_books,
 )
-from open_familyoffice.strategies.football_season_start_reversion import DRAW
+from open_familyoffice.strategies.football.situational.football_season_start_reversion import DRAW
 
 
 def market_probs(match: betting.Match) -> tuple[float, float, float] | None:

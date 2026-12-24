@@ -22,9 +22,11 @@ from typing import Any
 
 from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
-from open_familyoffice.strategies import football_season_start_reversion as parent
-from open_familyoffice.strategies.football_favourites_best_price import BOOKS
-from open_familyoffice.strategies.football_promoted_away_start import previous
+from open_familyoffice.strategies.football.pricing.football_favourites_best_price import BOOKS
+from open_familyoffice.strategies.football.situational import (
+    football_season_start_reversion as parent,
+)
+from open_familyoffice.strategies.football.situational.football_promoted_away_start import previous
 
 
 class Records(parent.Records):

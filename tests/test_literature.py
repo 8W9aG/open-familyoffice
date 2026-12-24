@@ -10,7 +10,7 @@ import pytest
 import yaml
 from labinacan.site.literature_pages import credits, review_rows, sections
 
-from open_familyoffice import literature
+from open_familyoffice.site import literature
 
 
 def _write_review(

@@ -13,7 +13,7 @@ import pytest
 from labinacan.literature_map_io import missing_from_map
 from labinacan.site.literature_pages import credits, map_text, review_rows, sections
 
-from open_familyoffice import literature
+from open_familyoffice.site import literature
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
