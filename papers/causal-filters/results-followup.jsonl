@@ -1,0 +1,15 @@
+{"error": {"21-day window on prices": 0.0001534347765290907, "252-day window on prices": 0.00015022123797853518, "252-day window on returns": 0.00011743574344761142, "filter on prices": 0.00013811789203104017, "filter on returns": 0.00011728353947864261, "ratio of 1": 0.0001794805872524998}, "kind": "hedges"}
+{"all": 0.6177239733107528, "break_even": 33.01610476630426, "delay": 1, "exposure": 0.05238216237904517, "first half": 0.938526718597793, "kind": "pairs", "second half": -0.06347963096673193, "spread": "filter"}
+{"all": 0.5288347308065691, "break_even": 26.6873263234945, "delay": 2, "exposure": 0.05237653521319356, "first half": 0.7442737932102276, "kind": "pairs", "second half": 0.13231520602148367, "spread": "filter"}
+{"all": 0.20565460779267533, "break_even": 5.119080998936768, "delay": 1, "exposure": 0.5158341609900213, "first half": 0.28049989809948245, "kind": "pairs", "second half": 0.08166642197061547, "spread": "21-day window"}
+{"all": 0.11260376560782372, "break_even": 3.6921113730035646, "delay": 2, "exposure": 0.5156988211289957, "first half": 0.13802841988760003, "kind": "pairs", "second half": 0.08373873347127936, "spread": "21-day window"}
+{"all": 0.26616649719880336, "break_even": 11.900981150483496, "delay": 1, "exposure": 0.531369263529488, "first half": 0.2801543741801463, "kind": "pairs", "second half": 0.32244898911106984, "spread": "63-day window"}
+{"all": 0.1887168149828081, "break_even": 9.049883783400404, "delay": 2, "exposure": 0.5312258630120226, "first half": 0.12803066247225198, "kind": "pairs", "second half": 0.41134143702518866, "spread": "63-day window"}
+{"all": 0.1237857661491802, "break_even": 16.79310572356631, "delay": 1, "exposure": 0.5238443213754934, "first half": 0.1614893519194896, "kind": "pairs", "second half": 0.06778610888086459, "spread": "252-day window"}
+{"all": 0.12931594796853174, "break_even": 17.466196463591242, "delay": 2, "exposure": 0.5236639147081791, "first half": 0.1711022258456654, "kind": "pairs", "second half": 0.06547238055538442, "spread": "252-day window"}
+{"kind": "halves", "second_from": "2011-01-03"}
+{"alpha": 0.010422438600415406, "alpha_sharpe": 0.029080205710374132, "alpha_t": 0.16408376025527951, "beta": "252-day beta", "kind": "neutral", "market_beta": 0.19864170473773038}
+{"alpha": 0.07575861666347955, "alpha_sharpe": 0.18325808010990813, "alpha_t": 1.0340255217269614, "beta": "filter", "kind": "neutral", "market_beta": 0.33152645910627926}
+{"alpha": 0.005405192972933781, "alpha_sharpe": 0.015787841257690196, "alpha_t": 0.08908218826495777, "beta": "shrunk beta", "kind": "neutral", "market_beta": 0.10910961097014377}
+{"kind": "spans", "qlike": {"10": 0.39786922810815634, "22": 0.41332552212793194, "5": 0.4165343396880084, "66": 0.47128369629448735, "har": 0.36940279666004294}}
+{"estimated": 2.4791967225048426, "fixed": 2.472605354085628, "kind": "priors", "raw": 2.6102608373716367}

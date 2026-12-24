@@ -1,0 +1,28 @@
+name: Sell calls in an uptrend, buy puts in a downtrend
+description: "At the start of each quarter, reads the change in SPY's price over the last 252 trading days. After a rise it holds CBOE-BXMD, the S&P 500 with a one-month 30-delta call sold each month. Otherwise it holds CBOE-PPUT, the S&P 500 with a one-month 95% put bought each month. The book is always 100% in one of the two, so the trend chooses only the side of the option trade. Moskowitz, Ooi and Pedersen (2012) report the 12-month trend signal; they do not test option strategies. Both tickers are Cboe indices copied with listed options, and the harness charges their rolls. SPY is read and never held. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [CBOE-BXMD, CBOE-PPUT]
+reads: [SPY]
+benchmark: SPY
+parameters:
+  lookback: 252
+  zero: 0
+  one: 1
+rule:
+  score: price
+  when: (ratio(price, ticker(CBOE-BXMD)) >= $one and ratio(price, ticker(CBOE-BXMD)) <= $one and return(ticker(SPY), lookback) > $zero) or (ratio(price, ticker(CBOE-PPUT)) >= $one and ratio(price, ticker(CBOE-PPUT)) <= $one and return(ticker(SPY), lookback) <= $zero)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
+wanted:
+  - dataset: spx-option-quotes-before-2008
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of S&P 500 index options from before 2008, at each monthly roll of the two indices."
+    expected: "Gives the roll's cost in 1994 to 2007, where the registry's cost from later quotes is too low. The rule's whole advantage over SPY is before 2010."
+    impact: medium

@@ -98,44 +98,6 @@ def test_parkinson_is_the_squared_log_range_over_four_ln_2():
     assert gm.parkinson(90.0, 100.0) is None
 
 
-def test_har_gives_the_day_the_week_and_the_month_only_with_a_full_month():
-    values = [float(i) for i in range(30)]
-    out = gm.har(values)
-    assert out[: gm.MONTH - 1] == [None] * (gm.MONTH - 1)
-    assert out[gm.MONTH - 1] == (21.0, 19.0, 10.5)
-    assert out[29] == (29.0, 27.0, 18.5)
-    gap = [*values[:25], None, *values[26:]]
-    assert gm.har(gap)[29] is None and gm.har(gap)[24] == out[24]
-
-
-def test_walk_forward_fits_only_earlier_days_and_recovers_the_coefficients():
-    rng = np.random.default_rng(1)
-    days = np.repeat(np.arange(100), 5)
-    x = rng.normal(size=(500, 2))
-    y = 1.0 + 2.0 * x[:, 0] - 0.5 * x[:, 1]
-    forecast, fits = gm.walk_forward(days, x, y, first=40, step=21)
-    assert np.isnan(forecast[days < 40]).all() and not np.isnan(forecast[days >= 40]).any()
-    assert [f.start for f in fits] == [40, 61, 82]
-    assert [f.rows for f in fits] == [200, 305, 410]
-    assert fits[0].coefficients == pytest.approx((1.0, 2.0, -0.5))
-    assert fits[0].variance == pytest.approx(0.0, abs=1e-20)
-    np.testing.assert_allclose(forecast[days >= 40], y[days >= 40])
-    # A target that jumps from day 61 on is unseen by the fit of the block from 40.
-    jump = y + 10.0 * (days >= 61)
-    seen, _ = gm.walk_forward(days, x, jump, first=40, step=21)
-    np.testing.assert_allclose(seen[(days >= 40) & (days < 61)], y[(days >= 40) & (days < 61)])
-    with pytest.raises(ValueError, match="rows to fit"):
-        gm.walk_forward(days, x, y, first=0)
-
-
-def test_walk_forward_skips_a_block_with_no_rows():
-    days = np.array([0, 1, 2, 3, 30, 31])
-    x = np.arange(6.0).reshape(-1, 1)
-    forecast, fits = gm.walk_forward(days, x, 2 * x[:, 0], first=3, step=5)
-    assert [f.start for f in fits] == [3, 28]
-    assert forecast[-1] == pytest.approx(10.0)
-
-
 def test_qlike_is_zero_at_a_perfect_forecast_and_punishes_low_forecasts_more():
     rv = np.array([1.0, 1.0, 1.0])
     loss = gm.qlike(rv, np.array([1.0, 0.5, 2.0]))

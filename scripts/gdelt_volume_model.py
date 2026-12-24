@@ -22,11 +22,11 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
 from datetime import date, datetime, time
 
 import numpy as np
 
+from open_familyoffice.filters.har import MONTH, STEP, WEEK, Fit, har, walk_forward
 from open_familyoffice.overnight.counts import (
     BATCH,
     COVERED,
@@ -42,13 +42,13 @@ from open_familyoffice.overnight.counts import (
 from open_familyoffice.overnight.opens import NEW_YORK, OPENING
 
 # The counts and the range's variance moved to the package, which a strategy reads too (#2092).
-__all__ = ["BATCH", "COVERED", "FLOOR", "LEAST", "NEW_YORK", "PER_DAY", "WINDOW", "abnormal",
-           "daily_counts", "parkinson", "trailing_mean"]  # fmt: skip
+# So did the HAR features and the walk-forward (#3787).
+__all__ = ["BATCH", "COVERED", "FLOOR", "LEAST", "MONTH", "NEW_YORK", "PER_DAY", "STEP", "WEEK",
+           "WINDOW", "Fit", "abnormal", "daily_counts", "har", "parkinson", "trailing_mean",
+           "walk_forward"]  # fmt: skip
 
 OPEN = OPENING  # an overnight news window ends at this time in New York on the next day
 CLOSE = time(16)  # a news window ends at this time in New York on its trading day
-WEEK, MONTH = 5, 22  # the HAR's weekly and monthly spans, in trading days
-STEP = 21  # the trading days between two refits of the walk-forward
 ALPHA = 0.05  # the family-wise level of Holm's correction
 
 
@@ -87,80 +87,6 @@ def overnight_windows(days: Sequence[date]) -> list[tuple[datetime, datetime]]:
     closes = [datetime.combine(d, CLOSE, NEW_YORK) for d in days[:-1]]
     opens = [datetime.combine(d, OPEN, NEW_YORK) for d in days[1:]]
     return list(zip(closes, opens, strict=True))
-
-
-def har(values: Sequence[float | None]) -> list[tuple[float, float, float] | None]:
-    """The HAR features at each day: its value, the mean of the week and that of the month.
-
-    The week is the day and the four before it, and the month the day and the 21 before it
-    (Corsi, 2009). A day whose month has a None has no features.
-
-    Args:
-        values: The series, oldest first.
-
-    Returns:
-        Each day's (day, week, month), or None.
-    """
-    out: list[tuple[float, float, float] | None] = []
-    for i in range(len(values)):
-        month = values[i - MONTH + 1 : i + 1] if i >= MONTH - 1 else []
-        if len(month) < MONTH or any(v is None for v in month):
-            out.append(None)
-            continue
-        kept = [float(v) for v in month if v is not None]
-        out.append((kept[-1], sum(kept[-WEEK:]) / WEEK, sum(kept) / MONTH))
-    return out
-
-
-@dataclass(frozen=True)
-class Fit:
-    """One refit of the walk-forward: when its block starts, and what the fit found."""
-
-    start: int  # the index of the block's first day
-    rows: int  # the rows the fit read
-    coefficients: tuple[float, ...]  # the intercept, then each feature's
-    variance: float  # the residuals' variance
-
-
-def walk_forward(
-    days: Sequence[int], features: np.ndarray, target: np.ndarray, first: int,
-    step: int = STEP,
-) -> tuple[np.ndarray, list[Fit]]:  # fmt: skip
-    """Pooled OLS forecasts of each row on or after ``first``, refit every ``step`` days.
-
-    Each block of ``step`` days is forecast by a fit on every row whose day is before the
-    block, an expanding window. So no forecast reads its own day or a later one.
-
-    Args:
-        days: Each row's day index, from which its target is forecast.
-        features: The rows' features, one row each, with no intercept column.
-        target: The rows' targets.
-        first: The day index of the first block.
-        step: The days in a block.
-
-    Returns:
-        Each row's forecast (NaN before ``first``), and each block's fit.
-
-    Raises:
-        ValueError: A block's fit has fewer rows than features plus one.
-    """
-    day = np.asarray(days)
-    design = np.column_stack([np.ones(len(target)), features])
-    forecast = np.full(len(target), np.nan)
-    fits: list[Fit] = []
-    last = int(day.max()) if len(day) else first - 1
-    for start in range(first, last + 1, step):
-        train, block = day < start, (day >= start) & (day < start + step)
-        if not block.any():
-            continue
-        if train.sum() <= design.shape[1]:
-            raise ValueError(f"the block from day {start} has {train.sum()} rows to fit")
-        beta, *_ = np.linalg.lstsq(design[train], target[train], rcond=None)
-        residuals = target[train] - design[train] @ beta
-        forecast[block] = design[block] @ beta
-        fits.append(Fit(start, int(train.sum()), tuple(float(b) for b in beta),
-                        float(residuals.var())))  # fmt: skip
-    return forecast, fits
 
 
 def terciles(days: Sequence[int], trailing: np.ndarray, base: np.ndarray,
