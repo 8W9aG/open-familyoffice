@@ -1,0 +1,15 @@
+name: Quiet-day Kalshi fade, early maker against YES optimism, and payrolls two-year yield lead in one shared pool
+description: "A revision of kalshi-daily-fade-optimism-equal. It holds three daily Kalshi rules in one shared pool of capital: kalshi-quiet-day-vwap-reversal (fade a 10c volume-weighted move on non-release days in Fed, CPI, and payrolls markets), kalshi-macro-yes-optimism-early-maker (bid for no at mid prices as a maker, stopping 7 days before close), and kalshi-payrolls-two-year-yield (buy the side of payrolls markets in their last 7 days favoured by the 28-day move in the 2-year Treasury yield). Each sleeve requests only the capital its open positions use, up to the pool's budget of 1, and idle cash earns the three-month bill rate. The claim is that the shared pool beats both the parent's Sharpe ratio over cash (+0.01) and the best member's Sharpe ratio over cash on the shared calendar. The benchmark is cash."
+status: prelive
+weighting: shared_pool
+strategies:
+  - strategy: kalshi-macro-yes-optimism-early-maker
+  - strategy: kalshi-payrolls-two-year-yield
+  - strategy: kalshi-quiet-day-vwap-reversal
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes in each Fed, CPI, payrolls, and GDP market at each time, in place of trades alone."
+    expected: "Fills at quoted prices for orders that found no later taker trade, and queue-based fills for the early maker's resting bids. Because the members' edges are close to the gap between last trades and quotes, the portfolio's excess over cash could shrink or reverse."
+    impact: high

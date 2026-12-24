@@ -2,6 +2,12 @@
 
 Draw `draw-1224000645`: a revise draw for a daily portfolio in the prediction markets market, on `kalshi-daily-fade-optimism-equal`. We commit this thesis before any test. It is a new trial in the parent's line of work, and the parent's result stays published. Portfolios have no `family` field yet (#1554), so the harness counts 1 trial. This line now has 5 trials: `kalshi-daily-fade-follow-invvol`, `kalshi-daily-fade-optimism-equal`, `kalshi-daily-fade-optimism-far-favourites-invvol`, `kalshi-daily-vwap-fade-optimism-invvol`, and this portfolio.
 
+## In brief
+
+- **Claim:** A shared pool of quiet-day fade, early YES-optimism maker, and payrolls yield lead beats both the parent and every member.
+- **Rule:** Run all three daily Kalshi rules in one shared pool of capital (`weighting: shared_pool`), with idle cash in three-month bills.
+- **Result:** Sharpe +0.90 and +14.2% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 14.7%; paper trade.
+
 ## What failed, and what this revision changes
 
 `kalshi-daily-fade-optimism-equal` held `kalshi-daily-reversal`, `kalshi-macro-yes-optimism-maker`, and `kalshi-gdp-favourites` with equal weights. Under the current protocol (2 July 2021 to 16 December 2026), it returned +3.68% a year against bills' +3.74% a year. Its Sharpe ratio over cash is +0.01, and its drawdown is 6.3%. The harness rejected it. Four problems caused that failure:
@@ -65,3 +71,40 @@ Expected: the shared 2021 to 2026 calendar spans 5.46 years, with bills near +3.
 Refuted if the portfolio's Sharpe ratio over cash is at or below the best member's Sharpe ratio on the shared calendar. It also fails if its excess over cash fails the harness check.
 
 Hindsight caveat: we chose all three members after reading their recorded backtests. The portfolio line has 5 trials while the harness counts 1 trial (#1554). Any passing deflated Sharpe ratio over 1 trial overstates true statistical significance.
+
+## The result
+
+The test ran `scripts/backtest_portfolios.py --betting kalshi-daily-fade-maker-yield-pool`, one run through the contract-portfolio harness (`betting_portfolios.evaluate_contracts`). The store held the staged Kalshi contract trades, FRED's `DGS2` and `DTB3`, and `macro-calendar`. The run spans 2,002 daily periods, from 2 July 2021 to 24 December 2026, with 698 filled orders.
+
+| Unit | Return a year | Volatility | Sharpe over cash (shared calendar) | Risk share | Mean capital used |
+| --- | --- | --- | --- | --- | --- |
+| The portfolio | +14.2% | 11.7% | +0.89 (net Sharpe +0.90) | 100% | 2.11% |
+| `kalshi-quiet-day-vwap-reversal` | +8.7% | 7.3% | +0.67 | 37.9% | 0.63% |
+| `kalshi-macro-yes-optimism-early-maker` | +6.6% | 5.4% | +0.53 | 14.6% | 1.25% |
+| `kalshi-payrolls-two-year-yield` | +6.0% | 8.7% | +0.29 | 47.6% | 0.23% |
+
+The portfolio returned +14.23% a year (+107.3% total) against bills' +3.74% a year (+22.3% total). Its volatility is 11.65% a year, its Sortino ratio is +1.46, and its maximum drawdown is 14.7%. Its verdict is **paper trade**:
+
+- **Deflated Sharpe ratio:** 0.983 against the level of 0.95, over 1 counted trial (pass).
+- **StepM:** rejects a zero alpha at a family-wise error of 10% (pass).
+- **Excess after costs and tax:** monthly Sharpe gap over bills is +0.2091, one-sided p = 0.0508 over 66 months, with mean daily excess +0.0236% (pass).
+- **Maximum drawdown:** 14.7%, under the 50% cap (pass).
+- **Position:** 698 filled orders, above the minimum of 1 (pass).
+- **Look-ahead oracle:** caught (pass).
+
+**The thesis held.** The portfolio's Sharpe ratio over cash (+0.89, net Sharpe +0.90) beat the parent (+0.01). It also beat every member on the shared calendar (+0.67, +0.53, and +0.29). The realized volatility (11.7%) matched the pre-test expectation (11% to 12%). Pairwise correlations of daily excess returns stayed near zero or negative. The correlation was −0.199 between the early maker and payrolls yield sleeves. It was +0.005 between the early maker and quiet-day fade sleeves, and −0.035 between the payrolls yield and quiet-day fade sleeves.
+
+**What the shared pool fixed.** The pool scaled down zero times (`pool scaled down: 0`), so every sleeve ran at full stake whenever it held a position. Mean capital used summed to only 2.11% of the bankroll, leaving 97.9% earning the three-month bill rate. Risk split cleanly across the three sleeves (47.6%, 37.9%, and 14.6%), fixing the parent's single-sleeve risk concentration.
+
+**Hindsight and paper tracking.** We chose all three members after seeing their recorded backtests. The harness also counts 1 trial rather than the line's 5 (#1554). Thus the 0.983 deflated Sharpe ratio overstates true out-of-sample significance. Issue #4021 tracks the required paper under #1846 (`papers/awaiting_paper/kalshi-daily-fade-maker-yield-pool.txt`).
+
+## What it had to do without
+
+- **A source date.** The shared-pool allocation has no `source`, so the run has no after-source split.
+- **A family count.** Portfolio specs have no `family` field yet (#1554), so the deflated Sharpe ratio counts 1 trial instead of the line's 5.
+- **Historical order books.** Each member reads last trades rather than resting bid and ask quotes. Queue priority and bid-ask friction could reduce or erase the edge in live trading. See `wanted` in the spec.
+- **Equal sample lengths.** `kalshi-payrolls-two-year-yield` starts on 12 March 2023, so it holds cash during the first 20 months of the shared calendar.
+
+## Literature issues
+
+None opened. Sung et al. (2019) has #1743, Bartlett and O'Hara (2026) has #1782, and `docs/literature/prediction-markets-survey.md` covers Wolfers and Zitzewitz (2004).
