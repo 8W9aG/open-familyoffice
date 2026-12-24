@@ -162,7 +162,7 @@ def merged(local: list[dict[str, Any]], theirs: list[dict[str, Any]],
       a run that never read it.
 
     A vintage (:data:`store.KNOWN`) counts as a bar of its own here. Its ``known`` says when it
-    was public, so ``last`` doesn't hold it back. Each correction of a vintage is thus taken
+    was public, so ``last`` doesn't hold it back. Each correction of a vintage is taken
     (``migrations.append_revisions``).
 
     Args:
