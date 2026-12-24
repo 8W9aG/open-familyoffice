@@ -1,0 +1,26 @@
+name: "Fade a price run-up after the 20 most skilled wallets buy Polymarket's daily Bitcoin markets"
+description: "This revises polymarket-btc-daily-wallet-copy-top-discount, which bought the leaders' side after a 2c fall and lost 19.4% a year. Polymarket's daily markets ask whether Bitcoin's price at noon New York time is above its price at noon the day before. Each hour, the rule ranks each wallet by the t-statistic of its return per dollar as a taker, over the markets that settled by then, with at least 25 of them. It tracks the 20 with the highest t above 0. When they bought one side of an open market on net in the last hour, it takes the mean price that they paid for it. When that side last traded at least 2c above that mean, it buys the opposite side if the opposite side last traded at 5c to 95c, with 5% of the bankroll, as a taker who pays Polymarket's fee, at the trades of the next hour. It buys each market at most once, and holds the contract to its resolution. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: polymarket-btc-daily-wallet-copy-top
+tickers: [POLYMARKET-BTC-DAILY-WALLETS]
+benchmark: cash
+parameters:
+  min_markets: 25
+  top: 20
+  window: 1
+  premium: 0.02
+  low: 0.05
+  high: 0.95
+  stake: 0.05
+source:
+  cite: Reichenbach and Walther (2026)
+  sample_end: 2026-04-28
+  published: 2026-12-04
+wanted:
+  - dataset: Polymarket's on-chain fills with the block of each
+    provider: a Polygon indexer of the CTF Exchange
+    access: free
+    adds: "Each fill's block and both counterparties, in place of the taker's wallet only, from the Data API's three-year window."
+    expected: "Records of makers as well as takers, and copies or fades at delays of seconds as well as hours, as Reichenbach and Walther test."
+    impact: medium
