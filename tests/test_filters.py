@@ -144,6 +144,16 @@ def test_shrink_solves_the_moment_equation_and_weights_by_inverse_variance():
     np.testing.assert_allclose(pool.variances, pool.weights * v)
 
 
+def test_shrink_reproduces_the_worked_examples_of_paule_and_mandel():
+    two = shrinkage.shrink([1.533, 16.55], [0.0238, 0.0625])
+    assert two.spread == pytest.approx(112.7120, abs=1e-4)
+    assert two.mean == pytest.approx(9.0402, abs=1e-4)
+    # The heat of vaporisation of cadmium. The paper prints the variances in whole thousands.
+    cadmium = shrinkage.shrink([27044, 26022, 26340, 26787, 26796], [3e3, 76e3, 464e3, 3e3, 14e3])
+    assert cadmium.spread == pytest.approx(105e3, abs=500)
+    assert cadmium.mean == pytest.approx(26713, abs=1)
+
+
 def test_shrink_with_equal_variances_takes_the_noise_off_the_sample_variance():
     pool = shrinkage.shrink([0.0, 2.0, 4.0], [1.0, 1.0, 1.0])
     assert pool.mean == pytest.approx(2.0)
