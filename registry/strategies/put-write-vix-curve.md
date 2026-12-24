@@ -57,7 +57,7 @@ Refuted if any of these is true:
 
 ## The test
 
-`uv run python scripts/backtest.py put-write-vix-curve`, on 2026-12-24. It ran once, on daily bars from 2007-12-07 to 2026-12-23 (4,791 periods), with costs, the monthly roll cost and UK tax. It is one trial, and the only one of its family. No parameter changed after the thesis. This draw also registers the ticker `VXVCLS`, which the rule reads and never holds.
+`uv run python scripts/backtest.py put-write-vix-curve`, on 2026-12-24. It ran once, on daily bars from 2007-12-07 to 2026-12-23 (4,791 periods), with costs, the monthly roll cost and UK tax. It is one trial, and the only one of its family. No parameter changed after the thesis. This draw also registers the ticker `VXVCLS`, which the rule reads and never holds. #4098 asks whether FRED posts it a day late, as it does the VIX.
 
 **The signal is older than the thesis said.** I wrote that the rule acts about a day after the close that it reads. The record shows two sessions: a trade at Thursday's close reads the curve of Tuesday's close. FRED posts Wednesday's VIX during Thursday, and the harness counts it only from the end of that day. The two indices are of the same day, as the thesis asked. The position agrees with that signal on 98% to 99% of days.
 
