@@ -116,7 +116,7 @@ The five expectations:
 
 **The correlations were low, as the thesis said.** On the span, the put rule had a daily correlation of +0.25 with commodities and −0.13 with the bond rule. Commodities and bonds had −0.06. So the diversification was there. Three other things used it up.
 
-**1. Costs.** Costs take 2.0% of capital a year on the span. Without them the Sharpe ratio is +0.54, and with them it is +0.23. The fees on the fills are 1.0% a year. The 15 futures take 0.65 points of that, from about 770 small trades a year at a mean cost of 47 basis points. The bond funds take 0.32 and `CBOE-PUT` 0.04. The other 1.0% is charged outside the fills. I did not split it, but the harness charges the rolls of the futures and of the Cboe index there.
+**1. Costs.** Costs take 2.0% of capital a year on the span. Without them the Sharpe ratio is +0.54, and with them it is +0.23. The fees on the fills are 1.0% a year. The 15 futures take 0.65 points of that, from about 770 small trades a year at a mean cost of 47 basis points. The bond funds take 0.32 and `CBOE-PUT` 0.04. The other 1.0% is the cost of the rolls, of the futures and of the Cboe index's monthly put. I did not split it between them.
 
 **2. The moves of the weights.** The members at fixed weights, equal to the portfolio's mean weights on the span (0.24 put, 0.19 commodity, 0.56 bond), have a Sharpe ratio of +0.46. That row pays each member's own costs, but not the cost of changing the weights. So the changes in the weights cost about 1.1 points of return a year, from their trades and their timing together. Even fixed weights only equal the put rule alone.
 
