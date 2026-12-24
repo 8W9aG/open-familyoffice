@@ -100,6 +100,7 @@ def load(store: Store, sizes: Path, names: Sequence[str], first: str, last: str)
     series = [
         {b.time[:10]: b.values["value"] for b in store.bars(Source(DATASET, s))} for s in symbols
     ]
+    # A missing series would leave an industry out of every sort without an error.
     if empty := [s for s, bars in zip(symbols, series, strict=True) if not bars]:
         raise ValueError(f"the store has no {', '.join(empty)}")
     days = sorted(d for d in series[-1] if d[:7] <= last)

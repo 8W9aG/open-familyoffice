@@ -46,6 +46,7 @@ def gain(lines: Rows) -> str:  # long-function: one figure, drawn in order
     Returns:
         The SVG.
     """
+    # Sums instead of compounded wealth, so that equal slopes mean equal spreads in any year.
     months = [r for r in lines if r["row"] == "month"]
     xs = [when(r["month"]) for r in months]
     early = sum(r["composite"] for r in months if r["month"] < "1991-12")
@@ -61,8 +62,8 @@ def gain(lines: Rows) -> str:  # long-function: one figure, drawn in order
             "known, the links look ahead",
         ],
         "Three lines from 1963 to 2026. All three rise until December 1991. The customer line "
-        "goes on rising until 2010. After that, the composite and customer lines rise slowly and "
-        "the supplier line falls.",
+        "goes on rising until 2010 and slowly after it. The composite line rises more slowly "
+        "after 1991. The supplier line peaks in 2001 and then falls.",
     )
     fig.legend(fig.body_top + 10, [(f"f{cls}", name) for name, cls in SORTS])
     (panel,) = columns(fig, 1, 50, fig.body_top + 44, 300, (1963.0, 2034.0), (-30.0, 280.0))
@@ -76,6 +77,7 @@ def gain(lines: Rows) -> str:  # long-function: one figure, drawn in order
     for row in months:
         for name, _ in SORTS:
             sums[name].append(sums[name][-1] + row[name] * 100)
+    # Each step starts at the last point of the step before it, so the revealed lines join up.
     starts = range(0, len(months), STEP)
     styles = []
     for k, start in enumerate(starts):
@@ -120,6 +122,7 @@ def spreads(lines: Rows) -> str:  # long-function: one figure, drawn in order
         "Three panels of three intervals. In the replication from 1963 to 2002 all three lie "
         "above zero. Before publication only the customer sort does. After publication none does.",
     )
+    # One scale for the three panels, so that the intervals can be compared across the spans.
     panels = columns(fig, 3, 50, fig.body_top + 30, 230, (-0.5, 2.5), (-6.0, 12.0), gap=34)
     for panel, (span, head) in zip(panels, heads.items(), strict=True):
         panel.grid_y([-6, -3, 0, 3, 6, 9, 12], 0, labels=span == "draft")
@@ -173,6 +176,7 @@ def null(lines: Rows) -> str:
         "tail before publication, and closer to the middle after it.",
     )
     heads = {"before": "Dec 1991 to Jul 2010", "after": "Aug 2010 to Oct 2026"}
+    # Both panels share their scales, so the shift of the true links' line is the finding.
     panels = columns(fig, 2, 50, fig.body_top + 30, 200, (-8.0, 8.0), (0.0, 450.0), gap=50)
     for panel, (span, head) in zip(panels, heads.items(), strict=True):
         row = found[span]

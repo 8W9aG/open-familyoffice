@@ -97,6 +97,7 @@ def measured(spread: np.ndarray, traded: np.ndarray, factors: np.ndarray) -> dic
         cost for each unit traded at which the mean is zero.
     """
     ones = np.ones((len(spread), 1))
+    # The mean is a regression on a constant, so its t-statistic allows for autocorrelation too.
     _, t = newey_west(ones, spread)
     alpha, alpha_t = newey_west(np.hstack([ones, factors]), spread)
     low, high = np.quantile(resampled(spread), [0.025, 0.975])

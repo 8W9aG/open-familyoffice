@@ -449,7 +449,6 @@ def test_a_french_industry_is_value_weighted_and_the_second_section_is_not_read(
         ("1926-07-01T00:00:00+00:00", {"value": pytest.approx(-0.0007)})
     ]
     assert urls == [(french_library.FRENCH_URL + "49_Industry_Portfolios_daily_CSV.zip", 60)]
-    assert french_library.FRENCH_MAX == 40 * 1024 * 1024  # the industries' file has 21 MB
 
 
 def test_a_french_file_needs_its_header_and_the_column():
@@ -705,8 +704,8 @@ def test_french_reads_a_file_exactly_at_its_cap(monkeypatch):
     assert len(french("ff5.HML", "daily", None)) == 3
 
 
-def test_the_cap_is_twenty_megabytes():
-    assert french_library.FRENCH_MAX == 20 * 1024 * 1024
+def test_the_cap_is_forty_megabytes():  # the industries' file has 21 MB
+    assert french_library.FRENCH_MAX == 40 * 1024 * 1024
 
 
 @pytest.mark.parametrize("newurl", ["http://api.example.org/b", "https://evil.example.com/b?x=1"])

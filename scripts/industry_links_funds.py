@@ -1,8 +1,8 @@
 """Which funds could stand in for the French industries? (#3887).
 
 The 49 portfolios cannot be traded. For each fund that follows one US industry, this script
-gives the correlation of its monthly return with its portfolio's, from August 2010 or from the
-fund's first full month. It adds the rows to the paper's results, after
+gives the correlation of its monthly return with its portfolio's. The months start in August
+2010, or with the fund's first full month. It adds the rows to the paper's results, after
 ``scripts/industry_links_study.py`` has written them:
 
     uv run python scripts/industry_links_funds.py --store <store> [--pull]
@@ -125,6 +125,7 @@ def main(args: Sequence[str] | None = None) -> None:
         closes = [(b.time, b.values["Adj Close"]) for b in store.bars(prices)]
         if row := matched(name, fund, monthly(returns, False), monthly(closes, True)):
             rows.append(row)
+    # The study writes the same file, so only the funds' own rows may be replaced here.
     out = given.paper / "results.jsonl"
     kept = [line for line in out.read_text("utf-8").splitlines() if '"row": "fund"' not in line]
     out.write_text("\n".join([*kept, *map(json.dumps, rows)]) + "\n", encoding="utf-8")
