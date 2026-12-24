@@ -27,6 +27,21 @@ The lines per month are in `odds-api-credits.jsonl`.
 - **24 hours costs less than half of 48 for the quotes.** With 48 hours, each new kick-off time that enters the window starts a pull. With 24, a pull also covers the matches of the day after.
 - **The decisions stay near football-data's times.** A match is decided 24 to 48 hours before its kick-off in most cases. football-data takes the prices of a weekend match on Friday afternoon.
 
+## ATP, decided at the start (#3982)
+
+ATP's history has closing prices only. So a strategy on it decides in the last hour before a match starts, and each hour with a start needs its own pull. The Odds API has one sport for each big tournament, and each costs 1 credit a pull. `scripts/odds_credits_atp_study.py` ran on 2026-12-24. It counts the tick's pulls on the starts of ESPN's rows since 2022, with the qualifying rounds. It takes the Grand Slams, the Masters 1000 and the ATP 500 tournaments for those that The Odds API has. The daily standing pull of every active tournament is in the counts.
+
+| credits a month | months | median | dearest month | months over 500 |
+|---|---:|---:|---:|---:|
+| ATP, the tournaments that start | 55 | 119 | 221 (2023-10) | 0 |
+| ATP, every active tournament | 55 | 161 | 424 (2026-02) | 0 |
+| the first row, with football and AFL | 46 | 407 | 475 (2023-10) | 0 |
+
+- **A pull of only the tournaments that start fits on the free plan.** With football and AFL, the dearest month needs 475 of the 500 credits. The tick does this (`open_familyoffice/paper_trading/at_start.py`).
+- **The plan has little room.** One more betting strategy on other leagues can pass the plan in the dearest months. Run both studies again before one goes live.
+- **The results cost nothing.** They come from ESPN, so an ATP bet needs no scores pull and no closing pull.
+- The lines per month are in `odds-api-credits-atp.jsonl`. ESPN's start times are not always The Odds API's, and a delayed match can cost one more pull.
+
 ## Limits
 
 - The study takes each pull to pass, and each match to have a quote at the first pull. A match with no quote starts a pull every 3 hours in its last day, so it can cost up to 8 credits.
