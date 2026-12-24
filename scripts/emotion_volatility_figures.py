@@ -17,7 +17,7 @@ from figure_motion import counter, reveal  # noqa: E402
 from figure_svg import Figure, Panel  # noqa: E402
 from news_count_figures import _test, gain, running  # noqa: E402
 
-from open_familyoffice.emotions import EMOTIONS  # noqa: E402
+from open_familyoffice.data.macro.emotions import EMOTIONS  # noqa: E402
 
 PAPER = evs.OUT.parent
 CYCLE = "9s"  # the animated figure's loop

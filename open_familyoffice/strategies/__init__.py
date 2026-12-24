@@ -28,10 +28,11 @@ from datetime import datetime, timedelta
 from typing import Any, cast
 
 from open_familyoffice import earnings as pead
-from open_familyoffice import factors, fxcarry, gdelt, spec, spincos, spinoffs
+from open_familyoffice import factors, fxcarry, spec, spincos, spinoffs
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.betas import MARKET
 from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.data.macro import gdelt
 from open_familyoffice.data.markets import actions
 from open_familyoffice.data.markets.fetchers import backfill as backfill
 from open_familyoffice.data.markets.paydates import DATASET as PAY_DATASET
@@ -166,7 +167,9 @@ class Data:
             The jumps, each with ``value`` and its ``store.KNOWN``, in time order. None when
             the ticker has no ``gdelt`` series.
         """
-        from open_familyoffice import emotions  # emotions draws charts, which a rule never needs
+        from open_familyoffice.data.macro import (
+            emotions,  # emotions draws charts, which a rule never needs
+        )
 
         found = self.series.get(Source(gdelt.DATASET, ticker), [])
         return emotions.jumps(emotions.daily(found), name)

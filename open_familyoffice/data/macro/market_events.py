@@ -47,8 +47,8 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from datetime import UTC, date, datetime, time, timedelta
 
-from open_familyoffice import market_calendar
-from open_familyoffice.market_calendar import (
+from open_familyoffice.data.macro import market_calendar
+from open_familyoffice.data.macro.market_calendar import (
     QUARTER_ENDS,
     Event,
     countdowns,
@@ -60,7 +60,7 @@ from open_familyoffice.market_calendar import (
     session_on_or_before,
     third_friday,
 )
-from open_familyoffice.market_rules import (
+from open_familyoffice.data.macro.market_rules import (
     VIX_FIRST,
     Firsts,
     announced,
@@ -69,8 +69,8 @@ from open_familyoffice.market_rules import (
     months,
     session_on_or_after,
 )
-from open_familyoffice.nyse_calendar import ET, Calendar, read
-from open_familyoffice.russell_calendar import russell
+from open_familyoffice.data.macro.nyse_calendar import ET, Calendar, read
+from open_familyoffice.data.macro.russell_calendar import russell
 from open_familyoffice.store import Bar
 
 FAMILY = market_calendar.FAMILY  # the family of symbols in macro-calendar

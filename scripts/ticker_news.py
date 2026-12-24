@@ -21,7 +21,8 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import emotions, gdelt, units
+from open_familyoffice import units
+from open_familyoffice.data.macro import emotions, gdelt
 from open_familyoffice.data.markets import actions
 from open_familyoffice.data.markets.fetchers import BACKFILL, FETCHERS
 from open_familyoffice.pullcache import CACHE, pull_through, shared_store

@@ -18,7 +18,7 @@ sources:
   - "Registry dataset alpha-vantage-intraday, USO@hourly (to 2026-12-18), for the check of the release times in section 3"
   - registry/tickers/WPSR-RELEASE.yaml
   - registry/datasets/macro-calendar.yaml
-  - open_familyoffice/eia.py
+  - open_familyoffice/data/macro/eia.py
   - docs/analyses/event-catalogue.md
   - "backtests/*.json for the units in section 6"
   - "scripts/ticker_news.py CL, run on 2026-12-23 for the sessions in section 7"
@@ -36,7 +36,7 @@ publishes the Weekly Petroleum Status Report (WPSR). The series has one bar for 
 the report came out. Each bar has one field, `released`, which is always 1.
 
 - **The days.** They come from EIA's archive of the report, which starts on 3 August 2011. The
-  archive records each release, with its holiday moves and outages (`open_familyoffice/eia.py`).
+  archive records each release, with its holiday moves and outages (`open_familyoffice/data/macro/eia.py`).
 - **The time of day.** The archive gives the day only, so the time is assumed. It is 10:30 ET on
   a Wednesday, 12:00 ET on a Thursday, and 17:00 ET on any other day. EIA's schedule page gives
   the 12:00 for a holiday Thursday. The 17:00 is a safe guess, after any likely release.
@@ -60,7 +60,7 @@ Not applicable. The publisher is the US Energy Information Administration (secti
 
 ## 3. The data
 
-`macro-calendar` builds the series in `open_familyoffice/eia.py` (#1397).
+`macro-calendar` builds the series in `open_familyoffice/data/macro/eia.py` (#1397).
 
 Faults and limits:
 

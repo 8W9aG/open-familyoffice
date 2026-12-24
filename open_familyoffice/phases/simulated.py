@@ -32,7 +32,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice.data.markets import Unpickler, moved_path
+from open_familyoffice.data.moved import Unpickler, moved_path
 from open_familyoffice.evaluation import Check, Estimate
 from open_familyoffice.runs import Run
 from open_familyoffice.storage.files import digest, write_atomic
@@ -299,7 +299,7 @@ def stale(sources: Mapping[str, str]) -> list[str]:
         Returns:
             The hash, or None.
         """
-        path = PACKAGE / moved_path(name)  # a bundle from before #2151 names the old path
+        path = PACKAGE / moved_path(name)  # a bundle from before a move names the old path
         return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 
     return sorted(n for n, sha in sources.items() if n != VERSIONED and now(n) != sha)

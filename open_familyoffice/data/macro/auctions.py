@@ -33,8 +33,8 @@ from typing import Any
 
 from labinacan.progress import Progress
 
+from open_familyoffice.data.macro.fomc import ET
 from open_familyoffice.data.markets import web
-from open_familyoffice.fomc import ET
 from open_familyoffice.store import KNOWN, Bar
 
 HISTORY = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query"

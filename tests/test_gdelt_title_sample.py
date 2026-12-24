@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import gdelt_title_sample as s  # noqa: E402
 
-from open_familyoffice import gdelt  # noqa: E402
+from open_familyoffice.data.macro import gdelt  # noqa: E402
 
 NAMED = {"uber": "UBER", "uber technologies": "UBER", "apple": "AAPL", "target": "TGT",
          "google": "GOOGL"}  # fmt: skip

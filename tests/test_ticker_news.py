@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import gdelt
-from open_familyoffice.emotions import EMOTIONS
+from open_familyoffice.data.macro import gdelt
+from open_familyoffice.data.macro.emotions import EMOTIONS
 from open_familyoffice.research import news
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.store import KNOWN, Bar, Store

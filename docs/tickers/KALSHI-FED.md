@@ -18,7 +18,7 @@ sources:
   - open_familyoffice/data/markets/kalshi.py
   - open_familyoffice/costs.py
   - open_familyoffice/tax.py
-  - open_familyoffice/fomc.py
+  - open_familyoffice/data/macro/fomc.py
   - "backtests/*.json and backtests/portfolios/*.json for the units in section 6"
   - "scripts/ticker_profile.py KALSHI-FED and scripts/ticker_news.py KALSHI-FED, run on 2026-12-14"
   - docs/literature/kalshi-makers-takers.md
@@ -66,7 +66,7 @@ The series is a contract on an exchange, so the exchange that lists it runs it: 
 a hash of each market's rules text at its open, so an edit to the rules shows as a new
 vintage (`registry/datasets/kalshi.yaml`). No market in our copy has more than one vintage
 of its rules. The FOMC sets the rate that settles the markets, and its calendar is in
-`open_familyoffice/fomc.py`.
+`open_familyoffice/data/macro/fomc.py`.
 
 ## 3. The data
 

@@ -40,7 +40,7 @@ import re
 from collections.abc import Iterable, Mapping
 from datetime import date, datetime, time, timedelta
 
-from open_familyoffice.nyse_calendar import ET
+from open_familyoffice.data.macro.nyse_calendar import ET
 
 DATASET = "cftc-cot"  # the dataset of the reports
 RELEASE = "release"  # the symbol of the release days

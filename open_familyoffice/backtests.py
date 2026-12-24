@@ -20,7 +20,7 @@ from open_familyoffice import evaluation, labels
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.capital import SCALED_DOWN
 from open_familyoffice.contracts import hashed, reads_future
-from open_familyoffice.data.markets import legacy_source
+from open_familyoffice.data.moved import legacy_source
 from open_familyoffice.families import aligned, members, spanned
 from open_familyoffice.labels import SUMMARY, periods_a_year, rho_of, yearly
 from open_familyoffice.metrics import sharpe_ratio
@@ -92,8 +92,8 @@ def fingerprint(unit: Any, code: Path = STRATEGIES) -> str:
 
     Returns:
         The hash of its tickers, datasets, horizon, parameters and rule. A strategy with no
-        rule hashes its module's source instead of a rule, with its imports as before #2151
-        (``data.markets.legacy_source``).
+        rule hashes its module's source instead of a rule, with its imports as before #1518
+        (``data.moved.legacy_source``).
     """
     what: dict[str, Any] = {
         "tickers": list(unit.tickers),

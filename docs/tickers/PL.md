@@ -166,7 +166,7 @@ Known events from 2026-12-16 to the end of 2027Q1 (2027-03-31):
 
 - **Contract rolls:** the registry lists January, April, July and October. The harness rolls from the January 2027 contract to April on 2026-12-31, the last business day of December, and from April to July on 2027-03-31 (`registry/tickers/PL.yaml`). This report did not find CME's first notice or last trading days.
 - **The ratio rules:** on 2026-12-15 the ratio of gold to platinum, 2.89 on raw closes, is above its mean of 2.57 over 756 bars. If that holds at the start of January, `platinum-cheap-against-gold` holds `PL`. `PL`'s 252-bar return is about −31% (from 1,870.10 on 2025-12-16), so the trend gate of `platinum-cheap-against-gold-uptrend` keeps it in bills. The harness reads back-adjusted series, so its values differ a little from these raw ones.
-- **The FOMC:** GLD's report says that the market expects more increases in 2027. `open_familyoffice/fomc.py` does not yet hold the 2027 dates.
+- **The FOMC:** GLD's report says that the market expects more increases in 2027. `open_familyoffice/data/macro/fomc.py` does not yet hold the 2027 dates.
 
 This report found no notice of a change to the contract or of a delisting.
 

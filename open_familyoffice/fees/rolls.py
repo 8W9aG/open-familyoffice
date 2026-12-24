@@ -20,9 +20,9 @@ from typing import TYPE_CHECKING
 
 from open_familyoffice import futures
 from open_familyoffice.costs import CostModel
+from open_familyoffice.data.macro.market_calendar import third_friday
 from open_familyoffice.data.markets.align import trading_date
 from open_familyoffice.futures import Roll
-from open_familyoffice.market_calendar import third_friday
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
     from open_familyoffice.fees.impact import Impact

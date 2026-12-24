@@ -10,8 +10,7 @@ tick does this, in order:
    pulled at the finest of their horizons. While any strategy is active, and the registry has
    FRED, the bill rate that idle cash earns (:data:`cash.RISK_FREE`) is pulled daily (#461).
    The short rates of each currency pair that it holds are pulled daily too (#1081). Each
-   registered prediction-market series is pulled daily, so paper trading has its markets
-   (#1495).
+   registered prediction-market series is pulled daily, for paper trading (#1495).
 2. **Pull.** A series is due once in each period of its horizon (:mod:`schedule`). The tick
    first pulls each due series that a live strategy or an active pool's gate reads
    (:func:`live_first`, #3616). It pulls the other series after step 4, when the live units
@@ -51,10 +50,11 @@ from pathlib import Path
 
 from labinacan.progress import Stages, quiet
 
-from open_familyoffice import betting, contract_paper, event_replay, holdings, insiders, wikipedia
+from open_familyoffice import betting, contract_paper, event_replay, holdings, insiders
 from open_familyoffice import strategies as code
 from open_familyoffice.costs import PAPER_VENUE, VENUES
 from open_familyoffice.data import atp, odds_api
+from open_familyoffice.data.macro import wikipedia
 from open_familyoffice.data.markets import insider_owners, kalshi
 from open_familyoffice.data.markets.fetchers import (
     FETCHERS,

@@ -16,7 +16,7 @@ from open_familyoffice import (
     regimes,
     strategies,
 )
-from open_familyoffice.cot import DATASET as COT
+from open_familyoffice.data.macro.cot import DATASET as COT
 from open_familyoffice.grammar import copy_reads, filer_reads
 from open_familyoffice.interpreter_context import Context
 from open_familyoffice.overnight import reads as nights

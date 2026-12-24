@@ -22,7 +22,6 @@ from labinacan.site import build
 from open_familyoffice import (
     autoeval,
     contract_paper,
-    emotions,
     factors,
     home,
     literature,
@@ -40,6 +39,9 @@ from open_familyoffice.capital import used_by
 from open_familyoffice.charts import zoom
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import PAPER_VENUE, VENUES
+from open_familyoffice.data.macro import (
+    emotions,
+)
 from open_familyoffice.graph import FDR, Edge
 from open_familyoffice.graph_versions import Builds, merged
 from open_familyoffice.graphs import MACRO, NAME, Graph, graph

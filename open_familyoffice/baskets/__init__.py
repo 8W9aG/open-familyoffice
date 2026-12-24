@@ -84,7 +84,9 @@ def parse(path: Path, data: Any) -> Basket:
     Raises:
         RegistryError: A field is missing, unknown or wrong, or the basket has no member.
     """
-    from open_familyoffice.membership import ARTICLES  # it reads the store, which reads units
+    from open_familyoffice.data.macro.membership import (
+        ARTICLES,  # it reads the store, which reads units
+    )
 
     kind = choice(path, "kind", data.get("kind") if isinstance(data, dict) else None, tuple(NEEDS))
     f = read_fields(path, data, {"name", "description", "kind", "members"} | NEEDS[kind], {"proxy"})
