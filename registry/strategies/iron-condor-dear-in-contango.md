@@ -2,6 +2,12 @@
 
 Draw `draw-1224193255`: a revise draw for `iron-condor-when-options-dear`, a monthly strategy in the options market. I commit this thesis before any test. It is the fourth trial of the `cboe-cndr-variance-premium` family.
 
+## In brief
+
+- **Claim:** Adding a VIX contango gate cuts crisis losses on the monthly variance-premium iron condor and beats bills.
+- **Rule:** Each month, hold `CBOE-CNDR` when `VIXCLS` exceeds 21-day `SPY` volatility and sits below `VXVCLS`, else bills.
+- **Result:** Return of +0.9% a year against bills' +1.5% from 2008 to 2026, with a drawdown of 14%; rejected.
+
 ## The claim
 
 At the start of each month, hold `CBOE-CNDR` only when two conditions hold together. `CBOE-CNDR` holds Treasury bills, sells a one-month 20-delta put and call on the S&P 500, and buys a 5-delta put and call. First, the VIX (`VIXCLS`) is above the realised volatility of `SPY` over the last 21 trading days. Second, the VIX (`VIXCLS`) is below Cboe's three-month volatility index (`VXVCLS`). Hold three-month Treasury bills otherwise. After costs, this rule earns a higher net Sharpe ratio than `CBOE-CNDR` bought and held on the same days. It also cuts maximum drawdown and beats three-month Treasury bills.
@@ -64,3 +70,61 @@ Refuted if any of these is true over the matched 2007 to 2026 sample:
 - The net Sharpe ratio is at or below that of `CBOE-CNDR` bought and held on the same days.
 - The maximum drawdown is not smaller than that of `CBOE-CNDR` bought and held on the same days.
 - On the days the rule holds bills, `CBOE-CNDR` earns a higher mean excess return over bills than on the days the rule holds `CBOE-CNDR`.
+
+## The test
+
+I ran `uv run python scripts/backtest.py iron-condor-dear-in-contango --family` on 2026-12-24. The backtest ran on daily bars from 2008-01-03 to 2026-12-23 (4,771 periods, 228 months) with trading costs, the monthly roll cost, and UK tax. `VXVCLS` starts in December 2007, so the test excludes 1993 to 2007. No rule or parameter changed after the thesis. Because this unit is the fourth trial of `cboe-cndr-variance-premium`, the command reran all three earlier family members so every record counts 4 trials.
+
+## The result
+
+**Verdict: `rejected`.** The deflated Sharpe ratio is 0.320 over 4 trials, below the 0.95 threshold. Three other decision checks fail:
+
+- StepM does not reject zero alpha at a 10% family-wise error rate.
+- Excess return over bills after costs and tax fails. The monthly Sharpe ratio over bills trails the benchmark by 0.0850 (one-sided p = 0.7405 over 228 months, mean daily excess −0.001%).
+- The unit does not qualify for the shared pool (3,673 in-market periods, exposure-null p = 0.310, 69.1st percentile, in-market return −0.001%, in-market PSR 0.434).
+
+Three warnings also fire: trading speed, tail exponent (lower tail 1.77 ± 0.11), and after the source. Costs take 35% of gross Sharpe ratio, above Carver's 33% cap. All 4,771 periods fall after Carr and Wu's (2009) sample end of 2003-02-28. Over that span, raw Sharpe is +0.18 against bills' +5.64 with mean excess −0.001% a period, so the edge did not hold after the source.
+
+The table compares net performance over the matched 2008-01-03 to 2026-12-23 span. The first and last columns come from this unit's record. The middle two columns come from the committed daily series of `iron-condor-when-options-dear` and `cboe-cndr-variance-premium` (whose benchmark is `CBOE-CNDR` bought and held) over the exact same dates.
+
+| 2008 to 2026 | This rule, net | Parent (`iron-condor-when-options-dear`) | `CBOE-CNDR` held | Bills |
+| --- | --- | --- | --- | --- |
+| Total | +19.3% | +6.8% | +1.8% | +32.1% |
+| Return a year | +0.9% | +0.4% | +0.1% | +1.5% |
+| Volatility | 6.5% | 7.1% | 7.6% | 0.1% |
+| Sharpe ratio | −0.05 | −0.12 | −0.14 | |
+| Max drawdown | −13.7% | −15.9% | −24.5% | 0.0% |
+
+- **Exposure and costs:** The rule held `CBOE-CNDR` on 77.0% of days (3,673 of 4,771 days across 33 spells), inside the expected 65% to 80% range. Daily turnover averaged 1.38%, and cumulative costs reached 12.7% of initial capital.
+- **Factors:** Market beta is 0.09 (0.12 on down days, 0.05 on up days). Alpha against the Fama–French five factors plus momentum is −1.2% a year (standard error 1.4%, `R² = 0.086`).
+
+**Did the thesis hold?** No. The first refutation condition came true because the rule trailed bills by 0.5 percentage points a year. The other three refutations did not occur, and the contango gate improved every relative metric over both the parent and buy-and-hold `CBOE-CNDR`.
+
+| Test fixed in the thesis (2008 to 2026) | Result |
+| --- | --- |
+| Net mean return over bills above zero | No: +0.9% a year against +1.5% for bills (refuted) |
+| Net Sharpe ratio above `CBOE-CNDR` held | Yes: −0.05 against −0.14 |
+| Maximum drawdown smaller than `CBOE-CNDR` held | Yes: 13.7% against 24.5% (and 15.9% for the parent) |
+| `CBOE-CNDR` excess over bills higher on days held than on days out | Yes: −0.2% a year (SE 2.0%) on days held against −4.1% a year (SE 3.9%) on days out |
+
+**Sub-period breakdown.** The contango gate beat `iron-condor-when-options-dear` in every sub-period, yet `CBOE-CNDR` itself offered no positive net premium over bills after 2009.
+
+| Span | This rule Sharpe | Parent Sharpe | `CBOE-CNDR` held Sharpe | Time in market |
+| --- | --- | --- | --- | --- |
+| 2008 to 2009 | +0.25 | +0.14 | +0.31 | 66% |
+| 2010 to 2015 | +0.05 | −0.08 | −0.12 | 80% |
+| 2016 to 2026 | −0.18 | −0.22 | −0.27 | 77% |
+
+**Why it still failed.** Even after dodging −4.1% a year of excess losses on inverted-curve days, `CBOE-CNDR` lost 0.2% a year to bills on the remaining 77% of days. Four trials in `cboe-cndr-variance-premium` now show the same pattern. Timing filters cut drawdown, but the 5-delta wing cost and 4.9 basis points monthly roll leave no net edge over bills after 2007.
+
+## What it had to do without
+
+- **Pre-2007 VIX term structure.** FRED `VXVCLS` starts in December 2007, so this test cannot evaluate the 1993 to 2007 period where `CBOE-CNDR` earned its historical excess return.
+- **Time-varying crisis option spreads.** The registry applies the 2008 to 2026 mean roll cost (4.9 basis points) on every roll rather than wider crisis bid-ask spreads.
+- **Intraday or daily rebalancing.** Monthly rebalancing leaves the held condor exposed to mid-month selloffs before the next check.
+
+The spec records `cboe-vxv-pre-2007` and `spx-option-quotes-before-2008` under `wanted`.
+
+## Literature
+
+No new literature issue opens here. Existing pages cover Carr and Wu (2009) (`docs/literature/variance-risk-premiums.md`) and Bollerslev, Tauchen and Zhou (2009) (`docs/literature/expected-stock-returns-variance-risk-premia.md`), and open issue `#4095` already tracks Simon and Campasano (2014).
