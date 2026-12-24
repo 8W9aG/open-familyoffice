@@ -10,7 +10,7 @@ import pytest
 from open_familyoffice import tick
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets.fetchers import FetchSkipped
-from open_familyoffice.graphs import Graph, Member
+from open_familyoffice.graph.graphs import Graph, Member
 from open_familyoffice.storage.time_limit import SourceLimit
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source, load

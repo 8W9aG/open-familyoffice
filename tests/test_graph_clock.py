@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from open_familyoffice.graph import Edge
+from open_familyoffice.graph.graph import Edge
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 Y = "yahoo-finance/"

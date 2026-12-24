@@ -33,8 +33,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from labinacan.progress import Progress  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.graph import DAILY, FDR, GRANGER, Edge, _fit, _sign_of  # noqa: E402
-from open_familyoffice.graphs import changes, events, graph, grid  # noqa: E402
+from open_familyoffice.graph.graph import DAILY, FDR, GRANGER, Edge, _fit, _sign_of  # noqa: E402
+from open_familyoffice.graph.graphs import changes, events, graph, grid  # noqa: E402
 from open_familyoffice.research import closes  # noqa: E402
 from open_familyoffice.research.suggested_edges import MAX_Q  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402

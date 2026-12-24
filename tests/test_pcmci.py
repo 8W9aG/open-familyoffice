@@ -9,10 +9,10 @@ import pytest
 import threadpoolctl
 from scipy.stats import norm
 
-from open_familyoffice import graph as g
-from open_familyoffice import graphs
 from open_familyoffice.evaluation.stats.haircut import bh
-from open_familyoffice.graphs import BUILDERS, Graph, Member, build
+from open_familyoffice.graph import graph as g
+from open_familyoffice.graph import graphs
+from open_familyoffice.graph.graphs import BUILDERS, Graph, Member, build
 from open_familyoffice.research.graph_compare import compare
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source
@@ -362,7 +362,7 @@ def test_only_the_pairs_of_a_member_left_out_are_skipped(tmp_path, monkeypatch):
 
 
 def test_parallel_pcmci_matches_single_process_bit_for_bit(monkeypatch):
-    from open_familyoffice import pcmci_parallel
+    from open_familyoffice.graph import pcmci_parallel
 
     # Worker resolution bounds: below PARALLEL_MIN stays 1; at/above or negative uses cpu_count.
     monkeypatch.setattr(pcmci_parallel.os, "cpu_count", lambda: 4)
@@ -481,7 +481,7 @@ def test_parallel_pcmci_matches_single_process_bit_for_bit(monkeypatch):
 @pytest.mark.skipif(sys.platform == "darwin", reason="threadpoolctl can't see Accelerate's threads")
 def test_each_pool_worker_uses_one_blas_thread_and_still_runs_the_caller_s_initializer(tmp_path):
     """Workers start one BLAS thread, not one for each core, and the initializer runs (#2720)."""
-    from open_familyoffice import pcmci_parallel
+    from open_familyoffice.graph import pcmci_parallel
 
     with pcmci_parallel.make_pool(1, os.chdir, (str(tmp_path),)) as pool:
         info = pool.submit(threadpoolctl.threadpool_info).result()
@@ -498,7 +498,7 @@ def test_each_pool_worker_uses_one_blas_thread_and_still_runs_the_caller_s_initi
 
 def test_one_thread_sets_each_variable_limits_blas_to_one_and_calls_the_initializer(monkeypatch):
     """The worker initializer runs in this process too, so mutation testing sees it (#2720)."""
-    from open_familyoffice import pcmci_parallel
+    from open_familyoffice.graph import pcmci_parallel
 
     for name in pcmci_parallel.THREAD_VARIABLES:
         monkeypatch.setenv(name, "24")

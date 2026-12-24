@@ -10,7 +10,7 @@ import pytest
 from statsmodels.stats.diagnostic import acorr_ljungbox, het_arch
 from statsmodels.stats.stattools import jarque_bera
 
-from open_familyoffice import econometrics as em
+from open_familyoffice.graph import econometrics as em
 
 PACKAGE = Path(__file__).resolve().parents[1] / "open_familyoffice"
 

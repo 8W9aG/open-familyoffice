@@ -16,7 +16,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice.graph import Edge
+from open_familyoffice.graph.graph import Edge
 from open_familyoffice.portfolio_weights import (
     hrp_from_covariance,
     ledoit_wolf_cc,

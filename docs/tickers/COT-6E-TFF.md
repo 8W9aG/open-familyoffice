@@ -66,7 +66,7 @@ Not applicable. The series is untradable. Its publisher is the Commodity Futures
 - **The rest of the currency market.** The report covers futures on one exchange. Positions in spot, forwards, swaps and options are not in it, so it is not the whole position of any group.
 - **The traders' reasons.** The report gives the CFTC's class of each trader, not the purpose of a position. A leveraged fund that is short futures can be long euros elsewhere.
 - **The two classes of speculator.** The legacy report's non-commercial group is not the same as leveraged money. From one report to the next, its net and `lev_net` have a correlation of 0.78. A rule on one is close to a rule on the other, but not equal to it.
-- **Dependency graph.** `open_familyoffice/graphs.py` reads only a `value` field, so no COT position ticker is in the graph. Section 4 shows no edge for that reason, not because the graph tested the series and found none.
+- **Dependency graph.** `open_familyoffice/graph/graphs.py` reads only a `value` field, so no COT position ticker is in the graph. Section 4 shows no edge for that reason, not because the graph tested the series and found none.
 - **Better sources.** `eurusd-asset-manager-flow` lists two under `wanted`. One is the TFF reports of the other CME currency futures, which are free. The other is CLS Group's FX flows by type of customer, which are paid and cover spot and forwards.
 
 ## 4. How it behaves

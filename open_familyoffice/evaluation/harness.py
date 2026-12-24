@@ -26,7 +26,7 @@ from typing import Any
 
 from labinacan.progress import Stages
 
-from open_familyoffice import edges, offshore_funds, quality
+from open_familyoffice import offshore_funds, quality
 from open_familyoffice.costs import cash, fills, futures
 from open_familyoffice.costs.costs import CostModel
 from open_familyoffice.costs.dividend_tax import Dividend
@@ -51,6 +51,7 @@ from open_familyoffice.evaluation.one_over_n import BenchmarkRuns, pair_runs
 from open_familyoffice.evaluation.runs import Run as Run
 from open_familyoffice.fees import ledger, rolls
 from open_familyoffice.fees.impact import Impact, Y
+from open_familyoffice.graph import edges
 from open_familyoffice.overnight import opens
 from open_familyoffice.phases.simulated import Simulated, used_sources, watched
 from open_familyoffice.pointintime import Feature

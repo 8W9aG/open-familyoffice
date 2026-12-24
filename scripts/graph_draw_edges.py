@@ -42,9 +42,9 @@ from graph_out_of_time import MIN_ROWS  # noqa: E402
 from labinacan.progress import Progress, Stages  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.graph import DAILY, FDR, GRANGER, Edge  # noqa: E402
-from open_familyoffice.graphs import _end, changes, events, graph, grid  # noqa: E402
-from open_familyoffice.panel import FREQUENCIES, Member  # noqa: E402
+from open_familyoffice.graph.graph import DAILY, FDR, GRANGER, Edge  # noqa: E402
+from open_familyoffice.graph.graphs import _end, changes, events, graph, grid  # noqa: E402
+from open_familyoffice.graph.panel import FREQUENCIES, Member  # noqa: E402
 from open_familyoffice.research.suggested_edges import MAX_Q, choose, tradable_keys  # noqa: E402
 from open_familyoffice.store import KNOWN, Store, known_times  # noqa: E402
 

@@ -8,8 +8,8 @@ from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice import granger_pool, graphs, pcmci_parallel
-from open_familyoffice.graphs import Graph, Member
+from open_familyoffice.graph import granger_pool, graphs, pcmci_parallel
+from open_familyoffice.graph.graphs import Graph, Member
 from open_familyoffice.units import Source
 
 DAYS = [date(2020, 1, 1) + timedelta(days=i) for i in range(400)]

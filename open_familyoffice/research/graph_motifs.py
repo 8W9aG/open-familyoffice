@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice.graph import FDR
+from open_familyoffice.graph.graph import FDR
 
 MOTIF_KINDS = ("lead_lag", "common_driver", "mediator_chain")
 

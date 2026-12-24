@@ -67,7 +67,7 @@ from open_familyoffice.data.markets.fetchers import (
 from open_familyoffice.data.markets.filers import holdings as filer_holdings
 from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.web import redact
-from open_familyoffice.graphs import HORIZON, Graph, graph
+from open_familyoffice.graph.graphs import HORIZON, Graph, graph
 from open_familyoffice.paper_trading import betting as betting_paper
 from open_familyoffice.paper_trading import kalshi_books
 from open_familyoffice.pooling import paper as pool_paper
