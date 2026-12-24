@@ -121,12 +121,12 @@ def test_resize_keeps_a_small_capital():
 def test_rolled_sells_the_old_contract_and_buys_the_same_value_of_the_new():
     units = {"A": 10.0, "S": -4.0, "Z": 0.0, "N": 3.0}
     fills = [
-        RollFill("A", AT, (8.0, 10.0), (1.0, 2.0)),
-        RollFill("S", AT, (5.0, 5.0), (0.5, 0.5)),
         RollFill("Z", AT, (5.0, 5.0), (1.0, 1.0)),  # nothing is held
         RollFill("gone", AT, (5.0, 5.0), (1.0, 1.0)),
         RollFill("N", AT, (0.0, 5.0), (1.0, 1.0)),  # no trade can be priced
         RollFill("N", AT, (5.0, 0.0), (1.0, 1.0)),
+        RollFill("A", AT, (8.0, 10.0), (1.0, 2.0)),
+        RollFill("S", AT, (5.0, 5.0), (0.5, 0.5)),
     ]
     found = ledger.rolled(units, fills)
     day = date(2020, 1, 1)

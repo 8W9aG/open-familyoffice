@@ -78,7 +78,7 @@ def rolled(units: dict[str, float], fills: Sequence[RollFill]) -> list[Trade]:
     """
     found: list[Trade] = []
     for roll in fills:
-        (old, new), held = roll.prices, units.get(roll.ticker, 0.0)
+        (old, new), held = roll.prices, units.get(roll.ticker)
         if old <= 0 or new <= 0 or not held:
             continue
         units[roll.ticker] = entered = held * old / new
