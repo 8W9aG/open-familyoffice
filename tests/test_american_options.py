@@ -35,6 +35,18 @@ def test_an_american_put_matches_published_values(spot, vol, years, published):
     assert price(Option(False, spot, 40, years, 0.06), vol) == pytest.approx(published, abs=6e-3)
 
 
+def test_the_probability_of_an_up_step_is_the_peizer_pratt_inversion():
+    # One step: 0.5 / (1 + 1/3 + 0.1/2) = 0.36145, and exp(-0.36145^2 * 7/6) = 0.85863.
+    assert american._probability(0.5, 1) == pytest.approx(
+        0.5 + math.sqrt(0.25 * 0.141371), abs=1e-5
+    )
+    assert american._probability(-0.5, 1) == pytest.approx(
+        1 - american._probability(0.5, 1), abs=1e-12
+    )
+    # With many steps, it nears 0.5 + z / (2 * sqrt(steps)).
+    assert american._probability(0.7, 101) == pytest.approx(0.5 + 0.35 / math.sqrt(101), abs=2e-4)
+
+
 def test_a_deep_put_is_worth_its_exercise_value():
     assert price(Option(False, 50, 100, 1, 0.05), 0.1) == pytest.approx(50, abs=1e-9)
 

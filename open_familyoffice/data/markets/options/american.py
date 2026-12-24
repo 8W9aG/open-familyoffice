@@ -16,7 +16,6 @@ from scipy.optimize import brentq
 
 STEPS = 101  # odd, as the Leisen-Reimer probabilities need
 LOW_VOL, HIGH_VOL = 0.01, 5.0  # the volatilities that the search covers
-TOLERANCE = 1e-7  # the search's error, far below a volatility's sixth decimal
 
 
 @dataclass(frozen=True)
@@ -97,7 +96,7 @@ def implied_vol(option: Option, value: float) -> float | None:
     """
     if not price(option, LOW_VOL) < value < price(option, HIGH_VOL):
         return None
-    return float(brentq(lambda vol: price(option, vol) - value, LOW_VOL, HIGH_VOL, xtol=TOLERANCE))
+    return float(brentq(lambda vol: price(option, vol) - value, LOW_VOL, HIGH_VOL))
 
 
 def vega(option: Option, vol: float) -> float:

@@ -113,6 +113,7 @@ def test_the_volatilities_come_from_the_quotes_and_not_from_the_provider():
     assert out["iv_spread_error"] == pytest.approx(2 * 0.05 / vega, rel=0.03)
     marks = sum(float(row["mark"]) for row in chain[5:7])
     assert out["atm_spread_bps"] == pytest.approx(0.2 / marks * 10000, abs=0.01)
+    assert round(out["atm_spread_bps"], 2) == out["atm_spread_bps"]
     assert (out["call_vol"], out["put_vol"]) == (38.0, 35.0)
     assert (out["call_oi"], out["put_oi"]) == (320.0, 300.0)
     assert out["cp_vol_ratio"] == round(38 / 73, 6)
@@ -170,8 +171,8 @@ def test_the_windows_edges_count(exp, delta):
 
 
 def test_equal_deltas_go_to_the_expiry_nearest_the_target():
-    chain = [*_pair("2027-02-03", 120, 0.9, 0.9), *_pair("2027-01-31", 120, 0.7, 0.7)]
-    out = avo.summarize(chain, DAY, STOCK)  # 47 and 44 days, for a target of 45
+    chain = [*_pair("2027-01-27", 120, 0.9, 0.9), *_pair("2027-02-03", 120, 0.7, 0.7)]
+    out = avo.summarize(chain, DAY, STOCK)  # 40 and 47 days, for a target of 45
     assert out is not None and out["call_iv"] == pytest.approx(0.7, abs=2e-6)
     # The front window aims at 30 days, and the back window at 90.
     chain = [
