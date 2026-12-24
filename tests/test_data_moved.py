@@ -276,6 +276,21 @@ def test_legacy_source_gives_a_sentence_that_a_longer_name_split_its_old_words()
     assert moved.legacy_source(now) == "fills it, for one day, only when a taker who\nbuys\n"
 
 
+def test_legacy_source_leaves_a_package_line_that_no_module_joins_in_its_order():
+    now = "from open_familyoffice import units, backtests\n"
+    assert moved.legacy_source(now) == now
+
+
+def test_legacy_source_keeps_each_module_that_was_made_in_a_folder():
+    now = ("from open_familyoffice import units\n"
+           "from open_familyoffice.data.macro import cleveland_nowcast, gdelt, release_forecasts\n"
+           )  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice import gdelt, units\n"
+        "from open_familyoffice.data.macro import cleveland_nowcast, release_forecasts\n"
+    )
+
+
 def test_a_file_pickled_before_2155_still_loads():
     check = Check("tax", True, "none due")
     # Protocol 0 writes the module's name as plain text, so the old name can be put in.
