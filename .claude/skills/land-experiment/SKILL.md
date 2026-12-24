@@ -43,7 +43,7 @@ The maintainer decided on 2026-12-02 that these PRs merge like any other, when e
 5. **Merge `main` in,** then push. If that conflicts, resolve it yourself, keeping both sides' work. The maintainer decided this on 2026-12-01.
    - Each draw is a file of its own in `registry/draws/`, so two draws never conflict (#1076).
    - In any other file, keep main's change and fit this branch's change to it. Then rerun the quiet lint and test commands before the push.
-   - Do not run `make build` again after merging `main` unless `main` changed a site, template, docs, or registry file (`git diff --name-only HEAD@{1}..HEAD | grep -qE '^(templates/|open_familyoffice/site/site|docs/|registry/)'`).
+   - Do not run `make build` again after merging `main` unless `main` changed a site, template, docs, or registry file (`git diff --name-only HEAD@{1}..HEAD | grep -qE '^(templates/|open_familyoffice/site|docs/|registry/)'`).
 6. **Wait for CI in one blocking call,** then merge as `next-issue` step 6 does. Run one blocking background command with a completion notification:
    ```bash
    gh pr checks <number> --watch --fail-fast --interval 30
