@@ -31,6 +31,8 @@ def _edge(source=f"{Y}FCX", target=f"{Y}HG=F", method="granger", lag=1, frequenc
     (f"{Y}SPY", "fred/DGS10", True),
     ("fred/DGS10", f"{Y}SPY", False),
     ("fred/VIXCLS", f"{Y}SPY", True),
+    ("fred/VXVCLS", f"{Y}SPY", True),  # Cboe strikes both indices at 16:15
+    ("fred/VXVCLS", "fred/VIXCLS", False),
     ("fred/DEXUSEU", f"{Y}HG=F", False),
     (f"{Y}^IRX", f"{Y}SPY", False),  # an index, not a stock
     (f"{Y}SPY", f"{Y}^IRX", True),

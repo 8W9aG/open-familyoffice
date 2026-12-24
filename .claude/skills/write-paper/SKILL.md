@@ -32,7 +32,7 @@ A paper has the arc of the papers we review, in this order. `tests/test_papers.p
 2. **Introduction.** Motivate the question for the field, not for the project. Say what earlier work leaves open. Then give a bulleted list of the paper's contributions, and link the question to `docs/research-questions.md`.
 3. **Related work.** At least one paragraph that places the paper among the outside work it cites. Say where it agrees and where it differs. The reviews in `docs/literature/` are the first place to look.
 4. **Method.** Define each term and the notation once, then the setup: model, units, data and measures.
-5. **One section per experiment**, titled by what it asks. Each one gives the question, the setup, the result with its table or figure, and how to read it.
+5. **One section per experiment**, titled by what it asks. Each one gives the question, the setup, the result with its table or figure, and how to read it. A comparison of two Sharpe ratios gives the studentised p-value beside its interval (`scripts/studentised_gap.py`, #4022).
 6. **Discussion.** What the results mean together, the other explanations, and the links to the literature.
 7. **Limitations**, then **Conclusion**: a short paragraph that answers the question.
 8. **References**, then **Appendices**: Reproduce (the commands, with the seeds), per-unit tables and long derivations.

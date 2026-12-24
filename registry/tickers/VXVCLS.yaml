@@ -1,0 +1,9 @@
+name: Cboe S&P 500 three-month volatility index (VIX3M, once VXV), at the close
+market: equities
+venue: FRED, Federal Reserve Bank of St. Louis
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: fred
+    symbol: VXVCLS

@@ -6,6 +6,7 @@ import math
 from statistics import NormalDist
 
 import numpy as np
+import studentised_gap
 
 from open_familyoffice import metrics
 
@@ -97,6 +98,11 @@ def block_bootstrap_sr_diff(
         draws: Number of bootstrap replicates.
         seed: Random generator seed.
         ann: Number of periods per year.
+
+    Returns:
+        The difference, its 95% percentile interval, the share of draws at or below zero, the
+        spread of the draws, and the two-sided p-value of Ledoit and Wolf's studentised test
+        in the same blocks (#4022).
     """
     rng = np.random.default_rng(seed)
     m = len(ex_a)
@@ -120,6 +126,7 @@ def block_bootstrap_sr_diff(
         "ci_high": float(hi),
         "p_le_zero": float(np.mean(diffs <= 0.0)),
         "se": float(np.std(diffs, ddof=1)),
+        "p_studentised": studentised_gap.p_value(ex_a, ex_b, block),
     }
 
 
