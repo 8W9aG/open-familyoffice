@@ -105,7 +105,7 @@ The price source is `yahoo-finance`, symbol `GD`: 16,350 daily bars from 1962-01
 | `sec-13f-filers`, `sec-13f-filer-sizes` | Funds' holdings | Not read for this report |
 
 - **Results releases.** `sec-edgar` holds 28 Item 2.02 8-Ks, from 2020-01-29 to 2026-10-30. Each was accepted between 11:42 and 13:26 UTC, before the open, so the same session took each. Our copy has no 2.02 event before 2020.
-- **Filing text.** `sec-text` holds 108 filings (80 10-Qs, 25 10-Ks and three 10-K/As) from 2000-06-28 to 2026-10-30. The tables are dropped (`open_familyoffice/filings.py`), so the 10-Qs give no quarterly revenue or EPS in words. The backlog and the outlook are in the text, so section 1 gives them.
+- **Filing text.** `sec-text` holds 108 filings (80 10-Qs, 25 10-Ks and three 10-K/As) from 2000-06-28 to 2026-10-30. The tables are dropped (`open_familyoffice/data/filings/filings.py`), so the 10-Qs give no quarterly revenue or EPS in words. The backlog and the outlook are in the text, so section 1 gives them.
 - **Fundamentals.** `sec-xbrl` holds `eps_diluted_q` only to the quarter of 2019-09-29. Its `assets` series gives the same $57.249 billion for each quarter end of 2025, which looks like a fill and not four filed values. A rule that reads quarterly EPS or asset growth for `GD` reads stale values.
 - **Splits and dividends.** Our copy holds the closes and the adjusted closes, but no `Stock Splits` or `Dividends` events. The closes are already on today's share basis: no one-day move is near a split ratio. The dividends in section 1 come from the ratio of the two closes.
 - **Earnings surprises.** The copy of `alpha-vantage-earnings` that this report read held no records for `GD`. So this report gives no consensus and no surprise.

@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import insiders, spinoffs
+from open_familyoffice.data.filings import insiders, spinoffs
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.data.markets import insider_owners as io_
 from open_familyoffice.store import KNOWN

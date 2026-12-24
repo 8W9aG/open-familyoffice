@@ -67,7 +67,7 @@ Quality stocks did well in down markets: "We find no evidence of compensation fo
 
 `select` refuses absolute weights that sum to more than 1, so the long and short sides are 0.5 each. The financing charge (#554) applies the borrow fee to the short side. Its 0.20% a year is about the fee of the paper's best-quality decile. The paper's junk decile paid 1.51% (Table 19), so the default undercharges this strategy's short leg. The harness already flags the borrow fee as a default.
 
-**What `sec-xbrl` gives (point 1).** `open_familyoffice/xbrl.py` reads seven fields. QMJ needs these inputs:
+**What `sec-xbrl` gives (point 1).** `open_familyoffice/data/filings/xbrl.py` reads seven fields. QMJ needs these inputs:
 
 | Input | XBRL field here | Needed for |
 | --- | --- | --- |

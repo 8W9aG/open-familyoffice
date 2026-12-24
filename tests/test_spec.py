@@ -704,7 +704,7 @@ def test_member_reads_the_ticker_s_own_membership():
 
 
 def test_since_reads_days_from_a_spinco_event_causally():
-    from open_familyoffice.spinoffs import DISTRIBUTION, SPINCO
+    from open_familyoffice.data.filings.spinoffs import DISTRIBUTION, SPINCO
     from open_familyoffice.strategies import Data
     from open_familyoffice.units import Dataset, Registry, Ticker
 

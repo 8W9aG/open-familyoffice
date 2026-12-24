@@ -22,7 +22,7 @@ from functools import partial
 import congress_buys as cb
 import numpy as np
 
-from open_familyoffice.congress import Trade
+from open_familyoffice.data.filings.congress import Trade
 
 LAST = "2026-11-29"  # the paper's last filing day, matching congress_matched_run.py
 MAX_DELAY = 400  # plausible calendar-day gap, matching congress_buys.delay

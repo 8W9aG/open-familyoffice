@@ -6,7 +6,8 @@ from datetime import UTC, datetime
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import cli, filings, spinoffs
+from open_familyoffice import cli
+from open_familyoffice.data.filings import filings, spinoffs
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.storage.symbol_windows import windowed
 from open_familyoffice.store import Bar, Store
@@ -381,7 +382,7 @@ def test_incremental_fetch_reads_only_new_measured_filings_and_their_priors(tmp_
 def test_incremental_fetch_with_tone_reads_unpaired_new_filing_and_skips_prior_bar(
     tmp_path, monkeypatch
 ):
-    from open_familyoffice import tone
+    from open_familyoffice.data.filings import tone
 
     words = tone.Dictionary("test", {"negative": frozenset({"risk", "debt"})})
     tone.save_dictionary(tmp_path, words)
@@ -520,7 +521,7 @@ def test_sec_text_is_in_the_tick_with_its_root(tmp_path):
 
 
 def test_a_pull_with_word_lists_records_tone(tmp_path):
-    from open_familyoffice.tone import Dictionary
+    from open_familyoffice.data.filings.tone import Dictionary
 
     words = Dictionary("test", {"negative": frozenset({"risk"})})
     store = Store(tmp_path)

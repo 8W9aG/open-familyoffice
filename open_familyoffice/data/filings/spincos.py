@@ -27,8 +27,8 @@ from typing import Any
 
 from labinacan.progress import Progress
 
-from open_familyoffice import spinoffs
-from open_familyoffice.spinoffs import FILING_URL, SUBMISSIONS_URL, Get
+from open_familyoffice.data.filings import spinoffs
+from open_familyoffice.data.filings.spinoffs import FILING_URL, SUBMISSIONS_URL, Get
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source
 

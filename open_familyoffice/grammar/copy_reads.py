@@ -40,8 +40,8 @@ from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from open_familyoffice.data.filings.insiders import BUY_VALUE, SELL_VALUE
 from open_familyoffice.data.markets.insider_owners import DATASET, OWNER
-from open_familyoffice.insiders import BUY_VALUE, SELL_VALUE
 from open_familyoffice.store import KNOWN
 from open_familyoffice.tracks import _extend_track
 

@@ -47,9 +47,9 @@ from event_filings_pull import FOLDER, STAGING  # noqa: E402
 from event_spillover import SUPPLIER, Report, World  # noqa: E402
 from event_study_measures import hedges  # noqa: E402
 from event_wide_pull import ROOT, members  # noqa: E402
+from open_familyoffice.nyse_calendar import ET  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.nyse_calendar import ET  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 
 OUT = links.PAPER / "results.jsonl"

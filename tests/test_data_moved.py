@@ -12,6 +12,8 @@ from open_familyoffice.data import moved
     ("open_familyoffice.polymarket_prices", "open_familyoffice.data.markets.polymarket_prices"),
     ("open_familyoffice.fetchers.sub", "open_familyoffice.data.markets.fetchers.sub"),
     ("open_familyoffice.wikipedia", "open_familyoffice.data.macro.wikipedia"),
+    ("open_familyoffice.filings", "open_familyoffice.data.filings.filings"),
+    ("open_familyoffice.spinoff.parent", "open_familyoffice.spinoff.parent"),
     ("open_familyoffice.harness", "open_familyoffice.harness"),
     ("open_familyoffice.data.markets.actions", "open_familyoffice.data.markets.actions"),
     ("open_familyoffice", "open_familyoffice"),
@@ -26,6 +28,7 @@ def test_moved_module_gives_a_moved_module_s_name_now(old, now):
     ("actions.py", "data/markets/actions.py"),
     ("yahoo_fx.py", "data/markets/yahoo_fx.py"),
     ("cot.py", "data/macro/cot.py"),
+    ("filings.py", "data/filings/filings.py"),
     ("harness.py", "harness.py"),
     ("data/markets/actions.py", "data/markets/actions.py"),
     ("sub/actions.py", "sub/actions.py"),
@@ -112,4 +115,14 @@ def test_legacy_source_takes_only_the_moved_modules_out_of_a_line():
     assert moved.legacy_source(now) == (
         "from open_familyoffice import betting, gdelt\n"
         "from open_familyoffice.data.macro import release_forecasts\n"
+    )
+
+
+def test_legacy_source_gives_a_filings_module_its_old_name():
+    now = ("from open_familyoffice import betting, odds\n"
+           "from open_familyoffice.data.filings import filings, spincos\n"
+           "from open_familyoffice.data.filings.filings import FIELDS\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice import betting, filings, odds, spincos\n"
+        "from open_familyoffice.filings import FIELDS\n"
     )

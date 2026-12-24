@@ -9,16 +9,9 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from datetime import timedelta
 
-from open_familyoffice import (
-    conditions,
-    dcf,
-    filings,
-    fxcarry,
-    greenwald,
-    narrative,
-    piotroski,
-)
-from open_familyoffice import earnings as pead
+from open_familyoffice import conditions, dcf, fxcarry, greenwald, piotroski
+from open_familyoffice.data.filings import earnings as pead
+from open_familyoffice.data.filings import filings, narrative
 from open_familyoffice.data.macro import (
     cot,
     gdelt,

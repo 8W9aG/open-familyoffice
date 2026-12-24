@@ -25,23 +25,14 @@ from typing import Any
 
 from labinacan.progress import Progress
 
-from open_familyoffice import spinoff_sections
-from open_familyoffice.data.markets import web
-from open_familyoffice.spinoff.parent import ANNOUNCEMENT, COMPLETED, PARENT, load_lookup
-from open_familyoffice.spinoff.size import (
-    RELATIVE_SIZE,
-    add_spinco_events,
-    check_finite,
-    record_event,
-    size_from_prices,
-)
-from open_familyoffice.spinoff_sections import (
+from open_familyoffice.data.filings import spinoff_sections
+from open_familyoffice.data.filings.spinoff_sections import (
     DEBT_TO_ASSETS,
     DEBT_TO_EQUITY,
     INCENTIVE_SHARE,
     PRO_FORMA_DEBT,
 )
-from open_familyoffice.spinoff_terms import (
+from open_familyoffice.data.filings.spinoff_terms import (
     ACCESSION,
     DISTRIBUTED,
     DISTRIBUTION,
@@ -56,6 +47,15 @@ from open_familyoffice.spinoff_terms import (
     is_spin_off,
     terms,
     text,
+)
+from open_familyoffice.data.markets import web
+from open_familyoffice.spinoff.parent import ANNOUNCEMENT, COMPLETED, PARENT, load_lookup
+from open_familyoffice.spinoff.size import (
+    RELATIVE_SIZE,
+    add_spinco_events,
+    check_finite,
+    record_event,
+    size_from_prices,
 )
 from open_familyoffice.store import Bar
 

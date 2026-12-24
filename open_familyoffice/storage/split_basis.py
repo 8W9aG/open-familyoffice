@@ -20,7 +20,7 @@ from datetime import UTC, datetime, timedelta
 from functools import partial
 from typing import Any
 
-from open_familyoffice import xbrl
+from open_familyoffice.data.filings import xbrl
 from open_familyoffice.data.markets.actions import SPLIT
 from open_familyoffice.store import KNOWN, Bar, known_times
 

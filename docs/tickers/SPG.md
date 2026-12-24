@@ -109,7 +109,7 @@ The price source is `yahoo-finance`, symbol `SPG`: 8,305 daily bars from 1993-12
 
 - **Filing text after August 2025** (EDGAR, free, high): keep the text of each filing that `sec-text` measures. Then a report can read the 10-K for 2025 and the 2026 10-Qs.
 - **Shares outstanding under the cover tag** (EDGAR XBRL `dei:EntityCommonStockSharesOutstanding`, free, high): the count from 2010.
-- **Operating statistics** (the company's supplemental reports, free, medium): occupancy, rent per square foot and tenant sales by quarter. The filings' tables of these are dropped as numbers (`open_familyoffice/filings.py`).
+- **Operating statistics** (the company's supplemental reports, free, medium): occupancy, rent per square foot and tenant sales by quarter. The filings' tables of these are dropped as numbers (`open_familyoffice/data/filings/filings.py`).
 - **Funds from operations** (the 8-K exhibits, free, medium): the measure REITs report in place of earnings.
 - **8-K Item 5.02** (EDGAR, free, medium): to date each change of officer.
 - **Names on Form 4** (`sec-insiders`' source files, free, medium): to tell the routine quarterly buys of directors from other trades.
