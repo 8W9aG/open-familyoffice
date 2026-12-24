@@ -1,4 +1,4 @@
-# From USD 6 to USD 292 to USD 74: A Quantitative Deep Dive on Sandisk (SNDK) and Memory Cycles
+# Twenty-Two Months of Pure NAND Volatility: Trading the Sandisk (SNDK) Spin-Off Cycle
 
 Sandisk Corporation (`NASDAQ: SNDK`) is a pure-play, vertically integrated NAND flash memory manufacturer spun off tax-free from Western Digital (`WDC`) on February 21, 2025 (regular-way trading began February 24, 2025). In less than 22 months as an independent public equity, `SNDK` compressed an entire textbook semiconductor supercycle—spin-off re-rating, AI data center price explosion, S&P 100 inclusion, an 8-for-1 forward split, and a −74.78% cyclical repricing—into 463 daily bars. Shares opened regular trading at a split-adjusted USD 6.07, dipped to USD 3.70 on 2025-04-22 during the April 2025 tariff selloff (−19.74% and −21.30% on consecutive days), surged to a closing high of USD 291.88 on 2026-06-25 (the session immediately following Micron's Q3 results 8-K), collapsed to USD 73.61 on 2026-11-25, and stood at USD 96.55 on 2026-12-17 (~USD 110 billion market cap, ~USD 13.5 billion median daily turnover across 110.6 million post-split shares).
 

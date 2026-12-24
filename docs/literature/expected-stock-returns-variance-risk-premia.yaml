@@ -1,0 +1,4 @@
+credit: Bollerslev, Tauchen & Zhou, 2009
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: 'S&P 500 VIX squared minus five-minute realised variance predicts quarterly excess stock returns (slope 0.47, t = 2.86, adj. R² 6.82%) over 1990–2007, with no out-of-sample test, no 2008 data and no bond test. Cited by vwehx-variance-premium; #4025 would test SPY.'
