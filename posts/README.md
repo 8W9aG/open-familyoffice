@@ -9,3 +9,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-23: [Spinning Rust in the AI Era: Why Seagate (STX) Rewards Duopoly Momentum Over Pairs Reversion](stx-nearline-duopoly-hamr/README.md)
 - 2026-12-23: [Pre-Salt Cash Flows, Sovereign Gaps, and Why Ten Timing Rules Failed on Petrobras (PBR)](pbr-presalt-sovereign-risk/README.md)
 - 2026-12-23: [After the Breakup: Corporate Focus, Cloud Concentration, and Ten Systematic Tests on Western Digital (WDC)](wdc-spinoff-nearline-duopoly/README.md)
+- 2026-12-24: [Freezing Gas into Cash Flow: Take-or-Pay Contracts, Inflation Betas, and Ten Systematic Tests on Cheniere Energy (LNG)](lng-take-or-pay-export-toll/README.md)

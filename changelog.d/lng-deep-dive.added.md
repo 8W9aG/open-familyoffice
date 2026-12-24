@@ -1,0 +1,1 @@
+- Add Cheniere Energy (`LNG`) ticker registration, four natural gas and project-finance literature reviews, ticker research report, ten pre-registered `lng-*` strategies with backtests, and full deep-dive post.
