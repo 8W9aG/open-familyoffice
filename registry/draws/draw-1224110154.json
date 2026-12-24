@@ -1,0 +1,16 @@
+{
+  "id": "draw-1224110154",
+  "drawn_at": "2026-12-24T11:01:54.820028+00:00",
+  "seed": 820028,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "options",
+  "horizon": "quarterly",
+  "unit": "options-quarterly-trend-switch-bond-hedge-invvol",
+  "notes": [],
+  "redraws": [
+    "horizon hourly: a portfolio needs a strategy in options at it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1224110154"
+}
