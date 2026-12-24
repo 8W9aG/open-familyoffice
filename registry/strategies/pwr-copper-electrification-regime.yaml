@@ -1,0 +1,25 @@
+name: PWR copper electrification confirmation regime
+description: "Weekly electrification-cycle regime on Quanta Services (PWR) conditioned on copper producer Freeport-McMoRan (FCX), grounded in Aschauer (1989) and docs/tickers/PWR.md. Transmission lines, substations, and renewable interconnects are copper-intensive, so positive copper-equity momentum confirms physical grid expansion. Each week it holds PWR scaled to a 25% annualized volatility target whenever FCX's trailing 63-day return is positive and PWR's trailing 126-day return is positive, holding three-month Treasury bills otherwise. The benchmark is PWR bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [PWR]
+datasets:
+  - {dataset: yahoo-finance, symbol: FCX}
+parameters:
+  copper_window: 63
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: return(series(yahoo-finance.FCX, Close), copper_window)
+  when: return(series(yahoo-finance.FCX, Close), copper_window) > $zero and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Aschauer (1989)
+  sample_end: 1985
+  published: 1989
