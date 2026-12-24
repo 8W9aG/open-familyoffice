@@ -1,31 +1,27 @@
 """News emotion counts per ticker, from GDELT's Global Knowledge Graph, fetched forward (#963).
 
-GDELT publishes a GKG batch every 15 minutes. Each row is one article, with the organisations
-it names and its GCAM scores: word counts from many dictionaries. The maintainer chose a fixed
-set of GCAM's own dimensions, named by their source, with no map to other emotions yet (#963).
-#965's definitions file sets that map before any return is read.
-
-An article counts for an equity when one of its organisations, cleaned, equals the ticker's
-cleaned name or one of its ``aliases`` (``units.Ticker``). It also counts when its cleaned
-``<PAGE_TITLE>`` holds one of the ticker's ``title_names`` as whole words (#3447). Each mentioned
-ticker gets a bar per batch, with its mentions, words and :data:`DIMENSIONS`' counts, known at the
-batch's time.
-The series :data:`ALL` holds each batch's articles and words, the denominator. The tick
-fetches forward, and asks again for the batches of the last day that it lacks (#3935).
-:func:`backfill` reads GDELT's archived batches before the first run on this machine, which the
-maintainer chose on #966, with no BigQuery.
+GDELT publishes a GKG batch every 15 minutes with each article's organisations and GCAM word counts.
+The maintainer chose a fixed set of GCAM dimensions (#963); #965's definitions map them.
+An article counts for an equity when a cleaned organisation matches its cleaned name or ``aliases``
+(``units.Ticker``), or when its cleaned ``<PAGE_TITLE>`` holds a ``title_names`` entry as whole
+words (#3447). Each mentioned ticker gets a bar per batch (mentions, words, :data:`DIMENSIONS`)
+known at the batch's time. :data:`ALL` holds total articles and words. The tick fetches forward
+and retries missing batches of the last day (#3935); :func:`backfill` reads archived batches
+locally with no BigQuery (#966).
 """
 
 from __future__ import annotations
 
 import html
 import io
+import logging
 import math
 import re
 import time
 import unicodedata
 import urllib.request
 import zipfile
+import zlib
 from collections.abc import Callable, Collection, Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
@@ -39,7 +35,8 @@ from open_familyoffice.units import Registry, Source
 
 DATASET = "gdelt"  # the store's dataset: one series per ticker, and ALL
 ALL = "_all"  # the series of each batch's articles and words; no ticker id has "_" (#1985)
-LATEST = "http://data.gdeltproject.org/gdeltv2/lastupdate.txt"  # the newest batches
+LATEST = "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/lastupdate.txt"
+log = logging.getLogger(__name__)
 # One GKG batch, in the storage bucket behind GDELT's site. The site's cache keeps a 404 for an
 # hour. So a batch that anyone asked for before its upload stays missing there after it (#3935).
 BATCH = "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/{stamp}.gkg.csv.zip"
@@ -310,8 +307,7 @@ def batch(
         titled: The ticker's id by each allowlisted page-title name (:func:`title_names`).
 
     Returns:
-        The bars, or None when GDELT skipped the batch (a 404). Any other HTTP error stops
-        the read.
+        The bars, or None on a 404 or a corrupt archive. Any other HTTP error stops the read.
     """
     import urllib.error
 
@@ -321,7 +317,11 @@ def batch(
         if error.code != 404:
             raise
         return None
-    return bars(rows(raw), named, at, titled)
+    try:
+        return bars(rows(raw), named, at, titled)
+    except (zipfile.BadZipFile, zlib.error, EOFError, IndexError, ValueError) as error:
+        log.warning("GDELT: skipping corrupt batch %s: %s", at.isoformat(), error)
+        return None
 
 
 def stamps(start: datetime, end: datetime) -> list[datetime]:

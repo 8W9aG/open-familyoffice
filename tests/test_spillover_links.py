@@ -78,7 +78,7 @@ def test_a_filing_is_read_only_up_to_the_documents_after_its_report(packed):
 
 def test_a_filing_with_no_end_is_cut_at_the_cap(monkeypatch):
     monkeypatch.setattr(links, "CAP", 10)
-    assert links.leading([b"12345678", b"9012", b"3456"], packed=False) == b"123456789012"
+    assert links.leading([b"12345678", b"9012", b"3456"], packed=False) == b"1234567890"
 
 
 def test_an_annual_report_in_exhibit_13_is_kept():
@@ -231,3 +231,10 @@ def test_the_command_pulls_every_member_into_its_folder(tmp_path, monkeypatch):
     ((root, own),) = seen
     assert root == tmp_path
     assert own[320193] == ["AAPL"]
+
+
+def test_leading_bounds_each_decompressed_chunk_to_cap(monkeypatch):
+    monkeypatch.setattr(links, "CAP", 100)
+    big_gz = gzip.compress(b"A" * 10_000)
+    assert len(links.leading([big_gz], packed=True)) == 100
+    assert len(links.leading([b"B" * 250], packed=False)) == 100

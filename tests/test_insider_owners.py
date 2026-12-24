@@ -297,3 +297,19 @@ def test_a_purchase_of_no_shares_gives_its_owner_no_row():
     owners = [*OWNERS[:1], "b1\t9\tOfficer"]
     trades = [*TRADES[:1], "b1\tP\t0\t10"]
     assert io_.owners(_zip(submission, owners, trades)) == {}
+
+
+def test_non_decimal_digit_ciks_are_refused():
+    with pytest.raises(ValueError, match="not a CIK"):
+        io_.fetch("²", "daily", None, lambda _: b"")
+    submission = [*SUBMISSION[:1], "b1\t12-AUG-2025\t4\t0000320193"]
+    owners = [*OWNERS[:1], "b1\t²\tOfficer"]
+    trades = [*TRADES[:1], "b1\tP\t5\t10"]
+    assert io_.owners(_zip(submission, owners, trades)) == {}
+    bad_owner = (
+        "<ownershipDocument><documentType>4</documentType>"
+        "<issuer><issuerCik>1</issuerCik></issuer>"
+        "<reportingOwner><reportingOwnerId><rptOwnerCik>²</rptOwnerCik></reportingOwnerId>"
+        "</reportingOwner></ownershipDocument>"
+    ).encode()
+    assert io_.parse_xml(bad_owner) == (1, [])

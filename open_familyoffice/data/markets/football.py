@@ -37,6 +37,8 @@ from typing import Any
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
+from open_familyoffice.storage.files import write_atomic
+
 URL = "https://www.football-data.co.uk/mmz4281/{season}/{division}.csv"
 MAX_BYTES = 5 * 1024 * 1024  # the most a season's file may hold: the largest are about 400 KB
 UK = ZoneInfo("Europe/London")  # the zone of the files' kickoff times
@@ -296,9 +298,10 @@ def save(root: Path, division: str, found: list[dict[str, Any]], pulled: datetim
         if before is None or {k: v for k, v in before.items() if k != "pulled"} != row:
             new.append({**row, "pulled": pulled.isoformat()})
     if new:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a", encoding="utf-8") as f:  # pragma: no mutate (ASCII JSON, any codec)
-            f.writelines(json.dumps(r, sort_keys=True) + "\n" for r in new)
+        # pragma: no mutate, equivalent: ASCII JSON, any UTF-8 codec
+        existing = path.read_text(encoding="utf-8") if path.is_file() else ""  # pragma: no mutate
+        added = "".join(json.dumps(r, sort_keys=True) + "\n" for r in new)
+        write_atomic(path, existing + added)
     return len(new)
 
 
