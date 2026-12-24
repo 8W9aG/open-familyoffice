@@ -1,0 +1,28 @@
+{
+  "id": "draw-1224170930",
+  "drawn_at": "2026-12-24T17:09:30.027390+00:00",
+  "seed": 27390,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: a portfolio needs a strategy in options at it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "commodity-futures-equal-weight-index",
+      "crypto-turn-of-month-bito",
+      "fil-btc-relative-trend-gate",
+      "put-write-variance-ratio",
+      "sp100-gdelt-attention-exhaustion"
+    ],
+    "weighting": [
+      "hrp"
+    ]
+  },
+  "branch": "experiment/draw-1224170930"
+}
