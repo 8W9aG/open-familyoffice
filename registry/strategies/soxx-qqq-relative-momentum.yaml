@@ -1,0 +1,24 @@
+name: SOXX versus QQQ relative semiconductor momentum
+description: "Weekly relative-momentum rule on the iShares Semiconductor ETF (SOXX), grounded in Moskowitz and Grinblatt (1999), Ben-David, Franzoni, Kim and Moussawi (2023), and docs/tickers/SOXX.md. Specialized sector ETFs suffer deep post-hype drawdowns when their industry lags broad technology. Each week it holds SOXX scaled to a 20% annualized volatility target whenever SOXX's trailing 126-day return is positive and exceeds QQQ's trailing 126-day return, holding three-month Treasury bills otherwise. The benchmark is SOXX bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [SOXX]
+datasets:
+  - {dataset: yahoo-finance, symbol: QQQ}
+parameters:
+  lookback: 126
+  vol_window: 63
+  target_vol: 0.20
+  zero: 0.0
+rule:
+  score: difference(return(price, lookback), return(series(yahoo-finance.QQQ, Close), lookback))
+  when: return(price, lookback) > $zero and return(price, lookback) > return(series(yahoo-finance.QQQ, Close), lookback)
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moskowitz and Grinblatt (1999)
+  sample_end: 1995
+  published: 1999
