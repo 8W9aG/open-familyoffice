@@ -26,7 +26,7 @@ from datetime import date
 
 import numpy as np
 
-from open_familyoffice.congress import Trade
+from open_familyoffice.data.filings.congress import Trade
 
 HOLDS = (20, 60, 120)  # trading days held
 WEIGHTS = ("equal", "amount", "member")  # how the events in a trial are weighted

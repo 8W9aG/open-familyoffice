@@ -122,7 +122,8 @@ def test_pull_filings_task_calls_real_sec_text_callback_with_and_without_diction
     """End-to-end check that ``--task pull-filings`` matches ``cli.sec_text`` (#1147)."""
     from types import SimpleNamespace
 
-    from open_familyoffice import cli, filings, spinoffs, tone
+    from open_familyoffice import cli
+    from open_familyoffice.data.filings import filings, spinoffs, tone
 
     modal_app = _app()
     pulled: list[tuple[Path, int, object]] = []

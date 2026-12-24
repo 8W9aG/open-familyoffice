@@ -32,8 +32,8 @@ import insider_copy_measures as cm  # noqa: E402
 from labinacan.progress import Progress  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
+from open_familyoffice.data.filings.insiders import BUY_VALUE, SELL_VALUE  # noqa: E402
 from open_familyoffice.data.markets.insider_owners import DATASET, OWNER  # noqa: E402
-from open_familyoffice.insiders import BUY_VALUE, SELL_VALUE  # noqa: E402
 from open_familyoffice.pullcache import CACHE  # noqa: E402
 from open_familyoffice.store import KNOWN, Store  # noqa: E402
 from open_familyoffice.strategies import Data, records  # noqa: E402

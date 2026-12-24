@@ -10,9 +10,8 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from open_familyoffice import spinoffs
-from open_familyoffice.data.markets import fetchers
-from open_familyoffice.spinoffs import (
+from open_familyoffice.data.filings import spinoffs
+from open_familyoffice.data.filings.spinoffs import (
     AMENDMENT,
     DEBT_TO_ASSETS,
     DEBT_TO_EQUITY,
@@ -25,6 +24,7 @@ from open_familyoffice.spinoffs import (
     REGISTRATION,
     SPINCO,
 )
+from open_familyoffice.data.markets import fetchers
 
 # Sandisk's information statement, EX-99.1 of its last Form 10-12B/A (2025-01-27).
 SANDISK = (

@@ -14,8 +14,8 @@ from datetime import UTC, datetime, timedelta
 import pandas as pd
 import pytest
 
-from open_familyoffice import filings, spincos
 from open_familyoffice.data import dukascopy
+from open_familyoffice.data.filings import filings, spincos
 from open_familyoffice.data.macro import (
     cleveland_nowcast,
     cot,
@@ -412,7 +412,8 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
     owners = FETCHERS["sec-insider-owners"].__wrapped__  # paced and retried (#3385)
     assert owners.func is insider_owners.fetch and owners.keywords == {"get": fetchers._sec_paced}
     narr = FETCHERS["sec-narrative"]
-    assert narr.func.__module__ == "open_familyoffice.narrative" and set(narr.keywords) == {"get"}
+    assert narr.func.__module__ == "open_familyoffice.data.filings.narrative"
+    assert set(narr.keywords) == {"get"}
 
 
 # A French daily file, cut short: notes, the header, three days, then the copyright (#330).

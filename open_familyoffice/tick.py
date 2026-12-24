@@ -32,8 +32,7 @@ tick does this, in order:
    weight, and fills at that bar's close. With no weights, each gets an equal share. A regime
    portfolio keeps its state in its ledger (:mod:`switching.paper`, #3272).
 5. **Holes.** The tick lists each series that has failed for :data:`STALE_AFTER` with no
-   passing pull (:func:`stale`). The Modal app fails its run while the list isn't empty, so a
-   pull that never passes is seen (#2603).
+   passing pull (:func:`stale`). The Modal app fails its run while the list isn't empty (#2603).
 
 No real money moves. The ledgers are what the evaluation reads.
 """
@@ -50,10 +49,11 @@ from pathlib import Path
 
 from labinacan.progress import Stages, quiet
 
-from open_familyoffice import betting, contract_paper, event_replay, holdings, insiders
+from open_familyoffice import betting, contract_paper, event_replay
 from open_familyoffice import strategies as code
 from open_familyoffice.costs import PAPER_VENUE, VENUES
 from open_familyoffice.data import atp, odds_api
+from open_familyoffice.data.filings import holdings, insiders
 from open_familyoffice.data.macro import wikipedia
 from open_familyoffice.data.markets import insider_owners, kalshi
 from open_familyoffice.data.markets.fetchers import (

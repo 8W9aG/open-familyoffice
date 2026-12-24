@@ -31,7 +31,8 @@ import congress_matched as cm
 import numpy as np
 from labinacan.progress import Stages
 
-from open_familyoffice import congress, pullcache
+from open_familyoffice import pullcache
+from open_familyoffice.data.filings import congress
 from open_familyoffice.data.markets import actions
 from open_familyoffice.data.markets.fetchers import FETCHERS, _sec
 from open_familyoffice.records import KNOWN

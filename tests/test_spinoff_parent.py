@@ -6,10 +6,8 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from open_familyoffice import spinoffs
-from open_familyoffice.spinoff import parent as spinoff_parent
-from open_familyoffice.spinoff import size as spinoff_size
-from open_familyoffice.spinoffs import (
+from open_familyoffice.data.filings import spinoffs
+from open_familyoffice.data.filings.spinoffs import (
     AMENDMENT,
     ANNOUNCEMENT,
     COMPLETED,
@@ -22,6 +20,8 @@ from open_familyoffice.spinoffs import (
     RELATIVE_SIZE,
     SPINCO,
 )
+from open_familyoffice.spinoff import parent as spinoff_parent
+from open_familyoffice.spinoff import size as spinoff_size
 from open_familyoffice.store import Bar
 
 

@@ -8,7 +8,8 @@ from datetime import UTC, datetime
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import cli, filings, spinoffs, tone
+from open_familyoffice import cli
+from open_familyoffice.data.filings import filings, spinoffs, tone
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.store import Store
 from open_familyoffice.units import Source

@@ -3,7 +3,7 @@
 import time
 from datetime import UTC, datetime, timedelta
 
-from open_familyoffice import earnings
+from open_familyoffice.data.filings import earnings
 from open_familyoffice.data.markets.fetchers import EARNINGS_CLOSE, edgar_events
 
 

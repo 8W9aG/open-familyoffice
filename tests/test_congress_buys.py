@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import congress_buys as cb  # noqa: E402
 import congress_buys_run as run  # noqa: E402
 
-from open_familyoffice import congress  # noqa: E402
+from open_familyoffice.data.filings import congress  # noqa: E402
 from open_familyoffice.trials import Ledger  # noqa: E402
 
 

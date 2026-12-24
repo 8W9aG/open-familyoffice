@@ -121,7 +121,7 @@ The price source is `yahoo-finance`, symbol `ANET`: 3,153 daily bars from 2014-0
 - **Results releases.** `sec-edgar` holds 18 Item 2.02 8-Ks, from 2022-08-01 to 2026-11-03. Each was accepted between 20:06 and 21:11 UTC, after the close, so the next session took each. Our copy has no 2.02 event before August 2022.
 - **The split.** The 4-for-1 split of December 2024 (section 1) is in every adjusted bar: the first close shows as $3.44. `sec-xbrl` gives the diluted EPS of 2022 as $4.27 when first filed, and as $1.07 in the 10-K for 2024. A rule that reads EPS by its first filed value must restate it at the split.
 - **Fundamentals.** `sec-xbrl` holds a second copy of each year from 2023 to 2025 with rounded values, filed with the 10-K for 2025. It has no quarterly EPS for the fourth quarter of 2025.
-- **Filing text.** The tables are dropped (`open_familyoffice/filings.py`), so the 10-Qs give no total revenue in words. Section 1 gives the growth rates that the text states.
+- **Filing text.** The tables are dropped (`open_familyoffice/data/filings/filings.py`), so the 10-Qs give no total revenue in words. Section 1 gives the growth rates that the text states.
 - **Earnings surprises.** The copy of `alpha-vantage-earnings` that this report read held no records for `ANET`. So this report gives no consensus and no surprise.
 - **Index membership.** `index-history` holds two records: not a member from 2008-12-02, and a member from 2026-09-19. This report did not check the date against the index provider.
 - **News.** `gdelt` counts an article when an organisation in it, cleaned, equals "arista networks" (`registry/datasets/gdelt.yaml`). It gives 338 to 912 mentions a quarter from 2023, so the series is usable (section 7).

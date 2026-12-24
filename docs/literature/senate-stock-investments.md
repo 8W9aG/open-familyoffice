@@ -2,7 +2,7 @@
 
 **Citation.** Alan J. Ziobrowski (Georgia State University), Ping Cheng (Florida Atlantic University), James W. Boyd (Kent State University) and Brigitte J. Ziobrowski (Augusta State University). "Abnormal Returns from the Common Stock Investments of the U.S. Senate." *Journal of Financial and Quantitative Analysis* 39(4), December 2004, pp. 661–676. [doi.org/10.1017/S0022109000003161](https://doi.org/10.1017/S0022109000003161). Issue #952 matched the citation, and the published page gives the fourth author's given name as Brigitte. The Georgia State University Department of Real Estate funded the work. Former U.S. Senator Max Cleland of Georgia helped obtain much of the data at no cost. No code or dataset accompanies the paper.
 
-**Status.** **Planned.** Directly informs `open_familyoffice/congress.py` (`registry/datasets/congress-trades.yaml`, #814) and the open empirical test in #976. No strategy or paper in the repo depends on it yet.
+**Status.** **Planned.** Directly informs `open_familyoffice/data/filings/congress.py` (`registry/datasets/congress-trades.yaml`, #814) and the open empirical test in #976. No strategy or paper in the repo depends on it yet.
 
 **Read.** Read on 2026-12-01 from a 17-page scanned PDF of the published journal article (archived at [consumerwatchdog.org](https://consumerwatchdog.org/sites/default/files/resources/abnormalreturnsziobrowski.pdf)). I read all four sections (Introduction, Data and Research Design, Results, Conclusions) and the references verbatim. I verified Figure 1 and every number in Tables 1 through 5 visually from rendered page images to prevent OCR errors.
 
@@ -59,7 +59,7 @@
 
 ## Use in this repo
 
-**Filing date, never trade date.** `open_familyoffice/congress.py` already fixes this paper's core tradability gap by dating every bar at `00:00 UTC` on the day after the PTR filing (`KNOWN = (day + 1 day)`), never at `traded`. That distinction is essential for #976. This paper shows Senators profited from trade date before the STOCK Act, not that public followers profit after filing.
+**Filing date, never trade date.** `open_familyoffice/data/filings/congress.py` already fixes this paper's core tradability gap by dating every bar at `00:00 UTC` on the day after the PTR filing (`KNOWN = (day + 1 day)`), never at `traded`. That distinction is essential for #976. This paper shows Senators profited from trade date before the STOCK Act, not that public followers profit after filing.
 
 **Weighting choices and concentration checks for #976.** Ziobrowski et al. find much larger gains under trade-size weighting (midpoint capped at $250,000) than equal weighting, and find that four heavy traders drove half the volume. #976 should test both equal-weighted and midpoint-weighted signals as registered trials. It should also test weighting equally by member (Table 3) and dropping the top few filers.
 

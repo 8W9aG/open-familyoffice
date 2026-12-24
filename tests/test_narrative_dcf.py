@@ -17,15 +17,14 @@ from open_familyoffice import (
     backtests,
     dcf,
     dcf_reads,
-    filings,
     harness,
     model_spec,
-    narrative,
     spec,
     strategies,
     units,
     verdict,
 )
+from open_familyoffice.data.filings import filings, narrative
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.store import Bar

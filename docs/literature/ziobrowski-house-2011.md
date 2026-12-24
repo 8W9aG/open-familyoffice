@@ -55,7 +55,7 @@
 
 ## Use in this repo
 
-**The repo dates a trade by its filing, which is the test this paper didn't run.** `open_familyoffice/congress.py` (#814) reads each Periodic Transaction Report, and a trade is "public only from the day after its report is filed, never from its trade date". So the series in `congress-trades` can test what this paper can't: whether a reader of the reports earns anything. #976 asks that question, after costs.
+**The repo dates a trade by its filing, which is the test this paper didn't run.** `open_familyoffice/data/filings/congress.py` (#814) reads each Periodic Transaction Report, and a trade is "public only from the day after its report is filed, never from its trade date". So the series in `congress-trades` can test what this paper can't: whether a reader of the reports earns anything. #976 asks that question, after costs.
 
 **The STOCK Act shortens the lag, but doesn't close it.** Members now report within 45 days, against five to 17 months in this sample. Any edge that lasts more than a few weeks after the trade could still show after filing, so #976 can find it, if it exists.
 

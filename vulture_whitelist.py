@@ -150,7 +150,7 @@ _.lx  # unused variable (open_familyoffice/site.py)
 _.ly  # unused variable (open_familyoffice/site.py)
 _.insider  # unused method (open_familyoffice/feed.py, open_familyoffice/strategies/__init__.py): interpreter getattr (#908)
 _.earnings  # unused method (open_familyoffice/feed.py, open_familyoffice/strategies/__init__.py): interpreter getattr (#915)
-_.at_release  # unused function (open_familyoffice/earnings.py): point-in-time release surprise (#915)
+_.at_release  # unused function (open_familyoffice/data/filings/earnings.py): point-in-time release surprise (#915)
 _.schema  # unused function (open_familyoffice/expr.py): builds registry/strategy.schema.json (#643)
 # Point-in-time futures continuation and contract-level market wiring, ready for a paid feed (#898).
 _.continuous  # unused function (open_familyoffice/futures.py)
@@ -179,7 +179,7 @@ _.score_stories  # unused function (open_familyoffice/dcf.py)
 _.written_date  # unused variable (open_familyoffice/research/reports.py): templates/_ticker.html
 _.report_quarter  # unused variable (open_familyoffice/ticker_index.py): templates/_tickers.html
 # Public Form 10 reader kept alongside _spinco_docs (#803, #880).
-_.spinco  # unused function (open_familyoffice/spinoffs.py)
+_.spinco  # unused function (open_familyoffice/data/filings/spinoffs.py)
 # Each source country's statutory rate and how its relief comes, the record that its borne
 # rates rest on (#2475). The tests read them, and the reclaim is statutory less borne.
 _.statutory  # unused variable (open_familyoffice/withholding/__init__.py)

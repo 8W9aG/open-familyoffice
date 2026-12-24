@@ -43,9 +43,9 @@ from event_filings_pull import TEXT_URL, limited  # noqa: E402
 from spillover_company_names import Names, bare, named  # noqa: E402
 from spillover_names import NAMES  # noqa: E402
 
+from open_familyoffice.data.filings.filings import _submissions  # noqa: E402
+from open_familyoffice.data.filings.spinoffs import Get, retried  # noqa: E402
 from open_familyoffice.data.markets import fetchers  # noqa: E402
-from open_familyoffice.filings import _submissions  # noqa: E402
-from open_familyoffice.spinoffs import Get, retried  # noqa: E402
 
 ROOT = wide.ROOT.parent / "spillover-3884"
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "supplier-spillovers-wide"

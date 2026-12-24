@@ -31,7 +31,7 @@ from xml.etree import ElementTree
 
 from labinacan.progress import Progress
 
-from open_familyoffice import insiders, spinoffs
+from open_familyoffice.data.filings import insiders, spinoffs
 from open_familyoffice.storage import edgar_pages
 from open_familyoffice.store import KNOWN, Bar
 

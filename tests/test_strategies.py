@@ -238,7 +238,7 @@ def test_an_hourly_strategy_reads_a_tickers_hourly_source_and_a_daily_one_its_fi
 
 
 def test_a_ticker_with_a_cik_for_each_window_reads_both_as_one_series():
-    from open_familyoffice.earnings import EPS_FIELD, RELEASE_CLOSE, RELEASE_ITEM
+    from open_familyoffice.data.filings.earnings import EPS_FIELD, RELEASE_CLOSE, RELEASE_ITEM
     from open_familyoffice.store import KNOWN
     from open_familyoffice.units import Dataset
 
@@ -300,7 +300,7 @@ def test_a_ticker_with_a_cik_for_each_window_reads_both_as_one_series():
 
 
 def test_two_tickers_of_one_company_read_its_earnings_once():
-    from open_familyoffice.earnings import EPS_FIELD
+    from open_familyoffice.data.filings.earnings import EPS_FIELD
     from open_familyoffice.strategies import own
     from open_familyoffice.units import Dataset
 
