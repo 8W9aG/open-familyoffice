@@ -32,8 +32,7 @@ tick does this, in order:
    weight, and fills at that bar's close. With no weights, each gets an equal share. A regime
    portfolio keeps its state in its ledger (:mod:`switching.paper`, #3272).
 5. **Holes.** The tick lists each series that has failed for :data:`STALE_AFTER` with no
-   passing pull (:func:`stale`). The Modal app fails its run while the list isn't empty, so a
-   pull that never passes is seen (#2603).
+   passing pull (:func:`stale`). The Modal app fails its run while the list isn't empty (#2603).
 
 No real money moves. The ledgers are what the evaluation reads.
 """
