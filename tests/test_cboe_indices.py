@@ -212,12 +212,18 @@ def test_a_ticker_s_file_gives_its_replication_and_its_other_blocks(tmp_path):
               "sources": [{"dataset": "cboe-indices", "symbol": "BXM"}], "replication": BLOCK,
               "spread": {"bps": 4, "since": date(2002, 3, 22), "source": "https://example.com",
                          "checked": date(2026, 12, 24)},
-              "wikipedia": "BXM", "aliases": ["buywrite"], "title_names": ["bxm"]}  # fmt: skip
+              "wikipedia": "BXM", "aliases": ["buywrite"], "title_names": ["bxm"],
+              "fees": "ibkr-us-stocks", "events": "CPI-RELEASE", "team": "Norway",
+              "hourly": {"dataset": "yahoo-finance", "symbol": "H"}, "dividend_source": "CH",
+              "value_field": "net"}  # fmt: skip
     path = tmp_path / "x.yaml"
     got = units._ticker(path, fields)
     assert got.replication == contracts.replication(path, BLOCK)
     assert got.spread.bps == 4 and got.wikipedia == "BXM"
     assert (got.aliases, got.title_names) == (("buywrite",), ("bxm",))
+    assert (got.fees, got.events, got.team) == ("ibkr-us-stocks", "CPI-RELEASE", "Norway")
+    assert got.hourly == units.Source("yahoo-finance", "H")
+    assert (got.dividend_source, got.value_field) == ("CH", "net")
     pair = {k: v for k, v in fields.items() if k != "replication"} | {
         "market": "fx", "rates": {"base": "A", "quote": "B"}}  # fmt: skip
     assert (units._ticker(path, pair).rates.base, units._ticker(path, pair).replication) == (
