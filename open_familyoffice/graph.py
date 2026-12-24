@@ -35,6 +35,7 @@ from open_familyoffice.pcmci_parallel import DEFAULT_SCORES as DEFAULT_SCORES
 from open_familyoffice.pcmci_parallel import SCORES as SCORES
 from open_familyoffice.pcmci_parallel import Parents
 from open_familyoffice.pcmci_parallel import normal_scores as normal_scores
+from open_familyoffice.research.closes import overlaps
 
 # The kind of edge that each method gives. Only an identified effect is causal (#187).
 METHODS = {
@@ -44,6 +45,8 @@ METHODS = {
     "event study": "causal",
     "instrument": "causal",
 }
+GRANGER = "granger"  # the method whose test at a lag reads every lag up to it
+DAILY = "daily"  # the frequency at which the hour of a close matters
 FDR = 0.10  # the false discovery rate at which an edge's q-value makes it a discovery
 LAGS = 5  # the most lags that a search tests
 HOLDOUT = 0.2  # the share of the times, at the end, that the out-of-sample check keeps back
@@ -97,9 +100,24 @@ class Edge:
         return METHODS[self.method]
 
     @property
-    def usable(self) -> bool:
-        """Whether a strategy may rest on it: a discovery at :data:`FDR`, stable and held."""
+    def found(self) -> bool:
+        """Whether the data hold it: a discovery at :data:`FDR`, stable and held."""
         return self.q <= FDR and self.stable and self.held
+
+    @property
+    def clock(self) -> bool:
+        """Whether the hours of the two closes can make it (:func:`closes.overlaps`, #3882).
+
+        Only daily edges can have it. A Granger test at a lag reads every lag up to it, so the
+        overlap at lag 1 reaches each of its lags. Every other method tests one lag at a time.
+        """
+        return (self.frequency == DAILY and (self.method == GRANGER or self.lag == 1)
+                and overlaps(self.source, self.target) is True)  # fmt: skip
+
+    @property
+    def usable(self) -> bool:
+        """Whether a strategy may rest on it: the data hold it, and no overlap can make it."""
+        return self.found and not self.clock
 
     def to_dict(self) -> dict[str, Any]:
         """The edge as a JSON-ready dict.
@@ -442,58 +460,3 @@ def pcmci_edges(series: Mapping[str, Sequence[float | None]], times: Sequence[st
     return [Edge(s, t, "pcmci", lag, sign, size, error, p, q, frequency, times[0],
                  times[cut - 1], stable, held)
             for (s, t, lag, sign, size, error, p, stable, held), q in pairs_q]  # fmt: skip
-
-
-@dataclass(frozen=True)
-class Comparison:
-    """How two methods' usable edges agree, pair by pair (#428).
-
-    Attributes:
-        both: The (source, target) pairs that both methods find.
-        only_first: The pairs only the first method finds.
-        only_second: The pairs only the second method finds.
-        same_sign: Of ``both``, the pairs whose strongest edges have the same sign.
-        same_lag: Of ``both``, the pairs whose strongest edges have the same lag.
-    """
-
-    both: list[tuple[str, str]]
-    only_first: list[tuple[str, str]]
-    only_second: list[tuple[str, str]]
-    same_sign: list[tuple[str, str]]
-    same_lag: list[tuple[str, str]]
-
-
-def _strongest(edges: Sequence[Edge]) -> dict[tuple[str, str], Edge]:
-    """Each pair's usable edge with the lowest p-value.
-
-    Args:
-        edges: One method's edges.
-
-    Returns:
-        The edge of each pair that has a usable one.
-    """
-    best: dict[tuple[str, str], Edge] = {}
-    for e in edges:
-        if e.usable and ((e.source, e.target) not in best or e.p < best[e.source, e.target].p):
-            best[e.source, e.target] = e
-    return best
-
-
-def compare(first: Sequence[Edge], second: Sequence[Edge]) -> Comparison:
-    """Which pairs two methods find, such as Granger and PCMCI, and whether they agree.
-
-    A pair is found when it has a usable edge (:attr:`Edge.usable`) at any lag. Where both
-    find it, their strongest edges, by p-value, are compared for sign and lag.
-
-    Args:
-        first: One method's edges.
-        second: The other's.
-
-    Returns:
-        The comparison, each list sorted.
-    """
-    a, b = _strongest(first), _strongest(second)
-    both = sorted(set(a) & set(b))
-    return Comparison(both, sorted(set(a) - set(b)), sorted(set(b) - set(a)),
-                      [k for k in both if a[k].sign == b[k].sign],
-                      [k for k in both if a[k].lag == b[k].lag])  # fmt: skip

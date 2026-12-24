@@ -5,7 +5,7 @@
 {{ trail(root, "tickers", "Tickers", view.name) }}
 <h1 class="text-2xl font-semibold"><span class="font-mono">{{ view.name }}</span></h1>
 {% if view.as_of %}
-<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">The version as of {{ view.as_of.date().isoformat() }}{% if read_at %}, the latest when the store was read on {{ read_at[:10] }}{% endif %}. {{ view.edges | length }} edges were tested, and {{ view.usable }} are usable: each is a discovery at a false discovery rate of {{ "%g" | format(fdr * 100) }}%, and its sign held in separate periods and out of sample.</p>
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">The version as of {{ view.as_of.date().isoformat() }}{% if read_at %}, the latest when the store was read on {{ read_at[:10] }}{% endif %}. {{ view.edges | length }} edges were tested, and {{ view.usable }} are usable: each is a discovery at a false discovery rate of {{ "%g" | format(fdr * 100) }}%, and its sign held in separate periods and out of sample. A daily edge whose source closes later in the day than its target is not usable, because the hours of the closes can make it.</p>
 <figure class="mt-6">
   <svg viewBox="0 0 {{ size }} {{ size }}" class="mx-auto w-full max-w-2xl" role="img" aria-labelledby="graph-title">
     <title id="graph-title">The {{ view.name }} graph as of {{ view.as_of.date().isoformat() }}: {{ view.nodes | length }} members on a circle and {{ view.arrows | length }} usable edges as arrows.</title>
@@ -43,7 +43,7 @@
         <td class="px-3 py-2 text-right tabular-nums">{{ "%.2g" | format(e.p) }}</td>
         <td class="px-3 py-2 text-right tabular-nums">{{ "%.2g" | format(e.q) }}</td>
         <td class="px-3 py-2">{{ e.frequency }}</td>
-        <td class="px-3 py-2">{% if e.usable %}Yes{% else %}No: {% if e.q > fdr %}q above {{ "%g" | format(fdr * 100) }}%{% elif not e.stable %}sign not stable{% else %}sign not held out of sample{% endif %}{% endif %}</td>
+        <td class="px-3 py-2">{% if e.usable %}Yes{% else %}No: {% if e.clock %}the source closes later than the target{% elif e.q > fdr %}q above {{ "%g" | format(fdr * 100) }}%{% elif not e.stable %}sign not stable{% else %}sign not held out of sample{% endif %}{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>

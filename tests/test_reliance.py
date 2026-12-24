@@ -212,3 +212,12 @@ def test_a_window_with_under_2_periods_or_no_source_is_refused():
     later = [*times, "2020-02-02"]
     first, (check,) = edges.judged(EDGE, Source("b", published=date(2020, 1, 31)), later)
     assert first == 2 and "only the 2 periods" in check.reason and "of 4" in check.reason
+
+
+def test_an_edge_that_the_hours_of_the_closes_can_make_says_so():
+    late = Edge("yahoo-finance/FCX", "yahoo-finance/HG=F", "granger", 1, 1, 0.5, 0.1, 1e-5,
+                  1e-4, "daily", "2000-01-03", "2019-12-31", True, True)  # fmt: skip
+    (got,) = edges.check((Reliance("macro", late.source, late.target),),
+                         _reader({"macro": (V1, [late])}), AT)  # fmt: skip
+    assert not got.passed
+    assert "(granger), made by the hours of the closes (#3882)" in got.reason
