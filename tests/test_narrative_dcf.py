@@ -332,7 +332,7 @@ def test_dcf_revenue_bucket_and_score_stories():
     # Single-event or constant-diff forecasts still report mean scores with NaN t-stat.
     one = dcf.score_stories([((0.1, 0.7, 0.2), 1)])
     assert one["count"] == 1.0 and one["brier_t"] != one["brier_t"]
-    with pytest.raises(ValueError, match="not be empty"):
+    with pytest.raises(ValueError, match="^forecasts must not be empty$"):
         dcf.score_stories([])
 
 
