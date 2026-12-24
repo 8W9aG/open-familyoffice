@@ -4,14 +4,42 @@ from __future__ import annotations
 
 import io
 import json
+import math
 import time
+import urllib.parse
 import urllib.request
-from datetime import date
+from dataclasses import replace
+from datetime import date, timedelta
 
 import pytest
 
 from open_familyoffice.data.markets.fetchers import BACKFILL, FETCHERS, FetchSkipped
 from open_familyoffice.data.markets.options import alpha_vantage as avo
+from open_familyoffice.data.markets.options import american
+from open_familyoffice.data.markets.options.underlying import Underlying
+
+DAY = date(2026, 12, 18)
+RATE = 0.04
+YIELD = 200 * (math.exp(RATE / 2) - 1)
+STOCK = Underlying(
+    closes={DAY: 120.0},
+    paid=[(date(2026, 10, 14), 0.5)],  # so the next is expected on 2027-01-13
+    splits=[],
+    yields=[(date(2026, 12, 17), YIELD)],
+)
+
+
+def _quotes(side: str, exp: str, strike: float, vol: float, wide: float = 0.1) -> dict[str, str]:
+    """The bid, ask and mark of an option worth ``vol``, with a bid-ask spread of ``wide``."""
+    dte = (date.fromisoformat(exp) - DAY).days
+    paid = STOCK.expected(DAY, date.fromisoformat(exp))
+    option = american.Option(side == "call", 120.0, strike, dte / 365, RATE, paid)
+    middle = american.price(option, vol)
+    return {
+        "bid": repr(middle - wide / 2),
+        "ask": repr(middle + wide / 2),
+        "mark": repr(middle),
+    }
 
 
 def _contract(
@@ -45,127 +73,125 @@ def test_registered_in_fetchers_and_backfill():
     assert avo.DATASET in BACKFILL
 
 
-def test_summarize_computes_iv_spread_term_slope_and_flow():
-    day = date(2026, 12, 18)
-    contracts = [
-        # Invalid / filtered rows
-        {"type": "other", "expiration": "2027-01-15", "strike": "100", "volume": "5"},
-        {
-            "type": "call",
-            "expiration": "",
-            "strike": "100",
-            "implied_volatility": "0.5",
-            "delta": "0.5",
-            "bid": "1",
-            "ask": "2",
-        },
+def _pair(exp, strike, call_vol, put_vol, delta="0.50", wide=0.1, **more):
+    """A call and a put whose quotes give two volatilities, while the provider's say 0.99."""
+    return [
+        _contract(
+            side, exp, str(strike), "0.99", d, **_quotes(side, exp, strike, vol, wide), **more
+        )
+        for side, vol, d in (("call", call_vol, delta), ("put", put_vol, "-0.50"))
+    ]
+
+
+def test_the_volatilities_come_from_the_quotes_and_not_from_the_provider():
+    near, front, back = "2027-02-01", "2027-01-15", "2027-03-19"  # 45, 28 and 91 days
+    chain = [
+        # Rows that give no quote. Each would win the choice if it were read.
+        {"type": "other", "expiration": near, "strike": "100", "volume": "5"},
         {"type": "call", "expiration": "bad-date", "strike": "100"},
-        {"type": "call", "expiration": "2027-01-15", "strike": ""},
-        _contract("call", "2026-12-20", "120", "0.80", "0.50", vol="1", oi="2"),  # DTE too short
-        _contract("call", "2027-02-19", "14", "9.99", "0.99", vol="1", oi="2"),  # IV >= MAX_IV
-        _contract("call", "2027-02-19", "110", "0.80", "0.50", bid="-1", ask="1", vol="0", oi="0"),
-        _contract("call", "2027-02-19", "115", "0.80", "0.50", bid="5", ask="4", vol="0", oi="0"),
-        _contract("call", "2027-02-19", "105", "not-a-num", "0.50", vol="0", oi="0"),
-        _contract("call", "2027-02-19", "106", "", "0.50", vol="0", oi="0"),
-        # Front expiry (28 DTE): 2027-01-15
-        _contract("call", "2027-01-15", "120", "1.1000004", "0.51", vol="25", oi="200"),
-        _contract("put", "2027-01-15", "120", "1.0000002", "-0.49", vol="15", oi="150"),
-        # ATM 30-90 DTE (63 DTE): 2027-02-19 — better, tie, and worse strikes
-        _contract("call", "2027-02-19", "100", "0.90", "0.70", vol="5", oi="50"),
-        _contract("put", "2027-02-19", "100", "0.85", "-0.30", vol="5", oi="50"),
-        _contract(
-            "call",
-            "2027-02-19",
-            "120",
-            "0.84",
-            "0.52",
-            bid="1.0",
-            ask="2.0",
-            mark="1.2",
-            vol="10",
-            oi="100",
-        ),
-        _contract(
-            "put",
-            "2027-02-19",
-            "120",
-            "0.78",
-            "-0.48",
-            bid="1.0",
-            ask="2.0",
-            mark="1.2",
-            vol="10",
-            oi="100",
-        ),
-        # Equal rank tie (delta=0.48 -> |delta-0.5|=0.02, same dte=63): first pair must win
-        _contract("call", "2027-02-19", "121", "0.99", "0.48", vol="0", oi="0"),
-        _contract("put", "2027-02-19", "121", "0.99", "-0.52", vol="0", oi="0"),
-        _contract("call", "2027-02-19", "125", "0.86", "0.35", vol="3", oi="20"),
-        _contract("put", "2027-02-19", "125", "0.82", "-0.65", vol="3", oi="20"),
-        # Unmatched call & out-of-delta-band call
-        _contract("call", "2027-02-19", "130", "0.80", "0.45", vol="0", oi="0"),
-        _contract("call", "2027-02-19", "150", "0.80", "0.10", vol="0", oi="0"),
-        _contract("put", "2027-02-19", "150", "0.80", "-0.90", vol="0", oi="0"),
-        # Back expiry (91 DTE): 2027-03-19
-        _contract("call", "2027-03-19", "120", "0.7500001", "0.50", vol="10", oi="80"),
-        _contract("put", "2027-03-19", "120", "0.7500001", "-0.50", vol="10", oi="80"),
+        {"type": "call", "expiration": near, "strike": ""},
+        *_pair(near, 121, 0.7, 0.7, delta="0.52", vol="25", oi="200"),
+        *_pair(near, 120, 0.84, 0.78, delta="0.51", vol="10", oi="100"),
+        *_pair(near, 119, 0.7, 0.7, delta="0.49", vol="0", oi="0"),  # a tie: the first wins
+        *_pair(near, 130, 0.7, 0.7, delta="0.45", vol="3", oi="20")[:1],  # no put
+        *_pair(front, 120, 1.1, 1.0, delta="0.53", vol="0", oi="0"),
+        *_pair(back, 120, 0.75, 0.73, delta="0.505", vol="0", oi="0"),
     ]
-    out = avo.summarize(contracts, day)
+    out = avo.summarize(chain, DAY, STOCK)
     assert out is not None
-    assert out["call_iv"] == 0.84
-    assert out["put_iv"] == 0.78
-    assert out["iv_spread"] == 0.06
-    assert out["atm_iv"] == 0.81
-    assert out["front_iv"] == 1.05
-    assert out["back_iv"] == 0.75
-    assert out["term_slope"] == 0.300000
-    assert out["atm_spread_bps"] == round(2.0 / 2.4 * 10000.0, 2)
-    assert out["call_vol"] == 55.0
-    assert out["put_vol"] == 43.0
-    assert out["call_oi"] == 454.0
-    assert out["put_oi"] == 400.0
-    assert out["cp_vol_ratio"] == round(55.0 / 98.0, 6)
+    # The nearest 0.50 of the 30 to 90 day pairs, not the 91 day one.
+    assert out["call_iv"] == pytest.approx(0.84, abs=2e-6)
+    assert out["put_iv"] == pytest.approx(0.78, abs=2e-6)
+    assert out["iv_spread"] == pytest.approx(0.06, abs=2e-6)
+    assert out["atm_iv"] == pytest.approx(0.81, abs=2e-6)
+    # The front window has the 45 day pairs too, and the 0.51 delta wins there as well.
+    assert out["front_iv"] == pytest.approx(0.81, abs=2e-6)
+    assert out["back_iv"] == pytest.approx(0.74, abs=2e-6)
+    assert out["term_slope"] == pytest.approx(0.07, abs=2e-6)
+    assert all(round(v, 6) == v for k, v in out.items())
+    vega = 120 * 0.3989 * math.sqrt(45 / 365)
+    assert out["iv_spread_error"] == pytest.approx(2 * 0.05 / vega, rel=0.03)
+    marks = sum(float(row["mark"]) for row in chain[5:7])
+    assert out["atm_spread_bps"] == pytest.approx(0.2 / marks * 10000, abs=0.01)
+    assert (out["call_vol"], out["put_vol"]) == (38.0, 35.0)
+    assert (out["call_oi"], out["put_oi"]) == (320.0, 300.0)
+    assert out["cp_vol_ratio"] == round(38 / 73, 6)
 
 
-def test_summarize_boundary_dte_and_small_mark():
-    day = date(2026, 12, 18)
-    # Exactly 30 DTE (2027-01-17), small mark (total_mark=0.40), and total_vol=1.0
-    contracts = [
-        _contract(
-            "call", "2027-01-17", "10", "0.80", "0.50", bid="0.15", ask="0.25", mark="0", vol="1"
-        ),
-        _contract(
-            "put", "2027-01-17", "10", "0.75", "-0.50", bid="0.15", ask="0.25", mark="0", vol="0"
-        ),
-    ]
-    out = avo.summarize(contracts, day)
-    assert out is not None
-    assert out["atm_spread_bps"] == 5000.0
-    assert out["cp_vol_ratio"] == 1.0
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"bid": "0"},
+        {"bid": "-1"},
+        {"bid": "9", "ask": "8"},
+        {"bid": None},
+        {"ask": "x"},
+        {"implied_volatility": "9.99"},
+        {"implied_volatility": "5.0"},
+        {"implied_volatility": "0"},
+        {"implied_volatility": ""},
+        {"delta": "nan"},
+        {"delta": "0.76"},
+        {"delta": "0.24"},
+        {"expiration": "2027-01-16"},  # 29 days
+        {"expiration": "2027-03-19"},  # 91 days
+        {"expiration": None},
+        {"strike": "0"},
+        {"bid": "0.01", "ask": "0.02", "strike": "100"},  # under the exercise value
+        {"bid": "200", "ask": "201"},  # over the stock's price
+    ],
+)
+def test_a_row_with_no_usable_quote_gives_no_bar(bad):
+    call, put = _pair("2027-02-01", 120, 0.8, 0.7)
+    put = put | {k: v for k, v in bad.items() if k in ("strike", "expiration")}
+    assert avo.summarize([call | bad, put], DAY, STOCK) is None
+
+
+def test_the_next_best_pair_stands_in_for_one_with_no_volatility():
+    broken = _pair("2027-02-01", 120, 0.8, 0.7)
+    good = _pair("2027-02-01", 121, 0.6, 0.5, delta="0.40")
+    for side in (0, 1):
+        chain = [*broken, *good]
+        chain[side] = chain[side] | {"bid": "200", "ask": "201"}
+        out = avo.summarize(chain, DAY, STOCK)
+        assert out is not None and out["call_iv"] == pytest.approx(0.6, abs=2e-6)
+
+
+@pytest.mark.parametrize(("exp", "delta"), [("2027-01-17", "0.25"), ("2027-03-18", "0.75")])
+def test_the_windows_edges_count(exp, delta):
+    chain = _pair(exp, 120, 0.8, 0.75, delta=delta, vol="0")
+    chain = [row | {"mark": "0"} for row in chain]
+    out = avo.summarize(chain, DAY, STOCK)
+    assert out is not None and out["call_iv"] == pytest.approx(0.8, abs=2e-6)
+    assert "cp_vol_ratio" not in out
     assert "term_slope" not in out
+    middles = sum((float(row["bid"]) + float(row["ask"])) / 2 for row in chain)
+    assert out["atm_spread_bps"] == pytest.approx(0.2 / middles * 10000, abs=0.01)
 
-    # Tie-breaker on target_dte=45: 44 DTE (2027-01-31) beats 47 DTE (2027-02-03)
-    tie_contracts = [
-        _contract("call", "2027-02-03", "10", "0.90", "0.50", vol="0"),
-        _contract("put", "2027-02-03", "10", "0.90", "-0.50", vol="0"),
-        _contract("call", "2027-01-31", "10", "0.70", "0.50", vol="0"),
-        _contract("put", "2027-01-31", "10", "0.70", "-0.50", vol="0"),
+
+def test_equal_deltas_go_to_the_expiry_nearest_the_target():
+    chain = [*_pair("2027-02-03", 120, 0.9, 0.9), *_pair("2027-01-31", 120, 0.7, 0.7)]
+    out = avo.summarize(chain, DAY, STOCK)  # 47 and 44 days, for a target of 45
+    assert out is not None and out["call_iv"] == pytest.approx(0.7, abs=2e-6)
+    # The front window aims at 30 days, and the back window at 90.
+    chain = [
+        *_pair("2027-01-15", 120, 0.5, 0.5),  # 28 days
+        *_pair("2027-01-20", 120, 0.6, 0.6),  # 33 days
+        *_pair("2027-03-16", 120, 0.7, 0.7),  # 88 days
+        *_pair("2027-03-21", 120, 0.8, 0.8),  # 93 days
     ]
-    tie_out = avo.summarize(tie_contracts, day)
-    assert tie_out is not None and tie_out["call_iv"] == 0.70
-    assert "cp_vol_ratio" not in tie_out
-
-
-def test_summarize_returns_none_and_zero_mark():
-    assert avo.summarize([], date(2026, 12, 18)) is None
-    day = date(2026, 12, 18)
-    contracts = [
-        _contract("call", "2027-02-19", "120", "0.80", "0.50", bid="0", ask="0", mark="0", vol="0"),
-        _contract("put", "2027-02-19", "120", "0.75", "-0.50", bid="0", ask="0", mark="0", vol="0"),
-    ]
-    out = avo.summarize(contracts, day)
+    out = avo.summarize(chain, DAY, STOCK)
     assert out is not None
-    assert "atm_spread_bps" not in out
+    assert out["front_iv"] == pytest.approx(0.5, abs=2e-6)
+    assert out["back_iv"] == pytest.approx(0.7, abs=2e-6)
+
+
+def test_no_bar_without_a_pair_a_close_or_a_yield():
+    chain = _pair("2027-02-01", 120, 0.8, 0.7)
+    assert avo.summarize([], DAY, STOCK) is None
+    assert avo.summarize(chain, DAY, STOCK) is not None
+    assert avo.summarize(chain, DAY, replace(STOCK, closes={})) is None
+    assert avo.summarize(chain, DAY, replace(STOCK, yields=[])) is None
 
 
 def test_pull_dates_weekly_vs_daily():
@@ -211,44 +237,98 @@ def test_default_get_sleeps_and_reads(monkeypatch):
     assert seen_sources == [avo.DATASET]
 
 
-def test_fetch_parses_bars_and_stops_on_rate_limit(monkeypatch):
+def _row(close="120", dividend="0.0"):
+    return {"4. close": close, "7. dividend amount": dividend, "8. split coefficient": "1.0"}
+
+
+class FakeProvider:
+    """Alpha Vantage with one stock, whose closes are on the given days."""
+
+    def __init__(self, days, chains=None):
+        self.asked = []
+        self.replies = {
+            "TIME_SERIES_DAILY_ADJUSTED": {"Time Series (Daily)": {d: _row() for d in days}},
+            "TREASURY_YIELD": {"data": [{"date": "2026-01-02", "value": "4.0"}]},
+        }
+        self.chain = {
+            "data": [
+                _contract("call", "2027-01-22", "120", "0.82", "0.50", bid="9.9", ask="10.1"),
+                _contract("put", "2027-01-22", "120", "0.78", "-0.50", bid="9.9", ask="10.1"),
+            ]
+        }
+        self.chains = chains or {}
+
+    def __call__(self, url):
+        address, _, text = url.partition("?")
+        assert address == "https://www.alphavantage.co/query"
+        query = dict(urllib.parse.parse_qsl(text))
+        assert query.pop("apikey") == "test-key"
+        self.asked.append(query)
+        name = query["function"]
+        reply = self.replies.get(name) or self.chains.get(query.get("date"), self.chain)
+        return json.dumps(reply).encode()
+
+    def days(self):
+        return [q["date"] for q in self.asked if q["function"] == "HISTORICAL_OPTIONS"]
+
+
+@pytest.fixture
+def key(monkeypatch):
     monkeypatch.setenv("ALPHA_VANTAGE_API_KEY", "test-key")
-    good_day = date(2026, 12, 11)
-    bad_day = date(2026, 12, 18)
-    payload = {
-        "data": [
-            _contract("call", "2027-01-22", "120", "0.82", "0.50"),
-            _contract("put", "2027-01-22", "120", "0.78", "-0.50"),
-        ]
-    }
-    calls = []
 
-    def fake_get(url: str) -> bytes:
-        calls.append(url)
-        if "date=2026-12-11" in url:
-            return json.dumps(payload).encode()
-        return json.dumps({"Information": "rate limit"}).encode()
 
-    bars = avo.fetch("KOD", "weekly", None, get=fake_get, dates=[good_day, bad_day])
-    assert len(bars) == 1
-    assert bars[0].time == "2026-12-11T05:00:00+00:00"
-    assert bars[0].values["iv_spread"] == 0.04
-    assert "function=HISTORICAL_OPTIONS" in calls[0]
-    assert "date=2026-12-11" in calls[0]
-
-    # Explicit today + last builds incremental daily dates (last + 1 day) and stops at today
-    calls.clear()
-    inc = avo.fetch(
-        "KOD",
-        "daily",
-        "2026-12-10T05:00:00+00:00",
-        get=fake_get,
-        today=date(2026, 12, 11),
+def test_fetch_asks_for_the_stock_the_yields_and_each_day(key):
+    provider = FakeProvider(["2026-12-11", "2026-12-18"])
+    bars = avo.fetch(
+        "KOD", "weekly", None, get=provider, dates=[date(2026, 12, 18), date(2026, 12, 11)]
     )
-    assert len(inc) == 1 and inc[0].time == "2026-12-11T05:00:00+00:00"
-    assert len(calls) == 1
+    assert [bar.time for bar in bars] == ["2026-12-11T05:00:00+00:00", "2026-12-18T05:00:00+00:00"]
+    assert 0.3 < bars[0].values["call_iv"] < 0.8
+    assert provider.asked == [
+        {"function": "TIME_SERIES_DAILY_ADJUSTED", "symbol": "KOD", "outputsize": "full"},
+        {"function": "TREASURY_YIELD", "interval": "daily", "maturity": "3month"},
+        {"function": "HISTORICAL_OPTIONS", "symbol": "KOD", "date": "2026-12-11"},
+        {"function": "HISTORICAL_OPTIONS", "symbol": "KOD", "date": "2026-12-18"},
+    ]
 
-    # Default today uses datetime.now(UTC).date() - 1 day (Mon 14th -> Sun 13th -> Fri 11th).
+
+def test_fetch_stops_on_a_rate_limit_and_keeps_the_bars_before_it(key):
+    days = [date(2026, 12, 11), date(2026, 12, 18), date(2026, 12, 21)]
+    limited = FakeProvider(
+        [d.isoformat() for d in days], {"2026-12-18": {"Information": "rate limit"}}
+    )
+    bars = avo.fetch("KOD", "weekly", None, get=limited, dates=days)
+    assert [bar.time[:10] for bar in bars] == ["2026-12-11"]
+    assert limited.days() == ["2026-12-11", "2026-12-18"]
+    first = FakeProvider(["2026-12-18"], {"2026-12-18": {"a": "one", "b": "two"}})
+    with pytest.raises(FetchSkipped, match="^no chain: one two$"):
+        avo.fetch("KOD", "weekly", None, get=first, dates=days[1:2])
+
+
+@pytest.mark.parametrize("name", ["TIME_SERIES_DAILY_ADJUSTED", "TREASURY_YIELD"])
+def test_fetch_is_skipped_without_the_stock_or_the_yields(key, name):
+    provider = FakeProvider(["2026-12-18"])
+    provider.replies[name] = {"a": "x" * 150, "b": "y" * 150}
+    with pytest.raises(FetchSkipped) as error:
+        avo.fetch("KOD", "weekly", None, get=provider, dates=[DAY])
+    assert str(error.value) == f"no {name}: {'x' * 150} {'y' * 49}"
+
+
+def test_fetch_passes_over_a_holiday_and_stops_after_the_last_close(key):
+    # 2026-12-15 has no close, but a later day has: the market was closed.
+    provider = FakeProvider(["2026-12-14", "2026-12-16"])
+    start = date(2026, 12, 14)
+    dates = [start + timedelta(days=n) for n in range(5)]
+    bars = avo.fetch("KOD", "daily", None, get=provider, dates=dates)
+    assert [bar.time[:10] for bar in bars] == ["2026-12-14", "2026-12-16"]
+    assert provider.days() == ["2026-12-14", "2026-12-16"]
+
+
+def test_fetch_goes_on_from_the_last_bar(key, monkeypatch):
+    provider = FakeProvider(["2026-12-10", "2026-12-11", "2026-12-14"])
+    last = "2026-12-10T05:00:00+00:00"
+    bars = avo.fetch("KOD", "daily", last, get=provider, today=date(2026, 12, 11))
+    assert [bar.time for bar in bars] == ["2026-12-11T05:00:00+00:00"]
     seen_tz = []
 
     class FakeDT(avo.datetime):
@@ -258,21 +338,17 @@ def test_fetch_parses_bars_and_stops_on_rate_limit(monkeypatch):
             return avo.datetime(2026, 12, 14, 12, 0, tzinfo=avo.UTC)
 
     monkeypatch.setattr(avo, "datetime", FakeDT)
-    calls.clear()
-    inc_default = avo.fetch("KOD", "daily", "2026-12-10T05:00:00+00:00", get=fake_get)
-    assert len(inc_default) == 1 and inc_default[0].time == "2026-12-11T05:00:00+00:00"
-    assert len(calls) == 1
+    # Without today, the pull ends yesterday (UTC).
+    bars = avo.fetch("KOD", "daily", last, get=provider)
+    assert [bar.time for bar in bars] == ["2026-12-11T05:00:00+00:00"]
     assert seen_tz == [avo.UTC]
+    # With no new day, it asks for nothing.
+    provider.asked.clear()
+    late = "2026-12-18T05:00:00+00:00"
+    assert avo.fetch("KOD", "weekly", late, get=provider, today=date(2026, 12, 18)) == []
+    assert provider.asked == []
 
-    # First-day failure raises FetchSkipped with space-joined note
-    with pytest.raises(FetchSkipped, match="no chain: one two"):
-        avo.fetch(
-            "KOD", "weekly", None, get=lambda _u: b'{"a": "one", "b": "two"}', dates=[bad_day]
-        )
 
-    # Incremental last >= today returns empty without calling network
-    assert avo.fetch("KOD", "weekly", "2026-12-18T05:00:00+00:00", today=date(2026, 12, 18)) == []
-
-    # Empty data day is skipped cleanly
-    empty_bars = avo.fetch("KOD", "weekly", None, get=lambda _u: b'{"data": []}', dates=[good_day])
-    assert empty_bars == []
+def test_fetch_leaves_out_a_day_with_no_pair(key):
+    provider = FakeProvider(["2026-12-11"], {"2026-12-11": {"data": []}})
+    assert avo.fetch("KOD", "weekly", None, get=provider, dates=[date(2026, 12, 11)]) == []
