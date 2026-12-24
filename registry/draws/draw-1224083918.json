@@ -1,0 +1,36 @@
+{
+  "id": "draw-1224083918",
+  "drawn_at": "2026-12-24T08:39:18.217364+00:00",
+  "seed": 217364,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [
+    "mode: no strategies in options at weekly to revise, so explore"
+  ],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "CBOE-CLL",
+      "CBOE-PUT",
+      "CBOE-CNDR",
+      "CBOE-BFLY",
+      "CBOE-VXTH"
+    ],
+    "datasets": [
+      "cboe-indices"
+    ],
+    "signals": [
+      "norgate-futures",
+      "sec-narrative",
+      "football-data",
+      "espn-tennis",
+      "aussportsbetting"
+    ]
+  },
+  "branch": "experiment/draw-1224083918"
+}
