@@ -1,4 +1,4 @@
-# From −98.25% to USD 1,213 and Back to USD 774: A Quantitative Deep Dive on Micron Technology (`MU`) and the HBM Memory Supercycle
+# Surviving the Memory Supercycle: Forty-Two Years of Boom, Bust, and HBM in Micron (`MU`)
 
 Micron Technology (`NASDAQ: MU`) is the sole U.S.-headquartered manufacturer of dynamic random-access memory (DRAM), High Bandwidth Memory (HBM), and NAND flash. Across 42.5 years of daily history (`1984-06-01` to `2026-12-22`, 10,723 bars), `MU` compounded at **16.10% per year** at **61.09% annual volatility** (Sharpe **0.49 ± 0.15** over `DTB3`). That long-run average hides the most violent boom-and-bust path in large-cap U.S. equities. After peaking at USD 94.15 (adjusted) on `2000-07-14`, `MU` lost **98.25%** to USD 1.65 on `2008-11-20` and needed **4,793 trading days**—nearly 19 years—to recover. Two decades later, AI data-center HBM demand triggered an **18.8-fold surge** from USD 64.55 on `2025-04-04` to USD 1,213.18 on `2026-06-25`. Shares then fell **−36.2%** to USD 773.91 on `2026-12-22`, leaving a USD 875 billion market capitalisation and **USD 24.21 billion** median daily turnover.
 

@@ -1,4 +1,4 @@
-# From USD 164 to USD 4 to USD 121: A Quantitative Deep Dive on Kodiak Sciences (KOD) and Biotech Alpha
+# Binary Trials, Specialist Conviction, and the Anatomy of Biotech Risk in Kodiak Sciences (KOD)
 
 Kodiak Sciences Inc. (`NASDAQ: KOD`) is a clinical-to-BLA-stage ophthalmology biopharmaceutical company developing long-durability retinal biologics on its Antibody Biopolymer Conjugate (ABC) platform. Few public equities offer a cleaner case study in binary biotech valuation, investor overreaction, specialist sponsorship, and capital-structure reflexivity. Its shares peaked above USD 164 in early 2021 on Phase 1b enthusiasm, collapsed more than 95% into single digits (averaging USD 4.70 in 2023) after Phase 2/3 DAZZLE and Phase 3 GLEAM/GLIMMER setbacks, and then staged a historic 2026 turnaround—surging over 170% in a single day after the September 2026 DAYBREAK double-win and rallying past USD 121 (~USD 8.0 billion market cap) after December's PEAK win.
 
