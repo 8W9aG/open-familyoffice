@@ -19,6 +19,16 @@ FREE = CostModel("free", lambda _p, _q, _m: 0.0, "https://example.org/", "2026-0
 CLOSES = (100.0, 101.0, 100.0, 102.0, 101.0, 103.0)
 
 
+def _cost(*args):
+    """The cost of the rolls in a period, over every fill."""
+    return rolls.total(rolls.roll_fills(*args))
+
+
+def _trade_cost(*args, **kwargs):
+    """The cost of both fills of one realized roll."""
+    return sum(rolls.leg_costs(*args, **kwargs))
+
+
 def _days(n):
     return [DAY0 + timedelta(days=d) for d in range(n)]
 
@@ -235,13 +245,13 @@ def test_both_fills_of_an_estimated_roll_pay_the_days_order():
     m = _market(multipliers={"A": 10.0}, rolls={"A": {(DAY0 + timedelta(days=5)).date()}})
     start, end = m.times[-2], m.times[-1]
     model = Impact(m, y=1.0)
-    paid = rolls.roll_cost(FREE, {"A": -40.0}, m, start, end, model)
+    paid = _cost(FREE, {"A": -40.0}, m, start, end, model)
     alone = Impact(m, y=1.0)
     legs = alone.share("A", start, 40.0), alone.share("A", start, 40.0)
     assert legs[1] > legs[0] > 0  # the second leg adds to the day's order
     assert paid == pytest.approx(40.0 * CLOSES[-2] * sum(legs))
     assert model.ordered == {("A", start.date()): 8.0}  # 80 points, 8 contracts
-    assert rolls.roll_cost(FREE, {"A": 40.0}, m, start, end) == 0.0  # no impact given
+    assert _cost(FREE, {"A": 40.0}, m, start, end) == 0.0  # no impact given
 
 
 def test_both_fills_of_a_realized_roll_pay_the_days_order_at_its_bar():
@@ -249,13 +259,13 @@ def test_both_fills_of_a_realized_roll_pay_the_days_order_at_its_bar():
     roll = futures.Roll(days[-1], "AF", "AG", 90.0, 95.0)
     m = _market(multipliers={"A": 10.0}, roll_events={"A": {days[-1]: roll}})
     model = Impact(m, y=1.0)
-    paid = rolls.roll_cost(FREE, {"A": 40.0}, m, days[-2], days[-1], model)
+    paid = _cost(FREE, {"A": 40.0}, m, days[-2], days[-1], model)
     alone = Impact(m, y=1.0)
     exit_, entry = alone.share("A", days[-1], 40.0), alone.share("A", days[-1], 40.0)
     assert paid == pytest.approx(40.0 * (90.0 * exit_ + 95.0 * entry))
     assert model.ordered == {("A", days[-1].date()): 8.0}
-    assert rolls.roll_trade_cost(FREE, 40.0, roll, 0.0, 10.0) == 0.0
-    assert rolls.roll_trade_cost(FREE, 40.0, roll, 0.0, 10.0, (0.01, 0.02)) == pytest.approx(
+    assert _trade_cost(FREE, 40.0, roll, 0.0, 10.0) == 0.0
+    assert _trade_cost(FREE, 40.0, roll, 0.0, 10.0, (0.01, 0.02)) == pytest.approx(
         40.0 * (90.0 * 0.01 + 95.0 * 0.02)
     )
 
@@ -270,7 +280,7 @@ def test_two_realized_rolls_in_one_period_add_up():
                roll_events={t: {days[-1]: roll} for t in both})  # fmt: skip
 
     def paid(units):
-        return rolls.roll_cost(FREE, units, m, days[-2], days[-1], Impact(m, y=1.0))
+        return _cost(FREE, units, m, days[-2], days[-1], Impact(m, y=1.0))
 
     one = paid({"A": 40.0})
     assert one > 0
