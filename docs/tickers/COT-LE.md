@@ -59,7 +59,7 @@ Not applicable. The series is untradable. Its publisher is the Commodity Futures
 - **The price.** The report gives positions, not prices. The price of `LE` is Yahoo's continuous front month, with roll jumps (#464, `registry/tickers/LE.yaml`).
 - **Options.** Every report is futures only, so positions in options on live cattle are not in it.
 - **The traders' reasons.** A commercial trader can also speculate, and a non-commercial trader can hedge. The report shows the CFTC's class of each trader, not the purpose of each position. The disaggregated report (`COT-LE-DISAGG`) splits the classes more finely, but only from June 2006.
-- **Dependency graph.** `open_familyoffice/graphs.py` reads only a `value` field, so no COT position ticker is in the graph. Section 4 shows no edge for that reason, not because the graph tested the series and found none.
+- **Dependency graph.** `open_familyoffice/graph/graphs.py` reads only a `value` field, so no COT position ticker is in the graph. Section 4 shows no edge for that reason, not because the graph tested the series and found none.
 - **Better sources.** Two sources would add what the legacy report leaves out. One is the CFTC's combined futures and options report. The other is the CME's daily volume and open interest by contract month. The registry has neither.
 
 ## 4. How it behaves

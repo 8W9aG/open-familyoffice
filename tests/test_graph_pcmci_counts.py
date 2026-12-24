@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from open_familyoffice.graph import MISSING, Edge
+from open_familyoffice.graph.graph import MISSING, Edge
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "graph_pcmci_counts.py"
 

@@ -61,7 +61,7 @@ Not applicable. The series is untradable. Its publisher is the Commodity Futures
 - **Options.** Every report is futures only, so positions in options on crude oil are not in it.
 - **Other WTI contracts.** The report is for one contract. Positions in other WTI contracts, such as swaps or the futures of other exchanges, are not in it.
 - **The traders' reasons.** A commercial trader can also speculate, and a non-commercial trader can hedge. The report shows the CFTC's class of each trader, not the purpose of each position. The disaggregated report (`COT-CL-DISAGG`) splits the classes more finely, but only from June 2006.
-- **Dependency graph.** `open_familyoffice/graphs.py` reads only a `value` field, so no COT position ticker is in the graph. Section 4 shows no edge for that reason, not because the graph tested the series and found none.
+- **Dependency graph.** `open_familyoffice/graph/graphs.py` reads only a `value` field, so no COT position ticker is in the graph. Section 4 shows no edge for that reason, not because the graph tested the series and found none.
 - **Better sources.** Two sources would add what the legacy report leaves out. One is the CFTC's combined futures and options report. The other is the CME's daily volume and open interest by contract month. The registry has neither.
 
 ## 4. How it behaves

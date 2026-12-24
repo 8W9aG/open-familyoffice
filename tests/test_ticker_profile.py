@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import graphs
 from open_familyoffice.costs import cash
-from open_familyoffice.graph import Edge
+from open_familyoffice.graph import graphs
+from open_familyoffice.graph.graph import Edge
 from open_familyoffice.research import profile as tp
 from open_familyoffice.research import profile_format as pf
 from open_familyoffice.schedule import DAILY

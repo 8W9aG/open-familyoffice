@@ -18,8 +18,8 @@ from datetime import datetime
 from open_familyoffice.evaluation.evaluation import WARNING, Check
 from open_familyoffice.evaluation.out_of_sample import first_after
 from open_familyoffice.evaluation.source_dates import Source
-from open_familyoffice.graph import Edge
-from open_familyoffice.reliance import Reliance
+from open_familyoffice.graph.graph import Edge
+from open_familyoffice.graph.reliance import Reliance
 
 WINDOW = "edge window"  # the name of the check that says which periods the verdict read
 

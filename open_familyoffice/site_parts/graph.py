@@ -17,9 +17,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice.graph import FDR, Edge
-from open_familyoffice.graph_versions import RECORD, Builds, merged, read_record
-from open_familyoffice.graphs import BUILDERS, Graph
+from open_familyoffice.graph.graph import FDR, Edge
+from open_familyoffice.graph.graph_versions import RECORD, Builds, merged, read_record
+from open_familyoffice.graph.graphs import BUILDERS, Graph
 
 FOLDER = "graph"  # the page's folder in the site
 DATA = "edges.json"  # the page's data file, beside it

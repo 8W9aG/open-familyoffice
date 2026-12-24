@@ -23,11 +23,11 @@ from open_familyoffice.autocorrelation import lag1
 from open_familyoffice.costs import cash, dividend_tax, fills
 from open_familyoffice.costs.matching import Payoff
 from open_familyoffice.costs.tax import REGIMES, yearly_tax
-from open_familyoffice.econometrics import serial
 from open_familyoffice.evaluation import betas, exposure_benchmark
 from open_familyoffice.evaluation.evaluation import WARNING, Check, Estimate, Evaluation
 from open_familyoffice.evaluation.stats import growth, stress, tails
 from open_familyoffice.evaluation.stats.metrics import min_track_record, moments, sharpe_ratio
+from open_familyoffice.graph.econometrics import serial
 from open_familyoffice.units import Registry
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks

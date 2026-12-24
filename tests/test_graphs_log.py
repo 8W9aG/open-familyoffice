@@ -5,8 +5,8 @@ import logging
 import re
 from datetime import UTC, date, datetime, timedelta
 
-from open_familyoffice import graphs
-from open_familyoffice.graphs import Graph, Member, build
+from open_familyoffice.graph import graphs
+from open_familyoffice.graph.graphs import Graph, Member, build
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source
 from tests.test_graphs import AS_OF, _walks

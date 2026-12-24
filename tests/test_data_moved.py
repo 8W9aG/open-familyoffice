@@ -33,7 +33,12 @@ from open_familyoffice.evaluation.evaluation import Check
     ("open_familyoffice.betting.betting", "open_familyoffice.betting.betting"),
     ("open_familyoffice.event_contracts", "open_familyoffice.betting.event_contracts"),
     ("open_familyoffice.betting.odds", "open_familyoffice.betting.odds"),
-    ("open_familyoffice.graph", "open_familyoffice.graph"),
+    ("open_familyoffice.graph", "open_familyoffice.graph.graph"),
+    ("open_familyoffice.graph.graph", "open_familyoffice.graph.graph"),
+    ("open_familyoffice.pcmci_parallel", "open_familyoffice.graph.pcmci_parallel"),
+    ("open_familyoffice.graph.graphs", "open_familyoffice.graph.graphs"),
+    ("open_familyoffice.site_parts.graph", "open_familyoffice.site_parts.graph"),
+    ("open_familyoffice.site", "open_familyoffice.site"),
     ("open_familyoffice.data.markets.actions", "open_familyoffice.data.markets.actions"),
     ("open_familyoffice", "open_familyoffice"),
     ("other.actions", "other.actions"),
@@ -61,7 +66,11 @@ def test_moved_module_gives_a_moved_module_s_name_now(old, now):
     ("betting.py", "betting/betting.py"),
     ("betting/betting.py", "betting/betting.py"),
     ("event_replay.py", "betting/event_replay.py"),
-    ("graph.py", "graph.py"),
+    ("graph.py", "graph/graph.py"),
+    ("graph/graph.py", "graph/graph.py"),
+    ("edges.py", "graph/edges.py"),
+    ("site_parts/graph.py", "site_parts/graph.py"),
+    ("site.py", "site.py"),
     ("data/markets/actions.py", "data/markets/actions.py"),
     ("sub/actions.py", "sub/actions.py"),
     ("actions.pyc", "actions.pyc"),
@@ -231,6 +240,20 @@ def test_legacy_source_gives_a_betting_module_its_old_name():
         "from open_familyoffice.event_contracts import YES\n"
         "from open_familyoffice.units import Source\n\n"
         "x = open_familyoffice.dixon_coles.fit\n"
+    )
+
+
+def test_legacy_source_gives_a_graph_module_its_old_name():
+    now = ("from open_familyoffice import units\n"
+           "from open_familyoffice.graph import edges, graph\n"
+           "from open_familyoffice.graph.graph import Edge\n"
+           "from open_familyoffice.units import Source\n\n"
+           "x = open_familyoffice.graph.panel.READ\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice import edges, graph, units\n"
+        "from open_familyoffice.graph import Edge\n"
+        "from open_familyoffice.units import Source\n\n"
+        "x = open_familyoffice.panel.READ\n"
     )
 
 

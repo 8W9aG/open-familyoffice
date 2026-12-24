@@ -103,7 +103,7 @@ def run_tasks(tasks: Sequence[Any], work: Callable[[Any], Any], jobs: int, what:
             yield (task, *_attempt(work, task))
             progress.step(size(task))
         return
-    from open_familyoffice.pcmci_parallel import make_pool  # one BLAS thread a worker (#2720)
+    from open_familyoffice.graph.pcmci_parallel import make_pool  # one BLAS thread a worker (#2720)
 
     with make_pool(min(jobs, len(tasks)) or 1, initializer, initargs) as pool:
         futures = {pool.submit(work, task): task for task in tasks}

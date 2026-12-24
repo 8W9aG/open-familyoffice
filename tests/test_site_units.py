@@ -6,7 +6,7 @@ from labinacan.progress import QUIET_ENV
 from labinacan.site import build as site_build
 
 from open_familyoffice import site, writeup
-from open_familyoffice.graphs import MACRO
+from open_familyoffice.graph.graphs import MACRO
 from open_familyoffice.site_parts import stages as site_stages
 from tests.test_units import DATASET, FUTURE, OPTION, STRATEGY, TICKER, _write, root  # noqa: F401  (root is a fixture)
 

@@ -14,7 +14,7 @@ from datetime import datetime
 
 from labinacan.progress import Stages
 
-from open_familyoffice import edges, pointintime, quality
+from open_familyoffice import pointintime, quality
 from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
 from open_familyoffice.costs import fxcarry
 from open_familyoffice.evaluation import betas, factors, harness, out_of_sample, survivorship
@@ -32,6 +32,7 @@ from open_familyoffice.evaluation.searched import searched
 from open_familyoffice.evaluation.stats.fragility import for_strategy as fragility
 from open_familyoffice.evaluation.stats.stress import excess_runs, report
 from open_familyoffice.evaluation.verdict import Case, judge, mean_gross
+from open_familyoffice.graph import edges
 from open_familyoffice.phases.simulated import Simulated
 from open_familyoffice.storage import bad_prints, suspect_bars
 from open_familyoffice.strategies import Targets

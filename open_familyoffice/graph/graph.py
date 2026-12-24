@@ -29,12 +29,12 @@ import numpy as np
 from scipy.stats import norm
 from statsmodels.regression.linear_model import OLS
 
-from open_familyoffice import pcmci_parallel
 from open_familyoffice.evaluation.stats.haircut import bh
-from open_familyoffice.pcmci_parallel import DEFAULT_SCORES as DEFAULT_SCORES
-from open_familyoffice.pcmci_parallel import SCORES as SCORES
-from open_familyoffice.pcmci_parallel import Parents
-from open_familyoffice.pcmci_parallel import normal_scores as normal_scores
+from open_familyoffice.graph import pcmci_parallel
+from open_familyoffice.graph.pcmci_parallel import DEFAULT_SCORES as DEFAULT_SCORES
+from open_familyoffice.graph.pcmci_parallel import SCORES as SCORES
+from open_familyoffice.graph.pcmci_parallel import Parents
+from open_familyoffice.graph.pcmci_parallel import normal_scores as normal_scores
 from open_familyoffice.research.closes import overlaps
 
 # The kind of edge that each method gives. Only an identified effect is causal (#187).
