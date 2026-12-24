@@ -32,7 +32,7 @@ from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_value import (
     STAKE,
 )
 from open_familyoffice.strategies.kalshi.kalshi_payrolls_base_rate import MONTHS
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import DIGITS, threshold
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import DIGITS, threshold
 from open_familyoffice.units import Source
 
 SIGNAL = Source("fred", "CPIAUCSL")  # as the spec's datasets names it

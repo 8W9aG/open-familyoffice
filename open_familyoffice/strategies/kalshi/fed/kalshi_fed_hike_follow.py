@@ -22,7 +22,7 @@ from typing import Any
 from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Order
 from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_fed_post_decision_follow import statement
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import threshold
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import threshold
 from open_familyoffice.units import Source
 
 YIELD = Source("fred", "DGS3MO")  # the 3-month Treasury yield, in percent

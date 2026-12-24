@@ -8,7 +8,7 @@ import pytest
 
 from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
 from open_familyoffice.store.store import Bar
-from open_familyoffice.strategies import kalshi_cpi_gasoline_momentum as k
+from open_familyoffice.strategies.kalshi.macro import kalshi_cpi_gasoline_momentum as k
 
 AT = datetime(2025, 3, 20, tzinfo=UTC)
 MONTH = (2025, 3)

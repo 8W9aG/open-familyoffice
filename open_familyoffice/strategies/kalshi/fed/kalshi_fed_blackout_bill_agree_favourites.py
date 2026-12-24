@@ -32,7 +32,7 @@ from open_familyoffice.strategies.kalshi.kalshi_fed_blackout_resting_favourites 
     step as favourites,
 )
 from open_familyoffice.strategies.kalshi.kalshi_fed_post_decision_follow import statement
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import threshold
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import threshold
 
 
 def step(

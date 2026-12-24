@@ -9,7 +9,7 @@ median. The median is of the news of the same hour 1 to ``weeks`` weeks before. 
 abnormal news of at least ``surge``. In a surge, the rule acts from 1 hour after a market's first
 noon to 1 hour before its second. It reads the last traded Up price, which must be at most
 ``fresh`` hours old. Then
-:func:`open_familyoffice.strategies.kalshi_macro_favourites.side` chooses the favourite side in
+:func:`open_familyoffice.strategies.kalshi.macro.kalshi_macro_favourites.side` chooses the favourite side in
 the band from ``low`` to ``high``. Each order spends ``stake`` of the bankroll.
 :mod:`open_familyoffice.betting.event_replay` fills it as a taker within the hour and holds it to its
 payout. The replay buys a market at most once.
@@ -26,7 +26,7 @@ from typing import Any
 
 from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.store.store import Bar
-from open_familyoffice.strategies.kalshi_macro_favourites import side
+from open_familyoffice.strategies.kalshi.macro.kalshi_macro_favourites import side
 from open_familyoffice.strategies.polymarket.polymarket_btc_daily_fair_value import HOUR, window
 from open_familyoffice.units import Source
 

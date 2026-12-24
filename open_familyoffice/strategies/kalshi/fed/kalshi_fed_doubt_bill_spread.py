@@ -25,7 +25,7 @@ from open_familyoffice.strategies.kalshi.fed.kalshi_fed_doubt_bill_lead import (
     in_doubt,
 )
 from open_familyoffice.strategies.kalshi.fed.kalshi_fed_hike_follow import SPREAD as SIGNAL
-from open_familyoffice.strategies.kalshi_fed_bill_lead import side_of
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_bill_lead import side_of
 
 DAYS_TO_CLOSE = 30  # buy in the inter-meeting month before the close
 SPREAD = 0.125  # half of one 25-basis-point FOMC step, in percentage points

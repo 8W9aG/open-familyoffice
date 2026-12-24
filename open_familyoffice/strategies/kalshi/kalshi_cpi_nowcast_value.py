@@ -21,8 +21,8 @@ from typing import Any
 from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
 from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_gap import ERROR, chance
 from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_momentum import NOWCAST, nowcast
-from open_familyoffice.strategies.kalshi_cpi_gasoline_momentum import reference_month
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import DIGITS, threshold
+from open_familyoffice.strategies.kalshi.macro.kalshi_cpi_gasoline_momentum import reference_month
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import DIGITS, threshold
 
 DAYS_TO_CLOSE = 30  # trade only markets that close within this many days
 FRESH = 1  # the oldest last trade, in days, that is read as the price now

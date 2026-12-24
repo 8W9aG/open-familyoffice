@@ -88,6 +88,27 @@ STRATEGIES = {
         "football_reverse_fixture_revenge", "football_season_start_reversion",
         "football_winter_break_form",
     ), "strategies/football/situational"),  # #2162
+    **dict.fromkeys((
+        "kalshi_cpi_gasoline_momentum", "kalshi_fed_bill_lead",
+        "kalshi_fed_blackout_deep_favourites", "kalshi_fed_blackout_favourites",
+        "kalshi_fed_far_favourites", "kalshi_fed_favourites_maker",
+        "kalshi_fed_final_week_favourites", "kalshi_fed_final_week_maker",
+        "kalshi_fed_long_dated_favourites", "kalshi_gdp_credit_spread", "kalshi_gdp_far_favourites",
+        "kalshi_gdp_favourites", "kalshi_gdp_favourites_maker", "kalshi_gdp_nowcast",
+        "kalshi_macro_favourites", "kalshi_macro_yes_optimism_fade",
+    ), "strategies/kalshi/macro"),  # #2163
+    **dict.fromkeys((
+        "kalshi_daily_reversal", "kalshi_daily_vwap_reversal", "kalshi_dip_bounce",
+        "kalshi_far_momentum", "kalshi_hourly_dip_buy", "kalshi_hourly_jump_fade",
+        "kalshi_ladder_arbitrage", "kalshi_large_taker_follow", "kalshi_momentum",
+        "kalshi_quiet_dip_buy", "kalshi_strike_ladder_arbitrage", "kalshi_taker_flow_fade",
+        "kalshi_weekly_vwap_momentum",
+    ), "strategies/kalshi/trading"),  # #2163
+    **dict.fromkeys((
+        "polymarket_btc_monday_up", "polymarket_btc_monthly_favourites",
+        "polymarket_btc_monthly_no_maker", "polymarket_btc_monthly_taker_flow_fade",
+        "polymarket_btc_monthly_yes_optimism_fade", "polymarket_btc_weekly_momentum",
+    ), "strategies/polymarket/trading"),  # #2163
 }  # fmt: skip
 _PLACES = "|".join(rf"{f.replace('/', '[.]')}[.](?={name}\b)" for name, f in MOVED.items())
 _DOTTED = re.compile(rf"\bopen_familyoffice\.(?:{_PLACES})")

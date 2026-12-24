@@ -1,6 +1,6 @@
 """Fade a day's large move in Kalshi's Fed, CPI and payrolls markets, by volume-weighted prices.
 
-This revises :mod:`open_familyoffice.strategies.kalshi_daily_reversal`, which read a day's
+This revises :mod:`open_familyoffice.strategies.kalshi.trading.kalshi_daily_reversal`, which read a day's
 move from two single trades. Each day, the rule reads each open market that closes within
 ``days_to_close`` days. It takes the volume-weighted mean yes price of the trades in the last
 ``lookback`` days. It also takes that price for the ``lookback`` days before them. It skips a market
@@ -9,7 +9,7 @@ more, it buys no. After a fall of ``move`` or more, it buys yes. It buys only wh
 price now is from 1 − ``cap`` to ``cap``. Each order spends ``stake`` of the bankroll.
 :mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout. The
 replay buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -18,7 +18,13 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import Contract, Order, Trade
-from open_familyoffice.strategies.kalshi_daily_reversal import CAP, DAYS_TO_CLOSE, MOVE, STAKE, side
+from open_familyoffice.strategies.kalshi.trading.kalshi_daily_reversal import (
+    CAP,
+    DAYS_TO_CLOSE,
+    MOVE,
+    STAKE,
+    side,
+)
 
 LOOKBACK = 1  # the days in each of the two spans whose prices are compared
 MIN_CONTRACTS = 100  # the fewest contracts that each span must trade

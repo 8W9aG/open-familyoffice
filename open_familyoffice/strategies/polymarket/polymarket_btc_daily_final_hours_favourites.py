@@ -3,7 +3,7 @@
 Each market asks whether Bitcoin's price at noon New York time is above its price at noon the
 day before. Its first outcome, yes, is "Up". The rule acts each hour, from ``hours`` hours
 before the second noon to 1 hour before it. It reads the last traded Up price, which must be at
-most ``fresh`` hours old. Then :func:`open_familyoffice.strategies.kalshi_macro_favourites.side`
+most ``fresh`` hours old. Then :func:`open_familyoffice.strategies.kalshi.macro.kalshi_macro_favourites.side`
 chooses the favourite side in the band from ``low`` to ``high``. Each order spends ``stake`` of
 the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker within the hour and
 holds it to its payout. The replay buys a market at most once, so the rule buys at the first
@@ -11,7 +11,7 @@ hour at which a side is in the band.
 
 It is the rule of :mod:`open_familyoffice.strategies.polymarket.polymarket_btc_daily_favourites`
 at another time, near the close. Page and Clemen (2013) expect a small bias there.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import Contract, Order
-from open_familyoffice.strategies.kalshi_macro_favourites import side
+from open_familyoffice.strategies.kalshi.macro.kalshi_macro_favourites import side
 from open_familyoffice.strategies.polymarket.polymarket_btc_daily_fair_value import HOUR, window
 
 __all__ = ["step"]

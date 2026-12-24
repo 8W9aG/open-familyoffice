@@ -20,7 +20,10 @@ from open_familyoffice.strategies.kalshi.kalshi_cpi_gasoline_month_momentum impo
     gasoline_change,
 )
 from open_familyoffice.strategies.kalshi.kalshi_cpi_gasoline_month_momentum import step as month
-from open_familyoffice.strategies.kalshi_cpi_gasoline_momentum import GASOLINE, reference_month
+from open_familyoffice.strategies.kalshi.macro.kalshi_cpi_gasoline_momentum import (
+    GASOLINE,
+    reference_month,
+)
 
 MIN_CHANGE = 0.015  # at a CPI weight of 3.5%, worth about 0.05 of a point of headline CPI
 

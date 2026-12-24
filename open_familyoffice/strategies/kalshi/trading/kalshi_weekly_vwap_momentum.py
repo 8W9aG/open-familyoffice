@@ -1,6 +1,6 @@
 """Follow a week's large move in Kalshi's Fed, CPI and payrolls markets, by volume-weighted prices.
 
-This revises :mod:`open_familyoffice.strategies.kalshi_momentum`, which read a week's move
+This revises :mod:`open_familyoffice.strategies.kalshi.trading.kalshi_momentum`, which read a week's move
 from two single trades. Each day, the rule reads each open market that closes within
 ``days_to_close`` days. It takes the volume-weighted mean yes price of the trades in the last
 ``lookback`` days. It also takes that price for the ``lookback`` days before them. It skips a market
@@ -17,8 +17,11 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import Contract, Order
-from open_familyoffice.strategies.kalshi_daily_vwap_reversal import MIN_CONTRACTS, vwap
-from open_familyoffice.strategies.kalshi_momentum import (
+from open_familyoffice.strategies.kalshi.trading.kalshi_daily_vwap_reversal import (
+    MIN_CONTRACTS,
+    vwap,
+)
+from open_familyoffice.strategies.kalshi.trading.kalshi_momentum import (
     CAP,
     DAYS_TO_CLOSE,
     LOOKBACK,

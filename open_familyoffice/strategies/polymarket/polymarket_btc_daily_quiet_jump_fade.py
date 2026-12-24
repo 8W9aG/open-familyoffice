@@ -6,12 +6,12 @@ at noon the day before. Its first outcome, yes, is "Up". The rule acts each hour
 closes of Bitcoin, as known then (``params["signals"]``, from the spec's ``datasets``).
 :func:`open_familyoffice.strategies.polymarket.polymarket_btc_daily_quiet_flow_fade.quiet`
 tells whether Bitcoin's move over the last ``lookback`` hours is small, with ``days`` and
-``quiet``. When it is, :func:`open_familyoffice.strategies.kalshi_hourly_jump_fade.jump`
+``quiet``. When it is, :func:`open_familyoffice.strategies.kalshi.trading.kalshi_hourly_jump_fade.jump`
 finds the side whose price fell by ``move`` or more, with ``fresh`` and ``base`` in hours. The
 rule buys that side when its price is from ``low`` to ``high``. Each order spends ``stake`` of
 the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker within the hour and
 holds it to its payout. The replay buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
-from open_familyoffice.strategies.kalshi_hourly_jump_fade import jump
+from open_familyoffice.strategies.kalshi.trading.kalshi_hourly_jump_fade import jump
 from open_familyoffice.strategies.polymarket.polymarket_btc_daily_fair_value import (
     HOUR,
     SIGNAL,

@@ -1,13 +1,13 @@
 """Follow a week's large move in Kalshi's CPI markets when retail gasoline moved the same way.
 
-A revision of :mod:`open_familyoffice.strategies.kalshi_momentum` (draw-1204125924). That rule
+A revision of :mod:`open_familyoffice.strategies.kalshi.trading.kalshi_momentum` (draw-1204125924). That rule
 could not tell a move on news from a move on one order. Of the month-to-month change in
 headline CPI, gasoline's part is the largest that is known before the release. So this rule
 reads the newest weekly change of FRED's retail gasoline price (``GASREGW``). It follows a CPI
 market's move only when that change has the same sign. The gasoline value must be dated in the
 market's reference month or before, and at most ``gas_age`` days before the decision. Else the
 market is skipped. The move, the side, the cap and the stake are those of ``kalshi_momentum``.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from typing import Any
 
 from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Order
 from open_familyoffice.store.store import Bar
-from open_familyoffice.strategies.kalshi_momentum import (
+from open_familyoffice.strategies.kalshi.trading.kalshi_momentum import (
     CAP,
     DAYS_TO_CLOSE,
     FRESH,

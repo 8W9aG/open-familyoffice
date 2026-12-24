@@ -12,7 +12,7 @@ from open_familyoffice.strategies.kalshi.gdp import kalshi_gdp_industrial_produc
 from open_familyoffice.strategies.kalshi.gdp import (
     kalshi_gdp_industrial_production_nowcast_agree as m,
 )
-from open_familyoffice.strategies.kalshi_gdp_nowcast import SIGNAL as NOWCAST
+from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_nowcast import SIGNAL as NOWCAST
 
 AT = datetime(2025, 6, 20, tzinfo=UTC)
 CLOSES = datetime(2025, 7, 30, tzinfo=UTC)  # resolves on 2025 Q2, inside 90 days of AT
