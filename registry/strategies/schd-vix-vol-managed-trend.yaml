@@ -1,0 +1,25 @@
+name: SCHD VIX-gated volatility-managed trend
+description: "Weekly volatility-managed trend rule on the Schwab U.S. Dividend Equity ETF (SCHD), grounded in Moreira and Muir (2017) and docs/tickers/SCHD.md. SCHD exhibits strong volatility clustering (lag-1 absolute autocorrelation 0.369) and suffers sharp negative daily means during high-VIX regimes. Each week it holds SCHD scaled to a 15% annualized volatility target whenever SCHD's trailing 200-day return is positive and VIX (VIXCLS) is below 28, holding three-month Treasury bills otherwise. The benchmark is SCHD bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [SCHD]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  max_vix: 28.0
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero and series(fred.VIXCLS) < $max_vix
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017

@@ -13,8 +13,12 @@ The seed reads the Volume only, with ``read_file``. It also refreshes a local se
 for a pull (``schedule.due``). It does this only if the Volume pulled the series later than the
 local cache did (#2426). Without this, a copy that is days old stays, and the top-up asks the
 provider for days that the Volume already holds. A local copy whose last pull is at or after the
-Volume's is never replaced. A local series that isn't due is left alone, and the Volume isn't read
-for it. The copy is private data in the cache folder, outside the repo, and is never committed.
+Volume's is left alone. So is a local series that isn't due, and the Volume isn't read for it.
+The copy is private data in the cache folder, outside the repo, and is never committed.
+
+A refresh keeps each line that this machine pulled, and appends what the Volume saw later
+(:func:`merged`, #2841). So a rerun pinned to a record's time reads the lines that the record read.
+Before, the Volume's copy replaced the local file, and the lines that the record read were lost.
 """
 
 from __future__ import annotations
@@ -22,7 +26,7 @@ from __future__ import annotations
 import json
 import multiprocessing
 import os
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from concurrent.futures import ProcessPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -30,11 +34,12 @@ from typing import Any, Protocol
 
 from open_familyoffice.schedule import due
 from open_familyoffice.storage.files import write_atomic
+from open_familyoffice.store.records import KNOWN, line_text
 from open_familyoffice.store.store import STATE, VOLUME, Store, series_key
 from open_familyoffice.units import Source
 
 SEEDED, LOCAL, MISSING = "seeded", "local", "not on the Volume"  # each series' status
-REFRESHED = "refreshed"  # the status of a local series that the Volume's newer copy replaced
+REFRESHED = "refreshed"  # the status of a local series that took the Volume's newer lines
 TOKENS = ("MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET")  # the environment's Modal credentials
 
 
@@ -121,12 +126,93 @@ def _newer(pulls: dict[str, str], key: str, local: datetime | None) -> bool:
     return local is None or datetime.fromisoformat(pulls[key]) > local
 
 
+def _own_pulls(shared: Store) -> dict[str, set[str]]:
+    """The times of this machine's own pulls of each series, from the shared cache's log.
+
+    ``tick.pull`` gives each line that it records the time of its pull as ``seen_at``, and logs
+    the pull at that time. So these times tell a line of this machine from a copied one.
+
+    Args:
+        shared: The local shared cache.
+
+    Returns:
+        Each series' pull times, as the log writes them, by its key (:func:`store.series_key`).
+    """
+    out: dict[str, set[str]] = {}
+    for line in shared.pulls():
+        key = series_key(Source(line["dataset"], line["symbol"]), line["horizon"])
+        out.setdefault(key, set()).add(line["at"])
+    return out
+
+
+def merged(local: list[dict[str, Any]], theirs: list[dict[str, Any]],
+           own: Collection[str], last: datetime | None = None) -> list[dict[str, Any]]:  # fmt: skip
+    """A local series' lines with the Volume's newer lines after them (#2841).
+
+    A line that this machine pulled always stays, with its ``seen_at``. A line that came from the
+    Volume stays while the Volume holds it. So a repair of the Volume, which drops or rewrites
+    lines, still reaches the local cache (#1608). When no line is this machine's alone, and its
+    last pull was the Volume's, the result is the Volume's copy.
+
+    A line of the Volume is appended when the local series has no line of its bar. A line of a
+    bar that it holds is appended when both of these are true:
+
+    - It has other values than the bar's newest local line, and the Volume saw it later.
+    - The Volume saw it after the local ``last`` pull. Before that, it would enter the past of
+      a run that never read it.
+
+    A vintage (:data:`store.KNOWN`) counts as a bar of its own here. Its ``known`` says when it
+    was public, so ``last`` doesn't hold it back. Each correction of a vintage is taken
+    (``migrations.append_revisions``).
+
+    Args:
+        local: The local series' lines, in the order written.
+        theirs: The lines of the Volume's copy, in the order written.
+        own: The ``seen_at`` of each pull that this machine made of the series.
+        last: The local cache's last pull of the series, or None when it has none.
+
+    Returns:
+        The lines for the local series' file.
+    """
+    held = {line_text(line) for line in theirs}
+    kept = [(line, line_text(line) in held) for line in local]
+    pulled = last is not None and last.isoformat() in own  # this machine made the last pull
+    if not pulled and all(copied or line["seen_at"] not in own for line, copied in kept):
+        return theirs
+    out = [line for line, copied in kept if copied or line["seen_at"] in own]
+    newest = {(line["time"], line["values"].get(KNOWN)): line for line in out}
+    for line in theirs:
+        bar = line["time"], line["values"].get(KNOWN)
+        before = newest.get(bar)
+        if before is not None:
+            if line["values"] == before["values"] or _seen(line) <= _seen(before):
+                continue
+            if last is not None and KNOWN not in line["values"] and _seen(line) <= last:
+                continue
+        out.append(line)
+        newest[bar] = line
+    return out
+
+
+def _seen(line: dict[str, Any]) -> datetime:
+    """When a line was seen.
+
+    Args:
+        line: A series' line.
+
+    Returns:
+        Its ``seen_at``.
+    """
+    return datetime.fromisoformat(line["seen_at"])
+
+
 def seed(volume: Volume, shared: Store, needed: Iterable[tuple[Source, str]],
          now: datetime | None = None) -> dict[str, str]:  # fmt: skip
     """Copy each needed series from the Volume when the local cache lacks it or holds an older copy.
 
-    A local series is replaced only when it is due at ``now``. The Volume's last pull of it must
-    also be later than the local one (#2426). The copy takes the Volume's last pull with it.
+    A local series is refreshed only when it is due at ``now``. The Volume's last pull of it must
+    also be later than the local one (#2426). A refresh keeps the lines that this machine pulled
+    (:func:`merged`, #2841). The series takes the Volume's last pull with it.
 
     Args:
         volume: The Volume.
@@ -140,6 +226,7 @@ def seed(volume: Volume, shared: Store, needed: Iterable[tuple[Source, str]],
     """
     now = datetime.now(UTC) if now is None else now
     pulls: dict[str, str] | None = None  # the Volume's last pulls, read at the first read
+    own: dict[str, set[str]] | None = None  # this machine's pulls, read at the first refresh
     out = {}
     with shared.batch():  # one write of the state, not one for each series (#2229)
         for source, horizon in needed:
@@ -159,7 +246,14 @@ def seed(volume: Volume, shared: Store, needed: Iterable[tuple[Source, str]],
             if found is None:
                 out[key] = LOCAL if local else MISSING
                 continue
-            write_atomic(target, found)  # a reader in another process never sees a part (#3198)
+            if local:
+                own = _own_pulls(shared) if own is None else own
+                theirs = [json.loads(line) for line in found.splitlines()]
+                lines = merged(shared.raw_records(source, horizon), theirs, own.get(key, ()),
+                               shared.last_pull(source, horizon))  # fmt: skip
+                shared.mirror(source, lines, horizon)
+            else:
+                write_atomic(target, found)  # a reader never sees a part of it (#3198)
             if key in pulls:  # so a series the tick pulled within its horizon is "not due"
                 shared.pulled(source, datetime.fromisoformat(pulls[key]), horizon)
             out[key] = REFRESHED if local else SEEDED

@@ -104,4 +104,4 @@ A backtest from 2003 on today's file would thus use parameters fitted on data th
 
 **The dependency graph.** The graph's panel holds `T10YIE`, the VIX and the high-yield spread. The Note finds that the liquidity premium rises with both of the last two. So an edge between them and `T10YIE` need not say anything about inflation.
 
-**What the paper doesn't change.** It tests no trading rule and gives no return. The decision rule and the harness stay as they are. #4155 will review the paper on the prices of TIPS against nominal Treasuries.
+**What the paper doesn't change.** It tests no trading rule and gives no return. The decision rule and the harness stay as they are. [The TIPS-Treasury Bond Puzzle](tips-treasury-bond-puzzle.md) measures the same gap from inflation swaps, and finds a smaller one in 2008.
