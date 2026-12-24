@@ -99,7 +99,7 @@ class Names:
         self.fixed = {symbol: re.compile(pattern) for symbol, pattern in fixed.items()}
         self.first: dict[str, list[tuple[str, re.Pattern[str]]]] = defaultdict(list)
         for symbol, names in given.items():
-            for words in {tuple(w.lower() for w in core(name)) for name in names}:
+            for words in sorted({tuple(w.lower() for w in core(name)) for name in names}):
                 if len("".join(words)) >= SHORTEST and " ".join(words) not in COMMON:
                     joined = r"['’`]?\W{0,3}(?:and\W{1,2})?".join(map(re.escape, words))
                     pattern = re.compile(rf"\b{joined}\b", re.I)
