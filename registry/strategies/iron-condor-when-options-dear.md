@@ -57,13 +57,13 @@ Refuted if any of these is true:
 
 ## The test
 
-`uv run python scripts/backtest.py iron-condor-when-options-dear`, on 2026-12-24. It ran on daily bars from 1993-04-02 to 2026-12-23 (8,486 periods), with costs, the monthly roll cost and UK tax. `SPY` starts in 1993, so the index's values from 1986 to 1992 aren't used. It is one trial, and the spec ran once.
+`uv run python scripts/backtest.py iron-condor-when-options-dear`, on 2026-12-24. It ran on daily bars from 1993-04-02 to 2026-12-23 (8,486 periods), with costs, the monthly roll cost and UK tax. `SPY` starts in 1993, so the index's values from 1986 to 1992 aren't used. It is the second trial of its family.
 
-**Another draw has the same idea.** The open PR #4077 (`draw-1224072127`) claimed it first: the same signal on `CBOE-CNDR`, for a quarter in place of a month. I found it after this test. It had no result then, and I wrote this thesis without it. The deflated Sharpe ratio here counts one trial, and the two are really trials of one idea. The PR that lands second should name the other unit's family.
+**Another draw has the same idea.** `cboe-cndr-variance-premium` (`draw-1224072127`, #4077) reads the same signal on `CBOE-CNDR` for a quarter in place of a month. Its draw came first, and I found it after this test. I wrote this thesis without it. The two are trials of one idea, so this spec names its family, and I reran both units. My first run, before that, counted one trial and had a deflated Sharpe ratio of 0.896. The rule and its returns did not change.
 
 ## The result
 
-**Verdict: `rejected`.** The deflated Sharpe ratio is 0.896 over 1 trial, below the level of 0.95. These checks fail too:
+**Verdict: `rejected`.** The deflated Sharpe ratio is 0.891 over 2 trials, below the level of 0.95. These checks fail too:
 
 - StepM does not reject a zero alpha at a family-wise error of 10%.
 - The excess over bills after costs and tax has a one-sided p of 0.27.
@@ -81,6 +81,7 @@ The condor's column is a reference that I ran once in the harness's simulator, o
 - **Exposure:** it held the condor 85% of the time, in 46 separate spells.
 - **Factors:** the beta to the market is 0.14, and 0.20 when the market falls. The alpha after the Fama–French five factors and momentum is −0.1% a year (standard error 1.1%). So the small return over bills is what that stock exposure would earn.
 - **Shared pool:** it doesn't qualify.
+- **The quarterly unit:** a Sharpe ratio of +0.23 and a drawdown of 18.5%. So acting each month in place of each quarter changed little.
 
 **Did the thesis hold?** None of its four refutations came true, but none of the four gaps is separated from zero. So the test doesn't support the thesis either.
 
