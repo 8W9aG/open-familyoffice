@@ -1,0 +1,16 @@
+{
+  "id": "draw-1224170521",
+  "drawn_at": "2026-12-24T17:05:21.131574+00:00",
+  "seed": 131574,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "quarterly",
+  "unit": "commodities-while-unemployment-falls",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1224170521"
+}
