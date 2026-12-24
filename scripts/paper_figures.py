@@ -416,14 +416,13 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     window30.PAPER / "media" / "forecast.svg": window30.forecast,
     window30.PAPER / "media" / "sweep.svg": window30.sweep,
     window30.PAPER / "media" / "thirds.svg": window30.thirds,
-    hourly.PAPER / "media" / "gap.svg": hourly.gap,
     **{
         p / "media" / f"{fn.__name__}.svg": fn
         for p, fns in (
             (bab_figures.BAB, (bab_figures.waterfall, bab_figures.trials, bab_figures.regimes)),
             (lowvol.PAPER, (lowvol.wealth, lowvol.ranking, lowvol.placebo)),
             (lowskew.PAPER, (lowskew.wealth, lowskew.ranking, lowskew.placebo)),
-            (hourly.PAPER, (hourly.grid, hourly.forecasts)),
+            (hourly.PAPER, (hourly.gap, hourly.grid, hourly.forecasts)),
             (variance.PAPER, (variance.wealth, variance.sweep, variance.thirds)),
             (cpi.PAPER, (cpi.wealth, cpi.cycles, cpi.years, cpi.timing)),
             (mayer.PAPER, (mayer.multiples, mayer.growth, mayer.attribution, mayer.grid)),

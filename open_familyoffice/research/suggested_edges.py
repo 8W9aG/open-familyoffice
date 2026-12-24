@@ -16,8 +16,9 @@ prefer the edges that happened to hold.
 the edges that :func:`choose` would keep after builds as of 2013 and 2020, against edges of the
 same source, lag and frequency that were not discoveries. A frequency keeps its edges when they
 replicate more often than that control after both builds, and the 95% interval of the difference
-is above 0 after at least one. A monthly source is moved one more month back, because it is
-released after its month. No frequency passes:
+is above 0 after at least one. It reads the edges that the draw would list, not every edge below
+the cut, because one mutual fund is the target of many of those. A monthly source is moved one
+more month back, because it is released after its month. No frequency passes:
 
 - **Daily** edges replicate 6.4% of the time after 2013 and 9.4% after 2020, against 5.5% and
   6.9%. The interval of each difference includes 0.
