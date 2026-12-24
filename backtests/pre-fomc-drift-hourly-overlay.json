@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.923 against the level 0.95, over 7 trial(s)"
+      "reason": "DSR 0.922 against the level 0.95, over 8 trial(s)"
     },
     {
       "name": "StepM",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0733, one-sided p 0.9969 over 324 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.005080 (#2948), and its mean excess over the benchmark is -0.000020"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0691, one-sided p 0.9964 over 324 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.004790 (#2948), and its mean excess over the benchmark is -0.000019"
     },
     {
       "name": "maximum drawdown",
@@ -92,7 +92,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000020 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000019 a period"
     },
     {
       "name": "data quality",
@@ -2417,7 +2417,7 @@
     "mean gross exposure": 1.02274069699,
     "time in market": 1.0,
     "capital efficiency": 0.0832748195979,
-    "dsr": 0.922500714461,
+    "dsr": 0.922251571144,
     "sharpe": 0.0137297130154,
     "sharpe, excess": 0.0111348510212,
     "autocorrelation": -0.00394708607739,
@@ -2426,8 +2426,8 @@
     "beta, market": 0.462845716119,
     "beta, market down": 0.456644771804,
     "beta, market up": 0.469450000887,
-    "excess over competitor": -2.02547848517e-05,
-    "excess over exposure-matched buy and hold": -2.0615045409e-05,
+    "excess over competitor": -1.90071434479e-05,
+    "excess over exposure-matched buy and hold": -1.93636913804e-05,
     "exposure null percentile": 0.994,
     "exposure null p-value": 0.00699300699301,
     "in-market periods": 47404.0,
