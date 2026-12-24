@@ -10,10 +10,11 @@ import importlib
 
 # Fields whose values a module lists that reads the store, so read at check time (#1255, #1532).
 CHOICES_FROM = (
-    ("text", "field", "filings", "FIELDS"), ("emotion", "name", "emotions", "EMOTIONS"),
+    ("text", "field", "filings", "FIELDS"),
+    ("emotion", "name", "data.macro.emotions", "EMOTIONS"),
     ("insider", "field", "insiders", "FIELDS"), ("earnings", "field", "earnings", "FIELDS"),
-    ("member", "index", "membership", "ARTICLES"), ("regime", "model", "conditions", "MODELS"),
-    ("calm", "model", "conditions", "MODELS"),
+    ("member", "index", "data.macro.membership", "ARTICLES"),
+    ("regime", "model", "conditions", "MODELS"), ("calm", "model", "conditions", "MODELS"),
     ("volume", "units", "interpreter_context", "VOLUMES"),  # optional: its default is first
 )  # fmt: skip
 

@@ -25,9 +25,9 @@ MOVED = {
     ), "data/macro"),  # #2152
 }  # fmt: skip
 _PLACES = "|".join(rf"{f.replace('/', '[.]')}[.]{name}" for name, f in MOVED.items())
-_DOTTED = re.compile(rf"\bopen_familyoffice\.(?:{_PLACES})\b")
+_DOTTED = re.compile(rf"\bopen_familyoffice\.(?=(?:{_PLACES})\b)(?:\w+\.){{2}}")
 _FOLDERS = "|".join(sorted({f.replace("/", "[.]") for f in MOVED.values()}))
-_FROM_FOLDER = re.compile(rf"^from open_familyoffice\.({_FOLDERS}) import ([\w, ]+)\n", re.M)
+_FROM_FOLDER = re.compile(rf"^from open_familyoffice\.(?:{_FOLDERS}) import ([\w, ]+)\n", re.M)
 # #2151 left these lines in their new places, and records were hashed with them there.
 _IN_PLACE = "open_familyoffice.data.markets."
 _FROM_PACKAGE = re.compile(r"^from open_familyoffice import ([\w, ]+)$", re.M)
@@ -96,8 +96,23 @@ def legacy_source(text: str) -> str:
         ...``, in name order. Each dotted ``open_familyoffice.data.markets.<module>`` is
         written ``open_familyoffice.<module>``, and its import line is in its old place.
     """
-    moved = [n.strip() for found in _FROM_FOLDER.finditer(text) for n in found.group(1).split(",")]
-    text = _IMPORTS.sub(_old_lines, _FROM_FOLDER.sub("", text))
+    moved: list[str] = []
+
+    def without_moved(line: re.Match[str]) -> str:
+        """Take the moved modules out of one import line, and add them to ``moved``.
+
+        Args:
+            line: The match of :data:`_FROM_FOLDER`.
+
+        Returns:
+            The line with only the modules that were made in the folder, or nothing.
+        """
+        names = [n.strip() for n in line.group(1).split(",")]
+        made = [n for n in names if n.split()[0] not in MOVED]
+        moved.extend(n for n in names if n not in made)
+        return line.group().replace(line.group(1), ", ".join(made)) if made else ""
+
+    text = _IMPORTS.sub(_old_lines, _FROM_FOLDER.sub(without_moved, text))
     text = _DOTTED.sub("open_familyoffice.", text)
     if not moved or (line := _FROM_PACKAGE.search(text)) is None:
         return text

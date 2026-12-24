@@ -104,3 +104,12 @@ def test_legacy_source_keeps_a_module_that_was_made_in_its_folder():
     now = ("from open_familyoffice.data.macro.cleveland_nowcast import DELAY\n"
            "from open_familyoffice.betting import x\n")  # fmt: skip
     assert moved.legacy_source(now) == now
+
+
+def test_legacy_source_takes_only_the_moved_modules_out_of_a_line():
+    now = ("from open_familyoffice import betting\n"
+           "from open_familyoffice.data.macro import gdelt, release_forecasts\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice import betting, gdelt\n"
+        "from open_familyoffice.data.macro import release_forecasts\n"
+    )
