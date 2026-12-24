@@ -1,0 +1,30 @@
+{
+  "id": "draw-1224081103",
+  "drawn_at": "2026-12-24T08:11:03.005192+00:00",
+  "seed": 5192,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [
+    "mode: no portfolios in options at quarterly to revise, so explore"
+  ],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon daily: a portfolio needs a strategy in options at it",
+    "horizon hourly: a portfolio needs a strategy in options at it",
+    "horizon monthly: a portfolio needs a strategy in options at it",
+    "horizon weekly: a portfolio needs a strategy in options at it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "football-cod-overreaction-favourites",
+      "sell-calls-uptrend-buy-puts-downtrend"
+    ],
+    "weighting": [
+      "inverse_volatility"
+    ]
+  },
+  "branch": "experiment/draw-1224081103"
+}
