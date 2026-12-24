@@ -2,7 +2,7 @@
 
 Prediction markets list many contracts on one number, and each contract trades in a book of its own. So the prices of one board can contradict each other: a higher threshold can cost more than a lower one. We ask whether repairing such prices gives better chances, and whether a taker can earn the difference. The data are the hourly bids and asks of 165 Kalshi events on the consumer price index, payrolls, the Federal Reserve and gross domestic product, 12 months of Polymarket's Bitcoin ladders, and 4,309 football matches. Midpoints break the order of strikes on 13% to 28% of the macro boards, but the quotes themselves almost never do. A repair that treats all contracts alike must lower the Brier score, by a theorem, so its sign is no finding. It lowers the score by 0.0006, from 0.0848. A repair that trusts tight quotes more lowers it by 0.0013. Almost all of that gain comes from boards with a spread over 10 cents, and on the other boards it is 0.00001. The repaired chances never beat a quote by 2 cents after the fee, so they produced no trade. A smooth curve through the strikes does not score clearly better than the repair, and neither does a blend with public nowcasts. Eight rules traded on the curve or the blend, and none earned a profit that is clear of zero. On these boards, prices that contradict each other by much show a wide quote, and not money left by other traders.
 
-**Status:** Preprint.
+**Status:** Published 2026-12-24. Changes since are in the addenda at the end.
 
 ## Introduction
 
