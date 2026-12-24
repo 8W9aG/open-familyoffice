@@ -17,8 +17,8 @@ import fil_overnight_data as fd  # noqa: E402
 import fil_overnight_experiments as fe  # noqa: E402
 import fil_overnight_model as fm  # noqa: E402
 
+from open_familyoffice.data.macro.market_calendar import moment  # noqa: E402
 from open_familyoffice.data.markets import coinbase  # noqa: E402
-from open_familyoffice.market_calendar import moment  # noqa: E402
 from open_familyoffice.store import Bar  # noqa: E402
 
 ET_MIDNIGHT = "T05:00:00+00:00"  # Yahoo's daily bar time in winter

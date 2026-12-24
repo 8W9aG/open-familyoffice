@@ -1,0 +1,22 @@
+name: JNJ and long-Treasury defensive risk parity
+description: "Monthly inverse-volatility risk-parity blend of Johnson & Johnson (JNJ) and long-duration US Treasuries (TLT), grounded in Baker and Wurgler (2012) and docs/tickers/JNJ.md. JNJ exhibits a 0.53 equity beta and a -0.175 full-sample daily return correlation with TLT, creating diversification across growth scares and inflation regimes. Each month it holds whichever of JNJ and TLT has a positive trailing 200-day return, weighted inversely by 63-day volatility and scaled to a 12% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of JNJ and TLT bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [JNJ, TLT]
+parameters:
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.12
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Baker and Wurgler (2012)
+  sample_end: 2010
+  published: 2012

@@ -8,7 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import __version__, tick, units, wikipedia
+from open_familyoffice import __version__, tick, units
+from open_familyoffice.data.macro import wikipedia
 from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import BACKFILL, FETCHERS
 from open_familyoffice.fields import RegistryError, title

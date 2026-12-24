@@ -16,7 +16,7 @@ sources:
   - registry/tickers/WPSR-CRUDE.yaml
   - registry/tickers/WPSR-RELEASE.yaml
   - registry/datasets/macro-calendar.yaml
-  - open_familyoffice/eia.py
+  - open_familyoffice/data/macro/eia.py
   - docs/tickers/CL.md
   - docs/tickers/NGS-STORAGE.md
   - backtests/crude-draw-uso-weekly.json
@@ -35,7 +35,7 @@ sources:
 `WPSR-CRUDE` is the level of US commercial crude oil stocks, excluding the Strategic
 Petroleum Reserve (SPR), in thousand barrels. The US Energy Information Administration (EIA)
 publishes it in its Weekly Petroleum Status Report (WPSR). Our copy reads it from the EIA's
-weekly history table (`open_familyoffice/eia.py`).
+weekly history table (`open_familyoffice/data/macro/eia.py`).
 
 Each bar is one report. It has two values (`registry/datasets/macro-calendar.yaml`):
 
@@ -43,7 +43,7 @@ Each bar is one report. It has two values (`registry/datasets/macro-calendar.yam
 - `change`: the change from the week before. In our copy `change` equals the difference of
   two consecutive `stocks` in every report but two (section 3).
 
-The release calendar (`open_familyoffice/eia.py`, `registry/datasets/macro-calendar.yaml`):
+The release calendar (`open_familyoffice/data/macro/eia.py`, `registry/datasets/macro-calendar.yaml`):
 
 - A report usually comes out on Wednesday at 10:30 ET. In our copy, 682 of the 801 reports
   are on a Wednesday at 10:30 ET.
@@ -70,7 +70,7 @@ Not applicable. The publisher is the US Energy Information Administration (secti
 
 ## 3. The data
 
-`macro-calendar` builds the series in `open_familyoffice/eia.py` (#1397).
+`macro-calendar` builds the series in `open_familyoffice/data/macro/eia.py` (#1397).
 
 Faults and limits:
 
@@ -262,7 +262,7 @@ no other dated event for it. Our copy has no consensus forecast, so this report 
 reports surprised the market.
 
 Two reports moved to Thursday at 12:00 ET, on 15 October and 12 November, in holiday weeks
-(`open_familyoffice/eia.py`).
+(`open_familyoffice/data/macro/eia.py`).
 
 Against the mean of the same week in the five years before (section 4), stocks were 0.8% above
 it on 7 October. The gap turned to a deficit on 15 October and grew to 4.6% on 12 November.

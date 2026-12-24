@@ -1,0 +1,24 @@
+name: JNJ versus biotech defensive-dispersion regime
+description: "Weekly relative-strength regime rule on Johnson & Johnson (JNJ) conditioned on biotech risk appetite (XBI), grounded in Koijen, Philipson and Uhlig (2016) and docs/tickers/JNJ.md. When high-beta biotech stocks outrun or lag large-cap pharma, relative performance separates defensive healthcare inflows from speculative biotech rallies. Each week it holds JNJ scaled to a 15% annualized volatility target whenever JNJ's trailing 126-day return exceeds XBI's trailing 126-day return and JNJ's trailing 126-day return is positive, holding three-month Treasury bills otherwise. The benchmark is JNJ bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [JNJ]
+datasets:
+  - {dataset: yahoo-finance, symbol: XBI}
+parameters:
+  lookback: 126
+  vol_window: 63
+  target_vol: 0.15
+  zero: 0.0
+rule:
+  score: difference(return(price, lookback), return(series(yahoo-finance.XBI, Close), lookback))
+  when: return(price, lookback) > return(series(yahoo-finance.XBI, Close), lookback) and return(price, lookback) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Koijen, Philipson and Uhlig (2016)
+  sample_end: 2012
+  published: 2016

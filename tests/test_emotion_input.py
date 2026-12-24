@@ -5,7 +5,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import emotion_reads, emotions, expr, gdelt, spec, strategies, tick
+from open_familyoffice import emotion_reads, expr, spec, strategies, tick
+from open_familyoffice.data.macro import emotions, gdelt
 from open_familyoffice.interpreter import Context, Short, interpret, value
 from open_familyoffice.store import KNOWN, Bar
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker

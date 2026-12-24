@@ -14,10 +14,17 @@ from datetime import UTC, datetime, timedelta
 import pandas as pd
 import pytest
 
-from open_familyoffice import cot, filings, gdelt, membership, spincos, wikipedia
-from open_familyoffice import fred as fredapi
+from open_familyoffice import filings, spincos
 from open_familyoffice.data import dukascopy
-from open_familyoffice.data.macro import cleveland_nowcast, release_forecasts
+from open_familyoffice.data.macro import (
+    cleveland_nowcast,
+    cot,
+    gdelt,
+    membership,
+    release_forecasts,
+    wikipedia,
+)
+from open_familyoffice.data.macro import fred as fredapi
 from open_familyoffice.data.markets import (
     alpha_vantage_earnings,
     alpha_vantage_intraday,
@@ -433,6 +440,24 @@ def test_a_french_column_is_read_as_fractions_without_its_missing_values():
                                                  {"value": pytest.approx(0.0055)})]  # fmt: skip
 
 
+def test_a_french_industry_is_value_weighted_and_the_second_section_is_not_read(monkeypatch):
+    text = (
+        "  Average Value Weighted Returns -- Daily\n,Agric,Food \n19260701, 0.56, -0.07\n\n"
+        "  Average Equal Weighted Returns -- Daily\n,Agric,Food \n19260701, 9, 9\n"
+    )
+    urls = []
+
+    def urlopen(url, timeout):
+        urls.append((url, timeout))
+        return io.BytesIO(_zipped("49_Industry_Portfolios_Daily.csv", text))
+
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
+    assert [(b.time, b.values) for b in french("ind49.Food", "daily", None)] == [
+        ("1926-07-01T00:00:00+00:00", {"value": pytest.approx(-0.0007)})
+    ]
+    assert urls == [(french_library.FRENCH_URL + "49_Industry_Portfolios_daily_CSV.zip", 60)]
+
+
 def test_a_french_file_needs_its_header_and_the_column():
     with pytest.raises(ValueError, match="^no column 'Mom': the file has Mkt-RF, SMB, HML, RF$"):
         french_bars(FRENCH_FILE, "Mom")
@@ -457,7 +482,7 @@ def test_french_pulls_the_symbols_file_and_reads_its_column(monkeypatch):
         (french_library.FRENCH_URL + "F-F_Research_Data_5_Factors_2x3_daily_CSV.zip", 60)
     ]
     assert french_library.FRENCH_URL.startswith("https://mba.tuck.dartmouth.edu/")
-    with pytest.raises(ValueError, match="^ff4.SMB: the file must be one of ff3, ff5, mom$"):
+    with pytest.raises(ValueError, match="^ff4.SMB: the file must be one of ff3, ff5, mom, ind49$"):
         french("ff4.SMB", "daily", None)
     with pytest.raises(ValueError, match="^no column 'Mkt.RF'"):  # the first dot ends the file
         french("ff5.Mkt.RF", "daily", None)
@@ -675,7 +700,7 @@ def test_french_refuses_a_download_or_a_file_over_its_cap(monkeypatch):
     )  # the download fits, its file doesn't
     with pytest.raises(ValueError, match=r"^ff3.SMB: the file in the download is over \d+ bytes$"):
         french("ff3.SMB", "daily", None)
-    assert french_library.FRENCH_MAX < 5000 < 20 * 1024 * 1024
+    assert french_library.FRENCH_MAX < 5000
 
 
 def test_french_reads_a_file_exactly_at_its_cap(monkeypatch):
@@ -686,8 +711,8 @@ def test_french_reads_a_file_exactly_at_its_cap(monkeypatch):
     assert len(french("ff5.HML", "daily", None)) == 3
 
 
-def test_the_cap_is_twenty_megabytes():
-    assert french_library.FRENCH_MAX == 20 * 1024 * 1024
+def test_the_cap_is_forty_megabytes():  # the industries' file has 21 MB
+    assert french_library.FRENCH_MAX == 40 * 1024 * 1024
 
 
 @pytest.mark.parametrize("newurl", ["http://api.example.org/b", "https://evil.example.com/b?x=1"])

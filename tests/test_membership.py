@@ -8,7 +8,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import membership
+from open_familyoffice.data.macro import membership
 from open_familyoffice.data.markets import fetchers, web
 from open_familyoffice.store import KNOWN
 

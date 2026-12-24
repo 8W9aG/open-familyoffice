@@ -18,8 +18,8 @@ sources:
   - registry/tickers/COT-LE-DISAGG.yaml
   - registry/tickers/LE.yaml
   - registry/datasets/cftc-cot.yaml
-  - open_familyoffice/cot.py
-  - open_familyoffice/cot_calendar.py
+  - open_familyoffice/data/macro/cot.py
+  - open_familyoffice/data/macro/cot_calendar.py
   - "backtests/*.json for the units in section 6"
   - docs/literature/commodity-futures-facts.md
   - https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm
@@ -30,11 +30,11 @@ sources:
 
 `COT-LE` is the open interest of the live cattle future, split by type of trader (`registry/tickers/COT-LE.yaml`). It comes from the legacy Commitments of Traders report of the Commodity Futures Trading Commission (CFTC) (`registry/datasets/cftc-cot.yaml`). It is a count of contracts, not an asset, so nobody can trade it. It has no venue, cost or tax. The future that it describes is `LE`, which trades on CME (`registry/tickers/LE.yaml`).
 
-**Definition.** Each report gives the positions on a Tuesday, in contracts, futures only (`open_familyoffice/cot.py`). The legacy report has three groups of traders: commercial (`comm_long`, `comm_short`), non-commercial (`noncomm_long`, `noncomm_short`, `noncomm_spread`) and non-reportable (`nonrept_long`, `nonrept_short`). It also gives `open_interest`. Our fetcher adds two nets: `noncomm_net`, the non-commercial long less short, and `comm_net`, the commercial long less short. `cot.py` calls `noncomm_net` "the speculators' net position" and "the crowding signal". The ticker's `value_field` is `noncomm_net`, so the numbers block in section 4 reads that field.
+**Definition.** Each report gives the positions on a Tuesday, in contracts, futures only (`open_familyoffice/data/macro/cot.py`). The legacy report has three groups of traders: commercial (`comm_long`, `comm_short`), non-commercial (`noncomm_long`, `noncomm_short`, `noncomm_spread`) and non-reportable (`nonrept_long`, `nonrept_short`). It also gives `open_interest`. Our fetcher adds two nets: `noncomm_net`, the non-commercial long less short, and `comm_net`, the commercial long less short. `cot.py` calls `noncomm_net` "the speculators' net position" and "the crowding signal". The ticker's `value_field` is `noncomm_net`, so the numbers block in section 4 reads that field.
 
 **An identity.** Each long contract has a short on its other side. So the three groups' nets add to zero: on 2026-12-04, `noncomm_net` was +28,285, `comm_net` was −19,541, and the non-reportable net was 25,932 − 34,676 = −8,744. So a rise in the speculators' net long is always a fall in the other groups' net, mostly the commercials'.
 
-**Release.** The CFTC publishes the report on the Friday after its Tuesday at 15:30 ET, or later in a holiday week (`registry/datasets/cftc-cot.yaml`, <https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm>). The store puts each bar at its release time, and a rule can read it only from then. From December 2009, the release days come from the CFTC's schedule page (<https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm>), as `open_familyoffice/cot_calendar.py` records them. From 2001 to November 2009 a weekly rule gives the day. From 1991 to 2000 the CFTC published every two weeks and gave no days. So the store takes a report as public 14 days after its date, at 17:00 ET.
+**Release.** The CFTC publishes the report on the Friday after its Tuesday at 15:30 ET, or later in a holiday week (`registry/datasets/cftc-cot.yaml`, <https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm>). The store puts each bar at its release time, and a rule can read it only from then. From December 2009, the release days come from the CFTC's schedule page (<https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm>), as `open_familyoffice/data/macro/cot_calendar.py` records them. From 2001 to November 2009 a weekly rule gives the day. From 1991 to 2000 the CFTC published every two weeks and gave no days. So the store takes a report as public 14 days after its date, at 17:00 ET.
 
 **Revisions.** The values are the CFTC's latest. The dataset says that the CFTC rarely revises a report, and that it lists each revision on its special announcements page. Our store keeps no vintages, so a rare revision can be in a past bar.
 
@@ -108,7 +108,7 @@ The futures `LE` is held by other commodity strategies, such as the momentum, va
 
 ### The quarter's news
 
-The quarter runs from 2026-10-01 to `data_through`, 2026-12-04. The store has 10 reports in it, released from 2026-10-02 to 2026-12-04. Two came on a Monday: 2026-11-16 and 2026-11-30, for the holiday weeks of 2026-11-13 and 2026-11-27 (`open_familyoffice/cot_calendar.py`). The last report, of 2026-12-04, came after the last report that `cot_calendar.CHECKED` checked against a source, 2026-11-24. So it has no known time, and the store counts it as known when the tick saw it.
+The quarter runs from 2026-10-01 to `data_through`, 2026-12-04. The store has 10 reports in it, released from 2026-10-02 to 2026-12-04. Two came on a Monday: 2026-11-16 and 2026-11-30, for the holiday weeks of 2026-11-13 and 2026-11-27 (`open_familyoffice/data/macro/cot_calendar.py`). The last report, of 2026-12-04, came after the last report that `cot_calendar.CHECKED` checked against a source, 2026-11-24. So it has no known time, and the store counts it as known when the tick saw it.
 
 - The speculators' net long was 35,168 contracts on 2026-10-02 and 28,285 on 2026-12-04.
 - The low was 17,125 on 2026-11-16, the lowest since 16,444 on 2020-03-20. That report shows a fall of 13,716 from 2026-11-06, and the next report, 2026-11-20, shows a rise of 9,276.
@@ -120,7 +120,7 @@ The registered data holds no news on cattle markets for the quarter, and this un
 
 From `data_through` to the end of 2027Q1:
 
-- **Releases.** The schedule in `open_familyoffice/cot_calendar.py` gives the Fridays 2026-12-11 and 2026-12-18 at 15:30 ET, and Monday 2026-12-28 in place of Friday 2026-12-25. The calendar holds no days after 2026-12-25. A report after `CHECKED` that comes more than a day after its scheduled time has no known time (`registry/datasets/cftc-cot.yaml`).
+- **Releases.** The schedule in `open_familyoffice/data/macro/cot_calendar.py` gives the Fridays 2026-12-11 and 2026-12-18 at 15:30 ET, and Monday 2026-12-28 in place of Friday 2026-12-25. The calendar holds no days after 2026-12-25. A report after `CHECKED` that comes more than a day after its scheduled time has no known time (`registry/datasets/cftc-cot.yaml`).
 - **Contracts.** Live cattle futures expire in February, April, June, August, October and December (`registry/tickers/LE.yaml`). So the December contract expires in this window, and the open interest moves to the later months. Yahoo's continuous series of `LE` rolls with it.
 - **Calendar check.** `CHECKED` and `PAST` in `cot_calendar.py` need the CFTC's 2027 schedule, which this run didn't read.
 

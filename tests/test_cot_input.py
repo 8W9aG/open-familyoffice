@@ -4,7 +4,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import cot, expr, spec, strategies
+from open_familyoffice import expr, spec, strategies
+from open_familyoffice.data.macro import cot
 from open_familyoffice.harness import Settings, evaluate, strategy_policy
 from open_familyoffice.interpreter import Context, Short, clock_of, interpret, value
 from open_familyoffice.store import KNOWN

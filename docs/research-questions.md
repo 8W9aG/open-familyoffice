@@ -104,6 +104,8 @@ Which public macro and market series help to predict which others? A link must h
 
 *So far* (2026-12-23), on links between companies: [Does a Company's Earnings News Move Its Suppliers, Customers and Competitors?](../papers/event-spillovers-sp100/README.md) tests four links. It covers the S&P 100 from 2009 to 2023, with each link as known at the date. None of 18 trials passes at a 10% false discovery rate. For the companies most alike after unusual news, the interval excludes an effect that covers the cost. Suppliers have only 149 events, and their mean over five sessions is +17 basis points, from −15 to +49. #3884 tests that link on 1,000 companies.
 
+*So far* (2026-12-24), on links between industries: [Do Supplier and Customer Industries Still Predict Returns After 2010?](../papers/industry-links-after-publication/README.md) tests Menzly and Ozbas (2010) out of sample. It links the 49 French industries with eight input-output tables, each used from the date of its file. The composite spread is 4.6% a year before costs from 1963 to 2002. From August 2010 to October 2026 it is 1.5%, with a 95% interval from −3.0% to +6.3%. It breaks even at 4 basis points for each unit traded, so no strategy follows.
+
 ## 9. Does betting against beta survive financing, borrow fees and a large-cap universe?
 
 Does Betting Against Beta pass the harness after spreads, margin interest, borrow fees and deflation? Issue #588.

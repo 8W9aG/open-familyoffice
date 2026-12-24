@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 451" width="760" height="451" role="img">
-<title>Three curves of the Sharpe ratio against the multiple. from July 2005: 0.97 at 0, 0.96 at 1, best at 0.40, 0.63 at 4. 2005 to 2015: 1.17 at 0, 1.19 at 1, best at 0.61, 0.88 at 4. 2016 to 2026: 0.74 at 0, 0.67 at 1, best at 0.18, 0.35 at 4.</title>
+<title>Three curves of the Sharpe ratio against the multiple. from July 2005: 0.97 at 0, 0.95 at 1, best at 0.35, 0.61 at 4. 2005 to 2015: 1.17 at 0, 1.18 at 1, best at 0.56, 0.87 at 4. 2016 to 2026: 0.74 at 0, 0.66 at 1, best at 0.13, 0.33 at 4.</title>
 <style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
 .bg{fill:var(--surface)}
 text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
@@ -57,10 +57,10 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <text x="49.0" y="153.9" class="small" text-anchor="end">1.2</text>
 <path class="dip" d="M176.0 129.0L176.0 359.0"/>
 <text x="296.0" y="390.0" class="small" text-anchor="middle">size of the price members, as a multiple of the pool&#x27;s</text>
-<path class="line sc1" d="M56.0 198.1L86.0 195.4L116.0 195.2L146.0 197.0L176.0 200.7L206.0 205.6L236.0 211.4L266.0 217.7L296.0 224.3L326.0 230.8L356.0 237.1L386.0 243.2L416.0 248.9L446.0 254.3L476.0 259.4L506.0 264.2L536.0 268.6"/>
-<text x="544.0" y="272.6" class="small">from July 2005</text>
-<path class="line sc2" d="M56.0 156.1L86.0 152.4L116.0 150.7L146.0 150.8L176.0 152.5L206.0 155.6L236.0 159.8L266.0 164.8L296.0 170.4L326.0 176.3L356.0 182.4L386.0 188.5L416.0 194.5L446.0 200.3L476.0 205.9L506.0 211.3L536.0 216.5"/>
-<text x="544.0" y="220.5" class="small">2005 to 2015</text>
-<path class="line sc3" d="M56.0 246.2L86.0 245.3L116.0 248.1L146.0 253.7L176.0 260.9L206.0 268.8L236.0 276.6L266.0 284.1L296.0 291.1L326.0 297.3L356.0 303.0L386.0 308.1L416.0 312.7L446.0 316.7L476.0 320.4L506.0 323.7L536.0 326.8"/>
-<text x="544.0" y="330.8" class="small">2016 to 2026</text>
+<path class="line sc1" d="M56.0 198.1L86.0 195.9L116.0 196.1L146.0 198.5L176.0 202.5L206.0 207.8L236.0 214.0L266.0 220.6L296.0 227.3L326.0 234.0L356.0 240.5L386.0 246.8L416.0 252.6L446.0 258.2L476.0 263.3L506.0 268.2L536.0 272.7"/>
+<text x="544.0" y="276.7" class="small">from July 2005</text>
+<path class="line sc2" d="M56.0 156.1L86.0 152.8L116.0 151.4L146.0 151.8L176.0 153.8L206.0 157.2L236.0 161.7L266.0 167.0L296.0 172.8L326.0 178.9L356.0 185.1L386.0 191.3L416.0 197.5L446.0 203.4L476.0 209.1L506.0 214.6L536.0 219.9"/>
+<text x="544.0" y="223.9" class="small">2005 to 2015</text>
+<path class="line sc3" d="M56.0 246.2L86.0 246.1L116.0 249.7L146.0 255.9L176.0 263.7L206.0 272.1L236.0 280.3L266.0 288.1L296.0 295.2L326.0 301.7L356.0 307.5L386.0 312.7L416.0 317.3L446.0 321.5L476.0 325.2L506.0 328.6L536.0 331.7"/>
+<text x="544.0" y="335.7" class="small">2016 to 2026</text>
 </svg>

@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import cup_reads, expr, fields, gdelt, spec, strategies, units
+from open_familyoffice import cup_reads, expr, fields, spec, strategies, units
+from open_familyoffice.data.macro import gdelt
 from open_familyoffice.data.markets import cups
 from open_familyoffice.interpreter import Context, interpret, value
 from open_familyoffice.store import KNOWN, Bar

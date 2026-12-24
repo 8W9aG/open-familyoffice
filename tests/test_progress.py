@@ -106,7 +106,7 @@ def test_a_13f_pull_counts_its_files_and_reads_from_100_days_before_the_last_bar
 
 
 def test_wikipedia_s_revisions_say_their_count_every_400(monkeypatch, capsys):
-    from open_familyoffice import membership
+    from open_familyoffice.data.macro import membership
 
     monkeypatch.delenv(QUIET_ENV, raising=False)
     for n in (399, 400, 401, 800):

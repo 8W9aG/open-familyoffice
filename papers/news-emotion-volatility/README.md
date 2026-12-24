@@ -178,7 +178,7 @@ uv run python scripts/paper_figures.py
 uv run pytest tests/test_emotion_volatility.py tests/test_paper_figures.py
 ```
 
-The scores, jumps and sums are in [`scripts/emotion_volatility_model.py`](../../scripts/emotion_volatility_model.py), the study in [`scripts/emotion_volatility_study.py`](../../scripts/emotion_volatility_study.py), and the figures in [`scripts/emotion_volatility_figures.py`](../../scripts/emotion_volatility_figures.py). The HAR features, walk-forward and windows are those of the news count study, in [`scripts/gdelt_volume_model.py`](../../scripts/gdelt_volume_model.py). The emotions are defined in [`docs/emotions.md`](../../docs/emotions.md) and [`open_familyoffice/emotions.py`](../../open_familyoffice/emotions.py). The dataset is described in [`registry/datasets/gdelt.yaml`](../../registry/datasets/gdelt.yaml).
+The scores, jumps and sums are in [`scripts/emotion_volatility_model.py`](../../scripts/emotion_volatility_model.py), the study in [`scripts/emotion_volatility_study.py`](../../scripts/emotion_volatility_study.py), and the figures in [`scripts/emotion_volatility_figures.py`](../../scripts/emotion_volatility_figures.py). The HAR features, walk-forward and windows are those of the news count study, in [`scripts/gdelt_volume_model.py`](../../scripts/gdelt_volume_model.py). The emotions are defined in [`docs/emotions.md`](../../docs/emotions.md) and [`open_familyoffice/data/macro/emotions.py`](../../open_familyoffice/data/macro/emotions.py). The dataset is described in [`registry/datasets/gdelt.yaml`](../../registry/datasets/gdelt.yaml).
 
 The question was posted in issue #2266. Claude Opus 5.5, an AI model by Anthropic, designed and ran the study and wrote this paper, as an agent of the project.
 

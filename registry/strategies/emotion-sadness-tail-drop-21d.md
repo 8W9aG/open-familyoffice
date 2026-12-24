@@ -20,7 +20,7 @@ This revision tests whether restricting entries to **extreme** sadness jumps (ab
 
 ## The mechanism
 
-GDELT's Global Knowledge Graph counts sadness words (`wna sadness`, `liwc sadness`) per 1,000 words across articles mentioning each company every 15 minutes (`open_familyoffice/emotions.py`), with each UTC day's score public at 00:00 UTC the next day. A jump is the day's score minus its trailing 60 mention-day mean divided by its trailing 60 mention-day standard deviation.
+GDELT's Global Knowledge Graph counts sadness words (`wna sadness`, `liwc sadness`) per 1,000 words across articles mentioning each company every 15 minutes (`open_familyoffice/data/macro/emotions.py`), with each UTC day's score public at 00:00 UTC the next day. A jump is the day's score minus its trailing 60 mention-day mean divided by its trailing 60 mention-day standard deviation.
 
 Why it should earn money, and who loses to it: when an extreme wave of sad or disappointed coverage coincides with an actual one-week sell-off, sentiment-sensitive and headline-reacting holders liquidate shares below fundamental value to avoid further regret. Patient liquidity providers who buy at the close after the jump becomes public and hold for 21 trading days collect the temporary price-pressure discount as coverage normalises and prices revert. The counterparty who loses is the investor selling into peak negative media framing after a weekly decline rather than waiting for fundamentals to settle.
 

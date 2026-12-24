@@ -144,7 +144,7 @@ _.save_graph  # unused method (open_familyoffice/store.py)
 _.graph  # unused method (open_familyoffice/store.py)
 _.drawn_at  # unused variable (open_familyoffice/draw.py): the ledger records it (#610)
 # A release's agency, which its assumed time of day rests on (#577).
-_.publisher  # unused variable (open_familyoffice/releases.py)
+_.publisher  # unused variable (open_familyoffice/data/macro/releases.py)
 # Where a graph's label sits, which templates/_graph.html reads (#429).
 _.lx  # unused variable (open_familyoffice/site.py)
 _.ly  # unused variable (open_familyoffice/site.py)

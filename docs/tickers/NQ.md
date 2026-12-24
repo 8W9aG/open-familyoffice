@@ -17,7 +17,7 @@ sources:
   - https://en.wikipedia.org/wiki/NASDAQ_futures
   - https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
   - "Registry dataset yahoo-finance, series NQ=F (daily bars of the continuous front contract, 2000-09-18 to 2026-12-10)"
-  - "Registry dataset cftc-cot, series legacy.NQ and tff.NQ (CFTC market code 209742, open_familyoffice/cot.py)"
+  - "Registry dataset cftc-cot, series legacy.NQ and tff.NQ (CFTC market code 209742, open_familyoffice/data/macro/cot.py)"
   - registry/tickers/NQ.yaml
   - open_familyoffice/costs.py
   - open_familyoffice/tax.py

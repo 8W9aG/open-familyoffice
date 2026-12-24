@@ -120,3 +120,7 @@ The last column is a reference that I ran once in the same harness, with the sam
 ## Literature
 
 The three sources have their reviews in `docs/literature/`, so this draw opens no literature issue. Issue #4025 will test the first source's own claim on `SPY`.
+
+**Note, 2026-12-24 (`draw-1224113924`): the family now has two trials.** `covered-call-otm-when-options-dear` sells a 30-delta call in place of the call at the money, and names this family. It is a candidate too, and its switch did not beat the 30-delta covered call held all the time. The rerun gives this unit a deflated Sharpe ratio of 0.985 over 2 trials, against 0.989 over 1 trial. Its returns and its verdict, candidate, did not change.
+
+**Correction, 2026-12-24.** The text above counts 16 quarters with no call sold. A replay of the same spec gives 17 of 99: the count left out the second quarter of 2022. In the 17, `SPY` beat the covered call 13 times, by 2.1 points a quarter on average (standard error 1.2), and not by 2.5. In the other 82, it beat the covered call by 0.8 points (standard error 0.4). The difference is 1.3 points, about one standard error, so the signal looks weaker than the text says. No figure in the record changes.

@@ -19,9 +19,9 @@ from typing import Any
 import numpy as np
 
 from open_familyoffice import cup_reads, dcf_reads, emotion_reads, fxcarry, greenwald, pair_reads
-from open_familyoffice import wikipedia as wikipedia
 from open_familyoffice.bartime import acting, hours, month_days, weekend
-from open_familyoffice.cot import DATASET as COT_DATASET
+from open_familyoffice.data.macro import wikipedia as wikipedia
+from open_familyoffice.data.macro.cot import DATASET as COT_DATASET
 from open_familyoffice.data.markets.actions import DIVIDEND, total_index
 from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.feed import Readings as Feed

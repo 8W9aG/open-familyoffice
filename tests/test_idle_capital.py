@@ -145,6 +145,7 @@ def test_the_paper_rests_on_the_recorded_run(rows):
     for r in by["split"]:
         assert r["football"] + r["others"] == pytest.approx(r["gain"])
     verdicts = {r["price"]: r["verdict"] for r in by["price"]}
-    assert verdicts[TAKEN] == "paper trade" and verdicts[AVERAGE] == "rejected"
+    assert verdicts[TAKEN] == "paper trade"
+    assert verdicts[UNDER] == "rejected" and verdicts[AVERAGE] == "rejected"
     full = next(r for r in by["parts"] if r["span"] == "full")
-    assert full["return"][FOOTBALL] == pytest.approx(0.935, abs=0.001)
+    assert full["return"][FOOTBALL] == pytest.approx(0.944, abs=0.001)

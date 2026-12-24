@@ -9,8 +9,9 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pytest
 
-from open_familyoffice import backtests, benchmarks, expr, gdelt, harness, spec, strategies
+from open_familyoffice import backtests, benchmarks, expr, harness, spec, strategies
 from open_familyoffice.costs import VENUES
+from open_familyoffice.data.macro import gdelt
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.interpreter import Context, Short, interpret, value
 from open_familyoffice.overnight import counts, opens, panel, reads

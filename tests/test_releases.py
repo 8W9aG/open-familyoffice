@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import releases
+from open_familyoffice.data.macro import releases
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.data.markets.fetchers import FetchSkipped
 from open_familyoffice.data.markets.fetchers import macro_calendar as pull

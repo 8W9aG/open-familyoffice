@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import gdelt as g
+from open_familyoffice.data.macro import gdelt as g
 from open_familyoffice.data.markets import web
 from open_familyoffice.fields import RegistryError, aliases
 from open_familyoffice.schedule import HOURLY
