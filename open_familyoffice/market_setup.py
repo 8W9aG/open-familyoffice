@@ -54,6 +54,8 @@ class Market:
         fill: One of ``opens.FILLS``: with ``open``, each "close" is the day's open (#2092).
         bar_spreads: Each ticker's proportional spread at each bar with its own quote, which a
             fill pays in place of the month's (``quotes.own_spreads``, #3296).
+        replications: The cost of a monthly roll of each options index, as a share of the
+            position's value (``rolls.replicated``, #3925).
     """
 
     times: list[datetime]
@@ -74,6 +76,7 @@ class Market:
     fees: dict[str, str] = field(default_factory=dict)
     fill: str = opens.AT_CLOSE
     bar_spreads: dict[str, dict[datetime, float]] = field(default_factory=dict)
+    replications: dict[str, float] = field(default_factory=dict)
 
     def spread(self, ticker: str, at: datetime) -> float:
         """The spread that a fill pays, as a share of the price.

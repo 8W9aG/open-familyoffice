@@ -151,6 +151,8 @@ def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -
         # names them hashes them, so the other records keep their hash (#2852).
         if ticker.events is not None:
             tickers[name]["events"] = ticker.events
+        if ticker.replication is not None:  # an options index's roll cost (#3925)
+            tickers[name]["roll_bps"] = ticker.replication.roll_bps
         # Only an hourly strategy with an hourly source hashes it, so others keep theirs (#1360).
         if unit.horizon == HOURLY and ticker.hourly is not None:
             tickers[name]["hourly"] = hourly_key(ticker.hourly, spread)
