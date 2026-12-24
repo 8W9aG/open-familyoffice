@@ -1,6 +1,6 @@
 name: US distillate fuel oil stocks, weekly (thousand barrels)
 market: economic
-venue: US Energy Information Administration, Weekly Petroleum Status Report
+venue: US Energy Information Administration
 regulated: false
 currency: USD
 tradable: false
