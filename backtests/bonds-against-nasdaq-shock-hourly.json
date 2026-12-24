@@ -86,7 +86,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZB, 13957 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 6, 11 suspect moves, first 2024-08-15T12:00:00+00:00, 191 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZB, 13957 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 6, 11 suspect moves, first 2024-08-15T12:00:00+00:00, 192 times revised"
     },
     {
       "name": "bad tick",
@@ -695,12 +695,12 @@
     "sharpe": -0.0605622442487,
     "sharpe, excess": -0.0803498178262,
     "autocorrelation": 0.0424909366245,
-    "ljung-box p": 6.43581298944e-14,
+    "ljung-box p": 6.43581298943e-14,
     "beta, benchmark": 8.67515384985e-23,
     "beta, market": -0.00237975292974,
     "beta, market down": -0.00305909788986,
     "beta, market up": -0.00172227438694,
-    "excess over exposure-matched buy and hold": -2.87140256204e-05,
+    "excess over exposure-matched buy and hold": -2.87128050819e-05,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 796.0,

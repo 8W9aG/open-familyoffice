@@ -19,7 +19,7 @@ from open_familyoffice import (
 )
 from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.harness import Settings
-from open_familyoffice.matching import PREDICTION, Payoff, Trade
+from open_familyoffice.matching import PREDICTION, Payoff, Trade, uk_matching
 from open_familyoffice.pooling import sleeve_tax
 from open_familyoffice.tax import yearly_tax
 from tests.test_betting_portfolios import _rep
@@ -134,6 +134,22 @@ def test_the_scaled_trades_never_sell_more_than_the_pool_holds():
     trades = sleeve_tax.scaled_trades(s, sizes)
     assert sum(t.quantity for t in trades) == pytest.approx(0.0)
     yearly_tax("uk", trades)  # a sale over the units held would raise
+
+
+def test_a_roll_in_a_sleeve_realises_the_gain_of_the_old_contract_only():
+    s = _sleeve([100.0, 110.0, 120.0, 120.0], [{}] * 3)
+    rolled = (Trade("SPY", _day(0), 10.0, 100.0), Trade("SPY", _day(1), -10.0, 110.0),
+              Trade("SPY", _day(1), 10.0, 110.0, contract=7),
+              Trade("SPY", _day(2), -10.0, 120.0, contract=7))  # fmt: skip
+    s = replace(s, run=replace(s.run, trades=rolled[:1] + rolled[3:], resized=rolled[1:3]))
+    # The scale doubles on the roll's day and halves on the next. Each move is in the contract
+    # that the sleeve held at the start of its day.
+    got = sleeve_tax.scaled_trades(s, {_day(0): (1.0, 0), _day(1): (2.0, 1), _day(2): (1.0, 2)})
+    assert [(t.day, t.quantity, t.contract) for t in got] == [
+        (_day(0), 10.0, 0), (_day(1), 10.0, 0), (_day(1), -20.0, 0), (_day(1), 20.0, 7),
+        (_day(2), -10.0, 7), (_day(2), -10.0, 7)]  # fmt: skip
+    # Day 0's units gain 10 each and day 1's gain 0. Then 20 units gain 10 each.
+    assert [g.amount for g in uk_matching(got)] == pytest.approx([100.0, 100.0, 100.0])
 
 
 def test_a_dividend_takes_the_scale_of_its_pay_day():

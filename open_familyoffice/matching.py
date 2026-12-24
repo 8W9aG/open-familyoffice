@@ -32,13 +32,17 @@ class Trade:
     """One buy or sell of an asset.
 
     Attributes:
-        asset: The asset's id, such as a ticker. Buys and sells of one asset are matched.
+        asset: The asset's id, such as a ticker. Buys and sells of one asset are matched,
+            within one ``contract``.
         day: The trade date.
         quantity: The units, positive for a buy and negative for a sell. A sell may not
             exceed the units held: short sales are out of scope.
         price: The price of one unit.
         costs: The fees of the trade, which add to a buy's cost and reduce a sell's proceeds.
         kind: One of :data:`KINDS` other than :data:`BET` and :data:`PREDICTION`.
+        contract: Which delivery contract of a future it trades, as the ordinal of the day on
+            which its series rolled into it (``fees.ledger``, #4033). It is 0 for any other
+            asset, and before a series' first roll.
     """
 
     asset: str
@@ -47,6 +51,12 @@ class Trade:
     price: float
     costs: float = 0.0
     kind: str = SECURITY
+    contract: int = 0
+
+    @property
+    def held_as(self) -> tuple[str, int]:
+        """What a sell is matched on: two delivery contracts of a future are two assets (#4033)."""
+        return self.asset, self.contract
 
 
 @dataclass(frozen=True)
@@ -183,10 +193,10 @@ def first_in(trades: Sequence[Trade], wash: bool = False) -> list[Gain]:
     ordered = _check(trades)
     lot_of = {id(t): _Lot(t.day, t.quantity, t.quantity * t.price + t.costs, t.day)
               for t in ordered if t.quantity > 0}  # fmt: skip
-    held: dict[str, list[_Lot]] = {}
+    held: dict[tuple[str, int], list[_Lot]] = {}
     gains: list[Gain] = []
     for t in ordered:
-        lots = held.setdefault(t.asset, [])
+        lots = held.setdefault(t.held_as, [])
         if t.quantity > 0:
             lots.append(lot_of[id(t)])
             continue
@@ -195,7 +205,7 @@ def first_in(trades: Sequence[Trade], wash: bool = False) -> list[Gain]:
         amount = sold * t.price - t.costs - cost
         deferred = 0.0
         if wash and amount < 0:
-            others = [lot_of[id(b)] for b in ordered if b.quantity > 0 and b.asset == t.asset
+            others = [lot_of[id(b)] for b in ordered if b.quantity > 0 and b.held_as == t.held_as
                       and abs(b.day - t.day) <= timedelta(days=WASH_DAYS)
                       and lot_of[id(b)] not in used]  # fmt: skip
             deferred = _defer(others, sold, -amount, t.day - since)
@@ -304,18 +314,18 @@ def _wash(ordered: list[Trade], free: dict[int, float]) -> dict[int, float]:
     Returns:
         Each sell's cost from the same-day and 30-day rules, by ``id``.
     """
-    buys: dict[str, list[Trade]] = {}
+    buys: dict[tuple[str, int], list[Trade]] = {}
     for t in ordered:
         if t.quantity > 0:  # pragma: no mutate, equivalent: no trade has 0 units
-            buys.setdefault(t.asset, []).append(t)
-    days = {asset: [b.day for b in bs] for asset, bs in buys.items()}
+            buys.setdefault(t.held_as, []).append(t)
+    days = {key: [b.day for b in bs] for key, bs in buys.items()}
     matched = {}
     for t in ordered:
         if t.quantity > 0:  # pragma: no mutate, equivalent: no trade has 0 units
             continue
-        cost, mine = 0.0, buys.get(t.asset, [])
-        lo = bisect_left(days.get(t.asset, []), t.day)
-        hi = bisect_right(days.get(t.asset, []), t.day + timedelta(days=WASH_DAYS))
+        cost, mine = 0.0, buys.get(t.held_as, [])
+        lo = bisect_left(days.get(t.held_as, []), t.day)
+        hi = bisect_right(days.get(t.held_as, []), t.day + timedelta(days=WASH_DAYS))
         for b in mine[lo:hi]:  # the same day first, then the next 30 days, earliest first
             take = min(free[id(b)], free[id(t)])
             cost += (b.price + b.costs / b.quantity) * take
@@ -350,12 +360,12 @@ def uk_matching(trades: Sequence[Trade]) -> list[Gain]:
         if t.quantity < 0:  # pragma: no mutate, equivalent: no trade has 0 units
             free[id(t)] = -t.quantity  # the units of the sell left for the pool
     matched = _wash(ordered, free)
-    pool: dict[str, list[float]] = {}  # each asset's units and cost in the Section 104 pool
+    pool: dict[tuple[str, int], list[float]] = {}  # each asset's Section 104 units and cost
     gains: list[Gain] = []
     for t in ordered:
-        units, cost = pool.setdefault(t.asset, [0.0, 0.0])
+        units, cost = pool.setdefault(t.held_as, [0.0, 0.0])
         if t.quantity > 0:  # pragma: no mutate, equivalent: no trade has 0 units
-            pool[t.asset] = [units + free[id(t)],
+            pool[t.held_as] = [units + free[id(t)],
                              cost + free[id(t)] * (t.price + t.costs / t.quantity)]  # fmt: skip
             continue
         if _over(free[id(t)], units, -t.quantity):
@@ -363,7 +373,7 @@ def uk_matching(trades: Sequence[Trade]) -> list[Gain]:
                              f"{t.day}")  # fmt: skip
         rest = min(free[id(t)], units)  # within the drift, the sell empties the pool
         share = cost * rest / units if rest > 1e-12 else 0.0  # pragma: no mutate, a tolerance
-        pool[t.asset] = [units - rest, cost - share]
+        pool[t.held_as] = [units - rest, cost - share]
         amount = -t.quantity * t.price - t.costs - matched[id(t)] - share
         gains.append(Gain(t.asset, t.day, amount, None, None, t.kind))
     return gains

@@ -187,7 +187,7 @@ Other explanations deserve weight. The index's ratio was 0.44 to 2006 and −0.1
 
 ## Limitations
 
-- **Tax on gains.** The returns in this paper are before UK tax on gains. The verdict's check is after it (#3970). In the record of 24 December 2026, the tax lowers the pool's monthly Sharpe ratio over bills from 0.11 to 0.09, which is 0.37 to 0.33 a year. The pool still passes the check. The p-value of the check rises from 0.02 to 0.03, still under its level of 0.10. The record includes a correction to the harness's tax on futures (#4000).
+- **Tax on gains.** The returns in this paper are before UK tax on gains. The verdict's check is after it (#3970). In the record of 24 December 2026, the tax lowers the pool's monthly Sharpe ratio over bills from 0.11 to 0.09, which is 0.37 to 0.30 a year. The pool still passes the check. The p-value of the check rises from 0.02 to 0.05, still under its level of 0.10. The record includes two corrections to the harness's tax on futures (#4000, #4033). Since the second one, each roll of a future realises its gain, so the tax comes sooner.
 - **Diagnostics and not trials.** The smaller pools and the reruns without shared contracts were made after the result was known. They explain the record, and none of them is evidence for another portfolio.
 - **Few bets.** The relegation member settled bets on 57 days in 26 years. Its part of each span rests on a handful of matches, and its daily volatility is a poor measure of its risk.
 - **Continuous futures.** Yahoo's front-month series roll on the provider's day, and the platinum series lacks about half of its bars from 2006 to 2009 (#2219). The platinum member joined the pool in those years.
