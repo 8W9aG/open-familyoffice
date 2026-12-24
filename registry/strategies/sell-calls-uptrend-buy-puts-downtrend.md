@@ -2,6 +2,12 @@
 
 Draw `draw-1224065953`: an explore draw for a quarterly strategy in the options market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** After a year's rise it pays to sell calls on stocks, and after a fall to buy puts.
+- **Rule:** Each quarter, hold `CBOE-BXMD` when `SPY` rose over 252 days, and `CBOE-PPUT` otherwise.
+- **Result:** Sharpe +0.57 against SPY's +0.54 from 1994 to 2026, with a drawdown of 38% against 55%; candidate.
+
 ## The claim
 
 At the start of each quarter, look at the change in `SPY`'s price over the last 252 trading days. After a rise, hold `CBOE-BXMD`: the S&P 500 with a one-month 30-delta call sold against it each month. Otherwise hold `CBOE-PPUT`: the S&P 500 with a one-month 95% put bought each month. This earns a higher net Sharpe ratio than `SPY` bought and held, with a smaller maximum drawdown. It also earns a higher one than `CBOE-BXMD` bought and held, so the switch itself adds value.
@@ -50,3 +56,62 @@ Refuted if any of these is true:
 - The maximum drawdown is not smaller than `SPY`'s.
 - The net Sharpe ratio is at or below that of `CBOE-BXMD` bought and held on the same days.
 - In the quarters after a fall, `CBOE-PPUT` returned no more than `CBOE-BXMD` on average.
+
+## The result
+
+The test: `scripts/backtest.py sell-calls-uptrend-buy-puts-downtrend`, on Cboe's daily index values and Yahoo Finance's daily `SPY` bars, from 1994-04-05 to 2026-12-23 (8,232 periods). `SPY` starts in 1993, and the signal needs 252 bars. The run charges each index's roll and spread. The verdict's excess check also takes UK tax. It is one trial, in a family of its own.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.999 against the level 0.95, over one trial. That tests the return against bills, and any book that holds stocks for 33 years has a good chance to pass it. The checks against a benchmark fail. After costs and tax, the monthly Sharpe ratio over the bills is 0.025 below `SPY`'s (one-sided p 0.80). StepM does not reject zero alpha at a 10% family-wise error rate.
+
+After costs and before tax, on the same days:
+
+| Metric | This rule | `SPY` | `CBOE-BXMD` alone | `CBOE-PPUT` alone |
+| --- | --- | --- | --- | --- |
+| Total | +1,873.8% | +2,618.1% | +2,095.9% | +1,035.2% |
+| A year | +9.5% | +10.6% | +9.9% | +7.7% |
+| Volatility | 15.1% | 18.8% | 15.9% | 13.7% |
+| Sharpe ratio | +0.57 | +0.54 | +0.57 | +0.44 |
+| Max drawdown | −37.6% | −55.4% | −47.1% | −42.1% |
+
+The first two columns are the harness's record. The last two hold one index throughout, in the harness's own simulator, with the same costs. They are comparisons, and no choice was made from them.
+
+**Did the thesis hold? No.** Two of its four refutations came true:
+
+| Test fixed in the thesis | Result |
+| --- | --- |
+| Sharpe ratio above `SPY`'s | Yes, +0.571 against +0.540. The gap is not separated from zero |
+| Maximum drawdown smaller than `SPY`'s | Yes, 37.6% against 55.4% |
+| Sharpe ratio above `CBOE-BXMD`'s | **No**, +0.571 against +0.574 |
+| After a fall, `CBOE-PPUT` returned more than `CBOE-BXMD` | **No**, a mean of +2.2% a quarter against +2.7% |
+
+**The switch adds nothing to the Sharpe ratio.** The gain over `SPY` is the gain of selling a 30-delta call all the time. The gap to `CBOE-BXMD` has a 95% interval of −0.14 to +0.13, and the gap to `SPY` one of −0.11 to +0.14, from a circular block bootstrap with blocks of 21 days and no adjustment for autocorrelation. So 33 years don't separate the three.
+
+**The puts paid in one quarter.** The rule held `CBOE-PPUT` in 29 of 131 quarters, 22% of the days, and switched 17 times. `CBOE-PPUT` beat `CBOE-BXMD` in 12 of the 29. The mean gap was −0.5 percentage points a quarter, with a standard error of 1.1. In the last quarter of 2008, `CBOE-PPUT` gained 2.8% while `CBOE-BXMD` lost 18.8%. Without that quarter, the mean gap is −1.3 points. That one quarter is the main reason for the smaller drawdown.
+
+**Why the puts did not pay elsewhere:**
+
+- **The falls came in steps.** In the quarters that started in April 2008, July 2008 and January 2009, `CBOE-PPUT` lost more than `CBOE-BXMD` each time. The monthly put starts 5% below the market, so the holder bears the first 5% of each month's fall and pays the premium too.
+- **The signal was late out.** From 2009-03-10 to the end of 2009, the rule gained 36.8% and `CBOE-BXMD` 67.1%.
+- **The signal missed the fast crash.** From 2020-02-20 to 2020-03-23, the trend was up, so the rule was short calls and lost 32.3%, as `CBOE-BXMD` did. `CBOE-PPUT` lost 11.8%.
+
+By span, the Sharpe ratio over the bills, with no adjustment for autocorrelation:
+
+| Span | This rule | `SPY` | `CBOE-BXMD` | `CBOE-PPUT` |
+| --- | --- | --- | --- | --- |
+| To the end of 2009 | +0.41 | +0.29 | +0.43 | +0.17 |
+| 2010 to 2019 | +0.75 | +0.88 | +0.75 | +0.81 |
+| From 2020 | +0.48 | +0.60 | +0.48 | +0.61 |
+
+**After the source.** Over the 4,267 periods after the end of 2009, the Sharpe ratio was +0.83 against `SPY`'s +0.91, by the harness's split, which does not subtract the bills. The mean excess was −0.014% a period, so the harness warns that the edge was absent. All of the advantage over `SPY` is in the paper's own sample.
+
+**What I expected and what came.** The time in calls (78%), the few switches, the return below `SPY`'s and the losses of 2009 were as expected. In the 2020 rebound I expected a loss to `CBOE-BXMD`, and the rule gained 55.6% against 51.7%. The price signal and the paper's signal, the return with dividends over bills, had different signs in 4 of the 126 quarters where the record allows the comparison.
+
+## What it did without
+
+- **Costs before 2008.** The registry's roll costs come from quotes of 2008 to 2026. Spreads were wider before, so the results to 2007 are too good for both indices. The `wanted` entry would measure them.
+- **Live index values for the early years.** Cboe back-tested the values from before each index's launch.
+- **Another put.** A put at the money, or one with a longer life, would bear less of a slow fall. The registry has no such index, and a test of one would be another trial.
+
+## Literature issues opened
+
+None. Each source has a review in `docs/literature/`. No new source was read: this was an unattended run.
