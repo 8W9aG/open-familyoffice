@@ -1,6 +1,6 @@
 name: Bank of England policy decisions, scheduled and unscheduled
 market: economic
-venue: Bank of England, Monetary Policy Committee
+venue: Bank of England
 regulated: false
 currency: GBP
 tradable: false

@@ -1,6 +1,6 @@
 name: US regular retail gasoline price, all formulations (weekly)
 market: commodities
-venue: FRED, Federal Reserve Bank of St. Louis (from the EIA)
+venue: Energy Information Administration (FRED)
 regulated: false
 currency: USD
 tradable: false

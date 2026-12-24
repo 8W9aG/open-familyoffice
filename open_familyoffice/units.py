@@ -293,7 +293,8 @@ def _ticker(path: Path, data: Any) -> Ticker:
     Raises:
         RegistryError: A future has no contract, an option no chain, or a ticker has the
             block of another market. Or a ticker in the economic market is tradable. Or a
-            tradable ticker in the crypto market trades on a venue that is not regulated.
+            tradable ticker in the crypto market trades on a venue that is not regulated. Or
+            the venue or the currency is too long for a tag (:func:`fields.tag`).
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
     optional = {
@@ -314,7 +315,8 @@ def _ticker(path: Path, data: Any) -> Ticker:
     contracts.check_blocks(path, market, wants, f)
     hourly = (_sources(path, "hourly", [f["hourly"]], 1)[0] if "hourly" in f
               else None)  # fmt: skip # pragma: no mutate, equivalent
-    return Ticker(path.stem, f["name"], market, f["venue"], regulated, f["currency"],
+    return Ticker(path.stem, f["name"], market, fields.tag(path, "venue", f["venue"]),
+                  regulated, fields.tag(path, "currency", f["currency"]),
                   _sources(path, "sources", f["sources"], 1),
                   contract(path, f["contract"]) if "contract" in f else None,
                   chain(path, f["chain"]) if "chain" in f else None, tradable,

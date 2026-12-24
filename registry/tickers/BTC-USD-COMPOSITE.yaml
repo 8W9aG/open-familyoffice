@@ -1,6 +1,6 @@
 name: Bitcoin in US dollars, Yahoo Finance's composite of crypto exchanges
 market: crypto
-venue: Yahoo Finance's composite of crypto exchanges, some of them unregulated
+venue: Yahoo Finance's composite of exchanges
 regulated: false
 currency: USD
 # Only a signal: the macro graph reads it (panel.MACRO). No strategy may hold it (#1701).

@@ -30,7 +30,7 @@ Futures and futures options have no adequate free source (#221). Yahoo Finance's
 | `name` | its name as people read it |
 | `market` | `equities`, `bonds`, `fx`, `commodities`, `crypto`, `sports betting`, `prediction markets`, `futures`, `options`, `futures options` or `economic`. `economic` is a series that describes the economy, such as CPI or GDP, and it needs `tradable: false` |
 | `tradable` | optional, `true` by default. `false` for a series that no one can buy, such as an index or a FRED series. No strategy may hold an untradable ticker, and the graphs read them (#560) |
-| `venue` | the exchange, the bookmaker or the market where it trades. For an untradable ticker, its publisher |
+| `venue` | the exchange, the bookmaker or the market where it trades. For an untradable ticker, its publisher. The site shows it as a tag, so it has at most 40 characters (`fields.MAX_TAG`, #3120). Put details, such as when a bar closes, in the dataset's `description` |
 | `regulated` | `true` if a market regulator or a licence oversees the venue, else `false`. An untradable ticker has `false`. About 70% of unregulated crypto exchanges' 2019 volume was wash trading ([crypto-wash-trading](../docs/literature/crypto-wash-trading.md)). So a tradable ticker in `crypto` must have `true`, and the registry refuses it otherwise: take a coin's prices from `coinbase-exchange`, or set `tradable: false` for a coin that is only a signal (#1701). |
 | `currency` | the currency of its prices. For an untradable ticker, the currency area that it describes |
 | `sources` | at least one `dataset` (an id) and the ticker's `symbol` in that dataset |

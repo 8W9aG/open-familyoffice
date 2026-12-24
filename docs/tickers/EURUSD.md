@@ -41,7 +41,7 @@ sources:
 
 `EURUSD` is the price of one euro in US dollars (`registry/tickers/EURUSD.yaml`). It is a spot currency pair, not a fund or a future, so it has no issuer, no fee and no index rules. A long position is long the euro against the US dollar. The CME's euro future, `6E`, is a separate ticker in the registry, and section 6 names the units that trade it.
 
-**Venue.** The registry gives the venue as "the interbank market, as Yahoo Finance quotes it", with the symbol `EURUSD=X`. The market has no exchange of its own, and the registry marks the ticker `regulated: false`. Each daily close is the price at the next day's 00:00 UTC (#933, #2314). So a daily bar does not end at a New York, London or Frankfurt close.
+**Venue.** The registry gives the venue as "Interbank FX (Yahoo Finance)", with the symbol `EURUSD=X`. The market has no exchange of its own, and the registry marks the ticker `regulated: false`. Each daily close is the price at the next day's 00:00 UTC (#933, #2314). So a daily bar does not end at a New York, London or Frankfurt close.
 
 **Costs.** The registry gives a quoted spread of 1 basis point from 2024-01-01, checked on 2026-12-01, from the tastyfx product page that `registry/tickers/EURUSD.yaml` names. Every fill of a currency pair goes to the `ibkr-fx` venue in `open_familyoffice/costs/costs.py`: 0.20 basis point of the trade's value, with a minimum of USD 2.00. So on a trade of USD 100,000 the commission is USD 2.00, and the spread is USD 10.
 

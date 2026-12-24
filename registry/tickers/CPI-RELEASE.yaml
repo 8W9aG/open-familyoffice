@@ -1,6 +1,6 @@
 name: US Consumer Price Index (CPI) release dates
 market: economic
-venue: Bureau of Labor Statistics, via FRED release calendar
+venue: Bureau of Labor Statistics, via FRED
 regulated: false
 currency: USD
 tradable: false

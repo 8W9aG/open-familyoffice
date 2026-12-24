@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from jinja2 import Environment, FileSystemLoader
 from labinacan.progress import QUIET_ENV
 from labinacan.site import build as site_build
 
@@ -52,6 +53,23 @@ def test_a_dataset_shows_its_survivorship_and_a_ticker_its_venue_regulation(root
     assert "Nothing yet: its terms are unread" in (datasets / "shut.html").read_text()
     assert "An exchange, regulated" in (out / "tickers" / "AAA.html").read_text()
     assert "An exchange, not regulated" in (out / "tickers" / "OFF.html").read_text()
+
+
+def test_a_long_tag_is_cut_and_its_tooltip_has_the_full_text():
+    env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=True)
+    words = 'A "very" long venue ' * 10
+    span = str(env.get_template("_units.html").module.pill(words))
+    assert 'class="max-w-[18rem] truncate ' in span  # the ellipsis, at a fixed width
+    quoted = words.replace('"', "&#34;")
+    assert f'title="{quoted}">{quoted}</span>' in span
+
+
+def test_a_tickers_chip_and_its_tag_in_the_index_have_the_venue_as_a_tooltip(root, tmp_path):  # noqa: F811
+    out = tmp_path / "dist"
+    site_build.build(out, templates=TEMPLATES, sections=(site.units_section(root),))
+    chip = 'title="Tradable on An exchange">Tradable on An exchange</span>'
+    assert chip in (out / "tickers" / "AAA.html").read_text()
+    assert 'title="An exchange">An exchange</span>' in (out / "tickers/index.html").read_text()
 
 
 def test_a_strategy_page_shows_its_parameters_only_when_it_has_some(root, tmp_path):  # noqa: F811

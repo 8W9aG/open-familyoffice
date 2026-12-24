@@ -1,6 +1,11 @@
 {# The parts that the units' pages share. #}
 {% set link_class = "text-brand-700 underline underline-offset-2 dark:text-brand-400" %}
 
+{# A short fact as a tag, such as a unit's horizon or a ticker's venue. The registry limits the text's length (fields.MAX_TAG). A longer text is cut with an ellipsis, and its tooltip has all of it (#3120). #}
+{% macro pill(word) -%}
+<span class="max-w-[18rem] truncate rounded-full border border-slate-300 px-2 py-0.5 text-xs text-slate-700 dark:border-slate-700 dark:text-slate-300" title="{{ word }}">{{ word }}</span>
+{%- endmacro %}
+
 {# A link to one unit's page. #}
 {% macro unit_link(root, kind, id) -%}
 <a class="{{ link_class }} font-mono" href="{{ root }}{{ kind }}/{{ id }}.html">{{ id }}</a>
