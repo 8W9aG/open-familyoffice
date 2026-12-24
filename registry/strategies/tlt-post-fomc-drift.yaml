@@ -1,0 +1,34 @@
+name: Long Treasuries after each FOMC statement, in the direction of their reaction
+description: "Brooks, Katz and Lustig's post-FOMC drift (2018) on long-term Treasuries (TLT), with the reaction read on hourly bars. The reaction is TLT's return from 13:30 to 15:30 ET on the day of a scheduled FOMC statement, which holds the statement and most of the press conference. The rule holds TLT long after a rise and short after a fall, from that day's 16:00 close for 70 hourly bars (ten sessions), and three-month Treasury bills otherwise. Slow bond-fund flows should carry the first move on. The hourly bars come from Alpha Vantage back to 2002 (#1360). The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: fomc-window-tlt
+benchmark: cash
+tickers: [TLT]
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.statement}
+parameters:
+  bar_hours: 1
+  next: 1
+  reaction: 2
+  hold: 70
+  flat: 0
+rule:
+  score: >-
+    difference(
+    sum(lag(during(macro-calendar, fomc.statement, bar_hours, scheduled), next) and return(price, reaction) > $flat, hold),
+    sum(lag(during(macro-calendar, fomc.statement, bar_hours, scheduled), next) and return(price, reaction) < $flat, hold))
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Brooks, Katz and Lustig (2018)
+  sample_end: 2008-10-29
+  published: 2018
+wanted:
+  - dataset: us-monetary-policy-event-study-database
+    provider: Federal Reserve Bank of San Francisco (Bauer and Swanson)
+    access: free
+    adds: "The move in short-rate futures in the 30 minutes around each FOMC statement, so the rule can read the policy surprise in place of TLT's own two-hour return."
+    expected: "The sign that the source uses. The fund's own move also holds changes in the term premium, which may not drift."
+    impact: medium
