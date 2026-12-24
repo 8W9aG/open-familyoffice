@@ -81,7 +81,7 @@ def hours(key: str) -> tuple[float, ...] | None:
         >>> hours("fred/DCOILWTICO") is None
         True
     """
-    symbol = key.partition("/")[2]
+    symbol = key.partition("/")[2]  # pragma: no mutate, equivalent: these symbols have no "/"
     if not key.startswith(YAHOO):
         found = FRED.get(symbol)
     elif symbol.endswith(PAIR):
