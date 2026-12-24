@@ -136,7 +136,46 @@ def test_the_trials_are_the_suppliers_signed_returns_after_the_news(few):
                       "customer": "WMT", "first": "2019", "last": "2020",
                       "reports": 2}]  # fmt: skip
     assert checks[-1] == {"type": NAME, "holding": "", "check": True, "events": 2, "own event": 0,
-                          "sources": 2, "suppliers": 1}  # fmt: skip
+                          "sources": 2, "suppliers": 1, "largest": ["WMT", 2]}  # fmt: skip
+
+
+def test_the_dispersion_is_that_of_the_signed_returns_in_the_sample():
+    panel = make(stocks=2)
+    here = world(panel, {"S0": ["WMT"], "S1": ["WMT"]})
+    found = [cat.Event(NAME, s, 0.0, news(panel, t).public, "", False, size)
+             for s, t, size in (("S0", T, 1.0), ("S1", T, -1.0), ("S0", 280, 1.0))]  # fmt: skip
+    after = cat.Event(NAME, "S0", 0.0, here.opens[-1] + 1, "", False, 1.0)
+    rows = mine.dispersion(here, [*found, after], T, "old, ")
+    held = here.fit.unexplained(panel.held(1))
+    assert [r["holding"] for r in rows] == [f"spread, {n} sessions" for n in study.HOLDINGS]
+    assert (rows[0]["type"], rows[0]["events"], rows[0]["check"]) == (f"old, {NAME}", 2, True)
+    assert rows[0]["deviation"] == pytest.approx(abs(held[T, 0] + held[T, 1]) / 2)
+
+
+def test_the_largest_customer_is_the_one_behind_most_of_the_events_kept():
+    panel = make(stocks=3)
+    named = {"S0": ["WMT", "TGT"], "S1": ["TGT"], "S2": ["WMT"]}
+    own = {"S2": [news(panel).public]}
+    here = world(panel, named, own=own)
+    sources = [news(panel), news(panel, subject="TGT"), news(panel, T + 9, name=split.MISS)]
+    assert mine.largest(here, sources, NAME) == ("TGT", 2)
+    assert mine.largest(here, sources, f"supplier: {split.MISS}") == ("WMT", 2)
+
+
+def test_the_first_study_s_spread_is_of_its_suppliers_only(monkeypatch):
+    panel = make(stocks=2)
+    here = world(panel, {"S0": ["WMT"]})
+    asked = []
+    monkeypatch.setattr(spill, "world_of", lambda *a: asked.append(a[3:]) or here)
+    event = news(panel)
+    monkeypatch.setattr(split, "surprises", lambda *_: [event, news(panel, name=split.BEAT)])
+    other = cat.Event(f"customer: {split.SPREAD}", "S1", 0.0, event.public, "", False, 1.0)
+    ours = cat.Event(NAME, "S0", 0.0, event.public, "", False, 1.0)
+    given = []
+    monkeypatch.setattr(spill, "spillovers", lambda w, n, c: given.extend(n) or [other, ours])
+    rows = mine.first_study(mine.Data(None, None, None, [], [], Path()), Path("links"))
+    assert (asked, given) == ([(study.LAST, Path("links"))], [event])
+    assert {(r["type"], r["events"]) for r in rows} == {(f"S&P 100, {NAME}", 1)}
 
 
 def test_too_few_events_have_no_test_and_no_cost():
@@ -199,8 +238,9 @@ def test_the_five_studies_are_one_family_and_the_holdout_opens_once(tmp_path, mo
     monkeypatch.setattr(
         mine,
         "run",
-        lambda *a: asked.append(a) or ([ROW], [{"type": "check"}], [{"sample": "links"}]),
+        lambda *a: asked.append(a) or ([ROW], [{"check": True, "type": "x"}], [{"sample": "links"}]),
     )
+    monkeypatch.setattr(mine, "first_study", lambda *_: [{"type": "first", "check": True}])
     early = tmp_path / "early.jsonl"
     early.write_text(json.dumps({**ROW, "sample": "study"}) + "\n")
     out = tmp_path / "out.jsonl"
@@ -208,7 +248,7 @@ def test_the_five_studies_are_one_family_and_the_holdout_opens_once(tmp_path, mo
     mine.main(common)
     assert "1 trials beside 2 earlier ones, 1 found at 10%, 1 clear" in capsys.readouterr().out
     kinds = [json.loads(x)["sample"] for x in out.read_text().splitlines()]
-    assert kinds == ["study", "study", "links"]
+    assert kinds == ["study"] * 3 + ["links"]
     mine.main([*common, "--table"])
     assert len(capsys.readouterr().out.splitlines()) == 3
     for _ in range(2):

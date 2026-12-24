@@ -34,7 +34,7 @@ NAMES = {"WMT": "Walmart", "AMZN": "Amazon", "AAPL": "Apple", "COR": "Cencora", 
          "PSX": "Phillips 66", "OXY": "Occidental", "CVX": "Chevron", "VLO": "Valero"}  # fmt: skip
 
 
-def narrowed(lines: Rows, before: Path = EARLIER) -> str:
+def trials(lines: Rows, before: Path = EARLIER) -> str:
     """Figure 1, animated: the first study's intervals, then this study's.
 
     Args:
@@ -52,20 +52,21 @@ def narrowed(lines: Rows, before: Path = EARLIER) -> str:
     rows = [r for r in rows if "p" in r[4]]  # the first study had too few misses
     passed = sum(r[4]["found"] for r in rows if r[3] == NEW)
     wide = found(lines, LINK, SIGNED, "5 sessions")
+    before_wide = found(old, LINK, SIGNED, "5 sessions")
     count = sum(r[3] == NEW for r in rows)
     fig = Figure(
-        [f"With {wide['events']:,} events in place of 149, the intervals narrow, and "
-         f"{passed or 'none'} of the {count}", "trials passes"],
+        [f"{wide['events'] / before_wide['events']:.0f} times the events narrow the intervals only "
+         f"a little, and {passed or 'none'} of", f"the {count} trials passes"],
         ["The mean hedged return of a supplier after its customer's earnings news, in basis "
          "points, positive in the", "expected direction, with its 95% interval. The short grey "
          "bar is the round-trip cost"],
         "Nine rows, grouped by the customer's news and the sessions held. For unusual news, each "
         "holding period has the interval of the S&P 100 study above that of this study, which "
-        "is much narrower. For misses there is this study's interval alone.",
+        "is a little narrower. For misses there is this study's interval alone.",
     )  # fmt: skip
-    (panel,) = columns(fig, 1, 235, fig.body_top + 16, 22 * len(rows) + 10, (-60.0, 60.0),
+    (panel,) = columns(fig, 1, 235, fig.body_top + 16, 22 * len(rows) + 10, (-60.0, 80.0),
                        (0.0, 1.0))  # fmt: skip
-    panel.grid_x([-60, -40, -20, 0, 20, 40, 60], 0)
+    panel.grid_x(range(-60, 81, 20), 0)
     panel.vertical(0.0, "dip")
     panel.x_title("basis points, in the expected direction")
     for k, (group, n, name, cls, row) in enumerate(rows):
@@ -151,4 +152,4 @@ def customers(lines: Rows) -> str:
 
 
 FIGURES = {PAPER / "media" / f"{name}.svg": draw for name, draw in
-           (("narrowed", narrowed), ("reaction", reaction), ("customers", customers))}  # fmt: skip
+           (("trials", trials), ("reaction", reaction), ("customers", customers))}  # fmt: skip

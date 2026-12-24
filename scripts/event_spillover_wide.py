@@ -40,6 +40,7 @@ import event_spillover as spillover  # noqa: E402
 import event_study as study  # noqa: E402
 import event_surprise as surprise  # noqa: E402
 import event_wide as wide  # noqa: E402
+import spillover_links  # noqa: E402
 import spillover_wide_links as links  # noqa: E402
 from event_catalogue import Event, Reader  # noqa: E402
 from event_filings_pull import FOLDER, STAGING  # noqa: E402
@@ -171,6 +172,59 @@ def costs(found: Sequence[Event], world: Suppliers, start: int) -> dict[str, flo
     return {name: statistics.fmean(spreads) for name, spreads in paid.items()}
 
 
+def dispersion(world: World, found: Sequence[Event], start: int,
+               before: str = "") -> list[dict[str, Any]]:  # fmt: skip
+    """How far the events' signed hedged returns spread around their mean.
+
+    With the number of events, it says why an interval is wide. It isn't a trial.
+
+    Args:
+        world: What was known at each session.
+        found: The linked companies' events.
+        start: The first session of the sample.
+        before: Put before each type, to name another study.
+
+    Returns:
+        One row for each type and holding period, with the standard deviation.
+    """
+    column = {name: n for n, name in enumerate(world.panel.names)}
+    out = []
+    for sessions in study.HOLDINGS:
+        value = world.fit.unexplained(world.panel.held(sessions))
+        signed: dict[str, list[float]] = defaultdict(list)
+        for event in found:
+            t = bisect_right(world.opens, event.public)
+            if start <= t < len(world.opens) and np.isfinite(value[t, column[event.subject]]):
+                signed[event.type].append(value[t, column[event.subject]] * (event.size or 0.0))
+        out += [{"type": before + name, "holding": f"spread, {sessions} sessions", "check": True,
+                 "events": len(got), "deviation": float(np.std(got))}
+                for name, got in sorted(signed.items())]  # fmt: skip
+    return out
+
+
+def largest(world: Suppliers, sources: Sequence[Event], name: str) -> tuple[str, int]:
+    """The customer whose news makes the most of a type's events.
+
+    Args:
+        world: What was known of the suppliers.
+        sources: The customers' news.
+        name: The type, such as "supplier: miss".
+
+    Returns:
+        The customer, and the number of events that its news is a part of.
+    """
+    reached: dict[str, set[tuple[int, str]]] = defaultdict(set)
+    kept = {(bisect_right(world.opens, e.public), e.subject)
+            for e in spillover.spillovers(world, sources, Counter()) if e.type == name}  # fmt: skip
+    for event in sources:
+        t = bisect_right(world.opens, event.public)
+        if event.type == spillover.group(name):
+            for ticker in world.linked(event, t)[SUPPLIER]:
+                if (t, ticker) in kept:
+                    reached[event.subject].add((t, ticker))
+    return max(((c, len(events)) for c, events in reached.items()), key=lambda x: x[1])
+
+
 @dataclass(frozen=True)
 class Data:
     """The staged data of the study.
@@ -254,12 +308,33 @@ def run(data: Data, first: str, last: str) -> tuple[
     tally = [{"type": name, "holding": "", "check": True, "events": counts[name, "kept"],
               "own event": counts[name, "own event"],
               "sources": len({e.public for e in found if e.type == name}),
-              "suppliers": len({e.subject for e in found if e.type == name})}
+              "suppliers": len({e.subject for e in found if e.type == name}),
+              "largest": list(largest(world, sources, name))}
              for name in sorted({n for n, _ in counts})]  # fmt: skip
     checks = [*spillover.reactions(world, found, start),
               *spillover.reactions(world, found, start, alone=True),
-              *study.baseline(world.panel, inside, first), *tally]  # fmt: skip
+              *study.baseline(world.panel, inside, first),
+              *dispersion(world, found, start), *tally]  # fmt: skip
     return trials, checks, pairs(data, sources)
+
+
+def first_study(data: Data, folder: Path) -> list[dict[str, Any]]:
+    """The :func:`dispersion` of the S&P 100 study's supplier events, to compare.
+
+    Args:
+        data: The staged data.
+        folder: The links of that study (``scripts/spillover_links.py``).
+
+    Returns:
+        The rows.
+    """
+    world = spillover.world_of(data.registry, data.reader, data.events, study.LAST, folder)
+    start = bisect_right([d.isoformat() for d in world.panel.days], study.FIRST)
+    news = [e for e in surprise.surprises(data.registry, data.reader, data.events, world.opens)
+            if e.type in spillover.GROUPS]  # fmt: skip
+    found = [e for e in spillover.spillovers(world, news, Counter())
+             if e.type.startswith(f"{SUPPLIER}: ")]  # fmt: skip
+    return dispersion(world, found, start, "S&P 100, ")
 
 
 def pairs(data: Data, sources: Sequence[Event]) -> list[dict[str, Any]]:
@@ -299,6 +374,8 @@ def options(args: Sequence[str] | None) -> argparse.Namespace:
     stores = [STAGING.parent / surprise.EARNINGS, STAGING, catalogue.STORE]
     parser.add_argument("--stores", type=Path, nargs="*", default=stores)
     parser.add_argument("--pairs", type=Path, default=links.PAIRS)
+    parser.add_argument("--first-links", type=Path, help="the links of the S&P 100 study",
+                        default=spillover_links.STAGING / spillover_links.FOLDER)  # fmt: skip
     parser.add_argument("--earlier", type=Path, nargs="*", default=list(EARLIER))
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--holdout", action="store_true", help="read 2024 onward, once")
@@ -331,7 +408,7 @@ def main(args: Sequence[str] | None = None) -> None:
     """
     given = options(args)
     if given.table:
-        print(study.table(surprise.recorded(given.out)))
+        print(study.table(r for r in surprise.recorded(given.out) if not r.get("check")))
         return
     data = load(given)
     if given.holdout:
@@ -339,6 +416,7 @@ def main(args: Sequence[str] | None = None) -> None:
         return
     trials, checks, links_found = run(data, wide.FIRST, study.LAST)
     before = [r for path in given.earlier for r in surprise.recorded(path)]
+    checks += first_study(data, given.first_links)
     surprise.record(given.out, trials, checks, surprise.tested(before))
     with given.out.open("a", encoding="utf-8") as file:
         file.writelines(study.rounded(row) for row in links_found)
