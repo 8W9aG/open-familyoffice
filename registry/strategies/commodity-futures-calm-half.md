@@ -30,6 +30,8 @@ Draw `draw-1219080349`: explore, futures, quarterly.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.673 against the level 0.95, over 4 trials. StepM does not reject a zero alpha at a family-wise error of 10%. The mean excess over the benchmark after costs is −0.000197 a period, and the drawdown, 53.9%, is over the cap of 50%.
 
+**Note, 2026-12-24 (#4138): the benchmark was levered, and the verdict stays "rejected".** Buy and hold set each future back to an old, larger share after a later listing. Without that error, it returns +156.6%, not +344.0%, with a drawdown of 68.1%, not 87.8%. This rule's own returns did not change. It now beats buy and hold on the monthly Sharpe ratio after costs and tax (one-sided p 0.046), and StepM rejects a zero alpha. The drawdown check passes too, at the benchmark's volatility. The deflated Sharpe ratio, 0.637, is still under the level of 0.95. The text above gives the record before the fix.
+
 | Metric | The strategy, net | Buy and hold of the sixteen | 1/N of the sixteen, rebalanced |
 | --- | --- | --- | --- |
 | A year | +7.0% | +6.7% | +1.2% |
