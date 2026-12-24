@@ -16,6 +16,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 
 KEY = "scheduled"  # the lock's entry
+TAKEOVER = f"{KEY}:takeover"  # serialises the takeover of a dead lock
 EVERY = 30.0  # the seconds between two tries
 
 
@@ -85,8 +86,17 @@ def _take(entries: Entries, holder: str, longest: timedelta, now: datetime) -> b
         return False
     if held["holder"] != holder and now - datetime.fromisoformat(held["at"]) < longest:
         return False
-    entries.pop(KEY, None)
-    return entries.put(KEY, mine, skip_if_exists=True)
+    if not entries.put(TAKEOVER, mine, skip_if_exists=True):
+        return False
+    try:
+        current = entries.get(KEY)
+        if current is not None and current != held:
+            return False
+        if current is not None:
+            entries.pop(KEY, None)
+        return entries.put(KEY, mine, skip_if_exists=True)
+    finally:
+        entries.pop(TAKEOVER, None)
 
 
 @contextmanager

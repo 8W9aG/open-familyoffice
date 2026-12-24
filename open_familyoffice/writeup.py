@@ -9,6 +9,9 @@ A write-up, ``registry/<kind>/<id>.md``, starts its sections with one headed
 
 The unit's page shows these three lines as "In brief", and puts the rest of the write-up
 behind "Read the full write-up". :func:`split` takes the section out of the write-up.
+
+A write-up links to other files of the repository, so that its links work on GitHub. On the
+site, each such link goes to the file's page, or to GitHub when it has none (#4049).
 """
 
 from __future__ import annotations
@@ -21,8 +24,10 @@ from typing import Any
 from labinacan.site.maths import enable_maths
 from labinacan.site.pii import redact_text
 from markdown_it import MarkdownIt
+from markdown_it.rules_core import StateCore
 from markupsafe import Markup
 
+from open_familyoffice.research.report_links import site_page
 from open_familyoffice.site_cache.memo import memo
 
 HEADING = "In brief"  # the heading of the summary's section
@@ -100,21 +105,21 @@ def render(root: Path, kind: str, unit_id: str) -> dict[str, Any]:
     if not path.is_file():
         return {"writeup": None, "brief": None}
     # UTF-8 is explicit for non-UTF-8 locales, which is equivalent on UTF-8 hosts.
-    return html(path.read_text(encoding="utf-8"))  # pragma: no mutate
+    return html(path.read_text(encoding="utf-8"), kind)  # pragma: no mutate
 
 
 @memo  # its personal-data search is slow, and a write-up seldom changes (#3353)
-def html(markdown: str) -> dict[str, Any]:
+def html(markdown: str, kind: str) -> dict[str, Any]:
     """A write-up's HTML, from its Markdown, as :func:`render` gives it.
 
     Args:
         markdown: The write-up's text.
+        kind: The unit's kind, whose folder the write-up's links start from.
 
     Returns:
         ``writeup`` and ``brief``, as :func:`render` describes them.
     """
-    md = MarkdownIt("commonmark", {"html": False}).enable("table")
-    enable_maths(md)
+    md = parser(kind)
     text = redact_text(markdown)
     brief, rest = split(text)
     lines = None
@@ -122,6 +127,37 @@ def html(markdown: str) -> dict[str, Any]:
         lines = [(label, _escaped(md.renderInline(getattr(brief, label.lower()))))
                  for label in LABELS]  # fmt: skip
     return {"writeup": _escaped(md.render(rest)), "brief": lines}
+
+
+def parser(kind: str) -> MarkdownIt:
+    """The Markdown renderer of a kind's write-ups, which moves their links to the site.
+
+    Args:
+        kind: The unit's kind.
+
+    Returns:
+        The renderer. It escapes raw HTML.
+
+    Examples:
+        >>> parser("strategies").renderInline("[P](../../papers/fund-copy/README.md)")
+        '<a href="../research/fund-copy/index.html">P</a>'
+    """
+
+    def move(state: StateCore) -> None:
+        """Move each link's target to the site, in place.
+
+        Args:
+            state: The parsed document.
+        """
+        for token in state.tokens:
+            for child in token.children or ():
+                if child.type == "link_open":
+                    child.attrSet("href", site_page(str(child.attrGet("href")), f"registry/{kind}"))
+
+    md = MarkdownIt("commonmark", {"html": False}).enable("table")
+    enable_maths(md)
+    md.core.ruler.push("site_links", move)  # pragma: no mutate, equivalent: only a name
+    return md
 
 
 def _escaped(html: str) -> Markup:

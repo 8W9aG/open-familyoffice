@@ -239,32 +239,36 @@ def pull(registry: Registry, store: Store, now: datetime, get: odds_api.Get = od
     held = {d for s in found if s.status == LIVE for d in divisions(registry, s)}
     for division in STANDING:
         pending.setdefault(division, [])
-    statuses = {}
+    statuses: dict[str, str] = {}
     for division, bets in pending.items():
         series = source(division, odds_api.ODDS)
-        last = store.last_pull(series)
-        due = division in STANDING and _due(store, series, STANDING[division], now)
-        if division in held:
-            status, events = _upcoming(division, store, now, get)
-            statuses[series_key(source(division, odds_api.EVENTS))] = status
-        else:
-            events = []
-        if division in AT_START:
-            read = partial(_pull_table, store, division, odds_api.ODDS, now, get)
-            statuses |= at_start.pull(store, division, events, bets, division in held, due, now,
-                                      read, seasons)  # fmt: skip
-            continue
-        if division in held:
-            done = odds_schedule.quoted(odds_api.read(store.root, odds_api.ODDS, division))
-            due = (due or odds_schedule.due(events, done, last, now)
-                   or closing.due(store, last, division, bets, now))  # fmt: skip
-        tables = [(odds_api.ODDS, due)]
-        if any(datetime.fromisoformat(b["kickoff"]) <= now for b in bets):
-            scores = source(division, odds_api.SCORES)
-            tables.append((odds_api.SCORES, _due(store, scores, SCORES_EVERY, now)))
-        for table, needed in tables:
-            status = _pull_table(store, division, table, now, get) if needed else "not due"
-            statuses[series_key(source(division, table))] = status
+        try:
+            last = store.last_pull(series)
+            due = division in STANDING and _due(store, series, STANDING[division], now)
+            events: list[dict[str, str]] = []
+            if division in held:
+                status, events = _upcoming(division, store, now, get)
+                statuses[series_key(source(division, odds_api.EVENTS))] = status
+            if division in AT_START:
+                read = partial(_pull_table, store, division, odds_api.ODDS, now, get)
+                statuses |= at_start.pull(store, division, events, bets, division in held, due, now,
+                                          read, seasons)  # fmt: skip
+                continue
+            if division in held:
+                done = odds_schedule.quoted(odds_api.read(store.root, odds_api.ODDS, division))
+                due = (due or odds_schedule.due(events, done, last, now)
+                       or closing.due(store, last, division, bets, now))  # fmt: skip
+            tables = [(odds_api.ODDS, due)]
+            if any(datetime.fromisoformat(b["kickoff"]) <= now for b in bets):
+                scores = source(division, odds_api.SCORES)
+                tables.append((odds_api.SCORES, _due(store, scores, SCORES_EVERY, now)))
+            for table, needed in tables:
+                status = _pull_table(store, division, table, now, get) if needed else "not due"
+                statuses[series_key(source(division, table))] = status
+        except Exception as error:  # noqa: BLE001 (one failed division mustn't stop the tick)
+            status = redact(f"error: {type(error).__name__}: {error}")[:300]
+            store.log_pull(series, now, status)
+            statuses[series_key(series)] = status
     return statuses
 
 

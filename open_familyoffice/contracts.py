@@ -6,11 +6,13 @@ with :func:`contract` and :func:`chain`.
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice.fields import RegistryError, choice, positive, read_fields
+from open_familyoffice.fields import RegistryError, choice, https, positive, read_fields
 
 MONTH_CODES = "FGHJKMNQUVXZ"  # a future's expiry months, January to December
 STYLES = ("american", "european")  # when an option may be exercised
@@ -65,6 +67,66 @@ class Chain:
     underlying: str  # the ticker that the options are on
     style: str  # one of STYLES
     multiplier: float  # how many units of the underlying one contract is for
+
+
+@dataclass(frozen=True)
+class Replication:
+    """What it costs to copy an index of a rule that trades options, such as Cboe's BXM (#3925).
+
+    No one can buy the index. A trader who copies it writes or buys new options on each third
+    Friday. The index prices them at the mid quote or at a traded average, so it leaves out the
+    half-spread and the commission.
+    """
+
+    roll_bps: float  # the cost of one monthly roll, in basis points of the position's value
+    source: str  # the page that states how the index prices its options
+    checked: date  # the day the page was read
+
+
+def replication(path: Path, data: Any) -> Replication | None:
+    """Read an options index's ``replication`` block.
+
+    Args:
+        path: The ticker's file, for the error.
+        data: The block, with ``roll_bps``, ``source`` and ``checked``, or None.
+
+    Returns:
+        The replication, or None for a ticker with no block.
+
+    Raises:
+        RegistryError: ``checked`` isn't a date. Or the cost isn't above 0, or the source isn't
+            an ``https://`` page.
+    """
+    if data is None:
+        return None
+    f = read_fields(path, data, {"roll_bps", "source", "checked"}, set())
+    if not isinstance(f["checked"], date):
+        raise RegistryError(f"{path}: replication.checked {f['checked']!r} is not a date")
+    return Replication(positive(path, "replication.roll_bps", f["roll_bps"]),
+                       https(path, f["source"]), f["checked"])  # fmt: skip
+
+
+def check_blocks(path: Path, market: str, wants: str | None, given: Collection[str]) -> None:
+    """Check that a ticker has its market's block, and no block of another market.
+
+    Args:
+        path: The ticker's file, for the error.
+        market: The ticker's market.
+        wants: The block that the market needs: ``contract``, ``chain`` or None.
+        given: The ticker's fields.
+
+    Raises:
+        RegistryError: The block is missing, or a block is another market's. A ticker in
+            ``options`` has a ``replication`` in place of its ``chain`` when it is an index.
+    """
+    index = "replication" in given
+    if index and (market != "options" or "chain" in given):
+        raise RegistryError(f"{path}: replication is for a ticker in options with no chain")
+    for block in ("contract", "chain"):
+        if block == wants and block not in given and not index:
+            raise RegistryError(f"{path}: a ticker in {market} needs a {block} block")
+        if block != wants and block in given:
+            raise RegistryError(f"{path}: a ticker in {market} has no {block} block")
 
 
 def contract(path: Path, data: Any) -> Contract:

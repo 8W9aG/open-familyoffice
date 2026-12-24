@@ -162,6 +162,25 @@ def _evaluate_new() -> None:
     volume.commit()
 
 
+def _data_path(name: str) -> Path:
+    """Resolve a path under :data:`DATA`, refusing paths outside it.
+
+    Args:
+        name: The relative path under :data:`DATA`.
+
+    Returns:
+        The resolved path inside :data:`DATA`.
+
+    Raises:
+        ValueError: ``name`` is empty or resolves outside :data:`DATA`.
+    """
+    root = Path(DATA).resolve()
+    target = (root / name).resolve()
+    if not target.is_relative_to(root) or target == root:
+        raise ValueError(f"path {name!r} must stay inside {DATA}")
+    return target
+
+
 def _migrate(task: str, name: str, apply: bool) -> None:
     """Correct the Volume's files with one task of :mod:`migrations`, then commit.
 
@@ -182,7 +201,7 @@ def _migrate(task: str, name: str, apply: bool) -> None:
         "restamp-fx": lambda: migrations.restamp_fx(store, units.load(), apply),
         "evaluation-starts": lambda: migrations.evaluation_starts(store, apply),
         "append-revisions": lambda: migrations.append_revisions(
-            store, Path(DATA) / name, datetime.now(UTC), apply
+            store, _data_path(name), datetime.now(UTC), apply
         ),
     }
     print(json.dumps(work[task](), sort_keys=True))

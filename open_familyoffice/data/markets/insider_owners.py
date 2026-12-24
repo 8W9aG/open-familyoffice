@@ -116,7 +116,7 @@ def owners(data: bytes) -> Owners:
     days: dict[tuple[int, str, int], dict[str, float]] = {}
     for row in insiders._rows(archive, "REPORTINGOWNER.tsv"):
         accession = row["ACCESSION_NUMBER"]
-        if accession not in trades or not row["RPTOWNERCIK"].strip().isdigit():
+        if accession not in trades or not row["RPTOWNERCIK"].strip().isdecimal():
             continue
         issuer, filed = where[accession]
         roles = {insiders.ROLES[r] for r in row["RPTOWNER_RELATIONSHIP"].split(",")
@@ -171,7 +171,7 @@ def parse_xml(data: bytes) -> tuple[int, list[tuple[int, dict[str, float]]]] | N
     found = []
     for owner in root.findall("./reportingOwner"):
         cik = (owner.findtext("./reportingOwnerId/rptOwnerCik") or "").strip()
-        if not cik.isdigit():
+        if not cik.isdecimal():
             continue
         relation = owner.find("./reportingOwnerRelationship")
         roles = {role: 1.0 for tag, role in insiders.XML_ROLES.items()
@@ -257,7 +257,7 @@ def fetch(symbol: str, horizon: str, last: str | None, get: edgar_pages.Get) -> 
         ValueError: The symbol isn't a CIK.
     """
     del horizon  # a filing has no horizon
-    if not symbol.isdigit():
+    if not symbol.isdecimal():
         raise ValueError(f"{symbol!r} is not a CIK, such as 320193")
     cik, start, since = int(symbol), insiders.FIRST, None
     if last:

@@ -1,0 +1,26 @@
+name: Gold held beside stocks at equal risk, every day
+description: "A revision of gold-vix-safe-haven-spy-rotation, which moved the whole book from SPY into GLD after a VIX spike and missed the rebound in stocks. It drops the timing and tests gold as a permanent hedge, in Baur and Lucey's (2010) sense of an asset uncorrelated with stocks on average. Each trading day it holds both GLD and SPY, each weighted by the inverse of its volatility over the last 252 days, with no leverage. For two assets, that is equal risk contribution. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: gold-vix-safe-haven
+tickers: [GLD, SPY]
+benchmark: SPY
+parameters:
+  window: 252
+rule:
+  score: price
+  sizing:
+    weights: inverse_volatility
+    window: window
+    side: long
+source:
+  cite: Baur and Lucey (2010)
+  sample_end: 2005-11-30
+  published: 2010
+wanted:
+  - dataset: LBMA gold price
+    provider: LBMA (ICE Benchmark Administration)
+    access: paid
+    adds: "The daily London gold price from 1968, in place of GLD, which starts in November 2004."
+    expected: "Adds gold's long fall from 1980 to 2001, so the permanent holding is judged in a span when gold earned less than bills."
+    impact: high
