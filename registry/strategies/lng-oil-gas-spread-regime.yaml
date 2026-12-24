@@ -1,0 +1,36 @@
+name: LNG oil-to-gas export arbitrage regime
+description: "Weekly commodity-spread regime rule on Cheniere Energy (LNG), grounded in Ramberg and Parsons (2012), Chiappini, Jegourel and Raymond (2019), and docs/tickers/LNG.md. U.S. LNG export economics rely on abundant Henry Hub natural gas (NG=F) relative to oil-linked global energy benchmarks (DCOILWTICO). Each week it holds LNG scaled to a 25% annualized volatility target whenever WTI crude oil's trailing 126-day return exceeds Henry Hub natural gas's trailing 126-day return and LNG's own 126-day return is positive, holding three-month Treasury bills otherwise. The benchmark is LNG bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [LNG]
+datasets:
+  - {dataset: fred, symbol: DCOILWTICO}
+  - {dataset: yahoo-finance, symbol: "NG=F"}
+parameters:
+  lookback: 126
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score:
+    difference:
+      a: {return: {of: {series: {dataset: fred, symbol: DCOILWTICO}}, window: lookback}}
+      b: {return: {of: {series: {dataset: yahoo-finance, symbol: "NG=F", field: Close}}, window: lookback}}
+  when:
+    and:
+      of:
+        - gt:
+            a: {return: {of: {series: {dataset: fred, symbol: DCOILWTICO}}, window: lookback}}
+            b: {return: {of: {series: {dataset: yahoo-finance, symbol: "NG=F", field: Close}}, window: lookback}}
+        - gt:
+            a: {return: {of: {price: {}}, window: lookback}}
+            b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Ramberg and Parsons (2012)
+  sample_end: 2010
+  published: 2012

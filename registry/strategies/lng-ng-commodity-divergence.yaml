@@ -1,0 +1,35 @@
+name: LNG versus Henry Hub natural gas divergence
+description: "Weekly relative-strength divergence rule on Cheniere Energy (LNG) against Henry Hub natural gas futures (NG=F), grounded in Masten and Crocker (1985), Ramberg and Parsons (2012), and docs/tickers/LNG.md. Because Cheniere passes feedstock gas costs through to long-term SPA buyers while collecting fixed liquefaction fees, LNG equity structurally decouples from domestic gas gluts. Each week it holds LNG scaled to a 25% annualized volatility target whenever LNG's trailing 126-day return is positive and exceeds NG=F's trailing 126-day return, holding three-month Treasury bills otherwise. The benchmark is LNG bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [LNG]
+datasets:
+  - {dataset: yahoo-finance, symbol: "NG=F"}
+parameters:
+  lookback: 126
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score:
+    difference:
+      a: {return: {of: {price: {}}, window: lookback}}
+      b: {return: {of: {series: {dataset: yahoo-finance, symbol: "NG=F", field: Close}}, window: lookback}}
+  when:
+    and:
+      of:
+        - gt:
+            a: {return: {of: {price: {}}, window: lookback}}
+            b: {return: {of: {series: {dataset: yahoo-finance, symbol: "NG=F", field: Close}}, window: lookback}}
+        - gt:
+            a: {return: {of: {price: {}}, window: lookback}}
+            b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Masten and Crocker (1985)
+  sample_end: 1982
+  published: 1985
