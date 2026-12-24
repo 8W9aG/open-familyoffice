@@ -1,0 +1,1 @@
+- Added the `SMH` ticker report (`docs/tickers/SMH.md`), three ETF microstructure literature reviews (`etf-arbitrage-non-fundamental-demand`, `etf-activity-informational-efficiency`, `etf-asset-return-correlations`), ten `SMH` strategies and backtests (seven candidates, three rejected), and a full deep-dive post.
