@@ -514,7 +514,7 @@ def test_hourly_pulls_read_hourly_last_time_and_log_their_horizon_on_failure(tmp
 
 
 def test_sec_insiders_is_pulled_once_a_day_and_clears_cache_between_ticks(root, tmp_path):  # noqa: F811
-    from open_familyoffice import insiders
+    from open_familyoffice.data.filings import insiders
 
     _write(root, "datasets", "sec-insiders", "name: Insiders\ndescription: D\nprovider: SEC\n"
            "url: https://sec.gov\naccess: free\nsurvivorship: free\npublish: raw\n"

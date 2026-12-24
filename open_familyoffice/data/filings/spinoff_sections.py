@@ -1,7 +1,8 @@
 """Form 10 section parsing for spin-off incentive plans and pro forma debt (#881).
 
 Greenblatt checks the Form 10 first for incentive plans and spinco debt (#759).
-This module isolates those sections with :func:`open_familyoffice.filings.section` (#568).
+This module isolates those sections with
+:func:`open_familyoffice.data.filings.filings.section` (#568).
 
 - :data:`INCENTIVE_SHARE`: equity share reserved for the spinco's incentive plan.
 - :data:`PRO_FORMA_DEBT`: pro forma total debt moved to the spinco, in USD.
@@ -258,7 +259,8 @@ def _pro_forma_cell(section_text: str, label: re.Pattern[str]) -> float | None:
 def sections(words: str) -> dict[str, str]:
     """Extract the Form 10 sections needed for incentive plan and pro forma debt analysis.
 
-    Uses :func:`open_familyoffice.filings.section` (#568) with :data:`MIN_SECTION_WORDS`.
+    Uses :func:`open_familyoffice.data.filings.filings.section` (#568) with
+    :data:`MIN_SECTION_WORDS`.
 
     Args:
         words: The Form 10 information statement's plain text.
@@ -267,7 +269,8 @@ def sections(words: str) -> dict[str, str]:
         Found sections keyed by name (``capitalization``, ``pro_forma``, ``indebtedness``,
         ``incentive_plan``).
     """
-    from open_familyoffice import filings  # cycle: spinoffs -> spinoff_sections -> filings
+    # cycle: spinoffs -> spinoff_sections -> filings
+    from open_familyoffice.data.filings import filings
 
     parts: dict[str, str] = {}
     for name, (start, end) in FORM10_SECTIONS.items():

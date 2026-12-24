@@ -63,7 +63,7 @@ Issue #950 took the title and the date from #941's digest. Both agree with the s
 
 **The repo has no 8-K text.** `sec-text` keeps the text of 10-K, 10-Q and S-1 filings (#568). `sec-edgar` keeps only the 8-K item flags and acceptance times (#567). The method also needs a 4-billion-parameter encoder run over every filing. This page opens no issue to add either, because the result gives no edge after costs in the stocks that the repo trades.
 
-**The acceptance-time rule is the repo's rule.** `open_familyoffice/earnings.py` maps each 8-K Item 2.02 release to the first New York close after its acceptance time. The paper uses the same event day. Its Table D4 shows the cost of the error: keying on the calendar date gives a false day-after text share of 1.78%. That supports the repo's choice, and changes nothing.
+**The acceptance-time rule is the repo's rule.** `open_familyoffice/data/filings/earnings.py` maps each 8-K Item 2.02 release to the first New York close after its acceptance time. The paper uses the same event day. Its Table D4 shows the cost of the error: keying on the calendar date gives a false day-after text share of 1.78%. That supports the repo's choice, and changes nothing.
 
 **Large firms show no text signal.** The weekly sort's spread is 0.3 bp (t = 0.02) in the largest third of firms. `pead-sp100-sue` trades only S&P 100 members. So the paper gives no reason to expect a text signal there, beyond the earnings surprise that the strategy already uses.
 

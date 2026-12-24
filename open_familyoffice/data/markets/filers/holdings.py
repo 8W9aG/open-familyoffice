@@ -1,8 +1,9 @@
 """Each Form 13F filer's opened and closed positions in a security (#3391).
 
-The ``sec-13f`` dataset (:mod:`open_familyoffice.holdings`) sums the holdings of all filers of
-a security, so it loses who held it. This dataset reads the same SEC Form 13F zips and keeps
-the filer. A rule can then rank each filer on the positions that it made public before.
+The ``sec-13f`` dataset (:mod:`open_familyoffice.data.filings.holdings`) sums the holdings of
+all filers of a security, so it loses who held it. This dataset reads the same SEC Form 13F
+zips and keeps the filer. A rule can then rank each filer on the positions that it made public
+before.
 
 A filer's holdings change in size each quarter, and a large stock has thousands of holders.
 So this dataset keeps only a filer's *opened* and *closed* positions. A position is opened
@@ -47,7 +48,7 @@ from datetime import UTC, date, datetime, timedelta
 
 from labinacan.progress import Progress
 
-from open_familyoffice import holdings
+from open_familyoffice.data.filings import holdings
 from open_familyoffice.data.markets import web
 from open_familyoffice.storage import symbol_windows
 from open_familyoffice.store import KNOWN, Bar

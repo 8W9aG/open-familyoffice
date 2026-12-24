@@ -359,7 +359,7 @@ def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, 
 def test_pull_strategy_pulls_spinco_prices_and_fails_loudly_on_missing_fetcher(tmp_path):
     import functools
 
-    from open_familyoffice import spincos
+    from open_familyoffice.data.filings import spincos
     from open_familyoffice.store import Bar, Store
     from tests.test_spincos import DAY, INLINE, _bars, _form10_world
 

@@ -2,7 +2,7 @@
 
 **Citation.** William Belmont, Bruce Sacerdote, Ranjan Sehgal and Ian Van Hoek (Dartmouth College. Sacerdote is also at the NBER and J-PAL). "Do senators and house members beat the stock market? Evidence from the STOCK Act." *Journal of Public Economics* 207, March 2022, article 104602. [doi.org/10.1016/j.jpubeco.2022.104602](https://doi.org/10.1016/j.jpubeco.2022.104602). Received 17 November 2021, accepted 15 January 2022. The Russell Sage Foundation supported the work. The authors don't release their hand-collected data or code.
 
-**Status.** **Planned.** #976 tests whether buying what members of Congress disclose beats the market, on `congress-trades` (`open_familyoffice/congress.py`, #814). This paper is that test's main prior result for the years since the STOCK Act. No code in the repo depends on it yet.
+**Status.** **Planned.** #976 tests whether buying what members of Congress disclose beats the market, on `congress-trades` (`open_familyoffice/data/filings/congress.py`, #814). This paper is that test's main prior result for the years since the STOCK Act. No code in the repo depends on it yet.
 
 **Read.** Read on 2026-12-01 from the published PDF, 7 pages, that the maintainer attached to #955. I read its whole text, extracted with `pdftotext`. The extraction drops minus signs. So I read Tables 1 to 3, A1 and the start of A2 on page images, and took each sign from there. I didn't see Figures 1 and 2 beyond their captions and the text that describes them. The rest of Table A2, on page 7, came only as extracted text, so its signs are unknown.
 

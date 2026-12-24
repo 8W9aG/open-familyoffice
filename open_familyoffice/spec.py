@@ -44,6 +44,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from open_familyoffice.data.filings.xbrl import NAMES
 from open_familyoffice.grammar.choices import CHOICES_FROM as CHOICES_FROM
 from open_familyoffice.grammar.choices import choices_from as choices_from
 from open_familyoffice.sizing.rules import (
@@ -62,7 +63,6 @@ from open_familyoffice.sizing.rules import (
     check_leverage,
     check_sizing,
 )
-from open_familyoffice.xbrl import NAMES
 
 Parameters = Mapping[str, str | int | float | bool]
 

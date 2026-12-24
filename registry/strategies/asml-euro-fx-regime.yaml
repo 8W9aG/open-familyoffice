@@ -1,0 +1,25 @@
+name: ASML euro exchange-rate momentum regime
+description: "Weekly foreign-exchange regime rule on ASML Holding (ASML) conditioned on the USD/EUR exchange rate (DEXUSEU), grounded in Bodnar, Dumas and Marston (2002) and docs/tickers/ASML.md. ASML reports in euros while trading on NASDAQ in dollars, so a strengthening euro boosts translated USD equity value. Each week it holds ASML scaled to a 25% annualized volatility target whenever DEXUSEU has a positive trailing 63-bar return and ASML's trailing 126-day return is positive, holding three-month Treasury bills otherwise. The benchmark is ASML bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [ASML]
+datasets:
+  - {dataset: fred, symbol: DEXUSEU}
+parameters:
+  fx_window: 63
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: return(series(fred.DEXUSEU, value), fx_window)
+  when: return(series(fred.DEXUSEU, value), fx_window) > $zero and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Bodnar, Dumas and Marston (2002)
+  sample_end: 1995
+  published: 2002

@@ -16,7 +16,9 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from open_familyoffice import (
+from open_familyoffice.bartime import HOUR
+from open_familyoffice.data import dukascopy
+from open_familyoffice.data.filings import (
     earnings,
     filings,
     insiders,
@@ -25,9 +27,7 @@ from open_familyoffice import (
     spinoffs,
     xbrl,
 )
-from open_familyoffice import holdings as sec13f
-from open_familyoffice.bartime import HOUR
-from open_familyoffice.data import dukascopy
+from open_familyoffice.data.filings import holdings as sec13f
 from open_familyoffice.data.macro import (
     auctions,
     central_bank_pages,

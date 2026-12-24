@@ -395,8 +395,8 @@ def _choices() -> dict[tuple[str, str], list[str]]:
     Returns:
         The values, by ``(operator, field)``.
     """
+    from open_familyoffice.data.filings.xbrl import NAMES as XBRL_NAMES
     from open_familyoffice.data.macro import cot
-    from open_familyoffice.xbrl import NAMES as XBRL_NAMES
 
     # Defer dataset imports above to avoid cycles, then map each enum field.
     return {

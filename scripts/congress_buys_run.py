@@ -24,7 +24,8 @@ import click
 import congress_buys as cb
 import numpy as np
 
-from open_familyoffice import congress, pullcache
+from open_familyoffice import pullcache
+from open_familyoffice.data.filings import congress
 from open_familyoffice.data.markets.fetchers import FETCHERS
 from open_familyoffice.schedule import DAILY
 from open_familyoffice.store import Store

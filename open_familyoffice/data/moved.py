@@ -23,6 +23,10 @@ MOVED = {
         "nyse_calendar", "market_events", "market_rules", "russell_calendar", "gdelt",
         "emotions", "wikipedia", "membership",
     ), "data/macro"),  # #2152
+    **dict.fromkeys((
+        "xbrl", "filings", "tone", "earnings", "insiders", "holdings", "congress", "spinoffs",
+        "spinoff_sections", "spinoff_terms", "spincos", "narrative", "narrative_prompt",
+    ), "data/filings"),  # #2153
 }  # fmt: skip
 _PLACES = "|".join(rf"{f.replace('/', '[.]')}[.]{name}" for name, f in MOVED.items())
 _DOTTED = re.compile(rf"\bopen_familyoffice\.(?=(?:{_PLACES})\b)(?:\w+\.){{2}}")

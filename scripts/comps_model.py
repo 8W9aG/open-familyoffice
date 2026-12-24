@@ -15,8 +15,8 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from open_familyoffice.data.filings.xbrl import MIN_SHARES
 from open_familyoffice.grammar.comps import nearest, standardised
-from open_familyoffice.xbrl import MIN_SHARES
 
 INDEX = "sp100"
 K = 5  # the count of comps, fixed in advance (#1976)
