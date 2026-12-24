@@ -10,7 +10,9 @@ from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.form import (
     football_low_scoring_close_draws_fair_price as flcf,
 )
-from open_familyoffice.strategies.football_favourites_pinnacle_value import PINNACLE_STALE_FROM
+from open_familyoffice.strategies.football.pricing.football_favourites_pinnacle_value import (
+    PINNACLE_STALE_FROM,
+)
 
 Prices = tuple[float, float, float]
 # Close match where B365's draw price (3.70) beats the scaled market fair price (~3.35).

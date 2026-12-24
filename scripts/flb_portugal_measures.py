@@ -16,7 +16,7 @@ from typing import Any
 
 from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
-from open_familyoffice.strategies.football_flb_calibration_margin_free import (
+from open_familyoffice.strategies.football.calibration.football_flb_calibration_margin_free import (
     best_three,
     margin_free,
 )
@@ -87,7 +87,7 @@ def best_closing(match: betting.Match, outcome: int) -> float | None:
     Returns:
         The highest closing price, or None when no bookmaker has one.
     """
-    from open_familyoffice.strategies.football_favourites_best_price import BOOKS
+    from open_familyoffice.strategies.football.pricing.football_favourites_best_price import BOOKS
 
     found = [q[outcome] for b in BOOKS if (q := match.three_way(b, football.CLOSING))]
     return max(found) if found else None

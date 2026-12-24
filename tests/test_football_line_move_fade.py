@@ -7,9 +7,11 @@ from datetime import date
 import pytest
 
 from open_familyoffice.betting import betting
-from open_familyoffice.strategies import football_line_move_momentum as flm
 from open_familyoffice.strategies.football.pricing import football_line_move_fade as fade
-from open_familyoffice.strategies.football_favourites_pinnacle_value import PINNACLE_STALE_FROM
+from open_familyoffice.strategies.football.pricing import football_line_move_momentum as flm
+from open_familyoffice.strategies.football.pricing.football_favourites_pinnacle_value import (
+    PINNACLE_STALE_FROM,
+)
 
 Prices = tuple[float, float, float]
 PARAMS = {"window_days": 31, "min_matches": 2, "min_move": 0.02}
