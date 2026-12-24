@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 403" width="760" height="403" role="img">
+<title>Two histograms centred just below zero. The line of the true links lies in the right tail before publication, and closer to the middle after it.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="403" rx="10"/>
+<text x="20.0" y="30.0" class="title">After publication, the true links beat 83% of random ones,</text>
+<text x="20.0" y="53.0" class="title">short of the 95% that the rule asks</text>
+<text x="20.0" y="73.0" class="sub">How many of 2,000 random relabellings give each yearly composite spread, in percent. The line is the</text>
+<text x="20.0" y="91.0" class="sub">spread with the true links</text>
+<path class="grid" d="M50.0 345.0L368.0 345.0"/>
+<text x="43.0" y="349.0" class="small" text-anchor="end">0</text>
+<path class="grid" d="M50.0 278.3L368.0 278.3"/>
+<text x="43.0" y="282.3" class="small" text-anchor="end">150</text>
+<path class="grid" d="M50.0 211.7L368.0 211.7"/>
+<text x="43.0" y="215.7" class="small" text-anchor="end">300</text>
+<path class="grid" d="M50.0 145.0L368.0 145.0"/>
+<text x="43.0" y="149.0" class="small" text-anchor="end">450</text>
+<path class="grid" d="M50.0 145.0L50.0 345.0"/>
+<text x="50.0" y="360.0" class="small" text-anchor="middle">−8</text>
+<path class="grid" d="M129.5 145.0L129.5 345.0"/>
+<text x="129.5" y="360.0" class="small" text-anchor="middle">−4</text>
+<path class="grid" d="M209.0 145.0L209.0 345.0"/>
+<text x="209.0" y="360.0" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M288.5 145.0L288.5 345.0"/>
+<text x="288.5" y="360.0" class="small" text-anchor="middle">4</text>
+<path class="grid" d="M368.0 145.0L368.0 345.0"/>
+<text x="368.0" y="360.0" class="small" text-anchor="middle">8</text>
+<text x="50.0" y="137.0" class="head">Dec 1991 to Jul 2010</text>
+<rect class="fneutral" x="70.4" y="344.1" width="18.9" height="0.9" rx="1.5"/>
+<rect class="fneutral" x="90.2" y="340.6" width="18.9" height="4.4" rx="1.5"/>
+<rect class="fneutral" x="110.1" y="326.8" width="18.9" height="18.2" rx="1.5"/>
+<rect class="fneutral" x="130.0" y="291.7" width="18.9" height="53.3" rx="1.5"/>
+<rect class="fneutral" x="149.9" y="239.7" width="18.9" height="105.3" rx="1.5"/>
+<rect class="fneutral" x="169.8" y="199.7" width="18.9" height="145.3" rx="1.5"/>
+<rect class="fneutral" x="189.6" y="165.9" width="18.9" height="179.1" rx="1.5"/>
+<rect class="fneutral" x="209.5" y="180.1" width="18.9" height="164.9" rx="1.5"/>
+<rect class="fneutral" x="229.4" y="233.4" width="18.9" height="111.6" rx="1.5"/>
+<rect class="fneutral" x="249.2" y="277.4" width="18.9" height="67.6" rx="1.5"/>
+<rect class="fneutral" x="269.1" y="314.8" width="18.9" height="30.2" rx="1.5"/>
+<rect class="fneutral" x="289.0" y="339.2" width="18.9" height="5.8" rx="1.5"/>
+<rect class="fneutral" x="308.9" y="342.8" width="18.9" height="2.2" rx="1.5"/>
+<path class="line sc1" d="M260.1 145.0L260.1 345.0"/>
+<text x="265.1" y="157.0" class="small">2.6%</text>
+<path class="grid" d="M418.0 345.0L736.0 345.0"/>
+<text x="411.0" y="349.0" class="small" text-anchor="end">0</text>
+<path class="grid" d="M418.0 278.3L736.0 278.3"/>
+<text x="411.0" y="282.3" class="small" text-anchor="end">150</text>
+<path class="grid" d="M418.0 211.7L736.0 211.7"/>
+<text x="411.0" y="215.7" class="small" text-anchor="end">300</text>
+<path class="grid" d="M418.0 145.0L736.0 145.0"/>
+<text x="411.0" y="149.0" class="small" text-anchor="end">450</text>
+<path class="grid" d="M418.0 145.0L418.0 345.0"/>
+<text x="418.0" y="360.0" class="small" text-anchor="middle">−8</text>
+<path class="grid" d="M497.5 145.0L497.5 345.0"/>
+<text x="497.5" y="360.0" class="small" text-anchor="middle">−4</text>
+<path class="grid" d="M577.0 145.0L577.0 345.0"/>
+<text x="577.0" y="360.0" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M656.5 145.0L656.5 345.0"/>
+<text x="656.5" y="360.0" class="small" text-anchor="middle">4</text>
+<path class="grid" d="M736.0 145.0L736.0 345.0"/>
+<text x="736.0" y="360.0" class="small" text-anchor="middle">8</text>
+<text x="418.0" y="137.0" class="head">Aug 2010 to Oct 2026</text>
+<rect class="fneutral" x="438.4" y="344.6" width="18.9" height="0.4" rx="1.5"/>
+<rect class="fneutral" x="458.2" y="338.8" width="18.9" height="6.2" rx="1.5"/>
+<rect class="fneutral" x="478.1" y="321.4" width="18.9" height="23.6" rx="1.5"/>
+<rect class="fneutral" x="498.0" y="291.2" width="18.9" height="53.8" rx="1.5"/>
+<rect class="fneutral" x="517.9" y="237.4" width="18.9" height="107.6" rx="1.5"/>
+<rect class="fneutral" x="537.8" y="184.1" width="18.9" height="160.9" rx="1.5"/>
+<rect class="fneutral" x="557.6" y="166.3" width="18.9" height="178.7" rx="1.5"/>
+<rect class="fneutral" x="577.5" y="196.1" width="18.9" height="148.9" rx="1.5"/>
+<rect class="fneutral" x="597.4" y="241.9" width="18.9" height="103.1" rx="1.5"/>
+<rect class="fneutral" x="617.2" y="281.9" width="18.9" height="63.1" rx="1.5"/>
+<rect class="fneutral" x="637.1" y="312.6" width="18.9" height="32.4" rx="1.5"/>
+<rect class="fneutral" x="657.0" y="337.9" width="18.9" height="7.1" rx="1.5"/>
+<rect class="fneutral" x="676.9" y="341.9" width="18.9" height="3.1" rx="1.5"/>
+<path class="line sc1" d="M607.2 145.0L607.2 345.0"/>
+<text x="612.2" y="157.0" class="small">1.5%</text>
+</svg>
