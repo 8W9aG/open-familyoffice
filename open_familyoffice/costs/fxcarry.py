@@ -166,19 +166,21 @@ def check(m: Market, run: Run) -> tuple[Check, ...]:
 
 
 def resized(policy: Policy, carry: Mapping[str, Any], horizon: str | None) -> Policy:
-    """Buy and hold's policy, with each currency pair set back to its starting share (#1459).
+    """Buy and hold's policy, with each currency pair set back to its newest share (#1459).
 
     A pair posts no capital. The book grows with the bills and the pair's carry, but the
     pair's position grows only with its spot. So the pair's drifted weight falls, and buy and
     hold of USDJPY held about half of the book after 10 years. A rolled forward that is
     resized to the book keeps its notional at the book's value. This policy sets each pair
-    back to the weight that ``policy`` gave it at the start, at the first time of each period
-    of ``horizon``. :func:`harness.simulate` charges each resize as a fill of the pair, at
-    least the FX venue's minimum fee (#1189). A forward rolls once a day, so a pair is resized
+    back to the newest weight that ``policy`` gave it, at the first time of each period of
+    ``horizon``. ``policy`` gives new weights at the start and at each new listing (#4138).
+    :func:`harness.simulate` charges each resize as a fill of the pair, at least the FX
+    venue's minimum fee (#1189). A forward rolls once a day, so a pair is resized
     at most once a day, also for an hourly horizon.
 
     Args:
-        policy: Buy and hold's policy, which returns the drifted weights after the start.
+        policy: Buy and hold's policy. It returns ``drifted`` itself when it gives no new
+            weights.
         carry: The unfunded tickers: pairs (``Market.carry``) and futures (``Market.multipliers``).
         horizon: How often an unfunded ticker is resized: one of ``schedule.HORIZONS``. None or
             an hourly horizon resizes it once a day.
@@ -191,7 +193,7 @@ def resized(policy: Policy, carry: Mapping[str, Any], horizon: str | None) -> Po
     last: datetime | None = None  # when the pairs were last resized
 
     def wrapped(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
-        """``policy``'s targets, with each pair at its starting weight when it is due.
+        """``policy``'s targets, with each pair at its newest given weight when it is due.
 
         Args:
             now: The time.
@@ -202,7 +204,7 @@ def resized(policy: Policy, carry: Mapping[str, Any], horizon: str | None) -> Po
         """
         nonlocal start, last
         targets = policy(now, drifted)
-        if not drifted:  # the start, or a time when no ticker was priced yet (#1414)
+        if targets is not drifted:  # the start, or a new listing: new equal shares (#1422, #4138)
             start, last = {t: w for t, w in targets.items() if t in carry}, now
         elif due(last, every, now):
             last = now

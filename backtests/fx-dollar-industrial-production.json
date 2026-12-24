@@ -86,7 +86,7 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (quarterly) (buy and hold +42.7%, reset quarterly +50.2%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +50.2%, reset quarterly +50.2%)"
     },
     {
       "name": "competitor",
@@ -421,7 +421,7 @@
     "mean gross exposure": 0.995818495338,
     "time in market": 0.996164749041,
     "capital efficiency": 0.00359410250885,
-    "dsr": 0.498745926383,
+    "dsr": 0.498747737827,
     "sharpe": 0.014633130191,
     "sharpe, excess": 0.00242090526699,
     "autocorrelation": -0.0125098425592,
