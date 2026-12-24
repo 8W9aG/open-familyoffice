@@ -654,3 +654,20 @@ def test_every_pass_of_a_run_uses_the_same_score_transform(monkeypatch):
     monkeypatch.setattr(pcmci_parallel, "run_mci", spy)
     g.pcmci_edges(chain(), TIMES, "daily", lags=2, periods=2, scores="winsorized")
     assert seen == ["winsorized"] * 4
+
+
+def test_a_run_with_no_pool_opens_one_with_as_many_workers_as_its_jobs(monkeypatch):
+    from open_familyoffice.graph import pcmci_parallel
+
+    asked = []
+    make = pcmci_parallel.make_pool
+
+    def spy(count):
+        asked.append(count)
+        return make(count)
+
+    monkeypatch.setattr(pcmci_parallel, "make_pool", spy)
+    arr, names = _panel()
+    pcmci_parallel.run_mci(arr, names, 2, alpha=g.PC_ALPHA, missing=g.MISSING, level=g.LEVEL,
+                           jobs=2)  # fmt: skip
+    assert asked == [2]
