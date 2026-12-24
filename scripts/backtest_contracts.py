@@ -26,9 +26,9 @@ def guard(contracts: Sequence[Any], sources: Sequence[Any], at: datetime, root: 
     """
     from open_familyoffice.contract_replay import freshness
 
+    loaded = {s: [c for c in contracts if c.series == s.symbol] for s in sources}
     try:
-        found = freshness.require(
-            {s: [c for c in contracts if c.series == s.symbol] for s in sources}, at, root)  # fmt: skip
+        found = freshness.require(loaded, at, root)
     except ValueError as e:
         raise SystemExit(str(e)) from e
     for line in found:
@@ -102,10 +102,8 @@ def run_contracts(
     if found is None:
         raise SystemExit(f"{unit.id}: no store holds {', '.join(s.symbol for s in sources)}")
     print(f"running the contract replay on {unit.id}", file=sys.stderr, flush=True)
-    venues, cuts = (
-        contracts.venues_of(registry, [unit]),
-        contracts.event_times(store, registry, [unit]),
-    )
+    venues = contracts.venues_of(registry, [unit])
+    cuts = contracts.event_times(store, registry, [unit])
     loaded = contracts.load(found, sources, now, venues, cuts)
     guard(loaded, sources, now, found.root)
     result = contracts.evaluate(unit, loaded, step, now,

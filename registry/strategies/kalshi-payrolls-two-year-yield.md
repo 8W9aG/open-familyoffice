@@ -6,7 +6,7 @@ Draw `draw-1212154958`: an explore draw for a daily strategy in the prediction m
 
 - **Claim:** Kalshi's payrolls prices lag the month's move in the 2-year Treasury yield, the bond market's running forecast of the labour market.
 - **Rule:** In a market's last 7 days, buy yes after a 0.10-point rise of the 2-year yield over 28 days or no after a like fall, at 15c to 85c, with 5% of the bankroll, and hold it.
-- **Result:** Sharpe +0.92 and +12.1% a year, against bills' +4.6% a year, from 2023 to 2026, with a drawdown of 6.7%; paper trade.
+- **Result:** Sharpe +0.36 and +8.0% a year, against bills' +4.6% a year, from 2023 to 2026, with a drawdown of 13.8%; rejected.
 
 ## The claim
 
@@ -76,3 +76,7 @@ The thesis cites one source, Wolfers and Zitzewitz (2004), which `docs/literatur
 ## Note, 2026-12-15: protocol version 12
 
 From 2026-12-15 (#3123), the verdict's position check judges a discrete event run on its bets or filled orders, not on its mean gross exposure. One bet or filled order passes it. The DSR, StepM and the excess check still read the run's excess over the bills. On the rerun, the rule filled 226 orders, with a mean gross exposure of 0.41%. The position check was its only failed check, so the verdict moves from "rejected" to "paper trade". #3171 is its paper.
+
+## Note, 2026-12-24: the record missed a report on which every position lost
+
+The runs above read a copy of Kalshi's data that ended on 3 December 2026, although they ran to 12 and 16 December (#4034). So they held 11 positions on the payrolls report of 4 December with no payout. All 11 lost. On complete data, to the same end on 16 December, the bankroll fell 13.5% on the day after that report. The return is +8.0% a year with a Sharpe ratio of +0.36 and a drawdown of 13.8%, and the DSR is 0.758 against the level of 0.95. StepM and the excess check fail too. The verdict moves from "paper trade" to "rejected". The addendum of 2026-12-24 in [the paper](../../papers/kalshi-payrolls-two-year-yield/README.md) gives the rest.

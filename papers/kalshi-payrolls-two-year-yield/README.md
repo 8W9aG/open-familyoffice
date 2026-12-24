@@ -247,3 +247,34 @@ The study stops if its replay differs from the recorded backtest by more than $1
 | 4 Sep 2026 | yes | 12 | 12 | 47.2c | \$10,013 | \$7,744 | +0.21 |
 | 2 Oct 2026 | yes | 11 | 2 | 67.5c | \$1,008 | −\$422 | +0.67 |
 | 6 Nov 2026 | no | 12 | 0 | 47.8c | \$975 | −\$975 | −0.27 |
+
+## Addenda
+
+### 2026-12-24
+
+**The verdict is now "rejected": the recorded run missed a report on which all 11 positions lost (#4034).** The backtest of 16 December 2026 read a local copy of Kalshi's trades and payouts that ended on 3 December. The rule had bought 11 contracts on the payrolls report of 4 December. The copy had no payout for them, so the run held them at their last prices to its end. This paper therefore counts 226 filled orders but only 215 settled positions, and it does not say that a report was missing.
+
+We ran the backtest again to the same end, with the same rule and code, on data that holds every payout. The 2-year yield had risen 0.23 points in 28 days, so the rule bought yes in 11 markets, at a mean price of 59c. It paid \$21,032, its largest outlay on one report, and lost all of it. The bankroll fell 13.5% on 5 December, the first daily mark after the report. No day before 4 December changes.
+
+| | As published | On complete data |
+| --- | ---: | ---: |
+| Verdict | paper trade | rejected |
+| Return a year | 12.1% | 8.0% |
+| Sharpe ratio over bills | 0.92 ± 0.52 | 0.36 ± 0.52 |
+| Maximum drawdown | 6.7% | 13.8% |
+| DSR, one trial | 0.963 | 0.758 |
+| DSR, six trials | 0.65 | 0.37 |
+| DSR, two independent trials | 0.90 | 0.60 |
+| Settled positions won | 129 of 215 | 129 of 226 |
+| Wins that the prices implied | 116.8 | 123.4 |
+| Return on each dollar staked | +23% | +8% |
+| Reports that made money | 24 of 39 | 24 of 40 |
+| Mean profit a report, t-statistic | 1.83 | 0.47 |
+
+**What no longer holds.** The deflated Sharpe ratio, StepM and the excess check all fail. The wins are no longer unlikely at the prices paid (p = 0.22, before 0.04). The bought yes side now loses 1% of each dollar staked, where it earned 23%. Without its three best reports, the rule loses money. The rule is also no longer the best of the six on these markets: `kalshi-payrolls-adp-bridge`, which is rejected too, has a Sharpe ratio over bills of 0.42 on the same days.
+
+**What still holds.** The paper's own warnings do: the evidence is a few reports, not 215 bets, and the profit came from three of them. One report removed 61% of the profit. The opposite side of the same orders still loses, at 23% of each dollar staked, so the control does not turn the result into an edge for the other side.
+
+The unit needs no paper trade now, so the section on the length of one does not apply. The strategy stays `prelive`. A backtest now stops when its local contracts end more than 3 days before the run does.
+
+To reproduce these numbers, refresh the local copy of Kalshi's data and run `uv run python scripts/payrolls_two_year_study.py`. Its results on complete data are in `rerun.jsonl`. The tables and figures above, and `results.jsonl`, stay as published.
