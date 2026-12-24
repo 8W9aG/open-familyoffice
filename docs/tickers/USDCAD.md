@@ -21,8 +21,8 @@ sources:
   - registry/tickers/CADUSD.yaml
   - registry/datasets/macro-calendar.yaml
   - registry/README.md
-  - open_familyoffice/costs.py
-  - open_familyoffice/tax.py
+  - open_familyoffice/costs/costs.py
+  - open_familyoffice/costs/tax.py
   - open_familyoffice/storage/false_bars.py
   - open_familyoffice/evaluation/conditions.py
   - "backtests/*.json and the write-ups in registry/strategies/ for the strategies in section 6"
@@ -44,11 +44,11 @@ sources:
 
 **Venue.** The registry gives the venue as "the interbank market, as Yahoo Finance quotes it". The market has no exchange of its own, and the registry marks the ticker `regulated: false`. Each daily close is the price at the next day's 00:00 UTC (#933, #2314). So a daily bar does not end at a New York or a Toronto close.
 
-**Costs.** The registry gives a quoted spread of 2 basis points from 2024-01-01, checked on 2026-12-02, from tastyfx's product page that `registry/tickers/USDCAD.yaml` names. Every fill of a currency pair goes to the `ibkr-fx` venue in `open_familyoffice/costs.py`: 0.20 basis point of the trade's value, with a minimum of USD 2.00. So on a trade of USD 100,000 the commission is USD 2.00, and the spread is most of the cost.
+**Costs.** The registry gives a quoted spread of 2 basis points from 2024-01-01, checked on 2026-12-02, from tastyfx's product page that `registry/tickers/USDCAD.yaml` names. Every fill of a currency pair goes to the `ibkr-fx` venue in `open_familyoffice/costs/costs.py`: 0.20 basis point of the trade's value, with a minimum of USD 2.00. So on a trade of USD 100,000 the commission is USD 2.00, and the spread is most of the cost.
 
 **Carry.** A held pair earns its base currency's short rate less its quote currency's, each day, and a short position pays it (`registry/README.md`, #1081). For `USDCAD` the base rate is the OECD's US three-month interbank rate (`IR3TIB01USM156N`) and the quote rate is the Canadian one (`IR3TIB01CAM156N`). Their latest values in our copy are for November 2026, known from 2026-12-15: 4.19% for the United States and 2.63% for Canada. So a long position now earns about 1.56 points a year, and a short position pays it. The profile numbers in section 4 are the price alone, without this carry.
 
-**Tax (`open_familyoffice/tax.py`).** The tax model has no rule of its own for currency gains. It taxes a gain on a pair as it taxes a gain on a share, by the holding period:
+**Tax (`open_familyoffice/costs/tax.py`).** The tax model has no rule of its own for currency gains. It taxes a gain on a pair as it taxes a gain on a share, by the holding period:
 
 - **US (2026):** short-term gains at the income rate, long-term gains at the gains rate.
 - **UK (2026/27):** net gains over the GBP 3,000 exemption, at the gains rate.

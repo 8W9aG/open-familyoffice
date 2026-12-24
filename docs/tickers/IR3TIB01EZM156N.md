@@ -17,9 +17,9 @@ sources:
   - registry/tickers/EURUSD.yaml
   - registry/datasets/fred.yaml
   - registry/graphs/suggested-edges.json
-  - open_familyoffice/fxcarry.py
+  - open_familyoffice/costs/fxcarry.py
   - open_familyoffice/vintages.py
-  - open_familyoffice/cash.py
+  - open_familyoffice/costs/cash.py
   - open_familyoffice/evaluation/conditions.py
   - "backtests/*.json and backtests/portfolios/*.json for the units in section 6"
   - docs/literature/fred-api-point-in-time.md
@@ -33,7 +33,7 @@ sources:
 
 `IR3TIB01EZM156N` is the three-month interbank rate of the euro area, monthly, as the OECD gives it and FRED, of the Federal Reserve Bank of St. Louis, republishes it (`registry/tickers/IR3TIB01EZM156N.yaml`). It is in percent a year. It is a rate, not an asset, so nobody can trade it. It has no venue, cost or tax. The registry puts it in the `bonds` market, with the currency `EUR`.
 
-**Its use in the project.** The registry has the OECD's three-month rate of each G10 country for currency carry (#656, `registry/datasets/fred.yaml`). This series is the euro's. `EURUSD` names it as its base rate and `IR3TIB01USM156N` as its quote rate (`registry/tickers/EURUSD.yaml`). So a long `EURUSD` position earns this rate less the US rate each day, and a short one pays it (`open_familyoffice/fxcarry.py`, #1081).
+**Its use in the project.** The registry has the OECD's three-month rate of each G10 country for currency carry (#656, `registry/datasets/fred.yaml`). This series is the euro's. `EURUSD` names it as its base rate and `IR3TIB01USM156N` as its quote rate (`registry/tickers/EURUSD.yaml`). So a long `EURUSD` position earns this rate less the US rate each day, and a short one pays it (`open_familyoffice/costs/fxcarry.py`, #1081).
 
 **Method.** Each value has the first day of its month as its date. FRED's notes don't say whether a value is the month's average or its last value (`registry/datasets/fred.yaml`). The recent values have many decimals. The value for January 2026 is 2.0277272727, which is a whole number of hundredths divided by 22. That fits an average of the month's daily rates over its business days, but no source in the repo says so. `registry/strategies/efa-euro-rate-easing.yaml` calls it "a monthly average published a month later". Our copy has values from January 1994, before the euro's first year. No file in the repo gives the method of those early values.
 
@@ -134,7 +134,7 @@ What they found:
 - **Carry on the euro alone did not pay.** `eurusd-carry` and its two revisions have Sharpe ratios near zero or below. The basket versions, `fx-dollar-carry` and `fx-dollar-carry-seven`, also have Sharpe ratios near zero.
 - **Families.** `eurusd-carry-calm-fx` and `eurusd-carry-real-value` belong to `eurusd-carry`.
 
-**Units that read it through EURUSD's carry.** Each unit that holds `EURUSD` earns or pays this rate less the US rate (`open_familyoffice/fxcarry.py`). In the registry, 67 strategies name `EURUSD` or this series. Two of them are candidates: `gold-dollar-trend-dollar-basket` and `gold-dollar-trend-long-dollar`. The harness rejected the rest. Among them are the G10 carry, value and momentum rules, such as `g10-fx-carry`, `fx-g10-value-sort` and `fx-majors-tsmom`. Among them also is the time-series momentum family (`time-series-momentum`). Four portfolios hold such a sleeve. `futures-monthly-trend-sides-equal` is a candidate. The harness rejected `bonds-weekly-six-rules-invvol`, `fx-hourly-event-clock-invvol` and `fx-monthly-five-rules-invvol`. For each of them, the carry of a EURUSD position from mid-2014 to January 2018 used +0.274% in place of a rate near −0.33% (#2764).
+**Units that read it through EURUSD's carry.** Each unit that holds `EURUSD` earns or pays this rate less the US rate (`open_familyoffice/costs/fxcarry.py`). In the registry, 67 strategies name `EURUSD` or this series. Two of them are candidates: `gold-dollar-trend-dollar-basket` and `gold-dollar-trend-long-dollar`. The harness rejected the rest. Among them are the G10 carry, value and momentum rules, such as `g10-fx-carry`, `fx-g10-value-sort` and `fx-majors-tsmom`. Among them also is the time-series momentum family (`time-series-momentum`). Four portfolios hold such a sleeve. `futures-monthly-trend-sides-equal` is a candidate. The harness rejected `bonds-weekly-six-rules-invvol`, `fx-hourly-event-clock-invvol` and `fx-monthly-five-rules-invvol`. For each of them, the carry of a EURUSD position from mid-2014 to January 2018 used +0.274% in place of a rate near −0.33% (#2764).
 
 **Earlier draws.** No earlier draw named this series as its unit. Fourteen explore draws in `bonds` and `equities` from 2026-12-11 to 2026-12-18 suggested its edges from the build as of 2020-01-01, such as `draw-1211110926` and `draw-1218022444`. Two strategies used them: `efa-euro-rate-easing` and `hyg-euro-rate-easing`. This draw, `draw-1218034710`, is the first research draw for the series.
 

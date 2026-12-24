@@ -16,8 +16,8 @@ sources:
   - "Registry dataset international-results (finals of the cups only; registry/datasets/international-results.yaml)"
   - "Registry dataset gdelt (no EWA series; registry/datasets/gdelt.yaml)"
   - registry/tickers/EWA.yaml
-  - open_familyoffice/costs.py
-  - open_familyoffice/tax.py
+  - open_familyoffice/costs/costs.py
+  - open_familyoffice/costs/tax.py
   - open_familyoffice/offshore_funds/__init__.py
   - open_familyoffice/withholding/__init__.py
 ---
@@ -26,11 +26,11 @@ sources:
 
 `EWA` is the iShares MSCI Australia ETF (`registry/tickers/EWA.yaml`). It is a US exchange-traded fund, and its name says that it holds Australian shares and follows an MSCI index of them. It trades on NYSE Arca in US dollars, and the registry marks the venue as regulated. The registry gives it the team `Australia`, so the football strategies map the Australian national team to it. This unattended run read no page from the issuer or from MSCI. So this report gives no index rules, member count, sector weights, expense ratio or assets.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars in the store traded about 2.73 million shares, or about $79 million. The registry has no quoted spread for `EWA`, so the harness estimates its spread from the bars' ranges. The fee model is `ibkr-us-stocks` (`open_familyoffice/costs.py`). An order pays $0.005 a share, with a $1.00 minimum. At the close of $26.48 on 2026-12-21, that is about 1.9 basis points. The model's default borrow fee applies to a short, because the repo has no borrow rate for this fund.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars in the store traded about 2.73 million shares, or about $79 million. The registry has no quoted spread for `EWA`, so the harness estimates its spread from the bars' ranges. The fee model is `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`). An order pays $0.005 a share, with a $1.00 minimum. At the close of $26.48 on 2026-12-21, that is about 1.9 basis points. The model's default borrow fee applies to a short, because the repo has no borrow rate for this fund.
 
 **Dividends.** The store's adjusted closes show two distributions a year, in June and in December. From 2023 the ex-dates were 2023-06-07, 2023-12-20, 2024-06-11, 2024-12-17, 2025-06-16, 2025-12-16, 2026-06-15 and 2026-12-15. They were 1.9%, 2.0%, 1.9%, 1.7%, 1.5%, 1.7%, 1.4% and 1.9% of the price. In 2021 there was a third, of 0.9%, on 2021-12-30. A rule that reads closes, not adjusted closes, sees a false fall of that size on each ex-date. The latest pull adjusted only the bars that it read again, from 2026-12-08, for the distribution of 2026-12-15. So the store's `Adj Close` steps by 1.83% on 2026-12-08, a day with no distribution. The harness's total returns (`open_familyoffice/data/markets/actions.py`) count the dividend on its ex-date, so they are not affected.
 
-**Tax (`open_familyoffice/tax.py`, `open_familyoffice/withholding/__init__.py`).** The model treats the fund as a share of a US company.
+**Tax (`open_familyoffice/costs/tax.py`, `open_familyoffice/withholding/__init__.py`).** The model treats the fund as a share of a US company.
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption. A gain on a fund that was not an HMRC reporting fund for the whole holding is income. The model's list of such funds (`open_familyoffice/offshore_funds/__init__.py`) has no entry for `EWA`, so the model taxes its gains as capital gains. This report did not check the fund's status.

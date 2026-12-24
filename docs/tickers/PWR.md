@@ -23,7 +23,7 @@ Quanta Services, Inc. is a Houston-based Fortune 200 engineering and specialty i
 
 Its common stock trades on the New York Stock Exchange under `PWR` as a constituent of the S&P 500 Index. Regular trading runs 09:30 to 16:00 Eastern Time with deep institutional liquidity and tight bid-ask spreads.
 
-Under `open_familyoffice/tax.py`, U.S. investors treat gains as short-term or long-term domestic equity capital gains. Quarterly cash dividends qualify as U.S. qualified dividends when holding-period rules are met.
+Under `open_familyoffice/costs/tax.py`, U.S. investors treat gains as short-term or long-term domestic equity capital gains. Quarterly cash dividends qualify as U.S. qualified dividends when holding-period rules are met.
 
 ## 2. Who runs it
 

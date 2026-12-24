@@ -26,8 +26,9 @@ import volspy_diagnostics as vd  # noqa: E402
 import volspy_french as vf  # noqa: E402
 import volspy_model as vm  # noqa: E402
 
-from open_familyoffice import cash, dividend_tax, units, withholding
-from open_familyoffice.costs import VENUES  # noqa: E402
+from open_familyoffice import units, withholding
+from open_familyoffice.costs import cash, dividend_tax
+from open_familyoffice.costs.costs import VENUES  # noqa: E402
 from open_familyoffice.data.markets import fetchers  # noqa: E402
 from open_familyoffice.evaluation import harness, verdict  # noqa: E402
 from open_familyoffice.evaluation.harness import Market, Run, Settings, evaluate, simulate  # noqa: E402

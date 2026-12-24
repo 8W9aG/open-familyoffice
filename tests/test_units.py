@@ -232,7 +232,7 @@ def test_a_future_and_option_chains_are_read_with_their_blocks(root):
     ],
 )
 def test_a_provider_future_reads_its_last_trading_day(root, anchor, bars, read):
-    from open_familyoffice.contracts import LastDay
+    from open_familyoffice.costs.contracts import LastDay
 
     text = FUTURE.replace("trigger: days before expiry", "trigger: provider")
     _write(root, "tickers", "ES", text + LAST_DAY.format(month=-1, anchor=anchor, bars=bars))
@@ -922,7 +922,7 @@ def test_the_registry_coins_trade_on_coinbase():
 
 
 def test_contract_and_chain_stay_importable_from_units():
-    from open_familyoffice import contracts
+    from open_familyoffice.costs import contracts
 
     assert units.Contract is contracts.Contract and units.Chain is contracts.Chain
     assert units.MONTH_CODES == contracts.MONTH_CODES and units.STYLES == contracts.STYLES

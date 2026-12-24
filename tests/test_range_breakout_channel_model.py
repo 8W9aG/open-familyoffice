@@ -15,7 +15,7 @@ import range_breakout_channel_figures as figs  # noqa: E402
 import range_breakout_channel_model as rbm  # noqa: E402
 import range_breakout_channel_study as study  # noqa: E402
 
-from open_familyoffice.costs import VENUES  # noqa: E402
+from open_familyoffice.costs.costs import VENUES  # noqa: E402
 from open_familyoffice.evaluation.harness import Market  # noqa: E402
 
 

@@ -19,7 +19,7 @@ _.horizon  # unused variable (open_familyoffice/units.py)
 _.multiplier  # unused variable (open_familyoffice/units.py): templates/_ticker.html
 _.months  # unused variable (open_familyoffice/units.py): templates/_ticker.html
 _.roll  # unused variable (open_familyoffice/units.py): templates/_ticker.html
-_.trigger  # unused variable (open_familyoffice/contracts.py): templates/_ticker.html (#464)
+_.trigger  # unused variable (open_familyoffice/costs/contracts.py): templates/_ticker.html (#464)
 _.style  # unused variable (open_familyoffice/units.py): templates/_ticker.html
 _.contract  # unused variable (open_familyoffice/units.py): templates/_ticker.html
 _.tick  # unused function (scripts/modal_app.py): Modal runs it on its schedule
@@ -42,13 +42,13 @@ _.count  # unused method (open_familyoffice/evaluation/trials.py)
 _.sharpes  # unused method (open_familyoffice/evaluation/trials.py)
 _.matrix  # unused method (open_familyoffice/evaluation/trials.py)
 # The costs and tax regimes (#9): the harness (#87) will charge and tax every evaluation.
-_.after_tax  # unused function (open_familyoffice/tax.py)
-_.VENUES  # unused variable (open_familyoffice/costs.py)
-_.SOURCINGS  # unused variable (open_familyoffice/costs.py)
-_.sourcing  # unused variable (open_familyoffice/costs.py, open_familyoffice/tax.py)
-_.round_trip  # unused method (open_familyoffice/costs.py)
-_.settle  # unused method (open_familyoffice/costs.py)
-_.carry  # unused method (open_familyoffice/costs.py)
+_.after_tax  # unused function (open_familyoffice/costs/tax.py)
+_.VENUES  # unused variable (open_familyoffice/costs/costs.py)
+_.SOURCINGS  # unused variable (open_familyoffice/costs/costs.py)
+_.sourcing  # unused variable (open_familyoffice/costs/costs.py, open_familyoffice/costs/tax.py)
+_.round_trip  # unused method (open_familyoffice/costs/costs.py)
+_.settle  # unused method (open_familyoffice/costs/costs.py)
+_.carry  # unused method (open_familyoffice/costs/costs.py)
 # The metrics (#8): the harness (#87) and the verdict (#12) will call them.
 _.sharpe  # unused function (open_familyoffice/evaluation/stats/metrics.py)
 _.psr  # unused function (open_familyoffice/evaluation/stats/metrics.py)
@@ -76,10 +76,10 @@ _.best_neighbours  # unused variable (open_familyoffice/evaluation/stats/overfit
 _.p_value  # unused variable (open_familyoffice/evaluation/stats/selection.py)
 _.recentred  # used by spa (open_familyoffice/evaluation/stats/selection.py)
 # The spread estimate (#255): the backtest harness (#87) will call it.
-_.monthly  # unused function (open_familyoffice/spreads.py)
-_.lagged  # unused function (open_familyoffice/spreads.py)
-_.fill  # unused function (open_familyoffice/spreads.py)
-_.two_day  # unused function (open_familyoffice/spreads.py): one pair's estimate, for checks by hand
+_.monthly  # unused function (open_familyoffice/costs/spreads.py)
+_.lagged  # unused function (open_familyoffice/costs/spreads.py)
+_.fill  # unused function (open_familyoffice/costs/spreads.py)
+_.two_day  # unused function (open_familyoffice/costs/spreads.py): one pair's estimate, for checks by hand
 # The Sharpe difference test (#238): the harness (#87) and the verdict (#12) will call them.
 _.bootstrap_test  # unused function (open_familyoffice/evaluation/stats/sharpe_test.py)
 _.calibrate_block  # unused function (open_familyoffice/evaluation/stats/sharpe_test.py)
@@ -122,7 +122,7 @@ _.dsr_trials  # unused function (open_familyoffice/evaluation/stats/independence
 # The inverse-volatility benchmark (#332).
 _.vol_window  # unused variable (open_familyoffice/evaluation/harness.py)
 # New Zealand FIF tax, for an evaluation under the nz regime (#253).
-_.after_fif  # unused function (open_familyoffice/nz_fif.py)
+_.after_fif  # unused function (open_familyoffice/costs/nz_fif.py)
 # statsmodels' models behind guards against look-ahead, for the dependency graph and regimes (#315).
 _.TWO_SIDED  # unused variable (open_familyoffice/econometrics.py): the test of imports reads it
 _.granger  # unused function (open_familyoffice/econometrics.py)
@@ -153,8 +153,8 @@ _.earnings  # unused method (open_familyoffice/rules/feed.py, open_familyoffice/
 _.at_release  # unused function (open_familyoffice/data/filings/earnings.py): point-in-time release surprise (#915)
 _.schema  # unused function (open_familyoffice/rules/expr.py): builds registry/strategy.schema.json (#643)
 # Point-in-time futures continuation and contract-level market wiring, ready for a paid feed (#898).
-_.continuous  # unused function (open_familyoffice/futures.py)
-_.with_series  # unused function (open_familyoffice/futures.py)
+_.continuous  # unused function (open_familyoffice/costs/futures.py)
+_.with_series  # unused function (open_familyoffice/costs/futures.py)
 _.differs  # unused property (open_familyoffice/tearsheet_view.py): templates/_tearsheet.html reads it (#960)
 _.a_year  # unused variable (open_familyoffice/unit_index.py): templates/_unit_index.html reads it (#1056)
 _.time_in_market  # unused variable (open_familyoffice/unit_index.py): templates/_unit_index.html reads it (#1344)

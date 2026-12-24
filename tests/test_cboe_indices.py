@@ -9,9 +9,10 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import backtests, contracts, units
+from open_familyoffice import backtests, units
 from open_familyoffice import draw as drawing
-from open_familyoffice.costs import VENUES
+from open_familyoffice.costs import contracts
+from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.data.markets import fetchers, web
 from open_familyoffice.data.markets.options import cboe_indices
 from open_familyoffice.evaluation.harness import Market, simulate

@@ -30,8 +30,8 @@ import backtest as bt  # noqa: E402
 import backtest_portfolios as bp  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.capital import CAPITAL_USED, SCALED_DOWN  # noqa: E402
-from open_familyoffice.costs import VENUES  # noqa: E402
+from open_familyoffice.costs.capital import CAPITAL_USED, SCALED_DOWN  # noqa: E402
+from open_familyoffice.costs.costs import VENUES  # noqa: E402
 from open_familyoffice.evaluation.harness import Settings  # noqa: E402
 from open_familyoffice.evaluation.trials import Ledger  # noqa: E402
 from open_familyoffice.labels import summary  # noqa: E402

@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import cash, graphs
+from open_familyoffice import graphs
+from open_familyoffice.costs import cash
 from open_familyoffice.graph import Edge
 from open_familyoffice.research import profile as tp
 from open_familyoffice.research import profile_format as pf
@@ -679,7 +680,7 @@ def test_profile_reads_a_ratio_future_back_adjusted_at_its_roll(tmp_path):
     """
     from dataclasses import replace
 
-    from open_familyoffice.contracts import Contract, LastDay
+    from open_familyoffice.costs.contracts import Contract, LastDay
 
     store, source = Store(tmp_path / "store"), Source("yahoo-finance", "HE=F")
     days = [datetime(2024, 1, 29, 5, tzinfo=UTC) + timedelta(days=i) for i in range(12)]

@@ -221,7 +221,7 @@ def _setup(base_id: str) -> tuple[Any, Any, float, datetime, Any]:  # pragma: no
         The five, as the regime study's runs have them (``regime_study.run_all``).
     """
     from open_familyoffice import units
-    from open_familyoffice.costs import VENUES
+    from open_familyoffice.costs.costs import VENUES
     from open_familyoffice.evaluation.harness import Settings
     from open_familyoffice.sizing import rules
 

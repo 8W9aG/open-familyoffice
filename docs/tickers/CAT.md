@@ -51,9 +51,9 @@ sources:
 
 **Tariffs.** The 10-K names higher tariffs as the main cost of 2025. The 10-Q for the quarter to 2026-09-30 gives a ruling of the US Supreme Court on 2026-02-20. The ruling says that the tariffs under the International Emergency Economic Powers Act (IEEPA) were unauthorized. The company's IEEPA tariff costs were about $1.0 billion. It recorded recoveries of $520 million in the first nine months of 2026. Before those recoveries, it expects tariff costs of about $2.2 billion for 2026.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 2.66 million shares, or about $2.05 billion (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $528.50 a share, that is about 0.1 basis points. The registry gives `CAT` a quoted spread of 1.72 bp from 2013 (`registry/tickers/CAT.yaml`). The 10-K gives 19,227 shareholders of record at the end of 2025.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 2.66 million shares, or about $2.05 billion (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $528.50 a share, that is about 0.1 basis points. The registry gives `CAT` a quoted spread of 1.72 bp from 2013 (`registry/tickers/CAT.yaml`). The 10-K gives 19,227 shareholders of record at the end of 2025.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

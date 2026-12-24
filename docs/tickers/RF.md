@@ -48,9 +48,9 @@ At the close of $24.17 on 2026-12-22, the 848,847,340 shares outstanding on 2026
 
 **How it was built.** Regions merged with Union Planters in July 2004 (the 10-K of 2005) and with AmSouth in November 2006 (the 10-K of 2007). It sold the broker Morgan Keegan in April 2012 and its insurance broker in July 2018 (the 10-K of 2019).
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 10.6 million shares, or about $299 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $24.17 a share, that is about 2.1 basis points. The registry gives `RF` a quoted spread of 10.78 bp from 2013, which is probably too high today (section 3).
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 10.6 million shares, or about $299 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $24.17 a share, that is about 2.1 basis points. The registry gives `RF` a quoted spread of 10.78 bp from 2013, which is probably too high today (section 3).
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

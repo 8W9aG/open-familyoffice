@@ -30,7 +30,7 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from open_familyoffice.costs import VENUES
+from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.evaluation.stats.independence import above_noise, clustered
 from open_familyoffice.evaluation.stats.metrics import dsr, psr, sharpe_ratio
 from open_familyoffice.evaluation.stats.overfitting import pbo

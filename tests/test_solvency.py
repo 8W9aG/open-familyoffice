@@ -6,7 +6,7 @@ from dataclasses import replace
 
 import pytest
 
-from open_familyoffice import fills, futures
+from open_familyoffice.costs import fills, futures
 from open_familyoffice.evaluation.evaluation import WARNING, Estimate
 from open_familyoffice.evaluation.harness import CAPITAL, Settings, simulate
 from open_familyoffice.evaluation.harness_checks import _warnings

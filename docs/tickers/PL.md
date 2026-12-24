@@ -14,9 +14,9 @@ summary: >-
 sources:
   - "registry/tickers/PL.yaml: the venue, the multiplier of 50, the listed months F, J, N and V, and the harness's roll rule (#464, #2836)"
   - "registry/datasets/yahoo-finance.yaml: the one registered source, symbol PL=F"
-  - "open_familyoffice/costs.py: the ibkr-us-futures commission of USD 0.85 a contract"
-  - "open_familyoffice/spreads.py: the range estimate of the spread (Abdi and Ranaldo's CHL)"
-  - "open_familyoffice/tax.py: the tax rules for a gain on a future"
+  - "open_familyoffice/costs/costs.py: the ibkr-us-futures commission of USD 0.85 a contract"
+  - "open_familyoffice/costs/spreads.py: the range estimate of the spread (Abdi and Ranaldo's CHL)"
+  - "open_familyoffice/costs/tax.py: the tax rules for a gain on a future"
   - "registry/strategies/platinum-cheap-against-gold.md and registry/strategies/softs-platinum-trend-daily.md: the theses' account of platinum's industrial use and its supply"
   - "docs/tickers/GLD.md: the quarter's news for gold, with its own sources"
   - "Issue #2219: Yahoo's PL=F lacks about half its daily bars from 2006 to 2009"
@@ -28,9 +28,9 @@ sources:
 
 **Contract.** The registry gives a multiplier of 50: one dollar of the quoted price is worth $50 a contract. The listed months are January (F), April (J), July (N) and October (V). The registry's series is Yahoo's continuous front month, `PL=F`. Yahoo does not state its roll day. So the harness rolls on the last business day of the month before each listed month, before first notice (#464). It back-adjusts the series by ratio on the next bar (#2836).
 
-**Size, liquidity and costs.** At the last stored close of 1,284.70, one contract is worth about $64,200. `ibkr-us-futures` (`open_familyoffice/costs.py`) charges $0.85 a contract, about 0.13 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra. The registry gives `PL` no quoted spread, so the harness estimates the spread from each month's daily ranges (`open_familyoffice/spreads.py`). Section 3 shows why that estimate is unreliable for this series. Yahoo's volume is no guide to liquidity here: the median volume of the last 252 bars is zero.
+**Size, liquidity and costs.** At the last stored close of 1,284.70, one contract is worth about $64,200. `ibkr-us-futures` (`open_familyoffice/costs/costs.py`) charges $0.85 a contract, about 0.13 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra. The registry gives `PL` no quoted spread, so the harness estimates the spread from each month's daily ranges (`open_familyoffice/costs/spreads.py`). Section 3 shows why that estimate is unreliable for this series. Yahoo's volume is no guide to liquidity here: the median volume of the last 252 bars is zero.
 
-**Tax (`open_familyoffice/tax.py`).** These are the model's rules for a gain on a future:
+**Tax (`open_familyoffice/costs/tax.py`).** These are the model's rules for a gain on a future:
 
 - **US (2026):** Section 1256. The model taxes 60% of the gain at the long-term rate and 40% at the short-term rate, whatever the holding period.
 - **UK (2026/27):** the capital gains rate, after the yearly exemption.

@@ -13,8 +13,8 @@ summary: >-
 sources:
   - "registry/tickers/SB.yaml: the venue, the multiplier of 1,120, the listed months H, K, N and V, and Yahoo's roll (#464)"
   - "registry/datasets/yahoo-finance.yaml: the one registered source, symbol SB=F"
-  - "open_familyoffice/costs.py: the ibkr-us-futures commission of USD 0.85 a contract"
-  - "open_familyoffice/tax.py: the tax rules for a gain on a future"
+  - "open_familyoffice/costs/costs.py: the ibkr-us-futures commission of USD 0.85 a contract"
+  - "open_familyoffice/costs/tax.py: the tax rules for a gain on a future"
   - "registry/strategies/brl-leads-coffee-sugar-weekly.yaml: Brazil's share of the world's sugar exports, as that unit's description states it"
 ---
 
@@ -24,9 +24,9 @@ sources:
 
 **Contract.** The registry gives a multiplier of 1,120: one point of the quoted price is worth $1,120 a contract. ICE lists contracts for four months: March (H), May (K), July (N) and October (V). The registry's series is Yahoo's continuous front month, `SB=F`. Yahoo moves it to the next contract near expiry and does not state the day (#464).
 
-**Size, liquidity and costs.** At the last stored close of 17.53, one contract is worth about $19,600. That is small next to most of the registry's futures. The median day of the last 252 bars traded about 69,400 contracts. `ibkr-us-futures` (`open_familyoffice/costs.py`) charges $0.85 a contract, about 0.4 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra. The registry gives `SB` no quoted spread, so the harness estimates the spread from the bar's range. A position held through an expiry also pays for a roll: one contract sold and the next one bought, four times a year.
+**Size, liquidity and costs.** At the last stored close of 17.53, one contract is worth about $19,600. That is small next to most of the registry's futures. The median day of the last 252 bars traded about 69,400 contracts. `ibkr-us-futures` (`open_familyoffice/costs/costs.py`) charges $0.85 a contract, about 0.4 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra. The registry gives `SB` no quoted spread, so the harness estimates the spread from the bar's range. A position held through an expiry also pays for a roll: one contract sold and the next one bought, four times a year.
 
-**Tax (`open_familyoffice/tax.py`).** These are the model's rules for a gain on a future:
+**Tax (`open_familyoffice/costs/tax.py`).** These are the model's rules for a gain on a future:
 
 - **US (2026):** Section 1256. The model taxes 60% of the gain at the long-term rate and 40% at the short-term rate, whatever the holding period.
 - **UK (2026/27):** the capital gains rate, after the yearly exemption.

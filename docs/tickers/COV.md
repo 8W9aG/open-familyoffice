@@ -44,9 +44,9 @@ An unattended run wrote this report, with no access to outside pages (#1528). So
 
 The last cover count of shares is 454.5 million on 2015-01-21. At the last close of $106.71, that count was worth about $48.5 billion.
 
-**Venue, liquidity and costs.** The regular NYSE session was 09:30 to 16:00 Eastern Time. The median day of the last 252 bars with volume traded 2.76 million shares, or $242 million. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), a backtest pays $0.005 a share, with a $1.00 minimum: about 0.5 basis points at $106.71. `registry/tickers/COV.yaml` gives a quoted spread of 9.13 basis points from 2013.
+**Venue, liquidity and costs.** The regular NYSE session was 09:30 to 16:00 Eastern Time. The median day of the last 252 bars with volume traded 2.76 million shares, or $242 million. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), a backtest pays $0.005 a share, with a $1.00 minimum: about 0.5 basis points at $106.71. `registry/tickers/COV.yaml` gives a quoted spread of 9.13 basis points from 2013.
 
-**Tax (`open_familyoffice/tax.py`).** A backtest that holds `COV` applies each regime's rules for shares, as for any US stock:
+**Tax (`open_familyoffice/costs/tax.py`).** A backtest that holds `COV` applies each regime's rules for shares, as for any US stock:
 
 - **US:** first in, first out, with the wash-sale rule.
 - **UK:** share matching, with Section 104.

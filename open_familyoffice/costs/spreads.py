@@ -24,7 +24,7 @@ Examples:
     A fill of 10 shares at a mid of USD 100, with an estimate of 0.4%. The fee is USD 1, and
     half the spread is USD 2.
 
-    >>> from open_familyoffice.costs import VENUES
+    >>> from open_familyoffice.costs.costs import VENUES
     >>> round(VENUES["ibkr-us-stocks"].charge(100.0, 10, spread=100.0 * 0.004), 2)
     3.0
 """

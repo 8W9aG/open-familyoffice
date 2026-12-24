@@ -1,13 +1,13 @@
 """A sell that drifts past the units held by rounding still closes them (#1383).
 
-The tests name ``open_familyoffice.matching``.
+The tests name ``open_familyoffice.costs.matching``.
 """
 
 from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice.matching import SECURITY, Trade, first_in, uk_matching
+from open_familyoffice.costs.matching import SECURITY, Trade, first_in, uk_matching
 
 START = date(2020, 1, 1)
 

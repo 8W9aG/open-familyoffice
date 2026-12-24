@@ -107,7 +107,7 @@ The `wanted` entry for Dukascopy's hourly bars is met, so the YAML no longer lis
 
 ## Rerun at the quoted spread (2026-12-20, #3296)
 
-A fill on these pairs now pays the bar's own quoted spread, or the registry's minimum when that is wider (`open_familyoffice/quotes.py`). Before, a fill before 2024 paid an estimate from the bars' ranges, which is mostly volatility. Both runs use the same bars, 2003-08-31 to 2026-12-18, 145,498 hourly periods.
+A fill on these pairs now pays the bar's own quoted spread, or the registry's minimum when that is wider (`open_familyoffice/costs/quotes.py`). Before, a fill before 2024 paid an estimate from the bars' ranges, which is mostly volatility. Both runs use the same bars, 2003-08-31 to 2026-12-18, 145,498 hourly periods.
 
 | | Estimated spread before 2024 | Quoted spread |
 |---|---|---|
@@ -122,7 +122,7 @@ The costs are lower at the quoted spread, but the verdict does not change. So th
 
 ## Rerun with uncapped fills (2026-12-23, #3910)
 
-The harness cut each fill on a Dukascopy bar to 10% of the bank's own volume, read as units of the currency. So a position was built in slices over many hours, and each slice paid the minimum commission. A bank's own volume isn't the market's, so it no longer caps a fill (`open_familyoffice/quotes.py`). Both runs use the same bars and the same rule.
+The harness cut each fill on a Dukascopy bar to 10% of the bank's own volume, read as units of the currency. So a position was built in slices over many hours, and each slice paid the minimum commission. A bank's own volume isn't the market's, so it no longer caps a fill (`open_familyoffice/costs/quotes.py`). Both runs use the same bars and the same rule.
 
 | | Capped fills | Uncapped fills |
 |---|---|---|

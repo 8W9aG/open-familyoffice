@@ -32,7 +32,7 @@ from evaluate_sleeves import evaluate_sleeves  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.betting_portfolios import PRICES, held_kind  # noqa: E402
-from open_familyoffice.capital import SCALED_DOWN  # noqa: E402
+from open_familyoffice.costs.capital import SCALED_DOWN  # noqa: E402
 from open_familyoffice.evaluation.trials import Ledger  # noqa: E402
 from open_familyoffice.labels import summary  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402

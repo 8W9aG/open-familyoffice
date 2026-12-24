@@ -8,8 +8,8 @@ from dataclasses import replace
 
 import pytest
 
-from open_familyoffice import cash
-from open_familyoffice.costs import VENUES
+from open_familyoffice.costs import cash
+from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.evaluation.harness import Settings, evaluate, simulate
 from open_familyoffice.units import Source
 from tests.test_cash import _market
@@ -90,9 +90,9 @@ def test_the_ibkr_venue_charges_its_margin_spread_and_a_default_borrow_fee():
 def test_the_total_tax_carries_a_year_s_losses_into_the_next():
     from datetime import date
 
-    from open_familyoffice import dividend_tax
-    from open_familyoffice.matching import Trade
-    from open_familyoffice.tax import after_tax
+    from open_familyoffice.costs import dividend_tax
+    from open_familyoffice.costs.matching import Trade
+    from open_familyoffice.costs.tax import after_tax
 
     trades = [
         Trade("A", date(2020, 1, 2), 1000, 100.0, 0.0),

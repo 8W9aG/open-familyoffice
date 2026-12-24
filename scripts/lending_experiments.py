@@ -34,7 +34,7 @@ from cryptovol_experiments import (  # noqa: E402
 )
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.costs import VENUES  # noqa: E402
+from open_familyoffice.costs.costs import VENUES  # noqa: E402
 from open_familyoffice.evaluation.benchmarks import buy_and_hold  # noqa: E402
 from open_familyoffice.evaluation.harness import (  # noqa: E402
     Market,

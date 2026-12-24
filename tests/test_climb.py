@@ -286,7 +286,7 @@ def test_each_strategy_runs_alone_at_its_own_horizon():
 
 
 def test_a_strategy_alone_earns_the_bill_rate_on_its_idle_cash():
-    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.costs.cash import RISK_FREE
     from tests.test_cash import _rate
 
     reg, _p, records = _world()

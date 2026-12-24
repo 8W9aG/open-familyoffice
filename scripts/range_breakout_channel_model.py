@@ -14,7 +14,7 @@ from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice import cash
+from open_familyoffice.costs import cash
 from open_familyoffice.evaluation.one_over_n import listed
 from open_familyoffice.evaluation.stats import metrics
 

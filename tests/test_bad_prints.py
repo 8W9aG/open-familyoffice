@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime, timedelta
 
-from open_familyoffice.costs import CHECKED, CostModel
+from open_familyoffice.costs.costs import CHECKED, CostModel
 from open_familyoffice.evaluation.harness import Settings, evaluate
 from open_familyoffice.storage import bad_prints as prints
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker

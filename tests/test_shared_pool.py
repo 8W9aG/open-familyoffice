@@ -7,7 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice import capital, portfolio_weights, tick
+from open_familyoffice import portfolio_weights, tick
+from open_familyoffice.costs import capital
 from open_familyoffice.evaluation.harness import Settings
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.phases import portfolio_backtests

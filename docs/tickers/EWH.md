@@ -17,8 +17,8 @@ sources:
   - "Registry dataset international-results (finals of the cups only; registry/datasets/international-results.yaml)"
   - "Registry dataset gdelt (no EWH series; registry/datasets/gdelt.yaml)"
   - registry/tickers/EWH.yaml
-  - open_familyoffice/costs.py
-  - open_familyoffice/tax.py
+  - open_familyoffice/costs/costs.py
+  - open_familyoffice/costs/tax.py
   - open_familyoffice/withholding/__init__.py
 ---
 
@@ -26,11 +26,11 @@ sources:
 
 `EWH` is the iShares MSCI Hong Kong ETF (`registry/tickers/EWH.yaml`). It is a US exchange-traded fund, and its name says that it holds Hong Kong shares and follows an MSCI index of them. It trades on NYSE Arca in US dollars, and the registry marks the venue as regulated. The registry gives it the team `Hong Kong`, so the football strategies map the Hong Kong national team to it. This unattended run read no page from the issuer or from MSCI. So this report gives no index rules, member count, weights, expense ratio or assets.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars in the store traded about 3.18 million shares, or about $72 million. The registry has no quoted spread for `EWH`, so the harness estimates its spread from the bars' ranges. The fee model is `ibkr-us-stocks` (`open_familyoffice/costs.py`). An order pays $0.005 a share, with a $1.00 minimum. At the close of $21.14 on 2026-12-16, that is about 2.4 basis points. The model's default borrow fee applies to a short, because the repo has no borrow rate for this fund.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars in the store traded about 3.18 million shares, or about $72 million. The registry has no quoted spread for `EWH`, so the harness estimates its spread from the bars' ranges. The fee model is `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`). An order pays $0.005 a share, with a $1.00 minimum. At the close of $21.14 on 2026-12-16, that is about 2.4 basis points. The model's default borrow fee applies to a short, because the repo has no borrow rate for this fund.
 
 **Dividends.** The store's adjusted closes show two distributions a year, in June and in December. From 2023 the ex-dates were 2023-06-07, 2023-12-20, 2024-06-11, 2024-12-17, 2025-06-16, 2025-12-16, 2026-06-15 and 2026-12-15. They were 1.6%, 2.5%, 2.1%, 2.0%, 2.1%, 3.1%, 1.6% and 0.4% of the price. A rule that reads closes, not adjusted closes, sees a false fall of that size on each ex-date. The latest pull adjusted only the bars that it read again, from 2026-12-08, for the distribution of 2026-12-15. So the store's `Adj Close` steps by 0.41% on 2026-12-08, a day with no distribution. The harness's total returns (`open_familyoffice/data/markets/actions.py`) count the dividend on its ex-date, so they are not affected.
 
-**Tax (`open_familyoffice/tax.py`, `open_familyoffice/withholding/__init__.py`).** The model treats the fund as a share of a US company.
+**Tax (`open_familyoffice/costs/tax.py`, `open_familyoffice/withholding/__init__.py`).** The model treats the fund as a share of a US company.
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption. The model has no rule for offshore funds without reporting status, and this report did not check the fund's status.

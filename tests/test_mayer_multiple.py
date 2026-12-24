@@ -16,7 +16,7 @@ import mayer_multiple_model as mm  # noqa: E402
 import mayer_multiple_study as ms  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.costs import VENUES  # noqa: E402
+from open_familyoffice.costs.costs import VENUES  # noqa: E402
 from open_familyoffice.evaluation.harness import CAPITAL, Market, Run  # noqa: E402
 
 

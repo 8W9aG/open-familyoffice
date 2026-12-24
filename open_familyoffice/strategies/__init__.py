@@ -27,8 +27,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, cast
 
-from open_familyoffice import fxcarry
-from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.costs import fxcarry
+from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.data.filings import earnings as pead
 from open_familyoffice.data.filings import spincos, spinoffs
 from open_familyoffice.data.filings.spincos import DATASET as SPINCOS

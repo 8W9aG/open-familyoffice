@@ -14,8 +14,9 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import cash, portfolios
-from open_familyoffice.costs import CostModel
+from open_familyoffice import portfolios
+from open_familyoffice.costs import cash
+from open_familyoffice.costs.costs import CostModel
 from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.evaluation.evaluation import Check
 from open_familyoffice.evaluation.harness import Run, Settings, evaluate, evaluated
@@ -155,12 +156,15 @@ def _package(tmp_path, monkeypatch) -> Path:
     (root / "__init__.py").write_text("")
     (root / "sub" / "__init__.py").write_text("")
     (root / "evaluation").mkdir()
+    (root / "costs").mkdir()
+    (root / "costs" / "tax.py").write_text("X = 'tax'\n")
     (root / "evaluation" / "verdict.py").write_text("X = 'verdict'\n")
-    (root / "ran.py").write_text("import json\nfrom open_familyoffice import near, tax\n"
+    (root / "ran.py").write_text("import json\nfrom open_familyoffice import near\n"
+                                 "from open_familyoffice.costs import tax\n"
                                  "from open_familyoffice.evaluation.verdict import X\n"
                                  "from open_familyoffice.sub import inner\nfrom .near import x\n"
                                  "import open_familyoffice.far2\n")  # fmt: skip
-    for name in ("near", "tax", "far", "far2"):
+    for name in ("near", "far", "far2"):
         (root / f"{name}.py").write_text(f"X = '{name}'\n")
     (root / "sub" / "inner.py").write_text("Y = 1\n")
     monkeypatch.setattr(simulated, "PACKAGE", root)
@@ -218,7 +222,7 @@ def test_a_judging_module_that_ran_is_hashed_like_any_other(tmp_path, monkeypatc
     root = _package(tmp_path, monkeypatch)
     verdict = root / "evaluation" / "verdict.py"
     assert "evaluation/verdict.py" in simulated.source_hashes({str(verdict)})
-    assert simulated._judging(verdict) and simulated._judging(root / "tax.py")
+    assert simulated._judging(verdict) and simulated._judging(root / "costs" / "tax.py")
     assert not simulated._judging(root / "near.py")
     assert not simulated._judging(root / "verdict.py")
 

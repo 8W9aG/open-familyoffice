@@ -4,7 +4,7 @@
 
 The paper confirms the digest's claims, with one correction. It says that copy-trading alpha "is negative by early 2026". The paper says that by early 2026 the returns are near zero at once and negative after a delay of a few seconds.
 
-**Status.** **Used.** Since #2507, `open_familyoffice/costs.py` gives each Polymarket cost model the date when its taker fee began. The paper pointed to these dates. The dates themselves come from Polymarket's changelog, and they agree with the paper. The 15-minute crypto markets began to pay on 2026-01-05, and new crypto markets on 2026-03-06. The other categories began with "Fee Structure V2" on 2026-03-30. It is also evidence on the rejected `kalshi-large-taker-follow`, but it changes no rule.
+**Status.** **Used.** Since #2507, `open_familyoffice/costs/costs.py` gives each Polymarket cost model the date when its taker fee began. The paper pointed to these dates. The dates themselves come from Polymarket's changelog, and they agree with the paper. The 15-minute crypto markets began to pay on 2026-01-05, and new crypto markets on 2026-03-06. The other categories began with "Fee Structure V2" on 2026-03-30. It is also evidence on the rejected `kalshi-large-taker-follow`, but it changes no rule.
 
 **Read.** Read on 10 December 2026 from the 47-page PDF (`ssrn-7745681.pdf`) that the maintainer supplied, because SSRN refused this machine. I extracted the text with `pdftotext` and read all of it in the source's own words. That covers the abstract, sections 1 to 7, the references, Appendices 1 to 3, and Tables 1, A1 and A2. I did not see Figures 1 to 7 or A1 to A5 as images. I have only their captions and the text that describes them, so no number here comes from a plot.
 

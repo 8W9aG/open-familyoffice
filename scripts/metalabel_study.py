@@ -31,9 +31,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import metalabel_model as mm  # noqa: E402
 from backtest_format import YEAR  # noqa: E402
 
-from open_familyoffice import fills, futures, units  # noqa: E402
-from open_familyoffice.capital import return_on_capital  # noqa: E402
-from open_familyoffice.costs import VENUES, CostModel  # noqa: E402
+from open_familyoffice import units  # noqa: E402
+from open_familyoffice.costs import fills, futures  # noqa: E402
+from open_familyoffice.costs.capital import return_on_capital  # noqa: E402
+from open_familyoffice.costs.costs import VENUES, CostModel  # noqa: E402
 from open_familyoffice.evaluation.harness import (  # noqa: E402
     CAPITAL,
     Market,

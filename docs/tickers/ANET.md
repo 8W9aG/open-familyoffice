@@ -51,9 +51,9 @@ sources:
 
 **The split.** The company announced a four-for-one forward split on 2024-11-07, effective with an amendment filed on 2024-12-03 (the 10-K for 2024). `yahoo-finance` adjusts every earlier bar for the split, and `sec-xbrl` holds both the old and the restated earnings per share (section 3).
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 7.37 million shares, or about $1.15 billion (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $219.67 a share, that is about 0.2 basis points. The registry gives `ANET` a quoted spread of 9.13 bp from 2013 (`registry/tickers/ANET.yaml`). The 10-K gives 38 holders of record at 2026-02-10.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 7.37 million shares, or about $1.15 billion (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $219.67 a share, that is about 0.2 basis points. The registry gives `ANET` a quoted spread of 9.13 bp from 2013 (`registry/tickers/ANET.yaml`). The 10-K gives 38 holders of record at 2026-02-10.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

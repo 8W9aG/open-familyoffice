@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from open_familyoffice import autoeval, betting, betting_checks, tick
-from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.data.markets import football
 from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.store import Bar, Store
@@ -165,7 +165,7 @@ def test_replay_and_evaluate_produce_verdict_scores_clv_and_benchmarks():
     assert "random null roi" in ev.metrics and "favourite roi" in ev.metrics
     assert "mean margin" in ev.metrics
     # ρ̂₁ of the excess beside the Sharpe ratio, and in MinTRL's error (#2745).
-    from open_familyoffice import cash
+    from open_familyoffice.costs import cash
     from open_familyoffice.evaluation.stats.metrics import (
         lag1,
         min_track_record,

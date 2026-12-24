@@ -61,7 +61,7 @@ from relegation_pool_measures import (  # noqa: E402
     span_rows,
 )
 
-from open_familyoffice import cash  # noqa: E402
+from open_familyoffice.costs import cash  # noqa: E402
 from open_familyoffice.evaluation import factors  # noqa: E402
 from open_familyoffice.pullcache import CACHE  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402

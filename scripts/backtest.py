@@ -295,7 +295,7 @@ def run(
         SystemExit: The strategy has neither a rule nor code.
     """
     from open_familyoffice import betting, event_replay, units
-    from open_familyoffice.costs import VENUES
+    from open_familyoffice.costs.costs import VENUES
     from open_familyoffice.data.markets.fetchers import FETCHERS
     from open_familyoffice.evaluation.harness import Settings, evaluated
     from open_familyoffice.store import Store

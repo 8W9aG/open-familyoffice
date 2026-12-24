@@ -31,7 +31,7 @@ from dollar_rising_half_study import bare, exposure, free, risk_line  # noqa: E4
 from labinacan.progress import Progress  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.costs import VENUES  # noqa: E402
+from open_familyoffice.costs.costs import VENUES  # noqa: E402
 from open_familyoffice.evaluation.benchmarks import buy_and_hold  # noqa: E402
 from open_familyoffice.evaluation.harness import (  # noqa: E402
     Market,

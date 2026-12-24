@@ -47,9 +47,9 @@ sources:
 - **People:** about 117,000 employees.
 - **Legal:** a class action of 2023-10-06 said that GD and other shipyards agreed not to hire each other's naval architects and marine engineers. The 10-K for 2025 said an adverse result "could be a material impact". On 2026-05-18 the plaintiffs dismissed the case against GD with prejudice (the 10-Q accepted 2026-07-29). The third 10-Q names no other material case.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 1.20 million shares, or about $420 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $359.28 a share, that is about 0.14 basis points. The registry gives `GD` a quoted spread of 2.46 bp from 2013 (`registry/tickers/GD.yaml`). The 10-K gives about 8,000 holders of record at 2025-12-31.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 1.20 million shares, or about $420 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $359.28 a share, that is about 0.14 basis points. The registry gives `GD` a quoted spread of 2.46 bp from 2013 (`registry/tickers/GD.yaml`). The 10-K gives about 8,000 holders of record at 2025-12-31.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

@@ -31,7 +31,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import cash
+from open_familyoffice.costs import cash
 from open_familyoffice.evaluation.runs import Run
 from open_familyoffice.evaluation.stats import metrics, sharpe_test
 from open_familyoffice.evaluation.stats.bootstrap import circular_batch
@@ -406,7 +406,7 @@ def replay(
 def main() -> None:  # pragma: no cover (the local stores and the harness)
     """Replay both pairs' strategies at every stage and capital, and write the rows."""
     from open_familyoffice import units
-    from open_familyoffice.costs import VENUES
+    from open_familyoffice.costs.costs import VENUES
 
     registry, venue = units.load(), VENUES["ibkr-us-stocks"]
     runs: dict[tuple[str, str, float], Run] = {}

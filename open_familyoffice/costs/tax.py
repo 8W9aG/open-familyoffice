@@ -27,7 +27,7 @@ has a default profile, which its docstring states.
 - Betting winnings, and prediction-market contracts. No government has guidance on
   prediction markets, so each regime takes the reading that charges tax, and says so.
 
-**Checked or extract.** A regime's ``sourcing`` works as in :mod:`open_familyoffice.costs`.
+**Checked or extract.** A regime's ``sourcing`` works as in :mod:`open_familyoffice.costs.costs`.
 It says whether the rules were read on the government's pages or in search extracts.
 
 The rules are those of the tax year that :attr:`Regime.year` names. Rates change, so a
@@ -43,8 +43,8 @@ from dataclasses import dataclass, replace
 from datetime import date
 
 from open_familyoffice import offshore_funds, withholding
-from open_familyoffice.costs import CHECKED, EXTRACT
-from open_familyoffice.matching import (
+from open_familyoffice.costs.costs import CHECKED, EXTRACT
+from open_familyoffice.costs.matching import (
     BET,
     FUTURE,
     PREDICTION,
@@ -287,7 +287,7 @@ def _nz(gains: list[Gain], payoffs: list[Payoff], p: Profile,
     net += sum(x.amount for x in payoffs if x.kind == PREDICTION)
     notes = (
         "A buy-and-hold portfolio of foreign shares over NZD 50,000 is under the FIF "
-        "rules instead: open_familyoffice.nz_fif computes them.",
+        "rules instead: open_familyoffice.costs.nz_fif computes them.",
         "Prediction-market results are taken as income: Inland Revenue has no guidance.",
         "A net loss is taken to offset other income, which Inland Revenue's pages don't state.",
     )

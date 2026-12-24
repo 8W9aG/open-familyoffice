@@ -7,14 +7,14 @@ from itertools import pairwise
 
 import pytest
 
-from open_familyoffice import dividend_tax
-from open_familyoffice.costs import VENUES, percent
+from open_familyoffice.costs import dividend_tax
+from open_familyoffice.costs.costs import VENUES, percent
+from open_familyoffice.costs.futures import Roll
+from open_familyoffice.costs.matching import Trade, first_in, uk_matching
 from open_familyoffice.evaluation.harness import Market, Settings, simulate
 from open_familyoffice.evaluation.harness_checks import _tax_shares
 from open_familyoffice.fees import ledger
 from open_familyoffice.fees.rolls import RollFill, roll_fills, total
-from open_familyoffice.futures import Roll
-from open_familyoffice.matching import Trade, first_in, uk_matching
 
 IBKR = VENUES["ibkr-us-futures"]
 DEAR = replace(IBKR, fee=percent(0.002, 0.002))  # costs large enough to see

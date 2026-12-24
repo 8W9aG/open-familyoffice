@@ -6,10 +6,12 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import fxcarry, tick, units
+from open_familyoffice import tick, units
 from open_familyoffice.autoeval import missing
-from open_familyoffice.cash import RISK_FREE
-from open_familyoffice.costs import FX_VENUE, VENUES
+from open_familyoffice.costs import fxcarry
+from open_familyoffice.costs.cash import RISK_FREE
+from open_familyoffice.costs.costs import FX_VENUE, VENUES
+from open_familyoffice.costs.pairs import FX, Rates
 from open_familyoffice.evaluation.harness import (
     Market,
     Settings,
@@ -17,7 +19,6 @@ from open_familyoffice.evaluation.harness import (
     simulate,
     strategy_policy,
 )
-from open_familyoffice.pairs import FX, Rates
 from open_familyoffice.store import KNOWN, Store
 from open_familyoffice.strategies import harness_series, records
 from open_familyoffice.units import Dataset, Registry, RegistryError, Source, Strategy, Ticker

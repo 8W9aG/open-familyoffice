@@ -14,7 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import costs, prediction_series, tick
+from open_familyoffice import prediction_series, tick
+from open_familyoffice.costs import costs
 from open_familyoffice.data.markets import (
     fetchers,
     kalshi,

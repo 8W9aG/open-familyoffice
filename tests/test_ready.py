@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from open_familyoffice import cash, strategies
-from open_familyoffice.costs import VENUES
+from open_familyoffice import strategies
+from open_familyoffice.costs import cash
+from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.evaluation import harness
 from open_familyoffice.rules import ready
 from open_familyoffice.rules.spec import check

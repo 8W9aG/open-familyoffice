@@ -17,7 +17,7 @@ import cryptovol_experiments as ce  # noqa: E402
 import cryptovol_model as cm  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.costs import VENUES  # noqa: E402
+from open_familyoffice.costs.costs import VENUES  # noqa: E402
 from open_familyoffice.evaluation.harness import CAPITAL, Market, Run  # noqa: E402
 
 

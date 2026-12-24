@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from open_familyoffice.cash import TOLERANCE
+from open_familyoffice.costs.cash import TOLERANCE
 from open_familyoffice.evaluation.benchmarks import Policy, buy_and_hold, listed
 from open_familyoffice.evaluation.evaluation import Check, Estimate
 from open_familyoffice.evaluation.stats.metrics import (

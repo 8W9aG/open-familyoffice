@@ -42,7 +42,7 @@ def command(pool: str, root: Path, risk: float, cap: float, start: tuple[str, ..
     from datetime import UTC, datetime
 
     from open_familyoffice import climb, units
-    from open_familyoffice.costs import VENUES
+    from open_familyoffice.costs.costs import VENUES
     from open_familyoffice.evaluation import pool_score
     from open_familyoffice.evaluation.harness import Settings
     from open_familyoffice.evaluation.trials import Ledger

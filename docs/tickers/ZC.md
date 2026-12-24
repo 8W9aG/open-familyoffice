@@ -14,8 +14,8 @@ sources:
   - "registry/tickers/ZC.yaml: the venue, the multiplier of 50, the listed months H, K, N, U and Z, and Yahoo's roll (#464)"
   - "registry/datasets/yahoo-finance.yaml: the one registered source, symbol ZC=F"
   - "registry/datasets/cftc-cot.yaml and registry/tickers/COT-ZC.yaml, COT-ZC-DISAGG.yaml: the weekly positions in corn and their release rule"
-  - "open_familyoffice/costs.py: the ibkr-us-futures commission of USD 0.85 a contract"
-  - "open_familyoffice/tax.py: the tax rules for a gain on a future"
+  - "open_familyoffice/costs/costs.py: the ibkr-us-futures commission of USD 0.85 a contract"
+  - "open_familyoffice/costs/tax.py: the tax rules for a gain on a future"
 ---
 
 ## 1. What it is
@@ -24,9 +24,9 @@ sources:
 
 **Contract.** The price is quoted in cents a bushel. The registry gives a multiplier of 50: one cent of the quoted price is worth $50 a contract. CBOT lists contracts for five months: March (H), May (K), July (N), September (U) and December (Z). The registry's series is Yahoo's continuous front month, `ZC=F`. Yahoo moves it to the next contract near expiry and does not state the day (#464). Section 3 finds the day from the data.
 
-**Size, liquidity and costs.** At the last stored close of 444.50 cents, one contract is worth about $22,200. The median day of the last 252 bars traded about 180,900 contracts. `ibkr-us-futures` (`open_familyoffice/costs.py`) charges $0.85 a contract, about 0.4 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra. The registry gives `ZC` no quoted spread, so the harness estimates the spread from the bar's range. A position held through an expiry also pays for a roll: one contract sold and the next one bought, five times a year.
+**Size, liquidity and costs.** At the last stored close of 444.50 cents, one contract is worth about $22,200. The median day of the last 252 bars traded about 180,900 contracts. `ibkr-us-futures` (`open_familyoffice/costs/costs.py`) charges $0.85 a contract, about 0.4 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra. The registry gives `ZC` no quoted spread, so the harness estimates the spread from the bar's range. A position held through an expiry also pays for a roll: one contract sold and the next one bought, five times a year.
 
-**Tax (`open_familyoffice/tax.py`).** These are the model's rules for a gain on a future:
+**Tax (`open_familyoffice/costs/tax.py`).** These are the model's rules for a gain on a future:
 
 - **US (2026):** Section 1256. The model taxes 60% of the gain at the long-term rate and 40% at the short-term rate, whatever the holding period.
 - **UK (2026/27):** the capital gains rate, after the yearly exemption.

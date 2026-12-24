@@ -14,8 +14,8 @@ sources:
   - "registry/tickers/NG.yaml: the venue, the multiplier of 10,000, the listed months, and the harness's roll rule (#464, #2836)"
   - "registry/datasets/yahoo-finance.yaml: the one registered source, symbol NG=F"
   - "Registry dataset macro-calendar, series ngs.storage: the EIA's weekly storage reports to 2026-12-10"
-  - "open_familyoffice/costs.py: the ibkr-us-futures commission of USD 0.85 a contract"
-  - "open_familyoffice/tax.py: the tax rules for a gain on a future"
+  - "open_familyoffice/costs/costs.py: the ibkr-us-futures commission of USD 0.85 a contract"
+  - "open_familyoffice/costs/tax.py: the tax rules for a gain on a future"
   - "registry/strategies/natgas-weekend-gap-follow.md: the weekend hours of CME Globex"
   - "registry/strategies/energy-futures-intraday-momentum.md: the time of the daily settlement"
   - "registry/strategies/natgas-follows-micro-gold.md: the tick, and the size of the estimated spread"
@@ -32,11 +32,11 @@ sources:
 
 **Hours.** CME Globex is shut from Friday 17:00 to Sunday 18:00 New York time (the write-up of `natgas-weekend-gap-follow`). The daily settlement is at 14:30 New York time (`energy-futures-intraday-momentum`).
 
-**Size, liquidity and costs.** At the last stored close of $3.579, one contract is worth about $35,800. The median day of the last 252 bars traded about 154,000 contracts of the front month. `ibkr-us-futures` (`open_familyoffice/costs.py`) charges $0.85 a contract, about 0.24 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra.
+**Size, liquidity and costs.** At the last stored close of $3.579, one contract is worth about $35,800. The median day of the last 252 bars traded about 154,000 contracts of the front month. `ibkr-us-futures` (`open_familyoffice/costs/costs.py`) charges $0.85 a contract, about 0.24 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra.
 
 The registry gives `NG` no quoted spread, so the harness estimates one from the bars' ranges. The write-up of `natgas-follows-micro-gold` puts that estimate at about 1% to 2% of the price in most years. One tick of $0.001 is about 0.03% of a price near $3. So the harness very likely charges `NG` far too much (#1659). A position held all year also rolls twelve times, and each roll pays two fills.
 
-**Tax (`open_familyoffice/tax.py`).** These are the model's rules for a gain on a future:
+**Tax (`open_familyoffice/costs/tax.py`).** These are the model's rules for a gain on a future:
 
 - **US (2026):** Section 1256. The model taxes 60% of the gain at the long-term rate and 40% at the short-term rate, whatever the holding period.
 - **UK (2026/27):** the capital gains rate, after the yearly exemption.

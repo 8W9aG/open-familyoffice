@@ -7,12 +7,12 @@ from datetime import UTC, datetime, time, timedelta
 
 import pytest
 
+from open_familyoffice.costs.matching import Trade
 from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.evaluation.harness import Market, Settings, simulate
 from open_familyoffice.evaluation.stats import stress
 from open_familyoffice.fees import capacity
 from open_familyoffice.fees.impact import Impact
-from open_familyoffice.matching import Trade
 from tests.test_harness import FREE
 
 DAY0 = datetime(2024, 1, 1, 21, tzinfo=UTC)

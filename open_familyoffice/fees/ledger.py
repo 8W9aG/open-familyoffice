@@ -30,8 +30,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING
 
+from open_familyoffice.costs.matching import Trade
 from open_familyoffice.fees.rolls import RollFill
-from open_familyoffice.matching import Trade
 
 if TYPE_CHECKING:  # the harness imports this module, so its type comes in only for checks
     from open_familyoffice.evaluation.harness import Market

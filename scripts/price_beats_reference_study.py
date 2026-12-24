@@ -118,7 +118,7 @@ def run(
     Raises:
         SystemExit: The run differs from the record, or the kept bets from a replay's.
     """
-    from open_familyoffice import cash
+    from open_familyoffice.costs import cash
     from open_familyoffice.store import Store
 
     registry = units.load()

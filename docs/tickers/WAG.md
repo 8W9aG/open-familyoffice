@@ -34,9 +34,9 @@ sources:
 
 **Business, at the end.** The `sec-xbrl` figures for the fiscal year to 2014-08-31 are revenue of $76.4 billion, diluted EPS of $2.00 and dividends of $1.28 a share. The company had 945.6 million shares outstanding on 2014-11-30. At the last close of $76.05, that count was worth about $71.9 billion. Most of the revenue came from prescriptions. So the payments of the pharmacy benefit managers (PBMs) and of Medicare, and the timing of new generic drugs, drove the margin (section 5).
 
-**Venue, liquidity and costs.** The regular NYSE session was 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 5.5 million shares, or $357 million. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), a backtest pays $0.005 a share, with a $1.00 minimum: about 0.7 basis points at $76. The registry has no quoted spread for `WAG`, so the harness estimates one from daily ranges.
+**Venue, liquidity and costs.** The regular NYSE session was 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 5.5 million shares, or $357 million. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), a backtest pays $0.005 a share, with a $1.00 minimum: about 0.7 basis points at $76. The registry has no quoted spread for `WAG`, so the harness estimates one from daily ranges.
 
-**Tax (`open_familyoffice/tax.py`).** A backtest that holds `WAG` applies each regime's rules for shares, as for any US stock:
+**Tax (`open_familyoffice/costs/tax.py`).** A backtest that holds `WAG` applies each regime's rules for shares, as for any US stock:
 
 - **US:** first in, first out, with the wash-sale rule.
 - **UK:** share matching, with Section 104.

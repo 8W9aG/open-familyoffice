@@ -23,8 +23,9 @@ import tsmom_aqr as ta  # noqa: E402
 import tsmom_diagnostics as td  # noqa: E402
 import tsmom_model as tm  # noqa: E402
 
-from open_familyoffice import cash, dividend_tax, futures, units, withholding
-from open_familyoffice.costs import VENUES  # noqa: E402
+from open_familyoffice import units, withholding
+from open_familyoffice.costs import cash, dividend_tax, futures
+from open_familyoffice.costs.costs import VENUES  # noqa: E402
 from open_familyoffice.data.markets import fetchers  # noqa: E402
 from open_familyoffice.evaluation import harness  # noqa: E402
 from open_familyoffice.evaluation.harness import Market, Run, Settings, evaluate, simulate  # noqa: E402

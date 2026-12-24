@@ -34,9 +34,9 @@ sources:
 
 **Contract.** One contract is 42,000 US gallons (1,000 barrels), priced in dollars a gallon. There is a contract for every month. The tick is $0.0001 a gallon, or $4.20 a contract. A contract stops trading on the last business day of the month before its delivery month. It settles by delivery in New York Harbor. CME's own pages did not load for this report. The tick and the delivery terms come from a search extract of Barchart's profile. The last trading day comes from that extract and from Suenaga and Smith's paper.
 
-**Size, liquidity and costs.** At the last stored close of $3.3412, one contract is worth about $140,000. That is large for a small account. A search extract of CME's rulebook also shows a smaller, cash-settled micro contract, which the registry does not have. The median day of the last 252 bars traded about 42,800 contracts. `ibkr-us-futures` (`open_familyoffice/costs.py`) charges $0.85 a contract. Its notes say that exchange and clearing fees may be extra. A position held through a month end also pays for a roll: one contract sold and the next one bought.
+**Size, liquidity and costs.** At the last stored close of $3.3412, one contract is worth about $140,000. That is large for a small account. A search extract of CME's rulebook also shows a smaller, cash-settled micro contract, which the registry does not have. The median day of the last 252 bars traded about 42,800 contracts. `ibkr-us-futures` (`open_familyoffice/costs/costs.py`) charges $0.85 a contract. Its notes say that exchange and clearing fees may be extra. A position held through a month end also pays for a roll: one contract sold and the next one bought.
 
-**Tax (`open_familyoffice/tax.py`).** These are the model's rules for a gain on a future:
+**Tax (`open_familyoffice/costs/tax.py`).** These are the model's rules for a gain on a future:
 
 - **US (2026):** Section 1256. The model taxes 60% of the gain at the long-term rate and 40% at the short-term rate, whatever the holding period.
 - **UK (2026/27):** the capital gains rate, after the yearly exemption.

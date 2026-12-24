@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice import units
-from open_familyoffice.costs import FX_VENUE, VENUES
+from open_familyoffice.costs.costs import FX_VENUE, VENUES
 from open_familyoffice.evaluation.harness import Market, simulate
 from open_familyoffice.fees import venues as fee_venues
 

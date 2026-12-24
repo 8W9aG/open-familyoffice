@@ -14,7 +14,8 @@ from datetime import date, datetime
 from itertools import pairwise
 from typing import Any
 
-from open_familyoffice import cash, graphs
+from open_familyoffice import graphs
+from open_familyoffice.costs import cash
 from open_familyoffice.data.markets import actions
 from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.evaluation import betas, conditions

@@ -38,7 +38,7 @@ Banerjee writes that the two "are companion papers and should probably be read t
 
 **Count what was shelved.** "Shelving what does not work" is the file-drawer problem, and the trial ledger exists to stop it (#7). Every variant tried enters the ledger, including the ones that failed. The haircut and the deflated Sharpe ratio then charge for them (`open_familyoffice/evaluation/stats/haircut.py`, #94).
 
-**Effects differ at scale.** A small trial may not survive being scaled up, because prices respond. A strategy is the same. A backtest at small size ignores the price impact of a large one. The cost model charges impact by size (`open_familyoffice/costs.py`, #9), and the stress report's liquidity measure shows where size would bind (`open_familyoffice/evaluation/stats/stress.py`).
+**Effects differ at scale.** A small trial may not survive being scaled up, because prices respond. A strategy is the same. A backtest at small size ignores the price impact of a large one. The cost model charges impact by size (`open_familyoffice/costs/costs.py`, #9), and the stress report's liquidity measure shows where size would bind (`open_familyoffice/evaluation/stats/stress.py`).
 
 **Prefer a natural experiment for a qualitative thesis.** To test a story such as "tariffs hurt exposed firms", compare exposed and unexposed firms around a dated announcement, with the dates fixed in advance. That is the project's event-study method (`event-studies.md`), and it is closer to the lectures' standard than a model fitted after the fact.
 

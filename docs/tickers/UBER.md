@@ -54,9 +54,9 @@ sources:
 - On 2026-07-16, the company signed a business combination agreement with Delivery Hero, and made a voluntary public takeover offer of €41.50 a share in cash. That is an equity value of $14.8 billion for all of Delivery Hero. The offer needs acceptances of 50% plus one share, and merger control and financial regulatory clearances. The company expects it to close in the second half of 2027.
 - The company will pay with cash and new debt. It signed a bridge credit agreement for €14.2 billion on 2026-07-16. It signed a €4.0 billion term loan on 2026-08-06, which cut the bridge by the same amount. No funds had been drawn at 2026-09-30.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 17.7 million shares, or about $1.28 billion (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $58.30 a share, that is about 0.9 basis points. The registry gives `UBER` a quoted spread of 9.13 bp from 2013 (`registry/tickers/UBER.yaml`), higher than 152 of the 176 registered tickers with a quoted spread. The 10-K gives 1,207 holders of record at 2026-02-10.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 17.7 million shares, or about $1.28 billion (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $58.30 a share, that is about 0.9 basis points. The registry gives `UBER` a quoted spread of 9.13 bp from 2013 (`registry/tickers/UBER.yaml`), higher than 152 of the 176 registered tickers with a quoted spread. The 10-K gives 1,207 holders of record at 2026-02-10.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

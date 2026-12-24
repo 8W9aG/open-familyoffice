@@ -39,9 +39,9 @@ sources:
 - At 2026-10-02, cash, cash equivalents, and short-term investments totaled $13.69 billion ($16.60 billion including $2.91 billion of marketable securities). Total gross debt was $41.62 billion ($36.62 billion long-term, $4.92 billion current maturities, and $0.07 billion short-term notes). Shareowners' equity stood at $37.37 billion ($39.53 billion total equity).
 - The quarterly cash dividend stands at $0.53 per share ($2.12 annualized) after the February 2026 increase. That raise extended the company's streak to 64 consecutive annual increases.
 
-**Venue, hours and costs.** `KO` trades on the New York Stock Exchange from 09:30 to 16:00 Eastern Time. Over the last 252 trading days to 2026-12-23, median daily volume was 16.08 million shares, or $1.36 billion per day (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), commission is $0.005 per share with a $1.00 minimum, or about 0.53 basis points at $93.59. The registry records a quoted spread of 2.51 basis points since 2013-01-01 (`registry/tickers/KO.yaml`).
+**Venue, hours and costs.** `KO` trades on the New York Stock Exchange from 09:30 to 16:00 Eastern Time. Over the last 252 trading days to 2026-12-23, median daily volume was 16.08 million shares, or $1.36 billion per day (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), commission is $0.005 per share with a $1.00 minimum, or about 0.53 basis points at $93.59. The registry records a quoted spread of 2.51 basis points since 2013-01-01 (`registry/tickers/KO.yaml`).
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's standard rules for U.S. corporate shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's standard rules for U.S. corporate shares:
 
 - **US (2026):** first in, first out with the wash-sale rule. Positions held more than a year qualify for the long-term rate.
 - **UK (2026/27):** same-day, 30-day and Section 104 pool matching, with a GBP 3,000 annual exemption.

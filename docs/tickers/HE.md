@@ -13,9 +13,9 @@ summary: >-
 sources:
   - "registry/tickers/HE.yaml: the venue, the multiplier of 400, the listed months, and the harness's roll rule (#464, #2836)"
   - "registry/datasets/yahoo-finance.yaml: the one registered source, symbol HE=F"
-  - "open_familyoffice/costs.py: the ibkr-us-futures commission of USD 0.85 a contract"
-  - "open_familyoffice/spreads.py: the range estimate of the spread"
-  - "open_familyoffice/tax.py: the tax rules for a gain on a future"
+  - "open_familyoffice/costs/costs.py: the ibkr-us-futures commission of USD 0.85 a contract"
+  - "open_familyoffice/costs/spreads.py: the range estimate of the spread"
+  - "open_familyoffice/costs/tax.py: the tax rules for a gain on a future"
   - "papers/hog-corn-ratio-low/README.md: the roll gaps by contract month, and the hog cycle"
   - "registry/strategies/softs-hogs-intraday-momentum.md: the hours of the day session, and the hourly bars near a roll"
 ---
@@ -28,9 +28,9 @@ sources:
 
 **Hours.** The write-up of `softs-hogs-intraday-momentum` gives a day session from 09:30 to 14:05 New York time. So the market is closed for about 19 hours between sessions.
 
-**Size, liquidity and costs.** At the last stored close of 57.925, one contract is worth about $23,200. The median day of the last 252 bars traded about 11,200 contracts of the front month. `ibkr-us-futures` (`open_familyoffice/costs.py`) charges $0.85 a contract, about 0.4 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra. The registry gives `HE` no quoted spread, so the harness estimates the spread from the bars' ranges (`open_familyoffice/spreads.py`). A position held all year also rolls eight times, and each roll pays two fills.
+**Size, liquidity and costs.** At the last stored close of 57.925, one contract is worth about $23,200. The median day of the last 252 bars traded about 11,200 contracts of the front month. `ibkr-us-futures` (`open_familyoffice/costs/costs.py`) charges $0.85 a contract, about 0.4 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra. The registry gives `HE` no quoted spread, so the harness estimates the spread from the bars' ranges (`open_familyoffice/costs/spreads.py`). A position held all year also rolls eight times, and each roll pays two fills.
 
-**Tax (`open_familyoffice/tax.py`).** These are the model's rules for a gain on a future:
+**Tax (`open_familyoffice/costs/tax.py`).** These are the model's rules for a gain on a future:
 
 - **US (2026):** Section 1256. The model taxes 60% of the gain at the long-term rate and 40% at the short-term rate, whatever the holding period.
 - **UK (2026/27):** the capital gains rate, after the yearly exemption.

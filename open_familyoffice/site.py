@@ -34,10 +34,10 @@ from open_familyoffice import (
 )
 from open_familyoffice import backtests as recorded
 from open_familyoffice.baskets import pages as basket_pages
-from open_familyoffice.capital import used_by
 from open_familyoffice.charts import zoom
 from open_familyoffice.climb import Climb, Climbs
-from open_familyoffice.costs import PAPER_VENUE, VENUES
+from open_familyoffice.costs.capital import used_by
+from open_familyoffice.costs.costs import PAPER_VENUE, VENUES
 from open_familyoffice.data.macro import (
     emotions,
 )

@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from open_familyoffice.costs import FX_VENUE, VENUES, CostModel
+from open_familyoffice.costs.costs import FX_VENUE, VENUES, CostModel
 from open_familyoffice.evaluation.evaluation import WARNING, Check
 from open_familyoffice.evaluation.stats.stress import PARTICIPATION
 

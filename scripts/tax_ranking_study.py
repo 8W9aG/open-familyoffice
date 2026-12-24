@@ -2,7 +2,7 @@
 
 Eight synthetic strategies have the same expected pretax result, so that tax alone orders
 them after tax. Each replicate draws ten years of prices and bets. It runs every strategy
-through every regime of :data:`open_familyoffice.tax.REGIMES`, a tax year at a time, with
+through every regime of :data:`open_familyoffice.costs.tax.REGIMES`, a tax year at a time, with
 losses carried forward. A strategy's keep rate is its after-tax result over its pretax
 result, summed over the years.
 
@@ -27,8 +27,16 @@ from pathlib import Path
 
 import numpy as np
 
-from open_familyoffice.matching import BET, FUTURE, PREDICTION, SECURITY, SPREAD_BET, Payoff, Trade
-from open_familyoffice.tax import REGIMES, Profile, after_tax
+from open_familyoffice.costs.matching import (
+    BET,
+    FUTURE,
+    PREDICTION,
+    SECURITY,
+    SPREAD_BET,
+    Payoff,
+    Trade,
+)
+from open_familyoffice.costs.tax import REGIMES, Profile, after_tax
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "papers" / "after-tax-ranking" / "results.jsonl"

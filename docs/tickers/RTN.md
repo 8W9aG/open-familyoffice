@@ -50,9 +50,9 @@ The last session with normal volume was 2020-04-02, at a close of $116.96.
 - **Size.** The last cover count of shares is 278.4 million on 2020-02-10. At the last close, that count was worth about $32.6 billion. At the high close of $232.31 on 2020-01-16, it was worth about $64.7 billion.
 - **Fewer shares.** The count fell from 389.4 million on 2009-07-17 to 278.4 million, or 28%. So EPS grew faster than net income.
 
-**Venue, liquidity and costs.** The regular NYSE session was 09:30 to 16:00 Eastern Time. The median day of the last 252 sessions with normal volume traded 1.70 million shares, or $329 million. The registry gives a quoted spread of 2.56 basis points from 2013. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), a backtest pays $0.005 a share, with a $1.00 minimum: about 0.4 basis points at $116.96.
+**Venue, liquidity and costs.** The regular NYSE session was 09:30 to 16:00 Eastern Time. The median day of the last 252 sessions with normal volume traded 1.70 million shares, or $329 million. The registry gives a quoted spread of 2.56 basis points from 2013. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), a backtest pays $0.005 a share, with a $1.00 minimum: about 0.4 basis points at $116.96.
 
-**Tax (`open_familyoffice/tax.py`).** A backtest that holds `RTN` applies each regime's rules for shares, as for any US stock:
+**Tax (`open_familyoffice/costs/tax.py`).** A backtest that holds `RTN` applies each regime's rules for shares, as for any US stock:
 
 - **US:** first in, first out, with the wash-sale rule.
 - **UK:** share matching, with Section 104.

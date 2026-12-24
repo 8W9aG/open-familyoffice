@@ -10,8 +10,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date
 
-from open_familyoffice.dividend_tax import Dividend
-from open_familyoffice.matching import Trade
+from open_familyoffice.costs.dividend_tax import Dividend
+from open_familyoffice.costs.matching import Trade
 
 
 @dataclass(frozen=True)

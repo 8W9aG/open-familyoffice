@@ -339,7 +339,7 @@ def test_the_recorded_series_and_the_paper_record_both_reach_the_page(root, tmp_
 def test_the_paper_record_earns_the_stored_bill_rate(root, tmp_path):  # noqa: F811
     from datetime import timedelta
 
-    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.costs.cash import RISK_FREE
     from open_familyoffice.store import Bar
     from tests.test_tearsheet import T0
 

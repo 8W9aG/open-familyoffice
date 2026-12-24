@@ -25,7 +25,7 @@ sources:
 
 The shares trade on the New York Stock Exchange in US dollars during regular US equity hours (09:30 to 16:00 Eastern Time). Liquidity is deep. SEC market-structure data puts the quoted spread at `1.23` bps since `2013-01-01` (`registry/tickers/JNJ.yaml`, checked `2026-12-08`).
 
-Under `open_familyoffice/tax.py`, `JNJ` is a standard US domestic C-corporation equity. In a US taxable account, dividends qualify for preferential rates when holding-period rules hold, and capital gains follow short-term or long-term schedules. In a UK GIA, dividends face 15% US withholding under the US-UK treaty (0% in a SIPP, 15% in an ISA).
+Under `open_familyoffice/costs/tax.py`, `JNJ` is a standard US domestic C-corporation equity. In a US taxable account, dividends qualify for preferential rates when holding-period rules hold, and capital gains follow short-term or long-term schedules. In a UK GIA, dividends face 15% US withholding under the US-UK treaty (0% in a SIPP, 15% in an ISA).
 
 ## 2. Who runs it
 

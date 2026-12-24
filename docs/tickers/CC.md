@@ -14,8 +14,8 @@ sources:
   - "registry/tickers/CC.yaml: the venue, the multiplier of 10, the listed months H, K, N, U and Z, Yahoo's roll and the last trading day 11 business days before the last business day of the month (#464, #2836)"
   - "registry/datasets/yahoo-finance.yaml: the one registered source, symbol CC=F"
   - "open_familyoffice/storage/futures_rolls.py: the ratio back-adjustment at each roll bar"
-  - "open_familyoffice/costs.py: the ibkr-us-futures commission of USD 0.85 a contract"
-  - "open_familyoffice/tax.py: the tax rules for a gain on a future"
+  - "open_familyoffice/costs/costs.py: the ibkr-us-futures commission of USD 0.85 a contract"
+  - "open_familyoffice/costs/tax.py: the tax rules for a gain on a future"
   - "registry/strategies/softs-hogs-intraday-momentum.md: the ICE cocoa session of about 04:45 to 13:30 New York time, and a tick of 1 to 2 bp"
   - "registry/strategies/perennial-softs-five-year-value.md: a cocoa tree takes three to five years to bear"
   - "registry/graphs/suggested-edges.json: the edges into CC=F in the build as of 2020-01-01"
@@ -29,9 +29,9 @@ sources:
 
 **Hours.** ICE trades cocoa from about 04:45 to 13:30 New York time, so the market is shut for about 15 hours each weekday (`softs-hogs-intraday-momentum`'s write-up).
 
-**Size, liquidity and costs.** At the last stored close of 5,420, one contract is worth about $54,200. The median day of the last 252 bars traded about 13,800 contracts, but Yahoo's volume for cocoa is poor (section 3). `ibkr-us-futures` (`open_familyoffice/costs.py`) charges $0.85 a contract, about 0.2 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra. The registry gives `CC` no quoted spread, so the harness estimates the spread from the bar's range. One tick is about 1 to 2 basis points of the price (`softs-hogs-intraday-momentum`'s write-up). A position held through an expiry also pays for a roll, five times a year.
+**Size, liquidity and costs.** At the last stored close of 5,420, one contract is worth about $54,200. The median day of the last 252 bars traded about 13,800 contracts, but Yahoo's volume for cocoa is poor (section 3). `ibkr-us-futures` (`open_familyoffice/costs/costs.py`) charges $0.85 a contract, about 0.2 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra. The registry gives `CC` no quoted spread, so the harness estimates the spread from the bar's range. One tick is about 1 to 2 basis points of the price (`softs-hogs-intraday-momentum`'s write-up). A position held through an expiry also pays for a roll, five times a year.
 
-**Tax (`open_familyoffice/tax.py`).** These are the model's rules for a gain on a future:
+**Tax (`open_familyoffice/costs/tax.py`).** These are the model's rules for a gain on a future:
 
 - **US (2026):** Section 1256. The model taxes 60% of the gain at the long-term rate and 40% at the short-term rate, whatever the holding period.
 - **UK (2026/27):** the capital gains rate, after the yearly exemption.

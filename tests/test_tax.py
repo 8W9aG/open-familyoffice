@@ -6,10 +6,14 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from open_familyoffice.costs import CHECKED, EXTRACT
-from open_familyoffice.dividend_tax import Dividend, gross_and_withheld, net_dividends, year_tax
-from open_familyoffice.fees.rules import up_to
-from open_familyoffice.matching import (
+from open_familyoffice.costs.costs import CHECKED, EXTRACT
+from open_familyoffice.costs.dividend_tax import (
+    Dividend,
+    gross_and_withheld,
+    net_dividends,
+    year_tax,
+)
+from open_familyoffice.costs.matching import (
     BET,
     FUTURE,
     KINDS,
@@ -23,12 +27,13 @@ from open_familyoffice.matching import (
     first_in,
     uk_matching,
 )
-from open_familyoffice.tax import (
+from open_familyoffice.costs.tax import (
     REGIMES,
     Profile,
     _twelve_months,
     after_tax,
 )
+from open_familyoffice.fees.rules import up_to
 from open_familyoffice.units import Ticker
 from open_familyoffice.withholding import (
     DEFAULT_SOURCES,
@@ -347,7 +352,7 @@ def test_nz_taxes_every_gain_as_income_and_a_loss_offsets_income():
     assert tax == pytest.approx(-1000 * 0.33)
     assert notes == (
         "A buy-and-hold portfolio of foreign shares over NZD 50,000 is under the FIF "
-        "rules instead: open_familyoffice.nz_fif computes them.",
+        "rules instead: open_familyoffice.costs.nz_fif computes them.",
         "Prediction-market results are taken as income: Inland Revenue has no guidance.",
         "A net loss is taken to offset other income, which Inland Revenue's pages don't state.",
     )
@@ -549,7 +554,7 @@ def test_each_regime_cites_the_withholding_table():
 
 
 def test_yearly_tax_taxes_payoffs_across_years_with_carry_forward_and_validates():
-    from open_familyoffice.tax import yearly_tax
+    from open_familyoffice.costs.tax import yearly_tax
 
     assert yearly_tax("uk", [], payoffs=()) == {}
     assert yearly_tax("nowhere", [], payoffs=()) == {}

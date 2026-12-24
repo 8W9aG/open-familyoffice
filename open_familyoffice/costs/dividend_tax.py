@@ -36,8 +36,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 
-from open_familyoffice.matching import Trade
-from open_familyoffice.tax import REGIMES, Profile, yearly_tax
+from open_familyoffice.costs.matching import Trade
+from open_familyoffice.costs.tax import REGIMES, Profile, yearly_tax
 from open_familyoffice.withholding import withheld
 
 UK_ALLOWANCE = 500.0  # GBP of dividends a year that bear no tax (2026/27)

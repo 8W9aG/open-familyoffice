@@ -4,7 +4,7 @@
 At each time of its tickers' shared closes, the strategy sees only the bars known then, on
 that moment's share basis (:func:`actions.basis`). It holds its target weights to the next
 time. The venue's cost model charges each rebalance, with the spread estimated from daily
-prices (:mod:`open_familyoffice.spreads`).
+prices (:mod:`open_familyoffice.costs.spreads`).
 
 The same loop runs the benchmarks (#261) on exactly the strategy's times. They are buy-and-hold of
 its universe in equal shares, and 1/N rebalanced each period when it holds two or more tickers.
@@ -26,13 +26,17 @@ from typing import Any
 
 from labinacan.progress import Stages
 
-from open_familyoffice import cash, edges, fills, futures, offshore_funds, quality
-from open_familyoffice.costs import CostModel
+from open_familyoffice import edges, offshore_funds, quality
+from open_familyoffice.costs import cash, fills, futures
+from open_familyoffice.costs.costs import CostModel
+from open_familyoffice.costs.dividend_tax import Dividend
+from open_familyoffice.costs.matching import Trade, reinvested
+from open_familyoffice.costs.quotes import Spread, own_spreads, quoted, traded
+from open_familyoffice.costs.spreads import lagged, monthly
 from open_familyoffice.data.markets import paydates
 from open_familyoffice.data.markets.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.data.markets.align import by_day, carry
 from open_familyoffice.data.markets.fetchers import backfill
-from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.evaluation.benchmarks import Policy
 from open_familyoffice.evaluation.benchmarks import _period as _period
 from open_familyoffice.evaluation.benchmarks import buy_and_hold as buy_and_hold
@@ -47,16 +51,13 @@ from open_familyoffice.evaluation.one_over_n import BenchmarkRuns, pair_runs
 from open_familyoffice.evaluation.runs import Run as Run
 from open_familyoffice.fees import ledger, rolls
 from open_familyoffice.fees.impact import Impact, Y
-from open_familyoffice.matching import Trade, reinvested
 from open_familyoffice.overnight import opens
 from open_familyoffice.phases.simulated import Simulated, used_sources, watched
 from open_familyoffice.pointintime import Feature
-from open_familyoffice.quotes import Spread, own_spreads, quoted, traded
 from open_familyoffice.rules.feed import Feed, Lazy, carried, incremental, incremental_scheduled
 from open_familyoffice.rules.ready import visible_records
 from open_familyoffice.schedule import bar_horizon, due
 from open_familyoffice.sizing.weights import apply_buffer, buffer_of
-from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.storage.insider_days import InsiderCache
 from open_familyoffice.strategies import (
     Data,

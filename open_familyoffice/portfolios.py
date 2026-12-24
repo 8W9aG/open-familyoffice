@@ -22,11 +22,12 @@ from typing import cast
 
 from labinacan.progress import Stages
 
-from open_familyoffice import capital as use
-from open_familyoffice import cash, futures, fxcarry, portfolio_weights
+from open_familyoffice import portfolio_weights
 from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
+from open_familyoffice.costs import capital as use
+from open_familyoffice.costs import cash, futures, fxcarry
+from open_familyoffice.costs.dividend_tax import net_dividends
 from open_familyoffice.data.markets.actions import CLOSE, basis
-from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import betas, factors, survivorship
 from open_familyoffice.evaluation.benchmarks import Policy
 from open_familyoffice.evaluation.evaluation import Estimate, Evaluation

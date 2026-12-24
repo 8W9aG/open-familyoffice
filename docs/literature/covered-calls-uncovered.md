@@ -73,7 +73,7 @@ For an option strategy, the paper's three parts would be a third explanation: pa
 
 Both need #482's option backtest, with chains from optionsDX, 2010 to 2023. That sample is shorter than the paper's, and it starts after the financial crisis. So it lacks the years 2002 to 2008, when short volatility's Sharpe ratio was 0.40.
 
-**Costs (point 3).** The cost model (`open_familyoffice/costs.py`, #9) has no venue for options. An option trade pays its quoted half-spread, which optionsDX gives for each strike and day. The repo's option backtest should charge the quoted spread at each roll, and the futures or SPY spread at each hedge. Then the hedged version's gain can be measured net of its extra trades, which the paper doesn't do.
+**Costs (point 3).** The cost model (`open_familyoffice/costs/costs.py`, #9) has no venue for options. An option trade pays its quoted half-spread, which optionsDX gives for each strike and day. The repo's option backtest should charge the quoted spread at each roll, and the futures or SPY spread at each hedge. Then the hedged version's gain can be measured net of its extra trades, which the paper doesn't do.
 
 **Crash risk (#219).** The covered call's skew is −1.7, and its downside beta of 0.86 is above its beta of 0.62. So the strategy falls more in down markets than its beta says. The stress report's crisis windows, and the down-market beta of `betas.py`, are the checks that catch it. The hedge lowers the downside beta to 0.60, but short volatility's own downside beta stays positive.
 

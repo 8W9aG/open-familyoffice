@@ -43,9 +43,9 @@ At the close of $140.63 on 2026-12-22, the 672,898,490 shares outstanding on 202
 - The provision for credit losses was $1 million, so loan losses are a small part of this bank's results.
 - `sec-xbrl` gives revenue of $20.1 billion and diluted EPS of $7.40 for 2025. On 2026-09-30 it gives assets of $494.0 billion and equity of $43.6 billion, of which $4.3 billion is preferred stock.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 3.2 million shares, or about $447 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $140.63 a share, that is about 0.36 basis points. The registry gives `BNY` a quoted spread of 3.4 bp from 2013, from the SEC's market data (`registry/tickers/BNY.yaml`).
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 3.2 million shares, or about $447 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $140.63 a share, that is about 0.36 basis points. The registry gives `BNY` a quoted spread of 3.4 bp from 2013, from the SEC's market data (`registry/tickers/BNY.yaml`).
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

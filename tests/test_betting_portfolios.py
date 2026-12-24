@@ -12,16 +12,9 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import (
-    backtests,
-    betting,
-    betting_portfolios,
-    cash,
-    cli,
-    portfolio_weights,
-    units,
-)
-from open_familyoffice.cash import RISK_FREE
+from open_familyoffice import backtests, betting, betting_portfolios, cli, portfolio_weights, units
+from open_familyoffice.costs import cash
+from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.evaluation.harness_checks import tax_check
 from open_familyoffice.evaluation.stats import metrics
 from open_familyoffice.phases import portfolio_backtests

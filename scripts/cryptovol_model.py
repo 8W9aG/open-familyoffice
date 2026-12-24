@@ -13,7 +13,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import cash
+from open_familyoffice.costs import cash
 from open_familyoffice.evaluation.stats import metrics
 
 ANN = 365.0  # crypto trades every day, so a year has 365 daily periods
