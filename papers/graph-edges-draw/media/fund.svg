@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 463" width="760" height="463" role="img">
+<title>Two panels, for the builds of 2013 and 2020, each with three pairs of bars: every pair, the pairs onto one mutual fund, and the pairs without it. After 2013 the fund&#x27;s solid bar is above 80%, and the bar without it is level with its pale control. After 2020 every bar is below 15%.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes p0{0%{opacity:0}5.0%{opacity:1}100%{opacity:1}}.p0{animation:p0 8s step-end infinite;opacity:1}@keyframes p1{0%{opacity:0}30.0%{opacity:1}100%{opacity:1}}.p1{animation:p1 8s step-end infinite;opacity:1}@keyframes p2{0%{opacity:0}55.0%{opacity:1}100%{opacity:1}}.p2{animation:p2 8s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="463" rx="10"/>
+<text x="20.0" y="30.0" class="title">After the 2013 build, 29% of the strongest daily edges replicate.</text>
+<text x="20.0" y="53.0" class="title">Without the edges onto one mutual fund, 5% do, as in the control</text>
+<text x="20.0" y="73.0" class="sub">The share of daily edges with q up to 0.001 that keep the build&#x27;s sign with p &lt; 0.05. Solid: the edges.</text>
+<text x="20.0" y="91.0" class="sub">Pale: a control of the same sources and lags that were not discoveries</text>
+<path class="grid" d="M50.0 395.0L368.0 395.0"/>
+<text x="43.0" y="399.0" class="small" text-anchor="end">0.00</text>
+<path class="grid" d="M50.0 332.5L368.0 332.5"/>
+<text x="43.0" y="336.5" class="small" text-anchor="end">0.25</text>
+<path class="grid" d="M50.0 270.0L368.0 270.0"/>
+<text x="43.0" y="274.0" class="small" text-anchor="end">0.50</text>
+<path class="grid" d="M50.0 207.5L368.0 207.5"/>
+<text x="43.0" y="211.5" class="small" text-anchor="end">0.75</text>
+<path class="grid" d="M50.0 145.0L368.0 145.0"/>
+<text x="43.0" y="149.0" class="small" text-anchor="end">1.00</text>
+<text x="50.0" y="137.0" class="head">build of 2013, tested to 2019</text>
+<g class="p0">
+<rect class="fc1" x="64.8" y="321.9" width="36.2" height="73.1" rx="1.5"/>
+<text x="82.9" y="317.9" class="small" text-anchor="middle">29%</text>
+<rect class="soft fc1" x="103.0" y="382.8" width="36.2" height="12.2" rx="1.5"/>
+<text x="121.1" y="378.8" class="small" text-anchor="middle">5%</text>
+<text x="103.0" y="410.0" class="small" text-anchor="middle">every pair</text>
+<text x="103.0" y="424.0" class="small" text-anchor="middle">n = 366</text>
+</g>
+<g class="p1">
+<rect class="fc1" x="170.8" y="185.2" width="36.2" height="209.8" rx="1.5"/>
+<text x="188.9" y="181.2" class="small" text-anchor="middle">84%</text>
+<rect class="soft fc1" x="209.0" y="385.4" width="36.2" height="9.6" rx="1.5"/>
+<text x="227.1" y="381.4" class="small" text-anchor="middle">4%</text>
+<text x="209.0" y="410.0" class="small" text-anchor="middle">onto the fund</text>
+<text x="209.0" y="424.0" class="small" text-anchor="middle">n = 112</text>
+</g>
+<g class="p2">
+<rect class="fc1" x="276.8" y="382.2" width="36.2" height="12.8" rx="1.5"/>
+<text x="294.9" y="378.2" class="small" text-anchor="middle">5%</text>
+<rect class="soft fc1" x="315.0" y="381.6" width="36.2" height="13.4" rx="1.5"/>
+<text x="333.1" y="377.6" class="small" text-anchor="middle">5%</text>
+<text x="315.0" y="410.0" class="small" text-anchor="middle">without it</text>
+<text x="315.0" y="424.0" class="small" text-anchor="middle">n = 254</text>
+</g>
+<path class="grid" d="M418.0 395.0L736.0 395.0"/>
+<text x="411.0" y="399.0" class="small" text-anchor="end">0.00</text>
+<path class="grid" d="M418.0 332.5L736.0 332.5"/>
+<text x="411.0" y="336.5" class="small" text-anchor="end">0.25</text>
+<path class="grid" d="M418.0 270.0L736.0 270.0"/>
+<text x="411.0" y="274.0" class="small" text-anchor="end">0.50</text>
+<path class="grid" d="M418.0 207.5L736.0 207.5"/>
+<text x="411.0" y="211.5" class="small" text-anchor="end">0.75</text>
+<path class="grid" d="M418.0 145.0L736.0 145.0"/>
+<text x="411.0" y="149.0" class="small" text-anchor="end">1.00</text>
+<text x="418.0" y="137.0" class="head">build of 2020, tested to 2026</text>
+<g class="p0">
+<rect class="fc1" x="432.8" y="366.8" width="36.2" height="28.2" rx="1.5"/>
+<text x="450.9" y="362.8" class="small" text-anchor="middle">11%</text>
+<rect class="soft fc1" x="471.0" y="375.3" width="36.2" height="19.7" rx="1.5"/>
+<text x="489.1" y="371.3" class="small" text-anchor="middle">8%</text>
+<text x="471.0" y="410.0" class="small" text-anchor="middle">every pair</text>
+<text x="471.0" y="424.0" class="small" text-anchor="middle">n = 417</text>
+</g>
+<g class="p1">
+<rect class="fc1" x="538.8" y="364.3" width="36.2" height="30.7" rx="1.5"/>
+<text x="556.9" y="360.3" class="small" text-anchor="middle">12%</text>
+<rect class="soft fc1" x="577.0" y="370.6" width="36.2" height="24.4" rx="1.5"/>
+<text x="595.1" y="366.6" class="small" text-anchor="middle">10%</text>
+<text x="577.0" y="410.0" class="small" text-anchor="middle">onto the fund</text>
+<text x="577.0" y="424.0" class="small" text-anchor="middle">n = 163</text>
+</g>
+<g class="p2">
+<rect class="fc1" x="644.8" y="368.4" width="36.2" height="26.6" rx="1.5"/>
+<text x="662.9" y="364.4" class="small" text-anchor="middle">11%</text>
+<rect class="soft fc1" x="683.0" y="378.4" width="36.2" height="16.6" rx="1.5"/>
+<text x="701.1" y="374.4" class="small" text-anchor="middle">7%</text>
+<text x="683.0" y="410.0" class="small" text-anchor="middle">without it</text>
+<text x="683.0" y="424.0" class="small" text-anchor="middle">n = 254</text>
+</g>
+</svg>

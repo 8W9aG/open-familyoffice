@@ -1,0 +1,24 @@
+name: ASML China export-control decoupling regime
+description: "Weekly geopolitical-decoupling rule on ASML Holding (ASML) conditioned on the iShares MSCI China ETF (MCHI), grounded in Caldara and Iacoviello (2022) and docs/tickers/ASML.md. U.S. and Dutch export controls on China periodically shock ASML's valuation; requiring ASML to outperform MCHI over 126 days tests whether non-China AI demand can be isolated from China-linked drawdowns. Each week it holds ASML scaled to a 25% annualized volatility target whenever ASML's trailing 126-day return exceeds MCHI's trailing 126-day return and ASML's trailing 126-day return is positive, holding three-month Treasury bills otherwise. The benchmark is ASML bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [ASML]
+datasets:
+  - {dataset: yahoo-finance, symbol: MCHI}
+parameters:
+  lookback: 126
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: difference(return(price, lookback), return(series(yahoo-finance.MCHI, Close), lookback))
+  when: return(price, lookback) > return(series(yahoo-finance.MCHI, Close), lookback) and return(price, lookback) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Caldara and Iacoviello (2022)
+  sample_end: 2019
+  published: 2022
