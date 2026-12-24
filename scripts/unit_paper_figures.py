@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import afl_credit_dollar_figures as afl_credit  # noqa: E402
 import bonds_minvar_figures as bonds_minvar  # noqa: E402
 import earning_families_hrp_figures as earning_hrp  # noqa: E402
 import eight_sources_figures as eight_sources  # noqa: E402
@@ -35,4 +36,5 @@ FIGURES = {
     **idle_capital.FIGURES,
     **past_risk.FIGURES,
     **relegation_pool.FIGURES,
+    **afl_credit.FIGURES,
 }

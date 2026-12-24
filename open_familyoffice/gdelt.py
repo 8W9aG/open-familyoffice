@@ -53,7 +53,7 @@ FUTURE_GRACE = timedelta(hours=1)  # clock skew allowance for newest batch time
 WORKERS = 2  # downloads at once in a back-fill, each with its GAP
 CHUNK = 672  # the batches a back-fill records at once: one week (#966)
 ORGANISATIONS, GCAM, EXTRAS = 13, 17, 26  # GKG 2.1 fields: organisations, GCAM, V2ExtrasXML
-TITLE = re.compile(r"<PAGE_TITLE>(.*?)</PAGE_TITLE>", re.DOTALL)
+TITLE_START, TITLE_END = "<PAGE_TITLE>", "</PAGE_TITLE>"  # around the page title in EXTRAS
 # Each dimension's field name and its GCAM code, from GDELT's master codebook (2026-12-01)
 DIMENSIONS = {
     "wna anger": "c15.15", "wna anticipation": "c15.20", "wna disgust": "c15.81",
@@ -90,7 +90,11 @@ def clean(name: str) -> str:
     flat = unicodedata.normalize("NFKD", typed)
     # pragma: no mutate, equivalent: a codec's name has no case
     plain = flat.encode("ascii", "ignore").decode()  # pragma: no mutate
-    plain = POSSESSIVE.sub("", re.sub(r"\([^)]*\)", " ", plain)).lower()
+    # Only text before the last ")" can be in parentheses, so the search stops there. A name
+    # with many "(" and no ")" would otherwise take a time that grows with the square of its length
+    head, close, tail = plain.rpartition(")")
+    plain = re.sub(r"\([^)]*\)", " ", head + close) + tail
+    plain = POSSESSIVE.sub("", plain).lower()
     words = SUFFIXES.sub(" ", re.sub(r"[^a-z0-9 ]", " ", plain)).split()
     while words and words[-1] == "and":  # "Eli Lilly and Company" leaves an "and"
         words.pop()
@@ -148,8 +152,8 @@ def title(row: list[str]) -> str:
     """
     if len(row) <= EXTRAS:
         return ""
-    found = TITLE.search(row[EXTRAS])
-    return html.unescape(found.group(1)).strip() if found else ""
+    found, end, _ = row[EXTRAS].partition(TITLE_START)[2].partition(TITLE_END)
+    return html.unescape(found).strip() if end else ""
 
 
 def _matched_title(row: list[str], titled: Mapping[str, str]) -> set[str]:

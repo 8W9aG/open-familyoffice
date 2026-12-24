@@ -39,7 +39,6 @@ FIRST = datetime(2026, 1, 3, tzinfo=UTC)  # the first batch of the sample
 EVERY = timedelta(hours=85)  # between batches: 3.5 days, so the hour of day turns round
 COUNT = 100  # the batches in the sample
 EXTRAS, URL = gdelt.EXTRAS, 4  # the GKG 2.1 fields of V2ExtrasXML and the article's URL
-TITLE = gdelt.TITLE
 PER = 25  # the title-only articles to label for each ticker
 # The tickers whose title-only articles are labelled. These are the six of the issue, META,
 # and tickers whose one-word name is also a common word.

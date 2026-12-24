@@ -1,0 +1,24 @@
+name: WDC cloud decoupling spread against legacy PC hardware HPQ
+description: "Weekly structural-decoupling relative-strength rule on Western Digital (WDC) against legacy PC manufacturer HP Inc. (HPQ), grounded in Patatoukas (2012), Brav, Jiang, Partnoy and Thomas (2008), and docs/tickers/WDC.md. Across 48 years of shared history, WDC transitioned from PC desktop drives to 88%-cloud nearline storage, dropping daily correlation with HPQ from 0.292 full-sample to 0.116 post-spin. Each week it holds WDC scaled to a 25% annualized volatility target whenever WDC's trailing 63-day return is positive and exceeds HPQ's trailing 63-day return, holding three-month Treasury bills otherwise. The benchmark is WDC bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [WDC]
+datasets:
+  - {dataset: yahoo-finance, symbol: HPQ}
+parameters:
+  lookback: 63
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: difference(return(price, lookback), return(series(yahoo-finance.HPQ, Close), lookback))
+  when: return(price, lookback) > $zero and return(price, lookback) > return(series(yahoo-finance.HPQ, Close), lookback)
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Brav, Jiang, Partnoy and Thomas (2008)
+  sample_end: 2006
+  published: 2008

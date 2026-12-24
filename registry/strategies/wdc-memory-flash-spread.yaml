@@ -1,0 +1,24 @@
+name: WDC relative strength against memory peer MU
+description: "Weekly corporate-focus relative-strength rule on Western Digital (WDC) against memory manufacturer Micron Technology (MU), grounded in Berger and Ofek (1995), Daley, Mehrotra and Sivakumar (1997), and docs/tickers/WDC.md. WDC separated its NAND flash business (SNDK) in February 2025 to escape memory-fab cyclicality; MU provides a 42-year memory benchmark (0.737 post-spin daily correlation with WDC). Each week it holds WDC scaled to a 25% annualized volatility target whenever WDC's trailing 63-day return is positive and exceeds MU's trailing 63-day return, holding three-month Treasury bills otherwise. The benchmark is WDC bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [WDC]
+datasets:
+  - {dataset: yahoo-finance, symbol: MU}
+parameters:
+  lookback: 63
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: difference(return(price, lookback), return(series(yahoo-finance.MU, Close), lookback))
+  when: return(price, lookback) > $zero and return(price, lookback) > return(series(yahoo-finance.MU, Close), lookback)
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Daley, Mehrotra and Sivakumar (1997)
+  sample_end: 1991
+  published: 1997

@@ -63,6 +63,27 @@ def test_a_name_is_cleaned_as_news_gives_it():
     assert g.clean("Merck & Co.") == "merck" and g.clean("S&P Global") == "s p global"
 
 
+def test_a_name_loses_only_closed_parentheses():
+    assert g.clean("Alpha (one) Beta (two) Gamma") == "alpha beta gamma"
+    assert g.clean("Alpha (one) Beta (two") == "alpha beta two"
+    assert g.clean("Alpha (one") == "alpha one" and g.clean("Alpha) one") == "alpha one"
+
+
+def test_a_page_title_needs_both_of_its_tags():
+    def of(extras):
+        return g.title([""] * g.EXTRAS + [extras])
+
+    assert of("<X>a</X><PAGE_TITLE> A &amp; B\nC </PAGE_TITLE><Y>") == "A & B\nC"
+    assert of("<PAGE_TITLE>one</PAGE_TITLE><PAGE_TITLE>two</PAGE_TITLE>") == "one"
+    assert of("<PAGE_TITLE>open") == of("shut</PAGE_TITLE>") == of("") == ""
+
+
+def test_a_long_name_or_title_is_read_in_one_pass():
+    # A search that starts again at each opening takes many minutes here, past the tests' limit
+    assert g.clean("(" * 1_000_000) == ""
+    assert g.title([""] * g.EXTRAS + ["<PAGE_TITLE>" * 500_000]) == ""
+
+
 def test_a_name_drops_and_and_a_possessive_as_gdelt_does():  # #2007
     assert g.clean("Johnson & Johnson") == g.clean("johnson johnson") == "johnson johnson"
     assert g.clean("Procter & Gamble") == "procter gamble"
