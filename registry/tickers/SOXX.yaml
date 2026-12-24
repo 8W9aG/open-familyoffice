@@ -1,0 +1,13 @@
+name: iShares Semiconductor ETF
+market: equities
+venue: Nasdaq
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: SOXX
+spread:
+  bps: 1
+  since: 2001-07-10
+  source: https://www.ishares.com/us/products/239705/ishares-semiconductor-etf
+  checked: 2026-12-24

@@ -1,0 +1,4 @@
+credit: Ben-David, Franzoni & Moussawi, 2018
+section: Market microstructure & costs
+status: used
+why: Shows that ETF arbitrage propagates non-fundamental liquidity shocks, raises volatility, and induces negative short-horizon autocorrelation; motivates docs/tickers/SOXX.md, soxx-vix-trend-vol-target, and soxx-lag1-etf-reversion.

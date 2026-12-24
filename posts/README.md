@@ -12,3 +12,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-24: [Freezing Gas into Cash Flow: Take-or-Pay Contracts, Inflation Betas, and Ten Systematic Tests on Cheniere Energy (LNG)](lng-take-or-pay-export-toll/README.md)
 - 2026-12-24: [The Un-Timable Supermajor: Sixty-Five Years of ExxonMobil (XOM) and Ten Systematic Rules That Lost to Buy-and-Hold](xom-untimable-supermajor/README.md)
 - 2026-12-24: [Sixty-Five Years of Syrup, Three Passing Rules, and Zero Ways to Beat the Benchmark: A Deep Dive on Coca-Cola (KO)](ko-sixty-five-years-of-syrup/README.md)
+- 2026-12-24: [Nine for Ten in Silicon, Two StepM Winners, and Why Equipment Beat the AI King: A Deep Dive on SOXX](soxx-nine-for-ten-in-silicon/README.md)
