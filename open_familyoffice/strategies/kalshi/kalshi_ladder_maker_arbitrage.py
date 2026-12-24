@@ -18,7 +18,7 @@ from datetime import datetime
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import Contract, Order
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import step as ladder
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import step as ladder
 
 
 def step(

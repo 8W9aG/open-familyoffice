@@ -20,8 +20,8 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
-from open_familyoffice.strategies.kalshi_fed_bill_lead import change
-from open_familyoffice.strategies.kalshi_gdp_nowcast import threshold
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_bill_lead import change
+from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_nowcast import threshold
 from open_familyoffice.units import Source
 
 SIGNAL = Source("fred", "BAMLH0A0HYM2")  # US high-yield OAS, as the spec's datasets names it

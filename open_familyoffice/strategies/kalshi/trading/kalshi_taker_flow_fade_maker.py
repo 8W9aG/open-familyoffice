@@ -1,6 +1,6 @@
 """Bid as a maker against a week of one-sided taker buying in Kalshi's macro markets.
 
-A revision of :mod:`open_familyoffice.strategies.kalshi_taker_flow_fade` (draw-1212032227).
+A revision of :mod:`open_familyoffice.strategies.kalshi.trading.kalshi_taker_flow_fade` (draw-1212032227).
 That rule bought the side against the takers' flow as a taker. Takers rarely buy that side, so
 most of its orders found no fill. This rule chooses the same markets and sides with
 that rule's ``step`` and the spec's parameters. Each order gets a limit: the chosen side's
@@ -17,7 +17,7 @@ from datetime import datetime
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import Contract, Order
-from open_familyoffice.strategies import kalshi_taker_flow_fade as parent
+from open_familyoffice.strategies.kalshi.trading import kalshi_taker_flow_fade as parent
 
 
 def step(
@@ -32,7 +32,7 @@ def step(
         at: The time of the decision.
         open_: The open contracts, each with its trades up to ``at``.
         params: The parameters of
-            :func:`open_familyoffice.strategies.kalshi_taker_flow_fade.step`.
+            :func:`open_familyoffice.strategies.kalshi.trading.kalshi_taker_flow_fade.step`.
         state: Unused; the replay keeps each market to one purchase.
 
     Returns:

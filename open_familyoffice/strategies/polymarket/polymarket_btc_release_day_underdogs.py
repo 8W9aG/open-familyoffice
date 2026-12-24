@@ -6,7 +6,7 @@ New York time. Such a release falls in the hours from 00:00 UTC to that noon. On
 Bitcoin should move more in those hours. So the chance of each side is nearer 50% than an
 average day's price says. Each day, the rule keeps only the open markets that have a release of
 :data:`RELEASES` after the decision and at or before their close. For them it uses the rule of
-:mod:`open_familyoffice.strategies.kalshi_macro_favourites`, with the spec's band of an
+:mod:`open_familyoffice.strategies.kalshi.macro.kalshi_macro_favourites`, with the spec's band of an
 underdog's price. The days of the releases come from the ``macro-calendar`` dataset, in
 ``params["signals"]``, by :data:`RELEASES`.
 """
@@ -19,7 +19,7 @@ from typing import Any
 
 from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.store.store import Bar
-from open_familyoffice.strategies import kalshi_macro_favourites
+from open_familyoffice.strategies.kalshi.macro import kalshi_macro_favourites
 from open_familyoffice.units import Source
 
 RELEASES = (  # the releases at 08:30 New York time, as the spec's datasets names them
@@ -61,7 +61,7 @@ def step(
         at: The time of the decision, in UTC.
         open_: The open contracts, each with its trades up to ``at``.
         params: The ``days_to_close``, ``low``, ``high`` and ``stake`` of
-            :func:`open_familyoffice.strategies.kalshi_macro_favourites.step`, with the
+            :func:`open_familyoffice.strategies.kalshi.macro.kalshi_macro_favourites.step`, with the
             releases' bars in ``params["signals"]``, by :data:`RELEASES`.
         state: Unused; the replay keeps each market to one purchase.
 

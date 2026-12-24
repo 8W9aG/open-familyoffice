@@ -10,7 +10,7 @@ from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract
 from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.fed import kalshi_fed_reachable_bill_veto as k
 from open_familyoffice.strategies.kalshi.fed.kalshi_fed_hike_follow import SPREAD, YIELD
-from open_familyoffice.strategies.kalshi_fed_bill_lead import SIGNAL
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_bill_lead import SIGNAL
 
 AT = datetime(2025, 3, 1, tzinfo=UTC)
 UNIT = "kalshi-fed-reachable-bill-veto"

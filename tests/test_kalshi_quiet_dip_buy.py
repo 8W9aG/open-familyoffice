@@ -5,8 +5,8 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 
 from open_familyoffice.betting.event_contracts import YES, Contract, Order, Trade
-from open_familyoffice.strategies import kalshi_hourly_dip_buy as parent
-from open_familyoffice.strategies import kalshi_quiet_dip_buy as k
+from open_familyoffice.strategies.kalshi.trading import kalshi_hourly_dip_buy as parent
+from open_familyoffice.strategies.kalshi.trading import kalshi_quiet_dip_buy as k
 
 AT = datetime(2025, 3, 1, tzinfo=UTC)
 

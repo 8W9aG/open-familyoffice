@@ -42,7 +42,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-daily-reversal` ran the rule twice, with the same result: before and after the `wanted` list was added to the spec. It ran through the contract replay (`open_familyoffice/betting/event_replay.py`). The data are Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026, from the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi_daily_reversal.py`, and its tests are in `tests/test_kalshi_daily_reversal.py`. The split by series below came from the same replay, run on each series' contracts alone. It is a reading of the result, not a further trial.
+`scripts/backtest.py kalshi-daily-reversal` ran the rule twice, with the same result: before and after the `wanted` list was added to the spec. It ran through the contract replay (`open_familyoffice/betting/event_replay.py`). The data are Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026, from the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_daily_reversal.py`, and its tests are in `tests/test_kalshi_daily_reversal.py`. The split by series below came from the same replay, run on each series' contracts alone. It is a reading of the result, not a further trial.
 
 ## The result
 

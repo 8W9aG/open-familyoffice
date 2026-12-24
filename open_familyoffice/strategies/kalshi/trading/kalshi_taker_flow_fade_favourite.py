@@ -1,6 +1,6 @@
 """Fade a week of one-sided Kalshi taker buying only when it leaves the other side the favourite.
 
-A revision of :mod:`open_familyoffice.strategies.kalshi_taker_flow_fade` (draw-1212223311).
+A revision of :mod:`open_familyoffice.strategies.kalshi.trading.kalshi_taker_flow_fade` (draw-1212223311).
 Bürgi, Deng and Whelan (2025) find that cheap contracts on Kalshi win too rarely, and that
 takers lose most on them. So takers who crowd into the cheap side pay twice: for immediacy and
 for the longshot. This rule chooses the markets and sides with that rule's ``step`` and the
@@ -16,7 +16,7 @@ from datetime import datetime
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import Contract, Order
-from open_familyoffice.strategies import kalshi_taker_flow_fade as parent
+from open_familyoffice.strategies.kalshi.trading import kalshi_taker_flow_fade as parent
 
 FAVOURITE = 0.5  # the least price of the chosen side at the last trade
 
@@ -33,7 +33,7 @@ def step(
         at: The time of the decision.
         open_: The open contracts, each with its trades up to ``at``.
         params: ``favourite`` and the parameters of
-            :func:`open_familyoffice.strategies.kalshi_taker_flow_fade.step`.
+            :func:`open_familyoffice.strategies.kalshi.trading.kalshi_taker_flow_fade.step`.
         state: Unused; the replay keeps each market to one purchase.
 
     Returns:

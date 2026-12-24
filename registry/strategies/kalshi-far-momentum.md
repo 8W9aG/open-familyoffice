@@ -47,7 +47,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-far-momentum` ran the rule once through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `KXGDP` and `KXFED` markets, with the earlier Fed series, from 2 July 2021 to 4 December 2026. `KXGDP` was pulled on this machine for this run with `scripts/pull_series.py KALSHI-GDP`: 225 markets, 215 of them with trades, 121,873 trades. The rule is `open_familyoffice/strategies/kalshi_far_momentum.py`, which gives the `step` of `kalshi_momentum.py` only the markets that close 30 days or more later. Its tests are in `tests/test_kalshi_far_momentum.py`. Then `--family` reran the family's other members, `kalshi-momentum` and `kalshi-weekly-vwap-momentum`, so each record counts the family's 3 trials. Neither verdict changed: both are still rejected.
+`scripts/backtest.py kalshi-far-momentum` ran the rule once through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `KXGDP` and `KXFED` markets, with the earlier Fed series, from 2 July 2021 to 4 December 2026. `KXGDP` was pulled on this machine for this run with `scripts/pull_series.py KALSHI-GDP`: 225 markets, 215 of them with trades, 121,873 trades. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_far_momentum.py`, which gives the `step` of `kalshi_momentum.py` only the markets that close 30 days or more later. Its tests are in `tests/test_kalshi_far_momentum.py`. Then `--family` reran the family's other members, `kalshi-momentum` and `kalshi-weekly-vwap-momentum`, so each record counts the family's 3 trials. Neither verdict changed: both are still rejected.
 
 ## The result
 

@@ -32,7 +32,11 @@ from open_familyoffice.strategies.kalshi.kalshi_gdp_stock_quarter import (
     next_quarter,
     side_of,
 )
-from open_familyoffice.strategies.kalshi_gdp_nowcast import nowcasts, quarter_of, threshold
+from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_nowcast import (
+    nowcasts,
+    quarter_of,
+    threshold,
+)
 from open_familyoffice.units import Source
 
 SIGNAL = Source("fred", "ICSA")  # weekly initial claims, as the spec's datasets names it

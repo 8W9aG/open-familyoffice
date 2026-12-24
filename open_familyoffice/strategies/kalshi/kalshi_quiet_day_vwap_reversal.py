@@ -1,13 +1,13 @@
 """Fade a quiet day's large move in Kalshi's Fed, CPI and payrolls markets, by its daily VWAP.
 
-This revises :mod:`open_familyoffice.strategies.kalshi_daily_vwap_reversal` (draw-1212161519).
+This revises :mod:`open_familyoffice.strategies.kalshi.trading.kalshi_daily_vwap_reversal` (draw-1212161519).
 The rule is the same, with one more condition. The two spans whose prices it compares run
 from 2 × ``lookback`` before the decision to the decision. The rule skips each decision when
 a CPI release, an Employment Situation release or an FOMC statement fell in them. The days of those
 releases come from the ``macro-calendar`` dataset, in ``params["signals"]``, by
 :data:`RELEASES`. A move on such a day is news, which the overreaction that the rule fades
 does not cover.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -17,8 +17,8 @@ from typing import Any
 
 from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.store.store import Bar
-from open_familyoffice.strategies import kalshi_daily_vwap_reversal as vwap_reversal
-from open_familyoffice.strategies.kalshi_daily_vwap_reversal import LOOKBACK
+from open_familyoffice.strategies.kalshi.trading import kalshi_daily_vwap_reversal as vwap_reversal
+from open_familyoffice.strategies.kalshi.trading.kalshi_daily_vwap_reversal import LOOKBACK
 from open_familyoffice.units import Source
 
 RELEASES = (  # the releases that settle the three series, as the spec's datasets names them

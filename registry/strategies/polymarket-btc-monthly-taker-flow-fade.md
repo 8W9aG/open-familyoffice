@@ -48,7 +48,7 @@ The claim is refuted if the return on the money staked is at or below 0, if the 
 
 ## The test
 
-The series was already on this machine from `polymarket-btc-monthly-favourites`: 644 markets from 1 October 2024 to 4 December 2026. A module of two lines, `open_familyoffice/strategies/polymarket_btc_monthly_taker_flow_fade.py`, takes the `step` of `kalshi_taker_flow_fade`. `scripts/backtest.py polymarket-btc-monthly-taker-flow-fade` ran the rule once through the contract replay, with the parameters in the thesis. No parameter was tried twice.
+The series was already on this machine from `polymarket-btc-monthly-favourites`: 644 markets from 1 October 2024 to 4 December 2026. A module of two lines, `open_familyoffice/strategies/polymarket/trading/polymarket_btc_monthly_taker_flow_fade.py`, takes the `step` of `kalshi_taker_flow_fade`. `scripts/backtest.py polymarket-btc-monthly-taker-flow-fade` ran the rule once through the contract replay, with the parameters in the thesis. No parameter was tried twice.
 
 ## The result
 

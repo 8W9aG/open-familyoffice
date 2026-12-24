@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import Contract, Order
-from open_familyoffice.strategies.kalshi_macro_favourites import side
+from open_familyoffice.strategies.kalshi.macro.kalshi_macro_favourites import side
 
 MIN_DAYS_TO_CLOSE, DAYS_TO_CLOSE = 30, 100  # buy from 100 to 30 days before the close
 LOW, HIGH = 0.80, 0.95  # the band of a favourite's price

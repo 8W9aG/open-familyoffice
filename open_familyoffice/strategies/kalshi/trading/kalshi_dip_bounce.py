@@ -1,13 +1,13 @@
 """Bid for a Kalshi Fed, CPI or payrolls side at its five-day low, and sell it five days later.
 
-A revision of :mod:`open_familyoffice.strategies.kalshi_hourly_dip_buy` (draw-1204213705).
+A revision of :mod:`open_familyoffice.strategies.kalshi.trading.kalshi_hourly_dip_buy` (draw-1204213705).
 That rule bought the dip as a taker and held it to the payout. This rule chooses the same
 markets and sides with that rule's ``step``. Each order gets a limit: the side's price at the
 market's last trade, the low. So :func:`open_familyoffice.betting.event_replay.fill` fills it as a
 maker, only when a taker sells the side below that price. Each order also gets ``hold``, so
 the replay sells the position as a taker ``hold`` days after its last fill. This is Dujava's
 (2026) rule: buy at the X-day low and sell Y days later.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from datetime import datetime
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import Contract, Order
-from open_familyoffice.strategies import kalshi_hourly_dip_buy as parent
+from open_familyoffice.strategies.kalshi.trading import kalshi_hourly_dip_buy as parent
 
 HOLD = 5  # the days after the last fill at which the position is sold
 
@@ -34,7 +34,7 @@ def step(
         at: The time of the decision.
         open_: The open contracts, each with its trades up to ``at``.
         params: ``hold``, and the parameters of
-            :func:`open_familyoffice.strategies.kalshi_hourly_dip_buy.step`.
+            :func:`open_familyoffice.strategies.kalshi.trading.kalshi_hourly_dip_buy.step`.
         state: Unused; the replay keeps each market to one purchase.
 
     Returns:

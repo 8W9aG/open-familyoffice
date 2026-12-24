@@ -15,7 +15,7 @@ from datetime import datetime
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import Contract, Order
-from open_familyoffice.strategies.kalshi_fed_far_favourites import step as favourites
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_far_favourites import step as favourites
 
 
 def step(

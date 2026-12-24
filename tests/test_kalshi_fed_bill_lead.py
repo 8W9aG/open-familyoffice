@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
 from open_familyoffice.store.store import Bar
-from open_familyoffice.strategies import kalshi_fed_bill_lead as m
+from open_familyoffice.strategies.kalshi.macro import kalshi_fed_bill_lead as m
 
 AT = datetime(2025, 7, 1, tzinfo=UTC)
 CLOSES = AT + timedelta(days=60)  # inside the window of 30 to 100 days
