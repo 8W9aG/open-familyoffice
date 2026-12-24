@@ -24,7 +24,7 @@ sources:
   - open_familyoffice/costs.py
   - open_familyoffice/tax.py
   - open_familyoffice/storage/false_bars.py
-  - open_familyoffice/conditions.py
+  - open_familyoffice/evaluation/conditions.py
   - "backtests/*.json and backtests/portfolios/*.json for the units in section 6"
   - "scripts/ticker_news.py EURUSD --benchmark DXY, run on 2026-12-18 for the sessions in section 7"
   - "GLD.md, section 7, for the FOMC decision of 2026-12-09 (from Kitco, 2026-12-09)"
@@ -95,7 +95,7 @@ These numbers come from `scripts/ticker_profile.py EURUSD` through 2026-12-17, a
 - **Shape:** the skew is 0.04 and the kurtosis 5.71, against 3 for a normal distribution. The tail exponents are 3.11 ± 0.18 for losses and 3.24 ± 0.19 for gains, so the two tails are about as heavy.
 - **Autocorrelation:** at lags 1, 5 and 21 the daily return shows −0.019, +0.016 and +0.008, against a standard error of 0.013. Only lag 1 is just beyond one standard error. Absolute returns show 0.155, 0.167 and 0.120, so volatility clusters, but less than in `CADUSD`.
 - **Calendar:** the day-of-week rows mix two eras (section 3). December has the highest monthly mean (+0.040% ± 0.024%) and May the lowest (−0.037% ± 0.025%). These are the extremes of 12 means, so they are not evidence of a pattern.
-- **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by `VIXCLS` and `T10Y2Y` (`open_familyoffice/conditions.py`). The daily mean was −0.004% ± 0.011% in condition 1 (44% of days) and +0.001% ± 0.009% in condition 2 (47%). It was +0.137% ± 0.071% in condition 3 (93 days) and −0.015% ± 0.040% in condition 4 (448 days). The daily volatility in condition 4 was 0.86%, against about 0.50% to 0.57% in the calm conditions. So the euro moved more in turbulent days, but in no direction that the data can tell. The condition 3 mean rests on 93 days and is under two standard errors from zero.
+- **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by `VIXCLS` and `T10Y2Y` (`open_familyoffice/evaluation/conditions.py`). The daily mean was −0.004% ± 0.011% in condition 1 (44% of days) and +0.001% ± 0.009% in condition 2 (47%). It was +0.137% ± 0.071% in condition 3 (93 days) and −0.015% ± 0.040% in condition 4 (448 days). The daily volatility in condition 4 was 0.86%, against about 0.50% to 0.57% in the calm conditions. So the euro moved more in turbulent days, but in no direction that the data can tell. The condition 3 mean rests on 93 days and is under two standard errors from zero.
 - **Benchmarks:** the correlation with `GLD` is 0.353, with a beta of 0.17 ± 0.01. With `SPY` it is 0.225 (beta 0.11), with `AGG` 0.148 (beta 0.26), and with `BTC-USD` 0.080. So the euro moves most with gold, as the other side of a dollar move, and only a little with US stocks.
 - **Dependency graph:** the latest build has no usable edge into `EURUSD`.
 

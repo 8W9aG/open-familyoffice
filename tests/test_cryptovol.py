@@ -18,7 +18,7 @@ import cryptovol_model as cm  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
-from open_familyoffice.harness import CAPITAL, Market, Run  # noqa: E402
+from open_familyoffice.evaluation.harness import CAPITAL, Market, Run  # noqa: E402
 
 
 def _days(n, start="2020-01-01"):

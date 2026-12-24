@@ -39,9 +39,10 @@ from typing import Any
 
 from open_familyoffice import betting, betting_checks, cash, event_replay, portfolio_weights
 from open_familyoffice.betting import Match, StepFn
-from open_familyoffice.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.evaluation.harness import CAPITAL
+from open_familyoffice.evaluation.verdict import Case, judge
 from open_familyoffice.event_contracts import Contract, Signals
-from open_familyoffice.harness import CAPITAL
 from open_familyoffice.pooling import sleeve_tax
 from open_familyoffice.pooling.search import deflated
 from open_familyoffice.pooling.sleeve_pool import charges, weighed
@@ -50,7 +51,6 @@ from open_familyoffice.price_sleeves import PriceSleeve, trades
 from open_familyoffice.schedule import due, finest
 from open_familyoffice.store import Store
 from open_familyoffice.units import SHARED_POOL, Portfolio, Registry, Source, Strategy
-from open_familyoffice.verdict import Case, judge
 
 IDLE = 1e-12  # an excess return smaller than this is rounding, so the sleeve didn't bet
 BETS, CONTRACTS, PRICES = "bets", "contracts", "prices"  # the kinds of strategy a portfolio holds

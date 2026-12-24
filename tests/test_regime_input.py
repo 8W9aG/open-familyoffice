@@ -7,8 +7,9 @@ from datetime import UTC, datetime, timedelta
 import numpy as np
 import pytest
 
-from open_familyoffice import conditions, strategies
-from open_familyoffice.harness import simulate
+from open_familyoffice import strategies
+from open_familyoffice.evaluation import conditions
+from open_familyoffice.evaluation.harness import simulate
 from open_familyoffice.regimes import reads as regime_reads
 from open_familyoffice.regimes import scale
 from open_familyoffice.rules import expr, ready, spec

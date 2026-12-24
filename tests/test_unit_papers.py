@@ -3,7 +3,7 @@
 import json
 
 from open_familyoffice import unit_papers
-from open_familyoffice.evaluation import PROMOTED, VERDICTS
+from open_familyoffice.evaluation.evaluation import PROMOTED, VERDICTS
 
 
 def test_every_promoted_unit_has_a_paper_or_waits_for_one():

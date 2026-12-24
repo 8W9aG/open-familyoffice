@@ -9,10 +9,10 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import conditions
-from open_familyoffice.benchmarks import buy_and_hold
-from open_familyoffice.evaluation import Estimate
-from open_familyoffice.harness import Market, Settings, evaluate, simulate
+from open_familyoffice.evaluation import conditions
+from open_familyoffice.evaluation.benchmarks import buy_and_hold
+from open_familyoffice.evaluation.evaluation import Estimate
+from open_familyoffice.evaluation.harness import Market, Settings, evaluate, simulate
 from open_familyoffice.stress import (
     CRISES,
     MODELS,

@@ -7,7 +7,7 @@ from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
 from open_familyoffice.bootstrap_blocks.gap_test import GapTest, against, hardest
-from open_familyoffice.harness_checks import (
+from open_familyoffice.evaluation.harness_checks import (
     _after_tax,
     contract_payoffs,
     contract_portfolio_tax,
@@ -17,7 +17,7 @@ from open_familyoffice.matching import Payoff
 from open_familyoffice.tax import yearly_tax
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
-    from open_familyoffice.harness import Run, Settings
+    from open_familyoffice.evaluation.harness import Run, Settings
 
 
 def cash_gap_test(

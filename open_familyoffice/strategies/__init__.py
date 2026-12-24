@@ -27,9 +27,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, cast
 
-from open_familyoffice import factors, fxcarry
-from open_familyoffice.benchmarks import benchmark_tickers
-from open_familyoffice.betas import MARKET
+from open_familyoffice import fxcarry
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.data.filings import earnings as pead
 from open_familyoffice.data.filings import spincos, spinoffs
@@ -39,6 +37,9 @@ from open_familyoffice.data.macro import gdelt
 from open_familyoffice.data.markets import actions
 from open_familyoffice.data.markets.fetchers import backfill as backfill
 from open_familyoffice.data.markets.paydates import DATASET as PAY_DATASET
+from open_familyoffice.evaluation import factors
+from open_familyoffice.evaluation.benchmarks import benchmark_tickers
+from open_familyoffice.evaluation.betas import MARKET
 from open_familyoffice.overnight import split
 from open_familyoffice.rules import spec
 from open_familyoffice.rules.interpreter import interpret

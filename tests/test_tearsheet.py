@@ -13,8 +13,8 @@ from labinacan.site import build as site_build
 from open_familyoffice import backtests, site
 from open_familyoffice.charts.trades import MARKED
 from open_familyoffice.costs import CHECKED, VENUES, CostModel
-from open_familyoffice.evaluation import Check, Estimate, Evaluation
-from open_familyoffice.harness import Settings, evaluate
+from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.evaluation.harness import Settings, evaluate
 from open_familyoffice.labels import periods_a_year
 from open_familyoffice.metrics import cvar, eta, lag1, max_drawdown, psr, sharpe, sortino
 from open_familyoffice.store import Store

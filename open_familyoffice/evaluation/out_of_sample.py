@@ -16,10 +16,10 @@ from collections.abc import Mapping, Sequence
 from datetime import date, datetime
 from typing import Any
 
-from open_familyoffice.evaluation import WARNING, Check
+from open_familyoffice.evaluation.evaluation import WARNING, Check
+from open_familyoffice.evaluation.one_over_n import YEAR
+from open_familyoffice.evaluation.source_dates import Source
 from open_familyoffice.metrics import annual
-from open_familyoffice.one_over_n import YEAR
-from open_familyoffice.source_dates import Source
 
 # The fewest periods after the date that the check judges: 3 years of a monthly strategy. The
 # standard error of a Sharpe ratio a period is about 1/√T, so 0.17 at 36 periods.

@@ -68,7 +68,7 @@
 
 ## Use in this repo
 
-**Our live DSR bar is directly vulnerable to variance dilution.** `open_familyoffice/metrics.py` (`expected_max`) implements Bailey and López de Prado's exact Eq. (1) with no variance floor ($V_{\mathrm{floor}} = 0$). Both `open_familyoffice/autoeval.py` (`trials_before`) and `open_familyoffice/search.py` (`family`) feed raw `statistics.variance(ratios)` into `expected_max` with no high-water mark and no exact-duplicate return filter. On a 10-trial family with daily Sharpe variance `0.001022`, appending 30 zero-mean mediocre trials drops `metrics.expected_max` by `33.2%` (`0.0503` down to `0.0336`). One mean-valued trial drops `log(SR0)` by `-0.0229`, matching Proposition 3.1 (`-0.0283`).
+**Our live DSR bar is directly vulnerable to variance dilution.** `open_familyoffice/metrics.py` (`expected_max`) implements Bailey and López de Prado's exact Eq. (1) with no variance floor ($V_{\mathrm{floor}} = 0$). Both `open_familyoffice/autoeval.py` (`trials_before`) and `open_familyoffice/evaluation/search.py` (`family`) feed raw `statistics.variance(ratios)` into `expected_max` with no high-water mark and no exact-duplicate return filter. On a 10-trial family with daily Sharpe variance `0.001022`, appending 30 zero-mean mediocre trials drops `metrics.expected_max` by `33.2%` (`0.0503` down to `0.0336`). One mean-valued trial drops `log(SR0)` by `-0.0229`, matching Proposition 3.1 (`-0.0283`).
 
 **Nominal trial count in the live bar already matches our calibration.** `open_familyoffice/independence.py` and `papers/evaluator-calibration/README.md` already warn against passing `above_noise`, `clustered`, or `interpolated` effective counts into DSR, because doing so raised false candidates up to `78.7%` (versus `38.4%` with nominal $N$). Gençay Section 3.6 adds a second, adversarial reason: an in-loop effective count lets a near-duplicate flood push down both $N_{\mathrm{eff}}$ and $\widehat{V}$ together. We should keep nominal $N$ in `metrics.dsr` and report Kish $N_{\mathrm{eff}}$, eigenvalue effective rank, and near-duplicate rate only as after-the-fact diagnostics (follow-up issue #1208).
 
@@ -80,7 +80,7 @@
 - **Masked or forward-only evaluation for LLM proposers.** Because LLMs have pre-cutoff market knowledge, only post-release held-out windows or live hourly paper trading provide an uncontaminated test (matching `verdict.py::LEAKAGE` and `real-time-versus-replay.md`).
 - **What stays untestable.** The critic's internal chain-of-thought rationale cannot be verified directly. Only the emitted spec, its near-duplicate correlation against prior trials, and its held-out or paper-trading record can be tested.
 
-**Questions for the maintainer.** These would change the decision rule in `open_familyoffice/verdict.py` (currently `PROTOCOL_VERSION = 5`) and therefore need a maintainer decision rather than an engineering issue:
+**Questions for the maintainer.** These would change the decision rule in `open_familyoffice/evaluation/verdict.py` (currently `PROTOCOL_VERSION = 5`) and therefore need a maintainer decision rather than an engineering issue:
 
 1. Should `verdict.py` harden `expected_max` with a pre-registered per-period variance floor $V_{\mathrm{floor}}$ (calibrated from existing trial ledgers), a monotone high-water-mark bar, or both (bumping `PROTOCOL_VERSION` to 6)?
 2. Should autonomous strategy revision draws (`choose-next-experiment`) record revisions under a shared parent ledger family and adopt state-based stopping (evaporation) or quantised feedback?

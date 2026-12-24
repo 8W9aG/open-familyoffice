@@ -27,12 +27,12 @@ from typing import TYPE_CHECKING
 
 from open_familyoffice.bootstrap import stationary
 from open_familyoffice.capital import gross, pool_use
-from open_familyoffice.crash import Q, weights
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.evaluation.crash import Q, weights
+from open_familyoffice.evaluation.evaluation import Estimate
 
 if TYPE_CHECKING:  # the harness imports modules that this one would import
-    from open_familyoffice.harness import Run
-    from open_familyoffice.trials import Ledger, Trial, Value
+    from open_familyoffice.evaluation.harness import Run
+    from open_familyoffice.evaluation.trials import Ledger, Trial, Value
 
 LEVEL = 0.95  # the share of draws in which one score must beat another to rank above it
 LOW = 0.05  # the quantile of a score's draws that must be above 0 for it to join

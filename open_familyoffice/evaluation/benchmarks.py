@@ -25,9 +25,8 @@ from open_familyoffice.data.markets.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.data.markets.align import daily, trading_date
 from open_familyoffice.data.markets.fetchers import backfill
 from open_familyoffice.dividend_tax import net_dividends
-from open_familyoffice.evaluation import WARNING, Check, Estimate
-from open_familyoffice.fees import venues as fee_venues
-from open_familyoffice.one_over_n import (
+from open_familyoffice.evaluation.evaluation import WARNING, Check, Estimate
+from open_familyoffice.evaluation.one_over_n import (
     BenchmarkRuns,
     Policy,
     buy_and_hold,
@@ -36,6 +35,7 @@ from open_familyoffice.one_over_n import (
     report,
     reset,
 )
+from open_familyoffice.fees import venues as fee_venues
 from open_familyoffice.overnight import opens, split
 from open_familyoffice.quotes import own_spreads, quoted, traded
 from open_familyoffice.schedule import DAILY, bar_horizon
@@ -44,7 +44,7 @@ from open_familyoffice.storage.futures_rolls import own_times
 from open_familyoffice.withholding import source_of
 
 if TYPE_CHECKING:
-    from open_familyoffice.harness import Market, Records, Run, Settings
+    from open_familyoffice.evaluation.harness import Market, Records, Run, Settings
     from open_familyoffice.units import Registry, Strategy
 
 __all__ = [
@@ -334,7 +334,7 @@ def _ticker_runs(registry: Registry, records: Records, name: str, m: Market, at:
     Returns:
         The ordered benchmark pair, or None when the ticker has fewer than 2 overlapping closes.
     """
-    from open_familyoffice.harness import benchmark_runs  # a cycle
+    from open_familyoffice.evaluation.harness import benchmark_runs  # a cycle
 
     bars = bar_horizon(horizon)  # the bars of the ticker's series (#1229)
     bm = m if name in m.closes else aligned_market(registry, records, name, m, at, settings, bars)
@@ -359,7 +359,7 @@ def _single_run(registry: Registry, records: Records, name: str, m: Market, at: 
     Returns:
         The primary benchmark run, or None when the ticker has fewer than 2 overlapping closes.
     """
-    from open_familyoffice.harness import simulate  # a cycle
+    from open_familyoffice.evaluation.harness import simulate  # a cycle
 
     if name == CASH:
         return simulate(m, hold_cash(), settings.venue, settings.capital)
@@ -395,7 +395,7 @@ def named_runs(
     Raises:
         ValueError: A named ticker benchmark has fewer than 2 overlapping closes.
     """
-    from open_familyoffice.harness import benchmark_runs, simulate  # a cycle
+    from open_familyoffice.evaluation.harness import benchmark_runs, simulate  # a cycle
 
     if strategy.benchmark is None:
         return benchmark_runs(m, list(strategy.tickers), settings.venue, settings.capital,

@@ -34,7 +34,7 @@ from backtest_format import YEAR  # noqa: E402
 from open_familyoffice import fills, futures, metrics, scoring, units  # noqa: E402
 from open_familyoffice.capital import return_on_capital  # noqa: E402
 from open_familyoffice.costs import VENUES, CostModel  # noqa: E402
-from open_familyoffice.harness import (  # noqa: E402
+from open_familyoffice.evaluation.harness import (  # noqa: E402
     CAPITAL,
     Market,
     Run,
@@ -43,12 +43,12 @@ from open_familyoffice.harness import (  # noqa: E402
     strategy_market,
     strategy_policy,
 )
+from open_familyoffice.evaluation.trials import Ledger  # noqa: E402
 from open_familyoffice.labels import summary  # noqa: E402
 from open_familyoffice.schedule import DAILY  # noqa: E402
 from open_familyoffice.sharpe_test import hac_test  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 from open_familyoffice.strategies import Targets, records, targets_for  # noqa: E402
-from open_familyoffice.trials import Ledger  # noqa: E402
 
 PAGE = Path(__file__).resolve().parents[1] / "docs" / "analyses" / "meta-label-sizing.md"
 HAND = "## What it shows"  # the hand-written part of the page starts here

@@ -8,7 +8,7 @@ import statistics
 import pytest
 
 from open_familyoffice import metrics
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.metrics import (
     bootstrap_se,
     bootstrapped,

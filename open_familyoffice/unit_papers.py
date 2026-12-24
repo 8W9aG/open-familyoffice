@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice.backtests import BACKTESTS, PORTFOLIO_BACKTESTS
-from open_familyoffice.evaluation import PROMOTED
+from open_familyoffice.evaluation.evaluation import PROMOTED
 
 PAPERS = BACKTESTS.parent / "papers"  # one folder for each paper: papers/<slug>/
 AWAITING = PAPERS / "awaiting_paper"  # one file for each unit whose paper isn't written yet

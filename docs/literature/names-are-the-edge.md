@@ -2,7 +2,7 @@
 
 **Citation.** Ethan Kramer (Arctix Capital). "The Names Are the Edge: A Placebo Test of Instrument Choice in Trading Strategies Written by Language Models". SSRN working paper, version 1.1, December 2026, 40 pages, [abstract 7801758](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7801758). Preprint, no venue given. The PDF's own metadata says 8 December 2026. The system studied belongs to the author's firm, "which has an interest in the result". The work was self-funded. Language models helped to build the system, to write the paper and to review it, and no person refereed it. The paper describes replication files with each run's raw output, but the PDF gives no link to them. The backtest engine, the strategies' code and the theses are not released.
 
-**Status.** **Planned.** #3681 would add the paper's placebo to the harness, as a warning. #3682 fixed a gap that this review found in the survivorship check: it now warns for a list of single stocks (`open_familyoffice/survivorship.py`).
+**Status.** **Planned.** #3681 would add the paper's placebo to the harness, as a warning. #3682 fixed a gap that this review found in the survivorship check: it now warns for a list of single stocks (`open_familyoffice/evaluation/survivorship.py`).
 
 **Read.** Read on 2026-12-19 from the maintainer's PDF, extracted with `pdftotext`. A language model read the whole text, with Appendices A to E and all the tables. Figures 1 to 4 came through as captions only. It didn't see the replication files, so it recomputed none of the paper's numbers. The PDF is not in the repo.
 

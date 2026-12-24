@@ -20,9 +20,7 @@ from open_familyoffice import (
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.costs import CHECKED, FX_VENUE, VENUES, CostModel
 from open_familyoffice.data.markets.actions import known_at
-from open_familyoffice.fees import impact
-from open_familyoffice.fills import payer
-from open_familyoffice.harness import (
+from open_familyoffice.evaluation.harness import (
     Market,
     Settings,
     benchmark_runs,
@@ -30,9 +28,11 @@ from open_familyoffice.harness import (
     strategy_market,
     strategy_policy,
 )
+from open_familyoffice.evaluation.runs import Run
+from open_familyoffice.fees import impact
+from open_familyoffice.fills import payer
 from open_familyoffice.matching import Trade
 from open_familyoffice.price_sleeves import PriceSleeve, moving_cost
-from open_familyoffice.runs import Run
 from open_familyoffice.storage.bar_keys import DailyBars
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker

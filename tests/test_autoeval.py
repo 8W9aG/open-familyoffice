@@ -9,7 +9,7 @@ import pytest
 
 from open_familyoffice import autoeval, strategies
 from open_familyoffice.backtests import fingerprint
-from open_familyoffice.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.phases import simulated
 from open_familyoffice.store import Bar
 from open_familyoffice.units import Registry, Source

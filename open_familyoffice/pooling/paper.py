@@ -29,7 +29,7 @@ from typing import Any, cast
 from open_familyoffice import betting, cash, event_replay, tearsheet
 from open_familyoffice.betting_portfolios import aligned
 from open_familyoffice.costs import CostModel
-from open_familyoffice.harness import CAPITAL, simulate
+from open_familyoffice.evaluation.harness import CAPITAL, simulate
 from open_familyoffice.pooling.pool_run import labelled
 from open_familyoffice.pooling.pool_spec import PoolSpec
 from open_familyoffice.pooling.sleeve_pool import charges, weighed

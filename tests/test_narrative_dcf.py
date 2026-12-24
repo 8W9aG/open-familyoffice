@@ -13,9 +13,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice import backtests, harness, model_spec, strategies, units, verdict
+from open_familyoffice import backtests, model_spec, strategies, units
 from open_familyoffice.data.filings import filings, narrative
 from open_familyoffice.data.markets import fetchers
+from open_familyoffice.evaluation import harness, verdict
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.rules import dcf, dcf_reads, spec
 from open_familyoffice.store import Bar

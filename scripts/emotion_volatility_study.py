@@ -325,7 +325,7 @@ def run(now: datetime) -> list[dict[str, Any]]:  # pragma: no cover (local store
     """
     from claims import agent_id
 
-    from open_familyoffice.trials import Ledger
+    from open_familyoffice.evaluation.trials import Ledger
 
     data = load(now)
     registered = Ledger(gvs.LEDGER).add_all(FAMILY, TRIALS, now, agent=agent_id())

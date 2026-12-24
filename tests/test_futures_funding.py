@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice.harness import Market, benchmark_runs, simulate
+from open_familyoffice.evaluation.harness import Market, benchmark_runs, simulate
 from tests.test_financing import PRICED
 from tests.test_harness import CAPITAL, FREE
 

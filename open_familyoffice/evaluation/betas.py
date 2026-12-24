@@ -27,11 +27,11 @@ import numpy as np
 
 from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.data.markets.fetchers import BACKFILL
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.units import Source
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
-    from open_familyoffice.harness import Records, Run
+    from open_familyoffice.evaluation.harness import Records, Run
 
 MARKET = Source("french-library", "ff3.Mkt-RF")  # the market's excess return, each day
 LAGS = 5  # the Newey–West lags at most, as the verdict's case uses

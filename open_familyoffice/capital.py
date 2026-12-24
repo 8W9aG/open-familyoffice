@@ -25,13 +25,13 @@ from collections.abc import Callable, Mapping, Sequence
 from functools import partial
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.metrics import bootstrap_se, bootstrap_starts, capital_efficiency
 from open_familyoffice.portfolio_weights import scaled_down
 from open_familyoffice.weightings import SHARED_POOL
 
 if TYPE_CHECKING:  # the harness imports the portfolio module, which imports this one
-    from open_familyoffice.harness import Run
+    from open_familyoffice.evaluation.harness import Run
 
 BLOCK = 5  # the bootstrap's block length at most, as the verdict's case uses
 CAPITAL_USED = "capital used "  # then a strategy's id: its mean capital in a shared pool

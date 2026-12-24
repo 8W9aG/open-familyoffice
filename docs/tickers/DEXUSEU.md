@@ -23,7 +23,7 @@ sources:
   - registry/datasets/macro-calendar.yaml
   - registry/graphs/suggested-edges.json
   - open_familyoffice/research/profile.py
-  - open_familyoffice/conditions.py
+  - open_familyoffice/evaluation/conditions.py
   - "backtests/*.json for the strategies in section 6"
   - "scripts/ticker_news.py EURUSD --benchmark DXY, run on 2026-12-17 for the sessions in section 7"
   - "GLD.md, section 7, for the FOMC decision of 2026-12-09 (from Kitco, 2026-12-09)"
@@ -82,7 +82,7 @@ These numbers come from `scripts/ticker_profile.py DEXUSEU` through 2026-12-11, 
 - **Largest fall:** 0.6394 dollar, from the peak of 1.6010 on 2008-04-22 to 0.9616 on 2022-09-27, a fall of 40%. The rate has not recovered. The low of the whole sample is 0.8270, on 2000-10-25.
 - **Shape:** the skew is 0.11 and the kurtosis 6.63, against 3 for a normal distribution. The tail exponents are 3.21 ± 0.17 for falls and 3.24 ± 0.17 for rises, so the two tails are about as heavy.
 - **Autocorrelation:** at lags 1, 5 and 21 the daily change shows 0.010, −0.024 and −0.002, against a standard error of 0.012. So the changes show no reliable pattern. Absolute changes show 0.100, 0.153 and 0.143, so volatility clusters.
-- **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by `VIXCLS` and `T10Y2Y` (`open_familyoffice/conditions.py`). The mean change is zero in all four. The standard deviation is 0.009 in condition 4 (12.9% of days), against 0.006 to 0.007 in the others. So the rate moves more in turbulent markets, but not in one direction.
+- **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by `VIXCLS` and `T10Y2Y` (`open_familyoffice/evaluation/conditions.py`). The mean change is zero in all four. The standard deviation is 0.009 in condition 4 (12.9% of days), against 0.006 to 0.007 in the others. So the rate moves more in turbulent markets, but not in one direction.
 - **Benchmarks:** the correlation with `GLD` is 0.321 (beta 0.19 ± 0.01), with `AGG` 0.129 (beta 0.28 ± 0.04), with `SPY` 0.090 and with `BTC-USD` 0.075. So the euro rises against the dollar with gold and, less, with US bonds. Both fit a common dollar factor: when the dollar falls, gold and the euro both rise in dollars.
 - **Dependency graph:** the latest build has no usable edge into or out of `DEXUSEU`. The build as of 2020-01-01 has one edge out of it, into `EURUSD`, at a lag of 3 days with a positive sign (`registry/graphs/suggested-edges.json`). Both series quote one rate at different times. So this edge is a fact about the times of the two quotes, not about what moves the euro.
 

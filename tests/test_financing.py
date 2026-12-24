@@ -1,7 +1,7 @@
 """Financing in the simulator: the margin spread on borrowed cash, a borrow fee on shorts (#554).
 
-Its records also test `open_familyoffice.harness_checks.with_checks`: the financing metric, as
-a share of capital, and the survivorship check's wording.
+Its records also test `open_familyoffice.evaluation.harness_checks.with_checks`: the
+financing metric, as a share of capital, and the survivorship check's wording.
 """
 
 from dataclasses import replace
@@ -10,7 +10,7 @@ import pytest
 
 from open_familyoffice import cash
 from open_familyoffice.costs import VENUES
-from open_familyoffice.harness import Settings, evaluate, simulate
+from open_familyoffice.evaluation.harness import Settings, evaluate, simulate
 from open_familyoffice.units import Source
 from tests.test_cash import _market
 from tests.test_harness import AT, FREE, _registry, _walk

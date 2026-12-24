@@ -86,7 +86,7 @@ def test_a_read_shows_no_bar_after_its_time():
 
 
 def test_a_run_is_the_same_on_the_incremental_feed():
-    from open_familyoffice.harness import Settings, evaluate
+    from open_familyoffice.evaluation.harness import Settings, evaluate
     from open_familyoffice.units import Source
     from tests.test_harness import AT, FREE, _registry, _walk
 
@@ -139,7 +139,7 @@ def test_a_split_scales_prices_and_volume_and_nothing_else():
 
 
 def test_the_harness_uses_the_incremental_feed_by_default(monkeypatch):
-    from open_familyoffice import harness
+    from open_familyoffice.evaluation import harness
     from open_familyoffice.units import Source
     from tests.test_harness import AT, _registry, _walk
 
@@ -175,8 +175,8 @@ def test_lazy_reads_only_accessed_sources_and_caches_per_bar():
 
 
 def test_oracle_skips_checked_prefix_and_falls_back_on_rewrites(monkeypatch):
-    from open_familyoffice import oracle as oracle_mod
-    from open_familyoffice.oracle import Oracle
+    from open_familyoffice.evaluation import oracle as oracle_mod
+    from open_familyoffice.evaluation.oracle import Oracle
     from open_familyoffice.store import Bar
     from open_familyoffice.strategies import Data
     from open_familyoffice.units import Source

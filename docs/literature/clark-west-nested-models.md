@@ -105,4 +105,4 @@ Empirical applications (Table 4, p. 308). Here `**` marks 5% significance under 
 
 **Nonnested comparisons stay on `scoring.compare` (#2074, #2086).** Footnote 5 (citing West, 2001) warns that applying the encompassing statistic with conventional standard errors to nonnested models can mislead badly. [`open_familyoffice/betting_checks.py`](../../open_familyoffice/betting_checks.py) compares nonnested model and market probabilities under Brier and log scores, so it rightly uses [`scoring.compare`](../../open_familyoffice/scoring.py) ([Diebold and Mariano review](diebold-mariano-predictive-accuracy.md)) rather than `clark_west`.
 
-**No protocol or strategy change.** Clark and West (2007) supplies an evaluation test for nested MSE forecasts and changes no decision rule in [`open_familyoffice/verdict.py`](../../open_familyoffice/verdict.py). Cross-reference notes go on #2076 and #1310.
+**No protocol or strategy change.** Clark and West (2007) supplies an evaluation test for nested MSE forecasts and changes no decision rule in [`open_familyoffice/evaluation/verdict.py`](../../open_familyoffice/evaluation/verdict.py). Cross-reference notes go on #2076 and #1310.

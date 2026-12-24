@@ -23,9 +23,9 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from open_familyoffice.benchmarks import Policy, buy_and_hold, listed
 from open_familyoffice.cash import TOLERANCE
-from open_familyoffice.evaluation import Check, Estimate
+from open_familyoffice.evaluation.benchmarks import Policy, buy_and_hold, listed
+from open_familyoffice.evaluation.evaluation import Check, Estimate
 from open_familyoffice.labels import FLAT
 from open_familyoffice.metrics import (
     capital_efficiency,
@@ -38,7 +38,7 @@ from open_familyoffice.metrics import (
 from open_familyoffice.schedule import DAILY, HOURLY
 
 if TYPE_CHECKING:  # the harness imports stress, which imports this module
-    from open_familyoffice.harness import Market, Run, Settings
+    from open_familyoffice.evaluation.harness import Market, Run, Settings
 
 METRIC = "excess over exposure-matched buy and hold"
 REPS = 1000  # random exposure-matched paths drawn for the null (#1535)
@@ -427,7 +427,7 @@ def report(
         in-market return/Sharpe estimates. Empty when ``m`` has no tickers or ``run`` has
         no held periods.
     """
-    from open_familyoffice.harness import _excess, simulate  # a cycle
+    from open_familyoffice.evaluation.harness import _excess, simulate  # a cycle
 
     tickers = sorted(m.closes)
     if not tickers or not run.held:
@@ -483,7 +483,7 @@ def _matched(tickers: list[str], run: Run, m: Market, settings: Settings,
     Returns:
         The benchmark's run.
     """
-    from open_familyoffice.harness import simulate  # a cycle
+    from open_familyoffice.evaluation.harness import simulate  # a cycle
 
     every = DAILY if horizon == HOURLY else horizon
     policy = exposure_matched(tickers, mean_gross(run.held), m)

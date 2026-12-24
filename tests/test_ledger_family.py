@@ -7,8 +7,8 @@ from datetime import UTC, datetime
 import pytest
 
 from open_familyoffice import autoeval, strategies
+from open_familyoffice.evaluation.trials import Ledger
 from open_familyoffice.metrics import sharpe_ratio
-from open_familyoffice.trials import Ledger
 from tests.test_autoeval import NOW, _prices, _world
 
 T = ["2026-01-01T00:00:00+00:00", "2026-01-02T00:00:00+00:00", "2026-01-03T00:00:00+00:00"]

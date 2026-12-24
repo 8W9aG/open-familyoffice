@@ -5,9 +5,18 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import survivorship, units
-from open_familyoffice.evaluation import WARNING
-from open_familyoffice.survivorship import LARGEST, check, gaps, of, picked, smaller_coin, stock
+from open_familyoffice import units
+from open_familyoffice.evaluation import survivorship
+from open_familyoffice.evaluation.evaluation import WARNING
+from open_familyoffice.evaluation.survivorship import (
+    LARGEST,
+    check,
+    gaps,
+    of,
+    picked,
+    smaller_coin,
+    stock,
+)
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
 T0 = datetime(2010, 1, 1, tzinfo=UTC)

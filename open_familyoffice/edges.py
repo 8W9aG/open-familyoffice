@@ -15,11 +15,11 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from datetime import datetime
 
-from open_familyoffice.evaluation import WARNING, Check
+from open_familyoffice.evaluation.evaluation import WARNING, Check
+from open_familyoffice.evaluation.out_of_sample import first_after
+from open_familyoffice.evaluation.source_dates import Source
 from open_familyoffice.graph import Edge
-from open_familyoffice.out_of_sample import first_after
 from open_familyoffice.reliance import Reliance
-from open_familyoffice.source_dates import Source
 
 WINDOW = "edge window"  # the name of the check that says which periods the verdict read
 

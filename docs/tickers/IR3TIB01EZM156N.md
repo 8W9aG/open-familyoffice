@@ -20,7 +20,7 @@ sources:
   - open_familyoffice/fxcarry.py
   - open_familyoffice/vintages.py
   - open_familyoffice/cash.py
-  - open_familyoffice/conditions.py
+  - open_familyoffice/evaluation/conditions.py
   - "backtests/*.json and backtests/portfolios/*.json for the units in section 6"
   - docs/literature/fred-api-point-in-time.md
   - docs/literature/carry.md
@@ -72,7 +72,7 @@ These numbers come from `scripts/ticker_profile.py IR3TIB01EZM156N` through 2026
 - **Shape:** the skew is −0.37 and the kurtosis 14.63, against 3 for a normal distribution. The Hill exponents are 2.14 ± 0.49 for falls and 1.93 ± 0.44 for rises. So months of 40 to 95 basis points come far more often than a normal distribution allows. Most months move a few basis points.
 - **Autocorrelation:** 0.556 at lag 1, 0.208 at lag 5 and −0.103 at lag 21, with a standard error of 0.051. The size of the change correlates at 0.605 at lag 1. So a month's change tends to continue in the next months: the rate moves in long runs of cuts or rises. A monthly average carries part of one month's change into the next. So part of the lag-1 correlation comes from the averaging.
 - **Calendar:** the day of week of the first of the month means nothing for a monthly series. January has the lowest monthly mean, −0.083 ± 0.034 points. This report reads no season into it. It is one of twelve comparisons on 32 years.
-- **Market conditions:** the conditions come from VIX and the 2-to-10-year US spread (`open_familyoffice/conditions.py`). The mean change is −0.089 ± 0.017 points in condition 4, which holds 21% of the months. It is between −0.002 and +0.016 in conditions 1 to 3. The standard deviation is 0.078 in condition 1 and 0.156 to 0.264 in conditions 2 to 4. So the euro rate fell on average in the months of condition 4, and it moved least in condition 1, the calmest.
+- **Market conditions:** the conditions come from VIX and the 2-to-10-year US spread (`open_familyoffice/evaluation/conditions.py`). The mean change is −0.089 ± 0.017 points in condition 4, which holds 21% of the months. It is between −0.002 and +0.016 in conditions 1 to 3. The standard deviation is 0.078 in condition 1 and 0.156 to 0.264 in conditions 2 to 4. So the euro rate fell on average in the months of condition 4, and it moved least in condition 1, the calmest.
 - **Benchmarks:** the monthly change has a correlation of +0.134 with `SPY`'s return, −0.195 with `AGG`'s, +0.189 with `GLD`'s and −0.058 with `BTC-USD`'s. Each beta is within two standard errors of zero. So the euro short rate moves almost apart from these US assets month to month.
 - **Dependency graph:** the latest build has no usable edge. The build as of 2020-01-01 suggests eight edges from this series (`registry/graphs/suggested-edges.json`). Each is Granger and monthly, with a negative sign. The targets are `EFA` at lag 5 (q 1.5e-10), `UPS` at lag 5 (q 5.6e-08) and `HYG` at lag 4 (q 4.4e-05). They are also `EWJ` at lag 5 (q 5.6e-05), `EWY` at lag 5 (q 1.3e-04) and `EBAY` at lag 4 (q 1.7e-04). The last are `IWM` at lag 5 (q 3.5e-04) and `INDA` at lag 5 (q 5.0e-04). A rise of the euro rate goes with lower returns four or five months later. That build saw no data after 2019, and the edges did not hold for `EFA` and `HYG` after it (section 6).
 

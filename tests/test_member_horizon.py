@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice import portfolios
-from open_familyoffice.harness import Settings, simulate
+from open_familyoffice.evaluation.harness import Settings, simulate
 from open_familyoffice.portfolios import combined, portfolio_market, simulated_portfolio
 from open_familyoffice.schedule import period
 from open_familyoffice.sizing.weights import drift

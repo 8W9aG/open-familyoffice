@@ -5,9 +5,10 @@ from datetime import UTC, date, datetime, time, timedelta
 
 import pytest
 
-from open_familyoffice import harness, tick
+from open_familyoffice import tick
 from open_familyoffice.data.macro import fomc
 from open_familyoffice.data.markets.actions import basis
+from open_familyoffice.evaluation import harness
 from open_familyoffice.rules import bartime, expr, feed, interpreter, spec
 from open_familyoffice.sizing import weights as sizing_weights
 from open_familyoffice.store import KNOWN, Bar, Store

@@ -230,3 +230,9 @@ The counts, overnight windows, HAR features, walk-forward, Clark–West adjustme
 | Log variance (overnight count) | 0.159 to 0.201 | 0.243 to 0.303 | 0.391 to 0.477 | overnight count: 0.082 to 0.092 |
 | Log volume (overnight count) | 0.412 to 0.451 | 0.161 to 0.230 | 0.340 to 0.381 | overnight count: 0.049 to 0.054 |
 | Abnormal count (reverse) | 0.210 to 0.238 | 0.238 to 0.286 | 0.097 to 0.171 | log variance: 0.003 to 0.018, and abnormal volume: 0.118 to 0.150 |
+
+## Addenda
+
+### 2026-12-24
+
+**The trial ledger's code moved (#2155).** Appendix A links to `open_familyoffice/trials.py`. That file is now [`open_familyoffice/evaluation/trials.py`](../../open_familyoffice/evaluation/trials.py). The paper's results don't change.

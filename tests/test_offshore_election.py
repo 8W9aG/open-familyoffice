@@ -6,11 +6,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice import harness_checks
+from open_familyoffice.evaluation import harness_checks
+from open_familyoffice.evaluation.runs import Run
 from open_familyoffice.matching import SECURITY, Trade
 from open_familyoffice.offshore_funds import FUNDS, OFFSHORE, Fund, disposal_days, marks
 from open_familyoffice.offshore_funds.election import elections, matched
-from open_familyoffice.runs import Run
 from open_familyoffice.tax import REGIMES, yearly_tax
 
 D = date

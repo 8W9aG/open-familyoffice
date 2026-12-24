@@ -13,7 +13,7 @@ from markupsafe import Markup
 
 from open_familyoffice import backtests, bootstrap, site
 from open_familyoffice.charts import monte_carlo as mc_charts
-from open_familyoffice.evaluation import Evaluation
+from open_familyoffice.evaluation.evaluation import Evaluation
 from open_familyoffice.metrics import max_drawdown
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import equity, underwater_chart

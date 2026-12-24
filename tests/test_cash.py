@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import cash, harness_checks
+from open_familyoffice import cash
 from open_familyoffice.cash import (
     RISK_FREE,
     TOLERANCE,
@@ -15,7 +15,14 @@ from open_familyoffice.cash import (
     known_rates,
 )
 from open_familyoffice.cash import excess as cash_excess
-from open_familyoffice.harness import Market, Settings, evaluate, simulate, strategy_policy
+from open_familyoffice.evaluation import harness_checks
+from open_familyoffice.evaluation.harness import (
+    Market,
+    Settings,
+    evaluate,
+    simulate,
+    strategy_policy,
+)
 from open_familyoffice.metrics import lag1, min_track_record, moments, sharpe, sharpe_ratio
 from open_familyoffice.store import KNOWN
 from open_familyoffice.tick import needs

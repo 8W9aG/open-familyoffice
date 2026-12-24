@@ -29,7 +29,7 @@ from typing import Any
 import numpy as np
 from regime_study_stats import per_year, sharpe
 
-from open_familyoffice import conditions
+from open_familyoffice.evaluation import conditions
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = True  # the hidden Markov model, as ``regime(markov)`` in the study

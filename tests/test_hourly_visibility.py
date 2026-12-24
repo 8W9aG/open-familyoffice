@@ -10,7 +10,7 @@ import pytest
 
 from open_familyoffice import units
 from open_familyoffice.data.markets import fetchers
-from open_familyoffice.harness import strategy_policy
+from open_familyoffice.evaluation.harness import strategy_policy
 from open_familyoffice.rules.feed import basis
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.strategies import _ticker_delays, targets_for
@@ -165,7 +165,7 @@ def test_the_quality_checks_leave_out_a_close_at_or_below_zero(monkeypatch):
 
 
 def test_the_competitor_of_an_hourly_strategy_is_read_at_hourly_bars(monkeypatch):
-    from open_familyoffice import benchmarks
+    from open_familyoffice.evaluation import benchmarks
 
     registry = units.load()
     strategy = registry.strategies["spy-intraday-momentum-confirm"]
@@ -177,7 +177,7 @@ def test_the_competitor_of_an_hourly_strategy_is_read_at_hourly_bars(monkeypatch
 
 
 def test_the_harness_market_keeps_each_ticker_s_currency(monkeypatch):
-    from open_familyoffice import harness
+    from open_familyoffice.evaluation import harness
     from tests.test_harness import AT, FREE, _registry, _walk
 
     reg, s = _registry(["AAA"])

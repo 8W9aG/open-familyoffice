@@ -204,7 +204,7 @@ def _spied(monkeypatch, module):
 
 
 def test_each_act_of_a_run_reads_one_insider_cache(monkeypatch):
-    from open_familyoffice import harness
+    from open_familyoffice.evaluation import harness
     from open_familyoffice.rules import ready
     from open_familyoffice.rules.spec import check
     from open_familyoffice.units import Strategy

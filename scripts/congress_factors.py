@@ -22,7 +22,7 @@ import congress_buys as cb
 import numpy as np
 
 from open_familyoffice.bootstrap import circular_batch
-from open_familyoffice.factors import fit as factor_fit
+from open_familyoffice.evaluation.factors import fit as factor_fit
 from open_familyoffice.scoring import default_lags
 from open_familyoffice.units import Source
 

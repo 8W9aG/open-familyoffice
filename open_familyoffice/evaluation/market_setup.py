@@ -24,7 +24,7 @@ from open_familyoffice.units import Registry, Strategy
 from open_familyoffice.withholding import source_of
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
-    from open_familyoffice.harness import Records
+    from open_familyoffice.evaluation.harness import Records
 
 
 @dataclass(frozen=True)

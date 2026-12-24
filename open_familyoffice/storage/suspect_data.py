@@ -19,7 +19,7 @@ from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.units import Registry, Source
 
 if TYPE_CHECKING:  # the harness imports the diagnostic, so its types come in only for checks
-    from open_familyoffice.harness import Records
+    from open_familyoffice.evaluation.harness import Records
 
 CONFIRM_RATIO = 0.5  # peer return must match sign and reach at least this share of the move
 _OHLC = ("Open", "High", "Low", "Close")

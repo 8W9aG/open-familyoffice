@@ -19,7 +19,7 @@ import lending_experiments as le  # noqa: E402
 import lending_figures as lf  # noqa: E402
 import lending_model as lm  # noqa: E402
 
-from open_familyoffice.harness import CAPITAL, Run  # noqa: E402
+from open_familyoffice.evaluation.harness import CAPITAL, Run  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 

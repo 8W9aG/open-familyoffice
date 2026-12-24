@@ -4,7 +4,8 @@ import math
 
 import pytest
 
-from open_familyoffice import growth, harness_checks
+from open_familyoffice import growth
+from open_familyoffice.evaluation import harness_checks
 from open_familyoffice.labels import label
 from open_familyoffice.metrics import long_run_variance
 

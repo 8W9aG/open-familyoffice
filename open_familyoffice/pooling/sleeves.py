@@ -19,7 +19,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice.evaluation import EXPOSURES
+from open_familyoffice.evaluation.evaluation import EXPOSURES
 
 COVER = 0.9  # the least share of the climb's window that a sleeve's dates must span
 CONTROLS = ("-hashed", "-random")  # the endings of the ids of controls, which choose at random

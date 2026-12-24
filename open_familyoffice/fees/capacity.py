@@ -27,11 +27,11 @@ from collections import defaultdict
 from datetime import UTC, date, datetime, time
 from typing import TYPE_CHECKING
 
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.fees.impact import Impact
 
 if TYPE_CHECKING:  # the harness imports the phases that import this module
-    from open_familyoffice.harness import Market, Run
+    from open_familyoffice.evaluation.harness import Market, Run
 
 YS = (1.0, 0.5, 2.0)  # the constants of the square-root law that the report gives capacity at
 
