@@ -1,0 +1,21 @@
+# Holds the S&P 500 and sells a one-month at-the-money call each month.
+# The ticker is the rule, copied with listed options: no one can buy the index itself (#3925).
+# roll_bps comes from SPY's chains at each monthly roll, 2008 to 2026 (scripts/option_index_costs.py).
+# The spread is twice that, because an entry opens the same options, plus SPY's 1 bp.
+name: "Cboe S&P 500 BuyWrite Index, copied"
+market: options
+venue: Cboe Options Exchange
+regulated: true
+currency: USD
+sources:
+  - dataset: cboe-indices
+    symbol: BXM
+replication:
+  roll_bps: 1.7
+  source: https://cdn.cboe.com/resources/indices/governance/Cboe_BuyWrite_Indices_Methodology.pdf
+  checked: 2026-12-24
+spread:
+  bps: 4.4
+  since: 2002-03-22
+  source: https://www.alphavantage.co/documentation/#historical-options
+  checked: 2026-12-24
