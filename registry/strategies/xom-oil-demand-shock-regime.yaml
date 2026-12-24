@@ -1,0 +1,25 @@
+name: XOM oil demand-shock regime filter
+description: "Weekly macro oil-shock regime rule on ExxonMobil (XOM), grounded in Kilian and Park (2009) and docs/tickers/XOM.md. Kilian and Park show that oil price increases driven by global aggregate demand coincide with rising equities, whereas oil-specific supply shocks depress broader risk assets. Each week it holds XOM scaled to a 20% annualized volatility target whenever both WTI crude oil (DCOILWTICO) and the S&P 500 (SPY) have positive trailing 63-day returns, holding three-month Treasury bills otherwise. The benchmark is XOM bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [XOM]
+datasets:
+  - {dataset: fred, symbol: DCOILWTICO}
+  - {dataset: yahoo-finance, symbol: SPY}
+parameters:
+  lookback: 63
+  vol_window: 63
+  target_vol: 0.20
+  zero: 0.0
+rule:
+  score: return(series(fred.DCOILWTICO), lookback)
+  when: return(series(fred.DCOILWTICO), lookback) > $zero and return(series(yahoo-finance.SPY, Close), lookback) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Kilian and Park (2009)
+  sample_end: 2006
+  published: 2009
