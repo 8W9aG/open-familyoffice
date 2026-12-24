@@ -7,9 +7,14 @@ from datetime import date, timedelta
 import pytest
 
 from open_familyoffice.betting import betting
-from open_familyoffice.strategies import football_heavy_defeat_rebound as rebound
 from open_familyoffice.strategies.football.form import football_upset_favourite_rebound as fur
-from open_familyoffice.strategies.football_season_start_reversion import AWAY, HOME
+from open_familyoffice.strategies.football.situational import (
+    football_heavy_defeat_rebound as rebound,
+)
+from open_familyoffice.strategies.football.situational.football_season_start_reversion import (
+    AWAY,
+    HOME,
+)
 
 HOME_FAV = {"B365": (1.5, 4.0, 6.0), "WH": (1.6, 3.8, 5.5)}  # home fair probability 0.60
 AWAY_FAV = {"B365": (6.0, 4.0, 1.5), "WH": (5.5, 3.8, 1.6)}  # away fair probability 0.60

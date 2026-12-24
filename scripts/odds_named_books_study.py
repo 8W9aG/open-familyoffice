@@ -31,10 +31,10 @@ from taker_flow_fade_study import factor_line  # noqa: E402
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.betting import betting  # noqa: E402
 from open_familyoffice.data.markets import football  # noqa: E402
+from open_familyoffice.strategies.football.pricing.football_odds_dispersion import BEST, CONSENSUS  # noqa: E402
 from open_familyoffice.strategies.football.pricing.football_odds_dispersion_named_books import (  # noqa: E402
     named_books,
 )
-from open_familyoffice.strategies.football_odds_dispersion import BEST, CONSENSUS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIT = "football-odds-dispersion-named-books"

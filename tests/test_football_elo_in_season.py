@@ -5,8 +5,8 @@ from __future__ import annotations
 from datetime import date
 
 from open_familyoffice.betting import betting
-from open_familyoffice.strategies import football_elo_disagreement as fed
-from open_familyoffice.strategies import football_elo_in_season as fis
+from open_familyoffice.strategies.football.pricing import football_elo_disagreement as fed
+from open_familyoffice.strategies.football.pricing import football_elo_in_season as fis
 
 EVEN = {"B365": (2.8, 3.0, 2.8)}  # even odds: the market's expected home score is 0.5
 

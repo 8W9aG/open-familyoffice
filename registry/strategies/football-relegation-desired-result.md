@@ -40,7 +40,7 @@ When a draw is enough, the easiest favour to give is the draw. Neither team must
 
 ## The exact rule
 
-The rule is the earlier trials' rule (`open_familyoffice/strategies/football_relegation_sensitive_games.py`), with a new bet when a draw is enough.
+The rule is the earlier trials' rule (`open_familyoffice/strategies/football/situational/football_relegation_sensitive_games.py`), with a new bet when a draw is enough.
 
 - Tickers: E1, D2, F2, SP2 and I2 from football-data.co.uk, on pre-closing odds. D2 and F2 are registered in this PR.
 - The table: before each match date, the rule builds each division's table for the current season from the season's earlier results. A win gets 3 points and a draw 1 point. Point deductions are not in the data, so they are not applied. The number of teams `n` is the number of teams seen in the season, and each team plays `2(n − 1)` matches.

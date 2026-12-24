@@ -7,8 +7,11 @@ from datetime import date, timedelta
 import pytest
 
 from open_familyoffice.betting import betting
-from open_familyoffice.strategies import football_match_significance as fms
-from open_familyoffice.strategies.football_relegation_sensitive_games import Table, mean_probs
+from open_familyoffice.strategies.football.situational import football_match_significance as fms
+from open_familyoffice.strategies.football.situational.football_relegation_sensitive_games import (
+    Table,
+    mean_probs,
+)
 
 Prices = tuple[float, float, float]
 DAY = date(2024, 5, 1)

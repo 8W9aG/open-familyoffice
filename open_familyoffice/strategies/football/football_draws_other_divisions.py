@@ -13,7 +13,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from open_familyoffice.betting import betting
-from open_familyoffice.strategies import football_close_match_draws
+from open_familyoffice.strategies.football.pricing import football_close_match_draws
 
 # The home and away probabilities differ by at most 1, so a gap limit of 2 bets every match.
 # pragma: no mutate, equivalent: any limit above 1 bets every match with prices

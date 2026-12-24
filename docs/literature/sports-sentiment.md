@@ -74,6 +74,6 @@ The Elo win probabilities correlate at 0.929 with betting odds, which exist for 
 
 **Costs and capacity decide it, as the authors say.** A few dozen losses a year among liquid markets are a short, rare, one-day trade. It must pay the spread twice and a borrow fee through `open_familyoffice/evaluation/harness.py` and `open_familyoffice/costs/costs.py`. Every variant of #1912 goes in one trial family in `open_familyoffice/evaluation/trials.py`.
 
-**Elo and odds already link to the betting work.** The paper's Elo probability, equation (5), has the same form as the expected score in `open_familyoffice/strategies/football_elo_disagreement.py`. That strategy uses a goal-based Elo built from past results only. Its 0.929 correlation with odds supports Elo as a free proxy where odds are missing.
+**Elo and odds already link to the betting work.** The paper's Elo probability, equation (5), has the same form as the expected score in `open_familyoffice/strategies/football/pricing/football_elo_disagreement.py`. That strategy uses a goal-based Elo built from past results only. Its 0.929 correlation with odds supports Elo as a free proxy where odds are missing.
 
 **Later tests of the effect.** #1913 reviews two later papers that tested the loss effect again, on European indices and on the US market.
