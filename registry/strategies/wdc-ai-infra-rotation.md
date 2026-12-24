@@ -4,7 +4,7 @@
 
 - **Claim:** Rotating weekly into the top two positive-momentum leaders across `WDC`, `STX`, `MU`, `DELL`, and `HPQ` cuts risk versus 1/N.
 - **Rule:** Rank the five stocks weekly by 63-day return, hold the top two positive names inverse-vol weighted (50% cap) at 25% target vol.
-- **Result:** Sharpe +0.235 against 1/N's +0.476 from 1962 to 2026, cutting drawdown to 55.6% against 72.1% (DSR 0.970); candidate.
+- **Result:** Sharpe +0.189 against 1/N's +0.467 from 1962 to 2026, cutting drawdown to 59.0% against 72.2% (DSR 0.936); rejected.
 
 ## Thesis
 
@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.970, StepM not passed):** Over 1962-04-10 to 2026-12-22 (16,284 bars, 12,288 in market, 75.5% time in market), the rule returned **+7.64%/yr** net of costs and tax at 19.7% volatility (**Sharpe +0.235**, Sortino +0.34, max drawdown **−55.6%**) against 1/N buy-and-hold's +17.55%/yr at 37.9% volatility (Sharpe +0.476, max drawdown −72.1%).
-- **Thesis evaluation:** Partially held. Across 64.7 years, the rotation passed DSR (0.970), nearly halved volatility (19.7% vs. 37.9%), and cut maximum drawdown by 16.5 percentage points, though weekly turnover and volatility-scaling cash drag lagged the survivor-heavy 1/N basket on Sharpe.
+- **Outcome (`rejected`, DSR 0.936, StepM not passed):** Over 1962-04-10 to 2026-12-23 (16,285 bars, 75.4% time in market), the rule returned **+6.64%/yr** net of costs, square-root impact, and tax at 19.7% volatility (**Sharpe +0.189**, Sortino +0.27, max drawdown **−59.0%**) against 1/N buy-and-hold's +17.16%/yr at 37.9% volatility (Sharpe +0.467, max drawdown −72.2%).
+- **Thesis evaluation:** Refuted on the statistical gate (DSR 0.936 vs. 0.95). While the rotation nearly halved volatility and cut maximum drawdown by 13.2 percentage points across 64.7 years, weekly cross-sectional turnover under square-root price impact pushed DSR below the 0.95 bar.
