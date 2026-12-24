@@ -86,4 +86,4 @@ The harness ran the spec from 2 October 2015 to 23 December 2026 (`backtests/cry
 
 ## Literature issues opened
 
-- #4152: Gervais, Kaniel and Mingelgrin (2001), the high-volume return premium.
+- Issue #4152: Gervais, Kaniel and Mingelgrin (2001), the high-volume return premium.
