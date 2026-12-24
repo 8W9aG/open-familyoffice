@@ -62,7 +62,7 @@ def _float(row: dict[str, Any], key: str) -> float | None:
     return value if math.isfinite(value) else None
 
 
-def _pairs(
+def _pairs(  # long-function: parses, filters, and ranks matched call/put pairs in one pass
     contracts: list[dict[str, Any]],
     day: date,
     dte_range: tuple[int, int],
@@ -369,7 +369,14 @@ def fetch(  # long-function: validates key, builds dates, and loops over histori
     read = get or _default_get
 
     def ask(query: dict[str, str]) -> dict[str, Any]:
-        """Send one query with the key, and parse the reply."""
+        """Send one query with the key, and parse the reply.
+
+        Args:
+            query: The query's fields, without the key.
+
+        Returns:
+            The parsed reply.
+        """
         url = f"{ALPHA_VANTAGE_URL}?{urllib.parse.urlencode(query | {'apikey': key})}"
         reply: dict[str, Any] = json.loads(read(url))
         return reply
