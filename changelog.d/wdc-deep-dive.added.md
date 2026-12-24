@@ -1,1 +1,0 @@
-- Added a Western Digital (`WDC`) deep dive with four literature reviews, `docs/tickers/WDC.md`, ten strategies (`wdc-*`), and a full post. Retitled the six recent ticker posts.
