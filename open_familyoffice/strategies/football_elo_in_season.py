@@ -15,7 +15,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies import football_elo_disagreement as parent
 
 SEASON_MATCHES = 10  # the fewest rated matches of each team in its pool in the match's season

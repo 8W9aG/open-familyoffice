@@ -7,9 +7,9 @@ dollar, over at least ``min_markets`` markets. The rule takes the ``bottom`` wal
 lowest t-statistic below 0. They may have bought one side of an open market on net in the last
 ``window`` hours. The rule then takes the other side. If that side last traded from ``low`` to
 ``high``, the rule buys it with ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker at the trades of the next hour, and
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker at the trades of the next hour, and
 holds it to its payout. It buys each market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order
 from open_familyoffice.strategies.polymarket.wallet_book import (
     HIGH,
     LOW,

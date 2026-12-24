@@ -8,7 +8,7 @@ the yield's change over ``lookback`` days. When the yield rose by ``move`` point
 side is yes. When it fell by ``move`` points or more, the side is no. Otherwise the rule buys
 nothing. It reads each open market that closes from ``min_days_to_close`` to ``days_to_close``
 days later. It buys the side when its last traded price is from ``low`` to ``high``. Each
-order spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a
+order spends ``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a
 taker and holds it to its payout. The replay buys a market at most once.
 """
 
@@ -18,7 +18,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.kalshi_ladder_arbitrage import threshold
 from open_familyoffice.units import Source

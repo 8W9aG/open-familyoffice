@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football import football_low_home_share_away as flh
 
 PARAMS = {"min_matches": 4, "min_seasons": 2, "min_gap": 0.03}

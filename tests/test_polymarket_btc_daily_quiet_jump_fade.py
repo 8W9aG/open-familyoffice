@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from datetime import UTC, datetime, timedelta
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.polymarket import polymarket_btc_daily_quiet_jump_fade as m
 

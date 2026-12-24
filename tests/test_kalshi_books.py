@@ -12,7 +12,8 @@ from typing import Any
 
 import pytest
 
-from open_familyoffice import betting, contract_paper, tick
+from open_familyoffice import tick
+from open_familyoffice.betting import betting, contract_paper
 from open_familyoffice.data import kalshi_matches as km
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import kalshi

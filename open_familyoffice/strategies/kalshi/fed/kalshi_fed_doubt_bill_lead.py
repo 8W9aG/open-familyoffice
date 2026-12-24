@@ -9,7 +9,7 @@ more, the side is no. Otherwise the rule buys nothing. A meeting is the open mar
 threshold in their id that close on one UTC day, from now to ``days_to_close`` days later.
 For each meeting, the rule takes only the market whose last trade is nearest 50c in whole
 cents. The market id breaks a tie. It buys the side when its last traded price is from
-``low`` to ``high``, with ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay`
+``low`` to ``high``, with ``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay`
 fills it as a taker and holds it to its payout. The replay buys a market at most once.
 """
 
@@ -20,7 +20,7 @@ from collections.abc import Mapping, Sequence
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.strategies.kalshi_fed_bill_lead import SIGNAL, change, side_of
 from open_familyoffice.strategies.kalshi_ladder_arbitrage import threshold
 

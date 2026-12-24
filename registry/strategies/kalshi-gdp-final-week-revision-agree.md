@@ -64,7 +64,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-gdp-final-week-revision-agree --family` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `GDP` and `KXGDP` markets, from 2 July 2021 to 14 December 2026 (1,992 days). The rule is `open_familyoffice/strategies/kalshi/kalshi_gdp_final_week_revision_agree.py`, with its tests in `tests/test_kalshi_gdp_final_week_revision_agree.py`. It ran with the parameters above and with no others. The family now has 2 trials, and the run also reran `kalshi-gdp-final-week-revision`, whose record now counts 2 trials. Its verdict stays rejected.
+`scripts/backtest.py kalshi-gdp-final-week-revision-agree --family` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `GDP` and `KXGDP` markets, from 2 July 2021 to 14 December 2026 (1,992 days). The rule is `open_familyoffice/strategies/kalshi/kalshi_gdp_final_week_revision_agree.py`, with its tests in `tests/test_kalshi_gdp_final_week_revision_agree.py`. It ran with the parameters above and with no others. The family now has 2 trials, and the run also reran `kalshi-gdp-final-week-revision`, whose record now counts 2 trials. Its verdict stays rejected.
 
 ## The result
 

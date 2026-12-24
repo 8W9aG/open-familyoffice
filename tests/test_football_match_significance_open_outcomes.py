@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.table import (
     football_match_significance_open_outcomes as fmo,
 )

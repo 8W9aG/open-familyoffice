@@ -26,8 +26,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import betting, event_replay
 from open_familyoffice.backtests import fingerprint
+from open_familyoffice.betting import betting, event_replay
 from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.data import kalshi_matches

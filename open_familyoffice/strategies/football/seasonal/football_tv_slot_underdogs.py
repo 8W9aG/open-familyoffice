@@ -17,7 +17,7 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies import football_heavy_defeat_rebound as rebound
 from open_familyoffice.strategies.football_season_start_reversion import AWAY, HOME
 

@@ -23,7 +23,7 @@ from typing import Any
 import numpy as np
 import wallet_copy_measures as wm
 
-from open_familyoffice.event_contracts import NO, YES, Contract
+from open_familyoffice.betting.event_contracts import NO, YES, Contract
 from open_familyoffice.strategies.polymarket.wallet_book import HIGH, LOW, TOP, Record, hashed_rank
 
 EQUAL, STAKE = "equal", "stake"  # the two skills

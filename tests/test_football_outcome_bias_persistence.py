@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football import football_outcome_bias_persistence as fob
 
 PARAMS = {"window_days": 100, "refit_days": 10, "min_matches": 4}

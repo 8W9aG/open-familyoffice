@@ -69,7 +69,7 @@ Refuted: a return a year at or below bills', or a return on each dollar staked a
 
 ## The test
 
-`scripts/backtest.py kalshi-ladder-taker-side-arbitrage --family` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXFED`, `KXCPI` and `KXPAYROLLS` markets, from July 2021 to 24 December 2026. The contracts were read again from the Volume before the run. The rule is `open_familyoffice/strategies/kalshi/macro/kalshi_ladder_taker_side_arbitrage.py`, with its tests in `tests/test_kalshi_ladder_taker_side_arbitrage.py`. `--family` also ran the two other members again, so that each record counts 3 trials. Both stay rejected.
+`scripts/backtest.py kalshi-ladder-taker-side-arbitrage --family` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `KXFED`, `KXCPI` and `KXPAYROLLS` markets, from July 2021 to 24 December 2026. The contracts were read again from the Volume before the run. The rule is `open_familyoffice/strategies/kalshi/macro/kalshi_ladder_taker_side_arbitrage.py`, with its tests in `tests/test_kalshi_ladder_taker_side_arbitrage.py`. `--family` also ran the two other members again, so that each record counts 3 trials. Both stay rejected.
 
 The breakdown of pairs below comes from the same replay, with each fill recorded with the pair that ordered it. It is not a further trial. The parent's column is the same count on the same data, so it differs from the count in the parent's own write-up.
 

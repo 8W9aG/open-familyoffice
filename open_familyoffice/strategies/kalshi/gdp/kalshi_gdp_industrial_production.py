@@ -10,7 +10,7 @@ as known at the decision (``params["signals"]``). It reads each open market that
 quarter so far (:func:`quarter_change`). After a rise of ``move`` or more, the side is yes.
 After a fall of ``move`` or more, the side is no (:func:`kalshi_gdp_stock_quarter.side_of`).
 The rule buys that side when its last traded price is from ``low`` to ``high``. Each order
-spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker
+spends ``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker
 and holds it to its payout.
 """
 
@@ -21,7 +21,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_gdp_stock_quarter import next_quarter, side_of
 from open_familyoffice.strategies.kalshi_gdp_nowcast import quarter_of, threshold

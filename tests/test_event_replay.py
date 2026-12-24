@@ -12,13 +12,14 @@ from typing import Any
 
 import pytest
 
-from open_familyoffice import autoeval, event_replay
+from open_familyoffice import autoeval
+from open_familyoffice.betting import event_replay
+from open_familyoffice.betting.event_contracts import daily_closes, events_of
+from open_familyoffice.betting.event_replay import NO, SIGNALS, YES, Contract, Order, Sell, Trade
+from open_familyoffice.betting.prediction_series import PAYOUT
 from open_familyoffice.contract_replay.feeds import SignalFeed, with_signals
 from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.data.markets import kalshi
-from open_familyoffice.event_contracts import daily_closes, events_of
-from open_familyoffice.event_replay import NO, SIGNALS, YES, Contract, Order, Sell, Trade
-from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.records import KNOWN
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
@@ -1469,7 +1470,7 @@ def test_a_ruinous_tax_keeps_the_mean_excess_bounded():
 
 
 def test_day_exposure_helpers_handle_intraday_overlap_clamping_and_edge_cases():
-    from open_familyoffice.contract_fills import day_exposure, fill_events, sale_events
+    from open_familyoffice.betting.contract_fills import day_exposure, fill_events, sale_events
 
     d0, d1 = _at(1), _at(2)
     h = timedelta(hours=1)

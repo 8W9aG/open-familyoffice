@@ -17,7 +17,7 @@ from open_familyoffice.store import VOLUME
 from open_familyoffice.units import Source
 
 if TYPE_CHECKING:
-    from open_familyoffice.event_contracts import Contract
+    from open_familyoffice.betting.event_contracts import Contract
 
 # The longest time from a series' newest bar to the run's end. From January to December 2026,
 # no series that the strategies trade went more than 46 hours without a trade or a payout.

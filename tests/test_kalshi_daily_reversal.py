@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Order, Trade
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order, Trade
 from open_familyoffice.strategies import kalshi_daily_reversal as k
 
 AT = datetime(2025, 3, 1, tzinfo=UTC)

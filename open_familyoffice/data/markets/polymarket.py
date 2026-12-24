@@ -8,7 +8,8 @@ three years needs an on-chain indexer.
 A symbol is a market's condition id, or a series of markets (#1495). ``series:<slug>`` is one
 of Gamma's series, such as ``series:btc-up-or-down-daily``. ``tag:<slug>`` is every event with
 a tag, such as ``tag:us-elections``. A series' pull lists its events, closed and open,
-and records each market's bars as its own series (:mod:`open_familyoffice.prediction_series`).
+and records each market's bars as its own series
+(:mod:`open_familyoffice.betting.prediction_series`).
 Gamma serves an events page of over 50 only compressed, so :func:`get` asks for gzip. A
 market's bars are:
 
@@ -29,6 +30,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice.betting.prediction_series import Listed, patient, pull
 from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.kalshi import (
     OVERLAP,
@@ -38,7 +40,6 @@ from open_familyoffice.data.markets.kalshi import (
     SIZE,
     rules_hash,
 )
-from open_familyoffice.prediction_series import Listed, patient, pull
 from open_familyoffice.store import Bar
 
 DATASET = "polymarket"  # the dataset's registry id

@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies import football_line_move_momentum as flm
 from open_familyoffice.strategies.football.pricing import football_line_move_fade as fade
 from open_familyoffice.strategies.football_favourites_pinnacle_value import PINNACLE_STALE_FROM

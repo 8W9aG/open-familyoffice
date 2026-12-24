@@ -5,7 +5,7 @@ day before. Its first outcome, yes, is "Up". The rule acts each hour, from ``hou
 before the second noon to 1 hour before it. It reads the last traded Up price, which must be at
 most ``fresh`` hours old. Then :func:`open_familyoffice.strategies.kalshi_macro_favourites.side`
 chooses the favourite side in the band from ``low`` to ``high``. Each order spends ``stake`` of
-the bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker within the hour and
+the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker within the hour and
 holds it to its payout. The replay buys a market at most once, so the rule buys at the first
 hour at which a side is in the band.
 
@@ -19,7 +19,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
+from open_familyoffice.betting.event_contracts import Contract, Order
 from open_familyoffice.strategies.kalshi_macro_favourites import side
 from open_familyoffice.strategies.polymarket.polymarket_btc_daily_fair_value import HOUR, window
 

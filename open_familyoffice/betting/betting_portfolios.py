@@ -37,13 +37,14 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice import betting, betting_checks, event_replay, portfolio_weights
-from open_familyoffice.betting import Match, StepFn
+from open_familyoffice import portfolio_weights
+from open_familyoffice.betting import betting, betting_checks, event_replay
+from open_familyoffice.betting.betting import Match, StepFn
+from open_familyoffice.betting.event_contracts import Contract, Signals
 from open_familyoffice.costs import cash
 from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.evaluation.harness import CAPITAL
 from open_familyoffice.evaluation.verdict import Case, judge
-from open_familyoffice.event_contracts import Contract, Signals
 from open_familyoffice.pooling import sleeve_tax
 from open_familyoffice.pooling.search import deflated
 from open_familyoffice.pooling.sleeve_pool import charges, weighed

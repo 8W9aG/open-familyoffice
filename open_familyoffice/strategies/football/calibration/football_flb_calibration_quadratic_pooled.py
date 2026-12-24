@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.calibration.football_flb_calibration_quadratic import (
     QuadraticCurve,
     eval_curve,

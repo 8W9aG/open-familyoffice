@@ -8,14 +8,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import (
-    betting,
-    betting_portfolios,
-    cli,
-    mixed_portfolios,
-    price_sleeves,
-    units,
-)
+from open_familyoffice import cli, mixed_portfolios, price_sleeves, units
+from open_familyoffice.betting import betting, betting_portfolios
 from open_familyoffice.costs import futures
 from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.costs.costs import CHECKED, FX_VENUE, VENUES, CostModel

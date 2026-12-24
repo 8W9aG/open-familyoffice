@@ -12,9 +12,9 @@ share. The share is the part of the month that comes after the meeting (:func:`i
 
 For each near meeting, the rule takes the market whose last trade is nearest 50c. It buys yes
 when the implied rate is half a step or more above the threshold, and else no. The side's last
-price must be from ``low`` to ``high``. :mod:`open_familyoffice.event_replay` fills each order as
+price must be from ``low`` to ``high``. :mod:`open_familyoffice.betting.event_replay` fills each order as
 a taker and holds it to its payout. The replay buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.kalshi.fed.kalshi_fed_doubt_bill_lead import (
     HIGH,

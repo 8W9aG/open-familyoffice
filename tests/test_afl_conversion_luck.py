@@ -7,7 +7,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.afl import afl_conversion_luck as acl
 
 DAY = date(2024, 5, 2)

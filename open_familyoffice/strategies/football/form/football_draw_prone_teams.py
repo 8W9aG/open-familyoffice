@@ -17,7 +17,7 @@ from collections import deque
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
 from open_familyoffice.strategies.football_favourites_best_price import BOOKS
 from open_familyoffice.strategies.football_season_start_reversion import DRAW

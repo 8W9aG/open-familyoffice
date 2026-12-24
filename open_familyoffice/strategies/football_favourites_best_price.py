@@ -12,7 +12,7 @@ import statistics
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
 
 MAX_ODDS = 1.67  # the paper's odds bound for Italy, an implied probability of about 60%

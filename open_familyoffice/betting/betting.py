@@ -24,8 +24,8 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import odds
-from open_familyoffice.betting_checks import extra_reports
+from open_familyoffice.betting import odds
+from open_familyoffice.betting.betting_checks import extra_reports
 from open_familyoffice.costs import cash
 from open_familyoffice.data import atp, kalshi_matches
 from open_familyoffice.data.markets import afl, football
@@ -113,7 +113,7 @@ def step_for(strategy: Strategy) -> StepFn | None:
     Returns:
         Its ``step`` callable, or None when no module exists.
     """
-    root = Path(__file__).parent / "strategies"
+    root = Path(__file__).parents[1] / "strategies"
     if (found := next(root.rglob(f"{strategy.id.replace('-', '_')}.py"), None)) is None:
         return None
     rel = ".".join(found.relative_to(root).with_suffix("").parts)

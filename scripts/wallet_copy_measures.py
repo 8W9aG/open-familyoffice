@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Trade
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Trade
 from open_familyoffice.strategies.polymarket.wallet_book import (
     HIGH,
     LOW,

@@ -15,7 +15,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
+from open_familyoffice.betting.event_contracts import Contract, Order
 from open_familyoffice.strategies import kalshi_hourly_dip_buy as parent
 
 MIN_DAYS = 7  # do not buy or rest bids inside a market's final week

@@ -5,9 +5,9 @@ discount are the same: that module's :func:`step` gives the orders. A side can c
 wallets paid because Bitcoin moved against it, and then the lower price is fair. This rule keeps
 an order only when Bitcoin's move over the same ``window`` hours is not against the side. The
 move is between Coinbase's hourly closes (``params["signals"]``, from the spec's ``datasets``).
-:mod:`open_familyoffice.event_replay` fills each order as a taker at the trades of the next hour,
+:mod:`open_familyoffice.betting.event_replay` fills each order as a taker at the trades of the next hour,
 and holds it to its payout. It buys each market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Order
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.polymarket.polymarket_btc_daily_fair_value import HOUR, SIGNAL
 from open_familyoffice.strategies.polymarket.wallet_book import Book

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from open_familyoffice.event_contracts import NO, SIGNALS, Contract, Order, Trade
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, Contract, Order, Trade
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.kalshi import kalshi_cpi_gasoline_month_momentum as taker
 from open_familyoffice.strategies.kalshi.trading import kalshi_cpi_gasoline_month_fall as k

@@ -64,7 +64,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-cpi-gasoline-month-fall --family` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `CPI` and `KXCPI` markets, from 2 July 2021 to 19 December 2026. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_cpi_gasoline_month_fall.py`. It calls the `step` of `kalshi-cpi-gasoline-month-momentum` and keeps only its orders for no. Its tests are in `tests/test_kalshi_cpi_gasoline_month_fall.py`. It ran with the parameters above and with no others. The family's other nine trials ran again, so that each record counts ten trials. No verdict changed.
+`scripts/backtest.py kalshi-cpi-gasoline-month-fall --family` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `CPI` and `KXCPI` markets, from 2 July 2021 to 19 December 2026. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_cpi_gasoline_month_fall.py`. It calls the `step` of `kalshi-cpi-gasoline-month-momentum` and keeps only its orders for no. Its tests are in `tests/test_kalshi_cpi_gasoline_month_fall.py`. It ran with the parameters above and with no others. The family's other nine trials ran again, so that each record counts ten trials. No verdict changed.
 
 ## The result
 

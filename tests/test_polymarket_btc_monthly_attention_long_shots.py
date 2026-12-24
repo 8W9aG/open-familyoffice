@@ -8,8 +8,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice import units
-from open_familyoffice.event_contracts import SIGNALS, YES, Contract, Order, Trade
-from open_familyoffice.event_replay import step_for
+from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Order, Trade
+from open_familyoffice.betting.event_replay import step_for
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.polymarket import polymarket_btc_monthly_attention_long_shots as m
 

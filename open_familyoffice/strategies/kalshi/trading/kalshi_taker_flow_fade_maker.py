@@ -5,9 +5,9 @@ That rule bought the side against the takers' flow as a taker. Takers rarely buy
 most of its orders found no fill. This rule chooses the same markets and sides with
 that rule's ``step`` and the spec's parameters. Each order gets a limit: the chosen side's
 price at the market's last trade, rounded to the cent. So
-:mod:`open_familyoffice.event_replay` fills it as a maker, for one day, only when a taker who
+:mod:`open_familyoffice.betting.event_replay` fills it as a maker, for one day. It fills only when a taker who
 buys the crowded side trades through that price. The replay holds each fill to its payout.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
+from open_familyoffice.betting.event_contracts import Contract, Order
 from open_familyoffice.strategies import kalshi_taker_flow_fade as parent
 
 

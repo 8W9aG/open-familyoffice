@@ -21,7 +21,7 @@ from open_familyoffice.store import Bar
 from open_familyoffice.units import Source
 
 if TYPE_CHECKING:
-    from open_familyoffice.event_contracts import Contract
+    from open_familyoffice.betting.event_contracts import Contract
 
 SIGNALS = "signals"  # the key of the signals' bars in the params that step gets
 # The key of the payouts known at a decision, in the params that step gets (#3041). Its value

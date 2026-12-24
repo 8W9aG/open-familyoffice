@@ -43,9 +43,9 @@ import wallet_copy_study as study  # noqa: E402
 import wallet_rank_wide_study as wide_study  # noqa: E402
 import wallet_record_measures as rm  # noqa: E402
 
+from open_familyoffice.betting.event_contracts import Contract  # noqa: E402
 from open_familyoffice.data.markets.polymarket_wallets import DATASET, wallet_id  # noqa: E402
 from open_familyoffice.data.markets.wallets import positions  # noqa: E402
-from open_familyoffice.event_contracts import Contract  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 from open_familyoffice.strategies.polymarket.wallet_book import MIN_MARKETS  # noqa: E402
 from open_familyoffice.units import Source  # noqa: E402
@@ -257,8 +257,8 @@ def load_series(root: Path, at: datetime
     Returns:
         The daily Bitcoin contracts and those of the other series.
     """
-    from open_familyoffice import event_replay as er
     from open_familyoffice import units
+    from open_familyoffice.betting import event_replay as er
 
     registry, store = units.load(), Store(root)
     unit = registry.strategies[study.FAMILY]

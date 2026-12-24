@@ -30,7 +30,7 @@ def command(portfolio: str, root: Path, venue: str, regime: str,
         click.ClickException: The portfolio isn't in the registry, or a strategy has no code.
     """
     from open_familyoffice import units
-    from open_familyoffice.betting_portfolios import MIXED, PRICES, held_kind
+    from open_familyoffice.betting.betting_portfolios import MIXED, PRICES, held_kind
     from open_familyoffice.costs.costs import VENUES
     from open_familyoffice.evaluation.harness import Settings
     from open_familyoffice.store import Store
@@ -88,7 +88,7 @@ def _prices(registry: Any, unit: Any, store: Any, settings: Any) -> Any:
     return evaluate_portfolio(registry, records, unit, codes, datetime.now(UTC), settings)  # type: ignore[arg-type]
 
 
-def _replayed(registry: Any, unit: Any, store: Any, kind: str, regime: str = "uk") -> Any:
+def _replayed(registry: Any, unit: Any, store: Any, kind: str, regime: str) -> Any:
     """Evaluate a portfolio of betting (#1529) or contract strategies, which are replayed.
 
     Args:
@@ -107,7 +107,7 @@ def _replayed(registry: Any, unit: Any, store: Any, kind: str, regime: str = "uk
     """
     from datetime import UTC, datetime
 
-    from open_familyoffice import betting_portfolios as bp
+    from open_familyoffice.betting import betting_portfolios as bp
 
     now = datetime.now(UTC)
     try:

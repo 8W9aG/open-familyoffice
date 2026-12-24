@@ -14,8 +14,9 @@ from datetime import UTC, date, datetime
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import betting, units
 from open_familyoffice import draw as d
+from open_familyoffice import units
+from open_familyoffice.betting import betting
 from open_familyoffice.cli import main
 from open_familyoffice.data import atp
 from open_familyoffice.data.markets import football

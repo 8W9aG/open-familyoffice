@@ -1,6 +1,6 @@
 """Proper scoring, CLV, and benchmark reports for sports-betting evaluations (#742).
 
-Separates reporting from the replay loop in :mod:`open_familyoffice.betting`, mirroring
+Separates reporting from the replay loop in :mod:`open_familyoffice.betting.betting`, mirroring
 :mod:`open_familyoffice.evaluation.harness_checks`. Reports log and Brier losses against Shin
 closing odds (:mod:`scoring`, :mod:`odds`), CLV (RQ6 #33), and random/favourite nulls.
 """
@@ -36,7 +36,7 @@ from open_familyoffice.evaluation.stats.metrics import (
 )
 
 if TYPE_CHECKING:
-    from open_familyoffice.betting import Replay
+    from open_familyoffice.betting.betting import Replay
 
 
 def mean_estimate(values: Sequence[float]) -> Estimate:

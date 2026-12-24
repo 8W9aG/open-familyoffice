@@ -12,9 +12,9 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from open_familyoffice.betting.prediction_series import Listed, membership
 from open_familyoffice.data.markets import fetchers, kalshi, polymarket, web
 from open_familyoffice.data.markets import polymarket_prices as prices
-from open_familyoffice.prediction_series import Listed, membership
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.store import Store
 from open_familyoffice.units import Source

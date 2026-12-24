@@ -8,7 +8,7 @@ nothing. A meeting is the open markets with a threshold in their id that close o
 day, from now to ``days_to_close`` days later. For each meeting, it takes only the market
 whose last trade is nearest 50c in whole cents. It buys the side when its last traded price
 is from ``low`` to ``high``, with ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout.
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.strategies.kalshi.fed.kalshi_fed_doubt_bill_lead import (
     HIGH,
     LOW,

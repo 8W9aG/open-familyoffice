@@ -3,9 +3,9 @@
 Draw-1217171119. A revision of ``kalshi-gdp-lending-standards``, in its family. It chooses the
 same markets and sides with that unit's ``step`` and the spec's parameters. Each order gets a
 limit: the chosen side's price at the market's last trade. So
-:func:`open_familyoffice.event_replay.fill` fills it as a maker, only when a taker of the other
+:func:`open_familyoffice.betting.event_replay.fill` fills it as a maker, only when a taker of the other
 side trades through that price. Each fill pays Kalshi's maker fee.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
+from open_familyoffice.betting.event_contracts import Contract, Order
 from open_familyoffice.strategies.kalshi.kalshi_gdp_lending_standards import step as taker
 
 

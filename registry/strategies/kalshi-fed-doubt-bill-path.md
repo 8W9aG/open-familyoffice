@@ -58,7 +58,7 @@ Refuted by a mean excess over bills at or below 0, by fewer than 40 settled posi
 
 ## The test
 
-`uv run python scripts/backtest.py kalshi-fed-doubt-bill-path --family` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's Fed decision markets (`KXFED` and `FED`), from 4 July 2021 to 23 December 2026 (1,999 daily periods). It read each FRED series as known at each decision. It is one trial. No parameter changed after the first run. The rule is `open_familyoffice/strategies/kalshi/fed/kalshi_fed_doubt_bill_path.py`, and its tests are in `tests/test_kalshi_fed_doubt_bill_path.py`.
+`uv run python scripts/backtest.py kalshi-fed-doubt-bill-path --family` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's Fed decision markets (`KXFED` and `FED`), from 4 July 2021 to 23 December 2026 (1,999 daily periods). It read each FRED series as known at each decision. It is one trial. No parameter changed after the first run. The rule is `open_familyoffice/strategies/kalshi/fed/kalshi_fed_doubt_bill_path.py`, and its tests are in `tests/test_kalshi_fed_doubt_bill_path.py`.
 
 This PR also registers `DGS1MO` as a ticker. The run reran the three earlier members of the family, whose records now count 4 trials. All three stay `rejected`.
 

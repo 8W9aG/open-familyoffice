@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies import football_line_move_momentum as flm
 
 Prices = tuple[float, float, float]

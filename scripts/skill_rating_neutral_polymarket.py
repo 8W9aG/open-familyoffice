@@ -28,7 +28,7 @@ import wallet_copy_measures as wm  # noqa: E402
 from labinacan.progress import Progress  # noqa: E402
 from skill_rating_polymarket import Played, Point, played_markets  # noqa: E402
 
-from open_familyoffice.event_contracts import NO, YES, Contract  # noqa: E402
+from open_familyoffice.betting.event_contracts import NO, YES, Contract  # noqa: E402
 from open_familyoffice.strategies.polymarket.wallet_book import (  # noqa: E402
     HIGH,
     LOW,

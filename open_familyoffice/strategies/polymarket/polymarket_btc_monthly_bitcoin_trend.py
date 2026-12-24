@@ -9,7 +9,7 @@ Bitcoin's price. So :func:`link_of` finds it from the correlation of the market'
 changes with Bitcoin's daily returns. The rule buys the side that gains when the trend goes on.
 It buys in each open market that closes within ``days_to_close`` days, when that side's last
 traded price is from ``low`` to ``high``. Each order spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout. The
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout. The
 replay buys a market at most once.
 """
 
@@ -22,7 +22,14 @@ from itertools import pairwise
 from statistics import StatisticsError, correlation
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order, daily_closes
+from open_familyoffice.betting.event_contracts import (  # a moved module's name, #2158
+    NO,
+    SIGNALS,
+    YES,
+    Contract,
+    Order,
+    daily_closes,
+)
 from open_familyoffice.store import Bar
 from open_familyoffice.units import Source
 

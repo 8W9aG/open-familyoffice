@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, SETTLED, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, SETTLED, YES, Contract, Order
 
 __all__ = ["Book", "Record", "follow", "hashed_rank", "skill_rank"]
 

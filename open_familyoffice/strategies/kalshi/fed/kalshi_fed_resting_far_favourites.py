@@ -4,9 +4,9 @@ A revision of ``kalshi-fed-favourites-maker``, in the ``kalshi-fed-far-favourite
 chooses the markets and sides with that family's ``step`` and the spec's parameters, as a taker.
 Then it sets each order's ``until`` to ``min_days_to_close`` days before its contract's close.
 So the part of the order that is not filled stays on the book while the market is in the
-window. :mod:`open_familyoffice.event_replay` fills it at later taker trades on its side. It stops
+window. :mod:`open_familyoffice.betting.event_replay` fills it at later taker trades on its side. It stops
 when the stake is spent, when the window ends, or at the series' next scheduled event.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
+from open_familyoffice.betting.event_contracts import Contract, Order
 from open_familyoffice.strategies.kalshi_fed_far_favourites import MIN_DAYS_TO_CLOSE
 from open_familyoffice.strategies.kalshi_fed_far_favourites import step as favourites
 

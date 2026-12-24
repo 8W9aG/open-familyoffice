@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies import football_cod_overreaction as cod
 from open_familyoffice.strategies import football_cod_overreaction_contrast as contrast
 from open_familyoffice.strategies import football_cod_overreaction_deciles as deciles

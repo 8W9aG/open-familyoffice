@@ -41,7 +41,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-momentum` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026. It ran three times, with the same rule and the same result: after the `wanted` list was added to the spec, and after the module's docstring was edited for the linter. The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi_momentum.py`, with its tests in `tests/test_kalshi_momentum.py`.
+`scripts/backtest.py kalshi-momentum` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026. It ran three times, with the same rule and the same result: after the `wanted` list was added to the spec, and after the module's docstring was edited for the linter. The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi_momentum.py`, with its tests in `tests/test_kalshi_momentum.py`.
 
 ## The result
 

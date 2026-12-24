@@ -45,7 +45,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py polymarket-btc-weekly-momentum` ran the rule once through the contract replay (`open_familyoffice/event_replay.py`), on the series that `polymarket-btc-monthly-favourites` pulled: 644 markets from October 2024 to December 2026. The step is `kalshi-momentum`'s, with the parameters in the thesis. No parameter was tried twice.
+`scripts/backtest.py polymarket-btc-weekly-momentum` ran the rule once through the contract replay (`open_familyoffice/betting/event_replay.py`), on the series that `polymarket-btc-monthly-favourites` pulled: 644 markets from October 2024 to December 2026. The step is `kalshi-momentum`'s, with the parameters in the thesis. No parameter was tried twice.
 
 ## The result
 

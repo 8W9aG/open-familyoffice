@@ -58,7 +58,7 @@ from datetime import UTC, datetime, timedelta
 from functools import partial
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.costs import cash
 from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.data import atp, odds_api

@@ -8,10 +8,10 @@ market. The threshold in doubt is the one of these whose last trade by the state
 nearest 50c in whole cents. The market id breaks a tie. That market must have traded in the
 last ``fresh`` hours. When its yes price moved ``move`` or more since the statement, the rule
 buys the side of the move. It buys only a side priced from ``low`` to
-``high``, with ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a
+``high``, with ``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a
 taker within the hour, and sells it as a taker ``hold`` days after its last fill. The replay
 buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order
 from open_familyoffice.strategies.kalshi_ladder_arbitrage import threshold
 
 WINDOW = 24  # the hours after a statement in which the rule acts

@@ -15,9 +15,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest as bt  # noqa: E402
 
-from open_familyoffice.betting_portfolios import CONTRACTS, PRICES, kind_of  # noqa: E402
+from open_familyoffice.betting.betting_portfolios import CONTRACTS, PRICES, kind_of  # noqa: E402
+from open_familyoffice.betting.event_contracts import events_of  # noqa: E402
 from open_familyoffice.costs.cash import RISK_FREE  # noqa: E402
-from open_familyoffice.event_contracts import events_of  # noqa: E402
 from open_familyoffice.schedule import DAILY  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 from open_familyoffice.strategies import bars_of, harness_series, reads  # noqa: E402

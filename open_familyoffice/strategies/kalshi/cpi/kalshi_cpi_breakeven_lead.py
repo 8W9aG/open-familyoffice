@@ -9,9 +9,9 @@ in place of the 2-year yield. After a rise of ``move`` points or more over ``loo
 the side is yes: the bond market prices more inflation. After a fall of ``move`` points or
 more, the side is no. The rule buys the side in each market that closes within
 ``days_to_close`` days, when its last traded price is from ``low`` to ``high``. Each order
-spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker and
+spends ``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker and
 holds it to its payout.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.strategies.kalshi import kalshi_payrolls_two_year_yield as lead
 from open_familyoffice.units import Source
 

@@ -9,12 +9,12 @@ from typing import Any
 
 import pytest
 
-from open_familyoffice import event_replay
-from open_familyoffice.contract_fills import fill
+from open_familyoffice.betting import event_replay
+from open_familyoffice.betting.contract_fills import fill
+from open_familyoffice.betting.event_replay import NO, YES, Contract, Order, Trade
+from open_familyoffice.betting.prediction_series import PAYOUT
 from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.data.markets import kalshi, polymarket
-from open_familyoffice.event_replay import NO, YES, Contract, Order, Trade
-from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 

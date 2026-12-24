@@ -12,7 +12,7 @@ buys yes on the lower and no on the higher. Together they cost 1 less the gap, a
 one pays $1.
 Within a ladder, the pairs are taken from the largest gap down, and each market is in at most
 one pair a day. Each order spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills each leg apart as a taker, and holds it to its
+:mod:`open_familyoffice.betting.event_replay` fills each leg apart as a taker, and holds it to its
 payout. The replay buys a market at most once.
 """
 
@@ -24,7 +24,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order
 
 DAYS_TO_CLOSE = 92  # trade only ladders that close within a quarter
 FRESH = 3  # the oldest last trade, in days, whose price is read

@@ -8,9 +8,9 @@ the spec's ``datasets``). With the nowcast's usual ``error``, the nowcast gives 
 market that closes within ``days_to_close`` days. It buys the side whose chance is ``gap`` or
 more above its last traded price. That price must be from ``low`` to ``high``, and at most
 ``fresh`` days old. Unlike ``kalshi_cpi_nowcast_gap``, it needs no move of the price first.
-Each order spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a
+Each order spends ``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a
 taker and holds it to its payout. The replay buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
 from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_gap import ERROR, chance
 from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_momentum import NOWCAST, nowcast
 from open_familyoffice.strategies.kalshi_cpi_gasoline_momentum import reference_month

@@ -22,8 +22,9 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import betting, units
-from open_familyoffice import betting_portfolios as bp
+from open_familyoffice import units
+from open_familyoffice.betting import betting
+from open_familyoffice.betting import betting_portfolios as bp
 from open_familyoffice.costs import cash
 from open_familyoffice.data.markets import football
 from open_familyoffice.schedule import DAILY

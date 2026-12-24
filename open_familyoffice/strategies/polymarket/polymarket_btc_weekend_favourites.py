@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
+from open_familyoffice.betting.event_contracts import Contract, Order
 from open_familyoffice.strategies import kalshi_macro_favourites
 
 FROM_WEEKDAY = 5  # the first day of the decisions, as datetime.weekday() counts it: Saturday

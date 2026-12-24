@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football import football_massey_rating_table as mrt
 from open_familyoffice.strategies.football_goal_difference_table import Record
 

@@ -21,7 +21,7 @@ from typing import Any
 
 from taker_flow_fade_measures import at_least, group
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
 from open_familyoffice.strategies.kalshi.kalshi_gdp_stock_quarter import (
     SIGNAL,
     next_quarter,

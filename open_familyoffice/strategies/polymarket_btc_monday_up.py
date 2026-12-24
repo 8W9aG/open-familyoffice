@@ -6,7 +6,7 @@ York time. Is it above the price at noon the day before? Its first outcome, yes,
 decision on a ``weekday`` (0 is Monday), the rule reads each open market that closes on the
 same UTC day as the decision. When its last traded Up price is from ``low`` to ``high``, the
 rule buys Up. On the other days it buys nothing. Each order spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout.
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import YES, Contract, Order
+from open_familyoffice.betting.event_contracts import YES, Contract, Order
 
 WEEKDAY = 0  # the day of the decisions, as datetime.weekday() counts it: 0 is Monday
 LOW, HIGH = 0.35, 0.65  # the band of the Up price in which the rule buys Up

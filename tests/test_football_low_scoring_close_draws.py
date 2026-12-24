@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.form import football_low_scoring_close_draws as flc
 
 Prices = tuple[float, float, float]

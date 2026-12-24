@@ -26,6 +26,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice.betting.prediction_series import PAYOUT
 from open_familyoffice.contract_replay.feeds import SETTLED as SETTLED
 from open_familyoffice.contract_replay.feeds import SIGNALS as SIGNALS
 from open_familyoffice.contract_replay.feeds import Signals as Signals
@@ -36,7 +37,6 @@ from open_familyoffice.data.markets import (
     polymarket_wallet_makers,
     polymarket_wallets,
 )
-from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies import bars_of
 from open_familyoffice.units import PREDICTION, Registry, Source, Strategy
@@ -51,7 +51,7 @@ DATASETS = (kalshi.DATASET, *POLYMARKETS)  # the venues that the replay reads
 POLYMARKET_BARS = (*POLYMARKETS, polymarket_wallet_makers.DATASET)
 # The share of each matched trade that reverts on-chain, by dataset (#1752). None at Kalshi.
 HAIRCUTS = dict.fromkeys(POLYMARKETS, polymarket.REVERT_HAIRCUT)
-_STRATEGIES = Path(__file__).parent / "strategies"  # root folder of strategy modules
+_STRATEGIES = Path(__file__).parents[1] / "strategies"  # root folder of strategy modules
 
 
 @dataclass(frozen=True)

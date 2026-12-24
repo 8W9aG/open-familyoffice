@@ -3,9 +3,9 @@
 A revision of ``kalshi-fed-long-dated-favourites``, in the ``kalshi-fed-far-favourites``
 family. It chooses the same markets and sides with that family's ``step`` and the spec's
 parameters. Each order gets a limit: the chosen side's price at the market's last trade. So
-:func:`open_familyoffice.event_replay.fill` fills it as a maker, only when a taker of the other
+:func:`open_familyoffice.betting.event_replay.fill` fills it as a maker, only when a taker of the other
 side trades through that price.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
+from open_familyoffice.betting.event_contracts import Contract, Order
 from open_familyoffice.strategies.kalshi_fed_far_favourites import step as favourites
 
 

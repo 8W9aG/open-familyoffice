@@ -5,9 +5,9 @@ same: :func:`wallet_book.follow`, with the wallets ranked by skill. The earlier 
 any price from ``low`` to ``high``. This rule also reads the mean price that those wallets paid
 for the side in the last ``window`` hours. It buys only when the side's last price is at least
 ``discount`` below that mean. So it doesn't buy a side that has risen since the wallets bought
-it. :mod:`open_familyoffice.event_replay` fills each order as a taker at the trades of the next
+it. :mod:`open_familyoffice.betting.event_replay` fills each order as a taker at the trades of the next
 hour, and holds it to its payout. It buys each market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import YES, Contract, Order
+from open_familyoffice.betting.event_contracts import YES, Contract, Order
 from open_familyoffice.strategies.polymarket.wallet_book import Book, follow, skill_rank
 
 __all__ = ["paid_price", "step"]

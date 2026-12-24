@@ -8,8 +8,8 @@ the yield's change over ``lookback`` days, and the side that the change favours,
 :mod:`open_familyoffice.strategies.kalshi_fed_bill_lead` does. It removes each order whose side
 is the opposite of that side (:func:`vetoed`). It keeps only orders for a market with a
 threshold in its id, because only there does yes mean a higher rate.
-:mod:`open_familyoffice.event_replay` fills each order as a taker and holds it to its payout.
-"""
+:mod:`open_familyoffice.betting.event_replay` fills each order as a taker and holds it to its payout.
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.strategies.kalshi_fed_bill_lead import (
     LOOKBACK,
     MOVE,

@@ -44,7 +44,7 @@ def guard_portfolio(registry: Any, unit: Any, store: Any, at: datetime) -> None:
         store: The portfolio's store.
         at: The end of the run.
     """
-    from open_familyoffice import event_replay as contracts
+    from open_familyoffice.betting import event_replay as contracts
 
     held = [registry.strategies[h.strategy] for h in unit.holdings]
     held = [s for s in held if contracts.is_contracts(registry, s)]
@@ -77,11 +77,11 @@ def run_contracts(
     """
     from backtest import seed_cache
 
-    from open_familyoffice import event_replay as contracts
     from open_familyoffice.backtests import recorded_family
+    from open_familyoffice.betting import event_replay as contracts
+    from open_familyoffice.betting.event_contracts import events_of
     from open_familyoffice.costs.cash import RISK_FREE
     from open_familyoffice.data.markets.fetchers import FETCHERS
-    from open_familyoffice.event_contracts import events_of
     from open_familyoffice.pullcache import pull_through, shared_store
     from open_familyoffice.schedule import DAILY
     from open_familyoffice.store import Store

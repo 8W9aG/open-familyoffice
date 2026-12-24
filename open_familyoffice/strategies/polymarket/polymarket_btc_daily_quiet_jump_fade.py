@@ -9,7 +9,7 @@ tells whether Bitcoin's move over the last ``lookback`` hours is small, with ``d
 ``quiet``. When it is, :func:`open_familyoffice.strategies.kalshi_hourly_jump_fade.jump`
 finds the side whose price fell by ``move`` or more, with ``fresh`` and ``base`` in hours. The
 rule buys that side when its price is from ``low`` to ``high``. Each order spends ``stake`` of
-the bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker within the hour and
+the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker within the hour and
 holds it to its payout. The replay buys a market at most once.
 """
 
@@ -19,7 +19,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.strategies.kalshi_hourly_jump_fade import jump
 from open_familyoffice.strategies.polymarket.polymarket_btc_daily_fair_value import (
     HOUR,

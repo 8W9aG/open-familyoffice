@@ -15,8 +15,8 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
+from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Order
 from open_familyoffice.data.macro.cleveland_nowcast import DATASET, DELAY, FIELDS
-from open_familyoffice.event_contracts import SIGNALS, YES, Contract, Order
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.kalshi_cpi_gasoline_momentum import reference_month
 from open_familyoffice.strategies.kalshi_momentum import (

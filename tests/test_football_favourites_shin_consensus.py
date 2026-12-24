@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from open_familyoffice import betting, odds
+from open_familyoffice.betting import betting, odds
 from open_familyoffice.strategies import football_favourites_pinnacle_value as fpv
 from open_familyoffice.strategies import football_favourites_shin_consensus as fsc
 

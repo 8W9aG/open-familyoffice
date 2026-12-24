@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.form import football_clean_sheet_fade as fcs
 from open_familyoffice.strategies.football_season_start_reversion import AWAY, HOME
 

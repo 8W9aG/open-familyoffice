@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies import football_reverse_fixture_revenge as parent
 
 MAX_ODDS = 2.0  # at most even money: a chance of 50% or more before the margin

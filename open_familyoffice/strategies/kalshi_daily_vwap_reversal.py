@@ -7,7 +7,7 @@ move from two single trades. Each day, the rule reads each open market that clos
 where either span traded fewer than ``min_contracts`` contracts. After a rise of ``move`` or
 more, it buys no. After a fall of ``move`` or more, it buys yes. It buys only when the yes
 price now is from 1 − ``cap`` to ``cap``. Each order spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout. The
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout. The
 replay buys a market at most once.
 """
 
@@ -17,7 +17,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order, Trade
+from open_familyoffice.betting.event_contracts import Contract, Order, Trade
 from open_familyoffice.strategies.kalshi_daily_reversal import CAP, DAYS_TO_CLOSE, MOVE, STAKE, side
 
 LOOKBACK = 1  # the days in each of the two spans whose prices are compared

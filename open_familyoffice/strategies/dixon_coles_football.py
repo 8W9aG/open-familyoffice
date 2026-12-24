@@ -1,6 +1,6 @@
 """Dixon–Coles (1997) football betting strategy across the English divisions (#742).
 
-Fits :mod:`open_familyoffice.dixon_coles` causally before each match date across pooled
+Fits :mod:`open_familyoffice.betting.dixon_coles` causally before each match date across pooled
 divisions so promotion and relegation link team strengths. Backs any outcome whose model
 probability over implied pre-match probability exceeds ``threshold`` (``p_model * o_pre > r``).
 """
@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from open_familyoffice import betting, dixon_coles
+from open_familyoffice.betting import betting, dixon_coles
 from open_familyoffice.data.markets import football
 
 MIN_HALF_WEEKS = 60.0  # Dixon & Coles §4.3: minimum history span before betting

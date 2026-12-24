@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.football_leader_fade_run_in import Tables
 from open_familyoffice.strategies.football.table import football_clinched_champion_fade as fcc
 from open_familyoffice.strategies.football.table import football_clinched_champion_lay as fcl

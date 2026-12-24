@@ -10,7 +10,7 @@ A move of ``move`` points or more selects ``no`` on widening or ``yes`` on tight
 It buys each open GDP threshold market closing within ``days_to_close`` days.
 The chosen side's last trade must sit between ``low`` and ``high``.
 Each taker order risks ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` holds each fill to settlement.
+:mod:`open_familyoffice.betting.event_replay` holds each fill to settlement.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
 from open_familyoffice.strategies.kalshi_fed_bill_lead import change
 from open_familyoffice.strategies.kalshi_gdp_nowcast import threshold
 from open_familyoffice.units import Source

@@ -14,7 +14,7 @@ import datetime as dt
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies import football_midweek_away
 
 START = dt.date(2020, 5, 1)  # before the first restart without spectators (D1, 16 May 2020)

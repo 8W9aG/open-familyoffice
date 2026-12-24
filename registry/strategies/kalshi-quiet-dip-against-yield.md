@@ -60,7 +60,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-quiet-dip-against-yield` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's Fed, CPI and payrolls threshold markets, with their earlier series, from July 2021 to 18 December 2026, deciding each hour. Positions are marked and settled at 00:00 UTC, so the returns are daily (1,996 periods). The 2-year yield is FRED's `DGS2`, read as known at each decision. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_quiet_dip_against_yield.py`, with its tests in `tests/test_kalshi_quiet_dip_against_yield.py`. The family now has five trials, and the four earlier records were rerun to count them. Each earlier verdict stays rejected.
+`scripts/backtest.py kalshi-quiet-dip-against-yield` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's Fed, CPI and payrolls threshold markets, with their earlier series, from July 2021 to 18 December 2026, deciding each hour. Positions are marked and settled at 00:00 UTC, so the returns are daily (1,996 periods). The 2-year yield is FRED's `DGS2`, read as known at each decision. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_quiet_dip_against_yield.py`, with its tests in `tests/test_kalshi_quiet_dip_against_yield.py`. The family now has five trials, and the four earlier records were rerun to count them. Each earlier verdict stays rejected.
 
 ## The result
 

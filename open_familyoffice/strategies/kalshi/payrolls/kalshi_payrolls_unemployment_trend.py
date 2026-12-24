@@ -8,7 +8,7 @@ rose by ``move`` points or more, the side is no: a rising rate means weaker hiri
 by ``move`` points or more, the side is yes. Otherwise the rule buys nothing. It buys the side
 in each market that closes within ``days_to_close`` days, when its last traded price is from
 ``low`` to ``high``. Each order spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout. The
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout. The
 replay buys a market at most once.
 """
 
@@ -19,7 +19,7 @@ from datetime import datetime, timedelta
 from statistics import fmean
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_payrolls_claims import (
     DAYS_TO_CLOSE,

@@ -34,7 +34,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data import kalshi_matches, odds_api
 from open_familyoffice.data.kalshi_matches import NEAR, SERIES, TEAMS, TIE
 from open_familyoffice.data.markets import kalshi

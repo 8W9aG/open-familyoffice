@@ -9,7 +9,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice import betting_portfolios, mixed_portfolios
+from open_familyoffice import mixed_portfolios
+from open_familyoffice.betting import betting_portfolios
 from open_familyoffice.evaluation.harness import Settings
 from open_familyoffice.pooling import climb_pool, regimes
 from open_familyoffice.pooling.pool_run import applied, labelled

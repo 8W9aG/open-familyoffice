@@ -7,9 +7,9 @@ contracts that takers bought on each side: Y on yes and N on no. With at least `
 contracts, the imbalance is (Y − N) / (Y + N). An imbalance of ``imbalance`` or more buys no, and
 one of −``imbalance`` or less buys yes. The rule trades only when the last traded yes price is
 from ``low`` to ``high``. Each order spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout. The replay
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout. The replay
 buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Order, Trade
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order, Trade
 
 DAYS_TO_CLOSE = 30  # buy only in a market's last month
 LOOKBACK = 7  # the days of trades whose taker flow is read

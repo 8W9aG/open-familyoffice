@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies import football_cod_overreaction as parent
 
 ALPHA = 0.25  # a quarter of the distribution on each side of the contrast

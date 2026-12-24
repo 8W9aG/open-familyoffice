@@ -8,7 +8,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice import betting, contract_paper, event_replay, tick
+from open_familyoffice import tick
+from open_familyoffice.betting import betting, contract_paper, event_replay
 from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.costs.costs import PAPER_VENUE, VENUES
 from open_familyoffice.evaluation.harness import CAPITAL

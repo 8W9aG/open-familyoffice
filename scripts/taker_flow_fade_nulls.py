@@ -15,7 +15,7 @@ from typing import Any
 
 from taker_flow_fade_measures import FEE, REPS, SEED, SHARPE_YEARS, Z_ALPHA, Z_POWER, Position
 
-from open_familyoffice.event_contracts import NO, YES, Contract
+from open_familyoffice.betting.event_contracts import NO, YES, Contract
 
 
 def null_draws(pool: Sequence[tuple[str, float, float]], sides: Sequence[str] | None, n: int,

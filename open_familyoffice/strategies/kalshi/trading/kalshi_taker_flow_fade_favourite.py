@@ -5,9 +5,9 @@ Bürgi, Deng and Whelan (2025) find that cheap contracts on Kalshi win too rarel
 takers lose most on them. So takers who crowd into the cheap side pay twice: for immediacy and
 for the longshot. This rule chooses the markets and sides with that rule's ``step`` and the
 spec's parameters. It keeps an order only when the chosen side's price at the market's last
-trade is ``favourite`` or more. :mod:`open_familyoffice.event_replay` fills it as a taker and
+trade is ``favourite`` or more. :mod:`open_familyoffice.betting.event_replay` fills it as a taker and
 holds it to its payout.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
+from open_familyoffice.betting.event_contracts import Contract, Order
 from open_familyoffice.strategies import kalshi_taker_flow_fade as parent
 
 FAVOURITE = 0.5  # the least price of the chosen side at the last trade

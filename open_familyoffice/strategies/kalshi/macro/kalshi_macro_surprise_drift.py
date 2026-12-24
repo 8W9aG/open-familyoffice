@@ -8,7 +8,7 @@ or more, the side is yes. After a miss of that size or more, the side is no. Oth
 buys nothing. A surprise older than ``max_age`` days doesn't count. The rule buys the side in
 each market that closes within ``days_to_close`` days, when that side's last traded price is
 from ``low`` to ``high``. Each order spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout. The
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout. The
 replay buys a market at most once.
 """
 
@@ -18,8 +18,8 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.data.macro import release_forecasts
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_payrolls_claims import HIGH, LOW, STAKE
 from open_familyoffice.strategies.kalshi_fed_bill_lead import side_of

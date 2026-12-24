@@ -4,7 +4,7 @@ A revision of :mod:`open_familyoffice.strategies.kalshi_hourly_jump_fade` (draw-
 That rule bought the side that fell as a taker, within one hour, and most of its orders found
 no fill. This rule chooses the same markets and sides with that rule's ``step``. Each order
 rests as a maker's bid at the side's last traded price, rounded to the cent, for ``rest``
-hours. :mod:`open_familyoffice.event_replay` ends the bid at the market's close when that is
+hours. :mod:`open_familyoffice.betting.event_replay` ends the bid at the market's close when that is
 sooner, and holds each fill to its payout.
 """
 
@@ -15,7 +15,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
+from open_familyoffice.betting.event_contracts import Contract, Order
 from open_familyoffice.strategies import kalshi_hourly_jump_fade as parent
 
 STAKE = 0.05  # the share of the bankroll for each market

@@ -18,7 +18,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import betting, odds
+from open_familyoffice.betting import betting, odds
 from open_familyoffice.data.markets import football
 from open_familyoffice.strategies.afl.afl_conversion_luck import AWAY, BOOKS, HOME
 

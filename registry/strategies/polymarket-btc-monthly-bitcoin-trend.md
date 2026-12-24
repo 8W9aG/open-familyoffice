@@ -51,7 +51,7 @@ Refuted: a return a year at or below bills', or a return on each dollar staked a
 
 ## The test
 
-`scripts/backtest.py polymarket-btc-monthly-bitcoin-trend` ran the rule through the contract replay (`open_familyoffice/event_replay.py`), with the parameters in the thesis, from 3 October 2024 to 19 December 2026. It ran again after one sentence of the module's docstring changed, because that changes the record's fingerprint. No parameter was tried twice. The breakdown below comes from the same replay in a scratch script that records each position. Its orders and fills are the same, so it isn't a second trial.
+`scripts/backtest.py polymarket-btc-monthly-bitcoin-trend` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`), with the parameters in the thesis, from 3 October 2024 to 19 December 2026. It ran again after one sentence of the module's docstring changed, because that changes the record's fingerprint. No parameter was tried twice. The breakdown below comes from the same replay in a scratch script that records each position. Its orders and fills are the same, so it isn't a second trial.
 
 ## The result
 
