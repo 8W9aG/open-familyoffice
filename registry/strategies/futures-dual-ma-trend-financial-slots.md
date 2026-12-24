@@ -125,7 +125,7 @@ No gap is as large as one standard error. Every contract also rose on average wh
 - **Contract-level data.** Yahoo's front months have a roll day that Yahoo doesn't state. The harness flags 137 bars as suspect. With all of them flattened, the Sharpe ratio is 0.73 and the verdict is the same. Spreads are estimated from each day's range.
 - **Normal tails.** The lower tail exponent is 2.86, so the errors that rest on kurtosis may be too small.
 
-The unit stays `prelive`. A person decides whether it goes live.
+The unit stays `prelive`. A person decides whether it goes live. #4179 asks for its paper.
 
 ## Literature issues opened
 
