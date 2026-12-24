@@ -96,7 +96,9 @@ The portfolio returned +14.23% a year (+107.3% total) against bills' +3.74% a ye
 
 **What the shared pool fixed.** The pool scaled down zero times (`pool scaled down: 0`), so every sleeve ran at full stake whenever it held a position. Mean capital used summed to only 2.11% of the bankroll, leaving 97.9% earning the three-month bill rate. Risk split cleanly across the three sleeves (47.6%, 37.9%, and 14.6%), fixing the parent's single-sleeve risk concentration.
 
-**Hindsight and paper tracking.** We chose all three members after seeing their recorded backtests. The harness also counts 1 trial rather than the line's 5 (#1554). Thus the 0.983 deflated Sharpe ratio overstates true out-of-sample significance. Issue #4021 tracks the required paper under #1846 (`papers/awaiting_paper/kalshi-daily-fade-maker-yield-pool.txt`).
+**Hindsight and paper tracking.** We chose all three members after seeing their recorded backtests. The harness also counts 1 trial rather than the line's 5 (#1554). Thus the 0.983 deflated Sharpe ratio overstates true out-of-sample significance. Its paper is [Better Members, Not a Better Pool](../../papers/kalshi-daily-fade-maker-yield-pool/README.md) (#4021). The paper counts all five trials, and the deflated Sharpe ratio is then 0.69.
+
+**What the paper adds.** The shared pool did not raise the Sharpe ratio. It never cut a request, so fixed thirds of the same members give the same 0.89, with a third of the excess return. The gain over the parent came from the choice of members.
 
 ## What it had to do without
 
