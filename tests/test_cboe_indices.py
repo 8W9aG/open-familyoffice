@@ -12,7 +12,8 @@ import pytest
 from open_familyoffice import backtests, contracts, units
 from open_familyoffice import draw as drawing
 from open_familyoffice.costs import VENUES
-from open_familyoffice.data.markets import cboe_indices, fetchers, web
+from open_familyoffice.data.markets import fetchers, web
+from open_familyoffice.data.markets.options import cboe_indices
 from open_familyoffice.fees import rolls
 from open_familyoffice.fees import venues as fee_venues
 from open_familyoffice.harness import Market, simulate
@@ -102,8 +103,8 @@ def test_each_index_is_a_tradable_options_ticker_with_its_costs(index):
     ticker = REGISTRY.tickers[f"CBOE-{index}"]
     assert ticker.market == units.OPTIONS and ticker.tradable and ticker.chain is None
     assert ticker.sources == (units.Source("cboe-indices", index),)
-    # An entry or an exit pays half the spread: the roll's cost, and half of SPY's 1 bp for an
-    # index that holds the stocks. VXTH's roll is at the ask already, so its spread is its own.
+    # An entry or an exit pays half the spread. That is the roll's cost, and half of SPY's 1 bp
+    # for an index that holds the stocks. VXTH's roll is at the ask, so its spread is its own.
     if index != "VXTH":
         stock = 0 if index in ("PUT", "CNDR", "BFLY") else 1
         assert ticker.spread.bps == pytest.approx(2 * ticker.replication.roll_bps + stock)
@@ -182,6 +183,7 @@ BLOCK = {"roll_bps": 1.5, "source": "https://example.com/a.pdf", "checked": date
 def test_a_replication_block_is_read(tmp_path):
     got = contracts.replication(tmp_path, BLOCK)
     assert got == contracts.Replication(1.5, "https://example.com/a.pdf", date(2026, 12, 24))
+    assert contracts.replication(tmp_path, None) is None
 
 
 @pytest.mark.parametrize(("change", "message"), [

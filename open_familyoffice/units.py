@@ -25,6 +25,7 @@ import yaml
 
 from open_familyoffice import (
     baskets,
+    contracts,
     expr,
     families,
     fields,
@@ -36,9 +37,7 @@ from open_familyoffice import (
     wanted,
 )
 from open_familyoffice.baskets import Basket
-from open_familyoffice.contracts import (
-    MONTH_CODES, STYLES, Chain, Contract, Replication, chain, check_blocks, contract, replication,
-)  # fmt: skip
+from open_familyoffice.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
 from open_familyoffice.fields import (
     LIVE,
     PRELIVE,
@@ -146,7 +145,7 @@ class Ticker:
     team: str | None = None  # its country's national team, as cups names it (#1912)
     dividend_source: str | None = None  # its dividends' country, if not its currency's (#2475)
     value_field: str | None = None  # the field its research profile reads, if not "value"
-    replication: Replication | None = None  # an options index's cost to copy (#3925)
+    replication: contracts.Replication | None = None  # an options index's cost to copy (#3925)
     strategies: list[str] = field(default_factory=list)  # the strategies that trade it
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold them
 
@@ -306,8 +305,8 @@ def _ticker(path: Path, data: Any) -> Ticker:
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
     optional = {
         "contract", "chain", "tradable", "spread", "wikipedia", "aliases", "title_names",
-        "rates", "fees", "hourly", "team", "dividend_source", "value_field", "events", "replication",
-    }  # fmt: skip
+        "rates", "fees", "hourly", "team", "dividend_source", "value_field", "events",
+        "replication"}  # fmt: skip
     f = read_fields(path, data, required, optional)
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
@@ -319,7 +318,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
         why = "a tradable crypto ticker needs a regulated venue: take its prices from"
         raise RegistryError(f"{path}: {why} coinbase-exchange, or set tradable: false")
     wants = {FUTURES: "contract", OPTIONS: "chain", FUTURES_OPTIONS: "chain"}.get(market)
-    check_blocks(path, market, wants, f)
+    contracts.check_blocks(path, market, wants, f)
     hourly = (_sources(path, "hourly", [f["hourly"]], 1)[0] if "hourly" in f
               else None)  # fmt: skip # pragma: no mutate, equivalent
     return Ticker(path.stem, f["name"], market, f["venue"], regulated, f["currency"],
@@ -335,7 +334,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
                   team=fields.team(path, f["team"]) if "team" in f else None, hourly=hourly,
                   dividend_source=fields.country(path, "dividend_source", f),
                   value_field=fields.key(path, "value_field", f),
-                  replication=replication(path, f["replication"]) if "replication" in f else None)  # fmt: skip
+                  replication=contracts.replication(path, f.get("replication")))  # fmt: skip
 
 
 def _strategy(path: Path, data: Any) -> Strategy:

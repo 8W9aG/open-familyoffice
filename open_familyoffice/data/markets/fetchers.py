@@ -45,7 +45,6 @@ from open_familyoffice.data.markets import (
     alpha_vantage_earnings,
     alpha_vantage_intraday,
     aqr,
-    cboe_indices,
     coinbase,
     cups,
     insider_owners,
@@ -72,6 +71,7 @@ from open_familyoffice.data.markets.filers import holdings as filer_holdings
 from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.french_library import french
 from open_familyoffice.data.markets.options import alpha_vantage as alpha_vantage_options
+from open_familyoffice.data.markets.options import cboe_indices
 from open_familyoffice.data.markets.wallets import positions as wallet_positions
 from open_familyoffice.data.markets.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACTIONS
 from open_familyoffice.data.markets.yahoo_rows import kept as _kept

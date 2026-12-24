@@ -6,6 +6,7 @@ import sys
 from datetime import date
 
 import pytest
+
 from scripts import option_index_costs as oic
 
 DAY = date(2024, 1, 19)

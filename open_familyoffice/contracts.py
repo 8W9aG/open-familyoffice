@@ -83,20 +83,22 @@ class Replication:
     checked: date  # the day the page was read
 
 
-def replication(path: Path, data: Any) -> Replication:
+def replication(path: Path, data: Any) -> Replication | None:
     """Read an options index's ``replication`` block.
 
     Args:
         path: The ticker's file, for the error.
-        data: The block, with ``roll_bps``, ``source`` and ``checked``.
+        data: The block, with ``roll_bps``, ``source`` and ``checked``, or None.
 
     Returns:
-        The replication.
+        The replication, or None for a ticker with no block.
 
     Raises:
         RegistryError: ``checked`` isn't a date. Or the cost isn't above 0, or the source isn't
             an ``https://`` page.
     """
+    if data is None:
+        return None
     f = read_fields(path, data, {"roll_bps", "source", "checked"}, set())
     if not isinstance(f["checked"], date):
         raise RegistryError(f"{path}: replication.checked {f['checked']!r} is not a date")

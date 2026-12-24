@@ -1,7 +1,7 @@
 """Cboe's options strategy benchmark indices, from its daily price files (#3925).
 
-Each index is the value of a fixed rule that trades listed options, such as a one-month call
-sold each month against the S&P 500 (BXM). Cboe publishes one CSV for each index, with a
+Each index is the value of a fixed rule that trades listed options. BXM, for example, holds the
+S&P 500 and sells a one-month call on it each month. Cboe publishes one CSV for each index, with a
 ``DATE`` column and the index's close. It posts a day's row at about 22:30 UTC on that day.
 
 Cboe's terms allow a copy for personal use only, and forbid publishing the values. So the
@@ -29,10 +29,10 @@ URL = "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/{symbol}_Hist
 MAX = 5 * 1024 * 1024  # the most bytes that a file may have: the longest has 230 KB in 2026
 # The first true daily row of a series with bad rows before it. PUT has 7 rows from 1991 to 2004,
 # then one each day. CLL falls 19.8% on its day here and stays there, while BXM moves 0.2%. Its
-# 5% put bounds a month's loss, so the rows before are on another basis.
+# put bounds its loss. So the rows before are on another basis.
 FIRST = {"PUT": date(2007, 1, 3), "CLL": date(2009, 10, 16)}
-# Rows that are false. CLL falls 5.4% on this day, where the S&P 500 falls 0.8%, and gains 12.4%
-# on the next, where the index gains 4.6%. A collar moves less than the index that it holds.
+# Rows that are false. CLL falls 5.4% on this day, where the S&P 500 falls 0.8%. It gains 12.4%
+# on the next, where the S&P 500 gains 4.6%. A collar moves less than the stocks that it holds.
 FALSE = {"CLL": frozenset({date(2020, 2, 28)})}
 
 

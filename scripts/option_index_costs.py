@@ -3,13 +3,13 @@
 Cboe prices each new option of an index at a traded average (VWAP) or at the mid quote. So the
 index leaves out the half-spread and the commission. Only VXTH buys at the ask. This script finds
 the legs of each index in SPY's end-of-day chain at each monthly roll. It prints the cost of
-a roll, in basis points of the index's value, as ``registry/tickers/<id>.yaml`` states it in its
-``replication`` block. The chains come from Alpha Vantage, so they stay outside the repository.
+a roll in basis points of the index's value. The ``replication`` blocks of the ``CBOE-`` tickers
+in the registry state it. The chains come from Alpha Vantage, so they stay outside the repository.
 
     uv run python scripts/option_index_costs.py <folder of chains>
 
-Each file, ``<roll day>.json``, has the ``day`` and its ``rows``: the expiry, the strike, ``c``
-or ``p``, the bid, the ask and the delta of each option. SPY stands for the S&P 500, because the
+Each file, ``<roll day>.json``, has the ``day`` and its ``rows``. A row has an option's expiry,
+strike, kind (``c`` or ``p``), bid, ask and delta. SPY stands for the S&P 500, because the
 provider has no SPX chain. SPY's ticks and spreads are close to those of the index's options, but
 they aren't the same quotes.
 """
@@ -24,9 +24,9 @@ from datetime import date
 from functools import partial
 from pathlib import Path
 
-# IBKR Pro Fixed for a US option at a premium of USD 0.10 or more, from a search extract of
-# interactivebrokers.com/en/pricing/commissions-options.php on 2026-12-24: the page refuses
-# automated reads. Exchange and clearing fees are extra, and are left out.
+# IBKR Pro Fixed for a US option at a premium of USD 0.10 or more, read on 2026-12-24. It comes
+# from a search extract of interactivebrokers.com/en/pricing/commissions-options.php, because
+# the page refuses automated reads. Exchange and clearing fees are extra, and are left out.
 COMMISSION = 0.65
 SHARES = 100  # the units of SPY in one contract
 MONTH = (20, 45)  # the days to expiry of a one-month option at a roll
@@ -163,8 +163,8 @@ def costs(rows: Sequence[Option], day: date) -> dict[str, tuple[float, float]]:
 def bps(rolls: Iterable[tuple[float, float]]) -> float:
     """The cost of a roll in basis points: the rolls' whole cost over their whole capital.
 
-    A mean of each roll's own ratio would rest on a few rolls of BFLY and CNDR with almost no
-    worst payoff, whose capital is near 0.
+    A few rolls of BFLY and CNDR have almost no worst payoff, so their capital is near 0. A mean
+    of each roll's own ratio would rest on them.
 
     Args:
         rolls: Each roll's cost and capital.
