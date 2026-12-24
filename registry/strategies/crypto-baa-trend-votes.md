@@ -2,6 +2,12 @@
 
 Draw `draw-1224043727`: a revise draw for a weekly strategy in the crypto market, which drew `crypto-baa-regime`. This unit is trial 6 of the family `crypto-credit-calm`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Giving half the share to the credit gate and half to the coin's own trend beats the credit gate alone.
+- **Rule:** Each week, each of BTC-USD and ETH-USD gets half its share for a calm Baa spread and half for a close above its 200-day mean, else bills.
+- **Result:** Sharpe +1.15 against 1/N's +1.00 from 2016 to 2026, with a drawdown of 70% against 89%; rejected.
+
 ## What failed in `crypto-baa-regime`
 
 Its gate held BTC-USD and ETH-USD only while the 20-day mean of the Baa spread (`fred/BAA10Y`) was at or below its 250-day mean. Its write-up and the two later trials found two failures:
@@ -66,3 +72,73 @@ Refuted if any of these is true:
 - the maximum drawdown isn't smaller than both of theirs.
 
 A deflated Sharpe ratio below the level 0.95 over the family's six trials refutes it as a candidate.
+
+## The result
+
+The test: `scripts/backtest.py crypto-baa-trend-votes --family`, on daily prices from 2016-02-09 to 2026-12-23 (3,971 periods). Idle cash earns the three-month bill rate, and the result is after costs and UK tax. The run starts about six months after the family's other long runs, because the trend vote needs 200 closes. The first run of the command stopped with a segmentation fault in the interpreter process, partway through the family. The same command, with one thread for the linear algebra library, then finished, and all the numbers here are from that run.
+
+**Verdict label: rejected.** These checks failed:
+
+- The deflated Sharpe ratio is 0.943 against the level 0.95, over the family's 6 trials.
+- StepM doesn't reject zero alpha at a family-wise error of 10%.
+- The monthly Sharpe ratio over bills is 0.0040 below the benchmark's (one-sided p = 0.54).
+- The maximum drawdown is 70.4%, over the cap of 50%.
+- It doesn't qualify for the shared pool: the exposure null's p-value is 0.15.
+
+| Metric | Two votes, net | `crypto-baa-regime`, same days | 1/N of the two |
+| --- | --- | --- | --- |
+| A year | +60.4% | +48.2% | +55.1% |
+| Sharpe ratio | +1.15 | +0.96 | +1.00 |
+| Maximum drawdown | −70.4% | −76.7% | −88.7% |
+| Mean gross exposure | 59% | 62% | 100% |
+
+The middle column is my own computation from the two records, cut to the same days. Over its own longer run, from 2015-07-28, `crypto-baa-regime` has a Sharpe ratio of +0.94.
+
+- Costs take 9% of the Sharpe ratio before costs, within Carver's limit of a third. Turnover is 0.9% of the book a period.
+- Beta is 0.62 to the benchmark. To the market it is 0.70 when the market falls and 0.34 when it rises.
+- The alpha after the Fama–French five factors and momentum is +55% a year (standard error 17%). The factors explain 4% of the variance.
+
+By year, computed from the records' daily net returns, with the mean exposure in brackets:
+
+| Year | Two votes | `crypto-baa-regime` | Buy and hold |
+| --- | --- | --- | --- |
+| 2018 | −46% (38%) | −46% (52%) | −78% |
+| 2019 | −1% (34%) | −21% (23%) | +40% |
+| 2020 | +116% (57%) | +54% (37%) | +387% |
+| 2021 | +144% (93%) | +187% (100%) | +187% |
+| 2022 | −33% (13%) | −50% (23%) | −66% |
+| 2023 | +80% (83%) | +126% (88%) | +121% |
+| 2024 | +35% (79%) | +67% (81%) | +80% |
+| 2025 | −17% (40%) | −27% (21%) | −8% |
+| 2026 | −33% (52%) | −50% (81%) | −48% |
+
+**The thesis held on its own terms, but not as a candidate.** The Sharpe ratio is above 1/N's and the drawn unit's, and the drawdown is smaller than both. But the deflated Sharpe ratio is below the level, which the thesis named as a refutation as a candidate. The expected shape was partly right. The book was nearly out in 2022, and the drawdown was at the top of the expected range. But the trend vote didn't soften 2018: the loss was the same 46% as the drawn unit's. The worst drawdown ran from 13 January 2018 to 21 April 2020. The book was also only a third in during 2019, not the half that the thesis expected.
+
+### Does the credit vote add anything?
+
+The thesis asked for this. I answered it with a simple simulation of my own, not a harness run. It uses the same closes, days and weekly dates, with no costs and no tax, and it was made after the result was seen. The Sharpe ratios here are over bills, so compare them only with each other:
+
+| Rule, before costs | Sharpe ratio over bills | A year | Maximum drawdown |
+| --- | --- | --- | --- |
+| Two votes | +1.19 | +68% | −66% |
+| Trend vote only, full share | +1.26 | +75% | −63% |
+| Credit vote only, full share | +1.00 | +56% | −74% |
+| Trend vote, with the credit vote fixed at half of its weight | +1.23 | +58% | −60% |
+| Always held | +1.02 | +65% | −88% |
+
+No. The trend vote alone has a higher Sharpe ratio and a smaller drawdown than the two votes. Fixing the credit vote at half of its weight, whatever the spread does, gives a slightly higher Sharpe ratio too. The credit vote alone is no better than holding the coins. So the gain over `crypto-baa-regime` comes from the coin's own trend, and the Baa spread gives nothing that this sample can show. The gaps between these rows are small against the error of a ten-year Sharpe ratio (about 0.3), so they don't show that the credit vote does harm.
+
+This is the sixth trial of the family, and none has passed. The next revision that draws it should not keep a US credit gate. A rule on the coins' own trend belongs to the trend families that the registry already holds.
+
+**The family's rerun.** All five earlier members were rerun on data to 2026-12-23. Each stays rejected.
+
+## What it had to do without
+
+- **A high-yield spread with a long history,** as in the rest of the family. `crypto-credit-calm` records it under `wanted`. The result above gives less reason to buy it.
+- **Quoted costs.** The coins' spread is estimated from each bar's range (#1175).
+- **Survivors.** BTC and ETH are the two coins that lasted. A trend vote would matter more for coins that failed.
+- **More stress.** The sample has two long falls in crypto, 2018 and 2022, and they decide most of the result.
+
+## Literature issues
+
+No issue was opened. Open issues already cover Liu and Tsyvinski (#1158), Faber (#1185), and the family's other sources (#1896, #1897).
