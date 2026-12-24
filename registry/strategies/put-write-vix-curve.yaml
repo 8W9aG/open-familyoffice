@@ -1,5 +1,5 @@
 name: Put-writing while the VIX curve slopes up
-description: "Each day it holds CBOE-PUT, Treasury bills with a one-month at-the-money put on the S&P 500 sold each month, while the VIX (FRED VIXCLS) is below Cboe's three-month volatility index (FRED VXVCLS). It holds three-month Treasury bills otherwise. An inverted curve says that protection for this month costs more than protection for three, which happens when a fall is under way. The parameter back reads VXVCLS one observation back, so that both indices are of the same day and none is read before FRED posts it. The ticker is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is CBOE-PUT bought and held. It is prelive: it trades nothing until promoted."
+description: "Each day it holds CBOE-PUT, Treasury bills with a one-month at-the-money put on the S&P 500 sold each month, while the VIX (FRED VIXCLS) is below Cboe's three-month volatility index (FRED VXVCLS). It holds three-month Treasury bills otherwise. An inverted curve says that protection for this month costs more than protection for three, which happens when a fall is under way. Both indices are of the same day, and none is read before FRED posts it. The ticker is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is CBOE-PUT bought and held. It is prelive: it trades nothing until promoted."
 horizon: daily
 status: prelive
 tickers: [CBOE-PUT]
@@ -7,11 +7,9 @@ benchmark: CBOE-PUT
 datasets:
   - {dataset: fred, symbol: VIXCLS}
   - {dataset: fred, symbol: VXVCLS}
-parameters:
-  back: 1
 rule:
   score: price
-  when: series(fred.VIXCLS) < lag(series(fred.VXVCLS), back)
+  when: series(fred.VIXCLS) < series(fred.VXVCLS)
   sizing:
     weights: equal
     side: long

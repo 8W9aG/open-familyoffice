@@ -52,7 +52,7 @@ FUTURES: Mapping[str, float] = {
 INDEXES: Mapping[str, float] = {"^IRX": 15.0, "DX-Y.NYB": 15.0}
 
 YIELD = 15.5  # the Treasury's quotes for its yield curves, "at or near 3:30 PM"
-VIX = 16.25  # Cboe calculates the index to 4:15 p.m.
+VIX = 16.25  # Cboe calculates the index, and its three-month one, to 4:15 p.m.
 NOON = 12.0  # the H.10 release's noon buying rates in New York
 # Each daily FRED series whose publisher states its time. The others have no hour.
 FRED: Mapping[str, float] = {
@@ -60,7 +60,7 @@ FRED: Mapping[str, float] = {
                           "T10Y2Y", "T10Y3M")},
     **{f"DEX{c}": NOON for c in ("BZUS", "CAUS", "DNUS", "JPUS", "NOUS", "SDUS", "SZUS",
                                  "USAL", "USEU", "USNZ", "USUK")},
-    "VIXCLS": VIX,
+    "VIXCLS": VIX, "VXVCLS": VIX,
 }  # fmt: skip
 
 
