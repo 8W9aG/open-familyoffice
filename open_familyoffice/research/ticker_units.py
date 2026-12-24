@@ -11,8 +11,8 @@ from collections.abc import Mapping
 from dataclasses import replace
 from typing import Any
 
-from open_familyoffice import labels
-from open_familyoffice.unit_index import Row, metric_text, shown
+from open_familyoffice.site import labels
+from open_familyoffice.site.unit_index import Row, metric_text, shown
 
 
 def by_sharpe(rows: list[Row]) -> list[Row]:

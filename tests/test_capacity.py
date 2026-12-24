@@ -162,6 +162,6 @@ def test_the_stress_report_carries_the_capacity():
 
 
 def test_the_site_writes_a_capacity_in_whole_currency():
-    from open_familyoffice.labels import text
+    from open_familyoffice.site.labels import text
 
     assert text("Y=1: capacity", 907_483_571.09) == "907,483,571"

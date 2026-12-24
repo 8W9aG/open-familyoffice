@@ -17,12 +17,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import labels
 from open_familyoffice.costs.pairs import FX
 from open_familyoffice.research import reports as ticker_reports
 from open_familyoffice.research.reports import FRESH, MISSING, STALE, Coverage, Report
 from open_familyoffice.research.ticker_units import by_sharpe, touches
-from open_familyoffice.unit_index import INDEX, SHOWN, Row, added, metric_text, newest, shown
+from open_familyoffice.site import labels
+from open_familyoffice.site.unit_index import INDEX, SHOWN, Row, added, metric_text, newest, shown
 from open_familyoffice.units import ECONOMIC, FUTURES, FUTURES_OPTIONS, OPTIONS
 
 KIND = "tickers"  # the kind whose index this module writes

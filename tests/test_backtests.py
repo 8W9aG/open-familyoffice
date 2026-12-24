@@ -20,8 +20,8 @@ from open_familyoffice import backtests, draw, families, units
 from open_familyoffice.costs.contracts import LastDay
 from open_familyoffice.evaluation.evaluation import VERDICTS
 from open_familyoffice.evaluation.stats.metrics import sharpe_ratio
-from open_familyoffice.labels import rounded
 from open_familyoffice.phases import portfolio_backtests
+from open_familyoffice.site.labels import rounded
 from open_familyoffice.units import Source
 
 ROOT = Path(__file__).parents[1]
@@ -160,7 +160,7 @@ def test_a_record_keeps_the_verdict_the_metrics_and_its_return_series():
 
 def test_a_record_keeps_its_bills_and_its_ratios_are_over_them():
     from open_familyoffice import backtests
-    from open_familyoffice.labels import summary
+    from open_familyoffice.site.labels import summary
 
     unit = REGISTRY.strategies["spy-intraday-momentum"]
     rows = [["2024-01-01T00:00:00+00:00", 0.1, 0.0], ["2024-07-01T00:00:00+00:00", -0.05, 0.2],
@@ -653,7 +653,7 @@ def test_every_portfolio_record_keeps_its_members_on_its_times(portfolio):
 
 def test_a_record_s_metrics_are_annualised_at_its_kept_autocorrelation():
     """A kept Sharpe ratio is shown a year by η(q) at the record's ρ̂₁ (#2745)."""
-    from open_familyoffice.labels import periods_a_year, yearly
+    from open_familyoffice.site.labels import periods_a_year, yearly
 
     base = {"periods": 500, "start": "2020-01-01T00:00:00+00:00",
             "end": "2021-12-31T00:00:00+00:00"}  # fmt: skip

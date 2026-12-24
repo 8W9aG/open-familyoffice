@@ -21,7 +21,7 @@ from open_familyoffice.costs.costs import VENUES  # noqa: E402
 from open_familyoffice.costs.matching import Trade  # noqa: E402
 from open_familyoffice.evaluation.runs import Run  # noqa: E402
 from open_familyoffice.evaluation.stats.metrics import eta  # noqa: E402
-from open_familyoffice.labels import periods_a_year, rho_of  # noqa: E402
+from open_familyoffice.site.labels import periods_a_year, rho_of  # noqa: E402
 
 TIMES = ("2024-12-30T14:30:00+00:00", "2024-12-31T14:30:00+00:00", "2025-01-02T14:30:00+00:00")
 

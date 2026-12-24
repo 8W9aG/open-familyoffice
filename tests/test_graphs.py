@@ -264,7 +264,7 @@ def test_a_pcmci_failure_keeps_the_granger_build_in_the_store_the_ledger_and_the
         tmp_path, monkeypatch, caplog):  # fmt: skip
     from labinacan.site import build as site_build
 
-    from open_familyoffice import site
+    from open_familyoffice.site import site
     from tests.test_site_units import TEMPLATES
 
     store = Store(tmp_path / "store")

@@ -34,7 +34,7 @@ from open_familyoffice import units  # noqa: E402
 from open_familyoffice.betting.betting_portfolios import PRICES, held_kind  # noqa: E402
 from open_familyoffice.costs.capital import SCALED_DOWN  # noqa: E402
 from open_familyoffice.evaluation.trials import Ledger  # noqa: E402
-from open_familyoffice.labels import summary  # noqa: E402
+from open_familyoffice.site.labels import summary  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 
 PAGE = Path(__file__).resolve().parents[1] / "docs" / "analyses" / "sleeve-pool.md"

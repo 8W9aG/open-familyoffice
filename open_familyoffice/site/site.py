@@ -19,18 +19,7 @@ from typing import Any
 from labinacan.progress import Progress
 from labinacan.site import build
 
-from open_familyoffice import (
-    autoeval,
-    home,
-    literature,
-    paper_index,
-    tearsheet_view,
-    ticker_index,
-    unit_index,
-    unit_papers,
-    wanted,
-    writeup,
-)
+from open_familyoffice import autoeval
 from open_familyoffice import backtests as recorded
 from open_familyoffice.baskets import pages as basket_pages
 from open_familyoffice.betting import contract_paper
@@ -50,13 +39,24 @@ from open_familyoffice.pooling import climb_report
 from open_familyoffice.portfolios import weight
 from open_familyoffice.research import profile, profile_format
 from open_familyoffice.research import reports as ticker_reports
+from open_familyoffice.site import (
+    home,
+    literature,
+    paper_index,
+    tearsheet_view,
+    ticker_index,
+    unit_index,
+    unit_papers,
+    wanted,
+    writeup,
+)
+from open_familyoffice.site.tearsheet import backtest
+from open_familyoffice.site.tearsheet import recorded as from_repo
+from open_familyoffice.site.tearsheet_members import in_market
 from open_familyoffice.site_cache import caches as site_caches
 from open_familyoffice.site_parts import graph as site_graph
 from open_familyoffice.site_parts import stages as site_stages
 from open_familyoffice.store import Store
-from open_familyoffice.tearsheet import backtest
-from open_familyoffice.tearsheet import recorded as from_repo
-from open_familyoffice.tearsheet_members import in_market
 from open_familyoffice.units import KINDS, REGISTRY, load
 
 STORE_ENV = "OPENFAMILYOFFICE_STORE"  # the store folder whose records the tearsheets show

@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from open_familyoffice.tearsheet import Part
+from open_familyoffice.site.tearsheet import Part
 
 # The heat table's bounds on a month's return, in either direction: each passed is a step.
 STEPS = (0.005, 0.02, 0.05)

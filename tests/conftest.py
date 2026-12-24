@@ -16,9 +16,9 @@ import pytest
 import pytest_timeout
 from load_clock import LoadClock, call_after, communicate, wait_until
 
-from open_familyoffice import literature, paper_index
 from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import clear_xbrl
+from open_familyoffice.site import literature, paper_index
 
 # mutmut wraps each function of a mutated file in a trampoline, which doubles the call depth.
 # The expression parser recurses once per level of a rule. So the deepest rule in the registry

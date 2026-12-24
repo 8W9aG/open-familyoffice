@@ -33,7 +33,7 @@ from statsmodels.tsa.stattools import grangercausalitytests
 
 from open_familyoffice.autocorrelation import lag1
 from open_familyoffice.evaluation.evaluation import Estimate
-from open_familyoffice.labels import AUTOCORRELATION, LJUNG_BOX
+from open_familyoffice.site.labels import AUTOCORRELATION, LJUNG_BOX
 
 T = TypeVar("T")
 

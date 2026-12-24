@@ -27,7 +27,7 @@ from open_familyoffice.evaluation.out_of_sample import (
 from open_familyoffice.evaluation.source_dates import PUBLICATION, SAMPLE_END, Source, parse
 from open_familyoffice.evaluation.stats.metrics import eta, lag1
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.labels import rounded
+from open_familyoffice.site.labels import rounded
 from open_familyoffice.units import Source as Series
 from tests.test_harness import AT, FREE, _hold, _registry, _walk
 from tests.test_units import root  # noqa: F401  (a fixture)
@@ -309,7 +309,7 @@ def test_split_report_prints_the_table_or_says_there_is_no_source(tmp_path):
 def test_the_strategy_page_shows_the_split(root, tmp_path):  # noqa: F811
     from labinacan.site import build as site_build
 
-    from open_familyoffice import site
+    from open_familyoffice.site import site
 
     unit = replace(units.load(root).strategies["pair"],
                    source=Source("A", published=date(2004, 12, 31)))  # fmt: skip

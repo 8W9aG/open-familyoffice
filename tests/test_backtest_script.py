@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from open_familyoffice.evaluation.stats.metrics import eta, lag1
-from open_familyoffice.labels import FLAT
+from open_familyoffice.site.labels import FLAT
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))

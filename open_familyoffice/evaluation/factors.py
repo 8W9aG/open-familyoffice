@@ -28,7 +28,7 @@ import numpy as np
 
 from open_familyoffice.evaluation.betas import LAGS, compounded, regression
 from open_familyoffice.evaluation.evaluation import Estimate
-from open_familyoffice.labels import FLAT
+from open_familyoffice.site.labels import FLAT
 from open_familyoffice.units import Source
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks

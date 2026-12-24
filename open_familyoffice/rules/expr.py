@@ -454,8 +454,8 @@ def schema() -> dict[str, Any]:
     """
     from open_familyoffice import baskets, model_spec
     from open_familyoffice.evaluation import source_dates
+    from open_familyoffice.site.wanted import ACCESS, IMPACTS
     from open_familyoffice.units import HORIZONS, STATUSES
-    from open_familyoffice.wanted import ACCESS, IMPACTS
 
     text = {"type": "string", "minLength": 1}
     scalar = {"type": ["string", "number", "boolean"]}

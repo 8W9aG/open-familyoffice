@@ -108,8 +108,8 @@ _.experiment  # unused variable (scripts/calibrate_evaluator.py): written to res
 _.motion  # unused attribute (scripts/paper_figures.py): Figure.render reads it
 # The tearsheet (#236, #1350): the templates read these.
 _.series  # unused variable (open_familyoffice/evaluation/evaluation.py)
-_.underwater  # unused variable (open_familyoffice/tearsheet.py)
-_.equity  # unused variable (open_familyoffice/tearsheet.py)
+_.underwater  # unused variable (open_familyoffice/site/tearsheet.py)
+_.equity  # unused variable (open_familyoffice/site/tearsheet.py)
 _.fan  # unused variable (open_familyoffice/charts/monte_carlo.py): templates/_tearsheet.html
 # The haircut (#94): the harness (#87) and the verdict (#12) will call them.
 _.haircut  # unused function (open_familyoffice/evaluation/stats/haircut.py)
@@ -146,8 +146,8 @@ _.drawn_at  # unused variable (open_familyoffice/draw.py): the ledger records it
 # A release's agency, which its assumed time of day rests on (#577).
 _.publisher  # unused variable (open_familyoffice/data/macro/releases.py)
 # Where a graph's label sits, which templates/_graph.html reads (#429).
-_.lx  # unused variable (open_familyoffice/site.py)
-_.ly  # unused variable (open_familyoffice/site.py)
+_.lx  # unused variable (open_familyoffice/site/site.py)
+_.ly  # unused variable (open_familyoffice/site/site.py)
 _.insider  # unused method (open_familyoffice/rules/feed.py, open_familyoffice/strategies/__init__.py): interpreter getattr (#908)
 _.earnings  # unused method (open_familyoffice/rules/feed.py, open_familyoffice/strategies/__init__.py): interpreter getattr (#915)
 _.at_release  # unused function (open_familyoffice/data/filings/earnings.py): point-in-time release surprise (#915)
@@ -155,18 +155,18 @@ _.schema  # unused function (open_familyoffice/rules/expr.py): builds registry/s
 # Point-in-time futures continuation and contract-level market wiring, ready for a paid feed (#898).
 _.continuous  # unused function (open_familyoffice/costs/futures.py)
 _.with_series  # unused function (open_familyoffice/costs/futures.py)
-_.differs  # unused property (open_familyoffice/tearsheet_view.py): templates/_tearsheet.html reads it (#960)
-_.a_year  # unused variable (open_familyoffice/unit_index.py): templates/_unit_index.html reads it (#1056)
-_.time_in_market  # unused variable (open_familyoffice/unit_index.py): templates/_unit_index.html reads it (#1344)
+_.differs  # unused property (open_familyoffice/site/tearsheet_view.py): templates/_tearsheet.html reads it (#960)
+_.a_year  # unused variable (open_familyoffice/site/unit_index.py): templates/_unit_index.html reads it (#1056)
+_.time_in_market  # unused variable (open_familyoffice/site/unit_index.py): templates/_unit_index.html reads it (#1344)
 _.__getattr__  # unused function (open_familyoffice/cli.py): PEP 562 command lookup (#1088)
 # Judging a return forecast against the prevailing mean, tested now, reported by #1310 (#551).
 _.prevailing_mean  # unused function (open_familyoffice/evaluation/stats/premium_forecasts.py)
 _.oos_r2  # unused function (open_familyoffice/evaluation/stats/premium_forecasts.py)
 _.cumulative_gain  # unused function (open_familyoffice/evaluation/stats/premium_forecasts.py)
 _.clark_west  # unused function (open_familyoffice/evaluation/stats/premium_forecasts.py)
-_.swatch  # unused property (open_familyoffice/tearsheet_members.py): templates/_tearsheet.html
-_.varies  # unused property (open_familyoffice/tearsheet_members.py): templates/_tearsheet.html
-_.noun  # unused property (open_familyoffice/ticker_index.py): templates/_tickers.html (#1364)
+_.swatch  # unused property (open_familyoffice/site/tearsheet_members.py): templates/_tearsheet.html
+_.varies  # unused property (open_familyoffice/site/tearsheet_members.py): templates/_tearsheet.html
+_.noun  # unused property (open_familyoffice/site/ticker_index.py): templates/_tickers.html (#1364)
 # A contract strategy's daily closes, tested now, read first by #1663's rule (#1496).
 _.daily_closes  # unused function (open_familyoffice/betting/event_contracts.py)
 # The FOMC overlay model's shift of the eves, which tests/test_fomc_overlay.py checks (#1856).
@@ -177,7 +177,7 @@ _.revenue_bucket  # unused function (open_familyoffice/rules/dcf.py)
 _.score_stories  # unused function (open_familyoffice/rules/dcf.py)
 # Research report fields read only by the ticker page and index templates (#1706).
 _.written_date  # unused variable (open_familyoffice/research/reports.py): templates/_ticker.html
-_.report_quarter  # unused variable (open_familyoffice/ticker_index.py): templates/_tickers.html
+_.report_quarter  # unused variable (open_familyoffice/site/ticker_index.py): templates/_tickers.html
 # Public Form 10 reader kept alongside _spinco_docs (#803, #880).
 _.spinco  # unused function (open_familyoffice/data/filings/spinoffs.py)
 # Each source country's statutory rate and how its relief comes, the record that its borne

@@ -7,7 +7,7 @@ from collections.abc import Iterable
 from typing import Any
 
 from open_familyoffice.evaluation.evaluation import WARNING
-from open_familyoffice.tearsheet_members import Shown
+from open_familyoffice.site.tearsheet_members import Shown
 
 
 def checks(found: Iterable[Any]) -> tuple[list[Shown], list[Shown]]:

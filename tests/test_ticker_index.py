@@ -6,9 +6,10 @@ from types import SimpleNamespace
 import pytest
 from labinacan.site import build as site_build
 
-from open_familyoffice import site, units
-from open_familyoffice import ticker_index as ti
-from open_familyoffice import unit_index as si
+from open_familyoffice import units
+from open_familyoffice.site import site
+from open_familyoffice.site import ticker_index as ti
+from open_familyoffice.site import unit_index as si
 from open_familyoffice.units import Source
 from tests.test_backtests_site import _kept
 from tests.test_units import STRATEGY, _write, root  # noqa: F401  (root is a fixture)

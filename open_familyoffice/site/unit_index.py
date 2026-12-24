@@ -25,9 +25,9 @@ from pathlib import Path
 from typing import Any, Protocol, TypeVar
 
 from open_familyoffice import backtests as recorded
-from open_familyoffice import labels, tearsheet_view
 from open_familyoffice.climb import Climbs
 from open_familyoffice.phases import judged, portfolio_backtests
+from open_familyoffice.site import labels, tearsheet_view
 
 KINDS = ("strategies", "portfolios")  # the kinds with these index pages
 INDEX = "index"  # the name of each kind's overview page: <kind>/index.html
@@ -152,7 +152,7 @@ def _metric(record: Any, kept: Any, name: str) -> float | None:
 
 
 def metric_text(name: str, value: float | None) -> str:
-    """Format a table metric using :mod:`open_familyoffice.labels`, or a dash when missing.
+    """Format a table metric using :mod:`open_familyoffice.site.labels`, or a dash when missing.
 
     Args:
         name: The metric's code name (``labels.METRICS``).
