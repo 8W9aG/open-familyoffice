@@ -13,8 +13,8 @@ from concurrent.futures import as_completed
 from datetime import date
 from typing import Any
 
-from open_familyoffice import pcmci_parallel
-from open_familyoffice.graph import Edge, granger_edges
+from open_familyoffice.graph import pcmci_parallel
+from open_familyoffice.graph.graph import Edge, granger_edges
 
 CHUNK = 50  # the pairs that a worker tests in one task
 

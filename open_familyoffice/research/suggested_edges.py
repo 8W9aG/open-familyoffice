@@ -37,8 +37,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice.graph import Edge
-from open_familyoffice.graph_versions import GRAPHS
+from open_familyoffice.graph.graph import Edge
+from open_familyoffice.graph.graph_versions import GRAPHS
 from open_familyoffice.units import REGISTRY, Registry
 
 AS_OF = "2020-01-01T00:00:00+00:00"  # the build's time: the out-of-time paper's (#2437)

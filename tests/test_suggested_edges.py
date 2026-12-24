@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice.graph import Edge
+from open_familyoffice.graph.graph import Edge
 from open_familyoffice.research import suggested_edges as se
 from open_familyoffice.store import Store
 from open_familyoffice.units import REGISTRY, Source

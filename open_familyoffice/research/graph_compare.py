@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from open_familyoffice.graph import Edge
+from open_familyoffice.graph.graph import Edge
 
 
 @dataclass(frozen=True)

@@ -4,8 +4,9 @@ import dataclasses
 
 import pytest
 
-from open_familyoffice import graphs, units
-from open_familyoffice.graph import Edge
+from open_familyoffice import units
+from open_familyoffice.graph import graphs
+from open_familyoffice.graph.graph import Edge
 from open_familyoffice.research import closes
 
 Y = closes.YAHOO

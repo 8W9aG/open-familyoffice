@@ -10,8 +10,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice.graph import Edge
-from open_familyoffice.graphs import NAME, Graph, Member
+from open_familyoffice.graph.graph import Edge
+from open_familyoffice.graph.graphs import NAME, Graph, Member
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source
 

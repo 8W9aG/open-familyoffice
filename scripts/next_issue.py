@@ -421,7 +421,8 @@ def preflight() -> list[str]:
     import promote  # only the preflight needs these two and the package
     import statuses
 
-    from open_familyoffice import graph_versions, unit_papers
+    from open_familyoffice import unit_papers
+    from open_familyoffice.graph import graph_versions
 
     lines = [due] if (due := release_due()) else []
     waiting = unprioritised_lines(issues := open_issues_all(), linear_states())

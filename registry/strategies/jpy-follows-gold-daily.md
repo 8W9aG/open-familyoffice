@@ -20,7 +20,7 @@ Gold and the yen are both safe havens. In a risk-off spell, investors buy gold a
 
 ## The sources
 
-- The dependency graph's build as of 2020-01-01 (`all-2020-01-01`) found the edge `yahoo-finance/MGC=F -> yahoo-finance/JPYUSD=X`: lag 2, sign +1, Granger, daily, q 1.4e-06. The draw suggested it. A Granger test at lag 2 regresses JPYUSD's daily return on its own two lags and on gold's two lags (`open_familyoffice/graph.py`, `_design`). The sign is the sign of the sum of gold's two coefficients. So the closest rule is the sign of gold's return over its last two daily bars. The build saw only the data up to 2020-01-01, so the span from 2020 is out of sample. The spec gives `source` with `published: 2020-01-01`.
+- The dependency graph's build as of 2020-01-01 (`all-2020-01-01`) found the edge `yahoo-finance/MGC=F -> yahoo-finance/JPYUSD=X`: lag 2, sign +1, Granger, daily, q 1.4e-06. The draw suggested it. A Granger test at lag 2 regresses JPYUSD's daily return on its own two lags and on gold's two lags (`open_familyoffice/graph/graph.py`, `_design`). The sign is the sign of the sum of gold's two coefficients. So the closest rule is the sign of gold's return over its last two daily bars. The build saw only the data up to 2020-01-01, so the span from 2020 is out of sample. The spec gives `source` with `published: 2020-01-01`.
 - Ranaldo and Söderlind (2010), "Safe haven currencies". Open literature issue #1082.
 - Baur and Lucey (2010), "Is gold a hedge or a safe haven?". Open literature issue #1079.
 - Neither paper gives a rule that reads gold to trade the yen. The step from the edge to a rule is this thesis's own.

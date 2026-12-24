@@ -23,7 +23,7 @@ from typing import Any
 
 import yaml
 
-from open_familyoffice import baskets, families, fields, model_spec, reliance, wanted
+from open_familyoffice import baskets, families, fields, model_spec, wanted
 from open_familyoffice.baskets import Basket
 from open_familyoffice.costs import contracts
 from open_familyoffice.costs.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
@@ -42,6 +42,7 @@ from open_familyoffice.fields import (
     parameters,
     read_fields,
 )
+from open_familyoffice.graph import reliance
 from open_familyoffice.overnight import opens
 from open_familyoffice.pooling import pool_spec
 from open_familyoffice.rules import expr, spec

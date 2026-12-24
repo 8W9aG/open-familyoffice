@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from labinacan.site import build as site_build
 
 from open_familyoffice import site
-from open_familyoffice.graphs import NAME, Graph, Member
+from open_familyoffice.graph.graphs import NAME, Graph, Member
 from open_familyoffice.site_parts import graph as site_graph
 from open_familyoffice.store import Store
 from open_familyoffice.units import Source
@@ -204,7 +204,7 @@ def test_the_page_states_the_pcmci_screen_and_tested_count(tmp_path, monkeypatch
 
 def test_site_graph_reads_last_build_from_repo_record_without_a_store(tmp_path):
     """Without a Volume copy, the page shows the date from registry/graphs/all.json (#1512)."""
-    from open_familyoffice import graph_versions
+    from open_familyoffice.graph import graph_versions
 
     record = tmp_path / "all.json"
     found = site_graph.nodes(REGISTRY, EVERY)
