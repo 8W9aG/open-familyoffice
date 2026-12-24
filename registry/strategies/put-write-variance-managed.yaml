@@ -1,0 +1,20 @@
+name: Put-writing scaled by the inverse of its variance
+description: "Each week it holds CBOE-PUT, Treasury bills with a one-month at-the-money put on the S&P 500 sold each month, at min(1, 0.10² / σ²), where σ² is the annualised variance of its last 21 daily returns. It holds three-month Treasury bills with the rest. This is Moreira and Muir's volatility-managed portfolio (2017) on the sale of options, which the paper does not test. The ticker is a Cboe index copied with listed options, and the harness charges its rolls. The book never levers up. The benchmark is CBOE-PUT bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [CBOE-PUT]
+benchmark: CBOE-PUT
+parameters:
+  window: 21
+  target: 0.01
+rule:
+  score: price
+  sizing:
+    weights: equal
+    side: long
+    window: window
+    target_variance: target
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017
