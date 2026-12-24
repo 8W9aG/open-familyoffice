@@ -20,7 +20,7 @@ sources:
   - registry/graphs/all.json
   - registry/graphs/suggested-edges.json
   - open_familyoffice/storage/late_posts.py
-  - open_familyoffice/vintages.py
+  - open_familyoffice/store/vintages.py
   - open_familyoffice/research/closes.py
   - open_familyoffice/evaluation/conditions.py
   - "backtests/*.json for the units in section 6"
@@ -63,7 +63,7 @@ Not applicable. The series is untradable. FRED, of the Federal Reserve Bank of S
 
 The one registered source is `fred`, symbol `T10YIE`: 5,998 daily values from 2003-01-02 to 2026-12-23.
 
-- **Point in time before 2014.** ALFRED's first vintage of the series is 2014-01-28. It holds 2,769 values, up to 2014-01-24. For those the store has no record of the true release. The harness estimates it, as the value's date plus the usual lag for its weekday (`open_familyoffice/vintages.py`). So 46% of the history rests on a model of the release ([review](../literature/fred-api-point-in-time.md)). A revision before 2014 would not show.
+- **Point in time before 2014.** ALFRED's first vintage of the series is 2014-01-28. It holds 2,769 values, up to 2014-01-24. For those the store has no record of the true release. The harness estimates it, as the value's date plus the usual lag for its weekday (`open_familyoffice/store/vintages.py`). So 46% of the history rests on a model of the release ([review](../literature/fred-api-point-in-time.md)). A revision before 2014 would not show.
 - **The release lag changed in 2019.** From 2014 to 2019-06-20 no value became known one day after its date. The usual lag was two days, or four over a weekend. From 2019-06-21 nearly every value has a lag of one day. From 2020 on, only 16 values took longer. So a daily rule reads fresher values after June 2019 than before.
 - **It is known before its own legs.** The tick first saw the value of 2026-12-22 on 2026-12-23 at 00:07 UTC. It first saw the values of `DGS10` and `DFII10` for that date a day later. The tick's log also shows that `T10YIE` was never missing after its `known` time from 2026-11-29 to 2026-12-09 (`open_familyoffice/storage/late_posts.py`).
 - **Revisions.** The value of 2022-04-01 went from 2.79 to 2.80, and that of 2022-05-18 from 2.71 to 2.72. `DGS10` was corrected by 0.01 for the same two dates.
