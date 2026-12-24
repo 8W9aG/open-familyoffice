@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.550 against the level 0.95, over 35 trial(s)"
+      "reason": "DSR 0.554 against the level 0.95, over 36 trial(s)"
     },
     {
       "name": "StepM",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0460, one-sided p 0.8447 over 395 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.010301 (#2948), and its mean excess over the benchmark is -0.000488"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0457, one-sided p 0.8436 over 395 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.010245 (#2948), and its mean excess over the benchmark is -0.000488"
     },
     {
       "name": "maximum drawdown",
@@ -947,7 +947,7 @@
     "mean gross exposure": 0.812026562801,
     "time in market": 1.0,
     "capital efficiency": 0.0465537337292,
-    "dsr": 0.550268951663,
+    "dsr": 0.55415687112,
     "sharpe": 0.0480518885542,
     "sharpe, excess": 0.0288290191307,
     "autocorrelation": -0.0139772553515,
@@ -956,7 +956,7 @@
     "beta, market": 0.244909854883,
     "beta, market down": 0.245788363356,
     "beta, market up": 0.243973359263,
-    "excess over exposure-matched buy and hold": -0.000132968726415,
+    "excess over exposure-matched buy and hold": -0.000132738914265,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 9931.0,
