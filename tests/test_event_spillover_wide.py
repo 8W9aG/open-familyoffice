@@ -136,7 +136,8 @@ def test_the_trials_are_the_suppliers_signed_returns_after_the_news(few):
                       "customer": "WMT", "first": "2019", "last": "2020",
                       "reports": 2}]  # fmt: skip
     assert checks[-1] == {"type": NAME, "holding": "", "check": True, "events": 2, "own event": 0,
-                          "entries": 2, "sources": 2, "suppliers": 1, "largest": ["WMT", 2]}  # fmt: skip
+                          "entries": 2, "sources": 2, "suppliers": 1,
+                          "largest": ["WMT", 2]}  # fmt: skip
 
 
 def test_the_dispersion_is_that_of_the_signed_returns_in_the_sample():

@@ -8,6 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
+import spillover_company_names as company_names  # noqa: E402
 import spillover_wide_links as links  # noqa: E402
 
 YES = "Sales to Zenith Foods, Inc. were 15% of net sales."
@@ -21,20 +22,20 @@ YES = "Sales to Zenith Foods, Inc. were 15% of net sales."
     ("Lowe's Companies Inc", ["Lowes"]),
 ])  # fmt: skip
 def test_the_core_of_a_name_leaves_out_its_legal_form(name, words):
-    assert links.core(name) == words
+    assert company_names.core(name) == words
 
 
 def test_two_lists_names_of_one_company_have_one_bare_form():
-    assert links.bare("SigmaAldrich Corp") == links.bare("SIGMA ALDRICH CORP")
-    assert links.bare("Smith & Wesson") == links.bare("SMITH AND WESSON INC")
-    assert links.bare("Smith") != links.bare("Smithson")
+    assert company_names.bare("SigmaAldrich Corp") == company_names.bare("SIGMA ALDRICH CORP")
+    assert company_names.bare("Smith & Wesson") == company_names.bare("SMITH AND WESSON INC")
+    assert company_names.bare("Smith") != company_names.bare("Smithson")
 
 
 def test_edgar_s_list_gives_every_company_of_a_name():
     lines = ["CAVIUM, INC.:0001175609:\n", "CAVIUM NETWORKS:0001175609:\n",
              "CAVIUM LTD:0000000008:", ":0001036125:\n", "A: B CORP:0000000009:\n",
              "no number\n"]  # fmt: skip
-    got = links.named(lines)
+    got = company_names.named(lines)
     assert got["CAVIUM"] == {1175609, 8}
     assert got["CAVIUMNETWORKS"] == {1175609}
     assert got["AB"] == {9}
@@ -172,7 +173,7 @@ def test_each_report_is_read_once_and_written_whole(tmp_path, monkeypatch):
     assert len(asked) == 2
 
 
-NAMED = links.Names({"ZEN": ["Zenith Foods Inc", "ZENITH FOODS INC /DE/", "Old Zen Corp"],
+NAMED = company_names.Names({"ZEN": ["Zenith Foods Inc", "ZENITH FOODS INC /DE/", "Old Zen Corp"],
                      "GAP": ["Gap Inc"], "SW": ["Smith & Wesson"], "XY": ["XY Corp"]},
                     {"WMT": r"Wal-?[Mm]art\b"})  # fmt: skip
 
@@ -194,8 +195,8 @@ def test_a_passage_names_a_company_by_any_of_its_names(passage, symbols):
 
 
 def test_a_name_that_is_a_common_word_is_not_looked_for(monkeypatch):
-    monkeypatch.setattr(links, "COMMON", frozenset({"gap"}))
-    assert links.Names({"GAP": ["Gap Inc", "Gap Stores"]}, {}).find("Gap") == {}
+    monkeypatch.setattr(company_names, "COMMON", frozenset({"gap"}))
+    assert company_names.Names({"GAP": ["Gap Inc", "Gap Stores"]}, {}).find("Gap") == {}
 
 
 def test_a_reader_sees_the_words_around_a_name():

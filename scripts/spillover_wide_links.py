@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
@@ -41,6 +40,7 @@ import event_filings_pull as filings  # noqa: E402
 import event_wide_pull as wide  # noqa: E402
 import spillover_links as links  # noqa: E402
 from event_filings_pull import TEXT_URL, limited  # noqa: E402
+from spillover_company_names import Names, bare, named  # noqa: E402
 from spillover_names import NAMES  # noqa: E402
 
 from open_familyoffice.data.markets import fetchers  # noqa: E402
@@ -49,92 +49,19 @@ from open_familyoffice.spinoffs import Get, retried  # noqa: E402
 
 ROOT = wide.ROOT.parent / "spillover-3884"
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "supplier-spillovers-wide"
-PAIRS = PAPER / "pairs.jsonl"  # the reader's verdict on each pair
+PAIRS = PAPER / "results-pairs.jsonl"  # the reader's verdict on each pair
 LINKS = "links.jsonl"  # the rows, in the staging folder
 LOOKUP = "https://www.sec.gov/Archives/edgar/cik-lookup-data.txt"  # every name EDGAR has had
 LAST = 2023  # the last year of the sample; the holdout needs later 10-Ks
 OWN = "2014-12-01"  # the suppliers' own filings that can be near an entry from 2015
 READERS, WORKERS = 12, 6  # downloads at a time under one limit, and processes that read them
 NAMESAKES = 8  # the most companies of one name that are looked at
-FORM = re.compile(r"\b(?:incorporated|inc|corporation|corp|company|companies|cos|co|limited|ltd|"
-                  r"plc|l\.?p|llc|n\.?v|s\.?a|a\.?g|holdings?|group|trust|the|new|"
-                  r"usa|adr|class [a-z])\b\.?", re.I)  # fmt: skip
-STATE = re.compile(r"/[A-Za-z ]{2,4}/?\s*$| - .*$|\(.*?\)")  # "/DE/", and a share class
-WORD = re.compile(r"[A-Za-z0-9]+")
 SHOWN = 160  # the characters on each side of a name that a reader sees
-SHORTEST = 3  # the letters of a name that can be looked for
 ALSO = {
     "EPD": ("Enterprise Products", "Enterprise Crude"),
     "PAA": ("Plains Marketing",),
     "VLO": ("Valero",),
 }  # the names under which a customer buys, where EDGAR gives only the parent's
-COMMON = frozenset(
-    {
-        "advance",
-        "bill",
-        "box",
-        "brands",
-        "diagnostics",
-        "fossil",
-        "interactive",
-        "key",
-        "lemonade",
-        "match",
-        "mohawk",
-        "networks",
-        "northern",
-        "people",
-        "post",
-        "rpm",
-        "sea",
-        "snap",
-        "square",
-        "strategy",
-        "west",
-    }
-)  # names less their legal form that are common words, or another company's name
-
-
-def core(name: str) -> list[str]:
-    """The words of a company's name that tell it apart, less its legal form.
-
-    Args:
-        name: The name, such as "Best Buy Co., Inc.".
-
-    Returns:
-        The words, such as ["Best", "Buy"].
-    """
-    name = re.sub(r"['’`]", "", STATE.sub(" ", name))
-    return WORD.findall(FORM.sub(" ", name))
-
-
-def bare(name: str) -> str:
-    """A name in one form, to compare names from two lists.
-
-    Args:
-        name: The name.
-
-    Returns:
-        Its :func:`core` in capitals with no spaces.
-    """
-    return "".join(w for w in core(name) if w.lower() != "and").upper()
-
-
-def named(lines: Iterable[str]) -> dict[str, set[int]]:
-    """The companies of each name on EDGAR.
-
-    Args:
-        lines: The lines of :data:`LOOKUP`, such as "CAVIUM, INC.:0001175609:".
-
-    Returns:
-        The CIKs, by the name's :func:`bare` form.
-    """
-    out: dict[str, set[int]] = defaultdict(set)
-    for line in lines:
-        name, _, rest = line.rstrip().rstrip(":").rpartition(":")
-        if rest.isdecimal() and (key := bare(name)):
-            out[key].add(int(rest))
-    return out
 
 
 def needed(years: Iterable[int], accepted: str) -> bool:
@@ -215,6 +142,19 @@ def reused(bars: Iterable[str], gone: str) -> bool:
     return gone != "null" and max(bars, default="") > gone
 
 
+def staged_file(staged: Path, name: str) -> Any:
+    """One staged file of ``event_wide_pull``.
+
+    Args:
+        staged: Its folder.
+        name: The file's path in the folder.
+
+    Returns:
+        What it holds.
+    """
+    return json.loads((staged / name).read_text(encoding="utf-8"))
+
+
 def companies(staged: Path, lookup: Mapping[str, set[int]], last: int,
               get: Get) -> dict[str, dict[str, Any]]:  # fmt: skip
     """Every stock's company, for the stocks in the universe up to a year.
@@ -228,22 +168,11 @@ def companies(staged: Path, lookup: Mapping[str, set[int]], last: int,
     Returns:
         Each symbol's company, or an entry with no report for a stock whose company isn't known.
     """
-
-    def load(name: str) -> Any:
-        """One staged file.
-
-        Args:
-            name: Its path in the folder.
-
-        Returns:
-            What it holds.
-        """
-        return json.loads((staged / name).read_text(encoding="utf-8"))
-
-    listing = {r["symbol"]: r for r in load("listing.json")}
-    ciks: dict[str, int] = load("ciks.json")
+    listing = {r["symbol"]: r for r in staged_file(staged, "listing.json")}
+    ciks: dict[str, int] = staged_file(staged, "ciks.json")
+    # Later years are left out, and so is a stock with no prices, because neither can be used.
     years: dict[str, list[int]] = defaultdict(list)
-    for year, names in load("universe.json").items():
+    for year, names in staged_file(staged, "universe.json").items():
         for symbol in names:
             if int(year) <= last and (staged / "daily" / f"{symbol}.txt").is_file():
                 years[symbol].append(int(year))
@@ -261,7 +190,7 @@ def companies(staged: Path, lookup: Mapping[str, set[int]], last: int,
         found: dict[str, Any] | None = None
         if symbol in ciks:
             found = company(int(ciks[symbol]), years[symbol], get)
-        elif not reused(load(f"daily/{symbol}.txt"), gone):
+        elif not reused(staged_file(staged, f"daily/{symbol}.txt"), gone):
             found = identified(years[symbol], lookup.get(bare(given), ()), get)
         found = found or {"cik": None, "names": [], "reports": []}
         return {**found, "names": [given, *found["names"]], "gone": gone}
@@ -304,6 +233,7 @@ def passages(root: Path, found: Mapping[str, Mapping[str, Any]], get: Get) -> in
     every = sorted({(c["cik"], accession) for c in found.values() for _, accession in c["reports"]})
     left = [(c, a) for c, a in every if not (folder / f"{c}-{a}.json").is_file()]
     progress = Progress("reports read", len(left))
+    # Threads wait for the SEC, and processes parse: a long 10-K would hold up every download.
     with ProcessPoolExecutor(WORKERS, get_context("spawn")) as readers:
 
         def one(report: tuple[int, str]) -> None:
@@ -323,45 +253,6 @@ def passages(root: Path, found: Mapping[str, Mapping[str, Any]], get: Get) -> in
             for _ in pool.map(one, left):
                 progress.step()
     return len(left)
-
-
-class Names:
-    """The names that a passage can use for each customer."""
-
-    def __init__(self, given: Mapping[str, Iterable[str]], fixed: Mapping[str, str]) -> None:
-        """Index the names by their first word, so that a passage is matched to few of them.
-
-        Args:
-            given: The names of each symbol, as EDGAR and the listing give them.
-            fixed: A regular expression for each S&P 100 company (``spillover_names``).
-        """
-        self.fixed = {symbol: re.compile(pattern) for symbol, pattern in fixed.items()}
-        self.first: dict[str, list[tuple[str, re.Pattern[str]]]] = defaultdict(list)
-        for symbol, names in given.items():
-            for words in {tuple(w.lower() for w in core(name)) for name in names}:
-                if len("".join(words)) >= SHORTEST and " ".join(words) not in COMMON:
-                    joined = r"['’`]?\W{0,3}(?:and\W{1,2})?".join(map(re.escape, words))
-                    pattern = re.compile(rf"\b{joined}\b", re.I)
-                    self.first[words[0]].append((symbol, pattern))
-
-    def find(self, passage: str) -> dict[str, int]:
-        """The companies that a passage names.
-
-        Args:
-            passage: The passage.
-
-        Returns:
-            Where each one's name starts, by symbol. A word in small letters isn't a name.
-        """
-        out = {s: m.start() for s, p in self.fixed.items() if (m := p.search(passage))}
-        words = re.sub(r"['’`]", "", passage).lower()
-        for word in set(WORD.findall(words)) & self.first.keys():
-            for symbol, pattern in self.first[word]:
-                for match in pattern.finditer(passage):
-                    if all(not w[0].islower() for w in WORD.findall(match[0]) if w != "and"):
-                        out.setdefault(symbol, match.start())
-                        break
-        return out
 
 
 def shown(passage: str, at: int) -> str:

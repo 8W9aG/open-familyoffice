@@ -175,7 +175,7 @@ uv run python scripts/event_spillover_wide.py --table      # prints the trials
 uv run python scripts/paper_figures.py
 ```
 
-The file `pairs.jsonl` beside this paper holds the verdict on each of the 897 pairs. Nothing is random, so there is no seed. A separate plain calculation rebuilt the links, the exclusions, the hedges and the returns from the same sources of news. It gives the same 1,929 entries, and each trial's mean to within 0.5 basis points. The difference comes from one event of Roku in 2018, because the plain calculation asks for more past prices before it fits a hedge.
+The file `results-pairs.jsonl` beside this paper holds the verdict on each of the 897 pairs. Nothing is random, so there is no seed. A separate plain calculation rebuilt the links, the exclusions, the hedges and the returns from the same sources of news. It gives the same 1,929 entries, and each trial's mean to within 0.5 basis points. The difference comes from one event of Roku in 2018, because the plain calculation asks for more past prices before it fits a hedge.
 
 ### Appendix B: Who did the work
 
