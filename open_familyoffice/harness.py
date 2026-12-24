@@ -187,6 +187,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     ruined: str | None = None  # the end of the period that lost all the capital (#1069)
     impact = Impact(m, y)  # each day's order so far in each ticker (#699)
     resized: list[Trade] = []  # what the tax reads beside the fills (#4000)
+    contracts = ledger.Contracts(m)  # the delivery contract of each position (#4033)
     owed: list[paydates.Receivable] = []  # dividends gone ex and not yet paid (#432)
     received: list[Dividend] = []
     # Index dividends once by enclosing bar instead of scanning every bar (#998).
@@ -239,8 +240,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                                 m.multipliers.get(ticker, 1.0), maker=maker,
                                 impact=impact.share(ticker, start, quantity))  # fmt: skip
             cost += fill
-            trades.append(Trade(ticker, start.date(), math.copysign(quantity, change),
-                                price, fill))  # fmt: skip
+            trades.append(Trade(ticker, start.date(), math.copysign(quantity, change), price,
+                                fill, contract=contracts.of(ticker, owned, start)))  # fmt: skip
         # An exit that a retry finished leaves no weight of 0 behind.
         target = {t: w for t, w in target.items() if w or t not in retried}
         short = short or any(w < 0 for w in target.values())
@@ -249,8 +250,9 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         rolling = rolls.roll_fills(model, rolled, m, start, end, impact)  # two each (#391, #3492)
         cost += rolls.total(rolling)
         # The costs and the last period's financing leave fewer units for each weight (#4000).
-        resized += ledger.resize(units, target, capital - cost, m.closes, start)
-        resized += ledger.rolled(units, rolling)
+        resized += ledger.resize(units, target, capital - cost, m.closes, start,
+                                 contracts)  # fmt: skip
+        resized += ledger.rolled(units, rolling, end, contracts)
         turnovers.append(sum(abs(target.get(t, 0.0) - weights.get(t, 0.0))
                              for t in set(weights) | set(target)))  # fmt: skip
         bar_divs = ex_divs.get(end, {})
