@@ -23,7 +23,7 @@ from open_familyoffice.graph.graphs import (
     grid,
     save,
 )
-from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source, load
 from tests.test_units import root  # noqa: F401  (a fixture)
 

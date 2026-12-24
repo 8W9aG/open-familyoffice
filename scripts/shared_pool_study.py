@@ -36,7 +36,7 @@ from open_familyoffice.evaluation.harness import Settings  # noqa: E402
 from open_familyoffice.evaluation.trials import Ledger  # noqa: E402
 from open_familyoffice.labels import summary  # noqa: E402
 from open_familyoffice.portfolios import evaluate_portfolio  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 from open_familyoffice.strategies import records as strategy_records  # noqa: E402
 from open_familyoffice.strategies import targets_for  # noqa: E402
 from open_familyoffice.units import SHARED_POOL, Holding, Portfolio  # noqa: E402
@@ -269,7 +269,7 @@ def main() -> None:  # pragma: no cover (it reads the store)
                         help="run only this portfolio; once for each")  # fmt: skip
     parser.add_argument("--page", action="store_true", help="write the page from the numbers")
     args = parser.parse_args()
-    from open_familyoffice.pullcache import CACHE
+    from open_familyoffice.store.pullcache import CACHE
 
     store, folder = args.store or CACHE / "portfolios", CACHE / "shared-pool-study"
     folder.mkdir(parents=True, exist_ok=True)

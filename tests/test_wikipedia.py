@@ -13,7 +13,7 @@ from open_familyoffice.data.macro import wikipedia
 from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import BACKFILL, FETCHERS
 from open_familyoffice.fields import RegistryError, title
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Source
 from tests.test_units import _write, root  # noqa: F401  (root is a fixture)
 

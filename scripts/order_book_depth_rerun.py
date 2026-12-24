@@ -22,8 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import order_book_depth_study as study  # noqa: E402
 
 from open_familyoffice.evaluation.stats import stress  # noqa: E402
-from open_familyoffice.pullcache import CACHE  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.pullcache import CACHE  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 
 def finite(v: object) -> object:

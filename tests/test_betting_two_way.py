@@ -19,7 +19,7 @@ from open_familyoffice.data.markets import football
 from open_familyoffice.paper_trading import betting as betting_paper
 from open_familyoffice.paper_trading import closing, fixtures
 from open_familyoffice.sports import matches
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
 NOW = datetime(2026, 1, 10, tzinfo=UTC)

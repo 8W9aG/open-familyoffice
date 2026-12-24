@@ -40,7 +40,7 @@ from open_familyoffice.data.markets.kalshi import (
     SIZE,
     rules_hash,
 )
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 DATASET = "polymarket"  # the dataset's registry id
 DATA_URL = "https://data-api.polymarket.com/v2"

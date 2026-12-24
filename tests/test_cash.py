@@ -30,10 +30,10 @@ from open_familyoffice.evaluation.stats.metrics import (
     sharpe,
     sharpe_ratio,
 )
-from open_familyoffice.store import KNOWN
+from open_familyoffice.store.store import KNOWN
+from open_familyoffice.store.vintages import MIN_LAGS
 from open_familyoffice.tick import needs
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
-from open_familyoffice.vintages import MIN_LAGS
 from tests.test_harness import AT, FREE, T0, _registry, _walk
 
 DAY = 1 / 100 / 360  # the return of one day at a rate of 1%

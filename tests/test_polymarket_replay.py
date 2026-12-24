@@ -15,7 +15,7 @@ from open_familyoffice.betting.event_replay import NO, YES, Contract, Order, Tra
 from open_familyoffice.betting.prediction_series import PAYOUT
 from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.data.markets import kalshi, polymarket
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
 T0 = datetime(2026, 4, 1, tzinfo=UTC)  # after Polymarket began to charge crypto (#2507)

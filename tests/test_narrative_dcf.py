@@ -21,7 +21,7 @@ from open_familyoffice.evaluation import harness, verdict
 from open_familyoffice.evaluation.stats import scoring
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.rules import dcf, dcf_reads, spec
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Source
 from tests.test_harness import FREE
 

@@ -16,7 +16,7 @@ from open_familyoffice.betting.prediction_series import Listed, membership
 from open_familyoffice.data.markets import fetchers, kalshi, polymarket, web
 from open_familyoffice.data.markets import polymarket_prices as prices
 from open_familyoffice.schedule import DAILY, HOURLY
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import Source
 
 CONDITION = "0xdd22472e552920b8438158ea7238bfadfa4f736aa4cee91a6b86c39ead110917"

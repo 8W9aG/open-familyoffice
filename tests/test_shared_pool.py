@@ -14,7 +14,7 @@ from open_familyoffice.fields import RegistryError
 from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.portfolio_weights import compute_weights, scaled_down, shared_pool
 from open_familyoffice.portfolios import combined, evaluate_portfolio
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import SHARED_POOL, WEIGHTINGS, Holding, load
 from tests.test_harness import AT, FREE
 from tests.test_portfolio_weighting import _read

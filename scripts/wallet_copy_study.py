@@ -108,7 +108,7 @@ def main() -> None:  # pragma: no cover (local store)
     from labinacan.progress import Stages
 
     from open_familyoffice.schedule import DAILY
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     stages = Stages(4)
     stages.next("Loading the contracts")

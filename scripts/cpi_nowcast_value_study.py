@@ -110,7 +110,7 @@ def lab(recorded: Mapping[str, Any]) -> Lab:  # pragma: no cover (local store)
         SystemExit: No store holds the contracts.
     """
     from open_familyoffice.schedule import DAILY
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
     from open_familyoffice.strategies import bars_of
 
     registry = units.load()

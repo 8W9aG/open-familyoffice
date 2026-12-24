@@ -360,7 +360,7 @@ def test_pull_strategy_pulls_spinco_prices_and_fails_loudly_on_missing_fetcher(t
     import functools
 
     from open_familyoffice.data.filings import spincos
-    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.store.store import Bar, Store
     from tests.test_spincos import DAY, INLINE, _bars, _form10_world
 
     # A strategy reading a dataset with no fetcher fails loudly naming the missing dataset (#1121).
@@ -400,7 +400,7 @@ def test_pull_strategy_pulls_spinco_prices_and_fails_loudly_on_missing_fetcher(t
 
 def test_pull_strategy_pulls_an_hourly_rule_s_page_views_as_daily_bars(tmp_path):
     from open_familyoffice.data.macro import wikipedia
-    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.store.store import Bar, Store
 
     rule = {"score": {"views": {}}, "sizing": {"weights": "equal", "side": "long"}}
     unit = units.Strategy("v", "V", "d", "hourly", "prelive", ("AAPL",), (), {}, rule=rule)

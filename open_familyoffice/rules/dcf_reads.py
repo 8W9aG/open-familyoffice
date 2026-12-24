@@ -10,7 +10,7 @@ from open_familyoffice.rules import dcf
 from open_familyoffice.rules.spec import NARRATIVE_FIELDS as FIELDS
 from open_familyoffice.rules.spec import Parameters, SpecError
 from open_familyoffice.storage.symbol_windows import symbols, window
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 if TYPE_CHECKING:
     from open_familyoffice.rules.interpreter_context import Context

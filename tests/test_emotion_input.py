@@ -9,7 +9,7 @@ from open_familyoffice import strategies, tick
 from open_familyoffice.data.macro import emotions, gdelt
 from open_familyoffice.rules import emotion_reads, expr, spec
 from open_familyoffice.rules.interpreter import Context, Short, interpret, value
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.store.store import KNOWN, Bar
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
 DAY = timedelta(days=1)
@@ -261,7 +261,7 @@ def test_on_bars_window_boundaries():
 
 
 def test_records_public_and_known_times_rules():
-    from open_familyoffice import records as rec
+    from open_familyoffice.store import records as rec
 
     # KNOWN short-circuits seen_at parsing and is never pulled earlier by backfill delay.
     t0 = "2025-01-01T00:00:00+00:00"

@@ -25,7 +25,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from open_familyoffice.data.markets import polymarket, web
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 DATASET = "polymarket-wallet-positions"  # the dataset's registry id
 # The fields of a bar. ``cost`` is the dollars paid for the shares bought, over the position's

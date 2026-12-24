@@ -44,7 +44,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from open_familyoffice.data.macro import releases
 from open_familyoffice.data.macro.fomc import ET
 from open_familyoffice.data.markets import web
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.store.store import KNOWN, Bar
 
 WPSR, NGS = "wpsr", "ngs"  # the two families of symbols in macro-calendar
 RELEASE = "release"  # the series of each family that holds its release days

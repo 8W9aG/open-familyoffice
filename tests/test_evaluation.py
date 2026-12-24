@@ -9,7 +9,7 @@ from dataclasses import replace
 import pytest
 
 from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation, EvaluationError
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 
 GOOD = {
     "kind": "strategies",

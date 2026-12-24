@@ -24,7 +24,7 @@ import coherent_ladders_measures as cm
 import numpy as np
 
 from open_familyoffice.data.macro.release_forecasts import FAMILIES, event_cutoff
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_gap import ERROR, chance
 from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_momentum import nowcast
 from open_familyoffice.strategies.kalshi_cpi_gasoline_momentum import reference_month

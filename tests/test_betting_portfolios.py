@@ -20,7 +20,7 @@ from open_familyoffice.evaluation.harness_checks import tax_check
 from open_familyoffice.evaluation.stats import metrics
 from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.pooling.pool_spec import PoolSpec
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
 
 NOW = datetime(2026, 1, 10, tzinfo=UTC)

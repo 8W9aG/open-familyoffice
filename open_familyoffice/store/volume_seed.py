@@ -30,7 +30,7 @@ from typing import Any, Protocol
 
 from open_familyoffice.schedule import due
 from open_familyoffice.storage.files import write_atomic
-from open_familyoffice.store import STATE, VOLUME, Store, series_key
+from open_familyoffice.store.store import STATE, VOLUME, Store, series_key
 from open_familyoffice.units import Source
 
 SEEDED, LOCAL, MISSING = "seeded", "local", "not on the Volume"  # each series' status

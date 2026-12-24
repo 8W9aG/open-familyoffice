@@ -20,7 +20,7 @@ def command(root: Path) -> None:
 
     from open_familyoffice.data.filings import spincos, spinoffs
     from open_familyoffice.data.markets import fetchers
-    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.store.store import Bar, Store
     from open_familyoffice.units import Source
 
     store, now = Store(root), datetime.now(UTC)

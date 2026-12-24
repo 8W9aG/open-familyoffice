@@ -17,7 +17,7 @@ from open_familyoffice.pooling.pool_run import applied, labelled
 from open_familyoffice.pooling.pool_spec import PoolSpec
 from open_familyoffice.pooling.sleeve_pool import spans, weighed
 from open_familyoffice.pooling.sleeves import Sleeve, calendar
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import SHARED_POOL, Source
 from tests.test_betting_portfolios import NOW, _portfolio, _registry, _rep, _strategy
 

@@ -19,7 +19,7 @@ from open_familyoffice.evaluation.harness import Market, simulate
 from open_familyoffice.fees import rolls
 from open_familyoffice.fees import venues as fee_venues
 from open_familyoffice.research.markets import priced
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 REGISTRY = units.load()
 INDICES = ("BXM", "BXMD", "PUT", "CLL", "PPUT", "CNDR", "BFLY", "VXTH")

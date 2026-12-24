@@ -28,7 +28,7 @@ from open_familyoffice.data.markets.fetchers import backfill
 from open_familyoffice.evaluation import evaluation
 from open_familyoffice.evaluation.evaluation import Check
 from open_familyoffice.schedule import bar_horizon
-from open_familyoffice.store import known_times
+from open_familyoffice.store.store import known_times
 
 if TYPE_CHECKING:
     from open_familyoffice.units import Registry, Source

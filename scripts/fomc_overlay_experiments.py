@@ -38,8 +38,8 @@ from open_familyoffice.evaluation.harness import (  # noqa: E402
     strategy_market,
     strategy_policy,
 )
-from open_familyoffice.pullcache import CACHE  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.pullcache import CACHE  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 from open_familyoffice.strategies import records, targets_for  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]

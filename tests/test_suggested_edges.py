@@ -10,7 +10,7 @@ import pytest
 
 from open_familyoffice.graph.graph import Edge
 from open_familyoffice.research import suggested_edges as se
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import REGISTRY, Source
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "suggested_edges.py"

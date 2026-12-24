@@ -79,7 +79,7 @@ from open_familyoffice.storage.pull_holes import PASSED as PASSED
 from open_familyoffice.storage.pull_holes import STALE_AFTER as STALE_AFTER
 from open_familyoffice.storage.pull_holes import stale
 from open_familyoffice.storage.time_limit import SourceLimit
-from open_familyoffice.store import Store, series_key
+from open_familyoffice.store.store import Store, series_key
 from open_familyoffice.switching import paper as regime_paper
 from open_familyoffice.tick_reads import (
     data_at,

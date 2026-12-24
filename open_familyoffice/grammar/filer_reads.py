@@ -47,7 +47,7 @@ from open_familyoffice.data.markets.filers.holdings import DATASET, FILER, SIGN
 from open_familyoffice.grammar import copy_reads
 from open_familyoffice.grammar.copy_reads import CLOSE, Record, chosen
 from open_familyoffice.rules.tracks import _extend_track
-from open_familyoffice.store import KNOWN
+from open_familyoffice.store.store import KNOWN
 from open_familyoffice.units import Source
 
 EMPTY: tuple[Any, ...] = ()  # the bars of a CUSIP that the feed lacks: one object, kept

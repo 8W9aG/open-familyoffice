@@ -36,7 +36,7 @@ from open_familyoffice.pooling.pool_run import labelled
 from open_familyoffice.pooling.pool_spec import PoolSpec
 from open_familyoffice.pooling.sleeve_pool import charges, weighed
 from open_familyoffice.price_sleeves import PriceSleeve
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import ACTIVE, Portfolio, Registry, Source, Strategy
 
 KIND = "portfolios"  # the ledger kind of a pool

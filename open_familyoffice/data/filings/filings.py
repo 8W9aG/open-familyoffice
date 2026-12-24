@@ -28,7 +28,7 @@ from labinacan.progress import Progress
 from open_familyoffice.data.filings import tone
 from open_familyoffice.data.filings.spinoffs import FILING_URL, SUBMISSIONS_URL, Get, text
 from open_familyoffice.storage.files import write_atomic
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 DATASET = "sec-text"  # the measures' dataset; a symbol is the company's CIK

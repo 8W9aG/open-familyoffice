@@ -28,7 +28,7 @@ from open_familyoffice.evaluation.harness import Settings
 from open_familyoffice.pooling.pool_run import labelled
 from open_familyoffice.price_sleeves import PriceSleeve, sleeve
 from open_familyoffice.schedule import bar_horizon, finest
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.strategies import XBRL, at_bars, filed, targets_for
 from open_familyoffice.strategies import records as stored
 from open_familyoffice.units import Portfolio, Registry, Source, Strategy

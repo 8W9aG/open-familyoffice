@@ -35,22 +35,6 @@ from urllib.parse import quote
 from open_familyoffice.evaluation.evaluation import KINDS, Evaluation
 from open_familyoffice.graph.graph_versions import GRAPHS as GRAPHS
 from open_familyoffice.graph.graph_versions import GraphVersions
-from open_familyoffice.records import (
-    KNOWN as KNOWN,
-)
-from open_familyoffice.records import (
-    known_lines as known_lines,
-)
-from open_familyoffice.records import (
-    known_times as known_times,
-)
-from open_familyoffice.records import (
-    latest_values,
-    line_text,
-)
-from open_familyoffice.records import (
-    public as public,
-)
 from open_familyoffice.schedule import BAR_HORIZONS, DAILY
 from open_familyoffice.storage import (
     cot_weeks,
@@ -64,6 +48,22 @@ from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.storage.state import STATE as STATE
 from open_familyoffice.storage.state import TickState
 from open_familyoffice.storage.time_limit import held
+from open_familyoffice.store.records import (
+    KNOWN as KNOWN,
+)
+from open_familyoffice.store.records import (
+    known_lines as known_lines,
+)
+from open_familyoffice.store.records import (
+    known_times as known_times,
+)
+from open_familyoffice.store.records import (
+    latest_values,
+    line_text,
+)
+from open_familyoffice.store.records import (
+    public as public,
+)
 from open_familyoffice.units import ID, Source
 
 OBSERVATIONS = "observations"  # the folder of each series' values

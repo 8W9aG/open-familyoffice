@@ -13,7 +13,7 @@ from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.evaluation.verdict import PROTOCOL, PROTOCOL_VERSION
 from open_familyoffice.labels import ANNUAL, label
 from open_familyoffice.phases import portfolio_backtests
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from tests.test_tearsheet import _record, _series
 from tests.test_units import root  # noqa: F401  (a fixture)
 
@@ -340,7 +340,7 @@ def test_the_paper_record_earns_the_stored_bill_rate(root, tmp_path):  # noqa: F
     from datetime import timedelta
 
     from open_familyoffice.costs.cash import RISK_FREE
-    from open_familyoffice.store import Bar
+    from open_familyoffice.store.store import Bar
     from tests.test_tearsheet import T0
 
     _portfolio_record(root, tmp_path)
@@ -373,7 +373,7 @@ def test_a_strategy_s_page_names_its_cash_benchmark():
 
 def test_a_portfolio_s_evaluation_on_the_volume_draws_its_members(root, tmp_path):  # noqa: F811
     from open_familyoffice.evaluation.evaluation import Evaluation
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     registry = units.load(root)
     rows = tuple(tuple(r) for r in backtests.compact(_series([0.01, -0.02, 0.03, 0.01])))

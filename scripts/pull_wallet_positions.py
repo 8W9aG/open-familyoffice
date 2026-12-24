@@ -35,7 +35,7 @@ import wallet_rank_wide_study as wide_study  # noqa: E402
 
 from open_familyoffice.data.markets import polymarket, polymarket_wallets  # noqa: E402
 from open_familyoffice.data.markets.wallets import positions  # noqa: E402
-from open_familyoffice.store import Bar, Store  # noqa: E402
+from open_familyoffice.store.store import Bar, Store  # noqa: E402
 from open_familyoffice.strategies.polymarket.wallet_book import MIN_MARKETS  # noqa: E402
 from open_familyoffice.units import Source  # noqa: E402
 

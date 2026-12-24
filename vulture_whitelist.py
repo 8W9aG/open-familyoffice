@@ -30,8 +30,8 @@ _.quantile_score  # unused function (open_familyoffice/evaluation/stats/scoring.
 _.interval_score  # unused function (open_familyoffice/evaluation/stats/scoring.py)
 _.compare  # unused function (open_familyoffice/evaluation/stats/scoring.py)
 # The evaluation unit (#6): the harness (#87) and the verdict (#12) will write and read it.
-_.evaluate  # unused method (open_familyoffice/store.py)
-_.evaluations  # unused method (open_familyoffice/store.py)
+_.evaluate  # unused method (open_familyoffice/store/store.py)
+_.evaluations  # unused method (open_familyoffice/store/store.py)
 _.to_dict  # unused method (open_familyoffice/evaluation/evaluation.py)
 _.from_dict  # unused method (open_familyoffice/evaluation/evaluation.py)
 _.parameters  # unused variable (open_familyoffice/units.py): templates/_strategy.html
@@ -92,7 +92,7 @@ _.regulated  # unused variable (open_familyoffice/units.py)
 # Corporate actions (#272): the harness (#87) and the data checks (#181) will call them.
 _.total_returns  # unused function (open_familyoffice/data/markets/actions.py)
 _.suspect_splits  # unused function (open_familyoffice/data/markets/actions.py)
-_.records  # unused method (open_familyoffice/store.py)
+_.records  # unused method (open_familyoffice/store/store.py)
 # The independent-trial estimates (#89): the harness (#87) and the verdict (#12) will call them.
 _.interpolated  # unused function (open_familyoffice/evaluation/stats/independence.py)
 _.above_noise  # unused function (open_familyoffice/evaluation/stats/independence.py)
@@ -100,7 +100,7 @@ _.clustered  # unused function (open_familyoffice/evaluation/stats/independence.
 _.cluster_returns  # unused function (open_familyoffice/evaluation/stats/independence.py)
 _.sharpe_variance  # unused function (open_familyoffice/evaluation/stats/independence.py)
 _.noise_edge  # used by above_noise (open_familyoffice/evaluation/stats/independence.py)
-_.as_of  # unused method (open_familyoffice/store.py): the harness (#87) reads a series as it was known (#295)
+_.as_of  # unused method (open_familyoffice/store/store.py): the harness (#87) reads a series as it was known (#295)
 # The harness (#87): the CLI's evaluate command calls it.
 _.saw_future  # unused attribute (open_familyoffice/evaluation/harness.py)
 # The calibration paper (#5): fields that asdict() writes and the SVG renderer reads.
@@ -140,8 +140,8 @@ force  # unused variable (scripts/upload_graph.py): Volume.batch_upload's keywor
 # The dependency graph (#187): the first graph's build and the strategies' edges will call them.
 _.usable  # unused property (open_familyoffice/graph/graph.py)
 _.granger_edges  # unused function (open_familyoffice/graph/graph.py)
-_.save_graph  # unused method (open_familyoffice/store.py)
-_.graph  # unused method (open_familyoffice/store.py)
+_.save_graph  # unused method (open_familyoffice/store/store.py)
+_.graph  # unused method (open_familyoffice/store/store.py)
 _.drawn_at  # unused variable (open_familyoffice/draw.py): the ledger records it (#610)
 # A release's agency, which its assumed time of day rests on (#577).
 _.publisher  # unused variable (open_familyoffice/data/macro/releases.py)

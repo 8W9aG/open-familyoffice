@@ -9,7 +9,7 @@ import pytest
 from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.rules.feed import incremental
 from open_familyoffice.storage.insider_days import summed
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies import Data, targets_for
 from open_familyoffice.units import Dataset, Registry, Source, Ticker
 

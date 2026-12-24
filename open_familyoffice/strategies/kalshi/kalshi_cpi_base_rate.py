@@ -21,7 +21,7 @@ from statistics import NormalDist
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_gap import chance
 from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_value import (
     DAYS_TO_CLOSE,

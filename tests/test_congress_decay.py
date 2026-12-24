@@ -240,7 +240,7 @@ def test_runner_merges_and_replaces_only_decay_rows(tmp_path, monkeypatch):
 def test_cached_prices_reads_adj_close_from_store(tmp_path):
     from datetime import UTC, datetime
 
-    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.store.store import Bar, Store
     from open_familyoffice.units import Source
 
     store = Store(tmp_path)

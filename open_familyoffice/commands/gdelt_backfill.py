@@ -38,7 +38,7 @@ def command(root: Path, start: datetime, end: datetime, workers: int,
 
     from open_familyoffice import units
     from open_familyoffice.data.macro import gdelt
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     registry = units.load()
     unknown = sorted(set(tickers) - set(gdelt.names(registry).values()))

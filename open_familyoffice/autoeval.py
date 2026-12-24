@@ -39,7 +39,7 @@ from open_familyoffice.evaluation.trials import Ledger
 from open_familyoffice.evaluation.verdict import over_bills
 from open_familyoffice.phases import simulated
 from open_familyoffice.schedule import DAILY
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.strategies import harness_series, records, targets_for
 from open_familyoffice.units import LIVE, PRELIVE, Registry, Strategy
 

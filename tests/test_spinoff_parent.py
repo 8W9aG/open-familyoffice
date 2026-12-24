@@ -22,7 +22,7 @@ from open_familyoffice.data.filings.spinoffs import (
 )
 from open_familyoffice.spinoff import parent as spinoff_parent
 from open_familyoffice.spinoff import size as spinoff_size
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 
 def _day(text: str) -> float:

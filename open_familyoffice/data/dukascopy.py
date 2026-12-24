@@ -45,7 +45,7 @@ from open_familyoffice.costs.quotes import BAR_SPREAD
 from open_familyoffice.data.dukascopy_line import DATASET as DATASET
 from open_familyoffice.data.dukascopy_line import FAILURES, MAX_BYTES, get
 from open_familyoffice.rules.bartime import HOUR
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 FIRST = date(2003, 5, 1)  # the first month of Dukascopy's major currency pairs
 OVERLAP = timedelta(hours=3)  # how far before the last bar a later pull starts

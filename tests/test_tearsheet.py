@@ -25,7 +25,7 @@ from open_familyoffice.evaluation.stats.metrics import (
     sortino,
 )
 from open_familyoffice.labels import periods_a_year
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.tearsheet import (
     SORTINO,
     backtest,

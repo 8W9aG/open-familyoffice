@@ -12,7 +12,7 @@ from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets.fetchers import FetchSkipped
 from open_familyoffice.graph.graphs import Graph, Member
 from open_familyoffice.storage.time_limit import SourceLimit
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source, load
 from tests.test_units import _write, root  # noqa: F401  (a fixture)
 

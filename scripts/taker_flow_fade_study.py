@@ -110,7 +110,7 @@ def lab(recorded: Mapping[str, Any]) -> Lab:  # pragma: no cover (local store)
         SystemExit: No store holds the series.
     """
     from open_familyoffice.schedule import DAILY
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     registry = units.load()
     unit = registry.strategies[UNIT]
@@ -157,7 +157,7 @@ def btc_closes() -> dict[datetime, float]:  # pragma: no cover (local store)
         The closes.
     """
     from open_familyoffice.schedule import HOURLY
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     bars = Store(SHARED).bars(BTC, HOURLY)
     return {datetime.fromisoformat(b.time): float(b.values["Close"]) for b in bars}
@@ -175,7 +175,7 @@ def factor_line(
     Returns:
         (the record with its fits, the line of the results).
     """
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     store = Store(SHARED)
     lines = {s: store.records(s) for s in dict.fromkeys([MARKET, *factors.SOURCES])}

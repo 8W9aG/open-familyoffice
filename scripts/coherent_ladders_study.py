@@ -41,7 +41,7 @@ import coherent_ladders_results as cr  # noqa: E402
 from open_familyoffice.data import kalshi_matches  # noqa: E402
 from open_familyoffice.data.macro.release_forecasts import FAMILIES  # noqa: E402
 from open_familyoffice.data.markets import football, kalshi, web  # noqa: E402
-from open_familyoffice.store import Bar  # noqa: E402
+from open_familyoffice.store.store import Bar  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "papers" / "coherent-strike-ladders" / "results.jsonl"

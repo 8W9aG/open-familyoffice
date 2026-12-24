@@ -404,7 +404,7 @@ def quarter_lines(days: list[date], rows: np.ndarray, bills: np.ndarray, hogs: n
 
 def stored_hogs() -> list[dict]:  # pragma: no cover (the local store)
     """HE's stored lines, raw, from the strategy's local store."""
-    from open_familyoffice.pullcache import CACHE
+    from open_familyoffice.store.pullcache import CACHE
 
     path = Path(CACHE) / UNIT / "observations" / "yahoo-finance" / "HE%3DF.jsonl"
     return [json.loads(x) for x in path.read_text().splitlines()]

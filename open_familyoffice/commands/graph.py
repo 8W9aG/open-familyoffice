@@ -34,7 +34,7 @@ def command(root: Path, as_of: str | None, record: Path | None, scores: str) -> 
 
     from open_familyoffice import units
     from open_familyoffice.graph.graphs import LOG_FORMAT, NAME, compare, graph, save
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     logging.basicConfig(level=logging.INFO, format=LOG_FORMAT)  # the build's progress
     name = NAME

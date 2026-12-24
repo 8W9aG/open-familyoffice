@@ -11,7 +11,7 @@ from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.evaluation import harness
 from open_familyoffice.rules import bartime, expr, feed, interpreter, spec
 from open_familyoffice.sizing import weights as sizing_weights
-from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.strategies import Data, targets_for
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
@@ -331,7 +331,7 @@ def _ahead(tmp_path):
 def test_the_tick_gives_a_strategy_each_scheduled_event_s_first_visibility(tmp_path):
     from dataclasses import replace
 
-    from open_familyoffice import vintages
+    from open_familyoffice.store import vintages
 
     reg, s, store, ev_src, _px = _ahead(tmp_path)
     # An hourly strategy reads its prices as hourly bars, but the calendar's one series still.

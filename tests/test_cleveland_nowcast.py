@@ -9,7 +9,7 @@ import pytest
 from open_familyoffice.data.macro import cleveland_nowcast as n
 from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import BACKFILL
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 
 def _chart(month, days, **measures):
