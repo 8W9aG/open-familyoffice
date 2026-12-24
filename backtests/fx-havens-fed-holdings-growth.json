@@ -1,7 +1,7 @@
 {
   "strategy": "fx-havens-fed-holdings-growth",
   "fingerprint": "cf3c4eaa9e8879cbf7049f0fb2e7655473a481bbdf7501bff4d7bc5ba9cbf87b",
-  "context": "64145b445b65e03f48367827a9ebd9207ba61c2114e2a6348143e298886736fb",
+  "context": "10b61d51fa4b2aaf9693a54a3c3cb811a60d15308779ff4dc8e134ee92ab8afc",
   "run": "2026-12-16T01:53:01.167945+00:00",
   "start": "2003-03-25T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",

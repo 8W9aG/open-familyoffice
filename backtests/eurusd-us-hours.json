@@ -1,7 +1,7 @@
 {
   "strategy": "eurusd-us-hours",
   "fingerprint": "7fb782ca1d2913d01ba2598ac1602e2caa3e97471ec9fe9feba7d65f79142c32",
-  "context": "786fc2b129048ed511d5920adb65650ece2552b731ec94867a0ce6f74cbe13fd",
+  "context": "86e1e8bb56f626297e54f5871e37a7bd482609e178885f8ac73c4f9d39b43f52",
   "run": "2026-12-18T18:51:04.318798+00:00",
   "start": "2003-05-04T23:00:00+00:00",
   "end": "2026-12-18T17:00:00+00:00",
@@ -6470,7 +6470,7 @@
     "sharpe": -0.00504090387915,
     "sharpe, excess": -0.00852377204243,
     "autocorrelation": 0.00511047192133,
-    "ljung-box p": 0.106558483113,
+    "ljung-box p": 0.106558483112,
     "beta, benchmark": 0.505340026441,
     "beta, market": 5.33762325259e-17,
     "beta, market down": 2.11821809411e-18,

@@ -6,7 +6,7 @@ Draw `draw-1209110201`: a revise draw for `crypto-momentum-180d-correction` (wee
 
 - **Claim:** Capping each coin at half the book, on top of the halving in a correction, cuts the drawdown of the 180-day crypto trend rule and keeps its Sharpe ratio.
 - **Rule:** Each week, hold BTC-USD and ETH-USD at up to half the book each while their 180-day return is above zero, at a quarter if the 30-day return is below zero, else bills.
-- **Result:** Sharpe +1.18 against buy and hold's +1.05 from 2016 to 2026, with a drawdown of 66% against 88%; candidate.
+- **Result:** Sharpe +1.16 against buy and hold's +1.05, drawdown 67% against 88%, DSR 0.912 with price impact (#3492); rejected.
 
 ## What failed in `crypto-momentum-180d-correction`
 
@@ -92,3 +92,5 @@ None. Issue #2291 asks for a review of Goulding, Harvey and Mazzoleni (2023), an
 **2026-12-09 (draw-1209162107):** `crypto-momentum-cross-section-3w` makes 10 trials in the family. Over 10 trials the deflated Sharpe ratio falls from 0.979 to 0.944, under the level of 0.95, so the verdict changed from candidate to rejected. The new trial's Sharpe ratio, +0.10, is far below the others, so it widens the spread of the family's Sharpe ratios, and the DSR's bar rises with that spread. The rule, the data and the Sharpe ratio, +1.16, are unchanged.
 
 **2026-12-15 (draw-1215094754):** `bitcoin-momentum-horizon-blend` makes 12 trials in the family. Its Sharpe ratio of +1.07 narrows the spread of the family's Sharpe ratios slightly, so over 12 trials the deflated Sharpe ratio rises from 0.949 to 0.951, above the level of 0.95, and the verdict changed from rejected to candidate. The rule is unchanged; on data to 2026-12-13 its Sharpe ratio is +1.18 against buy and hold's +1.05.
+
+**Note, 2026-12-23 (#3492): the verdict is now "rejected", not "candidate".** Protocol version 15 charges square-root price impact on each price fill, with `Y = 0.5`. The Sharpe ratio over the bills goes from +1.18 to +1.16, and the deflated Sharpe ratio goes from 0.951 to 0.912, under the level of 0.95. The text above gives the record before price impact.

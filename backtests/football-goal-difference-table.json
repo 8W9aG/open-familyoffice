@@ -1,7 +1,7 @@
 {
   "strategy": "football-goal-difference-table",
   "fingerprint": "0d5a11d03b1661773951ee8672429b6ff7348cd9c1d22f8ba421399141e85edb",
-  "context": "6f391a8613773602555cdb656e3a9dbb4013bc8e9d26f612e31dfda88c068e7b",
+  "context": "a13911c070d0301d9a214195f209e8cff07a160217bd99acb078c134e67acef1",
   "run": "2026-12-16T04:40:00.885677+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",

@@ -1,7 +1,7 @@
 {
   "strategy": "polymarket-btc-monthly-bitcoin-trend",
   "fingerprint": "adac111fb81ad3e6a1eed87af2079921130d00dd28466f72683035cd3aec17fb",
-  "context": "4c12e08102da387e482d84b7252d4ba97e285ccba383b0c5acb7e7426e4cbcaa",
+  "context": "2f41f2456eaafce578d58076450152c98ecef5a37f9d09a0e03011abb18e548c",
   "run": "2026-12-19T07:54:04.545667+00:00",
   "start": "2024-10-03T00:00:00+00:00",
   "end": "2026-12-19T00:00:00+00:00",

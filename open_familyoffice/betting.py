@@ -8,6 +8,9 @@ scoring vs closing odds, CLV, and random/favourite benchmarks come from :mod:`be
 A two-way market, such as AFL's, has no draw price (:mod:`sports.matches`, #3508). The replay
 reads each match's prices with :meth:`Match.quote`. It settles a bet with :func:`payoff`, so a
 dead heat pays half the stake at the price. It scores only the home and away outcomes.
+
+A division such as ATP has closing prices only. A rule decides on it at the start of a match and
+bets at the closing price (``sports.matches.AT_START``, #3982). Such a bet has no CLV.
 """
 
 from __future__ import annotations
@@ -182,7 +185,9 @@ def _pre_prices(match: Match, preferred: str) -> tuple[str, tuple[float, ...]] |
 
 
 def _oracle_probe(history: Sequence[Match], upcoming: Sequence[Match], day: date) -> bool:
-    """Return True when the planted look-ahead oracle sees no future goals or closing odds.
+    """Return True when the planted look-ahead oracle sees no result and no closing odds.
+
+    How a tennis match ended is part of its result, so the oracle reads that too (#3982).
 
     Args:
         history: Past matches passed to the strategy.
@@ -197,6 +202,7 @@ def _oracle_probe(history: Sequence[Match], upcoming: Sequence[Match], day: date
     return all(
         m.home_goals is None
         and m.away_goals is None
+        and (m.ended, m.full_sets) == (atp.COMPLETED, 0)
         and not any(f".{football.CLOSING}." in k for k in m.odds)
         for m in upcoming
     )
@@ -215,7 +221,8 @@ def _settle_bet(
 
     Returns:
         ``(pnl_currency, vig_currency, unit_pnl, clv)``. The P&L is :func:`payoff`'s, so a
-        dead heat in a two-way market pays half the stake at the price.
+        dead heat in a two-way market pays half the stake at the price. The CLV is None with no
+        closing line, and for a bet at the start of a match (:attr:`Match.at_start`).
 
     Raises:
         ValueError: Invalid outcome/stake or odds mismatching the pre-match price.
@@ -237,7 +244,9 @@ def _settle_bet(
         vig = wager * max(0.0, 1.0 - bet.odds * fair[match.priced.index(bet.outcome)])
     else:
         vig = 0.0
-    clv = bet.odds * closing[bet.outcome] - 1.0 if closing is not None else None
+    if closing is None or match.at_start:
+        return pnl, vig, unit_pnl, None
+    clv = bet.odds * closing[bet.outcome] - 1.0
     return pnl, vig, unit_pnl, clv
 
 

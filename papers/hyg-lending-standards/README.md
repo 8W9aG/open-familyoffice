@@ -20,6 +20,10 @@ The harness now taxes a gain on a US-listed fund that is not an HMRC reporting f
 
 The family has a fifth trial, `vwehx-lending-standards-trend` (`draw-1220011022`). It holds VWEHX unless the survey's net tightening rose and the fund's total return over the last 12 months is below zero. Its verdict is "candidate", with a Sharpe ratio of 0.61 against the fund's 0.49 on the harness's scale. With the bars from July 2007 to December 2009 left out, its Sharpe ratio over bills is below the fund's, as for each earlier trial. With five trials, this rule's deflated Sharpe ratio is 0.893, and its verdict stays "rejected". The rule and the data are unchanged. The text gives the record to 2 December 2026. In the record to 18 December 2026, the exposure-matched null earned 2.83% a year in place of 2.82%. The bootstrap interval on the Sharpe-ratio difference runs from −0.13 to 0.73, in place of −0.12 to 0.72. Of the random paths, 1.15% reach the rule over the whole sample, in place of 1.1%. The reading of the text does not change.
 
+## Note of 23 December 2026
+
+Protocol version 15 (#3492) charges square-root price impact on each price fill. On the rerun at the record's time, the rule earns 4.92% a year, against 4.93% before. Its Sharpe ratio stays 0.58, against 0.26 for HYG. Its deflated Sharpe ratio falls from 0.893 to 0.891, and its verdict stays "rejected". The figures show the rerun. The text below gives the record before impact.
+
 ## Introduction
 
 High-yield corporate bonds pay a spread over Treasury bonds as compensation for default risk. That compensation is uneven over time. Ilmanen (2011) describes the credit premium as one that is earned in good times and partly lost in bad times. An investor who could tell in advance when credit is about to tighten would hold high-yield bonds in easy times and avoid them in hard times.

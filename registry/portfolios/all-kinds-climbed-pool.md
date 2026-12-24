@@ -72,3 +72,5 @@ The standard error of the first Sharpe ratio is about 0.44. So those five years 
 ## What would change this
 
 Only new data can. The pool is `prelive`. If a person promotes the pool and its members, paper trading gives returns that no climb has seen.
+
+**Note, 2026-12-23 (#3970): the check "excess after costs and tax" is now after tax.** Before, the harness took no tax off a pool of mixed kinds of strategy, although the check's name said so. The gap over bills in the monthly check is now 0.0895, with a one-sided p-value of 0.055, so the check still passes. One sleeve, `cad-decision-days-gap-trend`, held short positions, so it stays before tax. The run is also the first with price impact (#3492) and with the monthly test (#3583). The return a year goes from 10.8% to 10.5%. The verdict is still "rejected". The returns in the record and in the text above stay before tax.

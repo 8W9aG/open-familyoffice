@@ -33,6 +33,7 @@ TASKS = (
     "split-hourly",
     "restamp-fx",
     "evaluation-starts",
+    "append-revisions",
     "pull-matches",
     "pull-afl",
     "pull-atp",
@@ -62,7 +63,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--apply",
         action="store_true",
-        help="Apply flag for split-hourly, restamp-fx and evaluation-starts.",
+        help="Apply flag for split-hourly, restamp-fx, evaluation-starts and append-revisions.",
     )
     parser.add_argument("--dictionary-url", default=None, help="Dictionary URL for pull-filings.")
     parser.add_argument(

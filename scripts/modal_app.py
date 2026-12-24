@@ -56,6 +56,7 @@ TASKS = (
     "split-hourly",
     "restamp-fx",
     "evaluation-starts",
+    "append-revisions",
     "pull-matches",
     "pull-afl",
     "pull-atp",
@@ -161,52 +162,30 @@ def _evaluate_new() -> None:
     volume.commit()
 
 
-def _restamp_fx(apply: bool) -> None:
-    """Restamp the daily FX bars stored before #933 to the day of their close.
+def _migrate(task: str, name: str, apply: bool) -> None:
+    """Correct the Volume's files with one task of :mod:`migrations`, then commit.
 
     Args:
-        apply: Whether to rewrite the files, or only count them.
+        task: ``split-hourly`` (#891), ``restamp-fx`` (#933), ``evaluation-starts`` (#2789) or
+            ``append-revisions`` (#3962).
+        name: The file of ``append-revisions``, from the Volume's root.
+        apply: Whether to write, or only count.
     """
     import json
 
-    from open_familyoffice import units
-    from open_familyoffice.migrations import restamp_fx
+    from open_familyoffice import migrations, units
     from open_familyoffice.store import Store
 
-    print(json.dumps(restamp_fx(Store(Path(DATA)), units.load(), apply), sort_keys=True))
-    if apply:
-        volume.commit()
-
-
-def _evaluation_starts(apply: bool) -> None:
-    """Set the start of each evaluation whose series starts before it to the series' (#2789).
-
-    Args:
-        apply: Whether to rewrite the files, or only count them.
-    """
-    import json
-
-    from open_familyoffice.migrations import evaluation_starts
-    from open_familyoffice.store import Store
-
-    print(json.dumps(evaluation_starts(Store(Path(DATA)), apply), sort_keys=True))
-    if apply:
-        volume.commit()
-
-
-def _split_hourly(apply: bool) -> None:
-    """Move hourly bars written into daily series before #840 (#891).
-
-    Args:
-        apply: Whether to move the lines, or only count them.
-    """
-    import json
-
-    from open_familyoffice import units
-    from open_familyoffice.migrations import split_hourly
-    from open_familyoffice.store import Store
-
-    print(json.dumps(split_hourly(Store(Path(DATA)), units.load(), apply), sort_keys=True))
+    store = Store(Path(DATA))
+    work: dict[str, Callable[[], object]] = {
+        "split-hourly": lambda: migrations.split_hourly(store, units.load(), apply),
+        "restamp-fx": lambda: migrations.restamp_fx(store, units.load(), apply),
+        "evaluation-starts": lambda: migrations.evaluation_starts(store, apply),
+        "append-revisions": lambda: migrations.append_revisions(
+            store, Path(DATA) / name, datetime.now(UTC), apply
+        ),
+    }
+    print(json.dumps(work[task](), sort_keys=True))
     if apply:
         volume.commit()
 
@@ -436,16 +415,17 @@ def tick(
 
     Args:
         task: ``scheduled`` (default), ``tick-only``, ``evaluate-new``, ``evaluate``,
-            ``split-hourly``, ``restamp-fx``, ``evaluation-starts``, ``import-optionsdx``,
-            ``import-aussportsbetting``, ``pull-matches``, ``pull-afl``, ``pull-atp``,
-            ``pull-tennis-data``, ``pull-filings``,
+            ``split-hourly``, ``restamp-fx``, ``evaluation-starts``,
+            ``append-revisions``, ``import-optionsdx``, ``import-aussportsbetting``,
+            ``pull-matches``, ``pull-afl``, ``pull-atp``, ``pull-tennis-data``, ``pull-filings``,
             ``pull-congress``, ``pull-spinco-prices``, ``pull-gdelt``,
             ``pull-polymarket-wallets`` or ``pull-polymarket-wallet-makers``.
         arg: Task argument (strategy id, CIKs, year, ``division:seasons``, AFL or ATP seasons such
-            as ``2027``, or a series).
+            as ``2027``, a series, or the file of ``append-revisions``).
         venue: Cost model venue for ``evaluate``.
         regime: Tax regime code for ``evaluate``.
-        apply: Apply flag for ``split-hourly``, ``restamp-fx`` and ``evaluation-starts``.
+        apply: Apply flag for ``split-hourly``, ``restamp-fx``, ``evaluation-starts`` and
+            ``append-revisions``.
         dictionary_url: Optional HTTPS URL of the Loughran-McDonald dictionary for
             ``pull-filings`` (#1147).
         dictionary_version: Optional version label for ``pull-filings`` (#1147).
@@ -468,12 +448,8 @@ def tick(
     # Parameterised tasks stay on the same single Modal function so deploys need only one (#994).
     if task == "evaluate":
         _evaluate(arg, venue, regime)
-    elif task == "split-hourly":
-        _split_hourly(apply)
-    elif task == "restamp-fx":
-        _restamp_fx(apply)
-    elif task == "evaluation-starts":
-        _evaluation_starts(apply)
+    elif task in ("split-hourly", "restamp-fx", "evaluation-starts", "append-revisions"):
+        _alone(lambda: _migrate(task, arg, apply))
     elif task == "pull-matches":
         _pull_matches(arg)
     elif task == "pull-afl":

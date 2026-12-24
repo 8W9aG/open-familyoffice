@@ -1,7 +1,7 @@
 {
   "strategy": "usdjpy-gotobi-tokyo-fix",
   "fingerprint": "7ade35db2acd26dad837a1e829e42c2dbc724f430f708010b4afc959b0d79b62",
-  "context": "d967015756d8bdea0b9b677968c313faf750b7f0a747be71b9be5d4da2b3b635",
+  "context": "681cdea796d3de3f617e0a157517dccaab1c4d5a4ef8ded558fe29f23ab0e609",
   "run": "2026-12-18T09:40:46.320990+00:00",
   "start": "2003-05-05T00:00:00+00:00",
   "end": "2026-12-18T08:00:00+00:00",

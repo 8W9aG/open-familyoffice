@@ -1,7 +1,7 @@
 {
   "strategy": "vwehx-stale-nav-equity-lead",
   "fingerprint": "2603272a47a6138e308aeeb6c8cb4bfe74d35f0ae64c14100888dce60654527b",
-  "context": "ad838057b076fb0e74fd729129f74f2f71fde65f18d2101d3ec2767553852970",
+  "context": "1a91def71ca7ef4f869d4de1f8fa60c835969e0d7927f459ea0cf9951dba06a7",
   "run": "2026-12-16T01:48:33.157970+00:00",
   "start": "1993-02-09T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -965,7 +965,7 @@
     "beta, market": 0.0291512130819,
     "beta, market down": 0.0392005009022,
     "beta, market up": 0.0184361909023,
-    "excess over exposure-matched buy and hold": -0.000205406368415,
+    "excess over exposure-matched buy and hold": -0.000205402899545,
     "exposure null percentile": 0.018,
     "exposure null p-value": 0.982017982018,
     "in-market periods": 4917.0,

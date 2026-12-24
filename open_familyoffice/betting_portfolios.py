@@ -39,11 +39,10 @@ from typing import Any
 
 from open_familyoffice import betting, betting_checks, cash, event_replay, portfolio_weights
 from open_familyoffice.betting import Match, StepFn
-from open_familyoffice.bootstrap_blocks.harness_gap import contract_portfolio_excess
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.event_contracts import Contract, Signals
 from open_familyoffice.harness import CAPITAL
-from open_familyoffice.harness_checks import tax_check
+from open_familyoffice.pooling import sleeve_tax
 from open_familyoffice.pooling.search import deflated
 from open_familyoffice.pooling.sleeve_pool import charges, weighed
 from open_familyoffice.portfolios import contributions, weight
@@ -249,8 +248,8 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
         at: When the evaluation is made.
         bill_records: DTB3's stored lines, for the bill rate.
         seed: StepM's random seed.
-        regime: The tax regime's code, for contract portfolios (#2916).
-        capital: Starting bankroll in currency, for contract portfolios.
+        regime: The tax regime's code, for a portfolio that isn't bets only (#2916, #3970).
+        capital: Starting bankroll in currency, for the same portfolios.
 
     Returns:
         The evaluation, of kind "portfolios". Its metrics add each sleeve's Sharpe ratio over
@@ -264,13 +263,8 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
     bills = [known.get(end, 0.0) for end in ends]
     members = {sid: aligned(rep, times, bills) for sid, rep in replays.items()}
     returns, exposures, path, pool = weigh(portfolio, replays, times, bills, horizon, members)
-    contracts_only = all(isinstance(r, event_replay.Replay) for r in replays.values())
-    if contracts_only:
-        excess, gap, tested = contract_portfolio_excess(
-            replays, times, returns, bills, path, regime, capital, seed)  # fmt: skip
-    else:
-        pairs = zip(returns, bills, strict=True)  # pragma: no mutate, equivalent: one length
-        excess, gap, tested = statistics.fmean(r - b for r, b in pairs), None, None
+    excess, gap, tested, taxed = sleeve_tax.excess(
+        replays, times, returns, bills, path, regime, capital, seed)  # fmt: skip
     oracle = all(rep.oracle_caught for rep in replays.values())
     orders = sum(placed(rep) for rep in replays.values() if not isinstance(rep, PriceSleeve))
     priced = any(isinstance(rep, PriceSleeve) for rep in replays.values())  # it holds (#3123)
@@ -289,7 +283,6 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
              **contributions({sid: m[0] for sid, m in members.items()}, path, returns),
              **pool}  # fmt: skip
     rate = cash.check(bills if known else [], cash.gaps(known, ends))
-    taxed = (tax_check(regime),) if contracts_only else ()
     return replace(
         base, metrics={**base.metrics, **extra}, checks=(*base.checks, *said, rate, *taxed),
         series=tuple(zip(times, returns, bills, strict=True)),  # pragma: no mutate

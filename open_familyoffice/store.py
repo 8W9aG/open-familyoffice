@@ -375,7 +375,7 @@ class Store(GraphVersions, TickState):
                      {"at": now.isoformat(), "orders": orders, "returns": returns})  # fmt: skip
 
     def act_bets(self, kind: str, unit: str, now: datetime, bets: list[dict[str, Any]],
-                 decided: list[str], settled: list[dict[str, str]],
+                 decided: list[str], settled: list[dict[str, Any]],
                  returns: list[list[Any]],
                  closed: list[dict[str, Any]] | None = None) -> None:  # fmt: skip
         """Record one betting strategy's paper-trading line (#3252).
@@ -386,7 +386,8 @@ class Store(GraphVersions, TickState):
             now: The tick's time.
             bets: The bets placed now (``paper_trading.betting.decide``).
             decided: The events decided now, with a bet or not.
-            settled: The events settled now, each with its result.
+            settled: The events settled now, each with its result, and the bookmakers that void
+                its bets when the match ended early (``at_start.settle``, #3982).
             returns: The paper account's new periods, each ``[end, return, bill]``.
             closed: The closing records made now (``paper_trading.betting.close``, #3307).
         """

@@ -99,3 +99,5 @@ The verdict of paper trade and the refuted claim are both true. The verdict asks
 ## Literature
 
 The four members' sources are covered: Gorton and Rouwenhorst (2006) by `docs/literature/commodity-futures-facts.md`, Moskowitz, Ooi and Pedersen (2012) by `docs/literature/time-series-momentum.md`, Huang and Kilic (2019) by #2216, and Elaad, Kantor and Krumer (2018) by #1499. No new literature issue was opened.
+
+**Note, 2026-12-23 (#3970): the check "excess after costs and tax" is now after tax.** Before, the harness took no tax off a pool of mixed kinds of strategy, although the check's name said so. The monthly gap over bills falls from 0.1054 to 0.0829, and its one-sided p-value rises from 0.022 to 0.058, under the level of 0.10. The verdict is still "paper trade". The returns in the record and in the text above stay before tax.

@@ -1,7 +1,7 @@
 {
   "strategy": "fomc-week-dollar-short",
   "fingerprint": "1574342aea2399c70bd1d43f2dfaf38def67a613041bec3332367283e48abb49",
-  "context": "2bc540190204bc9143f3b94d5209909ec34162f95eee0d937cbd651345cf58fd",
+  "context": "3efb31e7737e1131ea76821c111af0f6031e957ffdeade2f6cd5e999d7e90e82",
   "run": "2026-12-16T22:17:22.049829+00:00",
   "start": "2003-12-09T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",

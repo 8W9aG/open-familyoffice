@@ -48,14 +48,15 @@ def case(rows, bench, selected, **kw):
     return v.Case(**(base | kw))
 
 
-def test_the_rule_is_version_14_with_the_maintainers_levels():
+def test_the_rule_is_version_15_with_the_maintainers_levels():
     # StepM on alpha (#324), flat runs (#882), no-position runs (#861), and named benchmarks (#961).
     # Statistics over bills (#1562) and the harder of buy-and-hold and reset (#1903). The
     # window after the graph build for a strategy on edges (#2744). Futures without roll gaps
     # for a strategy that trades or reads one (#2836). The Sharpe ratio, not the mean, in the
     # excess check (#2948). Bets, not exposure, for a discrete event run (#3123). A 50% cap on
-    # the drawdown of a paper trade (#3118). A tested monthly Sharpe gap at 10% (#3583).
-    assert v.PROTOCOL_VERSION == 14 and v.MAX_DRAWDOWN == 0.50 and v.GAP_LEVEL == 0.10
+    # the drawdown of a paper trade (#3118). A tested monthly Sharpe gap at 10% (#3583). Price
+    # impact on each fill (#3492).
+    assert v.PROTOCOL_VERSION == 15 and v.MAX_DRAWDOWN == 0.50 and v.GAP_LEVEL == 0.10
     assert {8} == v.EDGES_ONLY and {10} == v.FUTURES_ONLY
     assert (v.DSR_LEVEL, v.FWER, v.MIN_EXPOSURE, v.MIN_BETS) == (0.95, 0.10, 0.01, 1)
     default = v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0, True)

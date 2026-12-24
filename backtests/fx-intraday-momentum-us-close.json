@@ -1,7 +1,7 @@
 {
   "strategy": "fx-intraday-momentum-us-close",
   "fingerprint": "b2df3783018448a19672a7e8d79853fbc15dbd20c5cda92cdba76713ef2bae39",
-  "context": "cbc2ae7ba880e649ce53155a8841547d0ab1cae3858f69f64bda5d898111e266",
+  "context": "e7955608bc6e933e80368ba5af0f8f6537ce13ff65506f3fc7d4b104bc01aaf6",
   "run": "2026-12-18T12:18:05.279507+00:00",
   "start": "2003-05-05T20:00:00+00:00",
   "end": "2026-12-18T11:00:00+00:00",
@@ -28953,7 +28953,7 @@
     "ljung-box p": 0.0,
     "beta, benchmark": 1.87018337698e-22,
     "beta, market": -4.51037649094e-07,
-    "beta, market down": -8.9840778565e-06,
+    "beta, market down": -8.98407785649e-06,
     "beta, market up": 8.82012265726e-06,
     "excess over competitor": -6.95750382859e-05,
     "excess over exposure-matched buy and hold": -6.64723792637e-05,

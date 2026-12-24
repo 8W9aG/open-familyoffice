@@ -36,10 +36,9 @@ from open_familyoffice.stress import VOLUME_DAYS
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
     from open_familyoffice.harness import Market
 
-# The harness's Y. It is 0, so no fill pays impact. The maintainer chose this on #699: a
-# follow-up issue sets Y, bumps the protocol and reruns every record in one sweep. Tóth et al.
-# find Y "of order unity" (#497). Webster's magnitudes fit 0.5 to 1 (#498).
-Y = 0.0
+# The harness's Y, from protocol version 15 (#3492). Tóth et al. find Y "of order unity" (#497).
+# Webster's magnitudes fit 0.5 to 1 (#498). It is one trial of Y: no other value was run (#7).
+Y = 0.5
 
 
 def daily(series: Mapping[datetime, float], *, last: bool) -> tuple[list[date], list[float]]:
@@ -74,7 +73,7 @@ class Impact:
         m: The market, with each ticker's closes, volumes and multiplier.
         y: The constant Y of the square-root law. At 0, no fill pays impact.
         missing: The fills that paid no impact because their ticker had no volume or too few
-            closes before the fill's day. With Y at 0, no fill is counted.
+            closes before the fill's day. With a Y of 0, no fill is counted.
         ordered: Each ticker's order so far on each day, in the units its volume counts.
     """
 
@@ -115,8 +114,8 @@ class Impact:
         volume = statistics.fmean(volumes[max(0, v - VOLUME_DAYS) : v])
         return (volume, statistics.stdev(ratios)) if volume > 0 else None
 
-    def share(self, ticker: str, at: datetime, quantity: float) -> float:
-        """One fill's impact as a share of its price, given the day's order before it.
+    def quote(self, ticker: str, at: datetime, quantity: float) -> float | None:
+        """One fill's impact as a share of its price, without adding the fill to the order.
 
         Args:
             ticker: The ticker.
@@ -126,8 +125,30 @@ class Impact:
         Returns:
             Y × σ × (Q₁^1.5 − Q₀^1.5) / (q × √V), with q the fill in the units its volume
             counts, Q₀ the day's order before it and Q₁ = Q₀ + q. For the day's first fill,
-            this is Y × σ × √(q / V). It is 0 at Y of 0, for a quantity of 0, and for a ticker
-            with no volume or too few closes before the day.
+            this is Y × σ × √(q / V). It is 0 at Y of 0 and for a quantity of 0. It is None
+            for a ticker with no volume or too few closes before the day.
+        """
+        if not self.y or quantity <= 0:
+            return 0.0
+        known = self.trailing(ticker, at.date())
+        if known is None:
+            return None
+        volume, sigma = known
+        q = quantity / self.m.multipliers.get(ticker, 1.0)  # a future's volume is contracts
+        before = self.ordered.get((ticker, at.date()), 0.0)
+        after = before + q
+        return float(self.y * sigma * (after**1.5 - before**1.5) / (q * math.sqrt(volume)))
+
+    def share(self, ticker: str, at: datetime, quantity: float) -> float:
+        """One fill's impact as a share of its price, and the fill added to the day's order.
+
+        Args:
+            ticker: The ticker.
+            at: The fill's time.
+            quantity: The units filled, in points for a future.
+
+        Returns:
+            The :meth:`quote`, or 0 where it is None. Then :attr:`missing` counts the fill.
 
         Examples:
             >>> from datetime import UTC, datetime, timedelta
@@ -138,14 +159,21 @@ class Impact:
             >>> round(Impact(m, y=1.0).share("A", days[3], 10.0), 6)
             0.001407
         """
-        if not self.y or quantity <= 0:
-            return 0.0
-        known = self.trailing(ticker, at.date())
-        if known is None:
+        got = self.quote(ticker, at, quantity)
+        if got is None:
             self.missing += 1
             return 0.0
-        volume, sigma = known
-        q = quantity / self.m.multipliers.get(ticker, 1.0)  # a future's volume is contracts
-        before = self.ordered.get((ticker, at.date()), 0.0)
-        self.ordered[ticker, at.date()] = after = before + q
-        return float(self.y * sigma * (after**1.5 - before**1.5) / (q * math.sqrt(volume)))
+        if got:  # a fill that pays nothing would add nothing to a later fill's cost
+            self.add(ticker, at.date(), quantity)
+        return got
+
+    def add(self, ticker: str, day: date, quantity: float) -> None:
+        """Add a fill to the ticker's order on a day, with no charge.
+
+        Args:
+            ticker: The ticker.
+            day: The fill's day.
+            quantity: The units filled, in points for a future. A sell counts as its size.
+        """
+        q = abs(quantity) / self.m.multipliers.get(ticker, 1.0)  # a future's volume is contracts
+        self.ordered[ticker, day] = self.ordered.get((ticker, day), 0.0) + q

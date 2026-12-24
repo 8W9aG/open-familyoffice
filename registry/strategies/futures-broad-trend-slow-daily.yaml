@@ -1,0 +1,50 @@
+name: Broad futures on a daily 64/256-day trend, forecast-sized
+description: "Holds 21 regulated futures across equities (ES, NQ), US Treasuries (ZN, ZB), FX (6E), metals (GC, SI, HG, PL), energy (CL, HO, NG), grains (ZC, ZS, ZW), softs (CC, CT, KC, SB), and livestock (HE, LE) long or short by the sign and strength of the 64-day simple moving average over the 256-day simple moving average, minus 1. Each day the score is divided by its trailing 250-day mean absolute value and capped at +/-2, as in Carver's (2023) forecast sizing. Each contract targets 20% annual volatility over its trailing 250-day volatility, split across the 21 contracts, with gross exposure capped at 2 and a 10% trading buffer. Carver's book uses exponential moving averages; this spec uses simple moving averages with the same 64/256-day preset windows. All 21 series are Yahoo Finance continuous front months, back-adjusted by ratio at each roll. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+leverage: 2
+benchmark: cash
+tickers: [ES, NQ, ZN, ZB, 6E, GC, SI, HG, PL, CL, HO, NG, ZC, ZS, ZW, CC, CT, KC, SB, HE, LE]
+parameters:
+  fast: 64
+  slow: 256
+  one: 1.0
+  window: 250
+  target_vol: 0.20
+  forecast_cap: 2.0
+  leverage: 2.0
+  buffer: 0.10
+rule:
+  score:
+    difference:
+      a:
+        ratio:
+          a: {mean: {of: {price: {}}, window: fast}}
+          b: {mean: {of: {price: {}}, window: slow}}
+      b: {value: {name: one}}
+  sizing:
+    weights: forecast
+    side: sign
+    window: window
+    target_volatility: target_vol
+    forecast_cap: forecast_cap
+    leverage: leverage
+    buffer: buffer
+source:
+  cite: Carver (2023)
+  published: 2023
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: "about USD 270 a year"
+    adds: "Contract-level continuous futures with a stated pre-first-notice roll and Panama or ratio adjustment across all 21 markets from the 1980s, replacing Yahoo's front-month splice."
+    expected: "Removes residual roll-day mismatch from Yahoo's front months and doubles the sample back to the 1980s."
+    impact: medium
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month (CME Standard)"
+    adds: "Top-of-book quoted bid-ask spreads for CME, CBOT, COMEX, and NYMEX futures, replacing the range-estimated spread."
+    expected: "Replaces wide high-low range spread estimates with real 0.5 to 3 bps top-of-book quotes, sharpening net cost measurement."
+    impact: high
