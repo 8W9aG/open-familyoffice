@@ -1,4 +1,4 @@
 credit: Menzly & Ozbas, 2010
 section: Event-driven strategies
-status: planned
-why: 'Returns of supplier and customer industries predict a stock the next month (7.8% a year before costs), and less so with more analyst coverage. Supports the null of the S&P 100 spillover paper, and #3887 would test the years after publication.'
+status: used
+why: 'Returns of supplier and customer industries predict a stock the next month (7.8% a year before costs), and less so with more analyst coverage. Supports the null of the S&P 100 spillover paper, and #3887 finds no reliable spread after publication (1.5% a year, −3.0% to +6.3%).'

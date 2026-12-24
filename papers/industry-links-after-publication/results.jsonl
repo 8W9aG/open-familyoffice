@@ -1,0 +1,853 @@
+{"row": "spread", "span": "draft", "version": "main", "sort": "supplier", "months": 474, "mean": 0.024325, "low": 0.001352, "high": 0.04722, "risk": 0.079726, "sharpe": 0.305111, "t": 2.11265, "p": 0.034631, "detectable": 0.03224, "alpha": 0.009067, "alpha_t": 0.709509, "traded": 35.782232, "break_even": 0.00068, "holm": 0.034631}
+{"row": "spread", "span": "draft", "version": "main", "sort": "customer", "months": 474, "mean": 0.045816, "low": 0.018781, "high": 0.073698, "risk": 0.086499, "sharpe": 0.529672, "t": 3.203299, "p": 0.001359, "detectable": 0.040048, "alpha": 0.043125, "alpha_t": 2.953245, "traded": 33.81387, "break_even": 0.001355, "holm": 0.002717}
+{"row": "spread", "span": "draft", "version": "main", "sort": "composite", "months": 474, "mean": 0.046279, "low": 0.020357, "high": 0.073157, "risk": 0.0941, "sharpe": 0.49181, "t": 3.487876, "p": 0.000487, "detectable": 0.037152, "alpha": 0.03067, "alpha_t": 2.135006, "traded": 34.734814, "break_even": 0.001332, "holm": 0.001461}
+{"row": "spread", "span": "draft", "version": "main", "sort": "own", "months": 474, "mean": 0.094132, "low": 0.057098, "high": 0.131714, "risk": 0.127939, "sharpe": 0.735754, "t": 4.997046, "p": 1e-06, "detectable": 0.052745, "alpha": 0.071766, "alpha_t": 3.897622, "traded": 36.156823, "break_even": 0.002603}
+{"row": "spread", "span": "draft", "version": "size weights", "sort": "composite", "months": 474, "mean": 0.039278, "low": 0.001315, "high": 0.077372, "risk": 0.131168, "sharpe": 0.299447, "t": 2.050731, "p": 0.040293, "detectable": 0.053629, "alpha": 0.025019, "alpha_t": 1.157298, "traded": 36.923227, "break_even": 0.001064}
+{"row": "spread", "span": "draft", "version": "no wholesale or retail", "sort": "composite", "months": 474, "mean": 0.049603, "low": 0.022476, "high": 0.077457, "risk": 0.09579, "sharpe": 0.517833, "t": 3.594224, "p": 0.000325, "detectable": 0.038642, "alpha": 0.03312, "alpha_t": 2.252251, "traded": 34.537245, "break_even": 0.001436}
+{"row": "spread", "span": "draft", "version": "one day skipped", "sort": "composite", "months": 474, "mean": 0.039747, "low": 0.013921, "high": 0.065979, "risk": 0.093564, "sharpe": 0.42481, "t": 3.045718, "p": 0.002321, "detectable": 0.03654, "alpha": 0.020437, "alpha_t": 1.327402, "traded": 34.703122, "break_even": 0.001145}
+{"row": "spread", "span": "draft", "version": "tables at first release", "sort": "composite", "months": 474, "mean": 0.04636, "low": 0.020372, "high": 0.073222, "risk": 0.09408, "sharpe": 0.492771, "t": 3.494902, "p": 0.000474, "detectable": 0.037142, "alpha": 0.030769, "alpha_t": 2.141994, "traded": 34.734696, "break_even": 0.001335}
+{"row": "spread", "span": "draft", "version": "own return removed", "sort": "composite", "months": 474, "mean": 0.042477, "low": 0.01712, "high": 0.068651, "risk": 0.083524, "sharpe": 0.50856, "t": 3.238524, "p": 0.001201, "detectable": 0.036725, "alpha": 0.034269, "alpha_t": 2.46482, "traded": 35.2603, "break_even": 0.001205}
+{"row": "spread", "span": "early", "version": "main", "sort": "supplier", "months": 341, "mean": 0.027451, "low": 0.00184, "high": 0.05299, "risk": 0.074117, "sharpe": 0.370376, "t": 2.110147, "p": 0.034846, "detectable": 0.036426, "alpha": 0.015159, "alpha_t": 1.027918, "traded": 35.534171, "break_even": 0.000773, "holm": 0.034846}
+{"row": "spread", "span": "early", "version": "main", "sort": "customer", "months": 341, "mean": 0.049254, "low": 0.019262, "high": 0.079775, "risk": 0.075621, "sharpe": 0.651334, "t": 3.128323, "p": 0.001758, "detectable": 0.044085, "alpha": 0.046608, "alpha_t": 2.786847, "traded": 33.121074, "break_even": 0.001487, "holm": 0.003516}
+{"row": "spread", "span": "early", "version": "main", "sort": "composite", "months": 341, "mean": 0.05382, "low": 0.024631, "high": 0.084408, "risk": 0.078337, "sharpe": 0.687031, "t": 3.588009, "p": 0.000333, "detectable": 0.042, "alpha": 0.047132, "alpha_t": 2.812737, "traded": 34.068834, "break_even": 0.00158, "holm": 0.001}
+{"row": "spread", "span": "early", "version": "main", "sort": "own", "months": 341, "mean": 0.125597, "low": 0.085616, "high": 0.165947, "risk": 0.114653, "sharpe": 1.09545, "t": 6.201831, "p": 0.0, "detectable": 0.056704, "alpha": 0.093176, "alpha_t": 4.790739, "traded": 35.689513, "break_even": 0.003519}
+{"row": "spread", "span": "early", "version": "size weights", "sort": "composite", "months": 341, "mean": 0.04672, "low": 0.012325, "high": 0.081538, "risk": 0.091699, "sharpe": 0.509489, "t": 2.654075, "p": 0.007953, "detectable": 0.049288, "alpha": 0.049132, "alpha_t": 2.326643, "traded": 36.283484, "break_even": 0.001288}
+{"row": "spread", "span": "early", "version": "no wholesale or retail", "sort": "composite", "months": 341, "mean": 0.058445, "low": 0.028446, "high": 0.089496, "risk": 0.079891, "sharpe": 0.731568, "t": 3.819916, "p": 0.000133, "detectable": 0.042841, "alpha": 0.049945, "alpha_t": 2.939181, "traded": 33.91558, "break_even": 0.001723}
+{"row": "spread", "span": "early", "version": "one day skipped", "sort": "composite", "months": 341, "mean": 0.048528, "low": 0.020146, "high": 0.07792, "risk": 0.075517, "sharpe": 0.642613, "t": 3.35073, "p": 0.000806, "detectable": 0.040552, "alpha": 0.042316, "alpha_t": 2.620853, "traded": 34.040589, "break_even": 0.001426}
+{"row": "spread", "span": "early", "version": "tables at first release", "sort": "composite", "months": 341, "mean": 0.05382, "low": 0.024631, "high": 0.084408, "risk": 0.078337, "sharpe": 0.687031, "t": 3.588009, "p": 0.000333, "detectable": 0.042, "alpha": 0.047132, "alpha_t": 2.812737, "traded": 34.068834, "break_even": 0.00158}
+{"row": "spread", "span": "early", "version": "own return removed", "sort": "composite", "months": 341, "mean": 0.040438, "low": 0.011614, "high": 0.070144, "risk": 0.073428, "sharpe": 0.550719, "t": 2.701433, "p": 0.006904, "detectable": 0.041914, "alpha": 0.037435, "alpha_t": 2.285227, "traded": 34.865247, "break_even": 0.00116}
+{"row": "spread", "span": "before", "version": "main", "sort": "supplier", "months": 224, "mean": 0.002006, "low": -0.03573, "high": 0.040016, "risk": 0.094861, "sharpe": 0.021145, "t": 0.105663, "p": 0.91585, "detectable": 0.053153, "alpha": -0.005361, "alpha_t": -0.293233, "traded": 36.45728, "break_even": 5.5e-05, "holm": 0.91585}
+{"row": "spread", "span": "before", "version": "main", "sort": "customer", "months": 224, "mean": 0.058104, "low": 0.006548, "high": 0.110128, "risk": 0.108813, "sharpe": 0.533978, "t": 2.143141, "p": 0.032102, "detectable": 0.075912, "alpha": 0.065084, "alpha_t": 2.447127, "traded": 35.411117, "break_even": 0.001641, "holm": 0.096305}
+{"row": "spread", "span": "before", "version": "main", "sort": "composite", "months": 224, "mean": 0.025691, "low": -0.020559, "high": 0.071146, "risk": 0.12372, "sharpe": 0.207655, "t": 1.091685, "p": 0.274972, "detectable": 0.065894, "alpha": 0.014657, "alpha_t": 0.631757, "traded": 36.554867, "break_even": 0.000703, "holm": 0.549944}
+{"row": "spread", "span": "before", "version": "main", "sort": "own", "months": 224, "mean": 0.039646, "low": -0.023828, "high": 0.105777, "risk": 0.149759, "sharpe": 0.264729, "t": 1.211527, "p": 0.225694, "detectable": 0.091626, "alpha": 0.042643, "alpha_t": 1.311436, "traded": 37.03432, "break_even": 0.001071}
+{"row": "spread", "span": "before", "version": "size weights", "sort": "composite", "months": 224, "mean": 0.014692, "low": -0.057073, "high": 0.085218, "risk": 0.172117, "sharpe": 0.085358, "t": 0.409891, "p": 0.681886, "detectable": 0.10036, "alpha": 0.001227, "alpha_t": 0.036635, "traded": 38.632543, "break_even": 0.00038}
+{"row": "spread", "span": "before", "version": "no wholesale or retail", "sort": "composite", "months": 224, "mean": 0.026578, "low": -0.023325, "high": 0.075275, "risk": 0.126856, "sharpe": 0.209517, "t": 1.036585, "p": 0.299929, "detectable": 0.071793, "alpha": 0.01582, "alpha_t": 0.627697, "traded": 36.609606, "break_even": 0.000726}
+{"row": "spread", "span": "before", "version": "one day skipped", "sort": "composite", "months": 224, "mean": 0.014156, "low": -0.029518, "high": 0.056475, "risk": 0.121203, "sharpe": 0.116799, "t": 0.639697, "p": 0.52237, "detectable": 0.061964, "alpha": -0.003103, "alpha_t": -0.131325, "traded": 36.504636, "break_even": 0.000388}
+{"row": "spread", "span": "before", "version": "tables at first release", "sort": "composite", "months": 224, "mean": 0.028221, "low": -0.017798, "high": 0.073236, "risk": 0.124087, "sharpe": 0.227427, "t": 1.212504, "p": 0.225319, "detectable": 0.065169, "alpha": 0.0177, "alpha_t": 0.771434, "traded": 36.489725, "break_even": 0.000773}
+{"row": "spread", "span": "before", "version": "own return removed", "sort": "composite", "months": 224, "mean": 0.032231, "low": -0.012012, "high": 0.075943, "risk": 0.103931, "sharpe": 0.310119, "t": 1.413494, "p": 0.157511, "detectable": 0.063846, "alpha": 0.025997, "alpha_t": 1.181201, "traded": 36.403489, "break_even": 0.000885}
+{"row": "spread", "span": "after", "version": "main", "sort": "supplier", "months": 195, "mean": -0.014337, "low": -0.052894, "high": 0.0266, "risk": 0.09344, "sharpe": -0.153439, "t": -0.718997, "p": 0.472143, "detectable": 0.055834, "alpha": -0.006174, "alpha_t": -0.287039, "traded": 36.357173, "break_even": -0.000394, "holm": 1.0}
+{"row": "spread", "span": "after", "version": "main", "sort": "customer", "months": 195, "mean": 0.009438, "low": -0.035835, "high": 0.055298, "risk": 0.098261, "sharpe": 0.096055, "t": 0.425896, "p": 0.670184, "detectable": 0.062052, "alpha": 0.007794, "alpha_t": 0.332034, "traded": 35.583456, "break_even": 0.000265, "holm": 1.0}
+{"row": "spread", "span": "after", "version": "main", "sort": "composite", "months": 195, "mean": 0.01517, "low": -0.029993, "high": 0.062942, "risk": 0.104539, "sharpe": 0.14511, "t": 0.666507, "p": 0.505087, "detectable": 0.063728, "alpha": 0.021411, "alpha_t": 0.919462, "traded": 37.015172, "break_even": 0.00041, "holm": 1.0}
+{"row": "spread", "span": "after", "version": "main", "sort": "own", "months": 195, "mean": 0.037987, "low": -0.027202, "high": 0.105244, "risk": 0.126345, "sharpe": 0.300661, "t": 1.147755, "p": 0.25107, "detectable": 0.092671, "alpha": 0.047237, "alpha_t": 1.366889, "traded": 37.366042, "break_even": 0.001017}
+{"row": "spread", "span": "after", "version": "size weights", "sort": "composite", "months": 195, "mean": -0.012083, "low": -0.071745, "high": 0.046561, "risk": 0.122311, "sharpe": -0.09879, "t": -0.39273, "p": 0.694519, "detectable": 0.086147, "alpha": 0.001128, "alpha_t": 0.033564, "traded": 39.992931, "break_even": -0.000302}
+{"row": "spread", "span": "after", "version": "no wholesale or retail", "sort": "composite", "months": 195, "mean": 0.015022, "low": -0.030692, "high": 0.063579, "risk": 0.105007, "sharpe": 0.143054, "t": 0.650915, "p": 0.515101, "detectable": 0.064618, "alpha": 0.021475, "alpha_t": 0.91837, "traded": 36.883107, "break_even": 0.000407}
+{"row": "spread", "span": "after", "version": "one day skipped", "sort": "composite", "months": 195, "mean": 0.003777, "low": -0.039092, "high": 0.047559, "risk": 0.103883, "sharpe": 0.036361, "t": 0.177494, "p": 0.859121, "detectable": 0.059588, "alpha": 0.007671, "alpha_t": 0.331876, "traded": 36.992806, "break_even": 0.000102}
+{"row": "spread", "span": "after", "version": "tables at first release", "sort": "composite", "months": 195, "mean": 0.019841, "low": -0.027301, "high": 0.0695, "risk": 0.109087, "sharpe": 0.181886, "t": 0.82699, "p": 0.408243, "detectable": 0.067178, "alpha": 0.026721, "alpha_t": 1.038202, "traded": 37.026546, "break_even": 0.000536}
+{"row": "spread", "span": "after", "version": "own return removed", "sort": "composite", "months": 195, "mean": 0.013721, "low": -0.025162, "high": 0.055622, "risk": 0.086289, "sharpe": 0.159014, "t": 0.68653, "p": 0.492379, "detectable": 0.055961, "alpha": 0.018912, "alpha_t": 0.932102, "traded": 37.661969, "break_even": 0.000364}
+{"row": "change", "version": "main", "sort": "supplier", "mean": -0.016343, "low": -0.070862, "high": 0.040629}
+{"row": "change", "version": "main", "sort": "customer", "mean": -0.048665, "low": -0.117513, "high": 0.020105}
+{"row": "change", "version": "main", "sort": "composite", "mean": -0.010522, "low": -0.075522, "high": 0.054027}
+{"row": "change", "version": "main", "sort": "own", "mean": -0.001658, "low": -0.095555, "high": 0.091833}
+{"row": "change", "version": "size weights", "sort": "composite", "mean": -0.026775, "low": -0.1195, "high": 0.06526}
+{"row": "change", "version": "no wholesale or retail", "sort": "composite", "mean": -0.011557, "low": -0.079278, "high": 0.056012}
+{"row": "change", "version": "one day skipped", "sort": "composite", "mean": -0.010379, "low": -0.071764, "high": 0.050003}
+{"row": "change", "version": "tables at first release", "sort": "composite", "mean": -0.008379, "low": -0.074885, "high": 0.057952}
+{"row": "change", "version": "own return removed", "sort": "composite", "mean": -0.01851, "low": -0.078191, "high": 0.041444}
+{"row": "slope", "span": "draft", "beside": "composite", "signal": "composite", "mean": 0.015565, "t": 3.474106}
+{"row": "slope", "span": "early", "beside": "composite", "signal": "composite", "mean": 0.017734, "t": 3.397608}
+{"row": "slope", "span": "before", "beside": "composite", "signal": "composite", "mean": 0.012689, "t": 1.566583}
+{"row": "slope", "span": "after", "beside": "composite", "signal": "composite", "mean": 0.0092, "t": 1.146702}
+{"row": "slope", "span": "draft", "beside": "composite+own", "signal": "composite", "mean": 0.013885, "t": 3.417356}
+{"row": "slope", "span": "draft", "beside": "composite+own", "signal": "own", "mean": 0.031175, "t": 5.21581}
+{"row": "slope", "span": "early", "beside": "composite+own", "signal": "composite", "mean": 0.014815, "t": 3.085744}
+{"row": "slope", "span": "early", "beside": "composite+own", "signal": "own", "mean": 0.039296, "t": 6.274846}
+{"row": "slope", "span": "before", "beside": "composite+own", "signal": "composite", "mean": 0.009977, "t": 1.460668}
+{"row": "slope", "span": "before", "beside": "composite+own", "signal": "own", "mean": 0.013651, "t": 1.266461}
+{"row": "slope", "span": "after", "beside": "composite+own", "signal": "composite", "mean": 0.007518, "t": 1.115704}
+{"row": "slope", "span": "after", "beside": "composite+own", "signal": "own", "mean": 0.007209, "t": 0.677226}
+{"row": "slope", "span": "draft", "beside": "supplier+customer+own", "signal": "supplier", "mean": 0.007586, "t": 2.208843}
+{"row": "slope", "span": "draft", "beside": "supplier+customer+own", "signal": "customer", "mean": 0.010353, "t": 2.475574}
+{"row": "slope", "span": "draft", "beside": "supplier+customer+own", "signal": "own", "mean": 0.030803, "t": 5.14091}
+{"row": "slope", "span": "early", "beside": "supplier+customer+own", "signal": "supplier", "mean": 0.008227, "t": 2.191339}
+{"row": "slope", "span": "early", "beside": "supplier+customer+own", "signal": "customer", "mean": 0.010654, "t": 2.162392}
+{"row": "slope", "span": "early", "beside": "supplier+customer+own", "signal": "own", "mean": 0.039026, "t": 6.251947}
+{"row": "slope", "span": "before", "beside": "supplier+customer+own", "signal": "supplier", "mean": 0.002248, "t": 0.397224}
+{"row": "slope", "span": "before", "beside": "supplier+customer+own", "signal": "customer", "mean": 0.010424, "t": 1.602747}
+{"row": "slope", "span": "before", "beside": "supplier+customer+own", "signal": "own", "mean": 0.013615, "t": 1.275268}
+{"row": "slope", "span": "after", "beside": "supplier+customer+own", "signal": "supplier", "mean": 0.000416, "t": 0.066492}
+{"row": "slope", "span": "after", "beside": "supplier+customer+own", "signal": "customer", "mean": 0.008008, "t": 1.193689}
+{"row": "slope", "span": "after", "beside": "supplier+customer+own", "signal": "own", "mean": 0.007778, "t": 0.753295}
+{"row": "null", "span": "before", "draws": 2000, "real": 0.025691, "beaten": 0.9345, "mean": -0.00348, "low": -0.040739, "high": 0.034398, "p95": 0.028225, "counts": [0, 0, 0, 0, 0, 2, 10, 41, 120, 237, 327, 403, 371, 251, 152, 68, 13, 5, 0, 0, 0, 0, 0, 0]}
+{"row": "null", "span": "after", "draws": 2000, "real": 0.01517, "beaten": 0.8335, "mean": -0.004267, "low": -0.041492, "high": 0.035698, "p95": 0.029302, "counts": [0, 0, 0, 0, 0, 1, 14, 53, 121, 242, 362, 402, 335, 232, 142, 73, 16, 7, 0, 0, 0, 0, 0, 0]}
+{"row": "month", "month": "1963-07", "supplier": 0.00116, "customer": 0.01573, "composite": 0.016315}
+{"row": "month", "month": "1963-08", "supplier": 0.006474, "customer": 0.019182, "composite": 0.013852}
+{"row": "month", "month": "1963-09", "supplier": 0.01552, "customer": -0.020746, "composite": -0.008472}
+{"row": "month", "month": "1963-10", "supplier": -0.016265, "customer": 0.017586, "composite": 0.004082}
+{"row": "month", "month": "1963-11", "supplier": 0.019998, "customer": -0.001259, "composite": 0.001995}
+{"row": "month", "month": "1963-12", "supplier": -0.009, "customer": 0.002006, "composite": -0.015853}
+{"row": "month", "month": "1964-01", "supplier": 0.005295, "customer": 0.002055, "composite": -0.00034}
+{"row": "month", "month": "1964-02", "supplier": -0.005048, "customer": -0.007452, "composite": -0.011408}
+{"row": "month", "month": "1964-03", "supplier": -0.01646, "customer": 0.02361, "composite": 0.025154}
+{"row": "month", "month": "1964-04", "supplier": -0.035526, "customer": 0.013304, "composite": -0.031225}
+{"row": "month", "month": "1964-05", "supplier": 0.011773, "customer": -0.017858, "composite": -0.005682}
+{"row": "month", "month": "1964-06", "supplier": -0.002509, "customer": 0.018991, "composite": 0.009725}
+{"row": "month", "month": "1964-07", "supplier": 0.005453, "customer": 0.011482, "composite": 0.00323}
+{"row": "month", "month": "1964-08", "supplier": -0.000228, "customer": -0.004231, "composite": -0.004158}
+{"row": "month", "month": "1964-09", "supplier": -0.007189, "customer": 0.006084, "composite": 0.01986}
+{"row": "month", "month": "1964-10", "supplier": 0.008735, "customer": -0.008788, "composite": 0.010573}
+{"row": "month", "month": "1964-11", "supplier": 0.000484, "customer": -0.006367, "composite": -0.000913}
+{"row": "month", "month": "1964-12", "supplier": 0.003354, "customer": 0.028686, "composite": 0.022017}
+{"row": "month", "month": "1965-01", "supplier": 0.04052, "customer": 0.025696, "composite": 0.043764}
+{"row": "month", "month": "1965-02", "supplier": -0.000899, "customer": -0.019433, "composite": -0.014733}
+{"row": "month", "month": "1965-03", "supplier": -0.004043, "customer": -0.015045, "composite": -0.013309}
+{"row": "month", "month": "1965-04", "supplier": 0.013892, "customer": 0.013569, "composite": 0.023484}
+{"row": "month", "month": "1965-05", "supplier": -0.008322, "customer": 0.013262, "composite": 0.011041}
+{"row": "month", "month": "1965-06", "supplier": -0.009667, "customer": -0.002391, "composite": -0.00717}
+{"row": "month", "month": "1965-07", "supplier": 0.008448, "customer": -0.013124, "composite": -0.006066}
+{"row": "month", "month": "1965-08", "supplier": 0.007289, "customer": 0.012631, "composite": 0.008931}
+{"row": "month", "month": "1965-09", "supplier": 0.022257, "customer": 0.012387, "composite": 0.009076}
+{"row": "month", "month": "1965-10", "supplier": 0.009409, "customer": 0.006259, "composite": 0.014907}
+{"row": "month", "month": "1965-11", "supplier": -0.010853, "customer": -0.028234, "composite": -0.028763}
+{"row": "month", "month": "1965-12", "supplier": -0.025029, "customer": -0.03581, "composite": -0.047421}
+{"row": "month", "month": "1966-01", "supplier": -0.045551, "customer": -0.03554, "composite": -0.02561}
+{"row": "month", "month": "1966-02", "supplier": -0.007958, "customer": -0.034375, "composite": -0.021908}
+{"row": "month", "month": "1966-03", "supplier": 0.016602, "customer": -0.010922, "composite": -0.000943}
+{"row": "month", "month": "1966-04", "supplier": 0.011261, "customer": 0.005561, "composite": -0.003954}
+{"row": "month", "month": "1966-05", "supplier": -0.000654, "customer": -0.003397, "composite": 0.007358}
+{"row": "month", "month": "1966-06", "supplier": -0.000861, "customer": -0.008172, "composite": -0.009543}
+{"row": "month", "month": "1966-07", "supplier": -0.012288, "customer": -0.012102, "composite": -0.00698}
+{"row": "month", "month": "1966-08", "supplier": 0.003239, "customer": 0.013306, "composite": 0.007056}
+{"row": "month", "month": "1966-09", "supplier": -0.004076, "customer": 0.020028, "composite": -0.006285}
+{"row": "month", "month": "1966-10", "supplier": 0.032627, "customer": -0.011384, "composite": 0.013356}
+{"row": "month", "month": "1966-11", "supplier": -0.018576, "customer": 0.011239, "composite": 0.002451}
+{"row": "month", "month": "1966-12", "supplier": -0.009778, "customer": -0.002422, "composite": -0.011254}
+{"row": "month", "month": "1967-01", "supplier": -0.003072, "customer": -0.010623, "composite": 0.00189}
+{"row": "month", "month": "1967-02", "supplier": 0.020197, "customer": 0.019752, "composite": 0.031838}
+{"row": "month", "month": "1967-03", "supplier": -0.030455, "customer": 0.009585, "composite": -0.014854}
+{"row": "month", "month": "1967-04", "supplier": 0.003445, "customer": 0.015774, "composite": 0.021126}
+{"row": "month", "month": "1967-05", "supplier": 0.014247, "customer": -0.031543, "composite": -0.033453}
+{"row": "month", "month": "1967-06", "supplier": -0.00348, "customer": -0.019551, "composite": 0.022048}
+{"row": "month", "month": "1967-07", "supplier": -0.0287, "customer": -0.006684, "composite": -0.026253}
+{"row": "month", "month": "1967-08", "supplier": 0.004891, "customer": -0.005745, "composite": -0.003119}
+{"row": "month", "month": "1967-09", "supplier": 0.0043, "customer": 0.017451, "composite": 0.033926}
+{"row": "month", "month": "1967-10", "supplier": 0.038255, "customer": 0.016255, "composite": 0.0225}
+{"row": "month", "month": "1967-11", "supplier": -0.005702, "customer": 0.017221, "composite": -0.002113}
+{"row": "month", "month": "1967-12", "supplier": 0.003716, "customer": -0.018456, "composite": -0.011273}
+{"row": "month", "month": "1968-01", "supplier": 0.038915, "customer": 0.010414, "composite": 0.011463}
+{"row": "month", "month": "1968-02", "supplier": -0.025388, "customer": -0.012856, "composite": -0.020072}
+{"row": "month", "month": "1968-03", "supplier": -0.024697, "customer": -0.003332, "composite": -0.013748}
+{"row": "month", "month": "1968-04", "supplier": -0.003102, "customer": 0.01302, "composite": -0.005839}
+{"row": "month", "month": "1968-05", "supplier": 0.015863, "customer": -0.003867, "composite": -0.015558}
+{"row": "month", "month": "1968-06", "supplier": 0.058927, "customer": -0.010706, "composite": 0.014917}
+{"row": "month", "month": "1968-07", "supplier": 0.013059, "customer": 0.013707, "composite": 0.02671}
+{"row": "month", "month": "1968-08", "supplier": -0.033359, "customer": 0.008884, "composite": -0.006348}
+{"row": "month", "month": "1968-09", "supplier": 0.037115, "customer": -0.024806, "composite": 0.034572}
+{"row": "month", "month": "1968-10", "supplier": 0.022478, "customer": 0.000679, "composite": 0.006074}
+{"row": "month", "month": "1968-11", "supplier": -0.037308, "customer": -0.008014, "composite": -0.031085}
+{"row": "month", "month": "1968-12", "supplier": -0.030768, "customer": 0.020153, "composite": 0.013294}
+{"row": "month", "month": "1969-01", "supplier": -0.015913, "customer": 0.010635, "composite": -0.000258}
+{"row": "month", "month": "1969-02", "supplier": -0.004112, "customer": -0.012255, "composite": -0.007059}
+{"row": "month", "month": "1969-03", "supplier": 0.008999, "customer": -0.011697, "composite": -0.014379}
+{"row": "month", "month": "1969-04", "supplier": -0.015005, "customer": 0.017335, "composite": 0.02722}
+{"row": "month", "month": "1969-05", "supplier": -0.02888, "customer": 0.002788, "composite": -0.001681}
+{"row": "month", "month": "1969-06", "supplier": 0.005489, "customer": -0.011308, "composite": -0.013328}
+{"row": "month", "month": "1969-07", "supplier": 0.000914, "customer": 0.013542, "composite": -0.005303}
+{"row": "month", "month": "1969-08", "supplier": -0.034004, "customer": 0.0103, "composite": -0.00972}
+{"row": "month", "month": "1969-09", "supplier": 0.01644, "customer": 0.019879, "composite": 0.026841}
+{"row": "month", "month": "1969-10", "supplier": -0.003305, "customer": 0.007228, "composite": 0.015609}
+{"row": "month", "month": "1969-11", "supplier": 0.004728, "customer": 0.032159, "composite": 0.01387}
+{"row": "month", "month": "1969-12", "supplier": 0.019169, "customer": 0.028274, "composite": 0.035359}
+{"row": "month", "month": "1970-01", "supplier": -0.017905, "customer": -0.015341, "composite": 0.008653}
+{"row": "month", "month": "1970-02", "supplier": -0.02632, "customer": 0.005026, "composite": 0.004524}
+{"row": "month", "month": "1970-03", "supplier": 0.051702, "customer": -0.005415, "composite": -0.001599}
+{"row": "month", "month": "1970-04", "supplier": -0.037587, "customer": 0.005205, "composite": 0.019283}
+{"row": "month", "month": "1970-05", "supplier": 0.000483, "customer": 0.037289, "composite": 0.025969}
+{"row": "month", "month": "1970-06", "supplier": 0.029502, "customer": -0.008932, "composite": -0.000748}
+{"row": "month", "month": "1970-07", "supplier": -0.03876, "customer": -0.029835, "composite": -0.035593}
+{"row": "month", "month": "1970-08", "supplier": 0.032902, "customer": 0.042787, "composite": 0.043481}
+{"row": "month", "month": "1970-09", "supplier": -0.071155, "customer": -0.046466, "composite": -0.063515}
+{"row": "month", "month": "1970-10", "supplier": 0.020738, "customer": 0.003245, "composite": 0.00673}
+{"row": "month", "month": "1970-11", "supplier": -0.019178, "customer": -0.004035, "composite": -0.007821}
+{"row": "month", "month": "1970-12", "supplier": 0.00752, "customer": -0.013734, "composite": -0.009778}
+{"row": "month", "month": "1971-01", "supplier": -0.031832, "customer": 0.015777, "composite": -0.015366}
+{"row": "month", "month": "1971-02", "supplier": -0.018667, "customer": -0.030694, "composite": -0.007813}
+{"row": "month", "month": "1971-03", "supplier": 0.010553, "customer": -0.003391, "composite": 0.011109}
+{"row": "month", "month": "1971-04", "supplier": 0.005888, "customer": -0.033724, "composite": -0.029424}
+{"row": "month", "month": "1971-05", "supplier": -0.032719, "customer": 0.001554, "composite": -0.012089}
+{"row": "month", "month": "1971-06", "supplier": 0.002474, "customer": 0.00135, "composite": -0.003036}
+{"row": "month", "month": "1971-07", "supplier": -0.005153, "customer": -0.004066, "composite": 0.011439}
+{"row": "month", "month": "1971-08", "supplier": -0.005999, "customer": -0.013426, "composite": -0.007008}
+{"row": "month", "month": "1971-09", "supplier": 0.007099, "customer": 0.011307, "composite": 0.016718}
+{"row": "month", "month": "1971-10", "supplier": 0.007453, "customer": 0.014274, "composite": 0.019499}
+{"row": "month", "month": "1971-11", "supplier": 0.014593, "customer": 0.021071, "composite": 0.017483}
+{"row": "month", "month": "1971-12", "supplier": -0.002855, "customer": 0.009836, "composite": 0.001586}
+{"row": "month", "month": "1972-01", "supplier": -0.01499, "customer": -0.003086, "composite": -0.010287}
+{"row": "month", "month": "1972-02", "supplier": -0.017015, "customer": 0.016752, "composite": 0.015508}
+{"row": "month", "month": "1972-03", "supplier": 0.008, "customer": 0.029422, "composite": 0.00711}
+{"row": "month", "month": "1972-04", "supplier": -0.001596, "customer": -0.00339, "composite": 0.003388}
+{"row": "month", "month": "1972-05", "supplier": -0.00643, "customer": 0.017404, "composite": 0.009189}
+{"row": "month", "month": "1972-06", "supplier": -0.010727, "customer": 0.032809, "composite": 0.028189}
+{"row": "month", "month": "1972-07", "supplier": -0.04215, "customer": 0.002451, "composite": -0.007914}
+{"row": "month", "month": "1972-08", "supplier": 0.004267, "customer": -0.004566, "composite": -0.001157}
+{"row": "month", "month": "1972-09", "supplier": -0.007888, "customer": -0.007466, "composite": -0.01932}
+{"row": "month", "month": "1972-10", "supplier": 0.006034, "customer": 0.014507, "composite": 0.004624}
+{"row": "month", "month": "1972-11", "supplier": 0.013659, "customer": -0.010277, "composite": -0.009742}
+{"row": "month", "month": "1972-12", "supplier": -0.013348, "customer": -0.0107, "composite": -0.006001}
+{"row": "month", "month": "1973-01", "supplier": 0.007194, "customer": -0.002906, "composite": 0.0138}
+{"row": "month", "month": "1973-02", "supplier": 0.041674, "customer": 0.007761, "composite": 0.039523}
+{"row": "month", "month": "1973-03", "supplier": 0.023442, "customer": -0.011867, "composite": -0.001984}
+{"row": "month", "month": "1973-04", "supplier": 0.001807, "customer": 0.037423, "composite": 0.044593}
+{"row": "month", "month": "1973-05", "supplier": 0.013029, "customer": -0.03548, "composite": -0.028322}
+{"row": "month", "month": "1973-06", "supplier": 0.013827, "customer": 0.015924, "composite": 0.018284}
+{"row": "month", "month": "1973-07", "supplier": -0.036845, "customer": 0.03075, "composite": 0.034119}
+{"row": "month", "month": "1973-08", "supplier": -0.018476, "customer": -0.015606, "composite": -0.019565}
+{"row": "month", "month": "1973-09", "supplier": -0.027739, "customer": 0.060907, "composite": 0.042174}
+{"row": "month", "month": "1973-10", "supplier": 0.060493, "customer": 0.021486, "composite": 0.040571}
+{"row": "month", "month": "1973-11", "supplier": 0.013483, "customer": 0.019074, "composite": 0.040713}
+{"row": "month", "month": "1973-12", "supplier": 0.054425, "customer": 0.07554, "composite": 0.080698}
+{"row": "month", "month": "1974-01", "supplier": -0.009953, "customer": -0.014794, "composite": -0.037878}
+{"row": "month", "month": "1974-02", "supplier": -0.006605, "customer": 0.03479, "composite": 0.023175}
+{"row": "month", "month": "1974-03", "supplier": -0.013195, "customer": -0.035553, "composite": -0.040843}
+{"row": "month", "month": "1974-04", "supplier": -0.005598, "customer": 0.020819, "composite": 0.003666}
+{"row": "month", "month": "1974-05", "supplier": 0.003132, "customer": 5.9e-05, "composite": -0.001454}
+{"row": "month", "month": "1974-06", "supplier": 0.017677, "customer": 0.012295, "composite": 0.008597}
+{"row": "month", "month": "1974-07", "supplier": -0.003848, "customer": 0.047045, "composite": 0.050271}
+{"row": "month", "month": "1974-08", "supplier": 0.01582, "customer": 0.031637, "composite": 0.023011}
+{"row": "month", "month": "1974-09", "supplier": 0.030009, "customer": -0.001219, "composite": 0.006311}
+{"row": "month", "month": "1974-10", "supplier": 0.016879, "customer": 0.081406, "composite": 0.08307}
+{"row": "month", "month": "1974-11", "supplier": -0.007883, "customer": -4.3e-05, "composite": 0.018279}
+{"row": "month", "month": "1974-12", "supplier": 0.008537, "customer": -0.003312, "composite": -0.009848}
+{"row": "month", "month": "1975-01", "supplier": -0.048173, "customer": 0.031657, "composite": 0.016467}
+{"row": "month", "month": "1975-02", "supplier": 0.041309, "customer": -0.011188, "composite": -0.004886}
+{"row": "month", "month": "1975-03", "supplier": 0.025837, "customer": 0.019589, "composite": 0.023736}
+{"row": "month", "month": "1975-04", "supplier": -0.006332, "customer": -0.049958, "composite": -0.063573}
+{"row": "month", "month": "1975-05", "supplier": -0.012231, "customer": -0.008083, "composite": -0.012502}
+{"row": "month", "month": "1975-06", "supplier": -0.003114, "customer": -0.020814, "composite": -0.029417}
+{"row": "month", "month": "1975-07", "supplier": 0.01985, "customer": -0.012373, "composite": 0.012848}
+{"row": "month", "month": "1975-08", "supplier": 0.047611, "customer": -0.023391, "composite": 0.000826}
+{"row": "month", "month": "1975-09", "supplier": -0.012693, "customer": 0.021315, "composite": 0.011787}
+{"row": "month", "month": "1975-10", "supplier": -0.000759, "customer": 0.001574, "composite": -0.000559}
+{"row": "month", "month": "1975-11", "supplier": 0.023811, "customer": 0.015985, "composite": 0.043143}
+{"row": "month", "month": "1975-12", "supplier": -0.015348, "customer": -0.008731, "composite": -0.013582}
+{"row": "month", "month": "1976-01", "supplier": 0.048488, "customer": 0.006772, "composite": -0.000351}
+{"row": "month", "month": "1976-02", "supplier": 0.019303, "customer": 0.031068, "composite": 0.017937}
+{"row": "month", "month": "1976-03", "supplier": 0.019054, "customer": 0.030261, "composite": 0.039729}
+{"row": "month", "month": "1976-04", "supplier": 0.014487, "customer": 0.007878, "composite": 0.017818}
+{"row": "month", "month": "1976-05", "supplier": 0.046251, "customer": 0.044119, "composite": 0.051885}
+{"row": "month", "month": "1976-06", "supplier": -0.007489, "customer": 0.033208, "composite": 0.026516}
+{"row": "month", "month": "1976-07", "supplier": -0.003458, "customer": -0.015659, "composite": -0.012642}
+{"row": "month", "month": "1976-08", "supplier": -0.013435, "customer": -0.001707, "composite": -0.00383}
+{"row": "month", "month": "1976-09", "supplier": -0.00727, "customer": 0.015093, "composite": 0.001089}
+{"row": "month", "month": "1976-10", "supplier": 0.016309, "customer": -0.002079, "composite": 0.003061}
+{"row": "month", "month": "1976-11", "supplier": 0.001198, "customer": 0.019282, "composite": 0.008728}
+{"row": "month", "month": "1976-12", "supplier": 0.004679, "customer": 0.017644, "composite": 0.018173}
+{"row": "month", "month": "1977-01", "supplier": 0.015235, "customer": -0.01071, "composite": 0.000902}
+{"row": "month", "month": "1977-02", "supplier": -0.02013, "customer": 0.011394, "composite": -0.013582}
+{"row": "month", "month": "1977-03", "supplier": 0.007242, "customer": 0.018732, "composite": 0.012377}
+{"row": "month", "month": "1977-04", "supplier": -0.012645, "customer": 0.021768, "composite": 0.001158}
+{"row": "month", "month": "1977-05", "supplier": 0.004946, "customer": -0.003699, "composite": -0.01451}
+{"row": "month", "month": "1977-06", "supplier": -0.001456, "customer": 0.022239, "composite": 0.029111}
+{"row": "month", "month": "1977-07", "supplier": 0.010005, "customer": 0.017031, "composite": 0.012641}
+{"row": "month", "month": "1977-08", "supplier": 0.029838, "customer": 0.023835, "composite": 0.030622}
+{"row": "month", "month": "1977-09", "supplier": 0.020258, "customer": 0.002839, "composite": 0.019564}
+{"row": "month", "month": "1977-10", "supplier": 0.000591, "customer": 0.01357, "composite": 0.022385}
+{"row": "month", "month": "1977-11", "supplier": -0.001219, "customer": -0.025803, "composite": -0.014907}
+{"row": "month", "month": "1977-12", "supplier": 0.002339, "customer": -0.000158, "composite": 0.020447}
+{"row": "month", "month": "1978-01", "supplier": 0.008781, "customer": -0.008714, "composite": 0.007351}
+{"row": "month", "month": "1978-02", "supplier": -0.005066, "customer": 0.000963, "composite": 0.003864}
+{"row": "month", "month": "1978-03", "supplier": 0.007965, "customer": 0.023462, "composite": 0.001254}
+{"row": "month", "month": "1978-04", "supplier": 0.010548, "customer": 0.014618, "composite": 0.010432}
+{"row": "month", "month": "1978-05", "supplier": 0.000861, "customer": 0.003531, "composite": 0.003504}
+{"row": "month", "month": "1978-06", "supplier": 0.014253, "customer": 0.009107, "composite": 0.0142}
+{"row": "month", "month": "1978-07", "supplier": -0.006889, "customer": -0.022989, "composite": -0.008728}
+{"row": "month", "month": "1978-08", "supplier": -0.013608, "customer": -0.019488, "composite": -0.008146}
+{"row": "month", "month": "1978-09", "supplier": 0.000406, "customer": -0.006381, "composite": 0.008547}
+{"row": "month", "month": "1978-10", "supplier": -0.038399, "customer": -0.024115, "composite": -0.035204}
+{"row": "month", "month": "1978-11", "supplier": -0.00696, "customer": 0.017249, "composite": 0.007421}
+{"row": "month", "month": "1978-12", "supplier": 0.019685, "customer": 0.034626, "composite": 0.02171}
+{"row": "month", "month": "1979-01", "supplier": -0.024655, "customer": -0.010146, "composite": -0.02168}
+{"row": "month", "month": "1979-02", "supplier": -0.008877, "customer": 0.031479, "composite": 0.022052}
+{"row": "month", "month": "1979-03", "supplier": 0.04523, "customer": 0.013137, "composite": 0.029406}
+{"row": "month", "month": "1979-04", "supplier": 0.003019, "customer": 0.008505, "composite": 0.006887}
+{"row": "month", "month": "1979-05", "supplier": 0.002359, "customer": -0.017261, "composite": -0.021067}
+{"row": "month", "month": "1979-06", "supplier": -0.005913, "customer": 0.028436, "composite": 0.030607}
+{"row": "month", "month": "1979-07", "supplier": 0.020756, "customer": 0.007003, "composite": 0.024285}
+{"row": "month", "month": "1979-08", "supplier": -0.005276, "customer": 0.032759, "composite": 0.017696}
+{"row": "month", "month": "1979-09", "supplier": -0.017234, "customer": -0.018007, "composite": -0.022357}
+{"row": "month", "month": "1979-10", "supplier": 0.003045, "customer": 0.007188, "composite": -0.005046}
+{"row": "month", "month": "1979-11", "supplier": 0.013082, "customer": 0.004319, "composite": 0.014412}
+{"row": "month", "month": "1979-12", "supplier": 0.001194, "customer": -0.020258, "composite": -0.011358}
+{"row": "month", "month": "1980-01", "supplier": 0.004724, "customer": 0.009733, "composite": 0.009291}
+{"row": "month", "month": "1980-02", "supplier": 0.009573, "customer": -0.009011, "composite": -0.00838}
+{"row": "month", "month": "1980-03", "supplier": 0.01056, "customer": 0.007524, "composite": -0.002061}
+{"row": "month", "month": "1980-04", "supplier": -0.026961, "customer": 0.014369, "composite": -0.010672}
+{"row": "month", "month": "1980-05", "supplier": 0.034089, "customer": 0.028851, "composite": 0.031642}
+{"row": "month", "month": "1980-06", "supplier": 0.012132, "customer": 0.008329, "composite": 0.0104}
+{"row": "month", "month": "1980-07", "supplier": -0.051057, "customer": 0.011978, "composite": -0.001635}
+{"row": "month", "month": "1980-08", "supplier": -0.001831, "customer": -0.015603, "composite": -0.00814}
+{"row": "month", "month": "1980-09", "supplier": -0.032415, "customer": 0.001617, "composite": -0.008287}
+{"row": "month", "month": "1980-10", "supplier": -0.001654, "customer": -0.016415, "composite": -0.004615}
+{"row": "month", "month": "1980-11", "supplier": 0.013777, "customer": 0.03503, "composite": 0.034502}
+{"row": "month", "month": "1980-12", "supplier": -0.007736, "customer": 0.012173, "composite": 0.009642}
+{"row": "month", "month": "1981-01", "supplier": 0.008179, "customer": 0.032633, "composite": 0.020664}
+{"row": "month", "month": "1981-02", "supplier": 0.044516, "customer": 0.009666, "composite": 0.014399}
+{"row": "month", "month": "1981-03", "supplier": 0.008686, "customer": 0.015057, "composite": 0.018091}
+{"row": "month", "month": "1981-04", "supplier": -0.006794, "customer": -0.002478, "composite": -0.003677}
+{"row": "month", "month": "1981-05", "supplier": 0.018195, "customer": 0.027624, "composite": 0.02355}
+{"row": "month", "month": "1981-06", "supplier": -0.001409, "customer": 0.001857, "composite": -0.016593}
+{"row": "month", "month": "1981-07", "supplier": 0.019905, "customer": 0.036402, "composite": 0.026625}
+{"row": "month", "month": "1981-08", "supplier": -0.015514, "customer": -0.013371, "composite": -0.023894}
+{"row": "month", "month": "1981-09", "supplier": -0.029308, "customer": -0.027389, "composite": -0.046707}
+{"row": "month", "month": "1981-10", "supplier": 0.024, "customer": 0.026733, "composite": 0.03429}
+{"row": "month", "month": "1981-11", "supplier": -0.004205, "customer": 0.004839, "composite": 0.016771}
+{"row": "month", "month": "1981-12", "supplier": -0.019899, "customer": -0.019829, "composite": -0.030035}
+{"row": "month", "month": "1982-01", "supplier": 0.057792, "customer": -0.041908, "composite": 0.001317}
+{"row": "month", "month": "1982-02", "supplier": 0.005574, "customer": 0.005715, "composite": 0.002498}
+{"row": "month", "month": "1982-03", "supplier": 0.02959, "customer": 0.033976, "composite": 0.021777}
+{"row": "month", "month": "1982-04", "supplier": -0.014242, "customer": 0.004274, "composite": 0.011478}
+{"row": "month", "month": "1982-05", "supplier": 0.010763, "customer": 0.019093, "composite": 0.013754}
+{"row": "month", "month": "1982-06", "supplier": 0.020893, "customer": -0.026558, "composite": 0.008059}
+{"row": "month", "month": "1982-07", "supplier": 0.021236, "customer": 0.033401, "composite": 0.040846}
+{"row": "month", "month": "1982-08", "supplier": 0.013508, "customer": -0.037314, "composite": -0.045925}
+{"row": "month", "month": "1982-09", "supplier": -0.028231, "customer": -0.041346, "composite": -0.036228}
+{"row": "month", "month": "1982-10", "supplier": 0.022016, "customer": 0.042996, "composite": 0.028237}
+{"row": "month", "month": "1982-11", "supplier": 0.044676, "customer": 0.027065, "composite": 0.030611}
+{"row": "month", "month": "1982-12", "supplier": -0.051719, "customer": -0.008865, "composite": -0.018347}
+{"row": "month", "month": "1983-01", "supplier": 0.023544, "customer": 0.037298, "composite": 0.014052}
+{"row": "month", "month": "1983-02", "supplier": -0.003706, "customer": 0.00052, "composite": -0.012062}
+{"row": "month", "month": "1983-03", "supplier": 0.03608, "customer": 0.052971, "composite": 0.054453}
+{"row": "month", "month": "1983-04", "supplier": -0.022531, "customer": -0.002671, "composite": -0.009433}
+{"row": "month", "month": "1983-05", "supplier": -0.0013, "customer": -0.00931, "composite": 0.000592}
+{"row": "month", "month": "1983-06", "supplier": -0.005761, "customer": -0.010748, "composite": -0.007816}
+{"row": "month", "month": "1983-07", "supplier": -0.01923, "customer": 0.004107, "composite": 0.000242}
+{"row": "month", "month": "1983-08", "supplier": -0.000584, "customer": 0.019398, "composite": 0.040045}
+{"row": "month", "month": "1983-09", "supplier": 0.002577, "customer": -0.003963, "composite": -0.011614}
+{"row": "month", "month": "1983-10", "supplier": -0.017494, "customer": 0.004271, "composite": -0.006333}
+{"row": "month", "month": "1983-11", "supplier": 0.000251, "customer": 0.002712, "composite": 0.004544}
+{"row": "month", "month": "1983-12", "supplier": 0.001101, "customer": 0.009574, "composite": 0.018207}
+{"row": "month", "month": "1984-01", "supplier": 0.010689, "customer": -0.020545, "composite": -0.013216}
+{"row": "month", "month": "1984-02", "supplier": 0.008696, "customer": 0.015416, "composite": 0.013705}
+{"row": "month", "month": "1984-03", "supplier": 0.021419, "customer": -0.003868, "composite": 0.015329}
+{"row": "month", "month": "1984-04", "supplier": 0.033655, "customer": 0.022979, "composite": 0.033399}
+{"row": "month", "month": "1984-05", "supplier": -0.00055, "customer": 0.010797, "composite": -0.002784}
+{"row": "month", "month": "1984-06", "supplier": 0.007051, "customer": 0.008375, "composite": 0.021989}
+{"row": "month", "month": "1984-07", "supplier": 0.037336, "customer": 0.049974, "composite": 0.041577}
+{"row": "month", "month": "1984-08", "supplier": -0.009487, "customer": -0.006641, "composite": -0.023571}
+{"row": "month", "month": "1984-09", "supplier": -0.025081, "customer": -0.019909, "composite": -0.019504}
+{"row": "month", "month": "1984-10", "supplier": -0.025387, "customer": -0.018276, "composite": -0.028912}
+{"row": "month", "month": "1984-11", "supplier": -0.023515, "customer": 0.003843, "composite": -0.006768}
+{"row": "month", "month": "1984-12", "supplier": -0.014262, "customer": -0.017285, "composite": -0.027394}
+{"row": "month", "month": "1985-01", "supplier": 0.002479, "customer": 0.017286, "composite": 0.005981}
+{"row": "month", "month": "1985-02", "supplier": -0.035609, "customer": -0.032303, "composite": -0.034137}
+{"row": "month", "month": "1985-03", "supplier": 0.067265, "customer": 0.06303, "composite": 0.084291}
+{"row": "month", "month": "1985-04", "supplier": 0.012762, "customer": 0.013209, "composite": 0.020964}
+{"row": "month", "month": "1985-05", "supplier": 0.014761, "customer": 0.020321, "composite": 0.015609}
+{"row": "month", "month": "1985-06", "supplier": -0.003346, "customer": 0.012974, "composite": -0.006241}
+{"row": "month", "month": "1985-07", "supplier": -0.00587, "customer": -0.018858, "composite": -0.020722}
+{"row": "month", "month": "1985-08", "supplier": -0.009423, "customer": -0.027996, "composite": -0.019233}
+{"row": "month", "month": "1985-09", "supplier": 0.000715, "customer": 0.008665, "composite": 0.009512}
+{"row": "month", "month": "1985-10", "supplier": -0.000486, "customer": 0.022093, "composite": 0.011237}
+{"row": "month", "month": "1985-11", "supplier": -0.004599, "customer": -0.020231, "composite": -0.011633}
+{"row": "month", "month": "1985-12", "supplier": 0.014424, "customer": 0.037566, "composite": 0.04764}
+{"row": "month", "month": "1986-01", "supplier": 0.002833, "customer": -0.00386, "composite": -0.013401}
+{"row": "month", "month": "1986-02", "supplier": 0.011579, "customer": -0.012306, "composite": -0.013356}
+{"row": "month", "month": "1986-03", "supplier": 0.030898, "customer": -0.030737, "composite": -0.012073}
+{"row": "month", "month": "1986-04", "supplier": 0.006327, "customer": 0.011243, "composite": 0.018585}
+{"row": "month", "month": "1986-05", "supplier": 0.016547, "customer": 0.019309, "composite": 0.01943}
+{"row": "month", "month": "1986-06", "supplier": 0.016301, "customer": 0.058983, "composite": 0.056973}
+{"row": "month", "month": "1986-07", "supplier": -0.008276, "customer": 0.021408, "composite": -0.013063}
+{"row": "month", "month": "1986-08", "supplier": 0.01697, "customer": 0.022102, "composite": 0.011223}
+{"row": "month", "month": "1986-09", "supplier": 0.067511, "customer": 0.047312, "composite": 0.076624}
+{"row": "month", "month": "1986-10", "supplier": -0.037527, "customer": -0.027701, "composite": -0.037814}
+{"row": "month", "month": "1986-11", "supplier": 0.006248, "customer": 0.015243, "composite": 0.01279}
+{"row": "month", "month": "1986-12", "supplier": 0.000565, "customer": -0.000932, "composite": -0.001884}
+{"row": "month", "month": "1987-01", "supplier": 0.006322, "customer": 0.024116, "composite": 0.026358}
+{"row": "month", "month": "1987-02", "supplier": 0.031153, "customer": 0.015421, "composite": 0.000761}
+{"row": "month", "month": "1987-03", "supplier": -0.010388, "customer": -0.02847, "composite": 0.001317}
+{"row": "month", "month": "1987-04", "supplier": -0.029868, "customer": -0.008667, "composite": -0.024514}
+{"row": "month", "month": "1987-05", "supplier": 0.007038, "customer": -0.016642, "composite": -0.003501}
+{"row": "month", "month": "1987-06", "supplier": -0.023024, "customer": 0.014064, "composite": 0.011291}
+{"row": "month", "month": "1987-07", "supplier": -0.014107, "customer": -0.021791, "composite": -0.035428}
+{"row": "month", "month": "1987-08", "supplier": -0.016571, "customer": -0.005122, "composite": 0.003084}
+{"row": "month", "month": "1987-09", "supplier": -0.0113, "customer": -0.017369, "composite": -0.006364}
+{"row": "month", "month": "1987-10", "supplier": -0.052726, "customer": -0.054038, "composite": -0.07059}
+{"row": "month", "month": "1987-11", "supplier": 0.001957, "customer": -0.017556, "composite": 3.8e-05}
+{"row": "month", "month": "1987-12", "supplier": 0.047802, "customer": -0.020817, "composite": 0.014943}
+{"row": "month", "month": "1988-01", "supplier": -0.020606, "customer": -0.047273, "composite": -0.022457}
+{"row": "month", "month": "1988-02", "supplier": -0.022005, "customer": 0.035887, "composite": -0.004552}
+{"row": "month", "month": "1988-03", "supplier": 0.007969, "customer": 0.01551, "composite": 9.8e-05}
+{"row": "month", "month": "1988-04", "supplier": 0.006582, "customer": 0.003859, "composite": -0.00459}
+{"row": "month", "month": "1988-05", "supplier": -0.002389, "customer": -0.010537, "composite": -0.011283}
+{"row": "month", "month": "1988-06", "supplier": -0.010929, "customer": -0.024064, "composite": -0.004443}
+{"row": "month", "month": "1988-07", "supplier": 0.044466, "customer": -0.008676, "composite": 0.010784}
+{"row": "month", "month": "1988-08", "supplier": 0.022644, "customer": 0.015332, "composite": 0.015619}
+{"row": "month", "month": "1988-09", "supplier": 0.02986, "customer": -0.012911, "composite": 0.013122}
+{"row": "month", "month": "1988-10", "supplier": 0.003327, "customer": 0.010691, "composite": 0.010699}
+{"row": "month", "month": "1988-11", "supplier": 0.014097, "customer": -0.006509, "composite": 0.004879}
+{"row": "month", "month": "1988-12", "supplier": 0.006743, "customer": 0.002982, "composite": 0.008022}
+{"row": "month", "month": "1989-01", "supplier": 0.002873, "customer": -0.003775, "composite": -0.011155}
+{"row": "month", "month": "1989-02", "supplier": 0.018744, "customer": 0.010492, "composite": 0.012796}
+{"row": "month", "month": "1989-03", "supplier": -0.001452, "customer": 0.028366, "composite": 0.020332}
+{"row": "month", "month": "1989-04", "supplier": 0.000298, "customer": -0.006276, "composite": -0.005009}
+{"row": "month", "month": "1989-05", "supplier": -0.001043, "customer": 0.007654, "composite": 0.013303}
+{"row": "month", "month": "1989-06", "supplier": 0.00758, "customer": 0.023232, "composite": 0.008433}
+{"row": "month", "month": "1989-07", "supplier": 0.008114, "customer": 0.046197, "composite": 0.014222}
+{"row": "month", "month": "1989-08", "supplier": -0.03951, "customer": -0.032177, "composite": -0.041686}
+{"row": "month", "month": "1989-09", "supplier": -0.020693, "customer": -0.021561, "composite": -0.023329}
+{"row": "month", "month": "1989-10", "supplier": 0.020125, "customer": 0.030996, "composite": 0.03473}
+{"row": "month", "month": "1989-11", "supplier": 0.001897, "customer": 0.049802, "composite": 0.038416}
+{"row": "month", "month": "1989-12", "supplier": 0.021654, "customer": 0.030797, "composite": 0.035026}
+{"row": "month", "month": "1990-01", "supplier": -0.004485, "customer": 0.006562, "composite": 0.011106}
+{"row": "month", "month": "1990-02", "supplier": 0.00111, "customer": 0.025813, "composite": 0.027175}
+{"row": "month", "month": "1990-03", "supplier": 0.023097, "customer": 0.014772, "composite": 0.019083}
+{"row": "month", "month": "1990-04", "supplier": -0.000164, "customer": 0.010384, "composite": 0.008768}
+{"row": "month", "month": "1990-05", "supplier": 0.033261, "customer": -0.001385, "composite": 0.007176}
+{"row": "month", "month": "1990-06", "supplier": 0.005824, "customer": 0.02066, "composite": 0.008968}
+{"row": "month", "month": "1990-07", "supplier": -0.030496, "customer": 0.009853, "composite": -0.00636}
+{"row": "month", "month": "1990-08", "supplier": 0.013956, "customer": 0.002127, "composite": 0.010069}
+{"row": "month", "month": "1990-09", "supplier": 0.009473, "customer": 0.049737, "composite": 0.040763}
+{"row": "month", "month": "1990-10", "supplier": 0.014893, "customer": -0.015859, "composite": 0.014314}
+{"row": "month", "month": "1990-11", "supplier": 0.011756, "customer": -0.02955, "composite": -0.021799}
+{"row": "month", "month": "1990-12", "supplier": 0.005945, "customer": 0.020354, "composite": 0.022444}
+{"row": "month", "month": "1991-01", "supplier": 0.039526, "customer": 0.011833, "composite": 0.036284}
+{"row": "month", "month": "1991-02", "supplier": 0.023585, "customer": -0.046473, "composite": 0.000804}
+{"row": "month", "month": "1991-03", "supplier": -0.014863, "customer": 0.043593, "composite": 0.065599}
+{"row": "month", "month": "1991-04", "supplier": -0.02145, "customer": -0.029218, "composite": -0.022804}
+{"row": "month", "month": "1991-05", "supplier": 0.022822, "customer": -0.031195, "composite": -0.026505}
+{"row": "month", "month": "1991-06", "supplier": 0.001294, "customer": -0.007584, "composite": -0.003645}
+{"row": "month", "month": "1991-07", "supplier": -0.005042, "customer": -0.005528, "composite": -0.007459}
+{"row": "month", "month": "1991-08", "supplier": 0.010897, "customer": -0.015661, "composite": -0.012693}
+{"row": "month", "month": "1991-09", "supplier": -0.017315, "customer": 0.0028, "composite": -0.016342}
+{"row": "month", "month": "1991-10", "supplier": 0.001509, "customer": 0.005069, "composite": 9.1e-05}
+{"row": "month", "month": "1991-11", "supplier": 0.022341, "customer": -0.016685, "composite": 0.009761}
+{"row": "month", "month": "1991-12", "supplier": 0.020978, "customer": -0.050636, "composite": -0.037115}
+{"row": "month", "month": "1992-01", "supplier": 0.035671, "customer": -0.030236, "composite": 0.023313}
+{"row": "month", "month": "1992-02", "supplier": -0.007185, "customer": 0.003003, "composite": -0.00401}
+{"row": "month", "month": "1992-03", "supplier": 0.008523, "customer": 0.018747, "composite": 0.015622}
+{"row": "month", "month": "1992-04", "supplier": -0.003751, "customer": -0.001782, "composite": 0.012026}
+{"row": "month", "month": "1992-05", "supplier": -0.006403, "customer": 0.010405, "composite": -0.001848}
+{"row": "month", "month": "1992-06", "supplier": 0.008686, "customer": -0.008881, "composite": -0.000138}
+{"row": "month", "month": "1992-07", "supplier": -0.011426, "customer": -0.009457, "composite": 0.002818}
+{"row": "month", "month": "1992-08", "supplier": -0.024369, "customer": 0.018079, "composite": 0.015259}
+{"row": "month", "month": "1992-09", "supplier": 0.008903, "customer": 0.00973, "composite": -0.001396}
+{"row": "month", "month": "1992-10", "supplier": -0.005132, "customer": -0.004102, "composite": -0.021481}
+{"row": "month", "month": "1992-11", "supplier": 0.021937, "customer": 0.020199, "composite": 0.036605}
+{"row": "month", "month": "1992-12", "supplier": -0.016809, "customer": -0.010449, "composite": -0.006753}
+{"row": "month", "month": "1993-01", "supplier": -0.027337, "customer": 0.023657, "composite": 0.02445}
+{"row": "month", "month": "1993-02", "supplier": 0.014147, "customer": 0.010207, "composite": 0.020234}
+{"row": "month", "month": "1993-03", "supplier": -0.018278, "customer": 0.009801, "composite": -0.008018}
+{"row": "month", "month": "1993-04", "supplier": 0.032092, "customer": -0.018271, "composite": -0.006164}
+{"row": "month", "month": "1993-05", "supplier": -0.015523, "customer": 0.015354, "composite": 0.010329}
+{"row": "month", "month": "1993-06", "supplier": 0.023619, "customer": 0.008583, "composite": 0.011564}
+{"row": "month", "month": "1993-07", "supplier": 0.013734, "customer": 0.001057, "composite": 0.009481}
+{"row": "month", "month": "1993-08", "supplier": -0.008658, "customer": -0.009679, "composite": -0.010342}
+{"row": "month", "month": "1993-09", "supplier": -0.004907, "customer": -0.002539, "composite": 0.000386}
+{"row": "month", "month": "1993-10", "supplier": -0.037189, "customer": 0.017257, "composite": -0.013656}
+{"row": "month", "month": "1993-11", "supplier": -0.017021, "customer": 0.019139, "composite": 0.02348}
+{"row": "month", "month": "1993-12", "supplier": 0.019339, "customer": 0.037433, "composite": 0.030518}
+{"row": "month", "month": "1994-01", "supplier": -0.008409, "customer": 0.011172, "composite": 0.007647}
+{"row": "month", "month": "1994-02", "supplier": -0.025119, "customer": -0.002273, "composite": -0.013166}
+{"row": "month", "month": "1994-03", "supplier": -0.00321, "customer": 0.011106, "composite": 0.01808}
+{"row": "month", "month": "1994-04", "supplier": -0.002969, "customer": -0.003344, "composite": 0.004006}
+{"row": "month", "month": "1994-05", "supplier": -0.003503, "customer": -0.017354, "composite": -0.019827}
+{"row": "month", "month": "1994-06", "supplier": -0.010848, "customer": -0.004673, "composite": -0.009111}
+{"row": "month", "month": "1994-07", "supplier": -0.005943, "customer": 0.007137, "composite": 0.001772}
+{"row": "month", "month": "1994-08", "supplier": 0.01634, "customer": 0.025408, "composite": 0.010009}
+{"row": "month", "month": "1994-09", "supplier": -0.006193, "customer": 0.004249, "composite": -0.00234}
+{"row": "month", "month": "1994-10", "supplier": 0.01238, "customer": -0.000552, "composite": -0.013092}
+{"row": "month", "month": "1994-11", "supplier": 0.001182, "customer": 0.009917, "composite": 0.009077}
+{"row": "month", "month": "1994-12", "supplier": -0.006568, "customer": -0.005879, "composite": -0.002936}
+{"row": "month", "month": "1995-01", "supplier": -0.009442, "customer": -0.022494, "composite": -0.017305}
+{"row": "month", "month": "1995-02", "supplier": -0.017148, "customer": -0.017737, "composite": -0.013829}
+{"row": "month", "month": "1995-03", "supplier": 0.009465, "customer": -0.002753, "composite": 0.007555}
+{"row": "month", "month": "1995-04", "supplier": 0.016459, "customer": 0.007422, "composite": 0.021875}
+{"row": "month", "month": "1995-05", "supplier": 0.004804, "customer": -1.2e-05, "composite": -0.011238}
+{"row": "month", "month": "1995-06", "supplier": 0.013147, "customer": 0.009553, "composite": 0.011334}
+{"row": "month", "month": "1995-07", "supplier": -0.008437, "customer": 0.027444, "composite": 0.008277}
+{"row": "month", "month": "1995-08", "supplier": 0.006548, "customer": -0.014097, "composite": 0.001412}
+{"row": "month", "month": "1995-09", "supplier": 0.034615, "customer": -0.042923, "composite": 0.008266}
+{"row": "month", "month": "1995-10", "supplier": -0.008061, "customer": 0.010415, "composite": 0.015115}
+{"row": "month", "month": "1995-11", "supplier": -0.016396, "customer": -0.003327, "composite": -0.019043}
+{"row": "month", "month": "1995-12", "supplier": 0.00433, "customer": 0.001675, "composite": -0.00111}
+{"row": "month", "month": "1996-01", "supplier": -0.006604, "customer": -0.000223, "composite": -0.010071}
+{"row": "month", "month": "1996-02", "supplier": -0.001608, "customer": 0.010118, "composite": 0.015728}
+{"row": "month", "month": "1996-03", "supplier": -0.028456, "customer": -0.028377, "composite": -0.020174}
+{"row": "month", "month": "1996-04", "supplier": 0.002109, "customer": -0.008456, "composite": -0.007268}
+{"row": "month", "month": "1996-05", "supplier": 0.00454, "customer": -0.000978, "composite": -0.000772}
+{"row": "month", "month": "1996-06", "supplier": -0.011728, "customer": -0.029169, "composite": -0.01856}
+{"row": "month", "month": "1996-07", "supplier": -0.013821, "customer": 0.011557, "composite": 0.004303}
+{"row": "month", "month": "1996-08", "supplier": 0.009433, "customer": 0.004259, "composite": 0.003032}
+{"row": "month", "month": "1996-09", "supplier": 0.017615, "customer": -0.013988, "composite": 0.001649}
+{"row": "month", "month": "1996-10", "supplier": -0.007933, "customer": 0.008131, "composite": 0.002827}
+{"row": "month", "month": "1996-11", "supplier": -0.003871, "customer": 0.016323, "composite": -0.021274}
+{"row": "month", "month": "1996-12", "supplier": -0.000133, "customer": -0.022996, "composite": 0.004112}
+{"row": "month", "month": "1997-01", "supplier": 0.000896, "customer": 0.000882, "composite": 0.008207}
+{"row": "month", "month": "1997-02", "supplier": -0.050928, "customer": 0.004523, "composite": -0.005341}
+{"row": "month", "month": "1997-03", "supplier": 0.005106, "customer": -0.006352, "composite": 2.3e-05}
+{"row": "month", "month": "1997-04", "supplier": -0.001741, "customer": 0.010884, "composite": 0.013513}
+{"row": "month", "month": "1997-05", "supplier": 0.004575, "customer": 0.009016, "composite": 0.007195}
+{"row": "month", "month": "1997-06", "supplier": 0.002033, "customer": 0.003346, "composite": 0.008149}
+{"row": "month", "month": "1997-07", "supplier": -0.016011, "customer": -0.028642, "composite": -0.037229}
+{"row": "month", "month": "1997-08", "supplier": 0.038178, "customer": 0.004845, "composite": 0.003351}
+{"row": "month", "month": "1997-09", "supplier": -0.007208, "customer": -0.022013, "composite": -0.001167}
+{"row": "month", "month": "1997-10", "supplier": 0.017472, "customer": 0.030836, "composite": 0.013916}
+{"row": "month", "month": "1997-11", "supplier": 0.015749, "customer": 0.029203, "composite": -0.008475}
+{"row": "month", "month": "1997-12", "supplier": 0.033516, "customer": 0.044104, "composite": 0.036354}
+{"row": "month", "month": "1998-01", "supplier": -0.012444, "customer": 0.013438, "composite": -0.004785}
+{"row": "month", "month": "1998-02", "supplier": 0.033882, "customer": -0.007124, "composite": 0.04238}
+{"row": "month", "month": "1998-03", "supplier": -0.013894, "customer": 0.014287, "composite": -0.002576}
+{"row": "month", "month": "1998-04", "supplier": 0.011888, "customer": -0.000612, "composite": 0.012375}
+{"row": "month", "month": "1998-05", "supplier": -0.018097, "customer": -0.026273, "composite": -0.045213}
+{"row": "month", "month": "1998-06", "supplier": 0.027784, "customer": -0.017586, "composite": 0.000347}
+{"row": "month", "month": "1998-07", "supplier": 0.056297, "customer": 0.014605, "composite": 0.028591}
+{"row": "month", "month": "1998-08", "supplier": 0.037234, "customer": -0.046731, "composite": -0.039564}
+{"row": "month", "month": "1998-09", "supplier": -0.027179, "customer": 0.010597, "composite": 0.008997}
+{"row": "month", "month": "1998-10", "supplier": -0.067232, "customer": -0.008997, "composite": -0.017072}
+{"row": "month", "month": "1998-11", "supplier": -0.021997, "customer": -0.007109, "composite": -0.018462}
+{"row": "month", "month": "1998-12", "supplier": -0.009715, "customer": -0.001232, "composite": 0.000649}
+{"row": "month", "month": "1999-01", "supplier": 0.041969, "customer": 0.050211, "composite": 0.058849}
+{"row": "month", "month": "1999-02", "supplier": 0.00855, "customer": -0.029954, "composite": -0.040203}
+{"row": "month", "month": "1999-03", "supplier": 0.042442, "customer": -0.018503, "composite": -0.016277}
+{"row": "month", "month": "1999-04", "supplier": -0.026855, "customer": -0.043747, "composite": -0.029638}
+{"row": "month", "month": "1999-05", "supplier": 0.01204, "customer": -0.026319, "composite": -0.002768}
+{"row": "month", "month": "1999-06", "supplier": 0.00427, "customer": 0.003526, "composite": 0.001466}
+{"row": "month", "month": "1999-07", "supplier": 0.024962, "customer": 0.012309, "composite": 0.011485}
+{"row": "month", "month": "1999-08", "supplier": 0.031854, "customer": 0.038791, "composite": 0.033491}
+{"row": "month", "month": "1999-09", "supplier": 0.00734, "customer": 0.005539, "composite": -0.008302}
+{"row": "month", "month": "1999-10", "supplier": 0.034154, "customer": 0.085846, "composite": 0.138308}
+{"row": "month", "month": "1999-11", "supplier": -0.026835, "customer": 0.020143, "composite": -0.023511}
+{"row": "month", "month": "1999-12", "supplier": 0.062384, "customer": -0.012109, "composite": 0.031848}
+{"row": "month", "month": "2000-01", "supplier": -0.017097, "customer": -0.048935, "composite": -0.050121}
+{"row": "month", "month": "2000-02", "supplier": 0.030091, "customer": 0.04361, "composite": 0.060507}
+{"row": "month", "month": "2000-03", "supplier": -0.01642, "customer": 0.031384, "composite": 0.010879}
+{"row": "month", "month": "2000-04", "supplier": 0.005822, "customer": 0.049011, "composite": 0.034103}
+{"row": "month", "month": "2000-05", "supplier": -0.041971, "customer": -0.00422, "composite": -0.029228}
+{"row": "month", "month": "2000-06", "supplier": -0.03081, "customer": -0.002394, "composite": -0.004724}
+{"row": "month", "month": "2000-07", "supplier": 0.006597, "customer": -0.066706, "composite": -0.007469}
+{"row": "month", "month": "2000-08", "supplier": -0.035187, "customer": 0.074236, "composite": 0.035506}
+{"row": "month", "month": "2000-09", "supplier": -0.041002, "customer": -0.051296, "composite": -0.100752}
+{"row": "month", "month": "2000-10", "supplier": 0.022137, "customer": 0.072002, "composite": 0.04203}
+{"row": "month", "month": "2000-11", "supplier": 0.041947, "customer": 0.038755, "composite": 0.078859}
+{"row": "month", "month": "2000-12", "supplier": 0.088075, "customer": 0.09484, "composite": 0.119793}
+{"row": "month", "month": "2001-01", "supplier": -0.082406, "customer": -0.056586, "composite": -0.126759}
+{"row": "month", "month": "2001-02", "supplier": -0.038233, "customer": -0.091612, "composite": -0.099347}
+{"row": "month", "month": "2001-03", "supplier": 0.051978, "customer": 0.060142, "composite": 0.08381}
+{"row": "month", "month": "2001-04", "supplier": 0.012125, "customer": 0.022198, "composite": -0.017715}
+{"row": "month", "month": "2001-05", "supplier": -0.008062, "customer": -0.023163, "composite": -0.007166}
+{"row": "month", "month": "2001-06", "supplier": 0.021579, "customer": 0.023497, "composite": 0.025487}
+{"row": "month", "month": "2001-07", "supplier": 0.003823, "customer": 0.038024, "composite": 0.042631}
+{"row": "month", "month": "2001-08", "supplier": 0.050335, "customer": 0.039178, "composite": 0.053346}
+{"row": "month", "month": "2001-09", "supplier": 0.069317, "customer": 0.11354, "composite": 0.1261}
+{"row": "month", "month": "2001-10", "supplier": -0.057139, "customer": 0.019001, "composite": -0.079901}
+{"row": "month", "month": "2001-11", "supplier": -0.020804, "customer": 0.036524, "composite": 0.014825}
+{"row": "month", "month": "2001-12", "supplier": -0.004619, "customer": -0.027376, "composite": -0.016334}
+{"row": "month", "month": "2002-01", "supplier": -0.024561, "customer": -0.012946, "composite": -0.042449}
+{"row": "month", "month": "2002-02", "supplier": -0.015124, "customer": 0.03524, "composite": 0.012763}
+{"row": "month", "month": "2002-03", "supplier": -0.003098, "customer": 0.000889, "composite": 0.007872}
+{"row": "month", "month": "2002-04", "supplier": -0.055097, "customer": -0.055628, "composite": -0.067213}
+{"row": "month", "month": "2002-05", "supplier": 0.048003, "customer": 0.023547, "composite": 0.04133}
+{"row": "month", "month": "2002-06", "supplier": 0.025143, "customer": 0.043057, "composite": 0.032352}
+{"row": "month", "month": "2002-07", "supplier": -0.029403, "customer": 0.013968, "composite": -0.011869}
+{"row": "month", "month": "2002-08", "supplier": 0.002715, "customer": -0.01412, "composite": 5.6e-05}
+{"row": "month", "month": "2002-09", "supplier": -0.022714, "customer": -0.044667, "composite": -0.049078}
+{"row": "month", "month": "2002-10", "supplier": 0.006867, "customer": -0.040786, "composite": -0.033003}
+{"row": "month", "month": "2002-11", "supplier": 0.032053, "customer": 0.048401, "composite": 0.0502}
+{"row": "month", "month": "2002-12", "supplier": 0.001268, "customer": -0.085051, "composite": -0.069701}
+{"row": "month", "month": "2003-01", "supplier": -0.006293, "customer": -0.010404, "composite": 0.002777}
+{"row": "month", "month": "2003-02", "supplier": -0.003388, "customer": 0.039748, "composite": 0.003683}
+{"row": "month", "month": "2003-03", "supplier": 0.000126, "customer": -0.000986, "composite": -0.002321}
+{"row": "month", "month": "2003-04", "supplier": -0.01908, "customer": 0.001872, "composite": -0.027728}
+{"row": "month", "month": "2003-05", "supplier": 0.007049, "customer": -0.006642, "composite": -0.010153}
+{"row": "month", "month": "2003-06", "supplier": 0.005927, "customer": -0.004643, "composite": 0.004556}
+{"row": "month", "month": "2003-07", "supplier": -0.03849, "customer": -0.037119, "composite": -0.024873}
+{"row": "month", "month": "2003-08", "supplier": 0.011793, "customer": -0.033786, "composite": -0.01451}
+{"row": "month", "month": "2003-09", "supplier": -0.024278, "customer": -0.001126, "composite": -0.005154}
+{"row": "month", "month": "2003-10", "supplier": -0.010864, "customer": -0.026008, "composite": -0.032163}
+{"row": "month", "month": "2003-11", "supplier": -0.002228, "customer": -0.008402, "composite": -0.013141}
+{"row": "month", "month": "2003-12", "supplier": 0.02927, "customer": -0.073382, "composite": -0.06682}
+{"row": "month", "month": "2004-01", "supplier": -0.028299, "customer": -0.009997, "composite": -0.031251}
+{"row": "month", "month": "2004-02", "supplier": -0.060682, "customer": -0.018984, "composite": -0.050306}
+{"row": "month", "month": "2004-03", "supplier": 0.013475, "customer": 0.031211, "composite": 0.036805}
+{"row": "month", "month": "2004-04", "supplier": -0.012104, "customer": 0.025725, "composite": 0.00031}
+{"row": "month", "month": "2004-05", "supplier": -0.017621, "customer": -0.016296, "composite": -0.032499}
+{"row": "month", "month": "2004-06", "supplier": 0.047443, "customer": 0.035417, "composite": 0.059342}
+{"row": "month", "month": "2004-07", "supplier": -0.004165, "customer": 0.024237, "composite": 0.032272}
+{"row": "month", "month": "2004-08", "supplier": 0.023398, "customer": 0.017254, "composite": 0.018227}
+{"row": "month", "month": "2004-09", "supplier": -0.011955, "customer": 0.036511, "composite": 0.028254}
+{"row": "month", "month": "2004-10", "supplier": -0.009791, "customer": -0.013323, "composite": -0.021026}
+{"row": "month", "month": "2004-11", "supplier": -0.050764, "customer": 0.014662, "composite": -0.022389}
+{"row": "month", "month": "2004-12", "supplier": -0.029163, "customer": 0.013478, "composite": -0.013303}
+{"row": "month", "month": "2005-01", "supplier": 0.005093, "customer": 0.020068, "composite": 0.019508}
+{"row": "month", "month": "2005-02", "supplier": 0.021184, "customer": 0.005571, "composite": 0.02524}
+{"row": "month", "month": "2005-03", "supplier": 0.000528, "customer": -0.018896, "composite": -0.008538}
+{"row": "month", "month": "2005-04", "supplier": 0.032331, "customer": 0.06385, "composite": 0.061628}
+{"row": "month", "month": "2005-05", "supplier": 0.001475, "customer": -0.006949, "composite": -0.001315}
+{"row": "month", "month": "2005-06", "supplier": 0.014441, "customer": -0.007723, "composite": -0.010874}
+{"row": "month", "month": "2005-07", "supplier": -0.024046, "customer": 0.031018, "composite": 0.007875}
+{"row": "month", "month": "2005-08", "supplier": 0.015298, "customer": 0.012596, "composite": 0.011089}
+{"row": "month", "month": "2005-09", "supplier": 0.035437, "customer": 0.016493, "composite": 0.038579}
+{"row": "month", "month": "2005-10", "supplier": -0.046479, "customer": 0.025223, "composite": -0.030158}
+{"row": "month", "month": "2005-11", "supplier": -0.001669, "customer": -0.029394, "composite": -0.016397}
+{"row": "month", "month": "2005-12", "supplier": -0.004042, "customer": 0.001649, "composite": -0.004953}
+{"row": "month", "month": "2006-01", "supplier": 0.040973, "customer": 0.0168, "composite": 0.024761}
+{"row": "month", "month": "2006-02", "supplier": -0.017018, "customer": 0.012208, "composite": -0.005705}
+{"row": "month", "month": "2006-03", "supplier": -0.03873, "customer": -0.01145, "composite": -0.012951}
+{"row": "month", "month": "2006-04", "supplier": 0.027741, "customer": -0.007656, "composite": -0.003305}
+{"row": "month", "month": "2006-05", "supplier": -0.022177, "customer": -0.00826, "composite": -0.025509}
+{"row": "month", "month": "2006-06", "supplier": 0.015196, "customer": 0.006017, "composite": 0.012366}
+{"row": "month", "month": "2006-07", "supplier": -0.032621, "customer": 0.010521, "composite": -0.008731}
+{"row": "month", "month": "2006-08", "supplier": -0.004884, "customer": -0.007513, "composite": 0.003522}
+{"row": "month", "month": "2006-09", "supplier": -0.016531, "customer": 0.012577, "composite": -0.010095}
+{"row": "month", "month": "2006-10", "supplier": -0.024503, "customer": -0.017424, "composite": -0.031101}
+{"row": "month", "month": "2006-11", "supplier": 0.011359, "customer": 0.011568, "composite": 0.019212}
+{"row": "month", "month": "2006-12", "supplier": -0.01892, "customer": -0.011887, "composite": -0.031485}
+{"row": "month", "month": "2007-01", "supplier": 0.002975, "customer": 0.007213, "composite": 0.000383}
+{"row": "month", "month": "2007-02", "supplier": -0.018024, "customer": 0.032478, "composite": 0.010095}
+{"row": "month", "month": "2007-03", "supplier": -0.013809, "customer": 0.01467, "composite": 0.001485}
+{"row": "month", "month": "2007-04", "supplier": 0.022925, "customer": 0.016059, "composite": 0.028104}
+{"row": "month", "month": "2007-05", "supplier": -0.009252, "customer": 0.023269, "composite": 0.000164}
+{"row": "month", "month": "2007-06", "supplier": -0.012116, "customer": 0.00451, "composite": 0.004152}
+{"row": "month", "month": "2007-07", "supplier": 0.04303, "customer": -0.01979, "composite": 0.006492}
+{"row": "month", "month": "2007-08", "supplier": -0.019771, "customer": 0.015583, "composite": -0.002593}
+{"row": "month", "month": "2007-09", "supplier": -0.022314, "customer": 0.02572, "composite": 0.010948}
+{"row": "month", "month": "2007-10", "supplier": 0.027198, "customer": 0.011155, "composite": 0.027481}
+{"row": "month", "month": "2007-11", "supplier": 0.021, "customer": 0.006103, "composite": 0.029464}
+{"row": "month", "month": "2007-12", "supplier": -0.00994, "customer": 0.048303, "composite": 0.042504}
+{"row": "month", "month": "2008-01", "supplier": -0.035088, "customer": -0.020143, "composite": -0.024502}
+{"row": "month", "month": "2008-02", "supplier": -0.024137, "customer": -0.055576, "composite": -0.052078}
+{"row": "month", "month": "2008-03", "supplier": 0.018663, "customer": -0.002064, "composite": 0.005714}
+{"row": "month", "month": "2008-04", "supplier": 0.010417, "customer": 0.051394, "composite": 0.007659}
+{"row": "month", "month": "2008-05", "supplier": 0.027827, "customer": 0.01776, "composite": 0.046749}
+{"row": "month", "month": "2008-06", "supplier": 0.040698, "customer": 0.037898, "composite": 0.020104}
+{"row": "month", "month": "2008-07", "supplier": -0.042071, "customer": -0.026355, "composite": -0.067385}
+{"row": "month", "month": "2008-08", "supplier": 0.026991, "customer": 0.052819, "composite": 0.028185}
+{"row": "month", "month": "2008-09", "supplier": 0.068224, "customer": 0.138693, "composite": 0.122142}
+{"row": "month", "month": "2008-10", "supplier": 0.053209, "customer": 0.09221, "composite": 0.077398}
+{"row": "month", "month": "2008-11", "supplier": -0.024423, "customer": -0.02182, "composite": -0.030602}
+{"row": "month", "month": "2008-12", "supplier": 0.009953, "customer": 0.00032, "composite": -0.003244}
+{"row": "month", "month": "2009-01", "supplier": -0.0239, "customer": 0.007528, "composite": -0.049833}
+{"row": "month", "month": "2009-02", "supplier": 0.021005, "customer": 0.035128, "composite": 0.05464}
+{"row": "month", "month": "2009-03", "supplier": 0.01867, "customer": -0.057092, "composite": -0.020801}
+{"row": "month", "month": "2009-04", "supplier": 0.098934, "customer": 0.07222, "composite": 0.161526}
+{"row": "month", "month": "2009-05", "supplier": -0.066721, "customer": -0.031723, "composite": -0.04606}
+{"row": "month", "month": "2009-06", "supplier": -0.029128, "customer": -0.017361, "composite": -0.012481}
+{"row": "month", "month": "2009-07", "supplier": -0.033048, "customer": -0.003009, "composite": -0.028128}
+{"row": "month", "month": "2009-08", "supplier": -0.049696, "customer": -0.00806, "composite": -0.027228}
+{"row": "month", "month": "2009-09", "supplier": -0.015898, "customer": -0.030797, "composite": -0.028056}
+{"row": "month", "month": "2009-10", "supplier": -0.013686, "customer": -0.02949, "composite": -0.026893}
+{"row": "month", "month": "2009-11", "supplier": 0.010268, "customer": 0.001038, "composite": 0.010672}
+{"row": "month", "month": "2009-12", "supplier": 0.022471, "customer": -0.006697, "composite": 0.012754}
+{"row": "month", "month": "2010-01", "supplier": 0.004034, "customer": 0.028322, "composite": 0.002189}
+{"row": "month", "month": "2010-02", "supplier": -0.037338, "customer": 0.02229, "composite": -0.021436}
+{"row": "month", "month": "2010-03", "supplier": 0.007926, "customer": 0.033641, "composite": 0.029527}
+{"row": "month", "month": "2010-04", "supplier": 0.015532, "customer": 0.017468, "composite": 0.019044}
+{"row": "month", "month": "2010-05", "supplier": 0.002596, "customer": 0.029225, "composite": 0.012736}
+{"row": "month", "month": "2010-06", "supplier": 0.004569, "customer": 0.051306, "composite": 0.02353}
+{"row": "month", "month": "2010-07", "supplier": -0.000844, "customer": 0.012142, "composite": -0.01486}
+{"row": "month", "month": "2010-08", "supplier": 0.006849, "customer": -0.03367, "composite": -0.000788}
+{"row": "month", "month": "2010-09", "supplier": -0.052592, "customer": -0.034584, "composite": -0.028452}
+{"row": "month", "month": "2010-10", "supplier": -0.028594, "customer": -0.024103, "composite": -0.031171}
+{"row": "month", "month": "2010-11", "supplier": 0.007006, "customer": 0.001575, "composite": 0.005872}
+{"row": "month", "month": "2010-12", "supplier": 0.030114, "customer": 0.003333, "composite": -0.002932}
+{"row": "month", "month": "2011-01", "supplier": 0.013477, "customer": -0.002492, "composite": 0.005266}
+{"row": "month", "month": "2011-02", "supplier": 0.01136, "customer": 0.000249, "composite": -0.003802}
+{"row": "month", "month": "2011-03", "supplier": -0.019622, "customer": -0.044418, "composite": -0.04911}
+{"row": "month", "month": "2011-04", "supplier": 0.008137, "customer": 0.01612, "composite": 0.016416}
+{"row": "month", "month": "2011-05", "supplier": 0.028826, "customer": 0.014811, "composite": 0.030078}
+{"row": "month", "month": "2011-06", "supplier": -0.005367, "customer": -0.00795, "composite": -0.001737}
+{"row": "month", "month": "2011-07", "supplier": -0.014712, "customer": 0.002576, "composite": -0.007745}
+{"row": "month", "month": "2011-08", "supplier": 0.029648, "customer": -0.005516, "composite": 0.020505}
+{"row": "month", "month": "2011-09", "supplier": 0.038846, "customer": -0.035024, "composite": -0.046173}
+{"row": "month", "month": "2011-10", "supplier": -0.069644, "customer": -0.054214, "composite": -0.048699}
+{"row": "month", "month": "2011-11", "supplier": 0.027692, "customer": 0.032287, "composite": 0.038524}
+{"row": "month", "month": "2011-12", "supplier": -0.008327, "customer": 0.021231, "composite": 0.015928}
+{"row": "month", "month": "2012-01", "supplier": 0.012613, "customer": -0.039849, "composite": -0.042521}
+{"row": "month", "month": "2012-02", "supplier": 0.016192, "customer": 0.007112, "composite": 0.027793}
+{"row": "month", "month": "2012-03", "supplier": 0.02604, "customer": 0.03974, "composite": 0.044564}
+{"row": "month", "month": "2012-04", "supplier": -0.01329, "customer": -0.006292, "composite": -0.008289}
+{"row": "month", "month": "2012-05", "supplier": 0.008383, "customer": 0.003001, "composite": 0.002204}
+{"row": "month", "month": "2012-06", "supplier": -0.006827, "customer": -0.002992, "composite": 0.020383}
+{"row": "month", "month": "2012-07", "supplier": -0.033389, "customer": -0.037551, "composite": -0.033953}
+{"row": "month", "month": "2012-08", "supplier": -0.01905, "customer": 0.029154, "composite": 0.001082}
+{"row": "month", "month": "2012-09", "supplier": 0.004752, "customer": 0.010359, "composite": 0.011821}
+{"row": "month", "month": "2012-10", "supplier": 0.006738, "customer": -0.032873, "composite": -0.003291}
+{"row": "month", "month": "2012-11", "supplier": -0.027925, "customer": 0.004143, "composite": -0.017152}
+{"row": "month", "month": "2012-12", "supplier": -0.026444, "customer": -0.035766, "composite": -0.023289}
+{"row": "month", "month": "2013-01", "supplier": 0.02487, "customer": -0.000261, "composite": 0.010636}
+{"row": "month", "month": "2013-02", "supplier": -0.027561, "customer": 0.013999, "composite": -0.013536}
+{"row": "month", "month": "2013-03", "supplier": 0.006278, "customer": 0.023954, "composite": 0.021237}
+{"row": "month", "month": "2013-04", "supplier": 0.031759, "customer": 0.031527, "composite": 0.036896}
+{"row": "month", "month": "2013-05", "supplier": -0.029887, "customer": -0.04457, "composite": -0.031623}
+{"row": "month", "month": "2013-06", "supplier": -0.005038, "customer": 0.029392, "composite": 0.029636}
+{"row": "month", "month": "2013-07", "supplier": -0.025434, "customer": -0.002244, "composite": -0.017892}
+{"row": "month", "month": "2013-08", "supplier": -0.005102, "customer": 0.015287, "composite": 0.006444}
+{"row": "month", "month": "2013-09", "supplier": 0.008999, "customer": 0.020623, "composite": 0.011204}
+{"row": "month", "month": "2013-10", "supplier": -0.008714, "customer": -0.002368, "composite": -0.014412}
+{"row": "month", "month": "2013-11", "supplier": 0.001431, "customer": 0.004722, "composite": -0.00408}
+{"row": "month", "month": "2013-12", "supplier": -0.004688, "customer": -0.016179, "composite": -0.011963}
+{"row": "month", "month": "2014-01", "supplier": 0.001585, "customer": -0.009372, "composite": -0.02343}
+{"row": "month", "month": "2014-02", "supplier": 0.00225, "customer": 0.018017, "composite": 0.026369}
+{"row": "month", "month": "2014-03", "supplier": 0.015626, "customer": 0.016842, "composite": 0.017337}
+{"row": "month", "month": "2014-04", "supplier": 0.026448, "customer": 0.017171, "composite": 0.009774}
+{"row": "month", "month": "2014-05", "supplier": -0.023389, "customer": -0.002596, "composite": 0.001425}
+{"row": "month", "month": "2014-06", "supplier": -0.014629, "customer": -0.031778, "composite": -0.033131}
+{"row": "month", "month": "2014-07", "supplier": 0.005956, "customer": 0.007436, "composite": 0.018429}
+{"row": "month", "month": "2014-08", "supplier": -0.026289, "customer": -0.00171, "composite": -0.009649}
+{"row": "month", "month": "2014-09", "supplier": -0.001254, "customer": -0.028476, "composite": -0.016519}
+{"row": "month", "month": "2014-10", "supplier": 0.010872, "customer": -0.00685, "composite": -0.010308}
+{"row": "month", "month": "2014-11", "supplier": -0.028347, "customer": -0.012473, "composite": -0.040707}
+{"row": "month", "month": "2014-12", "supplier": 0.022782, "customer": 0.010584, "composite": 0.003605}
+{"row": "month", "month": "2015-01", "supplier": 0.036478, "customer": 0.030299, "composite": 0.050221}
+{"row": "month", "month": "2015-02", "supplier": -0.010443, "customer": -0.037995, "composite": -0.042017}
+{"row": "month", "month": "2015-03", "supplier": -0.004034, "customer": 0.010554, "composite": 0.011705}
+{"row": "month", "month": "2015-04", "supplier": -0.018556, "customer": -0.032056, "composite": -0.019846}
+{"row": "month", "month": "2015-05", "supplier": -0.046762, "customer": -0.012011, "composite": -0.046}
+{"row": "month", "month": "2015-06", "supplier": 0.041199, "customer": 0.033507, "composite": 0.061215}
+{"row": "month", "month": "2015-07", "supplier": 0.022876, "customer": 0.07037, "composite": 0.088288}
+{"row": "month", "month": "2015-08", "supplier": -0.039575, "customer": -0.016989, "composite": -0.034712}
+{"row": "month", "month": "2015-09", "supplier": -0.061275, "customer": -0.014772, "composite": -0.022871}
+{"row": "month", "month": "2015-10", "supplier": 0.021447, "customer": 0.059818, "composite": 0.053811}
+{"row": "month", "month": "2015-11", "supplier": -0.021141, "customer": -0.005515, "composite": -0.007803}
+{"row": "month", "month": "2015-12", "supplier": 0.002018, "customer": -0.01371, "composite": -0.006502}
+{"row": "month", "month": "2016-01", "supplier": 0.052282, "customer": 0.024535, "composite": 0.025366}
+{"row": "month", "month": "2016-02", "supplier": 0.002947, "customer": -0.044606, "composite": -0.024358}
+{"row": "month", "month": "2016-03", "supplier": 0.024418, "customer": 0.051713, "composite": 0.030018}
+{"row": "month", "month": "2016-04", "supplier": 0.03344, "customer": 0.073278, "composite": 0.07813}
+{"row": "month", "month": "2016-05", "supplier": -0.033092, "customer": -0.010313, "composite": -0.024959}
+{"row": "month", "month": "2016-06", "supplier": 0.002193, "customer": -0.035593, "composite": -0.014533}
+{"row": "month", "month": "2016-07", "supplier": 0.003688, "customer": 0.000417, "composite": 0.011889}
+{"row": "month", "month": "2016-08", "supplier": 0.022652, "customer": -0.011645, "composite": 0.016526}
+{"row": "month", "month": "2016-09", "supplier": -0.010554, "customer": -0.011931, "composite": -0.020892}
+{"row": "month", "month": "2016-10", "supplier": 0.002361, "customer": -0.003328, "composite": 0.002749}
+{"row": "month", "month": "2016-11", "supplier": 0.058761, "customer": 0.001378, "composite": 0.047229}
+{"row": "month", "month": "2016-12", "supplier": -0.031197, "customer": -0.018792, "composite": -0.032946}
+{"row": "month", "month": "2017-01", "supplier": -0.020304, "customer": 0.005776, "composite": -0.016432}
+{"row": "month", "month": "2017-02", "supplier": 0.029365, "customer": 0.003917, "composite": 0.01278}
+{"row": "month", "month": "2017-03", "supplier": -0.004164, "customer": -0.003242, "composite": 0.004366}
+{"row": "month", "month": "2017-04", "supplier": 0.018224, "customer": 0.004655, "composite": -0.001425}
+{"row": "month", "month": "2017-05", "supplier": 0.017539, "customer": 0.011438, "composite": 0.016323}
+{"row": "month", "month": "2017-06", "supplier": -0.009542, "customer": -0.017606, "composite": -0.017118}
+{"row": "month", "month": "2017-07", "supplier": -0.007795, "customer": -0.017303, "composite": -0.017748}
+{"row": "month", "month": "2017-08", "supplier": 0.001521, "customer": 0.004247, "composite": 0.001894}
+{"row": "month", "month": "2017-09", "supplier": 0.004085, "customer": 0.006092, "composite": 0.00484}
+{"row": "month", "month": "2017-10", "supplier": 0.010353, "customer": 0.018603, "composite": 0.017746}
+{"row": "month", "month": "2017-11", "supplier": 0.004368, "customer": 0.00024, "composite": 0.003579}
+{"row": "month", "month": "2017-12", "supplier": 0.016735, "customer": 0.017498, "composite": 0.010417}
+{"row": "month", "month": "2018-01", "supplier": -0.033553, "customer": 0.008474, "composite": -0.020096}
+{"row": "month", "month": "2018-02", "supplier": 0.038172, "customer": 0.012658, "composite": 0.011807}
+{"row": "month", "month": "2018-03", "supplier": -0.008309, "customer": 0.002327, "composite": -0.018632}
+{"row": "month", "month": "2018-04", "supplier": 0.040707, "customer": 0.00299, "composite": 0.022397}
+{"row": "month", "month": "2018-05", "supplier": 0.001639, "customer": -0.019725, "composite": -0.004343}
+{"row": "month", "month": "2018-06", "supplier": -0.043673, "customer": -0.024514, "composite": -0.025697}
+{"row": "month", "month": "2018-07", "supplier": -0.039533, "customer": -0.047896, "composite": -0.065923}
+{"row": "month", "month": "2018-08", "supplier": -0.029421, "customer": -0.012919, "composite": -0.01664}
+{"row": "month", "month": "2018-09", "supplier": -0.012026, "customer": 0.012876, "composite": 0.008961}
+{"row": "month", "month": "2018-10", "supplier": -0.003036, "customer": -0.001759, "composite": 0.032589}
+{"row": "month", "month": "2018-11", "supplier": 0.008622, "customer": -0.009307, "composite": -0.004639}
+{"row": "month", "month": "2018-12", "supplier": -0.014623, "customer": 0.010999, "composite": 0.005757}
+{"row": "month", "month": "2019-01", "supplier": 0.003898, "customer": 0.004209, "composite": 0.001604}
+{"row": "month", "month": "2019-02", "supplier": 0.00291, "customer": 0.01447, "composite": 0.028822}
+{"row": "month", "month": "2019-03", "supplier": -0.030089, "customer": -0.018784, "composite": -0.026297}
+{"row": "month", "month": "2019-04", "supplier": -0.008108, "customer": 0.005379, "composite": 0.012798}
+{"row": "month", "month": "2019-05", "supplier": 0.004056, "customer": -0.032611, "composite": -0.002902}
+{"row": "month", "month": "2019-06", "supplier": -0.019908, "customer": -0.007868, "composite": -0.005617}
+{"row": "month", "month": "2019-07", "supplier": -0.021363, "customer": -0.034464, "composite": -0.034322}
+{"row": "month", "month": "2019-08", "supplier": -0.005453, "customer": 0.064975, "composite": 0.027975}
+{"row": "month", "month": "2019-09", "supplier": -0.021881, "customer": 0.012322, "composite": -0.018054}
+{"row": "month", "month": "2019-10", "supplier": -0.014809, "customer": 0.005872, "composite": -0.007293}
+{"row": "month", "month": "2019-11", "supplier": 0.022996, "customer": 0.018519, "composite": 0.020275}
+{"row": "month", "month": "2019-12", "supplier": -0.009281, "customer": -0.002898, "composite": -0.00104}
+{"row": "month", "month": "2020-01", "supplier": 0.025628, "customer": -0.013411, "composite": -0.003801}
+{"row": "month", "month": "2020-02", "supplier": 0.004204, "customer": -0.005051, "composite": 0.00352}
+{"row": "month", "month": "2020-03", "supplier": 0.065023, "customer": 0.059052, "composite": 0.077267}
+{"row": "month", "month": "2020-04", "supplier": -0.032398, "customer": -0.022634, "composite": -0.028277}
+{"row": "month", "month": "2020-05", "supplier": 0.032938, "customer": 0.008505, "composite": 0.012112}
+{"row": "month", "month": "2020-06", "supplier": 0.017542, "customer": 0.071079, "composite": 0.060033}
+{"row": "month", "month": "2020-07", "supplier": 0.039374, "customer": 0.005037, "composite": 0.044652}
+{"row": "month", "month": "2020-08", "supplier": 0.032411, "customer": 0.008223, "composite": 0.021682}
+{"row": "month", "month": "2020-09", "supplier": 0.003355, "customer": 0.011891, "composite": -0.006442}
+{"row": "month", "month": "2020-10", "supplier": -0.003432, "customer": -0.011917, "composite": -0.027626}
+{"row": "month", "month": "2020-11", "supplier": -0.006505, "customer": -0.053403, "composite": 0.000262}
+{"row": "month", "month": "2020-12", "supplier": 0.00629, "customer": 0.027853, "composite": 0.008373}
+{"row": "month", "month": "2021-01", "supplier": -0.007474, "customer": -0.013916, "composite": 0.01379}
+{"row": "month", "month": "2021-02", "supplier": 0.005944, "customer": 0.011941, "composite": 0.005604}
+{"row": "month", "month": "2021-03", "supplier": -0.03357, "customer": 0.043319, "composite": 0.032208}
+{"row": "month", "month": "2021-04", "supplier": -0.000957, "customer": -0.001603, "composite": 0.008264}
+{"row": "month", "month": "2021-05", "supplier": -0.023819, "customer": -0.034843, "composite": -0.022588}
+{"row": "month", "month": "2021-06", "supplier": -0.021337, "customer": -0.039008, "composite": -0.028718}
+{"row": "month", "month": "2021-07", "supplier": 0.006104, "customer": 0.010455, "composite": -0.000826}
+{"row": "month", "month": "2021-08", "supplier": -0.003767, "customer": 0.028013, "composite": 0.031932}
+{"row": "month", "month": "2021-09", "supplier": -0.008883, "customer": -0.009953, "composite": 0.002153}
+{"row": "month", "month": "2021-10", "supplier": -0.012211, "customer": -0.048517, "composite": -0.010552}
+{"row": "month", "month": "2021-11", "supplier": -0.004745, "customer": -0.015767, "composite": -0.005177}
+{"row": "month", "month": "2021-12", "supplier": 0.026978, "customer": -0.029625, "composite": -0.004504}
+{"row": "month", "month": "2022-01", "supplier": -0.024077, "customer": 0.081652, "composite": 0.095719}
+{"row": "month", "month": "2022-02", "supplier": 0.029354, "customer": 0.012169, "composite": 0.024224}
+{"row": "month", "month": "2022-03", "supplier": 0.040948, "customer": 0.075422, "composite": 0.070248}
+{"row": "month", "month": "2022-04", "supplier": 0.010007, "customer": -0.003507, "composite": 0.036197}
+{"row": "month", "month": "2022-05", "supplier": -0.011307, "customer": 0.005182, "composite": 0.004545}
+{"row": "month", "month": "2022-06", "supplier": -0.02702, "customer": -0.049844, "composite": -0.042301}
+{"row": "month", "month": "2022-07", "supplier": -0.006844, "customer": -0.011041, "composite": -0.021264}
+{"row": "month", "month": "2022-08", "supplier": -0.003771, "customer": -0.045033, "composite": -0.016025}
+{"row": "month", "month": "2022-09", "supplier": -0.004668, "customer": 0.016349, "composite": 0.010843}
+{"row": "month", "month": "2022-10", "supplier": -0.034598, "customer": -0.053572, "composite": -0.061137}
+{"row": "month", "month": "2022-11", "supplier": -0.026058, "customer": 0.027545, "composite": 0.026824}
+{"row": "month", "month": "2022-12", "supplier": 0.028202, "customer": -0.009439, "composite": 0.026432}
+{"row": "month", "month": "2023-01", "supplier": -0.005374, "customer": -0.03569, "composite": -0.033494}
+{"row": "month", "month": "2023-02", "supplier": 0.034032, "customer": 0.004603, "composite": 0.00788}
+{"row": "month", "month": "2023-03", "supplier": 0.014205, "customer": -0.031248, "composite": -0.021162}
+{"row": "month", "month": "2023-04", "supplier": -0.022462, "customer": -0.016502, "composite": -0.020045}
+{"row": "month", "month": "2023-05", "supplier": -0.020611, "customer": 0.011535, "composite": 0.021648}
+{"row": "month", "month": "2023-06", "supplier": -0.04063, "customer": 0.072579, "composite": 0.027393}
+{"row": "month", "month": "2023-07", "supplier": 0.001828, "customer": 0.01501, "composite": 0.027595}
+{"row": "month", "month": "2023-08", "supplier": 0.004944, "customer": 0.011058, "composite": 0.009476}
+{"row": "month", "month": "2023-09", "supplier": 0.026145, "customer": -0.024424, "composite": -0.025146}
+{"row": "month", "month": "2023-10", "supplier": -0.054794, "customer": -0.028102, "composite": -0.052305}
+{"row": "month", "month": "2023-11", "supplier": -0.005312, "customer": -0.005583, "composite": -0.011016}
+{"row": "month", "month": "2023-12", "supplier": -0.003282, "customer": 0.034245, "composite": 0.00641}
+{"row": "month", "month": "2024-01", "supplier": 0.009708, "customer": -0.005825, "composite": 0.005573}
+{"row": "month", "month": "2024-02", "supplier": -0.006454, "customer": -0.047734, "composite": -0.046313}
+{"row": "month", "month": "2024-03", "supplier": -0.011861, "customer": 0.03014, "composite": -0.007841}
+{"row": "month", "month": "2024-04", "supplier": 0.02398, "customer": -0.004744, "composite": 0.019295}
+{"row": "month", "month": "2024-05", "supplier": -0.008876, "customer": 0.010089, "composite": 0.002763}
+{"row": "month", "month": "2024-06", "supplier": -0.014006, "customer": 0.002223, "composite": -0.027892}
+{"row": "month", "month": "2024-07", "supplier": -0.033367, "customer": 0.021516, "composite": -0.002001}
+{"row": "month", "month": "2024-08", "supplier": 0.035303, "customer": -0.023476, "composite": -0.006695}
+{"row": "month", "month": "2024-09", "supplier": -0.025588, "customer": -0.034046, "composite": -0.040572}
+{"row": "month", "month": "2024-10", "supplier": -0.003197, "customer": -0.018344, "composite": -0.007437}
+{"row": "month", "month": "2024-11", "supplier": 0.002098, "customer": -0.013655, "composite": 0.024739}
+{"row": "month", "month": "2024-12", "supplier": -0.001893, "customer": 0.007324, "composite": 0.015354}
+{"row": "month", "month": "2025-01", "supplier": 0.008765, "customer": -0.012366, "composite": 0.009929}
+{"row": "month", "month": "2025-02", "supplier": -0.060982, "customer": 0.060689, "composite": 0.032044}
+{"row": "month", "month": "2025-03", "supplier": -0.038106, "customer": 0.0785, "composite": 0.062364}
+{"row": "month", "month": "2025-04", "supplier": -0.016322, "customer": 0.026103, "composite": -0.012512}
+{"row": "month", "month": "2025-05", "supplier": 0.001857, "customer": 0.027526, "composite": 0.028512}
+{"row": "month", "month": "2025-06", "supplier": 0.019734, "customer": 0.026576, "composite": 0.035165}
+{"row": "month", "month": "2025-07", "supplier": 0.012928, "customer": 0.021494, "composite": 0.035439}
+{"row": "month", "month": "2025-08", "supplier": -0.02537, "customer": -0.004112, "composite": -0.030257}
+{"row": "month", "month": "2025-09", "supplier": -0.056705, "customer": -0.03072, "composite": -0.050103}
+{"row": "month", "month": "2025-10", "supplier": 0.094611, "customer": 0.066991, "composite": 0.078302}
+{"row": "month", "month": "2025-11", "supplier": -0.052274, "customer": -0.008944, "composite": -0.018586}
+{"row": "month", "month": "2025-12", "supplier": -0.036597, "customer": -0.031101, "composite": -0.057105}
+{"row": "month", "month": "2026-01", "supplier": 0.020619, "customer": -0.00581, "composite": 5.1e-05}
+{"row": "month", "month": "2026-02", "supplier": 0.076981, "customer": 0.009317, "composite": 0.053518}
+{"row": "month", "month": "2026-03", "supplier": -0.056624, "customer": -0.013354, "composite": -0.034112}
+{"row": "month", "month": "2026-04", "supplier": -0.024112, "customer": 0.007823, "composite": -0.053023}
+{"row": "month", "month": "2026-05", "supplier": 0.06913, "customer": 0.051547, "composite": 0.03354}
+{"row": "month", "month": "2026-06", "supplier": 0.052608, "customer": 0.026747, "composite": 0.072009}
+{"row": "month", "month": "2026-07", "supplier": 0.020118, "customer": -0.00497, "composite": -0.031622}
+{"row": "month", "month": "2026-08", "supplier": 0.018019, "customer": 0.026289, "composite": 0.000205}
+{"row": "month", "month": "2026-09", "supplier": -0.004506, "customer": 0.010639, "composite": -0.012119}
+{"row": "month", "month": "2026-10", "supplier": -0.056013, "customer": -0.061376, "composite": -0.076477}
+{"row": "fund", "portfolio": "Food", "fund": "PBJ", "first": "2010-08", "months": 195, "correlation": 0.8335}
+{"row": "fund", "portfolio": "Fun", "fund": "PEJ", "first": "2010-08", "months": 195, "correlation": 0.6851}
+{"row": "fund", "portfolio": "Hlth", "fund": "IHF", "first": "2010-08", "months": 195, "correlation": 0.8224}
+{"row": "fund", "portfolio": "MedEq", "fund": "IHI", "first": "2010-08", "months": 195, "correlation": 0.977}
+{"row": "fund", "portfolio": "Drugs", "fund": "XPH", "first": "2010-08", "months": 195, "correlation": 0.7544}
+{"row": "fund", "portfolio": "Cnstr", "fund": "ITB", "first": "2010-08", "months": 195, "correlation": 0.9275}
+{"row": "fund", "portfolio": "Steel", "fund": "SLX", "first": "2010-08", "months": 195, "correlation": 0.8605}
+{"row": "fund", "portfolio": "Autos", "fund": "CARZ", "first": "2011-06", "months": 185, "correlation": 0.7087}
+{"row": "fund", "portfolio": "Aero", "fund": "ITA", "first": "2010-08", "months": 195, "correlation": 0.9522}
+{"row": "fund", "portfolio": "Gold", "fund": "GDX", "first": "2010-08", "months": 195, "correlation": 0.9162}
+{"row": "fund", "portfolio": "Mines", "fund": "XME", "first": "2010-08", "months": 195, "correlation": 0.8448}
+{"row": "fund", "portfolio": "Oil", "fund": "XLE", "first": "2010-08", "months": 195, "correlation": 0.9942}
+{"row": "fund", "portfolio": "Util", "fund": "XLU", "first": "2010-08", "months": 195, "correlation": 0.9638}
+{"row": "fund", "portfolio": "Telcm", "fund": "IYZ", "first": "2010-08", "months": 195, "correlation": 0.7626}
+{"row": "fund", "portfolio": "Softw", "fund": "IGV", "first": "2010-08", "months": 195, "correlation": 0.8927}
+{"row": "fund", "portfolio": "Chips", "fund": "SMH", "first": "2010-08", "months": 195, "correlation": 0.867}
+{"row": "fund", "portfolio": "Trans", "fund": "IYT", "first": "2010-08", "months": 195, "correlation": 0.9795}
+{"row": "fund", "portfolio": "Rtail", "fund": "XRT", "first": "2010-08", "months": 195, "correlation": 0.7233}
+{"row": "fund", "portfolio": "Banks", "fund": "KBE", "first": "2010-08", "months": 195, "correlation": 0.9304}
+{"row": "fund", "portfolio": "Insur", "fund": "KIE", "first": "2010-08", "months": 195, "correlation": 0.8747}
+{"row": "fund", "portfolio": "Fin", "fund": "IAI", "first": "2010-08", "months": 195, "correlation": 0.975}
+{"row": "fund", "portfolio": "Chems", "fund": "XLB", "first": "2010-08", "months": 195, "correlation": 0.9618}
