@@ -20,9 +20,9 @@ from typing import Any
 from open_familyoffice.costs.costs import CostModel
 from open_familyoffice.evaluation.evaluation import WARNING, Check, Estimate
 from open_familyoffice.evaluation.stats.metrics import max_drawdown, sharpe
-from open_familyoffice.store import public
+from open_familyoffice.store.store import public
+from open_familyoffice.store.vintages import estimated
 from open_familyoffice.units import Source
-from open_familyoffice.vintages import estimated
 
 RISK_FREE = Source("fred", "DTB3")  # the three-month bill rate, in percent a year
 BASIS = 360  # DTB3 is on a discount basis: a year of 360 days

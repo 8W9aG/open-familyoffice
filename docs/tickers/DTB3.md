@@ -19,7 +19,7 @@ sources:
   - registry/datasets/macro-calendar.yaml
   - registry/graphs/suggested-edges.json
   - open_familyoffice/costs/cash.py
-  - open_familyoffice/vintages.py
+  - open_familyoffice/store/vintages.py
   - open_familyoffice/evaluation/conditions.py
   - "backtests/*.json and backtests/portfolios/*.json for the units in section 6"
   - "scripts/ticker_profile.py DTB3 and scripts/ticker_news.py DTB3, run on 2026-12-14"
@@ -53,7 +53,7 @@ Not applicable. The series is untradable. The Board of Governors of the Federal 
 
 The one registered source is `fred`, symbol `DTB3`: 18,227 daily values (18,263 stored records including revisions) from 1954-01-04 to 2026-12-10. The fetcher queries ALFRED for every vintage and marks each value known from the day after its vintage date (`registry/datasets/fred.yaml`, `../literature/fred-api-point-in-time.md`).
 
-- **Point in time before mid-2005.** ALFRED's first vintage of `DTB3` in our store is 2005-06-29, holding 12,858 observations back to 1954-01-04. Because `DTB3` comes from `fred`, `open_familyoffice/vintages.py` (#1102, #1130, #2321) does not hide pre-2005 values. Instead it estimates each earlier release by adding the post-vintage weekday median lag: two days for Monday through Thursday, four days for Friday. That estimate models past release timing rather than recording primary releases. It governs both `cash.known_rates` and every strategy that reads `DTB3`.
+- **Point in time before mid-2005.** ALFRED's first vintage of `DTB3` in our store is 2005-06-29, holding 12,858 observations back to 1954-01-04. Because `DTB3` comes from `fred`, `open_familyoffice/store/vintages.py` (#1102, #1130, #2321) does not hide pre-2005 values. Instead it estimates each earlier release by adding the post-vintage weekday median lag: two days for Monday through Thursday, four days for Friday. That estimate models past release timing rather than recording primary releases. It governs both `cash.known_rates` and every strategy that reads `DTB3`.
 - **Release lag.** Across the 4,238 values from 2010-01-01 to 2026-12-10, 2,839 became known two calendar days after their observation date. Another 377 became known after three days, 656 after four, 309 after five, 47 after six, and 7 after seven. Two became known after one day (2015-04-01 and 2015-04-02), and one after eleven days (2011-04-22, known 2011-05-03). Lags of four to seven days reflect weekends and federal holidays. A daily rule reading `DTB3` acts on a rate at least two calendar days old.
 - **Revisions.** Thirty-six dates hold two vintages, and all 36 predate 2005-06-29. One is a no-change entry on 1982-12-31 at 7.92%. One rounds a third decimal place on 1997-09-08 from 5.023% to 5.02% on 2005-12-07. The other 34 are 1- to 3-basis-point edits on dates from 2002-01-07 to 2005-01-07 in one 2017-11-14 vintage. The largest edits are −0.03 points on 2002-01-28, 2002-03-11 and 2002-03-25. Our copy holds no revision after 2005-01-07.
 - **Gaps.** The numbers block reports zero gaps longer than seven days, with a longest spacing of five calendar days (1971-02-11 to 1971-02-16). Federal holidays have no observation (in 2026Q4 through 2026-12-10: 2026-10-12, 2026-11-11 and 2026-11-26).

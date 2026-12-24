@@ -6,7 +6,7 @@ import statistics
 from datetime import UTC, date, datetime, timedelta
 from types import SimpleNamespace
 
-from open_familyoffice import quality
+from open_familyoffice.store import quality
 from open_familyoffice.units import Source
 
 START = datetime(2024, 1, 1, tzinfo=UTC)  # a Monday

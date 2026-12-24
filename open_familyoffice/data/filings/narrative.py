@@ -46,7 +46,7 @@ from open_familyoffice.data.filings.spinoffs import FILING_URL, SUBMISSIONS_URL,
 from open_familyoffice.data.markets import web
 from open_familyoffice.rules import dcf
 from open_familyoffice.storage.files import write_atomic
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 DATASET = dcf.DATASET
 FOLDER = "narratives"

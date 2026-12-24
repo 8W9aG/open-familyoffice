@@ -38,6 +38,11 @@ from open_familyoffice.evaluation.evaluation import Check
     ("open_familyoffice.pcmci_parallel", "open_familyoffice.graph.pcmci_parallel"),
     ("open_familyoffice.graph.graphs", "open_familyoffice.graph.graphs"),
     ("open_familyoffice.site_parts.graph", "open_familyoffice.site_parts.graph"),
+    ("open_familyoffice.store", "open_familyoffice.store.store"),
+    ("open_familyoffice.store.store", "open_familyoffice.store.store"),
+    ("open_familyoffice.volume_seed", "open_familyoffice.store.volume_seed"),
+    ("open_familyoffice.store.vintages", "open_familyoffice.store.vintages"),
+    ("open_familyoffice.storage.files", "open_familyoffice.storage.files"),
     ("open_familyoffice.site", "open_familyoffice.site"),
     ("open_familyoffice.data.markets.actions", "open_familyoffice.data.markets.actions"),
     ("open_familyoffice", "open_familyoffice"),
@@ -70,6 +75,10 @@ def test_moved_module_gives_a_moved_module_s_name_now(old, now):
     ("graph/graph.py", "graph/graph.py"),
     ("edges.py", "graph/edges.py"),
     ("site_parts/graph.py", "site_parts/graph.py"),
+    ("store.py", "store/store.py"),
+    ("store/store.py", "store/store.py"),
+    ("records.py", "store/records.py"),
+    ("storage/files.py", "storage/files.py"),
     ("site.py", "site.py"),
     ("data/markets/actions.py", "data/markets/actions.py"),
     ("sub/actions.py", "sub/actions.py"),
@@ -254,6 +263,24 @@ def test_legacy_source_gives_a_graph_module_its_old_name():
         "from open_familyoffice.graph import Edge\n"
         "from open_familyoffice.units import Source\n\n"
         "x = open_familyoffice.panel.READ\n"
+    )
+
+
+def test_legacy_source_gives_a_store_module_its_old_name():
+    now = ("from open_familyoffice import units\n"
+           "from open_familyoffice.storage.files import digest\n"
+           "from open_familyoffice.store import pointintime, store\n"
+           "from open_familyoffice.store.records import Observation\n"
+           "from open_familyoffice.store.store import Store\n"
+           "from open_familyoffice.units import Source\n\n"
+           "x = open_familyoffice.store.vintages.READ\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice import pointintime, store, units\n"
+        "from open_familyoffice.records import Observation\n"
+        "from open_familyoffice.storage.files import digest\n"
+        "from open_familyoffice.store import Store\n"
+        "from open_familyoffice.units import Source\n\n"
+        "x = open_familyoffice.vintages.READ\n"
     )
 
 

@@ -6,10 +6,10 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice.records import line_text
 from open_familyoffice.storage import time_limit
 from open_familyoffice.storage.time_limit import SourceHung, SourceLimit, held
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.records import line_text
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 
@@ -79,7 +79,7 @@ def test_the_store_holds_a_stop_back_while_it_writes(tmp_path, monkeypatch):
         seen.append(time_limit._holds)
         return line_text(record)
 
-    monkeypatch.setattr("open_familyoffice.store.line_text", text)
+    monkeypatch.setattr("open_familyoffice.store.store.line_text", text)
     now = datetime(2026, 1, 5, 10, 7, tzinfo=UTC)
     Store(tmp_path).record(
         Source("kalshi", "M"), [Bar("2026-01-05T00:00:00+00:00", {"v": 1.0})], now

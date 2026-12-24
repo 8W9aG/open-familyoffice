@@ -9,7 +9,7 @@ import pytest
 from open_familyoffice.data.macro import fomc
 from open_familyoffice.data.markets import fetchers, web
 from open_familyoffice.data.markets.fetchers import macro_calendar as pull
-from open_familyoffice.store import KNOWN, Store
+from open_familyoffice.store.store import KNOWN, Store
 from open_familyoffice.units import Source
 
 # A cut-down copy of the Fed's page, saved on 2026-11-28: 2025, 2023 and 2027, in its order.

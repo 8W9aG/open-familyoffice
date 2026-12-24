@@ -437,7 +437,7 @@ def report_outside(cache: Path) -> list[dict[str, Any]]:  # pragma: no cover (re
 
 def main() -> None:  # pragma: no cover (the CLI)
     """Run the variants, or report on them."""
-    from open_familyoffice.pullcache import CACHE
+    from open_familyoffice.store.pullcache import CACHE
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("action", choices=("run", "report"))

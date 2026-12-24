@@ -30,7 +30,7 @@ from open_familyoffice.rules.feed import Readings as Feed
 from open_familyoffice.rules.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, PERIODS, Parameters
 from open_familyoffice.rules.tracks import _extend_track as _extend_track
 from open_familyoffice.rules.tracks import _Track as _Track
-from open_familyoffice.store import KNOWN
+from open_familyoffice.store.store import KNOWN
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
 VOLUME = "Volume"  # the bar's field that volume reads

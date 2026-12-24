@@ -30,7 +30,7 @@ from open_familyoffice.betting.event_contracts import (  # a moved module's name
     Order,
     daily_closes,
 )
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Source
 
 SIGNAL = Source("coinbase-exchange", "BTC-USD")  # as the spec's datasets names it

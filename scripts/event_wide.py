@@ -44,7 +44,7 @@ from event_wide_pull import ROOT, START, members  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.data.macro.nyse_calendar import ET  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 OUT = study.ROOT / "docs" / "analyses" / "event-surprise-wide.jsonl"
 FIRST = "2015-01-01"  # the first day of the sample; the last days are the first study's

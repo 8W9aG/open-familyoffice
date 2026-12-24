@@ -17,7 +17,7 @@ from datetime import date
 from typing import TYPE_CHECKING, Any, TypeVar
 
 if TYPE_CHECKING:
-    from open_familyoffice.store import Bar
+    from open_familyoffice.store.store import Bar
     from open_familyoffice.units import Ticker
 
 WINDOW, SPAN = "@", ".."  # SYMBOL@FROM..TO: the bars from FROM to TO, both dates included

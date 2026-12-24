@@ -33,7 +33,7 @@ from open_familyoffice.rules.spec import (
 )
 from open_familyoffice.schedule import bar_horizon
 from open_familyoffice.storage import symbol_windows
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Registry, Source, Strategy
 
 XBRL = "sec-xbrl"  # a ticker's source here has its CIK, and a rule reads it by field (#828)

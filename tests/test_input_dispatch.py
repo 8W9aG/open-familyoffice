@@ -14,7 +14,7 @@ from open_familyoffice.grammar import copy_reads, filer_reads
 from open_familyoffice.overnight import reads as nights
 from open_familyoffice.rules import dcf_reads, greenwald, piotroski, piotroski_reads
 from open_familyoffice.rules.interpreter_context import Context
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies import own
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 

@@ -27,9 +27,9 @@ import congress_decay as cd
 import numpy as np
 from labinacan.progress import Progress, Stages
 
-from open_familyoffice import pullcache
 from open_familyoffice.data.filings import congress
-from open_familyoffice.store import Store
+from open_familyoffice.store import pullcache
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import Source
 
 OUT = Path("papers/congress-trades/results.jsonl")

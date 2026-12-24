@@ -311,7 +311,7 @@ def default_root() -> Path:
     Returns:
         ``<the store's parent>/simulations``.
     """
-    from open_familyoffice.pullcache import CACHE  # a cycle through the strategies
+    from open_familyoffice.store.pullcache import CACHE  # a cycle through the strategies
 
     return CACHE.parent / SIMULATIONS
 

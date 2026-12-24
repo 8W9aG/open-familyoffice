@@ -14,7 +14,7 @@ from open_familyoffice.rules import spec
 from open_familyoffice.rules.interpreter import interpret
 from open_familyoffice.sizing import rules as sizing_rules
 from open_familyoffice.sizing import weights as sizing_weights
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Dataset, Registry, RegistryError, Source, Strategy, Ticker
 from tests.test_harness import FREE
 from tests.test_units import TICKER, _write

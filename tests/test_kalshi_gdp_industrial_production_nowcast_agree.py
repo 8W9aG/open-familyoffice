@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from open_familyoffice import units
 from open_familyoffice.betting import event_contracts
 from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.gdp import kalshi_gdp_industrial_production as parent
 from open_familyoffice.strategies.kalshi.gdp import (
     kalshi_gdp_industrial_production_nowcast_agree as m,

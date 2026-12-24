@@ -23,7 +23,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Source
 
 SIGNAL = Source("coinbase-exchange", "BTC-USD")  # as the spec's datasets names it

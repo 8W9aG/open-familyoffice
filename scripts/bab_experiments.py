@@ -41,7 +41,7 @@ from open_familyoffice.data.markets.fetchers import BACKFILL, FETCHERS  # noqa: 
 from open_familyoffice.evaluation import benchmarks, betas  # noqa: E402
 from open_familyoffice.evaluation.harness import CAPITAL, Market, Run, Settings, market, simulate  # noqa: E402
 from open_familyoffice.evaluation.harness_checks import _excess  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 from open_familyoffice.units import Source  # noqa: E402
 
 OUT = ROOT / "papers" / "betting-against-beta" / "results.jsonl"

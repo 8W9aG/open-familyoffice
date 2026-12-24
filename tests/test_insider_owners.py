@@ -11,7 +11,7 @@ import pytest
 from open_familyoffice.data.filings import insiders, spinoffs
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.data.markets import insider_owners as io_
-from open_familyoffice.store import KNOWN
+from open_familyoffice.store.store import KNOWN
 
 SUBMISSION = ["ACCESSION_NUMBER\tFILING_DATE\tDOCUMENT_TYPE\tISSUERCIK",
               "a1\t12-AUG-2025\t4\t0000320193",  # a sale by two joint owners

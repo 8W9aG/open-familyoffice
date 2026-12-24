@@ -33,7 +33,7 @@ from labinacan.progress import Progress
 
 from open_familyoffice.data.filings import insiders, spinoffs
 from open_familyoffice.storage import edgar_pages
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.store.store import KNOWN, Bar
 
 DATASET = "sec-insider-owners"  # the dataset's registry id
 OWNER = "owner"  # the field of the reporting owner's CIK

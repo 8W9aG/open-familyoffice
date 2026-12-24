@@ -157,7 +157,7 @@ def main() -> None:  # pragma: no cover (local store)
 
     from open_familyoffice import units
     from open_familyoffice.betting import event_replay as er
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     stages = Stages(3)
     stages.next("Loading the contracts")

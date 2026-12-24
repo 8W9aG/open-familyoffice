@@ -28,7 +28,7 @@ from open_familyoffice.spinoff.parent import (
     parent_events,
     resolve_parent,
 )
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 Get = Callable[[str], bytes]  # Reads one SEC URL with the required contact header.
 

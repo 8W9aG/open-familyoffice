@@ -32,7 +32,7 @@ from open_familyoffice.data.markets import football
 from open_familyoffice.data.markets.web import redact
 from open_familyoffice.paper_trading import odds_schedule
 from open_familyoffice.sports.matches import from_row
-from open_familyoffice.store import Store, series_key
+from open_familyoffice.store.store import Store, series_key
 from open_familyoffice.units import Source
 
 START_WITHIN = timedelta(hours=1)  # a match is decided in this time before its start

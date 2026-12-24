@@ -88,7 +88,7 @@ def command(
     """
     from open_familyoffice import units
     from open_familyoffice.rules import greenwald
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     at = _parse_as_of(as_of)
     registry = units.load()

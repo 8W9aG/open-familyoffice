@@ -326,7 +326,7 @@ def main() -> None:  # pragma: no cover (local store)
 
     from open_familyoffice.costs.cash import RISK_FREE
     from open_familyoffice.schedule import DAILY
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     recorded = json.loads(RECORD.read_text())
     at = datetime.fromisoformat(recorded["run"])

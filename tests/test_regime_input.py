@@ -14,7 +14,7 @@ from open_familyoffice.regimes import reads as regime_reads
 from open_familyoffice.regimes import scale
 from open_familyoffice.rules import expr, ready, spec
 from open_familyoffice.rules.interpreter import Context, Short, interpret, value
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.store.store import KNOWN, Bar
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 from tests.test_harness import FREE
 from tests.test_stress import _market

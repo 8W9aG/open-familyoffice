@@ -42,7 +42,7 @@
 
 **A checklist for any Darts forecast.** Before the harness sees a strategy that uses Darts, check five things:
 
-1. Each covariate is indexed by the time it became known. For FRED and the Yahoo bars, that is `store.known_lines`' time, not the reference date (`open_familyoffice/store.py`).
+1. Each covariate is indexed by the time it became known. For FRED and the Yahoo bars, that is `store.known_lines`' time, not the reference date (`open_familyoffice/store/store.py`).
 2. `historical_forecasts` runs with `retrain=True`, or with a model trained only before `start`.
 3. Every fitted transformer goes in `data_transformers`, never fitted on the whole series first.
 4. Labels that look forward get a purge, and serially correlated targets an embargo, by `splits.py` (#10), not by Darts.

@@ -14,7 +14,7 @@ from open_familyoffice.graph import graph as g
 from open_familyoffice.graph import graphs
 from open_familyoffice.graph.graphs import BUILDERS, Graph, Member, build
 from open_familyoffice.research.graph_compare import compare
-from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source
 from tests.test_graph import TIMES, N, edge, led
 from tests.test_graphs import AS_OF, _monthly, _walks

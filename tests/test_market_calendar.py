@@ -9,7 +9,7 @@ from open_familyoffice.data.macro import market_calendar as mc
 from open_familyoffice.data.macro.fomc import NONE_KNOWN
 from open_familyoffice.data.macro.market_calendar import ET, Calendar
 from open_familyoffice.data.markets import fetchers
-from open_familyoffice.store import KNOWN
+from open_familyoffice.store.store import KNOWN
 
 NOW = datetime(2026, 12, 3, 12, tzinfo=UTC)
 

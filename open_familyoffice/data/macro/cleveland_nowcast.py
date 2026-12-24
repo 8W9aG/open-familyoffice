@@ -25,7 +25,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from open_familyoffice.data.markets import web
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 DATASET = "cleveland-fed-nowcast"
 URL = "https://www.clevelandfed.org/-/media/files/webcharts/inflationnowcasting/nowcast_month.json"

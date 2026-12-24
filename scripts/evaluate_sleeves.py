@@ -12,7 +12,7 @@ from typing import Any
 from open_familyoffice.betting import betting_portfolios as bp
 from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.evaluation.harness import Settings
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import Portfolio
 
 

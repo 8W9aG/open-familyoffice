@@ -33,7 +33,7 @@ from open_familyoffice import units  # noqa: E402
 from open_familyoffice.evaluation import factors  # noqa: E402
 from open_familyoffice.evaluation.stats import metrics  # noqa: E402
 from open_familyoffice.pooling.search import per_period  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORDS = ROOT / "backtests"

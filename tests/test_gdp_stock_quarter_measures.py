@@ -17,7 +17,7 @@ import gdp_stock_quarter_study as study  # noqa: E402
 
 from open_familyoffice.betting.contract_fills import Fill  # noqa: E402
 from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade  # noqa: E402
-from open_familyoffice.store import Bar  # noqa: E402
+from open_familyoffice.store.store import Bar  # noqa: E402
 from open_familyoffice.strategies.kalshi import kalshi_gdp_stock_quarter as rule  # noqa: E402
 
 CLOSES = datetime(2025, 4, 30, 12, 30, tzinfo=UTC)  # resolves on the quarter from 2025-01-01

@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Order
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.polymarket.polymarket_btc_daily_fair_value import HOUR, SIGNAL
 from open_familyoffice.strategies.polymarket.wallet_book import Book
 from open_familyoffice.strategies.polymarket.wallets import (

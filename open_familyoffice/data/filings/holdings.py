@@ -36,7 +36,7 @@ from datetime import UTC, datetime, timedelta
 from labinacan.progress import Progress
 
 from open_familyoffice.data.markets import web
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.store.store import KNOWN, Bar
 
 SEC_ROOT = "https://www.sec.gov"
 INDEX_URL = f"{SEC_ROOT}/data-research/sec-markets-data/form-13f-data-sets"

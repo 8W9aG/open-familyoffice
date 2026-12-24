@@ -23,7 +23,7 @@ from statistics import fmean
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_gdp_stock_quarter import (
     DAYS_TO_CLOSE,
     HIGH,

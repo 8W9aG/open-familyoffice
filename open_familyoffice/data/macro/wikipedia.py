@@ -24,7 +24,7 @@ from typing import Any
 
 from open_familyoffice import __version__
 from open_familyoffice.data.markets import web
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 URL = ("https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/"
        "all-access/user")  # fmt: skip

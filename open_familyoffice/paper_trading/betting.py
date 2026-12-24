@@ -71,7 +71,7 @@ from open_familyoffice.paper_trading.fixtures import fixture
 from open_familyoffice.paper_trading.odds_schedule import DECIDE_WITHIN
 from open_familyoffice.schedule import DAILY
 from open_familyoffice.sports.matches import AT_START
-from open_familyoffice.store import Store, series_key
+from open_familyoffice.store.store import Store, series_key
 from open_familyoffice.units import LIVE, Registry, Source, Strategy
 
 KIND = "strategies"  # the ledger kind of a betting strategy

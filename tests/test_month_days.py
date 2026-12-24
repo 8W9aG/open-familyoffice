@@ -7,7 +7,7 @@ import pytest
 from open_familyoffice.rules import spec
 from open_familyoffice.rules.bartime import month_days
 from open_familyoffice.rules.interpreter import Context, Short, interpret, value
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 END = {"month_end": {"days": "weekdays"}}
 START = {"month_start": {"days": "weekdays"}}

@@ -19,10 +19,10 @@ from open_familyoffice.evaluation.harness import (
     simulate,
     strategy_policy,
 )
-from open_familyoffice.store import KNOWN, Store
+from open_familyoffice.store.store import KNOWN, Store
+from open_familyoffice.store.vintages import MIN_LAGS
 from open_familyoffice.strategies import harness_series, records
 from open_familyoffice.units import Dataset, Registry, RegistryError, Source, Strategy, Ticker
-from open_familyoffice.vintages import MIN_LAGS
 from tests.test_financing import PRICED
 from tests.test_harness import AT, FREE, T0
 from tests.test_units import TICKER, _write

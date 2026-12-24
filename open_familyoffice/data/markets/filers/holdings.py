@@ -51,7 +51,7 @@ from labinacan.progress import Progress
 from open_familyoffice.data.filings import holdings
 from open_familyoffice.data.markets import web
 from open_familyoffice.storage import symbol_windows
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.store.store import KNOWN, Bar
 
 DATASET = "sec-13f-filers"  # the dataset's registry id
 FILER, SIGN, SHARES, VALUE = "filer", "sign", "shares", "value"

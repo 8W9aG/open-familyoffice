@@ -22,7 +22,7 @@ from typing import Any, Protocol
 from open_familyoffice.evaluation.trials import TRIALS
 from open_familyoffice.graph.graph_versions import GRAPHS
 from open_familyoffice.graph.panel import NAME
-from open_familyoffice.store import VOLUME
+from open_familyoffice.store.store import VOLUME
 
 GRAPH_REMOTE = f"{GRAPHS}/{NAME}.jsonl"
 TRIALS_REMOTE = f"{TRIALS}/graph-{NAME}.jsonl"

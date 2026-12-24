@@ -4,9 +4,10 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import migrations, units
+from open_familyoffice import units
 from open_familyoffice.storage import false_bars
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store import migrations
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 EURUSD = Source("yahoo-finance", "EURUSD=X")

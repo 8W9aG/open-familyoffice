@@ -29,7 +29,7 @@ from labinacan.progress import Progress
 
 from open_familyoffice.data.filings import spinoffs
 from open_familyoffice.data.filings.spinoffs import FILING_URL, SUBMISSIONS_URL, Get
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 DATASET = "spinco-prices"  # the dataset of the spincos' Yahoo bars, one series for each CIK

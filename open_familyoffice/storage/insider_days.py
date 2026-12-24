@@ -20,7 +20,7 @@ import bisect
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 CLOSE = "Close"
 

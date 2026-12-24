@@ -8,7 +8,7 @@ import pytest
 from open_familyoffice import tick
 from open_familyoffice.portfolios import combined
 from open_familyoffice.schedule import due
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.switching import paper
 from open_familyoffice.units import Source
 from tests.test_portfolios import _world

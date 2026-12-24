@@ -11,10 +11,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice import volume_seed
 from open_familyoffice.backtests import BACKTESTS
 from open_familyoffice.phases import simulated
 from open_familyoffice.phases import simulation_volume as sv
+from open_familyoffice.store import volume_seed
 
 AT = datetime(2026, 12, 1, 9, 7, 5, 123456, tzinfo=UTC)
 KIND, UNIT = "strategies", "s"

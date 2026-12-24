@@ -37,7 +37,7 @@ from open_familyoffice.data.markets import (
     polymarket_wallet_makers,
     polymarket_wallets,
 )
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.strategies import bars_of
 from open_familyoffice.units import PREDICTION, Registry, Source, Strategy
 

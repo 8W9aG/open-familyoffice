@@ -56,7 +56,7 @@ from open_familyoffice.schedule import due, finest
 from open_familyoffice.sizing.weights import buffer_of, drift, net_buffer, prices_at
 from open_familyoffice.storage import bad_prints
 from open_familyoffice.storage.futures_rolls import own_times
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies import DailyBars, Targets, _ticker_delays, at_bars, targets_for
 from open_familyoffice.switching import regime as regime_switch
 from open_familyoffice.switching.regime import Regime

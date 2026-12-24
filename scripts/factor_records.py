@@ -75,8 +75,8 @@ def refit_all(folders: Sequence[Path], store: Any, at: datetime) -> list[str]:
 
 def main() -> None:  # pragma: no cover
     """Fit every recorded backtest, and print how many records changed."""
-    from open_familyoffice.pullcache import CACHE, SHARED
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.pullcache import CACHE, SHARED
+    from open_familyoffice.store.store import Store
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--store", type=Path, default=None,

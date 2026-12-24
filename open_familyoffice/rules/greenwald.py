@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Any
 from open_familyoffice.rules.spec import GREENWALD_FIELDS as FIELDS
 from open_familyoffice.rules.spec import Parameters, SpecError
 from open_familyoffice.storage.symbol_windows import joined, symbols
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Registry, Source
 
 if TYPE_CHECKING:

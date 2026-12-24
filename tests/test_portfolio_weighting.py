@@ -11,7 +11,7 @@ from scipy.optimize import minimize
 from open_familyoffice import portfolio_weights, tick
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.portfolios import _tail_closes, close_values, combined, weights
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Holding, Portfolio, _portfolio, load
 from tests.test_harness import AT
 from tests.test_portfolios import _world
@@ -141,7 +141,7 @@ def test_the_tick_weighs_a_portfolio_by_its_rule(root, tmp_path):  # noqa: F811
 def test_the_tick_reads_the_stored_closes_for_inverse_volatility(root, tmp_path):  # noqa: F811
     from datetime import timedelta
 
-    from open_familyoffice.store import LEDGERS
+    from open_familyoffice.store.store import LEDGERS
     from open_familyoffice.units import Source
 
     _status(root, "hold-a", "live")

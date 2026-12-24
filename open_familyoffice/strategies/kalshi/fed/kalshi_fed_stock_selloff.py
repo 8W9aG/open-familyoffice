@@ -20,7 +20,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from open_familyoffice.betting.event_contracts import NO, SIGNALS, Contract, Order
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.fed.kalshi_fed_doubt_bill_lead import (
     HIGH,
     LOW,

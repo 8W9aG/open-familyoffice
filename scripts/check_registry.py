@@ -25,7 +25,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from open_familyoffice import tick
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import REGISTRY, Registry, RegistryError, load
 
 NOW = datetime(2026, 1, 5, 10, 7, tzinfo=UTC)  # a fixed Monday, so that every unit is due

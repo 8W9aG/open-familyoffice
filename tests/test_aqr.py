@@ -11,7 +11,7 @@ from datetime import timedelta
 import pytest
 
 from open_familyoffice.data.markets import aqr, fetchers, web
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"

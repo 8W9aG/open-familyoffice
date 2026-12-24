@@ -7,7 +7,7 @@ from labinacan.progress import QUIET_ENV
 
 from open_familyoffice import tick
 from open_familyoffice.data.filings import spinoffs
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import load
 from tests.test_spinoffs import FakeSec
 from tests.test_tick import T0, T1, Fetchers, _status

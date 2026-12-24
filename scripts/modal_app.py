@@ -192,8 +192,9 @@ def _migrate(task: str, name: str, apply: bool) -> None:
     """
     import json
 
-    from open_familyoffice import migrations, units
-    from open_familyoffice.store import Store
+    from open_familyoffice import units
+    from open_familyoffice.store import migrations
+    from open_familyoffice.store.store import Store
 
     store = Store(Path(DATA))
     work: dict[str, Callable[[], object]] = {
@@ -212,7 +213,7 @@ def _migrate(task: str, name: str, apply: bool) -> None:
 def _import_optionsdx() -> None:
     """Record the optionsDX files waiting in the Volume's inbox, then commit (#240)."""
     from open_familyoffice.data.markets.optionsdx import INBOX, import_folder
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     new, revised = import_folder(Store(Path(DATA)), Path(DATA) / INBOX)
     print(f"{new} new and {revised} revised values")
@@ -370,7 +371,7 @@ def _pull_polymarket_wallets(symbol: str, makers: bool = False) -> None:
     from open_familyoffice.data.markets import polymarket_wallet_makers, polymarket_wallets
     from open_familyoffice.data.markets.fetchers import FETCHERS
     from open_familyoffice.schedule import DAILY
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
     from open_familyoffice.tick import pull
     from open_familyoffice.units import Source
 
