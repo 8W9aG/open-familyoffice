@@ -31,9 +31,9 @@ from open_familyoffice.data.macro import (
     emotions,
 )
 from open_familyoffice.evaluation import factors
-from open_familyoffice.graph import FDR, Edge
-from open_familyoffice.graph_versions import Builds, merged
-from open_familyoffice.graphs import MACRO, NAME, Graph, graph
+from open_familyoffice.graph.graph import FDR, Edge
+from open_familyoffice.graph.graph_versions import Builds, merged
+from open_familyoffice.graph.graphs import MACRO, NAME, Graph, graph
 from open_familyoffice.phases import judged, portfolio_backtests, statuses
 from open_familyoffice.pooling import climb_report
 from open_familyoffice.portfolios import weight

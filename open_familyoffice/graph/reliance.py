@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.graph import METHODS
+from open_familyoffice.graph.graph import METHODS
 
 KEYS = {"graph", "source", "target", "method"}  # an entry's keys; "method" may be left out
 

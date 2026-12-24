@@ -124,13 +124,13 @@ _.vol_window  # unused variable (open_familyoffice/evaluation/harness.py)
 # New Zealand FIF tax, for an evaluation under the nz regime (#253).
 _.after_fif  # unused function (open_familyoffice/costs/nz_fif.py)
 # statsmodels' models behind guards against look-ahead, for the dependency graph and regimes (#315).
-_.TWO_SIDED  # unused variable (open_familyoffice/econometrics.py): the test of imports reads it
-_.granger  # unused function (open_familyoffice/econometrics.py)
-_.regimes  # unused function (open_familyoffice/econometrics.py)
-_.diagnostics  # unused function (open_familyoffice/econometrics.py)
-_.autocorrelation  # unused variable (open_familyoffice/econometrics.py)
-_.clustering  # unused variable (open_familyoffice/econometrics.py)
-_.normality  # unused variable (open_familyoffice/econometrics.py)
+_.TWO_SIDED  # unused variable (open_familyoffice/graph/econometrics.py): the test of imports reads it
+_.granger  # unused function (open_familyoffice/graph/econometrics.py)
+_.regimes  # unused function (open_familyoffice/graph/econometrics.py)
+_.diagnostics  # unused function (open_familyoffice/graph/econometrics.py)
+_.autocorrelation  # unused variable (open_familyoffice/graph/econometrics.py)
+_.clustering  # unused variable (open_familyoffice/graph/econometrics.py)
+_.normality  # unused variable (open_familyoffice/graph/econometrics.py)
 
 # The part of modal.Volume that the deploy's copy of the store uses (#300).
 recursive  # unused variable (scripts/store_from_volume.py): Volume.listdir's keyword, in a Protocol
@@ -138,8 +138,8 @@ local_file  # unused variable (scripts/upload_graph.py): UploadBatch.put_file's 
 force  # unused variable (scripts/upload_graph.py): Volume.batch_upload's keyword, in a Protocol
 
 # The dependency graph (#187): the first graph's build and the strategies' edges will call them.
-_.usable  # unused property (open_familyoffice/graph.py)
-_.granger_edges  # unused function (open_familyoffice/graph.py)
+_.usable  # unused property (open_familyoffice/graph/graph.py)
+_.granger_edges  # unused function (open_familyoffice/graph/graph.py)
 _.save_graph  # unused method (open_familyoffice/store.py)
 _.graph  # unused method (open_familyoffice/store.py)
 _.drawn_at  # unused variable (open_familyoffice/draw.py): the ledger records it (#610)

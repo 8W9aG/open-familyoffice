@@ -59,7 +59,7 @@ Not applicable. The series is untradable. Its publisher is the Commodity Futures
 - **Options.** Every report is futures only, so positions in options on soybeans are not in it.
 - **The traders' reasons.** A commercial trader can also speculate, and a non-commercial trader can hedge. The report shows the CFTC's class of each trader, not the purpose of each position. The disaggregated report splits the classes more finely, but only from June 2006, and no registered ticker reads it for soybeans.
 - **Soybean products.** The registry has no soybean meal or soybean oil future, and no report for either. So this series can't show positions in the products of soybeans.
-- **Dependency graph.** `open_familyoffice/graphs.py` reads only a `value` field, so no COT position ticker is in the graph. Section 4 shows no edge for that reason, not because the graph tested the series and found none.
+- **Dependency graph.** `open_familyoffice/graph/graphs.py` reads only a `value` field, so no COT position ticker is in the graph. Section 4 shows no edge for that reason, not because the graph tested the series and found none.
 - **Better sources.** Three sources would each add what this series leaves out. They are the CFTC's combined futures and options report, a `COT-ZS-DISAGG` ticker on the registered disaggregated report, and the reports for soybean meal and oil.
 
 ## 4. How it behaves

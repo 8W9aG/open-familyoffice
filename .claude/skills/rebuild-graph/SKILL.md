@@ -9,7 +9,7 @@ The `all` dependency graph is rebuilt locally when `registry/graphs/all.json` is
 
 ## Procedure
 
-1. **Stage only the members' folders outside the repository.** The graph reads only the datasets in `open_familyoffice/panel.py` (`READ`, currently `yahoo-finance` and `fred`). Copy those folders from the Modal Volume into a temporary staging store:
+1. **Stage only the members' folders outside the repository.** The graph reads only the datasets in `open_familyoffice/graph/panel.py` (`READ`, currently `yahoo-finance` and `fred`). Copy those folders from the Modal Volume into a temporary staging store:
 
    ```bash
    STAGE=$(mktemp -d /tmp/ofo-graph-build-XXXXXX)
@@ -31,7 +31,7 @@ The `all` dependency graph is rebuilt locally when `registry/graphs/all.json` is
      2>&1 | tee logs/graph-build.log
    ```
 
-   Granger runs in parallel across all cores (`open_familyoffice/granger_pool.py`), saves its edges as soon as it ends (#1510), and screens PCMCI's members (#1511). The `--record` flag updates `registry/graphs/all.json` after each method completes. While the run lasts, post hourly `**Progress**` updates on the issue (`work-an-issue`).
+   Granger runs in parallel across all cores (`open_familyoffice/graph/granger_pool.py`), saves its edges as soon as it ends (#1510), and screens PCMCI's members (#1511). The `--record` flag updates `registry/graphs/all.json` after each method completes. While the run lasts, post hourly `**Progress**` updates on the issue (`work-an-issue`).
 
 3. **Append the build to the Modal Volume.** The hourly tick and auto-evaluation write to strategy files under `trials/`. Never overwrite the `trials/` directory or replace earlier graph versions. Run the safe uploader, which reads the current `graphs/all.jsonl` and `trials/graph-all.jsonl` from the Volume, renumbers new trial rows, appends both, and uploads only those two files:
 

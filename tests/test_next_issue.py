@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import graph_versions
+from open_familyoffice.graph import graph_versions
 from open_familyoffice.site import unit_papers
 
 SCRIPTS = Path(__file__).parents[1] / "scripts"

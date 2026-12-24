@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import edge_diversity_model as em  # noqa: E402
 import edge_diversity_study as es  # noqa: E402
 
-from open_familyoffice.graph import Edge  # noqa: E402
+from open_familyoffice.graph.graph import Edge  # noqa: E402
 from open_familyoffice.portfolio_weights import hrp_from_covariance  # noqa: E402
 
 

@@ -33,9 +33,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from labinacan.progress import Stages  # noqa: E402
 
-from open_familyoffice import pcmci_parallel, units  # noqa: E402
+from open_familyoffice import units  # noqa: E402
 from open_familyoffice.evaluation.stats.haircut import bh  # noqa: E402
-from open_familyoffice.graph import (  # noqa: E402
+from open_familyoffice.graph import pcmci_parallel  # noqa: E402
+from open_familyoffice.graph.graph import (  # noqa: E402
     FDR,
     HOLDOUT,
     LAGS,
@@ -47,7 +48,7 @@ from open_familyoffice.graph import (  # noqa: E402
     _split,
     _spread,
 )
-from open_familyoffice.graphs import (  # noqa: E402
+from open_familyoffice.graph.graphs import (  # noqa: E402
     NAME,
     _screen,
     _window,

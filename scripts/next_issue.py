@@ -421,15 +421,15 @@ def preflight() -> list[str]:
     import promote  # only the preflight needs these two and the package
     import statuses
 
-    from open_familyoffice import graph_versions
+    from open_familyoffice.graph import graph_versions
     from open_familyoffice.site import unit_papers
 
     lines = [due] if (due := release_due()) else []
     waiting = unprioritised_lines(issues := open_issues_all(), linear_states())
     graph = [stale] if (stale := graph_versions.rebuild_due(issues)) else []
     promotion = [found] if (found := promote.line()) else []
-    unprioritised = [f"unprioritised: {line}" for line in waiting]
-    return lines + unprioritised + unit_papers.unissued(issues) + graph + promotion + statuses.due()
+    lines += [f"unprioritised: {line}" for line in waiting]
+    return lines + unit_papers.unissued(issues) + graph + promotion + statuses.due()
 
 
 def skipped_lines(result: dict) -> list[str]:

@@ -17,8 +17,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from open_familyoffice.graph import Edge
-from open_familyoffice.panel import NAME
+from open_familyoffice.graph.graph import Edge
+from open_familyoffice.graph.panel import NAME
 from open_familyoffice.units import REGISTRY
 
 GRAPHS = "graphs"  # the folder of each dependency graph's versions (#187)

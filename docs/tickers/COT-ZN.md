@@ -75,7 +75,7 @@ The dataset names the shutdowns of 1995-96, 2013, 2018-19 and 2025, and the ION 
 - **The cash market.** A fund that is short futures can hold Treasury notes against them. The report shows only the futures.
 - **Options.** Every report is futures only, so options on the note are not in it.
 - **The price.** The report gives positions, not prices. The price of `ZN` is Yahoo's continuous front month (`registry/tickers/ZN.yaml`).
-- **Dependency graph.** `open_familyoffice/graphs.py` reads only a `value` field, so no COT position ticker is in the graph. Section 4 shows no edge for that reason, not because the graph tested the series and found none.
+- **Dependency graph.** `open_familyoffice/graph/graphs.py` reads only a `value` field, so no COT position ticker is in the graph. Section 4 shows no edge for that reason, not because the graph tested the series and found none.
 - **Better sources.** `COT-ZN-TFF` is already registered, and it is the better split from December 2010, when its history came out. The CFTC's combined futures and options report would add the options. Hedge funds' holdings of cash Treasuries would show how much of the short is hedged. The registry has neither.
 
 ## 4. How it behaves
