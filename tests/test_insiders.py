@@ -592,3 +592,25 @@ def test_a_day_sums_its_filings_in_the_order_of_the_file_and_each_once():
     assert (first.time[:10], second.time[:10]) == ("2025-08-11", "2025-08-12")
     assert second.values["buys"] == 0.1 + 0.2 + 0.3 != 0.3 + 0.2 + 0.1
     assert second.values["filings"] == 3.0
+
+
+def test_non_decimal_digit_ciks_are_refused():
+    # "²".isdigit() is True, but int("²") raises ValueError; .isdecimal() rejects it.
+    with pytest.raises(ValueError, match="not a CIK"):
+        insiders.fetch("²", "daily", None, lambda _: b"")
+    data = _zip(SUBMISSION[:2], [OWNERS[0], "a1\t²\tOfficer", "a1\t9\tDirector"],
+                [TRADES[0], "a1\tP\t5\t2\t11-AUG-2025\t5\tD"])  # fmt: skip
+    [filing] = insiders.filings(data)[320193]
+    assert filing.owners == (9,)
+    bad_issuer = (
+        "<ownershipDocument><documentType>4</documentType>"
+        "<issuer><issuerCik>²</issuerCik></issuer></ownershipDocument>"
+    ).encode()
+    assert insiders.parse_filing(bad_issuer) is None
+    bad_owner = (
+        "<ownershipDocument><documentType>4</documentType>"
+        "<issuer><issuerCik>1</issuerCik></issuer>"
+        "<reportingOwner><reportingOwnerId><rptOwnerCik>²</rptOwnerCik></reportingOwnerId>"
+        "</reportingOwner></ownershipDocument>"
+    ).encode()
+    assert insiders.parse_filing(bad_owner)[1].owners == ()

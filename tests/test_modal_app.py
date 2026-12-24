@@ -497,3 +497,16 @@ def test_a_correction_holds_the_ticks_lock_and_commits_only_what_it_wrote(
     modal_app.tick.local(task, "corrections/x.jsonl", apply=True)
     assert calls[2:] == ["reload", (Path("/data"), True), "commit"]
     assert capsys.readouterr().out == '{"found": 1}\n' * 2
+
+
+@pytest.mark.parametrize("bad", ["../etc/passwd", "/etc/passwd", "", ".", "a/../../outside"])
+def test_append_revisions_refuses_paths_outside_data_folder(monkeypatch, bad):
+    from open_familyoffice import migrations
+
+    modal_app, called = _app(), []
+    monkeypatch.setattr(migrations, "append_revisions", lambda *a: called.append(a))
+    monkeypatch.setattr(modal_app.volume, "reload", lambda: None)
+    monkeypatch.setattr(modal_app.volume, "commit", lambda: called.append("commit"))
+    with pytest.raises(ValueError, match=r"must stay inside /data"):
+        modal_app.tick.local("append-revisions", bad, apply=True)
+    assert called == []
