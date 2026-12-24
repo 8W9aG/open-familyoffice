@@ -1,0 +1,22 @@
+name: Lay a champion that has already clinched the title
+description: "A revision of football-clinched-champion-fade on the same twelve divisions: E0 to E3, D1, D2, I1, I2, SP1, SP2, F2 and P1. Each division's season table is built from earlier league matches with 3 points for a win and 1 for a draw. Once every team has played at least teams - 1 matches, the points leader has clinched when its points exceed every other team's points plus 3 for each remaining match. In each match of a clinched champion, the rule lays the champion by splitting one unit, 1% of the bankroll, across the opponent's win and the draw. Each leg uses the best pre-match price among the individual bookmakers in football-data's files (not Avg, Max or the Betfair exchange), with stakes in proportion to inverse odds so both outcomes pay the same. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-clinched-champion-fade
+horizon: quarterly
+status: prelive
+tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP1, SP2, F2, P1]
+benchmark: cash
+parameters:
+  unit_stake: 0.01
+wanted:
+  - dataset: football-points-deductions
+    provider: Each league's official final tables, with the points deducted from each club and when
+    access: free
+    adds: The points deducted from each club in each season of the twelve divisions, and the date of each deduction
+    expected: Makes the clinch date match the official table in the seasons where a club lost points
+    impact: low
+  - dataset: football-team-sheets
+    provider: Each league's official match reports (starting line-ups)
+    access: free
+    adds: How many of a champion's usual starters start each match after the title is decided
+    expected: Tests the mechanism directly, and lets the rule bet only when the champion rests its players
+    impact: medium

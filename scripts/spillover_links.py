@@ -132,10 +132,11 @@ def leading(chunks: Iterable[bytes], packed: bool) -> bytes:
     """
     unpack, out, seen = zlib.decompressobj(31), bytearray(), 0
     for chunk in chunks:
-        out += unpack.decompress(chunk) if packed else chunk
+        remaining = CAP - len(out)
+        out += unpack.decompress(chunk, remaining) if packed else chunk[:remaining]
         if any(REST.match(kind) for kind in DOCUMENT.findall(out, max(0, seen - 200))):
             break
-        if len(out) > CAP:
+        if len(out) >= CAP:
             break
         seen = len(out)
     return bytes(out)
@@ -286,7 +287,7 @@ def owners(registry: units.Registry) -> dict[int, list[str]]:
     for ticker, unit in registry.tickers.items():
         for source in unit.sources:
             number = source.symbol.split("@")[0]
-            if source.dataset == "sec-edgar" and number.isdigit() and int(number) in out:
+            if source.dataset == "sec-edgar" and number.isdecimal() and int(number) in out:
                 out[int(number)].append(ticker)
     return out
 

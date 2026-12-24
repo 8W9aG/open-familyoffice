@@ -1,0 +1,18 @@
+{
+  "id": "draw-1224022431",
+  "drawn_at": "2026-12-24T02:24:31.319548+00:00",
+  "seed": 319548,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "quarterly",
+  "unit": "football-clinched-champion-fade",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices sports betting at it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1224022431"
+}

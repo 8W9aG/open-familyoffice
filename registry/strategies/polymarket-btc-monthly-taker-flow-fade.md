@@ -6,7 +6,7 @@ Draw `draw-1204122459`: an explore draw for a monthly strategy in the prediction
 
 - **Claim:** In Polymarket's monthly Bitcoin markets, the side that takers crowd into for a week is too dear.
 - **Rule:** In a market's last 30 days, after 85% of a week's 500 or more taker contracts bought one side, buy the other side at 15c to 85c with 2% of the bankroll.
-- **Result:** Sharpe +1.24 and +14.0% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 4.7%; rejected.
+- **Result:** Sharpe +1.40 and +16.7% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 4.7%; rejected.
 
 ## The claim
 
@@ -87,3 +87,7 @@ The spec's `wanted` lists the order book and Bitcoin's minute bars.
 ## The literature
 
 The thesis cites only sources that `docs/literature/` already covers (`kalshi-makers-takers.md`). No new source was read, so no literature issue was opened.
+
+## Note, 2026-12-24: the later reruns missed two weeks of trades
+
+The reruns of 11, 12 and 18 December read a copy of Polymarket's data that ended on 4 December 2026 (#4044). On complete data to 18 December, the return is +16.7% a year with a Sharpe ratio of +1.40 and a drawdown of 4.7%. The rule won 20 of 29 settled positions. StepM and the excess check now pass, but the DSR is 0.755 over the family's seven trials, against the level of 0.95. The verdict stays "rejected". Alone, as one trial, the DSR would be 0.981. The addendum of 2026-12-24 in [the paper](../../papers/polymarket-btc-monthly-taker-flow-fade/README.md) gives the rest.

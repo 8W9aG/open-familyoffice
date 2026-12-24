@@ -46,7 +46,7 @@
     {
       "name": "contract fills",
       "passed": true,
-      "reason": "15 of 140 orders filled at later trades; 42 sales before settlement; fees 0.46% of starting capital"
+      "reason": "15 of 144 orders filled at later trades; 42 sales before settlement; fees 0.46% of starting capital"
     },
     {
       "name": "tax",
