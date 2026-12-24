@@ -1,6 +1,6 @@
 name: Vanguard High-Yield Corporate Fund, Investor Shares
 market: bonds
-venue: Vanguard (mutual fund, priced daily)
+venue: Vanguard (mutual fund)
 regulated: true
 currency: USD
 sources:
