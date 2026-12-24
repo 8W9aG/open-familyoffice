@@ -2,7 +2,7 @@
   "strategy": "football-clinched-champion-fade",
   "fingerprint": "7277155093430a221059ab4cf72438b007052d630c046325f80fae779bae7c14",
   "context": "f32d2d4de526455005106bfa04742c51da104f89850aba07d5664f1710da6aed",
-  "run": "2026-12-16T04:48:06.657076+00:00",
+  "run": "2026-12-24T02:51:09.687243+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6323,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.556 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.487 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -100,7 +100,7 @@
     "mean gross exposure": 0.000705361379092,
     "time in market": 0.0502925826348,
     "capital efficiency": 3.67110726849,
-    "dsr": 0.555690056996,
+    "dsr": 0.486706976686,
     "sharpe": 0.0152868265831,
     "sharpe, excess": 0.00187904562273,
     "autocorrelation": 0.0646433419038,
