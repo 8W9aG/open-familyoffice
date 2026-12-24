@@ -119,6 +119,12 @@ def test_a_built_page_links_to_the_sites_pages_and_not_to_a_readme(root, tmp_pat
     assert not re.search(r'href="(?!https?:)[^"]*\.md[#"]', page)
 
 
+def test_the_parser_escapes_raw_html():
+    html = writeup.parser("strategies").render("A <b>word</b>.\n\n<script>x</script>\n")
+    assert "&lt;b&gt;word&lt;/b&gt;" in html and "&lt;script&gt;x" in html
+    assert "<b>" not in html and "<script>" not in html
+
+
 def _served(href):
     """Whether the site has the page that a write-up's relative link names."""
     folder, _, name = href.split("#")[0].removeprefix("../").partition("/")

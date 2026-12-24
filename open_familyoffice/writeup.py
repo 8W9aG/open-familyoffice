@@ -156,7 +156,7 @@ def parser(kind: str) -> MarkdownIt:
 
     md = MarkdownIt("commonmark", {"html": False}).enable("table")
     enable_maths(md)
-    md.core.ruler.push("site_links", move)
+    md.core.ruler.push("site_links", move)  # pragma: no mutate, equivalent: only a name
     return md
 
 
