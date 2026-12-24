@@ -185,3 +185,5 @@ uv run python scripts/suggested_edges.py --store "$STAGE/named"
 So three results of this paper need care for daily edges. These are the lift of the usable edges over the control, the ranking by q-value, and the high rate of links from market prices into FRED series. The later paper did not test the monthly, weekly and quarterly edges.
 
 **What changed.** An overlapping edge is no longer usable, so `scripts/suggested_edges.py` leaves it out. The file `registry/graphs/suggested-edges.json` now holds 236 edges onto 120 targets, not 270 onto 133.
+
+**The draw suggests no edges now (#4088).** [A later paper](../graph-edges-draw/README.md) tests the suggested edges themselves, after builds as of 2013 and 2020, against edges of the same source and lag that were not discoveries. The daily edges replicate 6% and 9% of the time, against 6% and 7%. The monthly edges, with the source one more month back because it is released after its month, replicate 14% and 26% of the time, against 10% and 31%. Neither clearly beats its control, so `registry/graphs/suggested-edges.json` now holds no edge.

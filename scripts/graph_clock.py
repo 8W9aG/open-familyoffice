@@ -124,22 +124,24 @@ Moved = dict[str, list[float | None]]  # each member's daily changes on one grid
 _MOVED: list[Moved] = []  # each window's changes, in a worker process
 
 
-def refit(edge: Edge, moved: Moved, shift: int, share: float = 1.0) -> tuple[int, float] | None:
-    """One edge's test with its source moved ``shift`` more days back.
+def refit(edge: Edge, moved: Moved, shift: int, share: float = 1.0,
+          least: int = MIN_ROWS) -> tuple[int, float] | None:  # fmt: skip
+    """One edge's test with its source moved ``shift`` more dates back.
 
     Args:
         edge: The edge.
         moved: Each member's changes on the window's grid.
-        shift: The extra days.
+        shift: The extra dates.
         share: The share of the shared dates to fit on, from the start.
+        least: The fewest shared dates.
 
     Returns:
-        The sign and the p-value, or None with fewer than :data:`MIN_ROWS` shared dates.
+        The sign and the p-value, or None with fewer than ``least`` shared dates.
     """
     # The shift is made on the dates that both have, as the test's own lags are.
     both = [(x, y) for x, y in zip(moved[edge.source], moved[edge.target], strict=True)
             if x is not None and y is not None]  # fmt: skip
-    if len(both) < MIN_ROWS:
+    if len(both) < least:
         return None
     both = both[: round(len(both) * share)]
     cause = np.array([x for x, _ in both])[: len(both) - shift]
