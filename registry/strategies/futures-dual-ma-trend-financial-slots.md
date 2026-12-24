@@ -2,6 +2,12 @@
 
 Draw `draw-1224204924`: a revise draw for a daily strategy in the futures market. It revises `futures-dual-ma-trend`, as trial 2 of its family. This thesis was committed before any test.
 
+## In brief
+
+- **Claim:** The 50/200-day trend works in financial futures, not in crops, and beats both bills and random timing.
+- **Rule:** Each day, hold each of six financial futures in a fixed one-sixth slot while its 50-day mean is above its 200-day mean, else bills.
+- **Result:** Return +6.0% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.72, with a drawdown of 10%; paper trade.
+
 ## The claim
 
 The 50/200-day moving-average trend works in futures on financial assets, and not in futures on crops and livestock. Each day, hold long each of six CME Group futures (`ES`, `NQ`, `ZN`, `ZB`, `6E`, `GC`) whose 50-day mean price is above its 200-day mean. Each contract has a fixed slot of one sixth of capital, and an empty slot earns bills. This should beat three-month Treasury bills after costs. It should also beat random timing with the same exposure to the same six contracts.
@@ -52,3 +58,75 @@ Refuted if any of these is true:
 2. The record's `exposure null p-value` is above 0.10. Then random timing with the same exposure does as well, and the profit comes from holding the contracts.
 3. Fewer than four of the six contracts earn a higher mean daily return, before costs, when the signal is on than when it is off.
 4. Costs take more than a third of the Sharpe ratio before costs.
+
+## The result
+
+The test: `scripts/backtest.py futures-dual-ma-trend-financial-slots --family`, on Yahoo Finance's daily front-month bars, adjusted at each roll, from 2001-06-20 to 2026-12-22 (6,446 periods). The returns are net of costs and before UK tax. The verdict's excess over bills is after UK tax. The harness pays the bill rate on all of the capital, because a future posts no cash.
+
+**Verdict label: paper trade.** The deflated Sharpe ratio is **0.994** against 0.95, over the family's 2 trials. StepM rejects a zero alpha. The excess over bills after costs and tax is positive (one-sided p 0.0004 over 307 months).
+
+| Metric | This unit | Parent, same run | Bills |
+| --- | --- | --- | --- |
+| Return a year | +6.0% | +2.3% | +1.8% |
+| Volatility | 5.9% | 6.4% | 0.1% |
+| Sharpe ratio over bills | +0.72 | +0.11 | |
+| Maximum drawdown | −9.7% | −17.2% | 0.0% |
+| Deflated Sharpe ratio, 2 trials | 0.994 | 0.307 | |
+| Mean gross exposure | 63.9% | 56.1% | |
+| Turnover a day | 0.57% | 1.22% | |
+| Costs, share of the Sharpe ratio before costs | 15% | 46% | |
+| Exposure null p-value | 0.104 | 1.000 | |
+
+The parent stays rejected.
+
+**Did the thesis hold? No. It is refuted by its second test, by a small margin.**
+
+| Test, set before the run | Result | Passed |
+| --- | --- | --- |
+| 1. Excess over bills after costs and tax above zero | +0.0139% a period | yes |
+| 2. Exposure null p-value at or below 0.10 | 0.104 | **no** |
+| 3. At least four contracts earn more with the signal on | five of six | yes |
+| 4. Costs at most a third of the Sharpe ratio before costs | 15% | yes |
+
+About one in ten books with the same exposure at random times did at least as well. The paper-trade label says that the book beats bills. It doesn't show that the trend signal is why. The same check keeps the unit out of the shared pool, whose limit is 0.05.
+
+**The signal by contract, before costs.** The figures are mean returns in basis points a day, timed as the harness fills.
+
+| Contract | Days on | Signal on | Signal off | Gap | Welch t |
+| --- | --- | --- | --- | --- | --- |
+| `ES` | 74% | +4.51 | +2.16 | +2.34 | +0.53 |
+| `NQ` | 76% | +6.14 | +3.13 | +3.00 | +0.54 |
+| `ZN` | 61% | +0.99 | +0.53 | +0.46 | +0.49 |
+| `ZB` | 58% | +0.85 | +1.15 | −0.30 | −0.18 |
+| `6E` | 53% | +0.65 | +0.08 | +0.57 | +0.40 |
+| `GC` | 70% | +5.13 | +2.30 | +2.83 | +0.89 |
+
+No gap is as large as one standard error. Every contract also rose on average while its signal was off.
+
+**Against holding the same contracts, before costs.** I made this comparison after the test, outside the harness, on the same bars. "Fixed share" always holds each contract at the average size that the rule gave it. That average uses the whole sample, so nobody could have traded it.
+
+| Book | Return a year | Sharpe ratio | Maximum drawdown | Sharpe 2001–2008 | 2009–2016 | 2017–2026 |
+| --- | --- | --- | --- | --- | --- | --- |
+| The rule | +7.3% | +0.92 | −9.6% | +0.93 | +0.89 | +0.93 |
+| Always held, one sixth each | +8.4% | +0.81 | −20.3% | +0.62 | +1.06 | +0.81 |
+| Fixed share | +6.5% | +0.81 | −14.6% | +0.52 | +1.11 | +0.85 |
+
+- **Most of the Sharpe ratio comes from the contracts.** Always holding them gives +0.81 of the rule's +0.92. The S&P 500, the Nasdaq-100 and gold give 4.8 of the 5.5 points a year that the rule earns over bills before costs. Huang, Li, Wang and Zhou expect this.
+- **The signal's main effect is on losses.** The maximum drawdown is about half of that of the contracts always held.
+- **The largest gain over holding is from 2001 to 2008.** From 2009 to 2016 the rule did worse than both other books.
+
+**After the source.** Hurst, Ooi and Pedersen's sample ends in 2016. After it (2,510 periods), the mean excess over bills is +0.020% a period, against +0.014% before. So the profit over bills lasted. The table above shows that holding the contracts also paid in those years.
+
+**The two changes were not tested apart.** Costs fell from 46% to 15% of the Sharpe ratio before costs, as the sizing change intended. But the contracts changed in the same trial, so this result can't say how much each change gave.
+
+## What it did without
+
+- **A fair choice of contracts.** They were chosen after the parent's result, with knowledge that stocks and gold had risen. The deflated Sharpe ratio counts two trials. It doesn't count that choice, or the related `time-series-momentum` family, which has 36 trials on nearly the same contracts.
+- **Contract-level data.** Yahoo's front months have a roll day that Yahoo doesn't state. The harness flags 137 bars as suspect. With all of them flattened, the Sharpe ratio is 0.73 and the verdict is the same. Spreads are estimated from each day's range.
+- **Normal tails.** The lower tail exponent is 2.86, so the errors that rest on kurtosis may be too small.
+
+The unit stays `prelive`. A person decides whether it goes live.
+
+## Literature issues opened
+
+None. #1268 and #1269 already ask for the two sources that have no review.
