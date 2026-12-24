@@ -1,0 +1,25 @@
+name: KO defensive flight-to-quality relative filter
+description: "Weekly defensive leadership rule on The Coca-Cola Company (KO) against the S&P 500 (SPY), grounded in Baker, Bradley and Wurgler (2011), Madden, Fehle and Fournier (2006), and docs/tickers/KO.md. Tests whether holding KO only when it leads SPY over 63 trading days while maintaining a positive 200-day trend captures flight-to-quality regimes without dragging during speculative rallies. Each week it holds KO scaled to a 20% annualized volatility target when both conditions hold, holding three-month Treasury bills otherwise. The benchmark is KO bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [KO]
+datasets:
+  - {dataset: yahoo-finance, symbol: SPY}
+parameters:
+  rel_window: 63
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.20
+  zero: 0.0
+rule:
+  score: difference(return(price, rel_window), return(series(yahoo-finance.SPY, Close), rel_window))
+  when: return(price, rel_window) > return(series(yahoo-finance.SPY, Close), rel_window) and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Baker, Bradley and Wurgler (2011)
+  sample_end: 2008
+  published: 2011
