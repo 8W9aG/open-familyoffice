@@ -1,0 +1,18 @@
+name: "Quanta Services, Inc."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+# U.S. domestic S&P 500 issuer (CIK 1050915); North American electric power grid,
+# renewable transmission, and data-center infrastructure contractor.
+sources:
+  - dataset: yahoo-finance
+    symbol: PWR
+  - dataset: sec-edgar
+    symbol: "1050915"
+  - dataset: sec-xbrl
+    symbol: "1050915"
+  - dataset: sec-insiders
+    symbol: "1050915"
+wikipedia: "Quanta Services"
+aliases: ["quanta services", "quanta services inc"]

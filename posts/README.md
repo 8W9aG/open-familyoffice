@@ -16,3 +16,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-24: [The 1989 Phantom Double and the Transatlantic Oil Trade: Inside 42 Years of Shell (SHEL)](shel-phantom-double-and-transatlantic-oil/README.md)
 - 2026-12-24: [Four Thousand Fold and the Sixty-Percent Wall: What 65 Years of Johnson & Johnson Taught Ten Strategies](jnj-four-thousand-fold-and-the-sixty-percent-wall/README.md)
 - 2026-12-24: [The Ninety-Percent Cliff and the Lithography Bottleneck: Thirty-One Years of ASML Across Ten Strategies](asml-the-ninety-percent-cliff-and-the-lithography-bottleneck/README.md)
+- 2026-12-24: [Eighteen Years Underwater and the Sixty-Four-Billion-Dollar Grid: Twenty-Nine Years of Quanta Services Across Ten Strategies](pwr-eighteen-years-underwater-and-the-sixty-four-billion-grid/README.md)
