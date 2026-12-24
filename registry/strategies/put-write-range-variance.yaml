@@ -1,0 +1,45 @@
+name: S&P 500 put-writing while the VIX is above five-day range volatility
+description: "Each week, holds CBOE-PUT (Treasury bills with a one-month at-the-money S&P 500 put sold each month) at 100% while implied variance is above realised variance, and three-month Treasury bills otherwise. Implied variance is the square of FRED's VIX (VIXCLS, as known then). Realised variance is the mean over SPY's last five days of Parkinson's high-low range variance plus the squared overnight gap. Revises put-write-variance-premium, whose 21 daily closes kept a shock in the estimate for a month. Five days of ranges and gaps are about as precise as 21 closes. The rule takes x + 1/x - 2 for the square of ln x, which is almost equal to it for a small change. The parameter annual_variance is 100 squared times 252, which puts a daily variance in the units of the squared VIX. SPY is read and never held. The benchmark is CBOE-PUT bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: put-write-variance-managed
+tickers: [CBOE-PUT]
+reads: [SPY]
+benchmark: CBOE-PUT
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  window: 5
+  back: 1
+  two: 2
+  range_scale: 2.7725887
+  annual_variance: 2520000
+rule:
+  score: price
+  when: >-
+    ratio(series(fred.VIXCLS), ratio(difference(
+    ratio(difference(mean(ratio(series(yahoo-finance.SPY, High), series(yahoo-finance.SPY, Low)), window),
+    difference($two, mean(ratio(series(yahoo-finance.SPY, Low), series(yahoo-finance.SPY, High)), window))), $range_scale),
+    difference(difference($two, mean(ratio(series(yahoo-finance.SPY, Open), lag(series(yahoo-finance.SPY, Close), back)), window)),
+    mean(ratio(lag(series(yahoo-finance.SPY, Close), back), series(yahoo-finance.SPY, Open)), window))),
+    series(fred.VIXCLS))) > $annual_variance
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Bollerslev, Tauchen and Zhou (2009)
+  sample_end: 2007-12-31
+  published: 2009
+wanted:
+  - dataset: cboe-spx-intraday-5m
+    provider: Cboe DataShop / FirstRate Data
+    access: paid
+    adds: "Five-minute S&P 500 index returns from 1990 for intraday realised variance."
+    expected: "Replaces the five-day range estimate with the five-minute realised variance measure used by Bollerslev, Tauchen and Zhou (2009)."
+    impact: medium
+  - dataset: cboe-spx-option-chains-1990
+    provider: Cboe DataShop / OptionMetrics
+    access: paid
+    adds: "Historical S&P 500 option chains with bid and ask quotes at each monthly roll from 1990."
+    expected: "Extends the put-writing history before 2007 and measures crisis-specific roll spreads instead of a single 2008 to 2026 mean."
+    impact: high
