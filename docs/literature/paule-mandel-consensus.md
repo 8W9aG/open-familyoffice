@@ -104,6 +104,6 @@ At 8 matches, the draws with a spread of 0 have an error of 0.189. The known spr
 
 **`shrink` should keep its estimate.** REML wins with few, unequal units, and loses when a few of many units are extreme. Returns and bets often have such extremes. A version that never returns 0 was also simulated: REML's likelihood times the spread. In the football setting at 8 matches it scored 0.169 against 0.168, so it gains nothing overall.
 
-**What a caller should check.** Three conditions make the estimated spread weak: fewer than about 10 units, sampling variances from fewer than about 10 observations, and variances that differ by 10 times or more. A caller in that position should compare `shrink` with a weight fixed in advance. #3786 proposes shrinkage of a few signals, which can meet the first condition. A comment there gives these numbers.
+**What a caller should check.** Three conditions make the estimated spread weak. They are fewer than about 10 units, sampling variances from fewer than about 10 observations, and variances that differ by 10 times or more. A caller in any of these should compare `shrink` with a weight fixed in advance. #3786 proposes shrinkage of a few signals, which can meet the first condition. A comment there gives these numbers.
 
 **The standard error needs care.** `Pool.variances` takes the mean and the spread as given, and its docstring says so. With few units it is too small, as in the paper. A test that needs an interval should resample the units instead.
