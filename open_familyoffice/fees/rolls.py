@@ -4,6 +4,9 @@ A holder of a continuous series sells the old contract and buys the new one at e
 Carver counts that as two trades (``docs/literature/advanced-futures-trading-strategies.md``).
 Each leg pays the venue's fee, the spread and, from protocol version 15, the price impact of
 the day's order (#3492).
+
+An index of a rule that trades options, such as Cboe's BXM, also rolls each month. Its cost is
+a share of the position (:func:`replicated`, #3925).
 """
 
 from __future__ import annotations
@@ -17,7 +20,9 @@ from typing import TYPE_CHECKING
 
 from open_familyoffice import futures
 from open_familyoffice.costs import CostModel
+from open_familyoffice.data.markets.align import trading_date
 from open_familyoffice.futures import Roll
+from open_familyoffice.market_calendar import third_friday
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
     from open_familyoffice.fees.impact import Impact
@@ -138,3 +143,30 @@ def roll_fills(model: CostModel, units: Mapping[str, float], m: Market, start: d
                             for _ in range(2))  # fmt: skip
             found.append(RollFill(ticker, start, (price, price), (leave, enter)))
     return found
+
+
+def replicated(weights: Mapping[str, float], m: Market, start: datetime, end: datetime) -> float:
+    """The cost of the rolls of the options indices held over a period (#3925).
+
+    A trader who copies such an index opens its new options on each third Friday, when the old
+    ones expire into cash. So a roll is one fill for each option, and not two. A position held
+    from ``start`` pays for each third Friday after ``start``, up to ``end``. The cost is a share
+    of the position's value, short or long.
+
+    Args:
+        weights: The weight held of each ticker over the period.
+        m: The market, with each index's cost of a roll (``replications``).
+        start: The period's start.
+        end: The period's end.
+
+    Returns:
+        The cost, as a share of the capital.
+    """
+    held = sum(abs(weights.get(t, 0.0)) * share for t, share in m.replications.items())
+    if not held:
+        return 0.0
+    first, last = trading_date(start), trading_date(end)
+    # Only a third Friday inside the period counts, so a wider range of months counts no more.
+    begin = first.year * 12 + first.month - 1  # pragma: no mutate, equivalent
+    stop = last.year * 12 + last.month  # pragma: no mutate, equivalent
+    return held * sum(first < third_friday(k // 12, k % 12 + 1) <= last for k in range(begin, stop))

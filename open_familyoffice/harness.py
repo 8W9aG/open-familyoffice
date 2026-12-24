@@ -165,7 +165,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     policy that returns the drifted weight, as buy and hold does, keeps it (#1414). A period that
     leaves no capital ruins the run: its return is −100%, and the run holds nothing after it
     (#1069). Each fill pays the square-root law's impact with the constant ``y`` (:mod:`impact`,
-    #699). A futures roll pays it too, as two more fills in the day's order (#3492).
+    #699). A futures roll pays it too, as two more fills in the day's order (#3492). A held
+    options index pays its monthly roll's cost (``m.replications``, #3925).
 
     Args:
         m: The market.
@@ -249,6 +250,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         rolled = {t: abs(w) * capital / m.closes[t][start] for t, w in target.items()}
         rolling = rolls.roll_fills(model, rolled, m, start, end, impact)  # two each (#391, #3492)
         cost += rolls.total(rolling)
+        cost += rolls.replicated(target, m, start, end) * capital  # options indices (#3925)
         # The costs and the last period's financing leave fewer units for each weight (#4000).
         resized += ledger.resize(units, target, capital - cost, m.closes, start,
                                  contracts)  # fmt: skip
