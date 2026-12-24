@@ -1,0 +1,10 @@
+name: The option trend switch with a Treasury hedge and an inflation hedge, fixed weights
+description: "Three quarterly rules at fixed weights. Half of the capital is in sell-calls-uptrend-buy-puts-downtrend, which holds the S&P 500 with a 30-delta call sold each month (CBOE-BXMD) after a year's rise in SPY, and with a 95% put bought each month (CBOE-PPUT) after a fall. A quarter is in ief-stock-bond-hedge, which holds the 7-10 year Treasury fund (IEF) while its returns over the last year moved against SPY's. A quarter is in commodities-in-inflation, which holds DBA, DBB, DBE, GLD and SLV while US CPI rose more than 3% over its last 12 monthly values. An idle hedge keeps its share in bills. It revises options-quarterly-trend-switch-bond-hedge-invvol, which moved an idle hedge's capital into the option rule and had no hedge for inflation news. The claim is a higher Sharpe ratio and a smaller drawdown than that portfolio, and a higher Sharpe ratio than the option rule and the Treasury rule at half each. Orders are netted across members before costs."
+status: prelive
+strategies:
+  - strategy: sell-calls-uptrend-buy-puts-downtrend
+    weight: 0.5
+  - strategy: ief-stock-bond-hedge
+    weight: 0.25
+  - strategy: commodities-in-inflation
+    weight: 0.25
