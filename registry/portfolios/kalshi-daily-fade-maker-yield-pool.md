@@ -6,7 +6,7 @@ Draw `draw-1224000645`: a revise draw for a daily portfolio in the prediction ma
 
 - **Claim:** A shared pool of quiet-day fade, early YES-optimism maker, and payrolls yield lead beats both the parent and every member.
 - **Rule:** Run all three daily Kalshi rules in one shared pool of capital (`weighting: shared_pool`), with idle cash in three-month bills.
-- **Result:** Sharpe +0.88 and +13.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 15.9% (paper trade).
+- **Result:** Sharpe +0.88 and +13.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 15.9%; paper trade.
 
 ## What failed, and what this revision changes
 
