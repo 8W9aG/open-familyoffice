@@ -2,7 +2,7 @@
   "strategy": "put-write-vix-curve",
   "fingerprint": "680122180d601ae26a66d4b6bf94ad8262d34305ed51888c9af3d4ec68fd9585",
   "context": "28242de13bd23a8f4add49f99313f4bd1b63e41722370ed60de905340f599817",
-  "run": "2026-12-24T09:51:44.275525+00:00",
+  "run": "2026-12-24T12:47:09.994030+00:00",
   "start": "2007-12-07T00:00:00+00:00",
   "end": "2026-12-23T00:00:00+00:00",
   "periods": 4791,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 0.995 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.995 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -481,7 +481,7 @@
     "mean gross exposure": 0.89814235024,
     "time in market": 0.89814235024,
     "capital efficiency": 0.0560706574415,
-    "dsr": 0.995409885449,
+    "dsr": 0.994965674541,
     "sharpe": 0.0469473369902,
     "sharpe, excess": 0.0363310018234,
     "autocorrelation": -0.0353576296849,
