@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 361" width="760" height="361" role="img">
+<title>Four horizontal bars. parent&#x27;s members, fixed thirds: ratio 0.01, 3.7% a year; parent&#x27;s members, shared pool: ratio 0.01, 3.2% a year; new members, fixed thirds: ratio 0.89, 7.3% a year; new members, shared pool: ratio 0.89, 14.2% a year.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="361" rx="10"/>
+<text x="20.0" y="30.0" class="title">The shared pool did not change the reward for risk;</text>
+<text x="20.0" y="53.0" class="title">the choice of new members made the whole gain</text>
+<text x="20.0" y="73.0" class="sub">The Sharpe ratio over bills of the parent&#x27;s three members and of the new three, each</text>
+<text x="20.0" y="91.0" class="sub">in equal thirds and in one shared pool. The label adds the return a year.</text>
+<path class="grid" d="M210.0 125.0L210.0 269.0"/>
+<text x="210.0" y="284.0" class="small" text-anchor="middle">0.0</text>
+<path class="grid" d="M276.0 125.0L276.0 269.0"/>
+<text x="276.0" y="284.0" class="small" text-anchor="middle">0.2</text>
+<path class="grid" d="M342.0 125.0L342.0 269.0"/>
+<text x="342.0" y="284.0" class="small" text-anchor="middle">0.4</text>
+<path class="grid" d="M408.0 125.0L408.0 269.0"/>
+<text x="408.0" y="284.0" class="small" text-anchor="middle">0.6</text>
+<path class="grid" d="M474.0 125.0L474.0 269.0"/>
+<text x="474.0" y="284.0" class="small" text-anchor="middle">0.8</text>
+<path class="grid" d="M540.0 125.0L540.0 269.0"/>
+<text x="540.0" y="284.0" class="small" text-anchor="middle">1.0</text>
+<text x="375.0" y="300.0" class="small" text-anchor="middle">Sharpe ratio over bills, a year</text>
+<text x="200.0" y="148.0" class="small" text-anchor="end">parent&#x27;s members, fixed thirds</text>
+<rect class="fneutral" x="210.0" y="133.0" width="4.8" height="20.0" rx="1.5"/>
+<text x="220.8" y="148.0" class="small">0.01, 3.7% a year</text>
+<text x="200.0" y="184.0" class="small" text-anchor="end">parent&#x27;s members, shared pool</text>
+<rect class="fneutral" x="210.0" y="169.0" width="4.8" height="20.0" rx="1.5"/>
+<text x="220.8" y="184.0" class="small">0.01, 3.2% a year</text>
+<text x="200.0" y="220.0" class="small" text-anchor="end">new members, fixed thirds</text>
+<rect class="fc1" x="210.0" y="205.0" width="292.2" height="20.0" rx="1.5"/>
+<text x="508.2" y="220.0" class="small">0.89, 7.3% a year</text>
+<text x="200.0" y="256.0" class="small" text-anchor="end">new members, shared pool</text>
+<rect class="fc1" x="210.0" y="241.0" width="292.2" height="20.0" rx="1.5"/>
+<text x="508.2" y="256.0" class="small">0.89, 14.2% a year</text>
+</svg>
