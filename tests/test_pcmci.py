@@ -619,3 +619,38 @@ def test_a_failed_target_raises_the_first_error_and_cancels_the_rest():
     assert all(f.cancelled for f in made) and len(made) == 4
     assert pcmci_parallel._each(Pool(), "x", lambda a, b: a + b, [(1, 2), (3, 4)]) == [3, 7]
     assert pcmci_parallel._each(None, "x", lambda a, b: a + b, [(1, 2), (3, 4)]) == [3, 7]
+
+
+def test_a_run_gives_its_targets_to_the_caller_s_pool_when_it_has_two_workers_or_more():
+    from open_familyoffice.graph import pcmci_parallel
+
+    made = []
+
+    class Pool:
+        def submit(self, task, *args):
+            made.append(task.__name__)
+            return _Future(task(*args))
+
+    arr, names = _panel()
+    given = {"alpha": g.PC_ALPHA, "missing": g.MISSING, "level": g.LEVEL, "pool": Pool()}
+    pooled, _ = pcmci_parallel.run_mci(arr, names, 2, jobs=2, **given)
+    assert made == ["_pc1_chunk"] * 4 + ["_mci_chunk"] * 4
+    made.clear()
+    alone, _ = pcmci_parallel.run_mci(arr, names, 2, jobs=1, **given)
+    assert made == []
+    np.testing.assert_array_equal(pooled["val_matrix"], alone["val_matrix"])
+
+
+def test_every_pass_of_a_run_uses_the_same_score_transform(monkeypatch):
+    from open_familyoffice.graph import pcmci_parallel
+
+    seen = []
+    run = pcmci_parallel.run_mci
+
+    def spy(*args, **kwargs):
+        seen.append(kwargs["scores"])
+        return run(*args, **kwargs)
+
+    monkeypatch.setattr(pcmci_parallel, "run_mci", spy)
+    g.pcmci_edges(chain(), TIMES, "daily", lags=2, periods=2, scores="winsorized")
+    assert seen == ["winsorized"] * 4
