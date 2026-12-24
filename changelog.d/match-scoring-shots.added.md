@@ -1,1 +1,0 @@
-- **A match in the betting replay carries its scoring shots** (`open_familyoffice/sports/matches.py`). `Match.home_shots` and `Match.away_shots` are goals plus behinds, from an AFL row's quarters. `Match.blind` hides them, and they are None in football.
