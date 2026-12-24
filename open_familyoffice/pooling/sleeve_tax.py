@@ -93,7 +93,7 @@ def scales(sleeve: PriceSleeve, times: Sequence[str], pool: Sequence[float],
 
 def scaled_trades(sleeve: PriceSleeve,
                   sizes: Mapping[date, tuple[float, int]]) -> list[Trade]:  # fmt: skip
-    """The pool's trades in one sleeve: the run's fills, scaled, and each change of scale.
+    """The pool's trades in one sleeve: the run's trades, scaled, and each change of scale.
 
     Args:
         sleeve: The price sleeve.
@@ -104,7 +104,7 @@ def scaled_trades(sleeve: PriceSleeve,
         its old scale until it has one, because no trade can be priced.
     """
     fills: dict[date, list[Trade]] = {}
-    for t in sleeve.run.trades:
+    for t in sleeve.run.taxed:
         fills.setdefault(t.day, []).append(t)
     units: dict[str, float] = {}  # each ticker's units in the run alone
     rates: dict[str, float] = {}  # the scale at which the pool holds each ticker

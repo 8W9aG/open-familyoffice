@@ -687,12 +687,13 @@ def test_a_dividend_on_a_short_or_an_empty_position_buys_nothing():
     assert none.trades == ()
 
 
-def test_selling_out_after_costs_sells_every_unit_not_the_drifted_weight():
-    m = _two()  # a fee of 10 a fill leaves the drifted weight worth 9.9 units of A, not 10
+def test_selling_out_after_costs_sells_the_units_that_the_costs_left():
+    m = _two()  # a fee of 10 a fill leaves the weight worth 9.9 units of A, not 10 (#4000)
     run = simulate(m, lambda now, _w: {"A": 1.0} if now == m.times[0] else {}, FLAT, 1000.0)
-    assert [t.quantity for t in run.trades] == pytest.approx([10.0, -10.0])
+    assert [t.quantity for t in run.trades] == pytest.approx([10.0, -9.9])
+    assert [t.quantity for t in run.resized] == pytest.approx([-0.1])  # the tax's pool is empty
     small = simulate(m, lambda now, _w: {"A": 1.0} if now == m.times[0] else {}, FLAT, 50.0)
-    assert [t.quantity for t in small.trades] == pytest.approx([0.5, -0.5])  # under one unit
+    assert [t.quantity for t in small.trades] == pytest.approx([0.5, -0.4])  # under one unit
 
 
 def test_a_weight_of_zero_is_not_a_short_position():

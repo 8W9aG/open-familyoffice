@@ -381,7 +381,7 @@ def _tax_shares(run: Run, settings: Settings) -> list[float]:
         whose period has no equity left (a ruin, #1069) adds 0, because there is no wealth to
         pay the tax from. A tax larger than the equity left takes all of it (#2810).
     """
-    taxes = dividend_tax.yearly(settings.regime, run.trades, run.dividends, run.marks)
+    taxes = dividend_tax.yearly(settings.regime, run.taxed, run.dividends, run.marks)
     return tax_shares(run.times, run.returns, taxes, settings.regime, settings.capital)
 
 
