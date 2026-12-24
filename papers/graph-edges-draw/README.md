@@ -2,7 +2,7 @@
 
 A graph of which series predict which can suggest trades. This project offered its strongest links to the authors of new strategies: those onto a tradable price with an adjusted p-value of at most 0.001. The choice rested on a replication rate of 54%, and much of the daily links' part of it came from closes taken at different hours. We ask whether any of the suggested links hold once every known overlap in time is removed. We refit the links of two builds of the graph, as of 2013 and 2020, on the seven years after each. The control is links from the same source, at the same lag, that were not discoveries. Monthly links have an overlap of their own, because a macroeconomic value is released 5 to 39 days after its month ends. With the source one more month back, 26% of the listed monthly links replicate after 2020, against 31% of their control. Daily links seem to do well after 2013, at 29% against 5%. However, 31% of them have one target, a mutual fund, and without it the rate is 5%, the same as the control's. As the project lists them, daily links replicate 6% and 9% of the time, against 6% and 7%. We set the decision rule before we saw the rates. Read as first written, on every strong link, it keeps the daily links, but only because of the fund. We then read it on the listed links, after we had seen the rates, and no frequency passes. The project no longer suggests links from its graph.
 
-**Status:** Preprint. Work left: #4088 (this paper's own review).
+**Status:** Published 2026-12-24. Changes since are in the addenda at the end.
 
 ## Introduction
 
