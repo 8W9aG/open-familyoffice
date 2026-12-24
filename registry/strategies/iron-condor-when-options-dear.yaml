@@ -1,0 +1,29 @@
+name: Sell the S&P 500 iron condor only while options are dear
+description: "At the start of each month, holds CBOE-CNDR (the copied rule of Cboe's Iron Condor index: bills, with a one-month 20-delta put and call sold on the S&P 500 and a 5-delta put and call bought) while the VIX (FRED VIXCLS, as known then) is above SPY's realised volatility over the last 21 trading days, and three-month Treasury bills otherwise. The gap between the two is the variance risk premium, which pays the seller of options. The parameter annual is 100 times the square root of 252, which puts a daily standard deviation in the VIX's units. SPY is read and never held. The benchmark is bills, which are the condor's collateral. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [CBOE-CNDR]
+benchmark: cash
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+  - {dataset: yahoo-finance, symbol: SPY}
+parameters:
+  window: 21
+  annual: 1587.45
+rule:
+  score: price
+  when: ratio(series(fred.VIXCLS), volatility(series(yahoo-finance.SPY, Close), window)) > $annual
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Carr and Wu (2009)
+  sample_end: 2003-02-28
+  published: 2008-04-10
+wanted:
+  - dataset: spx-option-quotes-before-2008
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of S&P 500 index options from before 2008, at each monthly roll of the condor's four options."
+    expected: "Gives the roll's cost in 1993 to 2007, where the registry's cost from later quotes is probably too low. All of the rule's return over bills is in those years."
+    impact: medium
