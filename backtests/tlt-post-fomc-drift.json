@@ -3,7 +3,7 @@
   "fingerprint": "d165b61c7acf1d6f101aeee9d1e8897da2deb1772844e0c4fcbd739ec3bd9449",
   "family": "fomc-window-tlt",
   "context": "14c78974c7af496205463dacd281fd69188682e799f18130435bc41aaa755139",
-  "run": "2026-12-24T13:26:32.282290+00:00",
+  "run": "2026-12-24T21:11:50.572240+00:00",
   "start": "2002-08-13T18:30:00+00:00",
   "end": "2026-12-23T20:30:00+00:00",
   "periods": 42812,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.078 against the level 0.95, over 8 trial(s)"
+      "reason": "DSR 0.083 against the level 0.95, over 9 trial(s)"
     },
     {
       "name": "StepM",
@@ -2677,7 +2677,7 @@
     "mean gross exposure": 0.316094056569,
     "time in market": 0.316336541157,
     "capital efficiency": 0.00884733158715,
-    "dsr": 0.078464878002,
+    "dsr": 0.0829923161007,
     "sharpe": 0.00652038500364,
     "sharpe, excess": 0.000888552792591,
     "autocorrelation": 0.00600546381177,
