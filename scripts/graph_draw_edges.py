@@ -7,9 +7,9 @@ edges on the dates after each build:
 - **as built**, and with the source moved one more period back. A monthly value is public only
   some days after its month, so the target's month starts before the source is known. The extra
   period removes that overlap, as the extra day removes the one of the closing hours (#3882).
-- against a **control of the same kind**: edges onto tradable tickers that were not discoveries,
-  from the same source, at the same lag and frequency, and with the same answer on the closing
-  hours. Each candidate is compared with the rate of its own source and lag.
+- against a **control of the same kind**: edges onto tradable tickers that were not discoveries.
+  They have the same source, lag and frequency, and the same answer on the closing hours.
+  Each candidate is compared with the rate of its own source and lag.
 
 The interval of a lift comes from a bootstrap over whole sources, because edges from one source
 share its shocks. It writes only counts and rates, never a value of a series. Run it as

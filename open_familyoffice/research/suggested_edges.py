@@ -13,12 +13,12 @@ The draw runs offline from the registry, and the build is only on the Volume. So
 prefer the edges that happened to hold.
 
 **The draw suggests no edge now** (:data:`SUGGESTED`, #4088). ``papers/graph-edges-draw/`` refits
-the edges that :func:`choose` would keep after builds as of 2013 and 2020, against edges of the
-same source, lag and frequency that were not discoveries. A frequency keeps its edges when they
-replicate more often than that control after both builds, and the 95% interval of the difference
-is above 0 after at least one. It reads the edges that the draw would list, not every edge below
-the cut, because one mutual fund is the target of many of those. A monthly source is moved one
-more month back, because it is released after its month. No frequency passes:
+the edges that a draw would list, after builds as of 2013 and 2020. The control is edges of the
+same source, lag and frequency that were not discoveries. A frequency keeps its edges on two
+conditions. They replicate more often than the control after both builds. The 95% interval of the
+difference is above 0 after at least one. The test leaves out the edges that no draw would list,
+because one mutual fund is the target of many. A monthly source is moved one more month back,
+because it is released after its month. No frequency passes:
 
 - **Daily** edges replicate 6.4% of the time after 2013 and 9.4% after 2020, against 5.5% and
   6.9%. The interval of each difference includes 0.
