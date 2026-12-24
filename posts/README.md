@@ -14,3 +14,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-24: [Sixty-Five Years of Syrup, Three Passing Rules, and Zero Ways to Beat the Benchmark: A Deep Dive on Coca-Cola (KO)](ko-sixty-five-years-of-syrup/README.md)
 - 2026-12-24: [Nine for Ten in Silicon, Two StepM Winners, and Why Equipment Beat the AI King: A Deep Dive on SOXX](soxx-nine-for-ten-in-silicon/README.md)
 - 2026-12-24: [The 1989 Phantom Double and the Transatlantic Oil Trade: Inside 42 Years of Shell (SHEL)](shel-phantom-double-and-transatlantic-oil/README.md)
+- 2026-12-24: [Four Thousand Fold and the Sixty-Percent Wall: What 65 Years of Johnson & Johnson Taught Ten Strategies](jnj-four-thousand-fold-and-the-sixty-percent-wall/README.md)

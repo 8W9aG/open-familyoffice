@@ -1,0 +1,25 @@
+name: JNJ large-cap pharma innovation momentum rotation
+description: "Monthly top-2 momentum rotation across five US large-cap pharmaceutical leaders (JNJ, LLY, MRK, ABBV, PFE), grounded in Koijen, Philipson and Uhlig (2016), Cohen, Diether and Malloy (2013), and docs/tickers/JNJ.md. Pharmaceutical innovation leadership persists across multi-year patent cycles while lagging pipelines suffer patent cliffs. Each month it holds the top 2 names by trailing 126-day return whenever their trailing 200-day return is positive, scaled to an 18% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of the five pharma stocks bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [JNJ, LLY, MRK, ABBV, PFE]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.18
+  top_k: 2
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Koijen, Philipson and Uhlig (2016)
+  sample_end: 2012
+  published: 2016
