@@ -65,7 +65,7 @@ Two more readings are fixed now, before the test. The Sharpe ratio is compared w
 
 The test: `scripts/backtest.py gold-beside-stocks-equal-risk`, on Yahoo Finance daily `GLD` and `SPY` bars from 1994-01-31 to 2026-12-23 (8,280 periods). Fills pay IBKR US stock costs. The verdict's excess check also takes UK tax. Then the six earlier trials were rerun, so that each record counts the family's seven trials.
 
-**Verdict label: rejected.** The deflated Sharpe ratio is 0.916 against the level 0.95, over 7 trials. StepM does not reject zero alpha at a 10% family-wise error rate. After costs and tax, the monthly Sharpe ratio over the bills is 0.016 below `SPY`'s (one-sided p 0.67).
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.917 against the level 0.95, over 7 trials. StepM does not reject zero alpha at a 10% family-wise error rate. After costs and tax, the monthly Sharpe ratio over the bills is 0.016 below `SPY`'s (one-sided p 0.67).
 
 | Metric, after costs and before tax | This trial | Buy and hold (`SPY`) |
 | --- | --- | --- |
