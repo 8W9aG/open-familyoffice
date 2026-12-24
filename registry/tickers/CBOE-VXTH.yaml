@@ -1,0 +1,21 @@
+# Holds the S&P 500 and buys one-month 30-delta VIX calls with 0% to 1% of its value each month.
+# The ticker is the rule, copied with listed options: no one can buy the index itself (#3925).
+# The index buys its calls at the ask, so a roll costs only the commission: 0.4 bp is an estimate.
+# The spread is an estimate too: SPY's 1 bp, and the VIX calls' own spread. No VIX chain is held.
+name: "Cboe VIX Tail Hedge Index, copied"
+market: options
+venue: Cboe Options Exchange
+regulated: true
+currency: USD
+sources:
+  - dataset: cboe-indices
+    symbol: VXTH
+replication:
+  roll_bps: 0.4
+  source: https://cdn.cboe.com/resources/indices/governance/Cboe_VIX_Tail_Hedge_Index_Methodology.pdf
+  checked: 2026-12-24
+spread:
+  bps: 4.0
+  since: 2006-03-31
+  source: https://www.alphavantage.co/documentation/#historical-options
+  checked: 2026-12-24

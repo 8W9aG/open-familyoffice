@@ -25,6 +25,7 @@ QUICK = {
     f"{MARKETS}.cups": "two files of a few MB, read once an hour for every team",
     "open_familyoffice.data.macro.cleveland_nowcast": "one file of 8 MB for a series",
     f"{MARKETS}.aqr": "one of the AQR library's files for a series",
+    f"{MARKETS}.cboe_indices": "one of Cboe's files of about 230 KB for a series",
     f"{MARKETS}.french_library": "one of the French library's files for a series",
     f"{MARKETS}.kalshi": "one market's rules and its pages of trades. A series reports each "
                          "market from prediction_series.py",
