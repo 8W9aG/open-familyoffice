@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.fixtures import football_away_break_fade as fabf
-from open_familyoffice.strategies.football_season_start_reversion import HOME
+from open_familyoffice.strategies.football.situational.football_season_start_reversion import HOME
 
 BOOKS = {"B365": (2.0, 3.4, 3.6), "WH": (2.1, 3.3, 3.8)}
 PARAMS = {"min_away_run": 1}

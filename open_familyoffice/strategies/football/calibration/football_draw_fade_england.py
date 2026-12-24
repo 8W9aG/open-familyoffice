@@ -22,8 +22,10 @@ from open_familyoffice.strategies.football.calibration.football_mid_priced_fade 
     EVERY_MATCH,
     dutch,
 )
-from open_familyoffice.strategies.football_close_match_draws import forecast as market_forecast
-from open_familyoffice.strategies.football_season_start_reversion import DRAW
+from open_familyoffice.strategies.football.pricing.football_close_match_draws import (
+    forecast as market_forecast,
+)
+from open_familyoffice.strategies.football.situational.football_season_start_reversion import DRAW
 
 LOW = 0.2  # the lowest market probability of a draw that the rule bets against
 HIGH = 0.4  # the highest market probability of a draw that the rule bets against

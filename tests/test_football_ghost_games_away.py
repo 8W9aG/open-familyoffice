@@ -7,7 +7,7 @@ from datetime import date
 import pytest
 
 from open_familyoffice.betting import betting
-from open_familyoffice.strategies import football_ghost_games_away as fga
+from open_familyoffice.strategies.football.situational import football_ghost_games_away as fga
 
 Prices = tuple[float, float, float]
 START, END = date(2020, 5, 1), date(2021, 6, 30)

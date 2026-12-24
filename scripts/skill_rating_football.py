@@ -43,7 +43,7 @@ import skill_rating_measures as sm  # noqa: E402
 from labinacan.progress import Progress  # noqa: E402
 
 from open_familyoffice.betting import betting  # noqa: E402
-from open_familyoffice.strategies import football_elo_disagreement as elo  # noqa: E402
+from open_familyoffice.strategies.football.pricing import football_elo_disagreement as elo  # noqa: E402
 from open_familyoffice.strategies.football.pricing import football_pi_ratings as pi  # noqa: E402
 
 DIVISIONS = ("E0", "E1", "E3", "D2", "F2")  # the divisions of football-pi-ratings

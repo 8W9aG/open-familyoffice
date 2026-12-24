@@ -20,8 +20,12 @@ from typing import Any
 
 from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
-from open_familyoffice.strategies import football_favourites_best_price as best_price
-from open_familyoffice.strategies import football_favourites_pinnacle_value as pinnacle_value
+from open_familyoffice.strategies.football.pricing import (
+    football_favourites_best_price as best_price,
+)
+from open_familyoffice.strategies.football.pricing import (
+    football_favourites_pinnacle_value as pinnacle_value,
+)
 
 MIN_PROB = 0.6  # the report's floor: outcomes over 0.6 at Pinnacle's close
 

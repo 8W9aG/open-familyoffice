@@ -21,8 +21,8 @@ from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
 from open_familyoffice.strategies.football.form import football_draw_prone_teams as parent
 from open_familyoffice.strategies.football.form.football_draw_prone_teams import Records
-from open_familyoffice.strategies.football_favourites_best_price import BOOKS
-from open_familyoffice.strategies.football_season_start_reversion import DRAW
+from open_familyoffice.strategies.football.pricing.football_favourites_best_price import BOOKS
+from open_familyoffice.strategies.football.situational.football_season_start_reversion import DRAW
 
 
 def record_draws(match: betting.Match, records: Records) -> int | None:

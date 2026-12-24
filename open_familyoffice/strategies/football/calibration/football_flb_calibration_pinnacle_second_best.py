@@ -16,20 +16,25 @@ from typing import Any
 
 from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
-from open_familyoffice.strategies.football.football_flb_calibration_pinnacle_england import (
-    State,
-    pinnacle_three,
-)
-from open_familyoffice.strategies.football_favourites_best_price import BOOKS
-from open_familyoffice.strategies.football_favourites_pinnacle_value import PINNACLE_STALE_FROM
-from open_familyoffice.strategies.football_flb_calibration import (
+from open_familyoffice.strategies.football.calibration.football_flb_calibration import (
     DEFAULT_MIN_MATCHES,
     DEFAULT_REFIT_DAYS,
     DEFAULT_Z_SCORE,
     PROB_FLOOR,
     Curve,
 )
-from open_familyoffice.strategies.football_flb_calibration_margin_free import TEAMS, margin_free
+from open_familyoffice.strategies.football.calibration.football_flb_calibration_margin_free import (
+    TEAMS,
+    margin_free,
+)
+from open_familyoffice.strategies.football.football_flb_calibration_pinnacle_england import (
+    State,
+    pinnacle_three,
+)
+from open_familyoffice.strategies.football.pricing.football_favourites_best_price import BOOKS
+from open_familyoffice.strategies.football.pricing.football_favourites_pinnacle_value import (
+    PINNACLE_STALE_FROM,
+)
 
 
 def second_best(match: betting.Match, outcome: int) -> tuple[str, float] | None:

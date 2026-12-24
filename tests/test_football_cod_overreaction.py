@@ -7,16 +7,24 @@ from datetime import date
 import pytest
 
 from open_familyoffice.betting import betting
-from open_familyoffice.strategies import football_cod_overreaction as cod
-from open_familyoffice.strategies import football_cod_overreaction_contrast as contrast
-from open_familyoffice.strategies import football_cod_overreaction_deciles as deciles
-from open_familyoffice.strategies import football_cod_overreaction_favourites as favourites
-from open_familyoffice.strategies import football_cod_overreaction_season as season
 from open_familyoffice.strategies.football.form import (
     football_cod_overreaction_europe_opponent as opponent,
 )
 from open_familyoffice.strategies.football.form import (
     football_cod_overreaction_match_favourites as match_favourites,
+)
+from open_familyoffice.strategies.football.situational import football_cod_overreaction as cod
+from open_familyoffice.strategies.football.situational import (
+    football_cod_overreaction_contrast as contrast,
+)
+from open_familyoffice.strategies.football.situational import (
+    football_cod_overreaction_deciles as deciles,
+)
+from open_familyoffice.strategies.football.situational import (
+    football_cod_overreaction_favourites as favourites,
+)
+from open_familyoffice.strategies.football.situational import (
+    football_cod_overreaction_season as season,
 )
 from open_familyoffice.units import Strategy
 
