@@ -106,7 +106,7 @@ def neutral(
     Returns:
         One record for each arm.
     """
-    x, use = np.repeat(market[:, None], y.shape[1], axis=1), cf.ready(y)
+    x, use = np.repeat(market[:, None], y.shape[1], axis=1), cf.ready_before(y)
     fit = cf.rolling_beta(y, x, cf.WINDOW)
     arms = {"252-day beta": fit["slope"],
             "filter": cf.kalman_path(y, x, 1.0, drift_intercept=False)[0].coefficients[:, :, 1],

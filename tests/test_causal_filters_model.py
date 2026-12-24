@@ -81,6 +81,9 @@ def test_ready_needs_the_burn_in_and_a_value_today():
     y = np.zeros((cf.BURN + 3, 2))
     y[0, 1] = y[-1, 0] = np.nan
     assert cf.ready(y)[-4:].tolist() == [[False, False], [True, False], [True, True], [False, True]]
+    before = cf.ready_before(y)
+    assert before.shape == y.shape and not before[0].any()
+    np.testing.assert_array_equal(before[1:], cf.ready(y)[:-1])
 
 
 def test_beta_weights_give_each_leg_a_beta_of_one_and_hold_between_rebalances():

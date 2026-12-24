@@ -259,8 +259,9 @@ def betas(day_of: Sequence[date], y: np.ndarray, market: np.ndarray, bills: np.n
             **{k: np.nanstd(v[-756::21], axis=1).tolist()
                for k, v in (("kalman", kal), ("old", slope), ("shrunk", shrunk))}}]  # fmt: skip
     month = month_starts(day_of)
+    known = cf.ready_before(y)  # a stock is picked at the close before the day it is held
     over = y - bills[:, None]
-    held = {k: cf.beta_weights(b, use & np.isfinite(b), month)
+    held = {k: cf.beta_weights(b, known & np.isfinite(b), month)
             for k, b in (("old", slope), ("S1", kal), ("S2", shrunk))}  # fmt: skip
     jobs = []
     for name in ("S1", "S2"):

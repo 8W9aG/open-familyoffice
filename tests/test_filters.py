@@ -28,6 +28,7 @@ def _data(seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
 def test_drift_is_the_inverse_of_the_squared_memory_and_of_the_moment():
     assert kalman.drift(10.0, 4.0) == pytest.approx(1 / 400)
     assert kalman.drift(math.inf, 4.0) == 0.0
+    assert kalman.drift(1.0, 0.5) == 2.0
     for memory, moment in ((0.0, 1.0), (1.0, 0.0), (-1.0, 1.0), (1.0, -1.0)):
         with pytest.raises(ValueError, match=r"memory .* and moment .*: both must be positive"):
             kalman.drift(memory, moment)
@@ -76,7 +77,8 @@ def test_a_missing_observation_or_regressor_keeps_the_state():
 
 def test_run_gives_each_times_values_from_before_it():
     y = np.array([[3.0], [np.nan], [5.0], [4.0]])
-    path = kalman.run(y, np.ones((4, 1, 1)), kalman.Kalman(np.zeros((1, 1)), np.ones((1, 1)),
+    with np.errstate(all="raise"):
+        path = kalman.run(y, np.ones((4, 1, 1)), kalman.Kalman(np.zeros((1, 1)), np.ones((1, 1)),
                                                            np.zeros((1, 1))))  # fmt: skip
     assert path.coefficients[:, 0, 0] == pytest.approx([0, 1.5, 1.5, 8 / 3])
     assert path.forecast[:, 0] == pytest.approx([0, 1.5, 1.5, 8 / 3])
@@ -90,8 +92,15 @@ def test_run_gives_each_times_values_from_before_it():
 
 
 def test_a_perfect_fit_has_a_score_of_zero():
-    path = kalman.run(np.zeros((3, 1)), np.ones((3, 1, 1)), _start(1, 1))
+    with np.errstate(all="raise"):
+        path = kalman.run(np.zeros((3, 1)), np.ones((3, 1, 1)), _start(1, 1))
     assert path.score[:, 0].tolist() == [0.0, 0.0, 0.0]
+
+
+def test_the_score_falls_by_the_log_of_the_datas_scale():
+    y, x = np.array([[3.0], [1.0], [2.0]]), np.ones((3, 1, 1))
+    small, large = (kalman.run(k * y, x, _start(1, 1)).score[:, 0] for k in (0.01, 1.0))
+    assert small - large == pytest.approx([0.0, math.log(100), 2 * math.log(100)])
 
 
 def test_select_finds_the_memory_of_the_data_for_each_series():
@@ -158,6 +167,14 @@ def test_estimates_no_further_apart_than_their_noise_all_move_to_the_mean():
     assert pool.weights.tolist() == pool.variances.tolist() == [0.0, 0.0]
 
 
+def test_a_spread_of_exactly_the_noise_is_zero():
+    assert shrinkage.shrink([0.0, 2.0], [2.0, 2.0]).spread == 0.0
+
+
+def test_a_known_mean_far_from_the_estimates_is_still_solved():
+    assert shrinkage.shrink([3.0, 5.0], [1.0, 1.0], mean=-4.0).spread == pytest.approx(64.0)
+
+
 def test_shrinkage_cuts_the_error_of_noisy_estimates():
     rng = np.random.default_rng(5)
     truth = rng.normal(1.0, 0.3, size=20_000)
@@ -177,7 +194,7 @@ def test_shrink_refuses_what_it_cannot_shrink():
     with pytest.raises(ValueError, match=r"0 unit\(s\)"):
         shrinkage.shrink([], [], mean=0.0)
     for bad in (0.0, -1.0, math.inf, math.nan):
-        with pytest.raises(ValueError, match="each variance must be positive and finite"):
+        with pytest.raises(ValueError, match="^each variance must be positive and finite$"):
             shrinkage.shrink([1.0, 2.0], [1.0, bad])
 
 
@@ -202,12 +219,60 @@ def test_rates_refuse_impossible_counts():
     with pytest.raises(ValueError, match="1 successes and 2 trials"):
         shrinkage.rates([1], [1, 2])
     for successes, trials in (([0, 1], [0, 2]), ([-1, 1], [2, 2]), ([3, 1], [2, 2])):
-        with pytest.raises(ValueError, match="each unit needs trials"):
+        with pytest.raises(
+            ValueError, match="^each unit needs trials, and from 0 to that many successes$"
+        ):
             shrinkage.rates(successes, trials)
     for empty in ([], [0]):
-        with pytest.raises(ValueError, match="too few to shrink|positive and finite"):
+        with pytest.raises(ValueError, match="too few to shrink"):
             shrinkage.rates(empty, [4] * len(empty))
     assert shrinkage.rates([1, 1], [1, 2]).mean > 0
+
+
+def test_har_gives_the_day_the_week_and_the_month_only_with_a_full_month():
+    values = [float(i) for i in range(30)]
+    out = har.har(values)
+    assert out[: har.MONTH - 1] == [None] * (har.MONTH - 1)
+    assert out[har.MONTH - 1] == (21.0, 19.0, 10.5)
+    assert out[29] == (29.0, 27.0, 18.5)
+    gap = [*values[:25], None, *values[26:]]
+    assert har.har(gap)[29] is None and har.har(gap)[24] == out[24]
+
+
+def test_walk_forward_fits_only_earlier_days_and_recovers_the_coefficients():
+    rng = np.random.default_rng(1)
+    days = np.repeat(np.arange(100), 5)
+    x = rng.normal(size=(500, 2))
+    y = 1.0 + 2.0 * x[:, 0] - 0.5 * x[:, 1]
+    forecast, fits = har.walk_forward(days, x, y, first=40, step=21)
+    assert np.isnan(forecast[days < 40]).all() and not np.isnan(forecast[days >= 40]).any()
+    assert [f.start for f in fits] == [40, 61, 82]
+    assert [f.rows for f in fits] == [200, 305, 410]
+    assert fits[0].coefficients == pytest.approx((1.0, 2.0, -0.5))
+    assert fits[0].variance == pytest.approx(0.0, abs=1e-20)
+    np.testing.assert_allclose(forecast[days >= 40], y[days >= 40])
+    # A target that jumps from day 61 on is unseen by the fit of the block from 40.
+    jump = y + 10.0 * (days >= 61)
+    seen, _ = har.walk_forward(days, x, jump, first=40, step=21)
+    np.testing.assert_allclose(seen[(days >= 40) & (days < 61)], y[(days >= 40) & (days < 61)])
+    with pytest.raises(ValueError, match="rows to fit"):
+        har.walk_forward(days, x, y, first=0)
+
+
+def test_walk_forward_skips_a_block_with_no_rows():
+    days = np.array([0, 1, 2, 3, 30, 31])
+    x = np.arange(6.0).reshape(-1, 1)
+    forecast, fits = har.walk_forward(days, x, 2 * x[:, 0], first=3, step=5)
+    assert [f.start for f in fits] == [3, 28]
+    assert forecast[-1] == pytest.approx(10.0)
+
+
+def test_a_fit_has_a_row_for_a_day_alone_at_the_start_of_its_block():
+    x = np.arange(6.0).reshape(-1, 1)
+    forecast, fits = har.walk_forward([0, 1, 2, 3, 8, 13], x, 2 * x[:, 0], first=3, step=5)
+    assert [(f.start, f.rows) for f in fits] == [(3, 3), (8, 4), (13, 5)]
+    assert forecast[3:] == pytest.approx([6.0, 8.0, 10.0])
+    assert har.walk_forward([0, 1], x[:2], x[:2, 0], first=3)[1] == []
 
 
 def _variances(n: int = 200) -> list[float | None]:

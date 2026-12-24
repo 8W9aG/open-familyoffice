@@ -131,6 +131,18 @@ def ready(y: np.ndarray) -> np.ndarray:
     return np.asarray(seen & (np.cumsum(seen, axis=0) > BURN))
 
 
+def ready_before(y: np.ndarray) -> np.ndarray:
+    """Whether a series was :func:`ready` on the day before each day, which its close shows.
+
+    Args:
+        y: T by N.
+
+    Returns:
+        T by N booleans. The first day has none.
+    """
+    return np.vstack([np.zeros((1, y.shape[1]), dtype=bool), ready(y)[:-1]])
+
+
 def beta_weights(beta: np.ndarray, use: np.ndarray, rebalance: np.ndarray) -> np.ndarray:
     """Betting against beta: long the low betas and short the high ones, each leg at a beta of 1.
 

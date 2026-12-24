@@ -108,7 +108,7 @@ def hedges(lines: Lines) -> str:
     fig = Figure(
         ["Fitting returns, not filtering, is what improves the hedge"],
         ["Mean daily squared error of the hedged return of 12 pairs, in units of 0.0001.",
-         "Exploratory: these ratios were added after the nine tests were read."],
+         "The two on prices are the planned test. The others were added after it was read."],
         "Five bars. " + " ".join(f"{name}: {1e4 * error[key]:.2f}." for key, name in HEDGES),
     )  # fmt: skip
     panel = Panel(fig, (215, fig.body_top + 12, 440, 34 * len(HEDGES)), (0, 2), (len(HEDGES), 0))

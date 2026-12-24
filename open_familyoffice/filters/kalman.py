@@ -57,11 +57,10 @@ class Kalman:
             variance: The prior variance of each coefficient, N by K.
             drifts: The variance of each coefficient's step (:func:`drift`), N by K.
         """
-        self.mean = np.array(mean, dtype=float)
-        self.cov = np.einsum("nk,kj->nkj", np.asarray(variance, dtype=float),
-                             np.eye(self.mean.shape[1]))  # fmt: skip
-        self._drifts = np.einsum("nk,kj->nkj", np.asarray(drifts, dtype=float),
-                                 np.eye(self.mean.shape[1]))  # fmt: skip
+        diagonal = np.eye(mean.shape[1])
+        self.mean = mean
+        self.cov = variance[:, :, None] * diagonal
+        self._drifts = drifts[:, :, None] * diagonal
 
     def forecast(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """The next observation's forecast, before it is seen.
@@ -72,8 +71,8 @@ class Kalman:
         Returns:
             Each series' forecast, and its variance in units of the noise's variance.
         """
-        spread = np.einsum("nk,nkj,nj->n", x, self.cov + self._drifts, x)
-        return np.einsum("nk,nk->n", x, self.mean), spread + 1
+        moved = ((self.cov + self._drifts) @ x[:, :, None])[:, :, 0]
+        return (x * self.mean).sum(axis=1), (x * moved).sum(axis=1) + 1
 
     def update(self, y: np.ndarray, x: np.ndarray) -> None:
         """Take one step of the random walk, then learn from an observation.
@@ -86,9 +85,9 @@ class Kalman:
         seen = np.isfinite(y) & np.isfinite(x).all(axis=1)
         forecast, scale = self.forecast(x)
         prior = self.cov + self._drifts
-        gain = np.einsum("nkj,nj->nk", prior, x) / scale[:, None]
+        gain = (prior @ x[:, :, None])[:, :, 0] / scale[:, None]
         mean = self.mean + gain * (y - forecast)[:, None]
-        cov = prior - np.einsum("nk,nj,n->nkj", gain, gain, scale)
+        cov = prior - gain[:, :, None] * gain[:, None, :] * scale[:, None, None]
         self.mean = np.where(seen[:, None], mean, self.mean)
         self.cov = np.where(seen[:, None, None], cov, self.cov)
 
@@ -143,11 +142,13 @@ def run(y: np.ndarray, x: np.ndarray, start: Kalman) -> Path:
         forecast[t], scale[t] = start.forecast(x[t])
         start.update(y[t], x[t])
     error = (y - forecast) ** 2 / scale
-    count = _before(np.isfinite(error).astype(float))
-    with np.errstate(divide="ignore", invalid="ignore"):
-        noise = np.where(count > 0, _before(error) / count, np.nan)
-        fit = count * np.log(noise) + _before(np.where(np.isfinite(error), np.log(scale), 0.0))
-    return Path(coefficients, forecast, scale, noise, np.where(noise > 0, -fit / 2, 0.0))
+    seen = np.isfinite(error)
+    count = _before(seen)
+    noise = np.divide(_before(error), count, out=np.full(y.shape, np.nan), where=count > 0)
+    spread, score = _before(np.where(seen, np.log(scale), 0.0)), np.zeros(y.shape)
+    known = noise > 0
+    score[known] = -(count[known] * np.log(noise[known]) + spread[known]) / 2
+    return Path(coefficients, forecast, scale, noise, score)
 
 
 def select(y: np.ndarray, x: np.ndarray, starts: Sequence[Kalman]) -> tuple[Path, np.ndarray]:

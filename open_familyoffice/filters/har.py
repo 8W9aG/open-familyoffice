@@ -2,8 +2,8 @@
 
 Corsi (2009) calls it the heterogeneous autoregressive (HAR) model. It regresses the next day's
 volatility on that of the last day, week and month. The review is
-``docs/literature/corsi-har-rv.md``. Here the model runs on the log of the variance, which keeps each
-forecast above 0.
+``docs/literature/corsi-har-rv.md``. Here the model runs on the log of the variance, which
+keeps each forecast above 0.
 
 - :func:`har`: the three features at each day.
 - :func:`walk_forward`: refit a pooled OLS model each block, on the rows before the block.
@@ -36,7 +36,7 @@ def har(values: Sequence[float | None]) -> list[tuple[float, float, float] | Non
     """
     out: list[tuple[float, float, float] | None] = []
     for i in range(len(values)):
-        month = values[i - MONTH + 1 : i + 1] if i >= MONTH - 1 else []
+        month = values[max(0, i - MONTH + 1) : i + 1]
         if len(month) < MONTH or any(v is None for v in month):
             out.append(None)
             continue
@@ -72,7 +72,7 @@ def _fit(start: int, features: np.ndarray, target: np.ndarray) -> Fit:
     design = np.column_stack([np.ones(len(target)), features])
     if len(target) <= design.shape[1]:
         raise ValueError(f"the block from day {start} has {len(target)} rows to fit")
-    beta, *_ = np.linalg.lstsq(design, target, rcond=None)
+    beta, *_ = np.linalg.lstsq(design, target)
     residuals = target - design @ beta
     return Fit(start, len(target), tuple(float(b) for b in beta), float(residuals.var()))
 
@@ -101,11 +101,10 @@ def walk_forward(
     day = np.asarray(days)
     forecast = np.full(len(target), np.nan)
     fits: list[Fit] = []
-    last = int(day.max()) if len(day) else first - 1
-    for start in range(first, last + 1, step):
-        train, block = day < start, (day >= start) & (day < start + step)
-        if not block.any():
-            continue
+    places = (day - first) // step  # each row's block, below 0 before the first
+    for place in np.unique(places[day >= first]):
+        start = first + int(place) * step
+        train, block = day < start, places == place
         fit = _fit(start, features[train], target[train])
         forecast[block] = fit.coefficients[0] + features[block] @ fit.coefficients[1:]
         fits.append(fit)
@@ -133,13 +132,11 @@ def variance(values: Sequence[float | None], first: int, step: int = STEP) -> li
     out: list[float | None] = [None] * len(logs)
     for start in range(first, len(logs), step):
         # Day i's target is day i + 1, so the last row that this fit may read is start - 1.
-        rows = [(f, y) for f, y in zip(features[:start], logs[1 : start + 1], strict=True)
-                if f is not None and y is not None]  # fmt: skip
-        fit = _fit(start, np.array([f for f, _ in rows]).reshape(-1, 3),
-                   np.array([y for _, y in rows]))  # fmt: skip
-        constant, *slopes = fit.coefficients
+        rows = [(f, y) for i in range(start)
+                if (f := features[i]) is not None and (y := logs[i + 1]) is not None]  # fmt: skip
+        fit = _fit(start, np.array([f for f, _ in rows]), np.array([y for _, y in rows]))
         for i in range(start, min(start + step, len(logs))):
             if (f := features[i]) is not None:
-                level = constant + sum(b * v for b, v in zip(slopes, f, strict=True))
+                level = fit.coefficients[0] + float(np.dot(fit.coefficients[1:], f))
                 out[i] = math.exp(level + fit.variance / 2)
     return out

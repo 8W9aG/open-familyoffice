@@ -70,7 +70,7 @@ def shrink(estimates: Sequence[float] | np.ndarray, variances: Sequence[float] |
         ValueError: The inputs differ in length, a variance isn't positive and finite, or there
             are too few units: at least 2, or 1 with a known mean.
     """
-    x, v = np.asarray(estimates, dtype=float), np.asarray(variances, dtype=float)
+    x, v = np.asarray(estimates), np.asarray(variances)
     if len(x) != len(v):
         raise ValueError(f"{len(x)} estimates and {len(v)} variances")
     free = len(x) - (mean is None)
@@ -81,10 +81,12 @@ def shrink(estimates: Sequence[float] | np.ndarray, variances: Sequence[float] |
     low, high = 0.0, 0.0
     if _fit(x, v, mean, 0.0)[1] > free:
         # The sum falls as the spread rises. At this one it is at most ``free``.
-        high = float(((x - (x.mean() if mean is None else mean)) ** 2).sum() / free)
-    for _ in range(STEPS if high else 0):
+        total = float(((x - (x.mean() if mean is None else mean)) ** 2).sum())
+        high = total / free  # pragma: no mutate, equivalent: a wider bracket has the same root
+    for _ in range(STEPS):
         middle = (low + high) / 2
-        if _fit(x, v, mean, middle)[1] > free:
+        # pragma: no mutate, equivalent: at an exact tie, either end may move to the root
+        if _fit(x, v, mean, middle)[1] > free:  # pragma: no mutate
             low = middle
         else:
             high = middle
@@ -110,13 +112,15 @@ def rates(successes: Sequence[float], trials: Sequence[float]) -> Pool:
         ValueError: The inputs differ in length, a unit has no trials or more successes than
             trials, or there are fewer than 2 units.
     """
-    s, n = np.asarray(successes, dtype=float), np.asarray(trials, dtype=float)
+    s, n = np.asarray(successes), np.asarray(trials)
     if len(s) != len(n):
         raise ValueError(f"{len(s)} successes and {len(n)} trials")
     if (n <= 0).any() or (s < 0).any() or (s > n).any():
         raise ValueError("each unit needs trials, and from 0 to that many successes")
-    pooled = float(s.sum() / n.sum()) if len(s) else 0.0
-    if len(s) > 1 and pooled in (0.0, 1.0):
+    if len(s) < 2:
+        raise ValueError(f"{len(s)} unit(s): too few to shrink")
+    pooled = float(s.sum() / n.sum())
+    if pooled in (0.0, 1.0):
         zero = np.zeros(len(s))
         return Pool(pooled, 0.0, np.full(len(s), pooled), zero, zero)
     return shrink(s / n, pooled * (1 - pooled) / n)
