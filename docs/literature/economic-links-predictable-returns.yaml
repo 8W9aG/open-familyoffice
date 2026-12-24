@@ -1,4 +1,4 @@
 credit: Cohen & Frazzini, 2008
-section: Cross-sectional factors
-status: used
-why: Documents customer-supplier return predictability from investor inattention; motivates asml-foundry-customer-lead, asml-wafer-capex-rotation, and docs/tickers/ASML.md.
+section: Event-driven strategies
+status: planned
+why: Customer-supplier links predict supplier returns with over 150 bp monthly alpha from investor inattention; motivates cross-firm earnings diffusion rules such as MU-to-SNDK (#2320).
