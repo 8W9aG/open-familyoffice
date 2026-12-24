@@ -6,8 +6,9 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import expr, interpreter, piotroski, piotroski_reads, spec, strategies
+from open_familyoffice import strategies
 from open_familyoffice.data.markets.actions import CLOSE
+from open_familyoffice.rules import expr, interpreter, piotroski, piotroski_reads, spec
 from open_familyoffice.store import KNOWN, Bar
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 

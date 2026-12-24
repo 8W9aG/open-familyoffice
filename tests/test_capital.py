@@ -5,7 +5,7 @@ import random
 import pytest
 
 from open_familyoffice import capital, portfolios
-from open_familyoffice.harness import Run, Settings
+from open_familyoffice.evaluation.harness import Run, Settings
 from open_familyoffice.portfolios import evaluate_portfolio
 from tests.test_harness import AT, FREE
 from tests.test_portfolios import TARGETS, _world

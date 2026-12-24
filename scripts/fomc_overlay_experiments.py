@@ -27,9 +27,9 @@ from cryptovol_experiments import check_speed, exposure, free, own_fees_off, sca
 from lending_experiments import Policy, years_per  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.benchmarks import buy_and_hold  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
-from open_familyoffice.harness import (  # noqa: E402
+from open_familyoffice.evaluation.benchmarks import buy_and_hold  # noqa: E402
+from open_familyoffice.evaluation.harness import (  # noqa: E402
     CAPITAL,
     Market,
     Run,

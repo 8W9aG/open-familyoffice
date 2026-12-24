@@ -37,7 +37,7 @@ Section 4 of the report says that the latest build has no usable edge into `CADU
 ## The rule
 
 - **Ticker:** `CADUSD`, at the daily horizon.
-- **When:** hold the pair long while `regime(markov)` is below 2, that is in condition 0 or 1, the two calmest. In condition 2 or 3, hold bills. `regime(markov)` is the hidden Markov model of `open_familyoffice/conditions.py` on FRED's `VIXCLS` and `T10Y2Y`, fitted on an expanding window, with each bar's condition from the forward filter only.
+- **When:** hold the pair long while `regime(markov)` is below 2, that is in condition 0 or 1, the two calmest. In condition 2 or 3, hold bills. `regime(markov)` is the hidden Markov model of `open_familyoffice/evaluation/conditions.py` on FRED's `VIXCLS` and `T10Y2Y`, fitted on an expanding window, with each bar's condition from the forward filter only.
 - **Sizing:** the whole book in the one pair. A held pair earns its carry, the Canadian three-month rate less the US one (#1081).
 - **Benchmark:** `CADUSD` bought and held.
 - **Parameters:** the threshold 2 and the model `markov`. Both are fixed before the test, and no other value is tried.

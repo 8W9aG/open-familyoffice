@@ -12,7 +12,7 @@ from collections.abc import Callable, Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from open_familyoffice import spinoffs
+from open_familyoffice.data.filings import spinoffs
 
 Get = Callable[[str], bytes]  # reads one URL of the SEC's, with its contact
 Quarter = tuple[int, int]

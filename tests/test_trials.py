@@ -1,4 +1,4 @@
-"""The trial ledger (open_familyoffice/trials.py)."""
+"""The trial ledger (open_familyoffice/evaluation/trials.py)."""
 
 import json
 import math
@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
-from open_familyoffice.trials import Ledger, Trial, TrialError
+from open_familyoffice.evaluation.trials import Ledger, Trial, TrialError
 
 T0 = datetime(2026, 1, 5, 12, tzinfo=UTC)
 

@@ -1,6 +1,6 @@
 """The rule fields whose allowed values a module lists, read at check time (#1255, #1532).
 
-:mod:`open_familyoffice.spec` checks a field's text against these lists. The modules read the
+:mod:`open_familyoffice.rules.spec` checks a field's text against these lists. The modules read the
 store, so this module imports them only when a rule is checked.
 """
 
@@ -10,11 +10,14 @@ import importlib
 
 # Fields whose values a module lists that reads the store, so read at check time (#1255, #1532).
 CHOICES_FROM = (
-    ("text", "field", "filings", "FIELDS"), ("emotion", "name", "emotions", "EMOTIONS"),
-    ("insider", "field", "insiders", "FIELDS"), ("earnings", "field", "earnings", "FIELDS"),
-    ("member", "index", "membership", "ARTICLES"), ("regime", "model", "conditions", "MODELS"),
-    ("calm", "model", "conditions", "MODELS"),
-    ("volume", "units", "interpreter_context", "VOLUMES"),  # optional: its default is first
+    ("text", "field", "data.filings.filings", "FIELDS"),
+    ("emotion", "name", "data.macro.emotions", "EMOTIONS"),
+    ("insider", "field", "data.filings.insiders", "FIELDS"),
+    ("earnings", "field", "data.filings.earnings", "FIELDS"),
+    ("member", "index", "data.macro.membership", "ARTICLES"),
+    ("regime", "model", "evaluation.conditions", "MODELS"),
+    ("calm", "model", "evaluation.conditions", "MODELS"),
+    ("volume", "units", "rules.interpreter_context", "VOLUMES"),  # optional: its default is first
 )  # fmt: skip
 
 

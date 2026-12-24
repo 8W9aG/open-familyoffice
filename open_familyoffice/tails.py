@@ -13,7 +13,7 @@ from typing import NamedTuple, cast
 
 import numpy as np
 
-from open_familyoffice.evaluation import WARNING, Check, Estimate
+from open_familyoffice.evaluation.evaluation import WARNING, Check, Estimate
 
 TAIL_SHARE = 0.05  # default tail fraction of returns used by the Hill estimator
 TAIL_MIN_K = 10  # minimum default order-statistic count k

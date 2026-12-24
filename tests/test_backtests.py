@@ -18,7 +18,7 @@ import pytest
 
 from open_familyoffice import backtests, draw, families, units
 from open_familyoffice.contracts import LastDay
-from open_familyoffice.evaluation import VERDICTS
+from open_familyoffice.evaluation.evaluation import VERDICTS
 from open_familyoffice.labels import rounded
 from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.phases import portfolio_backtests
@@ -359,7 +359,7 @@ def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, 
 def test_pull_strategy_pulls_spinco_prices_and_fails_loudly_on_missing_fetcher(tmp_path):
     import functools
 
-    from open_familyoffice import spincos
+    from open_familyoffice.data.filings import spincos
     from open_familyoffice.store import Bar, Store
     from tests.test_spincos import DAY, INLINE, _bars, _form10_world
 
@@ -399,7 +399,7 @@ def test_pull_strategy_pulls_spinco_prices_and_fails_loudly_on_missing_fetcher(t
 
 
 def test_pull_strategy_pulls_an_hourly_rule_s_page_views_as_daily_bars(tmp_path):
-    from open_familyoffice import wikipedia
+    from open_familyoffice.data.macro import wikipedia
     from open_familyoffice.store import Bar, Store
 
     rule = {"score": {"views": {}}, "sizing": {"weights": "equal", "side": "long"}}

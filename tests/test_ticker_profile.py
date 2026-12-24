@@ -488,7 +488,7 @@ def test_profile_edge_cases_staggered_factors_two_bars_and_sparse_benchmarks(tmp
 
 
 def test_profile_format_exact_markdown_for_returns_and_changes():
-    from open_familyoffice.evaluation import Estimate
+    from open_familyoffice.evaluation.evaluation import Estimate
     from open_familyoffice.research import profile_types as pt
 
     ret_prof = pt.Profile(

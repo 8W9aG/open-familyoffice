@@ -47,9 +47,9 @@ from event_filings_pull import TEXT_URL, ciks, limited  # noqa: E402
 from spillover_names import NAMES, NOT_CUSTOMERS  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
+from open_familyoffice.data.filings.filings import _submissions  # noqa: E402
+from open_familyoffice.data.filings.spinoffs import Get, retried  # noqa: E402
 from open_familyoffice.data.markets import fetchers, web  # noqa: E402
-from open_familyoffice.filings import _submissions  # noqa: E402
-from open_familyoffice.spinoffs import Get, retried  # noqa: E402
 
 STAGING = Path.home() / ".cache/open-familyoffice/volume-staging/spillover-3734"
 FOLDER = Path("events") / "links"  # the rows' folder, in the store's layout

@@ -1,0 +1,1 @@
+- Add `PWR` ticker, four literature reviews, ticker research report, ten backtested strategies, and full deep-dive post.

@@ -33,7 +33,7 @@ import numpy as np
 
 from open_familyoffice import cash, metrics, sharpe_test
 from open_familyoffice.bootstrap import circular_batch
-from open_familyoffice.runs import Run
+from open_familyoffice.evaluation.runs import Run
 from open_familyoffice.scoring import default_lags
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -366,7 +366,12 @@ def replay(
         SystemExit: The net replay differs from the record, so the rows would describe another
             run.
     """
-    from open_familyoffice.harness import Settings, simulate, strategy_market, strategy_policy
+    from open_familyoffice.evaluation.harness import (
+        Settings,
+        simulate,
+        strategy_market,
+        strategy_policy,
+    )
     from open_familyoffice.pullcache import CACHE
     from open_familyoffice.store import Store
     from open_familyoffice.strategies import records, targets_for

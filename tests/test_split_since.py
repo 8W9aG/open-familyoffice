@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from open_familyoffice import spec
 from open_familyoffice.data.markets.actions import SPLIT
 from open_familyoffice.data.markets.fetchers import Bar
+from open_familyoffice.rules import spec
 from open_familyoffice.strategies import Data
 from open_familyoffice.units import Registry, Source, Ticker
 

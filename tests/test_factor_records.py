@@ -8,8 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import factor_records as fr  # noqa: E402
 
-from open_familyoffice import factors  # noqa: E402
 from open_familyoffice.backtests import BILLS, SERIES  # noqa: E402
+from open_familyoffice.evaluation import factors  # noqa: E402
 from tests.test_factors import AT, world  # noqa: E402
 
 

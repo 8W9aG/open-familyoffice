@@ -11,14 +11,23 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import backtests, out_of_sample, units
-from open_familyoffice.evaluation import WARNING
+from open_familyoffice import backtests, units
+from open_familyoffice.evaluation import out_of_sample
+from open_familyoffice.evaluation.evaluation import WARNING
+from open_familyoffice.evaluation.harness import Settings, evaluate
+from open_familyoffice.evaluation.out_of_sample import (
+    MIN_PERIODS,
+    NAME,
+    SECTION,
+    check,
+    heading,
+    split,
+    table,
+)
+from open_familyoffice.evaluation.source_dates import PUBLICATION, SAMPLE_END, Source, parse
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.harness import Settings, evaluate
 from open_familyoffice.labels import rounded
 from open_familyoffice.metrics import eta, lag1
-from open_familyoffice.out_of_sample import MIN_PERIODS, NAME, SECTION, check, heading, split, table
-from open_familyoffice.source_dates import PUBLICATION, SAMPLE_END, Source, parse
 from open_familyoffice.units import Source as Series
 from tests.test_harness import AT, FREE, _hold, _registry, _walk
 from tests.test_units import root  # noqa: F401  (a fixture)

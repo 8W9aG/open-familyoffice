@@ -37,7 +37,7 @@ import emotion_volatility_model as em  # noqa: E402
 import gdelt_volume_model as gm  # noqa: E402
 import gdelt_volume_study as gvs  # noqa: E402
 
-from open_familyoffice.emotions import EMOTIONS  # noqa: E402
+from open_familyoffice.data.macro.emotions import EMOTIONS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "papers" / "news-emotion-volatility" / "results.jsonl"
@@ -325,7 +325,7 @@ def run(now: datetime) -> list[dict[str, Any]]:  # pragma: no cover (local store
     """
     from claims import agent_id
 
-    from open_familyoffice.trials import Ledger
+    from open_familyoffice.evaluation.trials import Ledger
 
     data = load(now)
     registered = Ledger(gvs.LEDGER).add_all(FAMILY, TRIALS, now, agent=agent_id())

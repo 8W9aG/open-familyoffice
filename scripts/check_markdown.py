@@ -26,6 +26,7 @@ from urllib.parse import unquote, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from changed_files import changed  # noqa: E402  (a script beside this one)
+from labinacan.site.research import ADDENDA  # noqa: E402
 from repo_config import generated  # noqa: E402  (a script beside this one)
 
 REPO = Path(__file__).resolve().parents[1]
@@ -195,9 +196,28 @@ def link_targets(text: str) -> list[str]:
     return targets
 
 
+def moved_since(text: str, target: str) -> bool:
+    """Whether a page's addenda link to the new place of a file that the page links to.
+
+    The text of a published paper above its ``## Addenda`` never changes, so its link can't
+    follow a file that moves. An addendum gives the new place instead, and that link is checked.
+
+    Args:
+        text: The page.
+        target: The link's target, whose file is missing.
+
+    Returns:
+        True when another link, in the addenda, goes to a file with the same name.
+    """
+    name = Path(urlsplit(target).path).name
+    addenda = link_targets(text.partition(ADDENDA)[2])
+    return target not in addenda and name in {Path(urlsplit(t).path).name for t in addenda}
+
+
 def link_problems(files: list[Path]) -> list[str]:
     """One line for each relative link in ``files`` to a missing file or heading.
 
+    A link that :func:`moved_since` accepts is no problem.
     External links are not checked: a host that is down must not fail lint.
     """
     problems = []
@@ -208,6 +228,8 @@ def link_problems(files: list[Path]) -> list[str]:
             if parts.scheme or parts.netloc:
                 continue
             dest = (path.parent / unquote(parts.path)).resolve() if parts.path else path
+            if not dest.exists() and moved_since(text, target):
+                continue
             if not dest.exists():
                 problems.append(f"{path}: broken link {target}: no such file")
             elif parts.fragment and dest.suffix == ".md":

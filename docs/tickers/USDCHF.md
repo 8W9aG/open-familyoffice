@@ -25,7 +25,7 @@ sources:
   - open_familyoffice/costs.py
   - open_familyoffice/tax.py
   - open_familyoffice/storage/false_bars.py
-  - open_familyoffice/conditions.py
+  - open_familyoffice/evaluation/conditions.py
   - "registry/strategies/chf-us-rate-easing.md and registry/strategies/haven-fx-weekly-continuation.md, for the Swiss National Bank's floor of 2011 and its end on 2015-01-15"
   - "backtests/*.json and backtests/portfolios/*.json for the units in section 6"
   - "scripts/ticker_profile.py USDCHF, run on 2026-12-23"
@@ -96,7 +96,7 @@ These numbers come from `scripts/ticker_profile.py USDCHF` through 2026-12-22, a
 - **Shape:** the skew is −2.27 and the kurtosis 82.93, against 3 for a normal distribution. One bar makes most of this. Without the bar of 2015-01-15 the skew is +0.51 and the kurtosis 17.4. The tail exponents are 3.30 ± 0.19 for losses and 3.33 ± 0.19 for gains, so the two tails are about as heavy.
 - **Autocorrelation:** at lags 1, 5 and 21 the daily return shows −0.009, +0.004 and −0.013, against a standard error of 0.013. None differs from zero. Absolute returns show 0.109, 0.106 and 0.092, so volatility clusters.
 - **Calendar:** the day-of-week rows mix two eras (section 3). December has the lowest monthly mean (−0.056% ± 0.026%) and September the highest (+0.030% ± 0.031%). These are the extremes of 12 means, so they are not evidence of a pattern.
-- **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by `VIXCLS` and `T10Y2Y` (`open_familyoffice/conditions.py`). The daily mean was −0.001% ± 0.013% in condition 1 (44.0% of days) and −0.003% ± 0.009% in condition 2 (46.9%). It was −0.211% ± 0.085% in condition 3, which has only 95 days, and −0.009% ± 0.049% in condition 4 (451 days). So the franc did not reliably gain on the dollar on the most turbulent days.
+- **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by `VIXCLS` and `T10Y2Y` (`open_familyoffice/evaluation/conditions.py`). The daily mean was −0.001% ± 0.013% in condition 1 (44.0% of days) and −0.003% ± 0.009% in condition 2 (46.9%). It was −0.211% ± 0.085% in condition 3, which has only 95 days, and −0.009% ± 0.049% in condition 4 (451 days). So the franc did not reliably gain on the dollar on the most turbulent days.
 - **Benchmarks:** the correlation with `GLD` is −0.363, with a beta of −0.20 ± 0.01. With `AGG` it is −0.219 (beta −0.43). With `SPY` it is only −0.022, and with `BTC-USD` −0.034. So over the whole sample the pair was not a bet on US stocks. On matching bar dates, its correlation with `EURUSD` is −0.71 and with `JPYUSD` −0.36. So most of its moves are the dollar's moves against Europe.
 - **Dependency graph:** the latest build has no usable edge into `USDCHF`.
 

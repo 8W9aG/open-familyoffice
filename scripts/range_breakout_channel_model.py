@@ -15,7 +15,7 @@ from datetime import datetime
 from typing import Any
 
 from open_familyoffice import cash, metrics
-from open_familyoffice.one_over_n import listed
+from open_familyoffice.evaluation.one_over_n import listed
 
 Weights = dict[str, float]
 Policy = Callable[[datetime, dict[str, float]], dict[str, float]]

@@ -13,7 +13,7 @@ Every file is append-only JSON lines, except the state's two files. Under the st
   or revised.
 - ``ledgers/<kind>/<id>.jsonl``: each action of a strategy or a portfolio in paper trading.
 - ``evaluations/<kind>/<id>.jsonl``: each evaluation of a strategy or a portfolio
-  (:class:`open_familyoffice.evaluation.Evaluation`), oldest first.
+  (:class:`open_familyoffice.evaluation.evaluation.Evaluation`), oldest first.
 - ``graphs/<name>.jsonl``: each version of a dependency graph, one line per edge with its
   ``as_of`` (:class:`open_familyoffice.graph.Edge`, #187).
 - ``state.json``: the time of each series' last pull, and each unit's last action.
@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from open_familyoffice.evaluation import KINDS, Evaluation
+from open_familyoffice.evaluation.evaluation import KINDS, Evaluation
 from open_familyoffice.graph_versions import GRAPHS as GRAPHS
 from open_familyoffice.graph_versions import GraphVersions
 from open_familyoffice.records import (

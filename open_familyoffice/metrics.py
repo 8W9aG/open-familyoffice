@@ -32,7 +32,7 @@ from open_familyoffice.autocorrelation import eta as eta
 from open_familyoffice.autocorrelation import lag1, sr_variance
 from open_familyoffice.bootstrap_blocks import bootstrap_starts as bootstrap_starts
 from open_familyoffice.bootstrap_blocks import rows
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.tails import TailIndex as TailIndex
 from open_familyoffice.tails import tail_index as tail_index
 

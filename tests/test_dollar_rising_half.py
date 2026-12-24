@@ -19,7 +19,7 @@ import mayer_multiple_model as mm  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
-from open_familyoffice.harness import CAPITAL, Market, Run, Settings  # noqa: E402
+from open_familyoffice.evaluation.harness import CAPITAL, Market, Run, Settings  # noqa: E402
 
 
 def _times(n, start="2016-12-30"):

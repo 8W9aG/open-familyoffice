@@ -5,8 +5,8 @@ import math
 import pytest
 from test_spec import read
 
-from open_familyoffice import interpreter, spec
-from open_familyoffice.interpreter import Short
+from open_familyoffice.rules import interpreter, spec
+from open_familyoffice.rules.interpreter import Short
 
 PRICE = {"price": {}}
 P = {"open": 2, "close": 0.5, "hold": 4}

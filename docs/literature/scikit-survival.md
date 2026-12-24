@@ -40,7 +40,7 @@
 
 ## Use in this repo
 
-**How long to paper trade (RQ5, #32).** Each strategy's time origin is the day it enters paper trading. Its event is the day its verdict turns from promotion to rejection (`open_familyoffice/verdict.py`, #12). A strategy still passing today is censored at today. A Kaplan–Meier curve over the strategies then estimates how long candidates last. The sample size matters. With Greenwood's formula, and no censoring before the events:
+**How long to paper trade (RQ5, #32).** Each strategy's time origin is the day it enters paper trading. Its event is the day its verdict turns from promotion to rejection (`open_familyoffice/evaluation/verdict.py`, #12). A strategy still passing today is censored at today. A Kaplan–Meier curve over the strategies then estimates how long candidates last. The sample size matters. With Greenwood's formula, and no censoring before the events:
 
 | Strategies | Events | Estimated share still passing | 95% interval |
 | --- | --- | --- | --- |

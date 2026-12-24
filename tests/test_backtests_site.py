@@ -9,11 +9,11 @@ from pathlib import Path
 from labinacan.site import build as site_build
 
 from open_familyoffice import backtests, site, units
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.evaluation.evaluation import Estimate
+from open_familyoffice.evaluation.verdict import PROTOCOL, PROTOCOL_VERSION
 from open_familyoffice.labels import ANNUAL, label
 from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.store import Store
-from open_familyoffice.verdict import PROTOCOL, PROTOCOL_VERSION
 from tests.test_tearsheet import _record, _series
 from tests.test_units import root  # noqa: F401  (a fixture)
 
@@ -372,7 +372,7 @@ def test_a_strategy_s_page_names_its_cash_benchmark():
 
 
 def test_a_portfolio_s_evaluation_on_the_volume_draws_its_members(root, tmp_path):  # noqa: F811
-    from open_familyoffice.evaluation import Evaluation
+    from open_familyoffice.evaluation.evaluation import Evaluation
     from open_familyoffice.store import Store
 
     registry = units.load(root)
@@ -402,7 +402,7 @@ def test_build_passes_root_to_facts_and_titles_wanted(root, tmp_path, monkeypatc
 
 
 def test_a_record_s_factor_fits_show_under_the_tiles(root, tmp_path):  # noqa: F811
-    from open_familyoffice import factors
+    from open_familyoffice.evaluation import factors
 
     _kept(root, tmp_path / "backtests")
     page, _ = _build(root, tmp_path)
@@ -422,8 +422,8 @@ def test_a_record_s_factor_fits_show_under_the_tiles(root, tmp_path):  # noqa: F
 
 
 def test_the_volume_s_evaluation_gives_the_page_its_factor_fits(root, tmp_path):  # noqa: F811
-    from open_familyoffice import factors
-    from open_familyoffice.evaluation import Estimate
+    from open_familyoffice.evaluation import factors
+    from open_familyoffice.evaluation.evaluation import Estimate
 
     _kept(root, tmp_path / "backtests")  # a recorded backtest with no fit
     fits = {"Carhart: R²": Estimate(0.4), "Carhart: periods": Estimate(4),
@@ -447,7 +447,7 @@ def test_the_capital_used_reads_the_recorded_backtest_s_metrics(root, tmp_path, 
 
 
 def test_strategy_and_portfolio_pages_collapse_repeated_warnings(root, tmp_path):  # noqa: F811
-    from open_familyoffice.evaluation import WARNING
+    from open_familyoffice.evaluation.evaluation import WARNING
 
     _kept(root, tmp_path / "backtests")
     path = tmp_path / "backtests" / "pair.json"

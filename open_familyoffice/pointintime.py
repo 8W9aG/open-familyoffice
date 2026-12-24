@@ -17,11 +17,11 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from open_familyoffice import evaluation
-from open_familyoffice.evaluation import Check
+from open_familyoffice.evaluation import evaluation
+from open_familyoffice.evaluation.evaluation import Check
 
 if TYPE_CHECKING:
-    from open_familyoffice.harness import Market
+    from open_familyoffice.evaluation.harness import Market
 
 # How close two values must be to match. A feature that doesn't look ahead can still differ
 # in its last bits when it is recomputed. A feature that looks ahead differs by far more.

@@ -30,9 +30,9 @@ from zoneinfo import ZoneInfo
 
 from labinacan.progress import Progress
 
-from open_familyoffice.bartime import HOUR
 from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.alpha_vantage_prices import AV_DIVIDEND, AV_SPLIT
+from open_familyoffice.rules.bartime import HOUR
 from open_familyoffice.store import Bar
 
 DATASET = "alpha-vantage-intraday"  # the dataset's id in the registry

@@ -31,7 +31,7 @@ Because McConnell and Xu (2008) published their study in 2008 on data through 20
 - Lakonishok, J. and Smidt, S. (1988). Are seasonal anomalies real? A ninety-year perspective. *The Review of Financial Studies* 1(4), 403–425. <https://doi.org/10.1093/rfs/1.4.403>. Only its citation and summary findings (the `[−1, +3]` turn-of-the-month window across 90 years) were read here; a literature issue will be opened for a full review.
 - McConnell, J. J. and Xu, W. (2008). Equity returns at the turn of the month. *Financial Analysts Journal* 64(2), 49–64. <https://doi.org/10.2469/faj.v64.n2.11>. Only its citation and summary findings (`[−1, +3]` capturing cumulative market excess return across 1926–2005 US equities and 35 international markets) were read here; a literature issue will be opened for a full review.
 - McLean, R. D. and Pontiff, J. (2016). Does academic research destroy stock return predictability? (`docs/literature/post-publication-decay.md`, already reviewed), which predicts post-publication decay in 2006–2026.
-- Calendar operators `month_end(weekdays)` and `month_start(weekdays)` (#1203, `open_familyoffice/bartime.py`): already used on bonds in `treasury-month-end`, and used here for the first time with `month_start` to express the equity turn-of-the-month window.
+- Calendar operators `month_end(weekdays)` and `month_start(weekdays)` (#1203, `open_familyoffice/rules/bartime.py`): already used on bonds in `treasury-month-end`, and used here for the first time with `month_start` to express the equity turn-of-the-month window.
 
 ## The exact rule
 

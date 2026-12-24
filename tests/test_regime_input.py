@@ -7,11 +7,13 @@ from datetime import UTC, datetime, timedelta
 import numpy as np
 import pytest
 
-from open_familyoffice import conditions, expr, ready, spec, strategies
-from open_familyoffice.harness import simulate
-from open_familyoffice.interpreter import Context, Short, interpret, value
+from open_familyoffice import strategies
+from open_familyoffice.evaluation import conditions
+from open_familyoffice.evaluation.harness import simulate
 from open_familyoffice.regimes import reads as regime_reads
 from open_familyoffice.regimes import scale
+from open_familyoffice.rules import expr, ready, spec
+from open_familyoffice.rules.interpreter import Context, Short, interpret, value
 from open_familyoffice.store import KNOWN, Bar
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 from tests.test_harness import FREE

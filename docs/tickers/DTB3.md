@@ -20,7 +20,7 @@ sources:
   - registry/graphs/suggested-edges.json
   - open_familyoffice/cash.py
   - open_familyoffice/vintages.py
-  - open_familyoffice/conditions.py
+  - open_familyoffice/evaluation/conditions.py
   - "backtests/*.json and backtests/portfolios/*.json for the units in section 6"
   - "scripts/ticker_profile.py DTB3 and scripts/ticker_news.py DTB3, run on 2026-12-14"
   - docs/tickers/DGS10.md
@@ -77,7 +77,7 @@ These numbers come from `scripts/ticker_profile.py DTB3` through 2026-12-10. The
 - **Shape:** skew is +0.18 and kurtosis is 39.42 against 3 for a normal distribution. Both tails are very heavy and nearly symmetric, with Hill tail exponents of 1.80 ± 0.06 (lower) and 1.82 ± 0.06 (upper). That is much heavier than `DGS10`'s kurtosis of 12.08 and Hill exponents near 2.8.
 - **Autocorrelation:** raw daily changes correlate at +0.141 (lag 1), +0.056 (lag 5) and +0.028 (lag 21), with Bartlett IID standard error 0.007. Absolute changes correlate at +0.428 (lag 1), +0.431 (lag 5) and +0.368 (lag 21). Both turbulent and near-zero rate regimes persist for weeks.
 - **Day of week and month:** Monday (+0.012 ± 0.002) and Tuesday (+0.009 ± 0.001) have positive mean changes. Wednesday (−0.005 ± 0.001), Thursday (−0.010 ± 0.001) and Friday (−0.004 ± 0.001) have negative mean changes. Monthly means run from −0.005 ± 0.002 in September to +0.004 ± 0.002 in August. These are 17 descriptive slices on one history, not a hypothesis test.
-- **Market conditions:** conditions come from `VIXCLS` and `T10Y2Y` (`open_familyoffice/conditions.py`), covering 8,993 overlapping days since 1990. Condition 1 (32.2% of days, calmest) has mean +0.001 ± 0.000 and standard deviation 0.025. Volatility rises to 0.053 in condition 2 (33.0%, mean +0.001 ± 0.001) and 0.065 in condition 3 (12.9%, mean −0.004 ± 0.002). Condition 4 (21.9%) has mean −0.003 ± 0.001 and standard deviation 0.034. On average, short bill rates fell during stressed conditions 3 and 4.
+- **Market conditions:** conditions come from `VIXCLS` and `T10Y2Y` (`open_familyoffice/evaluation/conditions.py`), covering 8,993 overlapping days since 1990. Condition 1 (32.2% of days, calmest) has mean +0.001 ± 0.000 and standard deviation 0.025. Volatility rises to 0.053 in condition 2 (33.0%, mean +0.001 ± 0.001) and 0.065 in condition 3 (12.9%, mean −0.004 ± 0.002). Condition 4 (21.9%) has mean −0.003 ± 0.001 and standard deviation 0.034. On average, short bill rates fell during stressed conditions 3 and 4.
 - **Benchmarks:** daily `DTB3` changes correlate weakly with `SPY` (+0.088, n = 8,457, Newey–West beta +0.33 ± 0.09). They correlate negatively with `AGG` (−0.104, n = 5,792, beta −1.40 ± 0.62) and `GLD` (−0.058, n = 5,508, beta −0.22 ± 0.13). Correlation with `BTC-USD` is −0.014 (n = 2,848, beta −0.01 ± 0.02). Because `DTB3` tracks three-month policy expectations, its same-day `AGG` correlation is far weaker than `DGS10`'s (−0.756 in `DGS10.md`).
 - **Dependency graph:** the latest build reports no usable edge. The 2020-01-01 build (`registry/graphs/suggested-edges.json`) lists one suggested Granger edge from `DTB3` onto `AEP` (American Electric Power). It has lag 1 day, negative sign, and `q = 1.13e-07`, fitted on data through 2019 only.
 

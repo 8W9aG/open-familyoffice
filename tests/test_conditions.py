@@ -5,8 +5,8 @@ import random
 import numpy as np
 import pytest
 
-from open_familyoffice import conditions
-from open_familyoffice.conditions import Fit, filtered, fit, labels
+from open_familyoffice.evaluation import conditions
+from open_familyoffice.evaluation.conditions import Fit, filtered, fit, labels
 
 
 def _two_regimes(n=800, seed=1, switch=0.02):

@@ -32,15 +32,15 @@ _.compare  # unused function (open_familyoffice/scoring.py)
 # The evaluation unit (#6): the harness (#87) and the verdict (#12) will write and read it.
 _.evaluate  # unused method (open_familyoffice/store.py)
 _.evaluations  # unused method (open_familyoffice/store.py)
-_.to_dict  # unused method (open_familyoffice/evaluation.py)
-_.from_dict  # unused method (open_familyoffice/evaluation.py)
+_.to_dict  # unused method (open_familyoffice/evaluation/evaluation.py)
+_.from_dict  # unused method (open_familyoffice/evaluation/evaluation.py)
 _.parameters  # unused variable (open_familyoffice/units.py): templates/_strategy.html
 # The trial ledger (#7): the harness (#87) and the metrics (#8, #11) will call it.
-_.Ledger  # unused class (open_familyoffice/trials.py)
-_.add  # unused method (open_familyoffice/trials.py)
-_.count  # unused method (open_familyoffice/trials.py)
-_.sharpes  # unused method (open_familyoffice/trials.py)
-_.matrix  # unused method (open_familyoffice/trials.py)
+_.Ledger  # unused class (open_familyoffice/evaluation/trials.py)
+_.add  # unused method (open_familyoffice/evaluation/trials.py)
+_.count  # unused method (open_familyoffice/evaluation/trials.py)
+_.sharpes  # unused method (open_familyoffice/evaluation/trials.py)
+_.matrix  # unused method (open_familyoffice/evaluation/trials.py)
 # The costs and tax regimes (#9): the harness (#87) will charge and tax every evaluation.
 _.after_tax  # unused function (open_familyoffice/tax.py)
 _.VENUES  # unused variable (open_familyoffice/costs.py)
@@ -84,8 +84,8 @@ _.two_day  # unused function (open_familyoffice/spreads.py): one pair's estimate
 _.bootstrap_test  # unused function (open_familyoffice/sharpe_test.py)
 _.calibrate_block  # unused function (open_familyoffice/sharpe_test.py)
 # The verdict (#12): the harness (#87) will call it.
-_.judge  # unused function (open_familyoffice/verdict.py)
-_.PROTOCOL_VERSION  # unused variable (open_familyoffice/verdict.py): scripts/changelog.py reads its line
+_.judge  # unused function (open_familyoffice/evaluation/verdict.py)
+_.PROTOCOL_VERSION  # unused variable (open_familyoffice/evaluation/verdict.py): scripts/changelog.py reads its line
 # The dataset and venue flags (#231): the templates show them, and the harness (#87) will read them.
 _.survivorship  # unused variable (open_familyoffice/units.py)
 _.regulated  # unused variable (open_familyoffice/units.py)
@@ -102,12 +102,12 @@ _.sharpe_variance  # unused function (open_familyoffice/independence.py)
 _.noise_edge  # used by above_noise (open_familyoffice/independence.py)
 _.as_of  # unused method (open_familyoffice/store.py): the harness (#87) reads a series as it was known (#295)
 # The harness (#87): the CLI's evaluate command calls it.
-_.saw_future  # unused attribute (open_familyoffice/harness.py)
+_.saw_future  # unused attribute (open_familyoffice/evaluation/harness.py)
 # The calibration paper (#5): fields that asdict() writes and the SVG renderer reads.
 _.experiment  # unused variable (scripts/calibrate_evaluator.py): written to results.jsonl
 _.motion  # unused attribute (scripts/paper_figures.py): Figure.render reads it
 # The tearsheet (#236, #1350): the templates read these.
-_.series  # unused variable (open_familyoffice/evaluation.py)
+_.series  # unused variable (open_familyoffice/evaluation/evaluation.py)
 _.underwater  # unused variable (open_familyoffice/tearsheet.py)
 _.equity  # unused variable (open_familyoffice/tearsheet.py)
 _.fan  # unused variable (open_familyoffice/charts/monte_carlo.py): templates/_tearsheet.html
@@ -115,12 +115,12 @@ _.fan  # unused variable (open_familyoffice/charts/monte_carlo.py): templates/_t
 _.haircut  # unused function (open_familyoffice/haircut.py)
 _.hurdle  # unused function (open_familyoffice/haircut.py)
 # The stress report (#219).
-_.factor  # unused variable (open_familyoffice/harness.py)
+_.factor  # unused variable (open_familyoffice/evaluation/harness.py)
 # CVaR with its error, for the verdict to report (#321).
 _.cvar_estimate  # unused function (open_familyoffice/metrics.py)
 _.dsr_trials  # unused function (open_familyoffice/independence.py): for the DSR (#325)
 # The inverse-volatility benchmark (#332).
-_.vol_window  # unused variable (open_familyoffice/harness.py)
+_.vol_window  # unused variable (open_familyoffice/evaluation/harness.py)
 # New Zealand FIF tax, for an evaluation under the nz regime (#253).
 _.after_fif  # unused function (open_familyoffice/nz_fif.py)
 # statsmodels' models behind guards against look-ahead, for the dependency graph and regimes (#315).
@@ -144,14 +144,14 @@ _.save_graph  # unused method (open_familyoffice/store.py)
 _.graph  # unused method (open_familyoffice/store.py)
 _.drawn_at  # unused variable (open_familyoffice/draw.py): the ledger records it (#610)
 # A release's agency, which its assumed time of day rests on (#577).
-_.publisher  # unused variable (open_familyoffice/releases.py)
+_.publisher  # unused variable (open_familyoffice/data/macro/releases.py)
 # Where a graph's label sits, which templates/_graph.html reads (#429).
 _.lx  # unused variable (open_familyoffice/site.py)
 _.ly  # unused variable (open_familyoffice/site.py)
-_.insider  # unused method (open_familyoffice/feed.py, open_familyoffice/strategies/__init__.py): interpreter getattr (#908)
-_.earnings  # unused method (open_familyoffice/feed.py, open_familyoffice/strategies/__init__.py): interpreter getattr (#915)
-_.at_release  # unused function (open_familyoffice/earnings.py): point-in-time release surprise (#915)
-_.schema  # unused function (open_familyoffice/expr.py): builds registry/strategy.schema.json (#643)
+_.insider  # unused method (open_familyoffice/rules/feed.py, open_familyoffice/strategies/__init__.py): interpreter getattr (#908)
+_.earnings  # unused method (open_familyoffice/rules/feed.py, open_familyoffice/strategies/__init__.py): interpreter getattr (#915)
+_.at_release  # unused function (open_familyoffice/data/filings/earnings.py): point-in-time release surprise (#915)
+_.schema  # unused function (open_familyoffice/rules/expr.py): builds registry/strategy.schema.json (#643)
 # Point-in-time futures continuation and contract-level market wiring, ready for a paid feed (#898).
 _.continuous  # unused function (open_familyoffice/futures.py)
 _.with_series  # unused function (open_familyoffice/futures.py)
@@ -172,14 +172,14 @@ _.daily_closes  # unused function (open_familyoffice/event_contracts.py)
 # The FOMC overlay model's shift of the eves, which tests/test_fomc_overlay.py checks (#1856).
 _.rotate  # unused function (scripts/fomc_overlay_model.py)
 # Multi-story Damodaran DCF valuation and proper scoring public API (#800).
-_.scenario_values  # unused variable (open_familyoffice/dcf.py)
-_.revenue_bucket  # unused function (open_familyoffice/dcf.py)
-_.score_stories  # unused function (open_familyoffice/dcf.py)
+_.scenario_values  # unused variable (open_familyoffice/rules/dcf.py)
+_.revenue_bucket  # unused function (open_familyoffice/rules/dcf.py)
+_.score_stories  # unused function (open_familyoffice/rules/dcf.py)
 # Research report fields read only by the ticker page and index templates (#1706).
 _.written_date  # unused variable (open_familyoffice/research/reports.py): templates/_ticker.html
 _.report_quarter  # unused variable (open_familyoffice/ticker_index.py): templates/_tickers.html
 # Public Form 10 reader kept alongside _spinco_docs (#803, #880).
-_.spinco  # unused function (open_familyoffice/spinoffs.py)
+_.spinco  # unused function (open_familyoffice/data/filings/spinoffs.py)
 # Each source country's statutory rate and how its relief comes, the record that its borne
 # rates rest on (#2475). The tests read them, and the reclaim is statutory less borne.
 _.statutory  # unused variable (open_familyoffice/withholding/__init__.py)
@@ -190,7 +190,7 @@ _.MOTIF_KINDS  # unused variable (open_familyoffice/research/graph_motifs.py, #3
 _.scale_series  # unused function (open_familyoffice/sizing/sprt.py, #3039)
 _.last_llr  # unused attribute (open_familyoffice/sizing/sprt.py, #3039)
 # Only tests read it until #3492 reports it with the liquidity metrics (#699).
-_.unimpacted  # unused variable (open_familyoffice/runs.py)
+_.unimpacted  # unused variable (open_familyoffice/evaluation/runs.py)
 happened  # event_catalogue.Event: a field of the catalogue's rows, written by asdict (#3729)
 skip_if_exists  # storage/run_lock.py: a parameter of the Entries protocol, which modal.Dict defines (#3624)
 pytest_collectreport  # a pytest hook (scripts/mutation_stages.py, #3821)

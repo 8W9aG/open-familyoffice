@@ -472,7 +472,7 @@ def main() -> None:  # pragma: no cover (local store)
     """Register the nine tests, run them side by side, and write the records."""
     from claims import agent_id
 
-    from open_familyoffice.trials import Ledger
+    from open_familyoffice.evaluation.trials import Ledger
 
     trials = Ledger(LEDGER).add_all(FAMILY, [{"test": k, "what": v} for k, v in TESTS.items()],
                                     datetime.now(UTC), agent=agent_id())  # fmt: skip

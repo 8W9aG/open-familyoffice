@@ -78,7 +78,7 @@ The gated strategy is flat 66.77% of the time. Checks of the gated strategy, on 
 
 ## Use in this repo
 
-**The regime design matches the repo's.** `open_familyoffice/conditions.py` refits every `REFIT = 63` trading days on an expanding window and reads filtered probabilities only. `econometrics.regimes` does the same for Markov switching. The paper's 3-month refit is the same as `REFIT`. Its model has two states, and `conditions.STATES` is 4. The paper's regime comes from the asset's own volatility. The study in #1532 uses FRED `VIXCLS` and `T10Y2Y` levels instead.
+**The regime design matches the repo's.** `open_familyoffice/evaluation/conditions.py` refits every `REFIT = 63` trading days on an expanding window and reads filtered probabilities only. `econometrics.regimes` does the same for Markov switching. The paper's 3-month refit is the same as `REFIT`. Its model has two states, and `conditions.STATES` is 4. The paper's regime comes from the asset's own volatility. The study in #1532 uses FRED `VIXCLS` and `T10Y2Y` levels instead.
 
 **Implication 1 for #1532: don't expect B or C to beat D on forecast accuracy.** The regime term improves one-day QLIKE by about 5% (0.1710 to 0.1623) against HARQ. Most of the gain is on the most volatile days. A volatility target (#1429) already cuts exposure on those days. So variant C, scaled by `calm(markov)`, should track variant D closely. The regime is unlikely to add much to the volatility forecast that D already uses.
 

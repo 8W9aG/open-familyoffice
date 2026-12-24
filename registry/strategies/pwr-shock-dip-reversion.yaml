@@ -1,0 +1,24 @@
+name: PWR pullback shock dip reversion
+description: "Daily short-term mean-reversion rule on Quanta Services (PWR), grounded in Rajgopal, Shevlin and Venkatachalam (2003) and docs/tickers/PWR.md. PWR carries 49.77% annualized volatility, negative skew (-1.17), and positive lag-1 autocorrelation (+0.026); buying sharp 5-day drops inside uptrends tests whether contractor selloffs snap back or follow through. Each day it holds PWR scaled to a 25% annualized volatility target whenever PWR's trailing 5-day return is below -6% while its trailing 200-day return remains positive, holding three-month Treasury bills otherwise. The benchmark is PWR bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [PWR]
+parameters:
+  dip_window: 5
+  dip_threshold: -0.06
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, dip_window) < $dip_threshold and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Rajgopal, Shevlin and Venkatachalam (2003)
+  sample_end: 1999
+  published: 2003

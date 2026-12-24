@@ -26,16 +26,16 @@ from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
 from open_familyoffice.cash import days, known_rates
-from open_familyoffice.evaluation import WARNING, Check
+from open_familyoffice.evaluation.evaluation import WARNING, Check
 from open_familyoffice.pairs import FX
 from open_familyoffice.schedule import DAILY, HOURLY, due
 from open_familyoffice.units import Registry, Source
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
-    from open_familyoffice.benchmarks import Policy
-    from open_familyoffice.harness import Market
-    from open_familyoffice.interpreter_context import Context
-    from open_familyoffice.runs import Run
+    from open_familyoffice.evaluation.benchmarks import Policy
+    from open_familyoffice.evaluation.harness import Market
+    from open_familyoffice.evaluation.runs import Run
+    from open_familyoffice.rules.interpreter_context import Context
 
 # The days in a year of a short rate: the money-market convention of the US dollar and the
 # euro. The yen and sterling use 365, which changes the carry by less than 1.5% of the gap.

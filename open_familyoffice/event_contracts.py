@@ -29,13 +29,13 @@ from typing import Any
 from open_familyoffice.contract_replay.feeds import SETTLED as SETTLED
 from open_familyoffice.contract_replay.feeds import SIGNALS as SIGNALS
 from open_familyoffice.contract_replay.feeds import Signals as Signals
+from open_familyoffice.data.macro.fomc import SCHEDULED
 from open_familyoffice.data.markets import (
     kalshi,
     polymarket,
     polymarket_wallet_makers,
     polymarket_wallets,
 )
-from open_familyoffice.fomc import SCHEDULED
 from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies import bars_of
@@ -339,7 +339,7 @@ def event_times(store: Store, registry: Registry,
                 strategies: Sequence[Strategy]) -> dict[Source, tuple[datetime, ...]]:  # fmt: skip
     """The times of the scheduled events of each series that the strategies trade (#2852).
 
-    A bar whose :data:`~open_familyoffice.fomc.SCHEDULED` value is 0 is not scheduled.
+    A bar whose :data:`~open_familyoffice.data.macro.fomc.SCHEDULED` value is 0 is not scheduled.
 
     Args:
         store: The store with each event series, from :func:`events_of`.

@@ -13,7 +13,7 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from open_familyoffice.grammar.count_windows import newest
-from open_familyoffice.interpreter_context import Context, Node
+from open_familyoffice.rules.interpreter_context import Context, Node
 
 
 def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: str) -> None:
@@ -28,7 +28,7 @@ def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: 
         SpecError: The lines don't keep ``0 <= close < open``, or ``window`` is not a whole
             number of at least 1.
     """
-    from open_familyoffice.spec import SpecError
+    from open_familyoffice.rules.spec import SpecError
 
     start, end, window = (float(parameters[args[k]]) for k in ("open", "close", "window"))
     if not 0 <= end < start < math.inf:

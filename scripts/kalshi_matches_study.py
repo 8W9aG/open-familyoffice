@@ -29,7 +29,7 @@ from open_familyoffice import betting, odds, units
 from open_familyoffice.betting_checks import mean_estimate
 from open_familyoffice.data import kalshi_matches as km
 from open_familyoffice.data.markets import football
-from open_familyoffice.harness import CAPITAL
+from open_familyoffice.evaluation.harness import CAPITAL
 from open_familyoffice.strategies.football.pricing import football_odds_dispersion_kalshi as rule
 
 ROOT = Path(__file__).resolve().parents[1]

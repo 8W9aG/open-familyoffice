@@ -17,8 +17,8 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any, TypeVar
 
-from open_familyoffice import evaluation
-from open_familyoffice.evaluation import Check
+from open_familyoffice.evaluation import evaluation
+from open_familyoffice.evaluation.evaluation import Check
 
 SPIKE = 2.0  # A close over SPIKE times or under 1/SPIKE of both neighbours is bad.
 AGREE = 1.1  # Maximum ratio of the larger neighbour close to the smaller.

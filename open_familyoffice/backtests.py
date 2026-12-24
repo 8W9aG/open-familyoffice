@@ -16,19 +16,20 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import evaluation, labels
-from open_familyoffice.benchmarks import benchmark_tickers
+from open_familyoffice import labels
 from open_familyoffice.capital import SCALED_DOWN
 from open_familyoffice.contracts import hashed, reads_future
-from open_familyoffice.data.markets import legacy_source
+from open_familyoffice.data.moved import legacy_source
+from open_familyoffice.evaluation import evaluation
+from open_familyoffice.evaluation.benchmarks import benchmark_tickers
+from open_familyoffice.evaluation.out_of_sample import NAME, SECTION, check, heading, split, table
+from open_familyoffice.evaluation.verdict import PROTOCOL_VERSION, applies, over_bills
 from open_familyoffice.families import aligned, members, spanned
 from open_familyoffice.labels import SUMMARY, periods_a_year, rho_of, yearly
 from open_familyoffice.metrics import sharpe_ratio
-from open_familyoffice.out_of_sample import NAME, SECTION, check, heading, split, table
 from open_familyoffice.overnight.opens import AT_CLOSE
 from open_familyoffice.quotes import hourly_key
 from open_familyoffice.units import HOURLY, REGISTRY
-from open_familyoffice.verdict import PROTOCOL_VERSION, applies, over_bills
 
 BACKTESTS = REGISTRY.parent / "backtests"  # each strategy's recorded backtest, <id>.json
 PORTFOLIO_BACKTESTS = BACKTESTS / "portfolios"  # each portfolio's recorded backtest, <id>.json
@@ -92,8 +93,8 @@ def fingerprint(unit: Any, code: Path = STRATEGIES) -> str:
 
     Returns:
         The hash of its tickers, datasets, horizon, parameters and rule. A strategy with no
-        rule hashes its module's source instead of a rule, with its imports as before #2151
-        (``data.markets.legacy_source``).
+        rule hashes its module's source instead of a rule, with its imports as before #1518
+        (``data.moved.legacy_source``).
     """
     what: dict[str, Any] = {
         "tickers": list(unit.tickers),

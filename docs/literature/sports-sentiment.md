@@ -72,7 +72,7 @@ The Elo win probabilities correlate at 0.929 with betting odds, which exist for 
 
 **Expect a smaller effect in what the repo can trade.** US-listed country ETFs hold mostly large caps. Table VII gives the large-cap loss effect as −0.093 [−1.33], not significant, against −0.245 for small caps. A US-listed ETF also trades in another time zone, so its next close is not the local next close. #1912 records both points in its registration.
 
-**Costs and capacity decide it, as the authors say.** A few dozen losses a year among liquid markets are a short, rare, one-day trade. It must pay the spread twice and a borrow fee through `open_familyoffice/harness.py` and `open_familyoffice/costs.py`. Every variant of #1912 goes in one trial family in `open_familyoffice/trials.py`.
+**Costs and capacity decide it, as the authors say.** A few dozen losses a year among liquid markets are a short, rare, one-day trade. It must pay the spread twice and a borrow fee through `open_familyoffice/evaluation/harness.py` and `open_familyoffice/costs.py`. Every variant of #1912 goes in one trial family in `open_familyoffice/evaluation/trials.py`.
 
 **Elo and odds already link to the betting work.** The paper's Elo probability, equation (5), has the same form as the expected score in `open_familyoffice/strategies/football_elo_disagreement.py`. That strategy uses a goal-based Elo built from past results only. Its 0.929 correlation with odds supports Elo as a free proxy where odds are missing.
 

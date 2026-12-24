@@ -30,7 +30,7 @@ from dataclasses import dataclass
 from itertools import groupby
 
 from open_familyoffice.bootstrap import circular, politis_white_block
-from open_familyoffice.evaluation import Check
+from open_familyoffice.evaluation.evaluation import Check
 from open_familyoffice.sharpe_test import MIN_PERIODS, bootstrap_test
 
 REPS = 4999  # the bootstrap samples of each test, as in sharpe_test.bootstrap_test

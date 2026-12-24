@@ -41,7 +41,7 @@ from datetime import UTC, datetime, timedelta
 
 from labinacan.progress import Progress
 
-from open_familyoffice import holdings
+from open_familyoffice.data.filings import holdings
 from open_familyoffice.data.markets.filers import holdings as fh
 from open_familyoffice.store import KNOWN, Bar
 

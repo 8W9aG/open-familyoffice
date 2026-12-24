@@ -43,7 +43,7 @@ from event_study_measures import Panel  # noqa: E402
 from event_wide_pull import ROOT, START, members  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.nyse_calendar import ET  # noqa: E402
+from open_familyoffice.data.macro.nyse_calendar import ET  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 
 OUT = study.ROOT / "docs" / "analyses" / "event-surprise-wide.jsonl"

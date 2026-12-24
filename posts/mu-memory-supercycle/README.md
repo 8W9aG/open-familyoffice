@@ -4,6 +4,8 @@ Micron Technology (`NASDAQ: MU`) is the sole U.S.-headquartered manufacturer of 
 
 To test how a systematic book should trade `MU` without hindsight, we reviewed twelve empirical finance and industrial-organization literatures. We added four new formal reviews in `docs/literature/`, audited all nine registered datasets in `docs/tickers/MU.md`, and backtested ten strategies. Every backtest ran causally net of spreads, IBKR commissions, and UK capital-gains tax, with one trial per strategy and zero parameter search. **Seven strategies cleared our statistical bar as `candidate` rules**, while three failed. Macro-volatility and trend targeting (`mu-vix-curve-regime`) led single-name results over 36.9 years. It beat `MU` on Sharpe (**+0.62 vs. +0.55**), cut max drawdown (**−42.6% vs. −98.2%**), and passed DSR and StepM. Cross-border Korea DRAM oligopoly lead-lag (`mu-korea-dram-lead-lag`) also beat buy-and-hold over 26.5 years (**+10.5%/yr vs. +8.9%/yr**, Sharpe **+0.404 vs. +0.398**).
 
+**Correction, 24 December 2026 (#4127).** The options results below read Alpha Vantage's implied volatility, which is rounded to steps of about one point. With volatilities computed from the quotes, `mu-options-iv-vol-target` stays a `candidate` (Sharpe +0.72, DSR 0.960). `mu-options-put-call-spread` stays rejected (Sharpe +0.64, maximum drawdown −60.8%). `mu-sndk-options-iv-regime` stays a `candidate`, but its Sharpe ratio of +1.42 is below the +1.54 of 1/N.
+
 ## 1. Financial explosion: fixed-cost fab leverage from −9.1% to 87% gross margin
 
 Micron's SEC XBRL filings (`sec-xbrl`, series `723125.*`, `docs/tickers/MU.md`) capture the full arc of a commodity semiconductor bust turning into an AI memory supercycle:

@@ -13,17 +13,18 @@ from open_familyoffice.data.markets.fetchers import FETCHERS
 # The modules whose fetchers read one document, or one short listing, for each series. The
 # tick's own line for each series (``tick.pull``, #1150) is their progress.
 MARKETS = "open_familyoffice.data.markets"
+MACRO = "open_familyoffice.data.macro"
 QUICK = {
     f"{MARKETS}.fetchers": "Yahoo, FRED, Alpha Vantage, EDGAR's submissions, XBRL facts and "
                            "the macro calendar: one request or a few for a series. sec-edgar's "
                            "spin-off reader reports from spinoffs.py",
-    "open_familyoffice.cot": "one query of the CFTC's API for a series, and the schedule "
-                             "page once an hour",
+    f"{MACRO}.cot": "one query of the CFTC's API for a series, and the schedule page once an "
+                    "hour",
     f"{MARKETS}.alpha_vantage_prices": "one request of Alpha Vantage's for a series",
     f"{MARKETS}.alpha_vantage_dividends": "one request of Alpha Vantage's for a series",
     f"{MARKETS}.alpha_vantage_earnings": "one request of Alpha Vantage's for a series",
     f"{MARKETS}.cups": "two files of a few MB, read once an hour for every team",
-    "open_familyoffice.data.macro.cleveland_nowcast": "one file of 8 MB for a series",
+    f"{MACRO}.cleveland_nowcast": "one file of 8 MB for a series",
     f"{MARKETS}.aqr": "one of the AQR library's files for a series",
     f"{MARKETS}.options.cboe_indices": "one of Cboe's files of about 230 KB for a series",
     f"{MARKETS}.french_library": "one of the French library's files for a series",
@@ -35,7 +36,7 @@ QUICK = {
                                     "series reports each market from prediction_series.py",
     f"{MARKETS}.wallets.positions": "one wallet's pages of positions. The script that pulls "
                                     "many wallets reports each one",
-    "open_familyoffice.wikipedia": "one request for a series",
+    f"{MACRO}.wikipedia": "one request for a series",
 }  # fmt: skip
 
 

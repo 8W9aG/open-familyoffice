@@ -25,13 +25,13 @@ from dataclasses import replace
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.schedule import finest
 from open_familyoffice.stress import CRISES
 
 if TYPE_CHECKING:
-    from open_familyoffice.benchmarks import Policy
-    from open_familyoffice.harness import Market, Records, Run, Settings
+    from open_familyoffice.evaluation.benchmarks import Policy
+    from open_familyoffice.evaluation.harness import Market, Records, Run, Settings
     from open_familyoffice.strategies import Targets
     from open_familyoffice.units import Portfolio, Registry, Source, Strategy
 
@@ -278,7 +278,7 @@ def for_strategy(
     Returns:
         Crisis fragility metrics, or empty when no crisis window is reached.
     """
-    from open_familyoffice.harness import simulate, strategy_policy
+    from open_familyoffice.evaluation.harness import simulate, strategy_policy
 
     # Rebuild the policy on each scaled record set so the feed exposes only the scaled past.
     price_sources = {
@@ -326,7 +326,7 @@ def for_portfolio(
     Returns:
         Crisis fragility metrics, or empty when no crisis window is reached.
     """
-    from open_familyoffice.harness import simulate
+    from open_familyoffice.evaluation.harness import simulate
     from open_familyoffice.portfolios import combined
     from open_familyoffice.strategies import DailyBars
 

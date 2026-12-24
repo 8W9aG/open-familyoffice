@@ -4,9 +4,9 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import spec
-from open_familyoffice.bartime import month_days
-from open_familyoffice.interpreter import Context, Short, interpret, value
+from open_familyoffice.rules import spec
+from open_familyoffice.rules.bartime import month_days
+from open_familyoffice.rules.interpreter import Context, Short, interpret, value
 from open_familyoffice.store import Bar
 
 END = {"month_end": {"days": "weekdays"}}

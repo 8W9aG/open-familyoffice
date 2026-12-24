@@ -1,0 +1,25 @@
+name: PWR VIX stress gate and volatility-targeted trend
+description: "Weekly trend and volatility-regime rule on Quanta Services (PWR), grounded in Moreira and Muir (2017), Aschauer (1989), and docs/tickers/PWR.md. PWR earns positive daily means in calm regimes and negative daily returns (-0.061%/day at 4.91% daily vol) in stressed steep-curve Condition 4 markets. Each week it holds PWR scaled to a 25% annualized volatility target whenever PWR's trailing 200-day return is positive and VIXCLS is below 25, holding three-month Treasury bills otherwise. The benchmark is PWR bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [PWR]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  trend_window: 200
+  vix_cap: 25.0
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero and series(fred.VIXCLS, value) < $vix_cap
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017

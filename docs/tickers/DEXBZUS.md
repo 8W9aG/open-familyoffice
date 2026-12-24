@@ -18,7 +18,7 @@ sources:
   - registry/datasets/fred.yaml
   - registry/graphs/all.json
   - open_familyoffice/vintages.py
-  - open_familyoffice/conditions.py
+  - open_familyoffice/evaluation/conditions.py
   - "backtests/*.json for the strategies in section 6"
   - "scripts/ticker_news.py EWZ, run on 2026-12-24 for the sessions in section 7"
   - "PBR.md, section 7, for Brazil's presidential runoff of 2026-10-25"

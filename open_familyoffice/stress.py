@@ -26,14 +26,15 @@ from datetime import datetime
 from itertools import combinations, pairwise
 from typing import TYPE_CHECKING
 
-from open_familyoffice import bootstrap, conditions, exposure_benchmark, futures
+from open_familyoffice import bootstrap, futures
 from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.data.markets.fetchers import BACKFILL
-from open_familyoffice.evaluation import WARNING, Check, Estimate
+from open_familyoffice.evaluation import conditions, exposure_benchmark
+from open_familyoffice.evaluation.evaluation import WARNING, Check, Estimate
 from open_familyoffice.metrics import capital_efficiency, max_drawdown, sortino
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
-    from open_familyoffice.harness import Market, Records, Run, Settings
+    from open_familyoffice.evaluation.harness import Market, Records, Run, Settings
     from open_familyoffice.units import Source
 
 # The stress windows, fixed before any run: a name, and the first and last days.
@@ -466,14 +467,13 @@ def inverse_volatility_run(m: Market, settings: Settings) -> Run | None:
     Returns:
         The run, for 2 or more tickers. None for one.
     """
-    from open_familyoffice.benchmarks import inverse_volatility
-    from open_familyoffice.harness import simulate  # a cycle
+    from open_familyoffice.evaluation import benchmarks, harness  # a cycle
 
     tickers = sorted(m.closes)
     if len(tickers) < 2:
         return None
-    policy = inverse_volatility(tickers, m, settings.vol_window)
-    return simulate(m, policy, settings.venue, settings.capital)
+    policy = benchmarks.inverse_volatility(tickers, m, settings.vol_window)
+    return harness.simulate(m, policy, settings.venue, settings.capital)
 
 
 def excess_runs(run: Run, m: Market, settings: Settings,

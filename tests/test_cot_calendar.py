@@ -5,8 +5,8 @@ from datetime import UTC, date, datetime, time
 
 import pytest
 
-from open_familyoffice import cot_calendar as cal
-from open_familyoffice.fomc import ET
+from open_familyoffice.data.macro import cot_calendar as cal
+from open_familyoffice.data.macro.fomc import ET
 
 
 def _et(day: date, at: time = cal.USUAL) -> datetime:

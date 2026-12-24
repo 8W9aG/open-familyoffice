@@ -13,9 +13,9 @@ from labinacan.site import build as site_build
 from open_familyoffice import cli, climb, site, strategies, units
 from open_familyoffice.climb import Climb, Climbs, Entry
 from open_familyoffice.data.markets import fetchers
-from open_familyoffice.evaluation import Check, Estimate, Evaluation
-from open_familyoffice.harness import Run, Settings
-from open_familyoffice.trials import Ledger
+from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.evaluation.harness import Run, Settings
+from open_familyoffice.evaluation.trials import Ledger
 from tests.test_harness import AT, FREE
 from tests.test_portfolios import TARGETS, _world
 from tests.test_units import root  # noqa: F401  (root is a fixture)

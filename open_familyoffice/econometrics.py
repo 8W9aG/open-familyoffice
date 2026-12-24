@@ -32,7 +32,7 @@ from statsmodels.tsa.regime_switching.markov_regression import MarkovRegression
 from statsmodels.tsa.stattools import grangercausalitytests
 
 from open_familyoffice.autocorrelation import lag1
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.labels import AUTOCORRELATION, LJUNG_BOX
 
 T = TypeVar("T")

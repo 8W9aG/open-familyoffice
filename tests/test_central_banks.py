@@ -8,12 +8,12 @@ from datetime import UTC, date, datetime, time
 
 import pytest
 
-from open_familyoffice import bank_pages, boj_pages
-from open_familyoffice import central_bank_pages as pages
-from open_familyoffice import central_banks as cb
-from open_familyoffice.central_banks import BOC, BOE, BOJ, ECB, RBA, Decision
+from open_familyoffice.data.macro import bank_pages, boj_pages
+from open_familyoffice.data.macro import central_bank_pages as pages
+from open_familyoffice.data.macro import central_banks as cb
+from open_familyoffice.data.macro.central_banks import BOC, BOE, BOJ, ECB, RBA, Decision
+from open_familyoffice.data.macro.fomc import NONE_KNOWN
 from open_familyoffice.data.markets import web
-from open_familyoffice.fomc import NONE_KNOWN
 from open_familyoffice.store import KNOWN
 
 NOW = datetime(2026, 12, 3, 12, tzinfo=UTC)

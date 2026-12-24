@@ -17,8 +17,8 @@ import pytest
 from open_familyoffice import cash, portfolios
 from open_familyoffice.costs import CostModel
 from open_familyoffice.data.markets.actions import basis
-from open_familyoffice.evaluation import Check
-from open_familyoffice.harness import Run, Settings, evaluate, evaluated
+from open_familyoffice.evaluation.evaluation import Check
+from open_familyoffice.evaluation.harness import Run, Settings, evaluate, evaluated
 from open_familyoffice.phases import portfolio_backtests, simulated, strategy_phases
 from open_familyoffice.phases.simulated import Rerun, Simulated, Suspect, Unsimulated
 from open_familyoffice.storage import suspect_bars
@@ -110,11 +110,13 @@ def test_the_simulate_phase_runs_no_judging_code():
     folio_sim, _ = portfolios.evaluated_portfolio(reg, records, folio, {"s": _timed}, AT,
                                                   Settings(FREE))  # fmt: skip
     for used in (sim.used, folio_sim.used):
-        judging = [f for f in used if Path(f).parent == simulated.PACKAGE
-                   and Path(f).stem in simulated.JUDGING]  # fmt: skip
-        assert judging == []
-        assert not any(name.split(".")[0] in {f"{j}.py" for j in simulated.JUDGING}
-                       for name in simulated.source_hashes(set(used)))  # fmt: skip
+        hashed = simulated.source_hashes(set(used))
+        assert "evaluation/harness.py" in hashed and not simulated.JUDGING & hashed.keys()
+
+
+def test_each_judging_module_is_a_file_of_the_package():
+    # A judging module that moved would else be hashed, and each change to it would stop a rejudge.
+    assert [name for name in simulated.JUDGING if not (simulated.PACKAGE / name).is_file()] == []
 
 
 def test_used_sources_collects_each_function_s_file_once_and_frees_its_tool():
@@ -147,15 +149,18 @@ def test_watched_joins_two_blocks_and_gives_none_when_either_has_none():
 
 
 def _package(tmp_path, monkeypatch) -> Path:
-    """A fake package: ``ran`` imports ``near`` and the judging ``verdict``; ``far`` is apart."""
+    """A fake package: ``ran`` imports ``near`` and two judging modules; ``far`` is apart."""
     root = tmp_path / "open_familyoffice"
     (root / "sub").mkdir(parents=True)
     (root / "__init__.py").write_text("")
     (root / "sub" / "__init__.py").write_text("")
-    (root / "ran.py").write_text("import json\nfrom open_familyoffice import near, verdict\n"
+    (root / "evaluation").mkdir()
+    (root / "evaluation" / "verdict.py").write_text("X = 'verdict'\n")
+    (root / "ran.py").write_text("import json\nfrom open_familyoffice import near, tax\n"
+                                 "from open_familyoffice.evaluation.verdict import X\n"
                                  "from open_familyoffice.sub import inner\nfrom .near import x\n"
                                  "import open_familyoffice.far2\n")  # fmt: skip
-    for name in ("near", "verdict", "far", "far2"):
+    for name in ("near", "tax", "far", "far2"):
         (root / f"{name}.py").write_text(f"X = '{name}'\n")
     (root / "sub" / "inner.py").write_text("Y = 1\n")
     monkeypatch.setattr(simulated, "PACKAGE", root)
@@ -211,9 +216,11 @@ def test_a_bundle_from_before_2151_compares_a_moved_file_at_its_new_path(tmp_pat
 
 def test_a_judging_module_that_ran_is_hashed_like_any_other(tmp_path, monkeypatch):
     root = _package(tmp_path, monkeypatch)
-    assert "verdict.py" in simulated.source_hashes({str(root / "verdict.py")})
-    assert simulated._judging(root / "verdict.py") and not simulated._judging(root / "near.py")
-    assert not simulated._judging(root / "sub" / "verdict.py")
+    verdict = root / "evaluation" / "verdict.py"
+    assert "evaluation/verdict.py" in simulated.source_hashes({str(verdict)})
+    assert simulated._judging(verdict) and simulated._judging(root / "tax.py")
+    assert not simulated._judging(root / "near.py")
+    assert not simulated._judging(root / "verdict.py")
 
 
 def test_module_file_names_only_the_package_s_files(tmp_path, monkeypatch):
@@ -406,7 +413,7 @@ def test_prepared_and_simulated_give_none_for_a_strategy_with_no_future():
 
 
 def test_the_verdict_s_case_carries_the_sharpe_gap_over_the_hardest_benchmark(monkeypatch):
-    from open_familyoffice.harness_checks import _versus
+    from open_familyoffice.evaluation.harness_checks import _versus
 
     reg, strat, _, records = _fixture()
     cases = []

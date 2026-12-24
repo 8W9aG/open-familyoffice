@@ -1,0 +1,180 @@
+"""The names of the modules from before they moved (``open_familyoffice.data.moved``)."""
+
+import importlib
+import io
+import pickle
+
+import pytest
+
+from open_familyoffice.data import moved
+from open_familyoffice.evaluation.evaluation import Check
+
+
+@pytest.mark.parametrize(("old", "now"), [
+    ("open_familyoffice.actions", "open_familyoffice.data.markets.actions"),
+    ("open_familyoffice.polymarket_prices", "open_familyoffice.data.markets.polymarket_prices"),
+    ("open_familyoffice.fetchers.sub", "open_familyoffice.data.markets.fetchers.sub"),
+    ("open_familyoffice.wikipedia", "open_familyoffice.data.macro.wikipedia"),
+    ("open_familyoffice.filings", "open_familyoffice.data.filings.filings"),
+    ("open_familyoffice.interpreter", "open_familyoffice.rules.interpreter"),
+    ("open_familyoffice.rules.spec", "open_familyoffice.rules.spec"),
+    ("open_familyoffice.spinoff.parent", "open_familyoffice.spinoff.parent"),
+    ("open_familyoffice.harness", "open_familyoffice.evaluation.harness"),
+    ("open_familyoffice.evaluation", "open_familyoffice.evaluation.evaluation"),
+    ("open_familyoffice.evaluation.evaluation", "open_familyoffice.evaluation.evaluation"),
+    ("open_familyoffice.evaluation.runs", "open_familyoffice.evaluation.runs"),
+    ("open_familyoffice.metrics", "open_familyoffice.metrics"),
+    ("open_familyoffice.data.markets.actions", "open_familyoffice.data.markets.actions"),
+    ("open_familyoffice", "open_familyoffice"),
+    ("other.actions", "other.actions"),
+    ("actions", "actions"),
+])  # fmt: skip
+def test_moved_module_gives_a_moved_module_s_name_now(old, now):
+    assert moved.moved_module(old) == now
+
+
+@pytest.mark.parametrize(("old", "now"), [
+    ("actions.py", "data/markets/actions.py"),
+    ("yahoo_fx.py", "data/markets/yahoo_fx.py"),
+    ("cot.py", "data/macro/cot.py"),
+    ("filings.py", "data/filings/filings.py"),
+    ("dcf_reads.py", "rules/dcf_reads.py"),
+    ("rules/spec.py", "rules/spec.py"),
+    ("harness.py", "evaluation/harness.py"),
+    ("evaluation.py", "evaluation/evaluation.py"),
+    ("evaluation/evaluation.py", "evaluation/evaluation.py"),
+    ("metrics.py", "metrics.py"),
+    ("data/markets/actions.py", "data/markets/actions.py"),
+    ("sub/actions.py", "sub/actions.py"),
+    ("actions.pyc", "actions.pyc"),
+    ("actions", "actions"),
+])  # fmt: skip
+def test_moved_path_gives_a_moved_file_s_path_now(old, now):
+    assert moved.moved_path(old) == now
+
+
+def test_each_moved_module_is_in_the_folder_now():
+    for name in moved.MOVED:
+        importlib.import_module(moved.moved_module(f"open_familyoffice.{name}"))
+
+
+OLD = """from open_familyoffice import betting, dixon_coles, football
+from open_familyoffice.fetchers import backfill
+from open_familyoffice.store import Store
+
+x = open_familyoffice.football.MATCHES
+"""
+NOW = """from open_familyoffice import betting, dixon_coles
+from open_familyoffice.data.markets import football
+from open_familyoffice.data.markets.fetchers import backfill
+from open_familyoffice.store import Store
+
+x = open_familyoffice.data.markets.football.MATCHES
+"""
+
+
+def test_legacy_source_gives_a_module_s_text_from_before_2151():
+    assert moved.legacy_source(NOW) == OLD
+    assert moved.legacy_source(OLD) == OLD
+
+
+def test_legacy_source_sorts_the_moved_names_among_the_package_s():
+    now = ("from open_familyoffice import betting, odds\n"
+           "from open_familyoffice.data.markets import cups, football\n")  # fmt: skip
+    assert (
+        moved.legacy_source(now) == "from open_familyoffice import betting, cups, football, odds\n"
+    )
+
+
+def test_legacy_source_drops_a_moved_import_with_no_package_line_to_join():
+    now = "import os\nfrom open_familyoffice.data.markets import football\n"
+    assert moved.legacy_source(now) == "import os\n"
+
+
+def test_legacy_source_puts_a_macro_import_back_in_its_old_place():
+    now = ("from open_familyoffice.data.macro.wikipedia import VIEWS\n"
+           "from open_familyoffice.event_contracts import YES\n"
+           "from open_familyoffice.units import Source\n\nx = 1\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice.event_contracts import YES\n"
+        "from open_familyoffice.units import Source\n"
+        "from open_familyoffice.wikipedia import VIEWS\n\nx = 1\n"
+    )
+
+
+def test_legacy_source_joins_a_macro_module_to_the_package_s_imports():
+    now = ("from open_familyoffice import betting, odds\n"
+           "from open_familyoffice.data.macro import gdelt\n")  # fmt: skip
+    assert moved.legacy_source(now) == "from open_familyoffice import betting, gdelt, odds\n"
+
+
+def test_legacy_source_leaves_a_market_import_s_line_where_2151_left_it():
+    now = ("from open_familyoffice.data.markets.kalshi import TAKER\n"
+           "from open_familyoffice.event_contracts import YES\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice.kalshi import TAKER\n"
+        "from open_familyoffice.event_contracts import YES\n"
+    )
+
+
+def test_legacy_source_keeps_a_module_that_was_made_in_its_folder():
+    now = ("from open_familyoffice.data.macro.cleveland_nowcast import DELAY\n"
+           "from open_familyoffice.betting import x\n")  # fmt: skip
+    assert moved.legacy_source(now) == now
+
+
+def test_legacy_source_takes_only_the_moved_modules_out_of_a_line():
+    now = ("from open_familyoffice import betting\n"
+           "from open_familyoffice.data.macro import gdelt, release_forecasts\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice import betting, gdelt\n"
+        "from open_familyoffice.data.macro import release_forecasts\n"
+    )
+
+
+def test_legacy_source_gives_a_filings_module_its_old_name():
+    now = ("from open_familyoffice import betting, odds\n"
+           "from open_familyoffice.data.filings import filings, spincos\n"
+           "from open_familyoffice.data.filings.filings import FIELDS\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice import betting, filings, odds, spincos\n"
+        "from open_familyoffice.filings import FIELDS\n"
+    )
+
+
+def test_legacy_source_gives_a_rules_module_its_old_name():
+    now = ("from open_familyoffice import betting, units\n"
+           "from open_familyoffice.rules import dcf, spec\n"
+           "from open_familyoffice.rules.dcf_reads import FIELDS\n"
+           "from open_familyoffice.sizing.rules import check_sizing\n\n"
+           "x = open_familyoffice.rules.spec.GRAMMAR, open_familyoffice.rules.new.X\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice import betting, dcf, spec, units\n"
+        "from open_familyoffice.dcf_reads import FIELDS\n"
+        "from open_familyoffice.sizing.rules import check_sizing\n\n"
+        "x = open_familyoffice.spec.GRAMMAR, open_familyoffice.rules.new.X\n"
+    )
+
+
+def test_legacy_source_gives_an_evaluation_module_its_old_name():
+    now = ("from open_familyoffice import betting, units\n"
+           "from open_familyoffice.evaluation import evaluation, harness\n"
+           "from open_familyoffice.evaluation.evaluation import Check\n"
+           "from open_familyoffice.evaluation.runs import Run\n"
+           "from open_familyoffice.fills import partial\n")  # fmt: skip
+    assert moved.legacy_source(now) == (
+        "from open_familyoffice import betting, evaluation, harness, units\n"
+        "from open_familyoffice.evaluation import Check\n"
+        "from open_familyoffice.fills import partial\n"
+        "from open_familyoffice.runs import Run\n"
+    )
+
+
+def test_a_file_pickled_before_2155_still_loads():
+    check = Check("tax", True, "none due")
+    # Protocol 0 writes the module's name as plain text, so the old name can be put in.
+    new, old = b"open_familyoffice.evaluation.evaluation", b"open_familyoffice.evaluation"
+    data = pickle.dumps(check, protocol=0)
+    assert new in data
+    for saved in (data, data.replace(new, old)):
+        assert moved.Unpickler(io.BytesIO(saved)).load() == check

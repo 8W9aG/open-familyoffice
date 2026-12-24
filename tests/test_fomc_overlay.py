@@ -20,7 +20,7 @@ import fomc_overlay_figures as ff  # noqa: E402
 import fomc_overlay_model as fm  # noqa: E402
 
 from open_familyoffice.costs import VENUES  # noqa: E402
-from open_familyoffice.harness import CAPITAL, Run  # noqa: E402
+from open_familyoffice.evaluation.harness import CAPITAL, Run  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 

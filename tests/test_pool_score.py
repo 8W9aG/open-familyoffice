@@ -6,10 +6,10 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import pool_score
-from open_familyoffice.harness import Run
-from open_familyoffice.pool_score import Member, achievable, score, select
-from open_familyoffice.trials import Ledger
+from open_familyoffice.evaluation import pool_score
+from open_familyoffice.evaluation.harness import Run
+from open_familyoffice.evaluation.pool_score import Member, achievable, score, select
+from open_familyoffice.evaluation.trials import Ledger
 
 FREE = 1e9  # a cap or a target so loose that it never binds
 NOW = datetime(2026, 11, 29, tzinfo=UTC)

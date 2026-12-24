@@ -15,7 +15,7 @@ the prices and runs them.
 - :func:`summary`: the mean abnormal return, pooled and by date portfolio, with a one-sided
   test.
 - :func:`trades`: the gross return of each trade of the two registered strategies, at the
-  times that their rule acts (``open_familyoffice/cup_reads.py``).
+  times that their rule acts (``open_familyoffice/rules/cup_reads.py``).
 """
 
 from __future__ import annotations
@@ -315,7 +315,7 @@ def trades(closes: Mapping[date, float], sides: Iterable[cups.Side],
     Returns:
         ``both`` and ``loss``: each trade's first day and gross return.
     """
-    from open_familyoffice.cup_reads import next_weekday  # the rule's own calendar
+    from open_familyoffice.rules.cup_reads import next_weekday  # the rule's own calendar
 
     days = sorted(closes)  # a return needs the world's close on or before both of its days
     stamps = [opens(d) for d in days]

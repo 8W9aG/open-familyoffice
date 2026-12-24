@@ -8,12 +8,13 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import backtests, cash, exposure_benchmark, labels, portfolios, stress
+from open_familyoffice import backtests, cash, labels, portfolios, stress
 from open_familyoffice.cash import TOLERANCE
 from open_familyoffice.costs import CostModel
-from open_familyoffice.harness import Market, Run, Settings, evaluate, market, simulate
+from open_familyoffice.evaluation import exposure_benchmark
+from open_familyoffice.evaluation.harness import Market, Run, Settings, evaluate, market, simulate
+from open_familyoffice.evaluation.verdict import PROTOCOL_VERSION, mean_gross
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
-from open_familyoffice.verdict import PROTOCOL_VERSION, mean_gross
 
 FREE = CostModel("test", lambda *_a: 0.0, "https://example.org/", "2026-01-01", "direct")
 PER_TRADE = CostModel("fee", lambda _p, _q, _m: 1.0, "https://example.org/", "2026-01-01", "direct")
@@ -232,7 +233,7 @@ def test_report_caps_hourly_horizon_to_daily_and_respects_monthly_horizon():
         10_000.0,
         horizon="monthly",
     )
-    from open_familyoffice.harness import _excess
+    from open_familyoffice.evaluation.harness import _excess
 
     assert monthly_res[exposure_benchmark.METRIC].value == pytest.approx(
         _excess(daily_run, bench_m, settings)
@@ -437,7 +438,7 @@ def test_in_market_reports_paired_returns_sharpe_and_handles_edge_cases():
 
 
 def test_capital_efficiency_metric_and_pool_candidate_verdict_checks():
-    from open_familyoffice.evaluation import Estimate
+    from open_familyoffice.evaluation.evaluation import Estimate
 
     assert exposure_benchmark.capital_efficiency_metric([], [], [], []) == {}
     t0, t1 = "2024-01-01T00:00:00+00:00", "2024-01-02T00:00:00+00:00"
@@ -529,11 +530,14 @@ def test_the_null_reads_a_risky_primary_benchmark_s_own_returns():
     prices = [100.0 + (i % 7) * 3.0 for i in range(60)]
     m = market({"AAA": _daily_bars(prices)}, AT)
     run = simulate(m, lambda now, _d: {"AAA": 1.0 if now.day % 3 else 0.0}, FREE, 10_000.0)
+    # The bills vary, so the null's result depends on them.
+    run = replace(run, bills=tuple(0.02 * (i % 5) for i in range(len(run.returns))))
     other = replace(run, returns=tuple(r * 0.5 + 0.001 for r in run.returns))
     settings = Settings(FREE, capital=10_000.0, seed=3)
     out = exposure_benchmark.report(run, m, settings, benchmark=other, excess=False)
     exposures = [sum(abs(w) for w in h.values()) for h in run.held]
     want = exposure_benchmark.exposure_null(run.returns, other.returns, exposures, run.bills,
                                             seed=3)  # fmt: skip
-    assert want is not None and exposure_benchmark.METRIC not in out
+    raw = exposure_benchmark.exposure_null(run.returns, other.returns, exposures, seed=3)
+    assert want is not None and want != raw and exposure_benchmark.METRIC not in out
     assert (out[exposure_benchmark.NULL_PCT].value, out[exposure_benchmark.NULL_P].value) == want

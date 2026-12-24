@@ -36,7 +36,8 @@ def command(root: Path, start: datetime, end: datetime, workers: int,
     """
     from datetime import UTC
 
-    from open_familyoffice import gdelt, units
+    from open_familyoffice import units
+    from open_familyoffice.data.macro import gdelt
     from open_familyoffice.store import Store
 
     registry = units.load()

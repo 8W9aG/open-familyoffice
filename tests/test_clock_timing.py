@@ -13,10 +13,10 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from open_familyoffice import tick, tick_reads, units
-from open_familyoffice.bartime import HOUR, acting
 from open_familyoffice.data.markets.fetchers import backfill
-from open_familyoffice.harness import market, simulate, strategy_policy
-from open_familyoffice.interpreter_context import Context
+from open_familyoffice.evaluation.harness import market, simulate, strategy_policy
+from open_familyoffice.rules.bartime import HOUR, acting
+from open_familyoffice.rules.interpreter_context import Context
 from open_familyoffice.schedule import HOURLY
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies import targets_for

@@ -6,9 +6,9 @@ from dataclasses import replace
 
 import pytest
 
-from open_familyoffice import verdict as v
 from open_familyoffice.bootstrap_blocks.gap_test import GapTest, against
-from open_familyoffice.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.evaluation import verdict as v
+from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.metrics import dsr, psr, sharpe_ratio
 from open_familyoffice.overfitting import Pbo
 
@@ -313,7 +313,7 @@ def test_a_run_whose_returns_never_vary_is_rejected_not_an_error():
 
 def test_a_strategy_that_never_holds_anything_gets_a_verdict_through_the_harness():
     from open_familyoffice.cash import RISK_FREE
-    from open_familyoffice.harness import Settings, evaluate
+    from open_familyoffice.evaluation.harness import Settings, evaluate
     from open_familyoffice.units import Source
     from tests.test_harness import AT, FREE, _line, _registry, _walk
 

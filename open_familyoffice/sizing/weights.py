@@ -10,9 +10,9 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from open_familyoffice.bartime import per_year_stamps
-from open_familyoffice.change_moments import moment
-from open_familyoffice.interpreter_context import Context, Node, Short
+from open_familyoffice.rules.bartime import per_year_stamps
+from open_familyoffice.rules.change_moments import moment
+from open_familyoffice.rules.interpreter_context import Context, Node, Short
 
 if TYPE_CHECKING:
     from open_familyoffice.units import Strategy

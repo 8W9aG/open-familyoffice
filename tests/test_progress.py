@@ -5,7 +5,8 @@ from datetime import date
 
 from labinacan.progress import QUIET_ENV
 
-from open_familyoffice import spinoffs, tick
+from open_familyoffice import tick
+from open_familyoffice.data.filings import spinoffs
 from open_familyoffice.store import Store
 from open_familyoffice.units import load
 from tests.test_spinoffs import FakeSec
@@ -74,7 +75,7 @@ def test_the_spin_off_reader_counts_its_indexes_and_its_filers(monkeypatch):
 def test_a_congress_pull_counts_each_chamber_and_keeps_a_scan_as_paper(tmp_path, monkeypatch):
     import json
 
-    from open_familyoffice import congress
+    from open_familyoffice.data.filings import congress
     from tests.test_congress import NOW, _house_get, _senate
 
     Counted.made = []
@@ -89,7 +90,7 @@ def test_a_congress_pull_counts_each_chamber_and_keeps_a_scan_as_paper(tmp_path,
 
 
 def test_a_13f_pull_counts_its_files_and_reads_from_100_days_before_the_last_bar(monkeypatch):
-    from open_familyoffice import holdings
+    from open_familyoffice.data.filings import holdings
 
     Counted.made, floors = [], []
     monkeypatch.setattr(holdings, "Progress", Counted)
@@ -106,7 +107,7 @@ def test_a_13f_pull_counts_its_files_and_reads_from_100_days_before_the_last_bar
 
 
 def test_wikipedia_s_revisions_say_their_count_every_400(monkeypatch, capsys):
-    from open_familyoffice import membership
+    from open_familyoffice.data.macro import membership
 
     monkeypatch.delenv(QUIET_ENV, raising=False)
     for n in (399, 400, 401, 800):
@@ -117,7 +118,7 @@ def test_wikipedia_s_revisions_say_their_count_every_400(monkeypatch, capsys):
 
 
 def test_the_spinco_pull_counts_each_company_it_resolves(tmp_path, monkeypatch):
-    from open_familyoffice import spincos
+    from open_familyoffice.data.filings import spincos
     from tests.test_spincos import NOW, _world
 
     Counted.made = []

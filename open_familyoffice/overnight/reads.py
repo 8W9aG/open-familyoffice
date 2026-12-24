@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, time
 from typing import Any
 
-from open_familyoffice import gdelt
+from open_familyoffice.data.macro import gdelt
 from open_familyoffice.data.markets.actions import CLOSE, DIVIDEND
 from open_familyoffice.data.markets.align import trading_date
 from open_familyoffice.overnight import gaps
@@ -27,7 +27,7 @@ from open_familyoffice.overnight.counts import (
     window_count,
 )
 from open_familyoffice.overnight.opens import NEW_YORK, OPENING, opening
-from open_familyoffice.tracks import _extend_track
+from open_familyoffice.rules.tracks import _extend_track
 
 HOLD = "log_hold"  # the log of the variance from the bar's open to the next open (#2600)
 INPUTS = ("log_range", HOLD, "overnight_news", gaps.NAME)  # the inputs that :func:`read` gives

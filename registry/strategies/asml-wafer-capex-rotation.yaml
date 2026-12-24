@@ -1,0 +1,25 @@
+name: ASML wafer-capex supply-chain rotation
+description: "Monthly top-2 momentum rotation across ASML and four major semiconductor customers and ecosystem leaders (ASML, NVDA, INTC, MU, AVGO), grounded in Cohen and Frazzini (2008), Patatoukas (2012), and docs/tickers/ASML.md. Rotating across the lithography bottleneck and its logic, memory, and networking buyers lets the portfolio follow where capex margins accrue in each cycle. Each month it holds the top 2 names by trailing 126-day return whenever their trailing 200-day return is positive, scaled to a 25% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of the five stocks bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [ASML, NVDA, INTC, MU, AVGO]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.25
+  top_k: 2
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Cohen and Frazzini (2008)
+  sample_end: 2004
+  published: 2008
