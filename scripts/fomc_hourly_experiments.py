@@ -46,12 +46,8 @@ from open_familyoffice.strategies import records, targets_for  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIT = "pre-fomc-drift-hourly"
-FAMILY = (
-    "pre-fomc-drift",
-    "pre-fomc-drift-levered",
-    "fomc-cycle-even-weeks",
-    "pre-fomc-drift-overlay",
-)
+FAMILY = ("pre-fomc-drift", "pre-fomc-drift-levered", "fomc-cycle-even-weeks",
+          "pre-fomc-drift-overlay")  # fmt: skip
 RECORD = ROOT / "backtests" / f"{UNIT}.json"
 OUT = ROOT / "papers" / UNIT / "results.jsonl"
 NY = ZoneInfo("America/New_York")

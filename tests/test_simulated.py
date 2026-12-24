@@ -156,12 +156,15 @@ def _package(tmp_path, monkeypatch) -> Path:
     (root / "__init__.py").write_text("")
     (root / "sub" / "__init__.py").write_text("")
     (root / "evaluation").mkdir()
+    (root / "costs").mkdir()
+    (root / "costs" / "tax.py").write_text("X = 'tax'\n")
     (root / "evaluation" / "verdict.py").write_text("X = 'verdict'\n")
-    (root / "ran.py").write_text("import json\nfrom open_familyoffice import near, tax\n"
+    (root / "ran.py").write_text("import json\nfrom open_familyoffice import near\n"
+                                 "from open_familyoffice.costs import tax\n"
                                  "from open_familyoffice.evaluation.verdict import X\n"
                                  "from open_familyoffice.sub import inner\nfrom .near import x\n"
                                  "import open_familyoffice.far2\n")  # fmt: skip
-    for name in ("near", "tax", "far", "far2"):
+    for name in ("near", "far", "far2"):
         (root / f"{name}.py").write_text(f"X = '{name}'\n")
     (root / "sub" / "inner.py").write_text("Y = 1\n")
     monkeypatch.setattr(simulated, "PACKAGE", root)
