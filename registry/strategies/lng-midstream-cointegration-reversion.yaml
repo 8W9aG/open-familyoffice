@@ -1,0 +1,26 @@
+name: LNG short-term midstream reversion against WMB
+description: "Weekly short-horizon pairs mean-reversion rule on Cheniere Energy (LNG) against Williams Companies (WMB), grounded in Gatev, Goetzmann and Rouwenhorst (2006) and docs/tickers/LNG.md. Because LNG and WMB share U.S. natural gas transport economics, this rule tests whether buying LNG when it lags WMB over 21 days during an SPY uptrend captures pairs reversion. Each week it holds LNG scaled to a 25% annualized volatility target whenever SPY's trailing 126-day return is positive and LNG's 21-day return trails WMB's 21-day return, holding three-month Treasury bills otherwise. The benchmark is LNG bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [LNG]
+datasets:
+  - {dataset: yahoo-finance, symbol: WMB}
+  - {dataset: yahoo-finance, symbol: SPY}
+parameters:
+  short_window: 21
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: difference(return(series(yahoo-finance.WMB, Close), short_window), return(price, short_window))
+  when: return(series(yahoo-finance.SPY, Close), trend_window) > $zero and return(price, short_window) < return(series(yahoo-finance.WMB, Close), short_window)
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Gatev, Goetzmann and Rouwenhorst (2006)
+  sample_end: 2002
+  published: 2006
