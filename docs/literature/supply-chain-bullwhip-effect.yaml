@@ -1,0 +1,4 @@
+credit: Lee, Padmanabhan & Whang, 1997
+section: Market microstructure
+status: used
+why: Explains upstream order-variance amplification from demand signaling and shortage gaming; motivates asml-soxx-dispersion-switch, asml-bullwhip-dip-reversion, and docs/tickers/ASML.md.

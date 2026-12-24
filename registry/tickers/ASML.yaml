@@ -1,0 +1,19 @@
+name: "ASML Holding N.V."
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+# Foreign private issuer (CIK 937966) filing Form 20-F and 6-K; NASDAQ New York
+# Registry Shares represent ordinary shares of ASML Holding N.V. (primary listing
+# Euronext Amsterdam: ASML).
+sources:
+  - dataset: yahoo-finance
+    symbol: ASML
+  - dataset: sec-edgar
+    symbol: "937966"
+  - dataset: sec-xbrl
+    symbol: "937966"
+  - dataset: sec-insiders
+    symbol: "937966"
+wikipedia: "ASML Holding"
+aliases: ["asml", "asml holding"]

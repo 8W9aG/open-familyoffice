@@ -1,0 +1,25 @@
+name: ASML versus EWN Dutch home-market momentum switch
+description: "Monthly top-1 momentum switch between ASML Holding (ASML) and the iShares MSCI Netherlands ETF (EWN), grounded in Froot and Dabora (1999) and docs/tickers/ASML.md. ASML is the single largest Dutch equity and reached a +0.878 daily correlation with EWN in 2026; switching between the concentrated leader and its broader home market tests whether concentration pays in uptrends. Each month it holds the stronger of ASML and EWN by trailing 126-day return whenever its trailing 200-day return is positive, scaled to a 20% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of ASML and EWN bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [ASML, EWN]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.20
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Froot and Dabora (1999)
+  sample_end: 1995
+  published: 1999
