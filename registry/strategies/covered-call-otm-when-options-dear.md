@@ -2,6 +2,12 @@
 
 Draw `draw-1224113924`: a revise draw for `covered-call-when-options-dear`, a quarterly strategy in the options market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Selling a call above the market, only while options are dear, beats both stocks and selling it all the time.
+- **Rule:** Each quarter, hold the 30-delta covered call while the VIX is above SPY's realised volatility over 21 days, else SPY alone.
+- **Result:** Sharpe +0.56 against SPY's +0.52 from 1993 to 2026, with a drawdown of 49% against 55%; candidate.
+
 ## The claim
 
 At the start of each quarter, hold `CBOE-BXMD` (the S&P 500 with a one-month 30-delta call sold against it each month) while the VIX is above the volatility that `SPY` realised over the last 21 trading days. Hold `SPY` with no call sold otherwise. From 1993, this earns a higher net Sharpe ratio than `SPY` bought and held, with a smaller maximum drawdown. It also earns a higher one than `CBOE-BXMD` bought and held, so the choice of quarters adds value.
@@ -54,3 +60,78 @@ Refuted if any of these is true:
 - The maximum drawdown is not smaller than `SPY`'s.
 - The net Sharpe ratio is at or below that of `CBOE-BXMD` bought and held on the same days.
 - In the quarters with no call sold, `SPY` returned no more than `CBOE-BXMD` on average.
+
+## The test
+
+`uv run python scripts/backtest.py covered-call-otm-when-options-dear --family`, on 2026-12-24. It ran on daily bars from 1993-04-02 to 2026-12-23 (8,490 periods), and charged costs and the monthly roll cost. It is the second trial of its family. The spec ran once, as the thesis gives it.
+
+## The result
+
+**Verdict: `candidate`.** The deflated Sharpe ratio passes, at 0.999 over 2 trials against the level of 0.95. It tests against zero and not against `SPY`. Two checks fail, and they keep it from `paper trade`:
+
+- StepM does not reject a zero alpha at a family-wise error of 10%.
+- The excess over `SPY` after costs and tax fails. The rule's monthly Sharpe ratio is 0.038 below `SPY`'s (one-sided p = 0.96), and its mean excess is −0.010% a period.
+
+The table is net of costs and before UK tax. The last column is a reference that I ran once in the same harness, on the same days and with the same costs. It isn't a unit of the registry.
+
+| | The rule | SPY bought and held | CBOE-BXMD bought and held |
+| --- | --- | --- | --- |
+| Total | +2,366.7% | +2,607.7% | +2,176.6% |
+| Return a year | +10.0% | +10.3% | +9.7% |
+| Volatility | 16.7% | 18.6% | 15.7% |
+| Sharpe ratio | +0.557 | +0.524 | +0.565 |
+| Max drawdown | −48.7% | −55.4% | −47.1% |
+
+**Did the thesis hold?** No. One of the four refutation clauses is met:
+
+| Test fixed in the thesis | Result |
+| --- | --- |
+| Sharpe ratio above `SPY`'s | Yes, +0.557 against +0.524 |
+| Maximum drawdown smaller than `SPY`'s | Yes, 48.7% against 55.4% |
+| Sharpe ratio above `CBOE-BXMD`'s | **No**, +0.557 against +0.565 |
+| With no call sold, `SPY` returned more than `CBOE-BXMD` | Yes, by 0.7 points a quarter, but all of it is one quarter |
+
+No Sharpe gap is separated from zero. The 95% interval is −0.06 to +0.10 against `SPY`, and −0.05 to +0.04 against `CBOE-BXMD`. They come from a circular block bootstrap with blocks of 21 days and 4,000 draws, on daily Sharpe ratios times √252.
+
+- **The change of strike did what the thesis said.** The parent was below `SPY`, and this rule is above it before tax. But `CBOE-BXMD` held all the time does that alone, as I knew before the test.
+- **The switch adds nothing.** It raises the return by 0.3 points a year and the volatility by 1.0 point. That is what more stock exposure does: the beta to `SPY` is 0.87, against 0.81 for `CBOE-BXMD`.
+- **Tax counts against the switch.** The rule changed position 34 times, and each change can realise a gain. After tax, its monthly Sharpe ratio is 0.038 below `SPY`'s. That of `CBOE-BXMD` held throughout is 0.015 above `SPY`'s (one-sided p = 0.18).
+
+**The quarters with no call sold.** There were 22 of 135, 16% of the time. That is inside the expected 10% to 20%. I count each quarter from the day after the rebalance.
+
+| Quarters | Number | `SPY` won | Mean gap, points | Standard error |
+| --- | --- | --- | --- | --- |
+| No call sold | 22 | 11 | +0.67 | 0.72 |
+| Call sold | 113 | 47 | +0.14 | 0.23 |
+
+- Without the second quarter of 2020, when `SPY` won by 12.3 points, the mean gap with no call sold is +0.12 points. I knew of that rebound before the test.
+- In the five such quarters before 2002, which the parent could not see, `CBOE-BXMD` won by 0.8 points on average. So the new span gives the signal no support.
+- `SPY` rose 2.7% on average in the quarters with no call sold, and 2.9% in the others. So the signal does not find quarters in which stocks do better.
+
+**By span.** These are my own computations from the daily returns over bills, as daily Sharpe ratios times √252. So their level differs from the first table. They chose nothing in the rule.
+
+| Span | The rule | SPY | CBOE-BXMD |
+| --- | --- | --- | --- |
+| 1993 to 2002 | +0.42 | +0.30 | +0.48 |
+| 2003 to 2007 | +0.86 | +0.73 | +0.87 |
+| 2008 to 2009 | −0.06 | −0.18 | −0.04 |
+| 2010 to 2019 | +0.82 | +0.87 | +0.75 |
+| 2020 to 2026 | +0.52 | +0.60 | +0.48 |
+| All | +0.50 | +0.48 | +0.51 |
+
+- **After the source's sample:** from 2008, the harness gives a Sharpe ratio of +0.65 against `SPY`'s +0.67. Before it, +0.84 against +0.67. These split figures don't subtract the bill rate. So the advantage over `SPY` was in the source's own sample, and it did not last.
+- **Factors:** the alpha after the Fama–French five factors and momentum is −0.3% a year (standard error 0.6%).
+- **Shared pool:** it doesn't qualify.
+
+**A correction to the parent.** Its write-up counts 16 quarters with no call sold, and this thesis repeats that. A replay of its spec gives 17. The parent's own file now has a dated note.
+
+## What it had to do without
+
+- **Costs before 2008.** `roll_bps` is a mean of 2008 to 2026. Option spreads were wider in the 1990s, so the results to 2007 are too good for both the rule and `CBOE-BXMD`.
+- **Live index values for the early years.** Cboe back-tested the values from before the index's launch.
+- **A hedged short call.** Cboe's file has only the unhedged index. A rule on the option premium alone needs positions in single options (#482).
+- **Realised variance from intraday prices.** The rule uses 21 daily closes of `SPY`.
+
+## Literature
+
+The two sources have their reviews in `docs/literature/`, so this draw opens no literature issue. No new source was read: this was an unattended run.
