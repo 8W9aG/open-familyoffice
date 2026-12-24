@@ -64,7 +64,7 @@ Issue #812 gave the citation from memory. It agrees with the arXiv page on the a
 
 ## Use in this repo
 
-**The taxonomy is used, the lexicon is not (#965).** [`docs/emotions.md`](../emotions.md) names its eight emotions after this lexicon. Each is measured by GCAM's WordNet Affect 1.1 and LIWC dimensions in `open_familyoffice/emotions.py`, because GDELT's GKG gives counts, not the article text. So a score in the repo counts WordNet Affect's or LIWC's words, not EmoLex's. The page already says that GCAM has no NRC lexicon.
+**The taxonomy is used, the lexicon is not (#965).** [`docs/emotions.md`](../emotions.md) names its eight emotions after this lexicon. Each is measured by GCAM's WordNet Affect 1.1 and LIWC dimensions in `open_familyoffice/data/macro/emotions.py`, because GDELT's GKG gives counts, not the article text. So a score in the repo counts WordNet Affect's or LIWC's words, not EmoLex's. The page already says that GCAM has no NRC lexicon.
 
 **Table 4 shows how far the labels match.** Annotators gave WordNet Affect's own emotion to 74% of its fear terms, 66% of its surprise terms and 94% of its sadness and disgust terms. They gave joy to 42% of WordNet Affect's surprise terms. So `wna surprise` counts words that readers often feel as joy. The paper has no check for anticipation or trust, because its WordNet Affect subset has only Ekman's six.
 

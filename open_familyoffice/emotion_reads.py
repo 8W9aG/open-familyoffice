@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice import emotions, gdelt
+from open_familyoffice.data.macro import emotions, gdelt
 from open_familyoffice.store import KNOWN
 from open_familyoffice.units import Source
 

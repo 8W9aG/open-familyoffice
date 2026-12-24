@@ -15,7 +15,7 @@ sources:
   - "Registry dataset macro-calendar, series auction.bond-30y (289 auctions, 1979-11-01 to 2026-12-10)"
   - registry/tickers/AUCTION-BOND-30Y.yaml
   - registry/datasets/macro-calendar.yaml
-  - open_familyoffice/auctions.py
+  - open_familyoffice/data/macro/auctions.py
   - "backtests/*.json for the units in section 6"
   - "scripts/ticker_news.py TLT, run on 2026-12-11 for the sessions in section 7"
   - https://home.treasury.gov/news/press-releases/sb0678
@@ -59,7 +59,7 @@ service and TreasuryDirect (section 1).
 
 ## 3. The data
 
-`macro-calendar` builds the series in `open_familyoffice/auctions.py` from two Treasury
+`macro-calendar` builds the series in `open_familyoffice/data/macro/auctions.py` from two Treasury
 sources. Fiscal Data's `auctions_query` covers every auction since 31 October 1979, but it
 stopped updating in October 2026. TreasuryDirect's `auctioned` list is current but keeps about
 18 months. When an auction is in both, the series takes TreasuryDirect's row

@@ -49,6 +49,7 @@ import gdp_stock_quarter_figures as gdp_stock  # noqa: E402
 import gold_shock_figures as gold_shock  # noqa: E402
 import graph_build_dates_figures as graph_dates  # noqa: E402
 import graph_clock_figures as graph_clock  # noqa: E402
+import graph_draw_edges_figures as graph_draw  # noqa: E402
 import graph_multileg_sprt_figures as graph_multileg_sprt  # noqa: E402
 import graph_oot_figures as graph_oot  # noqa: E402
 import graph_pcmci_counts_figures as graph_counts  # noqa: E402
@@ -415,14 +416,13 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     window30.PAPER / "media" / "forecast.svg": window30.forecast,
     window30.PAPER / "media" / "sweep.svg": window30.sweep,
     window30.PAPER / "media" / "thirds.svg": window30.thirds,
-    hourly.PAPER / "media" / "gap.svg": hourly.gap,
     **{
         p / "media" / f"{fn.__name__}.svg": fn
         for p, fns in (
             (bab_figures.BAB, (bab_figures.waterfall, bab_figures.trials, bab_figures.regimes)),
             (lowvol.PAPER, (lowvol.wealth, lowvol.ranking, lowvol.placebo)),
             (lowskew.PAPER, (lowskew.wealth, lowskew.ranking, lowskew.placebo)),
-            (hourly.PAPER, (hourly.grid, hourly.forecasts)),
+            (hourly.PAPER, (hourly.gap, hourly.grid, hourly.forecasts)),
             (variance.PAPER, (variance.wealth, variance.sweep, variance.thirds)),
             (cpi.PAPER, (cpi.wealth, cpi.cycles, cpi.years, cpi.timing)),
             (mayer.PAPER, (mayer.multiples, mayer.growth, mayer.attribution, mayer.grid)),
@@ -457,6 +457,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **newsvol.FIGURES,
     **newsvol_hold.FIGURES,
     **graph_clock.FIGURES,
+    **graph_draw.FIGURES,
     **graph_oot.FIGURES,
     **graph_pcmci.FIGURES,
     **graph_dates.FIGURES,

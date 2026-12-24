@@ -8,7 +8,7 @@ GDELT's Global Knowledge Graph scores each article with word counts from many di
 
 An emotion's score for a ticker on a day is its words per 1,000 words, in the articles that mention the ticker that day. The words are summed over the day's 15-minute batches before the division. A day with no mention has no score. It isn't zero, since no news is not calm news. A day's score is known at the start of the next UTC day.
 
-`open_familyoffice/emotions.py` holds the same map as code, and a test checks that the two agree.
+`open_familyoffice/data/macro/emotions.py` holds the same map as code, and a test checks that the two agree.
 
 ## The emotions
 

@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 from labinacan.site import build as site_build
 
-from open_familyoffice import emotions, gdelt, site, units
+from open_familyoffice import site, units
+from open_familyoffice.data.macro import emotions, gdelt
 from open_familyoffice.schedule import HOURLY
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source

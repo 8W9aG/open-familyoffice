@@ -24,7 +24,7 @@ dependencies = [
     "joblib>=1.2",  # tigramite imports it, but lists it only in its extras
     # The House's transaction reports are PDFs (open_familyoffice/congress.py, #814).
     "pypdf==7.3.0",
-    # NYSE's holidays, ad hoc closures and early closes (open_familyoffice/market_calendar.py, #1394).
+    # NYSE's holidays, ad hoc closures and early closes (open_familyoffice/data/macro/market_calendar.py, #1394).
     "exchange-calendars==4.13.4",
     # One BLAS thread in each graph-build pool worker (open_familyoffice/pcmci_parallel.py, #2720).
     "threadpoolctl>=3.8",

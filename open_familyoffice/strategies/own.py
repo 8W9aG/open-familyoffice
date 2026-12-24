@@ -11,17 +11,19 @@ from datetime import timedelta
 
 from open_familyoffice import (
     conditions,
-    cot,
     dcf,
     filings,
     fxcarry,
-    gdelt,
     greenwald,
     narrative,
     piotroski,
-    wikipedia,
 )
 from open_familyoffice import earnings as pead
+from open_familyoffice.data.macro import (
+    cot,
+    gdelt,
+    wikipedia,
+)
 from open_familyoffice.data.markets import cups
 from open_familyoffice.data.markets.fetchers import backfill
 from open_familyoffice.schedule import bar_horizon

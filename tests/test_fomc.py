@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import fomc
+from open_familyoffice.data.macro import fomc
 from open_familyoffice.data.markets import fetchers, web
 from open_familyoffice.data.markets.fetchers import macro_calendar as pull
 from open_familyoffice.store import KNOWN, Store

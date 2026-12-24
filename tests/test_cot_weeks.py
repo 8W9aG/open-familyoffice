@@ -4,8 +4,8 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import cot
-from open_familyoffice.cot_calendar import in_et, past_days
+from open_familyoffice.data.macro import cot
+from open_familyoffice.data.macro.cot_calendar import in_et, past_days
 from open_familyoffice.storage import cot_weeks
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source

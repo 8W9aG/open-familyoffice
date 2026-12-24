@@ -16,7 +16,7 @@ sources:
   - registry/tickers/NGS-STORAGE.yaml
   - registry/tickers/NGS-RELEASE.yaml
   - registry/datasets/macro-calendar.yaml
-  - open_familyoffice/eia.py
+  - open_familyoffice/data/macro/eia.py
   - "backtests/natgas-storage-deficit-hourly.json"
   - registry/strategies/natgas-storage-deficit-hourly.md
   - "scripts/ticker_news.py NG, run on 2026-12-13 for the sessions in section 7"
@@ -30,7 +30,7 @@ sources:
 `NGS-STORAGE` is the level of working gas in underground storage in the US Lower 48 states,
 in billion cubic feet (Bcf). The US Energy Information Administration (EIA) publishes it in
 its Weekly Natural Gas Storage Report. Our copy reads EIA's series `NW2_EPG0_SWO_R48_BCF`
-from its weekly history table (`open_familyoffice/eia.py`).
+from its weekly history table (`open_familyoffice/data/macro/eia.py`).
 
 Each bar is one report. It has two values (`registry/datasets/macro-calendar.yaml`):
 
@@ -38,7 +38,7 @@ Each bar is one report. It has two values (`registry/datasets/macro-calendar.yam
 - `change`: the change from the week before. In our copy `change` always equals the
   difference of two consecutive `stocks`.
 
-The release calendar (`open_familyoffice/eia.py`):
+The release calendar (`open_familyoffice/data/macro/eia.py`):
 
 - A week's report usually comes out on the Thursday after the week ends, at 10:30 ET.
 - In a holiday week, EIA's schedule gives an alternate day and time. In our copy, 856
@@ -61,7 +61,7 @@ Not applicable. The publisher is the US Energy Information Administration (secti
 
 ## 3. The data
 
-`macro-calendar` builds the series in `open_familyoffice/eia.py` (#1397).
+`macro-calendar` builds the series in `open_familyoffice/data/macro/eia.py` (#1397).
 
 Faults and limits:
 
@@ -196,7 +196,7 @@ Our copy has no consensus forecast, so this report can't say which reports surpr
 market.
 
 Two reports moved off Thursday, as the holiday schedule gave them
-(`open_familyoffice/eia.py`). One came out on Friday 13 November. The other came out on
+(`open_familyoffice/data/macro/eia.py`). One came out on Friday 13 November. The other came out on
 Wednesday 25 November at 12:00 ET.
 
 Section 4 compares storage with the mean of the same week in the five years before. On that
@@ -213,7 +213,7 @@ about fifteen reports, through the winter's withdrawals. In each year since 2010
 reached its yearly low in March or early April.
 
 The reports at the end of each of the last two years moved off Thursday
-(`open_familyoffice/eia.py`). In 2025 they came out on Wednesday 24 December, Monday 29
+(`open_familyoffice/data/macro/eia.py`). In 2025 they came out on Wednesday 24 December, Monday 29
 December and Wednesday 31 December. In 2026, 24 and 31 December are both Thursdays before a
 holiday. Their alternates are on EIA's schedule page, which this unattended run did not read.
 The dataset reads that page at each pull, so the stored times will follow it.

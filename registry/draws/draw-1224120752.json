@@ -1,0 +1,16 @@
+{
+  "id": "draw-1224120752",
+  "drawn_at": "2026-12-24T12:07:52.713500+00:00",
+  "seed": 713500,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "quarterly",
+  "unit": "kalshi-ladder-arbitrage",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1224120752"
+}

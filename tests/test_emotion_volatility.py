@@ -15,7 +15,7 @@ import emotion_volatility_model as em  # noqa: E402
 import emotion_volatility_study as evs  # noqa: E402
 import gdelt_volume_study as gvs  # noqa: E402
 
-from open_familyoffice.emotions import EMOTIONS, jump  # noqa: E402
+from open_familyoffice.data.macro.emotions import EMOTIONS, jump  # noqa: E402
 
 T0 = datetime(2024, 1, 1, tzinfo=UTC)
 

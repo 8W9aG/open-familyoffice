@@ -14,10 +14,17 @@ from datetime import UTC, datetime, timedelta
 import pandas as pd
 import pytest
 
-from open_familyoffice import cot, filings, gdelt, membership, spincos, wikipedia
-from open_familyoffice import fred as fredapi
+from open_familyoffice import filings, spincos
 from open_familyoffice.data import dukascopy
-from open_familyoffice.data.macro import cleveland_nowcast, release_forecasts
+from open_familyoffice.data.macro import (
+    cleveland_nowcast,
+    cot,
+    gdelt,
+    membership,
+    release_forecasts,
+    wikipedia,
+)
+from open_familyoffice.data.macro import fred as fredapi
 from open_familyoffice.data.markets import (
     alpha_vantage_earnings,
     alpha_vantage_intraday,

@@ -14,8 +14,8 @@ sources:
   - "Registry dataset macro-calendar, series market.ahead (12,248 weekday bars, 1980-01-01 to 2026-12-10)"
   - registry/tickers/MARKET-AHEAD.yaml
   - registry/datasets/macro-calendar.yaml
-  - open_familyoffice/market_calendar.py
-  - open_familyoffice/nyse_calendar.py
+  - open_familyoffice/data/macro/market_calendar.py
+  - open_familyoffice/data/macro/nyse_calendar.py
   - open_familyoffice/bartime.py
   - "exchange_calendars 4.13.4, its XNYS calendar, as pinned in uv.lock"
   - "backtests/*.json for the units in section 6"
@@ -27,7 +27,7 @@ sources:
 `MARKET-AHEAD` is the series `market.ahead` of `macro-calendar`. It is not a price. It has one
 bar for each weekday, at 00:00 ET. Each bar has eight fields. Each field is the number of
 weekdays from that day to the next event of one kind that is known on that day
-(`open_familyoffice/market_calendar.py`):
+(`open_familyoffice/data/macro/market_calendar.py`):
 
 | Field | The next event |
 |---|---|
@@ -46,7 +46,7 @@ kind is known. A rule can't see a bar whose time is still to come. So this serie
 rule acts on the day before an event, or in a window that ends at one.
 
 The events come from the `exchange_calendars` library's NYSE calendar (XNYS), from 1980
-(`open_familyoffice/nyse_calendar.py`). NYSE publishes its holidays and early closes for
+(`open_familyoffice/data/macro/nyse_calendar.py`). NYSE publishes its holidays and early closes for
 three years. Its page lists 2026 to 2028, and each early close is at 1:00 p.m. ET
 (https://www.nyse.com/markets/hours-calendars). The library and the page agree on every
 2026 and 2027 date that this report gives.
