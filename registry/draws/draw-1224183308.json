@@ -1,0 +1,34 @@
+{
+  "id": "draw-1224183308",
+  "drawn_at": "2026-12-24T18:33:08.550444+00:00",
+  "seed": 550444,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "CBOE-CLL",
+      "CBOE-BFLY",
+      "CBOE-VXTH",
+      "CBOE-PPUT",
+      "CBOE-CNDR"
+    ],
+    "datasets": [
+      "cboe-indices"
+    ],
+    "signals": [
+      "sec-13f-filers",
+      "sec-13f",
+      "polymarket-wallet-positions",
+      "norgate-futures",
+      "sec-insider-owners"
+    ]
+  },
+  "branch": "experiment/draw-1224183308"
+}
