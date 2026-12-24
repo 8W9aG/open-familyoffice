@@ -1,0 +1,32 @@
+{
+  "id": "draw-1224065953",
+  "drawn_at": "2026-12-24T06:59:53.170849+00:00",
+  "seed": 170849,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [],
+  "suggestions": {
+    "tickers": [
+      "CBOE-CLL",
+      "CBOE-BXM",
+      "CBOE-VXTH",
+      "CBOE-PUT",
+      "CBOE-BFLY"
+    ],
+    "datasets": [
+      "cboe-indices"
+    ],
+    "signals": [
+      "kalshi",
+      "polymarket-prices",
+      "football-data",
+      "congress-trades",
+      "optionsdx"
+    ]
+  },
+  "branch": "experiment/draw-1224065953"
+}
