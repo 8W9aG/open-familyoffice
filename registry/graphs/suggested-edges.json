@@ -4,15 +4,6 @@
  "rule": "usable granger edges onto a tradable ticker with q <= 0.001, one lag a pair, at most 3 sources a target, the smallest q first",
  "edges": [
   {
-   "source": "yahoo-finance/EURUSD=X",
-   "target": "yahoo-finance/6E=F",
-   "lag": 1,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 2.785472008265878e-07
-  },
-  {
    "source": "fred/PAYEMS",
    "target": "yahoo-finance/ABBV",
    "lag": 5,
@@ -166,24 +157,6 @@
    "q": 4.0845579394035895e-05
   },
   {
-   "source": "yahoo-finance/MGC=F",
-   "target": "yahoo-finance/CC=F",
-   "lag": 4,
-   "sign": -1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 2.966902584620252e-38
-  },
-  {
-   "source": "yahoo-finance/DBA",
-   "target": "yahoo-finance/CC=F",
-   "lag": 1,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 0.0002523458783741204
-  },
-  {
    "source": "fred/IR3TIB01USM156N",
    "target": "yahoo-finance/CHFUSD=X",
    "lag": 2,
@@ -202,13 +175,13 @@
    "q": 2.810413804969352e-13
   },
   {
-   "source": "fred/DEXSZUS",
+   "source": "fred/IR3TIB01AUM156N",
    "target": "yahoo-finance/CHFUSD=X",
    "lag": 4,
    "sign": -1,
    "method": "granger",
-   "frequency": "daily",
-   "q": 0.0002421900975789895
+   "frequency": "monthly",
+   "q": 0.0004139220936127474
   },
   {
    "source": "fred/IR3TIB01GBM156N",
@@ -254,15 +227,6 @@
    "method": "granger",
    "frequency": "daily",
    "q": 0.000668353014800323
-  },
-  {
-   "source": "yahoo-finance/NFLX",
-   "target": "yahoo-finance/CL=F",
-   "lag": 1,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 0.0006479503354092143
   },
   {
    "source": "yahoo-finance/MA",
@@ -553,15 +517,6 @@
    "q": 9.201807404909937e-07
   },
   {
-   "source": "yahoo-finance/JPYUSD=X",
-   "target": "yahoo-finance/EIDO",
-   "lag": 1,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 0.0006231097559257776
-  },
-  {
    "source": "yahoo-finance/EWK",
    "target": "yahoo-finance/EIRL",
    "lag": 2,
@@ -740,33 +695,6 @@
    "method": "granger",
    "frequency": "daily",
    "q": 1.3185358068467797e-09
-  },
-  {
-   "source": "yahoo-finance/6E=F",
-   "target": "yahoo-finance/EURUSD=X",
-   "lag": 3,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 4.558277988850203e-22
-  },
-  {
-   "source": "yahoo-finance/DX-Y.NYB",
-   "target": "yahoo-finance/EURUSD=X",
-   "lag": 3,
-   "sign": -1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 9.793698945624365e-12
-  },
-  {
-   "source": "fred/DEXUSEU",
-   "target": "yahoo-finance/EURUSD=X",
-   "lag": 3,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 3.74256197741299e-09
   },
   {
    "source": "yahoo-finance/EWG",
@@ -1102,15 +1030,6 @@
    "q": 0.0006259764319438455
   },
   {
-   "source": "yahoo-finance/GLD",
-   "target": "yahoo-finance/GC=F",
-   "lag": 5,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 1.2889375996618254e-33
-  },
-  {
    "source": "fred/CP0000EZ19M086NEST",
    "target": "yahoo-finance/GC=F",
    "lag": 2,
@@ -1118,15 +1037,6 @@
    "method": "granger",
    "frequency": "monthly",
    "q": 2.0084335826641513e-08
-  },
-  {
-   "source": "yahoo-finance/SLV",
-   "target": "yahoo-finance/GC=F",
-   "lag": 1,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 9.362317549080746e-06
   },
   {
    "source": "yahoo-finance/DIS",
@@ -1199,51 +1109,6 @@
    "method": "granger",
    "frequency": "monthly",
    "q": 5.3333964634106106e-09
-  },
-  {
-   "source": "yahoo-finance/LRCX",
-   "target": "yahoo-finance/HG=F",
-   "lag": 1,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 4.94811640570669e-07
-  },
-  {
-   "source": "yahoo-finance/FCX",
-   "target": "yahoo-finance/HG=F",
-   "lag": 1,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 7.949875867991602e-07
-  },
-  {
-   "source": "yahoo-finance/INTU",
-   "target": "yahoo-finance/HG=F",
-   "lag": 1,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 8.600348657011574e-07
-  },
-  {
-   "source": "yahoo-finance/DBE",
-   "target": "yahoo-finance/HO=F",
-   "lag": 4,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 0.000615643399361278
-  },
-  {
-   "source": "yahoo-finance/MO",
-   "target": "yahoo-finance/HO=F",
-   "lag": 1,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 0.0006187008963221922
   },
   {
    "source": "fred/CPIAUCSL",
@@ -1444,60 +1309,6 @@
    "q": 0.0004921285950365566
   },
   {
-   "source": "yahoo-finance/MGC=F",
-   "target": "yahoo-finance/JPYUSD=X",
-   "lag": 2,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 1.393926514355977e-06
-  },
-  {
-   "source": "yahoo-finance/MO",
-   "target": "yahoo-finance/JPYUSD=X",
-   "lag": 2,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 2.766635939104424e-05
-  },
-  {
-   "source": "fred/DEXJPUS",
-   "target": "yahoo-finance/JPYUSD=X",
-   "lag": 5,
-   "sign": -1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 0.00014871654961387862
-  },
-  {
-   "source": "yahoo-finance/EZA",
-   "target": "yahoo-finance/KC=F",
-   "lag": 1,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 2.48577313925454e-08
-  },
-  {
-   "source": "yahoo-finance/EEM",
-   "target": "yahoo-finance/KC=F",
-   "lag": 1,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 1.1459725646777885e-07
-  },
-  {
-   "source": "yahoo-finance/EWZ",
-   "target": "yahoo-finance/KC=F",
-   "lag": 1,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 4.399338793457193e-05
-  },
-  {
    "source": "fred/CPIAUCSL",
    "target": "yahoo-finance/KO",
    "lag": 4,
@@ -1660,24 +1471,6 @@
    "q": 4.870460041105118e-06
   },
   {
-   "source": "fred/DGS5",
-   "target": "yahoo-finance/MGC=F",
-   "lag": 3,
-   "sign": -1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 0.0005035769777439943
-  },
-  {
-   "source": "fred/DGS3",
-   "target": "yahoo-finance/MGC=F",
-   "lag": 3,
-   "sign": -1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 0.0005435916903549043
-  },
-  {
    "source": "fred/CPIAUCSL",
    "target": "yahoo-finance/MMM",
    "lag": 3,
@@ -1768,15 +1561,6 @@
    "q": 5.5782196479592655e-05
   },
   {
-   "source": "yahoo-finance/ENZL",
-   "target": "yahoo-finance/NZDUSD=X",
-   "lag": 4,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 0.00018375413045931778
-  },
-  {
    "source": "fred/CPIAUCSL",
    "target": "yahoo-finance/ORCL",
    "lag": 5,
@@ -1847,33 +1631,6 @@
    "method": "granger",
    "frequency": "daily",
    "q": 0.0001535413650041169
-  },
-  {
-   "source": "yahoo-finance/EPU",
-   "target": "yahoo-finance/PL=F",
-   "lag": 1,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 1.745515116435037e-05
-  },
-  {
-   "source": "yahoo-finance/ENZL",
-   "target": "yahoo-finance/PL=F",
-   "lag": 1,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 0.00013172840711870445
-  },
-  {
-   "source": "yahoo-finance/EZA",
-   "target": "yahoo-finance/PL=F",
-   "lag": 1,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 0.00021892275727184444
   },
   {
    "source": "yahoo-finance/UAE",
@@ -1955,33 +1712,6 @@
    "method": "granger",
    "frequency": "monthly",
    "q": 0.0008187955140518112
-  },
-  {
-   "source": "yahoo-finance/SLV",
-   "target": "yahoo-finance/SI=F",
-   "lag": 5,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 2.042481387378918e-31
-  },
-  {
-   "source": "yahoo-finance/FCX",
-   "target": "yahoo-finance/SI=F",
-   "lag": 1,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 7.888061256101377e-10
-  },
-  {
-   "source": "yahoo-finance/EWZ",
-   "target": "yahoo-finance/SI=F",
-   "lag": 1,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 3.3034216295278562e-09
   },
   {
    "source": "fred/CPIAUCSL",
@@ -2218,15 +1948,6 @@
    "q": 1.5593039265732348e-15
   },
   {
-   "source": "fred/DEXSZUS",
-   "target": "yahoo-finance/USDCHF=X",
-   "lag": 4,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 2.0097306186581703e-07
-  },
-  {
    "source": "fred/IR3TIB01AUM156N",
    "target": "yahoo-finance/USDCHF=X",
    "lag": 4,
@@ -2234,33 +1955,6 @@
    "method": "granger",
    "frequency": "monthly",
    "q": 0.0004139220936127474
-  },
-  {
-   "source": "fred/DEXJPUS",
-   "target": "yahoo-finance/USDJPY=X",
-   "lag": 4,
-   "sign": 1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 2.3100269577999165e-08
-  },
-  {
-   "source": "yahoo-finance/MGC=F",
-   "target": "yahoo-finance/USDJPY=X",
-   "lag": 2,
-   "sign": -1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 1.393926514355977e-06
-  },
-  {
-   "source": "yahoo-finance/MO",
-   "target": "yahoo-finance/USDJPY=X",
-   "lag": 2,
-   "sign": -1,
-   "method": "granger",
-   "frequency": "daily",
-   "q": 3.776617548750388e-05
   },
   {
    "source": "fred/CP0000EZ19M086NEST",

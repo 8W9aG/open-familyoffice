@@ -177,3 +177,11 @@ cp "$STAGE/graphs/all.jsonl" "$STAGE/named/graphs/all-2020-01-01.jsonl"
 modal volume put open-familyoffice-data "$STAGE/named/graphs/all-2020-01-01.jsonl" graphs/all-2020-01-01.jsonl
 uv run python scripts/suggested_edges.py --store "$STAGE/named"
 ```
+
+### 2026-12-24
+
+**Much of the replication of daily edges comes from the closing hours (#3882).** [A later paper](../graph-edges-clock/README.md) measures the hour at which each daily series closes. When the source closes later than the target, the two changes share some hours, and the source predicts the target with nothing to trade. In the build as of 2020 that the draw uses, 46% of the daily pairs with a usable Granger edge and known hours are of this kind. After the build, their edges replicate 63% of the time. The other daily edges replicate 9% of the time, against 7% for a control. The same holds for edges with $q \le 0.001$: 82% and 11%.
+
+So three results of this paper need care for daily edges. These are the lift of the usable edges over the control, the ranking by q-value, and the high rate of links from market prices into FRED series. The later paper did not test the monthly, weekly and quarterly edges.
+
+**What changed.** An overlapping edge is no longer usable, so `scripts/suggested_edges.py` leaves it out. The file `registry/graphs/suggested-edges.json` now holds 236 edges onto 120 targets, not 270 onto 133.

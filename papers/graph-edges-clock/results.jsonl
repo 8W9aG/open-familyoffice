@@ -1,0 +1,476 @@
+{"experiment": "close", "symbol": "^VIX", "hours": [{"hour": 17, "days": 694, "rank": 0.9985, "gap_bp": 5.1}, {"hour": 16, "days": 694, "rank": 0.9781, "gap_bp": 46.9}, {"hour": 15, "days": 694, "rank": 0.874, "gap_bp": 120.8}]}
+{"experiment": "close", "symbol": "6E=F", "hours": [{"hour": 15, "days": 601, "rank": 0.9765, "gap_bp": 13.4}, {"hour": 16, "days": 601, "rank": 0.9497, "gap_bp": 13.9}, {"hour": 14, "days": 601, "rank": 0.9333, "gap_bp": 14.3}]}
+{"experiment": "close", "symbol": "AUDUSD=X", "hours": [{"hour": 19, "days": 585, "rank": 0.9903, "gap_bp": 3.0}, {"hour": 20, "days": 718, "rank": 0.9767, "gap_bp": 2.9}, {"hour": 18, "days": 585, "rank": 0.9709, "gap_bp": 4.8}]}
+{"experiment": "close", "symbol": "BTC-USD", "hours": [{"hour": 20, "days": 730, "rank": 0.9779, "gap_bp": 1.9}, {"hour": 19, "days": 729, "rank": 0.9764, "gap_bp": 6.5}, {"hour": 21, "days": 730, "rank": 0.9339, "gap_bp": 23.8}]}
+{"experiment": "close", "symbol": "CADUSD=X", "hours": [{"hour": 19, "days": 580, "rank": 0.992, "gap_bp": 1.4}, {"hour": 20, "days": 712, "rank": 0.9815, "gap_bp": 0.8}, {"hour": 18, "days": 580, "rank": 0.9705, "gap_bp": 2.7}]}
+{"experiment": "close", "symbol": "CC=F", "hours": [{"hour": 12, "days": 597, "rank": 0.9105, "gap_bp": 86.9}, {"hour": 13, "days": 596, "rank": 0.8975, "gap_bp": 104.6}, {"hour": 14, "days": 591, "rank": 0.8591, "gap_bp": 108.1}]}
+{"experiment": "close", "symbol": "CHFUSD=X", "hours": [{"hour": 19, "days": 579, "rank": 0.9893, "gap_bp": 1.8}, {"hour": 20, "days": 712, "rank": 0.9831, "gap_bp": 1.0}, {"hour": 18, "days": 578, "rank": 0.9639, "gap_bp": 5.0}]}
+{"experiment": "close", "symbol": "CL=F", "hours": [{"hour": 15, "days": 600, "rank": 0.9583, "gap_bp": 17.2}, {"hour": 14, "days": 600, "rank": 0.9515, "gap_bp": 22.0}, {"hour": 16, "days": 588, "rank": 0.921, "gap_bp": 25.6}]}
+{"experiment": "close", "symbol": "CT=F", "hours": [{"hour": 15, "days": 320, "rank": 0.8184, "gap_bp": 14.1}, {"hour": 14, "days": 327, "rank": 0.7819, "gap_bp": 30.5}, {"hour": 13, "days": 319, "rank": 0.7377, "gap_bp": 45.6}]}
+{"experiment": "close", "symbol": "DX-Y.NYB", "hours": [{"hour": 15, "days": 596, "rank": 0.9881, "gap_bp": 0.3}, {"hour": 16, "days": 596, "rank": 0.9692, "gap_bp": 2.7}, {"hour": 18, "days": 480, "rank": 0.9633, "gap_bp": 2.7}]}
+{"experiment": "close", "symbol": "EEM", "hours": [{"hour": 16, "days": 728, "rank": 0.999, "gap_bp": 2.2}, {"hour": 15, "days": 728, "rank": 0.9783, "gap_bp": 7.7}, {"hour": 14, "days": 728, "rank": 0.9449, "gap_bp": 11.2}]}
+{"experiment": "close", "symbol": "ES=F", "hours": [{"hour": 16, "days": 597, "rank": 0.9883, "gap_bp": 1.5}, {"hour": 17, "days": 601, "rank": 0.9388, "gap_bp": 5.6}, {"hour": 19, "days": 482, "rank": 0.9121, "gap_bp": 8.8}]}
+{"experiment": "close", "symbol": "ETH-USD", "hours": [{"hour": 20, "days": 730, "rank": 0.9786, "gap_bp": 2.2}, {"hour": 19, "days": 729, "rank": 0.9741, "gap_bp": 10.3}, {"hour": 21, "days": 729, "rank": 0.9289, "gap_bp": 32.9}]}
+{"experiment": "close", "symbol": "EURUSD=X", "hours": [{"hour": 19, "days": 585, "rank": 0.9909, "gap_bp": 2.6}, {"hour": 20, "days": 719, "rank": 0.979, "gap_bp": 2.5}, {"hour": 17, "days": 583, "rank": 0.9688, "gap_bp": 3.1}]}
+{"experiment": "close", "symbol": "GBPUSD=X", "hours": [{"hour": 19, "days": 579, "rank": 0.9925, "gap_bp": 1.3}, {"hour": 20, "days": 710, "rank": 0.9895, "gap_bp": 0.7}, {"hour": 18, "days": 580, "rank": 0.9786, "gap_bp": 2.8}]}
+{"experiment": "close", "symbol": "GC=F", "hours": [{"hour": 14, "days": 599, "rank": 0.9719, "gap_bp": 8.3}, {"hour": 13, "days": 605, "rank": 0.9695, "gap_bp": 8.8}, {"hour": 12, "days": 605, "rank": 0.9459, "gap_bp": 15.0}]}
+{"experiment": "close", "symbol": "GLD", "hours": [{"hour": 16, "days": 730, "rank": 0.9998, "gap_bp": 0.8}, {"hour": 15, "days": 730, "rank": 0.9836, "gap_bp": 6.5}, {"hour": 14, "days": 730, "rank": 0.945, "gap_bp": 12.2}]}
+{"experiment": "close", "symbol": "HE=F", "hours": [{"hour": 14, "days": 596, "rank": 0.707, "gap_bp": 6.0}, {"hour": 15, "days": 595, "rank": 0.6417, "gap_bp": 15.7}, {"hour": 13, "days": 602, "rank": 0.6279, "gap_bp": 44.8}]}
+{"experiment": "close", "symbol": "HG=F", "hours": [{"hour": 13, "days": 605, "rank": 0.9923, "gap_bp": 61.0}, {"hour": 14, "days": 599, "rank": 0.9541, "gap_bp": 63.1}, {"hour": 12, "days": 606, "rank": 0.9411, "gap_bp": 65.4}]}
+{"experiment": "close", "symbol": "HO=F", "hours": [{"hour": 14, "days": 596, "rank": 0.9219, "gap_bp": 30.5}, {"hour": 15, "days": 596, "rank": 0.9207, "gap_bp": 21.5}, {"hour": 16, "days": 583, "rank": 0.8853, "gap_bp": 32.9}]}
+{"experiment": "close", "symbol": "HYG", "hours": [{"hour": 16, "days": 729, "rank": 0.9952, "gap_bp": 1.3}, {"hour": 15, "days": 729, "rank": 0.9571, "gap_bp": 3.2}, {"hour": 14, "days": 729, "rank": 0.8966, "gap_bp": 4.6}]}
+{"experiment": "close", "symbol": "IWM", "hours": [{"hour": 16, "days": 728, "rank": 0.999, "gap_bp": 1.0}, {"hour": 15, "days": 728, "rank": 0.9541, "gap_bp": 12.9}, {"hour": 14, "days": 728, "rank": 0.905, "gap_bp": 19.9}]}
+{"experiment": "close", "symbol": "JPYUSD=X", "hours": [{"hour": 19, "days": 580, "rank": 0.9822, "gap_bp": 2.2}, {"hour": 20, "days": 711, "rank": 0.9674, "gap_bp": 1.0}, {"hour": 18, "days": 580, "rank": 0.9514, "gap_bp": 5.3}]}
+{"experiment": "close", "symbol": "KC=F", "hours": [{"hour": 13, "days": 603, "rank": 0.8908, "gap_bp": 83.5}, {"hour": 12, "days": 605, "rank": 0.838, "gap_bp": 96.5}, {"hour": 14, "days": 599, "rank": 0.8273, "gap_bp": 92.8}]}
+{"experiment": "close", "symbol": "LE=F", "hours": [{"hour": 14, "days": 595, "rank": 0.878, "gap_bp": 45.6}, {"hour": 15, "days": 594, "rank": 0.806, "gap_bp": 42.1}, {"hour": 13, "days": 601, "rank": 0.757, "gap_bp": 64.6}]}
+{"experiment": "close", "symbol": "MGC=F", "hours": [{"hour": 14, "days": 600, "rank": 0.9786, "gap_bp": 65.4}, {"hour": 13, "days": 606, "rank": 0.9759, "gap_bp": 64.6}, {"hour": 12, "days": 606, "rank": 0.9502, "gap_bp": 65.0}]}
+{"experiment": "close", "symbol": "NG=F", "hours": [{"hour": 15, "days": 596, "rank": 0.9095, "gap_bp": 32.3}, {"hour": 14, "days": 596, "rank": 0.9028, "gap_bp": 41.5}, {"hour": 16, "days": 581, "rank": 0.8843, "gap_bp": 40.2}]}
+{"experiment": "close", "symbol": "NQ=F", "hours": [{"hour": 16, "days": 597, "rank": 0.9909, "gap_bp": 1.7}, {"hour": 17, "days": 601, "rank": 0.9372, "gap_bp": 8.0}, {"hour": 15, "days": 597, "rank": 0.9171, "gap_bp": 16.1}]}
+{"experiment": "close", "symbol": "NZDUSD=X", "hours": [{"hour": 19, "days": 585, "rank": 0.9881, "gap_bp": 2.6}, {"hour": 20, "days": 718, "rank": 0.9811, "gap_bp": 2.1}, {"hour": 18, "days": 585, "rank": 0.9647, "gap_bp": 5.5}]}
+{"experiment": "close", "symbol": "PL=F", "hours": [{"hour": 13, "days": 606, "rank": 0.9905, "gap_bp": 53.2}, {"hour": 14, "days": 600, "rank": 0.9689, "gap_bp": 57.0}, {"hour": 12, "days": 606, "rank": 0.9553, "gap_bp": 59.7}]}
+{"experiment": "close", "symbol": "SB=F", "hours": [{"hour": 13, "days": 600, "rank": 0.8471, "gap_bp": 16.5}, {"hour": 12, "days": 598, "rank": 0.8366, "gap_bp": 39.0}, {"hour": 11, "days": 598, "rank": 0.7971, "gap_bp": 46.9}]}
+{"experiment": "close", "symbol": "SI=F", "hours": [{"hour": 13, "days": 605, "rank": 0.9851, "gap_bp": 54.5}, {"hour": 14, "days": 599, "rank": 0.9776, "gap_bp": 54.7}, {"hour": 12, "days": 604, "rank": 0.9547, "gap_bp": 59.5}]}
+{"experiment": "close", "symbol": "SLV", "hours": [{"hour": 16, "days": 730, "rank": 0.9996, "gap_bp": 2.2}, {"hour": 15, "days": 730, "rank": 0.9833, "gap_bp": 12.6}, {"hour": 14, "days": 730, "rank": 0.9409, "gap_bp": 23.9}]}
+{"experiment": "close", "symbol": "SMH", "hours": [{"hour": 16, "days": 730, "rank": 0.9997, "gap_bp": 1.5}, {"hour": 15, "days": 730, "rank": 0.9522, "gap_bp": 23.0}, {"hour": 14, "days": 730, "rank": 0.923, "gap_bp": 30.7}]}
+{"experiment": "close", "symbol": "SPY", "hours": [{"hour": 16, "days": 731, "rank": 0.9997, "gap_bp": 0.8}, {"hour": 15, "days": 731, "rank": 0.9283, "gap_bp": 10.3}, {"hour": 14, "days": 731, "rank": 0.8786, "gap_bp": 14.4}]}
+{"experiment": "close", "symbol": "SPYD", "hours": [{"hour": 16, "days": 730, "rank": 0.9988, "gap_bp": 2.2}, {"hour": 15, "days": 730, "rank": 0.9453, "gap_bp": 10.9}, {"hour": 14, "days": 730, "rank": 0.8838, "gap_bp": 16.1}]}
+{"experiment": "close", "symbol": "TLT", "hours": [{"hour": 16, "days": 730, "rank": 0.999, "gap_bp": 1.2}, {"hour": 15, "days": 730, "rank": 0.9781, "gap_bp": 6.3}, {"hour": 14, "days": 730, "rank": 0.9328, "gap_bp": 10.0}]}
+{"experiment": "close", "symbol": "USDCAD=X", "hours": [{"hour": 19, "days": 585, "rank": 0.992, "gap_bp": 1.4}, {"hour": 20, "days": 718, "rank": 0.9802, "gap_bp": 0.8}, {"hour": 18, "days": 585, "rank": 0.9705, "gap_bp": 2.7}]}
+{"experiment": "close", "symbol": "USDCHF=X", "hours": [{"hour": 19, "days": 584, "rank": 0.9892, "gap_bp": 1.7}, {"hour": 20, "days": 718, "rank": 0.9825, "gap_bp": 1.0}, {"hour": 18, "days": 583, "rank": 0.9638, "gap_bp": 4.9}]}
+{"experiment": "close", "symbol": "USDJPY=X", "hours": [{"hour": 19, "days": 582, "rank": 0.9822, "gap_bp": 2.2}, {"hour": 20, "days": 713, "rank": 0.9672, "gap_bp": 1.0}, {"hour": 18, "days": 583, "rank": 0.9513, "gap_bp": 5.3}]}
+{"experiment": "close", "symbol": "USO", "hours": [{"hour": 16, "days": 730, "rank": 0.9997, "gap_bp": 1.5}, {"hour": 15, "days": 730, "rank": 0.988, "gap_bp": 10.0}, {"hour": 14, "days": 730, "rank": 0.9417, "gap_bp": 21.3}]}
+{"experiment": "close", "symbol": "VNQ", "hours": [{"hour": 16, "days": 730, "rank": 0.9991, "gap_bp": 1.2}, {"hour": 15, "days": 730, "rank": 0.9329, "gap_bp": 13.8}, {"hour": 14, "days": 730, "rank": 0.8676, "gap_bp": 20.5}]}
+{"experiment": "close", "symbol": "ZB=F", "hours": [{"hour": 15, "days": 600, "rank": 0.9826, "gap_bp": 2.7}, {"hour": 16, "days": 600, "rank": 0.9473, "gap_bp": 8.2}, {"hour": 14, "days": 601, "rank": 0.9446, "gap_bp": 8.1}]}
+{"experiment": "close", "symbol": "ZC=F", "hours": [{"hour": 21, "days": 469, "rank": 0.8434, "gap_bp": 46.7}, {"hour": 14, "days": 595, "rank": 0.8421, "gap_bp": 38.0}, {"hour": 15, "days": 594, "rank": 0.8337, "gap_bp": 21.8}]}
+{"experiment": "close", "symbol": "ZN=F", "hours": [{"hour": 15, "days": 600, "rank": 0.9873, "gap_bp": 1.4}, {"hour": 16, "days": 600, "rank": 0.9442, "gap_bp": 3.5}, {"hour": 14, "days": 601, "rank": 0.9375, "gap_bp": 4.2}]}
+{"experiment": "close", "symbol": "ZS=F", "hours": [{"hour": 15, "days": 594, "rank": 0.906, "gap_bp": 56.4}, {"hour": 21, "days": 469, "rank": 0.8638, "gap_bp": 61.0}, {"hour": 14, "days": 595, "rank": 0.8561, "gap_bp": 64.6}]}
+{"experiment": "close", "symbol": "ZW=F", "hours": [{"hour": 15, "days": 594, "rank": 0.8891, "gap_bp": 18.7}, {"hour": 14, "days": 595, "rank": 0.8598, "gap_bp": 28.3}, {"hour": 21, "days": 469, "rank": 0.8494, "gap_bp": 55.1}]}
+{"experiment": "close", "symbol": "^IRX", "hours": [{"hour": 15, "days": 595, "rank": 1.0, "gap_bp": 0.0}, {"hour": 14, "days": 600, "rank": 0.9367, "gap_bp": 0.0}, {"hour": 13, "days": 600, "rank": 0.8851, "gap_bp": 4.8}]}
+{"experiment": "group", "method": "granger", "group": "overlap", "tested": 70110, "discoveries": 10791, "found": 6106, "pairs": 2058, "marked": 6106}
+{"experiment": "lag", "method": "granger", "group": "overlap", "lag": 1, "tested": 14022, "discoveries": 2733, "found": 1657, "pairs": 1657, "marked": 1657}
+{"experiment": "lag", "method": "granger", "group": "overlap", "lag": 2, "tested": 14022, "discoveries": 2276, "found": 1326, "pairs": 1326, "marked": 1326}
+{"experiment": "lag", "method": "granger", "group": "overlap", "lag": 3, "tested": 14022, "discoveries": 2081, "found": 1209, "pairs": 1209, "marked": 1209}
+{"experiment": "lag", "method": "granger", "group": "overlap", "lag": 4, "tested": 14022, "discoveries": 1902, "found": 1034, "pairs": 1034, "marked": 1034}
+{"experiment": "lag", "method": "granger", "group": "overlap", "lag": 5, "tested": 14022, "discoveries": 1799, "found": 880, "pairs": 880, "marked": 880}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "FRED", "target": "FRED", "tested": 475, "discoveries": 158, "found": 124, "pairs": 31, "marked": 124}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "FRED", "target": "currency", "tested": 950, "discoveries": 119, "found": 105, "pairs": 26, "marked": 105}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "FRED", "target": "future", "tested": 810, "discoveries": 64, "found": 50, "pairs": 14, "marked": 50}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "FRED", "target": "index", "tested": 80, "discoveries": 34, "found": 23, "pairs": 6, "marked": 23}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "FRED", "target": "stock", "tested": 975, "discoveries": 76, "found": 31, "pairs": 13, "marked": 31}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "coin", "target": "FRED", "tested": 190, "discoveries": 0, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "coin", "target": "currency", "tested": 100, "discoveries": 7, "found": 5, "pairs": 2, "marked": 5}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "coin", "target": "future", "tested": 220, "discoveries": 3, "found": 1, "pairs": 1, "marked": 1}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "coin", "target": "index", "tested": 20, "discoveries": 0, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "coin", "target": "stock", "tested": 1950, "discoveries": 38, "found": 7, "pairs": 7, "marked": 7}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "currency", "target": "FRED", "tested": 950, "discoveries": 360, "found": 324, "pairs": 78, "marked": 324}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "currency", "target": "future", "tested": 1100, "discoveries": 195, "found": 134, "pairs": 49, "marked": 134}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "currency", "target": "index", "tested": 100, "discoveries": 28, "found": 18, "pairs": 6, "marked": 18}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "currency", "target": "stock", "tested": 9750, "discoveries": 182, "found": 95, "pairs": 45, "marked": 95}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "future", "target": "FRED", "tested": 1225, "discoveries": 292, "found": 172, "pairs": 62, "marked": 172}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "future", "target": "currency", "tested": 1100, "discoveries": 113, "found": 67, "pairs": 30, "marked": 67}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "future", "target": "future", "tested": 995, "discoveries": 125, "found": 60, "pairs": 25, "marked": 60}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "future", "target": "index", "tested": 20, "discoveries": 10, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "index", "target": "FRED", "tested": 110, "discoveries": 63, "found": 58, "pairs": 15, "marked": 58}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "index", "target": "currency", "tested": 100, "discoveries": 22, "found": 22, "pairs": 6, "marked": 22}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "index", "target": "future", "tested": 140, "discoveries": 14, "found": 6, "pairs": 4, "marked": 6}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "stock", "target": "FRED", "tested": 17550, "discoveries": 5240, "found": 3098, "pairs": 918, "marked": 3098}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "stock", "target": "currency", "tested": 9750, "discoveries": 624, "found": 377, "pairs": 167, "marked": 377}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "stock", "target": "future", "tested": 19500, "discoveries": 2643, "found": 1272, "pairs": 519, "marked": 1272}
+{"experiment": "kind", "method": "granger", "group": "overlap", "source": "stock", "target": "index", "tested": 1950, "discoveries": 381, "found": 57, "pairs": 34, "marked": 57}
+{"experiment": "group", "method": "granger", "group": "clean", "tested": 241140, "discoveries": 14476, "found": 5351, "pairs": 2441, "marked": 0}
+{"experiment": "lag", "method": "granger", "group": "clean", "lag": 1, "tested": 48228, "discoveries": 3755, "found": 1651, "pairs": 1651, "marked": 0}
+{"experiment": "lag", "method": "granger", "group": "clean", "lag": 2, "tested": 48228, "discoveries": 2969, "found": 1023, "pairs": 1023, "marked": 0}
+{"experiment": "lag", "method": "granger", "group": "clean", "lag": 3, "tested": 48228, "discoveries": 2644, "found": 966, "pairs": 966, "marked": 0}
+{"experiment": "lag", "method": "granger", "group": "clean", "lag": 4, "tested": 48228, "discoveries": 2547, "found": 868, "pairs": 868, "marked": 0}
+{"experiment": "lag", "method": "granger", "group": "clean", "lag": 5, "tested": 48228, "discoveries": 2561, "found": 843, "pairs": 843, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "FRED", "target": "FRED", "tested": 1235, "discoveries": 109, "found": 34, "pairs": 14, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "FRED", "target": "coin", "tested": 190, "discoveries": 0, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "FRED", "target": "future", "tested": 1280, "discoveries": 5, "found": 2, "pairs": 1, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "FRED", "target": "index", "tested": 110, "discoveries": 0, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "FRED", "target": "stock", "tested": 17550, "discoveries": 1154, "found": 535, "pairs": 213, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "coin", "target": "coin", "tested": 10, "discoveries": 2, "found": 1, "pairs": 1, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "currency", "target": "coin", "tested": 100, "discoveries": 0, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "currency", "target": "currency", "tested": 450, "discoveries": 20, "found": 3, "pairs": 3, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "future", "target": "FRED", "tested": 865, "discoveries": 25, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "future", "target": "coin", "tested": 220, "discoveries": 10, "found": 4, "pairs": 3, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "future", "target": "future", "tested": 1315, "discoveries": 79, "found": 13, "pairs": 8, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "future", "target": "index", "tested": 200, "discoveries": 7, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "future", "target": "stock", "tested": 21450, "discoveries": 1024, "found": 185, "pairs": 105, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "index", "target": "FRED", "tested": 80, "discoveries": 9, "found": 1, "pairs": 1, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "index", "target": "coin", "tested": 20, "discoveries": 0, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "index", "target": "future", "tested": 80, "discoveries": 2, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "index", "target": "index", "tested": 10, "discoveries": 5, "found": 4, "pairs": 1, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "index", "target": "stock", "tested": 1950, "discoveries": 228, "found": 78, "pairs": 39, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "stock", "target": "FRED", "tested": 975, "discoveries": 17, "found": 4, "pairs": 4, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "stock", "target": "coin", "tested": 1950, "discoveries": 13, "found": 2, "pairs": 1, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "stock", "target": "future", "tested": 1950, "discoveries": 56, "found": 30, "pairs": 12, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "clean", "source": "stock", "target": "stock", "tested": 189150, "discoveries": 11711, "found": 4455, "pairs": 2035, "marked": 0}
+{"experiment": "group", "method": "granger", "group": "unknown", "tested": 17710, "discoveries": 3062, "found": 1490, "pairs": 568, "marked": 0}
+{"experiment": "lag", "method": "granger", "group": "unknown", "lag": 1, "tested": 3542, "discoveries": 668, "found": 364, "pairs": 364, "marked": 0}
+{"experiment": "lag", "method": "granger", "group": "unknown", "lag": 2, "tested": 3542, "discoveries": 613, "found": 279, "pairs": 279, "marked": 0}
+{"experiment": "lag", "method": "granger", "group": "unknown", "lag": 3, "tested": 3542, "discoveries": 603, "found": 311, "pairs": 311, "marked": 0}
+{"experiment": "lag", "method": "granger", "group": "unknown", "lag": 4, "tested": 3542, "discoveries": 594, "found": 277, "pairs": 277, "marked": 0}
+{"experiment": "lag", "method": "granger", "group": "unknown", "lag": 5, "tested": 3542, "discoveries": 584, "found": 259, "pairs": 259, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "unknown", "source": "FRED", "target": "FRED", "tested": 1540, "discoveries": 217, "found": 92, "pairs": 35, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "unknown", "source": "FRED", "target": "coin", "tested": 70, "discoveries": 0, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "unknown", "source": "FRED", "target": "currency", "tested": 350, "discoveries": 40, "found": 35, "pairs": 11, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "unknown", "source": "FRED", "target": "future", "tested": 770, "discoveries": 19, "found": 12, "pairs": 8, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "unknown", "source": "FRED", "target": "index", "tested": 70, "discoveries": 10, "found": 10, "pairs": 2, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "unknown", "source": "FRED", "target": "stock", "tested": 6825, "discoveries": 275, "found": 102, "pairs": 55, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "unknown", "source": "coin", "target": "FRED", "tested": 70, "discoveries": 2, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "unknown", "source": "currency", "target": "FRED", "tested": 350, "discoveries": 90, "found": 67, "pairs": 21, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "unknown", "source": "future", "target": "FRED", "tested": 770, "discoveries": 102, "found": 44, "pairs": 18, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "unknown", "source": "index", "target": "FRED", "tested": 70, "discoveries": 10, "found": 6, "pairs": 2, "marked": 0}
+{"experiment": "kind", "method": "granger", "group": "unknown", "source": "stock", "target": "FRED", "tested": 6825, "discoveries": 2297, "found": 1122, "pairs": 416, "marked": 0}
+{"experiment": "group", "method": "pcmci", "group": "overlap", "tested": 50365, "discoveries": 86, "found": 63, "pairs": 63, "marked": 50}
+{"experiment": "lag", "method": "pcmci", "group": "overlap", "lag": 1, "tested": 10073, "discoveries": 60, "found": 50, "pairs": 50, "marked": 50}
+{"experiment": "lag", "method": "pcmci", "group": "overlap", "lag": 2, "tested": 10073, "discoveries": 2, "found": 1, "pairs": 1, "marked": 0}
+{"experiment": "lag", "method": "pcmci", "group": "overlap", "lag": 3, "tested": 10073, "discoveries": 5, "found": 5, "pairs": 5, "marked": 0}
+{"experiment": "lag", "method": "pcmci", "group": "overlap", "lag": 4, "tested": 10073, "discoveries": 10, "found": 5, "pairs": 5, "marked": 0}
+{"experiment": "lag", "method": "pcmci", "group": "overlap", "lag": 5, "tested": 10073, "discoveries": 9, "found": 2, "pairs": 2, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "FRED", "target": "FRED", "tested": 435, "discoveries": 0, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "FRED", "target": "currency", "tested": 630, "discoveries": 6, "found": 6, "pairs": 6, "marked": 6}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "FRED", "target": "future", "tested": 770, "discoveries": 1, "found": 1, "pairs": 1, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "FRED", "target": "index", "tested": 80, "discoveries": 1, "found": 1, "pairs": 1, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "FRED", "target": "stock", "tested": 830, "discoveries": 0, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "currency", "target": "FRED", "tested": 630, "discoveries": 11, "found": 11, "pairs": 11, "marked": 11}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "currency", "target": "future", "tested": 735, "discoveries": 2, "found": 2, "pairs": 2, "marked": 2}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "currency", "target": "index", "tested": 70, "discoveries": 1, "found": 1, "pairs": 1, "marked": 1}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "currency", "target": "stock", "tested": 5810, "discoveries": 6, "found": 4, "pairs": 4, "marked": 4}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "future", "target": "FRED", "tested": 1070, "discoveries": 7, "found": 7, "pairs": 7, "marked": 7}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "future", "target": "currency", "tested": 735, "discoveries": 1, "found": 1, "pairs": 1, "marked": 1}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "future", "target": "future", "tested": 900, "discoveries": 2, "found": 2, "pairs": 2, "marked": 2}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "future", "target": "index", "tested": 20, "discoveries": 0, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "index", "target": "FRED", "tested": 100, "discoveries": 4, "found": 4, "pairs": 4, "marked": 4}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "index", "target": "currency", "tested": 70, "discoveries": 0, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "index", "target": "future", "tested": 130, "discoveries": 0, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "stock", "target": "FRED", "tested": 14110, "discoveries": 23, "found": 9, "pairs": 9, "marked": 7}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "stock", "target": "currency", "tested": 5810, "discoveries": 6, "found": 5, "pairs": 5, "marked": 1}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "stock", "target": "future", "tested": 15770, "discoveries": 14, "found": 9, "pairs": 9, "marked": 4}
+{"experiment": "kind", "method": "pcmci", "group": "overlap", "source": "stock", "target": "index", "tested": 1660, "discoveries": 1, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "group", "method": "pcmci", "group": "clean", "tested": 177545, "discoveries": 394, "found": 188, "pairs": 187, "marked": 0}
+{"experiment": "lag", "method": "pcmci", "group": "clean", "lag": 1, "tested": 35509, "discoveries": 165, "found": 101, "pairs": 101, "marked": 0}
+{"experiment": "lag", "method": "pcmci", "group": "clean", "lag": 2, "tested": 35509, "discoveries": 45, "found": 17, "pairs": 17, "marked": 0}
+{"experiment": "lag", "method": "pcmci", "group": "clean", "lag": 3, "tested": 35509, "discoveries": 103, "found": 36, "pairs": 36, "marked": 0}
+{"experiment": "lag", "method": "pcmci", "group": "clean", "lag": 4, "tested": 35509, "discoveries": 31, "found": 9, "pairs": 9, "marked": 0}
+{"experiment": "lag", "method": "pcmci", "group": "clean", "lag": 5, "tested": 35509, "discoveries": 50, "found": 25, "pairs": 25, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "clean", "source": "FRED", "target": "FRED", "tested": 1095, "discoveries": 40, "found": 25, "pairs": 25, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "clean", "source": "FRED", "target": "future", "tested": 1120, "discoveries": 9, "found": 8, "pairs": 8, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "clean", "source": "FRED", "target": "index", "tested": 100, "discoveries": 2, "found": 1, "pairs": 1, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "clean", "source": "FRED", "target": "stock", "tested": 14110, "discoveries": 25, "found": 17, "pairs": 17, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "clean", "source": "currency", "target": "currency", "tested": 210, "discoveries": 10, "found": 10, "pairs": 10, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "clean", "source": "future", "target": "FRED", "tested": 820, "discoveries": 2, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "clean", "source": "future", "target": "future", "tested": 1200, "discoveries": 3, "found": 3, "pairs": 3, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "clean", "source": "future", "target": "index", "tested": 190, "discoveries": 1, "found": 1, "pairs": 1, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "clean", "source": "future", "target": "stock", "tested": 17430, "discoveries": 14, "found": 4, "pairs": 4, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "clean", "source": "index", "target": "FRED", "tested": 80, "discoveries": 0, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "clean", "source": "index", "target": "future", "tested": 80, "discoveries": 0, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "clean", "source": "index", "target": "index", "tested": 10, "discoveries": 0, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "clean", "source": "index", "target": "stock", "tested": 1660, "discoveries": 1, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "clean", "source": "stock", "target": "FRED", "tested": 830, "discoveries": 1, "found": 1, "pairs": 1, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "clean", "source": "stock", "target": "future", "tested": 1660, "discoveries": 4, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "clean", "source": "stock", "target": "stock", "tested": 136950, "discoveries": 282, "found": 118, "pairs": 117, "marked": 0}
+{"experiment": "group", "method": "pcmci", "group": "unknown", "tested": 15190, "discoveries": 63, "found": 35, "pairs": 34, "marked": 0}
+{"experiment": "lag", "method": "pcmci", "group": "unknown", "lag": 1, "tested": 3038, "discoveries": 48, "found": 30, "pairs": 30, "marked": 0}
+{"experiment": "lag", "method": "pcmci", "group": "unknown", "lag": 2, "tested": 3038, "discoveries": 8, "found": 3, "pairs": 3, "marked": 0}
+{"experiment": "lag", "method": "pcmci", "group": "unknown", "lag": 3, "tested": 3038, "discoveries": 1, "found": 1, "pairs": 1, "marked": 0}
+{"experiment": "lag", "method": "pcmci", "group": "unknown", "lag": 4, "tested": 3038, "discoveries": 1, "found": 1, "pairs": 1, "marked": 0}
+{"experiment": "lag", "method": "pcmci", "group": "unknown", "lag": 5, "tested": 3038, "discoveries": 5, "found": 0, "pairs": 0, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "unknown", "source": "FRED", "target": "FRED", "tested": 1470, "discoveries": 26, "found": 15, "pairs": 15, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "unknown", "source": "FRED", "target": "currency", "tested": 245, "discoveries": 1, "found": 1, "pairs": 1, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "unknown", "source": "FRED", "target": "future", "tested": 735, "discoveries": 6, "found": 4, "pairs": 4, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "unknown", "source": "FRED", "target": "index", "tested": 70, "discoveries": 3, "found": 2, "pairs": 1, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "unknown", "source": "FRED", "target": "stock", "tested": 5810, "discoveries": 16, "found": 4, "pairs": 4, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "unknown", "source": "currency", "target": "FRED", "tested": 245, "discoveries": 1, "found": 1, "pairs": 1, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "unknown", "source": "future", "target": "FRED", "tested": 735, "discoveries": 2, "found": 2, "pairs": 2, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "unknown", "source": "index", "target": "FRED", "tested": 70, "discoveries": 1, "found": 1, "pairs": 1, "marked": 0}
+{"experiment": "kind", "method": "pcmci", "group": "unknown", "source": "stock", "target": "FRED", "tested": 5810, "discoveries": 7, "found": 5, "pairs": 5, "marked": 0}
+{"experiment": "refit", "window": "fit", "shift": 0, "group": "clean", "n": 2441, "kept": 2421, "rate": 0.9918}
+{"experiment": "refit_strong", "window": "fit", "shift": 0, "group": "clean", "n": 423, "kept": 410, "rate": 0.9693}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "clean", "source": "FRED", "target": "FRED", "n": 14, "kept": 14, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "clean", "source": "FRED", "target": "future", "n": 1, "kept": 1, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "clean", "source": "FRED", "target": "stock", "n": 213, "kept": 213, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "clean", "source": "coin", "target": "coin", "n": 1, "kept": 1, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "clean", "source": "currency", "target": "currency", "n": 3, "kept": 3, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "clean", "source": "future", "target": "coin", "n": 3, "kept": 3, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "clean", "source": "future", "target": "future", "n": 8, "kept": 4, "rate": 0.5}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "clean", "source": "future", "target": "stock", "n": 105, "kept": 89, "rate": 0.8476}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "clean", "source": "index", "target": "FRED", "n": 1, "kept": 1, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "clean", "source": "index", "target": "index", "n": 1, "kept": 1, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "clean", "source": "index", "target": "stock", "n": 39, "kept": 39, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "clean", "source": "stock", "target": "FRED", "n": 4, "kept": 4, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "clean", "source": "stock", "target": "coin", "n": 1, "kept": 1, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "clean", "source": "stock", "target": "future", "n": 12, "kept": 12, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "clean", "source": "stock", "target": "stock", "n": 2035, "kept": 2035, "rate": 1.0}
+{"experiment": "refit", "window": "fit", "shift": 1, "group": "clean", "n": 2441, "kept": 473, "rate": 0.1938}
+{"experiment": "refit_strong", "window": "fit", "shift": 1, "group": "clean", "n": 423, "kept": 129, "rate": 0.305}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "clean", "source": "FRED", "target": "FRED", "n": 14, "kept": 1, "rate": 0.0714}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "clean", "source": "FRED", "target": "future", "n": 1, "kept": 1, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "clean", "source": "FRED", "target": "stock", "n": 213, "kept": 47, "rate": 0.2207}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "clean", "source": "coin", "target": "coin", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "clean", "source": "currency", "target": "currency", "n": 3, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "clean", "source": "future", "target": "coin", "n": 3, "kept": 1, "rate": 0.3333}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "clean", "source": "future", "target": "future", "n": 8, "kept": 2, "rate": 0.25}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "clean", "source": "future", "target": "stock", "n": 105, "kept": 33, "rate": 0.3143}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "clean", "source": "index", "target": "FRED", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "clean", "source": "index", "target": "index", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "clean", "source": "index", "target": "stock", "n": 39, "kept": 13, "rate": 0.3333}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "clean", "source": "stock", "target": "FRED", "n": 4, "kept": 3, "rate": 0.75}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "clean", "source": "stock", "target": "coin", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "clean", "source": "stock", "target": "future", "n": 12, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "clean", "source": "stock", "target": "stock", "n": 2035, "kept": 372, "rate": 0.1828}
+{"experiment": "refit", "window": "after", "shift": 0, "group": "clean", "n": 2441, "kept": 222, "rate": 0.0909}
+{"experiment": "refit_strong", "window": "after", "shift": 0, "group": "clean", "n": 423, "kept": 47, "rate": 0.1111}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "clean", "source": "FRED", "target": "FRED", "n": 14, "kept": 2, "rate": 0.1429}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "clean", "source": "FRED", "target": "future", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "clean", "source": "FRED", "target": "stock", "n": 213, "kept": 28, "rate": 0.1315}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "clean", "source": "coin", "target": "coin", "n": 1, "kept": 1, "rate": 1.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "clean", "source": "currency", "target": "currency", "n": 3, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "clean", "source": "future", "target": "coin", "n": 3, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "clean", "source": "future", "target": "future", "n": 8, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "clean", "source": "future", "target": "stock", "n": 105, "kept": 7, "rate": 0.0667}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "clean", "source": "index", "target": "FRED", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "clean", "source": "index", "target": "index", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "clean", "source": "index", "target": "stock", "n": 39, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "clean", "source": "stock", "target": "FRED", "n": 4, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "clean", "source": "stock", "target": "coin", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "clean", "source": "stock", "target": "future", "n": 12, "kept": 3, "rate": 0.25}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "clean", "source": "stock", "target": "stock", "n": 2035, "kept": 181, "rate": 0.0889}
+{"experiment": "refit", "window": "after", "shift": 1, "group": "clean", "n": 2441, "kept": 163, "rate": 0.0668}
+{"experiment": "refit_strong", "window": "after", "shift": 1, "group": "clean", "n": 423, "kept": 35, "rate": 0.0827}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "clean", "source": "FRED", "target": "FRED", "n": 14, "kept": 1, "rate": 0.0714}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "clean", "source": "FRED", "target": "future", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "clean", "source": "FRED", "target": "stock", "n": 213, "kept": 2, "rate": 0.0094}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "clean", "source": "coin", "target": "coin", "n": 1, "kept": 1, "rate": 1.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "clean", "source": "currency", "target": "currency", "n": 3, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "clean", "source": "future", "target": "coin", "n": 3, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "clean", "source": "future", "target": "future", "n": 8, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "clean", "source": "future", "target": "stock", "n": 105, "kept": 4, "rate": 0.0381}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "clean", "source": "index", "target": "FRED", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "clean", "source": "index", "target": "index", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "clean", "source": "index", "target": "stock", "n": 39, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "clean", "source": "stock", "target": "FRED", "n": 4, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "clean", "source": "stock", "target": "coin", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "clean", "source": "stock", "target": "future", "n": 12, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "clean", "source": "stock", "target": "stock", "n": 2035, "kept": 155, "rate": 0.0762}
+{"experiment": "refit", "window": "fit", "shift": 0, "group": "control", "n": 2000, "kept": 165, "rate": 0.0825}
+{"experiment": "refit_strong", "window": "fit", "shift": 0, "group": "control", "n": 0, "kept": 0, "rate": null}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "control", "source": "FRED", "target": "FRED", "n": 12, "kept": 1, "rate": 0.0833}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "control", "source": "FRED", "target": "coin", "n": 3, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "control", "source": "FRED", "target": "future", "n": 7, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "control", "source": "FRED", "target": "index", "n": 2, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "control", "source": "FRED", "target": "stock", "n": 128, "kept": 6, "rate": 0.0469}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "control", "source": "currency", "target": "coin", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "control", "source": "currency", "target": "currency", "n": 2, "kept": 1, "rate": 0.5}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "control", "source": "future", "target": "FRED", "n": 11, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "control", "source": "future", "target": "coin", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "control", "source": "future", "target": "future", "n": 13, "kept": 1, "rate": 0.0769}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "control", "source": "future", "target": "stock", "n": 182, "kept": 7, "rate": 0.0385}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "control", "source": "index", "target": "FRED", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "control", "source": "index", "target": "future", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "control", "source": "index", "target": "stock", "n": 14, "kept": 1, "rate": 0.0714}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "control", "source": "stock", "target": "FRED", "n": 5, "kept": 1, "rate": 0.2}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "control", "source": "stock", "target": "coin", "n": 24, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "control", "source": "stock", "target": "future", "n": 18, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "control", "source": "stock", "target": "stock", "n": 1575, "kept": 147, "rate": 0.0933}
+{"experiment": "refit", "window": "fit", "shift": 1, "group": "control", "n": 2000, "kept": 74, "rate": 0.037}
+{"experiment": "refit_strong", "window": "fit", "shift": 1, "group": "control", "n": 0, "kept": 0, "rate": null}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "control", "source": "FRED", "target": "FRED", "n": 12, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "control", "source": "FRED", "target": "coin", "n": 3, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "control", "source": "FRED", "target": "future", "n": 7, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "control", "source": "FRED", "target": "index", "n": 2, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "control", "source": "FRED", "target": "stock", "n": 128, "kept": 3, "rate": 0.0234}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "control", "source": "currency", "target": "coin", "n": 1, "kept": 1, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "control", "source": "currency", "target": "currency", "n": 2, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "control", "source": "future", "target": "FRED", "n": 11, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "control", "source": "future", "target": "coin", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "control", "source": "future", "target": "future", "n": 13, "kept": 1, "rate": 0.0769}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "control", "source": "future", "target": "stock", "n": 182, "kept": 4, "rate": 0.022}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "control", "source": "index", "target": "FRED", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "control", "source": "index", "target": "future", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "control", "source": "index", "target": "stock", "n": 14, "kept": 2, "rate": 0.1429}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "control", "source": "stock", "target": "FRED", "n": 5, "kept": 2, "rate": 0.4}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "control", "source": "stock", "target": "coin", "n": 24, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "control", "source": "stock", "target": "future", "n": 18, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "control", "source": "stock", "target": "stock", "n": 1575, "kept": 61, "rate": 0.0387}
+{"experiment": "refit", "window": "after", "shift": 0, "group": "control", "n": 2000, "kept": 140, "rate": 0.07}
+{"experiment": "refit_strong", "window": "after", "shift": 0, "group": "control", "n": 0, "kept": 0, "rate": null}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "control", "source": "FRED", "target": "FRED", "n": 12, "kept": 2, "rate": 0.1667}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "control", "source": "FRED", "target": "coin", "n": 3, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "control", "source": "FRED", "target": "future", "n": 7, "kept": 1, "rate": 0.1429}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "control", "source": "FRED", "target": "index", "n": 2, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "control", "source": "FRED", "target": "stock", "n": 128, "kept": 7, "rate": 0.0547}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "control", "source": "currency", "target": "coin", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "control", "source": "currency", "target": "currency", "n": 2, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "control", "source": "future", "target": "FRED", "n": 11, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "control", "source": "future", "target": "coin", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "control", "source": "future", "target": "future", "n": 13, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "control", "source": "future", "target": "stock", "n": 182, "kept": 5, "rate": 0.0275}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "control", "source": "index", "target": "FRED", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "control", "source": "index", "target": "future", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "control", "source": "index", "target": "stock", "n": 14, "kept": 1, "rate": 0.0714}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "control", "source": "stock", "target": "FRED", "n": 5, "kept": 1, "rate": 0.2}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "control", "source": "stock", "target": "coin", "n": 24, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "control", "source": "stock", "target": "future", "n": 18, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "control", "source": "stock", "target": "stock", "n": 1575, "kept": 123, "rate": 0.0781}
+{"experiment": "refit", "window": "after", "shift": 1, "group": "control", "n": 2000, "kept": 89, "rate": 0.0445}
+{"experiment": "refit_strong", "window": "after", "shift": 1, "group": "control", "n": 0, "kept": 0, "rate": null}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "control", "source": "FRED", "target": "FRED", "n": 12, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "control", "source": "FRED", "target": "coin", "n": 3, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "control", "source": "FRED", "target": "future", "n": 7, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "control", "source": "FRED", "target": "index", "n": 2, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "control", "source": "FRED", "target": "stock", "n": 128, "kept": 1, "rate": 0.0078}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "control", "source": "currency", "target": "coin", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "control", "source": "currency", "target": "currency", "n": 2, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "control", "source": "future", "target": "FRED", "n": 11, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "control", "source": "future", "target": "coin", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "control", "source": "future", "target": "future", "n": 13, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "control", "source": "future", "target": "stock", "n": 182, "kept": 9, "rate": 0.0495}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "control", "source": "index", "target": "FRED", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "control", "source": "index", "target": "future", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "control", "source": "index", "target": "stock", "n": 14, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "control", "source": "stock", "target": "FRED", "n": 5, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "control", "source": "stock", "target": "coin", "n": 24, "kept": 1, "rate": 0.0417}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "control", "source": "stock", "target": "future", "n": 18, "kept": 2, "rate": 0.1111}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "control", "source": "stock", "target": "stock", "n": 1575, "kept": 76, "rate": 0.0483}
+{"experiment": "refit", "window": "fit", "shift": 0, "group": "overlap", "n": 2058, "kept": 2057, "rate": 0.9995}
+{"experiment": "refit_strong", "window": "fit", "shift": 0, "group": "overlap", "n": 851, "kept": 850, "rate": 0.9988}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "FRED", "target": "FRED", "n": 31, "kept": 31, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "FRED", "target": "currency", "n": 26, "kept": 26, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "FRED", "target": "future", "n": 14, "kept": 14, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "FRED", "target": "index", "n": 6, "kept": 6, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "FRED", "target": "stock", "n": 13, "kept": 13, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "coin", "target": "currency", "n": 2, "kept": 2, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "coin", "target": "future", "n": 1, "kept": 1, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "coin", "target": "stock", "n": 7, "kept": 7, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "currency", "target": "FRED", "n": 78, "kept": 78, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "currency", "target": "future", "n": 49, "kept": 49, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "currency", "target": "index", "n": 6, "kept": 6, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "currency", "target": "stock", "n": 45, "kept": 45, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "future", "target": "FRED", "n": 62, "kept": 62, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "future", "target": "currency", "n": 30, "kept": 30, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "future", "target": "future", "n": 25, "kept": 24, "rate": 0.96}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "index", "target": "FRED", "n": 15, "kept": 15, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "index", "target": "currency", "n": 6, "kept": 6, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "index", "target": "future", "n": 4, "kept": 4, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "stock", "target": "FRED", "n": 918, "kept": 918, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "stock", "target": "currency", "n": 167, "kept": 167, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "stock", "target": "future", "n": 519, "kept": 519, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "overlap", "source": "stock", "target": "index", "n": 34, "kept": 34, "rate": 1.0}
+{"experiment": "refit", "window": "fit", "shift": 1, "group": "overlap", "n": 2058, "kept": 90, "rate": 0.0437}
+{"experiment": "refit_strong", "window": "fit", "shift": 1, "group": "overlap", "n": 851, "kept": 18, "rate": 0.0212}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "FRED", "target": "FRED", "n": 31, "kept": 9, "rate": 0.2903}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "FRED", "target": "currency", "n": 26, "kept": 2, "rate": 0.0769}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "FRED", "target": "future", "n": 14, "kept": 3, "rate": 0.2143}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "FRED", "target": "index", "n": 6, "kept": 2, "rate": 0.3333}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "FRED", "target": "stock", "n": 13, "kept": 2, "rate": 0.1538}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "coin", "target": "currency", "n": 2, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "coin", "target": "future", "n": 1, "kept": 1, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "coin", "target": "stock", "n": 7, "kept": 3, "rate": 0.4286}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "currency", "target": "FRED", "n": 78, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "currency", "target": "future", "n": 49, "kept": 1, "rate": 0.0204}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "currency", "target": "index", "n": 6, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "currency", "target": "stock", "n": 45, "kept": 6, "rate": 0.1333}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "future", "target": "FRED", "n": 62, "kept": 5, "rate": 0.0806}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "future", "target": "currency", "n": 30, "kept": 4, "rate": 0.1333}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "future", "target": "future", "n": 25, "kept": 1, "rate": 0.04}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "index", "target": "FRED", "n": 15, "kept": 1, "rate": 0.0667}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "index", "target": "currency", "n": 6, "kept": 1, "rate": 0.1667}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "index", "target": "future", "n": 4, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "stock", "target": "FRED", "n": 918, "kept": 19, "rate": 0.0207}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "stock", "target": "currency", "n": 167, "kept": 9, "rate": 0.0539}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "stock", "target": "future", "n": 519, "kept": 19, "rate": 0.0366}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "overlap", "source": "stock", "target": "index", "n": 34, "kept": 2, "rate": 0.0588}
+{"experiment": "refit", "window": "after", "shift": 0, "group": "overlap", "n": 2058, "kept": 1301, "rate": 0.6322}
+{"experiment": "refit_strong", "window": "after", "shift": 0, "group": "overlap", "n": 851, "kept": 694, "rate": 0.8155}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "FRED", "target": "FRED", "n": 31, "kept": 23, "rate": 0.7419}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "FRED", "target": "currency", "n": 26, "kept": 25, "rate": 0.9615}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "FRED", "target": "future", "n": 14, "kept": 5, "rate": 0.3571}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "FRED", "target": "index", "n": 6, "kept": 2, "rate": 0.3333}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "FRED", "target": "stock", "n": 13, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "coin", "target": "currency", "n": 2, "kept": 2, "rate": 1.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "coin", "target": "future", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "coin", "target": "stock", "n": 7, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "currency", "target": "FRED", "n": 78, "kept": 72, "rate": 0.9231}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "currency", "target": "future", "n": 49, "kept": 18, "rate": 0.3673}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "currency", "target": "index", "n": 6, "kept": 4, "rate": 0.6667}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "currency", "target": "stock", "n": 45, "kept": 3, "rate": 0.0667}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "future", "target": "FRED", "n": 62, "kept": 34, "rate": 0.5484}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "future", "target": "currency", "n": 30, "kept": 27, "rate": 0.9}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "future", "target": "future", "n": 25, "kept": 6, "rate": 0.24}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "index", "target": "FRED", "n": 15, "kept": 8, "rate": 0.5333}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "index", "target": "currency", "n": 6, "kept": 5, "rate": 0.8333}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "index", "target": "future", "n": 4, "kept": 1, "rate": 0.25}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "stock", "target": "FRED", "n": 918, "kept": 742, "rate": 0.8083}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "stock", "target": "currency", "n": 167, "kept": 132, "rate": 0.7904}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "stock", "target": "future", "n": 519, "kept": 166, "rate": 0.3198}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "overlap", "source": "stock", "target": "index", "n": 34, "kept": 26, "rate": 0.7647}
+{"experiment": "refit", "window": "after", "shift": 1, "group": "overlap", "n": 2058, "kept": 131, "rate": 0.0637}
+{"experiment": "refit_strong", "window": "after", "shift": 1, "group": "overlap", "n": 851, "kept": 54, "rate": 0.0635}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "FRED", "target": "FRED", "n": 31, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "FRED", "target": "currency", "n": 26, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "FRED", "target": "future", "n": 14, "kept": 1, "rate": 0.0714}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "FRED", "target": "index", "n": 6, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "FRED", "target": "stock", "n": 13, "kept": 1, "rate": 0.0769}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "coin", "target": "currency", "n": 2, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "coin", "target": "future", "n": 1, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "coin", "target": "stock", "n": 7, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "currency", "target": "FRED", "n": 78, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "currency", "target": "future", "n": 49, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "currency", "target": "index", "n": 6, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "currency", "target": "stock", "n": 45, "kept": 2, "rate": 0.0444}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "future", "target": "FRED", "n": 62, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "future", "target": "currency", "n": 30, "kept": 1, "rate": 0.0333}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "future", "target": "future", "n": 25, "kept": 2, "rate": 0.08}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "index", "target": "FRED", "n": 15, "kept": 1, "rate": 0.0667}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "index", "target": "currency", "n": 6, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "index", "target": "future", "n": 4, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "stock", "target": "FRED", "n": 918, "kept": 63, "rate": 0.0686}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "stock", "target": "currency", "n": 167, "kept": 2, "rate": 0.012}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "stock", "target": "future", "n": 519, "kept": 58, "rate": 0.1118}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "overlap", "source": "stock", "target": "index", "n": 34, "kept": 0, "rate": 0.0}
+{"experiment": "refit", "window": "fit", "shift": 0, "group": "unknown", "n": 568, "kept": 565, "rate": 0.9947}
+{"experiment": "refit_strong", "window": "fit", "shift": 0, "group": "unknown", "n": 195, "kept": 194, "rate": 0.9949}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "unknown", "source": "FRED", "target": "FRED", "n": 35, "kept": 35, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "unknown", "source": "FRED", "target": "currency", "n": 11, "kept": 11, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "unknown", "source": "FRED", "target": "future", "n": 8, "kept": 8, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "unknown", "source": "FRED", "target": "index", "n": 2, "kept": 2, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "unknown", "source": "FRED", "target": "stock", "n": 55, "kept": 55, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "unknown", "source": "currency", "target": "FRED", "n": 21, "kept": 21, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "unknown", "source": "future", "target": "FRED", "n": 18, "kept": 15, "rate": 0.8333}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "unknown", "source": "index", "target": "FRED", "n": 2, "kept": 2, "rate": 1.0}
+{"experiment": "refit_kind", "window": "fit", "shift": 0, "group": "unknown", "source": "stock", "target": "FRED", "n": 416, "kept": 416, "rate": 1.0}
+{"experiment": "refit", "window": "fit", "shift": 1, "group": "unknown", "n": 568, "kept": 137, "rate": 0.2412}
+{"experiment": "refit_strong", "window": "fit", "shift": 1, "group": "unknown", "n": 195, "kept": 21, "rate": 0.1077}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "unknown", "source": "FRED", "target": "FRED", "n": 35, "kept": 8, "rate": 0.2286}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "unknown", "source": "FRED", "target": "currency", "n": 11, "kept": 1, "rate": 0.0909}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "unknown", "source": "FRED", "target": "future", "n": 8, "kept": 2, "rate": 0.25}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "unknown", "source": "FRED", "target": "index", "n": 2, "kept": 1, "rate": 0.5}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "unknown", "source": "FRED", "target": "stock", "n": 55, "kept": 12, "rate": 0.2182}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "unknown", "source": "currency", "target": "FRED", "n": 21, "kept": 2, "rate": 0.0952}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "unknown", "source": "future", "target": "FRED", "n": 18, "kept": 5, "rate": 0.2778}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "unknown", "source": "index", "target": "FRED", "n": 2, "kept": 1, "rate": 0.5}
+{"experiment": "refit_kind", "window": "fit", "shift": 1, "group": "unknown", "source": "stock", "target": "FRED", "n": 416, "kept": 105, "rate": 0.2524}
+{"experiment": "refit", "window": "after", "shift": 0, "group": "unknown", "n": 568, "kept": 305, "rate": 0.537}
+{"experiment": "refit_strong", "window": "after", "shift": 0, "group": "unknown", "n": 195, "kept": 158, "rate": 0.8103}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "unknown", "source": "FRED", "target": "FRED", "n": 35, "kept": 19, "rate": 0.5429}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "unknown", "source": "FRED", "target": "currency", "n": 11, "kept": 9, "rate": 0.8182}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "unknown", "source": "FRED", "target": "future", "n": 8, "kept": 2, "rate": 0.25}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "unknown", "source": "FRED", "target": "index", "n": 2, "kept": 1, "rate": 0.5}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "unknown", "source": "FRED", "target": "stock", "n": 55, "kept": 1, "rate": 0.0182}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "unknown", "source": "currency", "target": "FRED", "n": 21, "kept": 11, "rate": 0.5238}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "unknown", "source": "future", "target": "FRED", "n": 18, "kept": 6, "rate": 0.3333}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "unknown", "source": "index", "target": "FRED", "n": 2, "kept": 2, "rate": 1.0}
+{"experiment": "refit_kind", "window": "after", "shift": 0, "group": "unknown", "source": "stock", "target": "FRED", "n": 416, "kept": 254, "rate": 0.6106}
+{"experiment": "refit", "window": "after", "shift": 1, "group": "unknown", "n": 568, "kept": 105, "rate": 0.1849}
+{"experiment": "refit_strong", "window": "after", "shift": 1, "group": "unknown", "n": 195, "kept": 26, "rate": 0.1333}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "unknown", "source": "FRED", "target": "FRED", "n": 35, "kept": 9, "rate": 0.2571}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "unknown", "source": "FRED", "target": "currency", "n": 11, "kept": 2, "rate": 0.1818}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "unknown", "source": "FRED", "target": "future", "n": 8, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "unknown", "source": "FRED", "target": "index", "n": 2, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "unknown", "source": "FRED", "target": "stock", "n": 55, "kept": 3, "rate": 0.0545}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "unknown", "source": "currency", "target": "FRED", "n": 21, "kept": 3, "rate": 0.1429}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "unknown", "source": "future", "target": "FRED", "n": 18, "kept": 2, "rate": 0.1111}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "unknown", "source": "index", "target": "FRED", "n": 2, "kept": 0, "rate": 0.0}
+{"experiment": "refit_kind", "window": "after", "shift": 1, "group": "unknown", "source": "stock", "target": "FRED", "n": 416, "kept": 86, "rate": 0.2067}
+{"experiment": "run", "build": "2020-01-01T00:00:00+00:00", "until": "2026-12-11T00:00:00+00:00", "edges": 328960, "pcmci": 243100, "refit": 7067, "seed": 3882, "ran": "2026-12-24"}

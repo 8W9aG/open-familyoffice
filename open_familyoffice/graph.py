@@ -30,6 +30,7 @@ from scipy.stats import norm
 from statsmodels.regression.linear_model import OLS
 
 from open_familyoffice import pcmci_parallel
+from open_familyoffice.closes import overlaps
 from open_familyoffice.haircut import bh
 from open_familyoffice.pcmci_parallel import DEFAULT_SCORES as DEFAULT_SCORES
 from open_familyoffice.pcmci_parallel import SCORES as SCORES
@@ -44,6 +45,8 @@ METHODS = {
     "event study": "causal",
     "instrument": "causal",
 }
+GRANGER = "granger"  # the method whose test at a lag reads every lag up to it
+DAILY = "daily"  # the frequency at which the hour of a close matters
 FDR = 0.10  # the false discovery rate at which an edge's q-value makes it a discovery
 LAGS = 5  # the most lags that a search tests
 HOLDOUT = 0.2  # the share of the times, at the end, that the out-of-sample check keeps back
@@ -97,9 +100,24 @@ class Edge:
         return METHODS[self.method]
 
     @property
-    def usable(self) -> bool:
-        """Whether a strategy may rest on it: a discovery at :data:`FDR`, stable and held."""
+    def found(self) -> bool:
+        """Whether the data hold it: a discovery at :data:`FDR`, stable and held."""
         return self.q <= FDR and self.stable and self.held
+
+    @property
+    def clock(self) -> bool:
+        """Whether the hours of the two closes can make it (:func:`closes.overlaps`, #3882).
+
+        Only daily edges can have it. A Granger test at a lag reads every lag up to it, so the
+        overlap at lag 1 reaches each of its lags. Every other method tests one lag at a time.
+        """
+        return (self.frequency == DAILY and (self.method == GRANGER or self.lag == 1)
+                and overlaps(self.source, self.target) is True)  # fmt: skip
+
+    @property
+    def usable(self) -> bool:
+        """Whether a strategy may rest on it: the data hold it, and no overlap can make it."""
+        return self.found and not self.clock
 
     def to_dict(self) -> dict[str, Any]:
         """The edge as a JSON-ready dict.
