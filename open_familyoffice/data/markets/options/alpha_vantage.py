@@ -3,6 +3,11 @@
 Each request returns one trading day's US equity option chain with quotes, IV, and Greeks.
 This module condenses each chain into one bar: ATM IV spread, term slope, volume ratio,
 and spread in basis points.
+
+Alpha Vantage rounds its implied volatility to a grid with steps of 0.976 volatility points. The
+spread between a call and its put is often no larger. So the volatilities here come from the
+quotes instead, with an American pricer (:mod:`options.american`, #4127). Alpha Vantage's own
+volatility and delta only choose the pair.
 """
 
 from __future__ import annotations
@@ -21,6 +26,7 @@ from zoneinfo import ZoneInfo
 from labinacan.progress import Progress
 
 from open_familyoffice.data.markets import web
+from open_familyoffice.data.markets.options import american, underlying
 from open_familyoffice.store import Bar
 
 DATASET = "alpha-vantage-options"
@@ -56,13 +62,13 @@ def _float(row: dict[str, Any], key: str) -> float | None:
     return value if math.isfinite(value) else None
 
 
-def _atm_pair(  # long-function: parses, filters, and ranks matched call/put pairs in one pass
+def _pairs(  # long-function: parses, filters, and ranks matched call/put pairs in one pass
     contracts: list[dict[str, Any]],
     day: date,
     dte_range: tuple[int, int],
     target_dte: int,
-) -> tuple[dict[str, float], dict[str, float]] | None:
-    """Select the matched-strike call/put pair nearest 0.50 delta in a DTE window.
+) -> list[tuple[dict[str, float], dict[str, float]]]:
+    """Rank the matched-strike call/put pairs by how near the call is to 0.50 delta.
 
     Args:
         contracts: Parsed option contract rows for one quote day.
@@ -71,7 +77,7 @@ def _atm_pair(  # long-function: parses, filters, and ranks matched call/put pai
         target_dte: Preferred days to expiry used to break delta ties.
 
     Returns:
-        ``(call_metrics, put_metrics)`` for the matched pair, or None if none qualify.
+        Each pair's ``(call_metrics, put_metrics)``, the best first.
     """
     calls: dict[tuple[str, str], dict[str, float]] = {}
     puts: dict[tuple[str, str], dict[str, float]] = {}
@@ -79,7 +85,7 @@ def _atm_pair(  # long-function: parses, filters, and ranks matched call/put pai
     # Index valid calls and puts by expiry and strike inside the DTE window.
     for row in contracts:
         exp_raw = row.get("expiration")
-        strike = row.get("strike")
+        strike = _float(row, "strike")
         side = row.get("type")
         if not strike or side not in ("call", "put"):
             continue
@@ -96,46 +102,109 @@ def _atm_pair(  # long-function: parses, filters, and ranks matched call/put pai
         mark = _float(row, "mark")
         if iv is None or not (0.0 < iv < MAX_IV) or delta is None:
             continue
-        if bid is None or ask is None or bid < 0.0 or ask < bid:
+        # With no bid, the middle of the quotes isn't a price.
+        if bid is None or ask is None or bid <= 0.0 or ask < bid:
             continue
         item = {
-            "iv": iv,
+            "strike": strike,
             "delta": delta,
             "bid": bid,
             "ask": ask,
             "mark": mark if mark is not None and mark > 0.0 else 0.5 * (bid + ask),
             "dte": float(dte),
         }
-        key = (str(exp_raw), str(strike))
+        key = (str(exp_raw), str(row["strike"]))
         (calls if side == "call" else puts)[key] = item
 
-    best_rank: tuple[float, float] | None = None
-    best_pair: tuple[dict[str, float], dict[str, float]] | None = None
-    for key, call in calls.items():
-        if key not in puts:
-            continue
-        if not (DELTA_BAND[0] <= call["delta"] <= DELTA_BAND[1]):
-            continue
-        rank = (abs(call["delta"] - 0.5), abs(call["dte"] - target_dte))
-        if best_rank is None or rank < best_rank:
-            best_rank = rank
-            best_pair = (call, puts[key])
-    return best_pair
+    found = [
+        (call, puts[key])
+        for key, call in calls.items()
+        if key in puts and DELTA_BAND[0] <= call["delta"] <= DELTA_BAND[1]
+    ]
+    return sorted(
+        found, key=lambda pair: (abs(pair[0]["delta"] - 0.5), abs(pair[0]["dte"] - target_dte))
+    )
+
+
+def _solve(
+    quote: dict[str, float], call: bool, day: date, stock: underlying.Underlying, rate: float
+) -> dict[str, float] | None:
+    """Add to a quote its implied volatility, and the error that its bid-ask spread gives.
+
+    Args:
+        quote: One side of a pair, from :func:`_pairs`.
+        call: True for the call, False for the put.
+        day: The quote date.
+        stock: The stock, with a close on ``day``.
+        rate: The riskless rate.
+
+    Returns:
+        The quote with ``iv``, from the middle of the bid and the ask, and ``iv_error``, half
+        the bid-ask spread in volatility. None when no volatility gives the middle price.
+    """
+    expiry = day + timedelta(days=quote["dte"])
+    option = american.Option(
+        call=call,
+        spot=stock.closes[day],
+        strike=quote["strike"],
+        years=quote["dte"] / 365,
+        rate=rate,
+        dividends=stock.expected(day, expiry),
+    )
+    iv = american.implied_vol(option, 0.5 * (quote["bid"] + quote["ask"]))
+    if iv is None:
+        return None
+    error = 0.5 * (quote["ask"] - quote["bid"]) / american.vega(option, iv)
+    return quote | {"iv": iv, "iv_error": error}
+
+
+def _atm_pair(
+    contracts: list[dict[str, Any]],
+    day: date,
+    dte_range: tuple[int, int],
+    target_dte: int,
+    stock: underlying.Underlying,
+    rate: float,
+) -> tuple[dict[str, float], dict[str, float]] | None:
+    """Select the best pair whose quotes both have an implied volatility.
+
+    Args:
+        contracts: Parsed option contract rows for one quote day.
+        day: The quote date.
+        dte_range: Inclusive ``(min_dte, max_dte)`` bounds in calendar days.
+        target_dte: Preferred days to expiry used to break delta ties.
+        stock: The stock, with a close on ``day``.
+        rate: The riskless rate.
+
+    Returns:
+        ``(call_metrics, put_metrics)`` for the matched pair, or None if none qualify.
+    """
+    for call, put in _pairs(contracts, day, dte_range, target_dte):
+        solved_call = _solve(call, True, day, stock, rate)
+        solved_put = _solve(put, False, day, stock, rate)
+        if solved_call is not None and solved_put is not None:
+            return solved_call, solved_put
+    return None
 
 
 def summarize(  # long-function: builds surface, flow, spread, and term metrics together
-    contracts: list[dict[str, Any]], day: date
+    contracts: list[dict[str, Any]], day: date, stock: underlying.Underlying
 ) -> dict[str, float] | None:
     """Condense one day's option chain into surface, skew, and flow metrics.
 
     Args:
         contracts: The ``data`` list returned by ``HISTORICAL_OPTIONS``.
         day: The quote date.
+        stock: The stock's closes and dividends, and the Treasury yields.
 
     Returns:
-        A dictionary of finite floats, or None when no valid ATM pair exists.
+        A dictionary of finite floats, or None when no valid ATM pair exists, or the stock has no
+        close or no yield for the day.
     """
-    atm = _atm_pair(contracts, day, ATM_DTE, 45)
+    rate = stock.rate(day)
+    if day not in stock.closes or rate is None:
+        return None
+    atm = _atm_pair(contracts, day, ATM_DTE, 45, stock, rate)
     if atm is None:
         return None
     call, put = atm
@@ -156,6 +225,7 @@ def summarize(  # long-function: builds surface, flow, spread, and term metrics 
         "call_iv": round(call["iv"], 6),
         "put_iv": round(put["iv"], 6),
         "iv_spread": round(call["iv"] - put["iv"], 6),
+        "iv_spread_error": round(call["iv_error"] + put["iv_error"], 6),
         "atm_iv": round(0.5 * (call["iv"] + put["iv"]), 6),
         "call_vol": call_vol,
         "put_vol": put_vol,
@@ -165,13 +235,11 @@ def summarize(  # long-function: builds surface, flow, spread, and term metrics 
     total_vol = call_vol + put_vol
     if total_vol > 0.0:
         values["cp_vol_ratio"] = round(call_vol / total_vol, 6)
-    total_mark = call["mark"] + put["mark"]
-    if total_mark > 0.0:
-        spread = (call["ask"] - call["bid"]) + (put["ask"] - put["bid"])
-        values["atm_spread_bps"] = round(spread / total_mark * 10000.0, 2)
+    spread = (call["ask"] - call["bid"]) + (put["ask"] - put["bid"])
+    values["atm_spread_bps"] = round(spread / (call["mark"] + put["mark"]) * 10000.0, 2)
 
-    front = _atm_pair(contracts, day, FRONT_DTE, 30)
-    back = _atm_pair(contracts, day, BACK_DTE, 90)
+    front = _atm_pair(contracts, day, FRONT_DTE, 30, stock, rate)
+    back = _atm_pair(contracts, day, BACK_DTE, 90, stock, rate)
     if front is not None and back is not None:
         front_iv = 0.5 * (front[0]["iv"] + front[1]["iv"])
         back_iv = 0.5 * (back[0]["iv"] + back[1]["iv"])
@@ -217,6 +285,39 @@ def _default_get(url: str) -> bytes:  # pragma: no cover (network)
         return web.read(response, DATASET)
 
 
+def _underlying(
+    ask: Callable[[dict[str, str]], dict[str, Any]], symbol: str
+) -> underlying.Underlying:
+    """Pull the stock's daily rows and the three-month Treasury yields.
+
+    Args:
+        ask: Sends one Alpha Vantage query and returns the parsed reply.
+        symbol: The stock's ticker.
+
+    Returns:
+        The stock's data.
+
+    Raises:
+        FetchSkipped: A reply has no rows. The message gives the reply's note.
+    """
+    from open_familyoffice.data.markets.fetchers import FetchSkipped
+
+    replies = []
+    for name, query in (
+        (
+            "Time Series (Daily)",
+            {"function": "TIME_SERIES_DAILY_ADJUSTED", "symbol": symbol, "outputsize": "full"},
+        ),
+        ("data", {"function": "TREASURY_YIELD", "interval": "daily", "maturity": "3month"}),
+    ):
+        reply = ask(query)
+        if not reply.get(name):
+            note = " ".join(str(v) for v in reply.values())[:200]
+            raise FetchSkipped(f"no {query['function']}: {note}")
+        replies.append(reply[name])
+    return underlying.parse(*replies)
+
+
 def fetch(  # long-function: validates key, builds dates, and loops over historical chains
     symbol: str,
     horizon: str,
@@ -242,6 +343,9 @@ def fetch(  # long-function: validates key, builds dates, and loops over histori
     Raises:
         FetchSkipped: If ``ALPHA_VANTAGE_API_KEY`` is unset or Alpha Vantage returns a rate
             limit or error message before any bar is fetched.
+
+    The pull stops before a day that is newer than the stock's last close, so that the next pull
+    reads that day again.
     """
     from open_familyoffice.data.markets.fetchers import ALPHA_VANTAGE_URL, FetchSkipped
 
@@ -263,26 +367,38 @@ def fetch(  # long-function: validates key, builds dates, and loops over histori
         return []
 
     read = get or _default_get
+
+    def ask(query: dict[str, str]) -> dict[str, Any]:
+        """Send one query with the key, and parse the reply.
+
+        Args:
+            query: The query's fields, without the key.
+
+        Returns:
+            The parsed reply.
+        """
+        url = f"{ALPHA_VANTAGE_URL}?{urllib.parse.urlencode(query | {'apikey': key})}"
+        reply: dict[str, Any] = json.loads(read(url))
+        return reply
+
+    stock = _underlying(ask, symbol)
     bars: list[Bar] = []
     # Pull one quote day per request and stop on mid-pull rate limits.
     progress = Progress(f"options days for {symbol}", len(target))
     for day in target:
         progress.step()
-        query = {
-            "function": "HISTORICAL_OPTIONS",
-            "symbol": symbol,
-            "date": day.isoformat(),
-            "apikey": key,
-        }
-        url = f"{ALPHA_VANTAGE_URL}?{urllib.parse.urlencode(query)}"
-        reply = json.loads(read(url))
+        if day > max(stock.closes):
+            break
+        if day not in stock.closes:  # the market was closed
+            continue
+        reply = ask({"function": "HISTORICAL_OPTIONS", "symbol": symbol, "date": day.isoformat()})
         contracts = reply.get("data")
         if not isinstance(contracts, list):
             if not bars:
                 note = " ".join(str(v) for v in reply.values())[:200]
                 raise FetchSkipped(f"no chain: {note}")
             break
-        summary = summarize(contracts, day)
+        summary = summarize(contracts, day, stock)
         if summary is not None:
             midnight = datetime.combine(day, datetime.min.time(), NEW_YORK)
             bars.append(Bar(midnight.astimezone(UTC).isoformat(), summary))

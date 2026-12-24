@@ -189,6 +189,9 @@ def append_revisions(
     the store. No stored line changes: each revision is a new line, with ``now`` as its
     ``seen_at``.
 
+    ``values`` needs :data:`store.KNOWN`, when the value that it corrects was public. Without
+    it, a backtest reads the old value on each day before ``now`` (#4127).
+
     Args:
         store: The store.
         path: The file, one JSON object a line, with ``dataset``, ``symbol``, ``time``, ``old``

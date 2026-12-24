@@ -4,6 +4,8 @@ Kodiak Sciences Inc. (`NASDAQ: KOD`) is a clinical-to-BLA-stage ophthalmology bi
 
 We reviewed six empirical finance literatures, audited `KOD`'s pipeline, balance sheet, and tight-float microstructure, designed ten strategies around its catalysts and ownership structure, added an Alpha Vantage historical options pipeline (`#3798`), and tested six causal strategies plus a three-experiment sizing study. Plain momentum, pullback proxies, weekly options IV-spread timing, and jump-trimmed sector beta hedges all failed to control binary clinical risk. Only two mechanisms held up: following 10% specialist Form 4 owners and sizing with inverse-volatility or 5%-capped quarter-Kelly weights.
 
+**Correction, 24 December 2026 (#4127).** The options results below read Alpha Vantage's implied volatility, which is rounded to steps of about one point. With volatilities computed from the quotes, both strategies stay rejected. `kod-options-iv-spread` has a Sharpe ratio of −0.98 and a maximum drawdown of −94.2%, and `xbi-options-iv-spread` has a Sharpe ratio of −1.02.
+
 ## 1. Pipeline and clinical matrix (December 2026)
 
 `KOD`'s 2026 reversal rested on three Phase 3 wins across its retinal franchise:

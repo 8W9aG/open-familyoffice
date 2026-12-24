@@ -4,6 +4,8 @@ Sandisk Corporation (`NASDAQ: SNDK`) is a pure-play, vertically integrated NAND 
 
 We reviewed eight empirical finance and industrial-organization literatures (adding six new reviews in `docs/literature/` closing `#2320`, `#1369`, and `#1366`), audited our registered datasets for `SNDK`, pulled weekly `alpha-vantage-options` history for `SNDK` and `MU` onto the Volume, added native `since(split)` support, and causally backtested ten strategies across `SNDK`, semiconductor peers, spin-offs, and the S&P 100. Four strategies cleared our statistical bar as **`candidate`** rules—led by Micron options IV-spread timing on memory stocks (Sharpe +1.63 vs. +1.54, max drawdown −39.1% vs. −63.8%) and an S&P 100 buyback-minus-asset-growth composite (Sharpe +0.88 vs. +0.77, max drawdown −33.9% vs. −38.1%)—while six failed.
 
+**Correction, 24 December 2026 (#4127).** The options results below read Alpha Vantage's implied volatility, which is rounded to steps of about one point. With volatilities computed from the quotes, `mu-sndk-options-iv-regime` keeps the label `candidate`, but it no longer beats 1/N. Its Sharpe ratio is +1.42 against +1.54, not +1.63, and its maximum drawdown is −56.5%, not −39.1%. Its strategy page has the new result.
+
 ## 1. Financial explosion and Flash Ventures operating leverage
 
 Sandisk's 2025–2026 filings (`sec-xbrl`, `sec-text`, `docs/tickers/SNDK.md`) show a classic price-driven memory supercycle:
