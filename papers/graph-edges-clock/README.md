@@ -108,6 +108,7 @@ The reason is simple. An overlap is a property of how the data are recorded. It 
 | Future | FRED series | 62 | 8% | 55% | 0% |
 | Currency | Future | 49 | 2% | 37% | 0% |
 | Currency | Stock | 45 | 13% | 7% | 4% |
+| Stock | Index | 34 | 6% | 76% | 0% |
 | Future | Stock | 32 | 19% | 22% | 6% |
 
 The largest group runs from stocks to FRED series (Table 2). Its targets are the exchange rates struck at noon and the yields struck at 15:30, both before the stocks close. These edges replicate 81% of the time. The earlier study reported that links from market prices to FRED series replicate 73% of the time, and those onto market prices much less. Its rates count each lag as an edge, over all frequencies and a slightly smaller set of series, so the two do not compare exactly. Table 2 still suggests that much of that contrast is the clock.
@@ -122,7 +123,7 @@ The results give one consistent picture. The daily graph finds two kinds of edge
 
 This changes how the earlier results should be read. The replication of usable edges after the build was the main evidence that the graph's selection carries information. For daily Granger edges with known hours, that evidence comes almost entirely from pairs that overlap. The monthly, weekly and quarterly edges are a separate matter. A few hours are a small part of a month, and this paper does not test them.
 
-**What the graph does now.** The graph marks an edge when its source closes later than its target. The edge is still tested, stored and counted in the correction for multiple testing, so the size of the search stays honest. It is no longer usable, so the draw of strategy ideas does not suggest it. The report on a strategy that rests on it says why. Of the 174 daily edges that the draw could suggest, 35 overlapped, and they are gone.
+**What the graph does now.** The graph marks an edge when its source closes later than its target. The edge is still tested, stored and counted in the correction for multiple testing, so the size of the search stays honest. It is no longer usable, so the draw of strategy ideas does not suggest it. The report on a strategy that rests on it says why. Of the 174 daily edges that the draw could suggest, 37 overlapped, and they are gone. The rule keeps the best three sources of each target, so two more daily edges came in.
 
 We considered two other rules. Dropping the pairs before the test would hide how many there are, and would change the q-value of every other edge. Moving the source one more day back for these pairs would keep a clean test. PCMCI tests all series at once, though, and one series can be the source of one pair and the target of another, so it cannot use that rule. The refits show that marking loses little: 4.6% of the overlapping edges survive the extra day, and the control's 3.6% suggests that most of those are chance.
 
