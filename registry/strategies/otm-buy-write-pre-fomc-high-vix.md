@@ -2,6 +2,12 @@
 
 Draw `draw-1225033001`: a revise draw for `buy-write-pre-fomc-high-vix` (daily, options). It is the tenth trial in the `pre-fomc-drift` family, and `buy-write-pre-fomc-high-vix` stays published unchanged. I commit this thesis before any test.
 
+## In brief
+
+- **Claim:** Selling an S&P 500 call above the market, not at it, into FOMC statements when VIX is high earns more than bills from 1994.
+- **Rule:** Hold `CBOE-BXMD` from the close before each scheduled FOMC statement to the close on its day when `fred.VIXCLS` exceeds its 20-day mean, else bills.
+- **Result:** Return of +3.7% a year against bills' +2.8% from 1990 to 2026, with a drawdown of 2.6%; rejected.
+
 ## The claim
 
 Hold `CBOE-BXMD` from the close on the eve of a scheduled FOMC statement to the close on its day, only when the last known VIX close is above its 20-trading-day mean. (`CBOE-BXMD` holds the S&P 500 and sells a one-month 30-delta call each month.) Hold three-month Treasury bills at all other times. From 1994, this earns more than bills after costs and UK tax. On the same days it also earns more per statement than the parent, which sells the call at the money.
@@ -57,3 +63,70 @@ The thesis is refuted if any of these is true:
 - The mean net excess on the held days after 2019 is at or below 0.
 
 I will also report the mean without the five best days, and the return that `SPY`'s beta does not explain. Neither one refutes the claim alone.
+
+## The test
+
+`uv run python scripts/backtest.py otm-buy-write-pre-fomc-high-vix --family` ran on 2026-12-25. It tested `CBOE-BXMD` on daily bars from 1990-02-01, when the VIX has 20 closes, to 2026-12-24 (9,287 periods). The rule holds only bills until the first high-VIX statement, on 1994-05-17. It held `CBOE-BXMD` on 108 of the 264 scheduled statement days in the span, 1.16% of all periods.
+
+## The result
+
+**Verdict: `rejected`.** One gate fails: the deflated Sharpe ratio is 0.927 over the family's 10 trials, under the level of 0.95. The other gates pass. StepM rejects a zero alpha at a 10% family-wise error rate. After costs and UK tax, the monthly Sharpe ratio over bills beats the benchmark by 0.116 (one-sided p = 0.004 over 443 months). The record starts with four years in bills only, and its added statements earned less than the later ones. So its Sharpe ratio is below the parent's +0.50, and the longer sample does not make up for that.
+
+| 1990 to 2026 | The rule, net | Bills |
+| --- | --- | --- |
+| Total | +277.5% | +178.0% |
+| Return a year | +3.7% | +2.8% |
+| Volatility | 1.9% | 0.2% |
+| Sharpe ratio | +0.45 | |
+| Max drawdown | −2.6% | 0.0% |
+
+These figures are net of costs and before UK tax. Only the verdict's excess over bills is after UK tax.
+
+- **Costs** took 8.6% of starting capital over the whole span.
+- **Timing:** against `CBOE-BXMD` held at random times with the same exposure, the rule ranks at the 99.7th percentile (p = 0.004).
+- **Factors:** the alpha after the Fama–French five factors and momentum is +0.73% a year (standard error 0.30%).
+- **After the source (published 2019):** the mean excess is +0.0035% a period after 2019-12-31, against +0.0033% before. The edge held, on 25 statements.
+
+### The four refutation tests
+
+I computed the tables below from the daily returns in the backtest records and `cboe-indices`. Each mean is the excess over bills in bps for each statement, with its standard error. A net figure includes the cost of the exit, which the record books on the next day. The parent's write-up left that cost out, so its +30.2 bps is +27.9 bps here.
+
+| Test | Mean (SE) | Against | Refuted? |
+| --- | --- | --- | --- |
+| Held days, February 1994 to 2002-03-25, net (25) | +17.3 (17.0) | 0 | No |
+| Days both rules hold from 2002-03-26, net (83) | +32.4 (12.5) | the parent's +27.9 (10.9) | No |
+| Held high-VIX days, gross (108) | +32.3 (10.3) | skipped low-VIX days (156): +10.8 (5.8) | No |
+| Held days after 2019, net (25) | +24.9 (22.5) | 0 | No |
+
+**Did the thesis hold?** None of the four refutations happened, but the gates reject the unit. In each test, the difference has the sign that the thesis gives, and none of the four reaches two standard errors:
+
+- **The new years are weak evidence.** The mean of +17.3 bps from 1994 to March 2002 is one standard error from zero. In the same years, the skipped low-VIX days did as well: +16.3 bps gross (standard error 9.9, 41 days). So the VIX filter added nothing in the only span that the parent had not seen.
+- **The higher strike adds +4.5 bps a statement** over the parent (standard error 2.8). That is about what its higher beta to stocks gives.
+- **High-VIX days beat low-VIX days by 21.5 bps** over the whole span (standard error 11.9).
+
+| Span | Held statements | Mean net (SE) | Skipped statements | Mean gross (SE) |
+| --- | --- | --- | --- | --- |
+| 1994 to March 2002 | 25 | +17.3 (17.0) | 41 | +16.3 (9.9) |
+| March 2002 to March 2011 | 35 | +37.3 (17.7) | 38 | +26.2 (13.8) |
+| April 2011 to 2015 | 16 | +59.2 (35.9) | 22 | +1.4 (16.0) |
+| 2016 to 2019 | 7 | −26.0 (28.8) | 25 | +0.2 (7.4) |
+| 2020 to 2026 | 25 | +24.9 (22.5) | 30 | −0.3 (16.1) |
+
+### What it does not fix
+
+- **Five days still carry much of the gain.** Without its five best days, the mean net excess falls from +29.0 to +14.2 bps (standard error 8.2). The best are 2011-08-09 (+472 bps), 2008-03-18 (+422) and 2022-05-04 (+289). The worst is 1997-11-12 (−192).
+- **It is mostly the stock market.** On the held days `SPY` gained +33.0 bps over bills (standard error 11.7), and the rule's return has a correlation of 0.97 with it. With `CBOE-BXMD`'s beta on other days (0.81), +5.6 bps a statement is left (standard error 2.6). With its beta on the held days (0.86), +3.9 bps is left (standard error 2.5). Both are before costs, which take 3.3 bps a statement. So little or nothing is left for the seller of the call after costs.
+- **It is not a second source of return.** Its daily excess has a correlation of 0.98 with the parent's from 2002. A pool that holds both holds one bet twice.
+
+**The rest of the family.** I reran all 10 trials. No other member's verdict changed. The parent is still `paper trade`, with a DSR of 0.978. `pre-fomc-drift-hourly` (0.999) and `pre-fomc-drift-overlay` (0.957) are still `candidate`. The DSRs rose a little with the tenth trial, because the trials' Sharpe ratios now spread less.
+
+## What it had to do without
+
+- **Costs before 2008.** `CBOE-BXMD`'s spread and roll cost are means of 2008 to 2026, applied back to 1986. Option spreads were wider in the 1990s, so the new years look better than they were.
+- **Live index values for the early years.** Cboe back-tested the values from before the index's launch.
+- **An exit before the statement.** The index has one close a day, so the rule holds through the reaction to the statement. Intraday option quotes are under `wanted`.
+- **Other scheduled releases.** The source's abstract also names payrolls, ISM and GDP. The calendar shows a payroll or GDP release only from 00:00 New York time on the day before, and a Cboe bar is stamped 00:00 UTC, 5 hours earlier. So a rule on a `CBOE-` ticker cannot see them in time (#4101).
+
+## Literature
+
+This draw opens no new literature issue. `docs/literature/pre-fomc-drift.md` covers Lucca and Moench (2015), `docs/literature/variance-risk-premiums.md` covers Carr and Wu (2009), and issue #2633 tracks Hu, Pan, Wang and Zhu (2022).

@@ -3,7 +3,7 @@
   "fingerprint": "eb5294a917e085fbfbbc3530b56322aafd440f17f456974d5f42f2b9e803cca8",
   "family": "pre-fomc-drift",
   "context": "28242de13bd23a8f4add49f99313f4bd1b63e41722370ed60de905340f599817",
-  "run": "2026-12-25T01:57:56.603095+00:00",
+  "run": "2026-12-25T03:57:55.078954+00:00",
   "start": "2007-01-05T00:00:00+00:00",
   "end": "2026-12-24T00:00:00+00:00",
   "periods": 5025,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.927 against the level 0.95, over 9 trial(s)"
+      "reason": "DSR 0.929 against the level 0.95, over 10 trial(s)"
     },
     {
       "name": "StepM",
@@ -477,7 +477,7 @@
     "mean gross exposure": 0.0316417910448,
     "time in market": 0.0316417910448,
     "capital efficiency": 0.311963006899,
-    "dsr": 0.927010686584,
+    "dsr": 0.928884923924,
     "sharpe": 0.0736566104073,
     "sharpe, excess": 0.02797683015,
     "autocorrelation": -0.00485368119709,
