@@ -37,8 +37,9 @@ from open_familyoffice.evaluation.oracle import Oracle
 from open_familyoffice.evaluation.searched import searched
 from open_familyoffice.evaluation.stats.fragility import for_strategy as fragility
 from open_familyoffice.evaluation.stats.stress import excess_runs, report
-from open_familyoffice.evaluation.verdict import Case, judge, mean_gross
+from open_familyoffice.evaluation.verdict import Case, mean_gross
 from open_familyoffice.graph import edges
+from open_familyoffice.phases.reference import judged, untimed
 from open_familyoffice.phases.simulated import Simulated
 from open_familyoffice.storage import bad_prints, suspect_bars
 from open_familyoffice.store import pointintime, quality
@@ -164,7 +165,7 @@ def _verdict(sim: Simulated, strategy: Strategy, at: datetime, settings: Setting
         The verdict.
     """
     case, _ = _case(sim, strategy, at, settings, family)
-    return judge(case).verdict
+    return judged(case, strategy).verdict
 
 
 def _case(sim: Simulated, strategy: Strategy, at: datetime, settings: Settings,
@@ -232,16 +233,16 @@ def judged_strategy(sim: Simulated, registry: Registry, strategy: Strategy, at: 
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
     over = {name: Estimate(_excess(run, b, settings)) for name, b in sim.excess_over.items()}
     used = tuple(sum(abs(w) for w in h.values()) for h in run.held)
-    judged = replace(judge(case), series=series, bills=run.bills, trades=harness.spells(run.held),
-                     exposures=used)  # fmt: skip
-    e = with_checks(judged, run, registry, list(strategy.tickers), settings,
+    found = replace(judged(case, strategy), series=series, bills=run.bills,
+                    trades=harness.spells(run.held), exposures=used)  # fmt: skip
+    e = with_checks(found, run, registry, list(strategy.tickers), settings,
                     {**sim.reports, **in_market.report(run, held), **over},
                     sim.survivor, strategy.leverage)  # fmt: skip
     rival = (competitor_check(sim.competitor, over[COMPETITOR].value),) if sim.competitor else ()
     suspect = suspect_bars.judged_checks(sim.suspect, strategy, at, settings, resolved,
-                                         sim.oracle_ok, judged.verdict)  # fmt: skip
+                                         sim.oracle_ok, found.verdict)  # fmt: skip
     oos = ((out_of_sample.check(out_of_sample.split(strategy.source, series)),)
            if strategy.source is not None else ())  # fmt: skip
     _, window = edges.judged(strategy.edges, strategy.source, run.times)
-    return replace(e, checks=e.checks + sim.head_checks + rival + sim.checks + suspect + oos
-                   + window + sim.edge_checks)  # fmt: skip
+    return untimed(replace(e, checks=e.checks + sim.head_checks + rival + sim.checks + suspect
+                           + oos + window + sim.edge_checks))  # fmt: skip

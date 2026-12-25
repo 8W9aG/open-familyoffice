@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from open_familyoffice.sizing.passive import researched
 from open_familyoffice.units import ECONOMIC, HORIZONS, Registry, Strategy
 
 
@@ -50,4 +51,4 @@ def strategy_horizons(registry: Registry, market: str) -> set[str]:
     Returns:
         The horizon of each strategy that trades the market, none when no strategy does.
     """
-    return {s.horizon for s in registry.strategies.values() if market in markets_of(registry, s)}
+    return {s.horizon for s in researched(registry) if market in markets_of(registry, s)}
