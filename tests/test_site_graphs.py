@@ -2,6 +2,7 @@
 
 # Reads data: registry/graphs, site, units
 
+import dataclasses
 import math
 from datetime import UTC, datetime
 
@@ -118,6 +119,8 @@ def test_a_page_draws_the_version_as_of_the_store_copy(tmp_path):
         edge("fred/GDP", "fred/UNRATE", q=0.4),
         edge("fred/M2SL", "fred/CPIAUCSL", stable=False),
         edge("fred/INDPRO", "fred/GDP", held=False),
+        dataclasses.replace(edge("fred/UNRATE", "yahoo-finance/SPY"), frequency="monthly"),
+        edge("yahoo-finance/SPY", "yahoo-finance/VWEHX"),
     ])  # fmt: skip
     s.save_graph("macro", datetime(2026, 9, 30, tzinfo=UTC), [edge("fred/GDP", "fred/M2SL")])
     (store / site.STORE_READ_AT).write_text("2026-07-01T09:00:00+00:00\n")
@@ -125,7 +128,7 @@ def test_a_page_draws_the_version_as_of_the_store_copy(tmp_path):
     site_build.build(out, templates=TEMPLATES, sections=(site.graphs_section(store),))
     page = (out / "graphs" / "macro.html").read_text()
     assert "The version as of 2026-06-30, the latest when the store was read on 2026-07-01" in page
-    assert "6 edges were tested, and 2 are usable" in page
+    assert "8 edges were tested, and 2 are usable" in page
     assert f"false discovery rate of {FDR * 100:g}%" in page
     assert page.count("<polygon") == 2 and page.count('stroke-dasharray="5 3"') == 1
     assert page.count(f'r="{site.NODE}"') == len(MACRO.members)
@@ -133,6 +136,8 @@ def test_a_page_draws_the_version_as_of_the_store_copy(tmp_path):
     assert f"q above {FDR * 100:g}%" in page
     assert "sign not stable" in page and "sign not held out of sample" in page
     assert page.count("No: the source closes later than the target") == 1
+    assert page.count("No: the source is released too late") == 1  # (#4111)
+    assert page.count("No: the target's price is stale") == 1  # (#4112)
     assert "−" in page and "0.25 ± 0.05" in page
     assert "fred/M2SL</td>" in page  # the unusable edges are listed
 

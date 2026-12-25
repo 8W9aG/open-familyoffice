@@ -33,7 +33,15 @@ The `all` dependency graph is rebuilt locally when `registry/graphs/all.json` is
 
    Granger runs in parallel across all cores (`open_familyoffice/graph/granger_pool.py`), saves its edges as soon as it ends (#1510), and screens PCMCI's members (#1511). The `--record` flag updates `registry/graphs/all.json` after each method completes. While the run lasts, post hourly `**Progress**` updates on the issue (`work-an-issue`).
 
-3. **Append the build to the Modal Volume.** The hourly tick and auto-evaluation write to strategy files under `trials/`. Never overwrite the `trials/` directory or replace earlier graph versions. Run the safe uploader, which reads the current `graphs/all.jsonl` and `trials/graph-all.jsonl` from the Volume, renumbers new trial rows, appends both, and uploads only those two files:
+3. **Check for new stale prices.** A series whose price is stale seems to follow many others (#4112). Measure every daily member in the same store, which takes less than a minute:
+
+   ```bash
+   uv run python scripts/graph_stale_measure.py "$STAGE" > logs/graph-stale.jsonl
+   ```
+
+   Exit 1 means that a stale series is missing from `STALE` in `open_familyoffice/research/stale_prices.py`. Add each series that it names, in this PR. The build stays as it is, because an edge's mark is worked out when the edge is read. If it says that the rule no longer holds for a series in the table, keep the series and name it in the PR.
+
+4. **Append the build to the Modal Volume.** The hourly tick and auto-evaluation write to strategy files under `trials/`. Never overwrite the `trials/` directory or replace earlier graph versions. Run the safe uploader, which reads the current `graphs/all.jsonl` and `trials/graph-all.jsonl` from the Volume, renumbers new trial rows, appends both, and uploads only those two files:
 
    ```bash
    uv run python scripts/upload_graph.py "$STAGE"
@@ -41,4 +49,4 @@ The `all` dependency graph is rebuilt locally when `registry/graphs/all.json` is
 
    Check that the command prints the appended edge and trial counts and exits 0. Then remove `"$STAGE"`.
 
-4. **Commit the record and land the PR.** Commit `registry/graphs/all.json` and a changelog fragment (`changelog.d/<issue>.changed.md`) on the issue's branch. Put each method's edge count, usable count, and duration in the PR body and in the `**Shipped**` comment. Once the PR merges to `main`, the deploy job copies `graphs/all.jsonl` from the Volume and publishes the new graph on the site.
+5. **Commit the record and land the PR.** Commit `registry/graphs/all.json` and a changelog fragment (`changelog.d/<issue>.changed.md`) on the issue's branch. Put each method's edge count, usable count, and duration in the PR body and in the `**Shipped**` comment. Once the PR merges to `main`, the deploy job copies `graphs/all.jsonl` from the Volume and publishes the new graph on the site.

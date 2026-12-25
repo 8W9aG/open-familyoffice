@@ -409,7 +409,7 @@ An evaluation is the record of how a strategy or a portfolio performed, and how 
 | `checks` | each check's `name`, whether it `passed`, and the `reason` |
 | `verdict` | `rejected`, `candidate` or `paper trade` (#12), or `reference` for a passive strategy (#3933) |
 
-A change to the decision rule makes earlier evaluations out of date. The hourly run on Modal judges them again after the new strategies, at most 3 strategies an hour in all (`open_familyoffice/autoeval.py`, #3954). It does so for live strategies first, then for the others that weren't rejected. A rejected strategy that isn't live keeps its old evaluation, and the site shows its record in `backtests/`.
+A change to the decision rule makes earlier evaluations out of date. The hourly run on Modal evaluates at most 3 strategies in all (`open_familyoffice/autoeval.py`, #3954, #4327). Live strategies go first, whether new or out of date. After them, new and out-of-date prelive strategies alternate. A rejected strategy that isn't live keeps its old evaluation, and the site shows its record in `backtests/`.
 
 ## The trial ledger
 
