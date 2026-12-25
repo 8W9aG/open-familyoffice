@@ -21,6 +21,7 @@ from datetime import UTC, date, datetime, time
 
 from open_familyoffice.data.filings.earnings import NEW_YORK, first_close
 from open_familyoffice.data.markets import alpha_vantage_intraday as intraday
+from open_familyoffice.data.markets import web
 from open_familyoffice.store.store import Bar
 
 DATASET = "alpha-vantage-earnings"  # the dataset's id in the registry
@@ -60,7 +61,7 @@ def fetch(symbol: str, horizon: str, last: str | None,
     except intraday.NoKey as e:
         raise FetchSkipped(str(e)) from e
     if not reply.get(QUARTERS):
-        raise FetchSkipped(f"no quarters: {' '.join(str(v) for v in reply.values())[:200]}")
+        raise FetchSkipped(f"no quarters: {web.note(reply)}")
     return quarter_bars(reply[QUARTERS])
 
 

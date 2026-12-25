@@ -1,8 +1,10 @@
 """Tests for the numbers of a report's quarter's news (#2435)."""
 
+import fcntl
 import sys
 from datetime import UTC, date, datetime
 from pathlib import Path
+from urllib.parse import quote
 
 import pytest
 
@@ -10,7 +12,7 @@ from open_familyoffice.data.macro import gdelt
 from open_familyoffice.data.macro.emotions import EMOTIONS
 from open_familyoffice.research import news
 from open_familyoffice.schedule import DAILY, HOURLY
-from open_familyoffice.store.store import KNOWN, Bar, Store
+from open_familyoffice.store.store import KNOWN, Bar, Store, series_key
 from open_familyoffice.units import Dataset, Registry, Source, Ticker
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -169,8 +171,18 @@ def test_main_pulls_the_prices_and_seeds_from_the_volume(tmp_path, monkeypatch, 
     monkeypatch.setattr(cli, "CACHE", tmp_path)
     monkeypatch.setattr(cli, "FETCHERS", {"yahoo-finance": lambda symbol, since, until: _closes(
         100.0, 10.0 if symbol == "AAA" else 1.0)})  # fmt: skip
+
+    def seed(shared, needed):
+        """Check that this process holds the lock of each series, also the ones it won't pull."""
+        assert len(needed) == 4
+        for source, horizon in needed:
+            name = quote(series_key(source, horizon), safe="")
+            with (shared.root / "locks" / f"{name}.lock").open("a") as f, pytest.raises(OSError):
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return {"n": len(needed)}
+
     monkeypatch.setattr(volume_seed, "from_env", lambda: object())
-    monkeypatch.setattr(volume_seed, "seed_apart", lambda shared, needed: {"n": len(needed)})
+    monkeypatch.setattr(volume_seed, "seed_apart", seed)
     monkeypatch.setattr(volume_seed, "report", lambda statuses: f"seeded {statuses['n']}")
     assert cli.main(["AAA", "--event", "2026-10-02"], now=AT) == 0
     got = capsys.readouterr()

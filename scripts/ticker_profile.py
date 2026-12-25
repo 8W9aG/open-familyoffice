@@ -25,8 +25,9 @@ from open_familyoffice.data.markets.fetchers import FETCHERS
 from open_familyoffice.evaluation import conditions
 from open_familyoffice.research import profile, profile_format
 from open_familyoffice.schedule import DAILY
+from open_familyoffice.storage.files import hold_locks
 from open_familyoffice.store.pullcache import CACHE, clear, pull_through, shared_store
-from open_familyoffice.store.store import Store
+from open_familyoffice.store.store import Store, series_key
 from open_familyoffice.tick import Series
 
 
@@ -73,7 +74,10 @@ def pull_profile(
     needed = {k: v for k, v in plan_for(registry, ticker).items() if k[0].dataset in fetchers}
     shared = shared_store(root)
     if volume_seed.from_env() is not None:
-        print(volume_seed.report(volume_seed.seed_apart(shared, needed)), file=sys.stderr)
+        # A refresh reads, merges and replaces a series' file, so no other process may write it.
+        with hold_locks(shared.root, [series_key(s, h) for s, h in needed]):
+            seeded = volume_seed.seed_apart(shared, needed)
+        print(volume_seed.report(seeded), file=sys.stderr)
     dest = Store(root / "profiles")
     pull_through(dest, shared, fetchers, needed, now)
     return dest

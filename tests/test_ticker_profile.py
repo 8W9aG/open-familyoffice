@@ -1,8 +1,10 @@
 """Tests for quantitative ticker profile computation, formatting and CLI (#1706)."""
 
+import fcntl
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from urllib.parse import quote
 
 import pytest
 
@@ -12,7 +14,7 @@ from open_familyoffice.graph.graph import Edge
 from open_familyoffice.research import profile as tp
 from open_familyoffice.research import profile_format as pf
 from open_familyoffice.schedule import DAILY
-from open_familyoffice.store.store import KNOWN, Bar, Store
+from open_familyoffice.store.store import KNOWN, Bar, Store, series_key
 from open_familyoffice.units import Dataset, Registry, Source, Ticker
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -418,11 +420,22 @@ def test_cli_plan_run_pull_and_main(tmp_path, monkeypatch, capsys):
     assert "### Profile numbers: `AAA`" in pulled_md
 
     # With Modal credentials present
+    seeded = []
+
+    def seed(shared, needed):
+        """Check that this process holds the lock of each series."""
+        for source, horizon in needed:
+            name = quote(series_key(source, horizon), safe="")
+            with (shared.root / "locks" / f"{name}.lock").open("a") as f, pytest.raises(OSError):
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            seeded.append(source)
+        return {}
+
     monkeypatch.setattr(volume_seed, "from_env", lambda: object())
-    monkeypatch.setattr(volume_seed, "seed_apart", lambda shared, needed: {})
+    monkeypatch.setattr(volume_seed, "seed_apart", seed)
     monkeypatch.setattr(volume_seed, "report", lambda r: "seeded 0")
     cli_script.pull_profile(reg, reg.tickers["AAA"], tmp_path / "cache2", fake_fetchers, AT)
-    assert "seeded 0" in capsys.readouterr().err
+    assert "seeded 0" in capsys.readouterr().err and seeded
 
     # CLI main
     monkeypatch.setattr(cli_script, "run", lambda ticker, **kw: f"OK {ticker}\n")
