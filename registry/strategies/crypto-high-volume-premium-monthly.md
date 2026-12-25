@@ -87,3 +87,7 @@ The harness ran the spec from 2 October 2015 to 23 December 2026 (`backtests/cry
 ## Literature issues opened
 
 - Issue #4152: Gervais, Kaniel and Mingelgrin (2001), the high-volume return premium.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from +0.48 to +0.46, and the largest drawdown stays at 99.3%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

@@ -104,7 +104,7 @@ def test_a_waiting_flip_is_a_sale_that_gives_cash():
     assert retry == {"A": -0.5, "B": 0.5}
 
 
-def _swap(policy, *, volume=None, leverage=1.0, maker=False, days=12, horizon=None):
+def _swap(policy, *, volume=None, max_gross=1.0, maker=False, days=12, horizon=None):
     """A run of ``policy`` on A and B at a flat price of 100, where only A's volume is thin."""
     times = [T0 + timedelta(days=d) for d in range(days)]
     flat = {k: dict.fromkeys(times, 100.0) for k in "AB"}
@@ -112,7 +112,7 @@ def _swap(policy, *, volume=None, leverage=1.0, maker=False, days=12, horizon=No
     m = Market(times, flat, {"A": {}, "B": {}}, {"A": {}, "B": {}},
                volumes={"A": dict.fromkeys(times[1:], volume)} if volume else {},
                highs=flat, lows=lows)  # fmt: skip
-    return simulate(m, policy(times), FREE, 100_000.0, horizon, leverage=leverage, maker=maker)
+    return simulate(m, policy(times), FREE, 100_000.0, horizon, max_gross=max_gross, maker=maker)
 
 
 def test_a_rotation_out_of_a_thin_ticker_buys_only_what_it_sold():
@@ -155,7 +155,7 @@ def test_a_levered_run_and_a_policy_that_asks_for_more_keep_their_exposure():
     def policy(times):
         return lambda now, _w: {"A": 1.0} if now == times[0] else {"B": 1.0}
 
-    levered = _swap(policy, volume=1_000.0, leverage=1.5)
+    levered = _swap(policy, volume=1_000.0, max_gross=1.5)
     assert levered.held[1] == pytest.approx({"A": 0.9, "B": 0.6})
     double = _swap(lambda _times: lambda _now, _w: {"A": 1.0, "B": 1.0})
     assert double.held[0] == {"A": 1.0, "B": 1.0}
@@ -175,7 +175,7 @@ def test_an_unfilled_maker_sale_leaves_no_cash_for_the_purchase():
 
 @pytest.fixture
 def caps(monkeypatch):
-    """The horizon, ``maker`` and ``leverage`` of each run that the package simulates, in order.
+    """The horizon, ``maker`` and ``max_gross`` of each run that the package simulates, in order.
 
     None is the default.
     """
@@ -183,7 +183,7 @@ def caps(monkeypatch):
 
     def spy(*args, **kwargs):
         horizon = args[4] if len(args) > 4 else None
-        seen.append((horizon, kwargs.get("maker"), kwargs.get("leverage")))
+        seen.append((horizon, kwargs.get("maker"), kwargs.get("max_gross")))
         return real(*args, **kwargs)
 
     for module in (harness, portfolios, price_sleeves, climb):

@@ -4,6 +4,10 @@ Among stocks, the least volatile assets have earned more per unit of risk than t
 
 **Status:** Preprint. Work left: #2421 (the review of Burggraf and Rudolf).
 
+## Note of 25 December 2026
+
+When the volume cap cut a sale, the harness still filled the purchase beside it in full, so a run could hold more than its capital. Now the purchase waits for the sale (#4243). On the rerun at the record's time, the rule's Sharpe ratio over bills goes from 1.161 to 1.151. Its return a year goes from 81.1% to 79.3%, and its largest drawdown stays at 91.3%. The rerun also counts the units that remain after each cost (#4000). Its verdict stays *candidate*. The text and figures below are from the first run.
+
 ## Note of 16 December 2026
 
 From protocol version 13 (#3118), a paper trade's maximum drawdown must be at most 50%, or at most 50% once vol-targeted to its benchmark's volatility. On the rerun of 16 December 2026, the rule's maximum drawdown is 91.2%. The rule is already less volatile than its benchmark, so vol-targeting does not scale it down, and the exemption does not apply. So its verdict is now *candidate*. Its other checks still pass. The text below gives the record of the earlier protocol.

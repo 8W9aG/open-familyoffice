@@ -303,7 +303,7 @@ def for_strategy(
             settings.capital,
             strategy.horizon,
             maker=settings.maker,
-            leverage=strategy.leverage,
+            max_gross=strategy.leverage,
         )
 
     return probe(run, m, records, price_sources, rerun)
@@ -358,6 +358,6 @@ def for_portfolio(
         pol = priced(sm, combined(registry, portfolio, sr, targets_of, settings.feed,
                                   closes=sm.closes))  # fmt: skip
         return simulate(sm, pol, settings.venue, settings.capital, horizon,
-                        leverage=max(s.leverage for s in held))  # fmt: skip
+                        max_gross=max(s.leverage for s in held))  # fmt: skip
 
     return probe(run, m, records, price_sources, rerun)

@@ -125,7 +125,7 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
 
 def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # long-function: one loop
              horizon: str | None = None, *, maker: bool = False, y: float = Y,
-             leverage: float = 1.0) -> Run:  # fmt: skip
+             max_gross: float = 1.0) -> Run:  # fmt: skip
     """Hold the policy's weights from each shared time to the next, net of costs.
 
     The share 1 − Σw earns the period's bill rate (``m.cash``). Over 100% invested, the share is
@@ -140,7 +140,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     trades at the next bar. A bar of volume 0 in a ticker that reports volume cuts the whole fill
     (#2646). The rest trades at the next bar, until the policy sets a new weight for the ticker. A
     policy that returns the drifted weight, as buy and hold does, keeps it (#1414). A purchase uses
-    only the cash that the bar's filled sales and the idle share give, up to ``leverage``. The
+    only the cash that the bar's filled sales and the idle share give, up to ``max_gross``. The
     rest of it waits for the sales that the cap cut (:func:`fills.afford`, #4243). A period that
     leaves no capital ruins the run: its return is −100%, and the run holds nothing after it
     (#1069). Each fill pays the square-root law's impact with the constant ``y`` (:mod:`impact`,
@@ -155,7 +155,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         horizon: The strategy's or portfolio's horizon, or None to act at every time.
         maker: Whether orders rest as maker limits filled only on a trade-through (#439).
         y: The constant of the square-root impact law (#699).
-        leverage: The most gross exposure, Σ|w|, that a purchase can take the run to (#4243). A
+        max_gross: The most gross exposure, Σ|w|, that a purchase can take the run to (#4243). A
             policy that asks for more when it acts gets what it asks for.
 
     Returns:
@@ -181,7 +181,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     for start, end in pairwise(m.times):
         acts = horizon is None or due(last, horizon, start)  # else the weights drift
         raw, last = (policy(start, dict(weights)), start) if acts else (weights | retry, last)
-        limit = max(leverage, sum(map(abs, raw.values()))) if acts else leverage  # (#4243)
+        limit = max(max_gross, sum(map(abs, raw.values()))) if acts else max_gross  # (#4243)
         # A policy that keeps a ticker at its drifted weight, as buy and hold does, sets no new
         # target for it. So the rest of the ticker's cut fill stays in the order (#1414).
         kept = {t: w for t, w in retry.items() if t in weights and raw.get(t) == weights[t]}

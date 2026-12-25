@@ -85,4 +85,4 @@ def point(registry: Registry, records: Records, point: Strategy, m: Market,
         raise ValueError(f"{point.id} declares a search, but its code has no with_parameters")
     policy = strategy_policy(registry, point, records, code, settings.feed)
     return simulate(m, policy, settings.venue, settings.capital, point.horizon,
-                    maker=settings.maker, leverage=point.leverage)  # fmt: skip
+                    maker=settings.maker, max_gross=point.leverage)  # fmt: skip

@@ -93,7 +93,7 @@ def sleeve(registry: Registry, records: Records, strategy: Strategy, targets: Ta
     model, capital = settings.venue, settings.capital
     policy = strategy_policy(registry, strategy, records, targets, settings.feed)
     run = simulate(m, policy, model, capital, strategy.horizon, maker=settings.maker,
-                   leverage=strategy.leverage)  # fmt: skip
+                   max_gross=strategy.leverage)  # fmt: skip
     oracle = Oracle(strategy.tickers[0])
     simulate(m, strategy_policy(registry, strategy, records, oracle, settings.feed), model, capital)
     hold = benchmark_runs(m, strategy.tickers, model, capital, strategy.horizon)[0]

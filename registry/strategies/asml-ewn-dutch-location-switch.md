@@ -16,3 +16,7 @@ From `1996-01-03` to `2026-12-23` (7,795 trading days), `asml-ewn-dutch-location
 
 - Rising `ASML` index weight inside `EWN` reduced diversification between the two legs in recent years.
 - Exposure-null (`p = 0.981`) shows no timing alpha beyond volatility-targeted market exposure.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from +0.40 to +0.39, and the largest drawdown goes from 39.0% to 40.5%. The verdict stays *candidate*. The text above keeps the figures of the earlier run.

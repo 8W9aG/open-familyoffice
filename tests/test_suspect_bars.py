@@ -514,9 +514,9 @@ def test_rerun_passes_case_fields_horizon_maker_and_k_slice(monkeypatch):
 
     seen_runs: list[Any] = []
 
-    def spy_sim(m, pol, venue, capital, horizon=None, *, maker=False, leverage=1.0):
-        seen_sim.append((horizon, maker, leverage))
-        res = real_sim(m, pol, venue, capital, horizon, maker=maker, leverage=leverage)
+    def spy_sim(m, pol, venue, capital, horizon=None, *, maker=False, max_gross=1.0):
+        seen_sim.append((horizon, maker, max_gross))
+        res = real_sim(m, pol, venue, capital, horizon, maker=maker, max_gross=max_gross)
         seen_runs.append(res)
         return res
 
