@@ -273,8 +273,11 @@ def test_load_reads_once_an_hour_to_two_years_ahead():
 
 def test_pull_reads_now_by_default():
     mc._CACHE.clear()
+    before = datetime.now(UTC)
     found = mc.pull("holiday", reader=lambda end: CAL)
-    assert len(found) == sum(_et(d) <= datetime.now(UTC) for d in CAL.closed)
+    after = datetime.now(UTC)
+    first, last = (sum(_et(d) <= now for d in CAL.closed) for now in (before, after))
+    assert first <= len(found) <= last
     mc._CACHE.clear()
 
 

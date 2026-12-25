@@ -256,10 +256,12 @@ def test_the_macro_calendar_reads_an_eia_series(monkeypatch):
 
     asked = []
     monkeypatch.setattr(eia, "load", lambda get, now: asked.append((get, now)) or _pages())
+    before = datetime.now(UTC)
     assert len(fetchers.macro_calendar("wpsr.crude", "daily", None)) == 3
+    after = datetime.now(UTC)
     assert len(fetchers.macro_calendar("ngs.release", "daily", None)) == 1
     assert asked[0][0] is eia.fetch
-    assert abs(asked[0][1] - datetime.now(UTC)).total_seconds() < 60
+    assert before <= asked[0][1] <= after
     with pytest.raises(ValueError, match="ngs.propane"):
         fetchers.macro_calendar("ngs.propane", "daily", None)
 
