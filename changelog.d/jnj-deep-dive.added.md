@@ -1,1 +1,0 @@
-- Add JNJ deep dive with four literature reviews, ticker report, ten backtested strategies and a full research post.
