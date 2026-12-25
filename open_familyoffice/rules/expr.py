@@ -479,9 +479,8 @@ def schema() -> dict[str, Any]:
         "properties": {
             "name": text, "description": text, "benchmark": text, "family": text,
             "horizon": {"type": "string", "enum": list(HORIZONS)},
-            "status": {"type": "string", "enum": list(STATUSES)},
-            **baskets.schema(text), "passive": passive.schema(),
-            "datasets": {"type": "array", "items": source},
+            "status": {"type": "string", "enum": list(STATUSES)}, **baskets.schema(text),
+            "passive": passive.schema(), "datasets": {"type": "array", "items": source},
             "parameters": {"type": "object", "additionalProperties": scalar},
             "reads": {"type": "array", "items": text}, "rule": {"$ref": "#/$defs/rule"},
             "edges": {"type": "array", "items": {"type": "object"}},
