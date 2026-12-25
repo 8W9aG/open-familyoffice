@@ -1,0 +1,26 @@
+{
+  "id": "draw-1225075336",
+  "drawn_at": "2026-12-25T07:53:36.595631+00:00",
+  "seed": 595631,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [],
+  "suggestions": {
+    "strategies": [
+      "commodity-etf-frog-in-the-pan",
+      "crypto-real-yield-or-trend-6m",
+      "emotion-fear-jump-5d",
+      "gold-real-yield-shock-exit",
+      "kalshi-fed-blackout-deep-favourites",
+      "kalshi-gdp-lending-standards-maker"
+    ],
+    "weighting": [
+      "shrunk_min_variance"
+    ]
+  },
+  "branch": "experiment/draw-1225075336"
+}
