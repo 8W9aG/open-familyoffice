@@ -181,13 +181,13 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     for start, end in pairwise(m.times):
         acts = horizon is None or due(last, horizon, start)  # else the weights drift
         raw, last = (policy(start, dict(weights)), start) if acts else (weights | retry, last)
-        limit = max(leverage, sum(map(abs, raw.values())) if acts else 0.0)  # (#4243)
+        limit = max(leverage, sum(map(abs, raw.values()))) if acts else leverage  # (#4243)
         # A policy that keeps a ticker at its drifted weight, as buy and hold does, sets no new
         # target for it. So the rest of the ticker's cut fill stays in the order (#1414).
         kept = {t: w for t, w in retry.items() if t in weights and raw.get(t) == weights[t]}
         raw = raw | kept  # a new dict: the policy may keep the one it returned
         target = fills.tradable(m.closes, start, end, raw, check=acts)
-        cost, retried, retry = 0.0, (kept if acts else retry), {}
+        cost, retried, retry = 0.0, (kept if acts else retry), {}  # trade, and charge each fill
         orders: dict[str, float] = {}  # each fill's signed quantity, sized before any is charged
         for ticker in sorted(set(weights) | set(target)):
             change = target.get(ticker, 0.0) - weights.get(ticker, 0.0)
@@ -202,7 +202,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
             if stays:
                 fills.hold(target, weights, ticker)
                 continue
-            quantity, owned = abs(change) * capital / price, units.get(ticker, 0.0)
+            quantity = abs(change) * capital / price
+            owned = units.get(ticker, 0.0)  # pragma: no mutate, equivalent: a held ticker has units
             if not target.get(ticker) and owned > 0:  # pragma: no mutate, sell out every unit
                 quantity = owned
             if end in m.closes[ticker]:  # a ticker that stops trading leaves in full

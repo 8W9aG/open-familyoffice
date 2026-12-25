@@ -79,6 +79,26 @@ def test_a_flip_sells_in_full_and_opens_its_new_side_with_the_cash_left():
     assert retry == {"A": 0.0, "B": -0.8}
 
 
+def test_a_flip_shares_the_cash_with_the_other_purchases():
+    # B's sale of 0.4 leaves 0.4 of cash. Its short of 0.8 and C's 0.4 each get a third.
+    target, orders, _ = _afford({"A": 0.6, "B": 0.4}, {"A": 0.6, "B": -0.8, "C": 0.4}, {"A": 0.0})
+    assert target == {"A": 0.6, "B": -0.8 / 3, "C": 0.4 / 3}
+    assert orders == {"B": -100 * (0.4 + 0.8 / 3), "C": 40 / 3}
+
+
+def test_a_purchase_that_the_cap_cut_is_not_a_sale_to_wait_for():
+    _, _, retry = _afford({"A": 0.9}, {"A": 0.9, "B": 0.2, "C": 0.3}, {"B": 0.5})
+    assert retry == {}
+
+
+@pytest.mark.parametrize(("held", "aim", "stays"), [
+    (0.5, 0.2, 0.2), (0.2, 0.5, 0.2), (-0.5, -0.2, 0.2), (0.5, -0.5, 0.0), (0.5, 0.0, 0.0),
+    (0.0, 0.5, 0.0),
+])  # fmt: skip
+def test_the_part_of_a_position_that_stays(held, aim, stays):
+    assert fills._stays(held, aim) == stays
+
+
 def test_a_waiting_flip_is_a_sale_that_gives_cash():
     _, _, retry = _afford({"A": 0.9}, {"A": 0.8, "B": 0.5}, {"A": -0.5})
     assert retry == {"A": -0.5, "B": 0.5}
@@ -118,6 +138,19 @@ def test_the_purchase_goes_on_between_two_actions():
         [d / 10 for d in range(1, 11)])  # fmt: skip
 
 
+def test_a_short_that_drifts_between_two_actions_leaves_no_cash_for_a_waiting_purchase():
+    # B's purchase of 0.4 is cut to 0.1 a bar. A's short of 0.6 then grows past the cap of 1.
+    times = [T0 + timedelta(days=d) for d in range(6)]
+    prices = {"A": dict(zip(times, (100.0, 150.0, 150.0, 150.0, 150.0, 150.0), strict=True)),
+              "B": dict.fromkeys(times, 100.0)}  # fmt: skip
+    m = Market(times, prices, {"A": {}, "B": {}}, {"A": {}, "B": {}},
+               volumes={"B": dict.fromkeys(times, 1_000.0)})  # fmt: skip
+    run = simulate(m, lambda _now, _w: {"A": -0.6, "B": 0.4}, FREE, 100_000.0, "monthly")
+    assert run.held[0] == pytest.approx({"A": -0.6, "B": 0.1})
+    assert run.held[1] == pytest.approx({"A": -0.9 / 0.7, "B": 0.1 / 0.7})
+    assert len(run.trades) == 2
+
+
 def test_a_levered_run_and_a_policy_that_asks_for_more_keep_their_exposure():
     def policy(times):
         return lambda now, _w: {"A": 1.0} if now == times[0] else {"B": 1.0}
@@ -142,11 +175,15 @@ def test_an_unfilled_maker_sale_leaves_no_cash_for_the_purchase():
 
 @pytest.fixture
 def caps(monkeypatch):
-    """The ``leverage`` of each run that the package simulates, in order. None is the default."""
+    """The horizon, ``maker`` and ``leverage`` of each run that the package simulates, in order.
+
+    None is the default.
+    """
     seen, real = [], harness.simulate
 
     def spy(*args, **kwargs):
-        seen.append(kwargs.get("leverage"))
+        horizon = args[4] if len(args) > 4 else None
+        seen.append((horizon, kwargs.get("maker"), kwargs.get("leverage")))
         return real(*args, **kwargs)
 
     for module in (harness, portfolios, price_sleeves, climb):
@@ -155,44 +192,49 @@ def caps(monkeypatch):
 
 
 def _levered():
-    """The portfolio tests' world, with the caps 1.5 for ``a`` and 2 for ``b``."""
+    """The portfolio tests' world: ``a`` is weekly with the cap 1.5, and ``b`` monthly with 2."""
     reg, p, records = _world()
-    for sid, cap in (("a", 1.5), ("b", 2.0)):
-        reg.strategies[sid] = replace(reg.strategies[sid], leverage=cap)
+    for sid, horizon, cap in (("a", "weekly", 1.5), ("b", "monthly", 2.0)):
+        reg.strategies[sid] = replace(reg.strategies[sid], leverage=cap, horizon=horizon)
     return reg, p, records
+
+
+SETTINGS = Settings(FREE_VENUE, maker=True)
+A = ("weekly", True, 1.5)  # how ``a`` runs by itself
 
 
 def test_a_strategy_s_own_run_has_its_cap(caps):
     reg, _, records = _levered()
-    harness.evaluate(reg, records, reg.strategies["a"], TARGETS["a"], AT, Settings(FREE_VENUE))
-    assert caps[0] == 1.5
-    assert set(caps[1:]) == {None, 1.5}  # the benchmarks are unlevered, the crisis reruns aren't
+    harness.evaluate(reg, records, reg.strategies["a"], TARGETS["a"], AT, SETTINGS)
+    assert caps[0] == A
+    assert {c for _, _, c in caps[1:]} == {None, 1.5}  # benchmarks have no cap, crisis reruns do
 
 
 def test_a_portfolio_has_its_members_highest_cap_and_each_member_its_own(caps):
     reg, p, records = _levered()
-    portfolios.simulated_portfolio(reg, records, p, TARGETS, AT, Settings(FREE_VENUE))
-    assert [c for c in caps if c][:3] == [2.0, 1.5, 2.0]  # the crisis reruns come after
-    assert caps[0] == 2.0
+    portfolios.simulated_portfolio(reg, records, p, TARGETS, AT, SETTINGS)
+    assert caps[0] == ("weekly", None, 2.0)  # portfolios place no maker orders
+    own = [(h, c) for h, _, c in caps if c][1:3]  # the crisis reruns come after
+    assert own == [("weekly", 1.5), ("monthly", 2.0)]
 
 
 def test_a_climb_and_a_sleeve_run_each_strategy_at_its_cap(caps):
     reg, _, records = _levered()
-    climb.alone_runs(reg, records, ["a", "b"], TARGETS, AT, Settings(FREE_VENUE))
-    assert caps == [1.5, 2.0]
+    climb.alone_runs(reg, records, ["a", "b"], TARGETS, AT, SETTINGS)
+    assert caps == [("weekly", None, 1.5), ("monthly", None, 2.0)]
     caps.clear()
-    price_sleeves.sleeve(reg, records, reg.strategies["a"], TARGETS["a"], AT, Settings(FREE_VENUE))
-    assert caps[0] == 1.5
+    price_sleeves.sleeve(reg, records, reg.strategies["a"], TARGETS["a"], AT, SETTINGS)
+    assert caps[0] == A
 
 
 def test_a_search_point_and_the_crisis_reruns_have_the_unit_s_cap(caps, monkeypatch):
     reg, p, records = _levered()
-    s, settings = reg.strategies["a"], Settings(FREE_VENUE)
-    m = harness.strategy_market(reg, records, s, AT, settings)
+    s = reg.strategies["a"]
+    m = harness.strategy_market(reg, records, s, AT, SETTINGS)
     monkeypatch.setattr(searched, "point_targets", lambda _p: TARGETS["a"])
-    run = searched.point(reg, records, s, m, settings)
+    run = searched.point(reg, records, s, m, SETTINGS)
     monkeypatch.setattr(fragility, "probe", lambda _run, sm, sr, _src, rerun: rerun(sm, sr) and {})
-    fragility.for_strategy(run, m, records, reg, s, TARGETS["a"], settings)
-    whole, _, _ = portfolios.portfolio_market(reg, records, p, AT, settings)
-    fragility.for_portfolio(run, whole, records, reg, p, TARGETS, settings)
-    assert caps == [1.5, 1.5, 2.0]
+    fragility.for_strategy(run, m, records, reg, s, TARGETS["a"], SETTINGS)
+    whole, _, _ = portfolios.portfolio_market(reg, records, p, AT, SETTINGS)
+    fragility.for_portfolio(run, whole, records, reg, p, TARGETS, SETTINGS)
+    assert caps == [A, A, ("weekly", None, 2.0)]

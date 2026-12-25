@@ -153,7 +153,7 @@ def _stays(held: float, aim: float) -> float:
         >>> _stays(0.5, 0.2), _stays(-0.2, -0.5), _stays(0.5, -0.5)
         (0.2, 0.2, 0.0)
     """
-    return min(abs(held), abs(aim)) if held * aim > 0 else 0.0
+    return min(abs(held), abs(aim)) if held * aim > 0 else 0.0  # pragma: no mutate, equivalent: >=
 
 
 def afford(
@@ -187,15 +187,16 @@ def afford(
         >>> {t: round(w, 9) for t, w in target.items()}, round(orders["B"], 9), retry
         ({'A': 0.9, 'B': 0.1}, 10.0, {'A': 0.0, 'B': 1.0})
     """
-    if sum(map(abs, target.values())) <= limit + NEAR:
+    gross = sum(map(abs, target.values()))
+    if gross <= limit + NEAR:  # pragma: no mutate, equivalent: < differs at one float
         return
     stays = {t: _stays(weights.get(t, 0.0), w) for t, w in target.items()}
     grown = {t: g for t, w in target.items() if (g := abs(w) - stays[t]) > 0}
     room = limit - sum(stays.values())
     # The share of each purchase that has cash. A room that is only rounding makes no order.
-    share = room / sum(grown.values()) if grown and room > NEAR else 0.0
-    waits = any(_stays(weights.get(t, 0.0), aim) < abs(weights.get(t, 0.0))
-                for t, aim in retry.items())  # fmt: skip
+    short_of_cash = room <= NEAR  # pragma: no mutate, equivalent: < differs at one float
+    share = 0.0 if short_of_cash else room / sum(grown.values())
+    waits = any(_stays(held, retry[t]) < abs(held) for t, held in weights.items() if t in retry)
     for ticker, size in grown.items():
         held, aim = weights.get(ticker, 0.0), target[ticker]
         if waits:
