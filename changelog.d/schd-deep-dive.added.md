@@ -1,1 +1,0 @@
-- Registered `SCHD` with its non-reporting UK HMRC offshore-fund status and added three dividend literature reviews (`dividend-disconnect`, `catering-theory-dividends`, `dividend-month-premium`). Published `docs/tickers/SCHD.md`, backtested 10 `SCHD` strategies (4 candidates including 2 StepM passes, 6 rejected), and added the deep-dive post.

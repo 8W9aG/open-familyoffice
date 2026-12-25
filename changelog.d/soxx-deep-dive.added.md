@@ -1,1 +1,0 @@
-- Register `SOXX` (iShares Semiconductor ETF) with full Yahoo Finance history from 2001 to 2026 and add four ETF literature reviews. Publish `docs/tickers/SOXX.md`, backtest ten `soxx-*` strategies (nine candidates, two StepM winners), and publish the deep-dive post.
