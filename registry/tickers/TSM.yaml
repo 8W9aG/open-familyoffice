@@ -1,0 +1,19 @@
+name: "Taiwan Semiconductor Manufacturing Company Limited"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+# Foreign private issuer (CIK 1046179) filing IFRS Form 20-F and 6-K; each NYSE
+# American Depositary Share represents five ordinary shares of TSMC (primary
+# listing TWSE: 2330).
+sources:
+  - dataset: yahoo-finance
+    symbol: TSM
+  - dataset: sec-edgar
+    symbol: "1046179"
+  - dataset: sec-xbrl
+    symbol: "1046179"
+  - dataset: sec-insiders
+    symbol: "1046179"
+wikipedia: "TSMC"
+aliases: ["tsmc", "taiwan semiconductor"]
