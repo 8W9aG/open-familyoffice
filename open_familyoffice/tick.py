@@ -56,7 +56,7 @@ from open_familyoffice.costs.costs import PAPER_VENUE, VENUES
 from open_familyoffice.data import atp, odds_api
 from open_familyoffice.data.filings import holdings, insiders
 from open_familyoffice.data.macro import wikipedia
-from open_familyoffice.data.markets import kalshi
+from open_familyoffice.data.markets import afl, kalshi
 from open_familyoffice.data.markets.fetchers import (
     FETCHERS,
     ROOTED,
@@ -141,17 +141,13 @@ def _active_needs(registry: Registry,
                      for x in group}  # fmt: skip
         # Skip non-bar ticker sources: sec-xbrl CIKs, index-history symbols, and the match
         # tables of football-data and AFL Tables (#828, #865, #742, #3508).
-        tickers = [
-            x
-            for group in sources
-            for x in group
-            if x.dataset not in (code.XBRL, code.INDEX, *betting.MATCH_DATASETS)
-        ]
+        tickers = [x for group in sources for x in group if x.dataset not in
+                   (code.XBRL, code.INDEX, *betting.MATCH_DATASETS)]  # fmt: skip
         # Read-only tickers pull only their price series at the strategy's bars (#1411).
         read_prices = [registry.tickers[t].price(bar_horizon(s.horizon)) for t in s.reads]
         for source in [*tickers, *read_prices, *s.datasets, *code.filed(registry, s)]:
             if source.dataset in (*code.HOURLY_ONLY, *betting.MATCH_DATASETS):
-                continue  # pull-gdelt pulls all news at once, and match tables come by hand
+                continue  # pull-gdelt pulls all news at once, and betting_paper pulls match tables
             # Form 4 sums and page views have daily bars only, pulled once a day (#908, #1334).
             if source.dataset in code.DAILY_ONLY:
                 wanted.setdefault((source, DAILY), []).append(DAILY)
@@ -455,10 +451,11 @@ def run(
     fetchers = {dataset: limit.guard(dataset, fetch) for dataset, fetch in fetchers.items()}
     odds, books = limit.guard(odds_api.DATASET, odds), limit.guard(kalshi.DATASET, books)
     seasons = limit.guard(atp.DATASET, atp.fetch)  # for a bet at a match's start (#3982)
+    pages = limit.guard(afl.DATASET, afl.fetch)  # for the AFL's history (#3977)
     first, rest = live_first(registry, needs(registry))
     with store.batch():  # one write of the state, not one for each series (#2229)
         report = Report(pulls=pull(store, fetchers, first, now))
-        report.pulls.update(betting_paper.pull(registry, store, now, odds, seasons))  # #3252
+        report.pulls.update(betting_paper.pull(registry, store, now, odds, seasons, pages))  # #3252
         settling = {s.id for s in betting_paper.active(registry, store)}  # with open bets (#3942)
         for s in registry.strategies.values():
             if s.status != LIVE and s.id not in settling:

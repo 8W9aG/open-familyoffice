@@ -28,6 +28,7 @@ from open_familyoffice.betting import betting
 from open_familyoffice.betting.betting_checks import mean_estimate
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import football
+from open_familyoffice.paper_trading import odds_schedule
 from open_familyoffice.sports.matches import AT_START, TWO_WAY
 from open_familyoffice.store.store import Store
 
@@ -135,6 +136,26 @@ def due(store: Store, last: datetime | None, division: str,
         if now < kickoff <= now + CLOSE_WITHIN and (last is None or last < kickoff - CLOSE_WITHIN):
             return True
     return False
+
+
+def odds_due(store: Store, last: datetime | None, division: str,
+             events: Sequence[Mapping[str, Any]], bets: Sequence[Mapping[str, Any]],
+             now: datetime) -> bool:  # fmt: skip
+    """Whether a held division needs an odds pull, for a match to decide or a bet to close.
+
+    Args:
+        store: The store.
+        last: When the division's odds were last pulled, or None.
+        division: The division's code.
+        events: Its upcoming matches.
+        bets: Its open bets.
+        now: The tick's time.
+
+    Returns:
+        True when :func:`odds_schedule.due` or :func:`due` says so.
+    """
+    done = odds_schedule.quoted(odds_api.read(store.root, odds_api.ODDS, division))
+    return odds_schedule.due(events, done, last, now) or due(store, last, division, bets, now)
 
 
 def unit_return(bet: Mapping[str, Any], result: str | None,
