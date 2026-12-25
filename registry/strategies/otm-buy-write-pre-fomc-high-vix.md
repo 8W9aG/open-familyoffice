@@ -66,7 +66,7 @@ I will also report the mean without the five best days, and the return that `SPY
 
 ## The test
 
-`uv run python scripts/backtest.py otm-buy-write-pre-fomc-high-vix --family` ran on 2026-12-25. It tested `CBOE-BXMD` on daily bars from 1990-02-01, when the VIX has 20 closes, to 2026-12-24 (9,287 periods). The rule holds only bills until the first high-VIX statement, on 1994-05-17. It held `CBOE-BXMD` on 108 of the 264 scheduled statement days in the span, 1.16% of all periods.
+`uv run python scripts/backtest.py otm-buy-write-pre-fomc-high-vix --family` ran on 2026-12-25. It tested `CBOE-BXMD` on daily bars from 1990-02-01, when the VIX has 20 closes, to 2026-12-24 (9,287 periods). The rule holds only bills until the first high-VIX statement, on 1994-05-17. It held `CBOE-BXMD` on 108 of the 262 scheduled statement days in the span, 1.16% of all periods.
 
 ## The result
 
@@ -89,25 +89,25 @@ These figures are net of costs and before UK tax. Only the verdict's excess over
 
 ### The four refutation tests
 
-I computed the tables below from the daily returns in the backtest records and `cboe-indices`. Each mean is the excess over bills in bps for each statement, with its standard error. A net figure includes the cost of the exit, which the record books on the next day. The parent's write-up left that cost out, so its +30.2 bps is +27.9 bps here.
+I computed the tables below from the daily returns in the backtest records and `cboe-indices`. Each mean is the excess over bills in bps for each statement, with its standard error. A net figure includes the cost of the exit, which the record books on the next day. The parent's write-up left that cost out, so its +30.2 bps is +27.9 bps here (#4221). The calendar gives the meeting of September 2003 two statement days (#2170), and the rule held neither. I leave both out.
 
 | Test | Mean (SE) | Against | Refuted? |
 | --- | --- | --- | --- |
 | Held days, February 1994 to 2002-03-25, net (25) | +17.3 (17.0) | 0 | No |
 | Days both rules hold from 2002-03-26, net (83) | +32.4 (12.5) | the parent's +27.9 (10.9) | No |
-| Held high-VIX days, gross (108) | +32.3 (10.3) | skipped low-VIX days (156): +10.8 (5.8) | No |
+| Held high-VIX days, gross (108) | +32.3 (10.3) | skipped low-VIX days (154): +10.6 (5.9) | No |
 | Held days after 2019, net (25) | +24.9 (22.5) | 0 | No |
 
 **Did the thesis hold?** None of the four refutations happened, but the gates reject the unit. In each test, the difference has the sign that the thesis gives, and none of the four reaches two standard errors:
 
 - **The new years are weak evidence.** The mean of +17.3 bps from 1994 to March 2002 is one standard error from zero. In the same years, the skipped low-VIX days did as well: +16.3 bps gross (standard error 9.9, 41 days). So the VIX filter added nothing in the only span that the parent had not seen.
 - **The higher strike adds +4.5 bps a statement** over the parent (standard error 2.8). That is about what its higher beta to stocks gives.
-- **High-VIX days beat low-VIX days by 21.5 bps** over the whole span (standard error 11.9).
+- **High-VIX days beat low-VIX days by 21.7 bps** over the whole span (standard error 11.9).
 
 | Span | Held statements | Mean net (SE) | Skipped statements | Mean gross (SE) |
 | --- | --- | --- | --- | --- |
 | 1994 to March 2002 | 25 | +17.3 (17.0) | 41 | +16.3 (9.9) |
-| March 2002 to March 2011 | 35 | +37.3 (17.7) | 38 | +26.2 (13.8) |
+| March 2002 to March 2011 | 35 | +37.3 (17.7) | 36 | +26.2 (14.6) |
 | April 2011 to 2015 | 16 | +59.2 (35.9) | 22 | +1.4 (16.0) |
 | 2016 to 2019 | 7 | −26.0 (28.8) | 25 | +0.2 (7.4) |
 | 2020 to 2026 | 25 | +24.9 (22.5) | 30 | −0.3 (16.1) |
@@ -117,6 +117,8 @@ I computed the tables below from the daily returns in the backtest records and `
 - **Five days still carry much of the gain.** Without its five best days, the mean net excess falls from +29.0 to +14.2 bps (standard error 8.2). The best are 2011-08-09 (+472 bps), 2008-03-18 (+422) and 2022-05-04 (+289). The worst is 1997-11-12 (−192).
 - **It is mostly the stock market.** On the held days `SPY` gained +33.0 bps over bills (standard error 11.7), and the rule's return has a correlation of 0.97 with it. With `CBOE-BXMD`'s beta on other days (0.81), +5.6 bps a statement is left (standard error 2.6). With its beta on the held days (0.86), +3.9 bps is left (standard error 2.5). Both are before costs, which take 3.3 bps a statement. So little or nothing is left for the seller of the call after costs.
 - **It is not a second source of return.** Its daily excess has a correlation of 0.98 with the parent's from 2002. A pool that holds both holds one bet twice.
+
+**The paper on the parent agrees.** [The paper](../../papers/buy-write-pre-fomc-high-vix/README.md) (#4213) merged after I wrote this thesis and ran this test. As a diagnostic, it ran the parent's rule on `CBOE-BXMD`, and the harness rejected that too, with a DSR of 0.924. It also finds that the parent's verdict needs neither the VIX filter nor the sold call.
 
 **The rest of the family.** I reran all 10 trials. No other member's verdict changed. The parent is still `paper trade`, with a DSR of 0.978. `pre-fomc-drift-hourly` (0.999) and `pre-fomc-drift-overlay` (0.957) are still `candidate`. The DSRs rose a little with the tenth trial, because the trials' Sharpe ratios now spread less.
 

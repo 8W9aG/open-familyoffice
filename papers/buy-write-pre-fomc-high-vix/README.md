@@ -221,4 +221,8 @@ A draw of the project's experiment loop proposed the strategy, and a model wrote
 
 ### 2026-12-25
 
+**The family now has a tenth trial, and the verdict holds (`draw-1225033001`, #4220).** [`otm-buy-write-pre-fomc-high-vix`](../../registry/strategies/otm-buy-write-pre-fomc-high-vix.md) holds BXMD in place of BXM, with the same condition, from 1990. The evaluator rejects it, with a DSR of 0.927. This paper's own run of that variant gave 0.924 over 9 trials.
+
+The rule's record was made again with 10 trials. Its days, returns and verdict are the same, and its DSR goes from 0.977 to 0.978. It rises because the Sharpe ratios of the 10 trials differ less from one another. The text, the tables and `results.jsonl` keep the count of 9 trials that the study used. A rerun of the study now counts 10 and gives slightly different DSRs.
+
 **The evaluator's in-market figures now pay for each exit (#4221).** The text above says that the evaluator's own measure for days in the market pays for the entry only. That fault is fixed. The strategy's record now gives a net mean of 27.9 basis points for the 83 events, as this paper does, and not 30.2. Its probabilistic Sharpe ratio on those days goes from 0.996 to 0.993. The strategy still qualifies for the shared pool, and its verdict doesn't change.
