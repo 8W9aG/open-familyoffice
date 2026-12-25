@@ -6,7 +6,7 @@ Built for #3797 to test Form 4 open-market insider buying across the 13 register
 
 - **Claim:** Biopharma stocks with net open-market insider buying and positive price trend outperform on a risk-adjusted basis.
 - **Rule:** Weekly, hold biopharma stocks where 126-day Form 4 buys exceed sells and price is above its 200-day mean, inverse-63d-vol weighted, capped at 33%; else bills.
-- **Result:** Net Sharpe +0.17 vs. +0.73 (2006–2026), max drawdown −52.3% vs. −52.5%; rejected.
+- **Result:** Net Sharpe +0.19 vs. +0.73 (2006–2026), max drawdown −52.3% vs. −52.5%; rejected.
 
 ## The claim
 
@@ -43,6 +43,8 @@ Expected: higher Sharpe ratio and smaller maximum drawdown than 1/N buy-and-hold
 Refuted if net Sharpe fails to beat 1/N or if time in market is too sparse to produce statistically significant alpha.
 
 ## The result
+
+**Note, 2026-12-25 (#4329): rerun after a data fix, still rejected.** Before the merger of 2009-11-03, `MRK` read the insiders' trades of Schering-Plough, whose CIK the merged company kept. It now reads Old Merck's. At the same date, the Sharpe ratio is +0.186, against +0.170. The return a year is 3.44%, against 3.17%. The DSR is 0.800, against 0.779.
 
 The test: `uv run python scripts/backtest.py biotech-insider-net-buyers --verbose`, on Yahoo Finance daily bars and `sec-insiders` Form 4 histories for 13 biopharma equities from 2006-07-11 to 2026-12-18 (5,144 periods), rebalanced weekly. Idle cash earned FRED's three-month bill rate (`DTB3`). It was run once (1 trial).
 

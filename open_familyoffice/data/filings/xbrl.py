@@ -145,12 +145,13 @@ def _proxy(fact: Mapping[str, Any]) -> bool:
     return str(fact.get("form")).endswith(PROXY_FORMS)
 
 
-def _flows(document: Mapping[str, Any], field: str) -> list[Flow]:
+def _flows(document: Mapping[str, Any], field: str, since: str) -> list[Flow]:
     """Every flow of a field, whatever its period. The first concept wins a tie.
 
     Args:
         document: The company-facts file.
         field: A key of :data:`FIELDS` whose flag says it is a flow.
+        since: The first filing date to read, YYYY-MM-DD, or "" for every filing.
 
     Returns:
         ``(start, end, filed, value)`` for each period and filing.
@@ -160,7 +161,7 @@ def _flows(document: Mapping[str, Any], field: str) -> list[Flow]:
         units = _units(document, concept)
         for unit in UNITS:
             for fact in units.get(unit, []):
-                if "start" in fact and not _proxy(fact):
+                if "start" in fact and not _proxy(fact) and fact["filed"] >= since:
                     key = (fact["start"], fact["end"], fact["filed"])
                     found.setdefault(key, float(fact["val"]))
     return [(start, end, filed, v) for (start, end, filed), v in found.items()]
@@ -197,7 +198,7 @@ def _first_and_restated(rows: list[tuple[str, str, float]]) -> list[tuple[str, s
     return kept
 
 
-def facts(document: Mapping[str, Any], field: str) -> list[tuple[str, str, float]]:
+def facts(document: Mapping[str, Any], field: str, since: str = "") -> list[tuple[str, str, float]]:
     """One field's values from a company-facts file, each with the date it was filed.
 
     A flow is kept only for a period of a year (:data:`YEAR`), so quarterly and
@@ -211,6 +212,7 @@ def facts(document: Mapping[str, Any], field: str) -> list[tuple[str, str, float
     Args:
         document: The parsed JSON of ``data.sec.gov/api/xbrl/companyfacts/CIK##########.json``.
         field: A key of :data:`FIELDS`.
+        since: The first filing date to read, YYYY-MM-DD, or "" for every filing.
 
     Returns:
         ``(period end, filing date, value)`` for each first value and each restatement,
@@ -227,7 +229,7 @@ def facts(document: Mapping[str, Any], field: str) -> list[tuple[str, str, float
         units = _units(document, concept)
         for unit in UNITS:
             for fact in units.get(unit, []):
-                if flow != ("start" in fact) or _proxy(fact):
+                if flow != ("start" in fact) or _proxy(fact) or fact["filed"] < since:
                     continue  # a flow needs a period, a balance a single date
                 if flow:
                     days = (
@@ -242,20 +244,29 @@ def facts(document: Mapping[str, Any], field: str) -> list[tuple[str, str, float
     return _first_and_restated([(end, filed, value) for (end, filed), value in found.items()])
 
 
-def series(document: Mapping[str, Any], field: str) -> list[tuple[str, str, float]]:
+def series(
+    document: Mapping[str, Any], field: str, since: str = ""
+) -> list[tuple[str, str, float]]:
     """A field's values: :func:`facts` for an annual field or a balance, else :func:`quarters`.
+
+    ``since`` leaves out what another company filed under the same CIK (#4329). Without it, the
+    fourth quarter of Merck's 2009 is its year less nine months of Schering-Plough's.
 
     Args:
         document: The company-facts file.
         field: One of :data:`NAMES`.
+        since: The first filing date to read, YYYY-MM-DD, or "" for every filing.
 
     Returns:
         ``(period end, filing date, value)``, sorted.
     """
-    return quarters(document, field) if field in QUARTERLY else facts(document, field)
+    read = quarters if field in QUARTERLY else facts
+    return read(document, field, since)
 
 
-def quarters(document: Mapping[str, Any], field: str) -> list[tuple[str, str, float]]:
+def quarters(
+    document: Mapping[str, Any], field: str, since: str = ""
+) -> list[tuple[str, str, float]]:
     """A quarterly field's values, each known at the filing that gives it (#565).
 
     A quarter is a flow of 80 to 100 days. Where a 10-Q has none, an additive field's
@@ -269,11 +280,12 @@ def quarters(document: Mapping[str, Any], field: str) -> list[tuple[str, str, fl
     Args:
         document: The company-facts file.
         field: A key of :data:`QUARTERLY`.
+        since: The first filing date to read, YYYY-MM-DD, or "" for every filing.
 
     Returns:
         ``(quarter end, filing date, value)`` for each first value and each restatement.
     """
-    flows = _flows(document, QUARTERLY[field])
+    flows = _flows(document, QUARTERLY[field], since)
     rows = [(e, f, v) for s, e, f, v in flows if _days(s, e, QUARTER)]
     direct = {e for e, _, _ in rows}
     if field in ADDITIVE:

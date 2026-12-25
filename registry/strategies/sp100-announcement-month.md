@@ -6,7 +6,7 @@ Draw `draw-1216063652`: an explore draw for a weekly strategy in the equities ma
 
 - **Claim:** S&P 100 stocks earn more in the weeks around their expected quarterly results.
 - **Rule:** Each week, hold the members 70 to 120 days after their last release or within 6 days of one, in equal shares.
-- **Result:** Sharpe +0.60 against buy-and-hold's +0.97 from 2009 to 2026, with a drawdown of 39% against 36%; candidate.
+- **Result:** Sharpe +0.58 against buy-and-hold's +0.97 from 2009 to 2026, with a drawdown of 39% against 36%; candidate.
 
 ## The claim
 
@@ -44,6 +44,8 @@ About a third of the members are in their window at a time, so the strategy hold
 Refuted if its Sharpe ratio after costs and tax does not beat 1/N of the members, or if the deflated Sharpe ratio is under 0.95.
 
 ## The result
+
+**Note, 2026-12-25 (#4329): rerun after a data fix, still candidate.** `MRK` read Schering-Plough's filings from before the merger of 2009-11-03, because the merged company kept that CIK. It now reads Old Merck's. At the same date, the Sharpe ratio is +0.584, against +0.597. The return a year is 11.00%, against 11.28%. The DSR is 0.993, against 0.994.
 
 The test: `uv run python scripts/backtest.py sp100-announcement-month`. It ran on Yahoo Finance and Alpha Vantage daily bars, Wikipedia's `sp100` index history, SEC EDGAR 8-K Item 2.02 releases and real-time `sec-xbrl` `eps_diluted_q` filings, from 2009-08-04 to 2026-12-15 (4,369 periods). Three members have no `eps_diluted_q` series (CIKs 1067983, 1403161 and 65100), so they have no `since(earnings)` and are never held. Idle cash earns FRED's three-month bill rate, and fills pay IBKR costs and spreads. The returns are before UK tax.
 

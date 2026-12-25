@@ -3,17 +3,32 @@ market: equities
 venue: NYSE
 regulated: true
 currency: USD
+# Schering-Plough (CIK 310158) bought Old Merck (CIK 64978, now Merck Sharp & Dohme) on 2009-11-03
+# and took its name. The prices before that day are Old Merck's (#4329).
+# Each SEC source changes CIK at the takeover, by filing day, or by period end for sec-xbrl.
+# Schering-Plough filed its last 10-Q on 2009-10-29. So the window of 310158 starts after it,
+# and a value that needs an earlier filing, such as a fourth quarter, doesn't read it.
 sources:
   - dataset: yahoo-finance
     symbol: MRK
   - dataset: sec-edgar
-    symbol: "310158"
+    symbol: "64978@..2009-11-02"
+  - dataset: sec-edgar
+    symbol: "310158@2009-11-03.."
   - dataset: sec-xbrl
-    symbol: "310158"
+    symbol: "64978@..2009-11-02"
+  - dataset: sec-xbrl
+    symbol: "310158@2009-11-03.."
+  - dataset: sec-text
+    symbol: "64978@..2009-11-02"
+  - dataset: sec-text
+    symbol: "310158@2009-11-03.."
   - dataset: index-history
     symbol: "MRK"
   - dataset: sec-insiders
-    symbol: "310158"
+    symbol: "64978@..2009-11-02"
+  - dataset: sec-insiders
+    symbol: "310158@2009-11-03.."
   - dataset: alpha-vantage-earnings
     symbol: "MRK"
   - dataset: sec-13f-filers

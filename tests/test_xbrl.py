@@ -225,6 +225,33 @@ def test_quarters_come_direct_from_year_to_date_and_q4_from_the_10k(field):
     assert xbrl.series(QUARTERS, field) == EXPECTED
 
 
+def test_a_first_filing_date_leaves_out_the_values_of_the_earlier_filings():
+    # Another company filed the nine months under the CIK, so the 10-K gives no Q4 (#4329).
+    assert xbrl.series(QUARTERS, "revenue_q", "2023-11-02") == [
+        ("2023-03-31", "2024-05-01", 11.0), ("2023-09-30", "2024-11-01", 12.0)]  # fmt: skip
+    # A filing on the first date itself is read.
+    assert xbrl.series(QUARTERS, "revenue_q", "2023-11-01") == [
+        ("2023-03-31", "2024-05-01", 11.0), ("2023-09-30", "2023-11-01", 12.0),
+        ("2023-12-31", "2024-02-15", 13.0)]  # fmt: skip
+    year = [("2023-12-31", "2024-02-15", 50.0)]
+    assert xbrl.series(QUARTERS, "revenue", "2023-02-16") == year
+    assert xbrl.series(QUARTERS, "revenue", "2024-02-15") == year
+    assert xbrl.series(QUARTERS, "revenue", "2024-02-16") == []
+
+
+def test_a_windowed_cik_reads_no_filing_from_before_its_window(monkeypatch):
+    def urlopen(request, timeout):
+        return io.BytesIO(json.dumps(QUARTERS).encode())
+
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
+    monkeypatch.setenv("SEC_USER_AGENT", "A client contact@example.org")
+    fetch = fetchers.FETCHERS["sec-xbrl"]
+    late = fetch("1@2023-11-02...revenue_q", "quarterly", None)
+    assert late == []  # Q4 needs the nine months filed the day before
+    late = fetch("1@2023-11-01...revenue_q", "quarterly", None)
+    assert [(b.time[:10], b.values["value"]) for b in late] == [("2023-12-31", 13.0)]
+
+
 def test_diluted_eps_has_direct_quarters_only():
     assert xbrl.quarters(QUARTERS, "eps_diluted_q") == [
         ("2023-03-31", "2023-05-01", 10.0), ("2023-03-31", "2024-05-01", 11.0),
