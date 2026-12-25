@@ -4,7 +4,7 @@
 
 - **Claim:** Estimating each asset's volatility over 63 days, not 252, keeps `time-series-momentum-long-capped-risk`'s Sharpe ratio and cuts its 2008 drawdown.
 - **Rule:** Each month, hold each of six assets with a positive 252-day return at 0.40 / σ(63 days) / 6, capped at a third, gross at most 1, else bills.
-- **Result:** Sharpe +0.56 against buy and hold's +0.54 from 1994 to 2026, with a drawdown of 22% against 78%; rejected.
+- **Result:** Sharpe +0.57 against buy and hold's +0.53 from 1994 to 2026, with a drawdown of 22% against 78%; rejected.
 
 ## What failed in `time-series-momentum-long-capped-risk`
 

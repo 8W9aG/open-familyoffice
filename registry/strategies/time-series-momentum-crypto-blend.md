@@ -4,7 +4,7 @@
 
 - **Claim:** A vote of 1-, 3- and 12-month trends turns at crypto's lows sooner than a 12-month trend, and beats holding BTC and ETH.
 - **Rule:** Each month, hold each of BTC-USD and ETH-USD long if two of its 30-, 91- and 365-day returns are positive, else short, scaled down to 40% volatility.
-- **Result:** Sharpe +0.56 against 1/N's +0.98 from 2016 to 2026, with a drawdown of 81% against 89%; rejected.
+- **Result:** Sharpe +0.55 against 1/N's +0.98 from 2016 to 2026, with a drawdown of 74% against 89%; rejected.
 
 ## What failed in `time-series-momentum-crypto`
 

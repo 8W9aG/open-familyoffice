@@ -4,7 +4,7 @@
 
 - **Claim:** A major currency pair that opens after the weekend more than 0.2% from its Friday close moves back toward it over the next day.
 - **Rule:** For the first 24 hourly bars of the week, hold each of seven major pairs against a weekend gap of more than 0.2%, else bills.
-- **Result:** Sharpe -1.54 and -0.4% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 6.8%; rejected.
+- **Result:** Sharpe -1.67 and -3.6% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 62.4%; rejected.
 
 ## The claim
 

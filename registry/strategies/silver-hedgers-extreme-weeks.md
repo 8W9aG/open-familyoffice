@@ -4,7 +4,7 @@
 
 - **Claim:** Silver earns more in the week after the commercial hedgers' net purchase of silver futures is far above its usual size, and less after a net sale far above it.
 - **Rule:** Hold SLV long for one report week when the z-score of the hedgers' weekly trade over 156 reports is above 1.5, short when below -1.5, and cash otherwise.
-- **Result:** Sharpe -0.34 against SLV's +0.28 from 2006 to 2026, with a drawdown of 64% against 76%; rejected.
+- **Result:** Sharpe -0.32 against SLV's +0.27 from 2006 to 2026, with a drawdown of 65% against 76%; rejected.
 
 ## The claim
 

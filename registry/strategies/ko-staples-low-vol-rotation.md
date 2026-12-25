@@ -2,7 +2,7 @@
 
 - **Claim:** Selecting the lowest-volatility consumer staples captures the institutional benchmark-constraint anomaly (Baker, Bradley and Wurgler, 2011).
 - **Rule:** Monthly, hold the 2 lowest 63-day volatility stocks in `{KO, PEP, PG, CL.N, WMT, MO}` with positive 200-day return at 20% target vol; else bills.
-- **Result:** +8.83%/yr, Sharpe +0.316, DD −57.2%, DSR 0.994 over 16,141 days; candidate.
+- **Result:** +8.87%/yr, Sharpe +0.318, DD −56.4%, DSR 0.995 over 16,141 days; candidate.
 
 ## Thesis
 

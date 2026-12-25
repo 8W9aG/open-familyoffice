@@ -6,7 +6,7 @@ Built for the `SNDK` deep dive to test Cohen and Frazzini's (2008, #2320) econom
 
 - **Claim:** Positive excess returns on `MU` earnings releases diffuse slowly into semiconductor peers including `SNDK`.
 - **Rule:** Daily, hold nine registered semiconductor peers inverse-volatility weighted (25% cap) for 35 calendar days after each `MU` 8-K Item 2.02 release when `MU`'s 5-day return beats `SPY` by more than 2%. Otherwise hold bills.
-- **Result:** Net Sharpe +0.18 vs. +0.70 for 1/N (1993–2026), max drawdown −31.4%, DSR 0.85; rejected.
+- **Result:** Net Sharpe +0.17 vs. +0.70 for 1/N (1993–2026), max drawdown −31.5%, DSR 0.84; rejected.
 
 ## The claim and mechanism
 

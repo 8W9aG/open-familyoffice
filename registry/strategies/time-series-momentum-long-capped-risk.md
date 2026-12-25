@@ -6,7 +6,7 @@ A revision of `time-series-momentum-long-capped-trend` in the `time-series-momen
 
 - **Claim:** Sizing each trending asset to its own 40% risk target over six slots beats `time-series-momentum-long-capped-trend`, which scales the trending assets to a gross of 1.
 - **Rule:** Each month, hold each of six assets with a positive 252-day return at 0.40 / σ / 6, capped at a third, gross at most 1, else bills.
-- **Result:** Sharpe +0.61 against buy and hold's +0.54 from 1994 to 2026, with a drawdown of 24% against 78%; rejected.
+- **Result:** Sharpe +0.61 against buy and hold's +0.53 from 1994 to 2026, with a drawdown of 24% against 78%; rejected.
 
 ## What failed in `time-series-momentum-long-capped-trend`
 

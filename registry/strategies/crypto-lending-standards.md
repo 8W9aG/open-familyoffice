@@ -6,7 +6,7 @@ Draw `draw-1208172038`: an explore draw (`strategies`, `crypto`, `quarterly`). T
 
 - **Claim:** Crypto earns more in a quarter after banks ease their business-loan standards, so holding it only then beats holding it always.
 - **Rule:** At the start of each quarter, hold BTC-USD and ETH-USD while the Fed survey's net tightening fell, else bills.
-- **Result:** Sharpe +0.76 against 1/N's +0.97 from 2015 to 2026, with a drawdown of 89% against 89%; candidate.
+- **Result:** Sharpe +0.76 against 1/N's +1.02 from 2015 to 2026, with a drawdown of 89% against 89%; candidate.
 
 ## The claim
 

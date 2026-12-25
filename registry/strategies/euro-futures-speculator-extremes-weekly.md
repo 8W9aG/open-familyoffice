@@ -8,7 +8,7 @@ This unit is a revision of `eurusd-speculator-extremes`, and it is trial 2 of th
 
 - **Claim:** Euro futures continue in the direction of the speculators' net position when that position is at an extreme.
 - **Rule:** Each week, hold 6E long or short with the speculators when their net share of open interest is more than one standard deviation from its three-year mean, and bills otherwise.
-- **Result:** A return of +3.1% a year against bills' +1.8% from 2002 to 2026, with a Sharpe ratio of +0.24 and a drawdown of 14%; rejected.
+- **Result:** A return of +3.6% a year against bills' +1.8% from 2002 to 2026, with a Sharpe ratio of +0.31 and a drawdown of 14%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1203235635`: an explore draw for a monthly strategy in the prediction
 
 - **Claim:** Favourites in Polymarket's monthly Bitcoin hit-price markets win more often than their price says, so the favourite side earns more than its cost and fee.
 - **Rule:** Each day, buy the side of each strike priced 85c to 97c with 2% of the bankroll, as a taker, and hold it to resolution.
-- **Result:** Sharpe -0.18 and +0.5% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 20%; rejected.
+- **Result:** Sharpe -0.27 and -1.9% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 27%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw: `draw-1218173628` (explore, bonds, hourly). A second trial in the `tlt-dea
 
 - **Claim:** Treasuries recover most after the auctions that dealers had to absorb, so TLT beats bills in the two days after them.
 - **Rule:** Hold TLT for 48 hours after a 10- or 30-year auction whose dealers' share is above its mean over eight auctions, else bills.
-- **Result:** +1.7% a year against bills' +1.5% from 2009 to 2026, Sharpe +0.07, with a drawdown of 10%; rejected.
+- **Result:** +1.7% a year against bills' +1.5% from 2009 to 2026, Sharpe +0.06, with a drawdown of 10%; rejected.
 
 ## Why a second trial
 

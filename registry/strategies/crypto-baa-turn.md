@@ -6,7 +6,7 @@ Draw `draw-1209094915`: a revision of `crypto-baa-regime`, for a weekly strategy
 
 - **Claim:** Crypto loses in credit stress only while the spread still widens, so a regime gate that reopens when the spread turns keeps the drawdown control and more of the return.
 - **Rule:** At the start of each week, hold BTC-USD and ETH-USD while the Baa spread's 20-day mean is at or below its 250-day mean or its value 20 days earlier, else bills.
-- **Result:** Sharpe +0.96 against 1/N's +0.93 from 2015 to 2026, with a drawdown of 80% against 89%; rejected.
+- **Result:** Sharpe +0.99 against 1/N's +1.00 from 2015 to 2026, with a drawdown of 80% against 89%; rejected.
 
 ## What failed in `crypto-baa-regime`
 

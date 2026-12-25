@@ -6,7 +6,7 @@ Draw `draw-1223123155`: an explore draw (`strategies`, `crypto`, `hourly`). This
 
 - **Claim:** While the average buyer of the last 90 days has a gain, bitcoin and ether go on rising, so holding them only then beats holding both.
 - **Rule:** Each coin holds a half sleeve from when its close is over 5% above its 90-day volume-weighted price until it is at or below it, else bills.
-- **Result:** Sharpe +0.94 against buy and hold's +0.97 from 2015 to 2026, with a drawdown of 72% against 91%; candidate.
+- **Result:** Sharpe +0.89 against buy and hold's +0.97 from 2015 to 2026, with a drawdown of 73% against 91%; candidate.
 
 ## The claim
 

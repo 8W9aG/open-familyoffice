@@ -6,7 +6,7 @@ Draw `draw-1212142329`: a revise draw for an hourly portfolio in the equities ma
 
 - **Claim:** Without the sleeve that lost all its capital, two hourly equity ETF rules with equal weights give a higher Sharpe ratio over cash than the best member.
 - **Rule:** Hold `equity-etf-overnight` and `spy-intraday-momentum-timed`, each with half of the book at each hourly bar.
-- **Result:** Sharpe -0.51 against buy and hold's +0.35 from 2000 to 2026, with a drawdown of 56% against 60%; rejected.
+- **Result:** Sharpe -0.82 against buy and hold's +0.34 from 2000 to 2026, with a drawdown of 77% against 60%; rejected.
 
 ## What failed in the revised units
 

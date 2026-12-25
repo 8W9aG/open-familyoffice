@@ -6,7 +6,7 @@ Draw `draw-1204015828`: an explore draw for an hourly strategy in the commoditie
 
 - **Claim:** A commodity ETF's return over one hour of the day repeats at that hour on later days.
 - **Rule:** Each hour, hold GLD, SLV and USO long or short by the sign of their compounded return over the same hour on each of the last 20 days.
-- **Result:** Sharpe −45.58 against 1/N's +0.25 from 2004 to 2026, with a drawdown of 100% against 78%; rejected.
+- **Result:** Sharpe −41.64 against 1/N's +0.15 from 2004 to 2026, with a drawdown of 100% against 78%; rejected.
 
 ## The claim
 

@@ -4,7 +4,7 @@
 
 - **Claim:** A bad month is an overreaction when the team's season before it met its odds, so the paper's cutoffs should profit on such teams only.
 - **Rule:** Bet one unit at the best price on a home team whose five-match COD is below 0.3, or an away team below 0.2, when its earlier season's COD is at least 0.5.
-- **Result:** Sharpe -0.42 and -12.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 98%; rejected.
+- **Result:** Sharpe -0.41 and -12.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 98%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw: `draw-1218173628` (explore, bonds, hourly).
 
 - **Claim:** Treasuries recover most after the auctions that dealers had to absorb, so TLT beats bills in the two days after them.
 - **Rule:** Hold TLT for 48 hours after a 10-, 20- or 30-year auction whose dealers' share is above its mean over eight auctions, else bills.
-- **Result:** +0.2% a year against bills' +3.4% from 2020 to 2026, Sharpe −0.64, with a drawdown of 10%; rejected.
+- **Result:** +0.2% a year against bills' +3.4% from 2020 to 2026, Sharpe −0.66, with a drawdown of 10%; rejected.
 
 ## The claim
 

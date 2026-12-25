@@ -6,7 +6,7 @@ Draw `draw-1204163809`: a revision of `crypto-baa-calm`, for a weekly strategy i
 
 - **Claim:** A slow credit-regime gate keeps crypto out of credit stress and loses less return than a noisy monthly-change gate.
 - **Rule:** At the start of each week, hold BTC-USD and ETH-USD while the Baa spread's 20-day mean is at or below its 250-day mean, else bills.
-- **Result:** Sharpe +0.92 against 1/N's +0.98 from 2015 to 2026, with a drawdown of 76% against 89%; rejected.
+- **Result:** Sharpe +0.94 against 1/N's +1.00 from 2015 to 2026, with a drawdown of 77% against 89%; rejected.
 
 ## What failed in `crypto-baa-calm`
 

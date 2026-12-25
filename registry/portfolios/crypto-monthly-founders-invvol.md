@@ -6,7 +6,7 @@ Draw `draw-1214074302`: an explore draw for a portfolio in the crypto market at 
 
 - **Claim:** Inverse-volatility weights over the first rule of each monthly crypto family beat the best member's net Sharpe ratio.
 - **Rule:** Hold eleven monthly crypto sleeves at inverse-volatility weights from 365 daily returns, set again each day, with trades netted before costs.
-- **Result:** Sharpe +0.83 against buy and hold's +0.77 from 2015 to 2026, with a drawdown of 85% against 92%; candidate.
+- **Result:** Sharpe +0.81 against buy and hold's +0.77 from 2015 to 2026, with a drawdown of 85% against 92%; candidate.
 
 ## The claim
 

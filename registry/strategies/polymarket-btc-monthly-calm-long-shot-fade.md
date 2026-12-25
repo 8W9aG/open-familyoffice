@@ -4,7 +4,7 @@ Draw `draw-1213043454`: an explore draw for a monthly strategy in the prediction
 
 - **Claim:** While Bitcoin is calm, the far strikes of Polymarket's monthly Bitcoin hit-price markets are priced too high, so their no side is too cheap.
 - **Rule:** While Bitcoin's 30-day volatility is at most 0.8 times its 365-day volatility, buy no on each strike whose yes price is 5c to 35c with 2% of the bankroll.
-- **Result:** Sharpe -1.06 and -10.2% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 25.0%; rejected.
+- **Result:** Sharpe -1.06 and -10.1% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 25.0%; rejected.
 
 ## The claim
 

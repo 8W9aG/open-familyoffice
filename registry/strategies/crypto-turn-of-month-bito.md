@@ -6,7 +6,7 @@ Draw `draw-1204161054`: a revise draw for a daily strategy in the crypto market,
 
 - **Claim:** Bitcoin earns more on the month's last trading day and the next month's first three, and BITO's low costs let a rule keep that edge.
 - **Rule:** Hold BITO long on the month's last trading day and the next month's first three trading days, else bills.
-- **Result:** Sharpe −1.17 against BITO held's −0.04 from 2021 to 2026, with a drawdown of 75% against 78%; rejected.
+- **Result:** Sharpe −1.21 against BITO held's −0.10 from 2021 to 2026, with a drawdown of 76% against 78%; rejected.
 
 ## The claim
 

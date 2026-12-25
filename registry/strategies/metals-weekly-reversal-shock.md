@@ -6,7 +6,7 @@ Draw `draw-1202000759`: a revise draw for `metals-weekly-reversal` (weekly strat
 
 - **Claim:** Only large weekly drops in metals reverse, so trading only those cuts costs.
 - **Rule:** Each week, hold the worst of GC, SI and HG when its standardised 5-day drop is extreme, else bills.
-- **Result:** Return -0.2% a year against bills' +1.9% from 2000 to 2026, Sharpe -0.14, with a drawdown of 52%; rejected.
+- **Result:** Return -1.3% a year against bills' +1.9% from 2000 to 2026, Sharpe -0.25, with a drawdown of 56%; rejected.
 
 ## What failed in `metals-weekly-reversal`
 

@@ -4,7 +4,7 @@
 
 - **Claim:** The direction of bitcoin's and ether's first New York hour continues through the New York afternoon, and holding it beats bills after costs.
 - **Rule:** Hold BTC-USD and ETH-USD long or short from 11:00 to 16:00 New York time in the direction of the 09:00 to 10:00 return, else bills.
-- **Result:** Sharpe -17.61 and -99.9% a year, against bills' +2.2% a year, from 2015 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -17.74 and -99.9% a year, against bills' +2.2% a year, from 2015 to 2026, with a drawdown of 100%; rejected.
 
 ## What failed in `crypto-intraday-momentum-ny-timed`
 

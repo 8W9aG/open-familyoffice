@@ -2,7 +2,7 @@
 
 - **Claim:** Shrunk minimum variance over four weekly equity sleeves, each from its own data, beats its best member's Sharpe ratio of +0.72.
 - **Rule:** Hold the attention, insider-buying, euro-rate EFA and REIT-lead IVV sleeves, with Ledoit-Wolf shrunk minimum-variance weights over 126 bars.
-- **Result:** Sharpe +0.31 against buy-and-hold's +0.70 from 1962 to 2026, with a drawdown of 45% against 52%; candidate.
+- **Result:** Sharpe +0.29 against buy-and-hold's +0.70 from 1962 to 2026, with a drawdown of 45% against 52%; candidate.
 
 ## The draw
 

@@ -6,7 +6,7 @@ Draw `draw-1203054517`: an explore draw for a daily strategy in the commodities 
 
 - **Claim:** The exchange rates of commodity exporters forecast commodity prices.
 - **Rule:** Each day, hold DBA, DBB, DBE, USO and SLV in equal shares while the Australian, New Zealand and Canadian dollar basket has risen over 63 days, else bills.
-- **Result:** Sharpe +0.01 against the equal-weight book's +0.20 from 2006 to 2026, with a drawdown of 47% against 78%; rejected.
+- **Result:** Sharpe +0.01 against the benchmark's +0.08 from 2006 to 2026, with a drawdown of 41% against 72%; rejected.
 
 ## The claim
 

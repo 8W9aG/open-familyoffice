@@ -4,7 +4,7 @@
 
 - **Claim:** HYG earns more for its risk in the weeks after the high-yield mutual fund VWEHX rose on most days.
 - **Rule:** Each week, hold HYG when VWEHX rose on at least three of the last five days, else bills.
-- **Result:** Sharpe -0.16 against HYG's +0.24 from 2007 to 2026, with a drawdown of 26% against 35%; rejected.
+- **Result:** Sharpe -0.19 against HYG's +0.24 from 2007 to 2026, with a drawdown of 26% against 35%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1222002511`: an explore draw for an hourly strategy in the futures ma
 
 - **Claim:** 30-year Treasury futures (`ZB`) fall in the three hours before a long-end Treasury auction and rise in the three hours after it.
 - **Rule:** Hold `ZB` short from 10:00 to 13:00 ET and long from 13:00 to 16:00 ET on 10-, 20- and 30-year auction days, else bills.
-- **Result:** Sharpe −1.28 and +0.7% a year, against bills' +4.2% a year, from 2024 to 2026, with a drawdown of 4.6%; rejected.
+- **Result:** Sharpe −1.32 and +0.6% a year, against bills' +4.2% a year, from 2024 to 2026, with a drawdown of 4.7%; rejected.
 
 ## The claim
 

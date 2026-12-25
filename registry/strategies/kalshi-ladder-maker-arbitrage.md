@@ -6,7 +6,7 @@ Draw `draw-1210171933`: a revise draw for a quarterly strategy in the prediction
 
 - **Claim:** Maker bids that keep the gap between crossed Kalshi thresholds pay more than bills after fees.
 - **Rule:** In a ladder's last 92 days, on a gap of 5c or more, bid yes on the lower and no on the higher threshold at their last prices, 2% each.
-- **Result:** Sharpe -0.40 and +3.4% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 1.2%; rejected.
+- **Result:** Sharpe -0.44 and +3.4% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 1.2%; rejected.
 
 ## What failed in the unit it revises
 

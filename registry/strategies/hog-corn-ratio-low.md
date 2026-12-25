@@ -6,7 +6,7 @@ Draw `draw-1212094748`: explore, futures, quarterly. The draw suggested `HE` as 
 
 - **Claim:** Lean hog futures gain more in quarters that start with hogs cheap against corn.
 - **Rule:** Each quarter, hold HE while the hog-corn price ratio is below its three-year mean, else bills.
-- **Result:** Sharpe +0.11 against HE's -0.04 from 2004 to 2026, with a drawdown of 70% against 87%; rejected.
+- **Result:** Sharpe +0.15 against HE's +0.04 from 2004 to 2026, with a drawdown of 71% against 88%; rejected.
 
 ## Thesis
 

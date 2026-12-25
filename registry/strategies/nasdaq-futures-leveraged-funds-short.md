@@ -6,7 +6,7 @@ Draw `draw-1219234556`: an explore draw for a weekly strategy in the futures mar
 
 - **Claim:** Nasdaq-100 futures earn more in the weeks after leveraged funds' net position falls below its three-year mean.
 - **Rule:** Each week, hold NQ when leveraged funds' net position in tff.NQ is below its mean over 156 reports, else bills.
-- **Result:** Sharpe +0.69 against NQ's +0.89 from 2010 to 2026, with a drawdown of 36% against 40%; candidate.
+- **Result:** Sharpe +0.69 against NQ's +0.88 from 2010 to 2026, with a drawdown of 36% against 40%; candidate.
 
 ## The claim
 

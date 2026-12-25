@@ -4,7 +4,7 @@
 
 - **Claim:** Gating volatility-managed `WDC` trend exposure on calm high-yield credit spreads (`BAMLH0A0HYM2 < 5%`) curbs cyclical drawdowns.
 - **Rule:** Hold `WDC` weekly at 25% target volatility when its 126-day return is positive and `BAMLH0A0HYM2` is under 5.0%, else bills.
-- **Result:** Sharpe +1.442 against `WDC`'s +1.436 from 2023 to 2026, slashing drawdown to 29.0% against 65.0% (DSR 0.994); candidate.
+- **Result:** Sharpe +1.439 against `WDC`'s +1.429 from 2023 to 2026, slashing drawdown to 29.1% against 65.0% (DSR 0.994); candidate.
 
 ## Thesis
 

@@ -6,7 +6,7 @@ Draw `draw-1201223908`: an explore draw for a daily strategy in the fx market. T
 
 - **Claim:** The dollar rises against the yen when equity fear is low, so hold USDJPY only then.
 - **Rule:** Each day, hold USDJPY while the VIX is below its 252-day median, else bills.
-- **Result:** Sharpe -0.29 against USDJPY's +0.25 from 1996 to 2026, with a drawdown of 50% against 34%; rejected.
+- **Result:** Sharpe +0.05 against USDJPY's +0.28 from 1996 to 2026, with a drawdown of 33% against 34%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1203221027`: a revise draw for a quarterly strategy in the bonds mark
 
 - **Claim:** A real yield (the 10-year yield less trailing inflation) that is high against its past marks a cheap bond.
 - **Rule:** Each quarter, hold IEF if the 10-year yield less 12-month CPI inflation is above its five-year mean, else bills.
-- **Result:** Sharpe +0.14 against IEF's +0.17 from 2002 to 2026, with a drawdown of 10% against 25%; rejected.
+- **Result:** Sharpe +0.17 against IEF's +0.18 from 2002 to 2026, with a drawdown of 10% against 25%; rejected.
 
 ## The claim
 

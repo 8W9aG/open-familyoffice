@@ -4,7 +4,7 @@
 
 - **Claim:** Dual trend confirmation across `PBR` and WTI crude (`DCOILWTICO`) captures upstream bull markets (Driesprong, Jacobsen, and Maat, 2008).
 - **Rule:** Weekly hold `PBR` (25% vol target) when `PBR` 126d return > 0 and `DCOILWTICO` 63d return > 0; else T-bills.
-- **Result:** 2001–2026 (6,502d): -0.47%/yr, Sharpe -0.054, DSR 0.392, max DD -65.6% vs. B&H +9.47%/yr, Sharpe +0.392; rejected.
+- **Result:** 2001–2026 (6,503d): -0.55%/yr, Sharpe -0.059, DSR 0.382, max DD -65.9% vs. B&H +9.51%/yr, Sharpe +0.393; rejected.
 
 ## Thesis
 

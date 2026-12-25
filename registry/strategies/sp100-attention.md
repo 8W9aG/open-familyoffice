@@ -6,7 +6,7 @@ Draw `draw-1202114320`: an explore draw for a weekly strategy in the equities ma
 
 - **Claim:** A stock with abnormally many Wikipedia views this week rises over the next two weeks, so it beats the universe.
 - **Rule:** Each week, hold in equal shares the ten S&P 100 members with the highest ratio of 5-day mean views to 252-day mean views.
-- **Result:** Sharpe +0.72 against buy-and-hold's +0.81 from 2016 to 2026, with a drawdown of 36% against 35%; candidate.
+- **Result:** Sharpe +0.77 against buy-and-hold's +0.92 from 2016 to 2026, with a drawdown of 36% against 36%; candidate.
 
 ## The claim
 

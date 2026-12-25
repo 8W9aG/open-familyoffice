@@ -6,7 +6,7 @@ Draw `draw-1202061943`: a revise draw for `crypto-intraday-momentum` (`strategie
 
 - **Claim:** Bitcoin's and ether's intraday momentum shows when the day is aligned to the New York session.
 - **Rule:** In the New York hour from 15:00 to 16:00, hold BTC-USD and ETH-USD long or short in the direction of the 09:00 to 10:00 hour's return, else bills.
-- **Result:** Sharpe -26.67 and -99.9% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -16.31 and -99.9% a year, against bills' +2.2% a year, from 2015 to 2026, with a drawdown of 100%; rejected.
 
 ## The claim
 

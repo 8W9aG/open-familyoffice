@@ -4,7 +4,7 @@
 
 - **Claim:** The two most volatile G10 currencies against the dollar earn a liquidity premium over the two calmest.
 - **Rule:** Each week, hold the two currencies of highest 63-day volatility long and the two of lowest volatility short, at equal weights.
-- **Result:** +2.3% a year against bills' +1.8% a year from 2003 to 2026, with a Sharpe of +0.12 and a drawdown of 7.3%; rejected.
+- **Result:** +2.2% a year against bills' +1.8% a year from 2003 to 2026, with a Sharpe of +0.12 and a drawdown of 7.3%; rejected.
 
 ## The claim
 

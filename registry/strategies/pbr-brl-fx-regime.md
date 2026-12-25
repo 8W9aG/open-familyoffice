@@ -4,7 +4,7 @@
 
 - **Claim:** A stronger Brazilian real (`DEXBZUS` falling) signals calmer sovereign risk for `PBR` (Pástor and Veronesi, 2013).
 - **Rule:** Weekly hold `PBR` (25% vol target) when `DEXBZUS` fell and `PBR` rose over 63 observations; else T-bills.
-- **Result:** 2000–2026 (6,563d): +3.81%/yr, Sharpe +0.193, DSR 0.838, max DD -50.2% vs. B&H +9.51%/yr, Sharpe +0.392; rejected.
+- **Result:** 2000–2026 (6,564d): +3.67%/yr, Sharpe +0.184, DSR 0.827, max DD -50.5% vs. B&H +9.55%/yr, Sharpe +0.393; rejected.
 
 ## Thesis
 

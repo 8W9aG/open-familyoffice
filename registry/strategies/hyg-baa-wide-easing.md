@@ -6,7 +6,7 @@ Draw `draw-1209101058`: a revise draw for a quarterly strategy in the bonds mark
 
 - **Claim:** A wide Baa spread that has stopped widening marks a time when HYG pays for its risk without the fall.
 - **Rule:** Each quarter, hold HYG when the Baa spread is above its 5-year mean and no wider than a quarter ago, else bills.
-- **Result:** Sharpe +0.51 against HYG's +0.26 from 2007 to 2026, with a drawdown of 15% against 35%; rejected.
+- **Result:** Sharpe +0.54 against HYG's +0.26 from 2007 to 2026, with a drawdown of 15% against 35%; rejected.
 
 ## What failed in the family
 

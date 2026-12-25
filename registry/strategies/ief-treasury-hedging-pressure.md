@@ -4,7 +4,7 @@
 
 - **Claim:** When speculators in 10-year Treasury note futures are longer than usual, hedgers pay them a premium, so intermediate Treasuries beat bills over the next week.
 - **Rule:** Each week, hold IEF while the speculators' net share of 10-year note futures' open interest is above its 52-report mean, else bills.
-- **Result:** Sharpe +0.14 against IEF's +0.19 from 2002 to 2026, with a drawdown of 12% against 25%; rejected.
+- **Result:** Sharpe +0.14 against IEF's +0.20 from 2002 to 2026, with a drawdown of 12% against 25%; rejected.
 
 ## Thesis
 

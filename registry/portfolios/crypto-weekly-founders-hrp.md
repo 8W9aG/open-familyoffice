@@ -6,7 +6,7 @@ Draw `draw-1213073359`: a revise draw for a portfolio in the crypto market at th
 
 - **Claim:** Hierarchical risk parity over the first rule of each of 20 slow crypto families beats its best member's net Sharpe ratio.
 - **Rule:** Hold the 20 sleeves at HRP weights from their last 365 daily returns, set again each day, with trades netted before costs.
-- **Result:** Sharpe +0.82 against buy and hold's +0.77 from 2015 to 2026, with a drawdown of 79% against 92%; candidate.
+- **Result:** Sharpe +0.81 against buy and hold's +0.77 from 2015 to 2026, with a drawdown of 79% against 92%; candidate.
 
 ## The claim
 

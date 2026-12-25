@@ -6,7 +6,7 @@ Draw `draw-1202170651`: a revision draw for a monthly strategy in the commoditie
 
 - **Claim:** Rising expected inflation helps commodities only when the commodity itself is rising.
 - **Rule:** Each month, hold each of DBA, DBB, DBE, GLD and SLV, a fifth each, while the 10-year breakeven rate has risen over 63 days and the fund's 252-day return is above zero, else bills.
-- **Result:** Sharpe +0.08 against the equal-weight book's +0.48 from 2005 to 2026, with a drawdown of 28% against 46%; rejected.
+- **Result:** Sharpe +0.07 against the benchmark's +0.30 from 2005 to 2026, with a drawdown of 28% against 55%; rejected.
 
 ## What failed in `commodities-breakeven-trend`
 

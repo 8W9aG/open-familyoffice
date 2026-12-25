@@ -4,7 +4,7 @@
 
 - **Claim:** High-yield bonds trend over days and weeks because their prices follow news slowly, so HYG held only in its uptrends should beat HYG held always.
 - **Rule:** Hold HYG, with dividends reinvested, on each day that its total-return level is above its 20-day average, and bills otherwise.
-- **Result:** Sharpe +0.08 against HYG's +0.25 from 2007 to 2026, with a drawdown of 18% against 35%; rejected.
+- **Result:** Sharpe +0.05 against HYG's +0.24 from 2007 to 2026, with a drawdown of 19% against 35%; rejected.
 
 ## Thesis
 

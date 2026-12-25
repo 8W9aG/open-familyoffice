@@ -4,7 +4,7 @@
 
 - **Claim:** Far from expiry, Kalshi's Fed markets underprice the favourite, and a resting taker order buys enough of it to beat bills.
 - **Rule:** From 120 to 30 days before the close, buy yes at 75c to 95c or no at 5c to 25c with 2% of the bankroll, resting until 30 days out.
-- **Result:** Sharpe −0.01 and +3.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 17.1%; rejected.
+- **Result:** Sharpe −0.00 and +3.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 17.1%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1203114317`: an explore draw for a quarterly strategy in the predicti
 
 - **Claim:** Far from the meeting, favourites in Kalshi's Fed markets win more often than their price says, by more than bills and the fee.
 - **Rule:** From 100 to 30 days before each market closes, buy yes at 80c to 95c or no at 5c to 20c with 2% of the bankroll, and hold it.
-- **Result:** Sharpe +0.01 and +3.7% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.3%; rejected.
+- **Result:** Sharpe +0.05 and +3.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.3%; rejected.
 
 ## The claim
 

@@ -4,7 +4,7 @@
 
 - **Claim:** CFTC crude speculator positioning does not predict excess returns, testing Gorton, Hayashi, and Rouwenhorst (2013).
 - **Rule:** Weekly hold `PBR` (25% vol target) when CFTC `noncomm_net` beats its 26-week mean and `PBR` 63d return > 0; else T-bills.
-- **Result:** 2000–2026 (6,563d): +1.27%/yr, Sharpe +0.030, DSR 0.560, max DD -62.9% vs. B&H +9.51%/yr, Sharpe +0.392; rejected.
+- **Result:** 2000–2026 (6,564d): +1.18%/yr, Sharpe +0.024, DSR 0.549, max DD -63.1% vs. B&H +9.55%/yr, Sharpe +0.393; rejected.
 
 ## Thesis
 

@@ -6,7 +6,7 @@ Draw `draw-1202024813`: an explore draw for an hourly strategy in the fx market.
 
 - **Claim:** A currency weakens in its own country's hours, so the dollar falls against the euro in US hours.
 - **Rule:** Hold EURUSD long from 12:00 to 20:00 London time, else bills.
-- **Result:** Sharpe -1.43 against EURUSD's -0.25 from 2024 to 2026, with a drawdown of 10% against 9%; rejected.
+- **Result:** Sharpe -0.67 against EURUSD's -0.11 from 2003 to 2026, with a drawdown of 59% against 43%; rejected.
 
 ## The claim
 

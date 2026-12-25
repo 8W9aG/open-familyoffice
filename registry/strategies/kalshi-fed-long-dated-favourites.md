@@ -4,7 +4,7 @@
 
 - **Claim:** Far from expiry, Kalshi's Fed decision markets underprice the favourite, because buyers won't lock up money for months.
 - **Rule:** From 120 to 30 days before each market closes, buy yes at 75c to 95c or no at 5c to 25c with 2% of the bankroll, as a taker, and hold it to its payout.
-- **Result:** Sharpe +0.35 and +4.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 2.3%; rejected.
+- **Result:** Sharpe +0.37 and +4.5% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 2.0%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1202091724`: an explore draw for a daily strategy in the crypto marke
 
 - **Claim:** Scaling BITO down when its volatility is high beats holding BITO.
 - **Rule:** Each day, hold BITO at the weight min(1.0, 0.30 / its 21-day annualized volatility), with the rest in bills.
-- **Result:** Sharpe -0.13 against BITO's -0.01 from 2021 to 2026, with a drawdown of 53% against 78%; rejected.
+- **Result:** Sharpe -0.23 against BITO's -0.05 from 2021 to 2026, with a drawdown of 54% against 74%; rejected.
 
 ## The claim
 

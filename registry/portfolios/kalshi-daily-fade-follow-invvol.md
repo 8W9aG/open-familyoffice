@@ -8,7 +8,7 @@ How the members are chosen: every prediction-markets strategy whose registered h
 
 - **Claim:** Inverse-volatility weights on Kalshi's two daily flow rules and its GDP favourites rule give a Sharpe ratio over cash above that of the best member alone.
 - **Rule:** Hold the fade, follow and GDP favourites rules as sleeves of one bankroll, each weighted by the inverse of its last 250 days' volatility, set again each day.
-- **Result:** Sharpe -0.43 and +2.5% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 5.2%; rejected.
+- **Result:** Sharpe -0.72 and +1.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 6.3%; rejected.
 
 ## The claim
 

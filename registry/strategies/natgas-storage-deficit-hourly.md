@@ -6,7 +6,7 @@ Draw `draw-1211053440`: an explore draw for an hourly strategy in the futures ma
 
 - **Claim:** Natural gas futures earn more while US gas storage is below its five-year mean for the week than while it is above it.
 - **Rule:** Hold NG long while storage is below the mean of the same week in the five years before, else short, changing side after each weekly report.
-- **Result:** Return -51.8% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.79, with a drawdown of 85%; rejected.
+- **Result:** Return -55.7% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.90, with a drawdown of 88%; rejected.
 
 ## The claim
 

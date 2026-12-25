@@ -4,7 +4,7 @@
 
 - **Claim:** Micro gold futures that open after the weekend more than 0.4% from their Friday close move back toward it over the next day.
 - **Rule:** For the first 24 hourly bars after a weekend gap of more than 0.4%, hold MGC against the gap, else bills.
-- **Result:** Return −5.4% a year against bills' +4.2% from 2024 to 2026, Sharpe −1.60, with a drawdown of 19%; rejected.
+- **Result:** Return −4.9% a year against bills' +4.2% from 2024 to 2026, Sharpe −1.48, with a drawdown of 19%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1203032848`: an explore draw for a daily strategy in the sports betti
 
 - **Claim:** Bookmakers were slow to price the fall of the home advantage in matches without spectators, so the away team was too long.
 - **Rule:** Bet one unit on the away team at the best pre-match price in each league match from 1 May 2020 to 30 June 2021.
-- **Result:** Sharpe +0.17 and +1.3% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 69%; rejected.
+- **Result:** Sharpe +0.10 and +1.3% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 69%; rejected.
 
 ## The claim
 

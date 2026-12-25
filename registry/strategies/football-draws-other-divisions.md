@@ -6,7 +6,7 @@ Draw `draw-1211021720`: an explore draw for a monthly strategy in the sports bet
 
 - **Claim:** The draw is priced too long in every division, not only in the Bundesliga, so backing it returns more than its cost.
 - **Rule:** Bet one unit at the best individual pre-match price on the draw of every match in the eleven registered divisions other than D1.
-- **Result:** Sharpe -1.80 and -91.8% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -1.79 and -91.8% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
 
 ## The claim
 

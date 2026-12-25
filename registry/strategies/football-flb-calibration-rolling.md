@@ -6,7 +6,7 @@ Draw `draw-1204075513`: a revise draw for a quarterly strategy in the sports bet
 
 - **Claim:** A favourite–longshot curve fitted on each league's last 2,000 matches follows the bias as it moves in Italy, Spain and Greece, and its bets earn more than zero.
 - **Rule:** Bet 1% on a home or away team when its league's rolling-window efficiency curve has a 95% lower edge above zero.
-- **Result:** Sharpe +0.22 and +2.2% a year, against bills' +1.7% a year, from 2003 to 2026, with a drawdown of 10%; rejected.
+- **Result:** Sharpe +0.23 and +2.2% a year, against bills' +1.7% a year, from 2003 to 2026, with a drawdown of 10%; rejected.
 
 ## What failed before
 

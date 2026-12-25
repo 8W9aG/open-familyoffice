@@ -2,7 +2,7 @@
 
 - **Claim:** Switching monthly between `ASML` and `EWN` tests whether Dutch home-market concentration beats broader Netherlands exposure (Froot and Dabora, 1999).
 - **Rule:** Monthly, hold the stronger of `{ASML, EWN}` by 126-day return when 200-day return is positive at 20% target vol; else bills.
-- **Result:** +8.22%/yr, Sharpe +0.404, DD −39.04%, DSR 0.988 over 7,795 days; candidate.
+- **Result:** +8.00%/yr, Sharpe +0.393, DD −40.46%, DSR 0.986 over 7,795 days; candidate.
 
 ## Thesis
 

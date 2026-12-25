@@ -6,7 +6,7 @@ Draw `draw-1211142010`: a revise draw for a quarterly portfolio in the sports be
 
 - **Claim:** Three quarterly football betting rules that bet on different matches give a higher Sharpe ratio over cash than the best member alone.
 - **Rule:** Hold `football-promoted-away-start`, `football-flb-calibration-margin-free` and `football-leader-back-run-in`, weighted by hierarchical risk parity over 500 dates, with quarterly rebalancing.
-- **Result:** Sharpe +0.16 and +2.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 15%; rejected.
+- **Result:** Sharpe +0.15 and +2.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 15%; rejected.
 
 ## The claim
 

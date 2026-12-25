@@ -6,7 +6,7 @@ Draw `draw-1203152249`: a revise draw for a daily strategy in the bond market, o
 
 - **Claim:** Long Treasuries earn a larger premium than intermediate ones on payroll and PPI release days.
 - **Rule:** Hold TLT from the close before each payroll or PPI release to the close of the release day, else bills.
-- **Result:** Sharpe -0.00 and +1.7% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 17%; rejected.
+- **Result:** Sharpe -0.07 and +1.3% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 18%; rejected.
 
 ## The claim
 

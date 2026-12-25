@@ -8,7 +8,7 @@ Both earlier trials bought a side at its five-day low as a taker and held it to 
 
 - **Claim:** A Kalshi Fed, CPI or payrolls side at its five-day low rises over the next five days, by more than a maker's and a taker's fee.
 - **Rule:** Each hour, in a market's last 30 days, rest a bid at a side's five-day low, from 15c to 85c, with 2% of the bankroll, and sell what fills five days later.
-- **Result:** Sharpe -0.95 and +1.5% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.2%; rejected.
+- **Result:** Sharpe -1.01 and +1.5% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.3%; rejected.
 
 ## The claim
 

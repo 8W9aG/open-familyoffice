@@ -4,7 +4,7 @@
 
 - **Claim:** Holding `STX` when point-in-time operating cash-flow margin is positive and expanding captures cash-generative HDD upcycles.
 - **Rule:** Hold `STX` quarterly when `operating_cash_flow / revenue` from `sec-xbrl` is positive and exceeds its prior filing, else bills.
-- **Result:** Sharpe +0.408 against `STX`'s +0.860 from 2011 to 2026, with DSR 0.944 (below 0.95) and 34.3% time in market; rejected.
+- **Result:** Sharpe +0.407 against `STX`'s +0.860 from 2011 to 2026, with DSR 0.944 (below 0.95) and 34.3% time in market; rejected.
 
 ## Thesis
 

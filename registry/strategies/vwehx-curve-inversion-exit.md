@@ -6,7 +6,7 @@ Draw `draw-1210154311`: an explore draw for a quarterly strategy in the bond mar
 
 - **Claim:** High-yield bonds do worse than bills in the year after the US yield curve inverts, because a recession and defaults follow.
 - **Rule:** Each quarter, hold VWEHX while the 10-year minus three-month spread stayed above zero on every day of the last 252, else bills.
-- **Result:** Sharpe +0.77 against VWEHX's +0.48 from 1983 to 2026, with a drawdown of 22% against 31%; paper trade.
+- **Result:** Sharpe +0.59 against VWEHX's +0.37 from 1983 to 2026, with a drawdown of 22% against 31%; paper trade.
 
 ## The claim
 

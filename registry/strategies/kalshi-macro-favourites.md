@@ -6,7 +6,7 @@ Draw `draw-1203105520`: an explore draw for a monthly strategy in the prediction
 
 - **Claim:** Favourites on Kalshi win more often than their price says, so the favourite side of each CPI and payrolls market earns more than its cost and fee.
 - **Rule:** In each market's last week, buy yes at 85c to 97c or no at 3c to 15c with 2% of the bankroll, as a taker, and hold it to its payout.
-- **Result:** Sharpe -0.63 and +1.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 9.1%; rejected.
+- **Result:** Sharpe -0.69 and +1.4% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 9.1%; rejected.
 
 ## The claim
 

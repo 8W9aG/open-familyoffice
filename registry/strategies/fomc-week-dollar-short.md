@@ -6,7 +6,7 @@ Draw `draw-1204041833`: an explore draw for a weekly strategy in the fx market. 
 
 - **Claim:** The dollar falls in the weeks of scheduled FOMC statements, so a basket of four currencies against it earns more than bills in those weeks.
 - **Rule:** Hold EURUSD, GBPUSD, AUDUSD and NZDUSD long in weeks with a scheduled FOMC statement from Tuesday to Thursday, else bills.
-- **Result:** Sharpe -0.76 and -1.2% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 44%; rejected.
+- **Result:** Sharpe -0.15 and +1.1% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 10%; rejected.
 
 ## The claim
 

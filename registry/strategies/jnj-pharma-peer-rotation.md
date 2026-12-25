@@ -2,7 +2,7 @@
 
 - **Claim:** Rotating monthly across five US large-cap pharma leaders (`JNJ`, `LLY`, `MRK`, `ABBV`, `PFE`) harvests the medical innovation premium (Koijen, Philipson and Uhlig, 2016).
 - **Rule:** Monthly, hold the top 2 of `{JNJ, LLY, MRK, ABBV, PFE}` by 126-day return when 200-day return is positive at 18% target vol; else bills.
-- **Result:** +8.81%/yr, Sharpe +0.303, DD −66.44%, DSR 0.992 over 16,141 days; candidate.
+- **Result:** +8.80%/yr, Sharpe +0.302, DD −66.44%, DSR 0.992 over 16,141 days; candidate.
 
 ## Thesis
 

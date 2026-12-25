@@ -6,7 +6,7 @@ Draw `draw-1208044710`: an explore draw for a weekly strategy in the sports bett
 
 - **Claim:** Constantinou and Fenton pi-ratings, mapped weekly to 1X2 probabilities, beat the best pre-match bookmaker odds when their probability exceeds the implied price by 0.05.
 - **Rule:** Bet one unit at the best eligible bookmaker price on that outcome across E0, E1, E3, D2 and F2 once warmed up.
-- **Result:** Sharpe -0.45 and -21.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 99.8%; rejected.
+- **Result:** Sharpe -0.43 and -21.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 99.8%; rejected.
 
 ## The claim
 

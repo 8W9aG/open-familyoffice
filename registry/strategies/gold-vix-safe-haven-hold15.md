@@ -6,7 +6,7 @@ Draw `draw-1203164818`: a revise draw for a daily strategy in the commodities ma
 
 - **Claim:** Gold's safe-haven bid after an equity stress spike lasts about 15 trading days.
 - **Rule:** Hold GLD for 15 trading days after each day when the VIX is more than one standard deviation above its 252-day mean, else bills.
-- **Result:** Sharpe +0.11 against GLD's +0.49 from 2004 to 2026, with a drawdown of 37% against 46%; rejected.
+- **Result:** Sharpe +0.07 against GLD's +0.50 from 2004 to 2026, with a drawdown of 40% against 46%; rejected.
 
 ## The claim
 

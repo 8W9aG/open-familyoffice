@@ -6,7 +6,7 @@ Draw `draw-1203131216`: an explore draw for an hourly strategy in the commoditie
 
 - **Claim:** WTI crude futures keep moving, for the rest of the US afternoon, in the direction of their reaction to the weekly EIA report.
 - **Rule:** On each report day, hold CL long or short by the sign of its four-hour move that spans the release, from 12:00 to 16:00 ET, else bills.
-- **Result:** Return -12.5% a year against bills' +4.2% from 2024 to 2026, Sharpe -1.95, with a drawdown of 32%; rejected.
+- **Result:** Return -13.1% a year against bills' +4.2% from 2024 to 2026, Sharpe -2.04, with a drawdown of 33%; rejected.
 
 ## The claim
 

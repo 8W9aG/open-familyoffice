@@ -4,7 +4,7 @@
 
 - **Claim:** Among 14 Coinbase coins, holding only the coins with a positive 365-day return beats 1/N of the listed coins over the next quarter, with a smaller drawdown.
 - **Rule:** At the start of each quarter, hold in equal shares every coin whose 365-day return is above zero, long only, and bills when none is.
-- **Result:** Sharpe +0.41 against the quarterly 1/N's +0.75 from 2016 to 2026, with a drawdown of 95% against 93%; rejected.
+- **Result:** Sharpe +0.40 against the benchmark's +0.74 from 2016 to 2026, with a drawdown of 96% against 93%; rejected.
 
 ## The claim
 

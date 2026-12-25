@@ -6,7 +6,7 @@ Draw `draw-1202141627`: an explore draw for a quarterly strategy in the crypto m
 
 - **Claim:** Scaling crypto exposure down when volatility is high gives a good return for the risk taken.
 - **Rule:** At the start of each quarter, hold BTC-USD and ETH-USD weighted by inverse 90-day volatility, scaled to a 40% volatility target, and hold the rest in bills.
-- **Result:** Sharpe +1.11 and +53.9% a year, against bills' +2.4% a year, from 2016 to 2026, with a drawdown of 61%; candidate.
+- **Result:** Sharpe +1.13 and +52.2% a year, against bills' +2.4% a year, from 2016 to 2026, with a drawdown of 61%; candidate.
 
 ## The claim
 

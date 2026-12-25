@@ -6,7 +6,7 @@ Issue #1895: a revision of `crypto-credit-calm`, for a weekly strategy in the cr
 
 - **Claim:** Crypto falls when credit spreads widen, so holding it only while they don't beats holding it always.
 - **Rule:** At the start of each week, hold BTC-USD and ETH-USD while the Baa spread is at or below its level 20 observations earlier, else bills.
-- **Result:** Sharpe +0.95 against 1/N's +0.98 from 2015 to 2026, with a drawdown of 75% against 89%; rejected.
+- **Result:** Sharpe +0.91 against 1/N's +1.00 from 2015 to 2026, with a drawdown of 76% against 89%; rejected.
 
 ## What failed in `crypto-credit-calm`
 

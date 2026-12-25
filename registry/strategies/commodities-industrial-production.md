@@ -4,7 +4,7 @@
 
 - **Claim:** Holding five cyclical commodity ETFs only while US industrial production expands year over year should beat buying and holding them.
 - **Rule:** Each month, hold DBA, DBB, DBE, USO, and SLV in equal shares while 12-month INDPRO growth is positive, else three-month Treasury bills.
-- **Result:** Sharpe +0.03 against the benchmark's +0.09 from 2006 to 2026, with a drawdown of 66.2% against 74.9%; rejected.
+- **Result:** Sharpe +0.03 against the benchmark's +0.09 from 2006 to 2026, with a drawdown of 66.3% against 75.0%; rejected.
 
 ## Thesis
 

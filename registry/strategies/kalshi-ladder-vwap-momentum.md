@@ -6,7 +6,7 @@ Draw `draw-1216233811`: a revise draw for a monthly strategy in the prediction m
 
 - **Claim:** A week's 15c volume-weighted move in a Kalshi Fed, CPI or payrolls threshold continues when the rest of its ladder moved the same way.
 - **Rule:** In a market's last 30 days, after such a move that its ladder shares, buy the side it favours at up to 85c with 2% of the bankroll, and hold it.
-- **Result:** Sharpe -0.09 and +3.2% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.9%; rejected.
+- **Result:** Sharpe -0.11 and +3.1% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.9%; rejected.
 
 ## The claim
 

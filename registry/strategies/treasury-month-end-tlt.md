@@ -6,7 +6,7 @@ Draw `draw-1202045249`: a revise draw for `treasury-month-end` (daily, bonds). I
 
 - **Claim:** The month-end rise in Treasuries is larger in long bonds, so hold TLT in place of IEF.
 - **Rule:** Hold TLT while three or fewer trading days remain in the calendar month, else bills.
-- **Result:** Sharpe +0.05 against TLT's +0.15 from 2002 to 2026, with a drawdown of 21% against 49%; rejected.
+- **Result:** Sharpe +0.02 against TLT's +0.15 from 2002 to 2026, with a drawdown of 21% against 49%; rejected.
 
 ## What failed in `treasury-month-end`
 

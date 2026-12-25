@@ -6,7 +6,7 @@ Draw `draw-1212142836`: a revise draw for an hourly strategy in the bonds market
 
 - **Claim:** The FOMC windows carry the trend in long yields, so holding TLT around each statement only while yields trend down beats bills.
 - **Rule:** Hold TLT from 24 hours before each FOMC statement to 24 hours after it while its close is above its one-year mean, else bills.
-- **Result:** Sharpe +0.31 and +2.7% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 10%; rejected.
+- **Result:** Sharpe +0.29 and +2.6% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 10%; rejected.
 
 ## The claim
 

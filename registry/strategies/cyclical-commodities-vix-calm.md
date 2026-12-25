@@ -6,7 +6,7 @@ Draw `draw-1223151545`: an explore draw for a daily strategy in the commodities 
 
 - **Claim:** agriculture, base metals and energy earn more for their risk while the VIX is calm than while it is high.
 - **Rule:** each day, hold DBA, DBB and DBE in thirds while the 20-day mean VIX is below its 252-day median, else bills.
-- **Result:** Sharpe +0.12 against the three funds' +0.08 from 2007 to 2026, with a drawdown of 40% against 73%; rejected.
+- **Result:** Sharpe +0.09 against the three funds' +0.08 from 2007 to 2026, with a drawdown of 41% against 72%; rejected.
 
 ## The claim
 

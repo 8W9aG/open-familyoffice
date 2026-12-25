@@ -4,7 +4,7 @@
 
 - **Claim:** High-yield bonds rise in the 24 hours before each scheduled FOMC statement, as stocks do.
 - **Rule:** Hold HYG from 24 hours before each scheduled FOMC statement to 2 hours before it, else bills.
-- **Result:** +2.0% a year against bills' +1.6% from 2007 to 2026, Sharpe +0.32, with a drawdown of 3.8%; rejected.
+- **Result:** +1.9% a year against bills' +1.6% from 2007 to 2026, Sharpe +0.24, with a drawdown of 4.1%; rejected.
 
 ## The claim
 

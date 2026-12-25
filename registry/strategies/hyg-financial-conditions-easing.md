@@ -6,7 +6,7 @@ Draw `draw-1212042415`: an explore draw for a weekly strategy in the bonds marke
 
 - **Claim:** High-yield bonds earn more per unit of risk in the weeks after US financial conditions loosen.
 - **Rule:** Each week, hold HYG while the Chicago Fed's NFCI fell over its last 4 weekly values, else bills.
-- **Result:** Sharpe -0.02 against HYG's +0.25 from 2007 to 2026, with a drawdown of 22% against 35%; rejected.
+- **Result:** Sharpe -0.03 against HYG's +0.25 from 2007 to 2026, with a drawdown of 22% against 35%; rejected.
 
 ## The claim
 

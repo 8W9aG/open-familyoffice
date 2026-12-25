@@ -6,7 +6,7 @@ Draw `draw-1202050025`: a revise draw for `crypto-momentum-90d` (weekly, crypto)
 
 - **Claim:** A coin that rose over the last 180 days keeps rising, so a slower momentum rule beats `crypto-momentum-90d`.
 - **Rule:** At the start of each ISO week, hold each of BTC-USD and ETH-USD in equal shares while its 180-day return is above zero, else bills.
-- **Result:** Sharpe +1.06 against 1/N's +0.99 from 2016 to 2026 on Coinbase's prices, with a drawdown of 86% against 84%, under decision rule version 6 (#1562); rejected.
+- **Result:** Sharpe +1.10 against the benchmark's +1.05 from 2016 to 2026 on Coinbase's prices, with a drawdown of 87% against 88%; rejected.
 
 ## What failed in `crypto-momentum-90d`
 

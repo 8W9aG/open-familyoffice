@@ -6,7 +6,7 @@ Draw `draw-1204135916`: an explore draw for a monthly portfolio in the commoditi
 
 - **Claim:** Commodity sector momentum and commodity seasonality rank on different information, so an equal-weight mix beats each alone.
 - **Rule:** Hold `commodities-etf-momentum` and `commodity-futures-same-season` at half of the capital each, rebalanced each month; idle cash earns bills.
-- **Result:** Sharpe -0.06 against buy and hold's +0.30 from 2000 to 2026, with a drawdown of 54% against 54%; rejected.
+- **Result:** Sharpe -0.07 against buy and hold's +0.29 from 2000 to 2026, with a drawdown of 54% against 54%; rejected.
 
 ## The claim
 

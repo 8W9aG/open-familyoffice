@@ -6,7 +6,7 @@ Draw `draw-1202081023`: an explore draw for a monthly strategy in the FX market.
 
 - **Claim:** Currency pairs keep moving the way their last three months moved.
 - **Rule:** Each month, hold each of seven G10 pairs long if its 63-day return is positive and short if negative, weighted by inverse volatility.
-- **Result:** Sharpe -0.04 and +1.7% a year, against bills' +2.3% a year, from 1997 to 2026, with a drawdown of 28%; rejected.
+- **Result:** Sharpe +0.01 and +2.1% a year, against bills' +2.3% a year, from 1997 to 2026, with a drawdown of 15%; rejected.
 
 ## The claim
 

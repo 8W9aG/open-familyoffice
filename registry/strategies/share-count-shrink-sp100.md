@@ -6,7 +6,7 @@ Draw `draw-1214050907`: an explore draw for a quarterly strategy in the equities
 
 - **Claim:** S&P 100 members whose diluted share count fell the most over their last fiscal year beat 1/N of the universe.
 - **Rule:** Each quarter, hold in equal shares the 33 S&P 100 members with the largest one-year fall in filed diluted shares.
-- **Result:** Sharpe +0.81 against buy-and-hold's +0.94 from 2010 to 2026, with a drawdown of 39% against 36%; candidate.
+- **Result:** Sharpe +0.80 against buy-and-hold's +0.93 from 2010 to 2026, with a drawdown of 39% against 36%; candidate.
 
 ## The claim
 

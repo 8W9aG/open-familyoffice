@@ -6,7 +6,7 @@ Draw `draw-1203034520`: an explore draw for an hourly portfolio in the commoditi
 
 - **Claim:** Gold-silver pairs reversion and overnight gold earn from different sources, so an equal-weight mix has a higher Sharpe ratio than each alone and than buy and hold.
 - **Rule:** Hold `gold-silver-ratio-hourly` and `precious-metals-overnight-gld` at half of the capital each, with hourly rebalancing; idle cash earns bills.
-- **Result:** Sharpe +0.72 against buy and hold's +0.67 from 2024 to 2026, with a drawdown of 9% against 57%, under decision rule version 6 (#1562); rejected.
+- **Result:** Sharpe -2.41 against buy and hold's +0.39 from 2004 to 2026, with a drawdown of 98% against 58%; rejected.
 
 ## The claim
 

@@ -15,7 +15,7 @@ The suggested `eurusd-real-value-band` acts each quarter. The portfolio rebalanc
 
 - **Claim:** Currency carry, momentum and value earn at different times, so inverse-volatility weights on five such rules beat the best rule alone.
 - **Rule:** Hold `eurusd-carry`, `eurusd-real-value-band`, `g10-fx-carry-high-vix`, `g10-fx-momentum-3m` and `time-series-momentum-long-capped-fx`, each weighted by the inverse of its last 252 days' volatility, set again each month.
-- **Result:** Sharpe +0.02 against buy and hold's +0.32 from 1996 to 2026, with a drawdown of 15% against 32%; rejected.
+- **Result:** Sharpe +0.02 against buy and hold's +0.12 from 1996 to 2026, with a drawdown of 15% against 27%; rejected.
 
 ## The claim
 

@@ -2,7 +2,7 @@
 
 - **Claim:** Energy futures earn more for their risk unless euro-area inflation sped up five months before.
 - **Rule:** Each month, hold DBE unless the euro HICP's 12-month rate rose in the month five months back, else bills.
-- **Result:** Sharpe −0.28 against DBE's +0.17 from 2007 to 2026, with a drawdown of 82% against 87%; rejected.
+- **Result:** Sharpe −0.33 against DBE's +0.16 from 2007 to 2026, with a drawdown of 84% against 87%; rejected.
 
 ## The claim
 

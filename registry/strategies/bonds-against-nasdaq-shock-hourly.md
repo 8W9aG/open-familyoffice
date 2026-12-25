@@ -2,7 +2,7 @@
 
 - **Claim:** In the hour after a large hourly move in Nasdaq-100 futures, 30-year Treasury bond futures move the other way.
 - **Rule:** Hold ZB for one hour against the sign of an NQ hourly return beyond two standard deviations of its last 120 bars, else bills.
-- **Result:** −11.6% a year against bills' +4.2% from 2024 to 2026, Sharpe −5.71, with a drawdown of 27.0%; rejected.
+- **Result:** −13.7% a year against bills' +4.2% from 2024 to 2026, Sharpe −6.63, with a drawdown of 30.5%; rejected.
 
 ## The claim
 

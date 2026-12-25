@@ -6,7 +6,7 @@ Draw `draw-1209220436`: a revise draw for a daily strategy in the sports betting
 
 - **Claim:** The average of many bookmakers' odds is a good forecast, so a best price far above it returns more than its cost in any division.
 - **Rule:** In twelve divisions, bet one unit on an outcome when the best odds are above 1 over the consensus probability, less a margin of 0.05.
-- **Result:** Sharpe +0.35 and +5.6% a year, against bills' +1.8% a year, from 2005 to 2026, with a drawdown of 59%; rejected.
+- **Result:** Sharpe +0.33 and +5.6% a year, against bills' +1.8% a year, from 2005 to 2026, with a drawdown of 59%; rejected.
 
 ## What failed before
 

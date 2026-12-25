@@ -6,7 +6,7 @@ Draw `draw-1213010117`: a revise draw for a weekly strategy in the FX market, re
 
 - **Claim:** A trend rule on seven major dollar pairs that opens on a strong trend and closes at the mean trades less and earns more than bills.
 - **Rule:** Each week, hold a pair long or short from one standard deviation past its one-year mean until it is back at the mean, weighted by inverse volatility, else bills.
-- **Result:** Sharpe -0.03 and +1.9% a year, against bills' +2.2% a year, from 1997 to 2026, with a drawdown of 27%; rejected.
+- **Result:** Sharpe -0.02 and +1.9% a year, against bills' +2.2% a year, from 1997 to 2026, with a drawdown of 27%; rejected.
 
 ## What failed in the family
 

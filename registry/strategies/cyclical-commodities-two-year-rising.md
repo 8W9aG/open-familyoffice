@@ -6,7 +6,7 @@ Draw `draw-1213121405`: an explore draw in commodities, at a quarterly horizon.
 
 - **Claim:** cyclical commodities earn more than bills while the 2-year Treasury yield rises, as the market prices a tighter Fed.
 - **Rule:** each quarter, hold DBA, DBB and DBE in thirds while the 2-year yield is above its value six months before, else bills.
-- **Result:** Sharpe -0.11 against the three funds' +0.13 from 2007 to 2026, with a drawdown of 52% against 68%; rejected.
+- **Result:** Sharpe -0.12 against the three funds' +0.12 from 2007 to 2026, with a drawdown of 53% against 68%; rejected.
 
 ## Thesis
 

@@ -6,7 +6,7 @@ Draw `draw-1223092826`: a revise draw of `hyg-total-return-trend`, for a daily s
 
 - **Claim:** High-yield bonds trend over days and weeks mostly in crises, so a 20-day trend rule should act only when the VIX is high.
 - **Rule:** Each day, hold HYG, except hold bills when the VIX is above 20 and HYG's total return is at or below its 20-day average.
-- **Result:** Sharpe +0.02 against HYG's +0.25 from 2007 to 2026, with a drawdown of 20% against 35%; rejected.
+- **Result:** Sharpe +0.00 against HYG's +0.25 from 2007 to 2026, with a drawdown of 21% against 35%; rejected.
 
 ## The claim
 

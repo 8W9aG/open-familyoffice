@@ -6,7 +6,7 @@ Draw `draw-1212153601`: an explore draw for a monthly strategy in the fx market.
 
 - **Claim:** Carry loses when FX volatility rises, so hold the carry book only while the dollar is calm.
 - **Rule:** Each month, while the dollar index's 21-day volatility is below its 252-day median, hold the two highest-carry dollar pairs long and the two lowest short, else bills.
-- **Result:** Sharpe +0.17 against the seven pairs' +0.14 from 2007 to 2026, with a drawdown of 20% against 14%; rejected.
+- **Result:** Sharpe +0.18 against the seven pairs' +0.13 from 2007 to 2026, with a drawdown of 20% against 14%; rejected.
 
 ## The claim
 

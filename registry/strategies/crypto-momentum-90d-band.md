@@ -4,7 +4,7 @@
 
 - **Claim:** A ±10% hysteresis band on the raw 90-day return cuts the flips of `crypto-momentum-90d-capped` without the lag of smoothing, so its Sharpe ratio after costs rises.
 - **Rule:** Each week, hold BTC-USD and ETH-USD at 50% each from when the 90-day return is above +10% until it is at or below −10%, else bills.
-- **Result:** Sharpe +1.01 against 1/N's +0.98 from 2015 to 2026, with a drawdown of 74% against 89%; rejected.
+- **Result:** Sharpe +0.99 against 1/N's +0.99 from 2015 to 2026, with a drawdown of 74% against 89%; rejected.
 
 ## What failed in `crypto-momentum-90d-smoothed`
 
