@@ -423,9 +423,7 @@ def run_betting(store_root: Path, pid: str, venue: str = "ibkr-us-stocks", regim
     backtests.PORTFOLIO_BACKTESTS.mkdir(parents=True, exist_ok=True)
     rec = _portfolio_record(reg, unit, ev, at)
     path.write_text(backtests.dumps(rec))
-    result_line.refresh_unit(
-        "portfolios", pid, rec, backtests.PORTFOLIO_BACKTESTS.parent
-    )  # (#4252)
+    result_line.refresh_unit("portfolios", pid, rec, path.parent.parent)  # (#4252)
     return ev
 
 
