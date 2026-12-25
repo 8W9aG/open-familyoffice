@@ -1,6 +1,6 @@
 """The tickers' index: a section for each market, and a page for each market (#1364)."""
 
-# Reads data: site
+# Reads data: open_familyoffice, site
 
 from pathlib import Path
 from types import SimpleNamespace

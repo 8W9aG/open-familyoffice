@@ -1,6 +1,7 @@
 """The Modal app imports, defines exactly one function, and dispatches every task (#105, #994)."""
 
-# Reads data: .github, open_familyoffice, scripts/modal-requirements.txt, units
+# Reads data: .github, open_familyoffice, scripts/modal-requirements.txt, scripts/modal_app.py,
+# Reads data: units
 
 import importlib.util
 import re

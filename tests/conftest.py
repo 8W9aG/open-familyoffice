@@ -20,6 +20,7 @@ from reads_guard import Guard
 from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import clear_xbrl
 from open_familyoffice.site import literature, paper_index
+from open_familyoffice.site_cache import memo
 
 # mutmut wraps each function of a mutated file in a trampoline, which doubles the call depth.
 # The expression parser recurses once per level of a rule. So the deepest rule in the registry
@@ -114,6 +115,17 @@ def pytest_timeout_set_timer(item, settings):
         f"time limit of {item.nodeid}",
     )
     return True
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _new_memo_versions():
+    """Each test file reads the memoed code's version itself (#3131).
+
+    The memo keeps a version for the whole process. Without this, only the first test file that
+    asks for one reads the source, so the order of the files decides what the guard sees.
+    """
+    for kept in memo._MEMOS:
+        kept._version = None
 
 
 @pytest.fixture(autouse=True)
