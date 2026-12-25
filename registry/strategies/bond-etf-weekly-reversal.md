@@ -4,7 +4,7 @@
 
 - **Claim:** The bond ETF that fell most last week, in units of its own volatility, recovers part of that fall the next week.
 - **Rule:** Each week, hold the one of AGG, IEF, HYG and TLT with the most negative 5-day return over its 63-day volatility, and bills when all four rose.
-- **Result:** Sharpe −0.12 against the four funds' +0.22 from 2002 to 2026, with a drawdown of 34% against 26%; rejected.
+- **Result:** Sharpe −0.16 against the four funds' +0.22 from 2002 to 2026, with a drawdown of 36% against 26%; rejected.
 
 ## The claim
 

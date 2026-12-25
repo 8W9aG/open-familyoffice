@@ -4,7 +4,7 @@
 
 - **Claim:** Far from expiry, Kalshi's Fed markets underprice the favourite, and a maker bidding at the last price earns more than a taker.
 - **Rule:** From 120 to 30 days before each market closes, bid at the last price for yes at 75c to 95c or no at 5c to 25c with 2% of the bankroll, held to payout.
-- **Result:** Sharpe −0.48 and +2.1% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 6.5%; rejected.
+- **Result:** Sharpe −0.49 and +2.1% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 6.5%; rejected.
 
 ## The claim
 

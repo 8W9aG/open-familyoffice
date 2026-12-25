@@ -2,7 +2,7 @@
 
 - **Claim:** Takers in Bitcoin price markets buy yes too often, so the no side of a mid-priced strike in Polymarket's monthly Bitcoin hit-price markets is too cheap.
 - **Rule:** Each day, buy no on each strike whose yes price is 30c to 70c with 2% of the bankroll, as a taker, and hold it to resolution.
-- **Result:** Sharpe -0.22 and -2.0% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 19.9%; rejected.
+- **Result:** Sharpe -0.23 and -2.3% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 19.3%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1217020952`: an explore draw for a monthly strategy in the commoditie
 
 - **Claim:** silver earns more in the month after the gold-to-silver ratio is above its three-year mean.
 - **Rule:** Each month, hold SLV while the ratio of GLD to SLV is above its mean of the past 756 daily bars, else bills.
-- **Result:** Sharpe +0.41 against SLV's +0.32 from 2009 to 2026, with a drawdown of 54% against 76%; candidate.
+- **Result:** Sharpe +0.40 against SLV's +0.32 from 2009 to 2026, with a drawdown of 54% against 76%; candidate.
 
 ## The claim
 

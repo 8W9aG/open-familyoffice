@@ -6,7 +6,7 @@ Draw `draw-1207075009`: a revise draw for `crypto-range-breakout` (daily, crypto
 
 - **Claim:** Replacing `crypto-range-breakout`'s 10-day timer with Carver's 15-day smoothed 60-day Donchian channel and 50% coin caps cuts turnover and lifts net Sharpe above `1/N`.
 - **Rule:** Daily, hold BTC-USD and ETH-USD at 50% each while the 15-day mean of each coin's normalized 60-day channel position exceeds zero, else bills.
-- **Result:** Sharpe +1.09 against 1/N's +1.00 from 2015 to 2026, with a drawdown of 61% against 89% and costs at 17% of gross Sharpe; candidate.
+- **Result:** Sharpe +1.09 against 1/N's +1.02 from 2015 to 2026, with a drawdown of 61% against 89% and costs at 17% of gross Sharpe; candidate.
 
 ## What failed in `crypto-range-breakout`
 

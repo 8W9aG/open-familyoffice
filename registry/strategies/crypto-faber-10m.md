@@ -6,7 +6,7 @@ Draw `draw-1203045746`: an explore draw for a monthly strategy in the crypto mar
 
 - **Claim:** A coin above its 10-month average keeps rising, so a trend filter keeps most of the return and avoids long bear markets.
 - **Rule:** At the start of each month, hold each of BTC-USD and ETH-USD with half the book while its close is above its 10-month mean, else bills.
-- **Result:** Sharpe +0.80 against 1/N's +1.01 from 2015 to 2026, with a drawdown of 63% against 83%; candidate.
+- **Result:** Sharpe +0.91 against the benchmark's +1.04 from 2016 to 2026, with a drawdown of 82% against 88%; candidate.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1210000556`: a revise draw for a daily strategy in the sports betting
 
 - **Claim:** A club just relegated from the top division is overbet on its name, so its second-division opponent's price is too long.
 - **Rule:** Bet one unit at the best pre-match price on the club that was not relegated, in each match against a club just relegated, in E1, D2, I2 and SP2.
-- **Result:** Sharpe -0.86 and -28.9% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -0.85 and -28.9% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
 
 ## The claim
 

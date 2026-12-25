@@ -6,7 +6,7 @@ Built for the `SNDK` deep dive to test whether waiting for post-spin-off parent 
 
 - **Claim:** Delaying spin-off entry until 90 days post-distribution and requiring 21-day volatility below 63-day volatility avoids forced institutional selling and parent overhang drawdowns.
 - **Rule:** Monthly, hold Form 10 spin-offs between 90 and 730 calendar days after distribution whose 21-day volatility is below 63-day volatility, inverse-63-day-volatility weighted (25% cap). Idle cash earns bills.
-- **Result:** Net Sharpe +0.18 vs. +0.56 for 1/N (2001–2026), annualized return +3.4%, max drawdown −62.0%, DSR 0.52; rejected.
+- **Result:** Net Sharpe +0.15 vs. +0.55 for 1/N (2001–2026), +2.8% a year, max drawdown −65.3%, DSR 0.77; rejected.
 
 ## The claim and mechanism
 

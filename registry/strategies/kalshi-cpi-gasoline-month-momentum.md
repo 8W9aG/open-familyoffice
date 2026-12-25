@@ -10,7 +10,7 @@ This trial keeps gasoline, but it changes what the filter reads. The earlier fil
 
 - **Claim:** A week's 15c move in Kalshi's CPI prices continues when the month's seasonally adjusted gasoline price moved the same way.
 - **Rule:** In a market's last 30 days, after a 15c move in a week, buy its side at up to 85c with 2% of the bankroll if the month's adjusted gasoline change agreed, and hold it.
-- **Result:** Sharpe +0.97 and +11.7% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.3%; rejected.
+- **Result:** Sharpe +1.12 and +8.4% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.3%; rejected.
 
 ## The claim
 

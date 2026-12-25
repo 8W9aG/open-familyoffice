@@ -6,7 +6,7 @@ Draw `draw-1213010736`: a revise draw for a daily portfolio in the prediction ma
 
 - **Claim:** Inverse-volatility weights on Kalshi rules that fade a move, fade takers' YES optimism and buy far Fed favourites beat the best member's Sharpe ratio over cash.
 - **Rule:** Hold the three rules as sleeves of one bankroll, each weighted by the inverse of its last 250 days' volatility, set again each day.
-- **Result:** Sharpe +0.05 and +3.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 2.9%; rejected.
+- **Result:** Sharpe +0.06 and +3.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 2.9%; rejected.
 
 ## What failed, and what this revision changes
 

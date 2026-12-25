@@ -4,7 +4,7 @@
 
 - **Claim:** Combining a 126-day trend, `VIXCLS < 30`, and 25% volatility targeting improves risk-adjusted compounding on `AMD`.
 - **Rule:** Hold `AMD` weekly at a 25% volatility target when 126-day return is positive and `VIXCLS < 30`, else bills.
-- **Result:** Sharpe +0.39 against `AMD`'s +0.47 from 1990 to 2026, with a drawdown of 59.2% against 96.6%; candidate.
+- **Result:** Sharpe +0.38 against `AMD`'s +0.47 from 1990 to 2026, with a drawdown of 59.7% against 96.6%; candidate.
 
 ## Thesis
 

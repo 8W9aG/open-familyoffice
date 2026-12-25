@@ -6,7 +6,7 @@ Draw `draw-1202041143`: an explore draw for a daily strategy in the equities mar
 
 - **Claim:** Stock prices drift in the direction of an earnings surprise.
 - **Rule:** Each day, hold in equal shares the top 10 S&P 100 members by positive standardised unexpected earnings.
-- **Result:** Sharpe +0.68 against buy-and-hold's +0.98 from 2011 to 2026, with a drawdown of 33% against 36%, and a DSR of 0.955 under protocol version 11; candidate.
+- **Result:** Sharpe +0.67 against buy-and-hold's +0.97 from 2011 to 2026, with a drawdown of 33% against 36%, and a DSR of 0.952; candidate.
 
 ## The claim
 

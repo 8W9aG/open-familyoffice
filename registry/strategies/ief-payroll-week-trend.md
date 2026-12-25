@@ -6,7 +6,7 @@ Draw `draw-1213103851`: a revise draw for a daily strategy in the bond market, o
 
 - **Claim:** Intermediate Treasuries carry on with their recent trend in the week up to the US payroll release.
 - **Rule:** Hold IEF for the five days to each first Friday's close, long above its 41-day mean and short below it, else bills.
-- **Result:** Sharpe -0.61 and -0.5% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 25%; rejected.
+- **Result:** Sharpe -0.68 and -0.8% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 28%; rejected.
 
 ## The claim
 

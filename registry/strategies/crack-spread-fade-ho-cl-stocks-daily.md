@@ -6,7 +6,7 @@ Draw `draw-1215230808`: a revise draw for a daily strategy in the futures market
 
 - **Claim:** a stretch in the HO–CL crack spread falls back when distillate stocks do not explain it, so fading only those stretches earns money.
 - **Rule:** Each day, fade the spread past ±1.5 z-scores, but only while US distillate stocks do not back the stretch; else bills.
-- **Result:** Return +0.1% a year against bills' +2.5% from 2016 to 2026, Sharpe -0.39, with a drawdown of 22%; rejected.
+- **Result:** Return +0.0% a year against bills' +2.5% from 2016 to 2026, Sharpe -0.40, with a drawdown of 22%; rejected.
 
 ## The claim
 

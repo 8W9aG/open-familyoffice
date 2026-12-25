@@ -6,7 +6,7 @@ Draw `draw-1202063549`: a revise draw for `eurusd-real-value` (`strategies`, `fx
 
 - **Claim:** The euro reverts to its real value, so trading only large five-year misalignments beats bills with less whipsaw.
 - **Rule:** At the start of each quarter, hold EURUSD long if the euro's five-year real fall is over 10%, short if its real rise is over 10%, else bills.
-- **Result:** Sharpe -0.01 and +1.2% a year, against bills' +1.5% a year, from 2009 to 2026, with a drawdown of 19%; rejected.
+- **Result:** Sharpe +0.05 and +1.6% a year, against bills' +1.5% a year, from 2009 to 2026, with a drawdown of 19%; rejected.
 
 ## The claim
 

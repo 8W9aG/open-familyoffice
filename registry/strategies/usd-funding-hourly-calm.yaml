@@ -1,0 +1,20 @@
+name: Long the dollar against the yen and the franc while hourly volatility is low
+description: "Menkhoff, Sarno, Schmeling and Schrimpf (2012) find that low-rate currencies gain when currency volatility rises, which is the risk that carry is paid for. Each hour, it holds USDJPY and USDCHF long in equal shares, each only while the standard deviation of its last 120 hourly changes (about a week) is below that of its last 6,000 (about a year), and three-month Treasury bills when neither qualifies. When one pair qualifies, it takes the whole book. A held share stays when its target differs by at most a tenth of it, so the book doesn't pay a minimum commission each hour to reset small drifts. The windows were chosen before the test, not tuned. The buffer was added after a first run that these commissions ruined. A held pair earns the US short rate less the yen's or the franc's, and pays its quoted spread and IBKR's commission. The benchmark is the two pairs bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [USDJPY, USDCHF]
+parameters:
+  short: 120
+  long: 6000
+  buffer: 0.10
+rule:
+  score: price
+  when: volatility(price, short) < volatility(price, long)
+  sizing:
+    weights: equal
+    side: long
+    buffer: buffer
+source:
+  cite: Menkhoff, Sarno, Schmeling and Schrimpf (2012)
+  sample_end: 2009-08-31
+  published: 2012

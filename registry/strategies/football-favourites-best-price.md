@@ -6,7 +6,7 @@ Draw `draw-1202164018`: an explore draw for a quarterly strategy in the sports b
 
 - **Claim:** Bookmakers shade longshots more than favourites, so a strong favourite at the best price returns more than its cost.
 - **Rule:** Bet one unit on the home or away team when the best pre-match odds on it are 1.67 or less, in the four English divisions.
-- **Result:** Sharpe -0.30 and -4.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 76%; rejected.
+- **Result:** Sharpe -0.43 and -4.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 76%; rejected.
 
 ## The claim
 

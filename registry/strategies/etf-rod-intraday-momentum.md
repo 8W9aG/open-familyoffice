@@ -6,7 +6,7 @@ Draw `draw-1201220726`: an explore draw for an hourly strategy in the equities m
 
 - **Claim:** The day's move to 15:30 predicts the last half-hour, so trading it beats bills after costs.
 - **Rule:** At 15:30 New York time, hold VNQ, SMH and SPYD long or short by the sign of the return since the last close, until 16:00, else bills.
-- **Result:** Sharpe -9.41 and -25.8% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 59%; rejected.
+- **Result:** Sharpe -17.38 and -99.1% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
 
 ## The claim
 

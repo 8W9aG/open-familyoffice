@@ -6,7 +6,7 @@ Draw `draw-1207205142`: an explore draw for a quarterly strategy in the futures 
 
 - **Claim:** Combining five-year commodity value and 12-1 momentum by cross-sectional rank earns a positive excess return over Treasury bills across sixteen commodity futures.
 - **Rule:** Each quarter, score sixteen commodity futures on the sum of their value and 12-1 momentum percentiles and weight long-short by distance from the mean.
-- **Result:** Return -2.1% a year against bills' +1.8% from 2005 to 2026, Sharpe -0.30, with a drawdown of 66%; rejected.
+- **Result:** Return -2.3% a year against bills' +1.8% from 2005 to 2026, Sharpe -0.31, with a drawdown of 66%; rejected.
 
 ## The claim
 

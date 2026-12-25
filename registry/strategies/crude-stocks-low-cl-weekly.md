@@ -4,7 +4,7 @@
 
 - **Claim:** CL earns more while US crude stocks are well below their five-year same-week mean than in other weeks.
 - **Rule:** Each week, hold CL while EIA's crude stocks are more than 5% below that mean, else bills.
-- **Result:** Sharpe +0.07 against CL's +0.16 from 2016 to 2026, with a drawdown of 44% against 90%; rejected.
+- **Result:** Sharpe +0.07 against CL's +0.15 from 2016 to 2026, with a drawdown of 44% against 90%; rejected.
 
 ## The claim
 

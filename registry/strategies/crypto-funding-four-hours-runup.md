@@ -6,7 +6,7 @@ Draw `draw-1212193243`: a revise draw for an hourly strategy in the crypto marke
 
 - **Claim:** After a run-up, the buying back after a perpetual-futures funding time lasts four hours, so holding those hours pays after costs.
 - **Rule:** Hold BTC-USD or ETH-USD long, each in half the book, in the four hours after 00:00, 08:00 and 16:00 UTC only when it rose over 5% in the 72 hours before, else bills.
-- **Result:** Sharpe -16.63 against 1/N's +0.82 from 2015 to 2026, with a drawdown of 100% against 90%; rejected.
+- **Result:** Sharpe -16.71 against 1/N's +0.78 from 2015 to 2026, with a drawdown of 100% against 90%; rejected.
 
 ## The claim
 

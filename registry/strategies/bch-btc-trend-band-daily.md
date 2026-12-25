@@ -2,7 +2,7 @@
 
 - **Claim:** Each of bitcoin cash and bitcoin keeps a slow trend, so holding each with half of the book only inside its own 90-day trend band beats holding both.
 - **Rule:** Each coin holds half of the book from a 90-day return above 10% until that return is at or below 0, and the half is in bills otherwise.
-- **Result:** Sharpe +0.53 against buy and hold's +0.91 and 1/N's +0.73 from 2015 to 2026, with a drawdown of 74% against 91% and 95%; rejected.
+- **Result:** Sharpe +0.50 against buy and hold's +0.91 and 1/N's +0.72 from 2015 to 2026, with a drawdown of 75% against 91% and 95%; rejected.
 
 ## The claim
 

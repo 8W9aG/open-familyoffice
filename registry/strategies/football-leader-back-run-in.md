@@ -6,7 +6,7 @@ Draw `draw-1210220359`: a revise draw for a quarterly strategy in the sports bet
 
 - **Claim:** In the last quarter of the season the league leader is too long, so backing it at the best price earns money.
 - **Rule:** Bet one unit at the best pre-match price on the table leader once it has played 75% of its rounds.
-- **Result:** Sharpe +0.11 and +2.4% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 19.8%; rejected.
+- **Result:** Sharpe +0.10 and +2.4% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 19.8%; rejected.
 
 ## The claim
 

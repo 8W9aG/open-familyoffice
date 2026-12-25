@@ -6,7 +6,7 @@ Draw `draw-1203070735`: an explore draw for a monthly strategy in the sports bet
 
 - **Claim:** Late in an English season, a team that can still go up, win the title or go down beats its odds against an opponent with nothing at stake.
 - **Rule:** Bet one unit on that team to win, at the best pre-match price, when the match is significant for it alone.
-- **Result:** Sharpe -0.13 and -1.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 66%; rejected.
+- **Result:** Sharpe -0.12 and -1.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 66%; rejected.
 
 ## The claim
 

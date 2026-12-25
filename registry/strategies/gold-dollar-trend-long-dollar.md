@@ -6,7 +6,7 @@ Draw `draw-1208220538`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** When the dollar rises and gold falls, a long dollar position earns more than gold.
 - **Rule:** Each week, hold GLD, but short EURUSD when the dollar index is at or above its 126-day mean and GLD is at or below its own.
-- **Result:** Sharpe +0.59 against GLD's +0.53 from 2005 to 2026, with a drawdown of 43% against 46%; candidate.
+- **Result:** Sharpe +0.58 against GLD's +0.53 from 2005 to 2026, with a drawdown of 44% against 46%; candidate.
 
 ## What failed in `gold-dollar-trend-dxy`
 

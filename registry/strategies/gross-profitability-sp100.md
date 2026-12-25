@@ -6,7 +6,7 @@ Draw `draw-1204040255`: an explore draw for a quarterly strategy in the equities
 
 - **Claim:** S&P 100 stocks with the highest gross profits over total assets beat the whole universe.
 - **Rule:** Each quarter, hold in equal shares the ten S&P 100 members with the highest annual revenue less cost of goods sold, over total assets, as filed by then.
-- **Result:** Sharpe +0.76 against buy-and-hold's +0.83 from 2010 to 2026, with a drawdown of 31% against 31%; candidate.
+- **Result:** Sharpe +0.78 against buy-and-hold's +0.93 from 2010 to 2026, with a drawdown of 31% against 36%; candidate.
 
 ## The claim
 

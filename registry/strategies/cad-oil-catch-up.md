@@ -6,7 +6,7 @@ Draw `draw-1210190218`: an explore draw for a daily strategy in the currency mar
 
 - **Claim:** When crude oil and USDCAD moved the same way over a month, the Canadian dollar catches up with oil.
 - **Rule:** Each day, hold USDCAD against oil's 21-day move while USDCAD moved with oil over those 21 days, else bills.
-- **Result:** Sharpe -0.29 against USDCAD's +0.02 from 2003 to 2026, with a drawdown of 23% against 29%; rejected.
+- **Result:** Sharpe -0.30 against USDCAD's +0.03 from 2003 to 2026, with a drawdown of 27% against 29%; rejected.
 
 ## The claim
 

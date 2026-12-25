@@ -4,7 +4,7 @@
 
 - **Claim:** On the month's last weekday, when fixing orders are largest, the dollar's rise before the ECB fix and fall after the London fix pays more than four fills cost.
 - **Rule:** On the month's last weekday only, hold EURUSD and GBPUSD short from 08:00 to 14:00 Frankfurt time and long from 16:00 to 22:00 London time, else bills.
-- **Result:** +0.1% a year against bills' +1.8% a year from 2003 to 2026, Sharpe -2.89, with a drawdown of 15%; rejected.
+- **Result:** +0.8% a year against bills' +1.8% a year from 2003 to 2026, Sharpe -0.82, with a drawdown of 15%; rejected.
 
 ## The claim
 

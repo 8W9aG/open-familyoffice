@@ -6,7 +6,7 @@ A pre-registered trial for `#811`, from `docs/literature/piotroski-f-score.md`. 
 
 - **Claim:** Among stocks in the top prior-year book-to-market quintile, holding high F-score (8–9) firms beats all cheap firms and the universe.
 - **Rule:** Each quarter, hold in equal shares every point-in-time S&P 100 member in the prior year's top book-to-market quintile whose F-score is 8 or 9.
-- **Result:** Sharpe −0.01 against buy-and-hold's +0.87 from 2010 to 2026, with a drawdown of 65% against 34%; rejected.
+- **Result:** Sharpe +0.17 against buy-and-hold's +0.99 from 2010 to 2026, with a drawdown of 20% against 36%; rejected.
 
 ## The rule and pre-registered trial choices
 

@@ -4,7 +4,7 @@
 
 - **Claim:** In commodity ETFs, a long-only vote of 1-, 3- and 12-month trends times the assets better than the 12-month trend and than holding them.
 - **Rule:** Each month, hold each of GLD, SLV, DBA, DBB and DBE long if two of its 21-, 63- and 252-day returns are positive, weighted by inverse volatility with a 25% cap, else bills.
-- **Result:** Sharpe +0.15 against buy and hold's +0.50 from 2005 to 2026, with a drawdown of 52% against 46%; rejected.
+- **Result:** Sharpe +0.14 against buy and hold's +0.30 from 2005 to 2026, with a drawdown of 52% against 55%; rejected.
 
 ## What failed in `time-series-momentum-long-trend`
 

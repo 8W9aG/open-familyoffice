@@ -6,7 +6,7 @@ Draw `draw-1211164503`: an explore draw for an hourly strategy in the fx market.
 
 - **Claim:** The franc, the yen and the Canadian dollar give back part of a large hourly move against the dollar over the next few hours.
 - **Rule:** After an hourly return beyond three standard deviations of the last 120 bars, hold the currency against the move for 4 bars, at most a third of the book each, else bills.
-- **Result:** Sharpe -3.13 and -0.8% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 4.3%; rejected.
+- **Result:** Sharpe -3.06 and -0.8% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 4.3%; rejected.
 
 ## The claim
 

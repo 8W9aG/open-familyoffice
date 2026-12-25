@@ -6,7 +6,7 @@ Draw `draw-1209092108`: a revise draw for a monthly strategy in the sports betti
 
 - **Claim:** In a season's first month, the pre-match odds give last season's stronger team too little weight.
 - **Rule:** Bet one unit at the best pre-match price on the team with 0.5 or more points per match more last season, in the first 31 days of each season of twelve divisions.
-- **Result:** Sharpe -0.39 and -1.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 48.8%; rejected.
+- **Result:** Sharpe -0.40 and -1.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 48.8%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1211220210`: a revise draw for a weekly strategy in the prediction ma
 
 - **Claim:** In the FOMC blackout, Kalshi's Fed favourites pay more than bills when each order fills to its full stake.
 - **Rule:** In each Fed market's last 11 days, buy yes at 80c to 97c or no at 3c to 20c with 10%, as a taker whose order rests until the close.
-- **Result:** Sharpe +0.22 and +4.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 10.0%; rejected.
+- **Result:** Sharpe +0.28 and +5.1% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 10.0%; rejected.
 
 ## The claim
 

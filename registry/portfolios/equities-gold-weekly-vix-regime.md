@@ -6,7 +6,7 @@ Issue #3126: the first portfolio with the `regime` weighting. It is one of the s
 
 - **Claim:** A switch to gold in VIX stress, and to SPY otherwise, beats the static mixes of the same two sleeves.
 - **Rule:** Hold `volatility-managed-spy` while the VIX z-score is at most 1, else `gold-real-yield-shock-exit`; keep each state 4 weeks.
-- **Result:** Sharpe +0.50 against buy and hold's +0.59 and the equal mix's 0.65, 1993 to 2026; candidate.
+- **Result:** Sharpe +0.49 against buy and hold's +0.59 from 1993 to 2026, and also below a static equal mix; candidate.
 
 ## The claim
 

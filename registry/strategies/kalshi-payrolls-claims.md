@@ -6,7 +6,7 @@ Draw `draw-1208211721`: an explore draw for a weekly strategy in the prediction 
 
 - **Claim:** Initial jobless claims up to the payroll survey week predict Kalshi's payrolls markets better than their prices do.
 - **Rule:** Once the survey week's claims are known, buy yes after a 2% fall in their four-week mean or no after a 2% rise, at 15c to 85c, with 5% of the bankroll, and hold it.
-- **Result:** Sharpe -0.47 and +0.5% a year, against bills' +4.6% a year, from 2023 to 2026, with a drawdown of 16.5%; rejected.
+- **Result:** Sharpe -0.46 and +0.6% a year, against bills' +4.6% a year, from 2023 to 2026, with a drawdown of 16.5%; rejected.
 
 ## The claim
 

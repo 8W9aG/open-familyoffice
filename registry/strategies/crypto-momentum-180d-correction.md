@@ -6,7 +6,7 @@ Draw `draw-1208220426`: a revise draw for `crypto-momentum-180d` (weekly, crypto
 
 - **Claim:** Halving a coin's share while its last month is down cuts the drawdown of the 180-day trend rule and raises its Sharpe ratio.
 - **Rule:** Each week, hold BTC-USD and ETH-USD in equal shares while their 180-day return is above zero, at half size if the 30-day return is below zero, else bills.
-- **Result:** Sharpe +1.17 against buy and hold's +1.05 from 2016 to 2026, with a drawdown of 76% against 88%; rejected.
+- **Result:** Sharpe +1.14 against buy and hold's +1.05 from 2016 to 2026, with a drawdown of 77% against 88%; rejected.
 
 ## What failed in `crypto-momentum-180d`
 

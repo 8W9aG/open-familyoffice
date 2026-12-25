@@ -6,7 +6,7 @@ Draw `draw-1203100431`: a revise draw for a quarterly strategy in the FX market,
 
 - **Claim:** Five-year currency value beats bills across seven G10 dollar pairs when a pair is held only where its carry agrees.
 - **Rule:** Each quarter, hold a pair long if its base currency fell more than 10% over five years and has the higher rate, short if it rose more than 10% and has the lower rate, else bills.
-- **Result:** Sharpe +0.04 and +1.9% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 13%; rejected.
+- **Result:** Sharpe +0.09 and +2.0% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 12%; rejected.
 
 ## What failed in `fx-g10-value-band`
 

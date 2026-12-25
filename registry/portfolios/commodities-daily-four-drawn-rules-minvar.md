@@ -8,7 +8,7 @@ The draw suggested `commodity-futures-restrictive-policy`, `football-odds-disper
 
 - **Claim:** Commodity futures, metal ETFs, HYG and football prices, under shrunk minimum variance, beat the best of the four alone.
 - **Rule:** Hold the four drawn strategies as sleeves of one bankroll, with Ledoit-Wolf shrunk minimum-variance weights over 252 dates, set again on each date.
-- **Result:** Sharpe +0.25 and +3.2% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 16%; rejected.
+- **Result:** Sharpe +0.23 and +3.0% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 16%; rejected.
 
 ## The members
 

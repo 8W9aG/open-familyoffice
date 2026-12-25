@@ -11,7 +11,7 @@ Two limits of the harness and the registry shape this portfolio:
 
 - **Claim:** Equal shares of the eight Kalshi contract rules that decide each day give a Sharpe ratio over cash above that of the best member alone.
 - **Rule:** Hold eight Kalshi Fed, CPI and payrolls rules as sleeves of one bankroll, an eighth each, set again at the start of each month.
-- **Result:** Sharpe -0.08 and +3.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 2.1%; rejected.
+- **Result:** Sharpe -0.18 and +3.4% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 2.2%; rejected.
 
 ## The claim
 

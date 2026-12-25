@@ -4,7 +4,7 @@
 
 - **Claim:** Holding volatility-managed `WDC` only when it leads duopoly rival `STX` improves risk-adjusted control over buy-and-hold `WDC`.
 - **Rule:** Hold `WDC` weekly at 25% target volatility when its 63-day return is positive and beats `STX`, else bills.
-- **Result:** Sharpe +0.315 against `WDC`'s +0.586 from 2003 to 2026, cutting drawdown to 45.6% against 75.2% (DSR 0.938); rejected.
+- **Result:** Sharpe +0.307 against `WDC`'s +0.584 from 2003 to 2026, cutting drawdown to 45.8% against 75.2% (DSR 0.933); rejected.
 
 ## Thesis
 

@@ -4,7 +4,7 @@
 
 - **Claim:** A week of attention to a coin above the four weeks before comes before a high return the next week.
 - **Rule:** Each ISO week, hold each of BTC-USD and ETH-USD in half the book while its Wikipedia views over 7 days beat the 28 days before, else bills.
-- **Result:** Sharpe +0.21 against 1/N's +1.02 from 2015 to 2026, with a drawdown of 89% against 89%; rejected.
+- **Result:** Sharpe +0.18 against 1/N's +1.03 from 2015 to 2026, with a drawdown of 90% against 89%; rejected.
 
 ## The claim
 

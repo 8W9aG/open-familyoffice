@@ -4,7 +4,7 @@
 
 - **Claim:** Holding `MU` for 45 days after earnings only on positive 3-day momentum captures post-earnings drift.
 - **Rule:** Hold `MU` daily within 1,080 hours of an 8-K Item 2.02 filing when 3-day return is positive, else bills.
-- **Result:** Sharpe +0.02 against `MU`'s +0.48 from 1984 to 2026, with a drawdown of 40.5% against 98.2%; rejected.
+- **Result:** Sharpe +0.01 against `MU`'s +0.48 from 1984 to 2026, with a drawdown of 42.2% against 98.2%; rejected.
 
 ## Thesis
 

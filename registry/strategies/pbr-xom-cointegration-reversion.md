@@ -4,7 +4,7 @@
 
 - **Claim:** Short-horizon `PBR` pullbacks relative to `XOM` during crude uptrends mean-revert rather than persist (Gatev et al., 2006; Shleifer and Vishny, 1994).
 - **Rule:** Weekly hold `PBR` (25% vol target) when `DCOILWTICO` 126d return > 0 and `PBR` 21d return < `XOM` 21d return; else T-bills.
-- **Result:** 2000–2026 (6,563d): -1.75%/yr, Sharpe -0.180, DSR 0.179, max DD -72.1% vs. B&H +9.51%/yr, Sharpe +0.392; rejected.
+- **Result:** 2000–2026 (6,564d): -1.86%/yr, Sharpe -0.188, DSR 0.168, max DD -72.2% vs. B&H +9.55%/yr, Sharpe +0.393; rejected.
 
 ## Thesis
 

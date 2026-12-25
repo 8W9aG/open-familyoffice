@@ -6,7 +6,7 @@ Draw `draw-1209180132`: an explore draw for an hourly strategy in the equities m
 
 - **Claim:** SPY scaled each hour to a constant volatility, measured on a week of hourly bars, earns a higher Sharpe ratio than SPY held.
 - **Rule:** Each hour, hold SPY at the share that gives 12% volatility on 35 hourly bars, at most 1, kept within a 25% buffer, else bills.
-- **Result:** Sharpe +0.46 against SPY's +0.40 from 2000 to 2026, with a drawdown of 41% against 56%; candidate.
+- **Result:** Sharpe +0.44 against SPY's +0.39 from 2000 to 2026, with a drawdown of 41% against 56%; candidate.
 
 ## The claim
 

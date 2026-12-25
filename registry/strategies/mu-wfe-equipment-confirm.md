@@ -4,7 +4,7 @@
 
 - **Claim:** Holding volatility-targeted `MU` only when upstream toolmakers `LRCX` and `AMAT` trend up slashes memory drawdowns.
 - **Rule:** Hold `MU` weekly at a 25% volatility target when `LRCX` and `AMAT` 63-day returns are positive, else bills.
-- **Result:** Sharpe +0.38 against `MU`'s +0.45 from 1984 to 2026, with a drawdown of 48.0% against 98.2%; candidate.
+- **Result:** Sharpe +0.37 against `MU`'s +0.45 from 1984 to 2026, with a drawdown of 48.2% against 98.2%; candidate.
 
 ## Thesis
 

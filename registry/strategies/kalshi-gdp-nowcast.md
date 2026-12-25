@@ -2,7 +2,7 @@
 
 - **Claim:** Kalshi's GDP markets underweight the Atlanta Fed's public GDPNow nowcast, so the side that the nowcast favours is underpriced.
 - **Rule:** Within 90 days of each GDP market's close, buy the side that GDPNow favours by 1 point or more at 10c to 85c, with 3% of the bankroll, as a taker, and hold it to its payout.
-- **Result:** Sharpe +0.02 and +3.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 7.4%; rejected.
+- **Result:** Sharpe +0.02 and +3.7% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 7.4%; rejected.
 
 ## The claim
 

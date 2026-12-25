@@ -6,7 +6,7 @@ Draw `draw-1210055751`: a revise draw for a quarterly strategy in the crypto mar
 
 - **Claim:** Scaling a BTC and ETH book by the inverse of its trailing variance, not its volatility, raises its Sharpe ratio and cuts its drawdown.
 - **Rule:** Each quarter, hold BTC-USD and ETH-USD by inverse 90-day volatility, scaled by min(1, 0.16 / variance), and bills for the rest.
-- **Result:** Sharpe +1.10 and +40.9% a year, against bills' +2.4% a year, from 2016 to 2026, with a drawdown of 53%; candidate.
+- **Result:** Sharpe +1.11 and +39.6% a year, against bills' +2.4% a year, from 2016 to 2026, with a drawdown of 53%; candidate.
 
 ## What failed in `crypto-vol-managed`
 

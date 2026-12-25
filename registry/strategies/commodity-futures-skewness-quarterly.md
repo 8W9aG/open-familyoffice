@@ -4,7 +4,7 @@
 
 - **Claim:** Commodity futures whose daily returns were negatively skewed over the past year beat those with positive skew over the next quarter.
 - **Rule:** Each quarter, hold the four of sixteen commodity futures with the most negative 252-day skewness long and the four with the most positive short.
-- **Result:** +1.6% a year against bills' +1.8% from 2001 to 2026, a Sharpe ratio of +0.05 and a drawdown of 41%; rejected.
+- **Result:** +1.6% a year against bills' +1.8% from 2001 to 2026, a Sharpe ratio of +0.05 and a drawdown of 42%; rejected.
 
 ## Thesis
 

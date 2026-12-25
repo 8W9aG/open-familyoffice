@@ -6,7 +6,7 @@ Draw `draw-1202115311`: a revise draw for `commodity-momentum` (`strategies`, `f
 
 - **Claim:** Six-month risk-adjusted momentum with a volatility target beats raw 12-month momentum in commodity futures.
 - **Rule:** At the start of each quarter, hold up to the top three of seven futures by six-month return over volatility, if it is above zero, with a 10% volatility target, else bills.
-- **Result:** Return +7.5% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.54, with a drawdown of 28%; rejected.
+- **Result:** Return +6.6% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.47, with a drawdown of 28%; rejected.
 
 ## What failed in `commodity-momentum` and `commodity-momentum-long-broad`
 

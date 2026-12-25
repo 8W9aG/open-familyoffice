@@ -6,7 +6,7 @@ A revision of `time-series-momentum-long-nofut` (draw-1204092248), a new trial i
 
 - **Claim:** Long-only 12-month trend earns an excess over bills in commodities, where it can't ride an asset's drift.
 - **Rule:** Each month, hold each of GLD, SLV, DBA, DBB and DBE long if its 252-day return is positive, weighted by inverse volatility with a 25% cap, else bills.
-- **Result:** Sharpe +0.26 and +4.3% a year, against bills' +1.8% a year, from 2005 to 2026, with a drawdown of 38%; rejected.
+- **Result:** Sharpe +0.24 and +4.1% a year, against bills' +1.8% a year, from 2005 to 2026, with a drawdown of 38%; rejected.
 
 ## What failed in `time-series-momentum-long-nofut`
 

@@ -10,7 +10,7 @@ One weakness of the filter is that it reads only the sign. An adjusted change of
 
 - **Claim:** A week's 15c move in Kalshi's CPI prices continues when the month's gasoline change is large enough to move the printed CPI the same way.
 - **Rule:** In a market's last 30 days, after a 15c move, buy its side at up to 85c with 2% of the bankroll if adjusted gasoline moved 1.5% that way, and hold it.
-- **Result:** Sharpe +1.14 and +8.3% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.3%; rejected.
+- **Result:** Sharpe +1.11 and +8.2% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.3%; rejected.
 
 ## The claim
 

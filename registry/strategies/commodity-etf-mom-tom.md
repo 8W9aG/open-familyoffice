@@ -6,7 +6,7 @@ Draw `draw-1207082311`: an explore draw for a daily strategy in the commodities 
 
 - **Claim:** Commodity time-series momentum concentrates in the three-day turn-of-the-month window (`t = −2, −1, +1`) due to CTA month-end flows, earning positive net excess return over bills.
 - **Rule:** Hold DBA, DBB, DBE, USO, and SLV long or short by 252-day return sign, inverse-volatility weighted, during `t = −2, −1, +1`, else bills.
-- **Result:** Return −6.8% a year against bills' +1.6% from 2007 to 2026 (Sharpe −1.31, drawdown 76%); rejected.
+- **Result:** Return −7.4% a year against bills' +1.6% from 2007 to 2026 (Sharpe −1.32, drawdown 79%); rejected.
 
 ## The claim
 

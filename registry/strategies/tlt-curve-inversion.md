@@ -6,7 +6,7 @@ Draw `draw-1203210038`: an explore draw for a monthly strategy in the bond marke
 
 - **Claim:** Long-term Treasuries gain in the year after the yield curve inverts, because a recession and rate cuts follow.
 - **Rule:** At the start of each month, hold TLT when the 10-year minus three-month spread was below zero on a day of the last 252, else bills.
-- **Result:** Sharpe +0.01 against TLT's +0.14 from 2002 to 2026, with a drawdown of 28% against 49%; rejected.
+- **Result:** Sharpe +0.01 against TLT's +0.15 from 2002 to 2026, with a drawdown of 28% against 49%; rejected.
 
 ## The claim
 

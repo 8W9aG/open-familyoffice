@@ -6,7 +6,7 @@ Draw `draw-1207161600`: an explore draw for a quarterly strategy in the predicti
 
 - **Claim:** Four-week moves of 50 bps in US high-yield credit spreads predict Kalshi quarterly GDP payouts faster than the contracts reprice.
 - **Rule:** After a 28-day 50 bp move in BAMLH0A0HYM2, buy NO on widening or YES on tightening at 15c to 85c in GDP markets within 90 days.
-- **Result:** +2.2% a year against bills' +3.7% a year (Sharpe −0.84) from 2021 to 2026, with a 7.4% drawdown and 0.23% exposure; rejected.
+- **Result:** +2.2% a year against bills' +3.7% a year (Sharpe −0.82) from 2021 to 2026, with a 7.4% drawdown and 0.23% exposure; rejected.
 
 ## The claim
 

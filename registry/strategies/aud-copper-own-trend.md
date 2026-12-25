@@ -6,7 +6,7 @@ Draw `draw-1210095817`: a revise draw for a daily strategy in the fx market, of 
 
 - **Claim:** Hold AUDUSD only while both copper and the Australian dollar rose over a quarter, and it beats holding AUDUSD.
 - **Rule:** Each day, hold AUDUSD long while copper's front-month close and AUDUSD both rose over the last 63 days, else bills.
-- **Result:** Sharpe +0.03 against AUDUSD's +0.08 from 2006 to 2026, with a drawdown of 23% against 39%; rejected.
+- **Result:** Sharpe +0.04 against AUDUSD's +0.07 from 2006 to 2026, with a drawdown of 23% against 39%; rejected.
 
 ## The claim
 

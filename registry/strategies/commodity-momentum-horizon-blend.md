@@ -6,7 +6,7 @@ Draw `draw-1219093559`: a revise draw for `commodity-momentum-vol-managed` (`str
 
 - **Claim:** Sizing seven commodity futures by how many of their 3-, 6- and 12-month trends are up beats ranking them, and beats one 12-month trend.
 - **Rule:** Each quarter, hold each future with a 63-, 126- or 252-day return above zero, by inverse volatility, at most 20%, at 10% volatility, times the share of the three that are up, else bills.
-- **Result:** Return +6.3% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.55, with a drawdown of 28%; rejected.
+- **Result:** Return +6.1% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.53, with a drawdown of 28%; rejected.
 
 ## What failed in `commodity-momentum-vol-managed`
 

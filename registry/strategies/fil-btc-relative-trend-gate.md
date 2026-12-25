@@ -6,7 +6,7 @@ Draw `draw-1215190943`: a revise draw for a daily strategy in the crypto market.
 
 - **Claim:** Gating Filecoin on its strength against bitcoin, as well as on bitcoin's trend, holds it only in rallies it takes part in.
 - **Rule:** Each day, hold FIL-USD while BTC-USD and the FIL/BTC ratio close above their 50-day means, else bills.
-- **Result:** Sharpe -0.61 against FIL-USD's -0.10 from 2021 to 2026, with a drawdown of 99.2% against 99.8%; rejected.
+- **Result:** Sharpe -0.67 against FIL-USD's -0.11 from 2021 to 2026, with a drawdown of 99.3% against 99.8%; rejected.
 
 ## The claim
 

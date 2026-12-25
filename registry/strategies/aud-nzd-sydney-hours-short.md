@@ -4,7 +4,7 @@
 
 - **Claim:** The Australian and New Zealand dollars fall against the US dollar in Sydney trading hours.
 - **Rule:** Each hour, hold AUDUSD and NZDUSD short from 09:00 to 17:00 Sydney time in equal shares, else bills.
-- **Result:** Sharpe -2.75 and -8.6% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 23%; rejected.
+- **Result:** Sharpe -0.76 and -100.0% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 100%; rejected.
 
 ## The claim
 

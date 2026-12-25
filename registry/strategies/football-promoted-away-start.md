@@ -6,7 +6,7 @@ Draw `draw-1203010111`: an explore draw for a quarterly strategy in the sports b
 
 - **Claim:** Bookmakers underrate newly promoted teams at the start of a season, so backing them away from home returns more than its cost.
 - **Rule:** Bet one unit on a newly promoted team at the best pre-match price in each away match among its first 9 league matches of the season.
-- **Result:** Sharpe +0.17 and +1.3% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 31%; rejected.
+- **Result:** Sharpe -0.04 and +0.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 31%; rejected.
 
 ## The claim
 

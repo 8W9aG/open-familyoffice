@@ -6,7 +6,7 @@ Built for the `SNDK` deep dive to test relative-value mean reversion across memo
 
 - **Claim:** Extreme 21-day return divergences across memory and equipment peers mean-revert as short-term ASP shocks normalize.
 - **Rule:** Daily, score `[SNDK, MU, LRCX, AMAT]` by negative 63-day z-score of 21-day return. Hold long the most oversold name and short the most overbought name in equal halves when $|z| \ge 1.5$. Otherwise hold bills.
-- **Result:** Net Sharpe −3.12 (1984–2026), annualized return −40.0%, max drawdown −100.0%, DSR 0.00; rejected.
+- **Result:** Net Sharpe −3.20 (1984–2026), −41.6% a year, max drawdown −100.0%, DSR 0.00; rejected.
 
 ## The claim and mechanism
 

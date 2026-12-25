@@ -6,7 +6,7 @@ Draw `draw-1214200844`: a revise draw for `commodity-momentum-long-broad` (`stra
 
 - **Claim:** Risk-adjusted momentum across fifteen commodity futures with a volatility target beats the seven-contract version.
 - **Rule:** Each quarter, hold up to the top five of fifteen futures by 252-day return over volatility, if return is positive, scaled to 10% volatility, else bills.
-- **Result:** Return +5.8% a year against bills' +2.1% from 1999 to 2026, Sharpe +0.37, with a drawdown of 56%; rejected.
+- **Result:** Return +5.4% a year against bills' +2.1% from 1999 to 2026, Sharpe +0.35, with a drawdown of 57%; rejected.
 
 ## What failed in `commodity-momentum-long-broad`
 

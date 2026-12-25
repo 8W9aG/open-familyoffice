@@ -6,7 +6,7 @@ Draw `draw-1209180356`: a revise draw for `time-series-momentum-long-capped-tren
 
 - **Claim:** The capped long-only trend rule on seven major currency pairs quoted both ways, so that it can hold the dollar, earns above dollar bills.
 - **Rule:** Each month, hold each of seven major pairs long if its 252-day return is positive, weighted by inverse volatility, capped at a third, else bills.
-- **Result:** Return +1.5% a year against bills' +2.2% from 1997 to 2026, with a Sharpe ratio of −0.09 and a drawdown of 24%; rejected.
+- **Result:** Return +1.6% a year against bills' +2.2% from 1997 to 2026, with a Sharpe ratio of −0.09 and a drawdown of 24%; rejected.
 
 ## What failed in `time-series-momentum-long-capped-trend`
 

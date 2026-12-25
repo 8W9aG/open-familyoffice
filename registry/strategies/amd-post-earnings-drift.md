@@ -4,7 +4,7 @@
 
 - **Claim:** Holding `AMD` for 45 days after earnings only when the initial 3-day reaction is positive captures post-earnings drift.
 - **Rule:** Hold `AMD` daily for 1,080 hours after Form 8-K Item 2.02 filings when trailing 3-day return is positive, else bills.
-- **Result:** Sharpe +0.10 against `AMD`'s +0.41 from 1980 to 2026, with DSR 0.743; rejected.
+- **Result:** Sharpe +0.08 against `AMD`'s +0.41 from 1980 to 2026, with DSR 0.713; rejected.
 
 ## Thesis
 

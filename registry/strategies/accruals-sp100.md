@@ -6,7 +6,7 @@ Draw `draw-1209135541`: an explore draw for a quarterly strategy in the equities
 
 - **Claim:** S&P 100 stocks whose earnings come mostly from cash, not accruals, beat the whole universe.
 - **Rule:** Each quarter, hold in equal shares the ten S&P 100 members with the highest annual cash from operations less net income, over total assets, as filed by then.
-- **Result:** Sharpe +0.99 against buy-and-hold's +0.86 from 2009 to 2026, with a drawdown of 32% against 31%; candidate.
+- **Result:** Sharpe +1.01 against buy-and-hold's +0.96 from 2009 to 2026, with a drawdown of 34% against 36%; candidate.
 
 ## The claim
 

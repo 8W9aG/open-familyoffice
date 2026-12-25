@@ -8,7 +8,7 @@ import re
 import pytest
 
 from open_familyoffice import backtests, units
-from open_familyoffice.site import unit_papers, writeup
+from open_familyoffice.site import result_line, unit_papers, writeup
 from tests.test_backtests_site import _build
 from tests.test_units import root  # noqa: F401  (a fixture)
 
@@ -75,9 +75,18 @@ def test_every_writeup_has_a_short_summary_with_its_recorded_verdict(path, recor
     assert brief.words() <= writeup.MAX_WORDS, (
         f"{path.name}'s summary has {brief.words()} words, over {writeup.MAX_WORDS}"
     )
-    verdict = json.loads(record.read_text(encoding="utf-8"))["verdict"]
+    kept = json.loads(record.read_text(encoding="utf-8"))
+    verdict = kept["verdict"]
     assert brief.result.endswith(f"; {verdict}."), (
         f"{path.name}'s Result line must end with its recorded verdict: '; {verdict}.'"
+    )
+    assert brief.result == result_line.refresh(brief.result, kept), (
+        f"{path.name}'s Result line has a figure that its record doesn't: "
+        f"run scripts/refresh_result_lines.py {path.stem} (#4252)"
+    )
+    assert result_line.unread_ratios(brief.result, kept) == [], (
+        f"{path.name}'s Result line has a ratio that its record doesn't hold: move it to the "
+        "body (#4252)"
     )
 
 

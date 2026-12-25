@@ -6,7 +6,7 @@ A revision of `time-series-momentum-slow-weights`, from draw-1217035822 (a revis
 
 - **Claim:** The slow-weights trend rule, held long and short on seven major currency pairs and timed by their excess return, beats bills.
 - **Rule:** Each month, hold each of seven major pairs long if its 252-day return plus its mean carry is positive, else short, weighted by inverse volatility.
-- **Result:** Return +0.7% a year against bills' +1.8% from 2003 to 2026, with a Sharpe ratio of −0.14 and a drawdown of 25%; rejected.
+- **Result:** Return +0.7% a year against bills' +1.8% from 2003 to 2026, with a Sharpe ratio of −0.15 and a drawdown of 25%; rejected.
 
 ## What failed so far
 

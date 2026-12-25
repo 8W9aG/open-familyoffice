@@ -6,7 +6,7 @@ Draw `draw-1204062443`: a revise draw for an hourly strategy in the crypto marke
 
 - **Claim:** Bitcoin and ether earn more in the hour after a perpetual-futures funding time when a 72-hour run-up suggests longs paid high funding.
 - **Rule:** Hold BTC-USD or ETH-USD long, each in half the book, in the hour after 00:00, 08:00 and 16:00 UTC only when it rose over 5% in the 72 hours before, else bills.
-- **Result:** Sharpe -8.12 against 1/N's +0.80 from 2015 to 2026, with a drawdown of 100% against 90%; rejected.
+- **Result:** Sharpe -13.78 against 1/N's +0.78 from 2015 to 2026, with a drawdown of 100% against 90%; rejected.
 
 ## The claim
 

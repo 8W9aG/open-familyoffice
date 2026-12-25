@@ -6,7 +6,7 @@ Draw `draw-1217084642`: a revise draw for a weekly portfolio in the bonds market
 
 - **Claim:** The same Treasury and relegation sleeves under inverse-volatility weights over a year beat the better sleeve alone, with a DSR of at least 0.95.
 - **Rule:** Hold `ief-treasury-hedging-pressure` and `football-relegation-sensitive-games`, weighted by inverse volatility over 416 dates, set again each week.
-- **Result:** Sharpe +0.27 and +2.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 5%; rejected.
+- **Result:** Sharpe +0.25 and +2.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 5%; rejected.
 
 ## The claim
 

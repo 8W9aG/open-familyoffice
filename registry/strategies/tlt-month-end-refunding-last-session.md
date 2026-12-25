@@ -6,7 +6,7 @@ Draw `draw-1218205238`: a revise draw of `tlt-month-end-last-session` for an hou
 
 - **Claim:** Long Treasuries rise in the daytime of the last session of February, May, August and November, when new long bonds extend the index most.
 - **Rule:** Hold TLT from 10:30 to 16:00 New York time on the last session of a refunding month, else bills.
-- **Result:** Sharpe +0.38 and +2.2% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 2%; rejected.
+- **Result:** Sharpe +0.31 and +2.1% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 2%; rejected.
 
 ## The claim
 

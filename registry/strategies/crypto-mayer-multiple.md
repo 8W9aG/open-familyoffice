@@ -6,7 +6,7 @@ Draw `draw-1204154548`: an explore draw (`strategies`, `crypto`, `quarterly`). T
 
 - **Claim:** A coin that starts a quarter 2.4 times above its 200-day mean earns less that quarter, so leaving it out beats holding it.
 - **Rule:** At the start of each quarter, hold each of BTC-USD and ETH-USD in equal shares unless its close is 2.4 times its 200-day mean or more.
-- **Result:** Sharpe +1.06 against +1.04 for BTC-USD and ETH-USD reset each quarter, from 2016 to 2026, with a drawdown of 88% against 88%; candidate.
+- **Result:** Sharpe +1.11 against +1.09 for BTC-USD and ETH-USD reset each quarter, from 2016 to 2026, with a drawdown of 88% against 88%; candidate.
 
 ## The claim
 

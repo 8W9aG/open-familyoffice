@@ -6,7 +6,7 @@ Draw `draw-1203162103`: an explore draw for an hourly strategy in the crypto mar
 
 - **Claim:** Bitcoin and ether earn more in the hour after each perpetual-futures funding time, so holding them only then beats holding them all day.
 - **Rule:** Hold BTC-USD and ETH-USD long in equal halves from 00:00 to 01:00, 08:00 to 09:00 and 16:00 to 17:00 UTC, else bills.
-- **Result:** Sharpe -35.50 against 1/N's +0.81 from 2015 to 2026, with a drawdown of 100% against 90%; rejected.
+- **Result:** Sharpe -33.48 against 1/N's +0.78 from 2015 to 2026, with a drawdown of 100% against 90%; rejected.
 
 ## The claim
 

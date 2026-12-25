@@ -8,7 +8,7 @@ The rule is the rule of `polymarket-btc-daily-favourites` at another time of the
 
 - **Claim:** In the last three hours of Polymarket's daily Bitcoin up-or-down market, the side at 70c to 95c wins more often than its price says.
 - **Rule:** Each hour from 3 hours to 1 hour before the market's noon, buy a side that last traded at 70c to 95c, with 5% of the bankroll, as a taker, and hold it.
-- **Result:** Sharpe -0.55 and -17.5% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 51.7%; rejected.
+- **Result:** Sharpe -0.52 and -16.2% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 51.7%; rejected.
 
 ## The claim
 

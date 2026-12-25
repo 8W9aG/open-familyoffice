@@ -8,7 +8,7 @@ Draw `draw-1210090726`: an explore draw for a quarterly strategy in the predicti
 
 - **Claim:** Kalshi's GDP markets lag the stock market's move in the quarter.
 - **Rule:** After SPY moves 5% in a quarter, buy that quarter's GDP markets on the side of the move, at 15c to 85c, within 90 days of the close, with 3% each.
-- **Result:** Sharpe +1.09 and +6.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 1.4% and 0.81% exposure; paper trade.
+- **Result:** Sharpe +1.14 and +6.2% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 1.4% and 0.81% exposure; paper trade.
 
 ## The claim
 

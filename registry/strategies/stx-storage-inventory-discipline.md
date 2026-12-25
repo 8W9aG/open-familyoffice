@@ -4,7 +4,7 @@
 
 - **Claim:** Holding `STX` when working-capital intensity falls relative to total assets avoids hardware inventory-glut drawdowns.
 - **Rule:** Hold `STX` quarterly when `revenue > cogs` and `current_assets / assets` is below its prior filing, else bills.
-- **Result:** Sharpe +0.457 against `STX`'s +0.860 from 2011 to 2026, with +11.85%/yr net return and DSR 0.963; candidate.
+- **Result:** Sharpe +0.455 against `STX`'s +0.860 from 2011 to 2026, with +11.76%/yr net return and DSR 0.962; candidate.
 
 ## Thesis
 

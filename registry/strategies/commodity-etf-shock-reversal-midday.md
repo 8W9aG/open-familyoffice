@@ -6,7 +6,7 @@ Draw `draw-1216065918`: a revise draw for an hourly strategy in the commodities 
 
 - **Claim:** GLD, SLV and USO give back part of a large move in a midday hour, in the hours before the close.
 - **Rule:** After a 10:30, 11:30 or 12:30 bar past two standard deviations, hold the ETF against it for 3 bars to the close, at most a third of the book each, else bills.
-- **Result:** Sharpe -0.98 and -0.7% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 39%; rejected.
+- **Result:** Sharpe -1.14 and -1.1% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 41%; rejected.
 
 ## The claim
 

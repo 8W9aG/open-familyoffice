@@ -12,7 +12,7 @@ The family's write-ups show the same split in every CPI trial. With no filter, t
 
 - **Claim:** A week's 15c fall in a Kalshi CPI market continues when the month's seasonally adjusted gasoline price fell too.
 - **Rule:** In a market's last 30 days, after a 15c fall in a week, buy no at up to 85c with 2% of the bankroll if the month's adjusted gasoline change fell, and hold it.
-- **Result:** Sharpe +0.88 and +6.5% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 2.0%; rejected.
+- **Result:** Sharpe +0.84 and +6.4% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 2.0%; rejected.
 
 ## The claim
 

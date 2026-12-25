@@ -4,7 +4,7 @@
 
 - **Claim:** Gating volatility-targeted `AMD` exposure on GPU market leader `NVDA`'s 21-day relative trend captures intra-industry information diffusion.
 - **Rule:** Hold `AMD` weekly at a 25% volatility target when `NVDA`'s 21-day return is positive and beats `SPY`, else bills.
-- **Result:** Sharpe +0.40 against `AMD`'s +0.51 from 1999 to 2026, with a drawdown of 42.5% against 96.6%; candidate.
+- **Result:** Sharpe +0.39 against `AMD`'s +0.50 from 1999 to 2026, with a drawdown of 42.8% against 96.6%; candidate.
 
 ## Thesis
 

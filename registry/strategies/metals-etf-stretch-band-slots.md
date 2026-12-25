@@ -6,7 +6,7 @@ Draw `draw-1212181840`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** A fixed slot of a third for each stretched metal ETF removes resizing trades and so cuts costs for each unit of exposure.
 - **Rule:** Each week, hold a third in each of GLD, SLV and DBB above its 200-day mean from a stretch 1.5 standard deviations below its 20-day mean until it is back at the mean, else bills.
-- **Result:** Sharpe +0.21 against buy and hold's +0.35 from 2005 to 2026, with a drawdown of 15% against 57%; rejected.
+- **Result:** Sharpe +0.19 against buy and hold's +0.35 from 2005 to 2026, with a drawdown of 15% against 57%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1202110609`: a revise draw for `precious-metals-overnight` (`strategi
 
 - **Claim:** Gold earns its return overnight, so holding GLD overnight beats bills.
 - **Rule:** Hold GLD overnight, from the close to the next open, else bills.
-- **Result:** Sharpe +0.64 and +15.9% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 21%; rejected.
+- **Result:** Sharpe -7.97 and -83.0% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 100%; rejected.
 
 ## What failed in `precious-metals-overnight`
 

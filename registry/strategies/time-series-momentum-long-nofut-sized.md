@@ -6,7 +6,7 @@ Revision of `time-series-momentum-long-nofut` for #1429, testing Carver forecast
 
 - **Claim:** Forecast-scaled sizing with a 10% volatility target (up to 1.5x gross) and a 10% trading buffer raises the Sharpe ratio and cuts drawdown over capped inverse-volatility weights.
 - **Rule:** Each month, size every instrument with a positive 252-weekday return by its Carver-scaled forecast, a 10% 63-bar volatility target (capped at 25% per slot and 1.5x gross), and a 10% trading buffer.
-- **Result:** Sharpe +0.54 against the baseline's +0.45 from 1994 to 2026, with a drawdown of 7% against 15%; rejected.
+- **Result:** Sharpe +0.58 and +5.2% a year, against bills' +2.6% a year, from 1994 to 2026, with a drawdown of 7%; rejected.
 
 ## Expectation before the test
 

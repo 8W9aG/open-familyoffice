@@ -4,7 +4,7 @@
 
 - **Claim:** Intermediate Treasuries beat bills in the weeks when the Federal Reserve buys Treasuries fast.
 - **Rule:** Each week, hold IEF when the Fed's Treasury holdings grew more than 1% over 4 weeks, else bills.
-- **Result:** Sharpe -0.04 against IEF's +0.18 from 2003 to 2026, with a drawdown of 11% against 25%; rejected.
+- **Result:** Sharpe -0.05 against IEF's +0.19 from 2003 to 2026, with a drawdown of 11% against 25%; rejected.
 
 ## The claim
 

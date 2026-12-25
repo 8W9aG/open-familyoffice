@@ -6,7 +6,7 @@ Draw `draw-1202032647`: an explore draw for a weekly strategy in the commodities
 
 - **Claim:** The metal that fell most last week recovers, and the loss on futures came from the data.
 - **Rule:** Each week, hold the metal ETF that fell most over the last week, as in metals-weekly-reversal.
-- **Result:** Sharpe -0.54 against buy and hold's +0.49 from 2004 to 2026, with a drawdown of 95% against 46%; rejected.
+- **Result:** Sharpe -0.62 against buy and hold's +0.34 from 2004 to 2026, with a drawdown of 97% against 57%; rejected.
 
 ## The claim
 

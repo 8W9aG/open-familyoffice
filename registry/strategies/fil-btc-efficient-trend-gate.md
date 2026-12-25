@@ -6,7 +6,7 @@ Draw `draw-1211032016`: a revise draw for a daily strategy in the crypto market,
 
 - **Claim:** A gate on Filecoin's efficiency ratio keeps the book out of the coin's noisy rallies that fade.
 - **Rule:** Each day, hold FIL-USD while BTC-USD and FIL-USD close above their 50-day means and FIL-USD's 50-day efficiency ratio is above 0.28, else bills.
-- **Result:** Sharpe +0.11 against FIL-USD's -0.11 from 2021 to 2026, with a drawdown of 66.5% against 99.8%; rejected.
+- **Result:** Sharpe +0.05 against FIL-USD's -0.11 from 2021 to 2026, with a drawdown of 69.1% against 99.8%; rejected.
 
 ## The claim
 

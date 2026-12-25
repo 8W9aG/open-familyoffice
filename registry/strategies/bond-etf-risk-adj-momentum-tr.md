@@ -6,7 +6,7 @@ Draw `draw-1205000549`: a revise draw for a weekly strategy in the bonds market.
 
 - **Claim:** Ranking bond ETFs on total return, coupons included, fixes the parent's signal and lets volatility-scaled momentum beat holding the funds.
 - **Rule:** Each week, hold up to the top two of AGG, IEF, HYG and TLT by six-month total return over volatility, 50% each, if that return is above zero, else bills.
-- **Result:** Sharpe +0.20 against buy and hold's +0.13 from 2003 to 2026, with a drawdown of 14% against 39%; rejected.
+- **Result:** Sharpe +0.19 against buy and hold's +0.21 from 2003 to 2026, with a drawdown of 14% against 26%; rejected.
 
 ## The claim
 

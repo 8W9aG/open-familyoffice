@@ -4,7 +4,7 @@
 
 - **Claim:** Long-term Treasuries beat bills in the weeks when the Federal Reserve buys Treasuries fast.
 - **Rule:** Each week, hold TLT when the Fed's Treasury holdings grew more than 1% over 4 weeks, else bills.
-- **Result:** Sharpe -0.03 against TLT's +0.12 from 2003 to 2026, with a drawdown of 21% against 49%; rejected.
+- **Result:** Sharpe -0.04 against TLT's +0.14 from 2003 to 2026, with a drawdown of 21% against 49%; rejected.
 
 ## The claim
 

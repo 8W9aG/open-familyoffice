@@ -4,7 +4,7 @@
 
 - **Claim:** AUD and NZD fall by more in the week's first Sydney session than in other Sydney sessions, by enough to pay the costs.
 - **Rule:** Hold AUDUSD and NZDUSD short from about noon to 17:00 Sydney time in the first session after a weekend or holiday, else bills.
-- **Result:** Sharpe -1.79 and +1.3% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 2.8%; rejected.
+- **Result:** Sharpe -2.18 and -3.6% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 57.5%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1212231533`: a revise draw for a daily portfolio in the equities mark
 
 - **Claim:** Without its losing commodity sleeve, the parent's inverse-volatility mix of a yen rule, crypto and equity timing beats its best sleeve.
 - **Rule:** Hold `yen-stress-trend-exit`, `crypto-vix-calm` and `equity-premium-timing`, reweighted each day by inverse volatility over 252 daily returns.
-- **Result:** Sharpe +0.70 against buy and hold's +0.59 from 1993 to 2026, with a drawdown of 44% against 89%; candidate.
+- **Result:** Sharpe +0.70 against buy and hold's +0.62 from 1993 to 2026, with a drawdown of 44% against 89%; candidate.
 
 ## The claim
 

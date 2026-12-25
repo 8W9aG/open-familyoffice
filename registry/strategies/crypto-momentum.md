@@ -6,7 +6,7 @@ This unit predates write-ups, so its spec's description (`crypto-momentum.yaml`)
 
 - **Claim:** A coin that rose over the last week keeps rising (Liu, Tsyvinski and Wu), so weekly momentum on two coins beats holding both.
 - **Rule:** At the start of each ISO week, hold each of BTC-USD and ETH-USD in equal shares while its 7-day return is above zero, else bills.
-- **Result:** Sharpe -0.01 against 1/N's +0.93 from 2014 to 2026, with a drawdown of 98% against 83%; rejected.
+- **Result:** Sharpe +0.05 against the benchmark's +1.06 from 2015 to 2026, with a drawdown of 98% against 88%; rejected.
 
 ## Its family's trials (2026-12-02, #1256)
 

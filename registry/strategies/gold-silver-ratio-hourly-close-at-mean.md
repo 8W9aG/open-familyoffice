@@ -6,7 +6,7 @@ Draw `draw-1209034053`: a revise draw of `gold-silver-ratio-hourly`, an hourly s
 
 - **Claim:** A gold-to-silver ratio that stretches two standard deviations returns to its mean, so a pair held from the stretch to the mean earns more than bills.
 - **Rule:** Hold the cheap metal of GLD and SLV long and the dear one short from a stretch of two standard deviations until the ratio is back at its mean.
-- **Result:** Sharpe −0.67 against buy and hold's +0.34 from 2006 to 2026, with a drawdown of 67% against 58%; rejected.
+- **Result:** Sharpe −0.69 against buy and hold's +0.34 from 2006 to 2026, with a drawdown of 68% against 58%; rejected.
 
 ## The claim
 

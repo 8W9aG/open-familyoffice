@@ -6,7 +6,7 @@ Draw `draw-1223180429`: a revise draw for `crypto-momentum-180d-correction-cappe
 
 - **Claim:** Sizing each coin by its surplus over half its 180-day high cuts the capped 180-day crypto trend rule's drawdown under 50% and keeps its Sharpe ratio.
 - **Rule:** Each week, hold BTC-USD and ETH-USD at up to half the book each while their 180-day return is above zero, scaled from whole at the high to zero at half of it, else bills.
-- **Result:** Sharpe +1.12 against buy and hold's +1.05 from 2016 to 2026, with a drawdown of 58% against 88%; rejected.
+- **Result:** Sharpe +1.11 against buy and hold's +1.05 from 2016 to 2026, with a drawdown of 59% against 88%; rejected.
 
 ## What failed in `crypto-momentum-180d-correction-capped`
 

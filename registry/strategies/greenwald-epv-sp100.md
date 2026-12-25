@@ -6,7 +6,7 @@ A pre-registered single trial for `#806`, from `docs/literature/value-investing-
 
 - **Claim:** Holding S&P 100 stocks priced well below the smaller of their earnings power value (EPV) and book value beats the universe.
 - **Rule:** Each quarter, hold in equal shares every S&P 100 member whose price is at most 75% of `min(EPV, book value)` per share.
-- **Result:** Sharpe +0.66 against buy-and-hold's +0.81 from 2011 to 2026, with a drawdown of 48% against 33%; candidate.
+- **Result:** Sharpe +0.45 against buy-and-hold's +0.91 from 2011 to 2026, with a drawdown of 29% against 36%; candidate.
 
 ## The rule and pre-registered trial choices
 

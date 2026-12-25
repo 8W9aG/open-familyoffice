@@ -6,7 +6,7 @@ Draw `draw-1211002330`: a weekly futures revision of [`index-futures-vix-spike`]
 
 - **Claim:** Equity futures earn more once a recent VIX spike has faded than in other weeks.
 - **Rule:** Hold ES and NQ for a week when VIX spiked in the past month and is 20% below its peak, else bills.
-- **Result:** Sharpe +0.09 against buy and hold's +0.39 from 2000 to 2026, with a drawdown of 26% against 68%; rejected.
+- **Result:** Sharpe +0.09 against buy and hold's +0.38 from 2000 to 2026, with a drawdown of 26% against 68%; rejected.
 
 ## Thesis
 

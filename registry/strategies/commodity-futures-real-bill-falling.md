@@ -6,7 +6,7 @@ Draw `draw-1224220640`: an explore draw for a quarterly strategy in the commodit
 
 - **Claim:** Commodity futures earn more than bills while the US real short rate falls.
 - **Rule:** Each quarter, hold eight CME commodity futures in equal shares while the three-month bill yield less CPI inflation is below its value a year earlier, else bills.
-- **Result:** Sharpe +0.12 against the eight futures' +0.25 from 2000 to 2026, with a drawdown of 54% against 55%; rejected.
+- **Result:** Sharpe +0.11 against the eight futures' +0.25 from 2000 to 2026, with a drawdown of 54% against 55%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1202094602`: an explore draw for a weekly strategy in the futures mar
 
 - **Claim:** The grain that lagged its substitute over the year catches up, so buy the laggard and short the leader.
 - **Rule:** Each week, hold the wheat or corn future with the lower 252-day return long and the other short, in equal halves.
-- **Result:** Sharpe -0.05 against 1/N's -0.14 from 2001 to 2026, with a drawdown of 53% against 85%; rejected.
+- **Result:** Sharpe -0.08 against the benchmark's -0.14 from 2001 to 2026, with a drawdown of 53% against 85%; rejected.
 
 ## The claim
 

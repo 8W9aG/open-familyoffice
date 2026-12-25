@@ -4,7 +4,7 @@
 
 - **Claim:** After an hour of an unusually large fall in the S&P 500, long-term Treasuries keep rising over the next session.
 - **Rule:** Hold TLT for the 7 hourly bars after an hourly SPY return below −2 standard deviations, else bills.
-- **Result:** −1.1% a year against bills' +1.8% from 2002 to 2026, Sharpe −0.44, with a drawdown of 45%; rejected.
+- **Result:** −1.6% a year against bills' +1.8% from 2002 to 2026, Sharpe −0.52, with a drawdown of 48%; rejected.
 
 ## The claim
 

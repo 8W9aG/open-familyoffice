@@ -6,7 +6,7 @@ Draw `draw-1204235025`: an explore draw for a weekly strategy in the equities ma
 
 - **Claim:** A month in which REITs beat the S&P 500 is followed by a better market, because news in property prices reaches the index late.
 - **Rule:** Each week, hold IVV when VNQ beat IVV over the last 21 days, else bills.
-- **Result:** Sharpe +0.23 against IVV's +0.53 from 2004 to 2026, with a drawdown of 37% against 55%; rejected.
+- **Result:** Sharpe +0.22 against IVV's +0.58 from 2004 to 2026, with a drawdown of 37% against 55%; rejected.
 
 ## The claim
 

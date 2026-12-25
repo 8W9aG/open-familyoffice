@@ -6,7 +6,7 @@ Draw `draw-1204001427`: a revise draw for `time-series-momentum-etf` (monthly, i
 
 - **Claim:** Bond ETFs trend, so each one's 12-month total return less bills predicts the sign of its next month.
 - **Rule:** Each month, hold each of TLT, IEF, AGG and HYG long if its 12-month total return beats bills, else short, weighted by inverse volatility.
-- **Result:** Sharpe +0.14 against 1/N's +0.45 from 2003 to 2026, with a drawdown of 13% against 26%; rejected.
+- **Result:** Sharpe +0.14 against 1/N's +0.19 from 2003 to 2026, with a drawdown of 13% against 26%; rejected.
 
 ## What failed in `time-series-momentum-etf`
 
