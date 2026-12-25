@@ -148,6 +148,8 @@ The paper also runs each of the two changes alone. The contracts gave about four
 - **The verdict label is still paper trade.** The other checks pass or fail as before.
 - **The second test no longer refutes the thesis, and it doesn't support it either.** The limit is 0.10. The harness's 1,000 draws give 0.099, and the paper's 10,000 draws give 0.111. So the result depends on the draws. The paper finds no other support for the thesis.
 
+**Note, 2026-12-26 (`draw-1225194653`): the family has a third trial, and the verdict holds.** `futures-dual-ma-trend-calm-downtrends` keeps the parent's five contracts and sells a downtrend only while volatility is up. It is rejected. This record is made again with 3 trials and one more day of data. The deflated Sharpe ratio goes from 0.995 to 0.989, and the verdict label is still paper trade. The exposure null p-value goes from 0.099 to 0.101, back over the limit of 0.10. So the second test is still at its limit, and one day of data moves it across.
+
 ## Literature issues opened
 
 None. #1268 and #1269 already ask for the two sources that have no review.
