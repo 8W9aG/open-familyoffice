@@ -1,0 +1,10 @@
+name: Three weekly currency rules and gold's real value, under inverse-volatility weights
+description: "Four rules on four signals: gold-dollar-trend-long-dollar (GLD, or short EURUSD while the dollar rises and gold falls, weekly), euro-futures-speculator-extremes-weekly (6E with the speculators at their extremes, weekly), fx-illiquid-minus-liquid (the two most volatile of seven currencies long and the two calmest short, weekly) and gold-real-value-zscore (GLD while its real price is below its five-year mean, quarterly). The three weekly members were chosen by their own records, so the result carries hindsight, and the choice missed a fifth member that changes the verdict to candidate. Each week, each member's weight is in inverse proportion to the volatility of its current positions over the last 252 daily bars. A member in bills has weight 0. The claim is that the mix has a Sharpe ratio over cash above each member's. Orders are netted across members before costs."
+status: prelive
+weighting: inverse_volatility
+window: 252
+strategies:
+  - strategy: gold-dollar-trend-long-dollar
+  - strategy: euro-futures-speculator-extremes-weekly
+  - strategy: fx-illiquid-minus-liquid
+  - strategy: gold-real-value-zscore
