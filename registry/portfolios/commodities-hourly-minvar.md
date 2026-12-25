@@ -104,3 +104,7 @@ Inspecting the actual weights returned by `portfolios.weights` across all 5,071 
 ## Literature issues opened
 
 None new. Ledoit & Wolf (2004) is reviewed in `docs/literature/honey-shrunk-covariance.md`, DeMiguel, Garlappi & Uppal (2009) is reviewed in `docs/literature/`, and all three member strategies already track their own sources.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −14.44 to −14.43, and the largest drawdown stays at 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

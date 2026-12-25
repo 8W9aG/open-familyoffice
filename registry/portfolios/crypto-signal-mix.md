@@ -70,3 +70,7 @@ Before 2026-12-19, the portfolio asked every member for new targets each time it
 ## Note, 2026-12-20: each member's book drifts between its decisions
 
 Before 2026-12-20, the portfolio rebalanced each member to its last target weights each time the portfolio acted, also between the member's own decisions (#2068). Now the member's book drifts with its tickers' prices between its decisions, as it does when the member runs alone. On the rerun at the same date, the Sharpe ratio goes from +0.58 to +0.62, the maximum drawdown from 90% to 89%, and the turnover from 6.48% to 6.33% a period. The verdict stays "candidate". The line "Result" above gives the new numbers.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from +0.56 to +0.59, and the largest drawdown goes from 90.6% to 88.8%. The verdict stays *candidate*. The text above keeps the figures of the earlier run.

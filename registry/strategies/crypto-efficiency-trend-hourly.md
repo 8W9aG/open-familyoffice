@@ -106,3 +106,7 @@ All cited sources are already covered in the repository:
 - `docs/literature/kaufman-trading-systems.md` (`#506`): Kaufman (2019), *Trading Systems and Methods*, Sixth Edition.
 - `docs/literature/crypto-risk-factors.md`: Liu, Tsyvinski and Wu (2022), *The Journal of Finance*.
 - `#1064`: Detzel, Liu, Strauss, Zhou and Zhu (2021), *Financial Management*.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −1.55 to −1.54, and the largest drawdown stays at 99.9%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

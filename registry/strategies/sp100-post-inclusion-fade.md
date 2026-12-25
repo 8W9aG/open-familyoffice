@@ -23,3 +23,7 @@ Petajisto (2011) shows S&P 500 additions average +8.8% between announcement and 
 **Verdict label: rejected.** Mean gross exposure and turnover were 0.0%: the strategy held three-month Treasury bills throughout (+4.6% a year, Sharpe NaN) and failed the minimum exposure check.
 
 **What the result means.** Combining S&P 100's low annual addition rate with a top-quintile 126-day return gate on monthly rebalance dates produced zero qualifying trades in `index-history`. Testing index-inclusion reversion requires a broader index (S&P 500 or Russell 2000) and announcement dates rather than effective dates alone.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from +nan to +nan, and the largest drawdown stays at 0.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

@@ -94,3 +94,7 @@ The test: `scripts/backtest.py crypto-vol-managed-altcoins-hourly --family`, on 
 ## Literature issues
 
 None opened. Moreira and Muir (2017) and Baur and Dimpfl (2018) are reviewed in `docs/literature/`.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from +0.04 to +0.07, and the largest drawdown goes from 68.8% to 65.1%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

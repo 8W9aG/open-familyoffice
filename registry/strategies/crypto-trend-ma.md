@@ -67,3 +67,7 @@ Mean gross exposure was 58.8%, and turnover was 15.5% a rebalance. Costs, summed
 - #1064: Detzel, Liu, Strauss, Zhou & Zhu (2021), *Financial Management*.
 
 **2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2015-08-10, not 2014-10-08. The Sharpe ratio went from -0.44 to -0.30. The verdict doesn't change: rejected.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −0.39 to −0.37, and the largest drawdown stays at 99.9%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

@@ -86,3 +86,7 @@ No ticker report in `docs/tickers/` covers a coin, and `registry/graphs/suggeste
 ## Literature issues
 
 - None opened. Heston and Sadka (2008) is #1652, and Keloharju, Linnainmaa and Nyberg (2016) is #1651. Liu, Tsyvinski and Wu is in `docs/literature/crypto-risk-factors.md`.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from +0.27 to +0.28, and the largest drawdown goes from 98.8% to 98.7%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.
