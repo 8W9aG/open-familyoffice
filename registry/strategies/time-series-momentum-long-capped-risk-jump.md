@@ -2,6 +2,12 @@
 
 A revision of `time-series-momentum-long-capped-risk-fast` in the `time-series-momentum` family, drawn as `draw-1225083704` (commodities, monthly, revise). This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Cutting a trend book's share when its asset's volatility jumps keeps the drawdown within 20.7%, at no cost to the Sharpe ratio.
+- **Rule:** Each month, hold each of six assets with a positive 252-day return at 0.40 / σ / 6, capped at a third, times its 252-day over 63-day volatility, clipped at 1, else bills.
+- **Result:** Sharpe +0.60 against buy and hold's +0.54 from 1994 to 2026, with a drawdown of 20% against 78%; rejected.
+
 ## What failed in `time-series-momentum-long-capped-risk-fast`
 
 It estimated each asset's volatility over 63 weekday bars in place of 252. It was rejected. Its net Sharpe ratio was +0.56, below the +0.61 of `time-series-momentum-long-capped-risk`, and its drawdown was −22.4%, deeper than the −20.7% that its thesis named. Its write-up gives two causes:
@@ -50,3 +56,56 @@ Parameters: `lookback: 252`, `vol_window: 252`, `long: 252`, `short: 63`, `third
 Expected: a drawdown of 17% to 20%, a net Sharpe ratio of about +0.62, a mean gross exposure near 60% against 68%, and a smaller loss than −15.2% from 2020-02-15 to 2020-04-30. After more than 35 trials, a pass of the deflated Sharpe ratio is unlikely, so the likely verdict is rejected.
 
 Refuted if the drawdown is deeper than −20.7%, or the net Sharpe ratio is below +0.61. These are the two tests that the parent failed.
+
+## The result
+
+The test: `uv run python scripts/backtest.py time-series-momentum-long-capped-risk-jump`, on Yahoo's prices (Coinbase Exchange's for BTC-USD) from 1994-02-02 to 2026-12-24 (9,937 periods), with idle cash at the three-month bill rate and FX carry. The spec was run once, as the thesis states it.
+
+**Verdict label: rejected.** Three gating checks fail:
+
+- **Deflated Sharpe ratio:** 0.696 against the level 0.95, over the family's 38 trials.
+- **StepM:** it does not reject a zero alpha at a family-wise error of 10%.
+- **Excess after costs and tax:** the monthly Sharpe ratio over the bills is below buy and hold's by 0.0322, with a one-sided p of 0.75. The mean excess is −0.000481 a period.
+
+The figures in this table are net of costs and before UK tax. The two siblings' figures come from their own records, which end on 2026-12-18.
+
+| Metric | This trial, net | `time-series-momentum-long-capped-risk-fast`, net | `time-series-momentum-long-capped-risk`, net | Buy and hold (each at its listing, an equal share, #1422) | 1/N |
+| --- | --- | --- | --- | --- | --- |
+| A year | +7.1% | +7.3% | +7.6% | +15.7% | +8.9% |
+| Volatility | 7.9% | 8.6% | 8.6% | 35.0% | |
+| Sharpe ratio | +0.596 | +0.570 | +0.610 | +0.54 | +0.50 |
+| Max drawdown | −19.8% | −22.4% | −24.1% | −78.1% | −46.7% |
+| Mean gross exposure | 64.3% | 68.3% | 68.4% | | |
+| Costs, of capital | 44.1% | 54.9% | 49.1% | | |
+
+**The thesis did not hold.** It named a drawdown deeper than −20.7%, or a net Sharpe ratio below +0.61, as refutations. The drawdown passed, at −19.8%. The Sharpe ratio was +0.596, so the second refutation applies. The miss is 0.014, far inside the sampling error of a Sharpe ratio over 33 years, which is about 0.17. So the test can't tell the three versions apart by Sharpe ratio. The thesis set the line, and the unit is below it.
+
+**What the cut did.** Each line comes from the records' daily series. The Sharpe ratios are over the bills.
+
+| Span | This trial | `time-series-momentum-long-capped-risk-fast` | `time-series-momentum-long-capped-risk` |
+| --- | --- | --- | --- |
+| Return, 2008-07-14 to 2008-11-13 | −19.8% | −22.4% | −24.1% |
+| Mean gross exposure in that span | 82% | 94% | 94% |
+| Return, 2020-02-15 to 2020-04-30 | −4.2% | −5.5% | −3.5% |
+| Worst loss inside that span | −15.6% | −17.3% | −16.7% |
+| Return, 2020-05-01 to 2020-12-31 | +17.2% | +19.3% | +17.8% |
+| Sharpe ratio, 1994 to July 2002 | +0.45 | +0.51 | +0.51 |
+| Sharpe ratio, August 2002 to 2026-12-18 | +0.63 | +0.59 | +0.64 |
+
+- **In 2008 it worked, but only in part.** The cut reached the assets at the cap, as the mechanism said, and saved four points against the slow estimate. The book still held 82% of capital through the crisis. A 63-day volatility read once a month sees the jump late.
+- **In 2020 the shock was too fast.** The worst loss was a point shallower than with the slow estimate, but the return over the span was lower, because the cut book held less in the rebound. The mechanism named this cost.
+- **The Sharpe ratio was lost while SPY was alone.** Until July 2002 SPY was the only one of the six that traded. There the rule is a volatility cut on one stock index, and it lowered the Sharpe ratio. With more than one asset, it was level with the slow estimate. That agrees with Cederburg, O'Doherty, Wang and Yan: scaling by past volatility moves the risk, and does not reliably raise the return per unit of risk.
+
+The parent's write-up gives losses of 16.0% and 15.2% from 2020-02-15 to 2020-04-30, and the thesis above quotes them. The siblings' current records give the returns in this table. So those two figures are not returns over the span on today's records. They are nearer the worst loss inside it.
+
+**After the source.** Moskowitz, Ooi and Pedersen's sample ends in 2009. The harness's split gives Sharpe ratios of +1.12 against the benchmark's +0.67 before 2010, and +0.82 against +0.66 after it, over 5,873 periods. So the edge in Sharpe ratio held after the source, and it was smaller. The mean excess over the benchmark after 2009 was −0.068% a period, so the edge in return did not hold. The book holds 64% of capital on average, and buy and hold holds all of it.
+
+## What it did without
+
+- **A rebalance inside the month.** The volatility of late 2008 and March 2020 rose within weeks. A monthly rule can't act on it before the next month starts.
+- **A long sample for most of the assets.** SPY is the only asset until July 2002, and most of the shortfall in the Sharpe ratio comes from that span.
+- **Leverage.** Crypto's venue margin caps the book's gross at 1, so its lower volatility can't be scaled back up to the parent's.
+
+## Literature issues opened
+
+None. Its sources are reviewed already in `docs/literature/`.
