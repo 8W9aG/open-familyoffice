@@ -1,0 +1,29 @@
+name: Eight sources of return, with a bond rule at traded prices
+description: "A revision of eight-sources-past-risk, in the family of eight-sources-equal-risk. It changes one member. The old bond member held VWEHX, a mutual fund with one price a day that can lag its bonds, and it carried a third of the risk. In its place is hyg-tlt-rotation-spy-volatility-hourly: high-yield bonds (HYG) while stocks are calm, long Treasuries (TLT) while stocks are turbulent and the two still move apart, and bills otherwise, at hourly traded prices. The other seven members, the targets of 2% a year (two-thirds of that for the three that overlap), the sizes from each member's own past, the 365 days of warm-up and the budget of 1 are unchanged. The claim is that the pool does not need the lagged price: its monthly Sharpe ratio is at least that of eight-sources-past-risk over the same months. The search counts the 101 trials before it and this one. The new member was chosen with its record known. It is prelive: it trades nothing until promoted."
+status: prelive
+weighting: shared_pool
+chosen_by_results: 2026-12-26
+strategies:
+  - strategy: crypto-dollar-falling
+  - strategy: kalshi-gdp-stock-quarter
+  - strategy: football-odds-dispersion-named-books
+  - strategy: gross-profitability-sp100
+  - strategy: pre-fomc-drift-hourly
+  - strategy: hyg-tlt-rotation-spy-volatility-hourly
+  - strategy: futures-risk-parity-commodities-vol-target
+  - strategy: gold-real-yield-shock-exit
+pool:
+  budget: 1
+  risks:  # a volatility of 2% a year; two-thirds of that for the three that overlap
+    crypto-dollar-falling: 0.02
+    kalshi-gdp-stock-quarter: 0.02
+    football-odds-dispersion-named-books: 0.02
+    gross-profitability-sp100: 0.013333
+    pre-fomc-drift-hourly: 0.02
+    hyg-tlt-rotation-spy-volatility-hourly: 0.02
+    futures-risk-parity-commodities-vol-target: 0.013333
+    gold-real-yield-shock-exit: 0.013333
+  warm_up: 365
+  search:
+    trials: 102
+    variance: 0.08467
