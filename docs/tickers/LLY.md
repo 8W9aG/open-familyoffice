@@ -1,17 +1,16 @@
 ---
 ticker: LLY
-written: 2026-12-24T16:45:00Z
+written: 2026-12-25T02:00:00Z
 quarter: 2026Q4
-data_through: 2026-12-23
+data_through: 2026-12-24
 driver: ""
 summary: >-
   The common stock of Eli Lilly, a drug company that now earns two thirds of its revenue from
   its diabetes and obesity medicines. The stock is near its highest price, and its largest moves
-  of recent years came on the days of its results, in both directions. Our copy has its filings'
-  text and its insiders' trades, but some of the insiders' sale values are impossible, and its
-  results days start only in 2022.
+  of recent years came on results days and clinical milestones. Our copy holds its filings and
+  insiders' trades, but three insider sale values are impossible and results filings start in 2022.
 sources:
-  - "Registry dataset yahoo-finance, series LLY (daily bars, dividends and splits, 1972-06-01 to 2026-12-23), and series SPY, PFE, MRK, JNJ, ABBV and BMY"
+  - "Registry dataset yahoo-finance, series LLY (daily bars, dividends and splits, 1972-06-01 to 2026-12-24), and series SPY, PFE, MRK, JNJ, ABBV and BMY"
   - "Registry dataset sec-text, the 10-Q for the quarter to 2026-09-30 of CIK 59478, accepted 2026-10-29 (accession 0000059478-26-000108): MD&A, Notes 4, 6, 8 and 9, and Part II Item 5"
   - "Registry dataset sec-text, the 10-K for 2025 of CIK 59478, accepted 2026-02-12 (accession 0000059478-26-000013): Item 1, Item 1A, Item 5 and the signatures"
   - "Registry dataset sec-text, the 10-K for 2023 of CIK 59478, accepted 2024-02-21 (accession 0000059478-24-000065): executive officers"
@@ -37,6 +36,15 @@ sources:
   - docs/literature/event-studies.md
   - docs/literature/biopharmcatalyst.md
   - docs/literature/quantitative-momentum.md
+  - docs/literature/clinical-trial-stock-reactions.md
+  - docs/literature/biopharma-news-event-study.md
+  - docs/literature/loss-of-market-exclusivity-investment.md
+  - docs/literature/clinical-trial-success-rates.md
+  - docs/literature/biopharmaceutical-investment-returns.md
+  - docs/literature/financing-biomedical-innovation.md
+  - https://investor.lilly.com/news-releases/news-release-details/lilly-names-lucas-montarce-executive-vice-president-and-chief
+  - https://www.sec.gov/Archives/edgar/data/1652044/000165204424000072/goog-20240605.htm
+  - https://www.beckershospitalreview.com/pharmacy/fda-approves-eli-lillys-oral-glp-1-foundayo-for-type-2-diabetes/
   - "Lakonishok, J., & Lee, I. (2001). Are insider trades informative? Review of Financial Studies, 14(1), 79-111."
   - "Cohen, L., Malloy, C., & Pomorski, L. (2012). Decoding inside information. Journal of Finance, 67(3), 1009-1043."
   - "Frazzini, A., & Lamont, O. A. (2007). The earnings announcement premium and trading volume. NBER Working Paper 13090."
@@ -44,15 +52,15 @@ sources:
 
 ## 1. What it is
 
-`LLY` is the common stock of Eli Lilly and Company (SEC CIK 59478). It trades on the NYSE in US dollars (`registry/tickers/LLY.yaml`). `sec-xbrl` gives 940,745,031 shares on 2026-10-26. At the close of $1,329.23 on 2026-12-23, that count is worth about $1.25 trillion.
+`LLY` is the common stock of Eli Lilly and Company (SEC CIK 59478). It trades on the NYSE in US dollars (`registry/tickers/LLY.yaml`). `sec-xbrl` gives 940,745,031 shares on 2026-10-26. At the close of $1,349.81 on 2026-12-24, that count is worth about $1.27 trillion.
 
-An unattended run wrote this report. It read the project's registered datasets, the text of Lilly's 10-K and 10-Q filings in `sec-text`, the `backtests/` records and `docs/literature/`. It fetched no web page. Facts about the business come from the 10-K for 2025 or the 10-Q for the quarter to 2026-09-30, unless the text names another source.
+Facts about the business come from the 10-K for 2025 or the 10-Q for the quarter to 2026-09-30, unless the text names another source.
 
 **Business.**
 
 - Lilly was incorporated in Indiana in 1901, to succeed to a business that Colonel Eli Lilly founded in Indianapolis in 1876. It has one segment, human medicines. It sells in about 90 countries and had about 50,000 people at the end of 2025 (the 10-K).
 - **One group of medicines earns most of the money.** Mounjaro (type 2 diabetes) and Zepbound (obesity) are both tirzepatide. They made 56% of revenue in 2025 (the 10-K). With Foundayo, they made 66% of revenue in the first nine months of 2026 (the 10-Q).
-- **Foundayo** is orforglipron. The FDA approved it for obesity, and Lilly began to sell it in the US in the second quarter of 2026 (the 10-Q).
+- **Foundayo** is orforglipron. The FDA approved it for obesity in April 2026, and Lilly began US sales in the second quarter of 2026 (the 10-Q). On 2026-12-11, the FDA approved Foundayo for type 2 diabetes.
 - **Other products** include Trulicity and Jardiance (diabetes), Verzenio and Jaypirca (cancer), Taltz, Ebglyss and Omvoh (immunology), and Kisunla (Alzheimer's disease). Boehringer Ingelheim shares Jardiance (the 10-K).
 - **Growth in the third quarter of 2026** (the 10-Q). Mounjaro's revenue rose 41% in the US and 93% outside it. Zepbound's rose 48% in the US. Volume rose and realised prices fell.
 - **Purchases.** In the first nine months of 2026, Lilly paid $18.2 billion for business development. The largest parts were Centessa, Kelonia, AtaiBeckley, Orna, Ventyx, Curevo and Ajax (the 10-Q). It expensed $7.5 billion of acquired research in those months.
@@ -72,7 +80,7 @@ An unattended run wrote this report. It read the project's registered datasets, 
 
 Quarterly diluted EPS was $8.26, $7.94 and $7.22 for the first three quarters of 2026, against $3.06, $6.29 and $6.21 a year before. At 2026-09-30, stockholders' equity was $40.3 billion and cash $4.9 billion. Total debt was $49.5 billion, $7.0 billion more than at the end of 2025 (the 10-Q).
 
-**Payouts.** The dividend is $1.73 a quarter, or $6.92 a year. That is about 0.5% at $1,329.23. It rose each February from 2023 to 2026. Lilly bought back $4.3 billion of shares in the first nine months of 2026, with $6.6 billion left of a $15.0 billion programme (the 10-Q).
+**Payouts.** The dividend is $1.73 a quarter, or $6.92 a year. That is about 0.5% at $1,349.81. It rose each February from 2023 to 2026. Lilly bought back $4.3 billion of shares in the first nine months of 2026, with $6.6 billion left of a $15.0 billion programme (the 10-Q).
 
 **Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 2.70 million shares, or about $3.0 billion (`yahoo-finance`). The median daily range was 2.7% of the close. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum: about 0.04 basis points at $1,329. The registry gives `LLY` a quoted spread of 2.01 basis points since 2013, from the SEC's market data. One share costs more than $1,300, so a small account cannot hold a small weight exactly without fractional shares.
 
@@ -87,23 +95,21 @@ Quarterly diluted EPS was $8.26, $7.94 and $7.22 for the first three quarters of
 
 ## 2. Who runs it
 
-Our copy of `sec-edgar` has no 8-K Item 5.02 for Lilly, and this report read no proxy statement. So it gives no pay and no exact day for the recent changes. The facts come from the 10-K for 2025, accepted 2026-02-12, unless the text names another filing.
+Our copy of `sec-edgar` has no 8-K Item 5.02 for Lilly. Executive biographies come from the 10-K for 2025, accepted 2026-02-12, and company announcements listed in `sources`.
 
 | Role | Person | Since | How they got the job |
 | --- | --- | --- | --- |
 | Chief executive | David Ricks | 2017-01-01 | Promoted. President of Lilly Bio-Medicines before |
 | Chair of the board | David Ricks | 2017-06-01 | Promoted. The roles of chair and chief executive are joined |
-| Chief financial officer | Lucas Montarce | 2024 | Promoted. Head of the Spain, Portugal and Greece hub before |
+| Chief financial officer | Lucas Montarce | 2024-09-09 | Promoted. Head of the Spain, Portugal and Greece hub before |
 
-**David Ricks** (58 in the 10-K) had 29 years of service at Lilly. He replaced John C. Lechleiter, who retired at the end of 2016 and stayed as chairman to 2017-05-31 (the 10-K for 2016). The stock's total return was positive in each year from 2017 to 2025, and in 2026 to 2026-12-23 (section 4). Revenue, without Elanco, rose from $18.3 billion in 2016 to $65.2 billion in 2025 (`sec-xbrl`). A history written today knows how those years ended (*Hindsight caution*). This report read no source that names a restatement or an enforcement action against him.
+**David Ricks** (58 in the 10-K) had 29 years of service at Lilly. He replaced John C. Lechleiter, who retired at the end of 2016 and stayed as chairman to 2017-05-31 (the 10-K for 2016). The stock's total return was positive in each year from 2017 to 2025, and in 2026 to 2026-12-24 (section 4). Revenue, without Elanco, rose from $18.3 billion in 2016 to $65.2 billion in 2025 (`sec-xbrl`). A history written today knows how those years ended (*Hindsight caution*). No cited filing names a restatement or enforcement action against him.
 
-**Lucas Montarce** (48) had 24 years of service. He was controller, and chief financial officer of Lilly Research Laboratories, before he led the hub from 2024. He was also global chief financial officer of Elanco. He is the third person in the role in 2024:
+**Lucas Montarce** (48) had 24 years of service at Lilly. He was corporate controller and chief financial officer of Lilly Research Laboratories before he led the Spain, Portugal and Greece hub. He was also global chief financial officer of Elanco. Lilly appointed him executive vice president and chief financial officer on 2024-09-09. He is the third person in the role in 2024:
 
-- Anat Ashkenazi was chief financial officer from 2021. The 10-K for 2023, accepted 2024-02-21, names her in the role.
+- Anat Ashkenazi was chief financial officer from 2021 until she departed in July 2024 to become chief financial officer of Alphabet (Alphabet 8-K, 2024-06-05).
 - Gordon Brooks signed the 10-Q of 2024-08-08 as interim chief financial officer.
-- Montarce signed the 10-Q of 2024-10-30.
-
-This report read no source for the reason that Ashkenazi left.
+- Montarce took office on 2024-09-09 and signed the 10-Q of 2024-10-30.
 
 **Other officers** in the 10-K for 2025:
 
@@ -123,7 +129,7 @@ This report read no source for the reason that Ashkenazi left.
 
 ## 3. The data
 
-The price source is `yahoo-finance`, symbol `LLY`: 13,755 daily bars from 1972-06-01 to 2026-12-23. More datasets cover the company.
+The price source is `yahoo-finance`, symbol `LLY`: 13,756 daily bars from 1972-06-01 to 2026-12-24. More datasets cover the company.
 
 | Dataset | What it gives | Main limit |
 | --- | --- | --- |
@@ -156,9 +162,9 @@ The price source is `yahoo-finance`, symbol `LLY`: 13,755 daily bars from 1972-0
 
 ## 4. How it behaves
 
-These numbers come from `scripts/ticker_profile.py LLY` through 2026-12-23, unless the text says that this report computed them from `yahoo-finance`. They describe the past and test nothing.
+These numbers come from `scripts/ticker_profile.py LLY` through 2026-12-24, unless the text says that this report computed them from `yahoo-finance`. They describe the past and test nothing.
 
-- **Return and risk:** the stock returned 14.33% a year, at a volatility of 27.61%. Its Sharpe ratio over bills was 0.46 ± 0.14.
+- **Return and risk:** the stock returned 14.36% a year, at a volatility of 27.61%. Its Sharpe ratio over bills was 0.46 ± 0.14.
 - **Largest loss:** 68.24%, from 2000-08-08 to 2009-03-05. It recovered 2,064 days later, in 2014.
 - **Shape:** the skew is −0.20 and the kurtosis 17.60, against 3 for a normal distribution. The tail exponents are 3.01 ± 0.11 for losses and 2.85 ± 0.11 for gains, so both tails are heavy.
 - **Autocorrelation:** returns show almost none at lags 1, 5 and 21 (0.022, 0.008 and −0.016, standard error 0.009). Absolute returns show 0.198, 0.140 and 0.092, so volatility clusters.
@@ -201,7 +207,7 @@ These numbers come from `scripts/ticker_profile.py LLY` through 2026-12-23, unle
 
 **The price does not always follow the surprise.** On 2025-08-07, EPS was 12% above the consensus in `alpha-vantage-earnings`, and the stock fell 14.14%. On 2025-05-01, EPS was 3% below, and the stock fell 11.66%.
 
-**The recent years** (total returns, computed by this report): +31.1% in 2020, +66.1% in 2021 and +34.2% in 2022. They were +60.9% in 2023, +33.3% in 2024 and +40.2% in 2025. The return was +24.4% in 2026 to 2026-12-23. The low close of 2026 was $851.21 on 2026-04-29, the day before the first-quarter results. The high close, also the highest of the series, was $1,443.50 on 2026-11-13.
+**The recent years** (total returns, computed by this report): +31.1% in 2020, +66.1% in 2021 and +34.2% in 2022. They were +60.9% in 2023, +33.3% in 2024 and +40.2% in 2025. The return was +26.36% in 2026 to 2026-12-24. The low close of 2026 was $851.21 on 2026-04-29, the day before the first-quarter results. The high close, also the highest of the series, was $1,443.50 on 2026-11-13.
 
 ## 5. What drives it
 
@@ -221,6 +227,10 @@ These numbers come from `scripts/ticker_profile.py LLY` through 2026-12-23, unle
 - [Event studies](../literature/event-studies.md): the method to measure a return around a dated event, such as the results days in section 4.
 - [BioPharmCatalyst](../literature/biopharmcatalyst.md): large moves in drug stocks come on the days of approvals and trial results, but the free sources give no past calendar.
 - [Quantitative momentum](../literature/quantitative-momentum.md): rules that buy past winners. `LLY` has risen each year since 2017, so such a rule has often had a reason to hold it.
+- [Clinical trial stock reactions](../literature/clinical-trial-stock-reactions.md): studies 13,807 clinical trials (2000 to 2020) and shows sponsor size separates big-pharma gap risk from early-biotech tail swings.
+- [Biopharma news event study](../literature/biopharma-news-event-study.md): studies 503,107 news releases across 1,012 firms. Negative clinical setbacks move stocks up to −13%, while big pharma reacts strongly to financial news.
+- [Loss of market exclusivity](../literature/loss-of-market-exclusivity-investment.md): shows patent cliffs cut pharmaceutical research spending by about 25% over two years. It frames `LLY`'s incretin concentration risk.
+- [Clinical trial success rates](../literature/clinical-trial-success-rates.md), [Biopharmaceutical investment returns](../literature/biopharmaceutical-investment-returns.md), and [Financing biomedical innovation](../literature/financing-biomedical-innovation.md): establish industry base rates and the risk-return split between commercial pharma and early biotech.
 
 Papers with open issues and no review yet:
 
@@ -263,6 +273,7 @@ The table gives the strategies' results in `backtests/`, net of costs and before
 | `financial-comps-sp100` | 2010 | 10.8% | 0.53 | 0.96 | candidate |
 | `biotech-ten-pct-owner-buyers` | 2006 | 10.0% | 0.47 | 0.73 | candidate |
 | `greenwald-epv-sp100` | 2011 | 8.6% | 0.45 | 0.91 | candidate |
+| `ibb-lly-innovation-leaders-switch` | 1973 | 8.5% | 0.33 | 0.56 | candidate |
 | `jnj-pharma-peer-rotation` | 1962 | 8.8% | 0.30 | 0.54 | candidate |
 | `emotion-sadness-tail-drop-21d` | 2023 | 20.0% | 0.99 | 0.91 | **rejected** |
 | `insider-copy-hashed` | 2008 | 17.0% | 0.80 | 1.00 | **rejected** |
@@ -321,7 +332,7 @@ The table gives the strategies' results in `backtests/`, net of costs and before
 
 ### The quarter's news
 
-The quarter runs from 2026-10-01 to `data_through`, 2026-12-23. This report read only the project's datasets, so it gives the events that they hold. The returns come from `scripts/ticker_news.py`, against SPY.
+The quarter runs from 2026-10-01 to `data_through`, 2026-12-24. The returns below come from `scripts/ticker_news.py`, against SPY.
 
 | Session | Event | When the market learned it | Return | Less SPY |
 | --- | --- | --- | ---: | ---: |
@@ -332,24 +343,26 @@ The quarter runs from 2026-10-01 to `data_through`, 2026-12-23. This report read
 | 2026-11-05 | No company event in our data. The market fell | — | −3.76% | +0.65% |
 | 2026-11-09 | No company event in our data. The market rose | — | +4.28% | +1.91% |
 | 2026-11-13 | Ex-dividend date of the $1.73 dividend, declared in October | Known in advance | +1.26% | +1.62% |
+| 2026-12-11 | FDA approved Foundayo (orforglipron) for type 2 diabetes | During the session | +0.36% | +0.10% |
+| 2026-12-14 | Next session after the Foundayo diabetes approval | — | −0.84% | +0.28% |
 
 - **The quarter's results.** Diluted EPS was $7.22 (`sec-xbrl`). Adjusted EPS was $7.48, against a consensus of $5.38 (`alpha-vantage-earnings`). The gross margin rose by 1.0 percentage point. Research spending rose 23%, and selling and administrative spending 14% (the 10-Q).
 - **What else the 10-Q told the market on 2026-10-29.** Lilly bought Merida Biosciences in October for up to $2.9 billion. The US tax authority began to examine the tax years 2022 to 2024 in October. In September, an appeals court refused to rehear the Emgality patent case. Its ruling of April was for Teva and against Lilly.
 - **Insiders.** One officer sold 5,000 shares for $7.0 million under a plan, filed on 2026-11-03. No insider bought.
-- **The stock** closed at $1,157.08 on 2026-09-30 and at $1,329.23 on 2026-12-23. Its total return was +15.0%, against −3.4% for SPY. It fell about 8% from its high close of 2026-11-13.
+- **The stock** closed at $1,157.08 on 2026-09-30 and at $1,349.81 on 2026-12-24. Its total return was +16.80% for the quarter. It stood 6.5% below its 2026-11-13 high close of $1,443.50.
 
-**News and emotions.** `gdelt` gives 4,410 mentions in 2026Q4 to 2026-12-08, so its numbers cover 69 days of the quarter. Its share was 6.8 per 10,000 articles. That is more than the 5.3 of 2026Q3, but less than the 9.0 of 2025Q4, the highest of the series. Fear (4.27 words per 1,000) and sadness (11.66) were each the highest of the 16 quarters, while the stock rose. So these words follow the subject of the articles, not the price. The busiest day was 2026-10-28 (684 mentions, +0.50%), the day before the results. Our data has no company event on that day, so this report can't say what the news was. The next were 2026-10-29 (196), the results day, 2026-11-10 (174, +1.44%), 2026-11-07 (142), a Saturday, and 2026-10-12 (141, +0.28%).
+**News and emotions.** `gdelt` gives 4,565 mentions in 2026Q4 to 2026-12-13, covering 74 days of the quarter. Its share was 6.6 per 10,000 articles. That is above the 5.3 of 2026Q3, but below the 9.0 peak of 2025Q4. Fear (4.25 words per 1,000) and sadness (11.58) were each the highest of the 16 quarters while the stock rose. So these words track disease coverage rather than investor mood. The busiest day was 2026-10-28 (684 mentions), the day before third-quarter results. The next were 2026-10-29 (196), the results day, 2026-11-10 (174), 2026-11-07 (142), a Saturday, and 2026-10-12 (141).
 
 ### Ahead
 
-Known events from 2026-12-24 to the end of 2027Q1 (2027-03-31). This run read no announcement, so each date below is a pattern of the store's past dates or a date that a filing gives.
+Known events from 2026-12-25 to the end of 2027Q1 (2027-03-31). Dates without a company announcement reflect past filing schedules in the store.
 
 - **Results for the fourth quarter of 2026:** the last two came on 2025-02-06 and 2026-02-04, before the open. So the next will probably come in early February 2027.
 - **An early update is possible.** Lilly filed an Item 2.02 on 2025-01-14, and the stock fell 6.59% that day. It filed none in January 2026.
 - **The 10-K:** the last two were accepted on 2025-02-19 and 2026-02-12.
 - **The dividend:** the February ex-dates were 2025-02-14 and 2026-02-13. The dividend rose each February from 2023. The store has no declaration of the next one.
 - **Officers' plans to sell:** three plans, for up to 30,655 shares in all, expire on 2027-02-10. The largest is Hakim's, for up to 22,591 shares (the 10-Q).
-- **Approvals:** the EU's medicines committee gave positive opinions on orforglipron and on Onswik. Orforglipron is with the FDA for type 2 diabetes (the 10-Q). The store gives no decision dates.
+- **Approvals:** the EU's medicines committee gave positive opinions on orforglipron and on Onswik. The FDA approved Foundayo (orforglipron) for type 2 diabetes on 2026-12-11, leaving European commercial rollouts ahead in 2027.
 - **Index:** `LLY` is an S&P 100 member as `index-history` knows it.
 - **Data:** #4145 may correct the insider values, and #2762 may add the results days before 2022.
 
@@ -359,6 +372,7 @@ Known events from 2026-12-24 to the end of 2027Q1 (2027-03-31). This run read no
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history, so a test counts as a trial in its family and splits at `data_through`. One company gives too few events to test, so each idea uses many stocks.
 
-- **Buy when several insiders buy after a fall on results.** In August 2025, eight of Lilly's insiders bought within six sessions of a 14% fall (section 2). Rule: find the S&P 100 members that fell more than 8% on an Item 2.02 day. Hold a member for six months when at least three insiders buy in the open market in the ten sessions after. Source: Lakonishok and Lee (2001, #910), and Cohen, Malloy and Pomorski (2012, #911). It is a trial in the family of `insider-open-market-buyers`. It counts buyers, so #4145 does not touch it. Refuted if the net return is not above equal weights of the members after costs and tax, or if the DSR is under 0.95. `data_through: 2026-12-23`.
-- **Hold only the members that move most on their results.** Lilly's results days moved it four times as much as other days (section 4). Rule: each week, take the members that expect results within six days. Rank them by the past ratio of results-day moves to other days' moves, and hold the top third. Source: Frazzini and Lamont (2007, #1365). It is a trial in the family of `sp100-announcement-month`. Refuted if it does not beat that strategy's recorded net Sharpe ratio by more than the standard error, or if the DSR is under 0.95. `data_through: 2026-12-23`.
-- **Follow the price, not the surprise, when they disagree.** On 2025-08-07, EPS beat the consensus and the stock fell 14% (section 4). Rule: on each member's results day, find those with EPS above the consensus and a return more than 3% below SPY's. Hold them short against SPY for 20 sessions. Source: [post-earnings drift](../literature/post-earnings-drift.md), which predicts the opposite sign from the surprise alone. Refuted if the mean net return over 20 sessions is not positive with a t-statistic over 2, or if the DSR is under 0.95. `data_through: 2026-12-23`.
+- **Buy when several insiders buy after a fall on results.** In August 2025, eight of Lilly's insiders bought within six sessions of a 14% fall (section 2). Rule: find the S&P 100 members that fell more than 8% on an Item 2.02 day. Hold a member for six months when at least three insiders buy in the open market in the ten sessions after. Source: Lakonishok and Lee (2001, #910), and Cohen, Malloy and Pomorski (2012, #911). It is a trial in the family of `insider-open-market-buyers`. It counts buyers, so #4145 does not touch it. Refuted if the net return is not above equal weights of the members after costs and tax, or if the DSR is under 0.95. `data_through: 2026-12-24`.
+- **Hold only the members that move most on their results.** Lilly's results days moved it four times as much as other days (section 4). Rule: each week, take the members that expect results within six days. Rank them by the past ratio of results-day moves to other days' moves, and hold the top third. Source: Frazzini and Lamont (2007, #1365). It is a trial in the family of `sp100-announcement-month`. Refuted if it does not beat that strategy's recorded net Sharpe ratio by more than the standard error, or if the DSR is under 0.95. `data_through: 2026-12-24`.
+- **Follow the price, not the surprise, when they disagree.** On 2025-08-07, EPS beat the consensus and the stock fell 14% (section 4). Rule: on each member's results day, find those with EPS above the consensus and a return more than 3% below SPY's. Hold them short against SPY for 20 sessions. Source: [post-earnings drift](../literature/post-earnings-drift.md), which predicts the opposite sign from the surprise alone. Refuted if the mean net return over 20 sessions is not positive with a t-statistic over 2, or if the DSR is under 0.95. `data_through: 2026-12-24`.
+- **Switch between `LLY` and low-correlation macro or defensive peers.** `LLY` returned 14.36% a year since 1972 but suffered a 68.24% patent-cliff drawdown from 2000 to 2009. Rule: each month, hold the stronger of `LLY` or a pairing (`SPY`, `GLD`, `TLT`, `JNJ`, `SCHD`) by 126-day return when its 200-day trend is positive, at 15% target volatility. Source: [loss of market exclusivity](../literature/loss-of-market-exclusivity-investment.md) and [biopharma news event study](../literature/biopharma-news-event-study.md). Refuted if net Sharpe fails to reach DSR 0.95 or does not compress maximum drawdown against 1/N buy-and-hold. `data_through: 2026-12-24`.
