@@ -260,3 +260,11 @@ The study stops if its run of either version differs from its record on any day 
 ### Appendix C: Models
 
 Claude, a model by Anthropic, wrote the thesis, ran the study, drew the figures and wrote this paper. The maintainer set the rule that each unit with the verdict "paper trade" gets a paper.
+
+## Addenda
+
+### 2026-12-26
+
+**The family now has a third trial, and the verdict holds (`draw-1225194653`).** [`futures-dual-ma-trend-calm-downtrends`](../../registry/strategies/futures-dual-ma-trend-calm-downtrends.md) keeps the earlier version's five contracts, in fixed slots, and sells a downtrend only while the 63-day volatility is at or above the 252-day volatility. The evaluator rejects it, with a Sharpe ratio of 0.23. The same contracts always held did as well, so it gives no new support to the timing.
+
+The record of this paper's rule was made again with 3 trials and one more day of data. Its verdict is the same. Its deflated Sharpe ratio goes from 0.995 to 0.989, and the harness's test of timing goes from 0.099 to 0.101, against the limit of 0.10. That test is still at its limit. The text, the tables and `results.jsonl` keep the 2 trials and the 6,446 days that the study used.
