@@ -147,10 +147,7 @@ class Store(GraphVersions, TickState):
             path: The file, relative to the root.
 
         Returns:
-            The records.
-
-        Raises:
-            ValueError: A line is broken. The message names the file and the line.
+            The records. A broken line's error names the file and the line.
         """
         full = self.root / path
         if not full.is_file():

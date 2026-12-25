@@ -127,6 +127,7 @@ def parsed_lines(text: str, name: str) -> list[dict[str, Any]]:
 
     Python shares equal key strings only within one ``json.loads``. With a call for each line,
     each line held its own copy of every key, which took twice the memory (#3944).
+    When a line isn't one JSON value, the error names the file and the line (:func:`_parsed`).
 
     Args:
         text: The file's text, one record a line.
@@ -134,9 +135,6 @@ def parsed_lines(text: str, name: str) -> list[dict[str, Any]]:
 
     Returns:
         The records, in order.
-
-    Raises:
-        ValueError: A line isn't one JSON value. The message names the file and the line.
     """
     lines = text.splitlines()
     try:
