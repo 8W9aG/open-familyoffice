@@ -314,7 +314,43 @@ def test_per_year_stamps_keeps_the_session_count_for_a_weekday_series():
     # An FX pair's hourly bars: Sunday 21:00 UTC to Friday 21:00 UTC, no Saturday bar.
     sunday = T0 - timedelta(days=1)  # 2023-12-31 21:00 UTC, a Sunday
     fx = [(sunday + timedelta(hours=i)).timestamp() for i in range(24 * 5)]
-    assert bartime.per_year_stamps(fx) == 252 * 7
+    assert bartime.per_year_stamps(fx) == 252 * 24  # not a US stock's 7 bars a day (#4248)
+
+
+def _sessions(first: int, hours: int, days: int = 14) -> list[float]:
+    """Hourly stamps of ``hours`` bars from hour ``first`` UTC on each weekday from a Monday."""
+    monday = T0 - timedelta(hours=21)  # 2024-01-01 00:00 UTC
+    starts = [monday + timedelta(days=i, hours=first) for i in range(days) if i % 7 < 5]
+    return [(s + timedelta(hours=h)).timestamp() for s in starts for h in range(hours)]
+
+
+def test_per_year_stamps_counts_the_bars_of_the_series_own_session():
+    """An hourly count is 252 days of the session that the bars show (#4248)."""
+    assert bartime.per_year_stamps(_sessions(14, 7)) == 252 * 7  # a US stock
+    assert bartime.per_year_stamps(_sessions(8, 10)) == 252 * 10  # ICE cocoa
+    # A CME future: Sunday 23:00 UTC to Friday 22:00 UTC, with no bar from 22:00 to 23:00.
+    sunday = T0 + timedelta(days=6, hours=2)
+    week = [sunday + timedelta(hours=i) for i in range(24 * 5 - 1)]
+    future = [d.timestamp() for d in week if d.hour != 22]
+    assert bartime.per_year_stamps(future) == 252 * 23
+
+
+def test_session_bars_leaves_out_the_first_and_the_last_date():
+    """A part of a session at either end doesn't count, and one whole date is enough."""
+    bars = np.array(_sessions(14, 7, days=3))
+    assert bartime.session_bars(bars[5:-6]) == 7.0  # 2 bars, a whole date of 7, then 1 bar
+    assert bartime.session_bars(bars[5:14]) is None  # 2 bars and a date of 7 at the end
+    assert bartime.session_bars(bars[:7]) is None
+    # Dates of 7, 4, 5 and 7 bars: the median of the two inner dates is between them.
+    uneven = np.concatenate([bars[:11], bars[14:19], bars[14:] + 86400.0])
+    assert bartime.session_bars(uneven) == 4.5
+
+
+def test_per_year_stamps_falls_back_to_a_stock_session_with_no_whole_date():
+    """Bars on one or two dates show no whole session, so the table's 7 bars a day stand."""
+    assert bartime.per_year_stamps(_sessions(0, 23, days=2)) == 252 * 7
+    three_hours = [(T0 + timedelta(hours=3 * i)).timestamp() for i in range(24)]  # Monday on
+    assert bartime.per_year_stamps(three_hours) == 252 * 8  # a gap of 3 hours is hourly
 
 
 def test_per_year_stamps_at_the_saturday_share_and_the_gaps_bounds():
