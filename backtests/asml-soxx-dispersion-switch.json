@@ -81,7 +81,7 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +31263.4%, reset monthly +30851.2%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +31263.4%, reset monthly +30799.1%)"
     },
     {
       "name": "competitor",
@@ -396,9 +396,9 @@
     "max drawdown": -0.871932614463
   },
   "1/N": {
-    "a year": 0.20200482692,
-    "sharpe": 0.594544017015,
-    "max drawdown": -0.873079673441
+    "a year": 0.202033321109,
+    "sharpe": 0.594608389168,
+    "max drawdown": -0.872986815595
   },
   "metrics": {
     "costs": 3.31708026592,

@@ -31,3 +31,7 @@ Tested with `scripts/backtest.py --family crypto-trend-ma-sized` over 2015-08-11
 | DSR (family) | 0.052 | 0.520 |
 
 Continuous sizing and the 10% buffer cut daily turnover in half, turned annual return from −27.7% to +4.1%, and raised Sharpe by +0.50 (from −0.30 to +0.20). Even so, it still trails passive 1/N (+0.95 Sharpe) and remains `rejected`.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from +0.19 to +0.20, and the largest drawdown goes from 79.2% to 79.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

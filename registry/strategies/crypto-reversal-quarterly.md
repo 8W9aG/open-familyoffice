@@ -69,3 +69,7 @@ The test: `scripts/backtest.py crypto-reversal-quarterly`, on Coinbase Exchange'
 ## Literature issues opened
 
 - #2655: review Dobrynskaya (2023), *Cryptocurrency momentum and reversal*.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio stays at +0.64, and the largest drawdown stays at 95.4%. The verdict stays *candidate*. The text above keeps the figures of the earlier run.
