@@ -216,3 +216,11 @@ The study writes `papers/buy-write-pre-fomc-high-vix/results.jsonl`, with seed 0
 ### Who did the work
 
 A draw of the project's experiment loop proposed the strategy, and a model wrote its thesis before the test. Claude Opus 5.6, a model of Anthropic, ran the study and wrote this paper. A second instance of the model, which did not write the paper, compared its citations and numbers with their sources. Its review changed the argument. The maintainer set the evaluation protocol and the rule that each strategy with the verdict "paper trade" gets a paper.
+
+## Addenda
+
+### 2026-12-25
+
+**The family now has a tenth trial, and the verdict holds (`draw-1225033001`, #4220).** [`otm-buy-write-pre-fomc-high-vix`](../../registry/strategies/otm-buy-write-pre-fomc-high-vix.md) holds BXMD in place of BXM, with the same condition, from 1990. The evaluator rejects it, with a DSR of 0.927. This paper's own run of that variant gave 0.924 over 9 trials.
+
+The rule's record was made again with 10 trials. Its days, returns and verdict are the same, and its DSR goes from 0.977 to 0.978. It rises because the Sharpe ratios of the 10 trials differ less from one another. The text, the tables and `results.jsonl` keep the count of 9 trials that the study used. A rerun of the study now counts 10 and gives slightly different DSRs.
