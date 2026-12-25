@@ -125,4 +125,4 @@ The family was run again, so each record counts 6 trials. Each earlier verdict s
 
 ## Literature issues
 
-- #4309: Pitkäjärvi, Suominen and Vaittinen (2020), the main source of the whole family. No issue asked for it before.
+- Issue #4309 asks for a review of Pitkäjärvi, Suominen and Vaittinen (2020), the main source of the whole family. No issue asked for it before.
