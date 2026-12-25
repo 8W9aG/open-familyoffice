@@ -6,7 +6,7 @@ Draw `draw-1202001208`: an explore draw for a weekly strategy in the equities ma
 
 - **Claim:** Stocks that insiders net bought beat their peers over the next months.
 - **Rule:** Each week, hold in equal shares the S&P 100 members with net insider buying over 126 days, else bills.
-- **Result:** Sharpe +0.43 against buy-and-hold's +1.00 from 2008 to 2026, with a drawdown of 42% against 36%; rejected.
+- **Result:** Sharpe +0.42 against buy-and-hold's +1.00 from 2008 to 2026, with a drawdown of 43% against 36%; rejected.
 
 ## The claim
 
@@ -37,6 +37,8 @@ Expected: a small positive excess over 1/N, with a Sharpe ratio a little above i
 Refuted if the mean excess over 1/N after costs and tax is at or below zero, or the deflated Sharpe ratio is below the harness's level. Insiders of large companies rarely buy, so the book may hold few stocks, or none, for long spells. That too would count against the rule as a strategy.
 
 ## The result
+
+**Note, 2026-12-25 (#4329): rerun after a data fix, still rejected.** Before the merger of 2009-11-03, `MRK` read the insiders' trades of Schering-Plough, whose CIK the merged company kept. It now reads Old Merck's. At the same date, the Sharpe ratio is +0.422, against +0.427. The return a year is 8.72%, against 8.84%. The DSR is 0.910, against 0.915.
 
 **Note, 2026-12-23 (#3904): rerun after a data fix, still rejected.** `sec-insiders` counted some trades twice. On the corrected sums, at the same date, the rule earns 8.9% a year at a Sharpe ratio of +0.43, as before the fix. The drawdown is 42.1%, against 42.9%. The DSR is 0.917 over 3 trials, against 0.918. The notes and numbers below are from the earlier runs.
 

@@ -391,6 +391,7 @@ def bars(
     get: Get,
     dictionary: tone.Dictionary | None = None,
     since: str | None = None,
+    opened: str = "",
 ) -> list[Bar]:
     """Keep each filing's text under ``root``, and give each 10-K's and 10-Q's measures.
 
@@ -406,12 +407,17 @@ def bars(
         get: Reads one URL of the SEC's, with its contact.
         dictionary: Optional Loughran–McDonald word lists. Defaults to the Volume cache if any.
         since: Acceptance time of the latest stored bar, or None to measure every filing.
+        opened: The first acceptance date to read, YYYY-MM-DD, or "" for every filing. An
+            earlier filing under the CIK is another company's, so no filing is compared with
+            it (#4329).
 
     Returns:
         One bar at each measured filing's acceptance time.
     """
     cutoff = datetime.fromisoformat(since) if since is not None else None
-    all_filings = listed(_submissions(cik, get, cutoff))
+    listing = listed(_submissions(cik, get, cutoff))
+    # A time is after its own date as text, so ">" and ">=" give the same filings.
+    all_filings = [f for f in listing if f.accepted >= opened]  # pragma: no mutate, equivalent
     words = dictionary or tone.cached_dictionary(root)
     to_read = all_filings if cutoff is None else _needed(all_filings, cutoff, words is not None)
     if not to_read:
@@ -460,7 +466,7 @@ def pull(
 
 
 def fetch(symbol: str, horizon: str, last: str | None, get: Get,
-          root: Path | None = None) -> list[Bar]:  # fmt: skip
+          root: Path | None = None, since: str = "") -> list[Bar]:  # fmt: skip
     """The tick's fetcher of a company's filing measures (#1254, #1478).
 
     When ``last`` is None, every measured filing's bar is returned. With ``last``, it reads
@@ -474,6 +480,8 @@ def fetch(symbol: str, horizon: str, last: str | None, get: Get,
         last: Acceptance time of the latest stored bar, or None for all filings.
         get: Reads one URL of the SEC's, with its contact.
         root: The store's root, or None when the caller has no store.
+        since: The first acceptance date to read, or "" for every filing. It is the first date
+            of a windowed CIK (:func:`symbol_windows.windowed`).
 
     Returns:
         The bars (:func:`bars`).
@@ -484,4 +492,4 @@ def fetch(symbol: str, horizon: str, last: str | None, get: Get,
     del horizon  # a filing has no horizon
     if root is None:
         raise ValueError("no store root: sec-text keeps each filing's text in the store")
-    return bars(root, int(symbol), get, since=last)
+    return bars(root, int(symbol), get, since=last, opened=since)

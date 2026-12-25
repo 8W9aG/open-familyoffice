@@ -43,6 +43,8 @@ Refuted if the mean excess over 1/N after costs and tax is at or below zero, or 
 
 ## The result
 
+**Note, 2026-12-25 (#4329): rerun after a data fix, still candidate.** Before the merger of 2009-11-03, `MRK` read the insiders' trades of Schering-Plough, whose CIK the merged company kept. It now reads Old Merck's. At the same date, the Sharpe ratio is +0.691, against +0.693. The return a year is 13.01%, against 13.03%. The DSR is 0.993, against 0.994.
+
 **Note, 2026-12-23 (#3904): rerun after a data fix, still a candidate.** `sec-insiders` counted some trades twice. On the corrected sums, at the same date, the rule earns 13.0% a year at a Sharpe ratio of +0.69, as before the fix. The drawdown is still 39.9%. The DSR is 0.994 over 3 trials, against 0.993. The notes and numbers below are from the earlier runs.
 
 **Note, 2026-12-09 (#2302): rerun with quoted spreads, still a candidate.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 39.7% of the starting capital, against 126.1% before. The Sharpe ratio is +0.63, against +0.57, and the return a year is 12.8%, against 11.4%. Buy-and-hold has a Sharpe ratio of +0.87. The DSR is 0.990 over 2 trials, against 0.980. The test now ends on 2026-12-08. The numbers below are from the earlier runs.

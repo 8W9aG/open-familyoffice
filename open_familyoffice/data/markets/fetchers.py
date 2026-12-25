@@ -338,7 +338,7 @@ def _sec(url: str) -> bytes:
         return web.read(response, url)
 
 
-def sec_xbrl(symbol: str, horizon: str, last: str | None) -> list[Bar]:
+def sec_xbrl(symbol: str, horizon: str, last: str | None, since: str = "") -> list[Bar]:
     """Pull one field of a company's XBRL fundamentals, every vintage of it (#473).
 
     Each value is a bar at its period end, with ``value`` and :data:`KNOWN` (the day after its
@@ -349,6 +349,8 @@ def sec_xbrl(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         symbol: ``<CIK>.<field>``, such as "320193.revenue", with a field of ``xbrl.NAMES``.
         horizon: Unused: a filing has no horizon.
         last: Unused: every pull reads the whole file.
+        since: The first filing date to read, or "" for every filing. It is the first date of
+            a windowed CIK (:func:`symbol_windows.windowed`).
 
     Returns:
         The bars, by period end and then filing (:func:`xbrl.series`).
@@ -366,7 +368,7 @@ def sec_xbrl(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         _xbrl_cache.clear()
         _xbrl_cache[number] = document
     return [Bar(f"{end}T00:00:00+00:00", {"value": value, KNOWN: fred_known(filed)})
-            for end, filed, value in xbrl.series(_xbrl_cache[number], field)]  # fmt: skip
+            for end, filed, value in xbrl.series(_xbrl_cache[number], field, since)]  # fmt: skip
 
 
 def edgar_events(submissions: dict[str, Any]) -> list[Bar]:
@@ -465,7 +467,8 @@ _MARKETS = (kalshi, polymarket, polymarket_prices, polymarket_wallets, polymarke
 ROOTED = frozenset({filings.DATASET, narrative.DATASET, "sec-insiders", insider_owners.DATASET,
                     *(m.DATASET for m in _MARKETS)})  # fmt: skip
 FETCHERS: dict[str, Fetcher] = {
-    "yahoo-finance": yahoo, "sec-edgar": windowed(sec_edgar), "sec-xbrl": windowed(sec_xbrl),
+    "yahoo-finance": yahoo, "sec-edgar": windowed(sec_edgar),
+    "sec-xbrl": windowed(sec_xbrl, since=True),  # with no filing from before its window (#4329)
     "sec-insiders": windowed(functools.partial(insiders.fetch, get=_sec_paced)),  # #2531
     insider_owners.DATASET: windowed(functools.partial(insider_owners.fetch, get=_sec_paced)),
     "sec-13f": functools.partial(sec13f.fetch, get=_sec_paced),
@@ -480,7 +483,8 @@ FETCHERS: dict[str, Fetcher] = {
     coinbase.DATASET: coinbase.fetch, cot.DATASET: cot.pull, gdelt.DATASET: gdelt.kept,
     alpha_vantage_intraday.DATASET: alpha_vantage_intraday.fetch, cups.DATASET: cups.fetch,
     alpha_vantage_earnings.DATASET: windowed(alpha_vantage_earnings.fetch),  # #3333
-    filings.DATASET: windowed(functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced))),
+    filings.DATASET: windowed(functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced)),
+                              since=True),  # fmt: skip
     narrative.DATASET: functools.partial(narrative.fetch, get=spinoffs.retried(_sec_paced)),
     release_forecasts.DATASET: release_forecasts.fetch,  # #1405
     cleveland_nowcast.DATASET: cleveland_nowcast.fetch, **{m.DATASET: m.fetch for m in _MARKETS},
