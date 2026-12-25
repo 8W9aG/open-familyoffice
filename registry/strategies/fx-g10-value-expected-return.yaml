@@ -1,0 +1,33 @@
+name: G10 five-year currency value, held on its expected reversion plus its carry
+description: "Revision of fx-g10-value-band in the fx-five-year-value family. At the start of each quarter it gives each of seven G10 dollar pairs an expected return a year: its carry, plus 15% of the reversal of its spot change over the last 1,260 daily bars (about five years). The 15% is the usual speed of reversion to purchasing power parity (Rogoff 1996). It holds a pair long when the expected return is above 1.5% a year and short when it is below -1.5%, and it holds three-month Treasury bills in place of each other pair. With no carry, this is the parent's 10% band. Weights are inverse to 252-day volatility, with at most 25% in each pair. Each held pair earns or pays its OECD three-month short-rate gap. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: fx-five-year-value
+benchmark: cash
+tickers: [EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD, USDCHF]
+parameters:
+  window: 1260
+  vol_window: 252
+  one: 1
+  percent: 100
+  speed: 0.15
+  upper: 0.015
+  lower: -0.015
+  cap: 0.25
+rule:
+  score: difference(ratio(carry, value(percent)), ratio(return(price, window), ratio(value(one), value(speed))))
+  when: >-
+    difference(ratio(carry, value(percent)), ratio(return(price, window), ratio(value(one), value(speed)))) > $upper
+    or difference(ratio(carry, value(percent)), ratio(return(price, window), ratio(value(one), value(speed)))) < $lower
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: sign
+    cap: cap
+wanted:
+  - dataset: oecd-g10-cpi
+    provider: "OECD / FRED"
+    access: free
+    adds: "Point-in-time monthly CPI series bound per currency for all seven G10 pairs."
+    expected: "Replaces nominal five-year spot changes with real ones, so that the reversion part measures the gap from purchasing power parity."
+    impact: high
