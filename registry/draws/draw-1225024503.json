@@ -1,0 +1,14 @@
+{
+  "id": "draw-1225024503",
+  "drawn_at": "2026-12-25T02:45:03.324381+00:00",
+  "seed": 324381,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "weekly",
+  "unit": "slv-follows-nasdaq-futures-weekly",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "branch": "experiment/draw-1225024503"
+}
