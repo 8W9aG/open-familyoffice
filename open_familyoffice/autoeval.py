@@ -6,10 +6,10 @@ tickers, datasets, horizon, parameters and rule, or its code. A prelive or live 
 evaluated when the store has neither an evaluation nor a recorded failure for its fingerprint.
 So each version is one trial in the ledger (#7), and a run with no change adds none.
 
-An evaluation from before a change to the decision rule is out of date. After the new
-strategies, a run judges such evaluations again, live strategies first (``phases.out_of_date``,
-#3954). It judges from the cached simulation where that still fits, and replaces the version's
-trial, so the family's count stays as it was.
+An evaluation from before a change to the decision rule is out of date. A run evaluates live
+strategies first, then alternates new and out-of-date prelive ones (``phases.out_of_date``,
+#3954, #4327). It judges from the cached simulation where that still fits, and replaces the
+version's trial, so the family's count stays as it was.
 
 ``scripts/modal_app.py``'s ``evaluate_new`` calls :func:`run` each hour, after the tick:
 
@@ -30,6 +30,7 @@ import time
 from collections.abc import Callable
 from datetime import datetime
 from functools import partial
+from itertools import chain, zip_longest
 from pathlib import Path
 from typing import Any
 
@@ -370,7 +371,7 @@ def run(registry: Registry, store: Evaluations, now: datetime, cap: int = CAP,
         budget: float = BUDGET, clock: Callable[[], float] = time.monotonic,
         evaluate_unit: Callable[..., Evaluation] = evaluate_one,
         again: Callable[..., Evaluation] = judge_again) -> dict[str, str]:  # fmt: skip
-    """Evaluate each strategy whose version has no evaluation yet, then the out-of-date ones.
+    """Evaluate live strategies first, then alternate new and out-of-date prelive ones.
 
     Args:
         registry: The registry.
@@ -407,7 +408,7 @@ def run(registry: Registry, store: Evaluations, now: datetime, cap: int = CAP,
 
 
 def _due(registry: Registry, store: Evaluations) -> list[tuple[Strategy, Evaluation | None]]:
-    """The prelive and live strategies to evaluate: the new versions, then the out-of-date ones.
+    """The prelive and live strategies to evaluate, live first then new and out-of-date mixed.
 
     Args:
         registry: The registry.
@@ -415,20 +416,24 @@ def _due(registry: Registry, store: Evaluations) -> list[tuple[Strategy, Evaluat
 
     Returns:
         Each strategy with the evaluation to judge again, or None for a version that was
-        neither evaluated nor failed. Live strategies are first among the out-of-date ones. The
-        registry's order holds otherwise.
+        neither evaluated nor failed. Live strategies come first, new before out-of-date.
+        Prelive new and out-of-date strategies alternate after them (#4327).
     """
+    live_new: list[tuple[Strategy, Evaluation | None]] = []
+    live_old: list[tuple[Strategy, Evaluation | None]] = []
     new: list[tuple[Strategy, Evaluation | None]] = []
     old: list[tuple[Strategy, Evaluation | None]] = []
     for unit in registry.strategies.values():
         if unit.status not in (PRELIVE, LIVE):
             continue
         record, failed = store.latest(unit.id, fingerprint(unit))
+        is_live = unit.status == LIVE
         if record is None and failed is None:
-            new.append((unit, None))
+            (live_new if is_live else new).append((unit, None))
         elif record is not None and out_of_date(registry, unit, record, failed):
-            old.append((unit, record))
-    return new + sorted(old, key=lambda pair: pair[0].status != LIVE)
+            (live_old if is_live else old).append((unit, record))
+    mixed = [pair for pair in chain.from_iterable(zip_longest(new, old)) if pair is not None]
+    return live_new + live_old + mixed
 
 
 def _attempt(registry: Registry, store: Evaluations, unit: Strategy, now: datetime,
