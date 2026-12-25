@@ -49,6 +49,8 @@ The backtest is split at the end of 2009, the main source's sample end, so the y
 
 The deflated Sharpe ratio is 0.99, and the exposure null puts the rule at its top percentile (p = 0.001). The verdict is **paper trade**. The warnings that don't change the verdict are the heavy lower tail (exponent 2.92), HYG's large moves in 2008 and March 2020 flagged as possible bad ticks, and the late listing of HYG.
 
+**Note (2026-12-25, #4158):** Shifting per-ticker weights on constant exposure moves the null to the 93.4th percentile (p = 0.067). As a result, `pool candidate` changes from pass to fail, while the standalone verdict stays `candidate`.
+
 **HYG lists in April 2007.** Before it has 126 days of history, both the rule and the benchmark hold only IEF, so the years 2003 to 2007 are the same for both and add nothing to the comparison.
 
 **After the source.** Split at 2009-12-31, the sample end of Moskowitz, Ooi and Pedersen (2012):
