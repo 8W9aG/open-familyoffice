@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import afl_credit_dollar_figures as afl_credit  # noqa: E402
 import bonds_minvar_figures as bonds_minvar  # noqa: E402
+import buy_write_fomc_figures as buy_write_fomc  # noqa: E402
 import earning_families_hrp_figures as earning_hrp  # noqa: E402
 import eight_sources_figures as eight_sources  # noqa: E402
 import financial_slots_figures as financial_slots  # noqa: E402
@@ -43,4 +44,5 @@ FIGURES = {
     **kalshi_pool.FIGURES,
     **financial_slots.FIGURES,
     **half_put_write.FIGURES,
+    **buy_write_fomc.FIGURES,
 }

@@ -1,6 +1,6 @@
 # Covered Calls Uncovered
 
-**Citation.** Roni Israelov and Lars N. Nielsen (AQR Capital Management). "Covered Calls Uncovered". *Financial Analysts Journal* 71(6), November/December 2015, pp. 44–56. The article as AQR hosts it shows no DOI. The issue's citation is correct. The authors "manage option portfolios and covered calls at AQR Capital Management and may have a commercial interest in the topics discussed in this article." The data are from AQR, OptionMetrics, the CBOE and Standard & Poor's.
+**Citation.** Roni Israelov and Lars N. Nielsen (AQR Capital Management). "Covered Calls Uncovered". *Financial Analysts Journal* 71(6), November/December 2015, pp. 44–57. The article as AQR hosts it shows no DOI. Crossref gives [doi.org/10.2469/faj.v71.n6.1](https://doi.org/10.2469/faj.v71.n6.1). The issue's citation is correct. The authors "manage option portfolios and covered calls at AQR Capital Management and may have a commercial interest in the topics discussed in this article." The data are from AQR, OptionMetrics, the CBOE and Standard & Poor's.
 
 **Status.** **Planned.** #425 lists "covered call, or a hedged variance-selling overlay" as a candidate strategy, and #482 would backtest option positions. No code in the repo uses this paper yet.
 

@@ -118,6 +118,17 @@ By subperiod on the 83 held high-VIX FOMC days (net of costs):
 
 **The rest of the family.** Rerolling all 9 trials updated every family record. Seven other members kept their verdicts, including `put-write-pre-fomc` (still `rejected`, DSR 0.927) and `pre-fomc-drift-hourly` (still `candidate`, DSR 0.999). `pre-fomc-drift-overlay` moved from `rejected` to `candidate` (DSR 0.945 to 0.954 on updated `SPY` and `IVV` bars through 2026-12-24), and its write-up now carries a dated note.
 
+### A note from the paper, 2026-12-25 (#4213)
+
+[The paper](../../papers/buy-write-pre-fomc-high-vix/README.md) took the rule apart. It corrects four statements on this page. The record and the verdict don't change.
+
+- **The filter is not needed for the verdict.** On the harness, the rule with no VIX condition is also `paper trade` (DSR 0.963 against 0.977). So the pass is not evidence for the thesis. The low-VIX days alone would not pass (DSR 0.365), so the filter did select the better days in this span.
+- **`CBOE-BXM`'s daily file starts on 2002-03-22, not in June 1986.** That is the start of `CBOE-BXMD`, the 30-delta index. On `CBOE-BXMD`, the high-VIX days beat the low-VIX days by 4.5 bps from 1994 to March 2002 (standard error 19.7), against 27.2 bps in the record's span.
+- **The VIX that the rule reads is from two trading days before the eve.** The bar is stamped 00:00 UTC, and FRED's VIX is known two days after its date. With the eve's own VIX, the gap between the groups is 21.8 bps, not 26.6.
+- **The net mean of +30.2 bps pays for the entry and not for the exit.** After both, it is +27.9 bps (#4221). Without the five best days it is +10.6 bps, not +12.8.
+
+The calendar also gives the meeting of September 2003 two statement days (#2170), so the rule skipped it. The 114 low-VIX days above include one of the two.
+
 ## What it had to do without
 
 - **1994 to March 2002.** Although `CBOE-BXM` starts in June 1986, its `spread` record starts on 2002-03-22 (the start of Alpha Vantage's historical options data). The harness therefore starts the test on 2002-03-26, leaving out roughly 65 scheduled FOMC statements from 1994 to early 2002.
