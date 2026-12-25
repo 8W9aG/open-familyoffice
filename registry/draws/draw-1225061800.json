@@ -1,0 +1,26 @@
+{
+  "id": "draw-1225061800",
+  "drawn_at": "2026-12-25T06:18:00.658406+00:00",
+  "seed": 658406,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "fx-negative-skew-side",
+      "gold-real-value-zscore",
+      "hyg-vol-target-hourly",
+      "tlt-auction-cycle"
+    ],
+    "weighting": [
+      "inverse_volatility"
+    ]
+  },
+  "branch": "experiment/draw-1225061800"
+}
