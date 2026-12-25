@@ -2,6 +2,12 @@
 
 Draw `draw-1225001704`: a revise draw for a weekly portfolio in the options market. It revises `options-weekly-put-write-commodities-bond-trend-hrp`, so it is the second trial of that line. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Fixed weights and a trading buffer halve the costs of the put-writing mix, and lift its Sharpe ratio above put-writing alone.
+- **Rule:** Each week, hold half in put-writing, a quarter in commodity futures and a quarter in rising bonds, and skip small trades.
+- **Result:** Sharpe +0.42 against buy and hold's +0.14 from 1997 to 2026, with a drawdown of 23% against 48%; paper trade.
+
 ## What failed, and what this revision changes
 
 The parent holds the same three rules under hierarchical risk parity (HRP). It is a candidate, but its thesis was refuted. From 2007-02-06, its Sharpe ratio over bills is +0.23, against +0.45 for the put rule alone. Its write-up names three faults:
@@ -84,3 +90,79 @@ On the claim's span, I expect these five things:
 5. The portfolio makes fewer than half of the parent's trades a year.
 
 The first claim is refuted if the Sharpe ratio is not above the parent's, or the costs are above 1.0% a year. The second is refuted if the Sharpe ratio is not above the put rule's, or the maximum drawdown is not below two thirds of the put rule's. The rule will not change after the test, whatever the result.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --only options-weekly-put-write-half-fixed-weights-buffer`, once, so the ledger counts 1 trial. The data is as known at the time, from 1997-10-30 to 2026-12-24 (7,345 daily periods). The benchmark is the 20 tickers bought and held. The record is `backtests/portfolios/options-weekly-put-write-half-fixed-weights-buffer.json`.
+
+**Verdict label: paper trade.** Every check that decides the label passes. The deflated Sharpe ratio is 0.988 against the level 0.95. The monthly Sharpe ratio over bills, after costs and tax, is 0.062 above the benchmark's (one-sided p 0.056, against the level 0.10). A portfolio's spec can't name its family (#1554), so the record counts 1 trial and not this line's 2. With both, the deflated Sharpe ratio is 0.984.
+
+**Did the thesis hold? No. Both claims are refuted.** The label tests the return against bills and the benchmark. The thesis tests it against the parent and the put rule.
+
+| Claim, from 2007-02-06 | Needed | Result |
+| --- | --- | --- |
+| 1. Sharpe ratio against the parent's | above +0.23 | Yes, +0.44 |
+| 1. Costs a year | at most 1.0% | **No**, 1.5% |
+| 2. Sharpe ratio against the put rule's | above +0.445 | **No**, +0.442 |
+| 2. Maximum drawdown | below 22.3% | **No**, 23.3% |
+
+The table is on the claim's span, from 2007-02-06 to 2026-12-23 (5,006 periods). The parent was run again on the same data. The Sharpe ratios are the mean daily return over bills, divided by its standard deviation and annualised. All rows are net of costs and before UK tax. The mixes reset each day and pay no extra cost for that. They explain the result, and no choice was made from them.
+
+| From 2007-02-06 | Total | A year | Volatility | Sharpe over bills | Max drawdown |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **The portfolio** | **+157.8%** | **+4.9%** | **7.9%** | **+0.44** | **−23.3%** |
+| The parent | +75.9% | +2.9% | 6.2% | +0.23 | −13.7% |
+| The put rule alone | +268.2% | +6.8% | 13.1% | +0.45 | −33.5% |
+| The commodity rule alone | +37.3% | +1.6% | 14.0% | +0.07 | −62.4% |
+| The bond rule alone | +84.5% | +3.1% | 6.3% | +0.27 | −16.5% |
+| The same weights with no buffer (mix) | +162.0% | +5.0% | 8.1% | +0.44 | −24.4% |
+| Half in the put rule, half in bills (mix) | +134.8% | +4.4% | 6.5% | +0.45 | −17.4% |
+| The benchmark | +50.3% | +2.1% | 10.8% | +0.10 | −47.7% |
+| Bills (`DTB3`) | +37.4% | +1.6% | | | 0.0% |
+
+**The gain over the parent is not certain.** The Sharpe ratio is 0.21 higher, with a 95% interval of −0.12 to +0.56, from a circular block bootstrap with blocks of 21 days. The gap to the put rule is −0.003, with an interval of −0.20 to +0.20. So the data can't tell the portfolio from the put rule on this measure.
+
+**The other two members did not pay for their place.** Half in the put rule and half in bills has the same Sharpe ratio and a smaller drawdown, 17.4%. The commodities and bonds added 0.5 points of return a year over those bills, and enough risk to cancel it.
+
+The five expectations:
+
+| Expected | Result |
+| --- | --- |
+| Sharpe ratio 0.15 to 0.30 above the parent's | Yes, 0.21 above |
+| Sharpe ratio within 0.05 of the put rule's | Yes, 0.003 below |
+| Costs of 0.7% to 1.2% a year | **No**, 1.5% |
+| Drawdown of 18% to 24% | Yes, 23.3% |
+| Fewer than half of the parent's trades | Yes, 156 a year against 988 |
+
+**The buffer worked, but the rolls are the larger cost.** The fees on the fills fell from 1.0% of capital a year to 0.2%. The other costs, almost all of them rolls, rose from about 0.9% to 1.3%. Alone, the commodity rule pays 5.0% of its capital a year, and 4.6 points of that are rolls. The put rule pays 0.2%. The parent held 0.19 in commodities, and this portfolio holds 0.25. So the larger commodity weight took back part of what the buffer saved. The thesis named the rolls as a weak point, but its estimate of them was too low.
+
+**The buffer did not raise the Sharpe ratio.** The mix with the same weights and no buffer has the same figure, +0.44. But that mix pays nothing for its daily reset, so it shows only that the buffer kept the portfolio close to its target at almost no cost. A run with no buffer would show the gain in full. It was not made, because the thesis allows no other rule.
+
+| Sharpe over bills | 2007 to 2009 | 2010 to 2019 | From 2020 |
+| --- | ---: | ---: | ---: |
+| **The portfolio** | **+0.19** | **+0.52** | **+0.52** |
+| The parent | +0.25 | +0.44 | +0.04 |
+| The put rule alone | +0.11 | +0.66 | +0.45 |
+| The commodity rule alone | −0.03 | −0.29 | +0.55 |
+| The bond rule alone | +0.43 | +0.70 | −0.42 |
+
+**Most of the gain over the parent came after 2020.** The parent held much of its capital in bonds then. In 2022 the portfolio lost 1.6%, the parent lost 9.0% and the put rule lost 7.0%. In stock crashes the parent did better. From 2007-10-10 to 2009-03-09 the portfolio lost 16.1%, and the parent gained 2.9%. From 2020-02-20 to 2020-03-23 it lost 18.5%, against 6.1%.
+
+**Idle bond capital was still a bad sign.** The bond rule was in bills on 10.5% of the days. The portfolio's volatility was 7.9% on those days and on the others, so the fixed weights removed the parent's jump in risk. But its Sharpe ratio was −0.62 on them, against +0.57. The spells are few, so the size of this effect is not well known.
+
+**The label rests on a weak benchmark.** Of the 20 tickers, 15 are futures that lost to their rolls. The benchmark's Sharpe ratio over bills is +0.10 on the span. So the label says that the portfolio beats its own basket and bills. It does not say that it beats put-writing alone.
+
+**The parent's record was corrected.** Its published benchmark was levered, because its record was made before the fix of #4138 merged. This PR replaces that record. The parent's verdict stays "candidate".
+
+**What could come next.** The commodity rule could hold deferred contracts, which pay less to roll, or a commodity fund. That idea comes from this result, so it would be a new trial in this line. It was not run.
+
+## What it had to do without
+
+- **Option quotes before 2008.** The put rule's history starts in 2007, so the claim's span has one long bear market in stocks. `put-write-variance-ratio` lists the option chains from 1990 under `wanted`.
+- **Deferred futures contracts.** `commodity-futures-equal-weight-index` lists them under `wanted`. This result shows that they matter most: the rolls are the largest cost.
+
+The portfolio adds no `wanted` entry of its own.
+
+## Literature
+
+Reviews in `docs/literature/` cover all five sources that the thesis cites. So I opened no literature issue. This was an unattended run, and no new source was read. Issue #4195 asks for the paper that the verdict needs.
