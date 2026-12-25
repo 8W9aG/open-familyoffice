@@ -2,6 +2,12 @@
 
 Draw `draw-1225004819`: an explore draw for a quarterly strategy in the options market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** A covered call earns more for its risk in the quarters after banks tighten their business-loan standards less than before.
+- **Rule:** Each quarter, hold `CBOE-BXMD` while the Fed survey's net tightening fell, else bills.
+- **Result:** Sharpe +0.60 against CBOE-BXMD's +0.60 from 1990 to 2026, with a drawdown of 32% against 47%; candidate.
+
 ## The claim
 
 At the start of each quarter, read the net share of US banks that tightened their standards for business loans in the Federal Reserve's survey. When it is lower than in the survey before, hold `CBOE-BXMD`: the S&P 500 with a one-month 30-delta call sold against it each month. Otherwise hold Treasury bills. This earns a higher net Sharpe ratio than `CBOE-BXMD` bought and held, with a smaller maximum drawdown.
@@ -53,3 +59,63 @@ Refuted if any of these is true:
 - The mean daily return of `CBOE-BXMD` over bills is no higher on the days that the rule holds it than on the days that it does not.
 
 One more comparison tests the mechanism, and not the rule. The same signal on `SPY` gives its own gain in Sharpe ratio over `SPY` held. If that gain is as large as the one on `CBOE-BXMD`, the signal times stocks, and the sold option adds nothing.
+
+## The result
+
+The test: `scripts/backtest.py covered-call-lending-standards`, on Cboe's daily index values and FRED's `DRTSCILM`, from 1990-10-02 to 2026-12-23 (9,118 periods). It is one trial, in a family of its own.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 1.000 against the level 0.95, over one trial. That tests the return against bills, and the signal came from earlier units, so the count is too low. The check against the benchmark fails. After costs and UK tax, the monthly Sharpe ratio over bills is 0.049 below that of `CBOE-BXMD` (one-sided p 0.86).
+
+From the harness's record, net of costs and before UK tax:
+
+| Metric | This rule | `CBOE-BXMD` held |
+| --- | --- | --- |
+| Total | +1,569.3% | +3,363.7% |
+| A year | +8.1% | +10.3% |
+| Volatility | 9.7% | 15.4% |
+| Sharpe ratio | +0.601 | +0.598 |
+| Max drawdown | −32.0% | −47.1% |
+
+The rule held the covered call for 52% of the time, and switched 60 times.
+
+**Did the thesis hold? No.** One of its four refutations came true. Without the financial crisis, the gap in the last row of this table is also almost gone:
+
+| Test fixed in the thesis | Result |
+| --- | --- |
+| Sharpe ratio above that of `CBOE-BXMD` | Yes, by 0.004, which is no real gap |
+| Maximum drawdown smaller | Yes, 32.0% against 47.1% |
+| Sharpe ratio above it without 2007-07-01 to 2009-12-31 | **No**, +0.51 against +0.64 |
+| `CBOE-BXMD` returns more over bills on the days held | Yes, 10.7% a year against 5.7%. Without the crisis, 9.3% against 8.6% |
+
+The figures from here on are my own computations from the record's daily returns, exposures and bill rates. Their Sharpe ratios are over bills, with no adjustment for autocorrelation. So over the whole test they give +0.57 against +0.54, not the record's two figures.
+
+**The edge is one crisis.** The rule was in bills from 2007-10-02 to 2009-04-01, while `CBOE-BXMD` lost 37% against bills. By span:
+
+| Span | This rule | `CBOE-BXMD` held |
+| --- | --- | --- |
+| 1990 to 2006 | +0.44 | +0.68 |
+| 2007-07 to 2009 | +1.40 | −0.03 |
+| 2010 to 2019 | +0.43 | +0.75 |
+| From 2020 | +0.88 | +0.48 |
+
+**The survey raised many false alarms.** The rule left the covered call for 30 spells. `CBOE-BXMD` returned less than bills in only 6 of them: in 1999, 2000 to 2001, 2007 to 2009, 2014 to 2015, 2019 to 2020, and 2022 to 2023. In the other 24 the rule missed a gain, the largest of them 29% from October 1998 to April 1999.
+
+**It did not avoid the slow fall of 2000 to 2002.** From 1998 to 2002 the rule's Sharpe ratio was −0.22 against +0.04. The net tightening fell while stocks still fell, so the rule went back in too early. Its maximum drawdown of 32.0% is from those years.
+
+**The gap is not separated from zero.** A circular block bootstrap, with blocks of 63 days, gives a 95% interval of −0.24 to +0.33 for the gap in Sharpe ratio. The interval for the return on days held less days not held is −3.3 to +13.5 points a year.
+
+**The mechanism has no support.** On the 8,232 days from 1994-04-05 that both have, the signal adds 0.020 to the Sharpe ratio of `CBOE-BXMD` and 0.005 to that of `SPY`. The gain is larger on the covered call, as the thesis asked. But the 95% interval of the difference is −0.06 to +0.09, and the two have a daily correlation of 0.95. So this test can't tell a signal for the sold option from one for stocks. This comparison charges `SPY` half a basis point a switch.
+
+**After the source.** Over the 5,023 periods after 2006, the harness's split gives a Sharpe ratio of +0.94 against +0.63, without subtracting bills. The mean excess was −0.004% a period, so the harness warns that the edge was absent. The higher Sharpe ratio comes from 2008, 2020 and 2022.
+
+**What I expected and what came.** The time in the market, the lower return and volatility, and the gain in 2008 were as expected. I expected a smaller gain from 2000 to 2002, and there was none.
+
+## What it did without
+
+- **The survey's release dates before 2010.** They are estimates. The `wanted` entry would give the real ones.
+- **Costs before 2008.** The roll cost and spread come from quotes of 2008 to 2026. Spreads were wider before, so the early results are too good for both columns.
+- **Live index values for the early years.** Cboe back-tested the values from before the index's launch.
+
+## Literature issues opened
+
+None. Lown and Morgan (2006) has #1628, Merton (1974) has #3898, and the third source has a review. No new source was read: this was an unattended run.
