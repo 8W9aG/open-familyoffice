@@ -22,18 +22,14 @@ from open_familyoffice.costs.matching import Trade
 from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.evaluation.evaluation import Check
 from open_familyoffice.evaluation.harness import Run, Settings, evaluate, evaluated
+from open_familyoffice.fees.rules import no_fee
 from open_familyoffice.phases import portfolio_backtests, simulated, source_keys, strategy_phases
 from open_familyoffice.phases.simulated import Rerun, Simulated, Suspect, Unsimulated
 from open_familyoffice.storage import suspect_bars
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
 
-
-def _free(*_a) -> float:
-    """No cost, from a module-level function, so the settings pickle."""
-    return 0.0
-
-
-FREE = CostModel("test", _free, "https://example.org/", "2026-01-01", "direct")
+# The package's own fee rule, because a cached bundle can name no function of a test (#3846).
+FREE = CostModel("test", no_fee, "https://example.org/", "2026-01-01", "direct")
 AT = datetime(2026, 12, 1, tzinfo=UTC)
 DAYS = 80
 
@@ -227,14 +223,16 @@ def test_save_and_load_round_trip_and_load_gives_none_for_no_file_or_a_bad_one(t
     assert out.name == "2026-12-01T00-00-00+00-00.pkl.gz" and not list(tmp_path.rglob("*.part"))
     assert simulated.load("strategies", "s", AT, tmp_path) == cached
     assert simulated.load("strategies", "other", AT, tmp_path) is None
-    out.write_bytes(gzip.compress(b"not a pickle"))
-    assert simulated.load("strategies", "s", AT, tmp_path) is None
+    # The last one names a function that no bundle needs, so it is never called (#3846).
+    for bad in (b"not a pickle", pickle.dumps(print)):
+        out.write_bytes(gzip.compress(bad))
+        assert simulated.load("strategies", "s", AT, tmp_path) is None
 
 
 def test_a_bundle_pickled_before_2151_loads_with_the_moved_module_s_names(tmp_path):
     cached = simulated.Cached(_sim(), "f", "c", Settings(FREE, feed=basis), {"actions.py": "x"})
     out = simulated.save(cached, tmp_path)
-    text = pickle.dumps(cached, protocol=0)  # protocol 0 names each global as plain text
+    text = pickle.dumps(cached, protocol=3)  # protocol 3 names each global as plain text
     old = text.replace(b"open_familyoffice.data.markets.actions\n", b"open_familyoffice.actions\n")
     assert old != text
     out.write_bytes(gzip.compress(old))

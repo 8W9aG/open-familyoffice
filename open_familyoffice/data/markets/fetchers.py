@@ -12,7 +12,7 @@ import json
 import math
 import os
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
@@ -145,8 +145,26 @@ def clear_xbrl() -> None:
     _xbrl_cache.clear()
 
 
+PARTIAL = "partial: "  # how the message starts when a pull stopped part way (#3846)
+
+
 class FetchSkipped(Exception):
-    """A pull that can't run yet, such as one whose key isn't set. Its message says why."""
+    """A pull that can't run yet, such as one whose key isn't set. Its message says why.
+
+    Attributes:
+        bars: What the pull read before it stopped. The tick records them, and the series
+            stays due. The message then starts with :data:`PARTIAL`.
+    """
+
+    def __init__(self, message: str, bars: Sequence[Bar] = ()) -> None:
+        """Keep the reason and the bars.
+
+        Args:
+            message: Why the pull stopped.
+            bars: What it read before that.
+        """
+        super().__init__(message)
+        self.bars = list(bars)
 
 
 def _start(last: str | None) -> str | None:

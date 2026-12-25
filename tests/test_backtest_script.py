@@ -99,6 +99,8 @@ def test_failed_reads_lists_the_rule_s_series_whose_pull_failed():
                 "prices/AAA": "error: no bars"}  # fmt: skip
     assert backtest.failed_reads(statuses, sources) == ["sec-insiders/320193"]
     assert backtest.failed_reads({"fred/DGS10": "not due"}, sources) == []
+    # A pull that stopped part way leaves a short history (#3846).
+    assert backtest.failed_reads({"x/y": "partial: read 500 chains"}, sources) == ["x/y"]
 
 
 def test_summary_line_formats_verdict_metrics_and_path():

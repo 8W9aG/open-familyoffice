@@ -295,8 +295,20 @@ def legacy_source(text: str) -> str:
     return text[: line.start(1)] + ", ".join(names) + text[line.end(1) :] if moved else text
 
 
-class Unpickler(pickle.Unpickler):  # noqa: S301  (only this machine's own cache files)
-    """An unpickler that finds a moved module's class or function by its name now."""
+#: The standard library's names that a cached simulation needs.
+_TIMES = frozenset(("datetime", n) for n in ("date", "datetime", "timedelta", "timezone"))
+#: The package's functions that it needs: how it reads bars, and the venues' fee rules.
+_FEED = ("open_familyoffice.data.markets.actions", "basis")
+_FEES = "open_familyoffice.fees.rules"
+
+
+class Unpickler(pickle.Unpickler):  # noqa: S301  (find_class allows only the names it needs)
+    """An unpickler of cached simulations, which finds a moved module's names by their names now.
+
+    The files come from this machine and from the private Modal Volume (#3216). A pickle can
+    call anything that it names. So this one refuses each name that a simulation doesn't need
+    (#3846).
+    """
 
     def find_class(self, module: str, name: str) -> Any:
         """Find a class or a function in a file pickled before its module's move.
@@ -307,5 +319,18 @@ class Unpickler(pickle.Unpickler):  # noqa: S301  (only this machine's own cache
 
         Returns:
             The class or the function.
+
+        Raises:
+            pickle.UnpicklingError: The name is not a class that its module of this package
+                defines, a fee rule, ``actions.basis`` or a type of ``datetime``.
         """
-        return super().find_class(moved_module(module), name)
+        now = moved_module(module)
+        if (now, name) in _TIMES:
+            return super().find_class(now, name)
+        # A dotted name can reach through a module to what it imports, such as "subprocess.run".
+        if now.startswith("open_familyoffice.") and "." not in name:
+            found = super().find_class(now, name)
+            allowed = isinstance(found, type) or now == _FEES or (now, name) == _FEED
+            if allowed and getattr(found, "__module__", None) == now:
+                return found
+        raise pickle.UnpicklingError(f"a cached simulation can't name {module}.{name}")

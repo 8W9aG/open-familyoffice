@@ -1,0 +1,30 @@
+name: High yield while stocks are calm, long Treasuries while they are turbulent and still a hedge, hourly
+description: "Each hour, it compares the volatility of SPY's last 35 hourly returns (a week) with that of its last 1,764 (a year). The market turns turbulent when the first is more than 25% above the second, and calm again when it is no longer above it, or a month after the last bar past the 25% line. The strategy holds HYG (high-yield corporate bonds) while the market is calm. While it is turbulent, it holds TLT (long-term Treasuries) if TLT's hourly returns moved against SPY's over the last 147 bars (a month), and three-month Treasury bills if not. The grammar has no correlation operator, so the rule compares the volatility of SPY divided by TLT with that of SPY times TLT: the first is larger exactly when the correlation is negative. A clause on each ticker's price over HYG's, which is exactly 1 for HYG only, tells the tickers apart. It reads SPY and never holds it. The parameters are a week, a month, a year and round numbers, not tuned. The hourly bars come from Alpha Vantage (#1360). The benchmark is HYG and TLT bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [HYG, TLT]
+reads: [SPY]
+parameters:
+  one: 1
+  zero: 0
+  short: 35
+  long: 1764
+  open: 0.25
+  close: 0
+  hold: 147
+rule:
+  score: price
+  when: (ratio(price, ticker(HYG)) >= $one and ratio(price, ticker(HYG)) <= $one and band(difference(ratio(volatility(ticker(SPY), short), volatility(ticker(SPY), long)), $one), open, close, hold) <= $zero) or (not (ratio(price, ticker(HYG)) >= $one and ratio(price, ticker(HYG)) <= $one) and band(difference(ratio(volatility(ticker(SPY), short), volatility(ticker(SPY), long)), $one), open, close, hold) > $zero and volatility(ratio(ticker(SPY), price), hold) > volatility(ratio(ticker(SPY), ratio($one, price)), hold))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: docs/tickers/TLT.md, after Campbell, Sunderam and Viceira (2017)
+  sample_end: 2026-12-16
+wanted:
+  - dataset: lse-ucits-bond-etf-intraday
+    provider: London Stock Exchange
+    access: paid
+    adds: "Hourly bars and quoted spreads of London-listed UCITS funds of US high-yield bonds and long US Treasuries, with each fund's status on HMRC's list of reporting funds."
+    expected: "Lets the rule hold funds whose gains are taxed as capital gains and offset by losses, if HMRC lists them. The unit fails only the check after costs and tax, so this could change the verdict."
+    impact: high

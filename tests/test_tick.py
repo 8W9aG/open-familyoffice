@@ -708,3 +708,26 @@ def test_the_live_units_series_come_first_in_the_order_they_are_planned(root):  
     registry = load(root)
     first, rest = tick.live_first(registry, tick.needs(registry, []))
     assert first[Source("rates", "DGS10"), "daily"] == "daily" and rest == {}
+
+
+def test_a_pull_that_stopped_part_way_keeps_its_bars_and_stays_due(tmp_path):  # #3846
+    store, aaa = Store(tmp_path), Source("prices", "AAA")
+    seen = []
+
+    def in_parts(symbol, horizon, last):
+        seen.append(last)
+        if last is None:
+            raise FetchSkipped(
+                "partial: read 1", [Bar("2026-01-01T00:00:00+00:00", {"Close": 1.0})]
+            )
+        return [Bar("2026-01-02T00:00:00+00:00", {"Close": 2.0})]
+
+    needed = {(aaa, "daily"): "daily"}
+    assert tick.pull(store, {"prices": in_parts}, needed, T0) == {"prices/AAA": "partial: read 1"}
+    assert store.last_pull(aaa) is None
+    assert (store.pulls()[-1]["status"], store.pulls()[-1]["new"]) == ("partial: read 1", 1)
+    # At the same time, the series is still due, and the pull goes on after the bars kept.
+    assert tick.pull(store, {"prices": in_parts}, needed, T0) == {"prices/AAA": "ok"}
+    assert seen == [None, "2026-01-01T00:00:00+00:00"]
+    assert [b.values["Close"] for b in store.bars(aaa)] == [1.0, 2.0]
+    assert store.last_pull(aaa) == T0

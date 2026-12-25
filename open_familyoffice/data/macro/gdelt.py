@@ -48,6 +48,8 @@ MAX_CSV = 256 * 1024 * 1024  # cap on one decompressed GDELT GKG CSV
 FUTURE_GRACE = timedelta(hours=1)  # clock skew allowance for newest batch time
 WORKERS = 2  # downloads at once in a back-fill, each with its GAP
 CHUNK = 672  # the batches a back-fill records at once: one week (#966)
+# The longest page title read, in characters. The longest of 5,364 real ones had 346 (#3846).
+MAX_TITLE = 2000
 ORGANISATIONS, GCAM, EXTRAS = 13, 17, 26  # GKG 2.1 fields: organisations, GCAM, V2ExtrasXML
 TITLE_START, TITLE_END = "<PAGE_TITLE>", "</PAGE_TITLE>"  # around the page title in EXTRAS
 # Each dimension's field name and its GCAM code, from GDELT's master codebook (2026-12-01)
@@ -144,12 +146,12 @@ def title(row: list[str]) -> str:
         row: The article's GKG fields.
 
     Returns:
-        The title, or "" when the row has none.
+        The title, or "" when the row has none, or one longer than :data:`MAX_TITLE`.
     """
     if len(row) <= EXTRAS:
         return ""
     found, end, _ = row[EXTRAS].partition(TITLE_START)[2].partition(TITLE_END)
-    return html.unescape(found).strip() if end else ""
+    return html.unescape(found).strip() if end and len(found) <= MAX_TITLE else ""
 
 
 def _matched_title(row: list[str], titled: Mapping[str, str]) -> set[str]:

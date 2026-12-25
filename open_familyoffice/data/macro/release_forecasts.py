@@ -9,6 +9,7 @@ bracket one half without inversion.
 
 from __future__ import annotations
 
+import logging
 import math
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
@@ -19,11 +20,13 @@ from zoneinfo import ZoneInfo
 
 from labinacan.progress import Progress
 
+from open_familyoffice.data.macro.gdelt import FUTURE_GRACE
 from open_familyoffice.data.markets import kalshi
 from open_familyoffice.store.store import KNOWN, Bar
 
 DATASET = "release-forecasts"
 FORECAST, SURPRISE = "forecast", "surprise"
+log = logging.getLogger(__name__)
 NEW_YORK = ZoneInfo("America/New_York")
 WINDOW = timedelta(days=7)
 LEAD = timedelta(minutes=30)  # pre-release buffer before scheduled publication
@@ -211,6 +214,9 @@ def _collect_candidates(
 ) -> list[_Candidate]:
     """Group valid greater-than markets by event and filter eligible events.
 
+    An event whose settlement time is more than :data:`FUTURE_GRACE` ahead is left out, because
+    that time can't be right (#3846). A later pull reads the event again.
+
     Args:
         markets_map: Market records keyed by ticker.
         kind: Either ``forecast`` or ``surprise``.
@@ -247,6 +253,10 @@ def _collect_candidates(
                 for m in markets
                 if m.get("result") in ("yes", "no") and m.get("settlement_ts")
             )
+            if when > now + FUTURE_GRACE:
+                event = markets[0]["event_ticker"]
+                log.warning("Kalshi: %s settled in the future, at %s", event, when.isoformat())
+                continue
         if since is not None and when <= since:
             continue
         candidates.append((when, cutoff, listed, markets, actual))

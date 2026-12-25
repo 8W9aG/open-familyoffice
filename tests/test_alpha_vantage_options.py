@@ -299,12 +299,57 @@ def test_fetch_stops_on_a_rate_limit_and_keeps_the_bars_before_it(key):
     limited = FakeProvider(
         [d.isoformat() for d in days], {"2026-12-18": {"Information": "rate limit"}}
     )
-    bars = avo.fetch("KOD", "weekly", None, get=limited, dates=days)
-    assert [bar.time[:10] for bar in bars] == ["2026-12-11"]
+    with pytest.raises(FetchSkipped, match="^partial: no chain: rate limit$") as stopped:
+        avo.fetch("KOD", "weekly", None, get=limited, dates=days)
+    assert [bar.time[:10] for bar in stopped.value.bars] == ["2026-12-11"]
     assert limited.days() == ["2026-12-11", "2026-12-18"]
     first = FakeProvider(["2026-12-18"], {"2026-12-18": {"a": "one", "b": "two"}})
     with pytest.raises(FetchSkipped, match="^no chain: one two$"):
         avo.fetch("KOD", "weekly", None, get=first, dates=days[1:2])
+
+
+def test_a_failed_request_keeps_the_bars_before_it(key):  # #3846
+    days = [date(2026, 12, 11), date(2026, 12, 18)]
+    provider = FakeProvider([d.isoformat() for d in days])
+
+    def broken(url):
+        if "date=2026-12-18" in url:
+            raise OSError("timed out")
+        return provider(url)
+
+    with pytest.raises(FetchSkipped, match="^partial: OSError: timed out$") as stopped:
+        avo.fetch("KOD", "weekly", None, get=broken, dates=days)
+    assert [bar.time[:10] for bar in stopped.value.bars] == ["2026-12-11"]
+    with pytest.raises(OSError, match="^timed out$"):  # nothing read, so nothing to keep
+        avo.fetch("KOD", "weekly", None, get=broken, dates=days[1:])
+
+
+def test_a_pull_asks_for_a_limited_number_of_chains_and_the_next_goes_on(key, monkeypatch):
+    assert avo.MAX_CHAINS == 500  # #3846
+    monkeypatch.setattr(avo, "MAX_CHAINS", 2)
+    monkeypatch.setattr(avo, "DEFAULT_START", date(2026, 12, 7))
+    days = [f"2026-12-{d:02d}" for d in (7, 8, 9, 10, 11)]
+    end = date(2026, 12, 11)
+    # The first three days give no bar. A stop there would make the next pull ask for them again.
+    provider = FakeProvider(days, {d: {"data": []} for d in days[:3]})
+    with pytest.raises(FetchSkipped, match="^partial: read 4 chains, up to 2026-12-11$") as stopped:
+        avo.fetch("KOD", "daily", None, get=provider, today=end)
+    assert provider.days() == days[:4]
+    [bar] = stopped.value.bars
+    assert bar.time[:10] == "2026-12-10"
+    assert [b.time[:10] for b in avo.fetch("KOD", "daily", bar.time, get=provider, today=end)] == [
+        "2026-12-11"
+    ]
+    # With a bar from the first day, the pull stops at the limit.
+    full = FakeProvider(days)
+    with pytest.raises(FetchSkipped, match="^partial: read 2 chains, up to 2026-12-09$"):
+        avo.fetch("KOD", "daily", None, get=full, today=end)
+    assert full.days() == days[:2]
+    # Exactly the limit is a whole pull, and named dates have no limit.
+    late = "2026-12-09T05:00:00+00:00"
+    assert len(avo.fetch("KOD", "daily", late, get=provider, today=end)) == 2
+    named = [date.fromisoformat(d) for d in days]
+    assert len(avo.fetch("KOD", "daily", None, get=FakeProvider(days), dates=named)) == 5
 
 
 @pytest.mark.parametrize("name", ["TIME_SERIES_DAILY_ADJUSTED", "TREASURY_YIELD"])
