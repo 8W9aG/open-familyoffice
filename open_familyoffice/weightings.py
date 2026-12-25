@@ -9,6 +9,7 @@ takes the capital that its targets use now. A regime switches between two sets o
 from __future__ import annotations
 
 import math
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -125,3 +126,29 @@ def read_buffer(path: Path, f: dict[str, Any]) -> float | None:
     if isinstance(buffer, bool) or not isinstance(buffer, int | float) or not 0 < buffer <= 1:
         raise RegistryError(f"{path}: the buffer is {buffer!r}: give a share above 0 and at most 1")
     return float(buffer)
+
+
+def read_chosen_by_results(path: Path, f: dict[str, Any]) -> date | None:
+    """When a portfolio's members were chosen by their own results (#4253).
+
+    Args:
+        path: The portfolio's file.
+        f: Its fields.
+
+    Returns:
+        The choice date, or None when the portfolio gives none.
+
+    Raises:
+        RegistryError: The value is not an ISO 8601 date.
+    """
+    if "chosen_by_results" not in f:
+        return None
+    value = f["chosen_by_results"]
+    if isinstance(value, date) and not isinstance(value, datetime):
+        return value
+    if isinstance(value, str):
+        try:
+            return date.fromisoformat(value)
+        except ValueError:
+            pass
+    raise RegistryError(f"{path}: chosen_by_results {value!r} is not an ISO 8601 date")

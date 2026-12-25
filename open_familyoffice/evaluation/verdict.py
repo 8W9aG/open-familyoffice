@@ -1,7 +1,7 @@
 """The verdict on a strategy or a portfolio: rejected, candidate or paper trade (#12).
 
 The maintainer set the rule on 2026-11-28 (#12). ``docs/soundness.md`` dates each version
-since. This is version 15, from 2026-12-20 (#3492), :data:`PROTOCOL_VERSION`. Any change to
+since. This is version 16, from 2026-12-25 (#4253), :data:`PROTOCOL_VERSION`. Any change to
 it bumps that number, which ``scripts/changelog.py`` counts as breaking.
 
 - **Rejected** when the deflated Sharpe ratio is under :data:`DSR_LEVEL`, or the oracle
@@ -29,10 +29,12 @@ from __future__ import annotations
 import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import date
 
 from open_familyoffice.bootstrap_blocks.gap_test import GapTest, case_gap, excess_check
 from open_familyoffice.costs.cash import TOLERANCE, drawdown_check, excess_sharpe
 from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.evaluation.out_of_sample import member_selection
 from open_familyoffice.evaluation.stats.metrics import dsr, psr, sharpe
 from open_familyoffice.evaluation.stats.metrics import (
     mean_gross as mean_gross,  # a simulate phase reads it (#3196)
@@ -40,7 +42,7 @@ from open_familyoffice.evaluation.stats.metrics import (
 from open_familyoffice.evaluation.stats.overfitting import pbo
 from open_familyoffice.evaluation.stats.selection import stepm
 
-PROTOCOL_VERSION = 15  # the decision rule's version: a change to the rule bumps it
+PROTOCOL_VERSION = 16  # the decision rule's version: a change to the rule bumps it
 # The metric that keeps the version in an evaluation, so a reader can tell an out-of-date
 # verdict (#3942). It isn't a field, because each cached simulation hashes ``evaluation.py``.
 # A new field there would make every one of them stale.
@@ -50,6 +52,8 @@ EDGES_ONLY = frozenset({8})
 # The versions that changed the rule only for a strategy that trades or reads a future.
 # Version 10 back-adjusts a provider's continuous series at each roll (#2836).
 FUTURES_ONLY = frozenset({10})
+# The versions that changed the rule only for portfolios whose members were chosen by results.
+CHOSEN_ONLY = frozenset({16})
 DSR_LEVEL = 0.95  # the least deflated Sharpe ratio for "candidate"
 FWER = 0.10  # StepM's family-wise error rate across the ledger's trials
 MIN_EXPOSURE = 0.01  # the least mean gross exposure, Σ|w|, of a run that is judged (#861)
@@ -62,18 +66,18 @@ LEAKAGE = (
 )
 
 
-def applies(edged: bool, version: int = PROTOCOL_VERSION, *, futures: bool = False) -> int:
+def applies(edged: bool, version: int = PROTOCOL_VERSION, *,
+            futures: bool = False, chosen: bool = False) -> int:  # fmt: skip
     """The newest version, up to ``version``, that changed the rule for a unit (#2744).
 
-    A record made under an older version is still current for a unit that no later version
-    changed. A bump can change the rule only for strategies with graph edges, or only for
-    those that trade or read a future (#2836). Such a bump doesn't make every other record
-    stale.
+    A record made under an older version is still current when no later version changed its
+    rule. A bump can target graph edges, futures (#2836), or result-selected portfolios (#4253).
 
     Args:
         edged: Whether the unit is a strategy that names graph edges.
         version: The newest version to consider.
         futures: Whether the unit trades or reads a future.
+        chosen: Whether the unit is a portfolio whose members were chosen by their results.
 
     Returns:
         The version.
@@ -83,11 +87,15 @@ def applies(edged: bool, version: int = PROTOCOL_VERSION, *, futures: bool = Fal
         (8, 7, 7)
         >>> applies(False, 10), applies(False, 10, futures=True), applies(True, 10)
         (9, 10, 9)
+        >>> applies(False, 16), applies(False, 16, chosen=True)
+        (15, 16)
     """
     return max(
         v
         for v in range(1, version + 1)
-        if (edged or v not in EDGES_ONLY) and (futures or v not in FUTURES_ONLY)
+        if (edged or v not in EDGES_ONLY)
+        and (futures or v not in FUTURES_ONLY)
+        and (chosen or v not in CHOSEN_ONLY)
     )
 
 
@@ -138,6 +146,7 @@ class Case:
         gap_test: The monthly Sharpe gap after costs and tax, and its test, against the
             hardest benchmark (#3583). The check "excess after costs and tax" reads it. None
             takes the test of the selected row over ``benchmark``, before tax (:func:`gap`).
+        chosen_on: When a portfolio's members were chosen by their results (#4253), or None.
     """
 
     kind: str
@@ -165,6 +174,7 @@ class Case:
     trials: int = 1
     times: Sequence[str] = ()
     gap_test: GapTest | None = None
+    chosen_on: date | None = None
 
 
 def sharpe_gap(case: Case) -> float:
@@ -467,9 +477,10 @@ def judge(case: Case) -> Evaluation:
         checks.append(Check("language model", True, LEAKAGE))
     if case.bets is not None or case.exposure is not None:  # neither: not checked
         checks.append(_position(case))
+    checks += [member_selection(case, judge)] if case.chosen_on is not None else []
     held = all(c.passed for c in checks if c.name == "position")
     candidate = checks[0].passed and checks[1].passed and held
-    paper = checks[2].passed and checks[3].passed and checks[4].passed  # drawdown (#3118)
+    paper = all(c.passed for c in checks[2:5]) and (case.chosen_on is None or checks[-1].passed)
     verdict = "paper trade" if candidate and paper else "candidate" if candidate else "rejected"
     return Evaluation(case.kind, case.unit, case.at, case.start, case.end, len(case.rows),
                       metrics, tuple(checks), verdict)  # fmt: skip
