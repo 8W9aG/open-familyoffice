@@ -6,7 +6,7 @@ Draw `draw-1204021806`: a revise draw for `equities-hourly-clock-hrp`, an hourly
 
 - **Claim:** With equal weights in place of HRP, three hourly equity ETF rules give one book a higher Sharpe ratio over cash than its best member.
 - **Rule:** Hold `equity-etf-overnight`, `etf-rod-intraday-momentum-timed` and `spy-intraday-momentum-timed`, each with a third of the book at each hourly bar.
-- **Result:** Sharpe -15.16 against buy and hold's +0.38 from 2000 to 2026, with a drawdown of 100% against 61%; rejected.
+- **Result:** Sharpe -15.17 against buy and hold's +0.38 from 2000 to 2026, with a drawdown of 100% against 61%; rejected.
 
 ## What failed in the revised unit
 

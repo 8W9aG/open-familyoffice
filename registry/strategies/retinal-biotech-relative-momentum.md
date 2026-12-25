@@ -6,7 +6,7 @@ Added alongside the registration of `KOD`, `REGN`, `EYPT`, `OCUL`, and `XBI` (#3
 
 - **Claim:** Retinal biotech stocks beating zero and `XBI` over six months outperform on a risk-adjusted basis next month.
 - **Rule:** Monthly, hold up to the top two of `KOD`, `REGN`, `EYPT`, `OCUL` on 126-day return over `XBI` when both absolute and relative returns are positive, inverse-63d-vol weighted, capped at 50%; else bills.
-- **Result:** Net Sharpe +0.20 vs. +0.59 (2006–2026), max drawdown −87.7% vs. −77.3%; rejected.
+- **Result:** Net Sharpe +0.20 vs. +0.59 (2006–2026), max drawdown −87.7% vs. −77.2%; rejected.
 
 ## The claim
 

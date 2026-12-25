@@ -6,7 +6,7 @@ Draw `draw-1223100243`: a revise draw for `crypto-intraday-momentum-timed` (`str
 
 - **Claim:** When most of the last month's New York opening hours rose, bitcoin and ether go on rising long enough to pay the fees.
 - **Rule:** Each coin holds a half sleeve from when its month of 09:00 to 10:00 New York votes sums above 5 until the sum is 0 or less, else bills.
-- **Result:** Sharpe +0.71 against buy and hold's +0.95 from 2015 to 2026, with a drawdown of 51% against 90%; rejected.
+- **Result:** Sharpe +0.71 against buy and hold's +0.96 from 2015 to 2026, with a drawdown of 51% against 91%; rejected.
 
 ## What failed in `crypto-intraday-momentum-timed`
 

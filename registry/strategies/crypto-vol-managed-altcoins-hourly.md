@@ -6,7 +6,7 @@ Draw `draw-1211082956`: an explore draw for an hourly strategy in the crypto mar
 
 - **Claim:** Measured hourly, a volatility target raises the Sharpe ratio of XRP and Stellar over holding them, but adds nothing at the same exposure.
 - **Rule:** Each hour, hold XRP-USD and XLM-USD by inverse 168-hour volatility, scaled down to 40% volatility, keeping a position within 25% of its target, else bills.
-- **Result:** Sharpe +0.04 and -5.4% a year, against bills' +2.9% a year, from 2019 to 2026, with a drawdown of 69%; rejected.
+- **Result:** Sharpe +0.07 and -4.1% a year, against bills' +2.9% a year, from 2019 to 2026, with a drawdown of 65%; rejected.
 
 ## The claim
 

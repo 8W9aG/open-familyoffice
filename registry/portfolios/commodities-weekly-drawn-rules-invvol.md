@@ -8,7 +8,7 @@ The draw suggested `commodity-momentum`, `commodity-open-interest-growth`, `cryp
 
 - **Claim:** Inverse-volatility weights give the three drawn commodity rules a higher Sharpe ratio over cash than each rule alone.
 - **Rule:** Each week, hold `gold-dollar-trend`, `commodity-momentum` and `commodity-open-interest-growth` in inverse proportion to the volatility of their positions over 252 days, with no capital for a rule in bills.
-- **Result:** Sharpe -0.17 against the equal-weight book's +0.34 from 2000 to 2026, with a drawdown of 76% against 64%; rejected.
+- **Result:** Sharpe -0.18 against the equal-weight book's +0.34 from 2000 to 2026, with a drawdown of 76% against 64%; rejected.
 
 ## The members
 

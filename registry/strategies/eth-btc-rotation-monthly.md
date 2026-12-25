@@ -2,7 +2,7 @@
 
 - **Claim:** Between bitcoin and ether, last month's stronger coin keeps outrunning the other, so holding it beats holding both.
 - **Rule:** At the start of each month, hold all of the book in whichever of BTC-USD and ETH-USD has the higher 30-day return.
-- **Result:** Sharpe +0.86 against 1/N's +1.02 from 2015 to 2026, with a drawdown of 92% against 89%; candidate.
+- **Result:** Sharpe +0.85 against 1/N's +1.02 from 2015 to 2026, with a drawdown of 91% against 89%; candidate.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1203103339`: an explore draw for an hourly strategy in the bond marke
 
 - **Claim:** Stock returns lead the returns of high-yield bonds within the hour.
 - **Rule:** Each hour, hold HYG for the next hour when SPY rose over the last hour, else bills.
-- **Result:** Sharpe -22.15 against HYG's +0.27 from 2007 to 2026, with a drawdown of 100% against 35%; rejected.
+- **Result:** Sharpe -22.14 against HYG's +0.27 from 2007 to 2026, with a drawdown of 100% against 35%; rejected.
 
 ## The claim
 

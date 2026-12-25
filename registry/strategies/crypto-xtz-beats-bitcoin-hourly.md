@@ -6,7 +6,7 @@ Draw `draw-1219060913` (explore, crypto, hourly). The idea is the second one in 
 
 - **Claim:** Tezos continues its three-week return against bitcoin, so holding it only while it leads bitcoin beats an equal mix of the two.
 - **Rule:** Each hour, hold XTZ-USD from a 504-hour lead over BTC-USD above 5 points until the lead is at or below zero, else hold BTC-USD.
-- **Result:** Sharpe +0.22 against buy and hold's +0.91 from 2015 to 2026, with a drawdown of 100% against 84%; rejected.
+- **Result:** Sharpe +0.30 against buy and hold's +0.91 from 2015 to 2026, with a drawdown of 100% against 84%; rejected.
 
 ## The claim
 

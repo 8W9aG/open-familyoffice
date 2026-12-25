@@ -13,7 +13,7 @@ This revision answers both. Each of its sleeves has a daily horizon of its own, 
 
 - **Claim:** A gold sleeve that holds for 15 days after a VIX spike costs less than one that trades each crossing, so the trend and gold mix earns more over cash.
 - **Rule:** Hold `commodity-etf-trend-filter` and `gold-vix-safe-haven-hold15` at half of the capital each, with daily rebalancing; idle cash earns bills.
-- **Result:** Sharpe +0.14 against buy and hold's +0.29 from 2004 to 2026, with a drawdown of 36% against 56%; rejected.
+- **Result:** Sharpe +0.15 against buy and hold's +0.29 from 2004 to 2026, with a drawdown of 36% against 56%; rejected.
 
 ## The claim
 

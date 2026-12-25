@@ -6,7 +6,7 @@ Draw `draw-1202020659`: an explore draw for an hourly strategy in the commoditie
 
 - **Claim:** Gold and silver earn their return overnight, so holding them only overnight beats holding them all day.
 - **Rule:** Hold GLD and SLV in equal shares from the 15:30 ET bar to the 09:30 ET bar next morning, else bills.
-- **Result:** Sharpe -10.72 against the benchmark's +0.39 from 2004 to 2026, with a drawdown of 100% against 58%; rejected.
+- **Result:** Sharpe -10.69 against the benchmark's +0.39 from 2004 to 2026, with a drawdown of 100% against 58%; rejected.
 
 ## The claim
 

@@ -2,7 +2,7 @@
 
 - **Claim:** Rotating monthly across `ASML` and major chipmaker customers (`NVDA`, `INTC`, `MU`, `AVGO`) captures capex-margin shifts (Cohen and Frazzini, 2008).
 - **Rule:** Monthly, hold the top 2 of `{ASML, NVDA, INTC, MU, AVGO}` by 126-day return when 200-day return is positive at 25% target vol; else bills.
-- **Result:** +18.46%/yr, Sharpe +0.641, DD −69.82%, DSR 1.000 over 11,587 days; candidate.
+- **Result:** +18.45%/yr, Sharpe +0.641, DD −69.82%, DSR 1.000 over 11,587 days; candidate.
 
 ## Thesis
 

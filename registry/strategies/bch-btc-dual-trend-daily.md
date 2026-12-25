@@ -2,7 +2,7 @@
 
 - **Claim:** Between bitcoin cash and bitcoin, the coin further above its 30-day mean keeps doing better the next day.
 - **Rule:** Each day, hold whichever of BCH-USD and BTC-USD closes further above its 30-day mean, and bills when neither is above it.
-- **Result:** Sharpe -0.45 against buy and hold's +0.94 and 1/N's +0.75 from 2015 to 2026, with a drawdown of 100% against 91% and 95%; rejected.
+- **Result:** Sharpe -0.43 against buy and hold's +0.94 and 1/N's +0.75 from 2015 to 2026, with a drawdown of 100% against 91% and 95%; rejected.
 
 ## The claim
 

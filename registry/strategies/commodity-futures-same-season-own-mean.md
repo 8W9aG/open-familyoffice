@@ -6,7 +6,7 @@ Draw `draw-1217164603`: a revise draw for a monthly strategy in the futures mark
 
 - **Claim:** The family's seasonal score less each contract's own five-year mean ranks seasons, not trends, and earns more than bills.
 - **Rule:** Each month, hold long the four of sixteen commodity futures whose next three months beat their own five-year mean the most, and short the four lowest.
-- **Result:** Return −7.6% a year against bills' +1.8% from 2005 to 2026, Sharpe −0.74, with a drawdown of 87%; rejected.
+- **Result:** Return −7.7% a year against bills' +1.8% from 2005 to 2026, Sharpe −0.74, with a drawdown of 87%; rejected.
 
 ## What failed in the earlier units
 

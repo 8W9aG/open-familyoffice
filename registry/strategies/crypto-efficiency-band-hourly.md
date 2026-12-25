@@ -6,7 +6,7 @@ Draw `draw-1212075122`: a revise draw for an hourly strategy in the crypto marke
 
 - **Claim:** Opening hourly Bitcoin and Ether trend positions on a clean trend and closing them only when the trend turns cuts trading enough for the trend to beat its fees.
 - **Rule:** Each coin holds a half sleeve from when its signed 504-hour efficiency ratio passes 0.07 until its 504-hour return falls to 0, else bills.
-- **Result:** Sharpe +0.89 against buy and hold's +0.94 from 2015 to 2026, with a drawdown of 50% against 91%; rejected.
+- **Result:** Sharpe +0.90 against buy and hold's +0.94 from 2015 to 2026, with a drawdown of 50% against 91%; rejected.
 
 ## What failed in the unit that it revises
 

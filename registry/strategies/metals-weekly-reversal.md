@@ -6,7 +6,7 @@ Draw `draw-1201234251`: an explore draw for a weekly strategy in the futures mar
 
 - **Claim:** A metal that fell last week recovers as impatient sellers are paid for.
 - **Rule:** Each week, hold the worst of GC, SI and HG by 5-day return if it is negative, else bills.
-- **Result:** Sharpe -0.49 against the benchmark's +0.37 from 2000 to 2026, with a drawdown of 97% against 61%; rejected.
+- **Result:** Sharpe -0.50 against the benchmark's +0.37 from 2000 to 2026, with a drawdown of 97% against 61%; rejected.
 
 ## The claim
 

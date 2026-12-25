@@ -6,7 +6,7 @@ Draw `draw-1217164033`: a revise draw for a monthly strategy in the futures mark
 
 - **Claim:** Ranking commodity futures on a season of past years less each contract's own five-year mean shows the seasonal edge that the raw sum hid.
 - **Rule:** Each month, hold long the four of sixteen commodity futures whose next three months beat their own five-year mean most in past years, and short the four that fell furthest below it.
-- **Result:** Return −7.7% a year against bills' +1.8% from 2005 to 2026, Sharpe −0.73, with a drawdown of 88%; rejected.
+- **Result:** Return −7.7% a year against bills' +1.8% from 2005 to 2026, Sharpe −0.74, with a drawdown of 88%; rejected.
 
 ## What failed in the earlier units
 

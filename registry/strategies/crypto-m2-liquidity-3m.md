@@ -6,7 +6,7 @@ Draw `draw-1202034159`: a revise draw for `crypto-m2-liquidity` (`strategies`, `
 
 - **Claim:** A three-month window on US M2 growth reacts faster than a 12-month window, so it beats `crypto-m2-liquidity`.
 - **Rule:** At the start of each quarter, hold BTC-USD and ETH-USD in equal shares while three-month US M2 growth is above zero, else bills.
-- **Result:** Sharpe +1.04 against the benchmark's +1.12 from 2015 to 2026, with a drawdown of 88% against 88%; candidate.
+- **Result:** Sharpe +1.04 against the benchmark's +1.13 from 2015 to 2026, with a drawdown of 88% against 88%; candidate.
 
 ## The claim
 

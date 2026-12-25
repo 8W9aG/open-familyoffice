@@ -6,7 +6,7 @@ Built for the `SNDK` deep dive to test Cremers and Weinbaum's (2010) put-call pa
 
 - **Claim:** Positive call-minus-put IV spread on `MU` without extreme front-month IV inversion forecasts positive forward returns across memory stocks (`MU`, `SNDK`) while capping left-tail drawdowns.
 - **Rule:** Weekly, hold `MU` and `SNDK` inverse-63-day-volatility weighted when `MU`'s `iv_spread` exceeds its trailing 126-bar mean and `term_slope < 0.15`. Otherwise hold bills.
-- **Result:** Net Sharpe +1.42 vs. +1.54 for 1/N (2023–2026), +92.5% a year, max drawdown −56.5% vs. −63.8%, DSR 0.996; candidate.
+- **Result:** Net Sharpe +1.42 vs. +1.54 for 1/N (2023–2026), +92.5% a year, max drawdown −56.5% vs. −64.1%, DSR 0.996; candidate.
 
 ## The claim and mechanism
 

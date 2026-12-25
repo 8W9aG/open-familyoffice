@@ -6,7 +6,7 @@ Draw `draw-1202014129`: a revision draw for a weekly strategy in the crypto mark
 
 - **Claim:** A coin that rose over the last 90 days keeps rising, so a longer momentum rule beats the 7-day rule of `crypto-momentum`.
 - **Rule:** At the start of each ISO week, hold each of BTC-USD and ETH-USD while its 90-day return is above zero, else bills.
-- **Result:** Sharpe +0.73 against the benchmark's +1.08 from 2015 to 2026, with a drawdown of 88% against 88%; rejected.
+- **Result:** Sharpe +0.73 against the benchmark's +1.08 from 2015 to 2026, with a drawdown of 87% against 88%; rejected.
 
 ## The claim
 

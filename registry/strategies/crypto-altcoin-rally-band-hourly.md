@@ -6,7 +6,7 @@ Draw `draw-1216211828`: an explore draw for an hourly strategy in the crypto mar
 
 - **Claim:** Coinbase altcoins continue a strong three-week rise, so an hourly band on that rise beats holding them.
 - **Rule:** Hold each of XRP, XTZ, EOS and FIL at a quarter of the book from a 504-hour return above 20% until it is at or below zero, else bills.
-- **Result:** Sharpe −0.10 against buy and hold's +0.32 from 2019 to 2026, with a drawdown of 76% against 93%; rejected.
+- **Result:** Sharpe −0.09 against buy and hold's +0.31 from 2019 to 2026, with a drawdown of 75% against 92%; rejected.
 
 ## The claim
 

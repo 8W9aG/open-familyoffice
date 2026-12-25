@@ -6,7 +6,7 @@ Draw `draw-1204142317`: a revision draw for a monthly strategy in the equities m
 
 - **Claim:** The spin-off premium is largest in the smallest spincos, which institutions must sell.
 - **Rule:** Hold the eight spincos of lowest market value from 30 to 1,095 days after their distribution, in equal shares.
-- **Result:** Sharpe +0.22 against buy-and-hold's +0.50 from 2009 to 2026, with a drawdown of 85% against 56%, after the fixes of #2311 and #2532; rejected.
+- **Result:** Sharpe +0.22 against buy-and-hold's +0.50 from 2009 to 2026, with a drawdown of 84% against 55%, after the fixes of #2311 and #2532; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1213132428`: an explore draw for an hourly portfolio in the bonds mar
 
 - **Claim:** Treasuries on Fed and auction days and high yield while banks ease, under shrunk minimum variance, beat the best of the three alone.
 - **Rule:** Hold `fomc-window-tlt`, `tlt-auction-intraday-pressure` and `vwehx-lending-standards-level`, with Ledoit-Wolf shrunk minimum-variance weights over 140 hourly bars.
-- **Result:** Sharpe +0.06 against buy and hold's +0.25 from 1980 to 2026, with a drawdown of 23% against 29%, and a DSR of 0.666 with price impact (#3492); rejected.
+- **Result:** Sharpe +0.06 against buy and hold's +0.25 from 1980 to 2026, with a drawdown of 23% against 29%, and a DSR of 0.668 with price impact (#3492); rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1203100335`: an explore draw for a daily strategy in the crypto marke
 
 - **Claim:** Bitcoin and ether earn more on the last day of a month and the first three days of the next than on other days.
 - **Rule:** Hold BTC-USD and ETH-USD long on the month's last calendar day and the next month's first three, else bills.
-- **Result:** Sharpe −0.81 against the 1/N book's +0.99 from 2015 to 2026, with a drawdown of 92% against 89%; rejected.
+- **Result:** Sharpe −0.80 against the 1/N book's +0.99 from 2015 to 2026, with a drawdown of 91% against 89%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1201215456`: an explore draw for a daily strategy in the crypto marke
 
 - **Claim:** A coin above its moving average keeps rising, so a trend filter beats holding both coins.
 - **Rule:** Each day, hold each of BTC-USD and ETH-USD while its close is above its 20-day mean, in equal shares, else bills.
-- **Result:** Sharpe -0.39 against the benchmark's +1.01 from 2015 to 2026, with a drawdown of 100% against 91%; rejected.
+- **Result:** Sharpe -0.37 against the benchmark's +1.01 from 2015 to 2026, with a drawdown of 100% against 90%; rejected.
 
 ## The claim
 

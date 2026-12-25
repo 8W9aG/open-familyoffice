@@ -6,7 +6,7 @@ Draw `draw-1202101149`: a revise draw for `commodity-etf-intraday-momentum-timed
 
 - **Claim:** The return from the previous close to 14:30 predicts the last half hour in gold and silver ETFs.
 - **Rule:** Each day, hold GLD and SLV long in the last half hour, 50% each, if their return from the previous close to 14:30 is above zero, else bills.
-- **Result:** Sharpe -6.68 and -50.2% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -6.69 and -50.1% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 100%; rejected.
 
 ## What failed in `commodity-etf-intraday-momentum-timed`
 

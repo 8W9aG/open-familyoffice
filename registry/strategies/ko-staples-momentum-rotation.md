@@ -2,7 +2,7 @@
 
 - **Claim:** Rotating into the strongest consumer-staples leaders captures persistent brand pricing power (Moskowitz and Grinblatt, 1999; Madden, Fehle and Fournier, 2006).
 - **Rule:** Monthly, hold the top 2 of `{KO, PEP, PG, CL.N, WMT, MO}` by positive 126-day return at 20% target vol; else bills.
-- **Result:** +9.07%/yr, Sharpe +0.320, DD −58.4%, DSR 0.995 over 16,206 days; candidate.
+- **Result:** +9.09%/yr, Sharpe +0.321, DD −58.3%, DSR 0.995 over 16,206 days; candidate.
 
 ## Thesis
 
