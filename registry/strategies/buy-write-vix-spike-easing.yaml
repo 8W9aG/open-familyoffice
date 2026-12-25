@@ -1,0 +1,27 @@
+name: Buy-writing, out only while a VIX far above its own quarter's mean gets worse
+description: "Each day it holds CBOE-BXMD, the S&P 500 with a one-month 30-delta call sold each month. It leaves for three-month Treasury bills only while the VIX (FRED VIXCLS) is at least 1.25 times its own mean of the last 63 trading days and is also higher than five trading days before. It revises put-write-vix-curve-easing, which compared the VIX with Cboe's three-month index. That index starts in December 2007, so two crashes carried the result. This gauge and this option index both go back to 1990. The VIX is not read before FRED posts it. The ticker is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is CBOE-BXMD bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: put-write-vix-curve
+tickers: [CBOE-BXMD]
+benchmark: CBOE-BXMD
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  quarter: 63
+  level: 1.25
+  lookback: 5
+  zero: 0
+rule:
+  score: price
+  when: ratio(series(fred.VIXCLS), mean(series(fred.VIXCLS), quarter)) < $level or return(series(fred.VIXCLS), lookback) <= $zero
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: cboe-vix-term-structure
+    provider: Cboe Global Indices
+    access: free
+    adds: "Daily closes of the VIX from Cboe itself, known on the evening of their day."
+    expected: "Lets the rule act on a VIX that is one session old at most, where FRED's posting time makes it two. It would leave a crash sooner and come back sooner."
+    impact: medium
