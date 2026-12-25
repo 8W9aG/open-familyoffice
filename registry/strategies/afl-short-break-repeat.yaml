@@ -1,0 +1,13 @@
+name: Back the rested AFL team when the team on a short break has had another one just before
+description: "On the Australian Football League. A team's break is the days since its last match of the same season, finals included. When one team has had a break of at most 6 days, and at least one of its two breaks before that was also of at most 6 days, and its opponent has had 7 to 10 days, it bets one unit, 1% of the bankroll, on the rested team to win, home or away, at the bookmaker's opening price: Pinnacle's before 2 April 2018 and bet365's from that day. A dead heat pays half the stake at the price. The benchmark is cash. It revises afl-short-break-fade, which bet on every such rested team. It is prelive: it trades nothing until promoted, and the terms of its prices allow no live bet to rest on them."
+horizon: daily
+status: prelive
+tickers: [AFL]
+benchmark: cash
+family: afl-short-break-fade
+parameters:
+  tired_max: 6
+  rested_min: 7
+  rested_max: 10
+  lookback: 2
+  unit_stake: 0.01
