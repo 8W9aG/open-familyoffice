@@ -12,6 +12,7 @@ import pytest
 from open_familyoffice import autoeval, strategies
 from open_familyoffice.backtests import fingerprint
 from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.evaluation.verdict import PROTOCOL, PROTOCOL_VERSION
 from open_familyoffice.phases import simulated, source_keys
 from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Registry, Source
@@ -42,7 +43,8 @@ def _fake(verdict="candidate"):
         assert "s" in registry.strategies or unit.id in registry.strategies  # the run's registry
         calls.append(unit.id)
         e = Evaluation("strategies", unit.id, now.isoformat(), now.isoformat(), now.isoformat(),
-                       1, {"dsr": Estimate(0.5)}, (Check("c", True, "r"),), verdict,
+                       1, {"dsr": Estimate(0.5), PROTOCOL: Estimate(PROTOCOL_VERSION)},
+                       (Check("c", True, "r"),), verdict,
                        fingerprint=fingerprint(unit))  # fmt: skip
         store.evaluate(e)
         return e
@@ -87,7 +89,7 @@ def test_an_old_record_with_no_fingerprint_counts_as_stale(tmp_path):
             "candidate",
         )
     )  # before #876
-    assert not store.done("s", fingerprint(s))
+    assert store.latest("s", fingerprint(s)) == (None, None)
     assert autoeval.run(registry, store, NOW, evaluate_unit=_fake()) == {
         "s": "evaluated: candidate"
     }
@@ -156,7 +158,7 @@ def test_evaluate_one_runs_the_harness_and_stamps_the_fingerprint(tmp_path, monk
     nz = autoeval.evaluate_one(registry, store, s, NOW, regime="nz")
     assert "under nz" in next(c.reason for c in nz.checks if c.name == "tax")
     assert store.evaluations("strategies", "s")[0] == result
-    assert store.done("s", fingerprint(s))
+    assert store.latest("s", fingerprint(s)) == (nz, None)
     seen_settings = []
     real_eval = autoeval.evaluated
     monkeypatch.setattr(
