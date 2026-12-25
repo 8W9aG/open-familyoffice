@@ -1,0 +1,16 @@
+{
+  "id": "draw-1225033001",
+  "drawn_at": "2026-12-25T03:30:01.531501+00:00",
+  "seed": 531501,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "options",
+  "horizon": "daily",
+  "unit": "buy-write-pre-fomc-high-vix",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1225033001"
+}
