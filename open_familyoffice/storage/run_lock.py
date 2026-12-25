@@ -4,7 +4,8 @@ Modal's ``max_containers=1`` queues a run while another one works. But a redeplo
 version's container until its run ends, beside the new version's. Two runs that write to one
 Volume lose each other's changes, and the Volume has no file locks. So a run also takes this
 lock, an entry of a ``modal.Dict``. A run that is cut off can leave the entry behind. So an
-entry older than the longest run is dead, and the next run takes it over.
+entry older than the longest run is dead, and the next run takes it over. A run that is cut off
+during a takeover leaves a second entry, :data:`TAKEOVER`, which is dead after :data:`GUARD`.
 """
 
 from __future__ import annotations
@@ -18,6 +19,8 @@ from typing import Any, Protocol
 KEY = "scheduled"  # the lock's entry
 TAKEOVER = f"{KEY}:takeover"  # serialises the takeover of a dead lock
 EVERY = 30.0  # the seconds between two tries
+# A takeover is a few requests to the Dict, so an older TAKEOVER entry is a killed run's (#4209).
+GUARD = timedelta(minutes=10)
 
 
 class Entries(Protocol):
@@ -87,6 +90,11 @@ def _take(entries: Entries, holder: str, longest: timedelta, now: datetime) -> b
     if held["holder"] != holder and now - datetime.fromisoformat(held["at"]) < longest:
         return False
     if not entries.put(TAKEOVER, mine, skip_if_exists=True):
+        guard = entries.get(TAKEOVER)
+        if guard is not None and now - datetime.fromisoformat(guard["at"]) >= GUARD:
+            # The next try takes the lock, not this one. So a second run that read the same
+            # dead entry has removed it too before anyone puts a new one.
+            entries.pop(TAKEOVER, None)
         return False
     try:
         current = entries.get(KEY)

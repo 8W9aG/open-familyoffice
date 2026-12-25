@@ -318,7 +318,14 @@ def batch(
         return None
     try:
         return bars(rows(raw), named, at, titled)
-    except (zipfile.BadZipFile, zlib.error, EOFError, IndexError, ValueError) as error:
+    except (
+        zipfile.BadZipFile,
+        zlib.error,
+        EOFError,
+        IndexError,
+        ValueError,
+        RuntimeError,
+    ) as error:  # fmt: skip  (RuntimeError: an encrypted member)
         log.warning("GDELT: skipping corrupt batch %s: %s", at.isoformat(), error)
         return None
 

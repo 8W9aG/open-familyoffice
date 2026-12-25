@@ -62,7 +62,7 @@ from urllib.parse import quote
 
 from open_familyoffice.data.markets import web  # also installs the redirect rules for every request
 from open_familyoffice.data.markets.fetchers import FetchSkipped
-from open_familyoffice.storage.files import write_atomic
+from open_familyoffice.storage.files import hold_file, write_atomic
 
 DATASET = "the-odds-api"  # the dataset's id in registry/datasets/
 KEY = "ODDS_API_KEY"  # the environment variable of the API key
@@ -295,11 +295,11 @@ def quotes(division: str, get: Get = request,
         One row per match: ``id``, ``kickoff`` (ISO 8601, UTC), ``home``, ``away``, and
         ``books``, each bookmaker's ``[home, draw, away]`` by its Odds API key. A bookmaker
         without the three prices is left out. In a :data:`TWO_WAY` division the draw can be
-        None, and the teams keep The Odds API's names. An event whose kick-off is not a time
-        with a zone is left out.
+        None, and the teams keep The Odds API's names. An event whose id is not text,
+        or whose kick-off is not a time with a zone, is left out.
 
     Raises:
-        ValueError: The reply has events, and none has a kick-off with a zone.
+        ValueError: The reply has events, and none has a text id and a kick-off with a zone.
     """
     two_way = division in TWO_WAY
     query = {"markets": "h2h", "oddsFormat": "decimal", "dateFormat": "iso",
@@ -307,7 +307,7 @@ def quotes(division: str, get: Get = request,
     rows = []
     events = _ask(division, ODDS, query, get, sports)
     for event in events:
-        if not _zoned(event.get("commence_time")):
+        if not isinstance(event.get("id"), str) or not _zoned(event.get("commence_time")):
             continue
         books = {b["key"]: p for b in event.get("bookmakers", [])
                  if (p := _prices(event, b, two_way))}  # fmt: skip
@@ -315,7 +315,8 @@ def quotes(division: str, get: Get = request,
                      "home": event["home_team"], "away": event["away_team"],
                      "books": books})  # fmt: skip
     if events and not rows:
-        raise ValueError(f"{DATASET}: no event of {division} has a kick-off with a time zone")
+        raise ValueError(f"{DATASET}: no event of {division} has a text id and a "
+                         "kick-off with a time zone")  # fmt: skip
     return rows
 
 
@@ -396,12 +397,15 @@ def save(root: Path, table: str, division: str, found: list[dict[str, Any]],
     """
     if pulled.tzinfo is None:
         raise ValueError("pulled needs a time zone")
-    known = {r["id"] for r in read(root, table, division)} if table == SCORES else set()
-    new = [{**r, "pulled": pulled.isoformat()} for r in found if r["id"] not in known]
-    if new:
-        path = _file(root, table, division)
-        # pragma: no mutate, equivalent: ASCII JSON, any UTF-8 codec
-        existing = path.read_text(encoding="utf-8") if path.is_file() else ""  # pragma: no mutate
-        added = "".join(json.dumps(r, sort_keys=True) + "\n" for r in new)
-        write_atomic(path, existing + added)
+    path = _file(root, table, division)
+    with hold_file(path):  # a second writer would lose this one's rows
+        known = {r["id"] for r in read(root, table, division)} if table == SCORES else set()
+        new = [{**r, "pulled": pulled.isoformat()} for r in found if r["id"] not in known]
+        if new:
+            # pragma: no mutate, equivalent: ASCII JSON, any UTF-8 codec
+            existing = (
+                path.read_text(encoding="utf-8") if path.is_file() else ""
+            )  # pragma: no mutate
+            added = "".join(json.dumps(r, sort_keys=True) + "\n" for r in new)
+            write_atomic(path, existing + added)
     return len(new)

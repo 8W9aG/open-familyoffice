@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from itertools import groupby
 from pathlib import Path
 
-from open_familyoffice.data.markets import web  # noqa: F401 (installs SameHostRedirects)
+from open_familyoffice.data.markets import web
 
 DICTIONARY_FOLDER = "dictionaries"  # Volume subfolder holding runtime word lists
 DICTIONARY_FILE = "loughran-mcdonald.json"  # cached dictionary and version metadata
@@ -180,15 +180,12 @@ def _fetch(url: str) -> bytes:
         Raw bytes of the CSV.
 
     Raises:
-        ValueError: The URL is not HTTPS or exceeds :data:`MAX_BYTES`.
+        ValueError: The URL is not HTTPS, or the file is cut short or over :data:`MAX_BYTES`.
     """
     if not url.startswith("https://"):
         raise ValueError(f"dictionary URL must use https://: {url!r}")
     with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (https validated above)
-        raw: bytes = response.read(MAX_BYTES + 1)
-    if len(raw) > MAX_BYTES:
-        raise ValueError(f"dictionary CSV exceeds {MAX_BYTES} bytes")
-    return raw
+        return web.read(response, "dictionary CSV", MAX_BYTES)
 
 
 def load_dictionary(

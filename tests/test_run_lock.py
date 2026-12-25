@@ -165,3 +165,27 @@ def test_takeover_cleans_up_its_guard_even_when_pop_fails():
     with pytest.raises(RuntimeError, match="boom"):
         run_lock._take(entries, "b", LONGEST, T0)
     assert run_lock.TAKEOVER not in entries
+
+
+@pytest.mark.parametrize(("ago", "dead"), [
+    (run_lock.GUARD, True), (run_lock.GUARD - timedelta(seconds=1), False)])  # fmt: skip
+def test_a_takeover_that_a_killed_run_left_is_removed_and_the_next_try_takes_the_lock(ago, dead):
+    entries = _held("dead", LONGEST)
+    entries[run_lock.TAKEOVER] = {"holder": "killed", "at": (T0 - ago).isoformat()}
+    assert run_lock._take(entries, "b", LONGEST, T0) is False
+    assert entries[run_lock.KEY]["holder"] == "dead"  # not in the same try
+    assert (run_lock.TAKEOVER not in entries) is dead
+    assert run_lock._take(entries, "b", LONGEST, T0) is dead
+    assert entries[run_lock.KEY]["holder"] == ("b" if dead else "dead")
+
+
+def test_a_takeover_that_ends_between_the_put_and_the_read_is_no_error():
+    class Ended(Entries):
+        def get(self, key, default=None):
+            if key == run_lock.TAKEOVER:
+                self.pop(key, None)
+            return super().get(key, default)
+
+    entries = Ended(_held("dead", LONGEST))
+    entries[run_lock.TAKEOVER] = {"holder": "c", "at": T0.isoformat()}
+    assert run_lock._take(entries, "b", LONGEST, T0) is False

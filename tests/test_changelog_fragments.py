@@ -1,7 +1,10 @@
 """Changelog fragments (scripts/changelog.py): the lint check and the release step."""
 
 import importlib.util
+import subprocess
 from pathlib import Path
+
+import pytest
 
 _SPEC = importlib.util.spec_from_file_location(
     "changelog", Path(__file__).parents[1] / "scripts" / "changelog.py"
@@ -135,3 +138,48 @@ def test_relink_keeps_a_link_already_in_the_target_folder(tmp_path):
     assert changelog.relink("[x](a.md?raw=1)", tmp_path, tmp_path) == "[x](a.md?raw=1)"
     sub = tmp_path / "changelog.d"
     assert changelog.relink("[x](README.md)", sub, tmp_path) == "[x](changelog.d/README.md)"
+
+
+def _git(root, *args):
+    subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a@example.com", *args],
+                   cwd=root, check=True, capture_output=True)  # fmt: skip
+
+
+@pytest.fixture
+def tagged(tmp_path):
+    """A repository whose tag v1 has the rule's version at pkg/verdict.py, since moved."""
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.labinacan.breaking]\nfile = "pkg/evaluation/verdict.py"\nmarker = "VERSION ="\n'
+    )
+    (tmp_path / "pkg" / "evaluation").mkdir(parents=True)
+    (tmp_path / "pkg" / "verdict.py").write_text("# VERSION = 9\nVERSION = 15  # the rule\n")
+    (tmp_path / "pkg" / "other.py").write_text("VERSION = 16\n")
+    _git(tmp_path, "init")
+    _git(tmp_path, "add", ".")
+    _git(tmp_path, "commit", "-m", "first")
+    _git(tmp_path, "tag", "v1")
+    (tmp_path / "pkg" / "verdict.py").rename(tmp_path / "pkg" / "evaluation" / "verdict.py")
+    return tmp_path
+
+
+@pytest.mark.parametrize(("now", "want"), [
+    ("VERSION = 15  # the decision rule", None),  # only the folder and the comment changed
+    ("VERSION = 16", "VERSION"),  # other.py's 16 at the tag doesn't count
+    ("VERSION = 9", "VERSION"),  # neither does a comment's 9
+    ("RENAMED = 15", "VERSION"),
+])  # fmt: skip
+def test_the_marker_changed_only_when_its_value_did(tagged, now, want):
+    (tagged / "pkg" / "evaluation" / "verdict.py").write_text(now + "\n")
+    assert changelog.marker_changed("v1", tagged) == want
+
+
+def test_a_marker_that_the_tag_lacks_has_changed_and_an_unknown_tag_is_an_error(tagged):
+    (tagged / "pyproject.toml").write_text(
+        '[tool.labinacan.breaking]\nfile = "pkg/new.py"\nmarker = "RULE ="\n'
+    )
+    (tagged / "pkg" / "new.py").write_text("RULE = 1\n")
+    assert changelog.marker_changed("v1", tagged) == "RULE"
+    with pytest.raises(RuntimeError, match="^git grep at v2: "):
+        changelog.marker_changed("v2", tagged)
+    (tagged / "pyproject.toml").write_text("")
+    assert changelog.marker_changed("v1", tagged) is None

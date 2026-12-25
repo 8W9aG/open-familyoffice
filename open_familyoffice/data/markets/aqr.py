@@ -148,8 +148,8 @@ def fetch(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         The bars, one for each month (:func:`bars`).
 
     Raises:
-        ValueError: The symbol's file is not one of :data:`FILES`, or the download is over
-            :data:`MAX` bytes.
+        ValueError: The symbol's file is not one of :data:`FILES`, or the download is cut
+            short or over :data:`MAX` bytes.
     """
     del horizon, last  # the files are monthly, and every pull reads the whole history
     name, _, column = symbol.partition(".")
@@ -159,8 +159,5 @@ def fetch(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     headers = {"User-Agent": web.AGENT}  # pragma: no mutate, equivalent: urllib normalises case
     request = urllib.request.Request(URL + file, headers=headers)  # noqa: S310
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-        # pragma: no mutate, equivalent: any read past MAX shows the download is too big
-        data = response.read(MAX + 1)  # pragma: no mutate
-    if len(data) > MAX:
-        raise ValueError(f"{symbol}: the download is over {MAX} bytes")
+        data = web.read(response, symbol, MAX)
     return bars(cells(data, sheet), column)
