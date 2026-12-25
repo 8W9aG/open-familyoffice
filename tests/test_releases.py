@@ -1,141 +1,146 @@
-"""FRED's release calendar: the days each economic release came out, point-in-time (#577)."""
+"""The release delays of the slower FRED series, and the edges that they mark (#4111)."""
 
-import io
+# Reads data: units
+
+import dataclasses
+import importlib.util
 import json
-import time
-import urllib.parse
-from datetime import UTC, datetime
+import sys
+from datetime import UTC, date, datetime
+from pathlib import Path
 
 import pytest
 
-from open_familyoffice.data.macro import releases
-from open_familyoffice.data.markets import fetchers
-from open_familyoffice.data.markets.fetchers import FetchSkipped
-from open_familyoffice.data.markets.fetchers import macro_calendar as pull
-from open_familyoffice.store.store import KNOWN, Store
-from open_familyoffice.units import Source
+from open_familyoffice.graph import edges, graphs
+from open_familyoffice.graph.graph import Edge
+from open_familyoffice.graph.reliance import Reliance
+from open_familyoffice.research import releases, suggested_edges
+from open_familyoffice.store.store import KNOWN
 
-ET = releases.ET
-# The Employment Situation around the shutdown of October 2013. FRED lists the report of
-# September on 22 October, the day it came out, and never the 4 October scheduled before.
-DAYS = ["2013-08-02", "2013-09-06", "2013-10-22", "2013-11-08", "2013-12-06"]
+CPI, SPY = "fred/CPIAUCSL", "yahoo-finance/SPY"
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "graph_release_measure.py"
 
 
-@pytest.fixture(autouse=True)
-def tokyo(monkeypatch):
-    """Run in Tokyo, so that the local zone can pass for neither New York nor UTC."""
-    monkeypatch.setenv("TZ", "Asia/Tokyo")
-    time.tzset()
-    yield
-    monkeypatch.undo()
-    time.tzset()
+def _script():
+    spec = importlib.util.spec_from_file_location("graph_release_measure", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    spec.loader.exec_module(mod)
+    return mod
 
 
-def at(year, month, day, hour=0, minute=0):
-    return datetime(year, month, day, hour, minute, tzinfo=ET)
+ms = _script()
 
 
-@pytest.fixture
-def api(monkeypatch):
-    """A fake FRED that serves DAYS in pages of two, and records each query."""
-    queries = []
-
-    def urlopen(url, timeout):
-        assert url.startswith(releases.URL + "?") and timeout == 60
-        query = dict(urllib.parse.parse_qsl(url.split("?", 1)[1]))
-        queries.append(query)
-        assert len(queries) <= 10, "the pages never end"
-        start = int(query["offset"])
-        page = DAYS[start : start + int(query["limit"])]
-        reply = {"release_dates": [{"release_id": 50, "date": d} for d in page]}
-        return io.BytesIO(json.dumps(reply).encode("utf-8"))
-
-    monkeypatch.setattr(releases, "PAGE", 2)
-    monkeypatch.setattr(releases.fred.urllib.request, "urlopen", urlopen)
-    return queries
+def _edge(source=CPI, method="granger", lag=1, frequency="monthly"):
+    return Edge(source, SPY, method, lag, 1, 0.5, 0.1, 1e-5, 1e-4, frequency, "2000-01-31",
+                "2019-12-31", True, True)  # fmt: skip
 
 
-# The days
+@pytest.mark.parametrize(("source", "frequency", "lag", "expected"), [
+    (CPI, "monthly", 1, True),
+    (CPI, "monthly", 2, False),  # 12.5 days are less than the month between
+    (CPI, "quarterly", 1, True),
+    ("fred/FEDFUNDS", "monthly", 1, True),  # one day late is late
+    ("fred/IR3TIB01JPM156N", "monthly", 2, True),  # 41 days are more than one month
+    ("fred/IR3TIB01JPM156N", "monthly", 3, False),
+    ("fred/CCSA", "weekly", 2, True),
+    ("fred/CCSA", "weekly", 3, False),
+    ("fred/CCSA", "monthly", 2, False),
+    ("fred/TREAST", "weekly", 1, False),  # out before the week ends
+    ("fred/DRTSCILM", "quarterly", 1, False),
+    ("fred/GDP", "quarterly", 1, True),
+    ("fred/GDP", "quarterly", 2, False),
+    ("fred/DGS10", "monthly", 1, False),  # a daily series
+    ("fred/CPIAUCSL", "daily", 1, False),
+    (SPY, "monthly", 1, False),
+    ("other/CPIAUCSL", "monthly", 1, False),
+])  # fmt: skip
+def test_a_source_is_late_when_its_release_misses_the_target_s_period(
+        source, frequency, lag, expected):  # fmt: skip
+    assert releases.late(source, frequency, lag) is expected
 
 
-def test_the_days_are_read_in_pages_until_a_page_is_short(api):
-    assert releases.dates(50, "k") == DAYS
-    assert [q["offset"] for q in api] == ["0", "2", "4"]
-    assert api[0] == {"release_id": "50", "api_key": "k", "file_type": "json",
-                      "sort_order": "asc", "limit": "2", "offset": "0"}  # fmt: skip
+def test_a_release_on_the_last_date_before_the_period_is_in_time(monkeypatch):
+    monkeypatch.setattr(releases, "DELAYS", {"X": 28.0, "Y": 0.0})
+    assert releases.late("fred/X", "monthly", 1) and not releases.late("fred/X", "monthly", 2)
+    assert not releases.late("fred/Y", "monthly", 1)
 
 
-def test_a_full_last_page_is_followed_by_an_empty_one(api):
-    DAYS.append("2014-01-10")
-    try:
-        assert len(releases.dates(50, "k")) == 6
-        assert [q["offset"] for q in api] == ["0", "2", "4", "6"]
-    finally:
-        DAYS.pop()
+def test_a_late_edge_is_found_and_not_usable():
+    edge = _edge()
+    assert edge.found and edge.late and not edge.clock and not edge.usable
+    timely = _edge("fred/DGS10")
+    assert not timely.late and timely.usable
 
 
-# The bars
+def test_every_granger_lag_reads_the_late_value_and_a_later_pcmci_lag_does_not():
+    assert _edge(lag=3).late
+    assert _edge(method="pcmci").late
+    assert not _edge(method="pcmci", lag=2).late and _edge(method="pcmci", lag=2).usable
 
 
-def test_a_release_is_at_its_usual_time_in_new_york_in_summer_and_in_winter():
-    bars = releases.bars(DAYS, 50)
-    assert bars[2].time == "2013-10-22T12:30:00+00:00"  # 08:30 EDT
-    assert bars[4].time == "2013-12-06T13:30:00+00:00"  # 08:30 EST
-    assert releases.bars(["2013-12-10"], 192)[0].time == "2013-12-10T15:00:00+00:00"  # JOLTS
-    assert releases.bars(["2013-12-16"], 13)[0].time == "2013-12-16T14:15:00+00:00"  # G.17
+@pytest.mark.parametrize(("edge", "words"), [
+    (_edge(), "released after the target's period starts (#4111)"),
+    (dataclasses.replace(_edge("fred/DGS10"), held=False), "no longer usable"),
+])  # fmt: skip
+def test_the_verdict_says_why_an_edge_is_not_usable(edge, words):
+    relied = (Reliance("all", edge.source, SPY),)
+    (check,) = edges.check(relied, lambda graph, at: (at, [edge]), datetime(2026, 1, 1, tzinfo=UTC))
+    assert not check.passed and check.reason.endswith(f"predictive (granger), {words}")
 
 
-def test_a_day_is_known_from_midnight_in_new_york_on_the_day_before():
-    bar = releases.bars(["2013-10-22"], 50)[0]
-    assert bar.values == {"released": 1.0, KNOWN: at(2013, 10, 21).timestamp()}
-    assert releases.known(datetime(2013, 12, 6).date()) == at(2013, 12, 5).timestamp()
+def test_a_late_edge_is_a_candidate_only_when_it_is_asked_for():
+    late, gone = _edge(), dataclasses.replace(_edge("fred/UNRATE"), held=False)
+    clock = dataclasses.replace(_edge("yahoo-finance/EURUSD=X"), frequency="daily")
+    some, onto, every = [late, gone, clock], {SPY}, ("monthly", "daily")
+    assert suggested_edges.choose(some, onto, every) == []
+    assert suggested_edges.choose(some, onto, every, late=True) == [late]
 
 
-def test_the_bars_are_one_per_day_in_order():
-    bars = releases.bars(["2013-11-08", "2013-08-02", "2013-11-08"], 50)
-    assert [b.time[:10] for b in bars] == ["2013-08-02", "2013-11-08"]
+def test_each_slower_fred_series_has_a_measured_delay():
+    slower = {s for s, (frequency, _) in graphs.FRED.items() if frequency != "daily"}
+    missing = slower ^ set(releases.DELAYS)
+    assert not missing, f"measure with scripts/graph_release_measure.py: {missing}"
+    assert set(releases.DAYS) == set(graphs.FREQUENCIES) - {"daily"}
 
 
-def test_a_rescheduled_release_is_not_seen_before_its_new_day_was_announced(tmp_path):
-    store, source = Store(tmp_path), Source("macro-calendar", "release.50")
-    store.record(source, releases.bars(DAYS, 50), datetime(2026, 11, 28, tzinfo=UTC))
-    seen = [b.time[:10] for b in store.as_of(source, at(2013, 9, 30))]
-    assert seen == ["2013-08-02", "2013-09-06"]  # no 4 October, and no 22 October yet
-    assert store.as_of(source, at(2013, 10, 20, 23))[-1].time[:10] == "2013-09-06"
-    assert store.as_of(source, at(2013, 10, 21))[-1].time[:10] == "2013-10-22"
+def _line(seen, day, value):
+    at = datetime.fromisoformat(f"{seen}T00:00:00+00:00")
+    return {"time": f"{day}T00:00:00+00:00", "seen_at": at.isoformat(),
+            "values": {"value": value, KNOWN: at.timestamp()}}  # fmt: skip
 
 
-def test_the_releases_include_those_the_issue_names_with_their_publisher():
-    assert releases.RELEASES[10].name == "Consumer Price Index"
-    assert releases.RELEASES[50].publisher == releases.BLS
-    assert releases.RELEASES[53].publisher == releases.BEA
-    assert all(r.at.tzinfo is None for r in releases.RELEASES.values())  # ET, by :func:`bars`
+LINES = [
+    _line("2020-01-15", "2019-11-01", 1.0),  # the archive's first copy
+    _line("2020-01-15", "2019-12-01", 1.0),
+    _line("2020-02-10", "2020-01-01", 1.0),
+    _line("2020-06-01", "2020-01-01", 2.0),  # a revision
+    _line("2020-03-20", "2020-02-01", 1.0),
+    _line("2020-04-01", "2020-03-01", None),  # no value yet
+]
 
 
-# The fetcher
+def test_the_measurement_takes_each_first_release_after_the_first_copy():
+    first = ms.releases(LINES)
+    assert [t[:10] for t in first] == ["2020-01-01", "2020-02-01"]
+    assert ms.releases([]) == {}
 
 
-def test_the_fetcher_pulls_a_release_with_fred_s_key(api, monkeypatch):
-    monkeypatch.setenv("FRED_API_KEY", "secret")
-    bars = pull("release.50", "daily", None)
-    assert len(bars) == 5 and {q["api_key"] for q in api} == {"secret"}
-    assert {q["release_id"] for q in api} == {"50"}
-    assert fetchers.FETCHERS["macro-calendar"] is pull
+def test_the_measurement_counts_each_date_with_a_new_value_once():
+    first = ms.releases(LINES)
+    # From 1 February to 10 February, and from 1 March to 20 March. No later month has a value.
+    assert ms.delays(first, "monthly", date(2020, 6, 30)) == [9.0, 19.0]
+    assert ms.delays(first, "monthly", date(2020, 1, 30)) == []
 
 
-def test_a_release_without_a_key_is_skipped_before_any_request(api, monkeypatch):
-    monkeypatch.delenv("FRED_API_KEY", raising=False)
-    with pytest.raises(FetchSkipped, match="^no key: set FRED_API_KEY$"):
-        pull("release.50", "daily", None)
-    monkeypatch.setenv("FRED_API_KEY", "")
-    with pytest.raises(FetchSkipped):
-        pull("release.50", "daily", None)
-    assert api == []
-
-
-@pytest.mark.parametrize("symbol", ["release.999", "release.x", "release", "release.", "10"])
-def test_a_release_outside_the_calendar_is_refused_before_any_request(api, monkeypatch, symbol):
-    monkeypatch.setenv("FRED_API_KEY", "secret")
-    with pytest.raises(ValueError, match=r"or release.<id> of releases.RELEASES$"):
-        pull(symbol, "daily", None)
-    assert api == []
+def test_the_script_prints_a_line_for_each_slower_series(monkeypatch, capsys, tmp_path):
+    monkeypatch.setattr(ms, "FRED", {"CPIAUCSL": ("monthly", "log"), "GDP": ("quarterly", "log"),
+                                     "DGS10": ("daily", "diff")})  # fmt: skip
+    monkeypatch.setattr(ms.Store, "records", lambda self, source:
+                        LINES if source.symbol == "CPIAUCSL" else [])  # fmt: skip
+    ms.main([str(tmp_path)])
+    cpi, gdp = (json.loads(text) for text in capsys.readouterr().out.splitlines())
+    assert cpi == {"series": "CPIAUCSL", "frequency": "monthly", "n": 2, "median_days": 14.0,
+                   "late": 1.0}  # fmt: skip
+    assert gdp == {"series": "GDP", "frequency": "quarterly", "n": 0}

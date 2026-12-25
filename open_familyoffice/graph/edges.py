@@ -47,7 +47,8 @@ def _state(relied: Reliance, read: Reader, at: datetime) -> tuple[bool, str]:
         return False, f"{name}: not an edge of the version of {version.date()}"
     best = max(found, key=lambda e: (e.usable, -e.q))  # a usable one first, then the strongest
     state = ("usable" if best.usable else "made by the hours of the closes (#3882)"
-             if best.clock else "no longer usable")  # fmt: skip
+             if best.clock else "released after the target's period starts (#4111)"
+             if best.late else "no longer usable")  # fmt: skip
     return best.usable, f"{name}: {best.kind} ({best.method}), {state}"
 
 

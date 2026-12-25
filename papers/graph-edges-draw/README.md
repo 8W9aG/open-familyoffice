@@ -169,3 +169,13 @@ Each line of `results.jsonl` names its experiment. `pairs` is every candidate of
 ### Appendix B: Who did the work
 
 The maintainer asked the question in the issue that followed the study of closing hours. Claude Opus 5.6, as an agent of the project, set the rule, wrote the code, ran the build and the refits, and wrote this paper and its figures.
+
+## Addenda
+
+### 2026-12-26
+
+**The graph now marks the links whose source is released late (#4111).** A link is no longer usable when its source is released after the target's period starts. The Granger test at any lag reads the last period, so the mark covers all of the monthly links onto tradable tickers in the build as of 2020. It does not cover the source of the two listed quarterly links, which is released within its quarter. Of the usable weekly, monthly and quarterly Granger links onto any series, the mark takes 860 of 2,317 in the build as of 2020. In the build of 15 December 2026, it takes 1,373 of 3,104.
+
+The mark does not say that the delay makes these links. With the source one more month back, they replicated about as often as their control. It says that a strategy could not trade the whole of a link as it was measured.
+
+**What did not change.** The marked links are still tested, stored and counted in the correction for multiple testing. The project already suggested no links, so no draw changes. The script of this paper keeps the links that it chose before the mark, so its numbers can still be reproduced. The delays that the graph uses are in `open_familyoffice/research/releases.py`, and `scripts/graph_release_measure.py` measures them. They count from the date on which the graph reads a value. For a weekly series, that is the Sunday of its week.
