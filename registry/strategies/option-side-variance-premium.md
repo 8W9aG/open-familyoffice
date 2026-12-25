@@ -2,6 +2,12 @@
 
 Draw `draw-1225053916`: a revise draw for `cboe-cndr-variance-premium`, a quarterly strategy in the options market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** It pays to sell calls on stocks while options are dear, and to buy puts on them while options are cheap.
+- **Rule:** Each quarter, hold `CBOE-BXMD` while the VIX is above `SPY`'s realised volatility over 21 days, else `CBOE-PPUT`.
+- **Result:** Sharpe +0.52 against +0.52 for the two bought and held from 1993 to 2026, with a drawdown of 49% against 45%; rejected.
+
 ## The claim
 
 At the start of each quarter, compare the VIX with the volatility that `SPY` realised over the last 21 trading days. While the VIX is higher, options are dear: hold `CBOE-BXMD`, the S&P 500 with a one-month 30-delta call sold each month. Otherwise options are cheap: hold `CBOE-PPUT`, the S&P 500 with a one-month 95% put bought each month. This earns a higher net Sharpe ratio than the two held in equal shares, and a higher one than `CBOE-BXMD` alone, with a smaller maximum drawdown than either.
@@ -65,3 +71,77 @@ Refuted if any of these is true, after costs and on the same days:
 - The Sharpe ratio is at or below that of `CBOE-BXMD` alone.
 - The maximum drawdown is not smaller than that of both comparisons.
 - In the quarters when options were cheap, `CBOE-PPUT` returned no more than `CBOE-BXMD` on average.
+
+## The test
+
+`uv run python scripts/backtest.py option-side-variance-premium`, on 2026-12-25. It ran on daily bars from 1993-04-02 to 2026-12-24 (8,487 periods), with the spreads and the monthly roll costs. It is the fifth trial of its family. No other rule or parameter was tried.
+
+## The result
+
+**Verdict: `rejected`.** The deflated Sharpe ratio is 0.931 over 5 trials, below the level of 0.95. Two other checks fail:
+
+- StepM does not reject a zero alpha at a family-wise error of 10%.
+- After costs and tax, the monthly Sharpe ratio over the bills is 0.028 below the benchmark's (one-sided p 0.89).
+
+After costs and before UK tax, on the same days:
+
+| | The rule | The two in equal shares | `CBOE-BXMD` alone | `CBOE-PPUT` alone |
+| --- | --- | --- | --- | --- |
+| Total | +1,777.1% | +1,608.9% | +2,176.5% | +1,041.4% |
+| Return a year | +9.1% | +8.8% | +9.7% | +7.5% |
+| Volatility | 15.5% | 14.3% | 15.7% | 13.6% |
+| Sharpe ratio | +0.525 | +0.517 | +0.565 | +0.422 |
+| Max drawdown | −48.6% | −45.2% | −47.1% | −42.1% |
+
+The first two columns are the record's. The last two hold one index throughout, in the harness's own simulator with the same costs. They are the comparisons that the thesis names, not trials.
+
+**Did the thesis hold? No.** Three of its four refutations came true:
+
+| Test fixed in the thesis | Result |
+| --- | --- |
+| Sharpe ratio above the two in equal shares | Yes, +0.525 against +0.517, but the gap is not separated from zero |
+| Sharpe ratio above `CBOE-BXMD` alone | **No**, +0.525 against +0.565 |
+| Smaller maximum drawdown than both | **No**, 48.6% against 45.2% and 47.1% |
+| While options were cheap, `CBOE-PPUT` returned more than `CBOE-BXMD` | **No**, a mean of +1.2% a quarter against +2.0% |
+
+The harness adjusts its Sharpe ratios for autocorrelation. Without that, the rule's is +0.475 and the equal shares' +0.482, so even the first test depends on the method. In a circular block bootstrap with blocks of 21 days, the 95% interval of the gap is −0.08 to +0.07 against the equal shares, and −0.10 to +0.03 against `CBOE-BXMD`.
+
+**The cheap state did not make puts pay.** The rule held `CBOE-PPUT` in 20 of 135 quarters. The put side beat the call side in 11 of the 20, but its mean gap was −0.8 percentage points (standard error 0.8). In the 115 quarters with dear options, the mean gap was −0.5 points (standard error 0.4). So the signal did not separate the quarters when puts pay from the others.
+
+**The signal missed the crashes.** It is read once a quarter, and options were dear just before each fast fall:
+
+| Quarter | Held | `CBOE-BXMD` | `CBOE-PPUT` |
+| --- | --- | --- | --- |
+| 2001 Q3 | `CBOE-BXMD` | −14.0% | −4.2% |
+| 2008 Q4 | `CBOE-BXMD` | −21.1% | +0.2% |
+| 2009 Q1 | `CBOE-PPUT` | −6.6% | −14.4% |
+| 2020 Q1 | `CBOE-BXMD` | −20.9% | −0.0% |
+
+In 2009 the rule bought puts after the shock and held them into the rebound: `CBOE-PPUT` trailed by 7.7 points in the first quarter and 6.4 in the second. That is why the drawdown is larger than either index's alone. The largest gain from the puts was 6.1 points, in 2022 Q3.
+
+By span, the Sharpe ratio over the bills, with no adjustment for autocorrelation:
+
+| Span | The rule | Equal shares | `CBOE-BXMD` | `CBOE-PPUT` |
+| --- | --- | --- | --- | --- |
+| To the end of 2007 | +0.54 | +0.45 | +0.58 | +0.25 |
+| 2008 and 2009 | −0.35 | −0.12 | −0.04 | −0.26 |
+| 2010 to 2019 | +0.82 | +0.79 | +0.75 | +0.81 |
+| From 2020 | +0.47 | +0.54 | +0.48 | +0.61 |
+
+**After the source.** The edge did not hold. Over the 4,773 periods after 2007, the harness's split gives a Sharpe ratio of +0.60 against the benchmark's +0.66, with a mean excess of −0.001% a period. Before that date it was +0.85 against +0.76. The split does not subtract the bills.
+
+**What the revision fixed, and what it did not.** The position now earns a return: +9.1% a year against the parent's +3.8%. That is the return on stocks, with a market beta of 0.80. The alpha after the Fama–French five factors and momentum is −0.9% a year (standard error 0.7%). The record passes the check for the shared pool, which compares with bills and random timing of the exposure, and not with `CBOE-BXMD` alone.
+
+**The family's count.** The four condor units are rerun with this fifth trial. Their deflated Sharpe ratios fall a lot, because one trial that holds stocks also widens the spread of the family's Sharpe ratios. Each stays rejected.
+
+**What I expected and what came.** The time in calls (85%) and the Sharpe ratio were in the expected ranges. The drawdown was not.
+
+## What it had to do without
+
+- **Costs before 2008.** The registry's roll costs come from quotes of 2008 to 2026. Spreads were wider before, so the results to 2007 are too good for both indices. The `wanted` entry would measure them. It would not change the thesis's result, because the rule already fails at today's costs.
+- **Realised variance from intraday returns.** The source uses five-minute returns. The parent's `wanted` entries name that dataset.
+- **Live index values for the early years.** Cboe back-tested the values from before each index's launch.
+
+## Literature
+
+Each source has a review in `docs/literature/`, so this draw opens no literature issue. This was an unattended run, and it read no new source.
