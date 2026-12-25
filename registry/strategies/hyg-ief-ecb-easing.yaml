@@ -1,0 +1,35 @@
+name: High yield or Treasuries by the credit spread, and bills after the ECB raises its rate
+description: "At the start of each quarter, holds three-month Treasury bills if the ECB's deposit facility rate (FRED ECBDFR) is above its value 182 daily values (six months) before. Otherwise holds HYG (high-yield corporate bond ETF) if Moody's Baa yield less the 10-year Treasury yield (FRED BAA10Y) is no higher than 63 daily values (one quarter) before, and IEF (7-10 year Treasury ETF) if it is higher. Dividends are reinvested, and each series is read as it was public then. Revision of hyg-euro-rate-easing: the ECB's daily rate replaces the monthly interbank rate, whose vintages have a hole from 2014 to 2018, and the credit spread tells a calm easing from a crisis. The family rests on the dependency graph's edge from the euro interbank rate to HYG in the build as of 2020-01-01, so the span from 2020 is out of sample for that edge. The benchmark is HYG and IEF in equal shares, bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: hyg-uk-rate-easing
+tickers: [HYG, IEF]
+datasets:
+  - {dataset: fred, symbol: ECBDFR}
+  - {dataset: fred, symbol: BAA10Y}
+parameters:
+  half_year: 182
+  quarter: 63
+  one: 1
+rule:
+  score:
+    price: {dividends: reinvested}
+  when: >-
+    series(fred.ECBDFR) <= lag(series(fred.ECBDFR), half_year)
+    and ((series(fred.BAA10Y) <= lag(series(fred.BAA10Y), quarter) and ratio(price, ticker(HYG)) >= $one and ratio(price, ticker(HYG)) <= $one)
+    or (series(fred.BAA10Y) > lag(series(fred.BAA10Y), quarter) and ratio(price, ticker(IEF)) >= $one and ratio(price, ticker(IEF)) <= $one))
+  sizing:
+    weights: equal
+    side: long
+edges:
+  - {graph: all, source: fred/IR3TIB01EZM156N, target: yahoo-finance/HYG, method: granger}
+source:
+  cite: the dependency graph's build as of 2020-01-01 (all-2020-01-01)
+  published: 2020-01-01
+wanted:
+  - dataset: ice-bofa-us-high-yield-oas-history
+    provider: ICE Data Indices
+    access: paid
+    adds: "The option-adjusted spread of the US high-yield bond market from the end of 1996. FRED serves only about its last three years."
+    expected: "Reads the spread of the bonds that HYG holds, in place of the Baa spread of investment-grade bonds, so the rule sees credit get worse sooner."
+    impact: medium
