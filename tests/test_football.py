@@ -1,6 +1,7 @@
 """football-data.co.uk's match rows (#726): the parser, the download, the store and the CLI."""
 
 import io
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -8,6 +9,7 @@ from click.testing import CliRunner
 
 from open_familyoffice import cli
 from open_familyoffice.data.markets import football
+from open_familyoffice.storage.files import hold_file, write_atomic
 
 # A 2012/13 file: two-digit years, no kickoff time, and Pinnacle's closing odds only.
 # It also has an over/under column, which is not 1X2 odds, and ends with an empty row.
@@ -250,3 +252,19 @@ def test_save_writes_atomically_and_keeps_earlier_rows(tmp_path, monkeypatch):
     dates = [r["date"] for r in football.read(tmp_path, "E0", pulled)]
     assert dates == ["2024-01-01", "2024-01-02"]
     assert not list((tmp_path / "matches").glob("*.part"))
+
+
+def test_a_save_waits_for_another_writer_of_the_same_division(tmp_path):
+    first, second = football.rows(NEW, "E0", "2324")[:2]
+    football.save(tmp_path, "E0", [first], T0)
+    path = football._file(tmp_path, "E0")
+    kept = path.read_text()
+    path.unlink()
+    with ThreadPoolExecutor(1) as pool:
+        with hold_file(path):
+            waiting = pool.submit(football.save, tmp_path, "E0", [first, second], T0)
+            with pytest.raises(TimeoutError):
+                waiting.result(timeout=0.3)
+            write_atomic(path, kept)  # the other writer's row
+        assert waiting.result(timeout=10) == 1  # it read the first row, and adds only the second
+    assert len(football.read(tmp_path, "E0", T0)) == 2

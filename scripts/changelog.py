@@ -156,27 +156,47 @@ def bump(current: str, kinds: list[str], breaking: bool) -> tuple[str, list[str]
     return f"{major}.{minor}.{patch + 1}", ["no breaking change: bump the patch"]
 
 
-def marker_changed(since: str) -> str | None:
-    """The marker's name when its line changed between the tag ``since`` and the working tree.
+def _values(text: str, marker: str) -> set[str]:
+    """What follows ``marker`` on each line that starts with it, without a comment.
+
+    Args:
+        text: Lines of code.
+        marker: The start of the line, such as ``PROTOCOL_VERSION =``.
+
+    Returns:
+        The values, such as ``{"15"}``.
+    """
+    return {line.removeprefix(marker).split("#")[0].strip()
+            for line in text.splitlines() if line.startswith(marker)}  # fmt: skip
+
+
+def marker_changed(since: str, root: Path = ROOT) -> str | None:
+    """The marker's name when its value changed between the tag ``since`` and the working tree.
 
     The project names the file and the marker in ``[tool.labinacan.breaking]``
-    (``scripts/repo_config.py``).
+    (``scripts/repo_config.py``). The file can have moved to another folder since the tag, which
+    changes no value (#4209). So the old value comes from each file of its name at the tag.
 
     Args:
         since: The tag to compare with.
+        root: The repository's root.
 
     Returns:
-        The marker without its `` =``, or None when its line didn't change or there is none.
+        The marker without its `` =``, or None when its value didn't change or there is none.
     """
-    signal = breaking(ROOT)
+    signal = breaking(root)
     if signal is None:
         return None
     path, marker = signal
-    diff = subprocess.run(
-        ["git", "diff", since, "--", path], capture_output=True, text=True, check=True, cwd=ROOT
-    ).stdout
-    changed = any(line[:1] in "+-" and marker in line for line in diff.splitlines())
-    return marker.rstrip(" =") if changed else None
+    # git grep exits 1 when nothing matches, which is no error here.
+    found = subprocess.run(
+        ["git", "grep", "-hF", "-e", marker, since, "--", f":(glob)**/{Path(path).name}"],
+        capture_output=True, text=True, cwd=root,
+    )  # fmt: skip
+    if found.returncode > 1:
+        raise RuntimeError(f"git grep at {since}: {found.stderr.strip()}")
+    now = _values((root / path).read_text(encoding="utf-8"), marker)
+    return None if now and now <= _values(found.stdout, marker) else marker.rstrip(" =")
 
 
 def propose(current: str, since: str, folder: Path = FRAGMENTS) -> tuple[str, list[str]]:

@@ -43,7 +43,7 @@ from event_filings_pull import TEXT_URL, limited  # noqa: E402
 from spillover_company_names import Names, bare, named  # noqa: E402
 from spillover_names import NAMES  # noqa: E402
 
-from open_familyoffice.data.filings.filings import _submissions  # noqa: E402
+from open_familyoffice.data.filings.filings import ACCESSION, _submissions  # noqa: E402
 from open_familyoffice.data.filings.spinoffs import Get, retried  # noqa: E402
 from open_familyoffice.data.markets import fetchers  # noqa: E402
 
@@ -227,10 +227,16 @@ def passages(root: Path, found: Mapping[str, Mapping[str, Any]], get: Get) -> in
 
     Returns:
         The number of reports read now.
+
+    Raises:
+        ValueError: A report's accession number is malformed.
     """
     folder = root / "passages"
     folder.mkdir(parents=True, exist_ok=True)
     every = sorted({(c["cik"], accession) for c in found.values() for _, accession in c["reports"]})
+    for _, accession in every:  # it becomes a file's name, and the SEC's reply is outside data
+        if not ACCESSION.fullmatch(accession):
+            raise ValueError(f"not an accession number: {accession!r}")
     left = [(c, a) for c, a in every if not (folder / f"{c}-{a}.json").is_file()]
     progress = Progress("reports read", len(left))
     # Threads wait for the SEC, and processes parse: a long 10-K would hold up every download.

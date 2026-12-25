@@ -83,7 +83,7 @@ def alpha_vantage_prices(symbol: str, horizon: str, last: str | None) -> list[Ba
         reply = json.loads(web.read(response, "alpha-vantage"))
     days = reply.get("Time Series (Daily)")
     if not days:
-        raise FetchSkipped(f"no series: {' '.join(str(v) for v in reply.values())[:200]}")
+        raise FetchSkipped(f"no series: {web.note(reply)}")
     return price_bars({d: row for d, row in days.items() if start <= d <= end})
 
 

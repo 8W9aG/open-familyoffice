@@ -11,6 +11,7 @@ import io
 import math
 import urllib.request
 import zipfile
+from datetime import date
 
 from open_familyoffice.data.markets import web
 from open_familyoffice.store.store import Bar
@@ -79,7 +80,8 @@ def french_bars(text: str, column: str) -> list[Bar]:
         0.09% is 0.0009. A value in :data:`FRENCH_MISSING` is left out.
 
     Raises:
-        ValueError: The file has no header line, or the column is not in it.
+        ValueError: The file has no header line, the column is not in it, or a row's day is
+            not a date.
     """
     lines = text.splitlines()
     header = next((i for i, line in enumerate(lines) if line.startswith(",")), None)
@@ -97,6 +99,6 @@ def french_bars(text: str, column: str) -> list[Bar]:
             break  # the blank line after the last day
         value = float(cells[index])
         if math.isfinite(value) and value not in FRENCH_MISSING:
-            bars.append(Bar(f"{day[:4]}-{day[4:6]}-{day[6:]}T00:00:00+00:00",
-                            {"value": value / 100}))  # fmt: skip
+            time = f"{date.fromisoformat(day)}T00:00:00+00:00"  # refuses a malformed day
+            bars.append(Bar(time, {"value": value / 100}))
     return bars

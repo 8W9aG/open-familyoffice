@@ -38,7 +38,7 @@ from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 from open_familyoffice.data.markets import web
-from open_familyoffice.storage.files import write_atomic
+from open_familyoffice.storage.files import hold_file, write_atomic
 
 URL = "https://www.football-data.co.uk/mmz4281/{season}/{division}.csv"
 MAX_BYTES = 5 * 1024 * 1024  # the most a season's file may hold: the largest are about 400 KB
@@ -290,17 +290,18 @@ def save(root: Path, division: str, found: list[dict[str, Any]], pulled: datetim
     if pulled.tzinfo is None:
         raise ValueError("pulled needs a time zone")
     path = _file(root, division)
-    latest = {key(r): r for r in _lines(path)}
-    new = []
-    for row in found:
-        before = latest.get(key(row))
-        if before is None or {k: v for k, v in before.items() if k != "pulled"} != row:
-            new.append({**row, "pulled": pulled.isoformat()})
-    if new:
-        # pragma: no mutate, equivalent: ASCII JSON, any UTF-8 codec
-        existing = path.read_text(encoding="utf-8") if path.is_file() else ""  # pragma: no mutate
-        added = "".join(json.dumps(r, sort_keys=True) + "\n" for r in new)
-        write_atomic(path, existing + added)
+    with hold_file(path):  # a second writer would lose this one's rows
+        latest = {key(r): r for r in _lines(path)}
+        new = []
+        for row in found:
+            before = latest.get(key(row))
+            if before is None or {k: v for k, v in before.items() if k != "pulled"} != row:
+                new.append({**row, "pulled": pulled.isoformat()})
+        if new:
+            # pragma: no mutate, equivalent: ASCII JSON, any UTF-8 codec
+            existing = path.read_text("utf-8") if path.is_file() else ""  # pragma: no mutate
+            added = "".join(json.dumps(r, sort_keys=True) + "\n" for r in new)
+            write_atomic(path, existing + added)
     return len(new)
 
 

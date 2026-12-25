@@ -105,3 +105,27 @@ def test_an_unlocked_store_takes_no_lock(tmp_path):
     assert not store.locked
     _run_while_locked(tmp_path, ["state.json"], lambda: store.pulled(SPY, NOW), wait=False)
     assert [f.name for f in (tmp_path / files.LOCKS).iterdir()] == ["state.json.lock"]  # the test's
+
+
+def test_a_file_s_lock_is_outside_its_folder_and_is_one_for_each_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(files.tempfile, "gettempdir", lambda: str(tmp_path / "tmp"))
+    store = tmp_path / "store"
+    store.mkdir()
+    done = []
+
+    def hold(path):
+        with files.hold_file(path):
+            done.append(path)
+
+    path = store / "E0.jsonl"
+    with files.hold_file(path):
+        same = threading.Thread(target=hold, args=(store / ".." / "store" / "E0.jsonl",))
+        same.start()
+        hold(store / "E1.jsonl")
+        same.join(0.3)
+        assert same.is_alive() and done == [store / "E1.jsonl"]
+    same.join(10)
+    assert len(done) == 2
+    assert list(store.iterdir()) == []
+    locks = tmp_path / "tmp" / files.MACHINE / files.LOCKS
+    assert len(list(locks.iterdir())) == 2

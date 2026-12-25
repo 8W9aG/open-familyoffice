@@ -132,7 +132,7 @@ def site_page(href: str, folder: str = FOLDER) -> str:
     Returns:
         The target's page on the site, or its file on GitHub when the site has no page for
         it. An anchor stays. An external link, an anchor alone, a link from the host's root
-        and a link that leaves the repository are not changed.
+        a link that leaves the repository and a malformed link are not changed.
 
     Examples:
         >>> site_page("../literature/expected-returns-ilmanen.md")
@@ -146,7 +146,10 @@ def site_page(href: str, folder: str = FOLDER) -> str:
         >>> site_page("https://example.com/a.md")
         'https://example.com/a.md'
     """
-    parts = urlsplit(href)
+    try:
+        parts = urlsplit(href)
+    except ValueError:  # such as "http://[", which is no address
+        return href
     if parts.scheme or parts.netloc or not parts.path or parts.path.startswith("/"):
         return href
     path = posixpath.normpath(posixpath.join(folder, parts.path))

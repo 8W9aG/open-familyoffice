@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import threading
 import time
@@ -61,7 +62,25 @@ WORKERS = 6
 MONTHLY = 45  # days: a longer Bitcoin event is the year's, not a month's
 # The Bureau of Labor Statistics published no October 2025 change of the CPI.
 NO_RELEASE = {"KXCPI-25OCT"}
+CONDITION = re.compile(r"0x[0-9a-f]{64}")
 _LOCK, _NEXT = threading.Lock(), [0.0]
+
+
+def condition(text: object) -> str:
+    """A Polymarket market's condition id, checked, because it becomes a file's name.
+
+    Args:
+        text: The id in Polymarket's reply.
+
+    Returns:
+        The id.
+
+    Raises:
+        ValueError: It isn't "0x" and 64 hexadecimal digits.
+    """
+    if not isinstance(text, str) or not CONDITION.fullmatch(text):
+        raise ValueError(f"not a condition id: {text!r}")
+    return text
 
 
 def _read(url: str, tries: int = 6) -> Any:  # pragma: no cover (network)
@@ -121,7 +140,7 @@ def pull() -> None:  # pragma: no cover (network)
             break
         events += page
     rows = [{"event": e["id"], "title": e["title"], "start": e["startDate"], "end": e["endDate"],
-             "cond": m["conditionId"], "item": m.get("groupItemTitle") or "",
+             "cond": condition(m["conditionId"]), "item": m.get("groupItemTitle") or "",
              "prices": m.get("outcomePrices"), "mstart": m.get("startDate"),
              "closed": m.get("closedTime")} for e in events for m in e["markets"]]  # fmt: skip
     (CACHE / "poly.json").write_text(json.dumps(rows))

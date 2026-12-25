@@ -38,6 +38,9 @@ ATM_DTE = (30, 90)
 FRONT_DTE = (14, 45)
 BACK_DTE = (60, 120)
 DELTA_BAND = (0.25, 0.75)
+# The most pairs that one window tries, the best first. Without it, a chain of bad quotes that no
+# volatility gives would solve every pair (#4209).
+MAX_PAIRS = 100
 
 Get = Callable[[str], bytes]
 
@@ -177,9 +180,10 @@ def _atm_pair(
         rate: The riskless rate.
 
     Returns:
-        ``(call_metrics, put_metrics)`` for the matched pair, or None if none qualify.
+        ``(call_metrics, put_metrics)`` for the matched pair, or None if none of the
+        best :data:`MAX_PAIRS` qualify.
     """
-    for call, put in _pairs(contracts, day, dte_range, target_dte):
+    for call, put in _pairs(contracts, day, dte_range, target_dte)[:MAX_PAIRS]:
         solved_call = _solve(call, True, day, stock, rate)
         solved_put = _solve(put, False, day, stock, rate)
         if solved_call is not None and solved_put is not None:
@@ -312,8 +316,7 @@ def _underlying(
     ):
         reply = ask(query)
         if not reply.get(name):
-            note = " ".join(str(v) for v in reply.values())[:200]
-            raise FetchSkipped(f"no {query['function']}: {note}")
+            raise FetchSkipped(f"no {query['function']}: {web.note(reply)}")
         replies.append(reply[name])
     return underlying.parse(*replies)
 
@@ -395,8 +398,7 @@ def fetch(  # long-function: validates key, builds dates, and loops over histori
         contracts = reply.get("data")
         if not isinstance(contracts, list):
             if not bars:
-                note = " ".join(str(v) for v in reply.values())[:200]
-                raise FetchSkipped(f"no chain: {note}")
+                raise FetchSkipped(f"no chain: {web.note(reply)}")
             break
         summary = summarize(contracts, day, stock)
         if summary is not None:
