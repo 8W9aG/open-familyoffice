@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0822, one-sided p 0.9584 over 300 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.016408 (#2948), and its mean excess over the benchmark is -0.000334"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0937, one-sided p 0.9742 over 300 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.018437 (#2948), and its mean excess over the benchmark is -0.000365"
     },
     {
       "name": "maximum drawdown",
@@ -81,7 +81,7 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (monthly) (buy and hold +730.7%, reset monthly +749.5%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (monthly) (buy and hold +739.0%, reset monthly +757.4%)"
     },
     {
       "name": "competitor",
@@ -95,13 +95,13 @@
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IBB, 6506 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 5 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): IBB, 6506 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): XBI, 5253 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): XBI, 5255 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 3 times revised"
     },
     {
       "name": "bad tick",
@@ -281,7 +281,7 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 2761 periods after the sample end of Thakor et al. (2017), 2015-12-31: Sharpe ratio +0.32 against the benchmark's +0.42, mean excess -0.026% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 2761 periods after the sample end of Thakor et al. (2017), 2015-12-31: Sharpe ratio +0.32 against the benchmark's +0.42, mean excess -0.027% a period"
     }
   ],
   "strategy, net": {
@@ -293,16 +293,16 @@
     "max drawdown": -0.345533972386
   },
   "buy and hold": {
-    "total": 7.49546752725,
-    "a year": 0.0894549073518,
-    "volatility": 0.272978840951,
-    "sharpe": 0.396679750222,
-    "sortino": 0.564849961808,
+    "total": 7.57408421732,
+    "a year": 0.0898568488389,
+    "volatility": 0.272985184696,
+    "sharpe": 0.398089958538,
+    "sortino": 0.566871052291,
     "max drawdown": -0.546307066736
   },
   "1/N": {
-    "a year": 0.0860881360508,
-    "sharpe": 0.385074984639,
+    "a year": 0.0865923084193,
+    "sharpe": 0.386844316601,
     "max drawdown": -0.546307066736
   },
   "metrics": {
@@ -316,7 +316,7 @@
     "sharpe, excess": 0.0228211238308,
     "autocorrelation": -0.00424125639508,
     "ljung-box p": 0.0245728233099,
-    "beta, benchmark": 0.372292953982,
+    "beta, benchmark": 0.372298118722,
     "beta, market": 0.36336447575,
     "beta, market down": 0.404107895807,
     "beta, market up": 0.31987518526,
@@ -326,7 +326,7 @@
     "exposure null p-value": 0.597402597403,
     "in-market periods": 4548.0,
     "in-market return": 0.000273947133992,
-    "in-market excess over benchmark": -0.000289402391159,
+    "in-market excess over benchmark": -0.000291438201746,
     "in-market sharpe": 0.0268360095737,
     "in-market psr": 0.965420094899
   },
@@ -401,24 +401,24 @@
       0.000148508
     ],
     "benchmark_return": [
-      0.00056335,
-      0.000223115
+      0.000565385,
+      0.000223111
     ],
     "excess": [
-      -0.000289402,
-      9.53604e-05
+      -0.000291438,
+      9.53283e-05
     ],
     "sharpe": [
       0.026836,
       0.0148309
     ],
     "benchmark_sharpe": [
-      0.0357337,
+      0.0358615,
       0.014833
     ],
     "sharpe_diff": [
-      -0.0088977,
-      0.00485314
+      -0.00902552,
+      0.00485222
     ],
     "psr": 0.96542,
     "null_percentile": 0.403,
@@ -442,8 +442,8 @@
     "after": {
       "periods": 2761,
       "sharpe": 0.321846642888,
-      "benchmark sharpe": 0.418244969884,
-      "mean excess": -0.000264363310395
+      "benchmark sharpe": 0.421528627338,
+      "mean excess": -0.000267716769286
     },
     "too short": false
   },
@@ -6734,7 +6734,7 @@
     ["2026-12-18T05:00:00+00:00", -0.0024187, -0.0088569],
     ["2026-12-21T05:00:00+00:00", 0.0007614, -0.000398],
     ["2026-12-22T05:00:00+00:00", -0.0034852, -0.0116267],
-    ["2026-12-23T05:00:00+00:00", 0.0047731, 0.0004707],
-    ["2026-12-24T05:00:00+00:00", 0.0013783, 0.0013487]
+    ["2026-12-23T05:00:00+00:00", 0.0047731, 0.0097952],
+    ["2026-12-24T05:00:00+00:00", 0.0013783, 0.0012831]
   ]
 }
