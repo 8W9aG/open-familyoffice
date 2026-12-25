@@ -6,6 +6,8 @@ import re
 import tomllib
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).parents[1]
 BARE = re.compile(r"(?<![\w/-])python3 (scripts/[\w./-]+\.py)")
 
@@ -61,3 +63,23 @@ def test_auto_merge_starts_mains_runs_after_its_merge():
     for name in runs:
         assert "workflow_dispatch:" in (ROOT / ".github" / "workflows" / name).read_text()
     assert "actions: write" in text and 'gh workflow run "$workflow"' in text
+
+
+def test_a_hung_checkout_is_stopped_and_done_again():
+    # A checkout that hung for 18 minutes used up the time limit of its job (#4231).
+    text = (ROOT / ".github" / "workflows" / "labinacan-ci.yml").read_text(encoding="utf-8")
+    limited = []
+    for name, job in yaml.safe_load(text)["jobs"].items():
+        steps = [s for s in job["steps"] if s.get("uses", "").startswith("actions/checkout@")]
+        if not steps or job.get("timeout-minutes", 360) > 20:
+            continue
+        limited.append(name)
+        first, again = steps
+        assert first["id"] == "checkout" and first["continue-on-error"] is True, name
+        # Both checkouts at their slowest leave time for the job's own work.
+        assert 3 <= first["timeout-minutes"] <= job["timeout-minutes"] / 2, name
+        assert "steps.checkout.outcome != 'success'" in again["if"], name
+        assert first.get("if", "") in again["if"], name
+        assert "continue-on-error" not in again, name
+        assert (first["uses"], first.get("with")) == (again["uses"], again.get("with")), name
+    assert limited == ["lint", "test-shards", "tests", "mutation-ran"]
