@@ -3,7 +3,8 @@
 ``backtest.py``, ``rejudge.py`` and ``backtest_portfolios.py`` refresh the line of each unit
 that they record. Run this script after a record changed in another way, or after you
 edited a line by hand. ``open_familyoffice.site.result_line`` says which figures it reads.
-Read each line that it changed: its words can be wrong for the new figures.
+Read each line that it changed: its words can be wrong for the new figures. It also names
+each ratio that the record doesn't hold, which belongs in the write-up's body.
 
 Usage::
 
@@ -15,12 +16,13 @@ from __future__ import annotations
 
 import argparse
 import json
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 from labinacan.progress import Progress
 
 from open_familyoffice import backtests, units
-from open_familyoffice.site import result_line
+from open_familyoffice.site import result_line, writeup
 
 FOLDERS = {"strategies": backtests.BACKTESTS, "portfolios": backtests.PORTFOLIO_BACKTESTS}
 
@@ -44,6 +46,21 @@ def recorded(ids: Sequence[str]) -> list[tuple[str, str]]:
     return found
 
 
+def _unread(path: str, record: Mapping[str, Any]) -> list[str]:
+    """The ratios in a write-up's Result line that its record doesn't hold.
+
+    Args:
+        path: The write-up, from the repository's root.
+        record: The unit's record.
+
+    Returns:
+        The ratios. None for a unit with no write-up or no summary.
+    """
+    note = FOLDERS["strategies"].parent / path
+    brief = writeup.split(note.read_text(encoding="utf-8"))[0] if note.is_file() else None
+    return [] if brief is None else result_line.unread_ratios(brief.result, record)
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     """Refresh the named units' lines, or every unit's, and print the changed files.
 
@@ -58,14 +75,16 @@ def main(argv: Sequence[str] | None = None) -> None:
         parser.error("name the units, or pass --all")
     found = recorded(args.units)
     progress = Progress("reading records", len(found))
-    changed = []
+    changed, unread = [], []
     for kind, unit in found:
-        text = (FOLDERS[kind] / f"{unit}.json").read_text(encoding="utf-8")
-        if result_line.refresh_unit(kind, unit, json.loads(text), FOLDERS["strategies"]):
-            changed.append(f"{units.REGISTRY.name}/{kind}/{unit}.md")
+        record = json.loads((FOLDERS[kind] / f"{unit}.json").read_text(encoding="utf-8"))
+        path = f"{units.REGISTRY.name}/{kind}/{unit}.md"
+        if result_line.refresh_unit(kind, unit, record, FOLDERS["strategies"]):
+            changed.append(path)
+        unread += [f"{path}: {ratio} is not in the record" for ratio in _unread(path, record)]
         progress.step()
-    for path in changed:
-        print(path)
+    for line in changed + unread:
+        print(line)
     print(f"{len(changed)} of {len(found)} Result lines changed")
 
 

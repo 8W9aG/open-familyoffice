@@ -41,6 +41,17 @@ def test_only_the_named_unit_is_refreshed(repo, capsys):
     assert (repo / "strategies/old.md").read_text(encoding="utf-8") == TEXT
 
 
+def test_a_ratio_that_the_record_does_not_hold_is_named(repo, capsys):
+    note = repo / "strategies/new.md"
+    note.write_text(TEXT.replace("+0.73; x.\n\n## Body", "-0.11, and +1.96 since; x.\n\n## Body"))
+    (repo / "strategies/old.md").write_text("# A thesis with no summary\n", encoding="utf-8")
+    (repo / "portfolios/pool.md").unlink()
+    refresh_result_lines.main(["--all"])
+    assert capsys.readouterr().out.splitlines()[-2:] == [
+        "registry/strategies/new.md: +1.96 is not in the record", "0 of 3 Result lines changed"
+    ]  # fmt: skip
+
+
 def test_a_unit_with_no_record_is_an_error_that_names_it(repo):
     with pytest.raises(SystemExit, match="no record in .* for gone, lost"):
         refresh_result_lines.main(["old", "lost", "gone"])
