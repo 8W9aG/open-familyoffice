@@ -2,6 +2,12 @@
 
 Draw `draw-1225215355`: a revise draw for an hourly strategy in the crypto market, on `eth-btc-ratio-hourly`. This is a new trial in that family, not a replacement. Both earlier trials stay published, and the deflated Sharpe ratio counts all three. I wrote this thesis before any test.
 
+## In brief
+
+- **Claim:** Adding a 10-percentage-point hysteresis band to three-week BTC-USD versus ETH-USD momentum cuts hourly chatter enough to survive Coinbase fees.
+- **Rule:** Hold the 504-hour leader long and laggard short once their return gap passes 10 percentage points until it hits zero or 504 hours pass, else bills.
+- **Result:** Sharpe -1.25 against buy and hold's +0.90 from 2016 to 2026, with a drawdown of 98% against 82%; rejected.
+
 ## What failed in the family
 
 - **`eth-btc-ratio-hourly` (trial 1):** faded stretches of more than two standard deviations in the 672-hour bitcoin-to-ether ratio. It lost before costs and ended rejected (net Sharpe −8.14, max drawdown −100% over 2016 to 2026).
@@ -53,3 +59,46 @@ Neither `BTC-USD` nor `ETH-USD` has a research report in `docs/tickers/`, so no 
 - The net Sharpe ratio over the full sample or after 2018 is at or below zero.
 - Costs still destroy the gross edge (the trading-speed check fails).
 - The deflated Sharpe ratio over 3 trials falls below the harness threshold of 0.95, or StepM fails.
+
+## The result
+
+I ran `scripts/backtest.py eth-btc-momentum-band-hourly --family` on Coinbase Exchange hourly bars from `2016-05-22` to `2026-12-25` (`92,875` hourly periods). The run used `coinbase-advanced-us` fees, range-estimated spreads (#1175), a default 0.20% annual short borrow fee, and `DTB3` on idle cash (`backtests/eth-btc-momentum-band-hourly.json`). Tax does not apply because the harness tax rules do not cover short positions. The `--family` run also updated `backtests/eth-btc-momentum-hourly.json` and `backtests/eth-btc-ratio-hourly.json` to count 3 trials. Both earlier members stayed rejected, so their write-ups needed no verdict-change note.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is `0.000` against `0.95` over 3 trials. StepM does not reject zero alpha at a 10% family-wise error rate. The monthly Sharpe ratio over bills trails buy and hold by `−0.468` (one-sided `p = 0.999` over 128 months). The pool-candidate check fails (`57,898` in-market periods, exposure-null `p = 1.000`, in-market PSR `0.000`). The look-ahead oracle, position (`62.1%` mean gross exposure), survivorship, and regulated-venue checks pass.
+
+| Metric | Strategy, net | Buy and hold | 1/N |
+| --- | --- | --- | --- |
+| Total return | −98.3% | +5,522.3% | — |
+| Return a year | −31.8% | +46.3% | +36.7% |
+| Volatility | 30.0% | 65.9% | — |
+| Sharpe ratio | −1.25 | +0.90 | +0.78 |
+| Sortino ratio | −1.74 | +1.27 | — |
+| Max drawdown | −98.3% | −82.3% | −90.3% |
+
+Against trial 2 (`eth-btc-momentum-hourly`), rerun on the same bars and 3-trial family count:
+
+| Metric | `eth-btc-momentum-hourly` | `eth-btc-momentum-band-hourly` |
+| --- | --- | --- |
+| Net Sharpe ratio | −6.36 | −1.25 |
+| Return a year | −93.6% | −31.8% |
+| Max drawdown | −100.0% | −98.3% |
+| Time in market | 100.0% | 62.3% |
+| Turnover a bar | 3.38% | 0.67% |
+| Spells in market | 1 (always on) | 131 (median 365 hours) |
+
+**The thesis failed after costs.** The band cut signal chatter as intended. Turnover dropped fivefold from `3.38%` to `0.67%` per bar, and the 131 spells lasted a median of 365 hours (15.2 days, mean 441 hours). Net Sharpe improved by `+5.11` points over trial 2, and beta to the benchmark stayed near zero (`0.031`). Yet costs still destroyed the gross edge. The harness trading-speed check reports that costs took `205%` of the gross Sharpe ratio, far above Carver's one-third cap. Even with only 12.4 spells a year, annualised turnover reached `58.5` times capital. The hourly horizon still rebalances drifted long-short weights back to 50/50 each hour. At Coinbase Advanced US's 0.9% Intro taker fee plus range-estimated spreads, `58.5` times annual turnover overwhelms a gross relative-momentum edge. Only 19 of 131 spells (`14.5%`) finished positive net of costs (median spell return `−3.22%`).
+
+**After the source.** After Liu, Tsyvinski and Wu's `2018-12-31` sample end (`69,982` periods), net Sharpe was `−1.95` against buy and hold's `+0.83` (mean excess `−0.010%` a period). Before `2018-12-31` (`22,893` periods), net Sharpe was `−0.50` against `+1.19`. The rule failed in both halves.
+
+What a next trial in this family could test: add a trading buffer (`rule.sizing.buffer`) or move to a weekly rebalance. That would stop drifted pair weights from paying Coinbase's taker fee every hour. Another option is a long-only leader switch that avoids paying fees on two legs per trade.
+
+## What it did without
+
+- **A lower fee tier.** Coinbase Advanced US's 0.9% Intro taker fee drives the loss. At a high-volume fee tier of a few basis points, `58.5` times annual turnover would cost a few percent a year rather than wiping out equity.
+- **Quoted crypto spreads.** `BTC-USD` and `ETH-USD` use range-estimated spreads (#1175), recorded under `wanted` as `crypto-quoted-spreads`.
+- **Unrestricted early ETH liquidity.** The volume cap cut `ETH-USD` fills in `1,063` of `92,875` periods.
+- **Tax on shorts.** The harness tax model does not cover short positions, so results are before tax.
+
+## Literature issues opened
+
+None. All three cited papers already have pages in `docs/literature/`: `crypto-risk-factors.md`, `dynamic-trading-transaction-costs.md`, and `pairs-trading.md`.
