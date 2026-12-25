@@ -32,9 +32,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 from open_familyoffice.fields import LIVE, RegistryError, read_fields
+from open_familyoffice.storage import yaml_text
 from open_familyoffice.weightings import SHARED_POOL
 
 MOST = 10.0  # the largest budget: the highest cap that the climb runs (#3483)
@@ -141,7 +140,7 @@ def _rules(path: Path, gates: dict[str, Any]) -> dict[str, Any]:
     if not gates:
         return {}
     file = path.parents[1] / "regimes.yaml"
-    known = {r["id"]: r for r in yaml.safe_load(file.read_text())["regimes"]}
+    known = {r["id"]: r for r in yaml_text.parse(file.read_text())["regimes"]}
     if loose := sorted({str(g) for g in gates.values() if g not in known}):
         raise RegistryError(
             f"{path}: the pool's gates name {', '.join(loose)}, no regime of {file}"

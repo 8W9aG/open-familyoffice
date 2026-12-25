@@ -1,0 +1,25 @@
+name: TSM versus AAPL foundry supplier and consumer platform switch
+description: "Monthly dual-momentum switch between Taiwan Semiconductor Manufacturing Company (TSM) and Apple Inc. (AAPL), grounded in Cohen and Frazzini (2008), Barrot and Sauvagnat (2016), and docs/tickers/TSM.md. Apple has long anchored TSMC's leading-edge 3nm and 2nm node ramps, creating cyclical relative-strength handoffs between capital-intensive wafer fabrication and capital-light consumer services. Each month it holds the stronger of TSM or AAPL by trailing 126-day return whenever its trailing 200-day return is positive, scaled to a 15% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of TSM and AAPL bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [TSM, AAPL]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Cohen and Frazzini (2008)
+  sample_end: 2004
+  published: 2008

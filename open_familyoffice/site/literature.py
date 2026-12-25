@@ -18,6 +18,8 @@ from pathlib import Path
 
 import yaml
 
+from open_familyoffice.storage import yaml_text
+
 LITERATURE = Path("docs") / "literature"
 INDEX = "README.md"
 MAP = "map.json"
@@ -136,7 +138,7 @@ def load_entry(meta: Path) -> Entry:
     if not SLUG.fullmatch(slug) or slug in RESERVED_SLUGS:
         raise ValueError(f"{meta}: invalid review slug {slug!r}")
     # UTF-8 is explicit for non-UTF-8 locales, which is equivalent on UTF-8 hosts.
-    raw = yaml.safe_load(meta.read_text(encoding="utf-8"))  # pragma: no mutate
+    raw = yaml_text.parse(meta.read_text(encoding="utf-8"))  # pragma: no mutate
     if not isinstance(raw, dict):
         raise ValueError(f"{meta}: expected a YAML mapping")
     unknown = sorted(set(raw) - ALLOWED)
