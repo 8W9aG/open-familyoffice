@@ -6,9 +6,8 @@ say what a strategy could know. Consumer prices of December are released in mid-
 of one month, they are tested against January's return, and part of January has passed by then.
 
 :func:`late` says whether an edge has that problem. ``graph.Edge.late`` applies it, and an edge
-with it isn't usable. After the builds as of 2013 and 2020, monthly edges with their source one
-more month back did not clearly beat like edges that were not discoveries
-(``papers/graph-edges-draw/``).
+with it isn't usable. ``papers/graph-edges-draw/`` refits monthly edges with their source one more
+month back. They did not clearly beat like edges that were not discoveries.
 
 FRED's daily series are not here. ``closes.py`` compares the hours of their values.
 """

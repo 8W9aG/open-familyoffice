@@ -2,8 +2,8 @@
 
 The graph reads a weekly, monthly or quarterly FRED value on the last date of its period
 (``graphs._end``), not at its release. For each such series, this script takes the value that the
-graph reads on each of those dates, and the days from the end of the date to the value's first
-release. A number above 0 means that the target's next period has started before the release.
+graph reads on each of those dates. It counts the days from the end of the date to the value's
+first release. A number above 0 means that the target's next period has started before the release.
 
 ALFRED, FRED's archive, starts to follow a series some time after the series itself starts. Its
 first copy then holds many old values, and their real releases are not known. So the script

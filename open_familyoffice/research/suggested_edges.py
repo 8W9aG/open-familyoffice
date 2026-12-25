@@ -26,8 +26,8 @@ because it is released after its month. No frequency passes:
 - **Weekly and quarterly** edges are fewer than ten, too few to tell.
 
 A frequency that passes the same test on a later build goes back into :data:`SUGGESTED`. An edge
-whose source is released after the target's period starts is no candidate at any frequency,
-because it isn't usable (``releases.py``, #4111).
+whose source is released after the target's period starts isn't usable (``releases.py``, #4111).
+So it is no candidate at any frequency.
 """
 
 from __future__ import annotations
