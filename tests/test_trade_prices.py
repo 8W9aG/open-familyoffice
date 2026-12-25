@@ -41,6 +41,11 @@ def test_a_corrected_price_is_within_a_fifth_of_the_close(ratio, slip):
     assert (got.price != 100 * ratio) is slip
 
 
+@pytest.mark.parametrize("price", [120.0, 100.0 / 1.2])
+def test_a_price_exactly_a_fifth_from_the_close_is_near_it(price):
+    assert tp._near(price, 100.0)
+
+
 def test_only_a_block_of_100_shares_can_have_its_total_as_its_price():
     def price(shares):
         filed = SALE._replace(shares=shares, price=shares * 13.0)
@@ -92,6 +97,14 @@ def test_the_stored_closes_are_put_back_on_the_basis_of_their_own_day():
     ]
     assert tp.as_traded(lines) == (["2024-06-05", "2024-06-06", "2024-06-10", "2024-06-12"],
                                    [1220.0, 1210.0, 122.0, 123.0])  # fmt: skip
+
+
+def test_a_close_of_a_dollar_or_less_is_a_close():
+    lines = [
+        _line("2009-03-05", "2009-03-06", close=1.0),
+        _line("2009-03-06", "2009-03-07", close=0.35),
+    ]
+    assert tp.as_traded(lines) == (["2009-03-05", "2009-03-06"], [1.0, 0.35])
 
 
 def test_a_close_stored_on_the_day_of_a_split_is_on_the_basis_after_it():

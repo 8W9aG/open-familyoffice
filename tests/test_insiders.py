@@ -585,6 +585,11 @@ def test_an_indirect_holding_of_a_ten_percent_holder_reads_the_same_in_the_xml_a
     assert filing.large is True and unpack(pack([filing])) == [filing]
 
 
+def test_a_filing_with_no_ten_percent_holder_in_the_xml_is_not_large():
+    _, filing = insiders.parse_filing(_form4_xml("1", owners=(("isOfficer",),)))
+    assert filing.large is False and filing.fields["officer"] == 1.0
+
+
 def test_a_day_sums_its_filings_in_the_order_of_the_file_and_each_once():
     def filing(accession, filed, shares):
         trade = Trade("P", filed, shares, 0.0, 1.0, True)
