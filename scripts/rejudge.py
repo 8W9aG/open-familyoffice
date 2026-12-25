@@ -38,7 +38,7 @@ from typing import Any
 from labinacan.progress import Progress
 
 from open_familyoffice import backtests, units
-from open_familyoffice.phases import simulated, simulation_volume, source_keys
+from open_familyoffice.phases import simulated, simulation_volume
 from open_familyoffice.site import result_line
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -47,7 +47,6 @@ from portfolio_record import portfolio_record  # noqa: E402
 
 KINDS = ("strategies", "portfolios")
 SAME, REWRITTEN, REFUSED = "same", "rewritten", "refused"  # an outcome's status
-NAMED = 5  # the most changed definitions that a refusal names
 NO_VERDICT = "no record"  # the old verdict of a unit that had no record
 
 
@@ -112,29 +111,6 @@ def folder(kind: str, base: Path) -> Path:
     return base if kind == "strategies" else base / backtests.PORTFOLIO_BACKTESTS.name
 
 
-def _refusal(cached: simulated.Cached, registry: Any, kind: str, unit: str) -> str:
-    """Why a cached simulation can't judge the unit now, or empty when it can.
-
-    Args:
-        cached: The cache file's content.
-        registry: The registry.
-        kind: "strategies" or "portfolios".
-        unit: The unit's id.
-
-    Returns:
-        The reason, or "".
-    """
-    fingerprint, context = simulated.unit_keys(registry, kind, unit)
-    if cached.fingerprint != fingerprint:
-        return "its spec changed since the simulation"
-    if cached.context != context:
-        return "its cost context changed since the simulation"
-    if changed := source_keys.stale(cached.sources):
-        more = f" and {len(changed) - NAMED} more" if len(changed) > NAMED else ""
-        return f"simulation code changed: {', '.join(changed[:NAMED])}{more}"
-    return ""
-
-
 def _judged(cached: simulated.Cached, registry: Any, kind: str, unit: str,
             base: Path) -> dict[str, Any]:  # fmt: skip
     """The record that the cached simulation gives when judged now.
@@ -193,7 +169,7 @@ def rejudge(registry: Any, kind: str, unit: str, base: Path = backtests.BACKTEST
         return Outcome(unit, REFUSED, "no cached simulation at the record's run time")
     if own and not simulated.bound(kind, unit, at, text, root):
         return Outcome(unit, REFUSED, "its record isn't the one made from the cached simulation")
-    if reason := _refusal(cached, registry, kind, unit):
+    if reason := simulated.refusal(cached, registry, kind, unit):
         return Outcome(unit, REFUSED, reason)
     try:
         new = _judged(cached, registry, kind, unit, base)
