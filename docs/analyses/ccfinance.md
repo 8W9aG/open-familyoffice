@@ -14,7 +14,7 @@ The agent that ran the study also read 225 links in their text. They come from t
 
 ### Point in time: the captures pass, the links fail
 
-**`captured` bounds when an article was public.** It is the crawler's own time. It agrees with the time in the name of the archive file: 482 captures come before that time, by 102 seconds at most. Of the usable captures, 88.9% have a publication day equal to the capture's day or one day later, and 9.0% were captured one day after publication. The rest took two to seven days. A test must use `captured`, never `published`.
+**`captured` bounds when an article was public.** It is the crawler's own time. It agrees with the time in the name of the archive file: 482 captures come before that time, by 102 seconds at most. Of the usable captures, 88.9% carry the publication date of the capture's day or of the next day. Another 9.0% came one day after publication, and the rest two to seven days after. A test must use `captured`, never `published`.
 
 **Old articles are marked.** In 2017, 79% of the captures came more than seven days after publication, and in 2019, 21%. The `usable` flag leaves them out.
 
@@ -74,7 +74,7 @@ The linker reads names that GDELT handles badly. It finds RTX as "Pratt & Whitne
 
 ### Survivorship: it fails
 
-Of the 500 CIKs in the S&P 500 today, 497 have links. The other three belong to companies that were spun off after the archive's end. But 188 companies left the index from January 2017 to April 2026, and 25 of them (13%) have no link in the year before they left. The other 163 have at least 6 articles in that year, and 198 at the median. So a missing company is not only one with little news.
+Of the 500 CIKs in the S&P 500 today, 497 have links. The other three belong to companies that were spun off after the archive's end. But 188 companies left the index from January 2017 to April 2026. Of these, 25 (13%) have no link in the year before they left. The other 163 have at least 6 articles in that year, and 198 at the median. So a missing company is not only one with little news.
 
 The gaps are in the early years: 20 of the 25 left from 2017 to 2019, out of 76. They include Celgene, Monsanto, Harman, Staples, Mead Johnson and CA Technologies. The texts name them: 167 texts of the six files hold "Celgene", and 166 hold "Monsanto", with no link to either. United Technologies has no links before it became RTX in 2020. Avon has none, although it traded until January 2020.
 

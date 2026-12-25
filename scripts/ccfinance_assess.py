@@ -1,17 +1,17 @@
 """Measure the CCFinance news archive before anyone registers it as a dataset (#3868).
 
-CCFinance (https://huggingface.co/datasets/marcusinthesky/CCFinance) links 14.8 million news
-captures of 2016 to 2026 to companies by SEC CIK. This study reads the columns of dates and
-links, and leaves the embeddings and the texts. ``docs/analyses/ccfinance.md`` gives the result.
+CCFinance is a Hugging Face dataset (:data:`REPO`). It links 14.8 million news captures of 2016
+to 2026 to companies by SEC CIK. This study reads the columns of dates and links, and leaves the
+embeddings and the texts. ``docs/analyses/ccfinance.md`` gives the result.
 
-DuckDB is not a dependency, so the script runs with its own copy::
+DuckDB is not a dependency. The script runs with its own copy::
 
     uv run --with duckdb==2.0.1 python scripts/ccfinance_assess.py --gdelt <folder>
 
 ``--gdelt`` is a local copy of the Volume's ``observations/gdelt`` folder. The first run
-downloads about 2 GB of columns to ``--store`` in about a minute, and a later run reads them
-there. It writes :data:`OUT`, one JSON line per count. The labels of the links that the study
-read are in :data:`LABELS`. An agent wrote them, not this script.
+downloads the columns to ``--store`` in about two minutes. A later run reads them there. It
+writes :data:`OUT`, one JSON line per count. The labels of the links that the study read are in
+:data:`LABELS`. An agent wrote them, not this script.
 """
 
 from __future__ import annotations
@@ -38,13 +38,13 @@ OUT = ROOT / "docs" / "analyses" / "ccfinance.jsonl"
 LABELS = ROOT / "docs" / "analyses" / "ccfinance-labels.jsonl"
 STORE = Path.home() / ".cache" / "open-familyoffice" / "ccfinance"
 REPO = "datasets/marcusinthesky/CCFinance"
-REVISION = "18e88ee23f05df2e10e076f78d1c8e2e4d0d0d7e"  # the release that the page describes
+REVISION = "18e88ee23f05df2e10e076f78d1c8e2e4d0d0d7e"  # the release that the page describes.
 HUB = "https://huggingface.co"
 WIKI = "https://en.wikipedia.org/w/index.php?action=raw&oldid={}"
-MEMBERS, CHANGES = 1392937500, 1391748949  # the revisions of the two S&P 500 articles
-SCORE = 0.5  # the link score that the dataset's card accepts
-FIRST, LAST = date(2017, 1, 1), date(2026, 4, 30)  # the removals from the index to check
-COMPARE = date(2023, 1, 1)  # the first day of the gdelt series
+MEMBERS, CHANGES = 1392937500, 1391748949  # the revisions of the two S&P 500 articles.
+SCORE = 0.5  # the link score that the dataset's card accepts.
+FIRST, LAST = date(2017, 1, 1), date(2026, 4, 30)  # the removals from the index to check.
+COMPARE = date(2023, 1, 1)  # the first day of the gdelt series.
 YEAR = timedelta(days=365)
 # Links in the archive under another ticker of the same company, found by the linked name.
 SAME_COMPANY = {"DISCK": "DISCA", "NAVI": "JSM", "YHOO": "AABA", "SIVB": "SIVBP", "GPS": "GAP",
@@ -53,8 +53,8 @@ SAME_COMPANY = {"DISCK": "DISCA", "NAVI": "JSM", "YHOO": "AABA", "SIVB": "SIVBP"
 # can't have been known in any capture before 2022.
 NEW_CIK = 1_950_000
 BEFORE_NEW = date(2022, 1, 1)
-YEARS = range(2016, 2027)  # the years that the archive covers
-NEW_KEPT = 12  # the companies with a new CIK to list one by one
+YEARS = range(2016, 2027)  # the years that the archive covers.
+NEW_KEPT = 12  # the companies with a new CIK to list one by one.
 
 
 def plain(cell: str) -> str:
@@ -284,7 +284,6 @@ def archive_lines(db: Any) -> list[dict[str, Any]]:  # pragma: no cover (needs D
     Returns:
         One line per count.
     """
-    # The CIKs that the SEC issued after the capture show that a link knows the future.
     new = f"from l where cik >= {NEW_CIK} and day < '{BEFORE_NEW}'"
     queries = {
         "archive": """select count(*) captures, count(*) filter (usable) usable,
@@ -302,6 +301,7 @@ def archive_lines(db: Any) -> list[dict[str, Any]]:  # pragma: no cover (needs D
         "publishers": """select y as year, map_from_entries(list(row(host, n)
             order by n desc)[1:5]) top from (select y, host, count(*) n from m where usable
             and id in (select id from l) group by 1, 2) group by 1 order by 1""",
+        # A CIK that the SEC issued after the capture shows that a link knows the future.
         "new ciks": f"select count(distinct cik) ciks, count(distinct id) articles {new}",
         "new cik": f"""select cik, mode(ticker) ticker, count(*) articles,
             min(day)::varchar first {new} group by 1 order by 3 desc limit {NEW_KEPT}""",
@@ -368,6 +368,7 @@ def index_lines(db: Any) -> list[dict[str, Any]]:  # pragma: no cover (needs Duc
         One line per company that left, and one for the members.
     """
     out = []
+    # Each company was listed until it left, so a year before then with no link is a gap.
     for gone in removals(article(CHANGES)):
         tickers = [gone["ticker"], SAME_COMPANY.get(gone["ticker"], gone["ticker"])]
         left = date.fromisoformat(gone["left"])
