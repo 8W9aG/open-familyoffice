@@ -1,0 +1,44 @@
+{
+  "id": "draw-1215042959",
+  "drawn_at": "2026-12-15T04:29:59.168024+00:00",
+  "seed": 168024,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "prediction markets",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "POLYMARKET-US-ELECTIONS",
+      "POLYMARKET-BTC-MONTHLY",
+      "POLYMARKET-BTC-DAILY",
+      "KALSHI-GDP",
+      "KALSHI-CPI"
+    ],
+    "datasets": [
+      "polymarket-prices",
+      "polymarket",
+      "kalshi"
+    ],
+    "signals": [
+      "index-history",
+      "sec-narrative",
+      "sec-insiders",
+      "optionsdx",
+      "spinco-prices-av"
+    ],
+    "ideas": [
+      "KALSHI-FED (data_through 2026-12-14): **Bet with a new hiking phase, not against it.** In 2022 the favourite rules lost when",
+      "KALSHI-FED (data_through 2026-12-14): **Thresholds in doubt only.** Most thresholds trade above 90c or below 10c, and the",
+      "KALSHI-FED (data_through 2026-12-14): **A move after the decision.** After a statement, the next meeting's markets reprice. In",
+      "KALSHI-FED (data_through 2026-12-14): **Data first.** Add Kalshi's daily candles, with bid and ask closes, to the `kalshi`"
+    ]
+  },
+  "branch": "experiment/draw-1215042959",
+  "driver": "agy/gemini-4-neon-high"
+}
