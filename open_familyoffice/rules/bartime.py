@@ -19,7 +19,8 @@ import numpy as np
 PER_YEAR = ((3 * 3600, 252 * 7), (5 * 86400, 252), (10 * 86400, 52), (45 * 86400, 12))
 QUARTERS = 4
 # Bars a year of a market that trades every day, as crypto does, by the same longest gaps
-# (#2401). PER_YEAR counts a weekday session: 252 days, and 7 hourly bars in each.
+# (#2401). PER_YEAR counts a weekday session: 252 days, and 7 hourly bars in each, a US stock's.
+# :func:`session_bars` replaces the 7 with the series' own count.
 EVERY_DAY = ((3 * 3600, 365 * 24), (5 * 86400, 365))
 # A series trades every day when at least this share of its bars falls on a Saturday, in UTC.
 # Every day gives 1/7 of them, a weekday market none. An FX pair opens on Sunday, not Saturday.
@@ -117,11 +118,34 @@ def month_days(time: str, *, weekdays: bool, end: bool) -> float:
     return float((stop - start).days)
 
 
+def session_bars(times: np.ndarray) -> float | None:
+    """The median count of bars on a UTC date, over the dates between the first and the last.
+
+    The first and the last date may hold only part of a session, so they don't count. The median
+    also leaves out the short dates, such as a future's Sunday evening.
+
+    Args:
+        times: The bars' POSIX timestamps, in time order.
+
+    Returns:
+        The count, or None when the bars have no date between their first and their last.
+
+    Examples:
+        >>> hours = [24 * day + hour for day in range(4) for hour in range(14, 21)]
+        >>> session_bars(np.array(hours) * 3600.0)
+        7.0
+    """
+    changes = np.flatnonzero(np.diff(np.floor(times / 86400)))  # the last bar of each date but one
+    return float(np.median(np.diff(changes))) if len(changes) >= 2 else None
+
+
 def per_year_stamps(stamps: Sequence[float]) -> int:
     """The bars a year of a series from sorted POSIX timestamps (:data:`PER_YEAR`).
 
     A series with Saturday bars (:data:`SATURDAYS`) trades every day, so its hourly and daily
     counts come from :data:`EVERY_DAY` (#2401). Its weekly and monthly counts don't change.
+    The hourly count of another series is 252 days of its own session (:func:`session_bars`).
+    That is 7 bars for a US stock, 23 for a CME future and 24 for a currency pair.
 
     Args:
         stamps: The bars' POSIX timestamps, in seconds since 1970, at least 2.
@@ -133,7 +157,12 @@ def per_year_stamps(stamps: Sequence[float]) -> int:
     gap = float(np.median(np.diff(times)))
     # 1970-01-01 was a Thursday, weekday 3, so a day count gives the weekday by itself.
     saturdays = int(np.count_nonzero((np.floor(times / 86400) + 3) % 7 == SATURDAY))
-    table = EVERY_DAY + PER_YEAR[2:] if saturdays >= SATURDAYS * len(times) else PER_YEAR
+    every_day = saturdays >= SATURDAYS * len(times)
+    if not every_day and gap <= PER_YEAR[0][0]:
+        bars = session_bars(times)
+        if bars is not None:
+            return round(PER_YEAR[1][1] * bars)
+    table = EVERY_DAY + PER_YEAR[2:] if every_day else PER_YEAR
     return next((count for most, count in table if gap <= most), QUARTERS)
 
 
