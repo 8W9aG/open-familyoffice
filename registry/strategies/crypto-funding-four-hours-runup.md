@@ -100,3 +100,7 @@ The ± is one standard error. Before June 2021, the held hours earned a few basi
 None. Hansen, Kim and Kimbrough (2021), Baur, Cahill, Godfrey and Liu (2019) and Schmeling, Schrimpf and Todorov (2023) are already issues #1729, #1730 and #1916. Heston, Korajczyk and Sadka (2010) has a page, `docs/literature/intraday-periodicity.md`.
 
 The family has now tried every hour after a settlement, the first hour after a run-up, and four hours after a run-up. None earned a gross return after June 2021. A further trial needs the funding rate itself, not another window.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −16.77 to −16.71, and the largest drawdown stays at 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

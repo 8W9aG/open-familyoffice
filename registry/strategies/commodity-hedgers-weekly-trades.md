@@ -65,3 +65,7 @@ The verdict is **rejected**. The deflated Sharpe ratio is 0.000 against the leve
 ## Literature
 
 - Issue #1107: Kang, Rouwenhorst and Tang (2020), already open. No new issue.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −3.74 to −3.75, and the largest drawdown stays at 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

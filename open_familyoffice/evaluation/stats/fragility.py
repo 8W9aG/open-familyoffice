@@ -297,7 +297,13 @@ def for_strategy(
         """
         pol = priced(sm, strategy_policy(registry, strategy, sr, targets, settings.feed))
         return simulate(
-            sm, pol, settings.venue, settings.capital, strategy.horizon, maker=settings.maker
+            sm,
+            pol,
+            settings.venue,
+            settings.capital,
+            strategy.horizon,
+            maker=settings.maker,
+            max_gross=strategy.leverage,
         )
 
     return probe(run, m, records, price_sources, rerun)
@@ -351,6 +357,7 @@ def for_portfolio(
         """
         pol = priced(sm, combined(registry, portfolio, sr, targets_of, settings.feed,
                                   closes=sm.closes))  # fmt: skip
-        return simulate(sm, pol, settings.venue, settings.capital, horizon)
+        return simulate(sm, pol, settings.venue, settings.capital, horizon,
+                        max_gross=max(s.leverage for s in held))  # fmt: skip
 
     return probe(run, m, records, price_sources, rerun)
