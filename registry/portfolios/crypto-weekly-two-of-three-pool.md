@@ -4,6 +4,12 @@ Draw `draw-1225170303`: an explore draw for a weekly portfolio in the crypto mar
 
 The draw suggested `amd-nvda-leader-diffusion`, `football-draw-fade-england`, `football-low-scoring-draws`, `football-tv-slot-underdogs`, `sndk-memory-wfe-pairs` and `time-series-momentum-long-capped-risk-jump`, with `inverse_volatility` weighting. None of the six is a weekly crypto rule, so this portfolio holds none of them. It doesn't take the suggested weighting either. Inverse volatility gives the most capital to the member that was out of the market most often in its window, because bills have no volatility. That is a statement about the past year, not about how many signals say to hold coins now. The rule below reads the signals now.
 
+## In brief
+
+- **Claim:** An exit from bitcoin and ether that two of three weekly signals confirm is less often an error, so a pool that waits for the second signal beats each signal alone.
+- **Rule:** Each week, hold the coins in full while two of trend, financial conditions and Fed holdings say so, half while one does, else bills.
+- **Result:** Sharpe +1.03 against buy and hold's +1.06 from 2015 to 2026, with a drawdown of 81% against 88%; candidate.
+
 ## The claim
 
 Three weekly rules hold BTC-USD and ETH-USD or bills, and each reads a different source: the coins' own trend, US financial conditions, and the Federal Reserve's Treasury holdings. A pool that is fully invested while at least two of them are in, half invested while one is, and in bills while none is, has a higher net Sharpe ratio than each member alone and than the two coins bought and held.
@@ -55,3 +61,60 @@ I expect:
 3. The verdict `candidate` or `rejected`.
 
 The claim is refuted if the pool's net Sharpe ratio is at or below that of its best member over the same span, or at or below that of the coins bought and held. The rule won't change after the test, whatever the result.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --only crypto-weekly-two-of-three-pool`, once, on a store filled for this portfolio alone. The ledger counts 1 trial. The run has 4,175 daily periods from 2015-07-21 to 2026-12-24. The benchmark is BTC-USD and ETH-USD in equal shares, reset each week. The record is `backtests/portfolios/crypto-weekly-two-of-three-pool.json`. Its returns, Sharpe ratios and drawdowns are net of costs and before UK tax. Only the verdict's excess and Sharpe gap over the benchmark are after UK tax.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 1.000 against the level 0.95, over 1 trial. These checks fail:
+
+- StepM doesn't reject zero alpha.
+- After costs and tax, the monthly Sharpe ratio over bills is 0.015 below the benchmark's, with a one-sided p of 0.75.
+- The maximum drawdown is 81%, over the cap of 50%.
+- No period ends after the members were chosen, so the portfolio can't be a paper trade yet.
+- It doesn't qualify for the shared pool. Random timing at the same exposure does as well or better in 79% of draws.
+
+**The claim is refuted, on both of its tests.** The table's Sharpe ratios are the mean daily return over bills, divided by its standard deviation and annualised. They come from the record's series, and differ a little in method from the record's own +1.03 and +1.06.
+
+| 2015 to 2026 | A year | Volatility | Sharpe over bills | To 2019 | From 2020 | Max drawdown |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **The pool** | **+55.4%** | **64%** | **+0.98** | **+1.40** | **+0.68** | **−81%** |
+| The coins, bought and held | +62.2% | 73% | +1.00 | +1.30 | +0.78 | −88% |
+| `crypto-momentum-180d` alone | +57.0% | 61% | +1.01 | +1.49 | +0.66 | −87% |
+| `crypto-nfci-turn` alone | +57.7% | 64% | +1.00 | +1.19 | +0.86 | −90% |
+| `crypto-fed-holdings-growth` alone | +34.1% | 54% | +0.78 | +1.20 | +0.52 | −86% |
+
+The pool is 0.03 below its best member and 0.02 below the coins. A block bootstrap of 30-day blocks, made after the test, gives those gaps standard errors of 0.14 and 0.11. So the data can't tell the pool from the coins or from its two better members. Nothing here shows that it is worse, and nothing shows the gain that the claim needs.
+
+The three expectations were right: a Sharpe ratio between +1.0 and +1.3, a mean exposure above 70% (it was 83%) with a drawdown between 65% and 85%, and a verdict of `candidate`.
+
+**Why it failed: the third vote carried the most information, and the cap ignores it.** This count was made after the test, from the record's series:
+
+| Members in | Share of days | The pool holds | The coins' mean return over bills, a day | Standard error |
+| --- | ---: | ---: | ---: | ---: |
+| 3 | 28% | 100% | +0.49% | 0.13% |
+| 2 | 44% | 100% | +0.12% | 0.08% |
+| 1 | 24% | 50% | −0.01% | 0.11% |
+| 0 | 4% | 0% | +0.31% | 0.32% |
+
+- The first half of the mechanism fits these counts. On days when only one member was out, the coins still rose, so a lone exit cost return.
+- The second half doesn't. The pool treats two votes like three, though the coins rose about four times as fast on three. The three members at 1/N hold less on two votes. They have a Sharpe ratio over bills of +1.06 and a drawdown of 73%, both better than the pool's. That is the harness's own baseline run, and its gap of 0.08 over the pool is also small against the noise.
+- The Fed rule is the member that was most often out alone, on 1,328 days. The coins rose by 0.18% a day over bills on them. So the pool mostly overruled its weakest member, and what was left was close to the other two.
+
+**Three sources, one position.** The signals themselves are nearly unrelated: their correlations are −0.10, −0.03 and +0.28. The members' daily returns still have correlations of +0.64 to +0.83, because all three hold the same two coins when they are in. The pool lost 54% in 2022, against 66% for the coins and 20% for the trend rule alone. Its largest fall ran from 2018-01-13 to 2020-03-12.
+
+**The equal-weight sibling.** `crypto-macro-signal-mix` also holds `crypto-momentum-180d`, with three slower macro rules at a quarter each. Its record has a Sharpe ratio of +1.31 to 2026-12-15. Its members differ, so this isn't a clean comparison of the two weightings.
+
+**Costs.** They take 11% of the Sharpe ratio before costs, within Carver's limit of a third.
+
+A next revision could make the exposure rise with each vote, or drop the Fed rule. Both ideas come from this result, so each would be a new trial with hindsight.
+
+## What it had to do without
+
+- **Other falls.** The coins have about eleven years of prices from Coinbase and three large falls, so few exits test the claim.
+- **Coins that failed.** Both coins are survivors.
+- **The NFCI's leverage subindex.** `crypto-nfci-turn` lists it under `wanted`. The portfolio adds no `wanted` entry of its own.
+
+## Literature
+
+Reviews in `docs/literature/` cover Carver (2015) and DeMiguel, Garlappi and Uppal (2009). Issues #1158 and #2256 are open for the other two sources. So I opened no literature issue.
