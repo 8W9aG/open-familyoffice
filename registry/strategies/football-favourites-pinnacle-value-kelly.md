@@ -6,7 +6,7 @@ Draw `draw-1210034216`: a revise draw for a daily strategy in the sports betting
 
 - **Claim:** Staking each Pinnacle-value favourite by half Kelly lifts the bankroll's Sharpe ratio above a flat stake's.
 - **Rule:** Back the favourite in twelve divisions above Pinnacle's fair odds, staking half Kelly, at most 5% of the bankroll.
-- **Result:** Sharpe +0.84 and +19.9% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 43%; rejected.
+- **Result:** Sharpe +0.80 and +19.9% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 43%; rejected.
 
 ## What failed before
 

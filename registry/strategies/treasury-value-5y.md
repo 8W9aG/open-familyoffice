@@ -6,7 +6,7 @@ Draw `draw-1202124044`: an explore draw for a quarterly strategy in the futures 
 
 - **Claim:** Treasury futures earn more when yields are higher than five years ago, so hold them then.
 - **Rule:** Each quarter, hold ZN and ZB in equal shares while the 10-year yield is above its value 1260 days ago, else bills.
-- **Result:** Sharpe -0.04 against 1/N's +0.21 from 2000 to 2026, with a drawdown of 17% against 30%; rejected.
+- **Result:** Sharpe -0.04 against the benchmark's +0.21 from 2000 to 2026, with a drawdown of 17% against 30%; rejected.
 
 ## The claim
 

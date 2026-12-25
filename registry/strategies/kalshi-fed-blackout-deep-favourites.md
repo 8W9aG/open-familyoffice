@@ -4,7 +4,7 @@
 
 - **Claim:** In the FOMC blackout, Kalshi's Fed favourites win more often than their price says, most of all from 97c to 99c.
 - **Rule:** In each Fed market's last 11 days, buy yes at 80c to 99c or no at 1c to 20c with 10% of the bankroll, as a taker, and hold it to its payout.
-- **Result:** Sharpe −0.20 and +2.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 10.0%; rejected.
+- **Result:** Sharpe −0.26 and +2.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 10.0%; rejected.
 
 ## The claim
 

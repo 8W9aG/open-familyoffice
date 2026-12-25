@@ -6,7 +6,7 @@ Draw `draw-1203162624`: an explore draw for a daily strategy in the prediction m
 
 - **Claim:** In Kalshi's Fed, CPI and payrolls markets, the side that large takers bought in the last day wins more often than its price says.
 - **Rule:** In a market's last 30 days, buy the side with more of the last day's $1,000-or-larger taker trades, at a price from 15c to 85c, with 2% of the bankroll, and hold it.
-- **Result:** Sharpe −0.91 and −3.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 26.4%; rejected.
+- **Result:** Sharpe −1.05 and −3.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 28.9%; rejected.
 
 ## The claim
 

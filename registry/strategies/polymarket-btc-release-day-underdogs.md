@@ -11,7 +11,7 @@ What I read before it, and so what this thesis may have seen:
 
 - **Claim:** On days of the main US 08:30 releases, the underdog in Polymarket's daily Bitcoin market at 00:00 UTC wins more often than its price says.
 - **Rule:** On a day with CPI, payrolls, PPI, GDP or retail sales, buy the side at 10c to 45c at 00:00 UTC with 5% of the bankroll, held to resolution.
-- **Result:** Sharpe +0.50 and +20.9% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 33.2%; rejected.
+- **Result:** Sharpe +0.43 and +15.1% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 33.2%; rejected.
 
 ## The claim
 

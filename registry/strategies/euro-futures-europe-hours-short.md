@@ -6,7 +6,7 @@ Draw `draw-1210202048`: a revise draw for an hourly strategy in the futures mark
 
 - **Claim:** The euro falls against the dollar from the European open to the ECB fix, so a short in those hours beats bills after costs.
 - **Rule:** Hold 6E short from 08:00 to 14:00 Frankfurt time, else bills.
-- **Result:** Return −5.6% a year against bills' +4.2% from 2024 to 2026, Sharpe −2.50, with a drawdown of 15%; rejected.
+- **Result:** Return −5.3% a year against bills' +4.2% from 2024 to 2026, Sharpe −2.44, with a drawdown of 14%; rejected.
 
 ## What failed in `euro-futures-us-hours`
 

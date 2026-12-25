@@ -4,7 +4,7 @@
 
 - **Claim:** Natural gas futures that open after the weekend more than 1.5% from their Friday close keep moving with the gap over the next day.
 - **Rule:** For the first 24 hourly bars after a weekend gap of more than 1.5%, hold NG with the gap, else bills.
-- **Result:** Return −1.3% a year against bills' +4.2% from 2024 to 2026, Sharpe −0.12, with a drawdown of 39%; rejected.
+- **Result:** Return −2.1% a year against bills' +4.2% from 2024 to 2026, Sharpe −0.15, with a drawdown of 39%; rejected.
 
 ## The claim
 

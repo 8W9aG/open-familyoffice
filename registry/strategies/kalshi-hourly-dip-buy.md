@@ -8,7 +8,7 @@ The existing Kalshi units buy by a price level (the favourites units), by a week
 
 - **Claim:** A Kalshi Fed, CPI or payrolls price at its five-day low is too low, so the side at its low wins more often than its price says.
 - **Rule:** Each hour, in a market's last 30 days, buy the side that just traded at its five-day low, from 15c to 85c, with 2% of the bankroll, and hold it.
-- **Result:** Sharpe -0.54 and +1.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 7.6%; rejected.
+- **Result:** Sharpe -0.58 and +1.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 7.6%; rejected.
 
 ## The claim
 

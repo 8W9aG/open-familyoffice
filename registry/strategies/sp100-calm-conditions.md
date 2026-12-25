@@ -6,7 +6,7 @@ Draw `draw-1215113201`: an explore draw for a daily strategy in the equities mar
 
 - **Claim:** Holding S&P 100 members only in calm market conditions beats holding 1/N at all times.
 - **Rule:** Each day, hold S&P 100 members equally while the expanding-window Gaussian mixture regime is 0 or 1, else bills.
-- **Result:** Sharpe +0.38 against buy-and-hold's +0.99 and 1/N's +0.82 from 2008 to 2026, with a drawdown of 32% against 36%; rejected.
+- **Result:** Sharpe +0.38 against buy-and-hold's +0.98 and 1/N's +0.81 from 2008 to 2026, with a drawdown of 32% against 36%; rejected.
 
 ## The claim
 

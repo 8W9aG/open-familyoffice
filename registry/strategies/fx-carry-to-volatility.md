@@ -6,7 +6,7 @@ Draw `draw-1204100901`: an explore draw for a quarterly strategy in the fx marke
 
 - **Claim:** Ranking seven dollar pairs on carry over volatility picks better currency trades than carry alone.
 - **Rule:** Each quarter, rank the pairs by carry over 63-day volatility, and hold the top two long and the bottom two short.
-- **Result:** Sharpe +0.02 against the benchmark's +0.22 from 2004 to 2026, with a drawdown of 34% against 10%; rejected.
+- **Result:** Sharpe +0.05 against the benchmark's +0.24 from 2004 to 2026, with a drawdown of 33% against 14%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1202023642`: a revise draw for `time-series-momentum` (monthly, a str
 
 - **Claim:** Time-series momentum across six assets fails partly because Yahoo's spliced futures add roll jumps, so use ETFs instead.
 - **Rule:** Each month, hold each of SPY, TLT, GLD, USO, EURUSD and BTC-USD long if its 252-day return is positive, else short, weighted by inverse volatility.
-- **Result:** Sharpe +0.29 against 1/N's +0.47 from 1994 to 2026, with a drawdown of 30% against 49%; rejected.
+- **Result:** Sharpe +0.31 against the benchmark's +0.53 from 1994 to 2026, with a drawdown of 29% against 78%; rejected.
 
 ## What failed in `time-series-momentum`
 

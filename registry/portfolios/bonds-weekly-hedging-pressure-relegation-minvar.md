@@ -6,7 +6,7 @@ Draw `draw-1214082759`: an explore draw for a weekly portfolio in the bonds mark
 
 - **Claim:** IEF under hedging pressure and last-day relegation bets, under shrunk minimum variance, beat the better of the two alone.
 - **Rule:** Hold `ief-treasury-hedging-pressure` and `football-relegation-sensitive-games`, with Ledoit-Wolf shrunk minimum-variance weights over 252 dates, set again each week.
-- **Result:** Sharpe +0.18 and +2.4% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 9%; rejected.
+- **Result:** Sharpe +0.16 and +2.4% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 9%; rejected.
 
 ## The claim
 

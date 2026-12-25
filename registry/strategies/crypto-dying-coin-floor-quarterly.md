@@ -4,7 +4,7 @@
 
 - **Claim:** Among 14 Coinbase coins, dropping each coin that closes more than 80% below its one-year high beats 1/N of the listed coins, with a smaller drawdown.
 - **Rule:** At the start of each quarter, hold in equal shares every coin whose close is at least 20% of its 365-day high, long only, and bills when none is.
-- **Result:** Sharpe +0.63 against the quarterly 1/N's +0.76 from 2016 to 2026, with a drawdown of 91% against 93%; candidate.
+- **Result:** Sharpe +0.63 against the benchmark's +0.75 from 2016 to 2026, with a drawdown of 91% against 93%; candidate.
 
 ## The claim
 

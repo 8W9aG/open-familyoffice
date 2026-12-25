@@ -6,7 +6,7 @@ Draw `draw-1216143713`: a revise draw for a daily portfolio in the prediction ma
 
 - **Claim:** Inverse-volatility weights on a Kalshi fade of volume-weighted moves and a maker rule against takers' optimism beat the parent and the best member.
 - **Rule:** Hold the two daily rules as sleeves of one bankroll, each weighted by the inverse of its last 250 days' volatility, set again each day.
-- **Result:** Sharpe +0.29 and +4.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.0%; rejected.
+- **Result:** Sharpe +0.34 and +4.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.0%; rejected.
 
 ## What failed, and what this revision changes
 

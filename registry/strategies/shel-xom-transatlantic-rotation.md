@@ -2,7 +2,7 @@
 
 - **Claim:** Rotating monthly between European-domiciled `SHEL` and US-domiciled `XOM` captures transatlantic carbon-transition and energy-cycle divergences (Bolton and Kacperczyk, 2023).
 - **Rule:** Monthly, hold the stronger of `SHEL` or `XOM` by 126-day return when its 200-day return is positive at 20% target vol; else bills.
-- **Result:** +8.51%/yr, Sharpe +0.309, DD −35.99%, DSR 0.993 over 16,141 days; candidate.
+- **Result:** +8.54%/yr, Sharpe +0.310, DD −35.99%, DSR 0.994 over 16,141 days; candidate.
 
 ## Thesis
 

@@ -4,7 +4,7 @@
 
 - **Claim:** Holding `STX` when free cash flow is positive and long-term debt is not rising avoids debt-funded payout traps.
 - **Rule:** Hold `STX` quarterly when `operating_cash_flow > capex` and `long_term_debt` is at or below its prior filing, else bills.
-- **Result:** Sharpe +0.531 against `STX`'s +0.860 from 2011 to 2026, with +15.82%/yr net return and DSR 0.981; candidate.
+- **Result:** Sharpe +0.530 against `STX`'s +0.860 from 2011 to 2026, with +15.75%/yr net return and DSR 0.981; candidate.
 
 ## Thesis
 

@@ -6,7 +6,7 @@ Draw `draw-1220031648`: an explore draw for a weekly strategy in the commodities
 
 - **Claim:** The gold-to-silver ratio returns to its one-year mean, so holding the cheaper metal beats holding both.
 - **Rule:** Each week, hold SLV when GLD/SLV is above its 252-day mean, else GLD.
-- **Result:** Sharpe +0.31 against buy and hold's +0.35 from 2007 to 2026, with a drawdown of 62% against 59%; rejected.
+- **Result:** Sharpe +0.30 against buy and hold's +0.35 from 2007 to 2026, with a drawdown of 63% against 59%; rejected.
 
 ## The claim
 

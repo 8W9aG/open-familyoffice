@@ -6,7 +6,7 @@ Draw `draw-1211114154`: a revise draw for a daily strategy in the prediction mar
 
 - **Claim:** A maker's bid for no in a mid-priced Kalshi macro market sells yes to optimistic takers, and earns more than a taker's no order.
 - **Rule:** In a market's last 30 days, bid for no at the last no price when yes is from 30c to 70c, with 2% of the bankroll, held to payout.
-- **Result:** Sharpe +0.14 and +4.4% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 5.8%; rejected.
+- **Result:** Sharpe +0.16 and +4.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 5.8%; rejected.
 
 ## What failed in the unit it revises
 

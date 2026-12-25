@@ -6,7 +6,7 @@ Draw `draw-1210235313`: a revise draw for a quarterly strategy in the bonds mark
 
 - **Claim:** Banks that do not tighten their business-loan standards on net mark a better time to hold high-yield bonds, over five credit cycles.
 - **Rule:** Each quarter, hold VWEHX while the Fed survey's net tightening is zero or less, else bills.
-- **Result:** Sharpe +0.45 against VWEHX's +0.59 from 1990 to 2026, with a drawdown of 15% against 31%; rejected.
+- **Result:** Sharpe +0.35 against VWEHX's +0.43 from 1990 to 2026, with a drawdown of 15% against 31%; rejected.
 
 ## What failed in the unit that this revises
 

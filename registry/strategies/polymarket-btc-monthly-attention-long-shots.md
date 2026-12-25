@@ -6,7 +6,7 @@ Draw `draw-1211121643`: an explore draw for a monthly strategy in the prediction
 
 - **Claim:** While attention to Bitcoin runs high, Polymarket's monthly Bitcoin markets price the far strikes too low.
 - **Rule:** While the Bitcoin article's views over a week are 25% above their median, buy yes at 5c to 35c in each market's last 31 days, with 2% of the bankroll.
-- **Result:** Sharpe -0.35 and -20.0% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 66.1%; rejected.
+- **Result:** Sharpe -0.45 and -24.8% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 66.1%; rejected.
 
 ## The claim
 

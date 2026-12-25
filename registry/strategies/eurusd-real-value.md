@@ -6,7 +6,7 @@ Draw `draw-1202044253`: a revise draw for `fx-five-year-value` (quarterly, fx). 
 
 - **Claim:** The euro reverts to its real value over five years, so a long or short bet on that gap beats holding EURUSD.
 - **Rule:** At the start of each quarter, hold EURUSD long if the euro's five-year real change is negative, short if it is positive.
-- **Result:** Sharpe -0.07 against EURUSD's -0.21 from 2009 to 2026, with a drawdown of 31% against 37%; rejected.
+- **Result:** Sharpe +0.08 against EURUSD's -0.22 from 2009 to 2026, with a drawdown of 27% against 37%; rejected.
 
 ## What failed in `fx-five-year-value`
 

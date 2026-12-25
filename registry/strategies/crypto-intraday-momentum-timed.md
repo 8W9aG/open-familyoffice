@@ -6,7 +6,7 @@ A revision of `crypto-intraday-momentum` for #1260. `crypto-intraday-momentum` s
 
 - **Claim:** Read from the right bar, the first UTC hour predicts the last UTC hour in bitcoin and ether, and the rule beats holding both.
 - **Rule:** Hold BTC-USD and ETH-USD long or short from 23:00 to 24:00 UTC in the direction of the 00:00 to 01:00 return, else bills.
-- **Result:** Sharpe -27.05 against 1/N's -0.43 from 2024 to 2026, with a drawdown of 100% against 61%; rejected.
+- **Result:** Sharpe -16.25 against the benchmark's +0.94 from 2015 to 2026, with a drawdown of 100% against 91%; rejected.
 
 ## What failed in `crypto-intraday-momentum`
 

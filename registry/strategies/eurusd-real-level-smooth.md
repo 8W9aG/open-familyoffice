@@ -6,7 +6,7 @@ Draw `draw-1214002012`: a revise draw for `eurusd-real-level-band` (`strategies`
 
 - **Claim:** The euro reverts to its real equilibrium faster the further it is from it, so a bet sized by that distance beats bills.
 - **Rule:** Each quarter, hold EURUSD long when its real rate is below its five-year mean and short when above, sized by 1 − exp(−(d/0.10)²).
-- **Result:** Sharpe +0.24 and +2.4% a year, against bills' +1.5% a year, from 2009 to 2026, with a drawdown of 11%; rejected.
+- **Result:** Sharpe +0.25 and +2.4% a year, against bills' +1.5% a year, from 2009 to 2026, with a drawdown of 11%; rejected.
 
 ## The claim
 

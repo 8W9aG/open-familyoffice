@@ -6,7 +6,7 @@ Draw `draw-1203022009`: explore, commodities, quarterly.
 
 - **Claim:** Calm commodity funds earn more than volatile ones.
 - **Rule:** At the start of each quarter, hold the two least volatile of DBA, DBB, DBE, USO, SLV and GLD long and the two most volatile short, over 252 days.
-- **Result:** Sharpe +0.03 against the equal-weight book's +0.21 from 2007 to 2026, with a drawdown of 35% against 58%; rejected.
+- **Result:** Sharpe +0.03 against the benchmark's +0.22 from 2007 to 2026, with a drawdown of 36% against 63%; rejected.
 
 ## Thesis
 

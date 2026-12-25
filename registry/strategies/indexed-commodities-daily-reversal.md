@@ -6,7 +6,7 @@ Draw `draw-1209142620`: an explore draw for a daily strategy in the futures mark
 
 - **Claim:** Index commodities as a group move against their last daily return, so a basket held against that return's sign earns more than bills.
 - **Rule:** Each day, hold fourteen index futures short in equal shares after their summed daily return was above 0, and long after it was below 0.
-- **Result:** Return −94.9% a year against bills' +1.8% from 2001 to 2026, Sharpe −11.32, with a drawdown of 100%; rejected.
+- **Result:** Return −95.3% a year against bills' +1.8% from 2001 to 2026, Sharpe −11.53, with a drawdown of 100%; rejected.
 
 ## The claim
 

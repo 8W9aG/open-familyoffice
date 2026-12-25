@@ -6,7 +6,7 @@ Draw `draw-1203153853`: an explore draw for a monthly portfolio in the predictio
 
 - **Claim:** Four Kalshi rules that take four different mispricings give a higher Sharpe ratio over cash together than the best of them alone.
 - **Rule:** Hold the four monthly Kalshi strategies, weighted by hierarchical risk parity over 250 days, with monthly rebalancing.
-- **Result:** Sharpe −0.33 and +3.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 2.9%; rejected.
+- **Result:** Sharpe −0.32 and +3.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.0%; rejected.
 
 ## The claim
 

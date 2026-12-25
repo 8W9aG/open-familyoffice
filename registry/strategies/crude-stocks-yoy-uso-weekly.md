@@ -6,7 +6,7 @@ Draw `draw-1203084300`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** USO earns more while US commercial crude stocks are below their level of a year before.
 - **Rule:** Each week, hold USO while EIA's crude stocks are below their level 52 reports before, else bills.
-- **Result:** Sharpe -0.31 against USO's +0.02 from 2012 to 2026, with a drawdown of 78% against 95%; rejected.
+- **Result:** Sharpe -0.35 against USO's -0.00 from 2012 to 2026, with a drawdown of 79% against 95%; rejected.
 
 ## What failed in the unit it revises
 

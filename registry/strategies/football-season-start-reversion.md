@@ -6,7 +6,7 @@ Draw `draw-1204005042`: an explore draw for a monthly strategy in the sports bet
 
 - **Claim:** In a season's first month, the odds rest too much on last season's table, so last season's weaker team is too long.
 - **Rule:** Bet one unit at the best pre-match price on the team with 0.5 or more fewer points per match last season, in the first 31 days of each season of twelve divisions.
-- **Result:** Sharpe -0.47 and -8.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 92.8%; rejected.
+- **Result:** Sharpe -0.48 and -8.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 92.8%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1203092617`: a revise draw of `eurusd-carry` for a monthly strategy i
 
 - **Claim:** EURUSD's carry pays in calm currency markets, so holding it only then beats bills and `eurusd-carry`.
 - **Rule:** Each month, hold EURUSD on the side of the higher 3-month rate while its 21-day volatility is below its 252-day median, else bills.
-- **Result:** Sharpe +0.07 against EURUSD's -0.11 from 2005 to 2026, with a drawdown of 23% against 39%; rejected.
+- **Result:** Sharpe +0.17 against EURUSD's -0.16 from 2005 to 2026, with a drawdown of 20% against 39%; rejected.
 
 ## The claim
 

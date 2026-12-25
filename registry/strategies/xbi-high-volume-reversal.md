@@ -4,7 +4,7 @@
 
 - **Claim:** A one-day drop in `XBI` on above-average daily volume should reverse the next trading day, beating buy-and-hold `XBI` on Sharpe ratio after costs and tax.
 - **Rule:** Hold `XBI` long when its one-day return is negative and volume exceeds its 252-bar mean, and hold bills otherwise.
-- **Result:** Sharpe −1.50 against XBI's +0.50 from 2007 to 2026, with a −23.0% annual return and −99.5% drawdown against XBI's +12.4% and −63.9%; rejected.
+- **Result:** Sharpe −1.50 and −23.0% a year, against XBI's +0.50 and +12.4% a year, from 2007 to 2026, with a drawdown of 99.5% against 63.9%; rejected.
 
 ## Claim
 

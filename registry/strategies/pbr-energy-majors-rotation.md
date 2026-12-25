@@ -4,7 +4,7 @@
 
 - **Claim:** Cross-sectional momentum across `PBR`, `XOM`, `CVX`, `OXY`, and `DVN` captures energy leadership shifts (Moskowitz and Grinblatt, 1999).
 - **Rule:** Weekly hold the top 2 of 5 energy producers with positive 63d returns, inverse-vol weighted (50% cap) at 25% target vol; else T-bills.
-- **Result:** 1962–2026 (16,284d): +1.71%/yr, Sharpe -0.080, DSR 0.260, max DD -70.9% vs. 1/N +10.89%/yr, Sharpe +0.355; rejected.
+- **Result:** 1962–2026 (16,284d): +1.09%/yr, Sharpe -0.114, DSR 0.179, max DD -71.5% vs. 1/N +10.82%/yr, Sharpe +0.353; rejected.
 
 ## Thesis
 

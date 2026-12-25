@@ -6,7 +6,7 @@ Built for the `SNDK` deep dive to test Moreira and Muir (2017) volatility manage
 
 - **Claim:** Pairing a 126-day trend filter with inverse-volatility weights and a 20% portfolio volatility target cuts semiconductor tail drawdowns while preserving compounding.
 - **Rule:** Weekly, hold names in `[SNDK, MU, LRCX, AMAT, NVDA, AMD, AVGO, INTC, QCOM, TXN]` with positive 126-day return, inverse-63-day-volatility weighted (25% cap), scaled to 20% annualized volatility. Idle cash earns bills.
-- **Result:** Net Sharpe +0.37 vs. +0.52 for 1/N (1972–2026), annualized return +10.1%, volatility 17.7%, max drawdown −67.5%, DSR 0.9965; candidate.
+- **Result:** Net Sharpe +0.35 vs. +0.51 for 1/N (1972–2026), +9.8% a year, volatility 17.7%, max drawdown −68.5%, DSR 0.9951; candidate.
 
 ## The claim and mechanism
 

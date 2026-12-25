@@ -6,7 +6,7 @@ Draw `draw-1214101714`: an explore draw for a monthly strategy in the crypto mar
 
 - **Claim:** BTC and ETH earn more per unit of risk while US small caps have beaten large caps over six months.
 - **Rule:** Each month, hold BTC-USD and ETH-USD in equal shares while the French SMB factor's last 126 daily returns sum above zero, else bills.
-- **Result:** Sharpe +0.80 against 1/N's +1.01 from 2015 to 2026, with a drawdown of 82% against 89%; candidate.
+- **Result:** Sharpe +0.81 against 1/N's +0.99 from 2015 to 2026, with a drawdown of 82% against 89%; candidate.
 
 ## The claim
 

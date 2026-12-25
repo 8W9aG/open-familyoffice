@@ -4,7 +4,7 @@
 
 - **Claim:** Conditioning volatility-managed `STX` exposure on semiconductor sector (`SMH`) relative momentum cuts drawdown while keeping strong Sharpe.
 - **Rule:** Hold `STX` weekly at a 25% volatility target when `SMH` 63-day return is positive and exceeds `SPY`, else bills.
-- **Result:** Sharpe +0.565 against `STX`'s +0.622 from 2003 to 2026, slashing max drawdown to 40.2% against 88.9% (DSR 0.997); candidate.
+- **Result:** Sharpe +0.556 against `STX`'s +0.622 from 2003 to 2026, slashing max drawdown to 40.3% against 88.9% (DSR 0.997); candidate.
 
 ## Thesis
 

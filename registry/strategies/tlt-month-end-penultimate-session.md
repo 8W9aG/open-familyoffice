@@ -6,7 +6,7 @@ Draw `draw-1215203356`: a revise draw of `tlt-month-end-last-session` for an hou
 
 - **Claim:** Since 2020 the month-end demand for long Treasuries comes one session earlier, on the month's second-to-last session.
 - **Rule:** Hold TLT from 10:30 to 16:00 New York time on the month's second-to-last session, else bills.
-- **Result:** Sharpe +0.32 and +2.3% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 8%; rejected.
+- **Result:** Sharpe +0.18 and +2.1% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 8%; rejected.
 
 ## The claim
 

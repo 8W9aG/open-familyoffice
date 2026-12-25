@@ -6,7 +6,7 @@ Draw `draw-1215094754`: a revise draw for `bitcoin-momentum-180d` (weekly, crypt
 
 - **Claim:** Blending 1-, 3- and 12-month Bitcoin trend signals cuts the 180-day rule's drawdown and lifts its Sharpe ratio.
 - **Rule:** Each week, hold BTC-USD in thirds (0, 1/3, 2/3 or 1) by how many of its 30-, 91- and 365-day returns exceed zero, else bills.
-- **Result:** Sharpe +1.07 against BTC-USD's +0.95 from 2016 to 2026 on Coinbase's prices, with a drawdown of 73% against 84%; rejected.
+- **Result:** Sharpe +1.06 against BTC-USD's +0.95 from 2016 to 2026 on Coinbase's prices, with a drawdown of 73% against 84%; rejected.
 
 ## What failed in `bitcoin-momentum-180d`
 

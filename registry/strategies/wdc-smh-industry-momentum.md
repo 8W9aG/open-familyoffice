@@ -4,7 +4,7 @@
 
 - **Claim:** Holding volatility-managed `WDC` only when semiconductor ETF `SMH` posts positive relative momentum cuts crash risk.
 - **Rule:** Hold `WDC` weekly at 25% target volatility when `SMH` 63-day return is positive and beats `SPY`, else bills.
-- **Result:** Sharpe +0.422 against `WDC`'s +0.556 from 2000 to 2026, cutting drawdown to 48.0% against 75.2% (DSR 0.985); candidate.
+- **Result:** Sharpe +0.412 against `WDC`'s +0.555 from 2000 to 2026, cutting drawdown to 48.1% against 75.2% (DSR 0.983); candidate.
 
 ## Thesis
 

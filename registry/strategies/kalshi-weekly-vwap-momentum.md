@@ -6,7 +6,7 @@ Draw `draw-1204073748`: a revise draw for a monthly strategy in the prediction m
 
 - **Claim:** A week's 15c move in Kalshi's Fed, CPI and payrolls prices continues when it is read from volume-weighted prices on 100 contracts a week.
 - **Rule:** In a market's last 30 days, after a 15c move in the weekly volume-weighted price, buy the side it favours at up to 85c with 2% of the bankroll, and hold it.
-- **Result:** Sharpe +0.04 and +3.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.7%; rejected.
+- **Result:** Sharpe +0.05 and +3.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.7%; rejected.
 
 ## The claim
 

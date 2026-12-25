@@ -2,7 +2,7 @@
 
 - **Claim:** Inverse-volatility weights cut exposure to volatile strategies, so they lower drawdown and match or beat `1/N` on Sharpe ratio.
 - **Rule:** Hold six multi-asset strategies, weighted in inverse proportion to their volatility over 60 daily bars, with weekly rebalancing.
-- **Result:** Sharpe +0.50 against the 7-ticker buy and hold's +0.56 from 1993 to 2026, with a drawdown of 22% against 87%; candidate.
+- **Result:** Sharpe +0.50 against the 7-ticker buy and hold's +0.59 from 1993 to 2026, with a drawdown of 21% against 86%; candidate.
 
 ## Why this portfolio was chosen
 

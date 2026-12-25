@@ -6,7 +6,7 @@ Draw `draw-1218010809`: a revise draw for an hourly strategy in the prediction m
 
 - **Claim:** A Kalshi Fed, CPI or payrolls low between releases is underpriced when the 2-year Treasury yield did not move the same way.
 - **Rule:** Each hour, 30 to 7 days before close, buy a side at its five-day low if DGS2's 5-day change doesn't agree with it, at 15c to 85c, with 5% of capital.
-- **Result:** Sharpe -0.90 and -0.2% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 11.8%; rejected.
+- **Result:** Sharpe -0.91 and -0.3% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 11.8%; rejected.
 
 ## What failed before
 

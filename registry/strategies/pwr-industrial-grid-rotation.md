@@ -2,7 +2,7 @@
 
 - **Claim:** Rotating monthly across five U.S. grid and heavy-industrial leaders (`PWR`, `CAT`, `GE`, `HON`, `DE`) captures order-backlog momentum (Rajgopal, Shevlin and Venkatachalam, 2003).
 - **Rule:** Monthly, hold the top 2 of `{PWR, CAT, GE, HON, DE}` by 126-day return when 200-day return is positive at 25% target vol; else bills.
-- **Result:** +11.09%/yr, Sharpe +0.375, DD −61.75%, DSR 0.999 over 16,141 days; candidate.
+- **Result:** +11.12%/yr, Sharpe +0.376, DD −61.56%, DSR 0.999 over 16,141 days; candidate.
 
 ## Thesis
 

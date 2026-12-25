@@ -6,7 +6,7 @@ Draw `draw-1209203316`: a revise draw for a weekly strategy in the bonds market.
 
 - **Claim:** Holding every bond ETF whose 12-month total return beats bills, with no rank and no cap, fixes the family's low exposure to long Treasuries.
 - **Rule:** Each week, hold in equal shares each of AGG, IEF, HYG and TLT whose 12-month total return is above bills' over the same year, else bills.
-- **Result:** Sharpe +0.20 against buy and hold's +0.15 from 2003 to 2026, with a drawdown of 17% against 38%; rejected.
+- **Result:** Sharpe +0.19 against buy and hold's +0.23 from 2003 to 2026, with a drawdown of 17% against 26%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1208200016`: a revise draw for a quarterly strategy in the sports bet
 
 - **Claim:** With each match's margin removed before the fit, the favourite–longshot curve of each English division finds best prices that earn more than zero.
 - **Rule:** Bet 1% on a home or away team when the 95% lower edge of its margin-free curve is above 1 / best odds.
-- **Result:** Sharpe +0.26 and +3.2% a year, against bills' +1.7% a year, from 2002 to 2026, with a drawdown of 32%; rejected.
+- **Result:** Sharpe +0.25 and +3.2% a year, against bills' +1.7% a year, from 2002 to 2026, with a drawdown of 32%; rejected.
 
 ## What failed before
 

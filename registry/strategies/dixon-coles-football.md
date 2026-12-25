@@ -4,7 +4,7 @@
 
 - **Claim:** A Dixon-Coles score model of English football finds bets that beat the bookmakers' pre-match odds.
 - **Rule:** Bet 1% of the bankroll on any outcome whose model probability is over 1.10 times the bookmaker's implied probability.
-- **Result:** Sharpe -1.63 and -60.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -1.64 and -60.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
 
 ## Hypothesis
 

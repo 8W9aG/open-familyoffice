@@ -4,7 +4,7 @@
 
 - **Claim:** Requiring upstream wafer-fab equipment suppliers (`LRCX` and `AMAT`) to confirm uptrends improves `AMD`'s 42-year risk-adjusted return.
 - **Rule:** Hold `AMD` weekly at a 25% volatility target when both `LRCX` and `AMAT` have positive 63-day returns, else bills.
-- **Result:** Annual return +9.3% and Sharpe +0.38 against `AMD`'s +8.1% and +0.37 from 1984 to 2026, with a drawdown of 44.2% against 96.6%; candidate.
+- **Result:** Sharpe +0.37 and +9.0% a year, against `AMD`'s +0.37 and +8.1% a year, from 1984 to 2026, with a drawdown of 44.4% against 96.6%; candidate.
 
 ## Thesis
 

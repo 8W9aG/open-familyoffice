@@ -6,7 +6,7 @@ Draw `draw-1202135628`: a revise draw for a weekly strategy in the FX market, re
 
 - **Claim:** Requiring a 12-month and a 3-month trend to agree makes currency momentum earn more than bills.
 - **Rule:** Each week, hold each of seven major FX pairs long or short when its 252-day and 63-day returns agree, weighted by inverse volatility, else bills.
-- **Result:** Sharpe -0.45 and -0.7% a year, against bills' +2.2% a year, from 1997 to 2026, with a drawdown of 57%; rejected.
+- **Result:** Sharpe -0.06 and +1.7% a year, against bills' +2.2% a year, from 1997 to 2026, with a drawdown of 24%; rejected.
 
 ## What failed in `fx-majors-tsmom`
 

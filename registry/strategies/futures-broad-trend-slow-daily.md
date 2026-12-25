@@ -4,7 +4,7 @@
 
 - **Claim:** A daily 64/256-day trend across 21 regulated futures beats three-month Treasury bills after costs under forecast sizing and a 10% buffer.
 - **Rule:** Hold each contract long or short by `mean(price, 64) / mean(price, 256) - 1`, volatility-targeted at 20%, capped at 2x gross, with a 10% buffer.
-- **Result:** Return +2.6% a year against bills' +2.1% from 1998 to 2026 (Sharpe +0.10, drawdown 37.8%, DSR 0.694); rejected.
+- **Result:** Return +2.9% a year against bills' +2.1% from 1998 to 2026 (Sharpe +0.13, drawdown 37.5%, DSR 0.747); rejected.
 
 ## Claim
 

@@ -6,7 +6,7 @@ Draw `draw-1209224351`: an explore draw for an hourly strategy in the prediction
 
 - **Claim:** One-sided taker buying in Polymarket's daily Bitcoin markets, while Bitcoin is quiet, leaves the other side cheap.
 - **Rule:** Each hour, when Bitcoin barely moved in 3 hours and 85% of the takers' contracts bought one side, buy the other side with 5% of the bankroll.
-- **Result:** Sharpe +1.00 and +17.3% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 8.0%; rejected.
+- **Result:** Sharpe +1.02 and +17.4% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 7.9%; rejected.
 
 ## The claim
 

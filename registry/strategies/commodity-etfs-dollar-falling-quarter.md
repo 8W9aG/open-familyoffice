@@ -6,7 +6,7 @@ Draw `draw-1209110050`: an explore draw for a quarterly strategy in the commodit
 
 - **Claim:** A fall in the broad US dollar over a quarter is followed by a rise in commodity prices.
 - **Rule:** Each quarter, hold DBA, DBB, DBE, USO and SLV in equal shares if FRED's broad dollar index fell over the last quarter, else bills.
-- **Result:** Sharpe +0.17 against buy and hold's +0.20 from 2006 to 2026, with a drawdown of 68% against 78%; rejected.
+- **Result:** Sharpe +0.10 against buy and hold's +0.12 from 2006 to 2026, with a drawdown of 62% against 74%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1211232253`: a revise draw for `time-series-momentum-long-nofut` (mon
 
 - **Claim:** A bond ETF whose 12-month total return beats bills earns more than bills the next month.
 - **Rule:** Each month, hold each of TLT, IEF, AGG and HYG while its 12-month total return beats bills, at most a quarter each, else bills.
-- **Result:** Sharpe +0.28 and +2.8% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 9%; rejected.
+- **Result:** Sharpe +0.27 and +2.8% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 9%; rejected.
 
 ## What failed in `time-series-momentum-long-nofut`
 

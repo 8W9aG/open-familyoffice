@@ -6,7 +6,7 @@ Draw `draw-1223090131`: an explore draw for a weekly strategy in the crypto mark
 
 - **Claim:** Bitcoin earns more for its risk in weeks after ether has beaten it over a quarter.
 - **Rule:** Each week, hold bitcoin when the ether to bitcoin ratio has risen over 90 days, else bills.
-- **Result:** Sharpe +0.29 against BTC-USD's +0.98 from 2016 to 2026, with a drawdown of 83% against 84%; rejected.
+- **Result:** Sharpe +0.28 against BTC-USD's +0.97 from 2016 to 2026, with a drawdown of 84% against 84%; rejected.
 
 ## The claim
 

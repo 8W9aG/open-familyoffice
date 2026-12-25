@@ -2,7 +2,7 @@
 
 - **Claim:** Rotating monthly across five US MedTech leaders (`JNJ`, `ABT`, `MDT`, `ISRG`, `TMO`) captures persistent innovation leadership (Cohen, Diether and Malloy, 2013).
 - **Rule:** Monthly, hold the top 2 of `{JNJ, ABT, MDT, ISRG, TMO}` by 126-day return when 200-day return is positive at 18% target vol; else bills.
-- **Result:** +11.51%/yr, Sharpe +0.424, DD −46.72%, DSR 1.000 over 16,141 days; candidate.
+- **Result:** +11.58%/yr, Sharpe +0.427, DD −46.72%, DSR 1.000 over 16,141 days; candidate.
 
 ## Thesis
 

@@ -6,7 +6,7 @@ Draw `draw-1213214208`: a revise draw for `kalshi-hourly-two-makers-equal`, an h
 
 - **Claim:** Equal shares of Kalshi's hourly dip maker and its weekly momentum rule, opposite bets on the same moves, give a Sharpe ratio over cash above the better member's.
 - **Rule:** Hold the quiet dip maker and the weekly momentum rule as sleeves of one bankroll, half each, set again each day.
-- **Result:** Sharpe +0.15 and +4.4% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 6.0%; rejected.
+- **Result:** Sharpe +0.16 and +4.4% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 6.0%; rejected.
 
 ## What failed in the revised unit
 

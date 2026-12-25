@@ -6,7 +6,7 @@ Draw `draw-1203104938`: a revise draw for `precious-metals-overnight` (`strategi
 
 - **Claim:** Gold futures earn their return over the night, so holding GC only from 17:00 to 08:00 ET beats bills.
 - **Rule:** Hold COMEX gold futures from the 17:00 ET close to the 08:00 ET close each day, else bills.
-- **Result:** Return +1.4% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.08, with a drawdown of 25%; rejected.
+- **Result:** Return -1.6% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.27, with a drawdown of 27%; rejected.
 
 ## What failed in the family
 

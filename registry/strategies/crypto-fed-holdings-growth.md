@@ -6,7 +6,7 @@ Draw `draw-1208192916`: explore, for a weekly strategy in the crypto market. Thi
 
 - **Claim:** Bitcoin and ether earn their return for risk mostly while the Federal Reserve adds to its Treasury holdings.
 - **Rule:** At the start of each week, hold BTC-USD and ETH-USD in equal shares while the Fed's Treasury holdings are above their level 13 weeks earlier, else bills.
-- **Result:** Sharpe +0.78 against 1/N's +0.93 from 2015 to 2026, with a drawdown of 86% against 89%; candidate.
+- **Result:** Sharpe +0.81 against 1/N's +0.99 from 2015 to 2026, with a drawdown of 86% against 89%; candidate.
 
 ## The claim
 

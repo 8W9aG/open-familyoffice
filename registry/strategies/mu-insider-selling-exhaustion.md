@@ -4,7 +4,7 @@
 
 - **Claim:** Holding `MU` monthly only when Form 4 insider selling slows avoids cyclical distribution peaks.
 - **Rule:** Hold `MU` when 63-day mean insider sales do not exceed 252-day mean or buys occur, else bills.
-- **Result:** Sharpe +0.22 against `MU`'s +0.62 from 2007 to 2026, with a drawdown of 85.8% against 87.9%; rejected.
+- **Result:** Sharpe +0.21 against `MU`'s +0.62 from 2007 to 2026, with a drawdown of 85.8% against 87.9%; rejected.
 
 ## Thesis
 

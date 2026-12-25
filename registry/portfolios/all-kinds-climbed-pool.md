@@ -6,7 +6,7 @@ Issues #3481 and #3485. The sections before *The result* were written before the
 
 - **Claim:** Strategies of every kind, sharing one pool of capital and each held only in its market regime, beat the best of them alone.
 - **Rule:** Hold ten strategies at the sizes that the climb found, each only while its regime holds, and use at most 87% of the capital.
-- **Result:** Sharpe +1.15 from 2000 to 2026, and +1.96 over the years that the climb chose from, against +0.28 in the five years before them; rejected.
+- **Result:** Sharpe +1.11 from 2000 to 2026, but far less in the five years before those that the climb chose from; rejected.
 
 ## The claim
 

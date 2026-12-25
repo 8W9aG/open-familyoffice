@@ -6,7 +6,7 @@ Draw `draw-1223153600`: an explore draw (`strategies`, `crypto`, `quarterly`). T
 
 - **Claim:** Crypto earns more in a quarter after the bond market raises its forecast of inflation, so holding it only then beats holding it always.
 - **Rule:** At the start of each quarter, hold BTC-USD and ETH-USD in equal shares while the 10-year breakeven rate has risen over 63 values, else bills.
-- **Result:** Sharpe +0.78 against +1.14 for BTC-USD and ETH-USD reset each quarter, from 2015 to 2026, with a drawdown of 93% against 88%; candidate.
+- **Result:** Sharpe +0.77 against +1.14 for BTC-USD and ETH-USD reset each quarter, from 2015 to 2026, with a drawdown of 93% against 88%; candidate.
 
 ## The claim
 

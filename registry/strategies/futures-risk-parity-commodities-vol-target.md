@@ -6,7 +6,7 @@ Revision of `futures-risk-parity-commodities` for #1429, testing scale-up volati
 
 - **Claim:** Scaling futures risk parity to a 10% volatility target (up to 2x gross) with a 10% buffer raises return without losing Sharpe.
 - **Rule:** Each week, hold ES, NQ, ZN, ZB, GC and HG by 252-day inverse volatility, scaled to 10% volatility up to 2x gross, with a 10% buffer.
-- **Result:** Sharpe +0.70 against buy and hold's +0.58 from 2001 to 2026, with a drawdown of 31% against 27%; candidate.
+- **Result:** Sharpe +0.69 against buy and hold's +0.64 from 2001 to 2026, with a drawdown of 31% against 29%; candidate.
 
 ## Expectation before the test
 

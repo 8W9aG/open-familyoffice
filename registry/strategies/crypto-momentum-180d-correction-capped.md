@@ -6,7 +6,7 @@ Draw `draw-1209110201`: a revise draw for `crypto-momentum-180d-correction` (wee
 
 - **Claim:** Capping each coin at half the book, on top of the halving in a correction, cuts the drawdown of the 180-day crypto trend rule and keeps its Sharpe ratio.
 - **Rule:** Each week, hold BTC-USD and ETH-USD at up to half the book each while their 180-day return is above zero, at a quarter if the 30-day return is below zero, else bills.
-- **Result:** Sharpe +1.16 against buy and hold's +1.05, drawdown 67% against 88%, DSR 0.912 with price impact (#3492); rejected.
+- **Result:** Sharpe +1.16 against buy and hold's +1.05, drawdown 67% against 88%, DSR 0.923 with price impact (#3492); rejected.
 
 ## What failed in `crypto-momentum-180d-correction`
 

@@ -2,7 +2,7 @@
 
 - **Claim:** Cross-sectional industry momentum captures capital rotation across U.S. gas midstream and energy majors (Moskowitz and Grinblatt, 1999).
 - **Rule:** Monthly, hold top 2 of `{LNG, WMB, KMI, XOM, CVX, COP}` with positive 126-day return at 20% target vol; else bills.
-- **Result:** +9.16%/yr, Sharpe +0.321, DD −38.3%, DSR 0.995 over 16,206 days; candidate.
+- **Result:** +9.13%/yr, Sharpe +0.320, DD −38.2%, DSR 0.995 over 16,206 days; candidate.
 
 ## Thesis
 

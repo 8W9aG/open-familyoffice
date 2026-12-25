@@ -6,7 +6,7 @@ Revision of `equity-premium-timing` for #1429, testing Carver forecast-scaled si
 
 - **Claim:** Sizing SPY by the strength of the term-spread excess-return forecast and a 12% volatility target (up to 1.5x gross) with a 10% buffer improves risk-adjusted returns over on/off timing.
 - **Rule:** Each quarter when the 40-quarter OLS excess-return forecast is positive, hold SPY at its Carver-scaled forecast times a 12% 63-bar volatility unit, up to 1.5x gross, with a 10% buffer.
-- **Result:** Sharpe +0.45 against the baseline's +0.55 and SPY's +0.56 from 2003 to 2026, with a drawdown of 50% against 40%; candidate.
+- **Result:** Sharpe +0.51 against SPY's +0.61 from 2003 to 2026, with a drawdown of 50% against 55%; candidate.
 
 ## Expectation before the test
 

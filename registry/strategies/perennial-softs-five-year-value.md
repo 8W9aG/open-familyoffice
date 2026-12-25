@@ -6,7 +6,7 @@ Draw `draw-1217110132`: explore, futures, quarterly. The draw suggested `KC` and
 
 - **Claim:** Coffee, sugar and cocoa futures earn more while each is cheap against its price of five years ago.
 - **Rule:** Each quarter, hold each of KC, SB and CC while its mean close 4.5 to 5.5 years ago is above today's close, else bills.
-- **Result:** Sharpe +0.22 against buy-and-hold of KC, SB and CC's +0.21 from 2005 to 2026, with a drawdown of 51% against 75%; rejected.
+- **Result:** Sharpe +0.19 against buy-and-hold of KC, SB and CC's +0.20 from 2005 to 2026, with a drawdown of 53% against 76%; rejected.
 
 ## Thesis
 

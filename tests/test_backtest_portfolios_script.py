@@ -2,8 +2,10 @@
 
 # Reads data: open_familyoffice, units
 
+import json
 import math
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -275,3 +277,20 @@ def test_the_climb_runs_no_strategy_again(monkeypatch, tmp_path):
                         factor=climb.factor_returns(records, AT, times))  # fmt: skip
     assert got["climb"] == want.to_dict()
     assert {e["label"] for e in got["climb"]["entries"]} == {"candidate"}
+
+
+def test_a_written_portfolio_record_is_bound_and_refreshes_its_writeup(tmp_path, monkeypatch):
+    folder = tmp_path / "backtests" / "portfolios"
+    folder.mkdir(parents=True)
+    note = tmp_path / "registry" / "portfolios" / "p.md"
+    note.parent.mkdir(parents=True)
+    note.write_text("## In brief\n\n- **Claim:** a.\n- **Rule:** b.\n"
+                    "- **Result:** Sharpe +0.73; x.\n")  # fmt: skip
+    bound = []
+    monkeypatch.setattr(bp.backtests, "PORTFOLIO_BACKTESTS", folder)
+    monkeypatch.setattr(bp.simulated, "bind", lambda *args: bound.append(args))
+    at, record = datetime(2026, 12, 25, tzinfo=UTC), {"strategy, net": {"sharpe": -0.114}}
+    bp._write("p", record, at)
+    text = (folder / "p.json").read_text()
+    assert json.loads(text) == record and bound == [("portfolios", "p", at, text)]
+    assert "- **Result:** Sharpe -0.11; x." in note.read_text()

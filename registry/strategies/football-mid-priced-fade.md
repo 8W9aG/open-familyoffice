@@ -4,7 +4,7 @@
 
 - **Claim:** Outside the Bundesliga, an outcome that the bookmakers price from 0.4 to 0.6 wins less often than its price says.
 - **Rule:** When exactly one outcome is priced from 0.4 to 0.6, bet 1% against it, split over the other two outcomes at their best prices.
-- **Result:** Sharpe -2.87 and -80.8% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -2.86 and -80.8% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
 
 ## Thesis
 

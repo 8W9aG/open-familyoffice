@@ -4,7 +4,7 @@
 
 - **Claim:** Among the coins Coinbase listed by 2019, the calmest coins earn more for their risk than the average coin (Kaya and Mostowfi).
 - **Rule:** At the start of each month, hold in equal shares the four of 14 coins with the lowest 180-day volatility, long only.
-- **Result:** Sharpe +1.15 against BTC-USD's +0.97 from 2016 to 2026, with a drawdown of 91% against 84%; candidate.
+- **Result:** Sharpe +1.15 against BTC-USD's +0.75 from 2016 to 2026, with a drawdown of 91% against 92%; candidate.
 
 ## The claim
 

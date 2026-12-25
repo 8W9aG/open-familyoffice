@@ -4,7 +4,7 @@
 
 - **Claim:** Relative strength of `PBR` over private supermajors `XOM` and `CVX` identifies commercial-governance regimes while avoiding state-interference drawdowns (Shleifer and Vishny, 1994).
 - **Rule:** Each week hold `PBR` scaled to a 25% volatility target whenever `PBR`'s trailing 63-day return is positive and exceeds both `XOM` and `CVX`; otherwise hold three-month Treasury bills.
-- **Result:** Across 2000-11-14 to 2026-12-21 (6,563 days), the rule compounded at +5.01%/yr (Sharpe +0.260, DSR 0.908, max drawdown -45.6%) versus +9.51%/yr (Sharpe +0.392, max drawdown -95.4%) for buy-and-hold `PBR`; rejected.
+- **Result:** Across 2000-11-14 to 2026-12-21 (6,564 days), the rule compounded at +4.87%/yr (Sharpe +0.252, DSR 0.901, max drawdown -45.7%) versus +9.55%/yr (Sharpe +0.393, max drawdown -95.4%) for buy-and-hold `PBR`; rejected.
 
 ## Thesis
 

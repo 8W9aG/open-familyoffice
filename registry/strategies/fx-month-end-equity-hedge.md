@@ -6,7 +6,7 @@ Draw `draw-1204013933`: an explore draw for a daily strategy in the fx market. T
 
 - **Claim:** When US equities beat foreign equities over a month, the dollar falls on the month's last weekday, as equity hedgers rebalance at the 4pm fix.
 - **Rule:** On each month's last weekday, hold EURUSD, GBPUSD, AUDUSD and NZDUSD long when SPY beat EFA over 20 days, short when it lagged, else bills.
-- **Result:** Sharpe -2.40 and -3.2% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 59%; rejected.
+- **Result:** Sharpe -0.85 and +0.1% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 17%; rejected.
 
 ## The claim
 

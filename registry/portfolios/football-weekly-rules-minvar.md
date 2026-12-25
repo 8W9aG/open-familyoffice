@@ -8,7 +8,7 @@ The draw suggested `eth-btc-ratio-hourly` and `football-ghost-games-away`, with 
 
 - **Claim:** Shrunk minimum-variance weights give the weekly football betting rules a higher Sharpe ratio over cash than each rule alone.
 - **Rule:** Hold `football-midweek-away`, `football-relegation-sensitive-games` and `football-relegation-sensitive-games-second-divisions`, with shrunk minimum-variance weights over 500 dates, rebalanced weekly.
-- **Result:** Sharpe -0.54 and -0.3% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 37%; rejected.
+- **Result:** Sharpe -0.55 and -0.3% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 37%; rejected.
 
 ## The members
 

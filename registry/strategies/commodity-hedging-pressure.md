@@ -6,7 +6,7 @@ Draw `draw-1208002752`: a revise draw for a daily strategy in the futures market
 
 - **Claim:** Physical commodity futures with higher 52-week smoothed commercial short pressure earn a positive spread over lower-pressure contracts.
 - **Rule:** Each day, hold the top two of eight commodity futures by 52-report mean `(comm_short - comm_long) / open_interest` long and the bottom two short, in equal shares.
-- **Result:** Return -2.6% a year against bills' +1.9% from 2000 to 2026, Sharpe -0.25, with a drawdown of 74%; rejected.
+- **Result:** Return -3.2% a year against bills' +1.9% from 2000 to 2026, Sharpe -0.30, with a drawdown of 78%; rejected.
 
 ## The claim
 

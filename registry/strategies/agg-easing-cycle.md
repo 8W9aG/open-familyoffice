@@ -6,7 +6,7 @@ Draw `draw-1203170900`: an explore draw for a quarterly strategy in the bonds ma
 
 - **Claim:** US investment-grade bonds earn more than bills while the Fed's rates are falling.
 - **Rule:** Each quarter, hold AGG while the 3-month bill yield is below its value six months earlier, else bills.
-- **Result:** Sharpe +0.24 against AGG's +0.14 from 2003 to 2026, with a drawdown of 13% against 19%; rejected.
+- **Result:** Sharpe +0.25 against AGG's +0.16 from 2003 to 2026, with a drawdown of 13% against 19%; rejected.
 
 ## The claim
 

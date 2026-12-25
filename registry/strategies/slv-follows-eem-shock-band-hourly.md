@@ -4,7 +4,7 @@
 
 - **Claim:** after a large session of emerging-market stocks, silver moves the same way in the next hours.
 - **Rule:** hold SLV on the side of an EEM session move beyond one standard deviation, for up to one session, and bills otherwise.
-- **Result:** Sharpe -0.36 against SLV's +0.28 from 2006 to 2026, with a drawdown of 92% against 77%; rejected.
+- **Result:** Sharpe -0.51 against SLV's +0.28 from 2006 to 2026, with a drawdown of 95% against 77%; rejected.
 
 ## Thesis
 

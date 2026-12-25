@@ -4,7 +4,7 @@
 
 - **Claim:** SPY's last half-hour follows a large morning move that a later hour confirms, by enough to beat bills after costs.
 - **Rule:** Hold SPY from 15:30 to 16:00, long when the move to 10:30 exceeds one hourly standard deviation and 13:30 to 14:30 is up, short in the mirror case, else bills.
-- **Result:** Sharpe -0.16 and +1.4% a year, against bills' +2.0% a year, from 2000 to 2026, with a drawdown of 17%; rejected.
+- **Result:** Sharpe -0.27 and +1.1% a year, against bills' +2.0% a year, from 2000 to 2026, with a drawdown of 19%; rejected.
 
 ## What failed in `spy-intraday-momentum-confirm-timed`
 

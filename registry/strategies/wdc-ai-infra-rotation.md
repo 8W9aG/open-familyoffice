@@ -4,7 +4,7 @@
 
 - **Claim:** Rotating weekly into the top two positive-momentum leaders across `WDC`, `STX`, `MU`, `DELL`, and `HPQ` cuts risk versus 1/N.
 - **Rule:** Rank the five stocks weekly by 63-day return, hold the top two positive names inverse-vol weighted (50% cap) at 25% target vol.
-- **Result:** Sharpe +0.189 against 1/N's +0.467 from 1962 to 2026, cutting drawdown to 59.0% against 72.2% (DSR 0.936); rejected.
+- **Result:** Sharpe +0.189 against the benchmark's +0.467 from 1962 to 2026, cutting drawdown to 59.0% against 72.2% (DSR 0.936); rejected.
 
 ## Thesis
 

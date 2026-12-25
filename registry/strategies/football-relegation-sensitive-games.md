@@ -6,7 +6,7 @@ Draw `draw-1203001952`: an explore draw for a weekly strategy in the sports bett
 
 - **Claim:** On the last day, a team in danger of relegation wins more often than its odds say against an opponent with nothing at stake.
 - **Rule:** Bet one unit on the team in danger to win, at the best pre-match price, in its last match of the season.
-- **Result:** Sharpe +0.73 and +1.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 6%; rejected.
+- **Result:** Sharpe -0.11 and +1.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 6%; rejected.
 
 ## The claim
 

@@ -4,7 +4,7 @@
 
 - **Claim:** AUD and NZD fall by more in Sydney hours after they fell overnight, by enough to pay the costs.
 - **Rule:** Hold AUDUSD or NZDUSD short from 09:00 to 17:00 Sydney time when its fall since the last Sydney close is above one standard deviation at the open, else bills.
-- **Result:** Sharpe -1.13 and +2.0% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 3.0%; rejected.
+- **Result:** Sharpe -0.77 and -0.7% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 32.5%; rejected.
 
 ## The claim
 

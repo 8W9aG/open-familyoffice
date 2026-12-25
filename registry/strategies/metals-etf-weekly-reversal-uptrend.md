@@ -6,7 +6,7 @@ Draw `draw-1203183706`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** The metal ETF that fell most last week recovers when it is in an uptrend.
 - **Rule:** Each week, hold the worst of GLD, SLV and DBB over 5 days if it fell and is above its 200-day mean, else bills.
-- **Result:** Sharpe -0.17 against buy and hold's +0.51 from 2005 to 2026, with a drawdown of 67% against 46%; rejected.
+- **Result:** Sharpe -0.22 against buy and hold's +0.35 from 2005 to 2026, with a drawdown of 69% against 57%; rejected.
 
 ## The claim
 

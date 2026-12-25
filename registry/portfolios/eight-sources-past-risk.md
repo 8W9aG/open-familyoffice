@@ -6,7 +6,7 @@ Issue #3668. This portfolio revises `eight-sources-equal-risk`. The sections bef
 
 - **Claim:** Most of the Sharpe ratio of the eight-source pool doesn't need sizes that know the future.
 - **Rule:** Hold the same eight strategies, each at a target volatility of 2% a year, or two-thirds of that, over its volatility so far.
-- **Result:** Sharpe +1.42 from 1990 to 2026, against the parent's +1.60, with a maximum drawdown of 7.3% against 7.2%; paper trade.
+- **Result:** Sharpe +1.42 from 1990 to 2026, below its parent's, with a maximum drawdown of 7.3%; paper trade.
 
 ## The claim
 

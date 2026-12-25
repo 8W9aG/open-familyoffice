@@ -6,7 +6,7 @@ Draw `draw-1204045433`: an explore draw for a weekly strategy in the crypto mark
 
 - **Claim:** Crypto falls when credit spreads widen, so holding it only while they don't beats holding it always.
 - **Rule:** At the start of each week, hold BTC-USD and ETH-USD while the high-yield spread is at or below its level 20 observations earlier, else bills.
-- **Result:** Sharpe −0.19 against 1/N's +0.03 from 2024 to 2026, with a drawdown of 63% against 69%; rejected.
+- **Result:** Sharpe −0.23 against 1/N's +0.05 from 2024 to 2026, with a drawdown of 63% against 69%; rejected.
 
 ## The claim
 

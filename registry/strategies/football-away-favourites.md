@@ -6,7 +6,7 @@ Draw `draw-1203035849`: an explore draw for a daily strategy in the sports betti
 
 - **Claim:** Bookmakers underrate an away team that is the favourite, so backing it returns more than its cost.
 - **Rule:** Bet one unit on the away team at the best pre-match price in each match where its mean odds are below the home team's.
-- **Result:** Sharpe -0.66 and -13.4% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 98%; rejected.
+- **Result:** Sharpe -0.68 and -13.4% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 98%; rejected.
 
 ## The claim
 

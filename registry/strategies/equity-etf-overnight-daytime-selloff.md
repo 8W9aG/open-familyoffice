@@ -6,7 +6,7 @@ Draw `draw-1207212328`: a revise draw (`strategies`, `equities`, `hourly`) of `e
 
 - **Claim:** Holding IWM and EEM overnight only after a large daytime selloff earns a rebound above bills after costs and tax.
 - **Rule:** Hold each ETF at 50% from 16:00 to 10:30 New York time when its 10:30–15:30 return falls below minus one 20-day hourly volatility, else bills.
-- **Result:** Sharpe −0.08 and +1.0% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 31%; rejected.
+- **Result:** Sharpe −0.16 and +0.4% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 34%; rejected.
 
 ## What failed, and what this changes
 

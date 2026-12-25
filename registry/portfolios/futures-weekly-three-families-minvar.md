@@ -2,7 +2,7 @@
 
 - **Claim:** Shrunk minimum variance over three weekly futures sleeves, with no quiet low-return sleeve, beats its best member's Sharpe ratio of +0.55.
 - **Rule:** Hold futures risk parity, ES under speculator sentiment and ES and NQ after VIX spikes, with Ledoit-Wolf shrunk minimum-variance weights over 120 bars.
-- **Result:** Sharpe +0.60 against buy and hold's +0.43 from 2000 to 2026, with a drawdown of 30% against 51%; candidate.
+- **Result:** Sharpe +0.60 against buy and hold's +0.52 from 2000 to 2026, with a drawdown of 30% against 29%; candidate.
 
 ## The draw
 

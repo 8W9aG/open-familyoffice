@@ -6,7 +6,7 @@ Draw `draw-1218002339`: revise, futures, quarterly. It revises `perennial-softs-
 
 - **Claim:** Coffee, sugar and cocoa futures earn more while each is cheap against five years ago and its twelve-month trend has turned up.
 - **Rule:** Each quarter, hold each of KC, SB and CC while it is below its mean of 4.5 to 5.5 years ago and its 12-1 momentum is positive, else bills.
-- **Result:** Sharpe +0.30 against buy-and-hold of KC, SB and CC's +0.22 from 2005 to 2026, with a drawdown of 44% against 75%; rejected.
+- **Result:** Sharpe +0.27 against buy-and-hold of KC, SB and CC's +0.20 from 2005 to 2026, with a drawdown of 44% against 76%; rejected.
 
 ## Thesis
 
