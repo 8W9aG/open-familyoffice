@@ -41,7 +41,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (1,511 in-market periods, null p=0.886 vs 0.05, in-market return -0.015%, in-market PSR 0.274 vs 0.95)"
+      "reason": "does not qualify for the shared pool (1,511 in-market periods, null p=0.886 vs 0.05, in-market return -0.015%, in-market PSR 0.273 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -374,10 +374,10 @@
     "exposure null percentile": 0.114,
     "exposure null p-value": 0.886113886114,
     "in-market periods": 1511.0,
-    "in-market return": -0.000148564222728,
-    "in-market excess over benchmark": -1.1502280893e-06,
-    "in-market sharpe": -0.0152810017591,
-    "in-market psr": 0.274243065153
+    "in-market return": -0.000149621087956,
+    "in-market excess over benchmark": -2.20709331705e-06,
+    "in-market sharpe": -0.0153896008812,
+    "in-market psr": 0.272828085452
   },
   "factors": {
     "FF5 + momentum": {
@@ -446,35 +446,35 @@
   "in_market": {
     "periods": 1511,
     "return": [
-      -0.000148564,
-      0.000237247
+      -0.000149621,
+      0.000237261
     ],
     "benchmark_return": [
       -0.000147414,
       0.000237226
     ],
     "excess": [
-      -1.15023e-06,
-      3.50479e-07
+      -2.20709e-06,
+      6.25e-07
     ],
     "sharpe": [
-      -0.015281,
-      0.0257272
+      -0.0153896,
+      0.0257273
     ],
     "benchmark_sharpe": [
       -0.0151625,
       0.0257272
     ],
     "sharpe_diff": [
-      -0.000118476,
-      3.66971e-05
+      -0.000227075,
+      4.95647e-05
     ],
-    "psr": 0.274243,
+    "psr": 0.272828,
     "null_percentile": 0.114,
     "null_p_value": 0.886114,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (1,511 in-market periods, null p=0.886 vs 0.05, in-market return -0.015%, in-market PSR 0.274 vs 0.95)"
+      "reason": "does not qualify for the shared pool (1,511 in-market periods, null p=0.886 vs 0.05, in-market return -0.015%, in-market PSR 0.273 vs 0.95)"
     }
   },
   "out of sample": {

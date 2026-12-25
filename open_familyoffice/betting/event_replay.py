@@ -89,7 +89,7 @@ from open_familyoffice.bootstrap_blocks.harness_gap import cash_gap_test
 from open_familyoffice.contract_replay.feeds import SettledFeed, SignalFeed
 from open_familyoffice.costs import cash
 from open_familyoffice.costs.matching import PREDICTION, Payoff
-from open_familyoffice.evaluation import exposure_benchmark
+from open_familyoffice.evaluation import exposure_benchmark, in_market
 from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.evaluation.harness import CAPITAL, Family, FamilyOf
 from open_familyoffice.evaluation.harness_checks import after_tax_cash, averages, tax_check
@@ -404,7 +404,7 @@ def _reports(rep: Replay, capital: float,
         **exposure_benchmark.capital_efficiency_metric(
             rep.returns, rep.exposures, rep.bills, rep.times
         ),
-        **exposure_benchmark.in_market(rep.returns, bench, rep.exposures, rep.bills),
+        **in_market.in_market(rep.returns, bench, rep.exposures, rep.bills),
     }
     if rep.position_returns:
         metrics["return on stake"] = Estimate(statistics.fmean(rep.position_returns))

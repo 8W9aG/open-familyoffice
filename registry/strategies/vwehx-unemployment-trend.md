@@ -37,7 +37,7 @@ The harness ran the spec over 1980-02-04 to 2026-12-17 (11,814 daily bars), with
 
 - The largest loss was smaller, as expected. The Sharpe ratio was lower, which refutes the claim.
 - The deflated Sharpe ratio is 0.927 over 1 trial, under the level of 0.95. StepM does not reject a zero alpha. The excess over the benchmark after costs and tax is negative.
-- It held the fund 65% of the time, less than the three months in four expected. Its in-market return matched the fund's (in-market excess −0.00008% a bar), and it sat at the 12th percentile of random timing with the same exposure (p = 0.88). So the gate chose no better months than chance.
+- It held the fund 65% of the time, less than the three months in four expected. Its in-market return nearly matched the fund's (in-market excess −0.00015% a bar), and it sat at the 12th percentile of random timing with the same exposure (p = 0.88). So the gate chose no better months than chance.
 
 **Why it failed.** The gate is late at both ends. Unemployment rises after spreads have widened and falls long after they have narrowed, so the bills spells covered more rebound than loss. VWEHX against bills in each spell out of the fund:
 

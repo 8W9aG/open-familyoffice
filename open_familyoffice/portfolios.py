@@ -28,7 +28,7 @@ from open_familyoffice.costs import capital as use
 from open_familyoffice.costs import cash, futures, fxcarry
 from open_familyoffice.costs.dividend_tax import net_dividends
 from open_familyoffice.data.markets.actions import CLOSE, basis
-from open_familyoffice.evaluation import betas, factors, survivorship
+from open_familyoffice.evaluation import betas, factors, in_market, survivorship
 from open_familyoffice.evaluation.benchmarks import Policy
 from open_familyoffice.evaluation.evaluation import Estimate, Evaluation
 from open_familyoffice.evaluation.harness import (
@@ -442,7 +442,9 @@ def judged_portfolio(sim: Simulated, registry: Registry, portfolio: Portfolio, a
     series = tuple(zip(run.times, run.returns, base, strict=True))  # pragma: no mutate
     e = _report(replace(judge(case), series=series, bills=run.bills, members=dict(sim.members),
                         weights=dict(sim.weights)), run,
-                registry, tickers, settings, {**sim.reports, **over}, sim.survivor)  # fmt: skip
+                registry, tickers, settings,
+                {**sim.reports, **in_market.report(run, benchmarks[0]), **over},
+                sim.survivor)  # fmt: skip
     return replace(e, checks=e.checks + sim.checks)
 
 

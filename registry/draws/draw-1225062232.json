@@ -1,0 +1,16 @@
+{
+  "id": "draw-1225062232",
+  "drawn_at": "2026-12-25T06:22:32.112280+00:00",
+  "seed": 112280,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "daily",
+  "unit": "gold-out-after-stock-crash",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1225062232"
+}

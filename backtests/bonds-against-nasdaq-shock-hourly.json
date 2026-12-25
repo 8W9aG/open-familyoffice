@@ -41,7 +41,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (796 in-market periods, null p=1.000 vs 0.05, in-market return -0.034%, in-market PSR 0.000 vs 0.95)"
+      "reason": "does not qualify for the shared pool (796 in-market periods, null p=1.000 vs 0.05, in-market return -0.057%, in-market PSR 0.000 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -86,7 +86,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZB, 13957 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 6, 11 suspect moves, first 2024-08-15T12:00:00+00:00, 191 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZB, 13957 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 6, 11 suspect moves, first 2024-08-15T12:00:00+00:00, 192 times revised"
     },
     {
       "name": "bad tick",
@@ -700,14 +700,14 @@
     "beta, market": -0.00355075792945,
     "beta, market down": -0.00312647742135,
     "beta, market up": -0.00396138190782,
-    "excess over exposure-matched buy and hold": -3.2098602955e-05,
+    "excess over exposure-matched buy and hold": -3.209738245e-05,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 796.0,
-    "in-market return": -0.000344213246654,
-    "in-market excess over benchmark": -0.000344213246654,
-    "in-market sharpe": -0.232944226242,
-    "in-market psr": 1.84741111298e-13
+    "in-market return": -0.000567288826106,
+    "in-market excess over benchmark": -0.000567288826106,
+    "in-market sharpe": -0.380978141184,
+    "in-market psr": 0.0
   },
   "factors": {
     "FF5 + momentum": {
@@ -776,27 +776,27 @@
   "in_market": {
     "periods": 796,
     "return": [
-      -0.000344213,
-      5.43139e-05
+      -0.000567289,
+      5.54321e-05
     ],
     "benchmark_return": [
       -6.97427e-18,
       3.47032e-18
     ],
     "excess": [
-      -0.000344213,
-      5.43139e-05
+      -0.000567289,
+      5.54321e-05
     ],
     "sharpe": [
-      -0.232944,
-      0.0359217
+      -0.380978,
+      0.0367077
     ],
-    "psr": 1.84741e-13,
+    "psr": 0.0,
     "null_percentile": 0.0,
     "null_p_value": 1.0,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (796 in-market periods, null p=1.000 vs 0.05, in-market return -0.034%, in-market PSR 0.000 vs 0.95)"
+      "reason": "does not qualify for the shared pool (796 in-market periods, null p=1.000 vs 0.05, in-market return -0.057%, in-market PSR 0.000 vs 0.95)"
     }
   },
   "out of sample": {

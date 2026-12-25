@@ -68,7 +68,7 @@ The report archive starts on 3 August 2011, so `D` has a value only from about A
 | Costs, summed over the run | 46% of the book |
 | Deflated Sharpe ratio | 0.041 (2 trials), against 0.95 |
 
-**Verdict: rejected.** It failed the deflated Sharpe ratio, StepM and the excess after costs. The in-market return was −0.021% a period, and the exposure null put it at the 18th percentile (p = 0.82).
+**Verdict: rejected.** It failed the deflated Sharpe ratio, StepM and the excess after costs. The in-market return was −0.027% a period, and the exposure null put it at the 18th percentile (p = 0.82).
 
 **Before costs.** The record keeps only net returns. Adding back the costs that it recorded, about 4.4% a year on average, leaves about +2% a year over bills (a Sharpe ratio of about +0.35). So the gated fade may have earned a small amount before costs, which the parent did not. The harness charges a range-estimate spread that is wider than a front-month quote (#1659), so part of this gap may be the cost model. This estimate is the same rough method as the parent's write-up. It is not a trial and is not in the ledger.
 

@@ -41,7 +41,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (3,549 in-market periods, null p=0.917 vs 0.05, in-market return +0.028%, in-market PSR 0.920 vs 0.95)"
+      "reason": "does not qualify for the shared pool (3,549 in-market periods, null p=0.917 vs 0.05, in-market return +0.026%, in-market PSR 0.902 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -240,10 +240,10 @@
     "exposure null percentile": 0.083,
     "exposure null p-value": 0.917082917083,
     "in-market periods": 3549.0,
-    "in-market return": 0.000280791576559,
-    "in-market excess over benchmark": -5.66903787247e-05,
-    "in-market sharpe": 0.0225383668362,
-    "in-market psr": 0.919690410336
+    "in-market return": 0.00025883272889,
+    "in-market excess over benchmark": -7.86492263938e-05,
+    "in-market sharpe": 0.0207752067932,
+    "in-market psr": 0.901824797963
   },
   "factors": {
     "FF5 + momentum": {
@@ -312,35 +312,35 @@
   "in_market": {
     "periods": 3549,
     "return": [
-      0.000280792,
-      0.000196352
+      0.000258833,
+      0.000196851
     ],
     "benchmark_return": [
       0.000337482,
       0.000277894
     ],
     "excess": [
-      -5.66904e-05,
-      0.00011228
+      -7.86492e-05,
+      0.000112164
     ],
     "sharpe": [
-      0.0225384,
-      0.0167881
+      0.0207752,
+      0.0167878
     ],
     "benchmark_sharpe": [
       0.0187039,
       0.0167875
     ],
     "sharpe_diff": [
-      0.00383446,
-      0.00562109
+      0.0020713,
+      0.00562418
     ],
-    "psr": 0.91969,
+    "psr": 0.901825,
     "null_percentile": 0.083,
     "null_p_value": 0.917083,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (3,549 in-market periods, null p=0.917 vs 0.05, in-market return +0.028%, in-market PSR 0.920 vs 0.95)"
+      "reason": "does not qualify for the shared pool (3,549 in-market periods, null p=0.917 vs 0.05, in-market return +0.026%, in-market PSR 0.902 vs 0.95)"
     }
   },
   "out of sample": {
