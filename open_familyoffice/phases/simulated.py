@@ -34,7 +34,7 @@ from typing import Any
 from open_familyoffice.data.moved import Unpickler
 from open_familyoffice.evaluation.evaluation import Check, Estimate
 from open_familyoffice.evaluation.runs import Run
-from open_familyoffice.phases.source_keys import source_hashes, used_name
+from open_familyoffice.phases.source_keys import MARK, source_hashes
 from open_familyoffice.storage.files import digest, write_atomic
 
 SIMULATIONS = "simulations"  # the cache's folder, beside the backtests' store, never in git
@@ -158,8 +158,10 @@ def _free_tool() -> int | None:
     return None
 
 
-# Coverage can't trace a monitoring callback; tests/test_simulated.py asserts on what it keeps.
-def _started(code: Any, _offset: int) -> Any:  # pragma: no cover
+# Coverage can't trace a monitoring callback, and tests/test_simulated.py asserts on what it
+# keeps. It runs as any function of the process starts, so a mutant of it breaks mutmut itself.
+# For the same reason, it calls no function of the package.
+def _started(code: Any, _offset: int) -> Any:  # pragma: no cover, no mutate block
     """Keep a function that starts, and stop its event.
 
     Args:
@@ -169,7 +171,7 @@ def _started(code: Any, _offset: int) -> Any:  # pragma: no cover
     Returns:
         ``sys.monitoring.DISABLE``, so each function reports once and a run stays fast.
     """
-    name = used_name(code.co_filename, code.co_qualname)
+    name = f"{code.co_filename}{MARK}{code.co_qualname}"
     for kept in (_STARTED, *_BLOCKS):
         kept.add(name)
     return sys.monitoring.DISABLE
@@ -203,7 +205,7 @@ def used_sources() -> Iterator[set[str] | None]:
     """Collect each Python function that starts inside the block, with its source file.
 
     Yields:
-        The functions (``source_keys.used_name``), in a set that fills as the block runs.
+        The functions, each as ``<file>::<qualified name>``, in a set that fills as the block runs.
         None when the process isn't watched (:func:`_watch`). Then nothing may be cached,
         because the key would be incomplete.
     """

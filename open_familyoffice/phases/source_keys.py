@@ -47,19 +47,6 @@ FUNCTION = "function"  # the value of a named function that didn't run, in place
 PREPARING = tuple(f"strategies/__init__.py{MARK}{name}" for name in ("records", "targets_for"))
 
 
-def used_name(file: str, qualname: str) -> str:
-    """One function that ran, as ``simulated.used_sources`` collects it.
-
-    Args:
-        file: The function's source file.
-        qualname: Its qualified name, such as ``Store.read`` or ``outer.<locals>.inner``.
-
-    Returns:
-        The two, joined by :data:`MARK`.
-    """
-    return f"{file}{MARK}{qualname}"
-
-
 def _module(path: Path) -> Module:
     """The parsed module of a file as it is now.
 
@@ -173,7 +160,7 @@ class _Keys:
             elif isinstance(node, ast.Import | ast.ImportFrom):
                 self.follow(alias(node)[name], (), runs)
             else:
-                self.read(path, [node], False, calls=True)
+                self.read(path, [node], calls=True)
 
     def function(self, path: Path, node: Def, qual: str, runs: bool) -> None:
         """Queue the names that a function reads.
@@ -185,10 +172,10 @@ class _Keys:
             runs: Whether each function that it names counts although it was never reported.
                 They also count when this one can keep a result on disk and never started.
         """
-        self.read(path, node.decorator_list, True)
-        self.read(path, [node.args], False, calls=True)
+        self.read(path, node.decorator_list, runs=True)
+        self.read(path, [node.args], calls=True)
         kept = caches(node) and qual not in self.started.get(path, ())
-        self.read(path, [node], runs or kept)
+        self.read(path, [node], runs=runs or kept)
 
     def klass(self, path: Path, node: ast.ClassDef, runs: bool) -> None:
         """Queue the names that a class reads.
@@ -202,15 +189,16 @@ class _Keys:
         quals = self.started.get(path, set())
         methods = [n for n in node.body if isinstance(n, Def)]
         rest = [n for n in node.body if not isinstance(n, Def)]
-        self.read(path, node.decorator_list, True)
-        self.read(path, [*node.bases, *node.keywords, *rest], False, calls=True)
+        self.read(path, node.decorator_list, runs=True)
+        self.read(path, [*node.bases, *node.keywords, *rest], calls=True)
         for method in methods:
             qual = f"{node.name}.{method.name}"
             nested = any(q.startswith(f"{qual}.") for q in quals)
             if runs or qual in quals or nested or caches(method):
                 self.function(path, method, qual, runs)
 
-    def read(self, path: Path, nodes: Sequence[ast.AST], runs: bool, calls: bool = False) -> None:
+    def read(self, path: Path, nodes: Sequence[ast.AST], *, runs: bool = False,
+             calls: bool = False) -> None:  # fmt: skip
         """Queue each name that some code reads.
 
         Args:
@@ -259,7 +247,7 @@ class _Keys:
             runs: Whether a function counts although it didn't run.
         """
         dotted, name = target
-        steps = [name, *chain] if name else list(chain)
+        steps = [step for step in (name, *chain) if step]
         while (found := _module_file(dotted)) is not None:
             module = _module(found)
             if not steps:  # the module itself is a value, so any of its names can be read
@@ -295,7 +283,7 @@ def _by_file(used: AbstractSet[str]) -> dict[Path, set[str]]:
     """The functions of the package, by their file.
 
     Args:
-        used: Functions, each as :func:`used_name` gives it.
+        used: Functions, each as ``<file>::<qualified name>``.
 
     Returns:
         Their qualified names by file, without files that are gone and :data:`VERSIONED`.
@@ -318,7 +306,7 @@ def source_hashes(used: AbstractSet[str], started: AbstractSet[str]) -> dict[str
     The walk goes through imports, but not into :data:`JUDGING`.
 
     Args:
-        used: The functions that ``simulated.used_sources`` collected (:func:`used_name`).
+        used: The functions that ``simulated.used_sources`` collected.
         started: Each function that ran in the process, so that a value from before the block
             brings the code that made it, such as a warm cache.
 

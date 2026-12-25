@@ -159,6 +159,30 @@ def test_the_watch_starts_with_the_import_and_ends_before_the_interpreter_does()
     assert (done.returncode, done.stderr) == (0, "")
 
 
+def test_the_watch_takes_a_free_tool_and_gives_it_back_at_exit(monkeypatch):
+    calls, ends = [], []
+    events = sys.monitoring.events
+
+    class Monitoring:
+        """Records each call, in place of the real one that the process already uses."""
+
+        def __getattr__(self, name):
+            return events if name == "events" else lambda *a: calls.append((name, *a))
+
+    monkeypatch.setattr(simulated, "_free_tool", lambda: 3)
+    monkeypatch.setattr(simulated.sys, "monitoring", Monitoring())
+    monkeypatch.setattr(simulated.atexit, "register", lambda f, *a: ends.append((f, a)))
+    assert simulated._watch() is True
+    [(end, args)] = ends
+    end(*args)
+    assert calls == [
+        ("use_tool_id", 3, simulated.TOOL_NAME),
+        ("register_callback", 3, events.PY_START, simulated._started),
+        ("set_events", 3, events.PY_START),
+        ("set_events", 3, events.NO_EVENTS),
+    ]
+
+
 def test_nothing_is_watched_when_no_tool_is_free(monkeypatch):
     monkeypatch.setattr(simulated, "_free_tool", lambda: None)
     assert simulated._watch() is False

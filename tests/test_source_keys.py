@@ -22,8 +22,9 @@ from open_familyoffice.near import LIMIT, Box, helper
 from open_familyoffice.sub import inner
 
 LOCAL = 3
+Unused = Note = 4
 
-def go(near2: Unused = LOCAL) -> "Note":
+def go(near2: Unused = LOCAL) -> Note:
     from open_familyoffice import lazy
     json.dumps(1)
     return LIMIT, helper, near.TABLE, Box, tax.rate, inner.Y, lazy.Z, renamed.W
@@ -78,6 +79,7 @@ def root(tmp_path, monkeypatch) -> Path:
     for name, text in texts.items():
         (root / f"{name}.py").write_text(text)
     monkeypatch.setattr(source_keys, "PACKAGE", root)
+    code_names.parsed.cache_clear()  # so that each test parses its own files
     return root
 
 
@@ -285,3 +287,156 @@ def test_module_file_names_only_the_package_s_files(root):
     assert source_keys._module_file("open_familyoffice.near") == root / "near.py"
     assert source_keys._module_file("open_familyoffice.nothing") is None
     assert source_keys._module_file("json") is None
+
+
+def _run(root: Path, text: str, *started: str) -> dict[str, str]:
+    """The key of ``ran.go`` with another text of its file."""
+    (root / "ran.py").write_text(text)
+    return _key(root, "ran.py::go", started=started)
+
+
+def _counts(found: dict[str, str], key: str) -> bool:
+    """Whether a key's function counts with its code, not only as a named function."""
+    return found[key] != FUNCTION
+
+
+def test_a_call_at_import_brings_what_it_runs_through_each_import(root):
+    (root / "base.py").write_text("def last():\n    return 1\n\ndef other():\n    return 2\n")
+    (root / "near.py").write_text(
+        "from open_familyoffice import base\nfrom open_familyoffice.base import other\n"
+        "class Maker:\n    def make(self):\n        return base.last(), other\n"
+        "def helper():\n    len('')\n    return other\n")  # fmt: skip
+    found = _run(root, "from open_familyoffice.near import Maker\nX = Maker().make()\n"
+                       "def go():\n    return X\n")  # fmt: skip
+    assert _counts(found, "base.py::last") and _counts(found, "base.py::other")
+    found = _run(root, "from open_familyoffice.near import helper\nX = helper()\n"
+                       "def go():\n    return X\n")  # fmt: skip
+    assert _counts(found, "base.py::other")  # a name after a call, which isn't called itself
+    found = _run(root, "from open_familyoffice import near\nX = near.helper()\n"
+                       "def go():\n    return X\n")  # fmt: skip
+    assert _counts(found, "base.py::other")
+    found = _run(root, "from open_familyoffice.near import helper\nX = [helper() for _ in 'a']\n"
+                       "def go():\n    return X\n")  # fmt: skip
+    assert _counts(found, "base.py::other")
+
+
+FOUR = "def deco(f):\n    return f\n\ndef made():\n    return 1\n\ndef only():\n    return 2\n\n"
+
+
+def test_a_decorator_and_a_default_that_is_called_run_at_import(root):
+    found = _run(root, f"{FOUR}@deco\ndef go(a=made(), b=only):\n    return a, b\n")
+    assert _counts(found, "ran.py::deco") and _counts(found, "ran.py::made")
+    assert not _counts(found, "ran.py::only")
+
+
+def test_a_class_s_decorator_and_body_run_at_import(root):
+    found = _run(root, f"{FOUR}@deco\nclass Kept:\n    a = made()\n    b = only\n\n"
+                       "def go():\n    return Kept\n")  # fmt: skip
+    assert _counts(found, "ran.py::deco") and _counts(found, "ran.py::made")
+    assert not _counts(found, "ran.py::only")
+
+
+def test_a_decorated_function_that_started_brings_only_what_ran(root):
+    text = f"{FOUR}@deco\ndef go():\n    return only\n"
+    assert not _counts(_run(root, text, "ran.py::go"), "ran.py::only")
+    text = (f"{FOUR}class Kept:\n    @deco\n    def m(self):\n        return only\n\n"
+            "def go():\n    return Kept\n")  # fmt: skip
+    assert _counts(_run(root, text), "ran.py::only")  # it can come from a cache on disk
+    assert not _counts(_run(root, text, "ran.py::Kept.m"), "ran.py::only")
+
+
+def test_a_function_whose_inner_function_ran_counts_as_itself_only(root):
+    text = f"{FOUR}def outer():\n    return only\n\ndef go():\n    return outer\n"
+    found = _run(root, text, "ran.py::outer.<locals>.inner")
+    assert _counts(found, "ran.py::outer") and not _counts(found, "ran.py::only")
+
+
+def test_a_preparing_function_only_names_what_did_not_run(root):
+    (root / "strategies" / "__init__.py").write_text(
+        "def aside():\n    return 1\n\ndef records():\n    return aside\n"
+    )
+    found = _key(root, "ran.py::go", started=("strategies/__init__.py::records",))
+    assert not _counts(found, "strategies/__init__.py::aside")
+
+
+def test_a_name_is_followed_through_a_module_that_imports_it(root):
+    (root / "near.py").write_text("from open_familyoffice.sub import inner\n")
+    found = _run(root, "from open_familyoffice import near\ndef go():\n    return near.inner.Y\n")
+    assert {"near.py::inner", "sub/inner.py::Y"} <= found.keys()
+    assert "sub/inner.py" not in found
+    found = _run(root, "from open_familyoffice.sub.inner import Y\ndef go():\n    return Y.real\n")
+    assert "sub/inner.py::Y" in found
+    found = _run(root, "Y = 1\ndef go():\n    return Y.real\n")
+    assert "ran.py::Y" in found
+
+
+def test_a_judging_module_or_the_root_as_a_value_is_left_out(root):
+    found = _run(root, "import open_familyoffice\nfrom open_familyoffice.costs import tax\n"
+                       "def go():\n    return tax, open_familyoffice\n")  # fmt: skip
+    assert set(found) == {"ran.py::go", "ran.py::tax", "ran.py::open_familyoffice"}
+
+
+def test_an_entry_with_no_function_counts_as_its_whole_file(root):
+    assert set(_key(root, "other.py")) == {"other.py"}
+
+
+def test_a_nested_choice_of_modules_reads_the_attribute_of_each(root):
+    for name in "abcd":
+        (root / f"{name}.py").write_text("W = 1\n")
+    found = _run(root, "from open_familyoffice import a, b, c, d\nX = 1\ndef go():\n"
+                       "    return ((a if X else b) if X else (c if X else d)).W\n")  # fmt: skip
+    assert {f"{name}.py::W" for name in "abcd"} <= found.keys()
+
+
+def test_each_import_inside_a_function_is_followed(root):
+    found = _run(
+        root,
+        "def go():\n    from open_familyoffice import other\n"
+        "    from open_familyoffice import lazy\n    return other.W, lazy.Z\n",
+    )
+    assert {"other.py::W", "lazy.py::Z"} <= found.keys()
+
+
+@pytest.mark.parametrize(("text", "bound"), [
+    ("import a.b", {"a": ("a", "")}),
+    ("import a.b as c", {"c": ("a.b", "")}),
+    ("from a.b import c, d as e", {"c": ("a.b", "c"), "e": ("a.b", "d")}),
+    ("from . import a", {}),
+    ("from .b import a", {}),
+])  # fmt: skip
+def test_alias_gives_the_module_and_the_name_that_an_import_binds(text, bound):
+    assert code_names.alias(ast.parse(text).body[0]) == bound
+
+
+@pytest.mark.parametrize(("text", "names"), [
+    ("def f(a):\n    b = 1", {"f"}),
+    ("import a, b", {"a", "b"}),
+    ("a = b.c = d", {"a", "b"}),
+    ("a: int = b", {"a"}),
+    ("a += b", {"a"}),
+    ("a.b(c)", {"a", "c"}),
+    ("if a:\n    import b\n    def c(): pass\nelse:\n    d = 1", {"a", "b", "c", "d"}),
+])  # fmt: skip
+def test_binds_gives_each_name_that_a_statement_can_change(text, names):
+    assert code_names.binds(ast.parse(text).body[0]) == names
+
+
+@pytest.mark.parametrize(("line", "kept"), [
+    ("", False), ("@property", False), ("@contextlib.contextmanager", False),
+    ("@a.b.setter", False), ("@contextmanager()", False), ("@functools.cache", True),
+    ("@functools.lru_cache(maxsize=1)", True), ("@property\n@memo", True),
+])  # fmt: skip
+def test_caches_names_a_decorator_that_can_keep_a_result(line, kept):
+    assert code_names.caches(ast.parse(f"{line}\ndef f(): pass").body[0]) is kept
+
+
+def test_digest_hashes_the_exact_text_of_each_statement_of_a_name():
+    text = "import x as a, y\na = (1,\n     2)\nb = 1\n@deco\ndef f():\n    pass\n"
+    module = code_names.parsed(text)
+
+    def sha(part: str) -> str:
+        return hashlib.sha256(part.encode()).hexdigest()
+
+    assert code_names.digest(module, "a") == sha("import ('x', '')\na = (1,\n     2)\n")
+    assert code_names.digest(module, "f") == sha("@deco\ndef f():\n    pass\n")
+    assert code_names.digest(module, "gone") is None
