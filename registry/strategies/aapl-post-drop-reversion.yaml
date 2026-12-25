@@ -1,0 +1,24 @@
+name: AAPL short-term weekly post-drop reversion
+description: "Weekly short-term oversold dip-reversion rule on Apple Inc. (AAPL), grounded in Lehmann (1990) and docs/tickers/AAPL.md. AAPL exhibits heavy-tailed sell-offs (kurtosis 21.79, lower Hill tail alpha 2.86) around earnings warnings and tariff shocks, and this rule tests whether buying sharp weekly drops inside a primary uptrend reverts or gets run over. Each week it holds AAPL scaled to a 15% annualized volatility target whenever AAPL's trailing 200-day return is positive and its trailing 5-day return is below -5%, holding three-month Treasury bills otherwise. The benchmark is AAPL bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [AAPL]
+parameters:
+  trend_window: 200
+  dip_window: 5
+  dip_thresh: -0.05
+  vol_window: 63
+  target_vol: 0.15
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero and return(price, dip_window) < $dip_thresh
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Lehmann (1990)
+  sample_end: 1986
+  published: 1990
