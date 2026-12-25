@@ -1,0 +1,24 @@
+name: TSM short-term weekly post-drop reversion
+description: "Weekly short-term oversold dip-reversion rule on Taiwan Semiconductor Manufacturing Company (TSM), grounded in Lehmann (1990) and docs/tickers/TSM.md. Unlike negatively skewed US mega-caps, TSM exhibits negative lag-1 daily return autocorrelation (-0.038) and positive skew (+0.58), testing whether buying sharp 5-day sell-offs below -5% inside a positive 200-day trend captures mean reversion. Each week it holds TSM scaled to a 15% annualized volatility target whenever TSM's trailing 200-day return is positive and its trailing 5-day return is below -5%, holding three-month Treasury bills otherwise. The benchmark is TSM bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [TSM]
+parameters:
+  trend_window: 200
+  dip_window: 5
+  dip_thresh: -0.05
+  vol_window: 63
+  target_vol: 0.15
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero and return(price, dip_window) < $dip_thresh
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Lehmann (1990)
+  sample_end: 1986
+  published: 1990
