@@ -8,7 +8,7 @@ The draw suggested `fx-negative-skew-side`, `gold-real-value-zscore`, `hyg-vol-t
 
 - **Claim:** Inverse-volatility weights give four rules on currencies and gold a higher Sharpe ratio over cash than each rule alone.
 - **Rule:** Each week, hold three currency rules chosen by their own records, and one gold value rule, in inverse proportion to their positions' 252-day volatility.
-- **Result:** Sharpe +0.55 against buy and hold's +0.15 from 1996 to 2026, with a drawdown of 8.5% against 32%, but the choice of members missed one, and with it the verdict is candidate; paper trade.
+- **Result:** Sharpe +0.55 against buy and hold's +0.15 from 1996 to 2026, with a drawdown of 8.5% against 32%, capped because the members were chosen by their own records (#4253); candidate.
 
 ## The members
 

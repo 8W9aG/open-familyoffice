@@ -8,7 +8,7 @@ The draw suggested `afl-short-break-fade`, `fund-copy-weighted-hashed`, `fx-doll
 
 - **Claim:** Under hierarchical risk parity, two AFL rules, a dollar rule and a credit rule beat the best of them alone.
 - **Rule:** Hold the four as sleeves of one bankroll, with HRP weights over 600 rows, set again each week.
-- **Result:** Sharpe +0.71 and +5.1% a year, against bills' +2.7% a year, from 1990 to 2026, with a drawdown of 9%, but the credit rule alone has a higher ratio; paper trade.
+- **Result:** Sharpe +0.71 and +5.1% a year, against bills' +2.7% a year, from 1990 to 2026, with a drawdown of 9%, capped because the recorded verdicts were seen before the choice (#4253); candidate.
 
 ## The members
 
