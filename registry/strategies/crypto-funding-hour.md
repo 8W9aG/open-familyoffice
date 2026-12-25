@@ -68,3 +68,7 @@ The book was in the market 12.5% of the time, three hours a day. Costs came to 8
 
 - Issue #1729: Hansen, Kim and Kimbrough (2021), arXiv:2109.12142.
 - Issue #1730: Baur, Cahill, Godfrey and Liu (2019), *Finance Research Letters*.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −33.51 to −33.48, and the largest drawdown stays at 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

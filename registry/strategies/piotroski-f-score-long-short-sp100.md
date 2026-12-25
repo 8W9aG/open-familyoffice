@@ -40,3 +40,7 @@ A pre-registered trial for `#811`, from `docs/literature/piotroski-f-score.md`, 
 - **Survivorship bias:** Yahoo Finance omits delisted stocks. Low-score (0–1) firms are more than five times as likely to delist (Piotroski, 2000), so a survivor-biased large-cap universe removes the very distressed companies required to populate the short leg (#830).
 - **Large-cap universe:** Testing Piotroski's 0–1 short leg requires a survivor-free small- and mid-cap universe with stock-level short borrow fees (not IBKR's 0.20%/yr general-collateral default).
 - **No parameter relaxation (#7):** Widening the short leg from 0–1 to 0–3 or 0–4 to force trades would be a new trial; the paper-fixed thresholds are reported honestly as rejected.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from +nan to +nan, and the largest drawdown stays at 0.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

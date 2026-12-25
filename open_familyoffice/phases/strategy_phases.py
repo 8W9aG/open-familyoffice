@@ -76,7 +76,7 @@ def simulated_strategy(  # long-function: the run, then each probe and report, i
     stages.next(f"{strategy.id}: {STAGES[0]}")
     pol = harness.strategy_policy(registry, strategy, records, targets, settings.feed)
     run = harness.simulate(m, pol, settings.venue, settings.capital, strategy.horizon,
-                           maker=settings.maker)  # fmt: skip
+                           maker=settings.maker, max_gross=strategy.leverage)  # fmt: skip
     stages.next(f"{strategy.id}: {STAGES[1]}")
     found = searched(registry, records, strategy, m, settings, run.bills)  # #435, #485
     pm, pc = (found[2], found[3]) if found else ({}, ())

@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2496, one-sided p 0.9535 over 129 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.053161 (#2948), and its mean excess over the benchmark is -0.000604"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2496, one-sided p 0.9534 over 129 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.053155 (#2948), and its mean excess over the benchmark is -0.000604"
     },
     {
       "name": "maximum drawdown",
@@ -41330,55 +41330,55 @@
     }
   ],
   "strategy, net": {
-    "total": 0.235999395532,
-    "a year": 0.0200052886799,
-    "volatility": 0.0591904166303,
-    "sharpe": -0.0466226599106,
-    "sortino": -0.0750009036975,
-    "max drawdown": -0.204302493037
+    "total": 0.235999631254,
+    "a year": 0.0200053068656,
+    "volatility": 0.0591904165592,
+    "sharpe": -0.0466223207345,
+    "sortino": -0.0750003582417,
+    "max drawdown": -0.204302395208
   },
   "buy and hold": {
-    "total": 4.72365530265,
-    "a year": 0.177150253627,
-    "volatility": 0.193513475903,
-    "sharpe": 0.905420397231,
-    "sortino": 1.26725536093,
+    "total": 4.7236558811,
+    "a year": 0.177150264748,
+    "volatility": 0.193513475957,
+    "sharpe": 0.905420452254,
+    "sortino": 1.26725544064,
     "max drawdown": -0.36193838951
   },
   "1/N": {
-    "a year": 0.130021615462,
-    "sharpe": 0.716944339863,
-    "max drawdown": -0.381560958
+    "a year": 0.130020353275,
+    "sharpe": 0.716937525712,
+    "max drawdown": -0.381560957594
   },
   "metrics": {
-    "costs": 0.00151375656573,
+    "costs": 0.00151351438416,
     "turnover": 0.00148588410104,
     "mean gross exposure": 0.0464338781575,
     "time in market": 0.0464338781575,
-    "capital efficiency": -0.0525938464354,
-    "dsr": 0.054116314458,
-    "sharpe": 0.0229232798651,
-    "sharpe, excess": -0.00260097098371,
-    "autocorrelation": -0.12185050727,
-    "ljung-box p": 5.90603607165e-42,
-    "beta, benchmark": -0.00752260804152,
-    "beta, market": 0.0118750366543,
-    "beta, market down": 0.00992055826225,
-    "beta, market up": 0.0140346896438,
-    "excess over competitor": -0.000480545429018,
-    "excess over exposure-matched buy and hold": -5.56659545674e-05,
+    "capital efficiency": -0.0525934625303,
+    "dsr": 0.0542283652259,
+    "sharpe": 0.0229232988737,
+    "sharpe, excess": -0.00260095200161,
+    "autocorrelation": -0.121850530182,
+    "ljung-box p": 5.90573514972e-42,
+    "beta, benchmark": -0.00752261080309,
+    "beta, market": 0.0118750379073,
+    "beta, market down": 0.00992055820312,
+    "beta, market up": 0.0140346923466,
+    "excess over competitor": -0.00048054133067,
+    "excess over exposure-matched buy and hold": -5.56618978679e-05,
     "exposure null percentile": 0.136,
     "exposure null p-value": 0.864135864136,
     "in-market periods": 125.0,
-    "in-market return": -0.000208970245094,
-    "in-market excess over benchmark": -0.000788403923419,
-    "in-market sharpe": -0.0120233836142,
-    "in-market psr": 0.439629713285
+    "in-market return": -0.000208968725984,
+    "in-market excess over benchmark": -0.000788402404558,
+    "in-market sharpe": -0.0120232964849,
+    "in-market psr": 0.439630147196
   },
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        -0.00415045,
+        -0.00415044,
         0.0146728
       ],
       "loadings": {
@@ -41395,7 +41395,7 @@
           0.0142701
         ],
         "RMW": [
-          0.0623598,
+          0.0623597,
           0.0226279
         ],
         "CMA": [
@@ -41413,7 +41413,7 @@
     },
     "Carhart": {
       "alpha": [
-        -0.00307083,
+        -0.00307081,
         0.0146097
       ],
       "loadings": {
@@ -41442,7 +41442,7 @@
   "in_market": {
     "periods": 125,
     "return": [
-      -0.00020897,
+      -0.000208969,
       0.00127712
     ],
     "benchmark_return": [
@@ -41450,11 +41450,11 @@
       0.000976994
     ],
     "excess": [
-      -0.000788404,
+      -0.000788402,
       0.00158785
     ],
     "sharpe": [
-      -0.0120234,
+      -0.0120233,
       0.089446
     ],
     "benchmark_sharpe": [
@@ -41462,7 +41462,7 @@
       0.0894876
     ],
     "sharpe_diff": [
-      -0.0568147,
+      -0.0568146,
       0.133198
     ],
     "psr": 0.43963,
@@ -44117,7 +44117,7 @@
     ["2026-09-29T04:00:00+00:00", -0.015114, 0.0009033],
     ["2026-09-30T04:00:00+00:00", -0.0122767, -0.0028396],
     ["2026-10-01T04:00:00+00:00", -0.0070621, 0.0092291],
-    ["2026-10-02T04:00:00+00:00", -0.0002005, -0.0040617],
+    ["2026-10-02T04:00:00+00:00", -0.0002004, -0.0040617],
     ["2026-10-05T04:00:00+00:00", 0.0003358, -0.0005865],
     ["2026-10-06T04:00:00+00:00", 0.0001111, -0.0015879],
     ["2026-10-07T04:00:00+00:00", 0.0001114, 0.0014248],

@@ -100,3 +100,7 @@ Recorded under `wanted` in the YAML: `SMH`'s quoted spread from VanEck, and intr
 ## Literature issues
 
 None opened. The one source, Lou, Polk and Skouras (2019), is reviewed in `docs/literature/overnight-intraday-tug-of-war.md`.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −9.61 to −9.13, and the largest drawdown stays at 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

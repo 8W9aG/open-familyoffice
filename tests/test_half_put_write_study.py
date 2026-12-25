@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -170,7 +171,9 @@ def test_the_row_without_volume_0_gives_the_records_own_check(rows):
     want = {"kind": "gap", "level": lab.RECORDED, "volume 0 left out": True}
     [row] = [r for r in rows if want.items() <= r.items()]
     reason = next(c["reason"] for c in committed["checks"] if "excess" in c["name"])
-    assert f"{row['p']:.4f}" in reason and f"{row['gap']:.4f}" in reason
+    # The row is from before #4243, which moved the record's p-value in its fourth decimal.
+    gap, p = re.search(r"by ([\d.]+), one-sided p ([\d.]+)", reason).groups()
+    assert (row["gap"], row["p"]) == pytest.approx((float(gap), float(p)), abs=5e-4)
 
 
 def test_the_recorded_levels_deflated_ratio_is_near_the_records(rows):

@@ -78,3 +78,7 @@ The thesis is refuted: the net Sharpe ratio is far below HYG's, the deflated Sha
 ## Literature issues opened
 
 None. Downing, Underwood and Xing (2009) already has issue 1484, and Kwan (1996) has issue 1483.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −22.15 to −22.14, and the largest drawdown stays at 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

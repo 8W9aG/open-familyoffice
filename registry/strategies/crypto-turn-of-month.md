@@ -95,3 +95,7 @@ There is a reason to expect less here than in equities. Crypto trades every day,
 - Lakonishok and Smidt (1988) and McConnell and Xu (2008) have open issues already (#1313, #1314).
 
 **2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2015-07-22, not 2014-09-19. The Sharpe ratio went from -0.59 to -0.71. The verdict doesn't change: rejected.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −0.81 to −0.80, and the largest drawdown goes from 91.7% to 91.3%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

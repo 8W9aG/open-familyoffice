@@ -115,3 +115,7 @@ The members' own specs list the datasets that would make them better. The portfo
 ## Literature
 
 Reviews in `docs/literature/` cover Maillard, Roncalli and Teïletche (2010) and DeMiguel, Garlappi and Uppal (2009). Open issues cover the members' sources: #1126, #1071 and #1792. So I opened no literature issue.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −0.17 to −0.18, and the largest drawdown stays at 76.2%. The verdict stays *rejected*. The rerun has 4 fewer days than the first record, because the local store lacks them. The text above keeps the figures of the earlier run.

@@ -80,3 +80,7 @@ The paper that a "paper trade" verdict needs (#1846) is issue #2715.
 ## Note, 2026-12-15: protocol version 12
 
 Protocol 12 (#3123) changes only the position check of discrete event runs, so it does not change this rule. On its rerun under protocol 12, three more days of data (to 15 December) and revised returns on 3 and 4 December are enough to move StepM at 10% from a rejection to no rejection. Its Sharpe ratio after tax still beats its benchmark's, by 0.0045 a period. The verdict moves from "paper trade" to "candidate". The paper already found that the rule's edge over its benchmark is not significant.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from +0.81 to +0.82, and the largest drawdown stays at 90.9%. The verdict stays *candidate*. The text above keeps the figures of the earlier run.

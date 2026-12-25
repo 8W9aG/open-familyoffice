@@ -74,3 +74,7 @@ The test: `scripts/backtest.py crypto-xtz-beats-bitcoin-hourly`, on Coinbase Exc
 ## Literature issues
 
 None opened. The sources are reviewed in `docs/literature/crypto-risk-factors.md`, and the report is in `docs/tickers/XTZ-USD.md`.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from +0.22 to +0.30, and the largest drawdown goes from 99.9% to 99.7%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.
