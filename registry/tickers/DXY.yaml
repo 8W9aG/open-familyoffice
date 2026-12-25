@@ -1,6 +1,6 @@
 name: ICE US Dollar Index (DXY)
 market: fx
-venue: ICE Data Indices, as Yahoo Finance quotes it
+venue: ICE Data Indices (Yahoo Finance)
 regulated: false
 currency: USD
 tradable: false

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {# The portfolios' index pages (#1356): the shared layout is in _unit_index.html. #}
-{% from "_unit_index.html" import index, pill with context %}
-{% from "_units.html" import unit_links, scheme %}
+{% from "_unit_index.html" import index with context %}
+{% from "_units.html" import unit_links, scheme, pill %}
 {% set held = 3 %}{# the strategies a row names before "+N more" #}
 
 {% macro tags(unit) %}{{ pill(unit.status) }} {{ pill(scheme(unit) ~ (" (" ~ unit.window ~ ")" if unit.window else "")) }}{% endmacro %}

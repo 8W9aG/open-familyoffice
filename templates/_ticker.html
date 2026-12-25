@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% from "_units.html" import trail, fact, unit_link, link_class, scheme %}
+{% from "_units.html" import trail, fact, unit_link, link_class, scheme, pill %}
 {% from "_tearsheet.html" import verdict_style %}
-{% from "_unit_index.html" import table, pill, strategy_tags with context %}
+{% from "_unit_index.html" import table, strategy_tags with context %}
 {% macro portfolio_tags(p) %}{{ pill(p.status) }} {{ pill(scheme(p)) }}{% endmacro %}
 {% macro role(r) %}{{ r.role }}{% endmacro %}
 {# A chip in the page's header (#3116): slate, brand or amber. #}
 {% macro chip(text, tone="slate") -%}
 {%- set tones = {"slate": "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-100", "brand": "bg-brand-100 text-brand-900 dark:bg-brand-950 dark:text-brand-100", "amber": "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100"} -%}
-<span class="rounded-full px-2.5 py-0.5 {{ tones[tone] }}">{{ text }}</span>
+<span class="max-w-full truncate rounded-full px-2.5 py-0.5 {{ tones[tone] }}" title="{{ text }}">{{ text }}</span>
 {%- endmacro %}
 {# A short fact in the header's grid of cards (#3116). #}
 {% macro card(label) -%}

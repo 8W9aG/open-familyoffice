@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% from "_units.html" import trail, fact, head, unit_link, unit_links, scheme %}
-{% from "_tearsheet.html" import pill, verdict_badge, stat_tiles, brief_or_description, full_writeup, evidence with context %}
+{% from "_units.html" import trail, fact, head, unit_link, unit_links, scheme, pill %}
+{% from "_tearsheet.html" import verdict_badge, stat_tiles, brief_or_description, full_writeup, evidence with context %}
 {% block title %}{{ unit.name }} · {{ title }} · {{ site_title }}{% endblock %}
 {% block content %}
 {{ trail(root, kind, title, unit.id) }}

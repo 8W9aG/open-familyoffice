@@ -1,6 +1,6 @@
 name: Weekdays to the next scheduled Bank of England decision
 market: economic
-venue: Bank of England, Monetary Policy Committee
+venue: Bank of England
 regulated: false
 currency: GBP
 tradable: false
