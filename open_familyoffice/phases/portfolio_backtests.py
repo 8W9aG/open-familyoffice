@@ -38,6 +38,8 @@ def portfolio_fingerprint(registry: Any, portfolio: Any, code: Path = STRATEGIES
         **({"regime": {**r.hashed(), "signal": backtests.fingerprint(r.signal, code)}}
            if (r := getattr(portfolio, "regime", None)) is not None else {}),
         **({"pool": p.hashed()} if (p := getattr(portfolio, "pool", None)) is not None else {}),
+        **({"chosen_by_results": c.isoformat()}
+           if (c := getattr(portfolio, "chosen_by_results", None)) is not None else {}),
     }  # fmt: skip
     text = json.dumps(what, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()

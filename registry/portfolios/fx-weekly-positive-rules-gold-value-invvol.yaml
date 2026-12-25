@@ -3,6 +3,7 @@ description: "Four rules on four signals: gold-dollar-trend-long-dollar (GLD, or
 status: prelive
 weighting: inverse_volatility
 window: 252
+chosen_by_results: 2026-12-25
 strategies:
   - strategy: gold-dollar-trend-long-dollar
   - strategy: euro-futures-speculator-extremes-weekly

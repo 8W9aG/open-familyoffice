@@ -159,3 +159,5 @@ The members' own specs list the datasets that would make them better. The portfo
 ## Literature
 
 Reviews in `docs/literature/` cover Maillard, Roncalli and Teïletche (2010), DeMiguel, Garlappi and Uppal (2009), Moskowitz, Ooi and Pedersen (2012) and Mancini, Ranaldo and Wrampelmeyer (2013). Open issues cover Tornell and Yuan (2012) (#1800) and Erb and Harvey (2013) (#1075). So I opened no literature issue.
+
+**Note, 2026-12-25 (#4253): verdict capped at `candidate` under protocol version 16.** Because the members were chosen by their own records (`chosen_by_results: 2026-12-25`), the `member selection` check now caps the verdict at `candidate` (0 periods after 2026-12-25) until post-choice returns pass the paper-trade checks on their own.

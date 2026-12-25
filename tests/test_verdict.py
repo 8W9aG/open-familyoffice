@@ -48,22 +48,25 @@ def case(rows, bench, selected, **kw):
     return v.Case(**(base | kw))
 
 
-def test_the_rule_is_version_15_with_the_maintainers_levels():
+def test_the_rule_is_version_16_with_the_maintainers_levels():
     # StepM on alpha (#324), flat runs (#882), no-position runs (#861), and named benchmarks (#961).
     # Statistics over bills (#1562) and the harder of buy-and-hold and reset (#1903). The
     # window after the graph build for a strategy on edges (#2744). Futures without roll gaps
     # for a strategy that trades or reads one (#2836). The Sharpe ratio, not the mean, in the
     # excess check (#2948). Bets, not exposure, for a discrete event run (#3123). A 50% cap on
     # the drawdown of a paper trade (#3118). A tested monthly Sharpe gap at 10% (#3583). Price
-    # impact on each fill (#3492).
-    assert v.PROTOCOL_VERSION == 15 and v.MAX_DRAWDOWN == 0.50 and v.GAP_LEVEL == 0.10
-    assert {8} == v.EDGES_ONLY and {10} == v.FUTURES_ONLY
+    # impact on each fill (#3492). Result-selected portfolio cap (#4253).
+    assert v.PROTOCOL_VERSION == 16 and v.MAX_DRAWDOWN == 0.50 and v.GAP_LEVEL == 0.10
+    assert {8} == v.EDGES_ONLY and {10} == v.FUTURES_ONLY and {16} == v.CHOSEN_ONLY
+    assert v.applies(False, 10) == 9 and v.applies(False, 10, futures=True) == 10
+    assert v.applies(False, 16) == 15 and v.applies(False, 16, chosen=True) == 16
     assert (v.DSR_LEVEL, v.FWER, v.MIN_EXPOSURE, v.MIN_BETS) == (0.95, 0.10, 0.01, 1)
     default = v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0, True)
     assert (default.uses_model, default.block, default.lags, default.seed) == (False, 5, 5, 0)
     assert (default.reps, default.pbo_blocks, default.exposure) == (1000, 16, None)
     assert default.cash_benchmark is False and default.bills == ()
     assert default.sharpe_gap is None and default.gap_test is None and default.times == ()
+    assert default.chosen_on is None
 
 
 def test_a_look_ahead_oracle_passes_every_statistic_so_only_the_oracle_check_stops_it():
@@ -514,3 +517,76 @@ def test_against_the_bills_the_gap_is_the_rules_own_sharpe_ratio():
     over = [r - b for r, b in zip(rule, bills, strict=True)]
     assert gap == pytest.approx(statistics.fmean(over) / statistics.stdev(over))
     assert v.sharpe_gap(case([rule], bills, 0, bills=bills, sharpe_gap=-0.5)) == -0.5
+
+
+def test_chosen_by_results_caps_paper_trade_until_post_choice_returns_pass():
+    from datetime import date
+
+    bench, rows = world()
+    times = [f"{2020 + k // 240}-{(k % 240) // 20 + 1:02d}-{(k % 20) + 1:02d}" for k in range(T)]
+    bills = [0.0001] * T
+    good = case(rows, bench, len(rows) - 1, times=times, bills=bills)
+    assert v.judge(good).verdict == "paper trade"
+
+    # With 0 or 1 periods after the choice date, the verdict is capped at candidate.
+    for day, count in ((date(2020, 12, 20), 0), (date(2020, 12, 19), 1)):
+        capped = v.judge(replace(good, chosen_on=day))
+        assert capped.verdict == "candidate"
+        sel = [c for c in capped.checks if c.name == "member selection"][0]
+        assert sel.passed is False
+        assert sel.reason == (
+            f"only {count} period(s) end after the choice on {day}, so it can't be paper traded "
+            "on the results that chose its members (#4253)"
+        )
+
+    # With a short post-choice slice that doesn't earn paper trade on its own, it stays candidate.
+    short = v.judge(replace(good, chosen_on=date(2020, 12, 10)))
+    assert short.verdict == "candidate"
+    sel = [c for c in short.checks if c.name == "member selection"][0]
+    assert not sel.passed and 'not "paper trade"' in sel.reason
+
+    # A rejected full-sample portfolio stays rejected even when chosen_on is set.
+    bad = v.judge(case(rows, bench, 0, times=times, chosen_on=date(2020, 12, 20)))
+    assert bad.verdict == "rejected"
+
+    # When post-choice returns themselves pass paper-trade checks, paper trade is allowed.
+    after_all = v.judge(replace(good, chosen_on=date(2019, 12, 31)))
+    assert after_all.verdict == "paper trade"
+    sel = [c for c in after_all.checks if c.name == "member selection"][0]
+    assert sel.passed
+    assert sel.reason == (
+        f"its {T:,} periods after the choice on 2019-12-31 pass the paper-trade checks "
+        "on their own (#4253)"
+    )
+
+    # Post-choice slicing without bills also works cleanly.
+    no_bills = v.judge(case(rows, bench, len(rows) - 1, times=times, chosen_on=date(2019, 12, 31)))
+    assert no_bills.verdict == "paper trade"
+
+    # Direct check of member_selection's post-choice Case slicing and exact boundary at 2 periods.
+    from types import SimpleNamespace
+
+    from open_familyoffice.evaluation.out_of_sample import member_selection
+
+    seen = []
+    edge = replace(
+        good,
+        chosen_on=date(2020, 12, 18),  # exactly 2 periods after: Dec 19 and Dec 20
+        gap_test=GapTest(1.0, 0.001, 12, 1),
+        sharpe_gap=0.5,
+        exposure=0.8,
+        bets=10,
+        block=5,
+        lags=5,
+    )
+    chk = member_selection(edge, lambda c: seen.append(c) or SimpleNamespace(verdict="candidate"))
+    assert not chk.passed
+    assert chk.reason == (
+        'its 2 periods after the choice on 2020-12-18 are "candidate", not "paper trade", '
+        "so it can't be paper traded on the results that chose its members (#4253)"
+    )
+    (post,) = seen
+    assert len(post.times) == 2 and len(post.bills) == 2 and post.bills == bills[-2:]
+    assert post.gap_test is None and post.sharpe_gap is None
+    assert post.exposure is None and post.bets is None and post.pbo_blocks is None
+    assert post.chosen_on is None and post.block == 2 and post.lags == 1

@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 from collections.abc import Collection
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -56,6 +57,7 @@ from open_familyoffice.weightings import (
     fixed_weights,
     read_buffer,
     read_cap,
+    read_chosen_by_results,
     read_weighting,
 )
 
@@ -221,6 +223,7 @@ class Portfolio:
     wanted: tuple[wanted.Wanted, ...] = ()  # datasets that would improve this portfolio (#1039)
     buffer: float | None = None  # the trading buffer on its net weights (#1640)
     pool: pool_spec.PoolSpec | None = None  # a shared pool's budget, sizes and gates (#3485)
+    chosen_by_results: date | None = None  # when members were chosen by their results (#4253)
 
 
 @dataclass
@@ -396,7 +399,7 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
     """
     f = read_fields(path, data, {"name", "description", "status", "strategies"},
                     {"weighting", "window", "cap", "wanted", "regime", "buffer",
-                     "pool"})  # fmt: skip
+                     "pool", "chosen_by_results"})  # fmt: skip
     if not isinstance(f["strategies"], list) or not f["strategies"]:
         raise RegistryError(f"{path}: strategies is not a list with at least one strategy")
     holdings = []
@@ -414,7 +417,8 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
     return Portfolio(path.stem, f["name"], f["description"], status, tuple(holdings), [], weighting,
                      window, read_cap(path, f, weighting), regime,
                      wanted.parse(path, f.get("wanted", [])), read_buffer(path, f),
-                     pool_spec.read(path, f, weighting, held))  # fmt: skip
+                     pool_spec.read(path, f, weighting, held),
+                     read_chosen_by_results(path, f))  # fmt: skip
 
 
 READERS = {"datasets": _dataset, "tickers": _ticker, "strategies": _strategy,

@@ -362,7 +362,22 @@ def test_a_portfolio_s_fingerprint_is_the_hash_of_each_field_that_is_set(monkeyp
     assert portfolio_backtests.portfolio_fingerprint(reg, bare, "code") == sha()
     pool = PoolSpec(2.0)
     regime = SimpleNamespace(hashed=lambda: {"level": 1}, signal=SimpleNamespace(id="s"))
-    full = SimpleNamespace(**{**vars(bare), "cap": 0.4}, buffer=0.1, regime=regime, pool=pool)
+    from datetime import date
+
+    chosen = date(2026, 12, 25)
+    full = SimpleNamespace(
+        **{**vars(bare), "cap": 0.4}, buffer=0.1, regime=regime, pool=pool, chosen_by_results=chosen
+    )
     assert portfolio_backtests.portfolio_fingerprint(reg, full, "code") == sha(
         cap=0.4, buffer=0.1, regime={"level": 1, "signal": "s@code"},
-        pool=pool.hashed())  # fmt: skip
+        pool=pool.hashed(), chosen_by_results="2026-12-25")  # fmt: skip
+
+
+def test_betting_portfolio_forwards_chosen_by_results_to_verdict():
+    from datetime import date
+
+    runs = {s: _rep([_day(0), _day(1), _day(2)], [0.0, 0.1, -0.05]) for s in "ab"}
+    p = replace(_portfolio(), chosen_by_results=date(2026, 12, 25))
+    ev = betting_portfolios.evaluate(p, runs, "daily", NOW)
+    sel = [c for c in ev.checks if c.name == "member selection"]
+    assert len(sel) == 1 and not sel[0].passed and "2026-12-25" in sel[0].reason
