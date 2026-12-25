@@ -1,0 +1,29 @@
+name: Invert Prelec probability weighting on football odds, refitted quarterly
+description: "Snowberg and Wolfers (2010) on the Primeira Liga (P1), Ligue 2 (F2), the 2. Bundesliga (D2), the Championship (E1) and League Two (E3). For each fixture, it collects pre-closing three-way odds from the fourteen individual bookmakers in football-data's files (not Avg, Max or the Betfair exchange, and excluding Pinnacle from 23 July 2025 onward when its odds went stale), takes the highest price on each outcome, and normalises the inverse best prices when their sum (the best-price booksum) is at least 1.0. For each division independently, once at least 500 completed prior matches with valid quotes exist, it fits Prelec's single-parameter probability-weighting exponent a in [0.5, 1.5] by minimizing mean three-way log loss over all prior completed matches in that division, refitting every 90 calendar days. On each upcoming match with booksum at least 1.0 after warmup, it inverts Prelec's weighting on the normalised best-price probabilities and bets one unit (1% of bankroll) on the single outcome with the largest positive expected return at that outcome's best eligible individual bookmaker's pre-closing price, if any clears zero. Before warmup, or when no outcome clears zero, it places no bet. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [P1, F2, D2, E1, E3]
+benchmark: cash
+parameters:
+  min_matches: 500
+  refit_days: 90
+  min_a: 0.5
+  max_a: 1.5
+  unit_stake: 0.01
+source:
+  cite: Snowberg and Wolfers (2010)
+  sample_end: 2001
+  published: 2010
+wanted:
+  - dataset: football-closing-lines-pre-2012
+    provider: Pinnacle / Betfair historical exchange
+    access: paid
+    adds: Sharp closing odds and pre-match quotes across P1, F2, D2, E1 and E3 before 2012/13 and after July 2025
+    expected: Extends closing-line value and proper scoring checks across the full sample, including the seasons after Pinnacle went stale in football-data
+    impact: medium
+  - dataset: football-bookmaker-limits-and-timestamps
+    provider: OddsPortal or historic multi-bookmaker feed with exact quote timestamps and stake limits
+    access: paid
+    adds: Exact collection timestamps across 30 to 40 bookmakers and realistic stake caps per bookmaker
+    expected: Separates genuine favourite–longshot probability distortion from stale pre-closing quotes across football-data's 7 to 14 books
+    impact: high
