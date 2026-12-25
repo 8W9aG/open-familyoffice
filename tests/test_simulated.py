@@ -18,6 +18,7 @@ import pytest
 from open_familyoffice import portfolios
 from open_familyoffice.costs import cash
 from open_familyoffice.costs.costs import CostModel
+from open_familyoffice.costs.matching import Trade
 from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.evaluation.evaluation import Check
 from open_familyoffice.evaluation.harness import Run, Settings, evaluate, evaluated
@@ -90,6 +91,9 @@ def test_a_strategy_judged_from_its_cached_bundle_gets_the_full_run_s_record(tmp
     again = strategy_phases.judged_strategy(cached.simulated, reg, strat, AT, cached.settings)
     assert path == simulated.path("strategies", "s", AT, tmp_path) and _dumped(again) == _dumped(e)
     assert (cached.fingerprint, cached.context) == simulated.unit_keys(reg, "strategies", "s")
+    # Of the funds, only the entries of the assets that the runs traded are in the key (#4297).
+    funds = {k for k in cached.sources if k.startswith("offshore_funds/__init__.py::FUNDS")}
+    assert funds == {f"offshore_funds/__init__.py::FUNDS[{a}]" for a in ("AAA", "SPY")}
 
 
 def test_a_levered_strategy_s_record_names_its_gross_cap():
@@ -275,6 +279,19 @@ def test_keep_caches_only_a_complete_key(tmp_path, monkeypatch):
     assert simulated.keep(_sim(used=used), None, Settings(lambdas), tmp_path) is None
     assert simulated.load("strategies", "s", AT, tmp_path) is None  # the older bundle went
     assert not simulated.bound("strategies", "s", AT, "record", tmp_path)
+
+
+def test_traded_gives_the_assets_of_every_run_that_the_judge_can_tax():
+    def ran(asset: str, **kw) -> Run:
+        """A run that traded one asset."""
+        return Run((), (), 0.0, 0.0, (Trade(asset, AT.date(), 1.0, 1.0),), False, **kw)
+
+    survivor = Check("survivorship", True, "")
+    sim = Simulated("strategies", "s", AT, ran("A", resized=ran("B").trades), (ran("C"),), True,
+                    survivor, excess_over={"x": ran("D")})  # fmt: skip
+    assert simulated.traded(sim) == {"A", "B", "C", "D"}
+    suspect = Suspect(("ES",), 1, (Rerun(1, ran("E"), (ran("F"),)),))
+    assert simulated.traded(replace(sim, suspect=suspect)) == {"A", "B", "C", "D", "E", "F"}
 
 
 def test_unit_keys_hash_the_spec_and_the_costs_without_the_protocol(monkeypatch):
