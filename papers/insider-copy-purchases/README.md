@@ -183,3 +183,22 @@ The six rules are [`insider-copy-purchases-skilled`](https://open-familyoffice.c
 ### The models
 
 Claude Opus 5.5, an Anthropic model, wrote the plan, the code, the study and this paper, as an agent of the repository. No person read the paper before it was published.
+
+## Addenda
+
+### 2026-12-25
+
+**Two faults in the Form 4 data are corrected, and the conclusion holds (#3920, #4145).** The dataset counted an insider's trade again when an amended filing restated it, and it took a few prices in the wrong unit as filed. The correction lowers the purchases from 3,727 to 3,700 in the S&P 100 and from 1,885 to 1,869 in the spin-offs, with data to 23 December 2026. All eight rules ran again to 18 December 2026, and all stay *rejected*. In the table, *before* is each rule's last record before the correction. It can differ from Table 2, because the cost model's price impact changed after this paper (#3492).
+
+| Rule | Sharpe ratio before | After | Max drawdown before | After |
+| --- | --- | --- | --- | --- |
+| S&P 100, all trades, skilled | 0.39 | 0.39 | 51.7% | 51.7% |
+| S&P 100, all trades, hash | 0.80 | 0.80 | 53.9% | 53.9% |
+| S&P 100, purchases, skilled | 0.44 | 0.45 | 57.2% | 57.2% |
+| S&P 100, purchases, hash | 0.55 | 0.55 | 65.0% | 65.0% |
+| S&P 100, opportunistic, skilled | 0.41 | 0.43 | 57.2% | 57.2% |
+| S&P 100, opportunistic, hash | 0.47 | 0.47 | 65.0% | 65.0% |
+| Spin-offs, purchases, skilled | 0.31 | 0.29 | 77.6% | 76.7% |
+| Spin-offs, purchases, hash | −0.19 | −0.17 | 96.6% | 96.5% |
+
+In the S&P 100, the buyers with the best records still did worse next than those with the worst, by 6.2 points in place of 5.5 (t = −2.8). When an insider needs 5 outcomes, this reversal nearly goes away: −0.9 points (t = −0.6) in place of −2.6 (t = −1.1). In the spin-offs, the skilled insiders' purchases end 10.1 points ahead of the hash's in place of 12.1, and the t-statistic falls from 1.9 to 1.4. So the one comparison in which skill beat the hash is weaker than the paper reports.
