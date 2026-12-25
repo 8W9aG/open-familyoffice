@@ -2,6 +2,12 @@
 
 Draw `draw-1225062232`: a revise draw for a daily strategy in the commodities market, of `gold-out-after-stock-crash`. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** After a stock crash, forced selling pushes silver further down than gold, and silver then recovers part of the gap.
+- **Rule:** Hold GLD, but hold SLV in the 15 days after SPY falls over 3% in a day, while silver's 15-day return trails gold's.
+- **Result:** Sharpe +0.18 against GLD's +0.43 from 2006 to 2026, with a drawdown of 54% against 46%; rejected.
+
 ## The claim
 
 In the weeks after a stock crash, forced selling pushes silver further down than gold, and silver then recovers part of that gap. So a holder of gold who moves into silver in the 15 trading days after `SPY` falls more than 3% in a day, whenever silver's 15-day return trails gold's, earns a higher Sharpe ratio than one who holds `GLD` all the time.
@@ -61,3 +67,54 @@ The thesis is refuted if any of these holds:
 The deflated Sharpe ratio must also pass 0.95 over the family's eight trials for a good verdict. I expect it to fail, because the rule equals its benchmark on more than nine days in ten. So the likely verdict is rejected or, at best, candidate.
 
 One more reading is fixed now. The gain of silver over gold is summed for each window. If the root claim holds only because of the windows of 2008 to 2009 and 2020, the result is those two events, which I knew of before the test, and not a rule.
+
+## The result
+
+The test: `scripts/backtest.py gold-into-silver-after-stock-crash`, on Yahoo Finance daily `GLD`, `SLV` and `SPY` bars from 2006-05-23 to 2026-12-24 (5,181 periods). Fills pay IBKR US stock costs. The verdict's excess check also takes UK tax. Then the seven earlier trials were rerun at their own record times, so that each record counts the family's eight trials. All seven stay rejected, and their Sharpe ratios do not change.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.190 against the level 0.95, over 8 trials. StepM does not reject zero alpha at a 10% family-wise error rate. The mean excess return over `GLD` after costs and tax is −0.000254 a period.
+
+| Metric, after costs and before tax | This trial | Buy and hold (`GLD`) |
+| --- | --- | --- |
+| Total | +89.1% | +406.2% |
+| A year | +3.1% | +8.2% |
+| Volatility | 21.5% | 18.4% |
+| Sharpe ratio | +0.18 | +0.43 |
+| Sortino ratio | +0.24 | +0.60 |
+| Max drawdown | −54.2% | −45.6% |
+
+The test starts in May 2006, when `SLV` has its first 15 days of prices, and not in 2004 as the thesis said. No crash day fell in the part that is missing, so the rule would have held `GLD` there.
+
+**The root claim is refuted.** The rule held silver on 8.2% of days (424 days, in 51 spells), as expected. The figures below are daily means before costs:
+
+| Days | `SLV` | `GLD` | Silver less gold |
+| --- | --- | --- | --- |
+| The rule holds silver (424) | +4.61 bps | +7.38 bps | −2.77 bps (t = −0.29) |
+
+Silver earned less than gold on the days that it was held, not more, and its volatility was 1.7 times gold's. A block bootstrap with blocks of 21 days gives the gap a 95% interval of −18 to +12 bps. So the test shows no recovery, but it cannot rule out a small one.
+
+**Costs made a bad rule worse, but did not decide it.** Before costs, the Sharpe ratio is +0.34, which is still below `GLD`'s. Costs then halve it. Each switch sells one metal and buys the other. It cost about 76 bps before 2024, where the harness estimates the spread from the bars' ranges, and about 6 bps from 2024, where it uses the funds' quoted spreads. The estimate is most likely too high for such liquid funds, and highest in a crash. With no cost at all, the thesis still fails.
+
+**Window by window.** `SPY` made 26 crash windows, and the rule held silver in 25 of them. Silver's daily returns less gold's, summed over the held days:
+
+- **Positive in 15 windows.** The largest were November 2020 (+5.9%), autumn 2022 (+5.4%) and July 2010 (+4.3%).
+- **Negative in 10 windows.** The largest were February to May 2020 (−13.8%), September 2020 (−9.4%), November 2026 (−8.9%) and June 2022 (−5.6%).
+- **The sum is −11.7%.** So silver recovered a little in most windows, and fell much further in a few.
+
+**The hindsight was wrong.** The thesis feared that 2008 and 2020 would carry the result. They did the opposite. From September to December 2008 the switch lost 3.8%, and from February to May 2020 it lost 13.8%. Silver did rise strongly after both crashes, but the rule bought it too early. On 2020-03-16 `SLV` fell 12.3% in one day. The thesis named this risk: the first crash day often starts the selling. The gains in 2009 and 2010 came in smaller falls, after the worst was over.
+
+**After the source.** All 5,181 periods fall after the sample end, 2005-11-30. The Sharpe ratio was +0.26 against `GLD`'s +0.53, by the harness's split, which does not subtract the bills. The mean excess was −0.016% a period. The edge was absent.
+
+**The thesis did not hold.** Each refutation holds: the net Sharpe ratio is below `GLD`'s, the mean excess is below zero, and silver earned less than gold on the days that it was held. Silver's extra fall in a crash was not a price for cash that reversed within 15 days. It fits the case against the thesis at least as well: silver has industrial demand, and a crash is real news about it.
+
+**What the family has now shown.** After a fall in stocks, it has tried buying gold, selling gold, and now moving from gold into silver. None beat its benchmark. A rule that waits for the selling to end before it buys silver is the obvious next idea. This write-up suggests it only after seeing 2008 and 2020, so it would be a ninth trial with that hindsight. The 26 windows are too few to test it well.
+
+## What it did without
+
+- **More crashes.** `SLV` starts in April 2006, so the test has 26 windows, and most of the loss comes from four of them. The `wanted` entry, the daily London prices of both metals from 1968, would add the crashes of 1987, 1998 and 2001.
+- **A quoted spread before 2024.** The registry gives each fund's spread only from 2024. The estimate before that takes about half of the Sharpe ratio before costs, but it does not change the verdict.
+- **A measure of forced selling.** The rule reads only prices. It cannot tell a sale for cash from a sale on bad news about industrial demand.
+
+## Literature issues opened
+
+None. #1079 already asks for a full review of Baur and Lucey (2010), and `docs/literature/margin-based-asset-pricing.md` reviews Gârleanu and Pedersen (2011). No new source was read: this was an unattended run.
