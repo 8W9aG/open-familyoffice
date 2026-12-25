@@ -125,7 +125,14 @@ No gap is as large as one standard error. Every contract also rose on average wh
 - **Contract-level data.** Yahoo's front months have a roll day that Yahoo doesn't state. The harness flags 137 bars as suspect. With all of them flattened, the Sharpe ratio is 0.73 and the verdict is the same. Spreads are estimated from each day's range.
 - **Normal tails.** The lower tail exponent is 2.86, so the errors that rest on kurtosis may be too small.
 
-The unit stays `prelive`. A person decides whether it goes live. #4179 asks for its paper.
+The unit stays `prelive`. A person decides whether it goes live.
+
+**Note, 2026-12-24 (#4179): the paper corrects two points of this page.** [The paper](../../papers/futures-dual-ma-trend-financial-slots/README.md) runs this rule and its variants again.
+
+- **The reason to drop soybeans and cattle was mostly a fault in the data.** The gaps of −2.7, −4.0 and −5.5 basis points a day under *What failed in the parent* come from closes that were not adjusted at the rolls. On adjusted closes they are −2.9 for wheat, +0.1 for soybeans and −1.5 for cattle.
+- **The run didn't hold the euro on 645 days when the signal was on.** Yahoo gives `6E=F` a volume of 0 from August 2001 to July 2004, so the harness filled nothing (#4191). With those fills made, the Sharpe ratio is higher by 0.02.
+
+The paper also runs each of the two changes alone. The contracts gave about four fifths of the improvement in the Sharpe ratio. With those two runs counted, the deflated Sharpe ratio is 0.981. With the `time-series-momentum` family counted too, it is 0.826, under the level.
 
 ## Literature issues opened
 
