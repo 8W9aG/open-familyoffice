@@ -194,6 +194,18 @@ def test_the_book_is_shared_by_the_weights_of_the_listed_tickers():
     assert shares(["BBB"], s.passive.weights) == {"BBB": 1.0}
 
 
+def test_a_ticker_is_listed_from_the_series_that_the_run_read():
+    reg, s = _registry(["AAA", "BBB"])
+    hourly = Source("hourly", "AAA")
+    reg.tickers["AAA"] = replace(reg.tickers["AAA"], hourly=hourly)
+    hold = targets_for(_hold(s, {"AAA": 0.5, "BBB": 0.5}, passive.HORIZON))
+    late = _records(AAA=40, BBB=0)
+    day = market_of(reg, late, s, AT, Settings(FREE)).times[0]
+    assert passive.policy(reg, late, hold)(day, {}) == {"BBB": 1.0}  # no daily bar of AAA yet
+    both = {**late, hourly: _walk(120, seed=0)}
+    assert passive.policy(reg, both, hold)(day, {}) == {"AAA": 0.5, "BBB": 0.5}
+
+
 def test_a_ticker_with_no_close_yet_has_no_span():
     day = datetime(2020, 1, 2, tzinfo=UTC)
     assert day not in passive._Span([])
