@@ -21,3 +21,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-25: [The Offshore Tax Trap and the Gold Barbell: Fifteen Years of SCHD Across Ten Strategies](schd-the-offshore-tax-trap-and-the-gold-barbell/README.md)
 - 2026-12-25: [Twelve Years Underwater: Why Biotech Indices Reward Barbelled Patience Over Clever Timing](ibb-twelve-years-underwater-biotech-barbell/README.md)
 - 2026-12-25: [The Incretin Monolith and the Cost of Stepping Aside](lly-incretin-monolith-and-the-cost-of-stepping-aside/README.md)
+- 2026-12-25: [Five Trillion Dollars of Volatility: Taming Apple's 45-Year Tail Risk](aapl-five-trillion-dollars-of-volatility/README.md)
