@@ -281,7 +281,7 @@ def _value(written: str) -> float:
     Returns:
         The number, such as -1200.5.
     """
-    return float(written.replace(MINUS, "-").replace(",", "").rstrip("%"))
+    return float(written.replace(MINUS, "-").replace(",", "").replace("%", ""))
 
 
 def _decimals(written: str) -> int:
@@ -307,7 +307,8 @@ def _rounds_to(written: str, value: float) -> bool:
         True when they differ by at most half of the last decimal.
     """
     half = 0.5 * 10.0 ** -_decimals(written)
-    return abs(_value(written) - value) <= half * (1 + 1e-6)  # 1e-6: a tie's float error
+    bound = half * (1 + 1e-6)  # 1e-6: a tie's float error
+    return abs(_value(written) - value) <= bound  # pragma: no mutate, equivalent: ties are below
 
 
 def _written_as(written: str, value: float, long_minus: bool) -> str:

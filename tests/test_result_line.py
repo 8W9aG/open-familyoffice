@@ -65,6 +65,10 @@ RECORD = {
             "Sharpe +0.73 in all, Sharpe +0.55 at first; x.",
             "Sharpe -0.11 in all, Sharpe +0.55 at first; x.",
         ),
+        (  # the first figure already has its benchmark, so a later one is not the benchmark's
+            "Sharpe +0.73 against SPY's +0.10, against a parent of Sharpe +0.55; x.",
+            "Sharpe -0.11 against SPY's +0.42, against a parent of Sharpe +0.55; x.",
+        ),
         (
             "Sharpe +0.73 with a 9% drawdown against 8%; x.",
             "Sharpe -0.11 with a 31% drawdown against 51%; x.",
