@@ -1,0 +1,24 @@
+name: Sell calls near the high, hold 62% in stocks after a fall
+description: "Sells a call on the S&P 500 only near the high, and keeps the stock exposure about level. Each day, while SPY's last close is at least 90% of its highest close of the last 252 trading days, it holds CBOE-BXM, the S&P 500 with a one-month at-the-money call sold each month. After a deeper fall it holds SPY at 62% and three-month Treasury bills with the rest, with no call sold. The 62% is the covered call's beta to the S&P 500 in Israelov and Nielsen (2015), and it is not tuned. Revises covered-call-near-high, which held SPY at 100% after a fall and so took the most stock risk on the wildest days. CBOE-BXM is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is CBOE-BXM bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: covered-call-near-high
+tickers: [CBOE-BXM, SPY]
+benchmark: CBOE-BXM
+parameters:
+  year: 252
+  floor: 0.9
+  beta: 0.62
+  one: 1
+rule:
+  score: price
+  when: (ratio(price, ticker(CBOE-BXM)) >= $one and ratio(price, ticker(CBOE-BXM)) <= $one and ratio(series(yahoo-finance.SPY, Close), max(series(yahoo-finance.SPY, Close), year)) >= $floor) or (ratio(price, ticker(SPY)) >= $one and ratio(price, ticker(SPY)) <= $one and ratio(series(yahoo-finance.SPY, Close), max(series(yahoo-finance.SPY, Close), year)) < $floor)
+  # CBOE-BXM's level is several times SPY's price, so its scale clips to 1. SPY's scale is beta.
+  scale: ratio($beta, ratio(ticker(SPY), price))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Israelov and Nielsen (2015)
+  sample_end: 2014-12-31
+  published: 2015

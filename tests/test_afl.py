@@ -146,7 +146,8 @@ def test_every_current_club_has_its_odds_api_name():
     for club, name in afl.ODDS_API_TEAMS.items():
         assert afl.team(name) == club
     assert afl.team("Greater Western Sydney Giants") == "Greater Western Sydney"
-    assert afl.team("GWS GIANTS") is None  # AFLW's name, not AFL's
+    assert afl.team("GWS GIANTS") == "Greater Western Sydney"  # its name in the quotes (#3977)
+    assert afl.team("Tasmania Devils") is None
     assert set(afl.ODDS_API_TEAMS) >= set(afl.RENAMED.values())
 
 

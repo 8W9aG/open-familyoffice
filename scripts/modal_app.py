@@ -252,7 +252,8 @@ def _pull_afl(spec: str) -> None:
 
     Args:
         spec: A season, such as ``2027``, or a range, such as ``2026-2027``. Empty means this
-            year's season. Run it weekly from March to September, while new rounds come.
+            year's season. The tick does this by itself while a live strategy holds the AFL
+            (``paper_trading.history``, #3977). Otherwise, run it before a backtest.
     """
     from open_familyoffice.data.markets import afl
 
