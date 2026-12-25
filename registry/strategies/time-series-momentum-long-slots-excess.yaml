@@ -1,0 +1,55 @@
+name: Time-series momentum, long only, in fixed slots, on total return over bills
+description: "A revision of time-series-momentum-long-only that gives each asset a fixed slot and fills it only when the asset beat bills. At the start of each month each of SPY, TLT, GLD, USO and BTC-USD whose total return over the last 252 weekday bars, with dividends reinvested, is above the mean three-month bill rate (DTB3) of the same year holds 0.40 divided by its volatility over the last 252 bars, divided by five, capped at a fifth. The rest stays in bills. EURUSD, which has no risk premium on its long side, is out of the universe. The benchmark is buy and hold, and 1/N, of the same five. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: time-series-momentum
+tickers: [SPY, TLT, GLD, USO, BTC-USD]
+datasets:
+  - {dataset: fred, symbol: DTB3}
+parameters:
+  lookback: 252
+  vol_window: 252
+  percent: 100
+  fifth: 0.2
+  zero: 0
+  target_vol: 0.40
+  one: 1
+rule:
+  score:
+    gt:
+      a:
+        difference:
+          a: {return: {of: {price: {days: weekdays, dividends: reinvested}}, window: lookback}}
+          b:
+            ratio:
+              a: {mean: {of: {series: {dataset: fred, symbol: DTB3}}, window: lookback}}
+              b: {value: {name: percent}}
+      b: {value: {name: zero}}
+  when:
+    gt:
+      a:
+        difference:
+          a: {return: {of: {price: {days: weekdays, dividends: reinvested}}, window: lookback}}
+          b:
+            ratio:
+              a: {mean: {of: {series: {dataset: fred, symbol: DTB3}}, window: lookback}}
+              b: {value: {name: percent}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: forecast
+    side: long
+    window: vol_window
+    target_volatility: target_vol
+    forecast_cap: one
+    cap: fifth
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
+wanted:
+  - dataset: fred
+    provider: Federal Reserve Bank of St. Louis
+    access: key
+    adds: ICE BofA US Treasury total-return indices, which start decades before TLT lists in 2002, as a second asset for the years when SPY is alone
+    expected: a book of more than one slot in the fall of 2000 to 2002, so the diversification that the rule rests on is tested in one more bear market
+    impact: medium
