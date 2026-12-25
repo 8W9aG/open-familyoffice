@@ -98,5 +98,5 @@ def main(argv: Sequence[str] | None = None) -> None:
         print(json.dumps(line))
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover (the script, which needs the local store)
     main()
