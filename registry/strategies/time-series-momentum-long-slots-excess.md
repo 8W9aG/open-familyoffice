@@ -2,6 +2,12 @@
 
 A revision of `time-series-momentum-long-only` in the `time-series-momentum` family, drawn as `draw-1225004634` (equities, monthly, revise). This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A long-only trend book earns a higher Sharpe ratio when each fixed slot is filled only by an asset whose total return beat bills.
+- **Rule:** Each month, hold each of SPY, TLT, GLD, USO and BTC-USD whose 252-day total return beats bills at 0.40 / σ / 5, capped at a fifth, else bills.
+- **Result:** Sharpe +0.75 against buy and hold's +0.57 from 1994 to 2026, with a drawdown of 18% against 79%; rejected.
+
 ## What failed in `time-series-momentum-long-only`
 
 It is rejected. Its net Sharpe ratio is +0.42 since BTC-USD's prices moved to Coinbase Exchange, and its worst loss is −47.8%. It fails the deflated Sharpe ratio, StepM and the excess over its benchmark. Its write-up and later trials of the family give the causes:
@@ -53,3 +59,51 @@ Parameters: `lookback: 252`, `vol_window: 252`, `percent: 100`, `zero: 0`, `targ
 Expected: a net Sharpe ratio above +0.64, a drawdown far shallower than −47.8%, and a time in market below `time-series-momentum-long-capped-risk-sixth`'s 91.5%. A pass of the deflated Sharpe ratio is unlikely after more than 35 trials, so the likely verdict is rejected.
 
 Refuted if the net Sharpe ratio is at or below +0.64, or the drawdown is deeper than −25%. The slot grows from a sixth to a fifth, so a loss somewhat deeper than −18.6% is not a refutation.
+
+## The result
+
+The test: `uv run python scripts/backtest.py time-series-momentum-long-slots-excess`, on Yahoo's prices (Coinbase Exchange's for BTC-USD) from 1994-02-02 to 2026-12-24 (9,578 periods), with idle cash at the three-month bill rate. The spec was run once, as the thesis states it. The family now counts 37 trials, and every other member was rerun to count them. No member's verdict changed.
+
+**Verdict label: rejected.** Two gating checks fail:
+
+- **Deflated Sharpe ratio:** 0.920 against the level 0.95, over the family's 37 trials.
+- **Excess after costs and tax:** the monthly Sharpe ratio over the bills beats buy and hold's by only 0.0006, with a one-sided p of 0.50, where the check needs at most 0.10. The mean excess over buy and hold is −0.000509 a period.
+
+StepM rejects a zero alpha at a family-wise error of 10%, which it does not do for `time-series-momentum-long-only` or `time-series-momentum-long-capped-risk-sixth`.
+
+The figures in this table are net of costs and before UK tax. The two siblings' figures come from their own records, whose spans end some days earlier.
+
+| Metric | This trial, net | `time-series-momentum-long-capped-risk-sixth`, net | `time-series-momentum-long-only`, net | Buy and hold (each at its listing, an equal share, #1422) | 1/N |
+| --- | --- | --- | --- | --- | --- |
+| A year | +7.9% | +6.5% | +7.2% | +16.8% | +10.2% |
+| Volatility | 7.3% | 6.3% | 12.5% | 35.6% | |
+| Sharpe ratio | +0.75 | +0.64 | +0.43 | +0.57 | +0.55 |
+| Max drawdown | −18.2% | −18.6% | −47.8% | −79.2% | −46.7% |
+
+Time in market was 90.5%, and the mean gross exposure was 43.1%. Costs came to 45.2% of capital over the 33 years and took 3% of the Sharpe ratio before costs. In the Carhart model the alpha was 3.5% a year, with a standard error of 1.2%, a market loading of 0.15 and a momentum loading of 0.11.
+
+**The thesis held, but the unit is rejected.** The thesis named a net Sharpe ratio at or below +0.64, or a drawdown deeper than −25%, as refutations. The Sharpe ratio was +0.75 and the drawdown −18.2%, so neither applies. The time in market fell below 91.5%, as expected, but only by one point. The gain over `time-series-momentum-long-capped-risk-sixth` has not been tested for significance, and it is small beside the sampling error of a Sharpe ratio over 33 years, which is about 0.17.
+
+**Where the gain came from.** Each line gives the Sharpe ratio over the bills from the records' daily series, up to 2026-12-18:
+
+| Span | This trial | `time-series-momentum-long-capped-risk-sixth` | `time-series-momentum-long-only` |
+| --- | --- | --- | --- |
+| 1994 to 2004 | +0.66 | +0.58 | +0.39 |
+| 2005 to 2014 | +0.48 | +0.28 | +0.39 |
+| 2015 to 2026 | +1.03 | +0.97 | +0.63 |
+
+The gain was largest from 2005 to 2014, and smallest after 2015. The two changes, the hurdle and the universe, were made in one trial, so this test can't say how much each one gave. From 2023 to 2026, when bills paid most, the Sharpe ratio was +1.10 against +0.97.
+
+**What did not change.** The worst loss is still the one from 2008-07-14 to 2008-11-13, −18.2% against −18.6%. So EURUSD's slot was not its main cause. In 2008 the assets that had trended up all fell together, and a 12-month return is too slow to leave in time. The fixed slot did fix the fall of 2000 to 2002: the book made +5.0% while `time-series-momentum-long-only` lost 47.5%.
+
+**After the source.** Moskowitz, Ooi and Pedersen's sample ends in 2009. The harness's split gives raw Sharpe ratios, not over the bills: +1.40 against the benchmark's +0.66 before 2010, and +1.03 against +0.70 after it, over 5,570 periods. So the edge in Sharpe ratio held after the source, and it was smaller. The mean excess over the benchmark after 2009 was −0.073% a period, so the edge in return did not hold. The book holds 43% of capital on average, and buy and hold holds all of it, with bitcoin in it.
+
+## What it did without
+
+- **A test of each change alone.** A trial with the hurdle over bills and the six assets, or the old hurdle and the five, would split the gain. Each is one more trial in a family that already fails on its trial count.
+- **A long sample for most of the assets.** SPY is the only asset until July 2002, so the book is at most 20% invested for eight years. TLT, GLD, USO and BTC-USD enter later.
+- **A universe chosen without hindsight.** The thesis says why BTC-USD and the missing EURUSD are choices made with knowledge of the past.
+
+## Literature issues opened
+
+None. Its sources are reviewed already in `docs/literature/`.
