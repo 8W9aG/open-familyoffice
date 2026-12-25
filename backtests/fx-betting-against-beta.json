@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0229, one-sided p 0.4175 over 234 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.006656 (#2948), and its mean excess over the benchmark is -0.000011"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0229, one-sided p 0.4175 over 234 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.006655 (#2948), and its mean excess over the benchmark is -0.000011"
     },
     {
       "name": "maximum drawdown",
@@ -41,7 +41,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (5,071 in-market periods, null p=0.011 vs 0.05, in-market return -0.001%, in-market PSR 0.288 vs 0.95)"
+      "reason": "does not qualify for the shared pool (5,071 in-market periods, null p=0.387 vs 0.05, in-market return -0.001%, in-market PSR 0.288 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -116,7 +116,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CHFUSD, 6050 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2015-01-15T00:00:00+00:00, 10 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CHFUSD, 6050 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2015-01-15T00:00:00+00:00, 9 times revised"
     },
     {
       "name": "data quality",
@@ -800,12 +800,12 @@
     }
   ],
   "strategy, net": {
-    "total": 0.265287682151,
-    "a year": 0.0121575540179,
-    "volatility": 0.0267094885395,
-    "sharpe": -0.12674712411,
-    "sortino": -0.185221389965,
-    "max drawdown": -0.108719777496
+    "total": 0.265301371033,
+    "a year": 0.0121581163891,
+    "volatility": 0.0267094819581,
+    "sharpe": -0.126722583707,
+    "sortino": -0.185185593487,
+    "max drawdown": -0.108719664674
   },
   "buy and hold": {
     "total": 0.347130090188,
@@ -816,34 +816,34 @@
     "max drawdown": -2.77777584867e-06
   },
   "metrics": {
-    "costs": 0.0143320188584,
+    "costs": 0.0143316272892,
     "turnover": 0.00249780274903,
     "mean gross exposure": 0.518641977173,
     "time in market": 1.0,
-    "capital efficiency": -0.00552125124392,
-    "dsr": 0.287876048558,
-    "sharpe": 0.0288603808477,
-    "sharpe, excess": -0.00665585349287,
-    "autocorrelation": -0.164569142576,
-    "ljung-box p": 4.25468185476e-32,
-    "beta, benchmark": 1.55594797668e-22,
-    "beta, market": -0.0626740555147,
-    "beta, market down": -0.0659322572073,
-    "beta, market up": -0.0591107504917,
-    "excess over competitor": -1.09954520035e-05,
-    "excess over exposure-matched buy and hold": 1.1656604707e-05,
-    "exposure null percentile": 0.99,
-    "exposure null p-value": 0.010989010989,
+    "capital efficiency": -0.0055201802418,
+    "dsr": 0.287913009576,
+    "sharpe": 0.0288616765162,
+    "sharpe, excess": -0.00665456434802,
+    "autocorrelation": -0.164569209834,
+    "ljung-box p": 4.25411433279e-32,
+    "beta, benchmark": 1.55564615677e-22,
+    "beta, market": -0.0626740508654,
+    "beta, market down": -0.0659322556397,
+    "beta, market up": -0.0591107424722,
+    "excess over competitor": -1.09933191261e-05,
+    "excess over exposure-matched buy and hold": 1.16587095758e-05,
+    "exposure null percentile": 0.614,
+    "exposure null p-value": 0.386613386613,
     "in-market periods": 5071.0,
-    "in-market return": -1.09954520035e-05,
-    "in-market excess over benchmark": -1.09954520035e-05,
-    "in-market sharpe": -0.00665585349287,
-    "in-market psr": 0.287876048558
+    "in-market return": -1.09933191261e-05,
+    "in-market excess over benchmark": -1.09933191261e-05,
+    "in-market sharpe": -0.00665456434802,
+    "in-market psr": 0.287913009576
   },
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        0.00399148,
+        0.0039915,
         0.0047129
       ],
       "loadings": {
@@ -852,11 +852,11 @@
           0.00557688
         ],
         "SMB": [
-          0.00392611,
+          0.00392609,
           0.00462537
         ],
         "HML": [
-          -0.0092938,
+          -0.00929381,
           0.00392105
         ],
         "RMW": [
@@ -868,7 +868,7 @@
           0.0064906
         ],
         "Mom": [
-          0.00296721,
+          0.00296719,
           0.00320414
         ]
       },
@@ -878,24 +878,24 @@
     },
     "Carhart": {
       "alpha": [
-        0.00359874,
+        0.00359876,
         0.00465704
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.0621478,
-          0.00506247
+          -0.0621477,
+          0.00506248
         ],
         "SMB": [
-          0.00642826,
-          0.00482153
+          0.00642824,
+          0.00482152
         ],
         "HML": [
           -0.0126891,
           0.00365517
         ],
         "Mom": [
-          0.00211424,
+          0.00211423,
           0.0033656
         ]
       },
@@ -907,7 +907,7 @@
   "in_market": {
     "periods": 5071,
     "return": [
-      -1.09955e-05,
+      -1.09933e-05,
       1.97578e-05
     ],
     "benchmark_return": [
@@ -915,19 +915,19 @@
       1.37996e-18
     ],
     "excess": [
-      -1.09955e-05,
+      -1.09933e-05,
       1.97578e-05
     ],
     "sharpe": [
-      -0.00665585,
+      -0.00665456,
       0.0140429
     ],
-    "psr": 0.287876,
-    "null_percentile": 0.99,
-    "null_p_value": 0.010989,
+    "psr": 0.287913,
+    "null_percentile": 0.614,
+    "null_p_value": 0.386613,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (5,071 in-market periods, null p=0.011 vs 0.05, in-market return -0.001%, in-market PSR 0.288 vs 0.95)"
+      "reason": "does not qualify for the shared pool (5,071 in-market periods, null p=0.387 vs 0.05, in-market return -0.001%, in-market PSR 0.288 vs 0.95)"
     }
   },
   "out of sample": {
@@ -937,15 +937,15 @@
     "minimum": 36,
     "before": {
       "periods": 647,
-      "sharpe": 0.677027672417,
+      "sharpe": 0.677030655641,
       "benchmark sharpe": 6.79247863102,
-      "mean excess": 5.89017001546e-05
+      "mean excess": 5.89021638331e-05
     },
     "after": {
       "periods": 4424,
-      "sharpe": 0.553046000455,
+      "sharpe": 0.553080207852,
       "benchmark sharpe": 5.74069836606,
-      "mean excess": -2.12196880651e-05
+      "mean excess": -2.12173372514e-05
     },
     "too short": false
   },
@@ -1209,7 +1209,7 @@
     ["2008-06-27T00:00:00+00:00", 0.0009958, 5.14e-05],
     ["2008-06-30T00:00:00+00:00", 0.0004741, 0.00015],
     ["2008-07-02T00:00:00+00:00", 0.0003639, 9.89e-05],
-    ["2008-07-03T00:00:00+00:00", -0.0011297, 4.56e-05],
+    ["2008-07-03T00:00:00+00:00", -0.0011296, 4.56e-05],
     ["2008-07-04T00:00:00+00:00", -0.0007841, 5.19e-05],
     ["2008-07-07T00:00:00+00:00", 0.0005382, 0.0001533],
     ["2008-07-08T00:00:00+00:00", -0.0032368, 5.11e-05],
@@ -1340,7 +1340,7 @@
     ["2008-12-30T00:00:00+00:00", 0.0008809, 6e-07],
     ["2008-12-31T00:00:00+00:00", -0.002569, 6e-07],
     ["2009-01-01T00:00:00+00:00", 0.0007036, 8e-07],
-    ["2009-01-02T00:00:00+00:00", -0.0051231, 1.7e-06],
+    ["2009-01-02T00:00:00+00:00", -0.0051229, 1.7e-06],
     ["2009-01-05T00:00:00+00:00", -0.0046345, 5e-06],
     ["2009-01-06T00:00:00+00:00", -0.0016476, 2.8e-06],
     ["2009-01-07T00:00:00+00:00", 0.0047389, 3.1e-06],
@@ -6023,6 +6023,6 @@
     ["2026-12-19T00:00:00+00:00", 0.0001105, 0.0001189],
     ["2026-12-20T00:00:00+00:00", 3.56e-05, 0.0001192],
     ["2026-12-21T00:00:00+00:00", 0.0002415, 0.0001192],
-    ["2026-12-22T00:00:00+00:00", -0.0002045, 0.0001192]
+    ["2026-12-22T00:00:00+00:00", -0.0001941, 0.0001192]
   ]
 }

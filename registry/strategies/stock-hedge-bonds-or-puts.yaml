@@ -1,0 +1,28 @@
+name: Hedge stocks with Treasuries or with puts, by the stock-bond correlation
+description: "Always keeps half the book in the S&P 500, and chooses its hedge at the start of each month. While the daily changes of IEF (7-10 year Treasuries) moved against SPY's over the last 252 trading days, it holds half in SPY and half in IEF. Otherwise it holds half in CBOE-PPUT, the S&P 500 with a one-month 95% put bought each month, and half in three-month Treasury bills. The grammar has no correlation operator, so the rule compares the volatility of SPY divided by IEF with that of SPY times IEF: the first is larger exactly when the correlation is below zero. Campbell, Sunderam and Viceira (2017) show that the covariance of Treasuries with stocks changes sign; they test no option and no trading rule. CBOE-PPUT is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [CBOE-PPUT, SPY, IEF]
+benchmark: SPY
+parameters:
+  window: 252
+  half: 0.5
+  one: 1
+rule:
+  score: price
+  when: (ratio(price, ticker(CBOE-PPUT)) >= $one and ratio(price, ticker(CBOE-PPUT)) <= $one and volatility(ratio(series(yahoo-finance.SPY, Close), series(yahoo-finance.IEF, Close)), window) <= volatility(ratio(series(yahoo-finance.SPY, Close), ratio($one, series(yahoo-finance.IEF, Close))), window)) or ((ratio(price, ticker(CBOE-PPUT)) > $one or ratio(price, ticker(CBOE-PPUT)) < $one) and volatility(ratio(series(yahoo-finance.SPY, Close), series(yahoo-finance.IEF, Close)), window) > volatility(ratio(series(yahoo-finance.SPY, Close), ratio($one, series(yahoo-finance.IEF, Close))), window))
+  sizing:
+    weights: equal
+    side: long
+    cap: half
+source:
+  cite: Campbell, Sunderam and Viceira (2017)
+  sample_end: 2014-12-31
+  published: 2017-09-05
+wanted:
+  - dataset: treasury-total-return-history
+    provider: FRED (DGS10 from 1962) with a duration model, or a 10-year Treasury total return index
+    access: free
+    adds: "Daily returns on a 7-10 year Treasury from 1986, when CBOE-PPUT starts, to IEF's start in 2002."
+    expected: "Puts the positive stock-bond correlation of the late 1980s and the 1990s in the sample, so the switch is tested on more than three long spells."
+    impact: high
