@@ -109,7 +109,7 @@ The rolls are 87% of the portfolio's costs. It pays 1.48% of its capital a year 
 | The commodity rule alone | 5.01 | 0.38 | 4.63 | 0.91 | 0.81 |
 | The parent | 1.95 | 0.96 | 1.00 | 0.80 | 0.23 |
 
-The buffer also raised the Sharpe ratio, by a small and fairly clear amount. The same weights with no buffer have a ratio of 0.40, which is 0.04 lower, with an interval of 0.01 to 0.06 and a p-value of 0.04. This corrects the first reading on the portfolio's page, which found no gain because it compared the portfolio with a mix that paid nothing for its resets.
+The buffer also raised the Sharpe ratio, by a small and fairly clear amount. The same weights with no buffer have a ratio of 0.40, which is 0.04 lower, with an interval of 0.01 to 0.06 and a p-value of 0.04. This replaces the first reading on the portfolio's page, which found no gain because it compared the portfolio with a mix that paid nothing for its resets.
 
 The charge for the rolls depends on the estimated spread, and that estimate is far from the size of the contracts' price steps. It averages 123 basis points for natural gas, 82 for heating oil, 59 for corn and 36 for gold (Figure 2). Over the 15 contracts the estimate is 8 to 137 times one price step. Natural gas and heating oil roll every month, so these two take a third of the portfolio's roll costs.
 

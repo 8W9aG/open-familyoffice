@@ -155,8 +155,8 @@ def level_rows(runs: Runs, found: Mapping[Any, Any]) -> list[dict]:
         run, parent = runs[OWN, level], runs[PARENT, level]
         returns, bills, ppy = cut(run, span)
         put_returns, _, _ = cut(put, span)
-        tests = next(r["tests"] for t, r in found.items() if t[0] == "gap" and t[1:3] == (OWN, level)
-                     and t[3:] == ("all 20", SPANS["full"][0], 0, False))  # fmt: skip
+        rest = ("all 20", SPANS["full"][0], 0, False)
+        tests = found["gap", OWN, level, *rest]["tests"]
         hardest = max(tests, key=lambda t: (t["p"], -t["gap"]))
         rows.append({
             "kind": "level", "level": level,
@@ -200,8 +200,9 @@ def cost_rows(runs: Runs, free: Mapping[tuple[str, str, str], Slim]) -> list[dic
         if ticker == "all":
             days = [d for d in base["traded"] if d >= SPANS[CLAIM][0]]
             years = len(cut(base, SPANS[CLAIM])[0]) / cut(base, SPANS[CLAIM])[2]
-            rows.append({"kind": "cost", "book": name, "level": level, "total": total,
-                         "fills": less, "rolls": total - less, "trades": len(days) / years})  # fmt: skip
+            row = {"kind": "cost", "book": name, "level": level, "total": total}
+            row |= {"fills": less, "rolls": total - less, "trades": len(days) / years}
+            rows.append(row)
         else:
             rows.append({"kind": "roll", "level": level, "ticker": ticker, "cost": total - less})
     return rows
@@ -210,8 +211,8 @@ def cost_rows(runs: Runs, free: Mapping[tuple[str, str, str], Slim]) -> list[dic
 def hurdle_rows(runs: Runs) -> list[dict]:
     """The Sharpe ratio that each member needs before it helps the rest of the portfolio.
 
-    A small position in an asset raises a book's ratio only if the asset's own ratio is above
-    its correlation with the book times the book's ratio.
+    A small position raises a book's ratio only if the asset's own ratio is high enough. The bar
+    is the asset's correlation with the book, times the book's ratio.
 
     Args:
         runs: The runs.
@@ -359,8 +360,8 @@ def factor_rows(runs: Runs, at: str) -> list[dict]:  # pragma: no cover (the loc
         stamps = [datetime.fromisoformat(run["times"][i]) for i in (keep[0] - 1, *keep)]
         y = [float(run["returns"][i] - run["bills"][i]) for i in keep]
         found = factors.fits(stamps, y, records, datetime.fromisoformat(at))
-        rows.append({"kind": "factors", "book": name, "level": level,
-                     "fits": {k: {"value": v.value, "se": v.se} for k, v in found.items()}})  # fmt: skip
+        fits = {k: {"value": v.value, "se": v.se} for k, v in found.items()}
+        rows.append({"kind": "factors", "book": name, "level": level, "fits": fits})
     return rows
 
 
@@ -408,5 +409,5 @@ def path_rows(runs: Runs, held: Runs) -> list[dict]:
     series = {k: r["returns"][m] for k, r in lines.items()} | {"bills": base["bills"][m]}
     months, got = _aggregate(times, series, lambda t: t[:7])
     wealth = {k: np.cumprod(1 + v) for k, v in got.items()}
-    return [{"kind": "path", "month": month, **{k: round(float(w[i]), 5) for k, w in wealth.items()}}
-            for i, month in enumerate(months)]  # fmt: skip
+    paths = [{k: round(float(w[i]), 5) for k, w in wealth.items()} for i in range(len(months))]
+    return [{"kind": "path", "month": m, **row} for m, row in zip(months, paths, strict=True)]

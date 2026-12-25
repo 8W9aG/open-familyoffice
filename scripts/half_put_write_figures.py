@@ -160,7 +160,7 @@ def spreads(lines: list[dict]) -> str:
     return fig.render()
 
 
-def wealth(lines: list[dict]) -> str:
+def wealth(lines: list[dict]) -> str:  # long-function: one chart, mostly its words
     """Figure 1: growth of 1 of the portfolio, half put-writing, the put rule and the parent.
 
     Args:
@@ -212,7 +212,7 @@ def wealth(lines: list[dict]) -> str:
     return fig.render()
 
 
-def weights(lines: list[dict]) -> str:
+def weights(lines: list[dict]) -> str:  # long-function: one chart, mostly its words
     """Figure 4: the ratio at each weight of put-writing, at the two levels of the spread.
 
     Args:

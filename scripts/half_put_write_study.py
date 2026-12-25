@@ -2,8 +2,9 @@
 
 The unit is ``options-weekly-put-write-half-fixed-weights-buffer``. The study replays its
 committed backtest on the harness, and stops if a day differs. On the same market it then runs
-smaller books of the same members, the parent, and each book under six levels of the futures'
-spreads (``scripts/half_put_write_lab.py``). It writes ``results.jsonl`` in the paper's folder:
+the parent and smaller books of the same members. It runs each book under several levels of the
+futures' spreads (``scripts/half_put_write_lab.py``). It writes ``results.jsonl`` in the paper's
+folder:
 
     uv run python scripts/half_put_write_study.py
 
@@ -178,7 +179,7 @@ def pooled(work: Callable[[Any], tuple[Any, Any]], todo: list[Any]) -> dict[Any,
         todo: The tasks.
 
     Returns:
-        Each result by its task.
+        Each result by its task, in an order that does not depend on which process ends first.
     """
     found = {}
     with get_context("fork").Pool(min(WORKERS, os.cpu_count() or 1)) as pool:
@@ -186,7 +187,7 @@ def pooled(work: Callable[[Any], tuple[Any, Any]], todo: list[Any]) -> dict[Any,
             found[task] = result
             if k % 25 == 0 or k == len(todo):
                 print(f"{k} of {len(todo)} tasks", flush=True)
-    return found
+    return dict(sorted(found.items(), key=lambda item: repr(item[0])))
 
 
 def gap_rows(found: dict[Any, Any]) -> list[dict]:
@@ -236,8 +237,8 @@ def main() -> None:  # pragma: no cover (the local store)
     """Run every task, then write the rows."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--keep", type=Path, default=KEEP, help="the file that keeps the data")
-    parser.add_argument("--reuse", action="store_true",
-                        help="read the last call's runs, when only the measures changed")  # fmt: skip
+    reuse = "read the last call's runs, when only the measures changed"
+    parser.add_argument("--reuse", action="store_true", help=reuse)
     args = parser.parse_args()
     _LAB["lab"] = lab = hp.lab(args.keep)
     own = lab.run(hp.book(*books()[hm.OWN]))

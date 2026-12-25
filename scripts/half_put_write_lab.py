@@ -1,9 +1,9 @@
 """Runs of the half put-writing portfolio and of its diagnostic books on the harness (#4195).
 
 ``scripts/half_put_write_study.py`` calls these. A :class:`Lab` holds the portfolio's market at
-the time of the committed record, and :data:`LEVELS` names the futures' spreads that a run can
-pay. The registry states no spread for a future, so the harness estimates each one from daily
-ranges, and #1659 says that the estimate is too high. None of these runs is recorded.
+the time of the committed record. :data:`LEVELS` names the futures' spreads that a run can pay.
+The registry states no spread for a future, so the harness estimates each one from daily ranges.
+#1659 says that the estimate is too high. None of these runs is recorded.
 """
 
 from __future__ import annotations
