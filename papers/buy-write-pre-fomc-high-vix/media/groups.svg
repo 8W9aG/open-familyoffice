@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 395" width="760" height="395" role="img">
+<title>Pairs of means with error bars: 30-delta, 1994 to March 2002 (unseen): 21 on high-VIX days and 16 on low-VIX days; 30-delta, March 2002 to 2026: 36 on high-VIX days and 9 on low-VIX days; the rule&#x27;s index, March 2002 to 2026: 32 on high-VIX days and 6 on low-VIX days.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="395" rx="10"/>
+<text x="20.0" y="30.0" class="title">High-VIX statement days beat low-VIX ones by 27 basis points in the test, but by</text>
+<text x="20.0" y="53.0" class="title">only 5 in the eight years before it, which the rule never saw</text>
+<text x="20.0" y="73.0" class="sub">Mean excess over bills on days with a scheduled FOMC statement, before costs, in basis points.</text>
+<text x="20.0" y="91.0" class="sub">Bars are two standard errors each way. Diamonds are high-VIX days and circles are low-VIX days.</text>
+<path class="grid" d="M270.0 125.0L270.0 299.0"/>
+<text x="270.0" y="314.0" class="small" text-anchor="middle">−20</text>
+<path class="grid" d="M366.5 125.0L366.5 299.0"/>
+<text x="366.5" y="314.0" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M462.9 125.0L462.9 299.0"/>
+<text x="462.9" y="314.0" class="small" text-anchor="middle">20</text>
+<path class="grid" d="M559.4 125.0L559.4 299.0"/>
+<text x="559.4" y="314.0" class="small" text-anchor="middle">40</text>
+<path class="grid" d="M655.9 125.0L655.9 299.0"/>
+<text x="655.9" y="314.0" class="small" text-anchor="middle">60</text>
+<path class="dip" d="M366.5 125.0L366.5 299.0"/>
+<text x="475.0" y="330.0" class="small" text-anchor="middle">mean excess over bills, basis points</text>
+<text x="256.0" y="151.0" text-anchor="end">30-delta</text>
+<text x="256.0" y="168.0" class="small" text-anchor="end">1994 to March 2002 (unseen)</text>
+<path class="line sc1" d="M302.6 145.0L630.7 145.0"/>
+<path class="fc1" d="M460.6 145.0L466.6 139.0L472.6 145.0L466.6 151.0Z"/>
+<path class="line sc2" d="M349.5 165.0L540.4 165.0"/>
+<circle class="fc2" cx="444.9" cy="165.0" r="5"/>
+<text x="256.0" y="209.0" text-anchor="end">30-delta</text>
+<text x="256.0" y="226.0" class="small" text-anchor="end">March 2002 to 2026</text>
+<path class="line sc1" d="M418.6 203.0L659.1 203.0"/>
+<path class="fc1" d="M532.8 203.0L538.8 197.0L544.8 203.0L538.8 209.0Z"/>
+<path class="line sc2" d="M338.2 223.0L477.4 223.0"/>
+<circle class="fc2" cx="407.8" cy="223.0" r="5"/>
+<text x="256.0" y="267.0" text-anchor="end">the rule&#x27;s index</text>
+<text x="256.0" y="284.0" class="small" text-anchor="end">March 2002 to 2026</text>
+<path class="line sc1" d="M418.4 261.0L628.0 261.0"/>
+<path class="fc1" d="M517.2 261.0L523.2 255.0L529.2 261.0L523.2 267.0Z"/>
+<path class="line sc2" d="M352.4 281.0L437.5 281.0"/>
+<circle class="fc2" cx="395.0" cy="281.0" r="5"/>
+<circle class="fc1" cx="125.0" cy="355.0" r="5"/>
+<text x="135.0" y="359.0">VIX above its 20-day mean (diamond)</text>
+<circle class="fc2" cx="382.0" cy="355.0" r="5"/>
+<text x="392.0" y="359.0">VIX at or below it (circle)</text>
+</svg>
