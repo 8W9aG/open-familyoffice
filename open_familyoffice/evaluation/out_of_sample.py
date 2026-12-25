@@ -12,7 +12,8 @@ predictor earns 26% less after its sample ends. It earns 58% less after publicat
 from __future__ import annotations
 
 import statistics
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import replace
 from datetime import date, datetime
 from typing import Any
 
@@ -219,3 +220,51 @@ def heading(found: Mapping[str, Any]) -> str:
     if found["too short"]:
         return f"{head}: too short to judge after it, under {found['minimum']} periods"
     return head
+
+
+def member_selection(case: Any, evaluator: Callable[[Any], Any]) -> Check:
+    """Whether a portfolio's post-choice returns pass the paper-trade checks (#4253).
+
+    Args:
+        case: The portfolio's ``verdict.Case``, with ``chosen_on`` set.
+        evaluator: The verdict function (``verdict.judge``).
+
+    Returns:
+        The ``member selection`` check. It passes only when at least 2 periods end after
+        ``case.chosen_on`` and those periods earn ``"paper trade"`` on their own.
+    """
+    day = case.chosen_on
+    first = first_after(day, case.times)
+    after = len(case.times) - first
+    if after < 2:
+        return Check(
+            "member selection",
+            False,
+            f"only {after} period(s) end after the choice on {day}, so it can't be paper traded "
+            "on the results that chose its members (#4253)",
+        )
+    post = replace(
+        case,
+        rows=[row[first:] for row in case.rows],
+        benchmark=case.benchmark[first:],
+        bills=case.bills[first:] if case.bills else (),
+        times=case.times[first:],
+        sharpe_gap=None,
+        gap_test=None,
+        exposure=None,
+        bets=None,
+        pbo_blocks=None,
+        chosen_on=None,
+        block=min(case.block, after),
+        lags=min(case.lags, after - 1),
+    )
+    verdict = evaluator(post).verdict
+    passed = verdict == "paper trade"
+    if passed:
+        reason = (f"its {after:,} periods after the choice on {day} pass the paper-trade checks "
+                  "on their own (#4253)")  # fmt: skip
+    else:
+        reason = (f"its {after:,} periods after the choice on {day} are \"{verdict}\", not "
+                  "\"paper trade\", so it can't be paper traded on the results that chose its "
+                  "members (#4253)")  # fmt: skip
+    return Check("member selection", passed, reason)

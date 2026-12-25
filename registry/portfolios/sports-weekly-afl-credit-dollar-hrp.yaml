@@ -3,6 +3,7 @@ description: "Four slow rules as sleeves of one bankroll: afl-weekly-rating-valu
 status: prelive
 weighting: hrp
 window: 600
+chosen_by_results: 2026-12-23
 strategies:
   - strategy: afl-conversion-luck
   - strategy: afl-weekly-rating-value

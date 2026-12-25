@@ -1340,3 +1340,25 @@ def test_regime_portfolio_refuses_unlisted_series_in_when_and_blend(root):
         r"add \{dataset: rates, symbol: DGS10\} under datasets$",
     ):
         load(root)
+
+
+def test_portfolio_chosen_by_results_reads_iso_date_and_rejects_bad_values(root):
+    from datetime import date
+
+    base = P + "  - strategy: hold-a\n  - strategy: pair\n"
+    _write(
+        root,
+        "portfolios",
+        "sel",
+        base + "weighting: hrp\nwindow: 10\nbuffer: 0.2\nchosen_by_results: 2026-12-25\n",
+    )
+    sel = load(root).portfolios["sel"]
+    assert sel.chosen_by_results == date(2026, 12, 25) and sel.window == 10 and sel.buffer == 0.2
+    _write(root, "portfolios", "sel", base + "chosen_by_results: '2026-12-23'\n")
+    assert load(root).portfolios["sel"].chosen_by_results == date(2026, 12, 23)
+    for bad in ("'2026-13-40'", "2026-12-25T00:00:00Z", "true", "2026"):
+        _write(root, "portfolios", "sel", base + f"chosen_by_results: {bad}\n")
+        with pytest.raises(
+            RegistryError, match=r"sel\.yaml: chosen_by_results .* is not an ISO 8601 date"
+        ):
+            load(root)

@@ -102,6 +102,8 @@ def test_with_no_registry_or_no_known_version_the_time_decides(root, tmp_path): 
 
 
 def test_a_portfolio_s_record_names_its_protocol(root):  # noqa: F811
+    from datetime import date
+
     registry = units.load(root)
     mix = registry.portfolios["mix"]
     bare = backtests.Recorded({"run": RUN}, True)
@@ -110,6 +112,16 @@ def test_a_portfolio_s_record_names_its_protocol(root):  # noqa: F811
     assert judged.repo_protocol(named, registry, mix) == 8  # not cut to a strategy's version
     found = _evaluation(8, at="2026-01-01T00:00:00+00:00", unit="mix")
     assert judged.choose(found, named, registry, mix) == judged.Choice(None, found, 8, 8)
+    # Version 16 applies only to portfolios whose members were chosen by results (#4253).
+    v10 = backtests.Recorded({"run": RUN, verdict.PROTOCOL: 10}, True)
+    assert judged.repo_protocol(v10, registry, mix) == 10
+    v16 = backtests.Recorded({"run": RUN, verdict.PROTOCOL: 16}, True)
+    assert judged.repo_protocol(v16, registry, mix) == 15
+    assert judged.repo_protocol(v16, registry, SimpleNamespace(holdings=())) == 15
+    chosen = replace(mix, chosen_by_results=date(2026, 12, 25))
+    assert judged.repo_protocol(v16, registry, chosen) == 16
+    old_eval = _evaluation(15, at="2026-12-26T00:00:00+00:00", unit="mix")
+    assert judged.choose(old_eval, v16, registry, chosen) == judged.Choice(None, old_eval, 15, 16)
 
 
 # The guard
