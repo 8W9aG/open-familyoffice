@@ -1,0 +1,18 @@
+{
+  "id": "draw-1214202506",
+  "drawn_at": "2026-12-14T20:25:06.085368+00:00",
+  "seed": 85368,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "weekly",
+  "unit": "ief-treasury-hedging-pressure",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1214202506",
+  "driver": "agy/gemini-4-neon-high"
+}
