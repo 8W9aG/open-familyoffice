@@ -79,3 +79,32 @@ class Run:
     def taxed(self) -> tuple[Trade, ...]:
         """Every trade that the tax reads: the fills, then the resized units and the rolls."""
         return self.trades + self.resized
+
+
+def spells(held: Sequence[Mapping[str, float]]) -> tuple[tuple[int, int], ...]:
+    """Each spell in the market of a run: its first and last period that holds a position (#2757).
+
+    A period holds a position when its gross exposure is above 0. The time in market counts
+    the same periods (#1057).
+
+    Args:
+        held: The weights held over each period.
+
+    Returns:
+        Each spell's first and last period, as indexes into ``held``, in time order.
+
+    Examples:
+        >>> spells([{}, {"A": 0.5}, {"A": -1.0}, {}, {"B": 1.0}])
+        ((1, 2), (4, 4))
+    """
+    found, first = [], None
+    for i, h in enumerate(held):
+        inside = sum(abs(w) for w in h.values()) > 0
+        if inside and first is None:
+            first = i
+        elif not inside and first is not None:
+            found.append((first, i - 1))
+            first = None
+    if first is not None:  # still held at the end
+        found.append((first, len(held) - 1))
+    return tuple(found)

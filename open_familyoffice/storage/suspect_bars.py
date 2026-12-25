@@ -95,7 +95,7 @@ def _simulate_rerun(registry: Registry, records: Records, strategy: Strategy,
     m = harness.strategy_market(registry, records, strategy, at, settings)
     pol = harness.strategy_policy(registry, strategy, records, targets, settings.feed)
     run = harness.simulate(m, pol, settings.venue, settings.capital, strategy.horizon,
-                           maker=settings.maker)  # fmt: skip
+                           maker=settings.maker, leverage=strategy.leverage)  # fmt: skip
     return Rerun(replaced, run, named_runs(registry, records, strategy, m, at, settings))
 
 

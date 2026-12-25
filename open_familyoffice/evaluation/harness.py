@@ -50,6 +50,7 @@ from open_familyoffice.evaluation.market_setup import Market as Market
 from open_familyoffice.evaluation.market_setup import prepared
 from open_familyoffice.evaluation.one_over_n import BenchmarkRuns, pair_runs
 from open_familyoffice.evaluation.runs import Run as Run
+from open_familyoffice.evaluation.runs import spells as spells
 from open_familyoffice.fees import ledger, rolls
 from open_familyoffice.fees.impact import Impact, Y
 from open_familyoffice.graph import edges
@@ -122,37 +123,9 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
                   lows=by_day(lows), fill=fill, bar_spreads=bar_spreads)  # fmt: skip
 
 
-def spells(held: Sequence[Mapping[str, float]]) -> tuple[tuple[int, int], ...]:
-    """Each spell in the market of a run: its first and last period that holds a position (#2757).
-
-    A period holds a position when its gross exposure is above 0. The time in market counts
-    the same periods (#1057).
-
-    Args:
-        held: The weights held over each period.
-
-    Returns:
-        Each spell's first and last period, as indexes into ``held``, in time order.
-
-    Examples:
-        >>> spells([{}, {"A": 0.5}, {"A": -1.0}, {}, {"B": 1.0}])
-        ((1, 2), (4, 4))
-    """
-    found, first = [], None
-    for i, h in enumerate(held):
-        inside = sum(abs(w) for w in h.values()) > 0
-        if inside and first is None:
-            first = i
-        elif not inside and first is not None:
-            found.append((first, i - 1))
-            first = None
-    if first is not None:  # still held at the end
-        found.append((first, len(held) - 1))
-    return tuple(found)
-
-
 def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # long-function: one loop
-             horizon: str | None = None, *, maker: bool = False, y: float = Y) -> Run:  # fmt: skip
+             horizon: str | None = None, *, maker: bool = False, y: float = Y,
+             leverage: float = 1.0) -> Run:  # fmt: skip
     """Hold the policy's weights from each shared time to the next, net of costs.
 
     The share 1 − Σw earns the period's bill rate (``m.cash``). Over 100% invested, the share is
@@ -166,7 +139,9 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     next bar trades strictly through that limit (#439). The rest of a fill that the volume cap cut
     trades at the next bar. A bar of volume 0 in a ticker that reports volume cuts the whole fill
     (#2646). The rest trades at the next bar, until the policy sets a new weight for the ticker. A
-    policy that returns the drifted weight, as buy and hold does, keeps it (#1414). A period that
+    policy that returns the drifted weight, as buy and hold does, keeps it (#1414). A purchase uses
+    only the cash that the bar's filled sales and the idle share give, up to ``leverage``. The
+    rest of it waits for the sales that the cap cut (:func:`fills.afford`, #4243). A period that
     leaves no capital ruins the run: its return is −100%, and the run holds nothing after it
     (#1069). Each fill pays the square-root law's impact with the constant ``y`` (:mod:`impact`,
     #699). A futures roll pays it too, as two more fills in the day's order (#3492). A held
@@ -180,6 +155,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         horizon: The strategy's or portfolio's horizon, or None to act at every time.
         maker: Whether orders rest as maker limits filled only on a trade-through (#439).
         y: The constant of the square-root impact law (#699).
+        leverage: The most gross exposure, Σ|w|, that a purchase can take the run to (#4243). A
+            policy that asks for more when it acts gets what it asks for.
 
     Returns:
         The run.
@@ -204,12 +181,14 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     for start, end in pairwise(m.times):
         acts = horizon is None or due(last, horizon, start)  # else the weights drift
         raw, last = (policy(start, dict(weights)), start) if acts else (weights | retry, last)
+        limit = max(leverage, sum(map(abs, raw.values())) if acts else 0.0)  # (#4243)
         # A policy that keeps a ticker at its drifted weight, as buy and hold does, sets no new
         # target for it. So the rest of the ticker's cut fill stays in the order (#1414).
         kept = {t: w for t, w in retry.items() if t in weights and raw.get(t) == weights[t]}
         raw = raw | kept  # a new dict: the policy may keep the one it returned
         target = fills.tradable(m.closes, start, end, raw, check=acts)
-        cost, retried, retry = 0.0, (kept if acts else retry), {}  # trade, and charge each fill
+        cost, retried, retry = 0.0, (kept if acts else retry), {}
+        orders: dict[str, float] = {}  # each fill's signed quantity, sized before any is charged
         for ticker in sorted(set(weights) | set(target)):
             change = target.get(ticker, 0.0) - weights.get(ticker, 0.0)
             if change == 0:
@@ -223,7 +202,6 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
             if stays:
                 fills.hold(target, weights, ticker)
                 continue
-            spread = m.spread(ticker, start) * price
             quantity, owned = abs(change) * capital / price, units.get(ticker, 0.0)
             if not target.get(ticker) and owned > 0:  # pragma: no mutate, sell out every unit
                 quantity = owned
@@ -238,15 +216,20 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                     target[ticker] = fills.partial(weights.get(ticker, 0.0), moved, aim)
             # An order of 0 units makes no trade. Either nothing traded in the bar (#2646), or
             # the weight is so small that its quantity rounds to 0 (#2304).
-            if not quantity:
+            if quantity:
+                orders[ticker] = math.copysign(quantity, change)
+            else:
                 fills.hold(target, weights, ticker)
-                continue
-            units[ticker] = owned + math.copysign(quantity, change)
+        fills.afford(orders, target, weights, retry, limit)
+        for ticker, signed in orders.items():  # trade, and charge each fill
+            price, quantity, owned = m.closes[ticker][start], abs(signed), units.get(ticker, 0.0)
+            spread = m.spread(ticker, start) * price
+            units[ticker] = owned + signed
             fill = futures.fill(fills.payer(m, ticker, model), price, quantity, spread,
                                 m.multipliers.get(ticker, 1.0), maker=maker,
                                 impact=impact.share(ticker, start, quantity))  # fmt: skip
             cost += fill
-            trades.append(Trade(ticker, start.date(), math.copysign(quantity, change), price,
+            trades.append(Trade(ticker, start.date(), signed, price,
                                 fill, contract=contracts.of(ticker, owned, start)))  # fmt: skip
         # An exit that a retry finished leaves no weight of 0 behind.
         target = {t: w for t, w in target.items() if w or t not in retried}

@@ -21,6 +21,7 @@ if TYPE_CHECKING:  # the harness imports this module, so its types come in only 
     from open_familyoffice.evaluation.runs import Run
 
 LIMIT_WARNING = f"{WARNING} (#439)"
+NEAR = 1e-9  # the gross exposure above a limit that is only rounding, as in strategies.checked
 MANY_CUTS = 0.01  # the share of a run's periods from which a ticker's cut fills are reported
 
 
@@ -136,6 +137,76 @@ def hold(target: dict[str, float], weights: Mapping[str, float], ticker: str) ->
         target[ticker] = weights[ticker]
     else:
         target.pop(ticker, None)
+
+
+def _stays(held: float, aim: float) -> float:
+    """The part of a held position's size that stays as it moves to ``aim``.
+
+    Args:
+        held: The weight before the order.
+        aim: The weight after it.
+
+    Returns:
+        The smaller of the two sizes, or 0 when the position closes or changes its side.
+
+    Examples:
+        >>> _stays(0.5, 0.2), _stays(-0.2, -0.5), _stays(0.5, -0.5)
+        (0.2, 0.2, 0.0)
+    """
+    return min(abs(held), abs(aim)) if held * aim > 0 else 0.0
+
+
+def afford(
+    orders: dict[str, float],
+    target: dict[str, float],
+    weights: Mapping[str, float],
+    retry: dict[str, float],
+    limit: float,
+) -> None:
+    """Cut a bar's purchases, all by one factor, so that the gross exposure keeps to ``limit``.
+
+    A sale that the volume cap cut, or a maker sale that did not fill, leaves its position in
+    the run. A full purchase beside it would then need cash that the run does not have (#4243).
+    A purchase is each part of an order that makes a position larger, long or short. So the
+    order that turns a long into a short is a sale, and then a purchase.
+
+    No position is sold to make room, so a book that drifted above ``limit`` stays there
+    (#1089). The rest of a purchase waits in ``retry`` while the cap holds back a sale. With no
+    such sale, no more cash is on its way, so the rest of the order ends.
+
+    Args:
+        orders: Each fill's signed quantity by ticker, which this changes.
+        target: The weights after the fills, which this changes.
+        weights: The weights drifted to the bar.
+        retry: The targets of the fills that the volume cap cut, which this changes.
+        limit: The most gross exposure, Σ|w|, that a purchase can take the run to.
+
+    Examples:
+        >>> orders, target, retry = {"A": 10.0, "B": 100.0}, {"A": 0.9, "B": 1.0}, {"A": 0.0}
+        >>> afford(orders, target, {"A": 1.0}, retry, 1.0)
+        >>> {t: round(w, 9) for t, w in target.items()}, round(orders["B"], 9), retry
+        ({'A': 0.9, 'B': 0.1}, 10.0, {'A': 0.0, 'B': 1.0})
+    """
+    if sum(map(abs, target.values())) <= limit + NEAR:
+        return
+    stays = {t: _stays(weights.get(t, 0.0), w) for t, w in target.items()}
+    grown = {t: g for t, w in target.items() if (g := abs(w) - stays[t]) > 0}
+    room = limit - sum(stays.values())
+    # The share of each purchase that has cash. A room that is only rounding makes no order.
+    share = room / sum(grown.values()) if grown and room > NEAR else 0.0
+    waits = any(_stays(weights.get(t, 0.0), aim) < abs(weights.get(t, 0.0))
+                for t, aim in retry.items())  # fmt: skip
+    for ticker, size in grown.items():
+        held, aim = weights.get(ticker, 0.0), target[ticker]
+        if waits:
+            retry.setdefault(ticker, aim)
+        else:
+            retry.pop(ticker, None)
+        target[ticker] = math.copysign(stays[ticker] + size * share, aim)
+        orders[ticker] *= (target[ticker] - held) / (aim - held)
+        if not orders[ticker]:
+            del orders[ticker]
+            hold(target, weights, ticker)
 
 
 def trades_through(side: float, limit: float, high: float, low: float) -> bool:

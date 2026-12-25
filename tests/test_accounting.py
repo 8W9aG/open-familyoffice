@@ -6,8 +6,7 @@ breaks. So each `check_` function here states one invariant. It works the answer
 the harness: from the prices, or from the run's trades. Each one runs on the harness, and then on
 a harness with a planted break, which it must catch.
 
-The volumes are far above the orders, except where a test says so. When the volume cap cuts a sale,
-the purchase beside it still fills, and the run holds more than its equity (#4243).
+The volumes are far above the orders, except where a test says so.
 """
 
 # Reads data: open_familyoffice
@@ -131,6 +130,26 @@ def check_capital_budget(seed):
         assert held <= (wealth - paid) * (1 + NEAR), f"seed {seed}, {start:%Y-%m-%d}"
 
 
+def check_capital_budget_with_held_sales(seed):
+    """The budget holds too when the volume cap cuts orders, or when maker orders don't fill."""
+    r = random.Random(seed)
+    m = _market(r)
+    # Bars that trade 1 to 20 times the equity, so the cap lets 10% to 200% of it through.
+    thin = {k: {t: r.uniform(1, 20) * CAPITAL / c for t, c in by.items()}
+            for k, by in m.closes.items()}  # fmt: skip
+    highs = {k: {t: c * r.uniform(1, 1.03) for t, c in by.items()} for k, by in m.closes.items()}
+    lows = {k: {t: c * r.uniform(0.97, 1) for t, c in by.items()} for k, by in m.closes.items()}
+    drawn, horizon = _weights(r, m), r.choice((None, "weekly"))
+    for held_up, maker in ((replace(m, volumes=thin), False),
+                           (replace(m, highs=highs, lows=lows), True)):  # fmt: skip
+        run = harness.simulate(held_up, _follow(drawn), _percent(0.002), CAPITAL, horizon,
+                               maker=maker)  # fmt: skip
+        for start, wealth, (_, paid, units, _) in zip(m.times, _wealth(run), _books(m, run),
+                                                      strict=False):  # fmt: skip
+            held = sum(abs(u) * m.closes[k][start] for k, u in units.items())
+            assert held <= (wealth - paid) * (1 + NEAR), f"seed {seed}, {start:%Y-%m-%d}"
+
+
 def check_conservation(seed):
     """At no cost and no bill rate, a return is the sum of weight × the ticker's return."""
     r = random.Random(seed)
@@ -224,8 +243,8 @@ def check_monotone_costs(seed):
 
 
 @pytest.mark.parametrize("check", [
-    check_capital_budget, check_conservation, check_books, check_zero_cost_identity,
-    check_short_sign, check_monotone_costs,
+    check_capital_budget, check_capital_budget_with_held_sales, check_conservation, check_books,
+    check_zero_cost_identity, check_short_sign, check_monotone_costs,
 ])  # fmt: skip
 def test_the_harness_keeps_the_invariant(check):
     for seed in SEEDS:
@@ -237,6 +256,8 @@ BREAKS = {
     # SWE-Quant's example: the units are sized before the costs, so the orders pass the equity.
     "sized before the costs": (check_capital_budget,
         "ledger.resize(units, target, capital - cost,", "ledger.resize(units, target, capital,"),
+    "purchases that wait for no sale": (check_capital_budget_with_held_sales,
+        "fills.afford(orders, target, weights, retry, limit)", "pass"),
     "a dividend left out": (check_conservation,
         " + sum(bar_divs.get(t, {}).values())", ""),
     "a cost left out": (check_books, "cost += fill", "cost += 0.5 * fill"),

@@ -350,9 +350,9 @@ def test_the_verdict_reads_the_run_s_exposure_and_each_holding_runs_at_its_horiz
     seen, runs, horizons = {}, [], []
     real_simulate, real_judge = portfolios.simulate, portfolios.judge
 
-    def spy_simulate(m, policy, model, capital, horizon=None):
+    def spy_simulate(m, policy, model, capital, horizon=None, **caps):
         horizons.append(horizon)
-        runs.append(real_simulate(m, policy, model, capital, horizon))
+        runs.append(real_simulate(m, policy, model, capital, horizon, **caps))
         return runs[-1]
 
     def spy_judge(case):
