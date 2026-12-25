@@ -6,7 +6,7 @@ Draw `draw-1225011341`: a revise draw for `put-write-pre-fomc` (daily, options).
 
 - **Claim:** Selling an at-the-money S&P 500 call into scheduled FOMC statements only when VIX is above its 20-day mean earns more than bills.
 - **Rule:** Hold `CBOE-BXM` from the close before each scheduled FOMC statement to the close on its day when `fred.VIXCLS` exceeds its 20-day mean, else bills.
-- **Result:** Return of +2.7% a year against bills' +1.8% from 2002 to 2026, with a drawdown of 1.6%; paper trade.
+- **Result:** Return of +2.7% a year against bills' +1.8% from 2002 to 2026, with a drawdown of 1.6%; rejected.
 
 ## The claim
 
@@ -128,6 +128,10 @@ By subperiod on the 83 held high-VIX FOMC days (net of costs):
 - **The net mean of +30.2 bps pays for the entry and not for the exit.** After both, it is +27.9 bps (#4221). Without the five best days it is +10.6 bps, not +12.8.
 
 The calendar also gives the meeting of September 2003 two statement days (#2170), so the rule skipped it. The 114 low-VIX days above include one of the two.
+
+### The verdict is now "rejected", 2026-12-26
+
+**The verdict is now "rejected", not "paper trade".** `buy-write-fomc-week-high-vix` (`draw-1225172533`) is the family's eleventh trial. It keeps this rule's entry and holds for three days more, and its Sharpe ratio is close to 0. So the trials' Sharpe ratios spread more, and the deflated Sharpe ratio of this rule goes from 0.978 over 10 trials to 0.924 over 11, under the level of 0.95. The rule's days, returns and other checks are the same. The text above gives the record before that trial.
 
 ## What it had to do without
 

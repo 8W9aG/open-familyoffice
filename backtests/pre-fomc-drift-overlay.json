@@ -7,7 +7,7 @@
   "start": "1994-02-07T05:00:00+00:00",
   "end": "2026-12-24T05:00:00+00:00",
   "periods": 8276,
-  "verdict": "candidate",
+  "verdict": "rejected",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -16,8 +16,8 @@
     },
     {
       "name": "deflated Sharpe ratio",
-      "passed": true,
-      "reason": "DSR 0.957 against the level 0.95, over 10 trial(s)"
+      "passed": false,
+      "reason": "DSR 0.905 against the level 0.95, over 11 trial(s)"
     },
     {
       "name": "StepM",
@@ -482,7 +482,7 @@
     "mean gross exposure": 1.02561623973,
     "time in market": 1.0,
     "capital efficiency": 0.0966174436486,
-    "dsr": 0.957101136179,
+    "dsr": 0.904689130579,
     "sharpe": 0.040138166138,
     "sharpe, excess": 0.03198901222,
     "autocorrelation": -0.0860747013354,
