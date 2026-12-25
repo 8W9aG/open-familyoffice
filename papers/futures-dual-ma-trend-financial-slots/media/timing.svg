@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 437" width="760" height="437" role="img">
+<title>Two histograms of random timing. Left, the Sharpe ratio centres near 0.73, and the rule is in the right tail at 0.92. Right, the maximum drawdown centres near 17%, and the rule is at the left edge at 9.6%.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="437" rx="10"/>
+<text x="20.0" y="30.0" class="title">At random times the same exposure had a Sharpe ratio as high in 6% of draws,</text>
+<text x="20.0" y="53.0" class="title">and a drawdown as small in 0.4% of them</text>
+<text x="20.0" y="73.0" class="sub">Each of 10,000 draws moves each contract&#x27;s days held by a random number of days, which keeps the number of days</text>
+<text x="20.0" y="91.0" class="sub">and the lengths of the spells. All books are before costs. The upright lines mark the rule</text>
+<path class="grid" d="M46.7 139.0L46.7 359.0"/>
+<text x="46.7" y="374.0" class="small" text-anchor="middle">0.4</text>
+<path class="grid" d="M113.2 139.0L113.2 359.0"/>
+<text x="113.2" y="374.0" class="small" text-anchor="middle">0.6</text>
+<path class="grid" d="M179.9 139.0L179.9 359.0"/>
+<text x="179.9" y="374.0" class="small" text-anchor="middle">0.8</text>
+<path class="grid" d="M246.5 139.0L246.5 359.0"/>
+<text x="246.5" y="374.0" class="small" text-anchor="middle">1.0</text>
+<path class="grid" d="M313.1 139.0L313.1 359.0"/>
+<text x="313.1" y="374.0" class="small" text-anchor="middle">1.2</text>
+<text x="30.0" y="131.0" class="head">Sharpe ratio over bills, a year</text>
+<rect class="fneutral" x="46.7" y="358.5" width="15.6" height="0.5" rx="1.5"/>
+<rect class="fneutral" x="63.3" y="355.9" width="15.7" height="3.1" rx="1.5"/>
+<rect class="fneutral" x="80.0" y="342.3" width="15.7" height="16.7" rx="1.5"/>
+<rect class="fneutral" x="96.6" y="302.4" width="15.7" height="56.6" rx="1.5"/>
+<rect class="fneutral" x="113.2" y="228.8" width="15.7" height="130.2" rx="1.5"/>
+<rect class="fneutral" x="129.9" y="170.8" width="15.6" height="188.2" rx="1.5"/>
+<rect class="fneutral" x="146.6" y="162.6" width="15.7" height="196.4" rx="1.5"/>
+<rect class="fneutral" x="163.2" y="203.4" width="15.7" height="155.6" rx="1.5"/>
+<rect class="fneutral" x="179.9" y="267.6" width="15.7" height="91.4" rx="1.5"/>
+<rect class="fneutral" x="196.5" y="310.4" width="15.7" height="48.6" rx="1.5"/>
+<rect class="fneutral" x="213.2" y="329.2" width="15.7" height="29.8" rx="1.5"/>
+<rect class="fneutral" x="229.8" y="342.0" width="15.7" height="17.0" rx="1.5"/>
+<rect class="fneutral" x="246.5" y="351.4" width="15.7" height="7.6" rx="1.5"/>
+<rect class="fneutral" x="263.1" y="353.3" width="15.6" height="5.7" rx="1.5"/>
+<rect class="fneutral" x="279.8" y="355.8" width="15.7" height="3.2" rx="1.5"/>
+<rect class="fneutral" x="296.4" y="356.2" width="15.7" height="2.8" rx="1.5"/>
+<rect class="fneutral" x="313.1" y="357.7" width="15.6" height="1.3" rx="1.5"/>
+<rect class="fneutral" x="329.7" y="358.6" width="15.7" height="0.4" rx="1.5"/>
+<rect class="fneutral" x="346.4" y="358.9" width="15.6" height="0.1" rx="1.5"/>
+<path class="line sc1" d="M218.8 139.0L218.8 359.0"/>
+<text x="222.8" y="151.0" class="small">the rule 0.92</text>
+<path class="grid" d="M417.5 139.0L417.5 359.0"/>
+<text x="417.5" y="374.0" class="small" text-anchor="middle">5</text>
+<path class="grid" d="M489.9 139.0L489.9 359.0"/>
+<text x="489.9" y="374.0" class="small" text-anchor="middle">10</text>
+<path class="grid" d="M562.3 139.0L562.3 359.0"/>
+<text x="562.3" y="374.0" class="small" text-anchor="middle">15</text>
+<path class="grid" d="M634.7 139.0L634.7 359.0"/>
+<text x="634.7" y="374.0" class="small" text-anchor="middle">20</text>
+<path class="grid" d="M707.0 139.0L707.0 359.0"/>
+<text x="707.0" y="374.0" class="small" text-anchor="middle">25</text>
+<text x="403.0" y="131.0" class="head">maximum drawdown, %</text>
+<rect class="fneutral" x="432.0" y="358.9" width="13.5" height="0.1" rx="1.5"/>
+<rect class="fneutral" x="446.4" y="358.6" width="13.5" height="0.4" rx="1.5"/>
+<rect class="fneutral" x="460.9" y="357.0" width="13.5" height="2.0" rx="1.5"/>
+<rect class="fneutral" x="475.4" y="351.4" width="13.5" height="7.6" rx="1.5"/>
+<rect class="fneutral" x="489.9" y="335.3" width="13.5" height="23.7" rx="1.5"/>
+<rect class="fneutral" x="504.3" y="325.1" width="13.5" height="33.9" rx="1.5"/>
+<rect class="fneutral" x="518.8" y="298.5" width="13.5" height="60.5" rx="1.5"/>
+<rect class="fneutral" x="533.3" y="263.8" width="13.5" height="95.2" rx="1.5"/>
+<rect class="fneutral" x="547.8" y="230.8" width="13.5" height="128.2" rx="1.5"/>
+<rect class="fneutral" x="562.3" y="203.9" width="13.5" height="155.1" rx="1.5"/>
+<rect class="fneutral" x="576.7" y="179.6" width="13.5" height="179.4" rx="1.5"/>
+<rect class="fneutral" x="591.2" y="162.6" width="13.5" height="196.4" rx="1.5"/>
+<rect class="fneutral" x="605.7" y="169.9" width="13.5" height="189.1" rx="1.5"/>
+<rect class="fneutral" x="620.2" y="203.2" width="13.5" height="155.8" rx="1.5"/>
+<rect class="fneutral" x="634.7" y="243.3" width="13.5" height="115.7" rx="1.5"/>
+<rect class="fneutral" x="649.1" y="295.0" width="13.5" height="64.0" rx="1.5"/>
+<rect class="fneutral" x="663.6" y="341.8" width="13.5" height="17.2" rx="1.5"/>
+<rect class="fneutral" x="678.1" y="354.6" width="13.5" height="4.4" rx="1.5"/>
+<rect class="fneutral" x="692.6" y="358.4" width="13.5" height="0.6" rx="1.5"/>
+<rect class="fneutral" x="707.0" y="358.9" width="13.5" height="0.1" rx="1.5"/>
+<path class="line sc1" d="M484.5 139.0L484.5 359.0"/>
+<text x="480.5" y="151.0" class="small" text-anchor="end">the rule 9.6</text>
+<circle class="fneutral" cx="25.0" cy="401.0" r="5"/>
+<text x="35.0" y="405.0">random timing</text>
+<circle class="fc1" cx="136.8" cy="401.0" r="5"/>
+<text x="146.8" y="405.0">the rule</text>
+</svg>

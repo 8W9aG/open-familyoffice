@@ -8,7 +8,7 @@ The draw suggested five strategies and `hrp` weighting. I use the weighting and 
 
 - **Claim:** A commodity index and a bond trend rule give put-writing a higher Sharpe ratio and less than half of its drawdown.
 - **Rule:** Each week, hold the three rules at hierarchical risk parity weights from their last 252 daily returns, with no capital for a rule in bills.
-- **Result:** Sharpe +0.32 against buy and hold's +0.27 from 1997 to 2026, with a drawdown of 16% against 88%; candidate.
+- **Result:** Sharpe +0.32 against buy and hold's +0.15 from 1997 to 2026, with a drawdown of 16% against 48%; candidate.
 
 ## The members
 
@@ -82,6 +82,8 @@ The claim is refuted if, on its span, the Sharpe ratio over bills is not above t
 The test: `scripts/backtest_portfolios.py --only options-weekly-put-write-commodities-bond-trend-hrp`, once, so the ledger counts 1 trial. The data is as known at the time, from 1997-10-30 to 2026-12-23 (7,344 daily periods). The benchmark is the 20 tickers bought and held. The record is `backtests/portfolios/options-weekly-put-write-commodities-bond-trend-hrp.json`.
 
 **Verdict label: candidate.** The deflated Sharpe ratio is 0.959 against the level 0.95, over 1 trial, so it passes by very little. StepM rejects zero alpha at 10%. The check against the benchmark fails: the monthly Sharpe ratio over bills, after costs and tax, is 0.011 below the benchmark's (one-sided p 0.58).
+
+**Correction, 2026-12-25.** The record was made before the fix of #4138 merged, so its buy and hold was levered. The record was run again at its own time with the fix. Buy and hold's total is now +158.5% in place of +345.9%, and its drawdown is 48% in place of 88%. The monthly Sharpe ratio is now 0.017 above the benchmark's (one-sided p 0.34), so that check still fails, and the verdict is still "candidate". The portfolio's own returns are the same on every day but the last. The benchmark's figures in the text above and in the table below are the old ones. The thesis does not use them. The revision `options-weekly-put-write-half-fixed-weights-buffer` gives the new ones.
 
 **The label does not test the thesis.** Before August 2003 the portfolio is the commodity index alone, and before February 2007 it has no put rule. The thesis fixed the span to judge: from 2007-02-06, the first day that the put rule holds `CBOE-PUT` (5,006 periods).
 
