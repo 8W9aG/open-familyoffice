@@ -6,7 +6,7 @@ Draw `draw-1216025300`: a revise draw for a quarterly strategy, on `tlt-unless-b
 
 - **Claim:** Each of two signals, falling bonds and rising stocks over the year, should move half of a Treasury book.
 - **Rule:** Each quarter, hold half of TLT for each vote: TLT's 252-day return above 0, SPY's at or below 0.
-- **Result:** Sharpe -0.04 against TLT's +0.13 from 2002 to 2026, with a drawdown of 34% against 49%; rejected.
+- **Result:** Sharpe -0.04 against TLT's +0.12 from 2002 to 2026, with a drawdown of 34% against 49%; rejected.
 
 ## What failed in the units it revises
 
