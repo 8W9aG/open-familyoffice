@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.696 against the level 0.95, over 38 trial(s)"
+      "reason": "DSR 0.693 against the level 0.95, over 39 trial(s)"
     },
     {
       "name": "StepM",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0322, one-sided p 0.7527 over 395 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.008814 (#2948), and its mean excess over the benchmark is -0.000481"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0322, one-sided p 0.7526 over 395 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.008813 (#2948), and its mean excess over the benchmark is -0.000481"
     },
     {
       "name": "maximum drawdown",
@@ -82,7 +82,7 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +11872.9%, reset monthly +2201.9%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +11870.8%, reset monthly +2201.6%)"
     },
     {
       "name": "benchmark tickers",
@@ -929,16 +929,16 @@
     "max drawdown": -0.198330960354
   },
   "buy and hold": {
-    "total": 118.728779168,
-    "a year": 0.156609396366,
-    "volatility": 0.350235478776,
-    "sharpe": 0.538816514995,
-    "sortino": 0.788133944939,
+    "total": 118.708378195,
+    "a year": 0.156603403788,
+    "volatility": 0.350234776461,
+    "sharpe": 0.538801118541,
+    "sortino": 0.788109845294,
     "max drawdown": -0.78142171568
   },
   "1/N": {
-    "a year": 0.0890466058761,
-    "sharpe": 0.499013713293,
+    "a year": 0.0890419050633,
+    "sharpe": 0.498983055242,
     "max drawdown": -0.467261167111
   },
   "metrics": {
@@ -947,12 +947,12 @@
     "mean gross exposure": 0.642739220771,
     "time in market": 0.915064908926,
     "capital efficiency": 0.0727650490637,
-    "dsr": 0.696065647555,
+    "dsr": 0.693405197664,
     "sharpe": 0.0521568850944,
     "sharpe, excess": 0.0338838127054,
     "autocorrelation": -0.0111163355535,
     "ljung-box p": 0.0778955563188,
-    "beta, benchmark": 0.113930325436,
+    "beta, benchmark": 0.113930761998,
     "beta, market": 0.162896473912,
     "beta, market down": 0.178322756917,
     "beta, market up": 0.146451958133,
@@ -961,7 +961,7 @@
     "exposure null p-value": 1.0,
     "in-market periods": 9093.0,
     "in-market return": 0.000169165871049,
-    "in-market excess over benchmark": -0.00050091628665,
+    "in-market excess over benchmark": -0.00050089668274,
     "in-market sharpe": 0.0354230515343,
     "in-market psr": 0.99968195284
   },
@@ -1036,24 +1036,24 @@
       4.98765e-05
     ],
     "benchmark_return": [
-      0.000670082,
+      0.000670063,
       0.000216867
     ],
     "excess": [
-      -0.000500916,
-      0.000195743
+      -0.000500897,
+      0.000195742
     ],
     "sharpe": [
       0.0354231,
       0.0104902
     ],
     "benchmark_sharpe": [
-      0.0322963,
+      0.0322954,
       0.0104896
     ],
     "sharpe_diff": [
-      0.00312678,
-      0.0103846
+      0.00312766,
+      0.0103845
     ],
     "psr": 0.999682,
     "null_percentile": 0.0,
@@ -1077,8 +1077,8 @@
     "after": {
       "periods": 5873,
       "sharpe": 0.821102283461,
-      "benchmark sharpe": 0.660979093982,
-      "mean excess": -0.000679014558147
+      "benchmark sharpe": 0.660958034877,
+      "mean excess": -0.000678984198876
     },
     "too short": false
   },
@@ -11022,6 +11022,6 @@
     ["2026-12-21T05:00:00+00:00", 0.002696, -0.0291887],
     ["2026-12-22T05:00:00+00:00", 0.0033665, 0.0647049],
     ["2026-12-23T05:00:00+00:00", -0.0026276, -0.0204023],
-    ["2026-12-24T05:00:00+00:00", 0.0007275, 0.0461588]
+    ["2026-12-24T05:00:00+00:00", 0.0007275, 0.0459805]
   ]
 }

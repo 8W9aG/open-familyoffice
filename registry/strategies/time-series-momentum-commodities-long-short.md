@@ -2,6 +2,12 @@
 
 A revision of `time-series-momentum-etf` in the `time-series-momentum` family, drawn as `draw-1225183318` (commodities, monthly, revise). This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Trend in commodity funds earns more when it is held long and short, because a short collects the roll cost that the fund's holder pays.
+- **Rule:** Each month, hold each of GLD, SLV, USO, DBA, DBB and DBE long if its 252-day total return beats bills, else short, at 0.15 / σ / 6, capped at a sixth.
+- **Result:** Sharpe +0.16 against buy and hold's +0.21 from 2005 to 2026, with a drawdown of 24% against 65%; rejected.
+
 ## What failed in `time-series-momentum-etf`
 
 It is rejected. Its net Sharpe ratio is +0.31 against buy and hold's +0.53, and its DSR is 0.112 over 38 trials. Its write-up and later trials of the family give these causes:
@@ -52,3 +58,59 @@ Parameters: `lookback: 252`, `vol_window: 252`, `percent: 100`, `zero: 0`, `targ
 Expected: a net Sharpe ratio above +0.31, a drawdown shallower than 29%, and a gain on the short positions taken together. A pass of the deflated Sharpe ratio is unlikely after 38 trials, so the likely verdict is rejected.
 
 Refuted if the net Sharpe ratio is at or below +0.31, or if the short positions together lost money before costs.
+
+## The result
+
+The test: `uv run python scripts/backtest.py time-series-momentum-commodities-long-short`, on Yahoo's prices from 2005-12-02 to 2026-12-24 (5,298 periods), with idle cash at the three-month bill rate. The spec was run once, as the thesis states it. The family now counts 39 trials, and every other member was rerun to count them. No member's verdict changed.
+
+**Verdict label: rejected.** Three gating checks fail:
+
+- **Deflated Sharpe ratio:** 0.036 against the level 0.95, over the family's 39 trials.
+- **StepM:** it doesn't reject a zero alpha at a family-wise error of 10%.
+- **Excess after costs and tax:** the monthly Sharpe ratio over the bills is 0.015 below the benchmark's, with a one-sided p of 0.56. The mean excess over the benchmark is −0.000103 a period.
+
+The figures in this table are net of costs and before UK tax. The tax rules here don't cover shorts, so this unit's side of the verdict is before tax too. The two siblings' figures come from their own records. The span of `time-series-momentum-etf` starts in 1994, so its figures aren't like for like.
+
+| Metric | This trial, net | `time-series-momentum-long-commodities`, net | `time-series-momentum-etf`, net | Buy and hold (each at its listing, an equal share, #1422) | 1/N |
+| --- | --- | --- | --- | --- | --- |
+| A year | +2.8% | +4.1% | +5.6% | +4.0% | +2.5% |
+| Volatility | 8.4% | 11.8% | 12.4% | 18.8% | |
+| Sharpe ratio | +0.16 | +0.24 | +0.31 | +0.21 | +0.13 |
+| Max drawdown | −24.5% | −38.5% | −29.0% | −64.6% | −71.1% |
+
+The mean gross exposure was 64.4%. Costs came to 17.7% of capital and took 18% of the Sharpe ratio before costs. The exposure null gives a p of 0.88: random timing with the same exposure usually did better.
+
+**The thesis is refuted.** It named a net Sharpe ratio at or below +0.31 as a refutation, and the Sharpe ratio is +0.16. The drawdown is shallower than 29%, as expected, but the book also carries less exposure than the parent's.
+
+**The two legs.** Each figure is the sum, over the 21 years, of each position's weight times its fund's return over bills. It is before costs, which took 14.2% in all, and before the fee to borrow, about 1.3%.
+
+| Fund | Long | Short |
+| --- | --- | --- |
+| GLD | +22.7% | −5.5% |
+| SLV | +10.7% | −5.7% |
+| USO | +1.4% | +4.8% |
+| DBA | −1.0% | +0.7% |
+| DBB | +2.0% | −0.4% |
+| DBE | +7.6% | +6.0% |
+| All six | +43.3% (t = 1.36) | +0.04% (t = 0.00) |
+
+- **The shorts earned nothing.** Their sum is +0.04% before costs, so the second refutation, a loss before costs, was missed only by a hair. After costs and the borrow fee they lost money. This agrees with Huang, Li, Wang and Zhou, whose short legs earn nothing significant.
+- **The split by roll cost has the sign that the mechanism says, and is too small to count.** Shorts in the four funds that hold futures made +11.2%, and shorts in the two that hold metal lost 11.2%. No short leg has a t-statistic above 1 in size, so chance explains the gap. A book without the metal shorts would be chosen from this table, with hindsight.
+- **The shorts paid in the slow falls and gave it back at the turns.** They made 38.2% from 2013 to 2015 and 8.6% in 2008. They lost 8.4% in 2009 and 11.7% in 2016, and lost in each year from 2021 to 2026.
+- **Gold carries the long leg.** GLD gave more than half of its gain, and it is the only leg with a t-statistic above 2, out of twelve.
+
+**What did not change.** The worst loss ran from 2008-07-14 to 2013-01-07. The parent's worst loss came from the same turn, from early 2009. Fixed risk slots made the loss smaller, but a 12-month return still leaves a trend too late.
+
+**After the source.** Moskowitz, Ooi and Pedersen's sample ends in 2009. The harness's split gives raw Sharpe ratios, not over the bills: +0.41 against the benchmark's +0.38 before 2010, and +0.37 against +0.28 after it, over 4,271 periods. The mean excess over the benchmark after 2009 was −0.007% a period, so the edge in return did not hold.
+
+**What the family now shows.** The rule has been tried with shorts in bonds, currencies, crypto, commodities and a mixed book. Every one of these trials is rejected. A next revision should not add shorts again without a signal that reads the cost of the roll itself.
+
+## What it did without
+
+- **The slope of each futures curve.** The rule guesses at contango from a fund's bad year. No registered dataset gives the next contract's price, so the test can't say whether the shorts were in funds that paid a roll cost. The spec asks for back-adjusted futures with the next contract under `wanted`.
+- **Breadth.** Six funds stand in for the source's 24 commodities, and USO and DBE both hold crude oil. GLD is alone until SLV and USO list in 2006, and the other three list in 2007.
+- **Each fund's own borrow fee.** Shorts pay the default 0.20% a year (#554).
+
+## Literature issues opened
+
+#4319 asks for a full review of Bhardwaj, Gorton and Rouwenhorst (2015), which `docs/literature/commodity-futures-facts.md` reads only in part. The other sources are reviewed already.
