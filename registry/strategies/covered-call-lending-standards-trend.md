@@ -2,6 +2,12 @@
 
 Draw `draw-1225102938`: a revise draw for a quarterly strategy in the options market, on `covered-call-lending-standards`. I commit this thesis before any test. It is the second trial of the family `covered-call-lending-standards`.
 
+## In brief
+
+- **Claim:** Exiting a covered call only when banks tighten on net and its 12-month trend is down beats buy-and-hold outside 2008 and after 2009.
+- **Rule:** Each quarter, hold `CBOE-BXMD` unless `DRTSCILM` is above zero and its 252-day total return is zero or less, else bills.
+- **Result:** Sharpe +0.58 against CBOE-BXMD's +0.57 from 1990 to 2026, with a drawdown of 32% against 47%; candidate.
+
 ## What failed in the unit that this revises
 
 `covered-call-lending-standards` holds `CBOE-BXMD` when the Federal Reserve's Senior Loan Officer Opinion Survey (FRED `DRTSCILM`) reports lower net tightening than in the survey before, and Treasury bills otherwise. Its verdict was `candidate`, with a Sharpe ratio of +0.601 against `CBOE-BXMD`'s +0.598 from 1990 to 2026.
@@ -61,3 +67,73 @@ Refuted if any of these holds:
 - After 2009-12-31 (the sample end of Moskowitz, Ooi, and Pedersen, 2012), the net Sharpe ratio over bills fails to beat `CBOE-BXMD`.
 
 As a separate mechanism check, I will compare the Sharpe gain of this signal on `CBOE-BXMD` against the same signal on `SPY` over their shared span. This tests whether the option overlay adds anything beyond timing equities.
+
+## The result
+
+The test: `scripts/backtest.py covered-call-lending-standards-trend --family`, on Cboe's daily index values and FRED's `DRTSCILM`, from 1990-07-03 to 2026-12-24 (9,182 periods). It is the second trial in the `covered-call-lending-standards` family. Rerunning the family updated `backtests/covered-call-lending-standards.json` to count two trials, and its verdict stayed `candidate`.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 1.000 against the level 0.95, over two trials. That tests the return against bills, not against `CBOE-BXMD`. StepM does not reject zero alpha, and the shared-pool check fails (exposure-null p 0.732). After costs and UK tax, the monthly Sharpe ratio over bills trails `CBOE-BXMD` by 0.034 (one-sided p 0.79 over 438 months).
+
+From the harness's record, net of costs and before UK tax:
+
+| Metric | This rule | `CBOE-BXMD` held |
+| --- | --- | --- |
+| Total | +2,171.2% | +3,030.6% |
+| A year | +8.9% | +9.9% |
+| Volatility | 12.8% | 15.4% |
+| Sharpe ratio | +0.583 | +0.568 |
+| Max drawdown | −32.3% | −47.1% |
+
+The rule held `CBOE-BXMD` for 86.3% of the time and switched 12 times.
+
+**Did the thesis hold? No.** Two of the four refutation criteria came true:
+
+| Test fixed in the thesis | Result |
+| --- | --- |
+| Net Sharpe ratio above `CBOE-BXMD` | Yes, by +0.015 (not separated from zero) |
+| Maximum drawdown smaller | Yes, 32.3% against 47.1% |
+| Sharpe ratio above it without 2007-07-01 to 2009-12-31 | **No**, +0.56 against +0.61 |
+| Sharpe ratio above it after 2009-12-31 | **No**, +0.53 against +0.61 |
+
+The figures below come from the record's daily returns, exposures, and bill rates. Their Sharpe ratios are over bills with no autocorrelation adjustment, giving +0.52 against +0.51 over the full sample.
+
+**Every exit except 2008 missed a rebound.** The rule left `CBOE-BXMD` for six spells:
+
+| Spell in bills | Days | `CBOE-BXMD` | Bills | `CBOE-BXMD` over bills |
+| --- | ---: | ---: | ---: | ---: |
+| 1990-10-02 to 1991-01-02 | 64 | +7.5% | +1.8% | +5.7% |
+| 2001-04-03 to 2002-04-01 | 246 | +3.0% | +2.7% | +0.3% |
+| 2002-07-02 to 2003-07-01 | 252 | +9.6% | +1.3% | +8.3% |
+| 2008-04-02 to 2010-01-04 | 444 | −3.8% | +1.1% | −4.9% |
+| 2020-07-02 to 2020-10-01 | 64 | +9.0% | +0.0% | +9.0% |
+| 2022-10-04 to 2023-07-03 | 187 | +19.8% | +3.5% | +16.3% |
+
+Because the 12-month return turns negative only after a decline is well underway, the quarterly rule exited near market bottoms. In 2020 it absorbed the full −32.3% crash and exited in July, missing a +9.0% rebound. In 2022 it absorbed the bear market and exited in October, missing a +19.8% rally. Even in 2008–2009, staying out through 2009 missed the recovery. Across all six spells, `CBOE-BXMD` returned +9.1% a year over bills while the rule sat in bills, against +7.7% a year on the days it held `CBOE-BXMD`.
+
+**Sub-period breakdown.** Unadjusted Sharpe ratios over bills:
+
+| Span | This rule | `CBOE-BXMD` held | Time in market |
+| --- | ---: | ---: | ---: |
+| 1990 to 2006 | +0.62 | +0.61 | 86.5% |
+| 1998 to 2002 | +0.04 | +0.04 | 70.3% |
+| 2007-07 to 2009-12 | −0.19 | −0.03 | 29.9% |
+| 2010 to 2019 | +0.74 | +0.75 | 100.0% |
+| 2020 to 2026 | +0.29 | +0.48 | 85.7% |
+
+A circular block bootstrap (63-day blocks, 2,000 draws) gives a 95% interval of −0.18 to +0.22 for the full-sample Sharpe difference.
+
+**After the source.** Over the 4,268 periods after 2009-12-31 (the sample end of Moskowitz, Ooi, and Pedersen, 2012), the harness reports a Sharpe ratio of +0.74 against the benchmark's +0.84. Those figures do not subtract bills. Mean excess return is −0.006% a period, so the rule did not hold after the source.
+
+**Mechanism check against `SPY`.** On the 8,233 shared days from 1994-04-05 to 2026-12-24, the same quarterly exposure mask adds +0.017 to `CBOE-BXMD`'s unadjusted Sharpe ratio (+0.534 against +0.517). On `SPY` it adds +0.051 (+0.563 against +0.511, charging 0.5 bp a switch). Their daily correlation is 0.954. The sold call adds nothing to the timing rule.
+
+**What I expected and what came.** Time in market (86.3%) and fewer switches (12 against 60) matched expectations. The expected outperformance outside 2008 and after 2009 did not arrive, because the 12-month confirmation delayed exits until after the sharpest losses had already happened.
+
+## What it did without
+
+- **Actual survey release dates before 2010.** Release dates before ALFRED's April 2010 start remain estimates. The `wanted` entry requests the Federal Reserve's archive of real release dates.
+- **Pre-2008 option quotes.** The roll cost and spread come from 2008 to 2026 option quotes and understate earlier trading costs for both the rule and buy-and-hold.
+- **Live index history before its start.** Early `CBOE-BXMD` values come from Cboe's back-test.
+
+## Literature issues opened
+
+None. Lown and Morgan (2006) has #1628, Merton (1974) has #3898, Moskowitz, Ooi, and Pedersen (2012) has `docs/literature/time-series-momentum.md`, and Israelov and Nielsen (2015) has `docs/literature/covered-calls-uncovered.md`.
