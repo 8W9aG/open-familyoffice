@@ -127,3 +127,23 @@ def test_the_state_reads_each_match_once():
 )
 def test_the_monday_of_a_week(day, first):
     assert drf.monday(day) == first
+
+
+def test_a_player_who_did_not_play_the_week_before_has_no_wins():
+    """With the limits at their least, one win makes a player tired, and none does not."""
+    match = _fixture("Home", "Away")
+    assert drf.rested_side(match, {}, 1, 0) is None
+    assert drf.rested_side(match, {(BEFORE, "Home"): 1}, 1, 0) == drf.AWAY
+
+
+def test_the_matches_after_a_walkover_are_read():
+    walkover = _played(BEFORE, "Home", ended=atp.WALKOVER)
+    later = _wins("Home", 4, BEFORE + timedelta(days=1))
+    assert _bets([walkover, *later], _fixture("Home", "Away")) == [drf.AWAY]
+
+
+def test_the_wins_of_the_state_are_kept():
+    state = drf.Weeks(seen=2, wins={(BEFORE, "Home"): 4})
+    [fc], kept = drf.step(_wins("X", 2), [_fixture("Home", "Away")], PARAMS, state)
+    assert [b.outcome for b in fc.bets] == [drf.AWAY]
+    assert kept.wins == {(BEFORE, "Home"): 4}
