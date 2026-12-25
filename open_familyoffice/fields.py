@@ -12,6 +12,9 @@ from typing import Any, cast
 
 # The lifecycle of a strategy or a portfolio: worked on, paper traded, or stopped.
 PRELIVE, LIVE, RETIRED = "prelive", "live", "retired"
+# The most characters of a field that the site draws as a tag, such as a ticker's venue. A tag
+# of this length fits a phone's width (#3120).
+MAX_TAG = 40
 
 
 class RegistryError(ValueError):
@@ -61,6 +64,31 @@ def choice(path: Path, name: str, value: Any, allowed: tuple[str, ...]) -> str:
     if value not in allowed:
         raise RegistryError(f"{path}: {name} {value!r} is not one of {', '.join(allowed)}")
     return cast(str, value)  # pragma: no mutate, equivalent: cast only types
+
+
+def tag(path: Path, name: str, value: Any) -> str:
+    """A field that the site draws as a tag, after a check that it is short (#3120).
+
+    Args:
+        path: The unit's file, for the error.
+        name: The field's name, for the error.
+        value: The field's value.
+
+    Returns:
+        The text.
+
+    Raises:
+        RegistryError: It isn't a string, it is blank, it has a line break, or it is longer
+            than :data:`MAX_TAG`.
+    """
+    if not isinstance(value, str) or not value.strip() or "\n" in value:
+        raise RegistryError(f"{path}: {name} {value!r} must be one line of text")
+    if len(value) > MAX_TAG:
+        raise RegistryError(
+            f"{path}: {name} has {len(value)} characters, and the site shows it as a tag of at "
+            f"most {MAX_TAG}: put the details in the dataset's description"
+        )
+    return value
 
 
 def https(path: Path, value: Any) -> str:

@@ -1,6 +1,6 @@
 name: Gold futures positions by type of trader, CFTC legacy report (commercial, non-commercial), weekly (contracts)
 market: economic
-venue: Commodity Futures Trading Commission, Commitments of Traders
+venue: Commodity Futures Trading Commission
 regulated: false
 currency: USD
 tradable: false

@@ -1,6 +1,6 @@
 name: CFTC Commitments of Traders release times
 market: economic
-venue: Commodity Futures Trading Commission, Commitments of Traders
+venue: Commodity Futures Trading Commission
 regulated: false
 currency: USD
 tradable: false

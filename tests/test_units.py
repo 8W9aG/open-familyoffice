@@ -4,6 +4,7 @@
 
 import re
 import textwrap
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -159,6 +160,24 @@ def test_the_fields_are_read_into_the_unit(root):
     assert (s.name, s.description) == ("A strategy", "Buys and holds.")
     assert (s.horizon, s.status, s.tickers) == ("daily", "prelive", ("AAA",))
     assert s.datasets == (units.Source("rates", "DGS10"),)
+
+
+def test_each_optional_field_of_a_ticker_reaches_the_unit():
+    sources = [{"dataset": "prices", "symbol": "X"}]
+    source = {"source": "https://example.org/", "checked": date(2026, 12, 2)}
+    base = {"name": "X", "venue": "V", "regulated": True, "currency": "USD", "sources": sources}
+    pair = units._ticker(Path("tickers/pair.yaml"), base | {
+        "market": "fx", "spread": {"bps": 2, "since": date(2024, 1, 1)} | source,
+        "wikipedia": "A pair", "aliases": ["the pair"], "title_names": ["pair title"],
+        "rates": {"base": "R1", "quote": "R2"}, "fees": "ibkr-fx", "team": "Wales"})  # fmt: skip
+    assert pair.spread is not None and pair.spread.bps == 2
+    assert (pair.wikipedia, pair.aliases, pair.title_names) == (
+        "A_pair", ("the pair",), ("pair title",))  # fmt: skip
+    assert pair.rates is not None and (pair.rates.base, pair.rates.quote) == ("R1", "R2")
+    assert (pair.fees, pair.team, pair.replication) == ("ibkr-fx", "Wales", None)
+    index = units._ticker(Path("tickers/index.yaml"), base | {
+        "market": "options", "replication": {"roll_bps": 5} | source})  # fmt: skip
+    assert index.replication is not None and index.replication.roll_bps == 5
 
 
 def test_a_ticker_names_the_country_its_dividends_come_from(root):

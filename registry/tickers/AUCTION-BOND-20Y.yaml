@@ -1,6 +1,6 @@
 name: US Treasury 20-year bond auctions (offering announced)
 market: economic
-venue: US Treasury, via Fiscal Data and TreasuryDirect
+venue: US Treasury
 regulated: false
 currency: USD
 tradable: false
