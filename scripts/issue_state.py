@@ -20,7 +20,8 @@ An issue is eligible when one of these holds:
 
 - the maintainer opened it.
 - Dependabot or CodeQL (code scanning) opened it.
-- the nightly reproduction workflow opened it, with the title that the workflow sets.
+- a workflow in `automatic_issue_workflows` (`pyproject.toml`) opened it, with a title that
+  the workflow sets.
 - the maintainer gave it a thumbs up.
 
 An issue labelled `proposed` is never eligible, whoever opened it. The maintainer uses
