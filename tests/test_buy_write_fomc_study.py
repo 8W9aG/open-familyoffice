@@ -174,12 +174,17 @@ def test_the_implied_variance_gives_back_the_records_ratio(record):
 
 def test_the_study_is_of_the_committed_record(rows, record):
     # A later trial in the family changes the record's DSR, but not the rule's returns (#4220).
+    # The eleventh trial took the DSR under its level, so the record's verdict is now "rejected"
+    # (#4310). The study keeps the verdict of its own nine trials. The other gates still pass.
     row = _one(rows, kind="record")
     assert row["net"] == record[NET] and row["bills"] == record[BENCHMARK]
     assert row["held"] == record["metrics"]["in-market periods"]
     own = _one(rows, kind="harness", run=study.OWN)
     assert own["dsr"] == pytest.approx(row["dsr"])
-    assert own["verdict"] == row["verdict"] == record["verdict"] == "paper trade"
+    assert own["verdict"] == row["verdict"] == "paper trade"
+    gates = {c["name"]: c["passed"] for c in record["checks"]}
+    assert gates["StepM"] and gates["excess after costs and tax"] and gates["maximum drawdown"]
+    assert (record["verdict"] == "paper trade") == gates["deflated Sharpe ratio"]
 
 
 def test_the_rule_passes_without_its_filter_and_the_rebuilt_ratio_agrees(rows):

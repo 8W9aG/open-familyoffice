@@ -248,3 +248,7 @@ From protocol version 9 (#2745, 12 December 2026), the probabilistic and deflate
 ### 2026-12-22
 
 **The verdict is now *rejected* under price impact (#3492).** Protocol version 15 charges square-root price impact (`Y = 0.5`) on each price fill. On the rerun at the record's time, the overlay's Sharpe ratio over bills falls from 0.556 to 0.541, and its deflated Sharpe ratio falls from 0.957 to 0.945 (below the 0.95 level). So **the verdict changes from *candidate* to *rejected***.
+
+### 2026-12-26
+
+**The verdict is now *rejected*, with an eleventh trial in the family (`draw-1225172533`).** Since the last addendum, the ninth and tenth trials took the DSR above the level of 0.95, and the verdict was *candidate* again, with a DSR of 0.957 over 10 trials. The eleventh trial, [`buy-write-fomc-week-high-vix`](../../registry/strategies/buy-write-fomc-week-high-vix.md), has a Sharpe ratio close to 0. So the trials differ more from one another, and the overlay's DSR falls to 0.905. **The verdict changes from *candidate* to *rejected*.** The overlay's returns and the findings above are the same.

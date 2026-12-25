@@ -1,0 +1,45 @@
+name: Buy-writing through the week of an FOMC statement when VIX is above its 20-day mean
+description: "A revision of buy-write-pre-fomc-high-vix (draw-1225172533), the eleventh trial in the family pre-fomc-drift. It holds CBOE-BXM, the S&P 500 with a one-month at-the-money call sold each month, from the close on the eve of a scheduled FOMC statement to the close three trading days after the statement, only when the last known VIX close (FRED VIXCLS) on the eve is above its trailing 20-trading-day mean. It holds three-month Treasury bills otherwise. The parent leaves at the close on the statement day, when the sold call has earned only about what one entry and one exit cost. This rule pays the same cost and holds for four days, the rest of week 0 of the FOMC cycle in Cieslak, Morse and Vissing-Jorgensen (2019). The filter follows Hu, Pan, Wang and Zhu (2022), who link pre-announcement equity returns to heightened uncertainty. The ticker is a Cboe index copied with listed options, and the harness charges its rolls and spread. The benchmark is cash (three-month Treasury bills). It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: pre-fomc-drift
+tickers: [CBOE-BXM]
+benchmark: cash
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.statement}
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  lead_hours: 48
+  near_hours: 24
+  vix_window: 20
+  day: 24
+  eve: 1
+  late_days: 2
+  zero: 0
+rule:
+  score: price
+  # A decision at the start of a bar holds the bar after it. The three lines after "when" decide
+  # the statement day (the parent's entry), the day after it, and the two days after that. Each
+  # reads the VIX that the entry read: one value back on the statement day, and as seen from the
+  # bar before the statement's bar later. "price > $zero" is always true. It puts the lag on
+  # the ticker's bars, not on the VIX's own values.
+  when: >-
+    (before(macro-calendar, fomc.statement, lead_hours, statement) and not before(macro-calendar, fomc.statement, near_hours, statement)
+    and series(fred.VIXCLS) > mean(series(fred.VIXCLS), vix_window))
+    or (before(macro-calendar, fomc.statement, near_hours, scheduled)
+    and lag(series(fred.VIXCLS) > mean(series(fred.VIXCLS), vix_window), eve))
+    or sum(during(macro-calendar, fomc.statement, day, scheduled)
+    and lag(price > $zero and series(fred.VIXCLS) > mean(series(fred.VIXCLS), vix_window), eve), late_days) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Hu, Pan, Wang and Zhu (2022)
+  published: 2019
+wanted:
+  - dataset: cboe-spx-options-intraday
+    provider: Cboe DataShop
+    access: paid
+    adds: "Intraday S&P 500 option quotes from 1994, so a short option can be entered 24 hours before each scheduled FOMC statement and marked at its own bid and ask on each day after it."
+    expected: "Measures the fall in implied volatility over the FOMC week directly, and charges the spread of the option that is held, in place of a beta and a mean spread."
+    impact: medium
