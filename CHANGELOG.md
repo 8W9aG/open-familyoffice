@@ -83,6 +83,7 @@ Changes waiting for the next release are files in [changelog.d/](changelog.d/REA
 - **Five options strategies rerun on the computed volatilities.** No verdict changed. [`mu-sndk-options-iv-regime`](registry/strategies/mu-sndk-options-iv-regime.md) stays a candidate, but its Sharpe ratio fell from 1.63 to 1.42, below 1/N's 1.54, and it now fails the drawdown cap. `MU`'s spread is within its bid-ask error on 96% of the bars (#4127).
 - **Breaking.** `summarize` in `options/alpha_vantage.py` needs `stock`, the stock's data, as its third argument (#4127).
 - **Buy and hold is no longer levered after a later listing.** Buy and hold sets each currency pair and future back to its share of the book once a period. It kept the shares of the first bar, so after a later listing the first tickers went back to their old, larger shares. One portfolio's benchmark reached 18 times the book. A pair or a future that listed later was never set back. Now each new listing gives the new equal shares, as the reset benchmark does. The decision rule is the same, so the protocol stays at 15 ([fxcarry](open_familyoffice/costs/fxcarry.py), #4138).
+- **A pull refuses a reply that was cut short.** When a connection ended before the length that the server stated, a pull took the part it had as the whole file. The last value could then be wrong. The pull now fails, and the next one tries again ([web](open_familyoffice/data/markets/web.py), [football](open_familyoffice/data/markets/football.py), #4206).
 
 ## [0.14.0] - 2026-12-24
 
