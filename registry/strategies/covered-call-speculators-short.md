@@ -2,6 +2,12 @@
 
 Draw `draw-1225123151`: an explore draw for a weekly strategy in the options market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Selling calls on the S&P 500 pays most while large speculators lean short in its futures.
+- **Rule:** Each week, hold `CBOE-BXM` while speculators' net share of open interest is at or below its three-year mean, else `SPY`.
+- **Result:** Sharpe +0.47 against +0.49 for the two in equal shares from 2002 to 2026, with a drawdown of 53% against 48%; candidate.
+
 ## The claim
 
 At the start of each week, read how large speculators are placed in E-mini S&P 500 futures. While their net position, as a share of open interest, is at or below its mean of the last three years, hold `CBOE-BXM`: the S&P 500 with a one-month at-the-money call sold each month. Otherwise hold `SPY`, with no call sold. This earns a higher Sharpe ratio, after costs, than the two held in equal shares.
@@ -54,3 +60,75 @@ Refuted if any of these is true:
 - The net Sharpe ratio is at or below that of the two in equal shares.
 - The mean excess return over the equal shares is zero or below, after costs and tax.
 - The rule does no better than its own choices moved to random dates.
+
+## The test
+
+`uv run python scripts/backtest.py covered-call-speculators-short`, on 2026-12-25. The test covers daily bars from 2002-03-26 to 2026-12-24 (6,229 periods), with trading costs and the monthly roll cost. The verdict's excess check also takes UK tax. It is one trial, and no parameter changed after the thesis.
+
+## The result
+
+**Verdict: `candidate`, and the thesis is refuted.** The label rests on the deflated Sharpe ratio, 0.990 over 1 trial against the level of 0.95. That check asks only whether the rule beats bills, and any mix of these two does so because it holds stocks. The checks on what the rule adds fail:
+
+- **Excess after costs and tax:** the rule's monthly Sharpe ratio over bills is 0.068 below the benchmark's (one-sided p = 0.99).
+- **StepM:** it does not reject a zero alpha at a family-wise error of 10%.
+- **Maximum drawdown:** 52.5%, over the cap of 50%.
+
+These returns are after costs and before UK tax:
+
+| 2002 to 2026 | The rule | The two in equal shares, reset weekly |
+| --- | --- | --- |
+| Return a year | +7.6% | +7.7% |
+| Volatility | 16.6% | 16.0% |
+| Sharpe ratio | +0.47 | +0.49 |
+| Max drawdown | −52.5% | −47.8% |
+
+The rule's alpha after the Fama–French five factors and momentum is −1.3% a year (standard error 1.0%).
+
+**Did the thesis hold?** No. All three refutations came true:
+
+| Test fixed in the thesis | Result |
+| --- | --- |
+| Sharpe ratio above that of the two in equal shares | **No**, +0.47 against +0.49 |
+| Mean excess above zero, after costs and tax | **No**, −0.009% a period |
+| Better than its own choices moved to random dates | **No**, percentile 56 (see below) |
+
+The figures from here on are my own computations. They use the two tickers' daily closes and the choices rebuilt from the released reports. The rebuilt choices agree with the record on 99.97% of the 3,416 days when the two tickers moved at least 0.2 points apart.
+
+**Random dates.** I moved the rule's own sequence of choices to 2,000 random starting dates, before costs. That keeps the share of time in each ticker and the lengths of the holdings. The rule's mean return is at percentile 56 of these, and its Sharpe ratio at percentile 52. The harness's own check records p = 1.000, but it tests nothing here. The exposure dips below 99.9% on 45 of the days, so the check shuffles how much the book holds and not which ticker (#4238).
+
+**Speculators don't say when the call pays.** The rule held `CBOE-BXM` on 53% of the days, and switched 121 times, about five a year. Before costs, `CBOE-BXM` returned less than `SPY` in both states:
+
+| State | `CBOE-BXM` less `SPY`, a year | Standard error |
+| --- | --- | --- |
+| Speculators lean short, call sold | −3.9% | 2.0% |
+| Speculators lean long, no call | −4.6% | 2.1% |
+
+The gap between the states is 0.7 points a year, with a standard error of 2.9 from a bootstrap in blocks of 63 days. So the test finds no timing skill, but it can't exclude a gain or a loss of a few points a year. Stocks also did about as well in both states: `SPY` earned 9.5% a year over bills while speculators leaned short, and 9.2% while they leaned long.
+
+**By span,** as Sharpe ratios over bills. The rule and the equal shares are after costs. The two tickers are before costs:
+
+| Span | Days with the call sold | The rule | Equal shares | `CBOE-BXM` | `SPY` |
+| --- | --- | --- | --- | --- | --- |
+| March 2002 to 2009 | 61% | +0.05 | +0.10 | +0.16 | +0.08 |
+| 2010 to 2019 | 42% | +0.85 | +0.77 | +0.64 | +0.89 |
+| From 2020 | 59% | +0.47 | +0.52 | +0.37 | +0.62 |
+
+**Where it failed:**
+
+- **2008.** From 2007-10-09 to 2009-03-09, the call was sold on only 38% of the days. The rule lost 51.5%, against 47.5% for the equal shares. Speculators leaned long for most of the fall, when the premium would have helped.
+- **The rebound of 2020.** The rule had sold the call through all of the crash and the rebound. From 2020-02-19 to 2020-03-23 it lost 30.2%, against 31.8% for the equal shares. From then to the end of August it gained 26.7%, against 41.4%. This is the case that the thesis feared: speculators were short at the low, and the call capped the rise.
+
+The better Sharpe ratio of 2010 to 2019 is one span of three, seen after the test. The rule held `SPY` for more of the days then, in the span when `SPY` led by most. I take no revision from it.
+
+**After the source.** After Carr and Wu's sample ends in February 2003, the harness gives a Sharpe ratio of +0.66 against +0.71, on a basis that doesn't subtract bills. The mean excess is −0.001% a period. The paper tests no positions, so this doesn't test its own finding.
+
+## What it had to do without
+
+- **Option demand itself.** Futures positions stand in for the demand for index options. The rule doesn't read who buys the options.
+- **A signal at the roll.** `CBOE-BXM` sells its call on the third Friday, and the rule can enter in any week. So it often held a call sold under an earlier report.
+- **Costs before 2008.** The roll costs come from quotes of 2008 to 2026, and spreads were probably wider before.
+
+## Literature
+
+- Issue #4280: Gârleanu, Pedersen and Poteshman, opened by this draw.
+- Issue #1830: Wang (2003), opened by `es-speculator-sentiment`.
