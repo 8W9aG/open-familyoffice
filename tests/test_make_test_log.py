@@ -20,7 +20,9 @@ def _make(target: str, folder: Path, uv: str, *variables: str) -> subprocess.Com
     fake.parent.mkdir(exist_ok=True)
     fake.write_text(f"#!/bin/sh\n{uv}\n", encoding="utf-8")
     fake.chmod(0o755)
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("MAKE", "TEST_"))}
+    # An outer `make test BASE=...` exports BASE, which would change the run under test (#4196).
+    drop = ("MAKE", "TEST_", "BASE")
+    env = {k: v for k, v in os.environ.items() if not k.startswith(drop)}
     env["PATH"] = f"{fake.parent}{os.pathsep}{env['PATH']}"
     return subprocess.run(
         ["make", target, *variables], cwd=folder, env=env, capture_output=True, text=True

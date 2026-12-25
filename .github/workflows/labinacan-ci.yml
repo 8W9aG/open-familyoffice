@@ -293,6 +293,66 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: diff-cover coverage.xml -c .diff-cover.toml --compare-branch="origin/$BASE_REF"
 
+  # A pull request runs only the tests that it can affect (#3131), so a full run on main can
+  # fail after every pull request passed. A failure opens an issue, or comments on the one
+  # already open (#4196). The fixed title keeps repeated failures to one issue. A later good
+  # run doesn't close it: a failure that went away by itself is a flaky test.
+  report:
+    name: Open an issue on failure
+    needs: tests
+    # Not failure(): it is also true for a run that someone cancelled after a job failed.
+    if: >-
+      ${{ !cancelled() && github.event_name != 'pull_request'
+      && github.ref == 'refs/heads/main' && needs.tests.result == 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:  # no other job may write issues
+      issues: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: Lint and tests failed on main
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      HEAD: ${{ github.sha }}
+      # Each failed job as a line: id, name, and its failed steps. GitHub calls a job that
+      # reached its time limit "cancelled", so that counts too.
+      FAILED_JOBS: >-
+        .jobs[] | select(.conclusion | IN("failure", "cancelled", "timed_out"))
+        | [.id, .name, ([.steps[] | select(.conclusion | IN("failure", "cancelled", "timed_out"))
+        | .name] | join(", "))] | @tsv
+    steps:
+      - name: Open an issue, or comment on the open one
+        shell: bash
+        # The body holds fixed fields only: the run, the commit SHA, and the names of the
+        # failed jobs and steps. It holds no commit message and no log, since a merged
+        # PR's title and a log line are text from outside, and agents may work this issue.
+        run: |
+          jobs=$(gh api --paginate "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs" \
+            --jq "$FAILED_JOBS")
+          {
+            echo "Run: $RUN"
+            echo "Commit: $HEAD"
+            echo
+            echo "The run's logs say why it failed:"
+            echo "\`gh run view $GITHUB_RUN_ID --log-failed\`."
+            echo
+            while IFS=$'\t' read -r id name steps; do
+              [ -n "$id" ] || continue
+              echo "- **$name** failed at: ${steps:-a step}"
+            done <<< "$jobs"
+          } > issue.md
+          # Only an issue that this workflow opened: anyone can open one with this title.
+          number=$(gh issue list --state open --author app/github-actions \
+            --search "\"$TITLE\" in:title" --json number,title \
+            --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file issue.md
+          else
+            gh issue create --title "$TITLE" --body-file issue.md \
+              --label bug --label "priority: high" --label "area: code quality and tooling"
+          fi
+
   mutation:
     name: Mutation testing
     # Mutation testing of the package files that a PR changes (scripts/mutation.py, #5857).
