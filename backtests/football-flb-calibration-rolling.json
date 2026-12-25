@@ -3,7 +3,7 @@
   "fingerprint": "9bc6f53763f77e0712619d97fa741060114a96ea117603d46f14dde4731c51bf",
   "family": "football-flb-calibration",
   "context": "38859aa8f6ab887b68b7600ad1eda3635eab9f2dd73ad6c2ce77b87de06069e7",
-  "run": "2026-12-19T08:31:51.914622+00:00",
+  "run": "2026-12-25T04:38:28.481525+00:00",
   "start": "2003-03-09T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 3173,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.123 against the level 0.95, over 13 trial(s)"
+      "reason": "DSR 0.113 against the level 0.95, over 14 trial(s)"
     },
     {
       "name": "StepM",
@@ -106,7 +106,7 @@
     "mean gross exposure": 0.00102426725496,
     "time in market": 0.0721714465805,
     "capital efficiency": 4.37861161488,
-    "dsr": 0.122814653524,
+    "dsr": 0.113374900352,
     "sharpe": 0.0877670320604,
     "sharpe, excess": 0.0190325747744,
     "autocorrelation": -0.0455981271173,
