@@ -67,7 +67,8 @@ def _warnings(
         gross_cap: The strategy's declared gross exposure cap (#962).
 
     Returns:
-        Warning checks for unadjusted futures rolls, borrow fees, maker fills, gross cap and ruin.
+        Warning checks for unadjusted futures rolls, borrow fees, maker fills, gross cap, cut
+        fills and ruin.
     """
     checks: list[Check] = []
     unadjusted = sorted(t for t in tickers if (c := registry.tickers[t].contract) is not None
@@ -85,6 +86,8 @@ def _warnings(
         checks.append(fills.limit_check(run.unfilled, run.touched))
     if gross_cap > 1:  # levered cap report, warning only (#962)
         checks.append(_leverage_check(gross_cap, run, settings))
+    if cut := fills.cut_check(run):  # as below, only a run with many cut fills gets it
+        checks.append(cut)
     if run.ruined:  # only a ruined run gets the check, so no other run's record changes
         checks.append(Check("ruin", False, f"{WARNING} (#1069): the period to {run.ruined} lost "
                             "all the capital, so the run held nothing after it"))  # fmt: skip

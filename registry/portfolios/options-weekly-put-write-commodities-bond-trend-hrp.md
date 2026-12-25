@@ -8,7 +8,7 @@ The draw suggested five strategies and `hrp` weighting. I use the weighting and 
 
 - **Claim:** A commodity index and a bond trend rule give put-writing a higher Sharpe ratio and less than half of its drawdown.
 - **Rule:** Each week, hold the three rules at hierarchical risk parity weights from their last 252 daily returns, with no capital for a rule in bills.
-- **Result:** Sharpe +0.32 against buy and hold's +0.15 from 1997 to 2026, with a drawdown of 16% against 48%; candidate.
+- **Result:** Sharpe +0.30 against buy and hold's +0.15 from 1997 to 2026, with a drawdown of 16% against 48%, and a DSR of 0.949 (#4191); rejected.
 
 ## The members
 
@@ -139,6 +139,8 @@ The five expectations:
 **A correction to the thesis.** It calls the members' recorded Sharpe ratios "over bills". They are not: the records' `strategy, net` figures are before the bill rate is taken off. For the put rule, the recorded +0.54 is +0.45 over bills. The claim and its test do not change, because both sides are measured over bills here.
 
 **What could come next.** A portfolio `buffer` would cut the small futures trades, and a member in bills could keep its capital in bills. Both ideas come from this result, so each would be a new trial in this family. Neither was run.
+
+**Note, 2026-12-25 (#4191): the verdict is now "rejected", not "candidate".** Yahoo gives some futures a volume of 0 on days when they traded, and the harness made no fill on such a day. Now it reads that volume as unknown and makes the fill. On the same bars, the portfolio's Sharpe ratio goes from +0.32 to +0.30. Its deflated Sharpe ratio goes from 0.959 to 0.949, just under the level of 0.95. The text and tables above are from the earlier run.
 
 ## What it had to do without
 

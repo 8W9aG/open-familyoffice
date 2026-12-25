@@ -6,7 +6,7 @@ Draw `draw-1214211247`: a revise draw for `platinum-cheap-against-gold` (`horizo
 
 - **Claim:** adding a twelve-month uptrend filter to `platinum-cheap-against-gold` avoids secular bear markets and cuts its maximum drawdown.
 - **Rule:** Each month, hold `PL` when `GC / PL` is above its 756-bar mean and `PL` has a positive 252-bar return, else bills.
-- **Result:** Sharpe +0.33 against `PL`'s +0.17 from 2004 to 2026, with a drawdown of 51% against 74%, and a DSR of 0.936 with price impact (#3492); rejected.
+- **Result:** Sharpe +0.39 against `PL`'s +0.17 from 2004 to 2026, with a drawdown of 44% against 74%, and a DSR of 0.967 with price impact and the sales on bars of volume 0 (#4191); candidate.
 
 ## The claim
 
@@ -100,3 +100,5 @@ The rule held `PL` 36.3% of the time (mean gross exposure 34.1%), down from tria
 None. Huang and Kilic (2019) is tracked by #2216; Moskowitz, Ooi, and Pedersen (2012) and Asness, Moskowitz, and Pedersen (2013) are already reviewed in `docs/literature/`.
 
 **Note, 2026-12-23 (#3492): the verdict is now "rejected", not "candidate".** Protocol version 15 charges square-root price impact on each price fill, with `Y = 0.5`. The Sharpe ratio over the bills goes from +0.40 to +0.33, and the deflated Sharpe ratio goes from 0.971 to 0.936, under the level of 0.95. The text above gives the record before price impact.
+
+**Note, 2026-12-25 (#4191): the verdict is now "candidate", not "rejected".** Yahoo gives `PL=F` a volume of 0 on about 1,800 days, although the price moved. The harness made no fill on such a day. So the rule still held platinum on days when its gate was shut, such as in the falls of March 2008 and March 2020. Now the harness reads that volume as unknown and makes the fill. On the same bars, the Sharpe ratio over the bills goes from +0.33 to +0.39, and the largest drawdown goes from 51.4% to 44.3%, under the cap of 50%. The deflated Sharpe ratio over two trials goes from 0.936 to 0.967. The monthly Sharpe ratio still doesn't beat platinum's by enough (one-sided p 0.17), so the label isn't paper trade. The warning "cut fills" stays: `PL` trades few contracts on some days, and the volume cap cut the rule's fills in 62 periods.

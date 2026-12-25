@@ -8,7 +8,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 
 from open_familyoffice.costs import futures
-from open_familyoffice.costs.contracts import Contract
+from open_familyoffice.costs.contracts import Contract, LastDay
 from open_familyoffice.costs.costs import VENUES, percent
 from open_familyoffice.costs.futures import Maturity, Roll, continuous
 from open_familyoffice.evaluation.harness import Market, Run, simulate
@@ -161,6 +161,36 @@ def test_priced_sets_the_multipliers_and_rolls_of_futures_only():
     assert futures.priced(Market(DAYS[:3], {}, {}, {}), {"GC": GOLD}).rolls == {
         "GC": {date(2025, 1, 26)}
     }
+
+
+def test_a_providers_future_loses_its_bars_of_0_and_fills_in_full_there():
+    m = _market()
+    zeros = dict.fromkeys(m.times, 1e6) | {m.times[1]: 0.0}
+    m = replace(m, closes={t: next(iter(m.closes.values())) for t in ("PL", "OWN", "SPY")},
+                spreads={t: {} for t in ("PL", "OWN", "SPY")},
+                volumes={t: zeros for t in ("PL", "OWN", "SPY")})  # fmt: skip
+    own = _spec("volume", "none")
+    got = futures.priced(m, {"PL": replace(own, trigger="provider"), "OWN": own, "SPY": None})
+    assert m.times[1] not in got.volumes["PL"] and len(got.volumes["PL"]) == len(m.times) - 1
+    assert got.volumes["OWN"] == got.volumes["SPY"] == zeros
+    held = {}
+    for ticker in ("PL", "SPY"):
+        want = {ticker: 0.5}
+        run = simulate(got, lambda n, _w, w=want: w if n != m.times[0] else {},
+                       VENUES["ibkr-us-stocks"], 100_000.0)  # fmt: skip
+        held[ticker] = (run.held[1].get(ticker, 0.0), run.unvolumed, run.capped)
+    assert held["PL"] == (pytest.approx(0.5), 1, 0)
+    assert held["SPY"] == (0.0, 0, 1)
+
+
+def test_priced_keeps_a_stated_rules_roll_bars():
+    days = [T0 + timedelta(days=i) for i in range(40)]
+    stated = replace(
+        GOLD, months=("H",), adjustment="ratio", last_trading_day=LastDay(-1, "end", 0)
+    )
+    m = futures.priced(Market(days, {}, {}, {}), {"GC": stated}, {"GC": days})
+    assert m.roll_bars == {"GC": [t for t in days if t.date() == date(2025, 3, 1)]}
+    assert m.rolls == {}
 
 
 def _rec(day: datetime, close: float, *, vol: float = 100.0, oi: float = 100.0,

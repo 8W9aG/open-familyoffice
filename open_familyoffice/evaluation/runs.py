@@ -48,6 +48,8 @@ class Run:
             too few closes before the fill's day (``impact.Impact.missing``, #699).
         resized: The trades that the tax needs beside the fills: the units given up for the
             costs, and each roll's sale and purchase (``fees.ledger``, #4000).
+        cuts: Each ticker that the volume cap cut, with its count of ``capped`` fills, in
+            the tickers' order (#4191).
     """
 
     times: tuple[str, ...]
@@ -71,6 +73,7 @@ class Run:
     marks: Mapping[tuple[str, date], float] = field(default_factory=dict)
     unimpacted: int = 0
     resized: tuple[Trade, ...] = ()
+    cuts: tuple[tuple[str, int], ...] = ()
 
     @property
     def taxed(self) -> tuple[Trade, ...]:

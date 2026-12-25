@@ -70,10 +70,7 @@ class Lab:  # pragma: no cover (the harness and the local store)
         return self.policy(strategy_policy(self.registry, self.unit, self.data, targets))
 
     def signal(self) -> np.ndarray:
-        """The contracts that the unit's rule wants in each period, one contract a column.
-
-        The harness fills nothing in a bar of volume 0, so a run can hold less (#4191).
-        """
+        """The contracts that the unit's rule wants in each period, one contract a column."""
         targets = targets_for(self.unit)
         if targets is None:
             raise SystemExit(f"{self.unit.id} has no rule")
@@ -81,9 +78,12 @@ class Lab:  # pragma: no cover (the harness and the local store)
         want = [wants(t, {}) for t in self.m.times[:-1]]
         return np.array([[t in w for t in self.unit.tickers] for w in want])
 
-    def filled(self) -> Lab:
-        """The same lab with each bar of volume 0 read as a bar that reports no volume."""
-        volumes = {t: {k: v for k, v in bars.items() if v} for t, bars in self.m.volumes.items()}
+    def skipping(self) -> Lab:
+        """The same lab with no fill in a bar of volume 0, as the harness ran until #4191."""
+        volumes = {}
+        for ticker, bars in self.m.volumes.items():
+            lines = self.data[self.registry.tickers[ticker].price_in(self.data)]
+            volumes[ticker] = dict(bars) | silent(lines)
         return replace(self, m=replace(self.m, volumes=volumes))
 
     def policy(self, policy: Policy) -> Run:
@@ -164,6 +164,16 @@ def cost_line(name: str, run: Run) -> dict:
     return {"kind": "cost", "book": name, "turnover": run.turnover,
             "costs a year": float(np.mean(run.drags)) * model.YEAR,
             "exposure": float(np.mean([sum(h.values()) for h in run.held]))}  # fmt: skip
+
+
+def silent(lines: Sequence[Mapping[str, Any]]) -> dict[datetime, float]:
+    """The bars whose newest line has a volume of 0, each with that 0.
+
+    Args:
+        lines: A series' stored lines, the oldest first.
+    """
+    newest = {r["time"]: r["values"].get("Volume") for r in lines}
+    return {datetime.fromisoformat(t): 0.0 for t, v in newest.items() if v == 0}
 
 
 def idle_bars(volumes: Mapping[str, Mapping[datetime, float]], first: datetime,

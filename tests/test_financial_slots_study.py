@@ -199,6 +199,14 @@ def test_bars_of_volume_zero_are_counted_inside_the_record():
     assert lab.idle_bars(volumes, at[1], at[3]) == {"A": 2, "B": 0}
 
 
+def test_the_silent_bars_are_those_whose_newest_line_has_a_volume_of_0():
+    lines = [{"time": t, "values": v} for t, v in (
+        ("2020-01-01", {"Volume": 0.0}), ("2020-01-02", {"Volume": 0.0}),
+        ("2020-01-03", {"Volume": 7.0}), ("2020-01-04", {"Close": 1.0}),
+        ("2020-01-02", {"Volume": 9.0}), ("2020-01-03", {"Volume": 0.0}))]  # fmt: skip
+    assert lab.silent(lines) == {datetime(2020, 1, 1): 0.0, datetime(2020, 1, 3): 0.0}
+
+
 def test_the_flags_of_a_run_are_the_contracts_it_holds():
     run = SimpleNamespace(held=({"A": 0.1}, {}, {"A": 0.1, "B": 0.2}))
     assert lab.flags_of(run, ["A", "B"]).tolist() == [[True, False], [False, False], [True, True]]
