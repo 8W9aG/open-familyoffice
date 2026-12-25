@@ -1,1 +1,0 @@
-- Add a deep dive on The Coca-Cola Company (`KO`) with four literature reviews, ticker report `docs/tickers/KO.md`, ten `ko-*` strategies (three candidates), and a full post.
