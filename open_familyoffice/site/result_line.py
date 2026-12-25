@@ -1,17 +1,15 @@
 """Keep the figures of a write-up's Result line equal to its record's (#4252).
 
-The Result line of a write-up (:mod:`open_familyoffice.site.writeup`) quotes figures from
-the unit's record, such as "Sharpe +0.5 against SPY's +0.4 from 2000 to 2026". A rerun of the
+The Result line of a write-up (:mod:`open_familyoffice.site.writeup`) quotes figures from the
+unit's record. One is "Sharpe +0.5" in "Sharpe +0.5 against SPY's +0.4". A rerun of the
 record changes them. :func:`refresh` writes the record's figures into the line again. It
 changes no word and no verdict label, and it keeps the decimals that the line prints.
 
-A figure is refreshed when its place in the line says which number of the record it is:
-
-- the Sharpe ratio, the return a year and the maximum drawdown of the unit;
-- the same three of its benchmark, after "against", "vs." or "versus";
-- the unit's deflated Sharpe ratio (DSR), and the years of the run.
-
-Another figure stays as it is, such as another unit's ratio or a return on each bet.
+A figure's place in the line says which number of the record it is. The module reads the
+Sharpe ratio, the return a year and the maximum drawdown of the unit. It reads the same three
+of the benchmark after "against", "vs." or "versus". It also reads the unit's deflated Sharpe
+ratio (DSR), and the days and years of the run. Another figure stays as it is, such as another
+unit's ratio or a return on each bet.
 """
 
 from __future__ import annotations
@@ -213,16 +211,18 @@ def _numbers(side: str, owners: Mapping[str, str], record: Mapping[str, Any]) ->
     Returns:
         The numbers by their names in a summary. Empty when the record doesn't hold them.
     """
+    own: Mapping[str, Any] = record.get(NET, {})
     if side == "own":
-        return record.get(NET, {})
+        return own
     owner = owners.get(side, "")
     if _OTHER_UNIT.search(owner):
         return {}
     if "bills" in owner:
         return {"a year": _bills(record)}
-    hold = record.get(BENCHMARK, {})
+    hold: Mapping[str, Any] = record.get(BENCHMARK, {})
     if _ONE_OVER_N.search(owner):
-        return record.get(ONE_OVER_N) or hold  # with no 1/N run, the benchmark is equal weights
+        even: Mapping[str, Any] = record.get(ONE_OVER_N) or hold  # the benchmark, with no 1/N run
+        return even
     # The second name is the benchmark's only when the first is the 1/N run's.
     is_hold = side == "first" or _ONE_OVER_N.search(owners.get("first", ""))
     return hold if is_hold else {}
@@ -241,7 +241,8 @@ def _bills(record: Mapping[str, Any]) -> float | None:
         return None
     span = datetime.fromisoformat(record["end"]) - datetime.fromisoformat(record["start"])
     # Only the return: ``labels.summary`` also takes slow, exact deviations.
-    return math.prod(1 + bill for bill in record[BILLS]) ** (YEAR / span.days) - 1
+    growth = math.prod(1 + float(bill) for bill in record[BILLS])
+    return float(growth ** (YEAR / span.days) - 1)
 
 
 def _places(pattern: re.Pattern[str], line: str) -> Iterator[tuple[str, int, int]]:
@@ -305,7 +306,7 @@ def _rounds_to(written: str, value: float) -> bool:
     Returns:
         True when they differ by at most half of the last decimal.
     """
-    half = 0.5 * 10 ** -_decimals(written)
+    half = 0.5 * 10.0 ** -_decimals(written)
     return abs(_value(written) - value) <= half * (1 + 1e-6)  # 1e-6: a tie's float error
 
 
