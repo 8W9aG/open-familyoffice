@@ -1,0 +1,14 @@
+{
+  "id": "draw-1225203254",
+  "drawn_at": "2026-12-25T20:32:54.431162+00:00",
+  "seed": 431162,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "hourly",
+  "unit": "eight-sources-equal-risk",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "branch": "experiment/draw-1225203254"
+}
