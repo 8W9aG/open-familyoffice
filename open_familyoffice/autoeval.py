@@ -1,4 +1,4 @@
-"""Evaluate each strategy on the Volume once for each version of it, with no one running it (#876).
+"""Evaluate each strategy on the Volume for each version of it, with no one running it (#876).
 
 The maintainer decided on 2026-11-29 that a strategy is run automatically when no evaluation
 exists for it. A version is the strategy's fingerprint (:func:`backtests.fingerprint`): its
@@ -6,12 +6,18 @@ tickers, datasets, horizon, parameters and rule, or its code. A prelive or live 
 evaluated when the store has neither an evaluation nor a recorded failure for its fingerprint.
 So each version is one trial in the ledger (#7), and a run with no change adds none.
 
+An evaluation from before a change to the decision rule is out of date. After the new
+strategies, a run judges such evaluations again, live strategies first (``phases.out_of_date``,
+#3954). It judges from the cached simulation where that still fits, and replaces the version's
+trial, so the family's count stays as it was.
+
 ``scripts/modal_app.py``'s ``evaluate_new`` calls :func:`run` each hour, after the tick:
 
 - A strategy with a series that the tick hasn't pulled yet is skipped, and isn't a trial.
   It runs on a later tick, when its data is there.
 - An evaluation that raises is recorded as a failure, with its fingerprint and reason
   (:class:`Evaluations`). It isn't retried until the strategy changes, and the others go on.
+  An out-of-date evaluation that fails is also retried after the next change to the rule.
 - At most ``cap`` strategies run each time, and none starts after the time budget. The rest
   wait for the next run.
 """
@@ -21,8 +27,9 @@ from __future__ import annotations
 import dataclasses
 import statistics
 import time
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -36,8 +43,9 @@ from open_familyoffice.evaluation.evaluation import Evaluation
 from open_familyoffice.evaluation.harness import Family, FamilyOf, Settings, evaluated
 from open_familyoffice.evaluation.stats.metrics import sharpe_ratio
 from open_familyoffice.evaluation.trials import Ledger
-from open_familyoffice.evaluation.verdict import over_bills
-from open_familyoffice.phases import simulated
+from open_familyoffice.evaluation.verdict import PROTOCOL_VERSION, over_bills
+from open_familyoffice.phases import simulated, strategy_phases
+from open_familyoffice.phases.out_of_date import newest_fit, out_of_date
 from open_familyoffice.schedule import DAILY
 from open_familyoffice.store.store import Store
 from open_familyoffice.strategies import harness_series, records, targets_for
@@ -64,7 +72,7 @@ class Evaluations(Store):
         """
         self._append(Path(FAILURES) / "strategies" / f"{unit}.jsonl",
                      {"at": at.isoformat(), "fingerprint": version,
-                      "reason": reason[:300]})  # fmt: skip
+                      "reason": reason[:300], "protocol": PROTOCOL_VERSION})  # fmt: skip
 
     def failures(self, unit: str) -> list[dict[str, Any]]:
         """Every failed evaluation of a strategy, oldest first.
@@ -73,23 +81,23 @@ class Evaluations(Store):
             unit: The strategy's id.
 
         Returns:
-            Each failure's ``at``, ``fingerprint`` and ``reason``.
+            Each failure's ``at``, ``fingerprint``, ``reason`` and, since #3954, ``protocol``.
         """
         return self._lines(Path(FAILURES) / "strategies" / f"{unit}.jsonl")
 
-    def done(self, unit: str, version: str) -> bool:
-        """Whether a version of a strategy was evaluated, or failed, already.
+    def latest(self, unit: str, version: str) -> tuple[Evaluation | None, dict[str, Any] | None]:
+        """The latest evaluation and the latest failure of a version of a strategy.
 
         Args:
             unit: The strategy's id.
             version: Its fingerprint.
 
         Returns:
-            True when an evaluation or a failure has that fingerprint.
+            The two, each None when no evaluation or no failure has that fingerprint.
         """
-        tried = [e.fingerprint for e in self.evaluations("strategies", unit)]
-        tried += [f["fingerprint"] for f in self.failures(unit)]
-        return version in tried
+        made = [e for e in self.evaluations("strategies", unit) if e.fingerprint == version]
+        failed = [f for f in self.failures(unit) if f["fingerprint"] == version]
+        return made[-1] if made else None, failed[-1] if failed else None
 
 
 def failure(kind: str, unit: Any, store: Path, record: Any) -> dict[str, Any] | None:
@@ -136,7 +144,7 @@ def evaluate_one(registry: Registry, store: Store, unit: Strategy, now: datetime
     Raises:
         ValueError: The strategy has neither a rule nor code.
     """
-    ledger, family = Ledger(store.root), unit.family or unit.id  # a revision's root (#1217)
+    earlier = _earlier(store, unit)
     sim, settings = None, Settings(VENUES[venue], regime, graphs=store.graph)
     if betting.is_betting(registry, unit):
         step = betting.step_for(unit)
@@ -151,28 +159,85 @@ def evaluate_one(registry: Registry, store: Store, unit: Strategy, now: datetime
             now,
             # DAILY is the default of records(), so a mutant that drops it is equivalent.
             bill_records=store.records(RISK_FREE, DAILY),  # pragma: no mutate
-            family=trials_before(ledger, family),
+            family=earlier,
         )
     elif event_replay.is_contracts(registry, unit):
-        result = _contracts(registry, store, unit, now, trials_before(ledger, family), regime)
+        result = _contracts(registry, store, unit, now, earlier, regime)
     else:
         code = targets_for(unit)
         if code is None:
             raise ValueError(f"{unit.id} has no rule, and no code in strategies/")
-        # A passive strategy is a reference, not a trial (#3933).
-        earlier = trials_before(ledger, family) if unit.passive is None else None
         sim, result = evaluated(registry, records(registry, store, [unit]), unit, code, now,
                                 settings, family=earlier)  # fmt: skip
-    fp = fingerprint(unit)
-    result = dataclasses.replace(result, fingerprint=fp)
-    store.evaluate(result)
-    if unit.passive is None:
-        ledger.add(unit.id, [(t, r) for t, r, _ in result.series], now,
-                   parameters=dict(unit.parameters), choices={"fingerprint": fp},
-                   family=family)  # fmt: skip
+    result = _record(store, unit, result, now)
     if sim is not None:
         _keep(sim, registry, store, unit, settings)
     return result
+
+
+def _earlier(store: Store, unit: Strategy) -> FamilyOf | None:
+    """The other trials of a strategy's family, without the trial that this run replaces.
+
+    Args:
+        store: The store, whose root holds the ledger.
+        unit: The strategy.
+
+    Returns:
+        As :func:`trials_before`. None for a passive strategy: a reference is no trial (#3933).
+    """
+    if unit.passive is not None:
+        return None
+    ledger, family = Ledger(store.root), unit.family or unit.id  # a revision's root (#1217)
+    return trials_before(ledger, family, ledger.number(family, unit.id, fingerprint(unit)))
+
+
+def _record(store: Store, unit: Strategy, result: Evaluation, now: datetime) -> Evaluation:
+    """Keep an evaluation, stamped with the strategy's fingerprint, and its trial.
+
+    Args:
+        store: The store.
+        unit: The strategy.
+        result: The evaluation.
+        now: When it ran.
+
+    Returns:
+        The evaluation as kept.
+    """
+    version = fingerprint(unit)
+    result = dataclasses.replace(result, fingerprint=version)
+    store.evaluate(result)
+    if unit.passive is None:
+        Ledger(store.root).add(unit.id, [(t, r) for t, r, _ in result.series], now,
+                               parameters=dict(unit.parameters), version=version,
+                               family=unit.family or unit.id)  # fmt: skip
+    return result
+
+
+def judge_again(registry: Registry, store: Store, unit: Strategy, now: datetime,
+                old: Evaluation) -> Evaluation:  # fmt: skip
+    """Judge a strategy under the current decision rule, and record it (#3954).
+
+    Args:
+        registry: The registry.
+        store: The store.
+        unit: The strategy.
+        now: The run's time.
+        old: The out-of-date evaluation. The new one never reads older data.
+
+    Returns:
+        The evaluation: from a cached simulation when one fits, or else from a full run.
+    """
+    found = newest_fit(registry, unit, store.root / simulated.SIMULATIONS,
+                       Settings(VENUES[VENUE], REGIME), datetime.fromisoformat(old.at))  # fmt: skip
+    if found is None:
+        return evaluate_one(registry, store, unit, now)
+    sim = found.simulated
+    try:
+        result = strategy_phases.judged_strategy(sim, registry, unit, sim.at, found.settings,
+                                                 _earlier(store, unit))  # fmt: skip
+    except simulated.Unsimulated:  # a new "paper trade" needs its suspect-bar reruns (#3051)
+        return evaluate_one(registry, store, unit, now)
+    return _record(store, unit, result, now)
 
 
 def _keep(sim: simulated.Simulated, registry: Registry, store: Store, unit: Strategy,
@@ -196,7 +261,7 @@ def _keep(sim: simulated.Simulated, registry: Registry, store: Store, unit: Stra
 
 
 def _contracts(registry: Registry, store: Store, unit: Strategy, now: datetime,
-               family: FamilyOf, regime: str = REGIME) -> Evaluation:  # fmt: skip
+               family: FamilyOf | None, regime: str = REGIME) -> Evaluation:  # fmt: skip
     """Replay a prediction-market strategy on its series' contracts in the store (#1496).
 
     Args:
@@ -231,12 +296,13 @@ def _contracts(registry: Registry, store: Store, unit: Strategy, now: datetime,
                                  signals=signals, regime=regime)  # fmt: skip
 
 
-def trials_before(ledger: Ledger, family: str) -> FamilyOf:
+def trials_before(ledger: Ledger, family: str, without: int | None = None) -> FamilyOf:
     """The ledger's earlier trials of a family, as ``evaluate`` deflates for them (#956).
 
     Args:
         ledger: The trial ledger.
         family: The family: the strategy's ``family``, or its id when it has none.
+        without: The number of the trial that the run replaces, or None (#3954).
 
     Returns:
         A function of a run's times, returns and bills. It gives the earlier trials' returns
@@ -258,11 +324,12 @@ def trials_before(ledger: Ledger, family: str) -> FamilyOf:
         Returns:
             The family, or None with no earlier trial.
         """
-        rows, ratios = ledger.on_times(family, times)
+        rows, ratios = ledger.on_times(family, times, without)
         if not rows:
             return None
         if bills:  # the stored ratios are raw, so take each trial's own series over the bills
-            ratios = ledger.excess_sharpes(family, dict(zip(times, bills, strict=True)))
+            over = dict(zip(times, bills, strict=True))
+            ratios = ledger.excess_sharpes(family, over, without)
         own = sharpe_ratio(over_bills(returns, bills))
         ratios = [*ratios, *([own] if own is not None else [])]
         return rows, statistics.variance(ratios) if len(ratios) > 1 else 0.0
@@ -300,8 +367,9 @@ def missing(registry: Registry, store: Store, unit: Strategy) -> list[str]:
 
 def run(registry: Registry, store: Evaluations, now: datetime, cap: int = CAP,
         budget: float = BUDGET, clock: Callable[[], float] = time.monotonic,
-        evaluate_unit: Callable[..., Evaluation] = evaluate_one) -> dict[str, str]:  # fmt: skip
-    """Evaluate each prelive or live strategy whose current version has no evaluation yet.
+        evaluate_unit: Callable[..., Evaluation] = evaluate_one,
+        again: Callable[..., Evaluation] = judge_again) -> dict[str, str]:  # fmt: skip
+    """Evaluate each strategy whose version has no evaluation yet, then the out-of-date ones.
 
     Args:
         registry: The registry.
@@ -311,37 +379,55 @@ def run(registry: Registry, store: Evaluations, now: datetime, cap: int = CAP,
         budget: Seconds after which no other strategy starts.
         clock: The clock the budget is measured on.
         evaluate_unit: Evaluates one strategy (:func:`evaluate_one`).
+        again: Judges one out-of-date evaluation again (:func:`judge_again`).
 
     Returns:
         What happened to each strategy it looked at, by id: "evaluated: <verdict>",
-        "skipped: ...", "failed: ...", or "waits: ..." past the cap or the budget.
+        "skipped: ...", "failed: ...", or "waits: ..." past the cap or the budget. An
+        out-of-date one's verdict is followed by the one before it.
     """
     report: dict[str, str] = {}
     started, ran = clock(), 0
-    for unit in _due(registry, store):
-        absent = missing(registry, store, unit)
-        if absent:  # not pulled yet: no trial, and a later run tries again
-            report[unit.id] = f"skipped: no data yet for {', '.join(absent)}"
-        elif ran >= cap or clock() - started >= budget:
+    for unit, old in _due(registry, store):
+        full = ran >= cap or clock() - started >= budget
+        # Finding what is missing reads each series, so many waiting ones would take long.
+        absent = [] if full else missing(registry, store, unit)
+        if full:
             report[unit.id] = "waits: for the next run"
+        elif absent:  # not pulled yet: no trial, and a later run tries again
+            report[unit.id] = f"skipped: no data yet for {', '.join(absent)}"
         else:
             ran += 1
-            report[unit.id] = _attempt(registry, store, unit, now, evaluate_unit)
+            work = evaluate_unit if old is None else partial(again, old=old)
+            report[unit.id] = _attempt(registry, store, unit, now, work)
+            if old is not None:
+                report[unit.id] += f" (was {old.verdict})"
     return report
 
 
-def _due(registry: Registry, store: Evaluations) -> Iterable[Strategy]:
-    """The prelive and live strategies whose current version is neither evaluated nor failed.
+def _due(registry: Registry, store: Evaluations) -> list[tuple[Strategy, Evaluation | None]]:
+    """The prelive and live strategies to evaluate: the new versions, then the out-of-date ones.
 
     Args:
         registry: The registry.
         store: The store.
 
     Returns:
-        The strategies, in the registry's order.
+        Each strategy with the evaluation to judge again, or None for a version that was
+        neither evaluated nor failed. Live strategies are first among the out-of-date ones. The
+        registry's order holds otherwise.
     """
-    active = (s for s in registry.strategies.values() if s.status in (PRELIVE, LIVE))
-    return [s for s in active if not store.done(s.id, fingerprint(s))]
+    new: list[tuple[Strategy, Evaluation | None]] = []
+    old: list[tuple[Strategy, Evaluation | None]] = []
+    for unit in registry.strategies.values():
+        if unit.status not in (PRELIVE, LIVE):
+            continue
+        record, failed = store.latest(unit.id, fingerprint(unit))
+        if record is None and failed is None:
+            new.append((unit, None))
+        elif record is not None and out_of_date(registry, unit, record, failed):
+            old.append((unit, record))
+    return new + sorted(old, key=lambda pair: pair[0].status != LIVE)
 
 
 def _attempt(registry: Registry, store: Evaluations, unit: Strategy, now: datetime,

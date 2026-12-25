@@ -77,12 +77,13 @@ def test_each_evaluation_is_a_trial_and_the_second_deflates_more(tmp_path, monke
         first.series
     )
 
-    # A second, different strategy: it holds only on even days.
+    # A second version: it holds only on even days.
     def every_other(data, now):
         return {"AAA": 1.0} if now.day % 2 == 0 else {}
 
     monkeypatch.setattr(strategies, "implementation", lambda sid: every_other)
     later = datetime(2026, 12, 1, tzinfo=UTC)
+    s = replace(s, parameters={"lookback": 21})
     second = autoeval.evaluate_one(registry, store, s, later)
     assert ledger.count("s") == 2
     _, _, fresh = _world(tmp_path / "fresh")

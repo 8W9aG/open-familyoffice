@@ -83,7 +83,7 @@ def test_a_version_bump_alone_leaves_a_record_judged_from_its_simulation(
 @pytest.mark.parametrize(("count", "end"), [(5, "4"), (6, "4 and 1 more")])
 def test_a_refusal_names_at_most_five_changed_definitions(recorded, monkeypatch, count, end):
     reg, base, root = recorded
-    monkeypatch.setattr(source_keys, "stale", lambda _s: [str(n) for n in range(count)])
+    monkeypatch.setattr(simulated, "stale", lambda _s: [str(n) for n in range(count)])
     found = rejudge.rejudge(reg, "strategies", "s", base, root)
     assert found.reason == f"simulation code changed: 0, 1, 2, 3, {end}"
 
@@ -158,7 +158,7 @@ def test_a_record_that_only_a_full_rerun_can_give_is_refused(recorded, monkeypat
         monkeypatch.setattr(simulated, "unit_keys", lambda *_a: fake)
     if change == "code":
         real = source_keys.stale
-        monkeypatch.setattr(source_keys, "stale",
+        monkeypatch.setattr(simulated, "stale",
                             lambda s: ["harness.py"] if real(s) == [] else [])  # fmt: skip
     if change == "other run":
         _edit(path, root, bind=False, metrics={})

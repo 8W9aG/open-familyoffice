@@ -45,7 +45,7 @@ class Choice:
     repo: int | None
 
 
-def _applied(version: int, registry: Any, unit: Any) -> int:
+def applied(version: int, registry: Any, unit: Any) -> int:
     """The newest version up to ``version`` that changed the rule for a unit.
 
     Args:
@@ -82,12 +82,29 @@ def repo_protocol(kept: Recorded | None, registry: Any, unit: Any) -> int | None
         return None
     if hasattr(unit, "holdings"):
         found = kept.record.get(PROTOCOL)
-        return None if found is None else _applied(int(found), None, unit)
+        return None if found is None else applied(int(found), None, unit)
     context = kept.record.get("context")
     for version in range(PROTOCOL_VERSION, 0, -1):
         if context == context_fingerprint(registry, unit, version):
-            return _applied(version, registry, unit)
+            return applied(version, registry, unit)
     return None
+
+
+def evaluation_protocol(record: Evaluation, registry: Any, unit: Any) -> int | None:
+    """The version of the decision rule that judged an evaluation, as it applies to the unit.
+
+    Args:
+        record: The evaluation.
+        registry: The registry, or None.
+        unit: The strategy or the portfolio.
+
+    Returns:
+        The version, or None with no registry, or for an evaluation from before #3942.
+    """
+    stamped = record.metrics.get(PROTOCOL)
+    if stamped is None or registry is None:
+        return None
+    return applied(int(stamped.value), registry, unit)
 
 
 def choose(record: Evaluation | None, kept: Recorded | None, registry: Any, unit: Any) -> Choice:
@@ -105,9 +122,7 @@ def choose(record: Evaluation | None, kept: Recorded | None, registry: Any, unit
     repo = repo_protocol(kept, registry, unit)
     if record is None:
         return Choice(None, None, None, repo)
-    stamped = record.metrics.get(PROTOCOL)  # an evaluation from before #3942 has none
-    protocol = (_applied(int(stamped.value), registry, unit)
-                if stamped is not None and registry is not None else None)  # fmt: skip
+    protocol = evaluation_protocol(record, registry, unit)
     if kept is None:
         return Choice(record, None, protocol, None)
     # A tie on the version and the time goes to the evaluation, which counts the ledger's trials.

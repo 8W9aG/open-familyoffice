@@ -8,13 +8,15 @@ which is the only writer, so a run can't skip the ledger.
 A trial counts more than a parameter set. Its ``choices`` hold the design choices too. They
 are the dates, the cleaning, the frequency, the weighting, the window lengths, and each
 candidate signal with its sign and weight rules. A strategy revised after a failed test is
-a new trial. A ``planted`` trial, such as a look-ahead oracle that tests the harness, is
-kept but not counted.
+a new trial. A second run of one version of a strategy, such as on newer data or under a newer
+decision rule, is the same trial, so it replaces the first (#3954). A ``planted`` trial, such
+as a look-ahead oracle that tests the harness, is kept but not counted.
 
 Under the store's root:
 
-- ``trials/<family>.jsonl``: one row per trial, oldest first. The family is what DSR and
-  PBO count within, by default the strategy's id.
+- ``trials/<family>.jsonl``: one row per run, oldest first. The family is what DSR and
+  PBO count within, by default the strategy's id. A run that replaces a trial has its number,
+  and the newest row of a number is the trial.
 - ``trials/<family>/<number>.json``: the trial's return series, as ``[[time, return], ...]``.
 """
 
@@ -28,10 +30,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from open_familyoffice.evaluation.stats.metrics import sharpe_ratio
+from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.store.store import Store
 from open_familyoffice.units import ID
 
 TRIALS = "trials"  # the ledger's folder in the store
+VERSION = "fingerprint"  # the choice that holds the strategy's version (``backtests.fingerprint``)
 
 Value = str | int | float | bool  # one parameter's or one choice's value
 
@@ -132,8 +136,11 @@ class Ledger(Store):
         choices: dict[str, Value] | None = None,
         agent: str = "",
         planted: bool = False,
+        version: str | None = None,
     ) -> Trial:
         """Write one trial: its row, and its return series.
+
+        With a ``version`` that the family counts already, it replaces that trial (#3954).
 
         Args:
             strategy: The strategy's id.
@@ -144,27 +151,30 @@ class Ledger(Store):
             choices: The design choices for this run, beyond the parameters.
             agent: Who ran it.
             planted: Whether it is a planted test arm, which isn't counted.
+            version: The strategy's fingerprint, kept as the choice :data:`VERSION`. With None,
+                the trial is always a new one.
 
         Returns:
             The trial, with its number in the family.
         """
         family = _id(strategy if family is None else family, "family")
         series = _series(returns)
+        fresh = planted or version is None  # a planted run never replaces a counted trial
+        known = None if fresh else self.number(family, strategy, str(version))
         trial = Trial(
-            number=len(self.trials(family)) + 1,
+            number=known or len(self.trials(family)) + 1,
             family=family,
             strategy=_id(strategy, "strategy"),
             at=now.astimezone(UTC).isoformat(),
             parameters=dict(parameters or {}),
-            choices=dict(choices or {}),
+            choices=dict(choices or {}) | ({} if version is None else {VERSION: version}),
             agent=agent,
             planted=planted,
             sharpe=sharpe_ratio([r for _, r in series]),
             returns=len(series),
         )
         path = self.root / TRIALS / family / f"{trial.number}.json"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(series), encoding="utf-8")
+        write_atomic(path, json.dumps(series))  # whole, because it can replace a series
         self._append(Path(TRIALS) / f"{family}.jsonl", trial.__dict__)
         return trial
 
@@ -208,11 +218,27 @@ class Ledger(Store):
             family: The family.
 
         Returns:
-            The trials.
+            The trials. One that ran again is there once, in its first place, as it ran last.
         """
-        return [
-            Trial(**row) for row in self._lines(Path(TRIALS) / f"{_id(family, 'family')}.jsonl")
-        ]
+        rows = self._lines(Path(TRIALS) / f"{_id(family, 'family')}.jsonl")
+        # The strategy is in the key, so two strategies that got one number stay two trials.
+        return [Trial(**row) for row in {(r["number"], r["strategy"]): r for r in rows}.values()]
+
+    def number(self, family: str, strategy: str, version: str) -> int | None:
+        """The number of the counted trial that a version of a strategy has already (#3954).
+
+        Args:
+            family: The family.
+            strategy: The strategy's id.
+            version: Its fingerprint.
+
+        Returns:
+            The newest such trial's number, or None when the version has no trial.
+        """
+        wanted = (strategy, version)
+        found = [t.number for t in self.trials(family)
+                 if not t.planted and (t.strategy, t.choices.get(VERSION)) == wanted]  # fmt: skip
+        return found[-1] if found else None
 
     def count(self, family: str) -> int:
         """The family's trial count for DSR and the corrections: its trials that aren't planted.
@@ -236,7 +262,8 @@ class Ledger(Store):
         """
         return [t.sharpe for t in self.trials(family) if not t.planted and t.sharpe is not None]
 
-    def excess_sharpes(self, family: str, bills: Mapping[str, float]) -> list[float]:
+    def excess_sharpes(self, family: str, bills: Mapping[str, float],
+                       without: int | None = None) -> list[float]:  # fmt: skip
         """Each counted trial's per-period Sharpe ratio over the bills, for DSR's variance.
 
         ``Trial.sharpe`` is over the raw returns, since the ledger keeps no bills. The
@@ -246,31 +273,34 @@ class Ledger(Store):
             family: The family.
             bills: The bill return of each time, such as a new run's. A time with none
                 earns 0.
+            without: The number of a trial to leave out, or None.
 
         Returns:
             The ratios, oldest trial first, leaving out trials that have none.
         """
         out = []
         for t in self.trials(family):
-            if t.planted:
+            if t.planted or t.number == without:
                 continue
             excess = [r - bills.get(time, 0.0) for time, r in self.series(family, t.number)]
             if (ratio := sharpe_ratio(excess)) is not None:
                 out.append(ratio)
         return out
 
-    def on_times(self, family: str, times: Sequence[str]) -> tuple[list[list[float]], list[float]]:
+    def on_times(self, family: str, times: Sequence[str],
+                 without: int | None = None) -> tuple[list[list[float]], list[float]]:  # fmt: skip
         """The counted trials' returns on a new run's times, and their Sharpe ratios (#956).
 
         Args:
             family: The family.
             times: The new run's times, oldest first.
+            without: The number of a trial to leave out, or None.
 
         Returns:
             One row for each counted trial, in trial order, with 0 at a time it has no return.
             Then each such trial's Sharpe ratio, leaving out trials that have none.
         """
-        counted = [t for t in self.trials(family) if not t.planted]
+        counted = [t for t in self.trials(family) if not t.planted and t.number != without]
         rows = []
         for t in counted:
             known = dict(self.series(family, t.number))
