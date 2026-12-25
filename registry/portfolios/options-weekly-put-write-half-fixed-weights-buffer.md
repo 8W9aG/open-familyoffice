@@ -156,6 +156,11 @@ The five expectations:
 
 **What could come next.** The commodity rule could hold deferred contracts, which pay less to roll, or a commodity fund. That idea comes from this result, so it would be a new trial in this line. It was not run.
 
+**A note from the paper, 2026-12-25 (#4195).** [The paper](../../papers/options-weekly-put-write-half-fixed-weights-buffer/README.md) ran smaller books and other costs on the harness. It changes two readings above, and no record:
+
+- **The buffer did raise the Sharpe ratio, by a little.** The same weights with no buffer have +0.40 when they pay for their resets, against +0.44.
+- **The roll costs rest on an estimated spread (#1659).** The harness has no quote for these futures. With a spread of three price steps, the Sharpe ratio from 2007 is +0.57, above the put rule's. But the check against the benchmark then fails (one-sided p 0.20), so the label would be "candidate".
+
 ## What it had to do without
 
 - **Option quotes before 2008.** The put rule's history starts in 2007, so the claim's span has one long bear market in stocks. `put-write-variance-ratio` lists the option chains from 1990 under `wanted`.
