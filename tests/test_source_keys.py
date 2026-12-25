@@ -1,0 +1,287 @@
+"""The key of a cached simulation: which package source code a run used (#4233)."""
+
+# Reads data: open_familyoffice
+
+from __future__ import annotations
+
+import ast
+import hashlib
+from pathlib import Path
+
+import pytest
+
+from open_familyoffice.phases import code_names, source_keys
+from open_familyoffice.phases.source_keys import FUNCTION, source_hashes, stale
+
+RAN = """
+import json
+import open_familyoffice.sub.deep
+from open_familyoffice import near, other as renamed
+from open_familyoffice.costs import tax
+from open_familyoffice.near import LIMIT, Box, helper
+from open_familyoffice.sub import inner
+
+LOCAL = 3
+
+def go(near2: Unused = LOCAL) -> "Note":
+    from open_familyoffice import lazy
+    json.dumps(1)
+    return LIMIT, helper, near.TABLE, Box, tax.rate, inner.Y, lazy.Z, renamed.W
+
+def idle():
+    return near.UNREAD
+"""
+NEAR = """
+from open_familyoffice.base import ROOT
+LIMIT = ROOT * 2
+UNREAD = 1
+
+def named():
+    return UNREAD
+
+def called(x):
+    return below(x)
+
+def below(x):
+    return x
+
+TABLE = {"a": named, "b": called(3)}
+
+def helper():
+    return hidden()
+
+def hidden():
+    return 1
+
+class Box:
+    size = LIMIT
+
+    def used(self):
+        return below(1)
+
+    def unused(self):
+        return UNREAD
+"""
+
+
+@pytest.fixture
+def root(tmp_path, monkeypatch) -> Path:
+    """A fake package. ``ran.go`` is what the tests run."""
+    root = tmp_path / "open_familyoffice"
+    for folder in ("sub", "evaluation", "costs", "strategies"):
+        (root / folder).mkdir(parents=True)
+        (root / folder / "__init__.py").write_text("")
+    texts = {"__init__": "", "ran": RAN, "near": NEAR, "base": "ROOT = 1\nFAR = 2\n",
+             "lazy": "Z = 1\n", "other": "W = 1\nV = 1\n", "sub/inner": "Y = 1\n",
+             "sub/deep": "D = 1\n", "costs/tax": "def rate():\n    return LOW\n\nLOW = 1\n",
+             "strategies/__init__": "def records():\n    return KEPT\n\nKEPT = 1\n"}  # fmt: skip
+    for name, text in texts.items():
+        (root / f"{name}.py").write_text(text)
+    monkeypatch.setattr(source_keys, "PACKAGE", root)
+    return root
+
+
+def _key(root: Path, *used: str, started: tuple[str, ...] = ()) -> dict[str, str]:
+    """The key of a run of functions, each given as ``file::name`` in the package."""
+    return source_hashes({f"{root}/{u}" for u in used}, {f"{root}/{s}" for s in started})
+
+
+def _edit(path: Path, old: str, new: str) -> None:
+    """Change one text of a file."""
+    text = path.read_text()
+    assert old in text
+    path.write_text(text.replace(old, new))
+
+
+def test_the_key_holds_what_ran_and_each_value_that_it_reads(root):
+    found = _key(root, "ran.py::go", "/elsewhere/x.py::f", "gone.py::f")
+    assert list(found) == sorted(found)
+    named = {k for k, v in found.items() if v == FUNCTION}
+    assert named == {"near.py::helper", "near.py::named"}
+    assert set(found) - named == {
+        "ran.py::go", "ran.py::LOCAL", "ran.py::LIMIT", "ran.py::helper", "ran.py::near",
+        "ran.py::Box", "ran.py::tax", "ran.py::inner", "ran.py::renamed", "ran.py::json",
+        "near.py::LIMIT", "near.py::ROOT", "near.py::TABLE", "near.py::Box", "near.py::called",
+        "near.py::below", "base.py::ROOT", "sub/inner.py::Y", "lazy.py::Z", "other.py::W",
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize(("file", "old", "new"), [
+    ("ran.py", "return near.UNREAD", "return 5"),  # a function of the same file that didn't run
+    ("near.py", "UNREAD = 1", "UNREAD = 2"),  # a value that only that function reads
+    ("near.py", "return UNREAD\n\ndef called", "return 0\n\ndef called"),  # only in a table
+    ("near.py", "return hidden()", "return 9"),  # named by the run, and never called
+    ("near.py", "import ROOT", "import ROOT, FAR"),  # another name of the same import
+    ("base.py", "FAR = 2", "FAR = 3"),
+    ("other.py", "V = 1", "V = 2"),
+    ("costs/tax.py", "LOW = 1", "LOW = 2"),  # the judge phase's own
+    ("sub/deep.py", "D = 1", "D = 2"),
+    ("__init__.py", "", "X = 1\n"),
+])  # fmt: skip
+def test_a_change_that_the_run_does_not_use_keeps_the_bundle(root, file, old, new):
+    found = _key(root, "ran.py::go")
+    _edit(root / file, old, new) if old else (root / file).write_text(new)
+    assert stale(found) == []
+
+
+@pytest.mark.parametrize(("file", "old", "new", "keys"), [
+    ("ran.py", "json.dumps(1)", "json.dumps(2)", ["ran.py::go"]),
+    ("ran.py", "LOCAL = 3", "LOCAL = 4", ["ran.py::LOCAL"]),
+    ("ran.py", "import near, other", "import near, base", ["ran.py::renamed"]),
+    ("base.py", "ROOT = 1", "ROOT = 5", ["base.py::ROOT"]),  # two imports away
+    ("near.py", "return x", "return -x", ["near.py::below"]),  # a constant's call at import
+    ("near.py", '{"a"', '{"c"', ["near.py::TABLE"]),
+    ("near.py", "size = LIMIT", "size = 0", ["near.py::Box"]),
+    ("near.py", "def helper():", "@cache\ndef helper():", ["near.py::helper"]),
+    ("near.py", "def helper():", "def renamed():", ["near.py::helper"]),
+    ("lazy.py", "Z = 1", "Z = 2", ["lazy.py::Z"]),
+])  # fmt: skip
+def test_a_change_that_the_run_uses_makes_the_bundle_stale(root, file, old, new, keys):
+    found = _key(root, "ran.py::go")
+    assert stale(found) == []
+    _edit(root / file, old, new)
+    assert stale(found) == keys
+
+
+def test_a_file_that_went_makes_its_keys_stale(root):
+    found = _key(root, "ran.py::go")
+    (root / "base.py").unlink()
+    assert stale(found) == ["base.py::ROOT"]
+
+
+def test_a_function_that_ran_before_the_block_counts_when_the_run_names_it(root):
+    # Such as a function whose result a cache kept, so it didn't run again in the block.
+    found = _key(root, "ran.py::go", started=("near.py::helper", "near.py::hidden", "ran.py::idle"))
+    assert found["near.py::helper"] != FUNCTION != found["near.py::hidden"]
+    assert "ran.py::idle" not in found  # the run doesn't name it
+
+
+def test_the_functions_that_prepare_a_run_are_in_its_key_when_they_ran(root):
+    assert not any(k.startswith("strategies/") for k in _key(root, "ran.py::go"))
+    found = _key(root, "ran.py::go", started=("strategies/__init__.py::records",))
+    assert {"strategies/__init__.py::records", "strategies/__init__.py::KEPT"} <= found.keys()
+
+
+def test_the_preparing_functions_are_functions_of_the_package():
+    for key in source_keys.PREPARING:
+        file, name = key.split(source_keys.MARK)
+        module = code_names.parsed((source_keys.PACKAGE / file).read_text())
+        assert code_names.plain_function(module, name)
+
+
+def test_only_the_methods_that_ran_read_names(root):
+    ran = _key(root, "near.py::Box.used")
+    assert {"near.py::Box", "near.py::below"} <= ran.keys() and "near.py::UNREAD" not in ran
+    assert "near.py::UNREAD" in _key(root, "near.py::Box.unused")
+    assert "near.py::UNREAD" in _key(root, "near.py::Box.unused.<locals>.inner")
+
+
+def test_a_decorated_function_counts_although_it_never_ran(root):
+    # Its result can come from a cache on disk, so what it calls counts too.
+    _edit(root / "near.py", "def helper():", "@memo\ndef helper():")
+    found = _key(root, "ran.py::go")
+    assert found["near.py::helper"] != FUNCTION != found["near.py::hidden"]
+    _edit(root / "near.py", "@memo", "@contextmanager")
+    assert _key(root, "ran.py::go")["near.py::helper"] == FUNCTION
+
+
+def test_a_judging_module_counts_only_when_it_ran(root):
+    assert not any(k.startswith("costs/") for k in _key(root, "ran.py::go"))
+    assert {"costs/tax.py::rate", "costs/tax.py::LOW"} <= _key(root, "costs/tax.py::rate").keys()
+
+
+def test_a_name_that_cannot_be_followed_hashes_the_whole_file(root):
+    whole = hashlib.sha256((root / "other.py").read_bytes()).hexdigest()
+    (root / "ran.py").write_text("from open_familyoffice import other, near\n"
+                                 "def go():\n    return read(other), near.missing\n")  # fmt: skip
+    found = _key(root, "ran.py::go")
+    assert found["other.py"] == whole and "near.py" not in found
+    (root / "other.py").write_text("W = 1\nV = 2\n")
+    assert stale(found) == ["other.py"]
+    (root / "ran.py").write_text("from open_familyoffice.other import *\ndef go():\n    return W\n")
+    assert "ran.py" in _key(root, "ran.py::go")
+    (root / "near.py").write_text("def __getattr__(name):\n    return 1\n")
+    (root / "ran.py").write_text("from open_familyoffice import near\ndef go():\n"
+                                 "    return near.missing\n")  # fmt: skip
+    assert "near.py" in _key(root, "ran.py::go")
+
+
+def test_a_lambda_of_a_constant_hashes_its_whole_file(root):
+    assert set(_key(root, "base.py::<lambda>")) == {"base.py"}
+    assert _key(root, "base.py::<module>") == {}  # an import alone uses nothing
+
+
+def test_a_package_that_imports_its_own_submodule_is_followed_once(root):
+    (root / "sub" / "__init__.py").write_text("from open_familyoffice.sub import inner\n")
+    (root / "ran.py").write_text("import open_familyoffice.sub\ndef go():\n"
+                                 "    return open_familyoffice.sub.inner.Y\n")  # fmt: skip
+    assert "sub/inner.py::Y" in _key(root, "ran.py::go")
+
+
+def test_a_module_chosen_by_a_condition_is_read_for_its_attribute(root):
+    (root / "ran.py").write_text("from open_familyoffice import base, other\nFLAG = 1\n"
+                                 "def go():\n    return (base if FLAG else other).W\n")  # fmt: skip
+    found = _key(root, "ran.py::go")
+    assert {"ran.py::FLAG", "other.py::W"} <= found.keys()
+    assert "base.py" not in found and "other.py" not in found
+
+
+def test_a_name_that_a_function_binds_is_not_the_module_s(root):
+    (root / "ran.py").write_text(
+        "a = b = c = d = e = 1\n"
+        "def go(a):\n    global d\n    b = 1\n    d = 2\n"
+        "    return a, b, d, [c for c in ()], c, (lambda e: e)\n"
+    )
+    found = _key(root, "ran.py::go")
+    assert set(found) == {"ran.py::go", "ran.py::c", "ran.py::d"}
+
+
+def test_a_statement_that_changes_a_constant_counts(root):
+    text = "T = {}\nU = 1\nT['a'] = 1\nT.update(b=2)\nif U:\n    T = {}\n"
+    (root / "ran.py").write_text(f"{text}def go():\n    return T\n")
+    found = _key(root, "ran.py::go")
+    assert set(found) == {"ran.py::go", "ran.py::T", "ran.py::U"}
+    for old, new in (("['a'] = 1", "['a'] = 3"), ("b=2", "b=3"), ("T = {}\ndef", "T = 0\ndef")):
+        (root / "ran.py").write_text(f"{text}def go():\n    return T\n")
+        assert stale(found) == []
+        _edit(root / "ran.py", old, new)
+        assert "ran.py::T" in stale(found)
+
+
+def test_a_bundle_from_before_4233_compares_whole_files(root):
+    old = {"near.py": hashlib.sha256((root / "near.py").read_bytes()).hexdigest(),
+           "__init__.py": "any"}  # fmt: skip
+    assert stale(old) == []  # the root file is left out (#3738)
+    _edit(root / "near.py", "UNREAD = 1", "UNREAD = 2")
+    assert stale(old) == ["near.py"]
+
+
+def test_a_moved_file_is_compared_at_its_new_path(root):
+    moved = root / "data" / "markets" / "actions.py"
+    moved.parent.mkdir(parents=True)
+    moved.write_text("Z = 1\nY = 1\n")
+    sha = code_names.digest(code_names.parsed("Z = 1\nY = 1\n"), "Z")
+    old = {"actions.py": hashlib.sha256(moved.read_bytes()).hexdigest(), "actions.py::Z": sha}
+    assert stale(old) == []
+    moved.write_text("Z = 1\nY = 2\n")
+    assert stale(old) == ["actions.py"]
+
+
+def test_the_root_init_holds_only_its_docstring_and_the_version():
+    # The cache's key leaves this file out, so code here could change a simulation unseen.
+    doc, version = ast.parse((source_keys.PACKAGE / source_keys.VERSIONED).read_text()).body
+    assert isinstance(doc, ast.Expr) and isinstance(doc.value, ast.Constant)
+    assert isinstance(version, ast.Assign) and isinstance(version.value, ast.Constant)
+    assert [ast.unparse(t) for t in version.targets] == ["__version__"]
+
+
+def test_each_judging_module_is_a_file_of_the_package():
+    # A judging module that moved would else be hashed, and each change to it would stop a rejudge.
+    assert [n for n in source_keys.JUDGING if not (source_keys.PACKAGE / n).is_file()] == []
+
+
+def test_module_file_names_only_the_package_s_files(root):
+    assert source_keys._module_file("open_familyoffice.sub") == root / "sub" / "__init__.py"
+    assert source_keys._module_file("open_familyoffice.near") == root / "near.py"
+    assert source_keys._module_file("open_familyoffice.nothing") is None
+    assert source_keys._module_file("json") is None

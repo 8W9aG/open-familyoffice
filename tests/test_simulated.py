@@ -4,11 +4,11 @@
 
 from __future__ import annotations
 
-import ast
 import gzip
 import hashlib
 import json
 import pickle
+import subprocess
 import sys
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
@@ -22,7 +22,7 @@ from open_familyoffice.costs.costs import CostModel
 from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.evaluation.evaluation import Check
 from open_familyoffice.evaluation.harness import Run, Settings, evaluate, evaluated
-from open_familyoffice.phases import portfolio_backtests, simulated, strategy_phases
+from open_familyoffice.phases import portfolio_backtests, simulated, source_keys, strategy_phases
 from open_familyoffice.phases.simulated import Rerun, Simulated, Suspect, Unsimulated
 from open_familyoffice.storage import suspect_bars
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
@@ -85,7 +85,7 @@ def test_a_strategy_judged_from_its_cached_bundle_gets_the_full_run_s_record(tmp
                                     "excess over exposure-matched buy and hold"}  # fmt: skip
     assert not set(sim.excess_over) & set(sim.reports)
     assert sim.competitor == "SPY" and "competitor" in [c.name for c in e.checks]
-    assert sim.used and any(f.endswith("harness.py") for f in sim.used)
+    assert sim.used and any("harness.py::" in f for f in sim.used)
     path = simulated.keep(sim, reg, settings, tmp_path)
     cached = simulated.load("strategies", "s", AT, tmp_path)
     again = strategy_phases.judged_strategy(cached.simulated, reg, strat, AT, cached.settings)
@@ -122,24 +122,40 @@ def test_the_simulate_phase_runs_no_judging_code():
     folio_sim, _ = portfolios.evaluated_portfolio(reg, records, folio, {"s": _timed}, AT,
                                                   Settings(FREE))  # fmt: skip
     for used in (sim.used, folio_sim.used):
-        hashed = simulated.source_hashes(set(used))
-        assert "evaluation/harness.py" in hashed and not simulated.JUDGING & hashed.keys()
+        files = {key.split("::")[0] for key in source_keys.source_hashes(used, used)}
+        assert "evaluation/harness.py" in files and not source_keys.JUDGING & files
 
 
-def test_each_judging_module_is_a_file_of_the_package():
-    # A judging module that moved would else be hashed, and each change to it would stop a rejudge.
-    assert [name for name in simulated.JUDGING if not (simulated.PACKAGE / name).is_file()] == []
-
-
-def test_used_sources_collects_each_function_s_file_once_and_frees_its_tool():
+def test_used_sources_collects_the_functions_that_start_in_each_open_block():
+    simulated.watched({"before"})
     with simulated.used_sources() as seen:
-        simulated.watched({"a"})
-    assert seen is not None and simulated.__file__ in seen
-    assert simulated.TOOL_NAME not in [sys.monitoring.get_tool(t) for t in range(6)]
+        with simulated.used_sources() as inner:
+            simulated.watched({"a"})
+        simulated.sidecar("strategies", "s", AT, Path())
+    simulated._free_tool()
+    ran = f"{simulated.__file__}::watched"
+    assert ran in seen and ran in inner and ran in simulated._STARTED
+    assert f"{simulated.__file__}::sidecar" in seen - inner
+    assert f"{simulated.__file__}::_free_tool" not in seen  # it started after the block
+    assert simulated._BLOCKS == []
 
 
-def test_used_sources_yields_none_when_no_tool_is_free(monkeypatch):
+def test_the_watch_starts_with_the_import_and_ends_before_the_interpreter_does():
+    # The interpreter still starts functions after it clears the modules.
+    code = ("import sys, logging; from open_familyoffice.phases import simulated as s; "
+            "assert s.WATCHING; assert s.TOOL_NAME in map(sys.monitoring.get_tool, range(6)); "
+            "s.watched({'a'}); assert f'{s.__file__}::watched' in s._STARTED")  # fmt: skip
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
+    assert (done.returncode, done.stderr) == (0, "")
+
+
+def test_nothing_is_watched_when_no_tool_is_free(monkeypatch):
     monkeypatch.setattr(simulated, "_free_tool", lambda: None)
+    assert simulated._watch() is False
+
+
+def test_used_sources_yields_none_when_the_process_is_not_watched(monkeypatch):
+    monkeypatch.setattr(simulated, "WATCHING", False)
     with simulated.used_sources() as seen:
         pass
     assert seen is None
@@ -158,92 +174,6 @@ def test_watched_joins_two_blocks_and_gives_none_when_either_has_none():
     assert simulated.watched({"a"}, {"b"}) == frozenset({"a", "b"})
     assert simulated.watched(None) is None
     assert simulated.watched({"a"}, None) is None
-
-
-def _package(tmp_path, monkeypatch) -> Path:
-    """A fake package: ``ran`` imports ``near`` and two judging modules; ``far`` is apart."""
-    root = tmp_path / "open_familyoffice"
-    (root / "sub").mkdir(parents=True)
-    (root / "__init__.py").write_text("")
-    (root / "sub" / "__init__.py").write_text("")
-    (root / "evaluation").mkdir()
-    (root / "costs").mkdir()
-    (root / "costs" / "tax.py").write_text("X = 'tax'\n")
-    (root / "evaluation" / "verdict.py").write_text("X = 'verdict'\n")
-    (root / "ran.py").write_text("import json\nfrom open_familyoffice import near\n"
-                                 "from open_familyoffice.costs import tax\n"
-                                 "from open_familyoffice.evaluation.verdict import X\n"
-                                 "from open_familyoffice.sub import inner\nfrom .near import x\n"
-                                 "import open_familyoffice.far2\n")  # fmt: skip
-    for name in ("near", "far", "far2"):
-        (root / f"{name}.py").write_text(f"X = '{name}'\n")
-    (root / "sub" / "inner.py").write_text("Y = 1\n")
-    monkeypatch.setattr(simulated, "PACKAGE", root)
-    return root
-
-
-def test_source_hashes_follow_one_import_but_not_into_a_judging_module(tmp_path, monkeypatch):
-    root = _package(tmp_path, monkeypatch)
-    found = simulated.source_hashes({str(root / "ran.py"), "/elsewhere/x.py", str(root / "gone")})
-    assert list(found) == [
-        "far2.py",
-        "near.py",
-        "ran.py",
-        "sub/__init__.py",
-        "sub/inner.py",
-    ]
-    assert simulated.stale(found) == []
-    (root / "near.py").write_text("X = 'changed'\n")
-    (root / "far2.py").unlink()
-    assert simulated.stale(found) == ["far2.py", "near.py"]
-
-
-def test_only_the_root_init_s_change_keeps_a_bundle_fresh(tmp_path, monkeypatch):
-    root = _package(tmp_path, monkeypatch)
-    init = root / "__init__.py"
-    new = simulated.source_hashes({str(root / "ran.py"), str(init)})  # even when it ran
-    assert "__init__.py" not in new
-    old = {**new, "__init__.py": hashlib.sha256(init.read_bytes()).hexdigest()}  # before #3738
-    init.write_text('__version__ = "9.9.9"\n')
-    assert simulated.stale(new) == simulated.stale(old) == []
-    (root / "sub" / "__init__.py").write_text("Z = 1\n")
-    assert simulated.stale(new) == simulated.stale(old) == ["sub/__init__.py"]
-
-
-def test_the_root_init_holds_only_its_docstring_and_the_version():
-    # The cache's key leaves this file out, so code here could change a simulation unseen.
-    doc, version = ast.parse((simulated.PACKAGE / simulated.VERSIONED).read_text()).body
-    assert isinstance(doc, ast.Expr) and isinstance(doc.value, ast.Constant)
-    assert isinstance(version, ast.Assign) and isinstance(version.value, ast.Constant)
-    assert [ast.unparse(t) for t in version.targets] == ["__version__"]
-
-
-def test_a_bundle_from_before_2151_compares_a_moved_file_at_its_new_path(tmp_path, monkeypatch):
-    root = _package(tmp_path, monkeypatch)
-    moved = root / "data" / "markets" / "actions.py"
-    moved.parent.mkdir(parents=True)
-    moved.write_text("Z = 1\n")
-    old = {"actions.py": hashlib.sha256(moved.read_bytes()).hexdigest()}
-    assert simulated.stale(old) == []
-    moved.write_text("Z = 2\n")
-    assert simulated.stale(old) == ["actions.py"]
-
-
-def test_a_judging_module_that_ran_is_hashed_like_any_other(tmp_path, monkeypatch):
-    root = _package(tmp_path, monkeypatch)
-    verdict = root / "evaluation" / "verdict.py"
-    assert "evaluation/verdict.py" in simulated.source_hashes({str(verdict)})
-    assert simulated._judging(verdict) and simulated._judging(root / "costs" / "tax.py")
-    assert not simulated._judging(root / "near.py")
-    assert not simulated._judging(root / "verdict.py")
-
-
-def test_module_file_names_only_the_package_s_files(tmp_path, monkeypatch):
-    root = _package(tmp_path, monkeypatch)
-    assert simulated._module_file("open_familyoffice.sub") == root / "sub" / "__init__.py"
-    assert simulated._module_file("open_familyoffice.near") == root / "near.py"
-    assert simulated._module_file("open_familyoffice.nothing") is None
-    assert simulated._module_file("json") is None
 
 
 def _sim(**kw) -> Simulated:
@@ -296,7 +226,7 @@ def test_the_default_root_is_beside_the_backtests_store(monkeypatch):
 
 def test_keep_caches_only_a_complete_key(tmp_path, monkeypatch):
     monkeypatch.setattr(simulated, "unit_keys", lambda _r, kind, unit: (f"{kind}:{unit}", "ctx"))
-    used = frozenset({simulated.__file__})
+    used = frozenset({f"{simulated.__file__}::watched"})
     assert simulated.keep(_sim(), None, Settings(FREE), tmp_path) is None  # no files
     custom = Settings(FREE, feed=lambda *a: a)
     assert simulated.keep(_sim(used=used), None, custom, tmp_path) is None
@@ -305,7 +235,7 @@ def test_keep_caches_only_a_complete_key(tmp_path, monkeypatch):
     path = simulated.keep(_sim(used=used), None, Settings(FREE), tmp_path)
     cached = simulated.load("strategies", "s", AT, tmp_path)
     assert path is not None and cached.fingerprint == "strategies:s" and cached.context == "ctx"
-    assert "phases/simulated.py" in cached.sources
+    assert "phases/simulated.py::watched" in cached.sources
     assert simulated.bind("strategies", "s", AT, "record", tmp_path)
     lambdas = CostModel("x", lambda *_a: 0.0, "https://example.org/", "2026-01-01", "direct")
     assert simulated.keep(_sim(used=used), None, Settings(lambdas), tmp_path) is None
