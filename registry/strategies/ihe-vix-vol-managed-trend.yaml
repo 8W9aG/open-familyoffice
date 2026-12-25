@@ -1,0 +1,25 @@
+name: IHE volatility-managed VIX regime trend
+description: "Weekly volatility-managed trend filter on iShares U.S. Pharmaceuticals ETF (IHE), grounded in Moreira and Muir (2017) and docs/tickers/IHE.md. IHE posted negative average daily returns in both turbulent VIX regimes (-0.331%/day in condition 3 and -0.076%/day in condition 4) alongside strong volatility clustering (0.232 lag-1 absolute autocorrelation). Each week it holds IHE scaled to a 15% annualized volatility target whenever IHE's trailing 200-day return is positive and VIXCLS is below 25, holding three-month Treasury bills otherwise. The benchmark is IHE bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [IHE]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  trend_window: 200
+  vix_cap: 25.0
+  vol_window: 63
+  target_vol: 0.15
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero and series(fred.VIXCLS) < $vix_cap
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017
