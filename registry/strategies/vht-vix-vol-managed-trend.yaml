@@ -1,0 +1,25 @@
+name: VHT volatility-managed VIX regime trend
+description: "Weekly volatility-managed trend filter on Vanguard Health Care ETF (VHT), grounded in Moreira and Muir (2017) and docs/tickers/VHT.md. VHT posted negative average daily returns in both turbulent VIX regimes (-0.402%/day in condition 3 and -0.111%/day in condition 4) alongside strong volatility clustering (0.267 lag-1 absolute autocorrelation), and holds HMRC reporting-fund status since 2010-09-01. Each week it holds VHT scaled to a 15% annualized volatility target whenever VHT's trailing 200-day return is positive and VIXCLS is below 25, holding three-month Treasury bills otherwise. The benchmark is VHT bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [VHT]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  trend_window: 200
+  vix_cap: 25.0
+  vol_window: 63
+  target_vol: 0.15
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero and series(fred.VIXCLS) < $vix_cap
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017
