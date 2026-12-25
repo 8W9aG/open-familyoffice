@@ -3,7 +3,7 @@
 Each observation file holds append-only JSON lines ``{"time", "values", "seen_at"}``.
 These helpers decide when each line became public (:func:`public`, :func:`known_times`,
 :func:`known_lines`) and which line is each timestamp's latest value (:func:`latest_values`).
-:func:`line_text` writes one line.
+:func:`line_text` writes one line, and :func:`parsed_lines` reads a file's text.
 """
 
 from __future__ import annotations
@@ -101,6 +101,50 @@ def latest_values(lines: list[dict[str, Any]]) -> dict[str, dict[str, float]]:
             continue
         latest[time] = values
     return latest
+
+
+def _parsed(line: str, where: str) -> dict[str, Any]:
+    """One line's record.
+
+    Args:
+        line: The line.
+        where: Its file and number, for the error.
+
+    Returns:
+        The record.
+
+    Raises:
+        ValueError: The line isn't one JSON value.
+    """
+    try:
+        return dict(json.loads(line))
+    except json.JSONDecodeError as error:
+        raise ValueError(f"{where}: {error}") from error
+
+
+def parsed_lines(text: str, name: str) -> list[dict[str, Any]]:
+    """The records of a JSON-lines file's text, parsed in one call.
+
+    Python shares equal key strings only within one ``json.loads``. With a call for each line,
+    each line held its own copy of every key, which took twice the memory (#3944).
+    When a line isn't one JSON value, the error names the file and the line (:func:`_parsed`).
+
+    Args:
+        text: The file's text, one record a line.
+        name: The file's name, for the error.
+
+    Returns:
+        The records, in order.
+    """
+    lines = text.splitlines()
+    try:
+        rows: list[dict[str, Any]] = json.loads(f"[{','.join(lines)}]")
+    except json.JSONDecodeError:
+        rows = []
+    # The count finds what the commas hide: a line cut in two at a comma parses as one record.
+    if len(rows) == len(lines):
+        return rows
+    return [_parsed(line, f"{name}, line {number}") for number, line in enumerate(lines, 1)]
 
 
 def line_text(record: dict[str, Any]) -> str:

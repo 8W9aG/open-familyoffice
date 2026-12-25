@@ -488,3 +488,27 @@ def test_mirror_swaps_its_file_in_whole_so_a_cut_write_keeps_the_old_one(tmp_pat
         store.mirror(SPY, [])
     assert path.read_text() == before
     assert [f.name for f in path.parent.iterdir()] == ["SPY.jsonl"]  # the part file is removed
+
+
+@pytest.mark.parametrize(("text", "line"), [
+    ('{"a": 1}\n{"a": \n{"a": 3}\n', 2),  # a write that was cut off
+    ('{"a": 1}\n{"a": 2\n"b": 3}\n', 2),  # cut in two at a comma: joined, it is one record
+    ('{"a": 1}\n{"a": 2},{"a": 3}\n', 2),  # two records on one line
+    ('{"a": 1}\n\n{"a": 3}\n', 2),  # an empty line
+])  # fmt: skip
+def test_a_broken_line_is_named_with_its_file(tmp_path, text, line):
+    (tmp_path / "pulls.jsonl").write_text(text)
+    with pytest.raises(ValueError, match=rf"^pulls\.jsonl, line {line}: .*\(char \d+\)$"):
+        Store(tmp_path).pulls()
+
+
+def test_the_records_of_a_file_share_their_keys(tmp_path):
+    (tmp_path / "pulls.jsonl").write_text('{"tone": 1.5}\n{"tone": 2}\n')
+    first, second = Store(tmp_path).pulls()
+    assert (first, second) == ({"tone": 1.5}, {"tone": 2})
+    assert next(iter(first)) is next(iter(second))  # one copy of each key, not one a line (#3944)
+
+
+def test_an_empty_file_has_no_records(tmp_path):
+    (tmp_path / "pulls.jsonl").write_text("")
+    assert Store(tmp_path).pulls() == []

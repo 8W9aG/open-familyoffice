@@ -24,7 +24,6 @@ Every file is append-only JSON lines, except the state's two files. Under the st
 
 from __future__ import annotations
 
-import json
 import math
 from dataclasses import dataclass
 from datetime import datetime
@@ -60,6 +59,7 @@ from open_familyoffice.store.records import (
 from open_familyoffice.store.records import (
     latest_values,
     line_text,
+    parsed_lines,
 )
 from open_familyoffice.store.records import (
     public as public,
@@ -147,12 +147,13 @@ class Store(GraphVersions, TickState):
             path: The file, relative to the root.
 
         Returns:
-            The records.
+            The records. A broken line's error names the file and the line.
         """
         full = self.root / path
         if not full.is_file():
             return []
-        return [json.loads(line) for line in full.read_text(encoding="utf-8").splitlines()]
+        text = full.read_text(encoding="utf-8")  # pragma: no mutate, equivalent: UTF-8
+        return parsed_lines(text, str(path))
 
     def _series(self, source: Source, horizon: str = DAILY) -> Path:
         """The observations file of a series. The symbol is quoted, so ``^GSPC`` is safe.
