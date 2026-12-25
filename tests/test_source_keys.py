@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import re
 from pathlib import Path
 
 import pytest
@@ -457,3 +458,120 @@ def test_an_import_inside_code_that_runs_at_import_is_followed_the_same_way(root
     found = _run(root, "def make():\n    from open_familyoffice.base import other\n"
                        "    return other\nX = make()\ndef go():\n    return X\n")  # fmt: skip
     assert _counts(found, "base.py::other")
+
+
+FUND_TABLE = """
+from open_familyoffice.base import ROOT
+
+class Fund:
+    def __init__(self, x=0):
+        self.x = x
+
+FUNDS: dict = {
+    "SPY": Fund(ROOT),
+    "TLT": Fund(2),
+}
+
+def marks(closes):
+    return [disposal_days(a) for a in closes if a in FUNDS]
+
+def disposal_days(asset):
+    return FUNDS[asset].x
+
+def total():
+    return sum(f.x for f in FUNDS.values())
+"""
+TABLE = "offshore_funds/__init__.py::FUNDS"
+MARKS = "offshore_funds/__init__.py::marks"
+
+
+@pytest.fixture
+def funds(root) -> Path:
+    """The fake package's table of funds, at the real one's path."""
+    path = root / "offshore_funds" / "__init__.py"
+    path.parent.mkdir()
+    path.write_text(FUND_TABLE)
+    return path
+
+
+def _traded(root: Path, assets: set[str] | None, *used: str) -> dict[str, str]:
+    """The key of a run of ``marks`` and of ``used`` that traded some assets."""
+    ran = {f"{root}/{u}" for u in (MARKS, *used)}
+    return source_hashes(ran, set(), assets)
+
+
+@pytest.mark.parametrize(("old", "new", "changed"), [
+    ('"TLT": Fund(2),', '"TLT": Fund(2),\n    "IHE": Fund(3),', []),  # a fund is onboarded
+    ('"TLT": Fund(2)', '"TLT": Fund(5)', []),  # a fund that the run doesn't trade
+    ('"SPY": Fund(ROOT)', '"SPY": Fund( ROOT )', []),  # only its layout
+    ('"SPY": Fund(ROOT)', '"SPY": Fund(9)', [f"{TABLE}[SPY]"]),
+    ('    "SPY": Fund(ROOT),\n', "", [f"{TABLE}[SPY]"]),
+    ('"TLT": Fund(2),', '"TLT": Fund(2),\n    "NEW": Fund(3),', [f"{TABLE}[NEW]"]),
+    ('"TLT": Fund(2),', "**{},", [f"{TABLE}[NEW]", f"{TABLE}[SPY]"]),  # it can't be read now
+    ("self.x = x", "self.x = -x", ["offshore_funds/__init__.py::Fund"]),
+])  # fmt: skip
+def test_only_a_traded_fund_s_entry_makes_the_bundle_stale(root, funds, old, new, changed):
+    found = _traded(root, {"SPY", "NEW"})
+    assert TABLE not in found and found[f"{TABLE}[NEW]"] == code_names.ABSENT
+    assert f"{TABLE}[TLT]" not in found and stale(found) == []
+    _edit(funds, old, new)
+    assert stale(found) == changed
+
+
+def test_an_asset_s_name_can_hold_a_bracket(root, funds):
+    _edit(funds, '"SPY"', '"S[1]"')
+    found = _traded(root, {"S[1]"})
+    assert found[f"{TABLE}[S[1]]"] != code_names.ABSENT and stale(found) == []
+
+
+def test_a_value_that_a_fund_s_entry_reads_still_counts(root, funds):
+    found = _traded(root, {"SPY"})
+    _edit(root / "base.py", "ROOT = 1", "ROOT = 5")
+    assert stale(found) == ["base.py::ROOT"]
+
+
+def test_the_whole_table_counts_when_its_entries_are_not_enough(root, funds):
+    whole = code_names.digest(code_names.parsed(FUND_TABLE), "FUNDS")
+    ran = "offshore_funds/__init__.py::total"
+    for found in (_traded(root, None), _traded(root, set()), _traded(root, {"SPY"}, ran)):
+        assert found[TABLE] == whole and not any(k.startswith(f"{TABLE}[") for k in found)
+    # Code of another file reads the table, so no function of its own file ran.
+    (root / "other.py").write_text("from open_familyoffice.offshore_funds import FUNDS\n"
+                                   "def every():\n    return list(FUNDS)\n")  # fmt: skip
+    found = source_hashes({f"{root}/other.py::every"}, set(), {"SPY"})
+    assert found[TABLE] == whole and f"{TABLE}[SPY]" not in found
+    funds.write_text(FUND_TABLE + '\nFUNDS["GLD"] = Fund(1)\n')
+    found = _traded(root, {"SPY"})
+    assert TABLE in found and f"{TABLE}[SPY]" not in found
+
+
+def test_a_table_outside_the_list_is_hashed_whole(root):
+    found = source_hashes({f"{root}/ran.py::go"}, set(), {"a"})
+    assert "near.py::TABLE" in found and "near.py::TABLE[a]" not in found
+
+
+def test_table_entry_takes_the_last_value_of_a_key_and_gives_none_for_no_plain_dict():
+    module = code_names.parsed('A = {"x": 1, "x": 2}\nB = {"x": 2}\nC = dict(x=2)\ndef d(): ...\n')
+    assert code_names.table_entry(module, "A", "x") == code_names.table_entry(module, "B", "x")
+    assert code_names.table_entry(module, "B", "x") == hashlib.sha256(b"2").hexdigest()
+    assert code_names.table_entry(module, "B", "y") == code_names.ABSENT
+    assert [code_names.table_entry(module, n, "x") for n in ("C", "d", "gone")] == [None] * 3
+
+
+def test_each_table_and_its_readers_are_real():
+    for key, readers in source_keys.TABLES.items():
+        file, name = key.split(source_keys.MARK)
+        module = code_names.parsed((source_keys.PACKAGE / file).read_text())
+        assert code_names.table_entry(module, name, "SPY") not in (None, code_names.ABSENT)
+        assert all(code_names.plain_function(module, r) for r in readers)
+
+
+def test_no_other_file_of_the_package_reads_a_table():
+    for key in source_keys.TABLES:
+        file, name = key.split(source_keys.MARK)
+        module = file.removesuffix("/__init__.py").removesuffix(".py").replace("/", ".")
+        reads = re.compile(rf"\b{module.split('.')[-1]}(\.{name}\b| import .*\b{name}\b)")
+        assert reads.search(f"from open_familyoffice.{module} import Fund, {name}")
+        found = [p for p in source_keys.PACKAGE.rglob("*.py")
+                 if p != source_keys.PACKAGE / file and reads.search(p.read_text())]  # fmt: skip
+        assert found == []

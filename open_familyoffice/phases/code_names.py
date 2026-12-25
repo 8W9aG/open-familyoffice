@@ -17,6 +17,7 @@ PLAIN = frozenset({"property", "staticmethod", "classmethod", "contextmanager", 
                    "abstractmethod", "override", "setter"})  # fmt: skip
 
 Def = ast.FunctionDef | ast.AsyncFunctionDef
+ABSENT = "absent"  # the value of a table's entry that the table doesn't have, in place of a hash
 
 
 @dataclass(frozen=True)
@@ -130,6 +131,32 @@ def digest(module: Module, name: str) -> str | None:
         first = min([node.lineno, *(d.lineno for d in getattr(node, "decorator_list", ()))])
         parts.append("".join(module.lines[first - 1:node.end_lineno]))  # fmt: skip
     return hashlib.sha256("".join(parts).encode()).hexdigest()
+
+
+def table_entry(module: Module, name: str, key: str) -> str | None:
+    """The SHA-256 of one entry of a table, so that another entry changes nothing.
+
+    Args:
+        module: The module.
+        name: The table's name.
+        key: The entry's key.
+
+    Returns:
+        The hash of the value's code, or :data:`ABSENT`. None when the entry can't be told
+        apart: the name isn't bound by one dict literal, or a key isn't a plain constant.
+    """
+    nodes = module.names.get(name, ())
+    table = getattr(nodes[0], "value", None) if len(nodes) == 1 else None
+    if not isinstance(table, ast.Dict):
+        return None
+    found = ABSENT
+    pairs = zip(table.keys, table.values, strict=True)  # pragma: no mutate, equivalent: same size
+    for at, value in pairs:
+        if not isinstance(at, ast.Constant):  # such as ``**other``
+            return None
+        if at.value == key:  # the last one counts, as in the dict
+            found = hashlib.sha256(ast.unparse(value).encode()).hexdigest()
+    return found
 
 
 def plain_function(module: Module, name: str) -> bool:
