@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from datetime import UTC, datetime
 from typing import Any
 
-from open_familyoffice.data import atp, odds_api
+from open_familyoffice.data import atp, football_teams, odds_api
 from open_familyoffice.data.markets import afl, football
 from open_familyoffice.sports.matches import OUTCOMES, TWO_WAY, Match, season
 
@@ -28,7 +28,8 @@ def fixture(row: Mapping[str, Any], division: str) -> Match:
         price that the quote doesn't have, such as AFL's draw, has no key. An AFL quote's teams
         get AFL Tables' names (:func:`afl.team`), and its season is AFL Tables' year
         (:func:`matches.season`), so that the match joins the history (#3508, #3509). An ATP
-        quote gets the sides of the ATP rows (:func:`atp.quote`, #3930).
+        quote gets the sides of the ATP rows (:func:`atp.quote`, #3930). A football quote's teams
+        get football-data's names (:func:`football_teams.team`, #4334).
     """
     if division == atp.DIVISION:
         row = atp.quote(row)
@@ -50,5 +51,7 @@ def fixture(row: Mapping[str, Any], division: str) -> Match:
     home, away = row["home"], row["away"]
     if division == afl.DIVISION:
         home, away = afl.team(home) or home, afl.team(away) or away
+    elif division != atp.DIVISION:
+        home, away = football_teams.team(home), football_teams.team(away)
     return Match(division, season(kickoff, division), kickoff.astimezone(UTC).date(), home, away,
                          None, None, found)  # fmt: skip

@@ -133,7 +133,7 @@ def test_fetch_reads_the_season_s_file_and_strips_its_byte_order_mark(monkeypatc
     monkeypatch.setattr(football.urllib.request, "urlopen", opened)
     text = football.fetch("E0", "2324")
     assert text.startswith("Div,Date") and seen == {
-        "url": "https://www.football-data.co.uk/mmz4281/2324/E0.csv",
+        "url": "https://football-data.co.uk/mmz4281/2324/E0.csv",
         "timeout": 60,
     }
 
