@@ -111,7 +111,7 @@ These figures are net of costs and before UK tax. The older trials start 7 to 11
 
 **Two exits still carry the result.** With `CBOE-PUT` held through the exits that hold October 2008 and March 2020, the rule's Sharpe ratio over bills is +0.29, below the +0.43 of `CBOE-PUT`. The thesis says that I knew of both crashes before the test.
 
-**My forecasts.** I expected 25 to 35 exits, and there were 34. I expected the market on about 90% of days, and it was 84.9%. I expected a drawdown near 22.5%, and it was 17.2%. The drawdown is smaller mostly because the rule holds less.
+**My forecasts.** I expected 25 to 35 exits, and there were 34. I expected the market on about 90% of days, and it was 84.9%. I expected a drawdown near 22.5%, and it was 17.2%.
 
 **What this says about the family.** Four trials changed how the rule leaves and returns. None beats `CBOE-PUT` after costs and tax at the 10% level, and the sample has two large crashes to learn from. A fifth change of the lines would fit the same two crashes again.
 
