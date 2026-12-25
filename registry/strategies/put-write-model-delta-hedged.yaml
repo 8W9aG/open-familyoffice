@@ -1,0 +1,73 @@
+name: S&P 500 put-writing, hedged weekly at the put's model delta
+description: "Holds CBOE-PUT (Treasury bills with a one-month at-the-money S&P 500 put sold each month) at 100% of capital all the time. Each week it holds SPY at 0.5 less the delta of the put, so the book's stock exposure returns to one half. That is a short after a fall and a long after a rise. The delta is the Black–Scholes model's, from SPY's close on the last monthly expiry as the strike, the weekdays to the next expiry, and the VIX. Revises put-write-delta-hedged, which estimated the delta from five daily returns and hedged too much at both ends. The long in SPY is bought with borrowed cash. The benchmark is CBOE-PUT bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: put-write-variance-managed
+tickers: [CBOE-PUT, SPY]
+benchmark: CBOE-PUT
+leverage: 2
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+  - {dataset: macro-calendar, symbol: market.expiry}
+  - {dataset: macro-calendar, symbol: market.ahead}
+parameters:
+  day: 24
+  near: 17
+  far: 26
+  target: 0.5
+  logistic: 1.702
+  percent: 100
+  year: 252
+  two: 2
+  one: 1
+  zero: 0
+  gross: 2
+rule:
+  # The strike is SPY's close on the latest monthly expiry. A sum of close times during() over the
+  # last 17 bars gives it, or over the last 26 when the first sum is 0. Two expiries are never
+  # fewer than 17 sessions apart, so neither sum holds two when the rule reads it.
+  # CBOE-PUT's level is above SPY's price, so the first comparison is 1 for CBOE-PUT and 0 for SPY.
+  # The score reads it 26 bars back, so SPY has no score until CBOE-PUT has the bars for its strike.
+  # Without that, the rule would hold SPY alone before CBOE-PUT starts.
+  # CBOE-PUT scores above 0 and is long. SPY scores 0.5 at or above the strike and -0.5 below it.
+  score: >-
+    difference(ratio(lag(price, far) >= lag(ticker(CBOE-PUT), far), $target),
+    difference($target, ticker(SPY) >=
+    difference(sum(ratio(during(macro-calendar, market.expiry, day), ratio($one, ticker(SPY))), near),
+      difference($zero, ratio(sum(ratio(during(macro-calendar, market.expiry, day), ratio($one, ticker(SPY))), near) <= $zero,
+      ratio($one, sum(ratio(during(macro-calendar, market.expiry, day), ratio($one, ticker(SPY))), far)))))))
+  # The scale is 1 for CBOE-PUT, after the clip, and the absolute size of 0.5 less the delta for SPY.
+  # The delta is 1 / (1 + e^(1.702 d)), with d = ln(S/K) / (VIX/100 x sqrt(T)). T is the weekdays to
+  # the next expiry, or 1 on the day of an expiry, over 252. The last ratio divides by the sign of S - K.
+  scale: >-
+    difference(price >= ticker(CBOE-PUT), difference($zero, ratio(
+    difference($target, ratio($one, difference($one, difference($zero, exp(ratio(
+    log(ratio(ticker(SPY),
+    difference(sum(ratio(during(macro-calendar, market.expiry, day), ratio($one, ticker(SPY))), near),
+      difference($zero, ratio(sum(ratio(during(macro-calendar, market.expiry, day), ratio($one, ticker(SPY))), near) <= $zero,
+      ratio($one, sum(ratio(during(macro-calendar, market.expiry, day), ratio($one, ticker(SPY))), far))))))),
+    ratio(ratio(series(fred.VIXCLS), $percent), ratio($logistic, exp(ratio(log(ratio(
+      difference(series(macro-calendar.market.ahead, expiry), difference($zero, series(macro-calendar.market.ahead, expiry) < $one)), $year)), $two)))))))))),
+    difference(ticker(SPY) >=
+    difference(sum(ratio(during(macro-calendar, market.expiry, day), ratio($one, ticker(SPY))), near),
+      difference($zero, ratio(sum(ratio(during(macro-calendar, market.expiry, day), ratio($one, ticker(SPY))), near) <= $zero,
+      ratio($one, sum(ratio(during(macro-calendar, market.expiry, day), ratio($one, ticker(SPY))), far))))),
+    ticker(SPY) <
+    difference(sum(ratio(during(macro-calendar, market.expiry, day), ratio($one, ticker(SPY))), near),
+      difference($zero, ratio(sum(ratio(during(macro-calendar, market.expiry, day), ratio($one, ticker(SPY))), near) <= $zero,
+      ratio($one, sum(ratio(during(macro-calendar, market.expiry, day), ratio($one, ticker(SPY))), far)))))))))
+  sizing:
+    weights: equal
+    side: sign
+    gross: gross
+source:
+  cite: Israelov and Nielsen (2015)
+  sample_end: 2014-12-31
+  published: 2015
+wanted:
+  - dataset: cboe-spx-option-chains-1990
+    provider: Cboe DataShop / OptionMetrics
+    access: paid
+    adds: "Historical S&P 500 option chains with bid and ask quotes and deltas at each daily close from 1990."
+    expected: "Hedges the sold put at its quoted delta, with its own strike and volatility in place of SPY's close and the VIX, and adds the years before 2007. It also charges each month's own roll spread."
+    impact: high
