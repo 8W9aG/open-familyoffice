@@ -517,6 +517,12 @@ def test_only_a_traded_fund_s_entry_makes_the_bundle_stale(root, funds, old, new
     assert stale(found) == changed
 
 
+def test_an_asset_s_name_can_hold_a_bracket(root, funds):
+    _edit(funds, '"SPY"', '"S[1]"')
+    found = _traded(root, {"S[1]"})
+    assert found[f"{TABLE}[S[1]]"] != code_names.ABSENT and stale(found) == []
+
+
 def test_a_value_that_a_fund_s_entry_reads_still_counts(root, funds):
     found = _traded(root, {"SPY"})
     _edit(root / "base.py", "ROOT = 1", "ROOT = 5")

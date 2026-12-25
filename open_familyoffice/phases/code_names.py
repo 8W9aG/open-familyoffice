@@ -150,7 +150,8 @@ def table_entry(module: Module, name: str, key: str) -> str | None:
     if not isinstance(table, ast.Dict):
         return None
     found = ABSENT
-    for at, value in zip(table.keys, table.values, strict=True):
+    pairs = zip(table.keys, table.values, strict=True)  # pragma: no mutate, equivalent: same size
+    for at, value in pairs:
         if not isinstance(at, ast.Constant):  # such as ``**other``
             return None
         if at.value == key:  # the last one counts, as in the dict

@@ -357,7 +357,7 @@ def watched(used: AbstractSet[str] | None,
 def traded(simulated: Simulated) -> frozenset[str]:
     """The assets that the judge phase can tax: each one that a run of the bundle traded.
 
-    Only for these does the tax read a run's marks (``offshore_funds.marks``), so only their
+    The tax reads a run's marks (``offshore_funds.marks``) only for these. So only their
     entries in the table of funds can change a record (#4297).
 
     Args:

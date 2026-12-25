@@ -185,8 +185,8 @@ class _Keys:
         if self.assets is None or key not in TABLES or not self.ran.get(path, set()) <= TABLES[key]:
             return {}
         found = {f"{key}[{a}]": table_entry(_module(path), name, a) for a in self.assets}
-        kept = {k: sha for k, sha in found.items() if sha is not None}
-        return kept if len(kept) == len(found) else {}
+        # A table that isn't one plain dict gives None for every asset.
+        return {k: sha for k, sha in found.items() if sha is not None}
 
     def function(self, path: Path, node: Def, qual: str, runs: bool) -> None:
         """Queue the names that a function reads.
