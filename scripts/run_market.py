@@ -91,8 +91,8 @@ def ticker_excess(kind: str, unit: str, run: Any, at: datetime, settings: Any,
     """
     reg = reg or registry()
     ids = [unit] if kind == "strategies" else [h.strategy for h in reg.portfolios[unit].holdings]
-    # The market reads prices and rates only. A news archive would take gigabytes.
-    lean = [replace(reg.strategies[s], datasets=(), reads=()) for s in ids]
+    # The market reads prices and rates only. A rule's news archive would take gigabytes.
+    lean = [replace(reg.strategies[s], datasets=(), reads=(), rule=None) for s in ids]
     reg = replace(reg, strategies={s.id: s for s in lean})
     folio = Portfolio(unit, unit, "", "prelive", tuple(Holding(s, None) for s in ids))
     why = "no local store"
