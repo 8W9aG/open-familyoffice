@@ -1,0 +1,14 @@
+{
+  "id": "draw-1225011511",
+  "drawn_at": "2026-12-25T01:15:11.892658+00:00",
+  "seed": 892658,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "daily",
+  "unit": "afl-short-break-fade",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "branch": "experiment/draw-1225011511"
+}
