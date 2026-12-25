@@ -1,5 +1,7 @@
 """Tests for the chart of a ticker's history on its page, and the series that feed it (#2433)."""
 
+# Reads data: units
+
 import importlib.util
 import json
 from datetime import UTC, datetime

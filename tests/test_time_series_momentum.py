@@ -1,5 +1,7 @@
 """Time-series momentum goes long what rose and short what fell, at equal risk (#823)."""
 
+# Reads data: units
+
 import math
 import random
 from datetime import UTC, datetime, timedelta

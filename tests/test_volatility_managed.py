@@ -1,5 +1,7 @@
 """Volatility-managed SPY holds less after a volatile month, and never more than 1 (#822)."""
 
+# Reads data: units
+
 import math
 import random
 from datetime import UTC, datetime, timedelta

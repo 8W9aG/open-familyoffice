@@ -1,5 +1,7 @@
 """The dependency-graph edges that explore strategy draws suggest (#2456)."""
 
+# Reads data: registry/graphs
+
 import importlib.util
 import json
 from datetime import UTC, datetime

@@ -1,5 +1,7 @@
 """Each ticker's emotions in the news, by day, from the gdelt counts (#965)."""
 
+# Reads data: site, tests/fixtures
+
 import re
 from datetime import UTC, datetime
 from pathlib import Path

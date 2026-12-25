@@ -1,5 +1,7 @@
 """The tax of a pool that holds price sleeves beside bets or contracts (#3970)."""
 
+# Reads data: backtests/portfolios, units
+
 from __future__ import annotations
 
 import json

@@ -1,5 +1,7 @@
 """The graph build's progress log, so a long build says where it is (#572)."""
 
+# Reads data: units
+
 import itertools
 import logging
 import re

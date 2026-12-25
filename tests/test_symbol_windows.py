@@ -1,5 +1,7 @@
 """A source's symbol with a window of dates (#1352, #2531)."""
 
+# Reads data: units
+
 import re
 from dataclasses import replace
 

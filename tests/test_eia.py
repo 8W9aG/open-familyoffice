@@ -1,5 +1,7 @@
 """EIA's weekly petroleum and gas storage reports as point-in-time events (#1397)."""
 
+# Reads data: registry/tickers
+
 import time as time_module
 from datetime import UTC, date, datetime, time
 

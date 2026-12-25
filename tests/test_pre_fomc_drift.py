@@ -1,5 +1,7 @@
 """The pre-FOMC drift strategy holds SPY on the eve of a scheduled statement only (#820)."""
 
+# Reads data: units
+
 from datetime import date, datetime, timedelta
 
 from open_familyoffice import units

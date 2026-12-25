@@ -1,5 +1,7 @@
 """Tests of the measures, experiment builders, and figures for ``pre-fomc-drift-hourly`` (#2054)."""
 
+# Reads data: backtests, papers/pre-fomc-drift-hourly
+
 from __future__ import annotations
 
 import json

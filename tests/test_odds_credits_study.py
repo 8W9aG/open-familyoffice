@@ -1,5 +1,7 @@
 """Tests of the study of the credits that the tick's odds pulls need (#3598)."""
 
+# Reads data: docs/analyses/odds-api-credits.jsonl, docs/analyses/odds-api-credits.md, units
+
 from __future__ import annotations
 
 import json

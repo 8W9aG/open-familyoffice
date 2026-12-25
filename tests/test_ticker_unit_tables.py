@@ -1,5 +1,7 @@
 """A ticker's page ranks its strategies and its portfolios by Sharpe ratio (#3121)."""
 
+# Reads data: site
+
 from pathlib import Path
 from types import SimpleNamespace as NS
 

@@ -1,5 +1,7 @@
 """Tests of the study of the paper on ``kalshi-daily-fade-maker-yield-pool`` (#4021)."""
 
+# Reads data: backtests/portfolios
+
 from __future__ import annotations
 
 import json

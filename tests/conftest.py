@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 import pytest_timeout
 from load_clock import LoadClock, call_after, communicate, wait_until
+from reads_guard import Guard
 
 from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import clear_xbrl
@@ -59,6 +60,45 @@ def pytest_collection_modifyitems(config, items):
     kept = in_shard([item.nodeid for item in items], *config.getoption("shard"))
     config.hook.pytest_deselected(items=[item for item in items if item.nodeid not in kept])
     items[:] = [item for item in items if item.nodeid in kept]
+
+
+GUARD = Guard()
+sys.addaudithook(GUARD.hook)
+
+
+def _test_file(node) -> str:
+    """The file of a test or of a module of tests, relative to the repository's root."""
+    return os.path.relpath(node.path, ROOT)
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_make_collect_report(collector):
+    """Note what a test file reads when pytest imports it, such as its parameters (#3131)."""
+    if not isinstance(collector, pytest.Module):
+        return (yield)
+    GUARD.current = _test_file(collector)
+    try:
+        return (yield)
+    finally:
+        GUARD.current = None
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_runtest_protocol(item):
+    """Note what a test and its fixtures read (#3131)."""
+    GUARD.current = _test_file(item)
+    try:
+        return (yield)
+    finally:
+        GUARD.current = None
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_call(item):
+    """Fail a test whose file reads a tracked file that it doesn't declare (#3131)."""
+    result = yield
+    GUARD.check(_test_file(item))
+    return result
 
 
 def pytest_timeout_set_timer(item, settings):

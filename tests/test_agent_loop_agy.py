@@ -1,5 +1,7 @@
 """Tests for the Antigravity CLI (agy) in scripts/agent_loop.sh and scripts/token_usage.py."""
 
+# Reads data: .gemini, scripts
+
 from __future__ import annotations
 
 import importlib.util

@@ -139,4 +139,4 @@ A ticker research report reads the full history up to `data_through`. Any patter
 - [ ] Untradable series uses the methodology and release-calendar variant in sections 1 and 7, and section 2 says "Not applicable".
 - [ ] Do not claim an edge. Every idea in section 8 states its source, refutation test, and `data_through`.
 - [ ] Literature issues opened (and prioritised) for unreviewed primary sources cited in section 5.
-- [ ] `make build`, `make lint`, and `make test` pass before landing with `land-experiment`.
+- [ ] `make build`, `make lint`, and `make test BASE=origin/main` pass before landing with `land-experiment`.

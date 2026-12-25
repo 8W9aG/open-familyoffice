@@ -60,6 +60,26 @@ def _git(root: Path, *args: str) -> list[str] | None:
     return [line for line in result.stdout.splitlines() if line]
 
 
+def names(base: str, root: Path = ROOT) -> set[str] | None:
+    """The files that the branch changes against ``base``, committed or not.
+
+    Args:
+        base: The git reference to compare with, such as ``origin/main``.
+        root: The repository's root.
+
+    Returns:
+        The files, relative to ``root``, or ``None`` when the base does not resolve. A deleted
+        file is in the set, and so are both the old and the new path of a moved one.
+    """
+    diff = ("-c", "core.quotepath=off", "diff", "--name-only", "--no-renames")
+    committed = _git(root, *diff, f"{base}...HEAD")
+    if committed is None:
+        return None
+    uncommitted = _git(root, *diff, "HEAD") or []
+    new = ("-c", "core.quotepath=off", "ls-files", "--others", "--exclude-standard")
+    return {*committed, *uncommitted, *(_git(root, *new) or [])}
+
+
 def changed(base: str | None, root: Path = ROOT) -> set[str] | None:
     """The files that the branch changes against ``base``, or ``None`` for the full run.
 
@@ -75,33 +95,30 @@ def changed(base: str | None, root: Path = ROOT) -> set[str] | None:
     """
     if not base:
         return None
-    committed = _git(root, "diff", "--name-only", f"{base}...HEAD")
-    if committed is None:
+    found = names(base, root)
+    if found is None:
         print(f"changed_files: {base} does not resolve, so every file is checked", file=sys.stderr)
         return None
-    uncommitted = _git(root, "diff", "--name-only", "HEAD") or []
-    untracked = _git(root, "ls-files", "--others", "--exclude-standard") or []
-    names = {*committed, *uncommitted, *untracked}
-    config = sorted(n for n in names if any(fnmatch(n, p) for p in CONFIG))
+    config = sorted(n for n in found if any(fnmatch(n, p) for p in CONFIG))
     if config:
         print(f"changed_files: {config[0]} changed, so every file is checked", file=sys.stderr)
         return None
-    return names
+    return found
 
 
 def select(
     paths: Iterable[str],
-    names: set[str],
+    among: set[str],
     *,
     suffixes: tuple[str, ...] = (),
     exclude: tuple[str, ...] = (),
     root: Path = ROOT,
 ) -> list[str]:
-    """The files of ``names`` that are one of ``paths`` or are in one of them, sorted.
+    """The files of ``among`` that are one of ``paths`` or are in one of them, sorted.
 
     Args:
         paths: Files and folders, relative to the root.
-        names: The changed files, from :func:`changed`.
+        among: The changed files, from :func:`changed`.
         suffixes: Keep only the files that end with one of these. Empty keeps every file.
         exclude: Drop the files that match one of these ``fnmatch`` patterns.
         root: The repository's root.
@@ -113,7 +130,7 @@ def select(
     files = set(paths)
     return sorted(
         n
-        for n in names
+        for n in among
         if (n in files or n.startswith(folders))
         and (not suffixes or n.endswith(suffixes))
         and not any(fnmatch(n, p) for p in exclude)
@@ -136,11 +153,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--exclude", action="append", default=[], help="drop these patterns")
     parser.add_argument("paths", nargs="*", help="files and folders, relative to the root")
     args = parser.parse_args(argv)
-    names = changed(args.base)
-    if names is None:
+    found = changed(args.base)
+    if found is None:
         out = args.paths
     else:
-        out = select(args.paths, names, suffixes=tuple(args.suffix), exclude=tuple(args.exclude))
+        out = select(args.paths, found, suffixes=tuple(args.suffix), exclude=tuple(args.exclude))
     for name in out:
         print(name)
     return 0

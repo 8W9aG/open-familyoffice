@@ -1,5 +1,7 @@
 """Every fetcher names the project's repository in its User-Agent (#3691)."""
 
+# Reads data: open_familyoffice
+
 import ast
 from pathlib import Path
 

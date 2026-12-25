@@ -1,5 +1,7 @@
 """Tests of the measures and helpers of the paper on ``crypto-dollar-rising-half`` (#2344)."""
 
+# Reads data: backtests/crypto-dollar-rising-half.json, units
+
 from __future__ import annotations
 
 import json

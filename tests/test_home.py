@@ -1,5 +1,7 @@
 """The home page: the newest units, the leader's time, the promotion rule and the page (#1708)."""
 
+# Reads data: site
+
 import subprocess
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta, timezone

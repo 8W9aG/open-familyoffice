@@ -4,6 +4,8 @@
 so a new price dataset can't turn the harness into same-close execution unnoticed.
 """
 
+# Reads data: units
+
 from datetime import UTC, datetime, timedelta
 
 import pytest

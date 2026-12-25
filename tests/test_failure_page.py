@@ -1,5 +1,7 @@
 """A strategy's failed automatic evaluation, on its page (#894)."""
 
+# Reads data: site
+
 from datetime import UTC, datetime
 
 from open_familyoffice import autoeval, units

@@ -1,5 +1,7 @@
 """The study of supplier and customer industries (#3887): the map, the test and the funds."""
 
+# Reads data: papers/industry-links-after-publication
+
 import json
 import sys
 from pathlib import Path

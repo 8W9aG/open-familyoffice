@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def _make(target: str, folder: Path, uv: str) -> subprocess.CompletedProcess:
+def _make(target: str, folder: Path, uv: str, *variables: str) -> subprocess.CompletedProcess:
     """Run a target in ``folder``, with the shell script ``uv`` in place of the real uv."""
     shutil.copy(ROOT / "labinacan.mk", folder)
     (folder / "Makefile").write_text(
@@ -22,7 +22,9 @@ def _make(target: str, folder: Path, uv: str) -> subprocess.CompletedProcess:
     fake.chmod(0o755)
     env = {k: v for k, v in os.environ.items() if not k.startswith("MAKE")}
     env["PATH"] = f"{fake.parent}{os.pathsep}{env['PATH']}"
-    return subprocess.run(["make", target], cwd=folder, env=env, capture_output=True, text=True)
+    return subprocess.run(
+        ["make", target, *variables], cwd=folder, env=env, capture_output=True, text=True
+    )
 
 
 @pytest.mark.parametrize("target", ["test", "coverage"])
@@ -41,3 +43,30 @@ def test_a_failed_run_is_kept_after_the_next_run_passes(tmp_path, target):
 def test_a_run_that_passes_keeps_no_copy(tmp_path, target):
     assert _make(target, tmp_path, "echo all passed").returncode == 0
     assert not list((tmp_path / "logs").glob("*-failed-*.log"))
+
+
+UV = """case "$*" in
+  *affected_tests.py*) echo "$*" >> asked; [ -z "$FAIL" ] || exit 3
+    printf 'tests/a.py\\ntests/b.py\\n';;
+  *) echo "$*";;
+esac"""
+
+
+def test_with_base_only_the_affected_tests_run(tmp_path):
+    run = _make("test", tmp_path, UV, "BASE=origin/main")
+    assert run.returncode == 0
+    assert (tmp_path / "asked").read_text().split()[-2:] == ["--base", "origin/main"]
+    assert "run pytest -n auto tests/a.py tests/b.py" in run.stdout.splitlines()
+
+
+def test_without_base_every_test_runs(tmp_path):
+    run = _make("test", tmp_path, UV)
+    assert "run pytest -n auto" in run.stdout.splitlines()
+    assert not (tmp_path / "asked").exists()
+
+
+def test_a_selection_that_fails_fails_the_run(tmp_path, monkeypatch):
+    monkeypatch.setenv("FAIL", "1")
+    run = _make("test", tmp_path, UV, "BASE=origin/main")
+    assert run.returncode != 0
+    assert "pytest" not in run.stdout.replace("uv run  pytest", "")

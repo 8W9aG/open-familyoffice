@@ -1,5 +1,7 @@
 """The climb: the pool score over every strategy, whatever its verdict label (#598)."""
 
+# Reads data: site
+
 import random
 import statistics
 from dataclasses import replace

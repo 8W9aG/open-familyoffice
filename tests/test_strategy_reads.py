@@ -1,5 +1,7 @@
 """Read-only signal tickers on strategy specs: the ``reads`` field (#1411)."""
 
+# Reads data: site
+
 from __future__ import annotations
 
 from dataclasses import replace

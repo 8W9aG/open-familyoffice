@@ -1,5 +1,7 @@
 """Five central banks' policy decisions as point-in-time events (#1399)."""
 
+# Reads data: registry/tickers
+
 import email.message
 import io
 import urllib.error

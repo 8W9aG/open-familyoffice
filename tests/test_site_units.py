@@ -1,5 +1,7 @@
 """The units' pages that open_familyoffice/site/site.py adds to the site."""
 
+# Reads data: site
+
 from pathlib import Path
 
 from labinacan.progress import QUIET_ENV

@@ -1,5 +1,7 @@
 """scripts/rejudge.py: judge recorded backtests again from their cached simulations (#3196)."""
 
+# Reads data: open_familyoffice
+
 from __future__ import annotations
 
 import hashlib

@@ -1,5 +1,7 @@
 """Tests for quarterly ticker research report parsing, staleness and rendering (#1706)."""
 
+# Reads data: docs/tickers
+
 from datetime import UTC, datetime, timedelta, timezone
 
 import pytest

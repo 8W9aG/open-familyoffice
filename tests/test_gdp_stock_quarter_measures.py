@@ -1,5 +1,7 @@
 """Tests of the measures of the paper on ``kalshi-gdp-stock-quarter`` (#3170)."""
 
+# Reads data: backtests/kalshi-gdp-stock-prior-quarter.json
+
 from __future__ import annotations
 
 import json

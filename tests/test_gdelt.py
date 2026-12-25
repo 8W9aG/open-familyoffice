@@ -1,5 +1,7 @@
 """News emotion counts per ticker, from GDELT's GKG batches, fetched forward (#963)."""
 
+# Reads data: units
+
 import io
 import urllib.error
 import zipfile

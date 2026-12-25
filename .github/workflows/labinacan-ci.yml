@@ -23,7 +23,9 @@ permissions:
 # The draft flag keeps a draft-time run from cancelling the ready run (#6179).
 concurrency:
   group: checks-${{ github.ref }}-${{ github.event.pull_request.draft }}
-  cancel-in-progress: true
+  # A new push cancels a pull request's older run. A run on main finishes: a pull request can
+  # run only the tests that it affects (#3131), so main's full suite is the backstop.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   code-changes:
@@ -36,6 +38,9 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.diff.outputs.code }}
+      tests: ${{ steps.affected.outputs.tests }}
+      shards: ${{ steps.affected.outputs.shards }}
+      coverage: ${{ steps.affected.outputs.coverage }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -57,6 +62,13 @@ jobs:
           only = bool(files) and bool(data) and all(f.startswith(data) for f in files)
           print(f"code={'false' if only else 'true'}")
           PY
+      - name: The tests that the change can affect
+        # scripts/affected_tests.py (#3131). No test files means the full suite. If this step
+        # fails, the job has no outputs, and the full suite runs.
+        id: affected
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 scripts/affected_tests.py --base "origin/$BASE_REF" --github >> "$GITHUB_OUTPUT"
 
   # Three jobs make the check "Lint and tests" (#3840): "Lint", the shards of the tests, and
   # the job of that name, which fails unless the others passed. One job took 18 to 35 minutes.
@@ -155,7 +167,9 @@ jobs:
   test-shards:
     name: Tests (shard ${{ matrix.shard }})
     # Each shard runs its part of the suite on its own machine (--shard, tests/conftest.py).
-    # To add a shard, add its number to the list: nothing else holds the count.
+    # A pull request runs the tests that it can affect, on as many shards as they need
+    # (scripts/affected_tests.py, #3131). The list here is the full suite's, as on main. To
+    # add a shard, add its number here and raise SHARDS in that script.
     needs: code-changes
     if: >-
       ${{ !cancelled() && !github.event.pull_request.draft
@@ -166,7 +180,7 @@ jobs:
     strategy:
       fail-fast: false  # one run shows the failures of every shard
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: ${{ fromJSON(needs.code-changes.outputs.shards || '[1, 2, 3, 4, 5, 6]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
@@ -180,15 +194,24 @@ jobs:
       - name: Tests of this shard, with branch coverage
         # Side by side, one process per core (#3266). The packages come from
         # `make -s packages`. One shard can't reach fail_under, so the job "Lint and tests"
-        # checks it on all the shards' data.
+        # checks it on all the shards' data. A pull request that changes no package code has
+        # no line for diff-cover, so it skips the coverage, which doubles the time (#3131).
         # --durations shows the slowest tests, so a creep toward the timeout shows early.
         env:
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
           COVERAGE_FILE: coverage-data-${{ matrix.shard }}
+          TESTS: ${{ needs.code-changes.outputs.tests }}
+          COVERAGE: ${{ needs.code-changes.outputs.coverage }}
         run: |
-          pytest -n auto --shard "$SHARD" $(make -s packages | sed 's/[^ ]*/--cov=&/g') \
-            --cov-report= --cov-fail-under=0 --durations=15
+          read -ra tests <<< "$TESTS"
+          cov=()
+          if [ "$COVERAGE" != false ]; then
+            for package in $(make -s packages); do cov+=("--cov=$package"); done
+            cov+=(--cov-report= --cov-fail-under=0)
+          fi
+          pytest -n auto --shard "$SHARD" "${cov[@]}" --durations=15 "${tests[@]}"
       - name: Keep this shard's coverage data
+        if: needs.code-changes.outputs.coverage != 'false'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: coverage-data-${{ matrix.shard }}
@@ -229,32 +252,43 @@ jobs:
         run: |
           echo "Lint: $LINT. Tests: $SHARDS."
           [ "$LINT" = success ] && [ "$SHARDS" = success ]
+      # The shards of a change with no package code measured no coverage (#3131).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        if: needs.code-changes.outputs.coverage != 'false'
         with:
           fetch-depth: 0  # diff-cover compares with the PR's base branch
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        if: needs.code-changes.outputs.coverage != 'false'
         with:
           enable-cache: true
           cache-dependency-glob: uv.lock
       - name: Install dependencies (scripts/ci-install.sh, the project's)
+        if: needs.code-changes.outputs.coverage != 'false'
         run: |
           ./scripts/ci-install.sh
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        if: needs.code-changes.outputs.coverage != 'false'
         with:
           pattern: coverage-data-*
           path: coverage-data
           merge-multiple: true
-      - name: Branch coverage of the whole suite
-        # It fails if the total is below fail_under in .coveragerc (#3166).
+      - name: Combine the shards' coverage
+        if: needs.code-changes.outputs.coverage != 'false'
         run: |
           coverage combine coverage-data/*  # given a folder, it reads only .coverage.* files
-          coverage report
-          coverage xml
+          coverage xml --fail-under=0
+      - name: Branch coverage of the whole suite
+        # It fails if the total is below fail_under in .coveragerc (#3166). Only the full
+        # suite can reach it, so a run of the affected tests skips it (#3131).
+        if: needs.code-changes.outputs.tests == ''
+        run: coverage report
       - name: Coverage of the changed lines (diff-cover)
         # fail_under in .diff-cover.toml of the lines that the pull request changes must be
         # tested (#3166, #5855).
-        if: github.event_name == 'pull_request'
+        if: >-
+          ${{ github.event_name == 'pull_request'
+          && needs.code-changes.outputs.coverage != 'false' }}
         env:
           BASE_REF: ${{ github.base_ref }}
         run: diff-cover coverage.xml -c .diff-cover.toml --compare-branch="origin/$BASE_REF"

@@ -1,5 +1,7 @@
 """Equity premium timing holds SPY when the term spread forecasts a return above bills (#826)."""
 
+# Reads data: units
+
 import math
 from datetime import UTC, datetime, timedelta
 

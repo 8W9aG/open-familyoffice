@@ -1,5 +1,7 @@
 """The registry of units: its checks, and the links back between units."""
 
+# Reads data: registry/README.md, units
+
 import re
 import textwrap
 from pathlib import Path

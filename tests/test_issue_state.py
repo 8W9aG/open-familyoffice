@@ -1,5 +1,7 @@
 """Which issues an agent may work on (scripts/issue_state.py)."""
 
+# Reads data: .github
+
 import importlib.util
 import sys
 from pathlib import Path

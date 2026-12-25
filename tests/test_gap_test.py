@@ -1,5 +1,7 @@
 """The monthly Sharpe gap test of the check "excess after costs and tax" (#3583)."""
 
+# Reads data: open_familyoffice
+
 import random
 import statistics
 from datetime import date, timedelta

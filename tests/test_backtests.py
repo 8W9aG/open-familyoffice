@@ -5,6 +5,8 @@ each strategy in the registry needs ``backtests/<id>.json``, written by the scri
 strategy must not have changed since that run.
 """
 
+# Reads data: backtests, open_familyoffice/strategies, registry/draws, units
+
 import importlib
 import json
 import re

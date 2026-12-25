@@ -1,5 +1,7 @@
 """Literature reviews never edit shared index or map files (#1086)."""
 
+# Reads data: .claude, docs/literature, tests
+
 from __future__ import annotations
 
 import hashlib

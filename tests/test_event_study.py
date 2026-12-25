@@ -1,5 +1,7 @@
 """The event study: entries after the news, controls, one family, a shut holdout (#3729)."""
 
+# Reads data: units
+
 import json
 import math
 import sys

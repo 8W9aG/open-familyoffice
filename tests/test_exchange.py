@@ -1,5 +1,7 @@
 """What papers and analyses read from exchange/ must be published and pinned (#3255)."""
 
+# Reads data: .claude, papers, scripts
+
 import importlib
 import subprocess
 import sys

@@ -1,5 +1,7 @@
 """The quotes' multiple at which a verdict changes (scripts/spread_breakeven.py, #2363)."""
 
+# Reads data: docs/analyses/spread-breakeven.jsonl, docs/analyses/spread-breakeven.md, units
+
 import importlib.util
 import json
 import sys

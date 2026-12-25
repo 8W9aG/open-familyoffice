@@ -1,5 +1,7 @@
 """The tickers' index: a section for each market, and a page for each market (#1364)."""
 
+# Reads data: site
+
 from pathlib import Path
 from types import SimpleNamespace
 

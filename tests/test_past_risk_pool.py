@@ -1,5 +1,7 @@
 """The four rules of size of the paper on ``eight-sources-past-risk`` (#3755)."""
 
+# Reads data: papers/eight-sources-past-risk, units
+
 import json
 import sys
 from datetime import UTC, datetime, timedelta

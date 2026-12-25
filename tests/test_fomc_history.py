@@ -1,5 +1,7 @@
 """The FOMC's history from the Fed's yearly pages, 1936 to 2020, as point-in-time events (#576)."""
 
+# Reads data: tests/fixtures
+
 from datetime import UTC, date, datetime, time
 from pathlib import Path
 

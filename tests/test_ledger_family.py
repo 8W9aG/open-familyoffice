@@ -1,5 +1,7 @@
 """Each evaluation is a trial in the ledger, and deflates for the family's earlier trials (#956)."""
 
+# Reads data: open_familyoffice
+
 import statistics
 from dataclasses import replace
 from datetime import UTC, datetime

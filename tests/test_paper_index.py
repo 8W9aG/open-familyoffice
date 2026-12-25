@@ -1,5 +1,7 @@
 """Tests for building ``papers/README.md`` from each paper's ``paper.yml`` (#1087)."""
 
+# Reads data: open_familyoffice/site, papers
+
 from __future__ import annotations
 
 import runpy
