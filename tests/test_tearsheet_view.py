@@ -534,7 +534,7 @@ def test_in_market_serialization_view_and_site_rendering():
 
     cash_unit = SimpleNamespace(
         id="s", benchmark="cash", tickers=(), datasets=(), reads=(), horizon="daily",
-        parameters={}, rule={}, leverage=1.0, model=None, fill=AT_CLOSE,
+        parameters={}, rule={}, leverage=1.0, model=None, passive=None, fill=AT_CLOSE,
     )  # fmt: skip
     page_parts = site._tearsheet("strategies", cash_unit, None, Path("/nonexistent"), None)
     assert page_parts["in_market"] is None

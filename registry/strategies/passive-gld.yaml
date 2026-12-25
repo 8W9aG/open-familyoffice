@@ -1,0 +1,9 @@
+name: Gold, bought and held
+description: "A passive reference (#3933). It buys GLD, a fund that holds gold bars, once and holds it. GLD pays no dividends. It has no signal and claims no edge, so it is no trial. Its benchmark is SPY bought and held on the same dates. It is prelive: it trades nothing until a live portfolio holds it."
+horizon: monthly
+status: prelive
+tickers: [GLD]
+benchmark: SPY
+passive:
+  weights: {GLD: 1}
+  rebalance: none

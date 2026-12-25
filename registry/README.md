@@ -156,6 +156,7 @@ The universe stays survivor-biased until those are in: the stocks that failed or
 | `fill` | optional: the price of the day's bar that an order fills at, `close` (by default) or `open` (#2092). With `open`, the rule acts at 09:30 New York time on day d, reads the daily bars to d − 1, and fills at d's open. The benchmark fills at the open too. It needs `horizon: daily` and USD tickers in equities, bonds or commodities. The tick and a portfolio fill at the close. So a `live` strategy can't have it, and no portfolio can hold one that does |
 | `family` | optional: for a revision, the id of the first unit of the family that it revises (#1217). That unit has no `family` itself, so a revision of a revision names the same unit. The family's DSR counts every unit in it. A revision changes the rule's shape as often as its values, so `spec.family` can't find it: of the first 15 revisions, 8 had another shape from the unit they revised |
 | `wanted` | optional: datasets that would make the strategy better, ranked on `/datasets/wanted/` (#1039). Each entry names `dataset`, `provider`, `access` (`free`, `key` or `paid`), `adds`, `expected`, and optional `cost` and `impact` (`high`, `medium` or `low`, by default `medium`) |
+| `passive` | optional: the weights of a strategy that buys and holds, with no signal (#3933): see *Passive strategies*, below |
 | `source` | optional: the paper or post that the strategy rests on, and its dates (#1342). `cite` names it as the write-up cites it, such as `Lucca and Moench (2015)`. `sample_end` is the last day of its data and `published` the day it was published. Give one or both, as the write-up states them, and never a guess. Each is a year, which means its 31 December, or an ISO date such as `2011-03-31`. The sample end can't be after the publication. The harness splits the backtest at the sample end, or at the publication when there is no sample end. It reports both sides in the record's `out of sample` section, and warns when the strategy's mean excess over its benchmark after the date isn't above 0. With fewer than 36 periods after the date, the warning says the span is too short to judge (`open_familyoffice/evaluation/out_of_sample.py`). The warning doesn't change the verdict. `scripts/backtest.py <id> --split-only` adds the split to a recorded backtest with no new run |
 | `model` | optional: the pinned language model that a strategy calls (#800). `provider`, `id`, `released` (ISO date for `docs/soundness.md` O10) and `prompt_version` are hashed into the strategy's fingerprint. When set, `harness.evaluate` passes `uses_model=True` to `verdict.Case`, so the verdict reports the language-model leakage warning |
 
@@ -173,6 +174,35 @@ The hourly tick pulls the data of a `prelive` or `live` strategy, and lets a `li
 | `prelive` | "paper trade" | It is listed. A person decides |
 
 A strategy that goes back to `prelive` keeps its paper record. A betting strategy then places no new bet, and the tick still settles its open bets. A pull request that bumps `PROTOCOL_VERSION` puts the output of `scripts/statuses.py` in its body, and makes the demotions that are due.
+
+### Passive strategies
+
+A passive strategy holds fixed weights and reads no signal (#3933). It is a reference to compare with, and a core that a portfolio can hold. It has a `passive` block in place of a `rule`:
+
+```yaml
+tickers: [SPY, IEF]
+benchmark: SPY
+passive:
+  weights: {SPY: 0.6, IEF: 0.4}
+  rebalance: horizon
+```
+
+- **`weights`:** each ticker's share of the book. They name each of the strategy's `tickers`, are above 0 and sum to 1. Before a ticker lists, the listed ones share the book in proportion to their weights.
+- **`rebalance`:** `horizon` trades back to the weights at each `horizon`. `none` buys once and lets the weights drift, and trades again only when a ticker lists. That is the harness's own buy and hold.
+- **Dividends:** one with a known pay date is paid into cash. `horizon` reinvests it at the next rebalance. With `none` it stays in cash, as in the default buy and hold (#1903). So a fund that pays dividends takes `horizon`.
+- **`benchmark`:** `SPY` when omitted. It can't be the only ticker that the strategy holds, because its excess would then be 0 at each time.
+- **Other fields:** it takes none that needs a signal or a search, such as `parameters`, `edges`, `source`, `leverage` or `family`.
+- **Verdict:** `reference`. It claims no edge, so it writes no trial to the ledger and no DSR counts it. The draw neither returns it nor counts it. Add one by an issue.
+
+Choose the benchmark by what the strategy holds:
+
+| It holds | Benchmark | Why |
+| --- | --- | --- |
+| anything but `SPY` alone | `SPY` | the default: the US stock market |
+| `SPY` alone | `cash` | what the stock market pays over bills |
+| `SPY` alone, against another asset | `GLD`, `IEF` or `EFA` | gold, 7-10 year Treasuries, or developed markets outside the US. No world equity fund is registered |
+
+A benchmark is one ticker, so a 60/40 can't be one. `IVV` tracks the same index as `SPY`, so its comparison says nothing.
 
 ### The rule
 
@@ -376,7 +406,7 @@ An evaluation is the record of how a strategy or a portfolio performed, and how 
 | `trials` | the number of trials behind the unit, from the trial ledger (#7), at least 1 |
 | `metrics` | each metric's `value` and its standard error `se`, or `null` where no error is known (#8) |
 | `checks` | each check's `name`, whether it `passed`, and the `reason` |
-| `verdict` | `rejected`, `candidate` or `paper trade` (#12) |
+| `verdict` | `rejected`, `candidate` or `paper trade` (#12), or `reference` for a passive strategy (#3933) |
 
 ## The trial ledger
 
