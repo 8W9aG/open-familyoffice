@@ -56,6 +56,8 @@ The Sharpe ratio stayed above the benchmark's after the source's date, by more t
 
 So the low-risk effect shows as lower risk for the same return, which is what Frazzini and Pedersen's mechanism predicts. But an unlevered book can't earn it as a return, and the gain in Sharpe ratio is too small for this harness to accept. A portfolio that levers the calm half to the benchmark's volatility would test whether the gap is a usable return.
 
+**Note (2026-12-26, #4282):** The old exposure null shifted an almost constant gross exposure, so it only said whether the rule beat its benchmark's mean (p = 0.001). Circular shifts of the weights put the rule's timing at the 7th percentile (p = 0.926). So the pool-candidate check changes from pass to fail. The verdict stays `rejected`.
+
 ## What it did without
 
 - **Beta.** Total volatility stands in for beta to a commodity market return. The grammar has no rolling regression on a market.

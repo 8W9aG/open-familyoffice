@@ -62,6 +62,8 @@ Refuted: a Sharpe ratio at or below 1/N's, or a verdict of `rejected`. Banks hav
 - **The first quarter.** On 2009-10-02, only 1 member had all three fields filed. From 2010-01 the book held 9 or 10 names.
 - **Two share classes.** GOOG and GOOGL are both in the universe, so the book often held Alphabet twice. This doubles the weight of one company. It is a fault of the universe, not of this rule.
 
+**Note (2026-12-26, #4282):** The old exposure null shifted an almost constant gross exposure, so it only said whether the rule beat its benchmark's mean (p = 0.001). Circular shifts of the weights put the rule's timing at the 25th percentile (p = 0.753). So the pool-candidate check changes from pass to fail. The verdict stays `candidate`.
+
 ## What it did without
 
 - Most of the paper's score. The paper has 16 inputs. This unit uses two: ROA and one minus the equity ratio. It has no growth part, no beta, no O-score or Z-score, and no volatility of ROE. A revision that adds a low-beta rank, as the paper's safety part does, would be a new trial in this family.
