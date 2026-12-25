@@ -2,6 +2,12 @@
 
 Draw `draw-1225151943`: an explore draw for a weekly strategy in the sports betting market. This thesis was written before any test on prices. It is this registry's first strategy on tennis. The ATP tour runs in weeks: most tournaments start on a Monday and end on a Sunday. So the rule's clock is the calendar week.
 
+## In brief
+
+- **Claim:** An ATP player who won four matches the week before starts the new week tired, and the closing odds leave out part of that.
+- **Rule:** Back his opponent in the player's first match of the week, when that opponent won at most one match the week before.
+- **Result:** Sharpe +0.04 and +1.0% a year, against bills' +1.7% a year, from 2007 to 2026, with a drawdown of 42%; rejected.
+
 ## The claim
 
 A player who won at least four matches in one week starts the next week tired, and the closing odds leave out part of that. So his opponent in his first match of the new week is priced too long, when that opponent had a light week. A bet on the opponent returns more than 0 per unit staked.
@@ -53,3 +59,61 @@ Expected: about 1,076 bets from 2007 to 2026, or 55 a year, and a return per uni
 The claim is refuted if the return per unit staked is at or below 0, or if the deflated Sharpe ratio is below the harness's level. If the return is negative but clearly above that of random bets at the same prices, then the odds do leave out some tiredness, but less than the margin.
 
 **One check fixed now.** Whatever the result, the rule is run once more outside the harness on the tired players' second matches of the week. If tiredness is the cause, the first match, which is closest to the final, must return more than the second.
+
+## The result
+
+Rejected. Run on 2007-01-01 to 2026-12-13, 5,692 match dates, with 1,086 bets. The returns, the Sharpe ratio and the drawdown are net of the bookmaker's margin and before UK tax.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | +1.3%, standard error 7.2 points | Harness's random bets: -7.2%, p = 0.008; the favourite: -3.8% |
+| Bankroll Sharpe ratio | +0.04 | — |
+| Return a year | +1.0% | Bills: +1.7% |
+| Max drawdown | -42.5% | Cap: 50% |
+| Deflated Sharpe ratio | 0.58 | Level 0.95, over 1 trial |
+| Monthly Sharpe ratio over bills, against the benchmark's | +0.0125, p = 0.42 | Level 0.10 |
+
+- **The claim is refuted by the test set before the run.** The return per unit staked is above 0, but the deflated Sharpe ratio is 0.58, below 0.95. The return can't be told from 0, and the bankroll earned less than bills.
+- **The standard error is 7.2 points, not the 4 that I expected.** I had not looked at the prices of the bets. Their median price is 3.5 and their mean 5.7, so the returns vary much more than at even money.
+- **Three bets carry the return.** They won at prices of 36, 25 and 22.7. Without them the return is -6.1%.
+- **The opponents won slightly more than the odds said.** They won 32.4% of the bets that stood. The odds, with the margin removed by Shin's method, gave them 31.0%. The gap is 1.4 points with a standard error of 1.3, which is about what chance gives.
+- **There is no closing line value.** The bets are at the closing price, so the measure that needs the fewest bets isn't available.
+
+The harness's scores of the forecast (log loss 0.5726 against 0.5723) say nothing about the rule. The forecast is the closing price itself, with the margin removed in a simpler way.
+
+**The check on the second match.** The thesis fixed this before the test. It ran outside the harness, with the same limits on the two players' wins.
+
+| The tired player's match of the week | Bets | Return per unit staked | Random bets at the same prices |
+| --- | --- | --- | --- |
+| First (the rule) | 1,086 | +1.3% ± 7.2 | -14.5%, p = 0.005 |
+| Second | 629 | -16.4% ± 6.0 | -14.3%, p = 0.59 |
+
+The order is the one that tiredness predicts. The gap is 17.8 points with a standard error of 9.3, so it is 1.9 standard errors wide. Tiredness isn't the only reading: a tired player who plays a second match has mostly won his first, so the second row holds the players who were not very tired.
+
+**The random bets.** The harness draws its random bets from every price between the rule's lowest and highest, here 1.01 to 71. That is nearly every ATP price, and their median is 1.94. This rule's bets have a median of 3.5, and longshots lose more. So I drew random bets again after the test, each from the 200 outcomes nearest in price at the same bookmaker. They lose 14.5%, and 0.5% of the draws reach the rule's return. This is the best sign that the odds leave something out, but the same three longshots are in it. The gap in wins, which they hardly move, is only 1.1 standard errors.
+
+**Splits read after the test.** No rule was changed for them, and each is a hint at most.
+
+| Bets | Number | Return per unit staked |
+| --- | --- | --- |
+| 2007 to 2016 | 554 | +5.4% ± 11.7 |
+| 2017 to 2026 | 532 | -2.9% ± 8.2 |
+| At odds below 2 | 206 | +5.2% ± 4.9 |
+| At odds from 2 to 5 | 510 | -3.3% ± 6.4 |
+| At odds of 5 or more | 370 | +5.6% ± 19.0 |
+
+None of them can be told from 0. A revision that bets only on favourites would be chosen after seeing this table, so it would count as another trial.
+
+The thesis did not hold. The data lean towards it, but not by enough to bet on.
+
+## What it did without
+
+- **An early price.** tennis-data has closing prices only. A price from before the draw's first day would be softer, and would give the bets a closing line value. It is under `wanted` in the spec.
+- **The tournament and the surface.** ESPN's rows have the tournament, but the betting replay doesn't carry it. So the rule can't tell a player who has changed event from one in the second week of a long event. The limit on the opponent's wins removes most of the second kind.
+- **The time on court.** Four wins in straight sets tire a player less than four in deciding sets. The replay doesn't carry the games of each set.
+- **The local date.** The week uses the UTC date, so a Sunday night final in the Americas can fall on Monday. It then counts as the player's first match of the new week.
+- **Pinnacle in every year.** It has no prices in 2009 and few in 2026, so 118 bets are at bet365's price.
+
+## Literature
+
+No new issue was opened. The pages in `docs/literature/` that this thesis cites are already reviewed, and the unattended run made no search.
