@@ -1,0 +1,27 @@
+name: Stocks only while stocks and Treasuries have both risen over the year
+description: "At the start of each quarter, holds SPY (the S&P 500 ETF) when its return over the last 252 daily bars is above 0 and FRED's 10-year Treasury yield (DGS10, as known then) is below its value 252 daily values before, so that Treasuries rose too. Otherwise it holds three-month Treasury bills. It is the stock half of Pitkäjärvi, Suominen and Vaittinen's (2020) cross-asset signals: past bond returns predict stock returns positively. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: tlt-cross-asset-momentum
+tickers: [SPY]
+datasets:
+  - {dataset: fred, symbol: DGS10}
+parameters:
+  lookback: 252
+  zero: 0
+rule:
+  score: price
+  when: return(price, lookback) > $zero and series(fred.DGS10) < lag(series(fred.DGS10), lookback)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Pitkäjärvi, Suominen and Vaittinen (2020)
+  published: 2020
+wanted:
+  - dataset: monthly stock and government bond total returns for 20 countries
+    provider: Global Financial Data or Datastream
+    access: paid
+    adds: the bond and stock returns of the paper's other countries, so the signal meets more than one country's 131 quarters
+    expected: a standard error of the difference between the two states well below the 1.4 points a quarter found here
+    impact: medium
