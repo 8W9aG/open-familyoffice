@@ -10,7 +10,7 @@ import json
 import math
 import statistics
 import sys
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -51,9 +51,6 @@ SPANS = {
 CRASHES = {"2007-2009": ("2007-10-10", "2009-03-09"), "2020": ("2020-02-20", "2020-03-23"),
            "2022": ("2022-01-01", "2022-12-31")}  # fmt: skip
 LINE = (hp.PARENT, hp.UNIT)  # the two trials of the portfolio's line
-SEARCHED = ("put-write-variance-managed", "put-write-variance-premium", hp.PUT,
-            "bond-etf-risk-adj-momentum", "bond-etf-risk-adj-momentum-tr", hp.BONDS,
-            hp.COMMODITY)  # the trials of the members' families  # fmt: skip
 
 
 def cut(run: Slim, span: tuple[str, str], freq: str = "daily") -> tuple[np.ndarray, np.ndarray,
@@ -106,11 +103,13 @@ def spread_rows(m: Any, raw: Mapping[str, Mapping[str, float]]) -> list[dict]:
     for ticker, step in hp.STEP.items():
         own = m.spreads[ticker]
         steps = hp.step_spreads(raw[ticker], step, own, 1)
+        start, rolls = SPANS[CLAIM][0], [str(t)[:10] for t in m.roll_bars[ticker]]
         on = [abs(x / step - round(x / step)) < 0.02 for x in raw[ticker].values()]
         rows.append({"kind": "spread", "ticker": ticker,
                      "estimate_bp": 1e4 * statistics.fmean(own.values()),
                      "step_bp": 1e4 * statistics.fmean(steps.values()),
-                     "on_grid": statistics.fmean(on), "rolls": len(m.roll_bars[ticker]),
+                     "on_grid": statistics.fmean(on), "rolls": len(rolls),
+                     "claim_rolls": sum(t >= start for t in rolls),
                      "months": len(own)})  # fmt: skip
     return rows
 
@@ -178,7 +177,8 @@ def cost_rows(runs: Runs, free: Mapping[tuple[str, str, str], Slim]) -> list[dic
     Args:
         runs: The runs.
         free: The runs with free rolls, by book, level and the future whose rolls are free
-            (``all`` for every roll).
+            (``all`` for every roll, ``futures`` for those of the futures only). The rest of the
+            rolls' cost is the options index's.
 
     Returns:
         One ``cost`` row a book and level, and one ``roll`` row a future and level.
@@ -201,9 +201,11 @@ def cost_rows(runs: Runs, free: Mapping[tuple[str, str, str], Slim]) -> list[dic
             days = [d for d in base["traded"] if d >= SPANS[CLAIM][0]]
             years = len(cut(base, SPANS[CLAIM])[0]) / cut(base, SPANS[CLAIM])[2]
             row = {"kind": "cost", "book": name, "level": level, "total": total}
-            row |= {"fills": less, "rolls": total - less, "trades": len(days) / years}
+            futures = total - paid(free[name, level, "futures"])
+            row |= {"fills": less, "rolls": total - less, "futures_rolls": futures,
+                    "index_rolls": total - less - futures, "trades": len(days) / years}  # fmt: skip
             rows.append(row)
-        else:
+        elif ticker != "futures":
             rows.append({"kind": "roll", "level": level, "ticker": ticker, "cost": total - less})
     return rows
 
@@ -299,6 +301,19 @@ def crash_rows(runs: Runs) -> list[dict]:
     return rows
 
 
+def searched(strategies: Mapping[str, Any]) -> list[str]:
+    """Every trial of the members' families, so also those after the member.
+
+    Args:
+        strategies: The registry's strategies, by id.
+
+    Returns:
+        The strategies' ids, in order.
+    """
+    roots = {strategies[s].family or s for s in hp.MEMBERS}
+    return sorted(k for k, s in strategies.items() if (s.family or k) in roots)
+
+
 def recorded_ratio(folder: Path, unit: str) -> float:
     """A committed record's Sharpe ratio over bills, a period.
 
@@ -314,18 +329,19 @@ def recorded_ratio(folder: Path, unit: str) -> float:
     return float(ex.mean() / ex.std(ddof=1))
 
 
-def trial_rows(runs: Runs) -> list[dict]:
+def trial_rows(runs: Runs, families: Sequence[str]) -> list[dict]:
     """The deflated Sharpe ratio under wider counts of the trials.
 
     Args:
         runs: The runs.
+        families: The trials of the members' families, from :func:`searched`.
 
     Returns:
         One ``trials`` row for each count and level.
     """
     root = hp.ROOT / "backtests"
     line = [recorded_ratio(root / "portfolios", u) for u in LINE]
-    wide = line + [recorded_ratio(root, u) for u in SEARCHED]
+    wide = line + [recorded_ratio(root, u) for u in families]
     rows = []
     for level in (hp.RECORDED, hp.STEPS3):
         run = runs[OWN, level]

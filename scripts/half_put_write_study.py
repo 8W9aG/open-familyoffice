@@ -33,8 +33,9 @@ import half_put_write_lab as hp  # noqa: E402
 import half_put_write_measures as hm  # noqa: E402
 
 from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test  # noqa: E402
-from open_familyoffice.evaluation.benchmarks import buy_and_hold  # noqa: E402
-from open_familyoffice.evaluation.harness import Market, Run, benchmark_runs, simulate  # noqa: E402
+from open_familyoffice.evaluation.harness import Market, Run, benchmark_runs  # noqa: E402
+from open_familyoffice.evaluation.stats.selection import _lrv_root, stepm  # noqa: E402
+from open_familyoffice.evaluation.verdict import FWER, alphas  # noqa: E402
 from open_familyoffice.store.pullcache import CACHE  # noqa: E402
 
 KEEP = CACHE.parent / "i4195" / "data.pkl"  # the data as the study first read it
@@ -42,6 +43,7 @@ BOTH = (hp.RECORDED, hp.STEPS3)
 CURVE = [k / 10 for k in range(11)]  # put-writing's weights, with the rest split equally
 SEEDS = range(5)
 WORKERS = 18
+LAGS = 5  # StepM's block and its Newey-West lags, as portfolios.judged_portfolio sets them
 
 _LAB: dict[str, Any] = {}  # each worker inherits the lab through the fork
 
@@ -115,6 +117,35 @@ def slim(run: Run) -> dict[str, Any]:
             "traded": [t.day.isoformat() for t in run.trades]}  # fmt: skip
 
 
+def held_run(m: Market, basket: str) -> Run:  # pragma: no cover (the lab)
+    """The evaluator's own benchmark: the basket bought and held, with futures resized weekly.
+
+    Args:
+        m: The market.
+        basket: The basket's name.
+    """
+    return benchmark_runs(m, baskets()[basket], hp.SETTINGS.venue, hp.SETTINGS.capital,
+                          hp.HORIZON)[0]  # fmt: skip
+
+
+def alpha(run: Run, held: Run) -> dict[str, float]:
+    """The verdict's test of alpha against the benchmark, with the evaluator's own settings.
+
+    Args:
+        run: The book's run.
+        held: The benchmark's run.
+
+    Returns:
+        The alpha a year, its Newey-West t-statistic, and whether StepM picks it (1 or 0).
+    """
+    series = alphas([run.returns], held.returns, bills=run.bills)[0]
+    a, n = np.array(series), len(series)
+    t = a.mean() / (_lrv_root(a - a.mean(), LAGS) / np.sqrt(n))
+    picked = stepm([series], [0.0] * n, FWER, LAGS, LAGS, seed=hp.SETTINGS.seed)
+    return {"alpha": float(a.mean() * hm.cut(slim(run), hm.SPANS["full"])[2]), "t": float(t),
+            "picked": float(bool(picked))}  # fmt: skip
+
+
 def job(task: tuple[Any, ...]) -> tuple[tuple[Any, ...], Any]:  # pragma: no cover (the lab)
     """One task of the pool.
 
@@ -127,16 +158,17 @@ def job(task: tuple[Any, ...]) -> tuple[tuple[Any, ...], Any]:  # pragma: no cov
     kind, name, level, *rest = task
     if kind == "book":
         return task, slim(run_book(name, market(level)))
-    if kind == "rolls":  # the book with the rolls of one future free, or with all of them free
+    if kind == "rolls":  # the book with free rolls: every one, the futures', or one future's
         m = market(level)
-        free = set(m.roll_bars) if rest[0] == "all" else {rest[0]}
+        free = set(m.roll_bars) if rest[0] in ("all", "futures") else {rest[0]}
         kept = {t: bars for t, bars in m.roll_bars.items() if t not in free}
         gone = {} if rest[0] == "all" else m.replications
         return task, slim(run_book(name, replace(m, roll_bars=kept, replications=gone)))
     if kind == "held":
+        return task, slim(held_run(market(level), name))
+    if kind == "alpha":
         m = market(level)
-        policy = buy_and_hold(baskets()[name], m)
-        return task, slim(simulate(m, policy, hp.SETTINGS.venue, hp.SETTINGS.capital))
+        return task, alpha(run_book(name, m), held_run(m, "all 20"))
     basket, first, seed, reported = rest
     m = market(level, reported=reported)
     run = run_book(name, m)
@@ -156,9 +188,10 @@ def tasks() -> list[tuple[Any, ...]]:
     out: list[tuple[Any, ...]] = [("book", n, level) for n in named for level in BOTH]
     others = [level for level in hp.LEVELS if level not in BOTH]
     out += [("book", n, level) for level in others for n in (hm.OWN, hp.COMMODITY, hm.PARENT)]
-    out += [("rolls", hm.OWN, level, t) for level in BOTH for t in ("all", *hp.STEP)]
-    out += [("rolls", n, level, "all") for n in (hp.COMMODITY, hm.PARENT, "no buffer")
-            for level in BOTH]  # fmt: skip
+    out += [("rolls", hm.OWN, level, t) for level in BOTH for t in ("all", "futures", *hp.STEP)]
+    out += [("rolls", n, level, t) for n in (hp.COMMODITY, hm.PARENT, "no buffer")
+            for level in BOTH for t in ("all", "futures")]  # fmt: skip
+    out += [("alpha", hm.OWN, level) for level in hp.LEVELS]
     out += [("held", b, level) for b in baskets() for level in BOTH]
     out += [("gap", hm.OWN, level, "all 20", full, 0, False) for level in hp.LEVELS]
     out += [("gap", n, level, "all 20", full, 0, False)
@@ -187,6 +220,15 @@ def pooled(work: Callable[[Any], tuple[Any, Any]], todo: list[Any]) -> dict[Any,
             found[task] = result
             if k % 25 == 0 or k == len(todo):
                 print(f"{k} of {len(todo)} tasks", flush=True)
+    return by_name(found)
+
+
+def by_name(found: dict[Any, Any]) -> dict[Any, Any]:
+    """The results in the order of their tasks' names, so that each call writes the same file.
+
+    Args:
+        found: The results by task.
+    """
     return dict(sorted(found.items(), key=lambda item: repr(item[0])))
 
 
@@ -220,8 +262,7 @@ def futures_rows(lab: hp.Lab, own: Run) -> list[dict]:  # pragma: no cover (the 
     Returns:
         One ``futures`` row for each book and span, with the benchmark's first holdings.
     """
-    basket = benchmark_runs(lab.m, baskets()["all 20"], hp.SETTINGS.venue, hp.SETTINGS.capital,
-                            hp.HORIZON)[0]  # fmt: skip
+    basket = held_run(lab.m, "all 20")
     rows = []
     for name, run in ((hm.OWN, own), ("all 20", basket)):
         weight = np.array([sum(w for t, w in held.items() if t in hp.STEP) for held in run.held])
@@ -237,7 +278,7 @@ def main() -> None:  # pragma: no cover (the local store)
     """Run every task, then write the rows."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--keep", type=Path, default=KEEP, help="the file that keeps the data")
-    reuse = "read the last call's runs, when only the measures changed"
+    reuse = "run only the tasks that the last call did not, when a task's own work is the same"
     parser.add_argument("--reuse", action="store_true", help=reuse)
     args = parser.parse_args()
     _LAB["lab"] = lab = hp.lab(args.keep)
@@ -247,9 +288,10 @@ def main() -> None:  # pragma: no cover (the local store)
              "first": own.times[0][:10], "last": own.times[-1][:10],
              "largest_gap": hp.matches(own, committed)}]  # fmt: skip
     kept = args.keep.with_name("runs.pkl")
-    if not args.reuse:
-        kept.write_bytes(pickle.dumps(pooled(job, tasks())))
-    found = pickle.loads(kept.read_bytes())  # noqa: S301, this script wrote the file
+    found = pickle.loads(kept.read_bytes()) if args.reuse else {}  # noqa: S301, this script's file
+    if missing := [t for t in tasks() if t not in found]:
+        found = by_name(found | pooled(job, missing))
+        kept.write_bytes(pickle.dumps(found))
     runs = {(n, level): r for (kind, n, level, *_), r in found.items() if kind == "book"}
     held = {(n, level): r for (kind, n, level, *_), r in found.items() if kind == "held"}
     free = {(n, level, t): r for (kind, n, level, *more), r in found.items() if kind == "rolls"
@@ -258,12 +300,14 @@ def main() -> None:  # pragma: no cover (the local store)
     rows += futures_rows(lab, own)
     rows += hm.span_rows(runs | held)
     rows += hm.level_rows(runs, found)
+    rows += [{"kind": "alpha", "book": n, "level": level, **r}
+             for (kind, n, level, *_), r in found.items() if kind == "alpha"]  # fmt: skip
     rows += hm.cost_rows(runs, free)
     rows += hm.hurdle_rows(runs)
     rows += list(itertools.chain(*pooled(hm.versus, hm.versus_tasks(runs)).values()))
     rows += gap_rows(found)
     rows += hm.crash_rows(runs)
-    rows += hm.trial_rows(runs)
+    rows += hm.trial_rows(runs, hm.searched(lab.registry.strategies))
     rows += hm.factor_rows(runs, committed["run"])
     rows += hm.length_rows(rows)
     rows += hm.path_rows(runs, held)

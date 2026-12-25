@@ -19,6 +19,7 @@ import half_put_write_lab as lab  # noqa: E402
 import half_put_write_measures as measures  # noqa: E402
 import half_put_write_study as study  # noqa: E402
 
+from open_familyoffice import units  # noqa: E402
 from open_familyoffice.evaluation.harness import Market  # noqa: E402
 
 DAYS = 400
@@ -103,10 +104,13 @@ def test_a_cut_keeps_its_span_and_compounds_its_months():
 def test_costs_split_into_fills_and_rolls():
     runs = {(measures.OWN, lab.RECORDED): _run(0, drag=3e-4)}
     free = {(measures.OWN, lab.RECORDED, "all"): _run(0, drag=1e-4),
+            (measures.OWN, lab.RECORDED, "futures"): _run(0, drag=1.5e-4),
             (measures.OWN, lab.RECORDED, "NG"): _run(0, drag=2e-4)}  # fmt: skip
     cost, roll = measures.cost_rows(runs, free)
     assert cost["total"] == pytest.approx(3e-4 * 365.25)
     assert cost["fills"] + cost["rolls"] == pytest.approx(cost["total"])
+    assert cost["futures_rolls"] == pytest.approx(1.5e-4 * 365.25)
+    assert cost["index_rolls"] == pytest.approx(0.5e-4 * 365.25)
     assert cost["trades"] == pytest.approx(365.25 / DAYS)  # the fill before the span is left out
     assert roll["ticker"] == "NG" and roll["cost"] == pytest.approx(1e-4 * 365.25)
 
@@ -131,6 +135,30 @@ def test_every_versus_task_pairs_the_portfolio_with_a_rival_on_the_same_days():
 def test_a_hurdle_is_the_correlation_times_the_ratio_of_the_rest(rows):
     got = [r for r in rows if r["kind"] == "hurdle"]
     assert got and all(r["hurdle"] == pytest.approx(r["corr"] * r["rest"]) for r in got)
+
+
+def test_every_alpha_passes_and_shrinks_at_a_lower_spread(rows):
+    got = {r["level"]: r for r in rows if r["kind"] == "alpha"}
+    assert set(got) == set(lab.LEVELS) and all(r["picked"] == 1 for r in got.values())
+    assert got["none"]["t"] < got[lab.STEPS3]["t"] < got[lab.RECORDED]["t"]
+
+
+def test_the_wide_count_has_every_trial_of_the_members_families(rows):
+    families = measures.searched(units.load().strategies)
+    assert set(lab.MEMBERS) < set(families) and "put-write-variance-managed" in families
+    wide = [r for r in rows if r["kind"] == "trials" and "families" in r["counted"]]
+    assert wide and all(r["trials"] == len(families) + 2 for r in wide)
+
+
+def test_the_benchmark_row_is_the_records_own_benchmark(rows):
+    committed = lab.record(lab.UNIT)
+    held = np.array([row[2] for row in committed["series"]])
+    path = np.cumprod(1 + held)
+    fall = float((path / np.maximum.accumulate(path) - 1).min())
+    want = {"kind": "span", "book": "all 20", "span": "full", "freq": "daily"}
+    want["level"] = lab.RECORDED
+    row = next(r for r in rows if want.items() <= r.items())
+    assert row["max_drawdown"] == pytest.approx(fall, abs=1e-4)
 
 
 def test_the_recorded_level_gives_the_records_own_check_and_ratio(rows):
