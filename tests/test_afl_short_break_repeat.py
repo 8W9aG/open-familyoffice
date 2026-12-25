@@ -61,6 +61,11 @@ def test_the_opponent_must_be_rested(rested):
     assert _outcomes(_history([12, 6], rested), _fixture("Geelong", "Carlton")) == []
 
 
+def test_the_first_match_of_the_history_is_read():
+    # Carlton's match 12 days before is the first row, and it makes the first of its two breaks.
+    assert _outcomes(_history([12, 6], [7]), _fixture("Geelong", "Carlton")) == [HOME]
+
+
 def test_the_rested_team_s_own_short_breaks_do_not_count():
     history = _history([14, 6], [18, 13, 7])
     assert _outcomes(history, _fixture("Geelong", "Carlton")) == []

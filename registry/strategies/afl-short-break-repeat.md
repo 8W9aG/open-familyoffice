@@ -2,6 +2,12 @@
 
 Draw `draw-1225205217`: a revise draw for a daily strategy in the sports betting market. It revises `afl-short-break-fade`, which was rejected. This thesis was written before any test of the new rule. The rule runs on each match date, and reads only the dates of earlier matches.
 
+## In brief
+
+- **Claim:** A second short break close to the first costs an AFL team more than the odds say, because fatigue adds up.
+- **Rule:** Back a team with 7 to 10 days of rest against one with at most 6 whose last two breaks held another short one.
+- **Result:** Sharpe +0.33 and +3.6% a year, against bills' +1.8% a year, from 2013 to 2026, with a drawdown of 12%; rejected.
+
 ## The claim
 
 An AFL team can recover from one break of 6 days or fewer, but not from two that come close together. The odds look at the break before the match and leave out the ones before it. So backing a rested team against a team on its second short break in three returns more than 0 per unit staked at the opening price.
@@ -67,3 +73,64 @@ Expected: about 21 bets a season, a return per unit staked above 0, and a mean c
 The claim is refuted if the return per unit staked is at or below 0, or if the deflated Sharpe ratio is below the harness's level. With about 297 bets, the standard error of the return is about 7 to 8 points, so only a very large edge can pass.
 
 **One check fixed now.** The first rule's other bets, about 493 in which the short break was not a repeat, are scored outside the harness at the same prices. The mechanism says that they return less than this rule's bets. If they return as much or more, fatigue that adds up is not what matters, whatever this rule returns.
+
+## The result
+
+Rejected. Run on 2013-03-22 to 2026-09-26, 1,293 match dates, with 297 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | +8.6%, standard error 6.9 points | Price-matched random bets: -5.6%, p = 0.017; the favourite: -4.4% |
+| Mean bookmaker margin | 4.3% | — |
+| Mean closing line value | -4.6% | Every opening price, both sides: -5.8% (`afl-conversion-luck`) |
+| Bets that beat the closing price | 33.3% | — |
+| Bankroll Sharpe ratio | +0.33 | `afl-short-break-fade`: -0.04; `afl-short-break-travel`: +0.30 |
+| Return a year | +3.6% | Bills: +1.8% |
+| Max drawdown | -12.0% | Cap: 50% |
+| Deflated Sharpe ratio | 0.73 | Level 0.95, over 3 trials |
+
+The return a year, the Sharpe ratio and the drawdown are net of the bookmaker's margin and before UK tax.
+
+- **The claim is refuted by the rule set before the test.** The return is above 0, but the deflated Sharpe ratio is 0.73, below 0.95. The return is 1.2 standard errors above 0.
+- **A few bets make the profit.** Without the five largest wins, at odds of 4.5 to 8.0, the return is +0.5%. Without the 2014 season, it is +3.4%.
+- **The last two seasons lost.** The return per unit was -32.8% in 2025 and -20.6% in 2026. Nine of the 14 seasons were above 0.
+- **The closing price agrees only a little.** The closing line value is 1.2 points above that of every opening price, and still far below 0.
+
+**The check fixed before the test.** The first rule's other bets were scored outside the harness, at the same opening prices.
+
+| Bets | Number | Rested team's return | Its chance at the opening price | Its share of wins |
+| --- | --- | --- | --- | --- |
+| The short break is a repeat (this rule) | 297 | +8.6% ± 6.9 | 51.3% | 57.2% |
+| The short break is not a repeat | 492 | -6.2% ± 6.2 | 52.5% | 50.4% |
+
+The gap is 14.7 points, with a standard error of 9.3. Its sign is the one that the mechanism names, so this check does not count against the thesis. At 1.6 standard errors, it does not show the effect either.
+
+**Splits read after the test.** No rule was changed for them, and each is a hint at most.
+
+| Bets | Number | Return per unit staked |
+| --- | --- | --- |
+| A repeat, and the tired team flew | 178 | +12.9% ± 8.7 |
+| A repeat, with no flight | 119 | +2.2% ± 11.4 |
+| Not a repeat, and the tired team flew | 300 | +3.8% ± 9.0 |
+| Neither | 192 | -21.7% ± 7.2 |
+| Season 2020 only | 30 | +40.7% ± 17.6 |
+| Every season but 2020 | 267 | +5.0% ± 7.4 |
+
+- **The two revisions are not two separate findings.** They share 178 bets, which is 60% of this rule's.
+- **Most of what both filters do is to leave out one group.** The 192 matches with neither a repeat nor a flight lost 21.7% per unit staked. No mechanism here says why a rested team should do that badly. Luck in one group would make both revisions look better than the first rule.
+- **The 2020 season is unusual.** The league played a compressed fixture that year, so short breaks were common for every team.
+
+The thesis did not hold.
+
+## What it did without
+
+- **Line-ups.** A coach can rest players in a run of short breaks. The match rows have no team lists, so the rule can't tell a tired team from a changed one.
+- **Independent matches.** All three rules of the family read the same 789 bets. Only new seasons can test this one out of sample, at about 21 bets a season.
+- **The rested team's own earlier breaks.** They are ignored, because the stricter rule on both teams left only 121 matches.
+- **The time of the opening price.** The sheet gives none. The fixture was public, so the breaks were known whenever the price opened.
+- **More than one bookmaker.** Each match has one bookmaker's opening price, so the rule can't take the best of several.
+- **A live test.** The terms of aussportsbetting's file say that no wagering decision may rest on it. The unit stays prelive.
+
+## Literature
+
+No new issue was opened. The page in `docs/literature/` that this thesis cites is already reviewed, and the unattended run made no search.
