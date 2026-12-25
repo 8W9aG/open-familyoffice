@@ -96,8 +96,8 @@ def read_build(path: Path, tradable: set[str]) -> tuple[datetime, list[Edge]]:
 def best(edges: Iterable[Edge]) -> list[Edge]:
     """Each pair's edge with the smallest q that the data hold and no closing hours make.
 
-    The paper chose its edges before the graph marked a late release (#4111). So this keeps them,
-    and doesn't read ``Edge.usable``.
+    The paper chose its edges before the graph marked a late release (#4111) or a stale price
+    (#4112). So this keeps them, and doesn't read ``Edge.usable``.
 
     Args:
         edges: The edges.
@@ -374,7 +374,7 @@ def report(tested: Tested) -> list[dict[str, Any]]:
         would list (``suggested_edges.choose``), and for each source or kind of pair.
     """
     base = {shift: bases(tested.against, tested.refits, shift) for shift in SHIFTS}
-    listed = set(choose(tested.wanted, {e.target for e in tested.wanted}, FREQUENCIES, late=True))
+    listed = set(choose(tested.wanted, {e.target for e in tested.wanted}, FREQUENCIES, marked=True))
     lines = []
     for (strength, frequency, hours), some in groups(tested.wanted).items():
         funded = [e for e in some if e.target != NAV]

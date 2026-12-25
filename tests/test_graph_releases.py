@@ -95,7 +95,7 @@ def test_a_late_edge_is_a_candidate_only_when_it_is_asked_for():
     clock = dataclasses.replace(_edge("yahoo-finance/EURUSD=X"), frequency="daily")
     some, onto, every = [late, gone, clock], {SPY}, ("monthly", "daily")
     assert suggested_edges.choose(some, onto, every) == []
-    assert suggested_edges.choose(some, onto, every, late=True) == [late]
+    assert suggested_edges.choose(some, onto, every, marked=True) == [late]
 
 
 def test_each_slower_fred_series_has_a_measured_delay():

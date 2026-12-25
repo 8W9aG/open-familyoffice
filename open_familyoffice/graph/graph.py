@@ -37,6 +37,7 @@ from open_familyoffice.graph.pcmci_parallel import Parents
 from open_familyoffice.graph.pcmci_parallel import normal_scores as normal_scores
 from open_familyoffice.research import releases
 from open_familyoffice.research.closes import overlaps
+from open_familyoffice.research.stale_prices import stale
 
 # The kind of edge that each method gives. Only an identified effect is causal (#187).
 METHODS = {
@@ -125,13 +126,18 @@ class Edge:
         return releases.late(self.source, self.frequency, 1 if self.method == GRANGER else self.lag)
 
     @property
+    def stale_price(self) -> bool:
+        """Whether an old price of the target can make it (:func:`stale_prices.stale`, #4112)."""
+        return stale(self.target, self.frequency)
+
+    @property
     def usable(self) -> bool:
-        """Whether a strategy may rest on it: the data hold it, and it can be known in time.
+        """Whether a strategy may rest on it: the data hold it, and it can be known and traded.
 
         So no overlap of the closing hours can make it, and its source is released before the
-        target's period starts.
+        target's period starts. Nor can a stale price of its target make it.
         """
-        return self.found and not self.clock and not self.late
+        return self.found and not self.clock and not self.late and not self.stale_price
 
     def to_dict(self) -> dict[str, Any]:
         """The edge as a JSON-ready dict.
