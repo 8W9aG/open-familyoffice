@@ -48,7 +48,7 @@ The store has no June distribution in 2023 and no December distribution in 2024.
 **Tax (`open_familyoffice/costs/tax.py`, `open_familyoffice/withholding/__init__.py`).** The model treats the fund as a share of a US company, except for its status as an offshore fund in the UK.
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
-- **UK (2026/27):** same-day, 30-day, then Section 104 matching. `open_familyoffice/offshore_funds/__init__.py` gives `EWD` no period as a reporting fund, from HMRC's list. So a UK holder's gain is an offshore income gain. It is taxed as income at the holder's marginal rate, with no annual exempt amount.
+- **UK (2026/27):** same-day, 30-day, then Section 104 matching. `open_familyoffice/offshore_funds/__init__.py` gives `EWD` no period as a reporting fund, from HMRC's list. So a UK holder's gain is an offshore income gain. The holder pays income tax on it at the marginal rate, with no annual exempt amount.
 - **Australia (2026-27):** first in, first out, with the 50% discount after 12 months.
 - **New Zealand (2026-27):** trading gains are income. A book of foreign shares over NZD 50,000 at cost is under the FIF rules.
 - **UAE (2026):** no personal tax on gains.
@@ -67,7 +67,7 @@ The store has no June distribution in 2023 and no December distribution in 2024.
 | `fred` (`IR3TIB01SEM156N`) | Sweden's three-month interbank rate, monthly from 1982 | A monthly mean from the OECD, not a policy decision |
 | `gdelt` | No series for `EWD` | No news count or emotion for the fund |
 
-- **History:** 7,744 bars from 1996-03-18 to 2026-12-24, with no gap over 7 days. The longest is 7 days, from 2001-09-10 to 2001-09-17, when NYSE closed from 11 to 14 September 2001 (`macro-calendar`, `market.holiday`).
+- **History:** 7,744 bars from 1996-03-18 to 2026-12-24, with no gap over 7 days. The longest is 7 days, from 2001-09-10 to 2001-09-17. In that span, NYSE closed from 11 to 14 September 2001 (`macro-calendar`, `market.holiday`).
 - **Thin early bars:** this is the main fault. 123 bars have no volume, and the last of them is 2003-05-23. 480 bars have an equal high and low, 270 of them in 1996 and 1997, and the last is 2003-08-15. `EWG` has 107 such bars. Their closes can be stale. So the returns of the years to 2003 understate how closely the fund moved with other markets.
 - **Splits and dividends:** the store shows no split. Section 1 gives the dividends and the two that may be missing.
 - **Timing:** each bar is the close of the US session. The shares that the fund holds trade in Sweden. Our data has no record of that exchange's hours, so this report does not say how much of the US session they share. A fund return on one date can mix Swedish prices with US news that the Swedish market did not yet price.
@@ -77,7 +77,7 @@ The store has no June distribution in 2023 and no December distribution in 2024.
 **What our copy cannot show, and better sources:**
 
 - **Net asset value and premium** (the issuer's daily files, free, high). They would split a fund return into a Swedish part and a US-session part, and they would show which early closes were stale.
-- **A Swedish index in kronor at its own close** (an exchange or index provider, key or paid, high): it would date each move to the session that made it.
+- **A Swedish index in kronor at its own close** (an exchange or index provider, key or paid, high). It would date each move to the session that made it.
 - **The dates and decisions of Sweden's central bank** (the central bank, free, medium): `macro-calendar` holds the FOMC's and the ECB's dates, but not Sweden's.
 - **The fund's holdings, as known then** (the issuer's daily files, free, medium): a test of the fund's sectors or its largest companies needs them.
 - **Quotes and borrow rates** (Polygon.io or NYSE TAQ, paid, medium). Daily bars only estimate the spread, and at this volume the spread matters more than for the larger country funds.
@@ -89,7 +89,7 @@ The profile's numbers come from `scripts/ticker_profile.py EWD` through 2026-12-
 - **Return and risk:** the fund returned 8.48% a year over 30.8 years, at a volatility of 29.52%. Its Sharpe ratio over bills was 0.34 ± 0.18. `EWG`'s was 0.26 and `EWH`'s 0.22, in their reports.
 - **Largest loss:** 74.18%, from 2000-03-03 to 2002-10-09. The recovery took 1,288 days from that low, to 2006-04-19. The second fall was almost as deep: 68.1%, from 2007-07-12 to 2009-03-05, recovered on 2011-04-21. Later falls were 37.2% (2020-02-12 to 2020-03-23) and 42.3% (2021-08-13 to 2022-09-26, recovered on 2025-02-18). The store's high in total return is 2026-08-25. On 2026-12-24 the fund was 3.9% below it.
 - **Shape:** the skew is −0.06 and the kurtosis 8.92, against 3 for a normal distribution. The tail exponents are 2.64 ± 0.13 for losses and 2.58 ± 0.13 for gains. Both are below 3, so the tails are heavy.
-- **Autocorrelation:** at lag 1 the daily return is −0.076, against a standard error of 0.011 for independent returns. So a day's move partly reverses the next day. The reversal is not only from the stale early bars: it was −0.035 in 1996 to 2005, −0.105 in 2006 to 2015 and −0.081 in 2016 to 2026. At lag 5 it is −0.008, and at lag 21 −0.036. Absolute returns show 0.270, 0.272 and 0.224 at lags 1, 5 and 21, so volatility clusters.
+- **Autocorrelation:** at lag 1 the daily return is −0.076, against a standard error of 0.011 for independent returns. So a day's move partly reverses the next day. The reversal is not only from the stale early bars. It was −0.035 in 1996 to 2005, −0.105 in 2006 to 2015 and −0.081 in 2016 to 2026. At lag 5 it is −0.008, and at lag 21 −0.036. Absolute returns show 0.270, 0.272 and 0.224 at lags 1, 5 and 21, so volatility clusters.
 - **Calendar:** Tuesday has the highest daily mean (+0.091% ± 0.047%) and Monday the lowest (+0.013% ± 0.053%). April has the highest monthly mean (+0.178% ± 0.073%) and August the lowest (−0.058% ± 0.068%). These are the extremes of 17 means, so they are not evidence of a pattern.
 - **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by `VIXCLS` and `T10Y2Y`. The daily mean was +0.087% ± 0.027% in condition 1 and +0.049% ± 0.031% in condition 2, which hold 75% of the days. It was −0.026% ± 0.113% in condition 3 and −0.000% ± 0.068% in condition 4. The daily standard deviation rose from 1.443% in condition 1 to 2.549% in condition 4.
 - **Benchmarks:** the correlation with `SPY` is 0.692, with a beta of 1.06 ± 0.03. With `AGG` it is 0.004, with `GLD` 0.170 and with `BTC-USD` 0.213. The beta to `SPY` was not steady: 0.75 in 1996 to 2005, 1.39 in 2006 to 2015 and 1.00 in 2016 to 2026. The stale bars pull the first figure down.
@@ -149,7 +149,7 @@ Five strategies have `EWD` in their tickers, each as one of the 39 country funds
 - **`time-series-momentum-countries`:** it holds each fund whose 252-day return is positive, else bills, in the family `time-series-momentum`. It cut the largest loss to 31%, but its return and Sharpe ratio were below buy and hold. Its deflated Sharpe ratio was 0.103 over 39 trials.
 - **The soccer strategies (`family: soccer-loss-both-short`):** each shorts country funds for one session after a cup match. Costs took 421% and 844% of the two rules' Sharpe ratios before costs. The paper [Does the Soccer Loss Effect Survive Out of Sample?](../../papers/soccer-loss-effect/README.md) did not find the source's effect from 2005. Its events hold 21 Swedish matches with a winner. The fund's mean abnormal return was +0.50% after the 12 losses and −0.08% after the 9 wins. That is the opposite sign to the source's effect, on far too few matches to mean anything.
 
-The lesson for `EWD`: the country-fund rules that trade each month or quarter fail to beat holding the funds, and those that trade for one session fail on costs. No rule has yet tested `EWD`'s own daily reversal, or its currency part.
+The lesson for `EWD`: the country-fund rules that trade each month or quarter fail to beat holding the funds. Those that trade for one session fail on costs. No rule has yet tested `EWD`'s own daily reversal, or its currency part.
 
 **Earlier draws.** `draw-1220131932` (equities, quarterly, explore) led to `country-etf-five-year-value`, which holds `EWD`. The draw's suggestions named `EWD` once, in a graph edge from the build of 2020-01-01: `TXN` leads it by three days. The strategy did not use the edge, because it trades each quarter. The latest build has no usable edge for `EWD` (section 4). `draw-1225230152`, this one, is the first research draw on it.
 
@@ -162,7 +162,7 @@ This unattended run read no external page, so it gives no event about the fund i
 - **The fund against the market.** From the close of 2026-09-30 to 2026-12-24, `EWD` rose 4.46% in total return. `SPY` fell 2.63%, `EFA` 2.54% and `EWG` 0.17%. In October `EWD` rose 4.34% and `SPY` fell 0.91%. In November `EWD` fell 1.96% and `SPY` 3.02%. To 2026-12-24, December was up 2.11% for `EWD` and 1.32% for `SPY`. The other Nordic funds did not agree: `EDEN` rose 5.46%, `ENOR` 0.88%, and `EFNL` fell 8.53%.
 - **The krona.** `DEXSDUS` rose from 9.997 kronor to the dollar on 2026-09-30 to 10.524 on 2026-12-18, so the krona lost 5.0% against the dollar. The fund rose in dollars while its currency fell, so in kronor the gain was larger.
 - **The largest days.** The best were 2026-11-09 (+3.38%, with `SPY` +2.37%), 2026-11-23 (+3.03%, `SPY` +4.71%) and 2026-11-04 (+2.74%, `SPY` +1.65%). The worst were 2026-12-10 (−3.50%, `SPY` −2.93%), 2026-11-20 (−2.98%, `SPY` −3.64%) and 2026-11-05 (−2.87%, `SPY` −4.41%). This report read no source for these days.
-- **The ECB.** Sweden's shares are priced in kronor, not euros, but the ECB's dates are the nearest that `macro-calendar` holds. It gives two scheduled decisions in the quarter, on 2026-10-29 and 2026-12-17. Each was at 13:15 UTC, before the US open, so the same day's session took it. `scripts/ticker_news.py` gives `EWD` +1.23% on 2026-10-29 (+1.61% less `SPY`) and +0.58% on 2026-12-17 (−2.72% less `SPY`). The store has no record of what the ECB decided.
+- **The ECB.** The fund's shares trade in kronor, not euros, but the ECB's dates are the nearest that `macro-calendar` holds. It gives two scheduled decisions in the quarter, on 2026-10-29 and 2026-12-17. Each was at 13:15 UTC, before the US open, so the same day's session took it. `scripts/ticker_news.py` gives `EWD` +1.23% on 2026-10-29 (+1.61% less `SPY`) and +0.58% on 2026-12-17 (−2.72% less `SPY`). The store has no record of what the ECB decided.
 - **The FOMC.** Two scheduled statements, on 2026-10-28 and 2026-12-09, each at 14:00 Eastern Time, during the session. `EWD` returned +0.33% on 2026-10-28 (−0.01% less `SPY`) and −0.10% on 2026-12-09 (−0.15% less `SPY`).
 - **MSCI's review.** By the rule in `macro-calendar`, MSCI's semi-annual review was as of the close of 2026-11-30. `EWD` returned −0.14% that day, or −0.77% less `SPY`. This report read no list of the review's changes.
 - **The distribution.** The December distribution went ex on 2026-12-15, at 0.94% of the price (section 1). The fund's total return that day was −1.13%, or +0.14% less `SPY`.
@@ -175,7 +175,7 @@ Known or likely events from 2026-12-25 to the end of 2027Q1 (2027-03-31):
 
 - **2027-01-27 and 2027-03-17: the FOMC's statements,** from `macro-calendar`.
 - **2027-02-26: MSCI's quarterly review,** as of the close of the last business day of February, by the rule in `macro-calendar`.
-- **The ECB's and the Swedish central bank's decisions:** the store does not yet hold the ECB's dates for 2027, and it has no series for Sweden's central bank.
+- **The ECB's and the Swedish central bank's decisions:** the store does not yet hold the ECB's dates for 2027. It has no series for Sweden's central bank.
 - **The distribution:** the store's recent ex-dates are in June and December, so this window likely has none.
 
 **Fund risk.** The store shows no split and no gap. This run read no announcement from the issuer or from MSCI. So it does not know of a planned change to the fund or to its index.
