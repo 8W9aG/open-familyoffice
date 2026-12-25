@@ -1,0 +1,11 @@
+name: Half in put-writing, with commodities and bond trend at a quarter each, and a trading buffer
+description: "Three rules that are each paid for a different risk, at fixed weights. Half of the capital is in put-write-variance-ratio, which holds the Cboe PutWrite index (CBOE-PUT) at a share of min(1, VIX squared over SPY's realised variance), weekly. A quarter is in commodity-futures-equal-weight-index, which holds 15 commodity futures long in equal shares, monthly. A quarter is in bond-etf-tsmom-12m, which holds each of AGG, IEF, HYG and TLT whose 12-month total return is above bills', weekly. A member in bills keeps its share in bills. A position is left alone when its target is within a quarter of its size. It revises options-weekly-put-write-commodities-bond-trend-hrp, whose weights change each week and whose costs are 2% a year. The claim is a higher Sharpe ratio than that portfolio at half of its costs, and a higher Sharpe ratio than the put rule alone with less than two thirds of its drawdown. Orders are netted across members before costs."
+status: prelive
+buffer: 0.25
+strategies:
+  - strategy: put-write-variance-ratio
+    weight: 0.5
+  - strategy: commodity-futures-equal-weight-index
+    weight: 0.25
+  - strategy: bond-etf-tsmom-12m
+    weight: 0.25
