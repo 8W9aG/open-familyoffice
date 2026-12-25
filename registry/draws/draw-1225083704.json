@@ -1,0 +1,16 @@
+{
+  "id": "draw-1225083704",
+  "drawn_at": "2026-12-25T08:37:04.145713+00:00",
+  "seed": 145713,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "monthly",
+  "unit": "time-series-momentum-long-capped-risk-fast",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1225083704"
+}
