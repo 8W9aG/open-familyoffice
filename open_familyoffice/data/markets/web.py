@@ -14,7 +14,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from typing import Any
 
 # The environment variables that hold a provider's key, which never goes in a status. FRED and
@@ -23,6 +23,7 @@ KEYS = ("FRED_API_KEY", "ALPHA_VANTAGE_API_KEY", "ANTHROPIC_API_KEY", "ODDS_API_
 # The most bytes that one reply may have. SEC's company facts for the largest filers are the
 # biggest replies the fetchers get, at tens of megabytes.
 MAX_BYTES = 128 * 1024 * 1024
+MAX_NOTE = 200  # the most characters of a provider's note that a status quotes
 MAX_PAGES = 1_000  # the most pages that one paged pull may request
 CHUNK = 65_536  # chunk size for bounded archive reads
 ZIP_CODECS = (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)  # codecs that honor chunked reads
@@ -219,6 +220,21 @@ def redact(text: str) -> str:
         if key:
             text = text.replace(key, "***")
     return text
+
+
+def note(reply: Mapping[str, Any]) -> str:
+    """The text of a reply that has no data, for a status: such as a provider's rate limit.
+
+    The keys go before the cut (#4209). A cut through a key would leave a part of it, which
+    :func:`redact` doesn't find.
+
+    Args:
+        reply: The parsed reply.
+
+    Returns:
+        Its values as text, with no key, and at most :data:`MAX_NOTE` characters.
+    """
+    return redact(" ".join(str(v) for v in reply.values()))[:MAX_NOTE]
 
 
 class SameHostRedirects(urllib.request.HTTPRedirectHandler):

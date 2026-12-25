@@ -57,7 +57,9 @@ def _applied(version: int, registry: Any, unit: Any) -> int:
         The version from ``verdict.applies`` for a strategy, and ``version`` for a portfolio.
     """
     if hasattr(unit, "holdings"):
-        return version
+        return applies(
+            True, version, futures=True, chosen=getattr(unit, "chosen_by_results", None) is not None
+        )
     return applies(bool(unit.edges), version, futures=reads_future(registry, unit))
 
 
@@ -80,7 +82,7 @@ def repo_protocol(kept: Recorded | None, registry: Any, unit: Any) -> int | None
         return None
     if hasattr(unit, "holdings"):
         found = kept.record.get(PROTOCOL)
-        return None if found is None else int(found)
+        return None if found is None else _applied(int(found), None, unit)
     context = kept.record.get("context")
     for version in range(PROTOCOL_VERSION, 0, -1):
         if context == context_fingerprint(registry, unit, version):

@@ -1,0 +1,19 @@
+name: Sell calls near the high, hold stocks alone after a fall
+description: "Always holds the S&P 500, and sells a call on it only near the high. Each day, while SPY's last close is at least 90% of its highest close of the last 252 trading days, it holds CBOE-BXM, the S&P 500 with a one-month at-the-money call sold each month. After a deeper fall it holds SPY, with no call sold, so that no call caps the rebound. Israelov and Nielsen (2015) show that a covered call's changing stock exposure adds risk with no significant return; they do not test a gate on the drawdown. CBOE-BXM is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is the two held in equal shares. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [CBOE-BXM, SPY]
+parameters:
+  year: 252
+  floor: 0.9
+  one: 1
+rule:
+  score: price
+  when: (ratio(price, ticker(CBOE-BXM)) >= $one and ratio(price, ticker(CBOE-BXM)) <= $one and ratio(series(yahoo-finance.SPY, Close), max(series(yahoo-finance.SPY, Close), year)) >= $floor) or (ratio(price, ticker(SPY)) >= $one and ratio(price, ticker(SPY)) <= $one and ratio(series(yahoo-finance.SPY, Close), max(series(yahoo-finance.SPY, Close), year)) < $floor)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Israelov and Nielsen (2015)
+  sample_end: 2014-12-31
+  published: 2015

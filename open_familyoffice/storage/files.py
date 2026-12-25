@@ -6,6 +6,8 @@ writer, such as the workers of ``scripts/backtest.py --jobs``. So:
 - :func:`write_atomic` writes a whole file to a temporary file of its own, and then swaps it
   in. A reader sees the old file or the new one, never a part. Two writers never write to
   one temporary file.
+- :func:`hold_file` holds an exclusive lock on one file, against the other processes of this
+  machine only. It writes nothing beside the file, so it also suits the Modal Volume.
 - :func:`hold_locks` holds an exclusive lock, by name, for the time of a block. A lock is a file
   under :data:`LOCKS`, and the kernel frees it when its process ends, also after a crash.
 """
@@ -21,6 +23,7 @@ from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from urllib.parse import quote
 
+MACHINE = f"open-familyoffice-{os.getuid()}"  # this user's folder for locks of the machine
 LOCKS = "locks"  # the folder of a store's lock files
 
 
@@ -78,4 +81,22 @@ def hold_locks(root: Path, names: Iterable[str]) -> Iterator[None]:
         for name in wanted:
             f = stack.enter_context((folder / f"{quote(name, safe='')}.lock").open("a"))
             fcntl.flock(f, fcntl.LOCK_EX)  # closing the file frees the lock
+        yield
+
+
+@contextmanager
+def hold_file(path: Path) -> Iterator[None]:
+    """Hold an exclusive lock on one file, for a block that reads it and writes it again (#4209).
+
+    The lock file is in the machine's temporary folder. The Modal Volume has no file locks, and
+    a lock file there would be uploaded with the data. So two machines don't exclude each other:
+    on the Volume, :mod:`storage.run_lock` does that.
+
+    Args:
+        path: The file. It doesn't need to exist.
+
+    Yields:
+        Nothing.
+    """
+    with hold_locks(Path(tempfile.gettempdir()) / MACHINE, [digest(str(path.resolve()))]):
         yield

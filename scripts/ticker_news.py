@@ -27,8 +27,9 @@ from open_familyoffice.data.markets import actions
 from open_familyoffice.data.markets.fetchers import BACKFILL, FETCHERS
 from open_familyoffice.research import news
 from open_familyoffice.schedule import DAILY, HOURLY
+from open_familyoffice.storage.files import hold_locks
 from open_familyoffice.store.pullcache import CACHE, pull_through, shared_store
-from open_familyoffice.store.store import Store
+from open_familyoffice.store.store import Store, series_key
 from open_familyoffice.units import Source
 
 BENCHMARK = "SPY"  # the default benchmark of an event's return
@@ -104,7 +105,10 @@ def pull(needed: list[tuple[Source, str]], root: Path, fetchers: Mapping[str, An
 
     shared = shared_store(root)
     if volume_seed.from_env() is not None:
-        print(volume_seed.report(volume_seed.seed_apart(shared, needed)), file=sys.stderr)
+        # A refresh reads, merges and replaces a series' file, so no other process may write it.
+        with hold_locks(shared.root, [series_key(s, h) for s, h in needed]):
+            seeded = volume_seed.seed_apart(shared, needed)
+        print(volume_seed.report(seeded), file=sys.stderr)
     prices = Store(root / "news")
     fetchable = {(s, h): h for s, h in needed if s.dataset in fetchers}
     pull_through(prices, shared, fetchers, fetchable, at)

@@ -34,6 +34,7 @@ from open_familyoffice.backtests import BACKTESTS, PORTFOLIO_BACKTESTS
 from open_familyoffice.phases import simulated
 from open_familyoffice.storage.files import digest, write_atomic
 from open_familyoffice.store import volume_seed
+from open_familyoffice.store.patient import patiently
 
 NEWEST = 2  # the newest bundles of a unit that the Volume keeps, beside the one of main's record
 BUNDLE = ".pkl.gz"  # a bundle's suffix (``simulated.path``)
@@ -117,11 +118,15 @@ def held(volume: Volume, kind: str, unit: str) -> dict[str, int]:
         unit: The unit's id.
 
     Returns:
-        Each file's size in bytes, by its name. Empty when the folder can't be listed.
+        Each file's size in bytes, by its name. Empty only when the Volume has no such folder.
+        Any other error goes to the caller: a refused listing doesn't show that the folder is
+        empty, and :func:`share` would then replace a sidecar that it never read (#3963).
     """
+    from modal.exception import NotFoundError  # noqa: PLC0415 (only a remote read needs it)
+
     try:
-        entries = volume.listdir(f"{simulated.SIMULATIONS}/{kind}/{unit}")
-    except Exception:  # noqa: BLE001 (a missing folder is an error of Modal's own)
+        entries = patiently(lambda: volume.listdir(f"{simulated.SIMULATIONS}/{kind}/{unit}"))
+    except NotFoundError:
         return {}
     return {Path(e.path).name: e.size for e in entries}
 
@@ -148,7 +153,7 @@ def _read(volume: Volume, path: str) -> bytes:
     Returns:
         Its bytes.
     """
-    return b"".join(volume.read_file(path))
+    return patiently(lambda: b"".join(volume.read_file(path)))
 
 
 def share(volume: Volume, root: Path, kind: str, unit: str, at: datetime, fresh: bool,

@@ -13,6 +13,7 @@ from datetime import date, timedelta
 
 import pytest
 
+from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import BACKFILL, FETCHERS, FetchSkipped
 from open_familyoffice.data.markets.options import alpha_vantage as avo
 from open_familyoffice.data.markets.options import american
@@ -353,3 +354,20 @@ def test_fetch_goes_on_from_the_last_bar(key, monkeypatch):
 def test_fetch_leaves_out_a_day_with_no_pair(key):
     provider = FakeProvider(["2026-12-11"], {"2026-12-11": {"data": []}})
     assert avo.fetch("KOD", "weekly", None, get=provider, dates=[date(2026, 12, 11)]) == []
+
+
+def test_a_note_hides_a_key_that_the_cut_would_split(key):
+    provider = FakeProvider(["2026-12-18"])
+    provider.replies["TREASURY_YIELD"] = {"Information": "x" * 195 + "test-key is over its limit"}
+    with pytest.raises(FetchSkipped) as error:
+        avo.fetch("KOD", "weekly", None, get=provider, dates=[DAY])
+    assert str(error.value) == f"no TREASURY_YIELD: {'x' * 195}*** i"
+    assert web.note({"a": "x" * 300, "b": 1}) == "x" * web.MAX_NOTE
+
+
+def test_a_window_tries_at_most_the_first_pairs(monkeypatch):
+    tried = []
+    monkeypatch.setattr(avo, "_pairs", lambda *_: [({"n": n}, {"n": n}) for n in range(500)])
+    monkeypatch.setattr(avo, "_solve", lambda quote, *_: tried.append(quote["n"]))
+    assert avo._atm_pair([], DAY, avo.ATM_DTE, 45, None, 0.04) is None
+    assert sorted(set(tried)) == list(range(avo.MAX_PAIRS)) and avo.MAX_PAIRS == 100

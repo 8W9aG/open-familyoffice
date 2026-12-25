@@ -146,7 +146,7 @@ class Limited(FakeVolume):
 @pytest.fixture
 def slept(monkeypatch):
     pauses = []
-    monkeypatch.setattr(sfv.time, "sleep", pauses.append)
+    monkeypatch.setattr(sfv.patient.time, "sleep", pauses.append)
     return pauses
 
 
@@ -160,7 +160,7 @@ def test_a_read_that_the_rate_limit_refuses_is_asked_again(tmp_path, slept, caps
     assert sfv.copy_series(volume, tmp_path, [bars]) == "observations/: 1 of 1 series"
     assert slept == [15, 15, 30, 15, 15, 15]
     assert {p: (tmp_path / p).read_bytes() for p in files} == files  # no chunk is there twice
-    said = capsys.readouterr().out.splitlines()
+    said = capsys.readouterr().err.splitlines()
     assert said[2] == "Rate limit exceeded. Asking again in 30 seconds."
     assert len(said) == len(slept)
 

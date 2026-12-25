@@ -680,3 +680,13 @@ def test_a_portfolio_drops_a_bad_print_from_a_slower_members_daily_bars():
     _m, view, dropped = portfolio_market(reg, {**records, key: bad}, p, AT, Settings(FREE))
     assert len(view[key]) == len(bad) - 1  # the spike is gone from the monthly member's bars
     assert dropped == {}  # the hourly series the market prices has no bad print
+
+
+def test_a_portfolio_forwards_chosen_by_results_to_its_verdict():
+    from datetime import date
+
+    reg, p, records = _world()
+    chosen = replace(p, chosen_by_results=date(2026, 12, 25))
+    ev = evaluate_portfolio(reg, records, chosen, TARGETS, AT, Settings(FREE))
+    sel = [c for c in ev.checks if c.name == "member selection"]
+    assert len(sel) == 1 and not sel[0].passed and "2026-12-25" in sel[0].reason

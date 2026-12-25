@@ -18,10 +18,9 @@ from __future__ import annotations
 import re
 from collections.abc import Collection
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import Any
-
-import yaml
 
 from open_familyoffice import baskets, families, fields, model_spec
 from open_familyoffice.baskets import Basket
@@ -49,6 +48,7 @@ from open_familyoffice.rules import expr, spec
 from open_familyoffice.rules.spec import MAX_LEVERAGE
 from open_familyoffice.site import wanted
 from open_familyoffice.sizing import passive
+from open_familyoffice.storage import yaml_text
 from open_familyoffice.switching import regime as regime_switch
 from open_familyoffice.weightings import (
     SHARED_POOL,
@@ -57,6 +57,7 @@ from open_familyoffice.weightings import (
     fixed_weights,
     read_buffer,
     read_cap,
+    read_chosen_by_results,
     read_weighting,
 )
 
@@ -222,6 +223,7 @@ class Portfolio:
     wanted: tuple[wanted.Wanted, ...] = ()  # datasets that would improve this portfolio (#1039)
     buffer: float | None = None  # the trading buffer on its net weights (#1640)
     pool: pool_spec.PoolSpec | None = None  # a shared pool's budget, sizes and gates (#3485)
+    chosen_by_results: date | None = None  # when members were chosen by their results (#4253)
 
 
 @dataclass
@@ -397,7 +399,7 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
     """
     f = read_fields(path, data, {"name", "description", "status", "strategies"},
                     {"weighting", "window", "cap", "wanted", "regime", "buffer",
-                     "pool"})  # fmt: skip
+                     "pool", "chosen_by_results"})  # fmt: skip
     if not isinstance(f["strategies"], list) or not f["strategies"]:
         raise RegistryError(f"{path}: strategies is not a list with at least one strategy")
     holdings = []
@@ -415,7 +417,8 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
     return Portfolio(path.stem, f["name"], f["description"], status, tuple(holdings), [], weighting,
                      window, read_cap(path, f, weighting), regime,
                      wanted.parse(path, f.get("wanted", [])), read_buffer(path, f),
-                     pool_spec.read(path, f, weighting, held))  # fmt: skip
+                     pool_spec.read(path, f, weighting, held),
+                     read_chosen_by_results(path, f))  # fmt: skip
 
 
 READERS = {"datasets": _dataset, "tickers": _ticker, "strategies": _strategy,
@@ -441,7 +444,7 @@ def _read(root: Path, kind: str, groups: dict[str, Basket]) -> dict[str, Any]:
         if not ID.fullmatch(path.stem):
             raise RegistryError(f"{path}: {path.stem!r} is not a valid id")
         text = path.read_text(encoding="utf-8")  # pragma: no mutate, equivalent: UTF-8
-        data = yaml.safe_load(text)
+        data = yaml_text.parse(text)
         units[path.stem] = READERS[kind](
             path, baskets.expand(path, data, groups) if kind == "strategies" else data)  # fmt: skip
     return units

@@ -229,7 +229,7 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
                       "outputsize": "full"})  # fmt: skip
         days = daily.get("Time Series (Daily)")
         if not days:
-            raise FetchSkipped(f"no series: {' '.join(str(v) for v in daily.values())[:200]}")
+            raise FetchSkipped(f"no series: {web.note(daily)}")
         start = max(FIRST, date.fromisoformat(min(days)))
         if last is not None:
             start = max(start, (datetime.fromisoformat(last) - OVERLAP).date())
@@ -245,7 +245,7 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
             if SERIES not in reply and not bars and ERROR in reply:
                 continue
             if SERIES not in reply:
-                raise FetchSkipped(f"{month}: {' '.join(str(v) for v in reply.values())[:200]}")
+                raise FetchSkipped(f"{month}: {web.note(reply)}")
             rows = {k: v for k, v in reply[SERIES].items() if k.startswith(month)}
             bars += hourly(rows, factors)
     except NoKey as e:

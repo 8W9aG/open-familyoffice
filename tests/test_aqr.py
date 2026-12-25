@@ -183,7 +183,7 @@ def test_a_symbol_outside_the_files_is_refused_before_any_request(aqr_site):
 def test_a_download_over_the_cap_is_refused(aqr_site, monkeypatch):
     data = workbook(SHEET, sheet="VME Factors")
     monkeypatch.setattr(aqr, "MAX", len(data) - 1)
-    want = f"^vme.Global: the download is over {len(data) - 1} bytes$"
+    want = f"^vme.Global: the reply is over {len(data) - 1} bytes$"
     with pytest.raises(ValueError, match=want):
         aqr.fetch("vme.Global", "monthly", None)
     monkeypatch.setattr(aqr, "MAX", len(data))
@@ -201,3 +201,11 @@ def test_bab_reads_betting_against_beta_s_own_sheet(monkeypatch):
     assert aqr.fetch("bab.USA", "monthly", None) == [
         Bar("1957-08-31T00:00:00+00:00", {"value": 0.0125})]  # fmt: skip
     assert asked == [aqr.URL + "Betting-Against-Beta-Equity-Factors-Monthly.xlsx"]
+
+
+def test_a_download_that_was_cut_short_is_refused(monkeypatch):
+    reply = io.BytesIO(b"PK")
+    reply.length = 7  # what http.client still expects
+    monkeypatch.setattr(aqr.urllib.request, "urlopen", lambda request, timeout: reply)
+    with pytest.raises(ValueError, match="^vme.Global: the reply was cut short, 7 bytes"):
+        aqr.fetch("vme.Global", "monthly", None)

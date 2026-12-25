@@ -443,6 +443,12 @@ def test_a_french_column_is_read_as_fractions_without_its_missing_values():
                                                  {"value": pytest.approx(0.0055)})]  # fmt: skip
 
 
+@pytest.mark.parametrize("day", ["19261301", "1926110", "192611031", "00000000"])
+def test_a_french_day_that_is_no_date_is_refused(day):
+    with pytest.raises(ValueError):
+        french_bars(f",Mom\n19261103, 0.55\n{day}, 0.1\n", "Mom")
+
+
 def test_a_french_industry_is_value_weighted_and_the_second_section_is_not_read(monkeypatch):
     text = (
         "  Average Value Weighted Returns -- Daily\n,Agric,Food \n19260701, 0.56, -0.07\n\n"

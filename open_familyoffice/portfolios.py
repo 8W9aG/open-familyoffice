@@ -439,6 +439,7 @@ def judged_portfolio(sim: Simulated, registry: Registry, portfolio: Portfolio, a
                 block=min(5, len(run.returns)), exposure=mean_gross(run.held),
                 bills=run.bills, sharpe_gap=gap,  # the PSR over the bills (#1562)
                 times=run.times, gap_test=price_gap_test(run, benchmarks, settings))  # fmt: skip
+    case = replace(case, chosen_on=portfolio.chosen_by_results)
     over = {name: Estimate(_excess(run, b, settings)) for name, b in sim.excess_over.items()}
     base = benchmarks[0].returns
     # One market gives equal lengths, so strict=True is equivalent.

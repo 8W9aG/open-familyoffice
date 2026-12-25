@@ -547,3 +547,14 @@ def test_latest_uses_https_and_corrupt_batch_is_skipped_and_logged(tmp_path, cap
     assert counts == {"batches": 1, "missing": 1, "bars": 1}
     assert [b.time for b in store.bars(Source(g.DATASET, g.ALL), HOURLY)] == [
         prev.isoformat(), AT.isoformat()]  # fmt: skip
+
+
+def test_a_batch_with_an_encrypted_member_is_skipped(caplog):
+    raw = bytearray(_zip([_row("nvidia", "wc:10")]))
+    raw[6] |= 1  # the encryption flag of the member's own header
+    raw[raw.index(b"PK\x01\x02") + 8] |= 1  # and of the archive's directory
+    with pytest.raises(RuntimeError, match="encrypted"):
+        g.rows(bytes(raw))
+    assert g.batch(lambda _: bytes(raw), {}, AT) is None
+    [message] = caplog.messages
+    assert message.startswith(f"GDELT: skipping corrupt batch {AT.isoformat()}: File ")

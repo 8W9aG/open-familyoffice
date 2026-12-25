@@ -14,7 +14,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-import yaml
+from open_familyoffice.storage import yaml_text
 
 PAPERS = Path("papers")
 INDEX = "README.md"
@@ -58,7 +58,7 @@ def _parse_entry(folder: Path, meta_name: str) -> tuple[Entry | None, list[str]]
     slug = folder.name
     if not path.is_file():
         return None, [f"{slug}: missing {meta_name} (run scripts/papers.py new)"]
-    raw = yaml.safe_load(path.read_text(encoding="utf-8"))  # pragma: no mutate
+    raw = yaml_text.parse(path.read_text(encoding="utf-8"))  # pragma: no mutate
     if not isinstance(raw, dict):
         return None, [f"{slug}: {meta_name} must be a YAML mapping"]
     problems: list[str] = []

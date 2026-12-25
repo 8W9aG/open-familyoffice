@@ -276,6 +276,7 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
                 pbo_blocks=None, cash_benchmark=True, bills=bills,  # pragma: no mutate, one row
                 exposure=statistics.fmean(exposures), sharpe_gap=gap,
                 bets=None if priced else orders, times=times, gap_test=tested)  # fmt: skip
+    case = replace(case, chosen_on=portfolio.chosen_by_results)
     base = judge(deflated(case, portfolio.pool, times))
     sharpes = {f"sharpe over cash {sid}": cash.excess_sharpe(m[0], bills)
                for sid, m in members.items()}  # fmt: skip

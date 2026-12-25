@@ -85,6 +85,7 @@ GITHUB = "https://github.com/8W9aG/open-familyoffice/blob/main/"
         ("//example.com/a.md", "//example.com/a.md"),
         ("mailto:a@example.com", "mailto:a@example.com"),
         ("https://example.com/a.md#b", "https://example.com/a.md#b"),
+        ("http://[", "http://["),  # urlsplit refuses it
     ],
 )
 def test_a_writeups_link_goes_to_its_page_or_to_github(href, page):

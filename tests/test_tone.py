@@ -74,10 +74,16 @@ def test_dictionary_caches_on_volume_and_validates_https_and_size(monkeypatch, t
         tone.urllib.request, "urlopen", lambda _u, timeout=60: _Resp(b"01234567890")
     )
     monkeypatch.setattr(tone, "MAX_BYTES", 10)
-    with pytest.raises(ValueError, match="exceeds 10 bytes"):
+    with pytest.raises(ValueError, match="^dictionary CSV: the reply is over 10 bytes$"):
         tone.load_dictionary(tmp_path, url="https://example.org/big.csv")
 
     monkeypatch.setattr(tone, "MAX_BYTES", 1024 * 1024)
+    short = _Resp(b"Word,Neg")
+    short.length = 7  # what http.client still expects
+    monkeypatch.setattr(tone.urllib.request, "urlopen", lambda _u, timeout=60: short)
+    with pytest.raises(ValueError, match="^dictionary CSV: the reply was cut short, 7 bytes"):
+        tone.load_dictionary(tmp_path, url="https://example.org/short.csv")
+
     seen_req: list[tuple[str, int]] = []
 
     def fake_open(url, timeout=None):

@@ -1027,8 +1027,8 @@ def test_every_cik_sec_edgar_ticker_has_sec_insiders_pulled_daily():
         if s.dataset == "sec-edgar" and window(s.symbol)[0].isdigit()
     ]
     # 140 S&P 100, 17 departed (#1352), 11 extra CIKs (#2531, #2558), 4 biotechs (#3795),
-    # and STX + WDC + PBR + LNG + SHEL + ASML + PWR.
-    assert len(cik_tickers) == 179
+    # and STX + WDC + PBR + LNG + SHEL + ASML + PWR + TSM.
+    assert len(cik_tickers) == 180
     for ticker, _cik in cik_tickers:
         sources = reg.tickers[ticker].sources
         edgar = {s.symbol for s in sources if s.dataset == "sec-edgar"}
@@ -1340,3 +1340,25 @@ def test_regime_portfolio_refuses_unlisted_series_in_when_and_blend(root):
         r"add \{dataset: rates, symbol: DGS10\} under datasets$",
     ):
         load(root)
+
+
+def test_portfolio_chosen_by_results_reads_iso_date_and_rejects_bad_values(root):
+    from datetime import date
+
+    base = P + "  - strategy: hold-a\n  - strategy: pair\n"
+    _write(
+        root,
+        "portfolios",
+        "sel",
+        base + "weighting: hrp\nwindow: 10\nbuffer: 0.2\nchosen_by_results: 2026-12-25\n",
+    )
+    sel = load(root).portfolios["sel"]
+    assert sel.chosen_by_results == date(2026, 12, 25) and sel.window == 10 and sel.buffer == 0.2
+    _write(root, "portfolios", "sel", base + "chosen_by_results: '2026-12-23'\n")
+    assert load(root).portfolios["sel"].chosen_by_results == date(2026, 12, 23)
+    for bad in ("'2026-13-40'", "2026-12-25T00:00:00Z", "true", "2026"):
+        _write(root, "portfolios", "sel", base + f"chosen_by_results: {bad}\n")
+        with pytest.raises(
+            RegistryError, match=r"sel\.yaml: chosen_by_results .* is not an ISO 8601 date"
+        ):
+            load(root)

@@ -48,7 +48,7 @@ def alpha_vantage(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (a fixed https URL)
         reply = json.loads(web.read(response, "alpha-vantage"))
     if "data" not in reply:
-        raise FetchSkipped(f"no data: {' '.join(str(v) for v in reply.values())[:200]}")
+        raise FetchSkipped(f"no data: {web.note(reply)}")
     return dividend_bars(reply["data"], _start(last))
 
 

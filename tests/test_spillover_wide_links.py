@@ -133,6 +133,9 @@ def test_every_stock_of_the_universe_has_an_entry(staged):
     assert list(links.followed(staged, got)) == ["UP"]  # GONE is delisted, USED has no consensus
 
 
+ONE, TWO = "0000000007-16-000001", "0000000007-17-000002"  # accession numbers
+
+
 def filing(words):
     return f"<DOCUMENT>\n<TYPE>10-K\n<p>{words}</p><p>{words}</p>\n".encode()
 
@@ -166,13 +169,27 @@ def test_each_report_is_read_once_and_written_whole(tmp_path, monkeypatch):
         asked.append(url)
         return filing(YES)
 
-    found = {"A": {"cik": 7, "reports": [("2016", "0-1")]}, "B": {"cik": 7, "reports": [
-        ("2016", "0-1"), ("2017", "0-2")]}}  # fmt: skip
+    found = {"A": {"cik": 7, "reports": [("2016", ONE)]}, "B": {"cik": 7, "reports": [
+        ("2016", ONE), ("2017", TWO)]}}  # fmt: skip
     assert links.passages(tmp_path, found, get) == 2
-    assert asked[0] == "https://www.sec.gov/Archives/edgar/data/7/01/0-1.txt"
-    assert json.loads((tmp_path / "passages" / "7-0-2.json").read_text()) == links.read(filing(YES))
+    assert (
+        asked[0]
+        == "https://www.sec.gov/Archives/edgar/data/7/000000000716000001/0000000007-16-000001.txt"
+    )
+    assert json.loads((tmp_path / "passages" / f"7-{TWO}.json").read_text()) == links.read(
+        filing(YES)
+    )
     assert links.passages(tmp_path, found, get) == 0
     assert len(asked) == 2
+
+
+@pytest.mark.parametrize("bad", ["../../x", "0-1", ONE + "/x", ""])
+def test_a_malformed_accession_number_is_no_file_name(tmp_path, bad):
+    asked = []
+    found = {"A": {"cik": 7, "reports": [("2016", ONE), ("2017", bad)]}}
+    with pytest.raises(ValueError, match="^not an accession number: "):
+        links.passages(tmp_path, found, asked.append)
+    assert asked == []
 
 
 NAMED = company_names.Names({"ZEN": ["Zenith Foods Inc", "ZENITH FOODS INC /DE/", "Old Zen Corp"],

@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import io
 import json
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from functools import partial
 
 import pytest
 
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import FetchSkipped
+from open_familyoffice.storage.files import hold_file, write_atomic
 
 PULLED = datetime(2026, 12, 17, 9, 7, tzinfo=UTC)
 
@@ -52,7 +55,10 @@ def test_quotes_keep_each_bookmaker_with_the_three_prices_and_cost_one_credit():
 def test_an_event_whose_kickoff_has_no_zoned_time_is_left_out(bad):
     wrong = {**EVENT, "id": "ev0", "commence_time": bad}
     assert [r["id"] for r in odds_api.quotes("P1", lambda *_: [wrong, EVENT])] == ["ev1"]
-    with pytest.raises(ValueError, match="^the-odds-api: no event of P1 has a kick-off with a "):
+    with pytest.raises(
+        ValueError,
+        match="^the-odds-api: no event of P1 has a text id and a kick-off with a time zone$",
+    ):
         odds_api.quotes("P1", lambda *_: [wrong])
 
 
@@ -296,3 +302,26 @@ def test_prices_accept_boundary_values_and_save_writes_atomically(tmp_path, monk
     assert len(calls) == 2
     assert [r["id"] for r in odds_api.read(tmp_path, odds_api.ODDS, "P1")] == ["a", "b"]
     assert not list((tmp_path / "odds").glob("*.part"))
+
+
+@pytest.mark.parametrize("bad", [None, 5, ["ev0"]])
+def test_an_event_whose_id_is_not_text_is_left_out(bad):
+    assert [r["id"] for r in odds_api.quotes("P1", lambda *_: [{**EVENT, "id": bad}, EVENT])] == [
+        "ev1"]  # fmt: skip
+    without = {k: v for k, v in EVENT.items() if k != "id"}
+    with pytest.raises(ValueError, match="has a text id"):
+        odds_api.quotes("P1", lambda *_: [without])
+
+
+def test_a_save_waits_for_another_writer_of_the_same_table(tmp_path):
+    path = tmp_path / "odds" / "P1.jsonl"
+    row = {"id": "a", "books": {}}
+    save = partial(odds_api.save, tmp_path, odds_api.ODDS, "P1", [row], PULLED)
+    with ThreadPoolExecutor(1) as pool:
+        with hold_file(path):
+            waiting = pool.submit(save)
+            with pytest.raises(TimeoutError):
+                waiting.result(timeout=0.3)
+            write_atomic(path, '{"id": "b"}\n')  # the other writer's row
+        assert waiting.result(timeout=10) == 1
+    assert [r["id"] for r in odds_api.read(tmp_path, odds_api.ODDS, "P1")] == ["b", "a"]
