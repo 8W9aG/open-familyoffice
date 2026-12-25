@@ -83,6 +83,8 @@ The rule's alpha after the Fama–French five factors and momentum is −0.8% a 
 
 **The harness's own random-choice check passes, but it tests nothing here.** It reports p = 0.001, and so it also passes the rule as a pool candidate. It shuffles only how much the book holds. This rule always holds 100%, so all 1,000 random paths are the same path, and any mean above the benchmark's gives p = 0.001. Here the mean of the daily returns is above by 0.00001 percentage points a day. Issue #4158 reports this. So I ran the test that the thesis meant, after I saw the harness's figure. I moved the rule's own sequence of choices to 2,000 random starting dates, before costs. That keeps the share of time in each index and the lengths of the holdings. The rule's mean return is at percentile 58 of these, and its Sharpe ratio at percentile 57.
 
+**Note (2026-12-25, #4158):** Shifting per-ticker weights on constant exposure moves the harness null to the 39.4th percentile (p = 0.606, net of costs). As a result, `pool candidate` changes from pass to fail, while the standalone verdict stays `candidate`.
+
 The figures below are also my own computations. They use the two indices' daily closes and the choices rebuilt from `ICSA`. The rebuilt choices agree with the record on all 3,395 days when the two indices moved at least 0.2 points apart. The Sharpe ratios are over bills, so their level differs from the table above.
 
 **Claims don't say which side pays.** The rule held `CBOE-PPUT` on 39% of the days, and switched 202 times, about five a year. Before costs, `CBOE-PPUT` returned less than `CBOE-BXMD` in both states:
