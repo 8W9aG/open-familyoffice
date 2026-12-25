@@ -22,7 +22,7 @@ from test_simulated import AT, FREE, _fixture, _timed  # noqa: E402
 
 from open_familyoffice import __version__, backtests, portfolios  # noqa: E402
 from open_familyoffice.evaluation.harness import Settings, evaluated  # noqa: E402
-from open_familyoffice.phases import simulated  # noqa: E402
+from open_familyoffice.phases import simulated, source_keys  # noqa: E402
 
 
 @pytest.fixture
@@ -60,7 +60,7 @@ def test_a_version_bump_alone_leaves_a_record_judged_from_its_simulation(
 ):
     reg, base, root = recorded
     released = tmp_path / "open_familyoffice"
-    shutil.copytree(simulated.PACKAGE, released, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(source_keys.PACKAGE, released, ignore=shutil.ignore_patterns("__pycache__"))
     init = released / "__init__.py"
     if before:  # such a bundle also holds the hash of the file with the version
         cached = simulated.load("strategies", "s", AT, root)
@@ -69,12 +69,23 @@ def test_a_version_bump_alone_leaves_a_record_judged_from_its_simulation(
         simulated.bind("strategies", "s", AT, (base / "s.json").read_text(), root)
     init.write_text(init.read_text().replace(f'"{__version__}"', '"999.0.0"'))
     assert '__version__ = "999.0.0"' in init.read_text()
-    monkeypatch.setattr(simulated, "PACKAGE", released)
+    monkeypatch.setattr(source_keys, "PACKAGE", released)
     assert rejudge.rejudge(reg, "strategies", "s", base, root).status == rejudge.SAME
     harness = released / "evaluation" / "harness.py"
     harness.write_text("changed = True\n")  # the copy is what is compared
     found = rejudge.rejudge(reg, "strategies", "s", base, root)
-    assert found.reason == "simulation code changed: evaluation/harness.py"
+    changed = source_keys.stale(simulated.load("strategies", "s", AT, root).sources)
+    assert all(key.startswith("evaluation/harness.py::") for key in changed) and len(changed) > 5
+    names = f"{', '.join(changed[:5])} and {len(changed) - 5} more"
+    assert found.reason == f"simulation code changed: {names}"
+
+
+@pytest.mark.parametrize(("count", "end"), [(5, "4"), (6, "4 and 1 more")])
+def test_a_refusal_names_at_most_five_changed_definitions(recorded, monkeypatch, count, end):
+    reg, base, root = recorded
+    monkeypatch.setattr(source_keys, "stale", lambda _s: [str(n) for n in range(count)])
+    found = rejudge.rejudge(reg, "strategies", "s", base, root)
+    assert found.reason == f"simulation code changed: 0, 1, 2, 3, {end}"
 
 
 def _edit(path: Path, root: Path, *, bind: bool = True, **kw) -> dict:
@@ -146,8 +157,9 @@ def test_a_record_that_only_a_full_rerun_can_give_is_refused(recorded, monkeypat
         fake = ("other", keys[1]) if change == "spec" else (keys[0], "other")
         monkeypatch.setattr(simulated, "unit_keys", lambda *_a: fake)
     if change == "code":
-        real = simulated.stale
-        monkeypatch.setattr(simulated, "stale", lambda s: ["harness.py"] if real(s) == [] else [])
+        real = source_keys.stale
+        monkeypatch.setattr(source_keys, "stale",
+                            lambda s: ["harness.py"] if real(s) == [] else [])  # fmt: skip
     if change == "other run":
         _edit(path, root, bind=False, metrics={})
     found = rejudge.rejudge(reg, "strategies", "s", base, root)
