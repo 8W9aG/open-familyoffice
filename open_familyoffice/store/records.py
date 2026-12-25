@@ -3,7 +3,7 @@
 Each observation file holds append-only JSON lines ``{"time", "values", "seen_at"}``.
 These helpers decide when each line became public (:func:`public`, :func:`known_times`,
 :func:`known_lines`) and which line is each timestamp's latest value (:func:`latest_values`).
-:func:`line_text` writes one line.
+:func:`line_text` writes one line, and :func:`parsed_lines` reads a file's text.
 """
 
 from __future__ import annotations
@@ -101,6 +101,39 @@ def latest_values(lines: list[dict[str, Any]]) -> dict[str, dict[str, float]]:
             continue
         latest[time] = values
     return latest
+
+
+def parsed_lines(text: str, name: str) -> list[dict[str, Any]]:
+    """The records of a JSON-lines file's text, parsed in one call.
+
+    Python shares equal key strings only within one ``json.loads``. With a call for each line,
+    each line held its own copy of every key, which took twice the memory (#3944).
+
+    Args:
+        text: The file's text, one record a line.
+        name: The file's name, for the error.
+
+    Returns:
+        The records, in order.
+
+    Raises:
+        ValueError: A line isn't one JSON value. The message names the file and the line.
+    """
+    lines = text.splitlines()
+    try:
+        rows: list[dict[str, Any]] = json.loads(f"[{','.join(lines)}]")
+    except json.JSONDecodeError:
+        rows = []
+    # The count finds what the commas hide: a line cut in two at a comma parses as one record.
+    if len(rows) == len(lines):
+        return rows
+    rows = []
+    for number, line in enumerate(lines, 1):
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError as error:
+            raise ValueError(f"{name}, line {number}: {error}") from error
+    return rows
 
 
 def line_text(record: dict[str, Any]) -> str:
