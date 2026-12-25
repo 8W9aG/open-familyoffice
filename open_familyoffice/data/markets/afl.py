@@ -82,7 +82,7 @@ VENUES = {
     "Wellington": "Pacific/Auckland", "Jiangwan Stadium": "Asia/Shanghai",
 }  # fmt: skip
 # The Odds API's name of each current club, by AFL Tables' name. panelbeater-sports checked
-# them against the API's participants endpoint. AFLW's names differ ("GWS GIANTS").
+# them against the API's participants endpoint.
 ODDS_API_TEAMS = {
     "Adelaide": "Adelaide Crows", "Brisbane Lions": "Brisbane Lions",
     "Carlton": "Carlton Blues", "Collingwood": "Collingwood Magpies",
@@ -94,6 +94,9 @@ ODDS_API_TEAMS = {
     "St Kilda": "St Kilda Saints", "Sydney": "Sydney Swans",
     "West Coast": "West Coast Eagles", "Western Bulldogs": "Western Bulldogs",
 }  # fmt: skip
+# Other names that The Odds API gives a club. The endpoint above has a longer name of this club,
+# but each quote of its 2027 matches has this one (#3977).
+ODDS_API_ALIASES = {"GWS GIANTS": "Greater Western Sydney"}
 RENAMED = {"Kangaroos": "North Melbourne"}  # a club's other name on AFL Tables, and its name
 
 FINALS = '<a name="fin">'  # the anchor before a season's finals
@@ -234,10 +237,11 @@ def team(odds_api_name: str) -> str | None:
         odds_api_name: The club's name on The Odds API, such as "Sydney Swans".
 
     Returns:
-        The club's name on AFL Tables, such as "Sydney", or None for a name not in
-        :data:`ODDS_API_TEAMS`.
+        The club's name on AFL Tables, such as "Sydney", or None for a name in neither
+        :data:`ODDS_API_TEAMS` nor :data:`ODDS_API_ALIASES`.
     """
-    return {v: k for k, v in ODDS_API_TEAMS.items()}.get(odds_api_name)
+    names = {v: k for k, v in ODDS_API_TEAMS.items()} | ODDS_API_ALIASES
+    return names.get(odds_api_name)
 
 
 def seasons(spec: str) -> range:

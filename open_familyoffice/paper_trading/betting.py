@@ -29,6 +29,8 @@ The tick does this for each live betting strategy:
 - **Settle.** A bet settles when the scores table has its match. A win pays the wager times
   ``odds − 1``, and a loss loses the wager, as :func:`betting.replay` settles a bet. An AFL
   match that ends level is a dead heat, which pays half the wager at the price (#3508).
+- **History.** The tick pulls AFL Tables when a finished match isn't in the history. It does so
+  while a live strategy holds the AFL (:mod:`paper_trading.history`, #3977).
 - **Returns.** Each ledger line holds the paper account's new daily periods, as ``[end, return,
   bill, share staked]``, as a contract strategy's do (#3485). A wager is its share of the
   bankroll at the start of its day. Idle cash earns the bill rate. So the site's paper part
@@ -62,9 +64,10 @@ from open_familyoffice.betting import betting
 from open_familyoffice.costs import cash
 from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.data import atp, odds_api
+from open_familyoffice.data.markets import afl
 from open_familyoffice.data.markets.fetchers import FetchSkipped
 from open_familyoffice.data.markets.web import redact
-from open_familyoffice.paper_trading import at_start, closing, odds_schedule
+from open_familyoffice.paper_trading import at_start, closing, history
 from open_familyoffice.paper_trading.closing import placed as _bets
 from open_familyoffice.paper_trading.closing import results as _settled
 from open_familyoffice.paper_trading.fixtures import fixture
@@ -214,7 +217,8 @@ def _due(store: Store, series: Source, every: timedelta, now: datetime) -> bool:
 
 
 def pull(registry: Registry, store: Store, now: datetime, get: odds_api.Get = odds_api.request,
-         seasons: at_start.Seasons = atp.fetch) -> dict[str, str]:  # fmt: skip
+         seasons: at_start.Seasons = atp.fetch,
+         pages: history.Pages = afl.fetch) -> dict[str, str]:  # fmt: skip
     """Pull each due table of the live betting strategies' divisions, and of each STANDING one.
 
     Args:
@@ -223,14 +227,16 @@ def pull(registry: Registry, store: Store, now: datetime, get: odds_api.Get = od
         now: The tick's time.
         get: Makes a request (:func:`odds_api.request`).
         seasons: Reads one ESPN season, for a division that decides at the start of a match.
+        pages: Reads one season's page of AFL Tables, for the AFL's history.
 
     Returns:
         Each table's status by its key (``store.series_key``), "ok", "not due", or why it was
         skipped or failed. A live strategy's division also has the status of its events. Its
-        odds are pulled when :func:`odds_schedule.due` or :func:`closing.due` says so. A
+        odds are pulled when :func:`closing.odds_due` says so. A
         division's scores are listed only while a bet on a match that has kicked off is open. A
         :data:`STANDING` division's odds are pulled at its own interval, held or not. A division
-        of ``matches.AT_START`` has ESPN's rows in place of the scores (:mod:`at_start`).
+        of ``matches.AT_START`` has ESPN's rows in place of the scores (:mod:`at_start`). The AFL
+        also has the status of its history while a live strategy holds it (:mod:`history`).
     """
     pending: dict[str, list[dict[str, Any]]] = {}  # each division's open bets
     for s in (found := active(registry, store)):
@@ -256,9 +262,7 @@ def pull(registry: Registry, store: Store, now: datetime, get: odds_api.Get = od
                                           read, seasons)  # fmt: skip
                 continue
             if division in held:
-                done = odds_schedule.quoted(odds_api.read(store.root, odds_api.ODDS, division))
-                due = (due or odds_schedule.due(events, done, last, now)
-                       or closing.due(store, last, division, bets, now))  # fmt: skip
+                due = due or closing.odds_due(store, last, division, events, bets, now)
             tables = [(odds_api.ODDS, due)]
             if any(datetime.fromisoformat(b["kickoff"]) <= now for b in bets):
                 scores = source(division, odds_api.SCORES)
@@ -266,6 +270,8 @@ def pull(registry: Registry, store: Store, now: datetime, get: odds_api.Get = od
             for table, needed in tables:
                 status = _pull_table(store, division, table, now, get) if needed else "not due"
                 statuses[series_key(source(division, table))] = status
+            if division == afl.DIVISION and division in held:  # after the odds, which it reads
+                statuses[series_key(history.RESULTS)] = history.pull(store, now, pages)
         except Exception as error:  # noqa: BLE001 (one failed division mustn't stop the tick)
             status = redact(f"error: {type(error).__name__}: {error}")[:300]
             store.log_pull(series, now, status)
@@ -329,8 +335,8 @@ def decide(registry: Registry, store: Store, s: Strategy, now: datetime,
         match = fixture(row, division)
         rows[match.key] = (division, row)
         upcoming.append(match)
-    history = betting.load_matches(store.root, divisions(registry, s), now)
-    forecasts, _ = step(history, upcoming, s.parameters, None)
+    past = betting.load_matches(store.root, divisions(registry, s), now)
+    forecasts, _ = step(past, upcoming, s.parameters, None)
     unit_stake = float(s.parameters.get("unit_stake", betting.UNIT_STAKE))
     keys = {code: key for key, code in odds_api.BOOKS.items()}
     bets = []
@@ -449,7 +455,8 @@ def act(registry: Registry, store: Store, s: Strategy, now: datetime,
     Returns:
         What happened: "acted", "nothing new", "no code", or the error. When the strategy gave
         no forecast for some matches it decided, "acted" is followed by
-        ``"; no forecast for <n> of <m> quoted matches"`` (#3594).
+        ``"; no forecast for <n> of <m> quoted matches"`` (#3594). When the AFL's history has a
+        gap (:func:`history.behind`), a note says how many matches it touches (#3977).
     """
     step = (find or betting.step_for)(s)
     if step is None:
@@ -459,6 +466,8 @@ def act(registry: Registry, store: Store, s: Strategy, now: datetime,
         # Every line that act() writes has "decided", so a mutant of the default is equivalent.
         decided = {e for line in ledger for e in line.get("decided", [])}  # pragma: no mutate
         events, bets, missed = decide(registry, store, s, now, step, decided)
+        holds_afl = afl.DIVISION in divisions(registry, s)
+        gaps = history.behind(store, events, now) if events and holds_afl else 0
         settled = settle(store, ledger, now)
         closed = closing.close(store, ledger, now)
         # periods() reads no bet or result of this line: each is in no day that has ended.
@@ -474,6 +483,9 @@ def act(registry: Registry, store: Store, s: Strategy, now: datetime,
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)
         return f"error: {type(error).__name__}: {error}"[:300]
     note = f"; no forecast for {missed} of {len(events)} quoted matches" if missed else ""
+    if gaps:
+        note += (f"; {gaps} of {len(events)} quoted matches have a team with no result of an "
+                 "earlier match")  # fmt: skip
     if not (events or settled or closed or new):
         return "nothing new"
     store.act_bets(KIND, s.id, now, bets, events, settled, new, closed)
