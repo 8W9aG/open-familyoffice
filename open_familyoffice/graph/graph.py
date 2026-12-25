@@ -35,6 +35,7 @@ from open_familyoffice.graph.pcmci_parallel import DEFAULT_SCORES as DEFAULT_SCO
 from open_familyoffice.graph.pcmci_parallel import SCORES as SCORES
 from open_familyoffice.graph.pcmci_parallel import Parents
 from open_familyoffice.graph.pcmci_parallel import normal_scores as normal_scores
+from open_familyoffice.research import releases
 from open_familyoffice.research.closes import overlaps
 
 # The kind of edge that each method gives. Only an identified effect is causal (#187).
@@ -115,9 +116,22 @@ class Edge:
                 and overlaps(self.source, self.target) is True)  # fmt: skip
 
     @property
+    def late(self) -> bool:
+        """Whether the target's period starts before the source is released (#4111).
+
+        :func:`releases.late` says so for one lag. A Granger test at a lag reads every lag up to
+        it, so it is late when its lag 1 is. Every other method tests one lag at a time.
+        """
+        return releases.late(self.source, self.frequency, 1 if self.method == GRANGER else self.lag)
+
+    @property
     def usable(self) -> bool:
-        """Whether a strategy may rest on it: the data hold it, and no overlap can make it."""
-        return self.found and not self.clock
+        """Whether a strategy may rest on it: the data hold it, and it can be known in time.
+
+        So no overlap of the closing hours can make it, and its source is released before the
+        target's period starts.
+        """
+        return self.found and not self.clock and not self.late
 
     def to_dict(self) -> dict[str, Any]:
         """The edge as a JSON-ready dict.

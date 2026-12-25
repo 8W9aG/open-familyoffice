@@ -25,7 +25,9 @@ because it is released after its month. No frequency passes:
 - **Monthly** edges do so 13.9% and 26.3% of the time, against 10.1% and 31.2%.
 - **Weekly and quarterly** edges are fewer than ten, too few to tell.
 
-A frequency that passes the same test on a later build goes back into :data:`SUGGESTED`.
+A frequency that passes the same test on a later build goes back into :data:`SUGGESTED`. An edge
+whose source is released after the target's period starts isn't usable (``releases.py``, #4111).
+So it is no candidate at any frequency.
 """
 
 from __future__ import annotations
@@ -69,19 +71,22 @@ def tradable_keys(registry: Registry) -> set[str]:
 
 
 def choose(edges: Iterable[Edge], tradable: set[str],
-           frequencies: Collection[str] = SUGGESTED) -> list[Edge]:  # fmt: skip
+           frequencies: Collection[str] = SUGGESTED, late: bool = False) -> list[Edge]:  # fmt: skip
     """The candidate edges of a build, by :data:`RULE`.
 
     Args:
         edges: The build's edges.
         tradable: The member keys of the tradable tickers, such as "yahoo-finance/SPY".
         frequencies: The frequencies whose edges may be candidates.
+        late: Keep an edge whose source is released late (``Edge.late``), as the paper of #4088
+            did before the graph marked them.
 
     Returns:
         The candidates, by target, then by q, then by source and lag. Each pair of source and
         target keeps only its lag with the smallest q, so the targets' places go to sources.
     """
-    fit = sorted((e for e in edges if e.method == METHOD and e.usable and e.q <= MAX_Q
+    fit = sorted((e for e in edges if e.method == METHOD and e.q <= MAX_Q
+                  and (e.usable or (late and e.found and not e.clock))
                   and e.target in tradable and e.frequency in frequencies),
                  key=lambda e: (e.target, e.q, e.source, e.lag))  # fmt: skip
     kept: list[Edge] = []
