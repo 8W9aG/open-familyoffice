@@ -8,7 +8,7 @@ This is the fourth trial in the family of `kalshi-weekly-favourites-equal`. The 
 
 - **Claim:** Inverse-volatility weights over two years, not eight months, on Kalshi's Fed and GDP favourite rules beat the last trial's Sharpe ratio over cash of +0.14.
 - **Rule:** Hold the Fed and GDP favourite rules as sleeves of one bankroll, each weighted by the inverse of its last 730 days' volatility, set again each week.
-- **Result:** Sharpe +0.09 and +3.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 1.5%; rejected.
+- **Result:** Sharpe +0.11 and +3.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 1.5%; rejected.
 
 ## The claim
 

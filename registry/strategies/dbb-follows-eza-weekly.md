@@ -4,7 +4,7 @@
 
 - **Claim:** DBB earns more for its risk in the weeks after South African stocks (EZA) rose.
 - **Rule:** Each week, hold DBB when EZA's return over the last five bars is above zero, else bills.
-- **Result:** Sharpe -0.44 against DBB's +0.08 from 2007 to 2026, with a drawdown of 77% against 61%; rejected.
+- **Result:** Sharpe -0.57 against DBB's +0.08 from 2007 to 2026, with a drawdown of 83% against 61%; rejected.
 
 ## The claim
 

@@ -2,7 +2,7 @@
 
 - **Claim:** Bitcoin and ether each trend over a month, so holding each coin only after a month in which it rose beats holding both all the time.
 - **Rule:** At the start of each month, each of BTC-USD and ETH-USD has half of the book while its 30-day return is above zero, and that half is in bills otherwise.
-- **Result:** Sharpe +1.03 against 1/N's +1.01 from 2015 to 2026, with a drawdown of 59% against 89%; candidate.
+- **Result:** Sharpe +1.04 against 1/N's +1.02 from 2015 to 2026, with a drawdown of 60% against 89%; candidate.
 
 ## The claim
 

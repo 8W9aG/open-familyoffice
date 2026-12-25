@@ -6,7 +6,7 @@ Draw `draw-1203012657`: a revise draw for a weekly FX strategy. It revises `fx-m
 
 - **Claim:** Trend in the seven major dollar pairs earns more when the pair's carry points the same way.
 - **Rule:** Each week, hold a pair long when its price is above its one-year average and its carry is positive, short when both are negative, else bills.
-- **Result:** Sharpe -0.34 and -1.4% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 52%; rejected.
+- **Result:** Sharpe -0.07 and +0.8% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 35%; rejected.
 
 ## What failed in the family
 

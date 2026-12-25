@@ -6,7 +6,7 @@ Draw `draw-1202103537`: an explore draw for a monthly strategy in the commoditie
 
 - **Claim:** Commodities rise with inflation news, and the bond market prices that news before CPI shows it.
 - **Rule:** At the start of each month, hold DBA, DBB, DBE, GLD and SLV in equal shares while the 10-year breakeven rate has risen over 63 days, else bills.
-- **Result:** Sharpe +0.19 against the equal-weight book's +0.48 from 2004 to 2026, with a drawdown of 43% against 46%; rejected.
+- **Result:** Sharpe +0.19 against the benchmark's +0.31 from 2004 to 2026, with a drawdown of 43% against 55%; rejected.
 
 ## The claim
 

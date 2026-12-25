@@ -6,7 +6,7 @@ Draw `draw-1219193848`: an explore draw for a weekly strategy in the prediction 
 
 - **Claim:** Kalshi's CPI prices lag the month's move in the 5-year breakeven inflation rate, the bond market's running price of inflation.
 - **Rule:** In a market's last 7 days, buy yes after a 0.10-point rise of the 5-year breakeven over 28 days or no after a like fall, at 15c to 85c, with 5% of the bankroll, and hold it.
-- **Result:** Sharpe -0.28 and +2.1% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 12.5%; rejected.
+- **Result:** Sharpe -0.29 and +2.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 12.5%; rejected.
 
 ## The claim
 

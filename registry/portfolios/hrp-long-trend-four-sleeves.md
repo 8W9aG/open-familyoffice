@@ -6,7 +6,7 @@ Draw `draw-1208184208`: a revise draw for a quarterly portfolio in the fx market
 
 - **Claim:** Hierarchical risk parity needs sleeves that differ and earn, so four long-only sleeves beat the six of `hierarchical-risk-parity`.
 - **Rule:** Each month, hold `time-series-momentum-long-nofut`, `volatility-managed-spy`, `hyg-lending-standards` and `crypto-vol-managed`, weighted by hierarchical risk parity over 120 daily bars.
-- **Result:** Sharpe +0.64 against buy and hold's +0.55 from 1993 to 2026, with a drawdown of 17% against 84%; candidate.
+- **Result:** Sharpe +0.64 against buy and hold's +0.56 from 1993 to 2026, with a drawdown of 17% against 84%; candidate.
 
 ## What failed in `hierarchical-risk-parity`
 

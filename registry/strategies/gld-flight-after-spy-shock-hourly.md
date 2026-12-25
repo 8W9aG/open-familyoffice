@@ -4,7 +4,7 @@
 
 - **Claim:** After an hour of an unusually large fall in the S&P 500, gold keeps rising over the next session.
 - **Rule:** Hold GLD for the 7 hourly bars after an hourly SPY return below −2 standard deviations, else bills.
-- **Result:** −1.5% a year against bills' +1.8% from 2004 to 2026, Sharpe −0.36, with a drawdown of 48%; rejected.
+- **Result:** −1.9% a year against bills' +1.8% from 2004 to 2026, Sharpe −0.41, with a drawdown of 51%; rejected.
 
 ## The claim
 

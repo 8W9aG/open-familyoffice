@@ -6,7 +6,7 @@ Draw `draw-1207235628`: an explore draw (`strategies`, `bonds`, `hourly`). This 
 
 - **Claim:** Holding TLT only during US daytime hours beats buying and holding TLT around the clock after costs and tax.
 - **Rule:** Hold TLT from 10:30 to 16:00 New York time and three-month Treasury bills from 16:00 to 10:30.
-- **Result:** Sharpe −0.33 and −1.4% a year, against TLT's +0.15 and +2.9% a year, from 2002 to 2026, with a drawdown of 52% against 50%; rejected.
+- **Result:** Sharpe −0.72 and −4.7% a year, against TLT's +0.16 and +3.0% a year, from 2002 to 2026, with a drawdown of 76% against 50%; rejected.
 
 ## The claim
 

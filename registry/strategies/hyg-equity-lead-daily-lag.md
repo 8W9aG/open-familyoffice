@@ -6,7 +6,7 @@ Draw `draw-1211201154`: a revise draw for an hourly strategy in the bond market,
 
 - **Claim:** Stock returns lead high-yield bond returns by about one trading session.
 - **Rule:** Each hour, hold HYG for the next hour when SPY rose over the last 7 hourly bars, else bills.
-- **Result:** Sharpe -0.64 against HYG's +0.26 from 2007 to 2026, with a drawdown of 47% against 35%; rejected.
+- **Result:** Sharpe -1.02 against HYG's +0.27 from 2007 to 2026, with a drawdown of 65% against 35%; rejected.
 
 ## The claim
 

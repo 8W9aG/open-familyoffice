@@ -6,7 +6,7 @@ Draw `draw-1202051512`: an explore draw for a monthly strategy in the fx market.
 
 - **Claim:** The currency with the higher short-term rate earns more than the rate gap costs, so a carry rule beats bills.
 - **Rule:** At the start of each month, hold EURUSD long if the euro area's 3-month rate is above the US's, else short.
-- **Result:** Sharpe +0.00 against EURUSD's -0.05 from 2003 to 2026, with a drawdown of 40% against 39%; rejected.
+- **Result:** Sharpe -0.02 against EURUSD's -0.09 from 2003 to 2026, with a drawdown of 39% against 39%; rejected.
 
 ## The claim
 

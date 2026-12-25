@@ -4,7 +4,7 @@
 
 - **Claim:** Commodity futures that rose most against the others last week earn less than the others next week.
 - **Rule:** Each week, weight sixteen commodity futures by minus last week's return less their mean, half long and half short.
-- **Result:** Return −55.7% a year against bills' +2.0% from 2000 to 2026, Sharpe −4.69, with a drawdown of 100%; rejected.
+- **Result:** Return −57.2% a year against bills' +2.0% from 2000 to 2026, Sharpe −4.81, with a drawdown of 100%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1203093640`: an explore draw for a daily strategy in the equities mar
 
 - **Claim:** REITs fall when the real yield rises, and real yields move in long trends.
 - **Rule:** Each day, hold VNQ if the 10-year TIPS yield is below its level 20 days before, else bills.
-- **Result:** Sharpe −0.14 against VNQ's +0.31 from 2004 to 2026, with a drawdown of 68% against 73%; rejected.
+- **Result:** Sharpe −0.21 against VNQ's +0.36 from 2004 to 2026, with a drawdown of 70% against 73%; rejected.
 
 ## The claim
 

@@ -10,7 +10,7 @@ This revision changes one thing: the trend sleeve. It replaces `commodity-etf-tr
 
 - **Claim:** A monthly trend sleeve in place of a daily one lets the commodity trend and gold-on-VIX mix pay less in costs and earn more over cash.
 - **Rule:** Hold `time-series-momentum-long-commodities` and `gold-vix-safe-haven` at half of the capital each, with daily rebalancing; idle cash earns bills.
-- **Result:** Sharpe +0.09 against buy and hold's +0.29 from 2004 to 2026, with a drawdown of 35% against 56%; rejected.
+- **Result:** Sharpe +0.08 against buy and hold's +0.29 from 2004 to 2026, with a drawdown of 35% against 56%; rejected.
 
 ## The claim
 

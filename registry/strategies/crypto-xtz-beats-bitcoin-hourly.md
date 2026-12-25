@@ -6,7 +6,7 @@ Draw `draw-1219060913` (explore, crypto, hourly). The idea is the second one in 
 
 - **Claim:** Tezos continues its three-week return against bitcoin, so holding it only while it leads bitcoin beats an equal mix of the two.
 - **Rule:** Each hour, hold XTZ-USD from a 504-hour lead over BTC-USD above 5 points until the lead is at or below zero, else hold BTC-USD.
-- **Result:** Sharpe +0.47 against buy and hold's +0.93 from 2015 to 2026, with a drawdown of 99% against 84%; rejected.
+- **Result:** Sharpe +0.30 against buy and hold's +0.91 from 2015 to 2026, with a drawdown of 100% against 84%; rejected.
 
 ## The claim
 
@@ -74,3 +74,7 @@ The test: `scripts/backtest.py crypto-xtz-beats-bitcoin-hourly`, on Coinbase Exc
 ## Literature issues
 
 None opened. The sources are reviewed in `docs/literature/crypto-risk-factors.md`, and the report is in `docs/tickers/XTZ-USD.md`.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from +0.22 to +0.30, and the largest drawdown goes from 99.9% to 99.7%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

@@ -8,7 +8,7 @@ This unit is a new trial in the `kalshi-gdp-stock-quarter` family. That unit rea
 
 - **Claim:** Kalshi's GDP markets give too little weight to the stock market's move in the quarter before the quarter that they resolve on.
 - **Rule:** After SPY moves 5% in a quarter, buy the next quarter's GDP markets on the side of the move, at 15c to 85c, within 90 days of the close, with 3% each.
-- **Result:** +2.8% a year against bills' +3.7% a year (Sharpe −0.31) from 2021 to 2026, with a drawdown of 7.9% and 0.50% exposure; rejected.
+- **Result:** +3.1% a year against bills' +3.7% a year (Sharpe −0.22) from 2021 to 2026, with a drawdown of 7.8% and 0.50% exposure; rejected.
 
 ## The claim
 

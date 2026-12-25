@@ -4,7 +4,7 @@
 
 - **Claim:** Holding `MU` only when capex-to-revenue is falling avoids memory-cycle overbuilding peaks.
 - **Rule:** Hold `MU` long quarterly when `capex / revenue` is below its prior filing, else three-month Treasury bills.
-- **Result:** Sharpe +0.64 against `MU`'s +0.87 from 2012 to 2026, with a drawdown of 69.8% against 73.8%; candidate.
+- **Result:** Sharpe +0.64 against `MU`'s +0.87 from 2012 to 2026, with a drawdown of 69.9% against 73.8%; candidate.
 
 ## Thesis
 

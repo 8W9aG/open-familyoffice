@@ -6,7 +6,7 @@ Draw `draw-1212071814`: an explore draw for a monthly strategy in the commoditie
 
 - **Claim:** Front-month crude oil earns more for its risk while euro-area inflation is not speeding up than while it is.
 - **Rule:** Each month, hold USO while the euro HICP's 12-month rate is not above its rate five months before, else bills.
-- **Result:** Sharpe +0.18 against USO's −0.05 from 2006 to 2026, with a drawdown of 82% against 98%; rejected.
+- **Result:** Sharpe +0.19 against USO's −0.05 from 2006 to 2026, with a drawdown of 82% against 98%; rejected.
 
 ## The claim
 

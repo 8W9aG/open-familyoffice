@@ -6,7 +6,7 @@ Draw `draw-1212022545`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** A metal ETF in an uptrend, stretched far below its 20-day mean, returns to that mean by enough to pay for the trade.
 - **Rule:** Each week, hold equally each of GLD, SLV and DBB above its 200-day mean from a stretch 1.5 standard deviations below its 20-day mean until it is back at the mean, else bills.
-- **Result:** Sharpe +0.06 against buy and hold's +0.35 from 2005 to 2026, with a drawdown of 33% against 57%; rejected.
+- **Result:** Sharpe +0.02 against buy and hold's +0.35 from 2005 to 2026, with a drawdown of 33% against 57%; rejected.
 
 ## The claim
 

@@ -2,7 +2,7 @@
 
 - **Claim:** Monthly momentum rotation across six U.S. energy leaders captures shifting leadership across integrated, shale, and services stocks (Moskowitz and Grinblatt, 1999).
 - **Rule:** Monthly, hold top 2 of `XOM`, `CVX`, `COP`, `OXY`, `SLB`, and `DVN` with positive 126-day return at 20% target vol; else bills.
-- **Result:** +6.56%/yr, Sharpe +0.187, DD −50.4%, DSR 0.933 over 16,206 days; rejected.
+- **Result:** +6.63%/yr, Sharpe +0.191, DD −50.4%, DSR 0.937 over 16,206 days; rejected.
 
 ## Thesis
 

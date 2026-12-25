@@ -6,7 +6,7 @@ Draw `draw-1209052249`: an explore draw for a daily strategy in the prediction m
 
 - **Claim:** At 00:00 UTC, the favourite side of the day's Polymarket Bitcoin up-or-down market wins more often than its price says.
 - **Rule:** Each day at 00:00 UTC, buy the side of the market that closes that day when it costs 70c to 95c, with 5% of the bankroll, as a taker, and hold it.
-- **Result:** Sharpe +0.93 and +31.2% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 30.8%; rejected.
+- **Result:** Sharpe +0.93 and +31.8% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 30.9%; rejected.
 
 ## The claim
 

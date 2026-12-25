@@ -41357,8 +41357,8 @@
     "max drawdown": -0.36193838951
   },
   "1/N": {
-    "a year": 0.130021898677,
-    "sharpe": 0.716945923836,
+    "a year": 0.130020353275,
+    "sharpe": 0.716937525712,
     "max drawdown": -0.381560957594
   },
   "metrics": {
@@ -41367,7 +41367,7 @@
     "mean gross exposure": 1.0,
     "time in market": 1.0,
     "capital efficiency": 0.0905183669264,
-    "dsr": 0.716029668164,
+    "dsr": 0.71602939041,
     "sharpe": 0.0405602894259,
     "sharpe, excess": 0.0320677684416,
     "autocorrelation": -0.14330716426,

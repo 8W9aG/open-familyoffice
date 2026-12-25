@@ -14,7 +14,7 @@ None of the three sits in an existing portfolio. The harness rejects all three a
 
 - **Claim:** Three hourly gold futures rules under hierarchical risk parity earn a higher net Sharpe ratio over cash than the best member alone.
 - **Rule:** Hold `precious-metals-overnight-mgc`, `metals-pre-fomc-gold` and `gold-follows-euro-shock-hourly`, weighted by hierarchical risk parity over 460 hourly bars.
-- **Result:** Sharpe +1.44 against buy and hold's +1.03 from 2024 to 2026, with a drawdown of 14.9% against 44.5%. With price impact and the fills on bars of volume 0 (#4191), the Sharpe ratio is +1.02 and the DSR is 0.945; rejected.
+- **Result:** Sharpe +1.02 against buy and hold's +1.00 from 2024 to 2026, with a drawdown of 15.2% against 34.2%, and a DSR of 0.945 with price impact and the fills on bars of volume 0 (#4191); rejected.
 
 ## The claim
 

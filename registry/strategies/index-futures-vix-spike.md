@@ -6,7 +6,7 @@ Draw `draw-1203020814`: an exploratory weekly futures strategy. The draw suggest
 
 - **Claim:** Equity futures earn more in the week after the VIX closes far above its yearly level.
 - **Rule:** Hold ES and NQ futures for a week after a VIX spike, else bills.
-- **Result:** Sharpe +0.16 against buy and hold's +0.39 from 2000 to 2026, with a drawdown of 44% against 68%; rejected.
+- **Result:** Sharpe +0.16 against buy and hold's +0.38 from 2000 to 2026, with a drawdown of 44% against 68%; rejected.
 
 ## Thesis
 

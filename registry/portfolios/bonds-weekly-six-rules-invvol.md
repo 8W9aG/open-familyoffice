@@ -6,7 +6,7 @@ Draw `draw-1212051037`: an explore draw for a weekly portfolio in the bonds mark
 
 - **Claim:** Six sleeves on separate premia, weighted by inverse volatility, beat the best sleeve's Sharpe ratio over cash.
 - **Rule:** Hold the six drawn rules as sleeves of one bankroll, each weighted by the inverse of the volatility of its last 252 periods' returns, set again each week.
-- **Result:** Sharpe −0.02 and +2.0% a year, against bills' +2.6% a year, from 1993 to 2026, with a drawdown of 55%; rejected.
+- **Result:** Sharpe −0.01 and +2.1% a year, against bills' +2.6% a year, from 1993 to 2026, with a drawdown of 55%; rejected.
 
 ## The claim
 

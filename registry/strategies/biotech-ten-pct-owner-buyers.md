@@ -6,7 +6,7 @@ Built for #3797 to test whether 10%-owner Form 4 activity paired with open-marke
 
 - **Claim:** Biopharma stocks with recent 10%-owner Form 4 filings and open-market buying outperform 1/N biopharma buy-and-hold.
 - **Rule:** Weekly, hold biopharma stocks with positive 126-day `ten_percent` filings and `buys`, inverse-63d-vol weighted, capped at 33%; else bills.
-- **Result:** Net Sharpe +0.48 (+630.8% at 31.6% exposure), DSR 0.99, exposure-matched null p = 0.001; candidate.
+- **Result:** Net Sharpe +0.47 (+630.8% at 31.6% exposure), DSR 0.98, exposure-matched null p = 0.001; candidate.
 
 ## The claim
 

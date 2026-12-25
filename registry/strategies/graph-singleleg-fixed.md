@@ -6,7 +6,7 @@ Pre-registered single-leg unhedged control for `#3039`, paired with `graph-multi
 
 - **Claim:** Trading cocoa futures (CC) alone on MGC's 4-day lagged return provides the unhedged baseline for isolating the value of multi-legged hedging.
 - **Rule:** Each day, hold CC long when MGC's 4-day return is negative and short when it is positive, with no hedge leg.
-- **Result:** Post-build Sharpe ratio of −1.44 over 1,749 periods after 2020-01-01 (full-sample return −42.5% a year, drawdown −100.0%); rejected.
+- **Result:** Post-build Sharpe ratio of −2.11 over 1,749 periods after 2020-01-01 (full-sample return −51.6% a year, drawdown −100.0%); rejected.
 
 ## The claim
 

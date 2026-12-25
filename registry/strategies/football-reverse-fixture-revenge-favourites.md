@@ -6,7 +6,7 @@ Draw `draw-1211224914`: a revise draw for a weekly strategy in the sports bettin
 
 - **Claim:** Bettors anchor on a heavy loss in the season's first meeting, so a team that lost it heavily but is the favourite in the return match is too long.
 - **Rule:** Bet one unit at the best pre-match price on the team that lost the reverse fixture by 2 goals or more, when that price is 2.0 or less.
-- **Result:** Sharpe -0.15 and +0.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 24.5%; rejected.
+- **Result:** Sharpe -0.14 and +0.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 24.5%; rejected.
 
 ## What failed in the earlier unit
 

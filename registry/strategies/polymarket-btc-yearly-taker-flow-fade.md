@@ -2,7 +2,7 @@
 
 - **Claim:** The family's taker-flow fade earns money on Polymarket's yearly Bitcoin markets, on days far from the close that no member traded.
 - **Rule:** In a yearly market more than 30 days from its close, after 85% of a week's 500 or more taker contracts bought one side, buy the other side at 15c to 85c.
-- **Result:** +2.3% a year against bills' +4.1% from 2024 to 2026, with a drawdown of 6.7% and −25% on each dollar staked; rejected.
+- **Result:** +1.5% a year against bills' +4.1% from 2024 to 2026, with a drawdown of 9.3% and −25% on each dollar staked; rejected.
 
 ## The claim
 

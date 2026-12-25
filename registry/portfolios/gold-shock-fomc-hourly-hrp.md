@@ -14,7 +14,7 @@ The two earlier hourly commodities portfolios, `commodities-hourly-minvar` and `
 
 - **Claim:** Gold after a stock shock, and stocks and Treasuries before the Fed, held by the hour under HRP, beat the best of the three alone.
 - **Rule:** Hold `gld-flight-after-spy-shock-hourly`, `pre-fomc-drift-hourly` and `fomc-window-tlt`, weighted by hierarchical risk parity over 140 hourly bars.
-- **Result:** Sharpe -0.16 against buy and hold's +0.40 from 2000 to 2026, with a drawdown of 38% against 56%; rejected.
+- **Result:** Sharpe -0.21 against buy and hold's +0.37 from 2000 to 2026, with a drawdown of 40% against 48%; rejected.
 
 ## The claim
 

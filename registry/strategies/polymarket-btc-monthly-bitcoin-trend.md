@@ -4,7 +4,7 @@ Draw `draw-1219074830`: an explore draw for a monthly strategy in the prediction
 
 - **Claim:** Polymarket's monthly Bitcoin hit-price markets ignore Bitcoin's four-week trend, so the side that gains when the trend goes on is too cheap.
 - **Rule:** After Bitcoin moves 5% in 28 days, buy the side of each strike that gains if the move goes on, at 15c to 85c, with 2% of the bankroll, and hold it.
-- **Result:** Sharpe -0.17 and -4.1% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 52.2%; rejected.
+- **Result:** Sharpe -0.07 and -2.2% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 52.2%; rejected.
 
 ## The claim
 

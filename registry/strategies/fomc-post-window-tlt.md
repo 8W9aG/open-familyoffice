@@ -6,7 +6,7 @@ Draw `draw-1204225249`: a revise draw for an hourly strategy in the bonds market
 
 - **Claim:** Long-term Treasuries rise after each FOMC statement, so holding TLT from the statement to the next day's close beats bills.
 - **Rule:** Hold TLT from each scheduled FOMC statement to 16:00 ET the next day, else bills.
-- **Result:** Sharpe +0.21 and +2.5% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 10%; rejected.
+- **Result:** Sharpe +0.19 and +2.4% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 11%; rejected.
 
 ## The claim
 

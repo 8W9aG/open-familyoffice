@@ -2,7 +2,7 @@
 
 - **Claim:** Switching monthly between `ASML` and `EWN` tests whether Dutch home-market concentration beats broader Netherlands exposure (Froot and Dabora, 1999).
 - **Rule:** Monthly, hold the stronger of `{ASML, EWN}` by 126-day return when 200-day return is positive at 20% target vol; else bills.
-- **Result:** +8.22%/yr, Sharpe +0.404, DD −39.04%, DSR 0.988 over 7,795 days; candidate.
+- **Result:** +8.00%/yr, Sharpe +0.393, DD −40.46%, DSR 0.986 over 7,795 days; candidate.
 
 ## Thesis
 
@@ -16,3 +16,7 @@ From `1996-01-03` to `2026-12-23` (7,795 trading days), `asml-ewn-dutch-location
 
 - Rising `ASML` index weight inside `EWN` reduced diversification between the two legs in recent years.
 - Exposure-null (`p = 0.981`) shows no timing alpha beyond volatility-targeted market exposure.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from +0.40 to +0.39, and the largest drawdown goes from 39.0% to 40.5%. The verdict stays *candidate*. The text above keeps the figures of the earlier run.

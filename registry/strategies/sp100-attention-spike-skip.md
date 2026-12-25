@@ -6,7 +6,7 @@ Draw `draw-1212133117`: a revise draw for a weekly strategy in the equities mark
 
 - **Claim:** S&P 100 stocks whose Wikipedia views jump do worse the next week, so a book that leaves them out beats the universe.
 - **Rule:** Each week, hold in equal shares every S&P 100 member whose 5-day mean views are at most 1.5 times its 252-day mean.
-- **Result:** Sharpe +0.68 against buy-and-hold's +0.94 from 2016 to 2026, with a drawdown of 36% against 36%; candidate.
+- **Result:** Sharpe +0.66 against buy-and-hold's +0.92 from 2016 to 2026, with a drawdown of 36% against 36%; candidate.
 
 ## The claim
 

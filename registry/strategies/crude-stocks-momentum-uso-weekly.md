@@ -6,7 +6,7 @@ Draw `draw-1209013018`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** USO pays a premium while US crude stocks are low, but only if its price has also risen over a year.
 - **Rule:** Each week, hold USO while crude stocks are below their level 52 reports before and USO's 252-day return is positive, else bills.
-- **Result:** Sharpe -0.06 against USO's +0.01 from 2012 to 2026, with a drawdown of 49% against 95%; rejected.
+- **Result:** Sharpe -0.09 against USO's -0.00 from 2012 to 2026, with a drawdown of 51% against 95%; rejected.
 
 ## What failed in the unit it revises
 

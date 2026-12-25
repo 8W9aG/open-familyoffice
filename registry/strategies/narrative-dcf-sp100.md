@@ -6,7 +6,7 @@ A pre-registered single trial for `#800`, from `docs/literature/narrative-and-nu
 
 - **Claim:** Translating dated 10-Ks into Damodaran's DCF drivers with a language model beats buying and holding the same stocks.
 - **Rule:** Each week hold up to 5 of 20 S&P 100 stocks with at least 15% upside to a fixed DCF, revising inputs only on 10-Ks and 8-K earnings dates.
-- **Result:** with `claude-haiku-5-5` readings (#2872), Sharpe +0.55 against buy-and-hold's +0.97 from 2020 to 2026, with a drawdown of 52.5% against 27.4%; rejected.
+- **Result:** with `claude-haiku-5-5` readings (#2872), Sharpe +0.60 against buy-and-hold's +0.94 from 2020 to 2026, with a drawdown of 52.5% against 27.4%; rejected.
 
 ## Change of model at the deadline (#2872)
 

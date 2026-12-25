@@ -2,7 +2,7 @@
 
 - **Claim:** Inverse-volatility weights over three weekly futures sources match `1/N` of the same three on Sharpe ratio and cut its drawdown by 5 points.
 - **Rule:** Hold futures risk parity, ES under speculator sentiment and euro futures under speculator extremes, weighted by 1/sigma over 60 bars.
-- **Result:** Sharpe +0.61 against buy and hold's +0.44 from 2000 to 2026, with a drawdown of 30% against 52%; candidate.
+- **Result:** Sharpe +0.66 against buy and hold's +0.48 from 2000 to 2026, with a drawdown of 31% against 28%; candidate.
 
 ## The draw
 

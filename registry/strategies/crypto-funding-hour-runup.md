@@ -6,7 +6,7 @@ Draw `draw-1204062443`: a revise draw for an hourly strategy in the crypto marke
 
 - **Claim:** Bitcoin and ether earn more in the hour after a perpetual-futures funding time when a 72-hour run-up suggests longs paid high funding.
 - **Rule:** Hold BTC-USD or ETH-USD long, each in half the book, in the hour after 00:00, 08:00 and 16:00 UTC only when it rose over 5% in the 72 hours before, else bills.
-- **Result:** Sharpe -8.12 against 1/N's +0.80 from 2015 to 2026, with a drawdown of 100% against 90%; rejected.
+- **Result:** Sharpe -13.78 against 1/N's +0.78 from 2015 to 2026, with a drawdown of 100% against 90%; rejected.
 
 ## The claim
 
@@ -81,3 +81,7 @@ The ± is one standard error. Over the whole sample, the run-up gate raised the 
 
 - Issue #1916: Schmeling, Schrimpf and Todorov (2023), *Crypto carry*, BIS Working Paper 1087.
 - Hansen, Kim and Kimbrough (2021) and Baur, Cahill, Godfrey and Liu (2019) are already issues #1729 and #1730.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −13.79 to −13.78, and the largest drawdown stays at 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

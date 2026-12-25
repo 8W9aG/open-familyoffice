@@ -2,7 +2,7 @@
 
 - **Claim:** Monthly momentum switching between `SCHD` and `SPYD` captures shifts between quality-screened and raw high-yield dividends (Novy-Marx, 2013).
 - **Rule:** Monthly, hold the stronger of `SCHD` or `SPYD` by 126-day return at 15% target vol when its 200-day return is positive, else bills.
-- **Result:** +4.88%/yr, Sharpe +0.318, DD −25.40%, DSR 0.885 over 3,597 days; rejected.
+- **Result:** +4.89%/yr, Sharpe +0.319, DD −25.40%, DSR 0.886 over 3,597 days; rejected.
 
 ## Thesis
 

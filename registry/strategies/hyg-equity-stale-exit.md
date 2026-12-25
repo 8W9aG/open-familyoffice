@@ -6,7 +6,7 @@ Draw `draw-1211223851`: a revise draw of `hyg-equity-crash-exit`, a weekly strat
 
 - **Claim:** Stock returns lead high-yield bond returns only while the bonds have not yet followed the stocks.
 - **Rule:** Hold HYG, except hold bills when SPY fell over 2% in 5 days and HYG fell under 1%.
-- **Result:** Sharpe +0.18 against HYG's +0.25 from 2007 to 2026, with a drawdown of 38% against 35%; rejected.
+- **Result:** Sharpe +0.17 against HYG's +0.25 from 2007 to 2026, with a drawdown of 39% against 35%; rejected.
 
 ## What failed in hyg-equity-crash-exit
 

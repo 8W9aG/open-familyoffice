@@ -6,7 +6,7 @@ Draw `draw-1202112035`: a revise draw for `time-series-momentum` (`strategies`, 
 
 - **Claim:** Long-only futures trend following improves when volatility weights use a year of data and the book skips corn.
 - **Rule:** Each month, hold each of seven CME futures long if its 252-day return is positive, weighted by 252-day inverse volatility with a 33% cap, else bills.
-- **Result:** Return +5.2% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.46, with a drawdown of 20%; rejected.
+- **Result:** Return +5.6% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.50, with a drawdown of 20%; rejected.
 
 ## What failed in `time-series-momentum` and `time-series-momentum-futures-long`
 

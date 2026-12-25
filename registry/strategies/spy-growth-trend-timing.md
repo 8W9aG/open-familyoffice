@@ -4,7 +4,7 @@
 
 - **Claim:** Gating a 10-month moving average with real retail sales and industrial production avoids whipsaws while preserving bear-market protection.
 - **Rule:** Hold `SPY` unless real retail sales (`RRSFS`) or industrial production (`INDPRO`) falls year-on-year while `SPY` sits below its 210-day average, else hold Treasury bills.
-- **Result:** Over 1993–2026 net of IBKR costs, earns +12.8% a year (Sharpe +0.74, drawdown −28.0%) versus +10.3% (+0.53, −55.4%) for `SPY`, but UK tax removes its Sharpe lead; candidate.
+- **Result:** Sharpe +0.74 and +12.8% a year, against SPY's +0.53 and +10.3% a year, from 1993 to 2026, with a drawdown of 28.1% against 55.4%, but UK tax removes its Sharpe lead; candidate.
 
 ## Thesis
 

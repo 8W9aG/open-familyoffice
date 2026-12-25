@@ -6,7 +6,7 @@ Draw `draw-1221065558`: a revise draw for a daily portfolio in the futures marke
 
 - **Claim:** Replacing shrunk minimum variance with a 0.25-capped shared pool on the same four sleeves raises the Sharpe ratio over bills above +0.60.
 - **Rule:** Hold the four drawn sleeves in one shared pool capped at 0.25 per sleeve, with idle capital in bills.
-- **Result:** Sharpe +0.84 and +9.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 18%; paper trade.
+- **Result:** Sharpe +0.83 and +9.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 18%; paper trade.
 
 ## What failed in the parent
 

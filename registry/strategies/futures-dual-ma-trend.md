@@ -6,7 +6,7 @@ Draw `draw-1202075617`: an explore draw for a daily strategy in the futures mark
 
 - **Claim:** The 50/200-day moving-average crossover captures lasting trends across diversified futures, so it beats three-month Treasury bills after costs and tax.
 - **Rule:** Each day, hold long each of five CME futures whose 50-day average is above its 200-day average, weighted by inverse volatility with a cap of 25%, else bills.
-- **Result:** Return +2.3% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.11, with a drawdown of 17%; rejected.
+- **Result:** Return +2.4% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.11, with a drawdown of 17%; rejected.
 
 ## The claim
 

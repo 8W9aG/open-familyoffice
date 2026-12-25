@@ -4,7 +4,7 @@
 
 - **Claim:** Holding volatility-managed `WDC` when it outperforms memory peer `MU` captures pure-play HDD focus cycles while avoiding memory busts.
 - **Rule:** Hold `WDC` weekly at 25% target volatility when `WDC` 63-day return is positive and beats `MU`, else bills.
-- **Result:** Sharpe +0.319 against `WDC`'s +0.432 from 1984 to 2026, cutting drawdown to 63.5% against 96.2% (DSR 0.981); candidate.
+- **Result:** Sharpe +0.289 against `WDC`'s +0.432 from 1984 to 2026, cutting drawdown to 64.8% against 96.2% (DSR 0.970); candidate.
 
 ## Thesis
 

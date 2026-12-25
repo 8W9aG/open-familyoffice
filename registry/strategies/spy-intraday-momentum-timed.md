@@ -6,7 +6,7 @@ A revision of `spy-intraday-momentum` for #1260. `spy-intraday-momentum` stays p
 
 - **Claim:** SPY's first-hour move predicts its last half-hour, and the first test read its signal one bar too early.
 - **Rule:** Hold SPY from 15:30 to 16:00, long or short by the sign of the return from the previous close to 10:30, else bills.
-- **Result:** Sharpe -1.55 against SPY's +0.86 from 2024 to 2026, with a drawdown of 6% against 19%; rejected.
+- **Result:** Sharpe -0.48 against SPY's +0.39 from 2000 to 2026, with a drawdown of 40% against 56%; rejected.
 
 ## What failed in `spy-intraday-momentum`
 

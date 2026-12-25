@@ -6,7 +6,7 @@ A new trial in the `time-series-momentum` family, from `draw-1211210751`, a revi
 
 - **Claim:** On six commodity funds, a 10-month moving-average filter with capped inverse-volatility weights beats 1/N and the family's 252-day-return commodity rule.
 - **Rule:** Each month, hold each of GLD, SLV, USO, DBA, DBB and DBE above its 210-day mean, weighted by inverse volatility, capped at a third, else bills.
-- **Result:** Sharpe +0.27 against buy and hold's +0.22 from 2005 to 2026, with a drawdown of 53% against 65%; rejected.
+- **Result:** Sharpe +0.26 against buy and hold's +0.21 from 2005 to 2026, with a drawdown of 53% against 65%; rejected.
 
 ## What failed in `time-series-momentum-long-capped-trend`
 

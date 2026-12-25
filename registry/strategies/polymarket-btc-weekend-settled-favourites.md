@@ -12,7 +12,7 @@ What I read before it, and so what this thesis may have seen:
 
 - **Claim:** At the weekend, a Polymarket daily Bitcoin favourite that has held for three hours wins more often than its price says.
 - **Rule:** Each weekend hour, buy a side at 70c to 95c now and three hours before, with 10% of the bankroll, as a taker, and hold it.
-- **Result:** Sharpe +1.85 and +34.2% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 10.0%; rejected.
+- **Result:** Sharpe +1.84 and +33.8% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 10.0%; rejected.
 
 ## The claim
 

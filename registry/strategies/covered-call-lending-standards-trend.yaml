@@ -1,0 +1,28 @@
+name: A covered call unless banks tighten on net and its trend is down
+description: "At the start of each quarter, holds CBOE-BXMD (the S&P 500 with a one-month 30-delta call sold each month) unless both the net share of US banks tightening standards on commercial and industrial loans to large and middle-market firms (the Federal Reserve's Senior Loan Officer Opinion Survey, FRED DRTSCILM, read as public then) is above zero and CBOE-BXMD's total return over the last 252 trading days is zero or less. Holds three-month Treasury bills only when both hold. It revises covered-call-lending-standards, whose quarterly change signal triggered too many false exits and re-entered too early in 2000-2002, by using the survey level of Lown and Morgan (2006) confirmed by the 12-month trend of Moskowitz, Ooi and Pedersen (2012). The ticker is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is CBOE-BXMD bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: covered-call-lending-standards
+tickers: [CBOE-BXMD]
+datasets:
+  - {dataset: fred, symbol: DRTSCILM}
+parameters:
+  zero: 0
+  window: 252
+rule:
+  score: price
+  when: series(fred.DRTSCILM) <= $zero or return(price(all, reinvested), window) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
+wanted:
+  - dataset: sloos-release-dates
+    provider: "Board of Governors of the Federal Reserve System"
+    access: free
+    adds: "The day each Senior Loan Officer Opinion Survey was published since 1990, from the Fed's survey archive, where ALFRED's vintages of DRTSCILM start only in 2010."
+    expected: "Reads each survey before 2010 from its real release, not an estimate, so the test from 1990 is point-in-time by record."
+    impact: medium

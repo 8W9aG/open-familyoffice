@@ -6,7 +6,7 @@ Draw `draw-1209075517`: a revise draw for a daily strategy in the equities marke
 
 - **Claim:** A positive earnings surprise predicts a gain in the days through the next quarterly release.
 - **Rule:** Hold the top 10 S&P 100 members by positive SUE from 80 to 100 days after their last release, else bills.
-- **Result:** Sharpe +0.02 against buy-and-hold's +0.98 from 2011 to 2026, with a drawdown of 49% against 36%; rejected.
+- **Result:** Sharpe +0.01 against buy-and-hold's +0.97 from 2011 to 2026, with a drawdown of 50% against 36%; rejected.
 
 ## The claim
 

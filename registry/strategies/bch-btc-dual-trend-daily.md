@@ -2,7 +2,7 @@
 
 - **Claim:** Between bitcoin cash and bitcoin, the coin further above its 30-day mean keeps doing better the next day.
 - **Rule:** Each day, hold whichever of BCH-USD and BTC-USD closes further above its 30-day mean, and bills when neither is above it.
-- **Result:** Sharpe -0.36 against buy and hold's +0.95 and 1/N's +0.76 from 2015 to 2026, with a drawdown of 100% against 91% and 95%; rejected.
+- **Result:** Sharpe -0.43 against buy and hold's +0.94 and 1/N's +0.75 from 2015 to 2026, with a drawdown of 100% against 91% and 95%; rejected.
 
 ## The claim
 
@@ -74,3 +74,7 @@ Buy and hold holds BTC-USD from 2015 and buys BCH-USD with an equal share of the
 ## Literature
 
 No new source. The thesis cites only Liu, Tsyvinski and Wu, which `docs/literature/crypto-risk-factors.md` reviews. So no literature issue was opened.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −0.45 to −0.43, and the largest drawdown stays at 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

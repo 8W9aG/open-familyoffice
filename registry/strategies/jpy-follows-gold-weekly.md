@@ -6,7 +6,7 @@ Draw `draw-1211153227`: an explore draw for a weekly strategy in the FX market. 
 
 - **Claim:** A week of rising gold predicts a stronger yen against the dollar in the next week.
 - **Rule:** Each week, hold JPYUSD long after gold's five-day return was above zero, and short after it was below.
-- **Result:** Return +0.7% a year against bills' +1.8% from 2012 to 2026, with a drawdown of 35%; rejected.
+- **Result:** Return +0.9% a year against bills' +1.8% from 2012 to 2026, with a drawdown of 36%; rejected.
 
 ## The claim
 

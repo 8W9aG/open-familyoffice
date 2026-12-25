@@ -4,7 +4,7 @@
 
 - **Claim:** An altcoin that has just had an abnormally large weekly rise does worse than the other altcoins in the next week.
 - **Rule:** Each week, hold 12 Coinbase altcoins in equal shares, less each coin whose 7-day return is over 2 standard deviations above its last year's, else bills.
-- **Result:** Sharpe +0.31 against the 12 coins' buy and hold +0.30 from 2017 to 2026, with a drawdown of 95% against 96%; rejected.
+- **Result:** Sharpe +0.29 against the 12 coins' buy and hold +0.30 from 2017 to 2026, with a drawdown of 95% against 96%; rejected.
 
 ## The claim
 

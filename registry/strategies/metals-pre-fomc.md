@@ -6,7 +6,7 @@ Draw `draw-1203142131`: a revise draw for `metals-pre-announcement` (hourly, fut
 
 - **Claim:** Metal futures earn a premium in the hours before scheduled FOMC statements, not before CPI or payrolls.
 - **Rule:** Hold GC, SI and HG from 24 hours to 2 hours before each scheduled FOMC statement, else bills.
-- **Result:** Return +4.7% a year against bills' +4.2% from 2024 to 2026, Sharpe +0.14, with a drawdown of 4%; rejected.
+- **Result:** Return +4.6% a year against bills' +4.2% from 2024 to 2026, Sharpe +0.13, with a drawdown of 4%; rejected.
 
 ## What failed in `metals-pre-announcement`
 

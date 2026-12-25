@@ -6,7 +6,7 @@ Draw `draw-1224204924`: a revise draw for a daily strategy in the futures market
 
 - **Claim:** The 50/200-day trend works in financial futures, not in crops, and beats both bills and random timing.
 - **Rule:** Each day, hold each of six financial futures in a fixed one-sixth slot while its 50-day mean is above its 200-day mean, else bills.
-- **Result:** Return +6.0% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.72, with a drawdown of 10%; paper trade.
+- **Result:** Return +6.1% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.74, with a drawdown of 10%; paper trade.
 
 ## The claim
 

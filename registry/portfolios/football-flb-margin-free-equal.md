@@ -6,7 +6,7 @@ Draw `draw-1211180657`: a revise draw for `football-three-rules-equal`, a portfo
 
 - **Claim:** Three margin-free favourite–longshot rules on separate leagues, with equal weights, give a Sharpe ratio over cash above 0 and above each member's.
 - **Rule:** Hold `football-flb-calibration-margin-free`, `football-flb-calibration-margin-free-england` and `football-flb-calibration-portugal` at a third of the bankroll each, with quarterly rebalancing.
-- **Result:** Sharpe +0.53 and +4.1% a year, against bills' +1.7% a year, from 2002 to 2026, with a drawdown of 8%; paper trade.
+- **Result:** Sharpe +0.52 and +4.1% a year, against bills' +1.7% a year, from 2002 to 2026, with a drawdown of 8%; paper trade.
 
 ## What failed, and what this revision changes
 

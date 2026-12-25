@@ -2,7 +2,7 @@
 
 - **Claim:** Commodity funds with the smallest one-day jump last month beat those with the biggest over the next week.
 - **Rule:** Each week, hold the two of DBA, DBB, DBE, USO, SLV and GLD with the smallest 21-day maximum daily gain long and the two with the largest short.
-- **Result:** Sharpe −0.30 against the six funds' +0.27 from 2006 to 2026, with a drawdown of 61% against 59%; rejected.
+- **Result:** Sharpe −0.35 against the six funds' +0.16 from 2006 to 2026, with a drawdown of 65% against 58%; rejected.
 
 ## Thesis
 

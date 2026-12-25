@@ -6,7 +6,7 @@ Draw `draw-1216221723`: strategies, explore, futures, hourly. The draw suggested
 
 - **Claim:** In the hour after a gold futures shock, platinum futures follow gold by the part of the move that they have not yet followed.
 - **Rule:** After an hourly bar in which gold moved over two standard deviations and platinum moved less, hold platinum in gold's direction for one hour, else bills.
-- **Result:** −19.7% a year against bills' +4.2% from 2024 to 2026, a Sharpe ratio of −3.55, with a drawdown of 41%; rejected.
+- **Result:** −22.8% a year against bills' +4.2% from 2024 to 2026, a Sharpe ratio of −4.03, with a drawdown of 46%; rejected.
 
 ## The claim
 

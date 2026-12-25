@@ -4,7 +4,7 @@
 
 - **Claim:** Buying `WDC` when it lags duopoly peer `STX` over 21 days during a `QQQ` uptrend captures pairs mean reversion.
 - **Rule:** Hold `WDC` weekly at 25% target volatility when `QQQ` 126-day return is positive and `WDC` 21-day return trails `STX`, else bills.
-- **Result:** Sharpe +0.269 against `WDC`'s +0.588 from 2003 to 2026, with DSR 0.906 and a 54.0% drawdown; rejected.
+- **Result:** Sharpe +0.256 against `WDC`'s +0.587 from 2003 to 2026, with DSR 0.895 and a 54.5% drawdown; rejected.
 
 ## Thesis
 

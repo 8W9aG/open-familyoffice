@@ -4,7 +4,7 @@
 
 - **Claim:** An equal-weighted long basket of commodity futures earns more than bills, as Gorton and Rouwenhorst (2006) found to 2004.
 - **Rule:** At the start of each month, hold 15 commodity futures long in equal shares, at a gross of 1.
-- **Result:** Return +3.5% a year against bills' +2.2% from 1997 to 2026, Sharpe +0.15, with a drawdown of 62%; rejected.
+- **Result:** Return +3.2% a year against bills' +2.2% from 1997 to 2026, Sharpe +0.14, with a drawdown of 62%; rejected.
 
 ## The claim
 

@@ -2,7 +2,7 @@
 
 - **Claim:** The dollar rises against the yen in the hour before the Tokyo fix on gotobi days and at the month's end.
 - **Rule:** On those days, hold USDJPY long from 09:00 to 10:00 Tokyo time, else bills.
-- **Result:** Sharpe -2.19 and +2.0% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 0.7%; rejected.
+- **Result:** Sharpe -1.07 and +0.7% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 9.3%; rejected.
 
 ## The claim
 

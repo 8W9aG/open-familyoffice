@@ -6,7 +6,7 @@ Draw `draw-1202140920`: an explore draw for a quarterly strategy in the fx marke
 
 - **Claim:** Currencies with high short rates earn more than the rate gap loses to spot moves.
 - **Rule:** Each quarter, hold the two highest-carry pairs long and the two lowest short among seven dollar pairs, ranked by the rate gap.
-- **Result:** Sharpe +0.10 against the seven pairs' +0.22 from 2003 to 2026, with a drawdown of 30% against 30%; rejected.
+- **Result:** Sharpe +0.11 against the seven pairs' +0.22 from 2003 to 2026, with a drawdown of 31% against 14%; rejected.
 
 ## The claim
 

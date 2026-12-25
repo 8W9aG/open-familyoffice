@@ -6,7 +6,7 @@ Draw `draw-1210222909`: an explore draw for an hourly portfolio in the crypto ma
 
 - **Claim:** In a shared pool, a crash-rebound sleeve takes the capital that an hourly volatility target leaves idle, and lifts the Sharpe ratio above the volatility sleeve's.
 - **Rule:** Each hour, `crypto-vol-managed-hourly` and `crypto-hourly-shock-rebound` each get the gross exposure they ask for, scaled down pro rata when the requests sum to more than 1.
-- **Result:** Sharpe +0.21 against buy and hold's +0.98 from 2015 to 2026, with a drawdown of 97% against 91%; rejected.
+- **Result:** Sharpe +0.11 against buy and hold's +0.98 from 2015 to 2026, with a drawdown of 98% against 91%; rejected.
 
 ## A change before the test
 

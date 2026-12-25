@@ -6,7 +6,7 @@ Draw `draw-1211084854`: a revise draw for `crypto-momentum-180d-correction-cappe
 
 - **Claim:** Scaling the capped 180-day crypto trend rule down to a 40% volatility cuts its drawdown and lifts its Sharpe ratio.
 - **Rule:** Each week, hold BTC-USD and ETH-USD at up to half the book each while their 180-day return is above zero, scaled down to a 40% volatility, halved in a 30-day fall, else bills.
-- **Result:** Sharpe +1.05 against buy and hold's +0.97 from 2016 to 2026, with a drawdown of 41% against 88%; rejected.
+- **Result:** Sharpe +1.08 against buy and hold's +1.05 from 2016 to 2026, with a drawdown of 42% against 88%; rejected.
 
 ## What failed in `crypto-momentum-180d-correction-capped`
 

@@ -6,7 +6,7 @@ Draw `draw-1203225111`: a revise draw for a quarterly strategy in the prediction
 
 - **Claim:** Before the BEA's advance estimate, a maker who bids for Kalshi's GDP favourite at its last price earns more than bills.
 - **Rule:** In each GDP market's last 21 days, bid at the last price for yes at 85c to 97c or no at 3c to 15c with 5% of the bankroll, as a maker, held to payout.
-- **Result:** Sharpe −0.20 and +3.3% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.8%; rejected.
+- **Result:** Sharpe −0.16 and +3.3% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.8%; rejected.
 
 ## The claim
 

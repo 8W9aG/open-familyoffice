@@ -6,7 +6,7 @@ Draw `draw-1212005628`: an explore draw for a daily strategy in the futures mark
 
 - **Claim:** A fall in the five-year Treasury yield over three days comes before gains in gold futures.
 - **Rule:** Each day, hold MGC if the five-year yield is below its level three bars before, else bills.
-- **Result:** Sharpe −0.36 against MGC's +0.28 from 2012 to 2026, with a drawdown of 67% against 48%; rejected.
+- **Result:** Sharpe −0.53 against MGC's +0.25 from 2012 to 2026, with a drawdown of 76% against 49%; rejected.
 
 ## The claim
 

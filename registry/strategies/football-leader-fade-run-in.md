@@ -6,7 +6,7 @@ Draw `draw-1210175908`: an explore draw for a quarterly strategy in the sports b
 
 - **Claim:** In the last quarter of the season the league leader is too short, so its opponent is too long.
 - **Rule:** Bet one unit at the best pre-match price on the opponent of the table leader once the leader has played 75% of its rounds.
-- **Result:** Sharpe -0.48 and -4.8% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 83.6%; rejected.
+- **Result:** Sharpe -0.45 and -4.8% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 83.6%; rejected.
 
 ## The claim
 

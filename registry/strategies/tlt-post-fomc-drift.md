@@ -6,7 +6,7 @@ Draw `draw-1224131119`: an explore draw for an hourly strategy in the bonds mark
 
 - **Claim:** Long-term Treasuries go on moving in the direction of their own reaction to each FOMC statement.
 - **Rule:** Hold TLT for ten sessions after each scheduled statement, long after a two-hour rise and short after a fall, else bills.
-- **Result:** Sharpe +0.04 and +1.8% a year, the same as bills' +1.8% a year, from 2002 to 2026, with a drawdown of 35%; rejected.
+- **Result:** Sharpe +0.04 and +1.8% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 35%; rejected.
 
 ## The claim
 

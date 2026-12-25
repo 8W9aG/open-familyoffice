@@ -6,7 +6,7 @@ Draw `draw-1204040212`: an explore draw for a quarterly strategy in the sports b
 
 - **Claim:** After a winter break, the odds lean too much on form before the break, so the team in worse form is too long.
 - **Rule:** Bet one unit at the best pre-match price on the team with 0.5 or more fewer points per match over its last 9 matches before the break, in each team's first 9 matches after it.
-- **Result:** Sharpe -0.29 and -11.9% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 97.6%; rejected.
+- **Result:** Sharpe -0.31 and -11.9% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 97.6%; rejected.
 
 ## The claim
 

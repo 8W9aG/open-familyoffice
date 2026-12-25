@@ -2,7 +2,7 @@
 
 - **Claim:** Commodity futures that the commercial hedgers bought most in a week earn more in the next week than those they sold most.
 - **Rule:** Each week, hold the two of eight COT futures with the largest rise in the hedgers' net long position, over open interest, long and the two with the largest fall short.
-- **Result:** Return -39.7% a year against bills' +1.9% from 2000 to 2026, Sharpe -3.49, with a drawdown of 100%; rejected.
+- **Result:** Return -42.3% a year against bills' +1.9% from 2000 to 2026, Sharpe -3.75, with a drawdown of 100%; rejected.
 
 ## The claim
 
@@ -65,3 +65,7 @@ The verdict is **rejected**. The deflated Sharpe ratio is 0.000 against the leve
 ## Literature
 
 - Issue #1107: Kang, Rouwenhorst and Tang (2020), already open. No new issue.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −3.74 to −3.75, and the largest drawdown stays at 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

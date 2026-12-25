@@ -6,7 +6,7 @@ Revision of `pre-fomc-drift` for #1429, conditioning the FOMC-eve SPY position o
 
 - **Claim:** Sizing the daily pre-FOMC SPY position by pre-announcement VIX and a 15% volatility target (up to 2x gross) raises Sharpe ratio over fixed 100% FOMC-eve exposure.
 - **Rule:** On the eve of each scheduled FOMC statement, hold SPY sized by VIXCLS relative to its 60-day average times a 15% 60-day volatility unit, up to 2x gross.
-- **Result:** Sharpe +0.28 against the baseline's +0.32 and SPY's +0.48 from 1994 to 2026, with a drawdown of 4% against 6%; rejected.
+- **Result:** Sharpe +0.25 against SPY's +0.53 from 1994 to 2026, with a drawdown of 4% against 55%; rejected.
 
 ## Expectation before the test
 

@@ -6,7 +6,7 @@ Draw `draw-1203223214`: a revise draw for a weekly strategy in the prediction ma
 
 - **Claim:** From the start of the FOMC blackout, the outcome that Kalshi's Fed markets favour wins more often than its price says.
 - **Rule:** In each Fed market's last 11 days, buy yes at 80c to 97c or no at 3c to 20c with 10% of the bankroll, as a taker, and hold it to its payout.
-- **Result:** Sharpe −0.16 and +2.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 10.0%; rejected.
+- **Result:** Sharpe −0.21 and +2.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 10.0%; rejected.
 
 ## The claim
 

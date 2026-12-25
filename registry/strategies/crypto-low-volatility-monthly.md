@@ -4,7 +4,7 @@
 
 - **Claim:** Among the coins Coinbase listed by 2019, the calmest coins earn more for their risk than the average coin (Kaya and Mostowfi).
 - **Rule:** At the start of each month, hold in equal shares the four of 14 coins with the lowest 180-day volatility, long only.
-- **Result:** Sharpe +1.15 against BTC-USD's +0.97 from 2016 to 2026, with a drawdown of 91% against 84%; candidate.
+- **Result:** Sharpe +1.15 against BTC-USD's +0.75 from 2016 to 2026, with a drawdown of 91% against 92%; candidate.
 
 ## The claim
 
@@ -69,3 +69,7 @@ The test: `scripts/backtest.py crypto-low-volatility-monthly`, on Coinbase Excha
 
 - Issue #2420: Kaya and Mostowfi (2022), the main source.
 - Issue #2421: Burggraf and Rudolf (2021), the source against the claim.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from +1.16 to +1.15, and the largest drawdown stays at 91.3%. The verdict stays *candidate*. The text above keeps the figures of the earlier run.

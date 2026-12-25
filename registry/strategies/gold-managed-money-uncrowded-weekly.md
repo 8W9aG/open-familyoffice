@@ -6,7 +6,7 @@ Draw `draw-1222135627`: an explore draw for a weekly strategy in the futures mar
 
 - **Claim:** Micro gold futures earn a higher risk-adjusted return when managed money sits below its three-year mean.
 - **Rule:** Each week, hold MGC long when managed money's net share of open interest in `disagg.GC` is below its 156-report mean, else bills.
-- **Result:** Sharpe +0.10 against MGC's +0.27 from 2012 to 2026, with a drawdown of 37% against 48%; rejected.
+- **Result:** Sharpe +0.05 against MGC's +0.25 from 2012 to 2026, with a drawdown of 38% against 49%; rejected.
 
 ## The claim
 

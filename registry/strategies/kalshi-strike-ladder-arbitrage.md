@@ -6,7 +6,7 @@ Draw `draw-1203134608`: an explore draw for a monthly strategy in the prediction
 
 - **Claim:** When a Kalshi event's higher strike trades dearer than a lower one, buying both sides beats bills after fees.
 - **Rule:** In the last 30 days, when a higher strike is 5c or more dearer, buy yes on the lower and no on the higher strike, 2% each.
-- **Result:** Sharpe +0.00 and +3.7% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.3%; rejected.
+- **Result:** Sharpe -0.01 and +3.7% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.3%; rejected.
 
 ## The claim
 

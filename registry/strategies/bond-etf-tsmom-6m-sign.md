@@ -6,7 +6,7 @@ Draw `draw-1215094825`: a revise draw for a weekly strategy in the bonds market,
 
 - **Claim:** Going long-short on six-month excess total return over bills with inverse-volatility sizing should let bond trend following beat buy and hold.
 - **Rule:** Each week, go long or short AGG, IEF, HYG and TLT by six-month total return minus bills, inverse-volatility weighted at 1.0 gross.
-- **Result:** Sharpe −0.24 against buy and hold's +0.21 from 2003 to 2026, with a drawdown of 26% against 26%; rejected.
+- **Result:** Sharpe −0.25 against buy and hold's +0.21 from 2003 to 2026, with a drawdown of 27% against 26%; rejected.
 
 ## The claim
 

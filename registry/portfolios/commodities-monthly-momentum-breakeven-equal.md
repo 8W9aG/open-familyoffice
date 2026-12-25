@@ -6,7 +6,7 @@ Draw `draw-1210175456`: a revise draw for a monthly portfolio in the commodities
 
 - **Claim:** Commodity sector momentum and breakeven-inflation timing, each with half of the capital, beat momentum alone on Sharpe and each sleeve on drawdown.
 - **Rule:** Hold `commodities-etf-momentum` and `commodities-breakeven-trend` at half of the capital each, rebalanced each month; idle cash earns bills.
-- **Result:** Sharpe +0.28 against buy and hold's +0.50 from 2004 to 2026, with a drawdown of 41% against 46%; rejected.
+- **Result:** Sharpe +0.26 against buy and hold's +0.32 from 2004 to 2026, with a drawdown of 42% against 55%; rejected.
 
 ## What failed, and what this revision changes
 

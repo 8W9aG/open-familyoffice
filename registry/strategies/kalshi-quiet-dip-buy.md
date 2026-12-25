@@ -8,7 +8,7 @@ Draw `draw-1203192611`: a revise draw for an hourly strategy in the prediction m
 
 - **Claim:** A Kalshi Fed, CPI or payrolls side at its five-day low between releases is priced below its chance of winning.
 - **Rule:** Each hour, from 30 to 7 days before a market closes, buy the side that just traded at its five-day low, from 15c to 85c, with 2% of the bankroll, and hold it.
-- **Result:** Sharpe -0.25 and +2.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.3%; rejected.
+- **Result:** Sharpe -0.25 and +2.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.3%; rejected.
 
 ## The claim
 

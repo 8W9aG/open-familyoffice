@@ -4,7 +4,7 @@
 
 - **Claim:** Volatility-managed trend following gated by `VIXCLS < 30` exploits `PBR`'s volatility clustering and avoids crisis drawdowns (Moreira and Muir, 2017).
 - **Rule:** Weekly hold `PBR` (25% vol target) when `PBR` 126d return > 0 and FRED `VIXCLS < 30`; else T-bills.
-- **Result:** 2001–2026 (6,502d): +3.42%/yr, Sharpe +0.172, DSR 0.808, max DD -69.1% vs. B&H +9.47%/yr, Sharpe +0.392; rejected.
+- **Result:** 2001–2026 (6,503d): +3.32%/yr, Sharpe +0.167, DSR 0.802, max DD -69.4% vs. B&H +9.51%/yr, Sharpe +0.393; rejected.
 
 ## Thesis
 

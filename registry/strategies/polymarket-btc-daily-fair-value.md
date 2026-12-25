@@ -6,7 +6,7 @@ Draw `draw-1209030206`: an explore draw for an hourly strategy in the prediction
 
 - **Claim:** Polymarket's daily Bitcoin up-or-down markets don't fully price Bitcoin's move since the last noon, so a side below its model chance is too cheap.
 - **Rule:** Each hour, buy a side that last traded 5c or more below the chance from Bitcoin's move, volatility and time left, at 10c to 90c, with 5% of the bankroll, and hold it.
-- **Result:** Sharpe -1.33 and -62.0% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 82.7%; rejected.
+- **Result:** Sharpe -1.38 and -61.2% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 82.1%; rejected.
 
 ## The claim
 

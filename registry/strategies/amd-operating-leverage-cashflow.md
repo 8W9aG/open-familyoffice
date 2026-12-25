@@ -4,7 +4,7 @@
 
 - **Claim:** Holding `AMD` when operating cash-flow margin expands captures fabless R&D leverage without GAAP amortization noise.
 - **Rule:** Hold `AMD` quarterly when `sec-xbrl` `operating_cash_flow / revenue` is positive and exceeds its prior filing, else bills.
-- **Result:** Annual return +20.2% and Sharpe +0.63 against `AMD`'s +46.8% and +0.94 from 2013 to 2026; candidate.
+- **Result:** Sharpe +0.63 and +20.2% a year, against `AMD`'s +0.94 and +46.8% a year, from 2013 to 2026; candidate.
 
 ## Thesis
 

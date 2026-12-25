@@ -6,7 +6,7 @@ Draw `draw-1209091107`: an explore draw (`strategies`, `commodities`, `hourly`).
 
 - **Claim:** Crude oil earns its return outside US trading hours, so USO held from the close to the next open beats bills.
 - **Rule:** Hold USO from the 16:00 ET close to the 10:30 ET close of the next day, else bills.
-- **Result:** Sharpe -12.50 and -98.6% a year, against bills' +1.7% a year, from 2006 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -11.56 and -98.8% a year, against bills' +1.7% a year, from 2006 to 2026, with a drawdown of 100%; rejected.
 
 ## The claim
 

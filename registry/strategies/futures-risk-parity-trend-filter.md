@@ -6,7 +6,7 @@ Draw `draw-1204203156`: a revise draw for `futures-risk-parity-unlevered` (weekl
 
 - **Claim:** A 12-month trend filter, with the risk of a contract that is out kept in cash, cuts the drawdown of unlevered futures risk parity and raises its Sharpe ratio.
 - **Rule:** Each week, hold ES, NQ, ZN and ZB long while each one's 252-day return is above 0, weighted inverse to their 252-day volatility and scaled down to a 7% volatility.
-- **Result:** Sharpe +0.53 against 1/N's +0.65 from 2001 to 2026, with a drawdown of 14% against 26%; candidate.
+- **Result:** Sharpe +0.52 against the benchmark's +0.65 from 2001 to 2026, with a drawdown of 14% against 26%; candidate.
 
 ## What failed in `futures-risk-parity-unlevered`
 

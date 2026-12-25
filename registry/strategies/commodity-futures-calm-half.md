@@ -6,7 +6,7 @@ Draw `draw-1219080349`: explore, futures, quarterly.
 
 - **Claim:** Calm commodity futures earn more for their risk than volatile ones, so the calmer half beats all sixteen on Sharpe.
 - **Rule:** At the start of each quarter, hold the eight of sixteen commodity futures with the lowest 252-day volatility, in equal shares.
-- **Result:** Sharpe +0.41 against the sixteen bought and held's +0.32 from 1999 to 2026, with a drawdown of 54% against 86%; rejected.
+- **Result:** Sharpe +0.38 against the sixteen bought and held's +0.16 from 1999 to 2026, with a drawdown of 55% against 68%; rejected.
 
 ## Thesis
 

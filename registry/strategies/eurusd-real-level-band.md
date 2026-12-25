@@ -6,7 +6,7 @@ Draw `draw-1209080927`: a revise draw for `eurusd-real-value-band` (`strategies`
 
 - **Claim:** The euro reverts to its real equilibrium, so holding it only when its real level is 10% from its five-year mean beats bills.
 - **Rule:** Each quarter, hold EURUSD long if its real rate is over 10% below its five-year mean, short if over 10% above, else bills.
-- **Result:** Sharpe +0.10 and +1.8% a year, against bills' +1.5% a year, from 2009 to 2026, with a drawdown of 10%; rejected.
+- **Result:** Sharpe +0.11 and +1.9% a year, against bills' +1.5% a year, from 2009 to 2026, with a drawdown of 10%; rejected.
 
 ## The claim
 

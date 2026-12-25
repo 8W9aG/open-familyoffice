@@ -6,7 +6,7 @@ Draw `draw-1211125732`: an explore draw for a quarterly strategy in the crypto m
 
 - **Claim:** A Coinbase coin that beat bitcoin over the last quarter keeps beating it over the next quarter (an "altcoin season").
 - **Rule:** At the start of each quarter, hold in equal shares bitcoin and each of 13 coins whose 91-day return was at least bitcoin's, long only.
-- **Result:** Sharpe +0.64 against the quarterly 1/N's +0.72 and BTC-USD's +0.94 from 2016 to 2026, with a drawdown of 91% against 93% and 84%; candidate.
+- **Result:** Sharpe +0.64 against the benchmark's +0.74 from 2016 to 2026, with a drawdown of 91% against 93%; candidate.
 
 ## The claim
 

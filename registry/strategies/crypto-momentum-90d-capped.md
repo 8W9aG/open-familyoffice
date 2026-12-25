@@ -6,7 +6,7 @@ Draw `draw-1204031326`: a revise draw for `crypto-momentum-90d` (weekly, crypto)
 
 - **Claim:** Capping each coin at half the book cuts the trades of `crypto-momentum-90d`, so its Sharpe ratio after costs rises.
 - **Rule:** At the start of each ISO week, hold each of BTC-USD and ETH-USD at 50% while its 90-day return is above zero, else bills.
-- **Result:** Sharpe +1.01 against 1/N's +1.00 from 2015 to 2026 on Coinbase's prices, with a drawdown of 67% against 89%; rejected.
+- **Result:** Sharpe +1.03 against 1/N's +1.02 from 2015 to 2026 on Coinbase's prices, with a drawdown of 68% against 89%; rejected.
 
 ## What failed in `crypto-momentum-90d`
 

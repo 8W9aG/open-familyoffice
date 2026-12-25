@@ -10,7 +10,7 @@ This choice comes after the earlier results on the same markets and the same yea
 
 - **Claim:** A week's 15c move in Kalshi's CPI prices continues when the Cleveland Fed's nowcast of that month's CPI moved the same way.
 - **Rule:** In a market's last 30 days, after a 15c move in a week, buy the side it favours at up to 85c with 2% of the bankroll if the nowcast moved that way, and hold it.
-- **Result:** Sharpe +0.82 and +6.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.8%; rejected.
+- **Result:** Sharpe +0.95 and +6.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.8%; rejected.
 
 ## The claim
 

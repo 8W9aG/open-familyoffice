@@ -4,7 +4,7 @@
 
 - **Claim:** A day's 10c move in a Kalshi macro market's volume-weighted price, on 100 contracts a day, goes too far.
 - **Rule:** In a market's last 30 days, after such a move, buy the side the move went against, from 15c to 85c, with 2% of the bankroll, and hold it.
-- **Result:** Sharpe +0.53 and +6.1% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.3%; rejected.
+- **Result:** Sharpe +0.55 and +6.1% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.3%; rejected.
 
 ## The claim
 

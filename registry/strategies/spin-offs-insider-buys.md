@@ -6,7 +6,7 @@ Draw `draw-1218073921`: a revision draw for a monthly strategy in the equities m
 
 - **Claim:** The spin-off premium is in the spincos whose insiders buy their own shares after the forced selling.
 - **Rule:** Hold each spinco from 30 to 1,095 days after its distribution while its insiders bought on the open market in the last 126 days, in equal shares.
-- **Result:** Sharpe +0.29 against buy-and-hold's +0.39 from 2006 to 2026, with a drawdown of 64% against 59%; rejected.
+- **Result:** Sharpe +0.27 against buy-and-hold's +0.39 from 2006 to 2026, with a drawdown of 67% against 59%; rejected.
 
 ## The claim
 

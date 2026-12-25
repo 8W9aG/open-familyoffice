@@ -4,7 +4,7 @@
 
 - **Claim:** Commodity futures earn more after their open interest has grown faster than usual.
 - **Rule:** Each quarter, hold DBA, DBE, DBB and SLV in equal shares while the 52-report growth of open interest in eight commodity futures is above its five-year mean, and bills while it is not.
-- **Result:** Sharpe +0.36 against the benchmark's +0.30 from 2006 to 2026, with a drawdown of 32% against 76%; rejected.
+- **Result:** Sharpe +0.35 against the benchmark's +0.22 from 2006 to 2026, with a drawdown of 32% against 63%; rejected.
 
 ## The claim
 

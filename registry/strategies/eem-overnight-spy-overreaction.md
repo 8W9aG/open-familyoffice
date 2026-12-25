@@ -6,7 +6,7 @@ Draw `draw-1210064843`: an explore draw for an hourly strategy in the equities m
 
 - **Claim:** EEM follows SPY too far during the US session while its Asian markets are closed, and gives the excess back overnight.
 - **Rule:** Hold EEM from the 16:00 close to 10:30 against the sign of SPY's return from 10:30 to 16:00, and bills otherwise.
-- **Result:** Sharpe −0.01 and −0.4% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 61%; rejected.
+- **Result:** Sharpe −0.22 and −4.5% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 79%; rejected.
 
 ## The claim
 

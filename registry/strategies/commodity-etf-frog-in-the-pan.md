@@ -2,7 +2,7 @@
 
 - **Claim:** Commodity funds whose 12-1 month gain came in many small daily steps keep rising.
 - **Rule:** Each day, hold the two of GLD, SLV, DBA, DBB and DBE with a positive 12-1 month return and the highest share of up days less down days.
-- **Result:** Sharpe +0.22 against buy and hold's +0.50 from 2005 to 2026, with a drawdown of 59% against 46%; rejected.
+- **Result:** Sharpe +0.17 against buy and hold's +0.28 from 2005 to 2026, with a drawdown of 59% against 56%; rejected.
 
 ## Thesis
 

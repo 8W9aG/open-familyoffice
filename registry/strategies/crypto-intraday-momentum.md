@@ -6,7 +6,7 @@ Draw `draw-1202043408`: an explore draw for an hourly strategy in the crypto mar
 
 - **Claim:** The first hour of the UTC day predicts the sign of the last hour in bitcoin and ether, so trading it earns a positive net return.
 - **Rule:** In the last UTC hour, 23:00 to 24:00, hold each of BTC-USD and ETH-USD long or short in the direction of its 00:00 to 01:00 return, else bills.
-- **Result:** Sharpe -26.97 against 1/N's -0.44 from 2024 to 2026, with a drawdown of 100% against 61%; rejected.
+- **Result:** Sharpe -16.28 against the benchmark's +0.94 from 2015 to 2026, with a drawdown of 100% against 91%; rejected.
 
 ## The claim
 

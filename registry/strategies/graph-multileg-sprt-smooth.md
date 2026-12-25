@@ -6,7 +6,7 @@ Pre-registered smooth SPRT-sized multi-legged test for `#3039`, paired with `gra
 
 - **Claim:** Scaling the CC vs MGC spread by a causal SPRT log-likelihood ratio reduces losses when the graph edge decays.
 - **Rule:** Same inverse-volatility CC vs MGC spread as `graph-multileg-fixed`, scaled in $[0, 1]$ by $1 / (1 + \exp(-\Lambda_t))$ after 20 post-build observations (planned Sharpe 0.5).
-- **Result:** Post-build Sharpe ratio of −0.84 over 1,752 periods after 2020-01-01 (full-sample return −8.1% a year, drawdown −72.3%, mean gross 27.5%); rejected.
+- **Result:** Post-build Sharpe ratio of −1.38 over 1,750 periods after 2020-01-01 (full-sample return −10.3% a year, drawdown −80.4%, mean gross 27.5%); rejected.
 
 ## The claim
 

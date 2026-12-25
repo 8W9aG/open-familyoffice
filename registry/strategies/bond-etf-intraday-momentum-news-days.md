@@ -4,7 +4,7 @@
 
 - **Claim:** In TLT, AGG and HYG, the morning move carries on into the last half-hour more strongly on CPI and payroll days.
 - **Rule:** On CPI and payroll days only, hold each fund long or short by its move to 10:30, from 15:30 to 16:00, else bills.
-- **Result:** Sharpe -1.58 and +0.9% a year, against the three funds' +0.10 and +2.2% a year, from 2002 to 2026, with a drawdown of 7% against 29%; rejected.
+- **Result:** Sharpe -2.01 and +0.6% a year, against the three funds' +0.23 and +3.3% a year, from 2002 to 2026, with a drawdown of 10% against 28%; rejected.
 
 ## Thesis
 

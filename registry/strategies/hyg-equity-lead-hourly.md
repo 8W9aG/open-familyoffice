@@ -6,7 +6,7 @@ Draw `draw-1203103339`: an explore draw for an hourly strategy in the bond marke
 
 - **Claim:** Stock returns lead the returns of high-yield bonds within the hour.
 - **Rule:** Each hour, hold HYG for the next hour when SPY rose over the last hour, else bills.
-- **Result:** Sharpe -4.29 against HYG's +0.09 from 2024 to 2026, with a drawdown of 24% against 5%; rejected.
+- **Result:** Sharpe -22.14 against HYG's +0.27 from 2007 to 2026, with a drawdown of 100% against 35%; rejected.
 
 ## The claim
 
@@ -78,3 +78,7 @@ The thesis is refuted: the net Sharpe ratio is far below HYG's, the deflated Sha
 ## Literature issues opened
 
 None. Downing, Underwood and Xing (2009) already has issue 1484, and Kwan (1996) has issue 1483.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −22.15 to −22.14, and the largest drawdown stays at 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

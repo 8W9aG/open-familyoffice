@@ -4,7 +4,7 @@
 
 - **Claim:** Short-horizon spot crude oil momentum leads weekly `PBR` returns due to delayed investor incorporation (Driesprong, Jacobsen, and Maat, 2008).
 - **Rule:** Each week hold `PBR` scaled to a 25% volatility target whenever FRED spot WTI crude (`DCOILWTICO`) posted a positive trailing 21-day return; otherwise hold three-month Treasury bills.
-- **Result:** Across 2000-11-14 to 2026-12-21 (6,563 days), the rule compounded at +2.22%/yr (Sharpe +0.109, DSR 0.712, max drawdown -76.2%) versus +9.51%/yr (Sharpe +0.392, max drawdown -95.4%) for buy-and-hold `PBR`; rejected.
+- **Result:** Across 2000-11-14 to 2026-12-21 (6,564 days), the rule compounded at +2.02%/yr (Sharpe +0.100, DSR 0.695, max drawdown -76.4%) versus +9.55%/yr (Sharpe +0.393, max drawdown -95.4%) for buy-and-hold `PBR`; rejected.
 
 ## Thesis
 

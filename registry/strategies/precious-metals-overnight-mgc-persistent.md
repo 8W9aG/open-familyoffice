@@ -6,7 +6,7 @@ Draw `draw-1223041835`: a revise draw for `precious-metals-overnight-mgc-neutral
 
 - **Claim:** The gap between gold's night and US-day returns persists from month to month, so the zero-exposure night book earns more when held only after its own gain.
 - **Rule:** Hold trial 7's MGC book, long at night and short by day, in months that start after it gained over 483 hourly bars, else bills.
-- **Result:** Return +16.5% a year against bills' +4.1% from 2024 to 2026, Sharpe +0.80, with a drawdown of 15%; rejected.
+- **Result:** Return +9.9% a year against bills' +4.2% from 2024 to 2026, Sharpe +0.43, with a drawdown of 19%; rejected.
 
 ## What failed in the family
 

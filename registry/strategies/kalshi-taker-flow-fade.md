@@ -6,7 +6,7 @@ Draw `draw-1203125427`: an explore draw for a monthly strategy in the prediction
 
 - **Claim:** In Kalshi's Fed, CPI and payrolls markets, the side that takers crowded into for a week is too dear.
 - **Rule:** In a market's last 30 days, after 85% of a week's 500 or more taker contracts bought one side, buy the other side at a yes price from 15c to 85c with 2% of the bankroll, and hold it.
-- **Result:** Sharpe +0.40 and +5.4% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.6%; rejected.
+- **Result:** Sharpe +0.28 and +4.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.6%; rejected.
 
 ## The claim
 

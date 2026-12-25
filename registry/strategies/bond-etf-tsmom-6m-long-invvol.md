@@ -6,7 +6,7 @@ Draw `draw-1217232040`: a revise draw for a weekly strategy in the bonds market,
 
 - **Claim:** The long leg alone of six-month bond trend, with inverse-volatility weights, should beat buy and hold where the long-short version failed.
 - **Rule:** Each week, hold each of AGG, IEF, HYG and TLT whose six-month total return beats bills, inverse-volatility weighted, else bills.
-- **Result:** Sharpe +0.07 against buy and hold's +0.21 from 2003 to 2026, with a drawdown of 18% against 26%; rejected.
+- **Result:** Sharpe +0.06 against buy and hold's +0.21 from 2003 to 2026, with a drawdown of 18% against 26%; rejected.
 
 ## The claim
 

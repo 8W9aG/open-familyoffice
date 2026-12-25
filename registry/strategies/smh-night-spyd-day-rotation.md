@@ -6,7 +6,7 @@ Draw `draw-1210191731`: an explore draw (`strategies`, `equities`, `hourly`). Th
 
 - **Claim:** Semiconductors earn overnight and high-dividend stocks earn by day, so holding SMH by night and SPYD by day beats holding both.
 - **Rule:** Hold SMH from the 16:00 close to 10:30 New York time, and SPYD from 10:30 to 16:00, switching twice each trading day.
-- **Result:** Sharpe −9.60 and −97.3% a year, against buy and hold's +0.82 and +22.9% a year, from 2015 to 2026, with a drawdown of 100% against 39%; rejected.
+- **Result:** Sharpe −9.13 and −98.5% a year, against buy and hold's +0.81 and +22.2% a year, from 2015 to 2026, with a drawdown of 100% against 39%; rejected.
 
 ## The claim
 
@@ -100,3 +100,7 @@ Recorded under `wanted` in the YAML: `SMH`'s quoted spread from VanEck, and intr
 ## Literature issues
 
 None opened. The one source, Lou, Polk and Skouras (2019), is reviewed in `docs/literature/overnight-intraday-tug-of-war.md`.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −9.61 to −9.13, and the largest drawdown stays at 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

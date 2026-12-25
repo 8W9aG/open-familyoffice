@@ -6,7 +6,7 @@ Draw `draw-1211200849`: a revise draw for `time-series-momentum-etf` (monthly, e
 
 - **Claim:** Each country equity fund's own 12-month return predicts its next month, so holding only funds that trend up beats holding all of them.
 - **Rule:** Each month, hold each of 39 country funds long if its 252-day return is positive, weighted by inverse volatility with a 5% cap, else bills.
-- **Result:** Sharpe +0.30 against 1/N's +0.22 from 1997 to 2026, with a drawdown of 31% against 63%; rejected.
+- **Result:** Sharpe +0.30 against 1/N's +0.23 from 1997 to 2026, with a drawdown of 31% against 63%; rejected.
 
 ## What failed in `time-series-momentum-etf`
 

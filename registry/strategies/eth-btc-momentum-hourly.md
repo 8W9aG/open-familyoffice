@@ -6,7 +6,7 @@ Draw `draw-1203051803`: a revise draw for an hourly strategy in the crypto marke
 
 - **Claim:** The relative trend of bitcoin and ether continues, so following it earns a positive return after costs.
 - **Rule:** Each hour, hold long the coin of BTC-USD and ETH-USD with the higher 504-hour return, and short the other, in equal halves.
-- **Result:** Sharpe -10.11 against 1/N's -0.42 from 2024 to 2026, with a drawdown of 100% against 62%; rejected.
+- **Result:** Sharpe -6.37 against the benchmark's +0.88 from 2016 to 2026, with a drawdown of 100% against 82%; rejected.
 
 ## The claim
 

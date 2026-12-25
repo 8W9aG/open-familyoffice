@@ -6,7 +6,7 @@ Draw `draw-1204165347`: a revise draw for a quarterly strategy in the equities m
 
 - **Claim:** Counting all eight of Graham's defensive tests, with his price-to-book test, picks S&P 100 stocks that beat the universe.
 - **Rule:** Each quarter, hold the ten members that pass the most of eight tests, in equal shares, with ties broken by earnings yield.
-- **Result:** Sharpe +0.68 against buy-and-hold's +0.82 from 2016 to 2026, with a drawdown of 30% against 34%; rejected.
+- **Result:** Sharpe +0.78 against buy-and-hold's +0.91 from 2016 to 2026, with a drawdown of 33% against 36%; rejected.
 
 ## What failed before
 

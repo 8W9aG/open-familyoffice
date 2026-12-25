@@ -6,7 +6,7 @@ Draw `draw-1202132627`: an explore draw for an hourly portfolio in the commoditi
 
 - **Claim:** Three hourly gold and silver ETF strategies, weighted by shrunk minimum variance, earn a higher Sharpe ratio than buy and hold of `GLD` and `SLV`.
 - **Rule:** Hold `gold-silver-ratio-hourly`, `precious-metals-overnight-gld` and `commodity-etf-intraday-momentum-rod`, with Ledoit-Wolf shrunk minimum-variance weights over 140 hourly bars.
-- **Result:** Sharpe +0.56 against buy and hold's +0.67 from 2024 to 2026, with a drawdown of 18% against 57%; rejected.
+- **Result:** Sharpe -14.43 against buy and hold's +0.39 from 2004 to 2026, with a drawdown of 100% against 58%; rejected.
 
 ## The claim
 
@@ -104,3 +104,7 @@ Inspecting the actual weights returned by `portfolios.weights` across all 5,071 
 ## Literature issues opened
 
 None new. Ledoit & Wolf (2004) is reviewed in `docs/literature/honey-shrunk-covariance.md`, DeMiguel, Garlappi & Uppal (2009) is reviewed in `docs/literature/`, and all three member strategies already track their own sources.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −14.44 to −14.43, and the largest drawdown stays at 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

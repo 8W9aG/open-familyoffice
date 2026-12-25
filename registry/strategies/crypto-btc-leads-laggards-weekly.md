@@ -6,7 +6,7 @@ Draw `draw-1210052739`: strategies, explore, crypto, weekly. The draw suggested 
 
 - **Claim:** In a week when bitcoin rose, the Coinbase coins that rose less than bitcoin catch up in the next week (Lo and MacKinlay's lead-lag).
 - **Rule:** At the start of each week, hold in equal shares each of 13 coins whose 7-day return was below bitcoin's, only when bitcoin's was above 0, else bills.
-- **Result:** Sharpe -0.44 against the 13 coins' buy and hold +0.91 from 2016 to 2026, with a drawdown of 99.9% against 94%; rejected.
+- **Result:** Sharpe -0.52 against the 13 coins' buy and hold +0.67 from 2016 to 2026, with a drawdown of 100.0% against 95%; rejected.
 
 ## The claim
 

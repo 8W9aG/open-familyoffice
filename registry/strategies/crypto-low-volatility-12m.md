@@ -4,7 +4,7 @@
 
 - **Claim:** With a 12-month look-back and a 12-month holding period, the calmest of the liquid coins earn more for their risk than the average coin (Kaya and Mostowfi, Table 1).
 - **Rule:** On the first tick of each calendar year, hold in equal shares the four of 14 coins with the lowest 365-day volatility, and keep them all year. Long only.
-- **Result:** Sharpe +0.71 against 1/N's +0.59 and BTC-USD's +0.92, 2017 to 2026, but a mean excess over 1/N below zero; rejected.
+- **Result:** Sharpe +0.73 against 1/N's +0.60 and BTC-USD's +0.75, 2017 to 2026, but a mean excess over 1/N below zero; rejected.
 
 ## The claim
 

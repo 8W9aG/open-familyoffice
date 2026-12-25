@@ -4,7 +4,7 @@
 
 - **Claim:** Conditioning `AMD` on major cloud customers `MSFT` and `META` captures downstream AI data-center demand diffusion.
 - **Rule:** Hold `AMD` weekly at a 25% volatility target when both `MSFT` and `META` have positive 63-day returns, else bills.
-- **Result:** Sharpe +0.43 against `AMD`'s +0.85 from 2012 to 2026, with DSR 0.947; rejected.
+- **Result:** Sharpe +0.42 against `AMD`'s +0.85 from 2012 to 2026, with DSR 0.945; rejected.
 
 ## Thesis
 

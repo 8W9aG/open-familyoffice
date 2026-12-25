@@ -6,7 +6,7 @@ Draw `draw-1202231113`: an explore draw for a weekly strategy in the sports bett
 
 - **Claim:** The home advantage is smaller in midweek, but bookmakers price it the same on every day, so the away team is too long.
 - **Rule:** Bet one unit on the away team at the best pre-match price in each league match on a Tuesday, a Wednesday or a Thursday.
-- **Result:** Sharpe -0.53 and -21.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -0.57 and -21.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
 
 ## The claim
 

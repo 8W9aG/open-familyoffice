@@ -8,7 +8,7 @@ Draw `draw-1204125924`: a revise draw for a monthly strategy in the prediction m
 
 - **Claim:** A week's 15c move in Kalshi's CPI prices continues when the week's retail gasoline price moved the same way.
 - **Rule:** In a market's last 30 days, after a 15c move in a week, buy the side it favours at up to 85c with 2% of the bankroll if gasoline moved that way, and hold it.
-- **Result:** Sharpe +1.10 and +8.2% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.8%; rejected.
+- **Result:** Sharpe +1.14 and +7.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.8%; rejected.
 
 ## The claim
 

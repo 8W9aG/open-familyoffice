@@ -6,7 +6,7 @@ Draw `draw-1203042645`: an explore draw (`strategies`, `equities`, `hourly`). Th
 
 - **Claim:** A holder of IWM and EEM across the night earns a premium, so it beats bills after costs and tax.
 - **Rule:** Hold IWM and EEM in equal shares from the 16:00 close to 10:30 New York time, else bills.
-- **Result:** Sharpe +0.11 and +4.9% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 19%; rejected.
+- **Result:** Sharpe -3.07 and -43.0% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
 
 ## The claim
 
@@ -69,3 +69,7 @@ The test: `scripts/backtest.py equity-etf-overnight`, on Yahoo's hourly `IWM` an
 ## Literature issues
 
 - #1576: Cliff, Cooper and Gulen (2008), *Return differences between trading and non-trading hours: Like night and day*. SSRN refused the fetch.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −3.09 to −3.07, and the largest drawdown stays at 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

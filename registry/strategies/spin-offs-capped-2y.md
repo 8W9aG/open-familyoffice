@@ -6,7 +6,7 @@ Draw `draw-1202021744`: a revision draw for a monthly strategy in the equities m
 
 - **Claim:** Spun-off companies gain most in their second year, and a cap on each position cuts the trading that hurt the first test.
 - **Rule:** Hold each spinco from 60 to 730 days after its Form 10 distribution, in equal shares capped at 20%, with idle capital in bills.
-- **Result:** Sharpe +0.39 against 1/N's +0.46 from 2001 to 2026, with a drawdown of 66% against 58%, and a DSR of 0.948 under protocol version 11; rejected.
+- **Result:** Sharpe +0.44 against the benchmark's +0.47 from 2001 to 2026, with a drawdown of 67% against 59%, and a DSR of 0.942; rejected.
 
 ## The claim
 
@@ -114,3 +114,7 @@ From 2026-12-12 (#2745), the PSR and the DSR allow for the lag-1 autocorrelation
 ## Note, 2026-12-14: protocol version 11
 
 From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. That check still fails: the gap is -0.0045 a period. The verdict moves from "candidate" to "rejected" for another reason. The DSR is 0.948, against 0.952 before, on the same returns. The record on main read an older record of its family member `spin-offs-smallest-8`, which ran again two minutes later. The rerun reads the current one, so the trials' variance changed.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from +0.42 to +0.44, and the largest drawdown goes from 66.8% to 66.6%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

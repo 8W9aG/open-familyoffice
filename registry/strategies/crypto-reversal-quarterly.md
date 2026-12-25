@@ -6,7 +6,7 @@ Draw `draw-1211053146`: an explore draw for a quarterly strategy in the crypto m
 
 - **Claim:** Among 14 Coinbase coins, the four that fell most over the last quarter beat the average coin over the next quarter (Dobrynskaya).
 - **Rule:** At the start of each quarter, hold in equal shares the four coins with the lowest 91-day return, long only.
-- **Result:** Sharpe +0.65 against the quarterly 1/N's +0.71 from 2016 to 2026, with a drawdown of 95% against 93%; candidate.
+- **Result:** Sharpe +0.64 against the benchmark's +0.74 from 2016 to 2026, with a drawdown of 95% against 93%; candidate.
 
 ## The claim
 
@@ -69,3 +69,7 @@ The test: `scripts/backtest.py crypto-reversal-quarterly`, on Coinbase Exchange'
 ## Literature issues opened
 
 - #2655: review Dobrynskaya (2023), *Cryptocurrency momentum and reversal*.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio stays at +0.64, and the largest drawdown stays at 95.4%. The verdict stays *candidate*. The text above keeps the figures of the earlier run.

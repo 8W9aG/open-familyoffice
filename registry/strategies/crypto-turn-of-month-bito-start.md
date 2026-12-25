@@ -6,7 +6,7 @@ Draw `draw-1217203345`: a revise draw for a daily strategy in the crypto market,
 
 - **Claim:** Bitcoin's turn-of-the-month gain comes on the month's first two trading days, so BITO held only then beats BITO held always.
 - **Rule:** Hold BITO for the returns of each month's first two trading days, else bills.
-- **Result:** Sharpe −0.51 against BITO held's −0.10 from 2021 to 2026, with a drawdown of 28% against 78%; rejected.
+- **Result:** Sharpe −0.57 against BITO held's −0.10 from 2021 to 2026, with a drawdown of 29% against 78%; rejected.
 
 ## The claim
 

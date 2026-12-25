@@ -6,7 +6,7 @@ Draw `draw-1202234933`: an explore draw for a weekly strategy in the bond market
 
 - **Claim:** Stock returns lead the returns of high-yield bonds.
 - **Rule:** Each week, hold HYG when SPY's 5-day return is above 0, else bills.
-- **Result:** Sharpe -0.37 against HYG's +0.25 from 2007 to 2026, with a drawdown of 40% against 35%; rejected.
+- **Result:** Sharpe -0.41 against HYG's +0.25 from 2007 to 2026, with a drawdown of 40% against 35%; rejected.
 
 ## The claim
 

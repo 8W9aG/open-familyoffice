@@ -6,7 +6,7 @@ Draw `draw-1203032301`: a revise draw for a daily strategy in the sports betting
 
 - **Claim:** Pinnacle's margin-free odds are a good estimate of the true chance, so a better price elsewhere returns more than its cost.
 - **Rule:** Bet one unit on a favourite in I1, SP1 or G1 when its best price among the other bookmakers is above Pinnacle's fair odds.
-- **Result:** Sharpe +0.23 and +1.3% a year, against bills' +1.8% a year, from 2000 to 2026, with a drawdown of 41%; rejected.
+- **Result:** Sharpe -0.06 and +1.3% a year, against bills' +1.8% a year, from 2000 to 2026, with a drawdown of 41%; rejected.
 
 ## What failed before
 

@@ -2,7 +2,7 @@
 
 - **Claim:** Concentrating monthly into the single strongest large-cap pharma peer captures winner-take-all blockbuster patent cycles (Higgins, Kronlund, Park and Pollet, 2020).
 - **Rule:** Monthly, hold the top 1 of `LLY`, `JNJ`, `MRK`, `ABBV`, or `PFE` by 126-day return at 18% target vol when its 200-day return is positive, else bills.
-- **Result:** +8.30%/yr, Sharpe +0.272, DD −65.55%, DSR 0.985 over 16,142 days; candidate.
+- **Result:** +8.26%/yr, Sharpe +0.270, DD −65.55%, DSR 0.985 over 16,142 days; candidate.
 
 ## Thesis
 

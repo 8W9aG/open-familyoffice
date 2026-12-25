@@ -6,7 +6,7 @@ Draw `draw-1218022444`: an explore draw for an hourly strategy in the equities m
 
 - **Claim:** SMH scaled each hour to a constant volatility, measured on a week of hourly bars, earns a higher Sharpe ratio than SMH held.
 - **Rule:** Each hour, hold SMH at the share that gives 12% volatility on 35 hourly bars, at most 1, kept within a 25% buffer, else bills.
-- **Result:** Sharpe +0.45 against SMH's +0.40 from 2000 to 2026, with a drawdown of 30% against 85%; candidate.
+- **Result:** Sharpe +0.44 against SMH's +0.40 from 2000 to 2026, with a drawdown of 30% against 85%; candidate.
 
 ## The claim
 

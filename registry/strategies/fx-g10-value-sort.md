@@ -6,7 +6,7 @@ Draw `draw-1211035304`: a revise draw for a quarterly strategy in the fx market,
 
 - **Claim:** The G10 currencies that fell most against the dollar over five years beat those that rose most over the next quarter.
 - **Rule:** Each quarter, hold the two of seven dollar-quoted G10 currencies with the largest five-year fall long and the two with the largest rise short.
-- **Result:** Sharpe +0.28 and +2.9% a year, against bills' +1.5% a year, from 2008 to 2026, with a drawdown of 10%; rejected.
+- **Result:** Sharpe +0.33 and +2.9% a year, against bills' +1.5% a year, from 2008 to 2026, with a drawdown of 10%; rejected.
 
 ## The claim
 

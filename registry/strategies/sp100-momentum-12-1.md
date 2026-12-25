@@ -6,7 +6,7 @@ Draw `draw-1202054007`: an explore draw for a monthly strategy in the equities m
 
 - **Claim:** S&P 100 stocks that won over the past year, skipping the last month, keep winning, so they beat the whole universe.
 - **Rule:** At the start of each month, hold in equal shares the ten S&P 100 members with the highest return from 12 months ago to 1 month ago.
-- **Result:** Sharpe +0.60 against buy-and-hold's +0.85 from 2009 to 2026, with a drawdown of 45% against 34%; candidate.
+- **Result:** Sharpe +0.63 against buy-and-hold's +0.96 from 2009 to 2026, with a drawdown of 44% against 36%; candidate.
 
 ## The claim
 

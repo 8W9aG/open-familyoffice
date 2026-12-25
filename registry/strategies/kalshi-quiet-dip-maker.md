@@ -14,7 +14,7 @@ This revision keeps `kalshi-quiet-dip-buy`'s quiet window (7 to 30 days before c
 
 - **Claim:** Resting a maker bid on a favourite Kalshi Fed, CPI or payrolls side at its five-day low between releases beats bills.
 - **Rule:** Each hour, from 30 to 7 days before close, bid at a 50c to 85c side's five-day low for 24 hours with 5% of capital, held to payout.
-- **Result:** Sharpe +0.18 and +4.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 12.1%; rejected.
+- **Result:** Sharpe +0.20 and +4.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 12.1%; rejected.
 
 ## The claim
 

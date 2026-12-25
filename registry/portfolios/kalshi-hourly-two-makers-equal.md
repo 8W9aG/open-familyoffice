@@ -6,7 +6,7 @@ Draw `draw-1208212942`: a revise draw for `kalshi-hourly-three-rules-hrp`, an ho
 
 - **Claim:** Equal shares of Kalshi's two hourly maker rules give a Sharpe ratio over cash above that of the better member alone, with a mean exposure above 1%.
 - **Rule:** Hold the quiet dip maker and the jump-fade maker as sleeves of one bankroll, half each, set again each day.
-- **Result:** Sharpe −0.16 and +2.4% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 10.7%; rejected.
+- **Result:** Sharpe −0.16 and +2.5% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 10.7%; rejected.
 
 ## What failed in the revised unit
 

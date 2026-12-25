@@ -6,7 +6,7 @@ Draw `draw-1201223101`: an explore draw for a daily strategy in the commodities 
 
 - **Claim:** Gold is a safe haven for a short time when equity fear spikes.
 - **Rule:** Each day, hold GLD when the VIX is more than one standard deviation above its 252-day mean, else bills.
-- **Result:** Sharpe -0.03 against GLD's +0.49 from 2004 to 2026, with a drawdown of 27% against 46%; rejected.
+- **Result:** Sharpe -0.08 against GLD's +0.50 from 2004 to 2026, with a drawdown of 32% against 46%; rejected.
 
 ## The claim
 

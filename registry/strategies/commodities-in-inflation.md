@@ -6,7 +6,7 @@ Draw `draw-1202102132`: an explore draw for a quarterly strategy in the commodit
 
 - **Claim:** Commodities do well when inflation is high, and inflation regimes last for years.
 - **Rule:** At the start of each quarter, hold DBA, DBB, DBE, GLD and SLV in equal shares while US CPI has risen more than 3% over the past year, else bills.
-- **Result:** Sharpe +0.14 against the equal-weight book's +0.50 from 2005 to 2026, with a drawdown of 47% against 46%; rejected.
+- **Result:** Sharpe +0.12 against the benchmark's +0.33 from 2005 to 2026, with a drawdown of 47% against 55%; rejected.
 
 ## The claim
 

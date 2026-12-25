@@ -6,7 +6,7 @@ Draw `draw-1203222935`: an explore draw for an hourly strategy in the futures ma
 
 - **Claim:** The Treasury futures' move from the last settlement to 13:00 carries on into the 15:00 settlement.
 - **Rule:** Hold ZN and ZB long or short, by the sign of that move, from 14:00 to 15:00 New York time, else bills.
-- **Result:** Sharpe -6.30 against buy and hold's -0.37 from 2024 to 2026, with a drawdown of 16% against 10%; rejected.
+- **Result:** Sharpe -6.32 against buy and hold's -0.34 from 2024 to 2026, with a drawdown of 16% against 10%; rejected.
 
 ## The claim
 

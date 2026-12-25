@@ -6,7 +6,7 @@ Revision of `crypto-trend-ma` for #1429, testing Carver forecast-scaled sizing, 
 
 - **Claim:** Continuous forecast-scaled sizing with a 25% volatility target and a 10% trading buffer sharply reduces turnover and costs on daily 20-day moving-average crypto trend.
 - **Rule:** Each day when close exceeds the 20-day mean, hold BTC-USD and ETH-USD sized by their Carver-scaled price-to-MA spread times a 25% 20-day volatility unit (capped at 1x) with a 10% buffer.
-- **Result:** Sharpe +0.20 against the baseline's −0.30 and 1/N's +0.95 from 2015 to 2026, with a drawdown of 84% against 100%; rejected.
+- **Result:** Sharpe +0.20 against the benchmark's +1.01 from 2015 to 2026, with a drawdown of 79% against 90%; rejected.
 
 ## Expectation before the test
 
@@ -31,3 +31,7 @@ Tested with `scripts/backtest.py --family crypto-trend-ma-sized` over 2015-08-11
 | DSR (family) | 0.052 | 0.520 |
 
 Continuous sizing and the 10% buffer cut daily turnover in half, turned annual return from −27.7% to +4.1%, and raised Sharpe by +0.50 (from −0.30 to +0.20). Even so, it still trails passive 1/N (+0.95 Sharpe) and remains `rejected`.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from +0.19 to +0.20, and the largest drawdown goes from 79.2% to 79.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

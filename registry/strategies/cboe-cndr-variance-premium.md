@@ -4,7 +4,7 @@
 
 - **Claim:** Holding the copied Cboe S&P 500 Iron Condor Index (`CBOE-CNDR`) at quarterly rebalances only when the VIX exceeds 21-day realised SPY volatility beats unconditional `CBOE-CNDR`.
 - **Rule:** Hold `CBOE-CNDR` when FRED `VIXCLS` exceeds annualised 21-day SPY realised volatility at quarter start, and three-month Treasury bills otherwise.
-- **Result:** Sharpe +0.23 against `CBOE-CNDR`'s +0.19 from 1993 to 2026, with a 18.5% drawdown against 24.5%, failing excess return (p = 0.73) and DSR (0.907); rejected.
+- **Result:** Sharpe +0.23 against `CBOE-CNDR`'s +0.19 from 1993 to 2026, with a 18.5% drawdown against 24.5%, failing excess return (p = 0.73) and DSR 0.424; rejected.
 
 ## Claim
 

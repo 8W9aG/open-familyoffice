@@ -6,7 +6,7 @@ Draw `draw-1210083444`: an explore draw for a weekly strategy in the bonds marke
 
 - **Claim:** HYG earns more for its risk in the weeks when IWM's volatility is below its usual level.
 - **Rule:** Each week, hold HYG while IWM's 21-day volatility is at or below its 252-day mean, else bills.
-- **Result:** Sharpe +0.07 against HYG's +0.25 from 2007 to 2026, with a drawdown of 20% against 35%; rejected.
+- **Result:** Sharpe +0.06 against HYG's +0.25 from 2007 to 2026, with a drawdown of 20% against 35%; rejected.
 
 ## The claim
 

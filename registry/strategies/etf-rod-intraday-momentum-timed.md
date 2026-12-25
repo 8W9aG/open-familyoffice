@@ -6,7 +6,7 @@ A revision of `etf-rod-intraday-momentum` for #1260. `etf-rod-intraday-momentum`
 
 - **Claim:** With the window read from the right bar, the day's move predicts the last half-hour, and the rule beats bills after costs.
 - **Rule:** From 15:30 to 16:00 New York time, hold VNQ, SMH and SPYD long or short by the sign of the return since the last close, else bills.
-- **Result:** Sharpe -9.69 and -26.2% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 59%; rejected.
+- **Result:** Sharpe -17.22 and -99.1% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
 
 ## What failed in `etf-rod-intraday-momentum`
 

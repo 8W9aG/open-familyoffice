@@ -8,7 +8,7 @@ The draw suggested `commodity-momentum`, `commodity-open-interest-growth`, `cryp
 
 - **Claim:** Inverse-volatility weights give the three drawn commodity rules a higher Sharpe ratio over cash than each rule alone.
 - **Rule:** Each week, hold `gold-dollar-trend`, `commodity-momentum` and `commodity-open-interest-growth` in inverse proportion to the volatility of their positions over 252 days, with no capital for a rule in bills.
-- **Result:** Sharpe -0.17 against the equal-weight book's +0.35 from 2000 to 2026, with a drawdown of 76% against 64%; rejected.
+- **Result:** Sharpe -0.18 against the equal-weight book's +0.34 from 2000 to 2026, with a drawdown of 76% against 64%; rejected.
 
 ## The members
 
@@ -115,3 +115,7 @@ The members' own specs list the datasets that would make them better. The portfo
 ## Literature
 
 Reviews in `docs/literature/` cover Maillard, Roncalli and Teïletche (2010) and DeMiguel, Garlappi and Uppal (2009). Open issues cover the members' sources: #1126, #1071 and #1792. So I opened no literature issue.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −0.17 to −0.18, and the largest drawdown stays at 76.2%. The verdict stays *rejected*. The rerun has 4 fewer days than the first record, because the local store lacks them. The text above keeps the figures of the earlier run.

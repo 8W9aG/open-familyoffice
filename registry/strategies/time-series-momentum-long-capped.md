@@ -6,7 +6,7 @@ Draw `draw-1202093335`: a revise draw for `time-series-momentum-long-only` (mont
 
 - **Claim:** Long-only trend following improves when no asset holds more than a third of the book.
 - **Rule:** Each month, hold all six assets long, weighted by inverse volatility and capped at a third: the spec lacks the trend filter described (#1870).
-- **Result:** Sharpe +0.54 against 1/N's +0.47 from 1994 to 2026, with a drawdown of 23% against 49%, under decision rule version 6 (#1562); rejected.
+- **Result:** Sharpe +0.51 against the benchmark's +0.53 from 1994 to 2026, with a drawdown of 22% against 78%; rejected.
 
 ## What failed in `time-series-momentum-long-only`
 

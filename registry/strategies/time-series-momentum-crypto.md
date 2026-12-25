@@ -4,7 +4,7 @@
 
 - **Claim:** Twelve-month time-series momentum works in BTC and ETH, long or short, because crypto's bear markets last long enough for the short leg to earn.
 - **Rule:** Each month, hold each of BTC-USD and ETH-USD long if its 365-day return is positive, else short, weighted by inverse volatility and scaled down to 40% a year.
-- **Result:** Sharpe +0.42 against 1/N's +1.01 from 2015 to 2026, with a drawdown of 89% against 89%; rejected.
+- **Result:** Sharpe +0.57 against 1/N's +0.98 from 2016 to 2026, with a drawdown of 81% against 89%; rejected.
 
 ## What failed in `time-series-momentum`
 
