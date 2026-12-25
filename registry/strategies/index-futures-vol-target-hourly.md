@@ -2,6 +2,12 @@
 
 Draw `draw-1225065904`: an explore draw for an hourly strategy in the futures market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** ES and NQ futures scaled each hour to a constant volatility, measured around the clock, earn a higher Sharpe ratio than the two held.
+- **Rule:** Each hour, hold ES and NQ equally at the share that gives 12% volatility on 115 hourly bars, at most 1, kept within a 25% buffer, else bills.
+- **Result:** Sharpe +0.46 against buy and hold's +0.74 from 2024 to 2026, with a drawdown of 13% against 23%; rejected.
+
 ## The claim
 
 A book of E-mini S&P 500 (ES) and Nasdaq-100 (NQ) futures, held in equal shares and scaled each hour to a constant volatility measured on its last week of round-the-clock hourly bars, earns a higher Sharpe ratio than the same two futures bought and held. It also has a smaller drawdown.
@@ -44,3 +50,55 @@ Yahoo keeps about 730 days of hourly bars, so the test starts in 2024.
 Expected: a Sharpe ratio about 0.1 above the benchmark's, a clearly smaller drawdown, and a lower mean return, because the mean exposure is below 1. The sample holds the selloff of April 2025, which should show the mechanism. About 2.4 years cannot tell a gain of 0.1 from zero, so a verdict of rejected is likely even if the claim is true.
 
 Refuted if the Sharpe ratio after costs is at or below the benchmark's. The timing part of the claim is refuted if the return in the market is no better than that of random exposures with the same profile.
+
+## The result
+
+The test: `scripts/backtest.py index-futures-vol-target-hourly`, on Yahoo's hourly ES and NQ bars from 2024-07-19 to 2026-12-24 (13,986 periods). Idle cash earns the three-month bill rate.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.77 against the level 0.95, over 1 trial. StepM does not reject a zero alpha. The monthly Sharpe ratio over bills, after UK tax, is 0.11 below the benchmark's.
+
+| Metric | Strategy, net | ES and NQ bought and held |
+| --- | --- | --- |
+| Total | +25.2% | +50.4% |
+| A year | +9.7% | +18.3% |
+| Volatility | 12.6% | 19.5% |
+| Sharpe ratio | +0.46 | +0.74 |
+| Sortino ratio | +0.64 | +1.07 |
+| Max drawdown | −13.2% | −23.5% |
+
+These figures are net of costs and before UK tax. The mean gross exposure was 75%. Costs came to 1.5% of capital, 5% of the Sharpe ratio before costs, so they did not decide the result.
+
+**Did the thesis hold?** No. The Sharpe ratio is below the benchmark's, which the thesis named as its refutation. The drawdown is smaller, as expected, and the realised volatility is close to the target.
+
+**The timing part is refuted too.** The rule's return in the market is below that of every random exposure with the same profile (p = 1.00). A constant 75% share of the benchmark, with bills for the rest, would keep the Sharpe ratio of +0.74 before the cost of rebalancing it. So the loss comes from when the rule held less, not from holding less. This is a statement about one sample of 2.4 years. The gap in the Sharpe ratio is about one standard error, so it does not show that volatility targeting harms these futures in general.
+
+**What happened in the turbulent months:**
+
+| Month | Mean exposure | Strategy | ES and NQ held |
+| --- | ---: | ---: | ---: |
+| 2025-03 | 0.54 | −3.2% | −6.5% |
+| 2025-04 | 0.35 | +0.3% | +1.8% |
+| 2025-05 | 0.67 | +3.0% | +6.5% |
+| 2025-11 | 0.70 | −2.1% | −0.9% |
+| 2026-06 | 0.65 | −1.7% | −0.2% |
+| 2026-11 | 0.49 | −3.2% | −3.6% |
+
+The rule avoided half of the fall in March 2025. But it then held little through the rebounds of April and May. In November 2025 and June 2026 it lost more than the benchmark with less exposure. That fits selling after a fall and missing part of the recovery. In this sample the selloffs reversed within weeks, so the leverage effect that the thesis rests on did not pay.
+
+**After the source.** The whole sample is after Harvey et al.'s sample end of 2017. The harness's split gives a Sharpe ratio of +0.79 against the benchmark's +0.95, before bills are taken off. So the source's edge on S&P 500 futures did not hold here.
+
+## A harness bug, and the run before its fix
+
+The first run of this spec tested a different rule by mistake. The harness counted 7 hourly bars a day, a US stock session, when it annualised the volatility of a future with 23 bars a day. So the 12% target acted like about 22%. That run held 91% on average, realised 16.5%, and gave a Sharpe ratio of +0.68 against +0.74. It was rejected too.
+
+The fix (#4248) counts the bars of the series' own session, and it landed in its own PR (#4249). The spec and its parameters did not change between the two runs. The ledger counts one trial, because it identifies a trial by the spec. The result above is the run after the fix, which is the worse of the two.
+
+## What it did without
+
+- **A long sample.** Yahoo keeps about 730 days of hourly bars, so the test has one large selloff, that of spring 2025. The `wanted` entry asks for Databento's CME bars from 2010.
+- **Quoted spreads.** ES and NQ pay a range estimate, which is likely too high (`docs/tickers/NQ.md`, section 3). The turnover is low, so this changes little.
+- **Leverage.** The target is a cap, so the rule cannot hold more than 1 in calm spells, where Harvey et al.'s scaling earns part of its gain.
+
+## Literature issues
+
+None opened. Harvey et al. (2018) and Cederburg et al. (2020) are already reviewed in `docs/literature/`.
