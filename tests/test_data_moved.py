@@ -3,9 +3,11 @@
 import importlib
 import io
 import pickle
+import re
 
 import pytest
 
+from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.data import moved
 from open_familyoffice.evaluation.evaluation import Check
 
@@ -380,12 +382,68 @@ def test_legacy_source_keeps_each_module_that_was_made_in_a_folder():
 
 def test_a_file_pickled_before_2155_still_loads():
     check = Check("tax", True, "none due")
-    # Protocol 0 writes the module's name as plain text, so the old name can be put in.
+    # Protocol 3 writes the module's name as plain text, so the old name can be put in.
     new, old = b"open_familyoffice.evaluation.evaluation", b"open_familyoffice.evaluation"
-    data = pickle.dumps(check, protocol=0)
+    data = pickle.dumps(check, protocol=3)
     assert new in data
     for saved in (data, data.replace(new, old)):
         assert moved.Unpickler(io.BytesIO(saved)).load() == check
+
+
+def _named(module, name):
+    """What the unpickler gives for a pickle that names one thing (the GLOBAL opcode)."""
+    return moved.Unpickler(io.BytesIO(f"c{module}\n{name}\n.".encode())).load()
+
+
+@pytest.mark.parametrize(
+    ("module", "name"),
+    [
+        ("datetime", "date"),
+        ("datetime", "datetime"),
+        ("datetime", "timedelta"),
+        ("datetime", "timezone"),
+        ("open_familyoffice.evaluation.runs", "Run"),  # a class
+        ("open_familyoffice.fees.rules", "ibkr_fixed"),
+        ("open_familyoffice.fees.rules", "kalshi"),
+        ("open_familyoffice.data.markets.actions", "basis"),
+    ],
+)
+def test_the_unpickler_finds_each_kind_of_name_that_a_simulation_needs(module, name):  # #3846
+    assert _named(module, name) is getattr(importlib.import_module(module), name)
+
+
+@pytest.mark.parametrize(
+    ("module", "name"),
+    [
+        ("os", "system"),
+        ("builtins", "eval"),
+        ("datetime", "tzinfo"),
+        ("open_familyoffice_other.costs", "CostModel"),
+        ("open_familyoffice.phases.simulation_volume", "subprocess.run"),  # through a module
+        ("open_familyoffice.phases.simulation_volume", "subprocess"),
+        ("open_familyoffice.phases.simulation_volume", "Path"),  # a class from elsewhere
+        ("open_familyoffice.phases.simulation_volume", "share"),  # the package's function
+        ("open_familyoffice.data.markets.actions", "scaled"),
+        ("open_familyoffice.fees.rules", "math"),
+        ("open_familyoffice.fees.rules", "Callable"),
+    ],
+)
+def test_the_unpickler_refuses_every_other_name(module, name):  # #3846
+    message = f"^a cached simulation can't name {re.escape(module)}.{re.escape(name)}$"
+    with pytest.raises(pickle.UnpicklingError, match=message):
+        _named(module, name)
+
+
+def test_the_unpickler_loads_each_venue_s_costs_that_can_be_kept():  # #3846
+    loaded = []
+    for venue, costs in VENUES.items():
+        try:
+            saved = pickle.dumps(costs)
+        except (pickle.PicklingError, AttributeError):
+            continue  # a fee made by a call, which simulated.keep doesn't cache either
+        assert moved.Unpickler(io.BytesIO(saved)).load() == costs
+        loaded.append(venue)
+    assert {"ibkr-us-stocks", "ibkr-us-futures", "kalshi", "polymarket-us"} <= set(loaded)
 
 
 FOOTBALL = "open_familyoffice.strategies.football"

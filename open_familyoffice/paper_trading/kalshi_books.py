@@ -296,6 +296,7 @@ def record(division: str, matches: Sequence[Mapping[str, Any]], read: kalshi.Get
         One row for each match: ``id``, ``kickoff``, ``home``, ``away``, ``decided``, ``read``
         (the time that its books came), ``why`` and ``books``. ``books`` has the :func:`side` of
         each outcome, and ``why`` is None. With no event, ``books`` is empty, and ``why`` says so.
+        A match has no row when Kalshi's reply lacks one of its books (#3846).
     """
     records = kalshi.series_markets(SERIES[division], read, only_open=True).values()
     joined = [(match, find(match, records)) for match in matches]
@@ -306,6 +307,8 @@ def record(division: str, matches: Sequence[Mapping[str, Any]], read: kalshi.Get
         found = books(tickers, read) if tickers else {}
         at = clock().isoformat()
         for match, legs in part:
+            if legs and not found.keys() >= set(legs.values()):
+                continue  # a later tick tries this match again
             rows.append({
                 **{k: match[k] for k in ("id", "kickoff", "home", "away", "decided")},
                 "read": at, "why": None if legs else NO_EVENT,
@@ -327,7 +330,8 @@ def pull(registry: Registry, store: Store, now: datetime, read: kalshi.Get = kal
 
     Returns:
         The status of each division with a pending match, by its key (``store.series_key``): "ok",
-        or why the read failed. It is logged too. A failed division is tried again by later ticks.
+        how many matches lack a book, or why the read failed. It is logged too. Later ticks try
+        a failed division and a match with no row again.
     """
     statuses = {}
     for division, matches in pending(registry, store, now).items():
@@ -336,7 +340,8 @@ def pull(registry: Registry, store: Store, now: datetime, read: kalshi.Get = kal
         try:
             rows = record(division, matches, read, clock)
             save(store.root, division, rows)
-            kept, status = len(rows), "ok"
+            kept, lost = len(rows), len(matches) - len(rows)
+            status = f"no order book for {lost} of {len(matches)} matches" if lost else "ok"
         except Exception as error:  # noqa: BLE001 (one failed read mustn't stop the tick)
             status = redact(f"error: {type(error).__name__}: {error}")[:300]
         store.log_pull(series, now, status, kept)

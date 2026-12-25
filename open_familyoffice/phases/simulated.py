@@ -328,12 +328,12 @@ def load(kind: str, unit: str, at: datetime, root: Path | None = None) -> Cached
 
     Returns:
         The bundle and its key, or None when no file exists or it no longer unpickles,
-        such as after a class it holds moved.
+        such as after a class it holds moved, or names what no bundle needs.
     """
     found = path(kind, unit, at, root)
     if not found.is_file():
         return None
-    try:  # this project's own file (module docstring)
+    try:  # the unpickler refuses a name that no bundle needs (#3846)
         cached: Cached = Unpickler(io.BytesIO(gzip.decompress(found.read_bytes()))).load()
     except (AttributeError, ImportError, EOFError, pickle.UnpicklingError, TypeError):
         return None

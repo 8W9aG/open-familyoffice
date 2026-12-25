@@ -23,16 +23,12 @@ from open_familyoffice import backtests, portfolios  # noqa: E402
 from open_familyoffice.costs.costs import CostModel  # noqa: E402
 from open_familyoffice.evaluation import in_market as im  # noqa: E402
 from open_familyoffice.evaluation.harness import Settings, evaluated  # noqa: E402
+from open_familyoffice.fees.rules import ibkr_fixed  # noqa: E402
 from open_familyoffice.phases import simulated  # noqa: E402
 from open_familyoffice.units import Source  # noqa: E402
 
-
-def _fee(price, quantity, _m) -> float:
-    """0.1% of a fill's value, from a module-level function, so the settings pickle."""
-    return 0.001 * price * quantity
-
-
-FEE = CostModel("test", _fee, "https://example.org/", "2026-01-01", "direct")
+# The package's own fee rule, because a cached bundle can name no function of a test (#3846).
+FEE = CostModel("test", ibkr_fixed, "https://example.org/", "2026-01-01", "direct")
 
 
 def _every_third(_data, now):

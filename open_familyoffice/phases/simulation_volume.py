@@ -9,8 +9,9 @@ The Volume keeps each unit's newest bundles (:data:`NEWEST`) and the one that th
 ``origin/main`` names. An upload removes the unit's others. Where that record can't be read,
 an upload removes nothing.
 
-A bundle is a pickle, so reading one runs what it names. Only holders of this project's Modal
-credentials can write to the private Volume, and the bundles are never published.
+A bundle is a pickle, so reading one runs what it names. ``data.moved.Unpickler`` refuses each
+name that a bundle doesn't need (#3846). Only holders of this project's Modal credentials can
+write to the private Volume, and the bundles are never published.
 
 Modal's client leaves threads in its process, which crashed backtests (#1771). So each remote
 call runs in a child process. With no credentials, nothing here makes a remote call.
