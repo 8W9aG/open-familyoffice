@@ -9,7 +9,7 @@
 - The paper calls all 12 repositories "institutional". They include community projects such as freqtrade and jesse.
 - The newest task merged on 6 December 2026, eight days before submission.
 
-**Status.** **Planned.** #3647 adds property tests of the harness's accounting invariants, as the authors recommend. The paper also supports #869, which checks the harness against an independent reference engine.
+**Status.** **Used.** `tests/test_accounting.py` holds property tests of the harness's accounting invariants, as the authors recommend (#3647). They found two defects in the harness (#4243, #4244). The paper also supports #869, which checks the harness against an independent reference engine.
 
 **Read.** Read on 2026-12-19 through a `web-fetch` subagent, which downloaded the v1 HTML and the arXiv API record. A model read the source for me. The abstract, Sections 1 to 7 and Appendices A to E came back verbatim, with Tables 1 to 5 as data and every figure caption. I checked the numbers below against that text. I did not see the figures, which are images. So I don't have the medium-size tier (Figure 5a) or the middle difficulty tier (Figure 6a). I also don't have the exact share of budget exhaustion (Figure 7) or the heatmap by repository (Figure 8). I did not read the PDF.
 
@@ -88,8 +88,8 @@ The paper names these defects, among others:
 **Each named defect, and what here would catch it:**
 
 - *Look-ahead and time alignment* (7.2% of failures): the harness gives a rule only the bars closed by t and fills one bar later (`open_familyoffice/evaluation/harness.py`, `docs/soundness.md` O10). A planted look-ahead oracle runs through the loop, and `verdict.py` rejects a run that it passes. The harness checks precomputed features for look-ahead (#370). A rule's own code can't see the future, so the design stops this class, not a test.
-- *Fees and capital* (7.7%): the harness, not the rule, charges costs on each rebalance (`harness.py`, `costs.py`). Tests check named cases (`tests/test_harness.py`, for example `test_the_evaluation_charges_costs_on_its_own_capital`). No test checks over random inputs that orders after costs stay within equity. #3647 adds that.
-- *Leverage and scale*: gross exposure sums the absolute weights (`tests/test_capital.py`), and the verdict reports mean gross exposure and capital efficiency. A rule's weights pass through the harness's one accounting, so a rule can't count its spread twice. A change to that accounting can, and only #3647's conservation test would show it.
+- *Fees and capital* (7.7%): the harness, not the rule, charges costs on each rebalance (`harness.py`, `costs.py`). Tests check named cases (`tests/test_harness.py`, for example `test_the_evaluation_charges_costs_on_its_own_capital`). `tests/test_accounting.py` checks over random markets that the orders after costs stay within the equity (#3647). That holds only where the volume cap cuts no sale (#4243).
+- *Leverage and scale*: gross exposure sums the absolute weights (`tests/test_capital.py`), and the verdict reports mean gross exposure and capital efficiency. A rule's weights pass through the harness's one accounting, so a rule can't count its spread twice. A change to that accounting can, and the conservation tests in `tests/test_accounting.py` show it.
 - *Statistics conventions*: the Sharpe ratio's error and Lo's η(q) live in `open_familyoffice/evaluation/stats/metrics.py`, with tests against Lo (2002). The paper's adjusted-R² case is the same kind of convention error. Our defence is one definition for each statistic (`single-source-of-truth`) and tests against published values.
 - *Survivorship and annualisation*: the paper doesn't name them. The harness warns on survivorship (`survivorship.check`, #1058), and `metrics.py` annualises with η(q).
 
