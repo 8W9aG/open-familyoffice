@@ -374,8 +374,7 @@ def report(tested: Tested) -> list[dict[str, Any]]:
         would list (``suggested_edges.choose``), and for each source or kind of pair.
     """
     base = {shift: bases(tested.against, tested.refits, shift) for shift in SHIFTS}
-    listed = set(choose(tested.wanted, {e.target for e in tested.wanted}, FREQUENCIES,
-                        late=True))
+    listed = set(choose(tested.wanted, {e.target for e in tested.wanted}, FREQUENCIES, late=True))
     lines = []
     for (strength, frequency, hours), some in groups(tested.wanted).items():
         funded = [e for e in some if e.target != NAV]
