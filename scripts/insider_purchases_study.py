@@ -39,7 +39,7 @@ from labinacan.progress import Progress  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.data.filings.insiders import BUY_VALUE, SELL_VALUE  # noqa: E402
-from open_familyoffice.data.markets.insider_owners import DATASET, OWNER  # noqa: E402
+from open_familyoffice.data.markets.insider_owners import DATASET, OWNER, traded  # noqa: E402
 from open_familyoffice.grammar import copy_reads as cr  # noqa: E402
 from open_familyoffice.store.store import KNOWN, Store  # noqa: E402
 from open_familyoffice.strategies import Data, records  # noqa: E402
@@ -333,7 +333,7 @@ def read(registry: units.Registry, unit: units.Strategy
         owned = _series_of(series, DATASET, _parts(registry, ticker, INSIDERS))
         days[ticker] = [(b.values[KNOWN], int(b.values[OWNER]),
                          b.values[BUY_VALUE] - b.values[SELL_VALUE], cr.month_of(b.time))
-                        for b in owned]  # fmt: skip
+                        for b in owned if traded(b.values)]  # fmt: skip
     return closes_by, stamps, days, volumes
 
 

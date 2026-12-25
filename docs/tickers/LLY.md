@@ -143,7 +143,7 @@ The price source is `yahoo-finance`, symbol `LLY`: 13,756 daily bars from 1972-0
 | `index-history` | S&P 100 membership | Two records only (below) |
 | `gdelt` | News mentions and emotions, from 2023 | Matches the company's name, not its products |
 
-- **Impossible insider values.** `sell_value` is the filing's shares times its price, and some filings give the price in the wrong unit. For 2025-11-17, the store has 178,295 shares sold for $75.9 billion, or $425,738 a share. For 2023-08-29 it has $546,752 a share, and for 2025-02-25 it has $27,283. #4145 is the fault. The counts of shares are not affected.
+- **Impossible insider values.** `sell_value` is the filing's shares times its price, and some filings give the price in the wrong unit. For 2025-11-17, the store has 178,295 shares sold for $75.9 billion, or $425,738 a share. For 2023-08-29 it has $546,752 a share, and for 2025-02-25 it has $27,283. #4145 is the fault. The counts of shares are not affected. *Corrected on 2026-12-25:* the fetcher now divides such a price by the power of ten that brings it to the close. The sales of the three days become $183.8 million, $20.9 million and $53.4 million.
 - **Results days.** `sec-edgar` has 22 filings under Item 2.02, from 2022-04-14 to 2026-10-29. Three of them, on 2022-04-14, 2022-12-13 and 2025-01-14, do not fall on a quarterly results date. The store does not say what they contain. A rule that reads `8-K 2.02` sees no Lilly results before 2022.
 - **Index membership.** `index-history` has `LLY` as a non-member on 2008-12-02 and as a member on 2012-03-23. So the strategies that hold members as known at the time cannot hold `LLY` before March 2012.
 - **False name changes.** `sec-edgar` has `name change` bars on 1994-10-14 and 2019-10-25. The 10-K names no change of the company's name in 2019. #2851 is the fault in the fetcher.
@@ -322,7 +322,7 @@ The table gives the strategies' results in `backtests/`, net of costs and before
 
 - **`jnj-pharma-peer-rotation`** is the closest to the stock. It holds two of `JNJ`, `LLY`, `MRK`, `ABBV` and `PFE` by past return. Its Sharpe ratio of 0.30 is below the 0.54 of buying and holding the five.
 - **The biotech strategies** hold `LLY` among 13 drug stocks. `biotech-ten-pct-owner-buyers` needs a filing by a 10% owner and an insider's purchase. Lilly's large holder files often (section 2), so the first condition is often true for `LLY` for a reason that says little about the company.
-- **The `insider-copy` strategies** read the dollar values of insiders' trades. For `LLY`, three days of those values are impossible (#4145). This report did not measure the effect on the records.
+- **The `insider-copy` strategies** read the dollar values of insiders' trades. For `LLY`, three days of those values are impossible (#4145). This report did not measure the effect on the records. #4145 has since corrected the values and rerun the strategies.
 - **The results-day rules**, such as `pead-sp100-sue` and `sp100-announcement-month`, read `8-K 2.02`, which our copy has for `LLY` only from 2022.
 - **The emotion strategies:** `papers/market-psychology/README.md` puts `LLY` third among the members for sadness in GDELT's news (9.40 words per 1,000). A company whose medicines treat disease draws words about disease, so this is not a measure of investors' mood.
 
@@ -364,7 +364,7 @@ Known events from 2026-12-25 to the end of 2027Q1 (2027-03-31). Dates without a 
 - **Officers' plans to sell:** three plans, for up to 30,655 shares in all, expire on 2027-02-10. The largest is Hakim's, for up to 22,591 shares (the 10-Q).
 - **Approvals:** the EU's medicines committee gave positive opinions on orforglipron and on Onswik. The FDA approved Foundayo (orforglipron) for type 2 diabetes on 2026-12-11, leaving European commercial rollouts ahead in 2027.
 - **Index:** `LLY` is an S&P 100 member as `index-history` knows it.
-- **Data:** #4145 may correct the insider values, and #2762 may add the results days before 2022.
+- **Data:** #4145 corrected the insider values on 2026-12-25. #2762 may add the results days before 2022.
 
 **Company risk.** The store shows no announced split, merger of Lilly itself or spin-off, and no sign of a delisting. The main risk that the filings show is the weight of one group of medicines.
 

@@ -33,7 +33,7 @@ from labinacan.progress import Progress  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.data.filings.insiders import BUY_VALUE, SELL_VALUE  # noqa: E402
-from open_familyoffice.data.markets.insider_owners import DATASET, OWNER  # noqa: E402
+from open_familyoffice.data.markets.insider_owners import DATASET, OWNER, traded  # noqa: E402
 from open_familyoffice.store.pullcache import CACHE  # noqa: E402
 from open_familyoffice.store.store import KNOWN, Store  # noqa: E402
 from open_familyoffice.strategies import Data, records  # noqa: E402
@@ -106,7 +106,8 @@ def read_events(
         closes_by[ticker] = (dates, closes)
         owned = _series_of(series, DATASET, _parts(registry, ticker, INSIDERS))
         days = [(b.values[KNOWN], int(b.values[OWNER]),
-                 b.values[BUY_VALUE] - b.values[SELL_VALUE]) for b in owned]  # fmt: skip
+                 b.values[BUY_VALUE] - b.values[SELL_VALUE])
+                for b in owned if traded(b.values)]  # fmt: skip
         found = cm.events(stamps, closes, sorted(days), int(p["hold"]), int(p["least"]),
                           float(p["share"]))  # fmt: skip
         for e in found:

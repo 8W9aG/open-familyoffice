@@ -36,6 +36,8 @@ QUICK = {
                                     "series reports each market from prediction_series.py",
     f"{MARKETS}.wallets.positions": "one wallet's pages of positions. The script that pulls "
                                     "many wallets reports each one",
+    f"{MARKETS}.insider_owners": "it reads its filings through insiders.read, which reports "
+                                 "each quarter",
     f"{MACRO}.wikipedia": "one request for a series",
 }  # fmt: skip
 

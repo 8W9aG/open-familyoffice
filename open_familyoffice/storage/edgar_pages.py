@@ -45,6 +45,20 @@ def quarter_of(filed: str) -> Quarter:
     return (int(filed[:4]), (int(filed[5:7]) - 1) // 3 + 1)
 
 
+def quarters(start: Quarter, end: Quarter) -> list[Quarter]:
+    """The quarters from ``start`` to ``end``, both included.
+
+    Args:
+        start: The first, as (year, quarter).
+        end: The last.
+
+    Returns:
+        The quarters, in order.
+    """
+    first, last = start[0] * 4 + start[1] - 1, end[0] * 4 + end[1] - 1
+    return [(n // 4, n % 4 + 1) for n in range(first, last + 1)]
+
+
 def accepted_at(filed: str, accepted: str) -> float:
     """When a Form 4 filing became public, in UTC seconds since 1970.
 

@@ -43,6 +43,7 @@ class Trade(NamedTuple):
     price: float  # 0 when the filing gives none
     after: float | None  # the shares owned after the trade, or None when not given
     direct: bool  # whether the owner holds the shares directly
+    title: str = ""  # the security's title, such as "Common Stock"
 
 
 class Filing(NamedTuple):
@@ -56,6 +57,7 @@ class Filing(NamedTuple):
     large: bool  # whether an owner holds more than 10%
     fields: dict[str, float]  # the counts of the filing, without its trades
     trades: tuple[Trade, ...]
+    roles: tuple[tuple[str, ...], ...] = ()  # each owner's roles, in the order of ``owners``
 
 
 def pack(filings: Sequence[Filing]) -> bytes:
@@ -80,9 +82,11 @@ def unpack(data: bytes) -> list[Filing]:
         The filings.
     """
     rows = json.loads(zlib.decompress(data))
-    return [Filing(accession, filed, known, form, tuple(owners), large, fields,
-                   tuple(Trade(*t) for t in trades))
-            for accession, filed, known, form, owners, large, fields, trades in rows]  # fmt: skip
+    return [
+        Filing(accession, filed, known, form, tuple(owners), large, fields,
+               tuple(Trade(*t) for t in trades), tuple(tuple(r) for r in roles))
+        for accession, filed, known, form, owners, large, fields, trades, roles in rows
+    ]  # fmt: skip
 
 
 def _back(filed: str) -> str:
