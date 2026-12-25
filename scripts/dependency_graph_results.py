@@ -18,8 +18,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from open_familyoffice.graph import FDR, Edge  # noqa: E402
-from open_familyoffice.graphs import MACRO, compare  # noqa: E402
+from open_familyoffice.graph.graph import FDR, Edge  # noqa: E402
+from open_familyoffice.graph.graphs import MACRO, compare  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[1] / "papers" / "dependency-graph" / "results.jsonl"
 # Each version's timing rule, and the pairs its build skipped, from the build's own output.

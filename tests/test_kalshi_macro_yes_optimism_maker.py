@@ -1,5 +1,7 @@
 """Tests for the Kalshi macro YES-optimism maker's daily bids (draw-1211114154)."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
@@ -7,8 +9,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice import units
-from open_familyoffice.event_contracts import NO, Contract, Order, Trade
-from open_familyoffice.event_replay import step_for
+from open_familyoffice.betting.event_contracts import NO, Contract, Order, Trade
+from open_familyoffice.betting.event_replay import step_for
 from open_familyoffice.strategies.kalshi import kalshi_macro_yes_optimism_maker as maker
 
 AT = datetime(2025, 3, 1, tzinfo=UTC)

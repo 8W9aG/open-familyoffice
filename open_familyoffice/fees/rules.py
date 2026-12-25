@@ -1,7 +1,7 @@
-"""The fee rules of the venues in :data:`~open_familyoffice.costs.VENUES` (#9).
+"""The fee rules of the venues in :data:`~open_familyoffice.costs.costs.VENUES` (#9).
 
 A fee rule gives the fee of one fill from its price, its quantity and whether it was a maker
-fill. :mod:`open_familyoffice.costs` names each venue's rule, its source and its schedule.
+fill. :mod:`open_familyoffice.costs.costs` names each venue's rule, its source and its schedule.
 """
 
 from __future__ import annotations

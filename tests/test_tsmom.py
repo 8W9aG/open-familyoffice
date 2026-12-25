@@ -15,8 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import tsmom_diagnostics as td  # noqa: E402
 import tsmom_model as tm  # noqa: E402
 
-from open_familyoffice.harness import Run  # noqa: E402
-from open_familyoffice.store import Bar  # noqa: E402
+from open_familyoffice.evaluation.harness import Run  # noqa: E402
+from open_familyoffice.store.store import Bar  # noqa: E402
 
 
 def _bars(prices: list[float], divs: list[float] | None = None) -> list[Bar]:

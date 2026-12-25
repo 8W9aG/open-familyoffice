@@ -1,13 +1,13 @@
 """Follow a week's large move in Kalshi's CPI markets when the month's gasoline price agreed.
 
-A revision of :mod:`open_familyoffice.strategies.kalshi_cpi_gasoline_momentum`
+A revision of :mod:`open_familyoffice.strategies.kalshi.macro.kalshi_cpi_gasoline_momentum`
 (draw-1211192507). That rule read the sign of gasoline's newest weekly change. The CPI's motor
 fuel index is the mean price over the calendar month, and the headline change is seasonally
 adjusted. So this rule compares the reference month's mean ``GASREGW`` value with the mean of
 the month before. From that change, it subtracts the mean change of the same calendar month in
 the ``years`` years before. It follows a market's move only when that change has the move's sign.
 The move, the side, the cap and the stake are those of
-:mod:`open_familyoffice.strategies.kalshi_momentum`.
+:mod:`open_familyoffice.strategies.kalshi.trading.kalshi_momentum`.
 """
 
 from __future__ import annotations
@@ -18,10 +18,13 @@ from datetime import datetime, timedelta
 from statistics import fmean
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, YES, Contract, Order
-from open_familyoffice.store import Bar
-from open_familyoffice.strategies.kalshi_cpi_gasoline_momentum import GASOLINE, reference_month
-from open_familyoffice.strategies.kalshi_momentum import (
+from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Order
+from open_familyoffice.store.store import Bar
+from open_familyoffice.strategies.kalshi.macro.kalshi_cpi_gasoline_momentum import (
+    GASOLINE,
+    reference_month,
+)
+from open_familyoffice.strategies.kalshi.trading.kalshi_momentum import (
     CAP,
     DAYS_TO_CLOSE,
     FRESH,

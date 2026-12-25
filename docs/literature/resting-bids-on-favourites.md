@@ -97,7 +97,7 @@ The differences matter:
 
 So our rejections don't refute the source, and the source doesn't rescue our units.
 
-**Our fill is the pessimistic one.** `open_familyoffice/contract_fills.py` fills a maker only at a trade strictly through the limit, up to that trade's size. In the source, the two rules give almost the same return, and differ in how often they fill. The table below shows the same for our units. So this choice costs us fills, not a false verdict.
+**Our fill is the pessimistic one.** `open_familyoffice/betting/contract_fills.py` fills a maker only at a trade strictly through the limit, up to that trade's size. In the source, the two rules give almost the same return, and differ in how often they fill. The table below shows the same for our units. So this choice costs us fills, not a false verdict.
 
 **Our makers have the same adverse selection.** The replay can't report it today, so I measured it by hand. I used the stored trades to 3 December 2026 and only settled contracts. I stopped at each market's first fill, as the replay does. The returns are per dollar, before fees, with intervals over events.
 

@@ -1,8 +1,11 @@
 """Tests for open_familyoffice.strategies.football.calibration's second-best rule in the south."""
 
+# Reads data: units
+
 from __future__ import annotations
 
-from open_familyoffice import betting, units
+from open_familyoffice import units
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.calibration import (
     football_flb_calibration_pinnacle_second_best as second_best,
 )

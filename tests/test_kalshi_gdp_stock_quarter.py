@@ -7,8 +7,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
-from open_familyoffice.store import Bar
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi import kalshi_gdp_stock_quarter as m
 
 AT = datetime(2025, 6, 20, tzinfo=UTC)

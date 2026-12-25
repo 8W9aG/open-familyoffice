@@ -6,8 +6,10 @@ from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice import betting
-from open_familyoffice.strategies import football_relegation_sensitive_games as frs
+from open_familyoffice.betting import betting
+from open_familyoffice.strategies.football.situational import (
+    football_relegation_sensitive_games as frs,
+)
 from open_familyoffice.units import Strategy
 
 Prices = tuple[float, float, float]

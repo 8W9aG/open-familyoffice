@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import spincos
-from open_familyoffice.spinoffs import DISTRIBUTION, REGISTRATION, SPINCO
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.data.filings import spincos
+from open_familyoffice.data.filings.spinoffs import DISTRIBUTION, REGISTRATION, SPINCO
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 DAY = datetime(2025, 2, 21, tzinfo=UTC)  # the distribution date
@@ -197,7 +197,7 @@ def test_the_command_pulls_through_the_sec_and_yahoo(tmp_path, monkeypatch):
 
     store, sec, _ = _world(tmp_path)
     monkeypatch.setattr(fetchers, "_sec", sec)
-    monkeypatch.setattr("open_familyoffice.spinoffs.time.sleep", lambda _s: None)
+    monkeypatch.setattr("open_familyoffice.data.filings.spinoffs.time.sleep", lambda _s: None)
     asked = []
     monkeypatch.setattr(fetchers, "yahoo", lambda t, h, last: asked.append((t, h, last)) or [])
     result = CliRunner().invoke(cli.main, ["spinco-prices", "--store", str(tmp_path)])

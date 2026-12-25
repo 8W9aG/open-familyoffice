@@ -57,9 +57,9 @@ So sales fell for three years in a row. Fiscal 2023 had 53 weeks, and its extra 
 
 **How it was built.** Target sold its department stores, Marshall Field's and Mervyn's, in 2004 (the 10-Q of 2004-09-03). It opened 124 stores in Canada in 2013 (the 10-K of 2014) and left that country in January 2015 (the 10-K of 2015). In December 2015 it sold its pharmacies to CVS, which still runs them in the stores (the 10-K of 2016).
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 4.5 million shares, or about $619 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $160.64 a share, that is about 0.3 basis points. The registry gives `TGT` a quoted spread of 1.78 bp from 2013 (section 3).
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 4.5 million shares, or about $619 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $160.64 a share, that is about 0.3 basis points. The registry gives `TGT` a quoted spread of 1.78 bp from 2013 (section 3).
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

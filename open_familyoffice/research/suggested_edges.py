@@ -9,22 +9,36 @@ graph only grow in time (``Store.save_graph``). It also lets the evaluation find
 
 The draw runs offline from the registry, and the build is only on the Volume. So
 ``scripts/suggested_edges.py`` writes the few candidate edges to a small committed file,
-:data:`FILE`. The rule (:func:`choose`) comes from the results of
-``papers/graph-edges-out-of-time/``. The file holds only what the build knew: no refit after
-the build, so a draw can't prefer the edges that happened to hold.
+:data:`FILE`. The file holds only what the build knew: no refit after the build, so a draw can't
+prefer the edges that happened to hold.
+
+**The draw suggests no edge now** (:data:`SUGGESTED`, #4088). ``papers/graph-edges-draw/`` refits
+the edges that a draw would list, after builds as of 2013 and 2020. The control is edges of the
+same source, lag and frequency that were not discoveries. A frequency keeps its edges on two
+conditions. They replicate more often than the control after both builds. The 95% interval of the
+difference is above 0 after at least one. The test leaves out the edges that no draw would list,
+because one mutual fund is the target of many. A monthly source is moved one more month back,
+because it is released after its month. No frequency passes:
+
+- **Daily** edges replicate 6.4% of the time after 2013 and 9.4% after 2020, against 5.5% and
+  6.9%. The interval of each difference includes 0.
+- **Monthly** edges do so 13.9% and 26.3% of the time, against 10.1% and 31.2%.
+- **Weekly and quarterly** edges are fewer than ten, too few to tell.
+
+A frequency that passes the same test on a later build goes back into :data:`SUGGESTED`.
 """
 
 from __future__ import annotations
 
 import json
 from collections import Counter
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice.graph import Edge
-from open_familyoffice.graph_versions import GRAPHS
+from open_familyoffice.graph.graph import Edge
+from open_familyoffice.graph.graph_versions import GRAPHS
 from open_familyoffice.units import REGISTRY, Registry
 
 AS_OF = "2020-01-01T00:00:00+00:00"  # the build's time: the out-of-time paper's (#2437)
@@ -32,11 +46,13 @@ GRAPH = "all-2020-01-01"  # the build's graph name in the store
 IN_REGISTRY = Path(GRAPHS) / "suggested-edges.json"  # the candidates' file in a registry folder
 FILE = REGISTRY / IN_REGISTRY  # the committed candidates
 METHOD = "granger"  # its lift beat PCMCI's at 4 of 5 build dates (#2437, #2598, #2726)
-MAX_Q = 0.001  # the paper's best q bin: 54% replicated, against 22% for 0.01 to 0.10
+MAX_Q = 0.001  # the best q bin of #2437's paper, before the overlaps were left out
+SUGGESTED: tuple[str, ...] = ()  # the frequencies whose edges beat their control: none (#4088)
 PER_TARGET = 3  # the most candidates onto one target, so the file stays small
 KEYS = ("source", "target", "lag", "sign", "method", "frequency", "q")  # each candidate's fields
-RULE = (f"usable {METHOD} edges onto a tradable ticker with q <= {MAX_Q}, one lag a pair, at "
-        f"most {PER_TARGET} sources a target, the smallest q first")  # fmt: skip
+RULE = (f"{', '.join(SUGGESTED) or 'no frequency'}: usable {METHOD} edges onto a tradable "
+        f"ticker with q <= {MAX_Q}, one lag a pair, at most {PER_TARGET} sources a target, the "
+        "smallest q first")  # fmt: skip
 
 
 def tradable_keys(registry: Registry) -> set[str]:
@@ -52,19 +68,21 @@ def tradable_keys(registry: Registry) -> set[str]:
             for s in t.sources}  # fmt: skip
 
 
-def choose(edges: Iterable[Edge], tradable: set[str]) -> list[Edge]:
+def choose(edges: Iterable[Edge], tradable: set[str],
+           frequencies: Collection[str] = SUGGESTED) -> list[Edge]:  # fmt: skip
     """The candidate edges of a build, by :data:`RULE`.
 
     Args:
         edges: The build's edges.
         tradable: The member keys of the tradable tickers, such as "yahoo-finance/SPY".
+        frequencies: The frequencies whose edges may be candidates.
 
     Returns:
         The candidates, by target, then by q, then by source and lag. Each pair of source and
         target keeps only its lag with the smallest q, so the targets' places go to sources.
     """
     fit = sorted((e for e in edges if e.method == METHOD and e.usable and e.q <= MAX_Q
-                  and e.target in tradable),
+                  and e.target in tradable and e.frequency in frequencies),
                  key=lambda e: (e.target, e.q, e.source, e.lag))  # fmt: skip
     kept: list[Edge] = []
     onto: Counter[str] = Counter()

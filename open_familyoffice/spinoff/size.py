@@ -21,14 +21,14 @@ from datetime import UTC, date, datetime, timedelta
 from itertools import islice
 from typing import Any
 
-from open_familyoffice import spinoff_sections
+from open_familyoffice.data.filings import spinoff_sections
+from open_familyoffice.data.filings.spinoff_terms import DISTRIBUTION, terms
 from open_familyoffice.spinoff.parent import (
     PARENT,
     parent_events,
     resolve_parent,
 )
-from open_familyoffice.spinoff_terms import DISTRIBUTION, terms
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 Get = Callable[[str], bytes]  # Reads one SEC URL with the required contact header.
 

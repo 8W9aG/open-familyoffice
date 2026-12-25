@@ -15,9 +15,15 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
-from open_familyoffice.strategies.football_heavy_defeat_rebound import Records, priced
-from open_familyoffice.strategies.football_season_start_reversion import AWAY, HOME
+from open_familyoffice.betting import betting
+from open_familyoffice.strategies.football.situational.football_heavy_defeat_rebound import (
+    Records,
+    priced,
+)
+from open_familyoffice.strategies.football.situational.football_season_start_reversion import (
+    AWAY,
+    HOME,
+)
 
 
 def won_big(records: Records, match: betting.Match, team: str, min_margin: int) -> bool:

@@ -1,12 +1,15 @@
-"""The units' pages that open_familyoffice/site.py adds to the site."""
+"""The units' pages that open_familyoffice/site/site.py adds to the site."""
+
+# Reads data: site
 
 from pathlib import Path
 
+from jinja2 import Environment, FileSystemLoader
 from labinacan.progress import QUIET_ENV
 from labinacan.site import build as site_build
 
-from open_familyoffice import site, writeup
-from open_familyoffice.graphs import MACRO
+from open_familyoffice.graph.graphs import MACRO
+from open_familyoffice.site import site, writeup
 from open_familyoffice.site_parts import stages as site_stages
 from tests.test_units import DATASET, FUTURE, OPTION, STRATEGY, TICKER, _write, root  # noqa: F401  (root is a fixture)
 
@@ -52,6 +55,23 @@ def test_a_dataset_shows_its_survivorship_and_a_ticker_its_venue_regulation(root
     assert "Nothing yet: its terms are unread" in (datasets / "shut.html").read_text()
     assert "An exchange, regulated" in (out / "tickers" / "AAA.html").read_text()
     assert "An exchange, not regulated" in (out / "tickers" / "OFF.html").read_text()
+
+
+def test_a_long_tag_is_cut_and_its_tooltip_has_the_full_text():
+    env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=True)
+    words = 'A "very" long venue ' * 10
+    span = str(env.get_template("_units.html").module.pill(words))
+    assert 'class="max-w-[18rem] truncate ' in span  # the ellipsis, at a fixed width
+    quoted = words.replace('"', "&#34;")
+    assert f'title="{quoted}">{quoted}</span>' in span
+
+
+def test_a_tickers_chip_and_its_tag_in_the_index_have_the_venue_as_a_tooltip(root, tmp_path):  # noqa: F811
+    out = tmp_path / "dist"
+    site_build.build(out, templates=TEMPLATES, sections=(site.units_section(root),))
+    chip = 'title="Tradable on An exchange">Tradable on An exchange</span>'
+    assert chip in (out / "tickers" / "AAA.html").read_text()
+    assert 'title="An exchange">An exchange</span>' in (out / "tickers/index.html").read_text()
 
 
 def test_a_strategy_page_shows_its_parameters_only_when_it_has_some(root, tmp_path):  # noqa: F811
@@ -165,7 +185,7 @@ def test_the_about_page_describes_each_kind_and_links_to_its_index(tmp_path):
 
 
 def test_the_module_runs_as_a_script(monkeypatch, tmp_path):
-    # `make build` runs `python -m open_familyoffice.site`.
+    # `make build` runs `python -m open_familyoffice.site.site`.
     import runpy
     import sys
 
@@ -173,8 +193,8 @@ def test_the_module_runs_as_a_script(monkeypatch, tmp_path):
     monkeypatch.setenv("XDG_CACHE_HOME", str(Path(tmp_path) / "cache"))
     monkeypatch.setattr(site_build, "main", lambda argv, sections: seen.update(s=sections))
     monkeypatch.setattr(sys, "argv", ["site"])
-    monkeypatch.delitem(sys.modules, "open_familyoffice.site", raising=False)
-    runpy.run_module("open_familyoffice.site", run_name="__main__")
+    monkeypatch.delitem(sys.modules, "open_familyoffice.site.site", raising=False)
+    runpy.run_module("open_familyoffice.site.site", run_name="__main__")
     assert len(seen["s"]) == 4  # three sections and the marker of labinacan's own
 
 

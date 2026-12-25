@@ -1,5 +1,7 @@
 """The event study of the soccer loss effect (#1912): model 1 and its tests."""
 
+# Reads data: scripts
+
 import math
 import sys
 from datetime import UTC, date, datetime, timedelta

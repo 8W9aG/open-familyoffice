@@ -6,11 +6,11 @@ from datetime import UTC, date, datetime, time, timedelta
 
 import pytest
 
-from open_familyoffice import cot, releases
-from open_familyoffice import cot_calendar as cal
+from open_familyoffice.data.macro import cot, releases
+from open_familyoffice.data.macro import cot_calendar as cal
+from open_familyoffice.data.macro.fomc import ET
 from open_familyoffice.data.markets import web
-from open_familyoffice.fomc import ET
-from open_familyoffice.store import KNOWN
+from open_familyoffice.store.store import KNOWN
 
 NOW = datetime(2026, 12, 3, 12, tzinfo=UTC)
 

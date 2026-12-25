@@ -31,7 +31,7 @@ Because McConnell and Xu (2008) published their study in 2008 on data through 20
 - Lakonishok, J. and Smidt, S. (1988). Are seasonal anomalies real? A ninety-year perspective. *The Review of Financial Studies* 1(4), 403–425. <https://doi.org/10.1093/rfs/1.4.403>. Only its citation and summary findings (the `[−1, +3]` turn-of-the-month window across 90 years) were read here; a literature issue will be opened for a full review.
 - McConnell, J. J. and Xu, W. (2008). Equity returns at the turn of the month. *Financial Analysts Journal* 64(2), 49–64. <https://doi.org/10.2469/faj.v64.n2.11>. Only its citation and summary findings (`[−1, +3]` capturing cumulative market excess return across 1926–2005 US equities and 35 international markets) were read here; a literature issue will be opened for a full review.
 - McLean, R. D. and Pontiff, J. (2016). Does academic research destroy stock return predictability? (`docs/literature/post-publication-decay.md`, already reviewed), which predicts post-publication decay in 2006–2026.
-- Calendar operators `month_end(weekdays)` and `month_start(weekdays)` (#1203, `open_familyoffice/bartime.py`): already used on bonds in `treasury-month-end`, and used here for the first time with `month_start` to express the equity turn-of-the-month window.
+- Calendar operators `month_end(weekdays)` and `month_start(weekdays)` (#1203, `open_familyoffice/rules/bartime.py`): already used on bonds in `treasury-month-end`, and used here for the first time with `month_start` to express the equity turn-of-the-month window.
 
 ## The exact rule
 
@@ -54,13 +54,13 @@ Refuted as a tradable strategy if mean excess return over `cash` (`DTB3`) after 
 
 ## The result
 
-The test: `scripts/backtest.py equity-turn-of-month`, on Yahoo Finance daily bars for `SPY` from 1993-02-01 to 2026-11-30 (8,516 periods, 33.8 years). Idle cash earns FRED's three-month Treasury bill rate (`DTB3`), fills pay IBKR US-stock commissions plus half the spread (1 bp quoted spread since 2001-04-09, range-estimated earlier), UK capital gains and dividend tax apply, and the benchmark is `cash` (`DTB3`).
+The test: `scripts/backtest.py equity-turn-of-month`, on Yahoo Finance daily bars for `SPY` from 1993-02-01 to 2026-11-30 (8,516 periods, 33.8 years). Idle cash earns FRED's three-month Treasury bill rate (`DTB3`), fills pay IBKR US-stock commissions plus half the spread (1 bp quoted spread since 2001-04-09, range-estimated earlier), and the benchmark is `cash` (`DTB3`). The returns are before UK tax.
 
 **Note, 2026-12-03 (#1562): the verdict is now rejected, not paper trade.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/equity-turn-of-month.json`) has a DSR of 0.949, against 1.000 before. The failed gating checks are: deflated Sharpe ratio. The text below is from the run before the change.
 
 **Verdict label: paper trade.** Every gating check passed: look-ahead oracle, deflated Sharpe ratio (**DSR 1.000** against 0.95, over 1 trial), **StepM** (rejects zero alpha at a 10% family-wise error rate), **excess after costs and tax** (**+0.000072 a period** over `DTB3`), position (18.11% mean gross exposure / 18.12% time in market), risk-free rate (`DTB3`), **UK tax**, regulated venues (`NYSE Arca`), and **trading speed** (costs consumed **28%** of gross Sharpe, inside Carver's one-third limit). Non-gating warnings: market competitor (`SPY`, −0.000231/period), survivorship (#231), tail exponent (1.06 ± 0.05), and data quality (310 missing weekdays for US exchange holidays and 35 bad-tick moves >4σ across 33.8 years).
 
-| Metric | Strategy, net (UK tax) | Cash benchmark (`DTB3`) | `SPY` total return (gross) |
+| Metric | Strategy, net of costs, before UK tax | Cash benchmark (`DTB3`) | `SPY` total return (gross) |
 | --- | --- | --- | --- |
 | Total | +343.7% | +135.8% | +2,947.0% |
 | A year | +4.5% | +2.6% | +10.6% |

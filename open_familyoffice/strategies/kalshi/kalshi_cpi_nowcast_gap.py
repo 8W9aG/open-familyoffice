@@ -1,13 +1,13 @@
 """Follow a week's large move in Kalshi's CPI markets while the price still trails the nowcast.
 
-A revision of :mod:`open_familyoffice.strategies.kalshi_cpi_gasoline_momentum`
+A revision of :mod:`open_familyoffice.strategies.kalshi.macro.kalshi_cpi_gasoline_momentum`
 (draw-1208232948). That rule and
 :mod:`open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_momentum` read only which way the
 news moved. This rule reads whether the price has taken the news in. The Cleveland Fed's
 nowcast of the market's month, with its usual ``error``, gives a chance for the market's
 threshold. The rule follows a market's move only when that chance is above the price of the
 favoured side by ``gap`` or more. The move, the side and the cap are those of
-:mod:`open_familyoffice.strategies.kalshi_momentum`.
+:mod:`open_familyoffice.strategies.kalshi.trading.kalshi_momentum`.
 """
 
 from __future__ import annotations
@@ -17,11 +17,15 @@ from datetime import datetime, timedelta
 from statistics import NormalDist
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Order
 from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_momentum import NOWCAST, nowcast
-from open_familyoffice.strategies.kalshi_cpi_gasoline_momentum import reference_month
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import DIGITS, GAP, threshold
-from open_familyoffice.strategies.kalshi_momentum import (
+from open_familyoffice.strategies.kalshi.macro.kalshi_cpi_gasoline_momentum import reference_month
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import (
+    DIGITS,
+    GAP,
+    threshold,
+)
+from open_familyoffice.strategies.kalshi.trading.kalshi_momentum import (
     CAP,
     DAYS_TO_CLOSE,
     FRESH,

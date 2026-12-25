@@ -46,7 +46,7 @@ The evidence is mixed. Karau's structural analysis finds that a Fed tightening r
 
 ## The test
 
-`uv run python scripts/backtest.py crypto-real-yield-falling`, one trial, on Yahoo's daily bars from 2014-10-02 to 2026-12-03 (4,446 periods), after the harness's estimated costs and UK tax. The real yield is read as known at each bar.
+`uv run python scripts/backtest.py crypto-real-yield-falling`, one trial, on Yahoo's daily bars from 2014-10-02 to 2026-12-03 (4,446 periods), after the harness's estimated costs and before UK tax. The real yield is read as known at each bar.
 
 ## The result
 

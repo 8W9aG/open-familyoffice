@@ -6,7 +6,7 @@ Built for #3798 to test put-call parity IV spread and volatility term-structure 
 
 - **Claim:** Holding `XBI` only when its IV spread beats its six-month mean and term structure is in contango improves risk-adjusted returns.
 - **Rule:** Weekly, hold `XBI` when `zscore(iv_spread, 126) > 0` and `term_slope < 0`. Otherwise hold bills.
-- **Result:** Net Sharpe −0.92 vs. +0.18 (2021–2026), max drawdown −45.8% vs. −55.0%, DSR 0.01; rejected.
+- **Result:** Net Sharpe −1.02 vs. +0.18 (2021–2026), max drawdown −56.2% vs. −55.0%, DSR 0.01; rejected.
 
 ## The claim
 
@@ -42,20 +42,20 @@ Refuted if net Sharpe fails to beat `XBI` or if exposure-matched returns lag buy
 
 ## The result
 
-The test ran `scripts/backtest.py xbi-options-iv-spread` on Yahoo Finance `XBI` bars and `alpha-vantage-options/XBI` weekly bars from 2021-04-13 to 2026-12-18 (1,430 periods). Idle cash earned FRED's three-month bill rate (`DTB3`). We ran one trial.
+The test ran `scripts/backtest.py xbi-options-iv-spread` on Yahoo Finance `XBI` bars and `alpha-vantage-options/XBI` weekly bars from 2021-04-13 to 2026-12-18 (1,430 periods). Idle cash earned FRED's three-month bill rate (`DTB3`). This is the second trial. The first read Alpha Vantage's rounded implied volatility (net Sharpe −0.93, max drawdown −46.2%). This one reads volatilities that we compute from the quotes (#4127).
 
-**Verdict label: rejected.** Look-ahead oracle, maximum drawdown (45.8% vs. 50% cap), and position (22.9% mean gross exposure) passed. It failed deflated Sharpe ratio (0.01 vs. 0.95 over 1 trial), StepM, excess after costs and tax, and pool candidate (`null p = 0.991`, in-market PSR 0.04 vs. 0.95).
+**Verdict label: rejected.** Look-ahead oracle and position (26.3% mean gross exposure) passed. It failed maximum drawdown (56.2% vs. 50% cap), deflated Sharpe ratio (0.01 vs. 0.95 over 1 trial), StepM, excess after costs and tax, and pool candidate (`null p = 0.995`, in-market PSR 0.01 vs. 0.95).
 
 | Metric | Strategy, net | XBI bought and held |
 | --- | --- | --- |
-| Total | −41.7% | +24.3% |
-| A year | −9.1% | +3.9% |
-| Volatility | 13.7% | 32.1% |
-| Sharpe ratio | −0.92 | +0.18 |
-| Sortino ratio | −1.22 | +0.26 |
-| Max drawdown | −45.8% | −55.0% |
+| Total | −47.4% | +24.3% |
+| A year | −10.7% | +3.9% |
+| Volatility | 14.3% | 32.1% |
+| Sharpe ratio | −1.02 | +0.18 |
+| Sortino ratio | −1.34 | +0.26 |
+| Max drawdown | −56.2% | −55.0% |
 
-- **Costs and exposure:** Costs took 23.8% of capital at 6.2% turnover a rebalance. Mean gross exposure and time in market were 22.9%, capital efficiency −52.7%, DSR 0.01, beta to benchmark 0.18, and exposure-matched null $p = 0.991$.
-- **After the source (Cremers & Weinbaum, 2010, split at 2005-12-31):** All 1,430 periods fall after the sample end, with net Sharpe −0.65 against the benchmark's +0.30.
+- **Costs and exposure:** Costs took 23.5% of capital at 6.6% turnover a rebalance. Mean gross exposure and time in market were 26.3%, capital efficiency −52.5%, DSR 0.01, beta to benchmark 0.20, and exposure-matched null $p = 0.995$.
+- **After the source (Cremers & Weinbaum, 2010, split at 2005-12-31):** All 1,430 periods fall after the sample end, with net Sharpe −0.76 against the benchmark's +0.30.
 
-**What the result means.** The data strongly refute requiring both positive `iv_spread` z-score and contango (`term_slope < 0`) on `XBI` (in-market return −0.162% per period over bills, 0.9th percentile against exposure-matched buy-and-hold). In biotech ETFs, the sharpest forward rallies begin out of volatility backwardation (`term_slope > 0`) rather than calm contango.
+**What the result means.** The data strongly refute requiring both positive `iv_spread` z-score and contango (`term_slope < 0`) on `XBI` (in-market return −0.208% per period over bills, 0.5th percentile against exposure-matched buy-and-hold). In biotech ETFs, the sharpest forward rallies begin out of volatility backwardation (`term_slope > 0`) rather than calm contango.

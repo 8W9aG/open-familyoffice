@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import gdelt
-from open_familyoffice.emotions import EMOTIONS
+from open_familyoffice.data.macro import gdelt
+from open_familyoffice.data.macro.emotions import EMOTIONS
 from open_familyoffice.research import news
 from open_familyoffice.schedule import DAILY, HOURLY
-from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.units import Dataset, Registry, Source, Ticker
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -162,7 +162,7 @@ def test_main_reads_a_store_and_refuses_an_unknown_ticker(tmp_path, monkeypatch,
 
 
 def test_main_pulls_the_prices_and_seeds_from_the_volume(tmp_path, monkeypatch, capsys):
-    from open_familyoffice import volume_seed
+    from open_familyoffice.store import volume_seed
 
     _seed(tmp_path / "shared")
     monkeypatch.setattr(cli.units, "load", _registry)

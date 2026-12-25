@@ -5,6 +5,8 @@ matches of round 1 of 2027, and two of round 17, whose times are not set. The la
 with no teams.
 """
 
+# Reads data: tests/fixtures
+
 import copy
 import io
 import json
@@ -14,7 +16,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data import squiggle
 from open_familyoffice.data.markets import afl
 from open_familyoffice.data.markets.fetchers import FetchSkipped

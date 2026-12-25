@@ -33,9 +33,9 @@ sources:
 
 **Business.** The `sec-xbrl` figures for fiscal 2011, the last full year before the coffee spin-off, give net income of about $1.3 billion. After the spin-off, revenue was about $4 billion a year from fiscal 2012 to 2014. The company had 593.4 million shares outstanding on 2012-03-31. At the last close of $18.63, that count was worth about $11.1 billion, with the coffee business still inside.
 
-**Venue, liquidity and costs.** The regular NYSE session was 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 10.8 million shares, or $211 million. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), a backtest pays $0.005 a share, with a $1.00 minimum: about 2.7 basis points at $18.63. The registry has no quoted spread for `HSH` (`open_familyoffice/quotes.py`), so the harness estimates one from daily ranges (`open_familyoffice/spreads.py`).
+**Venue, liquidity and costs.** The regular NYSE session was 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 10.8 million shares, or $211 million. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), a backtest pays $0.005 a share, with a $1.00 minimum: about 2.7 basis points at $18.63. The registry has no quoted spread for `HSH` (`open_familyoffice/costs/quotes.py`), so the harness estimates one from daily ranges (`open_familyoffice/costs/spreads.py`).
 
-**Tax (`open_familyoffice/tax.py`).** A backtest that holds `HSH` applies each regime's rules for shares, as for any US stock:
+**Tax (`open_familyoffice/costs/tax.py`).** A backtest that holds `HSH` applies each regime's rules for shares, as for any US stock:
 
 - **US:** first in, first out, with the wash-sale rule.
 - **UK:** share matching, with Section 104.

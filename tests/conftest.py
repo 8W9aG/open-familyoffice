@@ -15,10 +15,12 @@ from pathlib import Path
 import pytest
 import pytest_timeout
 from load_clock import LoadClock, call_after, communicate, wait_until
+from reads_guard import Guard
 
-from open_familyoffice import literature, paper_index
 from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import clear_xbrl
+from open_familyoffice.site import literature, paper_index
+from open_familyoffice.site_cache import memo
 
 # mutmut wraps each function of a mutated file in a trampoline, which doubles the call depth.
 # The expression parser recurses once per level of a rule. So the deepest rule in the registry
@@ -61,6 +63,45 @@ def pytest_collection_modifyitems(config, items):
     items[:] = [item for item in items if item.nodeid in kept]
 
 
+GUARD = Guard()
+sys.addaudithook(GUARD.hook)
+
+
+def _test_file(node) -> str:
+    """The file of a test or of a module of tests, relative to the repository's root."""
+    return os.path.relpath(node.path, ROOT)
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_make_collect_report(collector):
+    """Note what a test file reads when pytest imports it, such as its parameters (#3131)."""
+    if not isinstance(collector, pytest.Module):
+        return (yield)
+    GUARD.start(_test_file(collector))
+    try:
+        return (yield)
+    finally:
+        GUARD.current = None
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_runtest_protocol(item):
+    """Note what a test and its fixtures read (#3131)."""
+    GUARD.start(_test_file(item))
+    try:
+        return (yield)
+    finally:
+        GUARD.current = None
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_call(item):
+    """Fail a test whose file reads a tracked file that it doesn't declare (#3131)."""
+    result = yield
+    GUARD.check(_test_file(item))
+    return result
+
+
 def pytest_timeout_set_timer(item, settings):
     """Count the time limit of ``item`` on a clock that slows with the machine's load (#3892).
 
@@ -76,6 +117,17 @@ def pytest_timeout_set_timer(item, settings):
     return True
 
 
+@pytest.fixture(autouse=True, scope="module")
+def _new_memo_versions():
+    """Each test file reads the memoed code's version itself (#3131).
+
+    The memo keeps a version for the whole process. Without this, only the first test file that
+    asks for one reads the source, so the order of the files decides what the guard sees.
+    """
+    for kept in memo._MEMOS:
+        kept._version = None
+
+
 @pytest.fixture(autouse=True)
 def _clear_xbrl_cache():
     clear_xbrl()
@@ -89,7 +141,7 @@ def _no_modal_volume(monkeypatch):
 
     A test that wants a Volume passes a fake one.
     """
-    from open_familyoffice import volume_seed
+    from open_familyoffice.store import volume_seed
 
     monkeypatch.setattr(volume_seed, "from_env", lambda *_a, **_k: None)
 

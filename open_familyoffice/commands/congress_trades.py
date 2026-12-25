@@ -22,8 +22,8 @@ def command(root: Path, since: int, gap: float | None = None) -> None:
     from datetime import UTC, datetime
     from functools import partial
 
-    from open_familyoffice import congress
-    from open_familyoffice.store import Store
+    from open_familyoffice.data.filings import congress
+    from open_familyoffice.store.store import Store
 
     get = congress.fetch if gap is None else partial(congress.fetch, gap=gap)
     session = congress.Session() if gap is None else congress.Session(gap=gap)

@@ -113,3 +113,5 @@ Inverse volatility assumes that each sleeve's return for its risk is about the s
 ## Literature issues
 
 None opened. Asness, Frazzini and Pedersen (2012) and DeMiguel, Garlappi and Uppal (2009) are already reviewed in `docs/literature/`.
+
+**Note, 2026-12-23 (#3970): the check "excess after costs and tax" is now after tax.** Before, the harness took no tax off a pool of mixed kinds of strategy, although the check's name said so. The monthly gap over bills falls from −0.0041 to −0.0687. The two euro carry sleeves held short positions, so they stay before tax. The verdict is still "rejected". The returns in the record and in the text above stay before tax.

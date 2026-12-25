@@ -53,7 +53,7 @@ Refuted if the maximum drawdown is not below 30%, or if the Sharpe ratio is belo
 
 ## The result
 
-The test: `scripts/backtest.py time-series-momentum-long-commodities-vol-target --family`, on Yahoo Finance daily bars from 2005-12-02 to 2026-12-09 (5,287 periods, 21 years), rebalancing monthly. Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR US stock costs and UK tax. The new trial makes 22 in the family `time-series-momentum`, so every member was run again and its record is in this PR.
+The test: `scripts/backtest.py time-series-momentum-long-commodities-vol-target --family`, on Yahoo Finance daily bars from 2005-12-02 to 2026-12-09 (5,287 periods, 21 years), rebalancing monthly. Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR US stock costs. The returns are before UK tax. The new trial makes 22 in the family `time-series-momentum`, so every member was run again and its record is in this PR.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.236 against the level 0.95, over 22 trials. StepM does not reject zero alpha at a 10% family-wise error rate. The other gating checks passed: the mean excess after costs and UK tax is +0.000083 a period over `cash`, and the costs take 10% of the gross Sharpe ratio, within Carver's limit of a third.
 

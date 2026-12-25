@@ -14,8 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import congress_buys as cb  # noqa: E402
 import congress_buys_run as run  # noqa: E402
 
-from open_familyoffice import congress  # noqa: E402
-from open_familyoffice.trials import Ledger  # noqa: E402
+from open_familyoffice.data.filings import congress  # noqa: E402
+from open_familyoffice.evaluation.trials import Ledger  # noqa: E402
 
 
 def _trade(ticker="AAA", filed="2020-01-02", side="buy", kind="stock", owner="self",
@@ -201,7 +201,7 @@ def test_by_day_gives_each_filing_day_its_weighted_mean():
 
 
 def test_prices_read_the_adjusted_close_of_each_pulled_symbol(tmp_path, monkeypatch):
-    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.store.store import Bar, Store
     from open_familyoffice.units import Source
 
     shared = Store(tmp_path)

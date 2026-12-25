@@ -26,7 +26,7 @@ from labinacan.literature_map import MODEL
 from labinacan.literature_map_io import missing_from_map, queue_source, queued
 from labinacan.site.literature_pages import map_text
 
-from open_familyoffice import literature
+from open_familyoffice.site import literature
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE_SUBDIR = "literature-map"

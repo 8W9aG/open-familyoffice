@@ -1,0 +1,13 @@
+type: article
+title: 'Coherent Prices Are Not Better Forecasts: Repairing Prediction-Market Strike Ladders'
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-24'
+version: '1.0'
+url: https://open-familyoffice.com/research/coherent-strike-ladders/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:a1eb188410fb0d627d376d698650fbc71677b8c6819fdc24f9844560c94d7d1f
+  description: SHA-256 of the published text above its addenda, and of its results files

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
-from open_familyoffice.store import Bar
-from open_familyoffice.strategies import kalshi_gdp_credit_spread as m
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
+from open_familyoffice.store.store import Bar
+from open_familyoffice.strategies.kalshi.macro import kalshi_gdp_credit_spread as m
 
 AT = datetime(2025, 7, 1, tzinfo=UTC)
 CLOSES = AT + timedelta(days=45)  # inside the default 90-day quarterly window

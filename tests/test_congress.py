@@ -10,9 +10,9 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import congress as c
+from open_familyoffice.data.filings import congress as c
 from open_familyoffice.data.markets import web
-from open_familyoffice.store import KNOWN, Store
+from open_familyoffice.store.store import KNOWN, Store
 from open_familyoffice.units import Source
 
 NOW = datetime(2025, 12, 1, tzinfo=UTC)

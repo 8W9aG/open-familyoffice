@@ -53,6 +53,8 @@ The test: `scripts/backtest.py futures-risk-parity-broad-commodities --family`, 
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.872 against the level 0.95, over the family's 7 trials. StepM rejects a zero alpha, but the mean excess over buy and hold after costs and tax is −0.016% a period.
 
+**Note, 2026-12-24 (#4138): the benchmark was levered, and the verdict stays "rejected".** Buy and hold set each future back to an old, larger share after a later listing. Without that error, it returns +223.1%, not +444.3%, with a drawdown of 46.8%, not 82.2%. This rule's own returns did not change. It now beats buy and hold on the monthly Sharpe ratio after costs and tax (one-sided p 0.035). The deflated Sharpe ratio, 0.890, is still under the level of 0.95. The text above gives the record before the fix.
+
 | Metric | This revision, net | `futures-risk-parity-commodities`, net, this rerun |
 | --- | --- | --- |
 | Span | 1998-11-03 to 2026-12-09 | 2001-09-05 to 2026-12-09 |

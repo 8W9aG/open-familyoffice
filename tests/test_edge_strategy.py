@@ -1,5 +1,7 @@
 """Tests of the paper on graph edges between strategies (#2599)."""
 
+# Reads data: papers/graph-edges-portfolio-diversity
+
 from __future__ import annotations
 
 import json

@@ -1,14 +1,16 @@
-"""The dependency graphs' pages that open_familyoffice/site.py adds to the site (#429)."""
+"""The dependency graphs' pages that open_familyoffice/site/site.py adds to the site (#429)."""
+
+# Reads data: registry/graphs, site, units
 
 import math
 from datetime import UTC, datetime
 
 from labinacan.site import build as site_build
 
-from open_familyoffice import site
-from open_familyoffice.graph import FDR, Edge
-from open_familyoffice.graphs import MACRO, NAME, Graph, Member
-from open_familyoffice.store import Store
+from open_familyoffice.graph.graph import FDR, Edge
+from open_familyoffice.graph.graphs import MACRO, NAME, Graph, Member
+from open_familyoffice.site import site
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import Source
 from tests.test_site_units import TEMPLATES
 
@@ -111,7 +113,8 @@ def test_a_page_draws_the_version_as_of_the_store_copy(tmp_path):
     s = Store(store)
     s.save_graph("macro", JUNE, [
         edge("fred/DGS10", "yahoo-finance/SPY", sign=-1),
-        edge("fred/VIXCLS", "yahoo-finance/SPY"),
+        edge("fred/T10Y2Y", "yahoo-finance/SPY"),
+        edge("fred/VIXCLS", "yahoo-finance/SPY"),  # 16:15 after 16:00 (#3882)
         edge("fred/GDP", "fred/UNRATE", q=0.4),
         edge("fred/M2SL", "fred/CPIAUCSL", stable=False),
         edge("fred/INDPRO", "fred/GDP", held=False),
@@ -122,13 +125,14 @@ def test_a_page_draws_the_version_as_of_the_store_copy(tmp_path):
     site_build.build(out, templates=TEMPLATES, sections=(site.graphs_section(store),))
     page = (out / "graphs" / "macro.html").read_text()
     assert "The version as of 2026-06-30, the latest when the store was read on 2026-07-01" in page
-    assert "5 edges were tested, and 2 are usable" in page
+    assert "6 edges were tested, and 2 are usable" in page
     assert f"false discovery rate of {FDR * 100:g}%" in page
     assert page.count("<polygon") == 2 and page.count('stroke-dasharray="5 3"') == 1
     assert page.count(f'r="{site.NODE}"') == len(MACRO.members)
     assert f'viewBox="0 0 {site.SIZE} {site.SIZE}"' in page
     assert f"q above {FDR * 100:g}%" in page
     assert "sign not stable" in page and "sign not held out of sample" in page
+    assert page.count("No: the source closes later than the target") == 1
     assert "−" in page and "0.25 ± 0.05" in page
     assert "fred/M2SL</td>" in page  # the unusable edges are listed
 

@@ -33,7 +33,7 @@ I didn't read the book's text, run the notebooks, or read the other 151 notebook
 
 **About 4,200 trials, then one year.** The final year is held out, which is right. But it is one year of daily ICs for a model chosen as the best of thousands. The validation IC that chose it is biased up by the search. The held-out year is the only honest number, and one year has a wide error (#8).
 
-**The clipping sees the future.** The quantiles are taken over every date, including the held-out year. The effect is small at 0.01%, but it is a look-ahead in the inputs, and it is the kind that `open_familyoffice/oracle.py` can't detect (#87).
+**The clipping sees the future.** The quantiles are taken over every date, including the held-out year. The effect is small at 0.01%, but it is a look-ahead in the inputs, and it is the kind that `open_familyoffice/evaluation/oracle.py` can't detect (#87).
 
 **Two small faults in the splitter.** `shuffle` calls `np.random.shuffle(list(train_idx))`, which shuffles a copy that is then discarded, so it does nothing. And with its default `lookahead=None`, `split` raises a `TypeError`. The caller must always pass it.
 
@@ -43,9 +43,9 @@ I didn't read the book's text, run the notebooks, or read the other 151 notebook
 
 ## Use in this repo
 
-**Count the grid as trials.** A strategy built this way enters the trial ledger once for each scored combination, not once for the model chosen (#7). With N in the thousands, the haircut and the deflated Sharpe ratio charge heavily (`open_familyoffice/haircut.py`, #94), as they should. The held-out year's result is the one to report.
+**Count the grid as trials.** A strategy built this way enters the trial ledger once for each scored combination, not once for the model chosen (#7). With N in the thousands, the haircut and the deflated Sharpe ratio charge heavily (`open_familyoffice/evaluation/stats/haircut.py`, #94), as they should. The held-out year's result is the one to report.
 
-**Fit every transform inside the window.** Clipping, ranking and scaling must use only the training window's data. The project's splitters give the windows (`open_familyoffice/splits.py`, #10).
+**Fit every transform inside the window.** Clipping, ranking and scaling must use only the training window's data. The project's splitters give the windows (`open_familyoffice/evaluation/stats/splits.py`, #10).
 
 **The splitter matches the project's own.** A walk-forward with a gap of the label's horizon is what `splits.py` does for forward labels. The book adds nothing the project lacks, and its faults are reasons not to import it.
 

@@ -17,8 +17,8 @@ OpenSkill's own chances (``predict_win`` and ``predict_draw``) are scored too. E
 reads only the matches of earlier dates.
 
 The forecasts are scored by log loss beside the closing odds, with the margin taken out
-(:func:`open_familyoffice.betting._closing_probs`). Then a pooled ordered logit on the closing
-odds alone is set beside one on the odds and a rating. This asks whether the rating adds
+(:func:`open_familyoffice.betting.betting._closing_probs`). Then a pooled ordered logit on the
+closing odds alone is set beside one on the odds and a rating. This asks whether the rating adds
 information to the odds.
 """
 
@@ -42,8 +42,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import skill_rating_measures as sm  # noqa: E402
 from labinacan.progress import Progress  # noqa: E402
 
-from open_familyoffice import betting  # noqa: E402
-from open_familyoffice.strategies import football_elo_disagreement as elo  # noqa: E402
+from open_familyoffice.betting import betting  # noqa: E402
+from open_familyoffice.strategies.football.pricing import football_elo_disagreement as elo  # noqa: E402
 from open_familyoffice.strategies.football.pricing import football_pi_ratings as pi  # noqa: E402
 
 DIVISIONS = ("E0", "E1", "E3", "D2", "F2")  # the divisions of football-pi-ratings

@@ -1,5 +1,7 @@
 """Tests of the study of the credits that the tick's odds pulls need (#3598)."""
 
+# Reads data: docs/analyses/odds-api-credits.jsonl, docs/analyses/odds-api-credits.md, units
+
 from __future__ import annotations
 
 import json
@@ -13,7 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import odds_credits_study as study  # noqa: E402
 
-from open_familyoffice import betting, units  # noqa: E402
+from open_familyoffice import units  # noqa: E402
+from open_familyoffice.betting import betting  # noqa: E402
 from open_familyoffice.data.markets import football  # noqa: E402
 
 FRIDAY = datetime(2026, 3, 6, 20, 0, tzinfo=UTC)

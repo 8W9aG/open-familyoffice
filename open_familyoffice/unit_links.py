@@ -11,8 +11,8 @@ from dataclasses import astuple
 from typing import Any
 
 from open_familyoffice.fields import RegistryError, check_ids
+from open_familyoffice.rules.spec import EVENT_WINDOWS
 from open_familyoffice.schedule import bar_horizon
-from open_familyoffice.spec import EVENT_WINDOWS
 from open_familyoffice.units import (
     FUTURES,
     FUTURES_OPTIONS,

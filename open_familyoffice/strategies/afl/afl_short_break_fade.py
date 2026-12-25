@@ -11,10 +11,14 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
 from open_familyoffice.strategies.afl.afl_conversion_luck import AWAY, BOOKS, HOME
-from open_familyoffice.strategies.football_rest_advantage import Last, rest, rested_side
+from open_familyoffice.strategies.football.situational.football_rest_advantage import (
+    Last,
+    rest,
+    rested_side,
+)
 
 
 def forecast(match: betting.Match, side: int | None) -> betting.Forecast | None:

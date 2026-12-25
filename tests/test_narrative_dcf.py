@@ -1,9 +1,12 @@
 """Tests for Damodaran narrative-to-numbers DCF, LLM filing reader and O10 leakage (#800)."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 import io
 import json
+import math
 import re
 import urllib.error
 from dataclasses import replace
@@ -13,22 +16,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice import (
-    backtests,
-    dcf,
-    dcf_reads,
-    filings,
-    harness,
-    model_spec,
-    narrative,
-    spec,
-    strategies,
-    units,
-    verdict,
-)
+from open_familyoffice import backtests, model_spec, strategies, units
+from open_familyoffice.data.filings import filings, narrative
 from open_familyoffice.data.markets import fetchers
+from open_familyoffice.evaluation import harness, verdict
+from open_familyoffice.evaluation.stats import scoring
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.store import Bar
+from open_familyoffice.rules import dcf, dcf_reads, spec
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Source
 from tests.test_harness import FREE
 
@@ -194,6 +189,10 @@ def test_model_spec_parse_validate_and_schema():
 # --- dcf ---
 
 
+TG_ERROR = r"^rule\.score\.narrative\.terminal_growth: tg must be in \[0, 0\.\d+\)$"
+YEARS_ERROR = r"^rule\.score\.narrative\.forecast_years: yrs must be a whole number, at least 2$"
+
+
 def test_dcf_tax_rate_and_check_params():
     assert dcf.tax_rate(None, 50.0) == dcf.DEFAULT_TAX_RATE
     assert dcf.tax_rate(0.0, 50.0) == dcf.DEFAULT_TAX_RATE
@@ -207,10 +206,10 @@ def test_dcf_tax_rate_and_check_params():
     dcf_reads.check_params(args, {"tg": 0.025, "yrs": 10}, "rule.score")
     dcf_reads.check_params(args, {"tg": 0.0, "yrs": 2}, "rule.score")
     for bad_tg in (-0.01, dcf.MAX_TERMINAL_GROWTH, float("nan"), float("inf")):
-        with pytest.raises(spec.SpecError, match="terminal_growth"):
+        with pytest.raises(spec.SpecError, match=TG_ERROR):
             dcf_reads.check_params(args, {"tg": bad_tg, "yrs": 10}, "rule.score")
     for bad_yrs in (1, 2.5, 0):
-        with pytest.raises(spec.SpecError, match="forecast_years"):
+        with pytest.raises(spec.SpecError, match=YEARS_ERROR):
             dcf_reads.check_params(args, {"tg": 0.025, "yrs": bad_yrs}, "rule.score")
 
 
@@ -335,8 +334,22 @@ def test_dcf_revenue_bucket_and_score_stories():
     # Single-event or constant-diff forecasts still report mean scores with NaN t-stat.
     one = dcf.score_stories([((0.1, 0.7, 0.2), 1)])
     assert one["count"] == 1.0 and one["brier_t"] != one["brier_t"]
-    with pytest.raises(ValueError, match="not be empty"):
+    with pytest.raises(ValueError, match="^forecasts must not be empty$"):
         dcf.score_stories([])
+
+
+def test_score_stories_gives_each_mean_score_and_the_test_of_their_difference():
+    res = dcf.score_stories([((0.1, 0.7, 0.2), 1), ((0.8, 0.1, 0.1), 0), ((0.2, 0.2, 0.6), 2)])
+    briers = [0.14, 0.06, 0.24]  # by hand: the sum of (p - outcome)^2 over the three stories
+    assert res == pytest.approx({
+        "count": 3.0,
+        "brier": 0.44 / 3,
+        "log_score": -math.log(0.7 * 0.8 * 0.6) / 3,
+        "baseline_brier": 2 / 3,
+        "baseline_log": math.log(3),
+        "brier_diff": 0.44 / 3 - 2 / 3,
+        "brier_t": scoring.compare(briers, [2 / 3] * 3).statistic,
+    })  # fmt: skip
 
 
 # --- narrative module ---
@@ -921,7 +934,7 @@ def test_narrative_rule_own_fingerprint_and_harness_leakage_warning():
 
 
 def test_a_ticker_with_two_ciks_reads_the_newest_cik_s_story_and_both_ciks_filings():
-    from open_familyoffice import dcf_reads
+    from open_familyoffice.rules import dcf_reads
 
     old, new = "34088@..2026-06-30", "2115436@2026-07-01.."  # XOM's two companies (#2531)
     xbrl = (Source("sec-xbrl", new), Source("sec-xbrl", old))

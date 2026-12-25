@@ -11,7 +11,7 @@ index predicts the low end of GDP growth much more than the high end. So the rul
 After a rise of ``move`` or more, it buys no in each open GDP market that closes within
 ``days_to_close`` days. The no side's last traded price must be from ``low`` to ``high``. After
 a smaller rise, or any fall, it buys nothing. Each order spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout.
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout.
 """
 
 from __future__ import annotations
@@ -20,9 +20,9 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, SIGNALS, Contract, Order
-from open_familyoffice.strategies.kalshi_fed_bill_lead import change
-from open_familyoffice.strategies.kalshi_gdp_nowcast import threshold
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, Contract, Order
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_bill_lead import change
+from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_nowcast import threshold
 from open_familyoffice.units import Source
 
 SIGNAL = Source("fred", "NFCI")  # the index, as the spec's datasets names it

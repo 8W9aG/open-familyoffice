@@ -1,5 +1,7 @@
 """Tests for scripts/check_markdown.py."""
 
+# Reads data: .pymarkdown.yml
+
 import importlib.util
 import shutil
 import subprocess
@@ -61,6 +63,27 @@ def test_link_problems_reports_each_kind(tmp_path):
         f"{page}: broken link gone.md: no such file",
         f"{page}: broken link target.md#gone: no such heading",
         f"{page}: broken link #gone: no such heading",
+    ]
+
+
+def test_a_frozen_link_to_a_moved_file_passes_when_an_addendum_gives_the_new_place(tmp_path):
+    (tmp_path / "new").mkdir()
+    _write(tmp_path / "new" / "code.py", "")
+    page = _write(tmp_path / "page.md", "# A\n\n[code](old/code.py) [bad](old/other.py)\n")
+    code = f"{page}: broken link old/code.py: no such file"
+    other = f"{page}: broken link old/other.py: no such file"
+    assert check_markdown.link_problems([page]) == [code, other]
+    body = page.read_text(encoding="utf-8")
+    _write(page, body + "\n[code](new/code.py)\n")  # a link outside the addenda excuses nothing
+    assert check_markdown.link_problems([page]) == [code, other]
+    _write(page, body + "\n## Addenda\n\n[code](new/code.py)\n")
+    assert check_markdown.link_problems([page]) == [other]
+
+
+def test_a_broken_link_in_the_addenda_is_a_problem(tmp_path):
+    page = _write(tmp_path / "page.md", "# A\n\n## Addenda\n\n[code](gone/code.py)\n")
+    assert check_markdown.link_problems([page]) == [
+        f"{page}: broken link gone/code.py: no such file"
     ]
 
 

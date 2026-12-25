@@ -4,14 +4,15 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from open_familyoffice import pullcache
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.storage import late_posts
-from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.store import pullcache
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source
 
 VIX, SPREAD = Source("fred", "VIXCLS"), Source("fred", "BAMLH0A0HYM2")
+VIX3M = Source("fred", "VXVCLS")
 NOW = datetime(2026, 12, 9, 0, 7, tzinfo=UTC)
 
 
@@ -27,7 +28,7 @@ def _known(store, source, horizon=DAILY):
     return [datetime.fromtimestamp(t, UTC).date().isoformat() for t in times]
 
 
-@pytest.mark.parametrize("source", [VIX, SPREAD])
+@pytest.mark.parametrize("source", [VIX, SPREAD, VIX3M])
 @pytest.mark.parametrize(("day", "vintage", "known"), [
     ("2026-12-07", "2026-12-07", "2026-12-09"),  # a Monday, posted on Tuesday.
     ("2026-12-04", "2026-12-04", "2026-12-08"),  # a Friday, posted on Monday.
@@ -111,6 +112,6 @@ def test_a_run_s_copy_is_corrected_once(tmp_path):
         assert len(store.raw_records(VIX)) == 2
 
 
-def test_the_list_is_the_two_series_that_the_tick_s_log_contradicts():
-    assert {"VIXCLS", "BAMLH0A0HYM2"} == late_posts.LATE
+def test_the_list_is_the_series_that_fred_posts_late():
+    assert {"VIXCLS", "BAMLH0A0HYM2", "VXVCLS"} == late_posts.LATE
     assert late_posts.posted(date(2026, 12, 7)) == datetime(2026, 12, 9, tzinfo=UTC).timestamp()

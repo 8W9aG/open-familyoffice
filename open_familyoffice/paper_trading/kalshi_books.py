@@ -34,14 +34,14 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data import kalshi_matches, odds_api
 from open_familyoffice.data.kalshi_matches import NEAR, SERIES, TEAMS, TIE
 from open_familyoffice.data.markets import kalshi
 from open_familyoffice.data.markets.web import redact
 from open_familyoffice.fees.rules import kalshi as kalshi_fee
 from open_familyoffice.paper_trading.closing import placed
-from open_familyoffice.store import Store, series_key
+from open_familyoffice.store.store import Store, series_key
 from open_familyoffice.units import LIVE, Registry, Source
 
 FOLDER = "kalshi_books"  # the store's folder of each division's rows

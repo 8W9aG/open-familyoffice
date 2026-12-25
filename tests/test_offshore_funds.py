@@ -1,14 +1,16 @@
 """The UK's offshore fund rules (#2746): a non-reporting fund's gain is income."""
 
+# Reads data: units
+
 import re
 from datetime import date
 
 import pytest
 
 from open_familyoffice import offshore_funds
-from open_familyoffice.matching import FUTURE, SECURITY, Trade, uk_matching
+from open_familyoffice.costs.matching import FUTURE, SECURITY, Trade, uk_matching
+from open_familyoffice.costs.tax import REGIMES, Profile, after_tax, yearly_tax
 from open_familyoffice.offshore_funds import FUNDS, OFFSHORE, Fund, relabelled
-from open_familyoffice.tax import REGIMES, Profile, after_tax, yearly_tax
 from open_familyoffice.units import load
 
 D = date

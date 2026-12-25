@@ -1,6 +1,6 @@
 name: US Gross Domestic Product (GDP) release dates
 market: economic
-venue: Bureau of Economic Analysis, via FRED release calendar
+venue: Bureau of Economic Analysis, via FRED
 regulated: false
 currency: USD
 tradable: false

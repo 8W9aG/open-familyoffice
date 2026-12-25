@@ -4,12 +4,12 @@ from datetime import UTC, date, datetime, time, timedelta
 
 import pytest
 
-from open_familyoffice import fomc, nyse_calendar
-from open_familyoffice import market_calendar as mc
+from open_familyoffice.data.macro import fomc, nyse_calendar
+from open_familyoffice.data.macro import market_calendar as mc
+from open_familyoffice.data.macro.fomc import NONE_KNOWN
+from open_familyoffice.data.macro.market_calendar import ET, Calendar
 from open_familyoffice.data.markets import fetchers
-from open_familyoffice.fomc import NONE_KNOWN
-from open_familyoffice.market_calendar import ET, Calendar
-from open_familyoffice.store import KNOWN
+from open_familyoffice.store.store import KNOWN
 
 NOW = datetime(2026, 12, 3, 12, tzinfo=UTC)
 
@@ -273,8 +273,11 @@ def test_load_reads_once_an_hour_to_two_years_ahead():
 
 def test_pull_reads_now_by_default():
     mc._CACHE.clear()
+    before = datetime.now(UTC)
     found = mc.pull("holiday", reader=lambda end: CAL)
-    assert len(found) == sum(_et(d) <= datetime.now(UTC) for d in CAL.closed)
+    after = datetime.now(UTC)
+    first, last = (sum(_et(d) <= now for d in CAL.closed) for now in (before, after))
+    assert first <= len(found) <= last
     mc._CACHE.clear()
 
 

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import click
 
-from open_familyoffice.graph import DEFAULT_SCORES, SCORES
+from open_familyoffice.graph.graph import DEFAULT_SCORES, SCORES
 
 
 @click.command("graph")
@@ -33,8 +33,8 @@ def command(root: Path, as_of: str | None, record: Path | None, scores: str) -> 
     from datetime import UTC, datetime
 
     from open_familyoffice import units
-    from open_familyoffice.graphs import LOG_FORMAT, NAME, compare, graph, save
-    from open_familyoffice.store import Store
+    from open_familyoffice.graph.graphs import LOG_FORMAT, NAME, compare, graph, save
+    from open_familyoffice.store.store import Store
 
     logging.basicConfig(level=logging.INFO, format=LOG_FORMAT)  # the build's progress
     name = NAME

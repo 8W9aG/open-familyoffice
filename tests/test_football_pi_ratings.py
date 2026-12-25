@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 from scipy.optimize import check_grad
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.pricing import football_pi_ratings as pi
 
 

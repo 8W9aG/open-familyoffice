@@ -12,12 +12,12 @@ summary: >-
 sources:
   - "Registry dataset yahoo-finance, series SPYD (daily bars with adjusted closes, 2015-10-22 to 2026-12-10)"
   - "Registry dataset alpha-vantage-intraday, series SPYD (hourly bars of the regular session, from 2015-10-22)"
-  - "Registry dataset macro-calendar, series fomc.statement (the FOMC's statements, from open_familyoffice/fomc.py)"
+  - "Registry dataset macro-calendar, series fomc.statement (the FOMC's statements, from open_familyoffice/data/macro/fomc.py)"
   - "Registry dataset gdelt (no SPYD series; registry/datasets/gdelt.yaml)"
   - registry/tickers/SPYD.yaml
-  - open_familyoffice/costs.py
-  - open_familyoffice/tax.py
-  - open_familyoffice/dividend_tax.py
+  - open_familyoffice/costs/costs.py
+  - open_familyoffice/costs/tax.py
+  - open_familyoffice/costs/dividend_tax.py
   - open_familyoffice/withholding/__init__.py
 ---
 
@@ -25,16 +25,16 @@ sources:
 
 `SPYD` is the SPDR Portfolio S&P 500 High Dividend ETF (`registry/tickers/SPYD.yaml`). It is a US exchange-traded fund whose name says that it holds high-dividend shares from the S&P 500. It trades on NYSE Arca in US dollars, and the registry marks the venue as regulated. This unattended run read no page from the issuer or the index provider. So this report gives no index rules, member count, weighting, expense ratio or assets from outside the repo. The registry's spread entry cites the issuer's page, but that entry backs only the spread.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars in the store traded about 1.19 million shares, or about $56 million. That is a small fraction of what large index funds trade, such as `IWM`'s $7.5 billion (see [IWM](IWM.md)). `registry/tickers/SPYD.yaml` gives a quoted spread of 2 basis points from 2024-01-01. The registry checked it on 2026-12-01. It has no quoted spread before 2024, so the harness estimates earlier spreads from the bars' ranges. The fee model is `ibkr-us-stocks` (`open_familyoffice/costs.py`). An order pays $0.005 a share, with a $1.00 minimum. At the close of $47.93 on 2026-12-10, that is about 1.0 basis point. So the fee is about half the quoted spread, and an order under 200 shares pays the minimum.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars in the store traded about 1.19 million shares, or about $56 million. That is a small fraction of what large index funds trade, such as `IWM`'s $7.5 billion (see [IWM](IWM.md)). `registry/tickers/SPYD.yaml` gives a quoted spread of 2 basis points from 2024-01-01. The registry checked it on 2026-12-01. It has no quoted spread before 2024, so the harness estimates earlier spreads from the bars' ranges. The fee model is `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`). An order pays $0.005 a share, with a $1.00 minimum. At the close of $47.93 on 2026-12-10, that is about 1.0 basis point. So the fee is about half the quoted spread, and an order under 200 shares pays the minimum.
 
 **Dividends.** The store's adjusted closes show four distributions a year, in the third or fourth week of March, June, September and December. Each was 0.95% to 1.27% of the price from 2024. So the yield is about 4% to 5% a year, about four times `IWM`'s. The ex-dates in 2026 were 2026-03-23, 2026-06-22 and 2026-09-21. In December the ex-dates were 2024-12-20 and 2025-12-22, and those were the largest of each year. A strategy that reads closes, not adjusted closes, sees a false fall of about 1% on each ex-date.
 
-**Tax (`open_familyoffice/tax.py`, `open_familyoffice/dividend_tax.py`).** The model treats the fund as a share. For this fund, the tax on the dividends matters more than for most funds, because the dividends are most of its return (section 4).
+**Tax (`open_familyoffice/costs/tax.py`, `open_familyoffice/costs/dividend_tax.py`).** The model treats the fund as a share. For this fund, the tax on the dividends matters more than for most funds, because the dividends are most of its return (section 4).
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate. The model takes every dividend as qualified, at the long-term rate. It does not check the 60-day holding rule. So the model charges too little tax on a rule that holds the fund for a few days at a time.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption. Dividends pay 10.75%, 35.75% or 39.35% after a GBP 500 allowance. The US withholds 15% (`open_familyoffice/withholding/__init__.py`), which the UK credits. The model has no rule for offshore funds.
 - **Australia (2026-27):** first in, first out, with the 50% discount after 12 months. Dividends are income, with a credit for the 15% that the US withholds.
-- **New Zealand (2026-27):** trading gains are income, and dividends are income with a credit for the 15% withheld. A book of foreign shares over NZD 50,000 at cost is under the FIF rules (`open_familyoffice/nz_fif.py`).
+- **New Zealand (2026-27):** trading gains are income, and dividends are income with a credit for the 15% withheld. A book of foreign shares over NZD 50,000 at cost is under the FIF rules (`open_familyoffice/costs/nz_fif.py`).
 - **UAE (2026):** no personal tax on gains or dividends. The US withholds 30%, and nothing credits it. So a UAE holder of `SPYD` loses about 1.2% to 1.5% a year of return to the withholding.
 
 ## 2. Who runs it

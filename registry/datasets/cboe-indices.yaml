@@ -1,0 +1,8 @@
+name: Cboe options strategy indices
+description: "Daily closes of eight Cboe indices (#3925). Each is the value of a fixed rule that trades listed options: BXM, BXMD, PUT, CLL, PPUT, CNDR and BFLY on the S&P 500, and VXTH on the VIX. Cboe posts each day's close at about 22:30 UTC. No one can buy an index, but listed options can copy its rule. So its ticker is tradable, and it stands for the copied rule. All the indices except VXTH price each new option at the mid quote or at a traded average, so they leave out the half-spread and the commission. The harness charges both at each third Friday that a position is held (`replication` in `registry/README.md`). The measured cost is a mean of 2008 to 2026, so it is too low for a crisis and for the years before 2008. Values before an index's launch are back-tested by Cboe: CNDR and BFLY launched in 2015, and VXTH in 2011. PUT starts on 2007-01-03, because Cboe's file has only 7 rows before then. CLL starts on 2009-10-16, when its level falls 19.8% in a day and stays there. Its row of 2020-02-28 is left out as false. CLL also has moves of 3% to 4% on 2015-12-21 and 2019-01-11 that its rule doesn't explain. Cboe's terms allow one copy for personal, non-commercial use, and forbid publishing the values. So they stay private on the Modal Volume, and the site shows only results derived from them."
+provider: Cboe Global Indices
+url: https://www.cboe.com/us/indices/benchmark_indices/
+access: free
+survivorship: free
+publish: derived
+frequencies: [monthly, weekly, daily]

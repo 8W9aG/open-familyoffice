@@ -68,9 +68,9 @@ sources:
 
 **The split.** On 2026-10-29 the board approved an eight-for-one forward split. Holders of record on 2026-11-09 received seven more shares for each share. The stock began to trade on a post-split basis at the open of 2026-11-20 (the 10-Q accepted 2026-10-30, note on subsequent events). `yahoo-finance` adjusts every earlier bar for it (section 3).
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 110.6 million shares, or about $13.5 billion, on the post-split basis (`yahoo-finance`, computed by this report). At the close of $96.55 on 2026-12-17, the 142,289,365 shares of 2026-10-26, or about 1,138 million after the split, are worth about $110 billion. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $96.55 a share, that is about 0.5 basis points. The registry gives `SNDK` a quoted spread of 9.13 bp from 2013 (`registry/tickers/SNDK.yaml`). The 10-K gives 647 holders of record at 2026-08-07.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 110.6 million shares, or about $13.5 billion, on the post-split basis (`yahoo-finance`, computed by this report). At the close of $96.55 on 2026-12-17, the 142,289,365 shares of 2026-10-26, or about 1,138 million after the split, are worth about $110 billion. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $96.55 a share, that is about 0.5 basis points. The registry gives `SNDK` a quoted spread of 9.13 bp from 2013 (`registry/tickers/SNDK.yaml`). The 10-K gives 647 holders of record at 2026-08-07.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

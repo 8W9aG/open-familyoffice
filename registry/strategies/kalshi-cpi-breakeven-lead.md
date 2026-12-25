@@ -55,7 +55,7 @@ Refuted if the mean excess over bills is at or below 0 after fees, or if the har
 
 ## The result
 
-The harness's verdict is `rejected`. The rule returned +2.1% a year after Kalshi's fee and UK tax, against bills' +3.7% a year, with a Sharpe ratio of −0.28 and a maximum drawdown of 12.5%.
+The harness's verdict is `rejected`. The rule returned +2.1% a year after Kalshi's fee and before UK tax, against bills' +3.7% a year, with a Sharpe ratio of −0.28 and a maximum drawdown of 12.5%.
 
 - **Fills.** 116 of 511 orders filled, at later taker trades on the same side before the release. Fees were 1.67% of the starting capital, a large share of what the rule staked.
 - **Checks.** The deflated Sharpe ratio is 0.259 against the level 0.95, over one trial. StepM does not reject a zero alpha. The excess over the benchmark after costs and tax is negative: −0.004% a period.

@@ -1,8 +1,10 @@
-# From USD 164 to USD 4 to USD 121: A Quantitative Deep Dive on Kodiak Sciences (KOD) and Biotech Alpha
+# Binary Trials, Specialist Conviction, and the Anatomy of Biotech Risk in Kodiak Sciences (KOD)
 
 Kodiak Sciences Inc. (`NASDAQ: KOD`) is a clinical-to-BLA-stage ophthalmology biopharmaceutical company developing long-durability retinal biologics on its Antibody Biopolymer Conjugate (ABC) platform. Few public equities offer a cleaner case study in binary biotech valuation, investor overreaction, specialist sponsorship, and capital-structure reflexivity. Its shares peaked above USD 164 in early 2021 on Phase 1b enthusiasm, collapsed more than 95% into single digits (averaging USD 4.70 in 2023) after Phase 2/3 DAZZLE and Phase 3 GLEAM/GLIMMER setbacks, and then staged a historic 2026 turnaround—surging over 170% in a single day after the September 2026 DAYBREAK double-win and rallying past USD 121 (~USD 8.0 billion market cap) after December's PEAK win.
 
 We reviewed six empirical finance literatures, audited `KOD`'s pipeline, balance sheet, and tight-float microstructure, designed ten strategies around its catalysts and ownership structure, added an Alpha Vantage historical options pipeline (`#3798`), and tested six causal strategies plus a three-experiment sizing study. Plain momentum, pullback proxies, weekly options IV-spread timing, and jump-trimmed sector beta hedges all failed to control binary clinical risk. Only two mechanisms held up: following 10% specialist Form 4 owners and sizing with inverse-volatility or 5%-capped quarter-Kelly weights.
+
+**Correction, 24 December 2026 (#4127).** The options results below read Alpha Vantage's implied volatility, which is rounded to steps of about one point. With volatilities computed from the quotes, both strategies stay rejected. `kod-options-iv-spread` has a Sharpe ratio of −0.98 and a maximum drawdown of −94.2%, and `xbi-options-iv-spread` has a Sharpe ratio of −1.02.
 
 ## 1. Pipeline and clinical matrix (December 2026)
 

@@ -35,7 +35,7 @@ With the split at 2006, this test has 16 years before the source and 20 after it
 - Rebalance: quarterly, on daily bars.
 - Signal: `series(fred.DRTSCILM) < lag(series(fred.DRTSCILM), surveys)`, with `surveys: 1`, as in `hyg-lending-standards`. Not changed, not tuned.
 - When the signal holds, hold VWEHX with the whole book. Else hold bills.
-- Each survey is read as it was public then. ALFRED's vintages of `DRTSCILM` start on 2010-04-20. Each survey from before then counts from its estimated first release: its own date plus the series' median lag from 2010 on (`open_familyoffice/vintages.py`, #1102).
+- Each survey is read as it was public then. ALFRED's vintages of `DRTSCILM` start on 2010-04-20. Each survey from before then counts from its estimated first release: its own date plus the series' median lag from 2010 on (`open_familyoffice/store/vintages.py`, #1102).
 - Family: `hyg-lending-standards`. This is the family's second trial.
 
 ## The result expected, and what refutes it

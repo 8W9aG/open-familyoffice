@@ -8,19 +8,13 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import (
-    dcf_reads,
-    greenwald,
-    piotroski,
-    piotroski_reads,
-    regimes,
-    strategies,
-)
-from open_familyoffice.cot import DATASET as COT
+from open_familyoffice import regimes, strategies
+from open_familyoffice.data.macro.cot import DATASET as COT
 from open_familyoffice.grammar import copy_reads, filer_reads
-from open_familyoffice.interpreter_context import Context
 from open_familyoffice.overnight import reads as nights
-from open_familyoffice.store import Bar
+from open_familyoffice.rules import dcf_reads, greenwald, piotroski, piotroski_reads
+from open_familyoffice.rules.interpreter_context import Context
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies import own
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 

@@ -7,7 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice import betting_portfolios, capital
+from open_familyoffice.betting import betting_portfolios
+from open_familyoffice.costs import capital
 from open_familyoffice.pooling.sleeve_pool import BAND, grants, pooled, spans, weighed, within
 from open_familyoffice.units import SHARED_POOL, Holding, Portfolio
 from tests.test_betting_portfolios import NOW, _rep

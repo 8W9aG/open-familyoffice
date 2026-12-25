@@ -4,6 +4,8 @@ The values have the shape of the Volume's. The first Close is the next session's
 a day later gives the bar's own.
 """
 
+# Reads data: units
+
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 
@@ -11,7 +13,7 @@ import pytest
 
 from open_familyoffice import tick, tick_reads, units
 from open_familyoffice.storage.settled_bars import pending, settled
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 ES = Source("yahoo-finance", "ES=F")

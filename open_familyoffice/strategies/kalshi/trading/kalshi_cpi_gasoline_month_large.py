@@ -13,14 +13,17 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
-from open_familyoffice.store import Bar
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_cpi_gasoline_month_momentum import (
     YEARS,
     gasoline_change,
 )
 from open_familyoffice.strategies.kalshi.kalshi_cpi_gasoline_month_momentum import step as month
-from open_familyoffice.strategies.kalshi_cpi_gasoline_momentum import GASOLINE, reference_month
+from open_familyoffice.strategies.kalshi.macro.kalshi_cpi_gasoline_momentum import (
+    GASOLINE,
+    reference_month,
+)
 
 MIN_CHANGE = 0.015  # at a CPI weight of 3.5%, worth about 0.05 of a point of headline CPI
 

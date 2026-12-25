@@ -52,6 +52,6 @@
 
 **A free source with dead coins (point 3, #663).** The registry has Yahoo's BTC-USD composite and the BITO ETF, but no cross-section of coins. `crypto-survivorship-bias.md` notes that CoinMarketCap's site shows only listed coins, and its API is the route to the others. Issue #663 surveys the free sources for delisted coins, their last prices and the venues behind their prices.
 
-**Costs of weekly trading in small coins (point 4).** The paper assumes none. A long-short strategy that rebalances weekly turns over much of its book, and its short side may not be possible for most coins. The cost model (`open_familyoffice/costs.py`) has no crypto venue with spreads by coin. Until it has one, a weekly strategy on small coins can't be judged here after costs. The momentum strategy among large coins, long only or short Bitcoin, is the version most likely to survive costs.
+**Costs of weekly trading in small coins (point 4).** The paper assumes none. A long-short strategy that rebalances weekly turns over much of its book, and its short side may not be possible for most coins. The cost model (`open_familyoffice/costs/costs.py`) has no crypto venue with spreads by coin. Until it has one, a weekly strategy on small coins can't be judged here after costs. The momentum strategy among large coins, long only or short Bitcoin, is the version most likely to survive costs.
 
 **Trials (#7).** The paper tried 25 signals and found 9. A strategy here that picks one of the 9 inherits the 25 as trials for its deflated Sharpe ratio.

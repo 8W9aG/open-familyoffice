@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import causal_filters_figures as causal_filters
+import coherent_ladders_figures as coherent_ladders
+import industry_links_figures as industry_links
 import matrix_profile_figures as matrix_profile
 import orb_figures
 import retinal_biotech_figures as retinal_biotech
 import retirement_rules_figures as retirement_rules
 import skill_rating_figures as wallets
 import spillover_figures
+import spillover_wide_figures
 import weather_kalshi_figures as weather_kalshi
 
 FIGURES = {
@@ -17,5 +21,9 @@ FIGURES = {
     **retirement_rules.FIGURES,
     **orb_figures.FIGURES,
     **spillover_figures.FIGURES,
+    **spillover_wide_figures.FIGURES,
     **matrix_profile.FIGURES,
+    **coherent_ladders.FIGURES,
+    **causal_filters.FIGURES,
+    **industry_links.FIGURES,
 }

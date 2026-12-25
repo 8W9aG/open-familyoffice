@@ -7,7 +7,7 @@ It takes the move since the first noon, the volatility of the last ``lookback`` 
 hours left. They give a chance of Up, from a normal distribution with no drift. The rule
 compares it with the last traded price, which must be at most ``fresh`` hours old. It buys the
 side whose chance is above its price by ``gap`` or more, when that price is from ``low`` to
-``high``. Each order spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay`
+``high``. Each order spends ``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay`
 fills it as a taker within the hour and holds it to its payout. The replay buys a market at most
 once.
 """
@@ -22,8 +22,8 @@ from statistics import NormalDist
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order
-from open_familyoffice.store import Bar
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Source
 
 SIGNAL = Source("coinbase-exchange", "BTC-USD")  # as the spec's datasets names it

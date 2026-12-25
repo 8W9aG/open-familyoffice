@@ -1,5 +1,7 @@
 """Sizing by a calibrated probability: `scripts/metalabel_model.py` and its study (#1430)."""
 
+# Reads data: units
+
 import json
 import math
 import random
@@ -11,9 +13,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from open_familyoffice.harness import Run, market, simulate, strategy_policy
-from open_familyoffice.matching import Trade as Fill
-from open_familyoffice.store import Bar
+from open_familyoffice.costs.matching import Trade as Fill
+from open_familyoffice.evaluation.harness import Run, market, simulate, strategy_policy
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Source
 from tests.test_harness import FREE
 from tests.test_portfolios import _world

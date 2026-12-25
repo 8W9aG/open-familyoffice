@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.981, StepM not passed):** Over 2011-10-04 to 2026-12-21 (3,826 bars, 2,578 in market, 67.4% time in market), the rule returned **+15.82%/yr** net of costs and tax at 37.3% volatility (**Sharpe +0.531**, Sortino +0.77, max drawdown **−70.4%**) against buy-and-hold `STX`'s +36.24%/yr at 44.5% volatility (Sharpe +0.860, max drawdown −70.4%).
+- **Outcome (`candidate`, DSR 0.981, StepM not passed):** Over 2011-10-04 to 2026-12-21 (3,826 bars, 2,578 in market, 67.4% time in market), the rule returned **+15.82%/yr** net of costs and before UK tax at 37.3% volatility (**Sharpe +0.531**, Sortino +0.77, max drawdown **−70.4%**) against buy-and-hold `STX`'s +36.24%/yr at 44.5% volatility (Sharpe +0.860, max drawdown −70.4%).
 - **Thesis evaluation:** Partially held. The rule passed DSR (0.981) with solid +15.82%/yr net compounding and lower volatility (37.3% vs. 44.5%), but it did not reduce maximum drawdown (−70.4% matched buy-and-hold) because Seagate's sharpest equity drawdowns began before long-term debt rose on quarterly balance sheets.

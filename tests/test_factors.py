@@ -9,10 +9,11 @@ import numpy as np
 import pytest
 import statsmodels.api as sm
 
-from open_familyoffice import betas, factors, labels
-from open_familyoffice.evaluation import Estimate
-from open_familyoffice.harness import Run
-from open_familyoffice.store import KNOWN
+from open_familyoffice.evaluation import betas, factors
+from open_familyoffice.evaluation.evaluation import Estimate
+from open_familyoffice.evaluation.harness import Run
+from open_familyoffice.site import labels
+from open_familyoffice.store.store import KNOWN
 
 DAY = timedelta(days=1)
 START = datetime(2020, 1, 1, tzinfo=UTC)

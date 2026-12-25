@@ -1,5 +1,7 @@
 """Tests for the Kalshi macro YES-optimism maker without the last week (draw-1213094244)."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
@@ -7,8 +9,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice import units
-from open_familyoffice.event_contracts import NO, Contract, Order, Trade
-from open_familyoffice.event_replay import step_for
+from open_familyoffice.betting.event_contracts import NO, Contract, Order, Trade
+from open_familyoffice.betting.event_replay import step_for
 from open_familyoffice.strategies.kalshi import kalshi_macro_yes_optimism_early_maker as early
 
 AT = datetime(2025, 3, 1, tzinfo=UTC)

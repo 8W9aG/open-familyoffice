@@ -1,5 +1,7 @@
 """A rerun of a backtest as of its record's time leaves an unaffected record unchanged (#3197)."""
 
+# Reads data: open_familyoffice
+
 import importlib
 import json
 import sys
@@ -9,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from open_familyoffice import backtests
-from open_familyoffice.harness import Settings, evaluate
+from open_familyoffice.evaluation.harness import Settings, evaluate
 from open_familyoffice.portfolios import evaluate_portfolio
 from open_familyoffice.units import Source
 from tests.test_harness import AT, FREE, T0, _hold, _registry, _walk

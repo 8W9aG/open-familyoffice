@@ -32,7 +32,7 @@ A paper has the arc of the papers we review, in this order. `tests/test_papers.p
 2. **Introduction.** Motivate the question for the field, not for the project. Say what earlier work leaves open. Then give a bulleted list of the paper's contributions, and link the question to `docs/research-questions.md`.
 3. **Related work.** At least one paragraph that places the paper among the outside work it cites. Say where it agrees and where it differs. The reviews in `docs/literature/` are the first place to look.
 4. **Method.** Define each term and the notation once, then the setup: model, units, data and measures.
-5. **One section per experiment**, titled by what it asks. Each one gives the question, the setup, the result with its table or figure, and how to read it.
+5. **One section per experiment**, titled by what it asks. Each one gives the question, the setup, the result with its table or figure, and how to read it. A comparison of two Sharpe ratios gives the studentised p-value beside its interval (`scripts/studentised_gap.py`, #4022).
 6. **Discussion.** What the results mean together, the other explanations, and the links to the literature.
 7. **Limitations**, then **Conclusion**: a short paragraph that answers the question.
 8. **References**, then **Appendices**: Reproduce (the commands, with the seeds), per-unit tables and long derivations.
@@ -129,7 +129,7 @@ Each paper needs figures that let a reader see the argument. Be imaginative, and
 
 The maintainer decided on 2026-12-04 that each strategy and portfolio with the verdict "paper trade" (`evaluation.PROMOTED`) gets a paper (#1846). The verdict comes from the unit's recorded backtest in the repo.
 
-- **The folder is `papers/<unit-id>/`.** Until the paper is written, `papers/awaiting_paper/<unit-id>.txt` holds one line, `<kind>/<unit-id> #<issue>`, that names the paper's issue. The PR that adds the paper deletes that file. `tests/test_unit_papers.py` (`open_familyoffice/unit_papers.py`) fails when a promoted unit has neither, and when an awaiting file is stale.
+- **The folder is `papers/<unit-id>/`.** Until the paper is written, `papers/awaiting_paper/<unit-id>.txt` holds one line, `<kind>/<unit-id> #<issue>`, that names the paper's issue. The PR that adds the paper deletes that file. `tests/test_unit_papers.py` (`open_familyoffice/site/unit_papers.py`) fails when a promoted unit has neither, and when an awaiting file is stale.
 - **The PR that gives a unit the verdict opens the paper's issue** (`area: papers`, priority high) and adds the awaiting file. `next_issue.py --preflight` prints `paper missing: <kind>/<id>` for a promoted unit with no paper, no awaiting file and no open paper issue.
 - **What it covers.**
   - The claim and the mechanism: why it should earn money, and who loses to it.
@@ -165,6 +165,6 @@ The maintainer decided on 2026-11-17 that every paper is either a **preprint** o
 - Run a coverage review. A fresh agent, which did not write the paper, reads it and lists each claim that rests on outside work. It checks each citation against the source's own text, with a verbatim quote, and against the work's review page in `docs/literature/`. A claim that the page contradicts is a finding. It finds a source for each claim that has none, and names reviewed work in `docs/literature/` that the paper should engage with. Fix each finding, and don't cite what the agent could not read.
 - The status line names the work left, or the paper is published (*Status* above), and `uv run python scripts/papers.py check` passes.
 - Update the question that the paper bears on in `docs/research-questions.md`: its *So far* line, with the date.
-- Run `make lint` (it includes Vale) and `make test`.
+- Run `make lint` (it includes Vale) and `make test BASE=origin/main`.
 - Build the site with `make build`, and open the Research index, the paper and its PDF (`dist/research/<slug>/paper.pdf`, printed by headless Chrome).
 - Open the PR ready for review, not as a draft. Merge it when CI passes, as for every other PR. Do not wait for a person to read the paper first.

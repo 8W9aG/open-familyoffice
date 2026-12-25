@@ -447,7 +447,7 @@ def study_ids() -> list[str]:  # pragma: no cover (reads the study's results)
 
 def main() -> None:  # pragma: no cover (the CLI)
     """Run the strategies' variants and random gates, or report on them."""
-    from open_familyoffice.pullcache import CACHE
+    from open_familyoffice.store.pullcache import CACHE
 
     # run: the variants and the random gates; check: the wrapped gate against B's own run;
     # report: the results file from the saved runs.

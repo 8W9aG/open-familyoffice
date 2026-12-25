@@ -57,9 +57,11 @@ def contact(agent: str) -> str:
 
 
 def read(response: Any, what: str, cap: int | None = None) -> bytes:
-    """A reply's body, refused if it is larger than ``cap``.
+    """A reply's body, refused if it is larger than ``cap`` or was cut short.
 
-    A provider's reply is untrusted input, so a pull reads at most ``cap`` + 1 bytes.
+    A provider's reply is untrusted input, so a pull reads at most ``cap`` + 1 bytes. Python
+    gives no error when a connection ends before the reply's stated length (#4206). A price
+    cut from 2345.67 to 23 would then be recorded.
 
     Args:
         response: The open reply, from ``urllib.request.urlopen``.
@@ -70,12 +72,14 @@ def read(response: Any, what: str, cap: int | None = None) -> bytes:
         The body.
 
     Raises:
-        ValueError: The body is larger than ``cap``.
+        ValueError: The body is larger than ``cap``, or shorter than its ``Content-Length``.
     """
     cap = MAX_BYTES if cap is None else cap
     data: bytes = response.read(cap + 1)
     if len(data) > cap:
         raise ValueError(f"{what}: the reply is over {cap} bytes")
+    if missing := getattr(response, "length", None):  # the stated bytes that never came
+        raise ValueError(f"{what}: the reply was cut short, {missing} bytes are missing")
     return data
 
 

@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.991):** Over 1990-01-09 to 2026-12-22 (9,307 bars, 4,915 in market, 52.8% time in market), the rule returned **+8.96%/yr** net of costs and tax at 19.4% volatility (**Sharpe +0.389**, Sortino +0.58, max drawdown **−59.2%**) against buy-and-hold `AMD`'s +13.94%/yr at 61.6% volatility (Sharpe +0.473, max drawdown −96.6%).
+- **Outcome (`candidate`, DSR 0.991):** Over 1990-01-09 to 2026-12-22 (9,307 bars, 4,915 in market, 52.8% time in market), the rule returned **+8.96%/yr** net of costs and before UK tax at 19.4% volatility (**Sharpe +0.389**, Sortino +0.58, max drawdown **−59.2%**) against buy-and-hold `AMD`'s +13.94%/yr at 61.6% volatility (Sharpe +0.473, max drawdown −96.6%).
 - **Thesis evaluation:** Passed DSR (0.991) and cut volatility by more than two-thirds (19.4% vs. 61.6%) and drawdown by 37.4 percentage points (−59.2% vs. −96.6%), though AMD's 27.63 bp spread proxy and VIX-cutoff re-entry lag left net Sharpe below raw buy-and-hold and below sector-conditioned rules (`amd-smh-industry-momentum`).

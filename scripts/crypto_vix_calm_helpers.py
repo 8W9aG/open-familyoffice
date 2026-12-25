@@ -7,7 +7,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import metrics
+from open_familyoffice.evaluation.stats import metrics
 
 PER_YEAR = 365.0
 SQRT_YEAR = math.sqrt(PER_YEAR)

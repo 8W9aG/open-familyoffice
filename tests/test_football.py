@@ -141,7 +141,7 @@ def test_fetch_keeps_a_file_at_the_limit_and_refuses_one_over_it(monkeypatch):
     monkeypatch.setattr(football.urllib.request, "urlopen", lambda url, timeout: Response(b"abcd"))
     assert football.fetch("E0", "2324") == "abcd"
     monkeypatch.setattr(football.urllib.request, "urlopen", lambda url, timeout: Response(b"abcde"))
-    with pytest.raises(ValueError, match="E0 2324: the file is over 4 bytes"):
+    with pytest.raises(ValueError, match="^E0 2324: the reply is over 4 bytes$"):
         football.fetch("E0", "2324")
 
 
@@ -232,3 +232,21 @@ def test_save_makes_the_store_s_folders_and_writes_sorted_json(tmp_path):
     assert football.save(root, "E0", [row], T0) == 1
     (line,) = (root / "matches" / "E0.jsonl").read_text().splitlines()
     assert line.startswith('{"away": "Sunderland", "away_goals": 0, "date": "2012-08-18"')
+
+
+def test_save_writes_atomically_and_keeps_earlier_rows(tmp_path, monkeypatch):
+    calls = []
+    real = football.write_atomic
+    monkeypatch.setattr(
+        football, "write_atomic", lambda path, data: calls.append(path) or real(path, data)
+    )
+    first = {"division": "E0", "season": "2324", "date": "2024-01-01", "home": "A", "away": "B",
+             "kickoff": None, "home_goals": 1, "away_goals": 0, "odds": {}}  # fmt: skip
+    second = {**first, "date": "2024-01-02"}
+    pulled = datetime(2024, 1, 3, tzinfo=UTC)
+    assert football.save(tmp_path, "E0", [first], pulled) == 1
+    assert football.save(tmp_path, "E0", [second], pulled) == 1
+    assert len(calls) == 2
+    dates = [r["date"] for r in football.read(tmp_path, "E0", pulled)]
+    assert dates == ["2024-01-01", "2024-01-02"]
+    assert not list((tmp_path / "matches").glob("*.part"))

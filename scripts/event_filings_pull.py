@@ -35,10 +35,10 @@ from typing import Any
 from labinacan.progress import Progress
 
 from open_familyoffice import units
+from open_familyoffice.data.filings.filings import NOT_FOUND, _submissions
+from open_familyoffice.data.filings.spinoffs import GAP, Get, retried
+from open_familyoffice.data.filings.spinoffs import text as plain
 from open_familyoffice.data.markets import fetchers
-from open_familyoffice.filings import NOT_FOUND, _submissions
-from open_familyoffice.spinoffs import GAP, Get, retried
-from open_familyoffice.spinoffs import text as plain
 from open_familyoffice.storage.symbol_windows import split
 
 STAGING = Path.home() / ".cache/open-familyoffice/volume-staging/events-3729"
@@ -117,21 +117,23 @@ def wanted(form: str, sic: str) -> bool:
             or (form.startswith(PROSPECTUS) and not finance(sic)))  # fmt: skip
 
 
-def listed(pages: Sequence[dict[str, list[str]]], sic: str) -> Iterator[dict[str, Any]]:
+def listed(pages: Sequence[dict[str, list[str]]], sic: str,
+           start: str = START) -> Iterator[dict[str, Any]]:  # fmt: skip
     """The filings of :func:`wanted` forms on a company's submissions pages.
 
     Args:
         pages: The columns of each page.
         sic: The company's SIC code.
+        start: The first day, YYYY-MM-DD.
 
     Yields:
-        Each filing since :data:`START`: its acceptance time, form, 8-K items, accession
+        Each filing since ``start``: its acceptance time, form, 8-K items, accession
         number and primary document.
     """
     for page in pages:
         for n, form in enumerate(page["form"]):
             when = page["acceptanceDateTime"][n]
-            if when >= START and wanted(form, sic):
+            if when >= start and wanted(form, sic):
                 items = [i.strip() for i in page["items"][n].split(",") if i.strip()]
                 yield {"accepted": fetchers._utc_text(when), "form": form, "items": items,
                        "accession": page["accessionNumber"][n],
@@ -193,7 +195,8 @@ def counts(row: dict[str, Any], cik: int, get: Get) -> bool:
     return sells_shares(plain(raw).strip())
 
 
-def company(cik: int, get: Get, answers: dict[str, bool]) -> tuple[str, list[dict[str, Any]]]:
+def company(cik: int, get: Get, answers: dict[str, bool],
+            start: str = START) -> tuple[str, list[dict[str, Any]]]:  # fmt: skip
     """One company's filings that mark an event, in time order.
 
     Args:
@@ -201,6 +204,7 @@ def company(cik: int, get: Get, answers: dict[str, bool]) -> tuple[str, list[dic
         get: Reads one URL of the SEC's.
         answers: What each document read before said (:func:`counts`), by CIK and accession
             number. New answers are added.
+        start: The first day, YYYY-MM-DD.
 
     Returns:
         The company's SIC code, and its rows.
@@ -208,7 +212,7 @@ def company(cik: int, get: Get, answers: dict[str, bool]) -> tuple[str, list[dic
     main = json.loads(get(fetchers.EDGAR_URL.format(cik=cik)))
     sic = str(main.get("sic", ""))
     rows = []
-    for row in listed(_submissions(cik, get, None), sic):
+    for row in listed(_submissions(cik, get, None), sic, start):
         if row["form"] in STAKES or row["form"].startswith(PROSPECTUS):
             key = f"{cik}/{row['accession']}"
             if key not in answers:
@@ -234,7 +238,8 @@ def ciks(registry: units.Registry) -> list[int]:
 
 
 def pull(root: Path, numbers: Sequence[int], get: Get,
-         say: Callable[[str], None] = print) -> int:  # fmt: skip
+         say: Callable[[str], None] = print, start: str = START,
+         workers: int = WORKERS) -> int:  # fmt: skip
     """Write each company's rows under ``root``.
 
     Args:
@@ -242,6 +247,8 @@ def pull(root: Path, numbers: Sequence[int], get: Get,
         numbers: The companies' CIKs.
         get: Reads one URL of the SEC's.
         say: Prints the summary.
+        start: The first day, YYYY-MM-DD.
+        workers: The companies read at a time, all under the limit of ``get``.
 
     Returns:
         The number of rows.
@@ -251,9 +258,9 @@ def pull(root: Path, numbers: Sequence[int], get: Get,
     answers: dict[str, bool] = json.loads(kept.read_text()) if kept.is_file() else {}
     progress, total = Progress("companies read", len(numbers)), 0
     try:
-        with ThreadPoolExecutor(WORKERS) as pool:
+        with ThreadPoolExecutor(workers) as pool:
             for cik, (sic, rows) in zip(numbers, pool.map(
-                    lambda c: company(c, get, answers), numbers), strict=True):  # fmt: skip
+                    lambda c: company(c, get, answers, start), numbers), strict=True):  # fmt: skip
                 lines = [json.dumps({**row, "sic": sic}, sort_keys=True) + "\n" for row in rows]
                 (root / FOLDER / f"{cik}.jsonl").write_text("".join(lines), encoding="utf-8")
                 total += len(rows)

@@ -6,6 +6,8 @@ position to the close of the next bar. These tests run hand-built hourly bars th
 harness's own policy and loop, and through the tick.
 """
 
+# Reads data: units
+
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -13,12 +15,12 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from open_familyoffice import tick, tick_reads, units
-from open_familyoffice.bartime import HOUR, acting
 from open_familyoffice.data.markets.fetchers import backfill
-from open_familyoffice.harness import market, simulate, strategy_policy
-from open_familyoffice.interpreter_context import Context
+from open_familyoffice.evaluation.harness import market, simulate, strategy_policy
+from open_familyoffice.rules.bartime import HOUR, acting
+from open_familyoffice.rules.interpreter_context import Context
 from open_familyoffice.schedule import HOURLY
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.strategies import targets_for
 from tests.test_harness import FREE
 

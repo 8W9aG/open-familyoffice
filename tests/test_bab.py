@@ -16,7 +16,7 @@ ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 bm = importlib.import_module("bab_model")
 
-from open_familyoffice.harness import Run, market  # noqa: E402
+from open_familyoffice.evaluation.harness import Run, market  # noqa: E402
 
 
 def _series(prices: list[float]) -> list[dict]:

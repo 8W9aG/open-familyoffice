@@ -12,21 +12,15 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import (
-    backtests,
-    betting,
-    betting_portfolios,
-    cash,
-    cli,
-    metrics,
-    portfolio_weights,
-    units,
-)
-from open_familyoffice.cash import RISK_FREE
-from open_familyoffice.harness_checks import tax_check
+from open_familyoffice import backtests, cli, portfolio_weights, units
+from open_familyoffice.betting import betting, betting_portfolios
+from open_familyoffice.costs import cash
+from open_familyoffice.costs.cash import RISK_FREE
+from open_familyoffice.evaluation.harness_checks import tax_check
+from open_familyoffice.evaluation.stats import metrics
 from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.pooling.pool_spec import PoolSpec
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
 
 NOW = datetime(2026, 1, 10, tzinfo=UTC)
@@ -298,6 +292,7 @@ def test_the_command_evaluates_a_betting_portfolio_and_records_it(tmp_path, monk
         return replay(*args)
 
     monkeypatch.setattr(betting_portfolios, "replays", spy)
+    before = datetime.now(UTC)
     out = _command(monkeypatch, tmp_path, reg, steps, _matches(), asked)
     assert out.exit_code == 0, out.output
     assert billed == [6]  # the replays get each day's bill rate
@@ -308,7 +303,7 @@ def test_the_command_evaluates_a_betting_portfolio_and_records_it(tmp_path, monk
     assert kept.members["a"][1] > betting.UNIT_STAKE
     [(root, divisions, when)] = asked
     assert root == tmp_path / "store" and divisions == ["E0", "I1"]
-    assert abs(when - datetime.now(UTC)) < timedelta(minutes=5)
+    assert before <= when <= datetime.now(UTC)
 
 
 def test_the_command_refuses_a_strategy_with_no_step_or_no_matches(tmp_path, monkeypatch):

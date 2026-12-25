@@ -1,6 +1,6 @@
 # Covered Calls Uncovered
 
-**Citation.** Roni Israelov and Lars N. Nielsen (AQR Capital Management). "Covered Calls Uncovered". *Financial Analysts Journal* 71(6), November/December 2015, pp. 44–56. The article as AQR hosts it shows no DOI. The issue's citation is correct. The authors "manage option portfolios and covered calls at AQR Capital Management and may have a commercial interest in the topics discussed in this article." The data are from AQR, OptionMetrics, the CBOE and Standard & Poor's.
+**Citation.** Roni Israelov and Lars N. Nielsen (AQR Capital Management). "Covered Calls Uncovered". *Financial Analysts Journal* 71(6), November/December 2015, pp. 44–57. The article as AQR hosts it shows no DOI. Crossref gives [doi.org/10.2469/faj.v71.n6.1](https://doi.org/10.2469/faj.v71.n6.1). The issue's citation is correct. The authors "manage option portfolios and covered calls at AQR Capital Management and may have a commercial interest in the topics discussed in this article." The data are from AQR, OptionMetrics, the CBOE and Standard & Poor's.
 
 **Status.** **Planned.** #425 lists "covered call, or a hedged variance-selling overlay" as a candidate strategy, and #482 would backtest option positions. No code in the repo uses this paper yet.
 
@@ -73,7 +73,7 @@ For an option strategy, the paper's three parts would be a third explanation: pa
 
 Both need #482's option backtest, with chains from optionsDX, 2010 to 2023. That sample is shorter than the paper's, and it starts after the financial crisis. So it lacks the years 2002 to 2008, when short volatility's Sharpe ratio was 0.40.
 
-**Costs (point 3).** The cost model (`open_familyoffice/costs.py`, #9) has no venue for options. An option trade pays its quoted half-spread, which optionsDX gives for each strike and day. The repo's option backtest should charge the quoted spread at each roll, and the futures or SPY spread at each hedge. Then the hedged version's gain can be measured net of its extra trades, which the paper doesn't do.
+**Costs (point 3).** The cost model (`open_familyoffice/costs/costs.py`, #9) has no venue for options. An option trade pays its quoted half-spread, which optionsDX gives for each strike and day. The repo's option backtest should charge the quoted spread at each roll, and the futures or SPY spread at each hedge. Then the hedged version's gain can be measured net of its extra trades, which the paper doesn't do.
 
 **Crash risk (#219).** The covered call's skew is −1.7, and its downside beta of 0.86 is above its beta of 0.62. So the strategy falls more in down markets than its beta says. The stress report's crisis windows, and the down-market beta of `betas.py`, are the checks that catch it. The hedge lowers the downside beta to 0.60, but short volatility's own downside beta stays positive.
 

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {# The tickers' index (#1364): a section for each market with its newest tickers, and a page for each market with all of them, newest first, under the strategies on them by Sharpe ratio (#3715). ticker_index.pages gives "view", "markets" and, on a market's page, "market". #}
-{% from "_units.html" import trail, unit_links %}
-{% from "_unit_index.html" import frame, name_cell, added_cell, pill, strategy_tags, table as unit_table with context %}
+{% from "_units.html" import trail, unit_links, pill %}
+{% from "_unit_index.html" import frame, name_cell, added_cell, strategy_tags, table as unit_table with context %}
 
 {% macro tags(t) %}{{ pill(t.venue) }} {{ pill(t.currency) }}{% if not t.tradable %} {{ pill("not tradable") }}{% endif %}{% endmacro %}
 

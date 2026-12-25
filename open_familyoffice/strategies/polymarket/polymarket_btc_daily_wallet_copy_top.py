@@ -6,10 +6,10 @@ record in the markets that settled by then. The record is the t-statistic of its
 dollar, over at least ``min_markets`` markets. The rule follows the ``top`` wallets with the
 highest. They may have bought one side of an open market on net in the last ``window`` hours.
 If that side last traded from ``low`` to ``high``, the rule buys it with ``stake`` of the
-bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker at the trades of the next
+bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker at the trades of the next
 hour, so never at a leader's own trade. It holds the side to its payout, and it buys each
 market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
+from open_familyoffice.betting.event_contracts import Contract, Order
 from open_familyoffice.strategies.polymarket.wallet_book import Book, follow, skill_rank
 
 __all__ = ["step"]

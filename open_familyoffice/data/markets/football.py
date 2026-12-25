@@ -37,6 +37,9 @@ from typing import Any
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
+from open_familyoffice.data.markets import web
+from open_familyoffice.storage.files import write_atomic
+
 URL = "https://www.football-data.co.uk/mmz4281/{season}/{division}.csv"
 MAX_BYTES = 5 * 1024 * 1024  # the most a season's file may hold: the largest are about 400 KB
 UK = ZoneInfo("Europe/London")  # the zone of the files' kickoff times
@@ -64,7 +67,7 @@ def fetch(division: str, season: str) -> str:
         The file's text.
 
     Raises:
-        ValueError: The division or the season is malformed, or the file is over
+        ValueError: The division or the season is malformed, or the file is cut short or over
             :data:`MAX_BYTES`.
     """
     if not SEASON.match(season):
@@ -73,9 +76,7 @@ def fetch(division: str, season: str) -> str:
         raise ValueError(f"division {division!r}: a code such as E0, SP1 or B1")
     url = URL.format(season=season, division=division)
     with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (a fixed https host)
-        data: bytes = response.read(MAX_BYTES + 1)
-    if len(data) > MAX_BYTES:
-        raise ValueError(f"{division} {season}: the file is over {MAX_BYTES} bytes")
+        data = web.read(response, f"{division} {season}", MAX_BYTES)
     return data.decode("utf-8-sig", errors="replace")  # pragma: no mutate (a codec's case)
 
 
@@ -296,9 +297,10 @@ def save(root: Path, division: str, found: list[dict[str, Any]], pulled: datetim
         if before is None or {k: v for k, v in before.items() if k != "pulled"} != row:
             new.append({**row, "pulled": pulled.isoformat()})
     if new:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a", encoding="utf-8") as f:  # pragma: no mutate (ASCII JSON, any codec)
-            f.writelines(json.dumps(r, sort_keys=True) + "\n" for r in new)
+        # pragma: no mutate, equivalent: ASCII JSON, any UTF-8 codec
+        existing = path.read_text(encoding="utf-8") if path.is_file() else ""  # pragma: no mutate
+        added = "".join(json.dumps(r, sort_keys=True) + "\n" for r in new)
+        write_atomic(path, existing + added)
     return len(new)
 
 

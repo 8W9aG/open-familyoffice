@@ -55,7 +55,7 @@ The graph of 2026-12-08 (`registry/graphs/all.json`) has `BTC-USD` and `ETH-USD`
 
 ## The test
 
-`uv run python scripts/backtest.py crypto-quality-flight-exit`, the second trial in the family `crypto-junk-rally`, on Coinbase Exchange's daily bars from 2015-08-02 to 2026-12-09 (4,148 periods), after the harness's estimated costs and UK tax. The run pulled `qmj.USA` again from AQR. Then `--family` reran `crypto-junk-rally`, so its record counts two trials. Its verdict stays `candidate`, and its numbers do not change.
+`uv run python scripts/backtest.py crypto-quality-flight-exit`, the second trial in the family `crypto-junk-rally`, on Coinbase Exchange's daily bars from 2015-08-02 to 2026-12-09 (4,148 periods), after the harness's estimated costs and before UK tax. The run pulled `qmj.USA` again from AQR. Then `--family` reran `crypto-junk-rally`, so its record counts two trials. Its verdict stays `candidate`, and its numbers do not change.
 
 ## The result
 

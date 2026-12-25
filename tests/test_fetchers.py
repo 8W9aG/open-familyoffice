@@ -1,7 +1,9 @@
 """The fetchers, with yfinance and FRED's API replaced by fakes: no test uses the network."""
 
+import http.client
 import io
 import json
+import socket
 import sys
 import time
 import types
@@ -14,10 +16,17 @@ from datetime import UTC, datetime, timedelta
 import pandas as pd
 import pytest
 
-from open_familyoffice import cot, filings, gdelt, membership, spincos, wikipedia
-from open_familyoffice import fred as fredapi
 from open_familyoffice.data import dukascopy
-from open_familyoffice.data.macro import cleveland_nowcast, release_forecasts
+from open_familyoffice.data.filings import filings, spincos
+from open_familyoffice.data.macro import (
+    cleveland_nowcast,
+    cot,
+    gdelt,
+    membership,
+    release_forecasts,
+    wikipedia,
+)
+from open_familyoffice.data.macro import fred as fredapi
 from open_familyoffice.data.markets import (
     alpha_vantage_earnings,
     alpha_vantage_intraday,
@@ -49,7 +58,7 @@ from open_familyoffice.data.markets.fetchers import (
 )
 from open_familyoffice.data.markets.french_library import french, french_bars
 from open_familyoffice.data.markets.wallets import positions as wallet_positions
-from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source
 
 
@@ -385,6 +394,7 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "gdelt": gdelt.kept, "international-results": cups.fetch,
             "cleveland-fed-nowcast": cleveland_nowcast.fetch, "dukascopy": dukascopy.fetch,
             "release-forecasts": release_forecasts.fetch,
+                "cboe-indices": fetchers.cboe_indices.fetch,
             "alpha-vantage-options": fetchers.alpha_vantage_options.fetch,
             } == {k: f.__wrapped__ if k in WINDOWED else f for k, f in FETCHERS.items()} | {
                 "sec-insiders": None, "sec-insider-owners": None, "sec-13f": None,
@@ -404,7 +414,8 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
     owners = FETCHERS["sec-insider-owners"].__wrapped__  # paced and retried (#3385)
     assert owners.func is insider_owners.fetch and owners.keywords == {"get": fetchers._sec_paced}
     narr = FETCHERS["sec-narrative"]
-    assert narr.func.__module__ == "open_familyoffice.narrative" and set(narr.keywords) == {"get"}
+    assert narr.func.__module__ == "open_familyoffice.data.filings.narrative"
+    assert set(narr.keywords) == {"get"}
 
 
 # A French daily file, cut short: notes, the header, three days, then the copyright (#330).
@@ -432,6 +443,24 @@ def test_a_french_column_is_read_as_fractions_without_its_missing_values():
                                                  {"value": pytest.approx(0.0055)})]  # fmt: skip
 
 
+def test_a_french_industry_is_value_weighted_and_the_second_section_is_not_read(monkeypatch):
+    text = (
+        "  Average Value Weighted Returns -- Daily\n,Agric,Food \n19260701, 0.56, -0.07\n\n"
+        "  Average Equal Weighted Returns -- Daily\n,Agric,Food \n19260701, 9, 9\n"
+    )
+    urls = []
+
+    def urlopen(url, timeout):
+        urls.append((url, timeout))
+        return io.BytesIO(_zipped("49_Industry_Portfolios_Daily.csv", text))
+
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
+    assert [(b.time, b.values) for b in french("ind49.Food", "daily", None)] == [
+        ("1926-07-01T00:00:00+00:00", {"value": pytest.approx(-0.0007)})
+    ]
+    assert urls == [(french_library.FRENCH_URL + "49_Industry_Portfolios_daily_CSV.zip", 60)]
+
+
 def test_a_french_file_needs_its_header_and_the_column():
     with pytest.raises(ValueError, match="^no column 'Mom': the file has Mkt-RF, SMB, HML, RF$"):
         french_bars(FRENCH_FILE, "Mom")
@@ -456,7 +485,7 @@ def test_french_pulls_the_symbols_file_and_reads_its_column(monkeypatch):
         (french_library.FRENCH_URL + "F-F_Research_Data_5_Factors_2x3_daily_CSV.zip", 60)
     ]
     assert french_library.FRENCH_URL.startswith("https://mba.tuck.dartmouth.edu/")
-    with pytest.raises(ValueError, match="^ff4.SMB: the file must be one of ff3, ff5, mom$"):
+    with pytest.raises(ValueError, match="^ff4.SMB: the file must be one of ff3, ff5, mom, ind49$"):
         french("ff4.SMB", "daily", None)
     with pytest.raises(ValueError, match="^no column 'Mkt.RF'"):  # the first dot ends the file
         french("ff5.Mkt.RF", "daily", None)
@@ -674,7 +703,7 @@ def test_french_refuses_a_download_or_a_file_over_its_cap(monkeypatch):
     )  # the download fits, its file doesn't
     with pytest.raises(ValueError, match=r"^ff3.SMB: the file in the download is over \d+ bytes$"):
         french("ff3.SMB", "daily", None)
-    assert french_library.FRENCH_MAX < 5000 < 20 * 1024 * 1024
+    assert french_library.FRENCH_MAX < 5000
 
 
 def test_french_reads_a_file_exactly_at_its_cap(monkeypatch):
@@ -685,8 +714,8 @@ def test_french_reads_a_file_exactly_at_its_cap(monkeypatch):
     assert len(french("ff5.HML", "daily", None)) == 3
 
 
-def test_the_cap_is_twenty_megabytes():
-    assert french_library.FRENCH_MAX == 20 * 1024 * 1024
+def test_the_cap_is_forty_megabytes():  # the industries' file has 21 MB
+    assert french_library.FRENCH_MAX == 40 * 1024 * 1024
 
 
 @pytest.mark.parametrize("newurl", ["http://api.example.org/b", "https://evil.example.com/b?x=1"])
@@ -767,6 +796,22 @@ def test_read_keeps_a_reply_at_the_cap_and_refuses_one_over_it():
         web.read(_Reply(b"abcde"), "page", cap=4)
     assert web.MAX_BYTES == 128 * 1024 * 1024
     assert web.MAX_PAGES == 1_000
+
+
+@pytest.mark.parametrize("stated", [5, 100])
+def test_read_refuses_a_reply_that_ends_before_its_stated_length(stated):
+    ours, theirs = socket.socketpair()
+    with ours, theirs:
+        theirs.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\n\r\n1,234" % stated)
+        theirs.shutdown(socket.SHUT_WR)
+        with http.client.HTTPResponse(ours) as reply:
+            reply.begin()
+            if stated == 5:
+                assert web.read(reply, "page") == b"1,234"
+            else:
+                with pytest.raises(ValueError, match=(
+                        "^page: the reply was cut short, 95 bytes are missing$")):  # fmt: skip
+                    web.read(reply, "page")
 
 
 def test_each_fetcher_refuses_a_reply_over_its_cap(monkeypatch):

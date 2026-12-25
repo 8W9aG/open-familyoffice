@@ -8,7 +8,7 @@ buys nothing, because the rule tests only the Fed's answer to a fall. The rule r
 meeting that closes within ``days_to_close`` days. For each, it takes the threshold whose
 last trade is nearest 50c, as :func:`kalshi_fed_doubt_bill_lead.in_doubt` finds it.
 It buys no when that price is from ``low`` to ``high``, with ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout. The
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout. The
 replay buys a market at most once.
 """
 
@@ -19,8 +19,8 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, SIGNALS, Contract, Order
-from open_familyoffice.store import Bar
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, Contract, Order
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.fed.kalshi_fed_doubt_bill_lead import (
     HIGH,
     LOW,

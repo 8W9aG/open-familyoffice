@@ -7,7 +7,7 @@ from datetime import date, timedelta
 import numpy as np
 import pytest
 
-from open_familyoffice import dixon_coles as dc
+from open_familyoffice.betting import dixon_coles as dc
 
 
 def _synthetic(n_seasons: int = 2, seed: int = 742) -> list[dc.Result]:

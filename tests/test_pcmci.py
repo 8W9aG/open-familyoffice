@@ -9,11 +9,12 @@ import pytest
 import threadpoolctl
 from scipy.stats import norm
 
-from open_familyoffice import graph as g
-from open_familyoffice import graphs
-from open_familyoffice.graphs import BUILDERS, Graph, Member, build, compare
-from open_familyoffice.haircut import bh
-from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.evaluation.stats.haircut import bh
+from open_familyoffice.graph import graph as g
+from open_familyoffice.graph import graphs
+from open_familyoffice.graph.graphs import BUILDERS, Graph, Member, build
+from open_familyoffice.research.graph_compare import compare
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source
 from tests.test_graph import TIMES, N, edge, led
 from tests.test_graphs import AS_OF, _monthly, _walks
@@ -361,7 +362,7 @@ def test_only_the_pairs_of_a_member_left_out_are_skipped(tmp_path, monkeypatch):
 
 
 def test_parallel_pcmci_matches_single_process_bit_for_bit(monkeypatch):
-    from open_familyoffice import pcmci_parallel
+    from open_familyoffice.graph import pcmci_parallel
 
     # Worker resolution bounds: below PARALLEL_MIN stays 1; at/above or negative uses cpu_count.
     monkeypatch.setattr(pcmci_parallel.os, "cpu_count", lambda: 4)
@@ -480,7 +481,7 @@ def test_parallel_pcmci_matches_single_process_bit_for_bit(monkeypatch):
 @pytest.mark.skipif(sys.platform == "darwin", reason="threadpoolctl can't see Accelerate's threads")
 def test_each_pool_worker_uses_one_blas_thread_and_still_runs_the_caller_s_initializer(tmp_path):
     """Workers start one BLAS thread, not one for each core, and the initializer runs (#2720)."""
-    from open_familyoffice import pcmci_parallel
+    from open_familyoffice.graph import pcmci_parallel
 
     with pcmci_parallel.make_pool(1, os.chdir, (str(tmp_path),)) as pool:
         info = pool.submit(threadpoolctl.threadpool_info).result()
@@ -497,7 +498,7 @@ def test_each_pool_worker_uses_one_blas_thread_and_still_runs_the_caller_s_initi
 
 def test_one_thread_sets_each_variable_limits_blas_to_one_and_calls_the_initializer(monkeypatch):
     """The worker initializer runs in this process too, so mutation testing sees it (#2720)."""
-    from open_familyoffice import pcmci_parallel
+    from open_familyoffice.graph import pcmci_parallel
 
     for name in pcmci_parallel.THREAD_VARIABLES:
         monkeypatch.setenv(name, "24")
@@ -511,3 +512,162 @@ def test_one_thread_sets_each_variable_limits_blas_to_one_and_calls_the_initiali
     assert limits == [{"limits": 1}] * 2 and calls == [(3, "x")]
     assert pcmci_parallel.THREAD_VARIABLES[:3] == (
         "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")  # fmt: skip
+
+
+# The progress of a run (#2662)
+
+
+def _panel(n=4):
+    """``n`` series: a chain of three and independent noise, as Tigramite's array."""
+    data = chain(seed=2)
+    rng = np.random.default_rng(9)
+    data.update({f"w{i}": list(rng.standard_normal(N)) for i in range(n - 3)})
+    return np.array(list(data.values())).T, list(data)
+
+
+@pytest.fixture
+def every_step(monkeypatch):
+    """Each target prints a line, not one a minute."""
+    from open_familyoffice.graph import pcmci_parallel
+
+    make = pcmci_parallel.Progress
+    monkeypatch.setattr(pcmci_parallel, "Progress",
+                        lambda what, total: make(what, total, interval=0, tty=False))  # fmt: skip
+
+
+def _counts(text):
+    return [line.split(",")[0] for line in text.splitlines()]
+
+
+@pytest.mark.parametrize("jobs", [1, 2])
+def test_a_run_counts_each_target_of_pc1_and_of_mci(jobs, every_step, capsys):
+    from open_familyoffice.graph import pcmci_parallel
+
+    arr, names = _panel()
+    given = {"alpha": g.PC_ALPHA, "missing": g.MISSING, "level": g.LEVEL, "jobs": jobs}
+    _, parents = pcmci_parallel.run_mci(arr, names, 2, **given)
+    pc1 = [f"pcmci: PC1 targets: {i}/4" for i in range(1, 5)]
+    mci = [f"pcmci: MCI targets: {i}/4" for i in range(1, 5)]
+    lines = capsys.readouterr().err
+    assert _counts(lines) == pc1 + mci
+    assert " left" in lines.splitlines()[0]
+    # Given the parents, PC1 doesn't run, and the caller's name leads the line.
+    pcmci_parallel.run_mci(arr, names, 2, parents=parents, what="again", **given)
+    assert _counts(capsys.readouterr().err) == [f"again: MCI targets: {i}/4" for i in range(1, 5)]
+
+
+def test_each_pass_of_a_build_s_run_has_its_own_name_and_count(every_step, capsys):
+    g.pcmci_edges(chain(), TIMES, "daily", lags=2, periods=2)
+    passes = ["fit: PC1", "fit: MCI", "part 1 of 2: MCI", "part 2 of 2: MCI", "holdout: MCI"]
+    assert _counts(capsys.readouterr().err) == [
+        f"pcmci daily {p} targets: {i}/3" for p in passes for i in range(1, 4)]  # fmt: skip
+
+
+def test_the_private_passes_have_a_name_of_their_own_by_default(every_step, capsys):
+    arr, names = _panel(3)
+    _, parents = g._mci(arr, names, 2)
+    g._stretch(arr, names, 2, parents)
+    lines = _counts(capsys.readouterr().err)
+    assert len(lines) == 9 and all(line.startswith("pcmci: ") for line in lines)
+
+
+@pytest.mark.parametrize("val_only", [False, True])
+def test_a_run_target_by_target_equals_tigramite_on_every_target_at_once(val_only):
+    from open_familyoffice.graph import pcmci_parallel
+
+    arr, names = _panel(5)
+    whole = pcmci_parallel._pcmci(arr, names, g.MISSING, g.LEVEL)
+    parents = whole.run_pc_stable(tau_min=1, tau_max=2, pc_alpha=g.PC_ALPHA)
+    want = whole.run_mci(tau_min=1, tau_max=2, parents=parents, val_only=val_only)
+    got, found = pcmci_parallel.run_mci(arr, names, 2, alpha=g.PC_ALPHA, missing=g.MISSING,
+                                        level=g.LEVEL, jobs=1, val_only=val_only,
+                                        scores="none")  # fmt: skip
+    assert found == dict(parents)
+    assert set(got) == ({"val_matrix"} if val_only else {"val_matrix", "p_matrix", "conf_matrix"})
+    for key, matrix in got.items():
+        np.testing.assert_array_equal(matrix, want[key])
+
+
+class _Future:
+    """A future that gives a value or raises, and records whether it was cancelled."""
+
+    def __init__(self, value):
+        self.value, self.cancelled = value, False
+
+    def result(self):
+        if isinstance(self.value, Exception):
+            raise self.value
+        return self.value
+
+    def cancel(self):
+        self.cancelled = True
+
+
+def test_a_failed_target_raises_the_first_error_and_cancels_the_rest():
+    from open_familyoffice.graph import pcmci_parallel
+
+    made = []
+
+    class Pool:
+        def submit(self, task, *args):
+            made.append(_Future(task(*args)))
+            return made[-1]
+
+    values = [1, ValueError("first"), ValueError("second"), 4]
+    with pytest.raises(ValueError, match="^first$"):
+        pcmci_parallel._each(Pool(), "x", lambda v: v, [(v,) for v in values])
+    assert all(f.cancelled for f in made) and len(made) == 4
+    assert pcmci_parallel._each(Pool(), "x", lambda a, b: a + b, [(1, 2), (3, 4)]) == [3, 7]
+    assert pcmci_parallel._each(None, "x", lambda a, b: a + b, [(1, 2), (3, 4)]) == [3, 7]
+
+
+def test_a_run_gives_its_targets_to_the_caller_s_pool_when_it_has_two_workers_or_more():
+    from open_familyoffice.graph import pcmci_parallel
+
+    made = []
+
+    class Pool:
+        def submit(self, task, *args):
+            made.append(task.__name__)
+            return _Future(task(*args))
+
+    arr, names = _panel()
+    given = {"alpha": g.PC_ALPHA, "missing": g.MISSING, "level": g.LEVEL, "pool": Pool()}
+    pooled, _ = pcmci_parallel.run_mci(arr, names, 2, jobs=2, **given)
+    assert made == ["_pc1_chunk"] * 4 + ["_mci_chunk"] * 4
+    made.clear()
+    alone, _ = pcmci_parallel.run_mci(arr, names, 2, jobs=1, **given)
+    assert made == []
+    np.testing.assert_array_equal(pooled["val_matrix"], alone["val_matrix"])
+
+
+def test_every_pass_of_a_run_uses_the_same_score_transform(monkeypatch):
+    from open_familyoffice.graph import pcmci_parallel
+
+    seen = []
+    run = pcmci_parallel.run_mci
+
+    def spy(*args, **kwargs):
+        seen.append(kwargs["scores"])
+        return run(*args, **kwargs)
+
+    monkeypatch.setattr(pcmci_parallel, "run_mci", spy)
+    g.pcmci_edges(chain(), TIMES, "daily", lags=2, periods=2, scores="winsorized")
+    assert seen == ["winsorized"] * 4
+
+
+def test_a_run_with_no_pool_opens_one_with_as_many_workers_as_its_jobs(monkeypatch):
+    from open_familyoffice.graph import pcmci_parallel
+
+    asked = []
+    make = pcmci_parallel.make_pool
+
+    def spy(count):
+        asked.append(count)
+        return make(count)
+
+    monkeypatch.setattr(pcmci_parallel, "make_pool", spy)
+    arr, names = _panel()
+    pcmci_parallel.run_mci(arr, names, 2, alpha=g.PC_ALPHA, missing=g.MISSING, level=g.LEVEL,
+                           jobs=2)  # fmt: skip
+    assert asked == [2]

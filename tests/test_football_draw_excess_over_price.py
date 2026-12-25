@@ -7,7 +7,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice import betting, odds
+from open_familyoffice.betting import betting, odds
 from open_familyoffice.strategies.football.form import football_draw_excess_over_price as fde
 
 Prices = tuple[float, float, float]

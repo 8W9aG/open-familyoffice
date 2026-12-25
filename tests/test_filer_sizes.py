@@ -6,11 +6,12 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import holdings, tick
+from open_familyoffice import tick
+from open_familyoffice.data.filings import holdings
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.data.markets.filers import holdings as fh
 from open_familyoffice.data.markets.filers import sizes as fs
-from open_familyoffice.store import KNOWN, Source, Store
+from open_familyoffice.store.store import KNOWN, Source, Store
 from tests.test_filer_holdings import WANTED, A, B, _zip
 
 COVER = ("ACCESSION_NUMBER", "REPORTTYPE", "AMENDMENTTYPE")

@@ -1,5 +1,7 @@
 """Tests of the measures and helpers of the paper on ``crypto-vol-managed-hourly`` (#2404)."""
 
+# Reads data: backtests/crypto-vol-managed-hourly.json, units
+
 from __future__ import annotations
 
 import math
@@ -17,7 +19,7 @@ import cryptovol_hourly_experiments as he  # noqa: E402
 import cryptovol_hourly_model as hm  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.harness import Run  # noqa: E402
+from open_familyoffice.evaluation.harness import Run  # noqa: E402
 
 
 def _hours(n, start=datetime(2016, 1, 1, 1, tzinfo=UTC)):

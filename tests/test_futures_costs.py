@@ -7,16 +7,26 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import futures
-from open_familyoffice.contracts import Contract
-from open_familyoffice.costs import VENUES, percent
+from open_familyoffice.costs import futures
+from open_familyoffice.costs.contracts import Contract, LastDay
+from open_familyoffice.costs.costs import VENUES, percent
+from open_familyoffice.costs.futures import Maturity, Roll, continuous
+from open_familyoffice.evaluation.harness import Market, Run, simulate
+from open_familyoffice.evaluation.harness_checks import SPEED_LIMIT, speed
 from open_familyoffice.fees import rolls
-from open_familyoffice.futures import Maturity, Roll, continuous
-from open_familyoffice.harness import Market, Run, simulate
-from open_familyoffice.harness_checks import SPEED_LIMIT, speed
 
 IBKR = VENUES["ibkr-us-futures"]
 GOLD = Contract(100, ("G", "J", "M", "Q", "V", "Z"), "Yahoo's front month", "provider", "none")
+
+
+def _cost(*args):
+    """The cost of the rolls in a period, over every fill."""
+    return rolls.total(rolls.roll_fills(*args))
+
+
+def _trade_cost(*args, **kwargs):
+    """The cost of both fills of one realized roll."""
+    return sum(rolls.leg_costs(*args, **kwargs))
 
 
 def test_the_futures_venue_charges_0_85_a_contract():
@@ -57,15 +67,15 @@ def _market(rolls=True):
 def test_a_position_held_through_a_roll_pays_two_fills():
     units = {"GC": 50.0}  # half a contract
     m = _market()
-    assert rolls.roll_cost(IBKR, units, m, DAYS[1], DAYS[2]) == pytest.approx(2 * 0.5 * 0.85)
+    assert _cost(IBKR, units, m, DAYS[1], DAYS[2]) == pytest.approx(2 * 0.5 * 0.85)
     spread_m = replace(m, spreads={"GC": {"2025-01": 0.001}})
-    assert rolls.roll_cost(IBKR, units, spread_m, DAYS[1], DAYS[2]) == pytest.approx(
+    assert _cost(IBKR, units, spread_m, DAYS[1], DAYS[2]) == pytest.approx(
         2 * futures.fill(IBKR, 2000.0, 50.0, 2.0, 100.0)
     )
-    assert rolls.roll_cost(IBKR, units, m, DAYS[2], DAYS[3]) == 0.0  # no roll in it
-    assert rolls.roll_cost(IBKR, {}, m, DAYS[1], DAYS[2]) == 0.0  # nothing held
+    assert _cost(IBKR, units, m, DAYS[2], DAYS[3]) == 0.0  # no roll in it
+    assert _cost(IBKR, {}, m, DAYS[1], DAYS[2]) == 0.0  # nothing held
     gone = replace(m, closes={"GC": {d: p for d, p in m.closes["GC"].items() if d != DAYS[1]}})
-    assert rolls.roll_cost(IBKR, units, gone, DAYS[1], DAYS[2]) == 0.0  # no price then
+    assert _cost(IBKR, units, gone, DAYS[1], DAYS[2]) == 0.0  # no price then
 
 
 def test_a_run_holding_a_future_pays_its_fill_and_its_roll():
@@ -151,6 +161,36 @@ def test_priced_sets_the_multipliers_and_rolls_of_futures_only():
     assert futures.priced(Market(DAYS[:3], {}, {}, {}), {"GC": GOLD}).rolls == {
         "GC": {date(2025, 1, 26)}
     }
+
+
+def test_a_providers_future_loses_its_bars_of_0_and_fills_in_full_there():
+    m = _market()
+    zeros = dict.fromkeys(m.times, 1e6) | {m.times[1]: 0.0}
+    m = replace(m, closes={t: next(iter(m.closes.values())) for t in ("PL", "OWN", "SPY")},
+                spreads={t: {} for t in ("PL", "OWN", "SPY")},
+                volumes={t: zeros for t in ("PL", "OWN", "SPY")})  # fmt: skip
+    own = _spec("volume", "none")
+    got = futures.priced(m, {"PL": replace(own, trigger="provider"), "OWN": own, "SPY": None})
+    assert m.times[1] not in got.volumes["PL"] and len(got.volumes["PL"]) == len(m.times) - 1
+    assert got.volumes["OWN"] == got.volumes["SPY"] == zeros
+    held = {}
+    for ticker in ("PL", "SPY"):
+        want = {ticker: 0.5}
+        run = simulate(got, lambda n, _w, w=want: w if n != m.times[0] else {},
+                       VENUES["ibkr-us-stocks"], 100_000.0)  # fmt: skip
+        held[ticker] = (run.held[1].get(ticker, 0.0), run.unvolumed, run.capped)
+    assert held["PL"] == (pytest.approx(0.5), 1, 0)
+    assert held["SPY"] == (0.0, 0, 1)
+
+
+def test_priced_keeps_a_stated_rules_roll_bars():
+    days = [T0 + timedelta(days=i) for i in range(40)]
+    stated = replace(
+        GOLD, months=("H",), adjustment="ratio", last_trading_day=LastDay(-1, "end", 0)
+    )
+    m = futures.priced(Market(days, {}, {}, {}), {"GC": stated}, {"GC": days})
+    assert m.roll_bars == {"GC": [t for t in days if t.date() == date(2025, 3, 1)]}
+    assert m.rolls == {}
 
 
 def _rec(day: datetime, close: float, *, vol: float = 100.0, oi: float = 100.0,
@@ -365,14 +405,14 @@ def test_contract_level_pricing_and_two_trade_roll_cost_in_harness():
     run = simulate(m, lambda _n, _w: {"GC": 1.0}, IBKR, 200_000.0)
     assert run.trades[0].price == 2000.0 and run.trades[0].quantity == pytest.approx(100.0)
     entry_cost = futures.fill(IBKR, 2000.0, 100.0, 2.0, 100.0)
-    roll_fee = rolls.roll_trade_cost(IBKR, 100.0, cont.rolls[0], 0.001, 100.0)
+    roll_fee = _trade_cost(IBKR, 100.0, cont.rolls[0], 0.001, 100.0)
     expected_roll = futures.fill(IBKR, 2000.0, 100.0, 2.0, 100.0) + futures.fill(
         IBKR, 2200.0, 100.0, 2.2, 100.0
     )
     assert roll_fee == pytest.approx(expected_roll)
     # A roll has two fills. One impact for the two legs is an error, not a free second fill.
     with pytest.raises(ValueError, match="zip"):
-        rolls.roll_trade_cost(IBKR, 100.0, cont.rolls[0], 0.001, 100.0, impacts=(0.01,))
+        _trade_cost(IBKR, 100.0, cont.rolls[0], 0.001, 100.0, impacts=(0.01,))
     assert run.costs == pytest.approx(entry_cost + expected_roll)
     # Period 1 return reflects flat F minus entry & roll costs: ZERO phantom +10% contango jump!
     assert run.returns[0] == pytest.approx(-(entry_cost + expected_roll) / 200_000.0)

@@ -33,7 +33,7 @@ A pre-registered trial for `#811`, from `docs/literature/piotroski-f-score.md`. 
 - **Key metrics:** costs 3.7% of capital (20% of gross Sharpe), turnover 0.34% a rebalance, mean gross exposure 22.3%, time in market 22.3%, capital efficiency −1.9%, DSR 0.017 (over 2 trials against 0.95), FF5 + momentum alpha −4.8%/yr (SE 4.4%), market beta 0.34 (0.32 down, 0.36 up), excess over SPY −0.000494 a period.
 - **Checks:** passed `look-ahead oracle`, `position`, `risk-free rate`, `tax`, `regulated venues`, `crisis windows`, and `trading speed`. Failed `deflated Sharpe ratio`, `StepM`, and `excess after costs and tax` (−0.000725 a period vs benchmark).
 - **Warnings:** `survivorship` fired (on 2010-07-02 only 93 of the S&P 100's about 100 members have prices here, so at least 7 are missing), `tail exponent` fired (1.41 ± 0.10), `competitor` fired, and `after the source` fired (all 4,132 periods follow Piotroski's 1996 sample end and 2000 publication).
-- **Reading:** On S&P 100 large caps after publication, restricting to the top prior-year BM quintile and F-score 8–9 is invested only 22.3% of the time in concentrated value names and loses money net of costs and tax. That agrees with Piotroski's own size breakdown (not significant among large firms) and `post-publication-decay.md`.
+- **Reading:** On S&P 100 large caps after publication, restricting to the top prior-year BM quintile and F-score 8–9 is invested only 22.3% of the time in concentrated value names and loses money net of costs and before UK tax. That agrees with Piotroski's own size breakdown (not significant among large firms) and `post-publication-decay.md`.
 
 ## Net-of-costs report by size tercile (2012–2026)
 

@@ -8,9 +8,9 @@ months in a row, so a missing month gives no change. That gives a base rate for 
 (:func:`open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_gap.chance`). The rule reads each
 market that closes within ``days_to_close`` days and last traded within ``fresh`` days. It buys
 the side whose base rate is above its price by ``gap`` or more, when that price is from ``low``
-to ``high``. Each order spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay`
+to ``high``. Each order spends ``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay`
 fills it as a taker and holds it to its payout. The replay buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -20,8 +20,8 @@ from itertools import pairwise
 from statistics import NormalDist
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order
-from open_familyoffice.store import Bar
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_gap import chance
 from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_value import (
     DAYS_TO_CLOSE,
@@ -32,7 +32,7 @@ from open_familyoffice.strategies.kalshi.kalshi_cpi_nowcast_value import (
     STAKE,
 )
 from open_familyoffice.strategies.kalshi.kalshi_payrolls_base_rate import MONTHS
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import DIGITS, threshold
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import DIGITS, threshold
 from open_familyoffice.units import Source
 
 SIGNAL = Source("fred", "CPIAUCSL")  # as the spec's datasets names it

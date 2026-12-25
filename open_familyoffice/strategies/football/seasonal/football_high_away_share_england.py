@@ -19,9 +19,9 @@ from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
-from open_familyoffice.strategies import football_midweek_away
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.football_low_home_share_away import Records
+from open_familyoffice.strategies.football.situational import football_midweek_away
 
 AWAY = 2  # the outcome index of an away win
 

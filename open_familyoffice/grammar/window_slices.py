@@ -9,7 +9,7 @@ cases.
 
 from __future__ import annotations
 
-from open_familyoffice.interpreter_context import BARS, INPUTS, Context, Node, Short, clock_of
+from open_familyoffice.rules.interpreter_context import BARS, INPUTS, Context, Node, Short, clock_of
 
 SLICED = ("ratio", "difference")  # the pair operators that sliced reads a window of at once
 _ON_BARS = ("series", "cot")  # the inputs that stay on the ticker's bars below a bar node

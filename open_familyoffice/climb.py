@@ -27,11 +27,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import backtests, betas, crash, pool_score, portfolios
-from open_familyoffice.harness import Records, Run, Settings, simulate, strategy_policy
+from open_familyoffice import backtests, portfolios
+from open_familyoffice.evaluation import betas, crash, pool_score
+from open_familyoffice.evaluation.harness import Records, Run, Settings, simulate, strategy_policy
 from open_familyoffice.phases import judged
 from open_familyoffice.phases.simulated import Simulated
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.strategies import Targets
 from open_familyoffice.units import Holding, Portfolio, Registry
 

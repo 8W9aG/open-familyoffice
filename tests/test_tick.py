@@ -1,7 +1,10 @@
 """The hourly tick, end to end, on a small registry with fake fetchers and fake strategies."""
 
+# Reads data: units
+
 import json
 import re
+import signal
 import time
 from datetime import UTC, datetime, timedelta
 
@@ -10,9 +13,9 @@ import pytest
 from open_familyoffice import tick
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets.fetchers import FetchSkipped
-from open_familyoffice.graphs import Graph, Member
+from open_familyoffice.graph.graphs import Graph, Member
 from open_familyoffice.storage.time_limit import SourceLimit
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source, load
 from tests.test_units import _write, root  # noqa: F401  (a fixture)
 
@@ -421,9 +424,10 @@ def test_main_takes_the_clocks_time_by_default(tmp_path, monkeypatch):
         return tick.Report()
 
     monkeypatch.setattr(tick, "run", run)
+    before = datetime.now(UTC)
     tick.main(tmp_path)
     assert seen["kept"] is None
-    assert seen["now"].tzinfo is UTC and (datetime.now(UTC) - seen["now"]).total_seconds() < 60
+    assert seen["now"].tzinfo is UTC and before <= seen["now"] <= datetime.now(UTC)
 
 
 def test_a_pull_s_status_never_shows_an_api_key(root, tmp_path, monkeypatch):  # noqa: F811
@@ -514,7 +518,7 @@ def test_hourly_pulls_read_hourly_last_time_and_log_their_horizon_on_failure(tmp
 
 
 def test_sec_insiders_is_pulled_once_a_day_and_clears_cache_between_ticks(root, tmp_path):  # noqa: F811
-    from open_familyoffice import insiders
+    from open_familyoffice.data.filings import insiders
 
     _write(root, "datasets", "sec-insiders", "name: Insiders\ndescription: D\nprovider: SEC\n"
            "url: https://sec.gov\naccess: free\nsurvivorship: free\npublish: raw\n"
@@ -532,7 +536,7 @@ def test_sec_insiders_is_pulled_once_a_day_and_clears_cache_between_ticks(root, 
 
     calls: list[tuple[str, str, str | None]] = []
 
-    def fetch_insiders(symbol, horizon, last):
+    def fetch_insiders(symbol, horizon, last, root):
         calls.append((symbol, horizon, last))
         return [Bar("2026-01-05T00:00:00+00:00", {"buys": 100.0, "sells": 0.0})]
 
@@ -652,17 +656,18 @@ def test_a_live_unit_s_source_that_hangs_stops_at_its_limit_and_the_others_act( 
     # #3624: hold-a reads prices and rates, and pair reads prices only. Rates hang.
     _status(root, "hold-a", "live")
     _status(root, "pair", "live")
-    monkeypatch.setattr(tick, "SourceLimit", lambda: SourceLimit(0.2))
+    monkeypatch.setattr(tick, "SourceLimit", lambda: SourceLimit(900))
     store, fetchers = Store(tmp_path), Fetchers()
 
     def hangs(symbol, horizon, last):
-        time.sleep(60)
+        # The limit's own timer, brought forward. The good source keeps its 900 s at any load.
+        assert signal.getitimer(signal.ITIMER_REAL)[0] > 0
+        signal.setitimer(signal.ITIMER_REAL, 0.01)
+        time.sleep(3600)
 
-    started = time.monotonic()
     rules = code({"hold-a": {"AAA": 1.0}, "pair": {"AAA": 0.5}})
     report = tick.run(load(root), store, T0, {"prices": fetchers._fetch, "rates": hangs}, rules)
-    assert 0.2 <= time.monotonic() - started < 30
-    assert report.pulls["rates/DGS10"] == "error: SourceHung: stopped after 0 s"
+    assert report.pulls["rates/DGS10"] == "error: SourceHung: stopped after 900 s"
     assert report.pulls["prices/AAA"] == "ok"
     assert report.pulls["prices/BBB"] == "ok"  # pulled after the hang: each source has its own time
     assert report.actions["strategies/pair"] == "acted"
@@ -677,14 +682,16 @@ def test_the_odds_and_the_books_are_under_the_limit_of_their_source(root, tmp_pa
             return fetch if callable(fetch) else (dataset, fetch)
 
     monkeypatch.setattr(tick, "SourceLimit", Limit)
+    monkeypatch.setattr(tick.atp, "fetch", "get-season")
     monkeypatch.setattr(
-        tick.betting_paper, "pull", lambda _r, _s, _n, odds: seen.update(o=odds) or {}
+        tick.betting_paper, "pull", lambda _r, _s, _n, odds, espn: seen.update(o=odds, e=espn) or {}
     )
     monkeypatch.setattr(
         tick.kalshi_books, "pull", lambda _r, _s, _n, books: seen.update(b=books) or {}
     )
     tick.run(load(root), Store(tmp_path), T0, Fetchers(), odds="get-odds", books="get-books")
-    assert seen == {"o": ("the-odds-api", "get-odds"), "b": ("kalshi", "get-books")}
+    assert seen == {"o": ("the-odds-api", "get-odds"), "b": ("kalshi", "get-books"),
+                    "e": ("espn-tennis", "get-season")}  # fmt: skip
 
 
 def test_the_live_units_series_come_first_in_the_order_they_are_planned(root):  # noqa: F811

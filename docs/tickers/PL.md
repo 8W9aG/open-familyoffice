@@ -14,9 +14,9 @@ summary: >-
 sources:
   - "registry/tickers/PL.yaml: the venue, the multiplier of 50, the listed months F, J, N and V, and the harness's roll rule (#464, #2836)"
   - "registry/datasets/yahoo-finance.yaml: the one registered source, symbol PL=F"
-  - "open_familyoffice/costs.py: the ibkr-us-futures commission of USD 0.85 a contract"
-  - "open_familyoffice/spreads.py: the range estimate of the spread (Abdi and Ranaldo's CHL)"
-  - "open_familyoffice/tax.py: the tax rules for a gain on a future"
+  - "open_familyoffice/costs/costs.py: the ibkr-us-futures commission of USD 0.85 a contract"
+  - "open_familyoffice/costs/spreads.py: the range estimate of the spread (Abdi and Ranaldo's CHL)"
+  - "open_familyoffice/costs/tax.py: the tax rules for a gain on a future"
   - "registry/strategies/platinum-cheap-against-gold.md and registry/strategies/softs-platinum-trend-daily.md: the theses' account of platinum's industrial use and its supply"
   - "docs/tickers/GLD.md: the quarter's news for gold, with its own sources"
   - "Issue #2219: Yahoo's PL=F lacks about half its daily bars from 2006 to 2009"
@@ -28,9 +28,9 @@ sources:
 
 **Contract.** The registry gives a multiplier of 50: one dollar of the quoted price is worth $50 a contract. The listed months are January (F), April (J), July (N) and October (V). The registry's series is Yahoo's continuous front month, `PL=F`. Yahoo does not state its roll day. So the harness rolls on the last business day of the month before each listed month, before first notice (#464). It back-adjusts the series by ratio on the next bar (#2836).
 
-**Size, liquidity and costs.** At the last stored close of 1,284.70, one contract is worth about $64,200. `ibkr-us-futures` (`open_familyoffice/costs.py`) charges $0.85 a contract, about 0.13 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra. The registry gives `PL` no quoted spread, so the harness estimates the spread from each month's daily ranges (`open_familyoffice/spreads.py`). Section 3 shows why that estimate is unreliable for this series. Yahoo's volume is no guide to liquidity here: the median volume of the last 252 bars is zero.
+**Size, liquidity and costs.** At the last stored close of 1,284.70, one contract is worth about $64,200. `ibkr-us-futures` (`open_familyoffice/costs/costs.py`) charges $0.85 a contract, about 0.13 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra. The registry gives `PL` no quoted spread, so the harness estimates the spread from each month's daily ranges (`open_familyoffice/costs/spreads.py`). Section 3 shows why that estimate is unreliable for this series. Yahoo's volume is no guide to liquidity here: the median volume of the last 252 bars is zero.
 
-**Tax (`open_familyoffice/tax.py`).** These are the model's rules for a gain on a future:
+**Tax (`open_familyoffice/costs/tax.py`).** These are the model's rules for a gain on a future:
 
 - **US (2026):** Section 1256. The model taxes 60% of the gain at the long-term rate and 40% at the short-term rate, whatever the holding period.
 - **UK (2026/27):** the capital gains rate, after the yearly exemption.
@@ -166,7 +166,7 @@ Known events from 2026-12-16 to the end of 2027Q1 (2027-03-31):
 
 - **Contract rolls:** the registry lists January, April, July and October. The harness rolls from the January 2027 contract to April on 2026-12-31, the last business day of December, and from April to July on 2027-03-31 (`registry/tickers/PL.yaml`). This report did not find CME's first notice or last trading days.
 - **The ratio rules:** on 2026-12-15 the ratio of gold to platinum, 2.89 on raw closes, is above its mean of 2.57 over 756 bars. If that holds at the start of January, `platinum-cheap-against-gold` holds `PL`. `PL`'s 252-bar return is about −31% (from 1,870.10 on 2025-12-16), so the trend gate of `platinum-cheap-against-gold-uptrend` keeps it in bills. The harness reads back-adjusted series, so its values differ a little from these raw ones.
-- **The FOMC:** GLD's report says that the market expects more increases in 2027. `open_familyoffice/fomc.py` does not yet hold the 2027 dates.
+- **The FOMC:** GLD's report says that the market expects more increases in 2027. `open_familyoffice/data/macro/fomc.py` does not yet hold the 2027 dates.
 
 This report found no notice of a change to the contract or of a delisting.
 

@@ -274,3 +274,26 @@ The DSR is 0.95 when $SR_0$ is 0.21 a year. So the verdict rests on the protocol
 ### 2026-12-12
 
 **A third trial puts the DSR under the level, and the verdict is now "rejected".** The family has a third trial: `kalshi-taker-flow-fade-maker` (draw-1212032227) bids as a maker against the same flow on Kalshi's Fed, CPI and payrolls markets. It was rejected. On the rerun of 2026-12-12 (3 October 2024 to 12 December 2026), this unit's DSR is 0.919 over 3 trials, against the level of 0.95. The returns did not change: 14.0% a year, with a Sharpe ratio of 1.24. StepM still rejects a zero alpha. So the trial count alone moves the verdict from "paper trade" to "rejected", as the addendum of 2026-12-11 said a third trial could. The text above did not change. Its statements about the verdict describe the records that it read.
+
+### 2026-12-24
+
+**The rule still earns on two more weeks of data, and the verdict stays "rejected" (#4044).** The published run and its data both ended on 4 December 2026, so the text above is complete for its span. The later reruns are not. They ran to 11, 12 and 18 December, but they read a local copy of Polymarket's data that still ended on 4 December. So the position still open on that day had no later price, and the orders since then were missing. We ran the backtest again to 18 December, with the same rule and code, on data that holds every trade and payout.
+
+**Table 6.** The published run, the recorded run to 18 December on the old copy, and the same run on complete data. The harness has changed since the paper: the replay now charges Polymarket's fee only from the date that each fee began, and the family has seven trials.
+
+| | As published | To 18 December, old copy | To 18 December, complete data |
+| --- | ---: | ---: | ---: |
+| Return a year | 14.0% | 13.9% | 16.7% |
+| Sharpe ratio over bills | 1.24 $\pm$ 0.68 | 1.15 $\pm$ 0.67 | 1.40 $\pm$ 0.67 |
+| Maximum drawdown | 4.7% | 4.7% | 4.7% |
+| DSR | 0.975, one trial | 0.707, seven trials | 0.755, seven trials |
+| StepM and the excess check | pass | fail | pass |
+| Verdict | paper trade | rejected | rejected |
+
+**What changed.** The rule bought two more positions, decided on 10 and 11 December. From 4 to 11 December, Bitcoin fell from about \$53,000 to \$47,000. The first of the two, yes on "dip to \$45,000" at 69c, settled and won. Two positions were open at the run's end: the one of 4 December and the one of 11 December. They bet that Bitcoin does not reach \$55,000 and \$50,000 in December. The run holds them at their last prices, so a part of the new gain is not yet paid.
+
+**What still holds.** The rule has now won 20 of 29 settled positions, against 15.4 that the prices imply (p = 0.035, before 0.044). Each dollar staked returned 36.5%, and the opposite side lost 48.1%. Only 2.7% of random sets on the same sides do as well. The evidence stays thin: without its four best positions, the rule still loses 1.2% on each dollar.
+
+**The trial count decides the verdict.** Judged alone, as one trial, this run has a DSR of 0.981 and would get "paper trade". But the family now holds seven trials of the idea on two venues, and over them the DSR is 0.755, under the level of 0.95. One more winning position is not a reason to leave those trials out.
+
+To reproduce these numbers, refresh the local copy of Polymarket's data and run `uv run python scripts/taker_flow_fade_study.py`. Its results on complete data are in `rerun.jsonl`. The tables and figures above, and `results.jsonl`, stay as published.

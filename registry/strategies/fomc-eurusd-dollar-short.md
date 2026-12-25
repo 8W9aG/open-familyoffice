@@ -50,7 +50,7 @@ Refuted if mean excess return over `cash` after costs and UK tax is at or below 
 
 **Note, 2026-12-02 (#1189): the verdict is now candidate.** The run below charged each `EURUSD` fill IBKR's stock fee of USD 0.005 a unit, about 46 bp of its value. A currency pair now pays IBKR's spot FX fee (`ibkr-fx`: 0.20 basis point of the value, at least USD 2.00 an order). The rerun (`backtests/fomc-eurusd-dollar-short.json`) costs 1.5% of capital, not 19.1%. Its net return is +2.5% a year (Sharpe ratio 1.53, drawdown −1.6%), and its DSR is 0.989 over 1 trial, which passes 0.95. Trading speed passes too: costs take 17% of the Sharpe ratio before costs. The net return is mostly the bill rate on the 96.6% of capital left idle. StepM and the excess over `cash` still fail (−0.000003 a period), so it doesn't reach paper trade. The thesis stays refuted: the gross `EURUSD` return over the FOMC windows below is negative, whatever the fee. The tables below are from the run before the fix.
 
-The test: `scripts/backtest.py fomc-eurusd-dollar-short`, on Yahoo Finance hourly `EURUSD=X` bars and scheduled `macro-calendar/fomc.statement` releases from 2024-02-15 to 2026-12-02 (17,246 hourly periods, 23 scheduled FOMC meetings). Idle cash earns FRED's three-month bill rate (`DTB3`), `EURUSD` positions earn FRED EUR–USD short-rate carry (#1081), fills pay IBKR costs and UK tax, and the benchmark is `cash` (`DTB3`).
+The test: `scripts/backtest.py fomc-eurusd-dollar-short`, on Yahoo Finance hourly `EURUSD=X` bars and scheduled `macro-calendar/fomc.statement` releases from 2024-02-15 to 2026-12-02 (17,246 hourly periods, 23 scheduled FOMC meetings). Idle cash earns FRED's three-month bill rate (`DTB3`), `EURUSD` positions earn FRED EUR–USD short-rate carry (#1081), fills pay IBKR costs, and the benchmark is `cash` (`DTB3`). The returns are before UK tax.
 
 **Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/fomc-eurusd-dollar-short.json`) has a DSR of 0.025, against 0.989 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
 
@@ -106,7 +106,7 @@ The longer test agrees with the short one: the rule does not beat bills after co
 
 ## Rerun at the quoted spread (2026-12-20, #3296)
 
-A fill on these pairs now pays the bar's own quoted spread, or the registry's minimum when that is wider (`open_familyoffice/quotes.py`). Before, a fill before 2024 paid an estimate from the bars' ranges, which is mostly volatility. Both runs use the same bars, 2003-05-04 to 2026-12-18, 147,541 hourly periods.
+A fill on these pairs now pays the bar's own quoted spread, or the registry's minimum when that is wider (`open_familyoffice/costs/quotes.py`). Before, a fill before 2024 paid an estimate from the bars' ranges, which is mostly volatility. Both runs use the same bars, 2003-05-04 to 2026-12-18, 147,541 hourly periods.
 
 | | Estimated spread before 2024 | Quoted spread |
 |---|---|---|
@@ -121,7 +121,7 @@ The costs are lower at the quoted spread, but the verdict does not change. So th
 
 ## Rerun with uncapped fills (2026-12-23, #3910)
 
-The harness cut each fill on a Dukascopy bar to 10% of the bank's own volume, read as units of the currency. So a position was built in slices over many hours, and each slice paid the minimum commission. A bank's own volume isn't the market's, so it no longer caps a fill (`open_familyoffice/quotes.py`). Both runs use the same bars and the same rule.
+The harness cut each fill on a Dukascopy bar to 10% of the bank's own volume, read as units of the currency. So a position was built in slices over many hours, and each slice paid the minimum commission. A bank's own volume isn't the market's, so it no longer caps a fill (`open_familyoffice/costs/quotes.py`). Both runs use the same bars and the same rule.
 
 | | Capped fills | Uncapped fills |
 |---|---|---|

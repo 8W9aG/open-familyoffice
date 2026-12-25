@@ -52,7 +52,7 @@ Refuted: a return on each dollar staked at or below zero after fees, or a return
 
 ## The test
 
-`scripts/backtest.py kalshi-taker-flow-fade-maker` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 12 December 2026. The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_taker_flow_fade_maker.py`, which calls the first unit's `step` and adds the limit, with its tests in `tests/test_kalshi_taker_flow_fade_maker.py`. The breakdown below comes from the same replay, with each fill recorded. It is not a second trial.
+`scripts/backtest.py kalshi-taker-flow-fade-maker` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 12 December 2026. The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_taker_flow_fade_maker.py`, which calls the first unit's `step` and adds the limit, with its tests in `tests/test_kalshi_taker_flow_fade_maker.py`. The breakdown below comes from the same replay, with each fill recorded. It is not a second trial.
 
 `scripts/backtest.py kalshi-taker-flow-fade-maker --family` then reran the family's other members, so that each record counts 3 trials. `kalshi-taker-flow-fade` stays rejected, with a DSR of 0.42. `polymarket-btc-monthly-taker-flow-fade` falls from paper trade to rejected: its DSR is 0.919 over 3 trials, under the level of 0.95, and its returns did not change. Its write-up and its paper have a dated note.
 

@@ -61,7 +61,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-fed-blackout-resting-favourites --family` replayed the rule on every `KXFED` and `FED-` market from 4 July 2021 to 11 December 2026, 1,987 daily periods, with `open_familyoffice/event_replay.py`. The step is `open_familyoffice/strategies/kalshi_fed_blackout_resting_favourites.py`: the `step` of `kalshi-macro-favourites`, with each order's `until` set to its contract's close. The run was the unit's only run. The family's four other trials ran again with it, so that each record counts the family's 5 trials. The counts of fills, wins and positions below come from the same replay, read again after the run.
+`scripts/backtest.py kalshi-fed-blackout-resting-favourites --family` replayed the rule on every `KXFED` and `FED-` market from 4 July 2021 to 11 December 2026, 1,987 daily periods, with `open_familyoffice/betting/event_replay.py`. The step is `open_familyoffice/strategies/kalshi/kalshi_fed_blackout_resting_favourites.py`: the `step` of `kalshi-macro-favourites`, with each order's `until` set to its contract's close. The run was the unit's only run. The family's four other trials ran again with it, so that each record counts the family's 5 trials. The counts of fills, wins and positions below come from the same replay, read again after the run.
 
 ## The result
 

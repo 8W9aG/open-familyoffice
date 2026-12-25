@@ -81,7 +81,7 @@ def _gated(kept: dict[str, Any]) -> dict[str, Any]:
         Each gated variant, by its id.
     """
     from open_familyoffice.pooling import regimes
-    from open_familyoffice.pullcache import CACHE, shared_store
+    from open_familyoffice.store.pullcache import CACHE, shared_store
 
     store, found = shared_store(CACHE), regimes.read()
     series = {r.source: regimes.points(store.bars(r.source)) for r in found}

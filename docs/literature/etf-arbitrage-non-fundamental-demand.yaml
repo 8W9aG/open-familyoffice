@@ -1,0 +1,4 @@
+credit: Brown, Davies & Ringgenberg, 2021
+section: Market microstructure & costs
+status: used
+why: Shows ETF creation-redemption flows signal non-fundamental demand shocks and predict return reversals; motivates docs/tickers/SMH.md, smh-vix-vol-managed-trend, and smh-lag1-arbitrage-reversion.

@@ -7,8 +7,8 @@ import statistics
 
 import pytest
 
-import open_familyoffice.independence as independence
-from open_familyoffice.independence import (
+import open_familyoffice.evaluation.stats.independence as independence
+from open_familyoffice.evaluation.stats.independence import (
     _distances,
     _kmeans,
     _quality,
@@ -23,7 +23,7 @@ from open_familyoffice.independence import (
     noise_edge,
     sharpe_variance,
 )
-from open_familyoffice.metrics import Z, expected_max
+from open_familyoffice.evaluation.stats.metrics import Z, expected_max
 
 
 def _family(sources=5, copies=8, t=250, noise=0.5, seed=1):

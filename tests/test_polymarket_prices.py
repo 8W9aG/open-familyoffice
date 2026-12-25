@@ -12,11 +12,11 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from open_familyoffice.betting.prediction_series import Listed, membership
 from open_familyoffice.data.markets import fetchers, kalshi, polymarket, web
 from open_familyoffice.data.markets import polymarket_prices as prices
-from open_familyoffice.prediction_series import Listed, membership
 from open_familyoffice.schedule import DAILY, HOURLY
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import Source
 
 CONDITION = "0xdd22472e552920b8438158ea7238bfadfa4f736aa4cee91a6b86c39ead110917"
@@ -232,9 +232,10 @@ def test_the_clock_is_the_default_now(closes):
         "startDate": (datetime.now(UTC) - timedelta(days=1)).isoformat(),
     }
     read, asked = _reader(gamma=(open_market,))
+    before = int(datetime.now(UTC).timestamp())  # the request gives whole seconds
     prices.fetch(CONDITION, DAILY, None, read)
     stop = int(_query([u for u in asked if u.startswith(prices.HISTORY_URL)][-1])["end"])
-    assert abs(stop - datetime.now(UTC).timestamp()) < 60
+    assert before <= stop <= datetime.now(UTC).timestamp()
 
 
 def test_a_series_records_each_market_s_prices_and_returns_its_membership(tmp_path):

@@ -1,0 +1,25 @@
+name: LLY versus SCHD growth pharma and quality dividend barbell
+description: "Monthly momentum switch between Eli Lilly (LLY) and the Schwab U.S. Dividend Equity ETF (SCHD), grounded in Asness, Moskowitz and Pedersen (2013) and docs/tickers/LLY.md. LLY is a low-yield (0.5%) high-multiple innovation compounder, whereas SCHD holds mature cash-generative dividend equities. Each month it holds the stronger of LLY or SCHD by trailing 126-day return whenever that asset's trailing 200-day return is positive, scaled to a 15% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of LLY and SCHD bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [LLY, SCHD]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011
+  published: 2013

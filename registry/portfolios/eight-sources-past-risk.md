@@ -79,3 +79,5 @@ This table gives the Sharpe ratio over bills by day. The interval is a 95% inter
 ## What would change this
 
 The parent is the portfolio that the hourly tick paper trades. This one can't be paper traded yet, because the paper records are too short to size from (#3754). Expect the parent's live Sharpe ratio to be nearer to this record than to its own. Its paper is [Eight Sources of Return, Sized From the Past](../../papers/eight-sources-past-risk/README.md).
+
+**Note, 2026-12-23 (#3970): the check "excess after costs and tax" is now after tax.** Before, the harness took no tax off a pool of mixed kinds of strategy, although the check's name said so. The monthly gap over bills falls from 0.3548 to 0.2452, with a one-sided p-value of 0.0002. The verdict is still "paper trade". The returns in the record and in the text above stay before tax.

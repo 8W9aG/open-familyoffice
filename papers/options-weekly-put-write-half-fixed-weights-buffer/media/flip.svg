@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 479" width="760" height="479" role="img">
+<title>Two line charts over the futures&#x27; spread as a percent of the estimate. The portfolio&#x27;s ratio rises from 0.44 at 100% to 0.59 at 0%, over the put rule&#x27;s 0.45. The p-value rises from 0.056 to 0.24 and crosses 0.10. At three price steps the two are 0.57 and 0.20.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes fl0{0%{opacity:0}0.0%{opacity:1}100%{opacity:1}}.fl0{animation:fl0 12s step-end infinite;opacity:1}@keyframes fl1{0%{opacity:0}13.3%{opacity:1}100%{opacity:1}}.fl1{animation:fl1 12s step-end infinite;opacity:1}@keyframes fl2{0%{opacity:0}26.7%{opacity:1}100%{opacity:1}}.fl2{animation:fl2 12s step-end infinite;opacity:1}@keyframes fl3{0%{opacity:0}40.0%{opacity:1}100%{opacity:1}}.fl3{animation:fl3 12s step-end infinite;opacity:1}@keyframes fl4{0%{opacity:0}53.3%{opacity:1}100%{opacity:1}}.fl4{animation:fl4 12s step-end infinite;opacity:1}@keyframes fl5{0%{opacity:0}66.7%{opacity:1}100%{opacity:1}}.fl5{animation:fl5 12s step-end infinite;opacity:1}@keyframes fln0{0%{opacity:0}0.0%{opacity:1}13.3%{opacity:0}100%{opacity:0}}.fln0{animation:fln0 12s step-end infinite;opacity:0}@keyframes fln1{0%{opacity:0}13.3%{opacity:1}26.7%{opacity:0}100%{opacity:0}}.fln1{animation:fln1 12s step-end infinite;opacity:0}@keyframes fln2{0%{opacity:0}26.7%{opacity:1}40.0%{opacity:0}100%{opacity:0}}.fln2{animation:fln2 12s step-end infinite;opacity:0}@keyframes fln3{0%{opacity:0}40.0%{opacity:1}53.3%{opacity:0}100%{opacity:0}}.fln3{animation:fln3 12s step-end infinite;opacity:0}@keyframes fln4{0%{opacity:0}53.3%{opacity:1}66.7%{opacity:0}100%{opacity:0}}.fln4{animation:fln4 12s step-end infinite;opacity:0}@keyframes fln5{0%{opacity:0}66.7%{opacity:1}100%{opacity:1}}.fln5{animation:fln5 12s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="479" rx="10"/>
+<text x="20.0" y="30.0" class="title">At a lower futures spread the portfolio scores above put-writing alone, but it loses</text>
+<text x="20.0" y="53.0" class="title">the verdict, because its benchmark is mostly futures and gains more</text>
+<text x="20.0" y="73.0" class="sub">Left: daily Sharpe ratio over bills from February 2007, after costs. Right: the one-sided p-value of the verdict&#x27;s check</text>
+<text x="20.0" y="91.0" class="sub">against the benchmark, full record. The spread falls from right to left in six stages. The vertical line is three price steps.</text>
+<text x="64.0" y="133.0" class="head">Sharpe ratio over bills</text>
+<text x="430.0" y="133.0" class="head">p-value of the check</text>
+<path class="grid" d="M64.0 333.5L334.0 333.5"/>
+<text x="57.0" y="337.5" class="small" text-anchor="end">0.40</text>
+<path class="grid" d="M64.0 289.8L334.0 289.8"/>
+<text x="57.0" y="293.8" class="small" text-anchor="end">0.45</text>
+<path class="grid" d="M64.0 246.0L334.0 246.0"/>
+<text x="57.0" y="250.0" class="small" text-anchor="end">0.50</text>
+<path class="grid" d="M64.0 202.2L334.0 202.2"/>
+<text x="57.0" y="206.2" class="small" text-anchor="end">0.55</text>
+<path class="grid" d="M64.0 158.5L334.0 158.5"/>
+<text x="57.0" y="162.5" class="small" text-anchor="end">0.60</text>
+<path class="grid" d="M430.0 351.0L700.0 351.0"/>
+<text x="423.0" y="355.0" class="small" text-anchor="end">0.00</text>
+<path class="grid" d="M430.0 310.6L700.0 310.6"/>
+<text x="423.0" y="314.6" class="small" text-anchor="end">0.05</text>
+<path class="grid" d="M430.0 229.8L700.0 229.8"/>
+<text x="423.0" y="233.8" class="small" text-anchor="end">0.15</text>
+<path class="grid" d="M430.0 189.5L700.0 189.5"/>
+<text x="423.0" y="193.5" class="small" text-anchor="end">0.20</text>
+<path class="grid" d="M430.0 149.1L700.0 149.1"/>
+<text x="423.0" y="153.1" class="small" text-anchor="end">0.25</text>
+<path class="grid" d="M74.0 141.0L74.0 351.0"/>
+<text x="74.0" y="366.0" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M136.5 141.0L136.5 351.0"/>
+<text x="136.5" y="366.0" class="small" text-anchor="middle">25</text>
+<path class="grid" d="M199.0 141.0L199.0 351.0"/>
+<text x="199.0" y="366.0" class="small" text-anchor="middle">50</text>
+<path class="grid" d="M261.5 141.0L261.5 351.0"/>
+<text x="261.5" y="366.0" class="small" text-anchor="middle">75</text>
+<path class="grid" d="M324.0 141.0L324.0 351.0"/>
+<text x="324.0" y="366.0" class="small" text-anchor="middle">100</text>
+<text x="199.0" y="382.0" class="small" text-anchor="middle">futures&#x27; spread, % of the estimate</text>
+<path class="dip" d="M115.2 141.0L115.2 351.0"/>
+<path class="grid" d="M440.0 141.0L440.0 351.0"/>
+<text x="440.0" y="366.0" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M502.5 141.0L502.5 351.0"/>
+<text x="502.5" y="366.0" class="small" text-anchor="middle">25</text>
+<path class="grid" d="M565.0 141.0L565.0 351.0"/>
+<text x="565.0" y="366.0" class="small" text-anchor="middle">50</text>
+<path class="grid" d="M627.5 141.0L627.5 351.0"/>
+<text x="627.5" y="366.0" class="small" text-anchor="middle">75</text>
+<path class="grid" d="M690.0 141.0L690.0 351.0"/>
+<text x="690.0" y="366.0" class="small" text-anchor="middle">100</text>
+<text x="565.0" y="382.0" class="small" text-anchor="middle">futures&#x27; spread, % of the estimate</text>
+<path class="dip" d="M481.2 141.0L481.2 351.0"/>
+<path class="dipfloor" d="M430.0 270.2L700.0 270.2"/>
+<text x="434.0" y="265.2" class="small">fails above 0.10</text>
+<path class="line sc2" d="M74.0 294.0L324.0 294.0"/>
+<g class="fl0">
+<path class="line sc1" d="M324.0 297.3"/>
+<circle class="fc1" cx="324.0" cy="297.3" r="4"/>
+<path class="line sc1" d="M690.0 305.6"/>
+<circle class="fc1" cx="690.0" cy="305.6" r="4"/>
+</g>
+<g class="fl1">
+<path class="line sc1" d="M274.0 271.8L299.0 284.5L324.0 297.3"/>
+<circle class="fc1" cx="274.0" cy="271.8" r="4"/>
+<circle class="fc1" cx="299.0" cy="284.5" r="4"/>
+<path class="line sc1" d="M640.0 280.9L665.0 294.0L690.0 305.6"/>
+<circle class="fc1" cx="640.0" cy="280.9" r="4"/>
+<circle class="fc1" cx="665.0" cy="294.0" r="4"/>
+</g>
+<g class="fl2">
+<path class="line sc1" d="M224.0 246.2L249.0 259.0L274.0 271.8"/>
+<circle class="fc1" cx="224.0" cy="246.2" r="4"/>
+<circle class="fc1" cx="249.0" cy="259.0" r="4"/>
+<path class="line sc1" d="M590.0 256.3L615.0 270.3L640.0 280.9"/>
+<circle class="fc1" cx="590.0" cy="256.3" r="4"/>
+<circle class="fc1" cx="615.0" cy="270.3" r="4"/>
+</g>
+<g class="fl3">
+<path class="line sc1" d="M199.0 233.5L224.0 246.2"/>
+<circle class="fc1" cx="199.0" cy="233.5" r="4"/>
+<path class="line sc1" d="M565.0 243.6L590.0 256.3"/>
+<circle class="fc1" cx="565.0" cy="243.6" r="4"/>
+</g>
+<g class="fl4">
+<path class="line sc1" d="M136.5 201.6L199.0 233.5"/>
+<circle class="fc1" cx="136.5" cy="201.6" r="4"/>
+<path class="line sc1" d="M502.5 207.6L565.0 243.6"/>
+<circle class="fc1" cx="502.5" cy="207.6" r="4"/>
+</g>
+<g class="fl5">
+<path class="line sc1" d="M74.0 170.0L136.5 201.6"/>
+<circle class="fc1" cx="74.0" cy="170.0" r="4"/>
+<path class="line sc1" d="M440.0 159.5L502.5 207.6"/>
+<circle class="fc1" cx="440.0" cy="159.5" r="4"/>
+</g>
+<g class="fln0">
+<text x="64.0" y="417.0" class="head">spread at 100% of the estimate: Sharpe ratio 0.44, p-value 0.06, so the check passes</text>
+</g>
+<g class="fln1">
+<text x="64.0" y="417.0" class="head">spread at 80% of the estimate: Sharpe ratio 0.47, p-value 0.09, so the check passes</text>
+</g>
+<g class="fln2">
+<text x="64.0" y="417.0" class="head">spread at 60% of the estimate: Sharpe ratio 0.50, p-value 0.12, so the check fails</text>
+</g>
+<g class="fln3">
+<text x="64.0" y="417.0" class="head">spread at 50% of the estimate: Sharpe ratio 0.51, p-value 0.13, so the check fails</text>
+</g>
+<g class="fln4">
+<text x="64.0" y="417.0" class="head">spread at 25% of the estimate: Sharpe ratio 0.55, p-value 0.18, so the check fails</text>
+</g>
+<g class="fln5">
+<text x="64.0" y="417.0" class="head">spread at 0% of the estimate: Sharpe ratio 0.59, p-value 0.24, so the check fails</text>
+</g>
+<circle class="fc1" cx="69.0" cy="439.0" r="5"/>
+<text x="79.0" y="443.0">the portfolio</text>
+<circle class="fc2" cx="180.8" cy="439.0" r="5"/>
+<text x="190.8" y="443.0">the put rule alone</text>
+</svg>

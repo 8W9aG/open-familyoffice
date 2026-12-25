@@ -48,6 +48,8 @@ import futures_risk_parity_commodities_figures as rp_commod  # noqa: E402
 import gdp_stock_quarter_figures as gdp_stock  # noqa: E402
 import gold_shock_figures as gold_shock  # noqa: E402
 import graph_build_dates_figures as graph_dates  # noqa: E402
+import graph_clock_figures as graph_clock  # noqa: E402
+import graph_draw_edges_figures as graph_draw  # noqa: E402
 import graph_multileg_sprt_figures as graph_multileg_sprt  # noqa: E402
 import graph_oot_figures as graph_oot  # noqa: E402
 import graph_pcmci_counts_figures as graph_counts  # noqa: E402
@@ -410,22 +412,17 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     tsmom_figures.TSMOM / "media" / "pool-crises.svg": tsmom_figures.pool_crises,
     tsmom_figures.TSMOM / "media" / "aqr-assets.svg": tsmom_figures.aqr_assets,
     **cryptovol_figures.FIGURES,
-    trend.PAPER / "media" / "gap.svg": trend.gap,
-    trend.PAPER / "media" / "placebo.svg": trend.placebo,
-    trend.PAPER / "media" / "coins.svg": trend.coins,
-    trend.PAPER / "media" / "speed.svg": trend.speed,
     window30.PAPER / "media" / "wealth.svg": window30.wealth,
     window30.PAPER / "media" / "forecast.svg": window30.forecast,
     window30.PAPER / "media" / "sweep.svg": window30.sweep,
     window30.PAPER / "media" / "thirds.svg": window30.thirds,
-    hourly.PAPER / "media" / "gap.svg": hourly.gap,
     **{
         p / "media" / f"{fn.__name__}.svg": fn
         for p, fns in (
             (bab_figures.BAB, (bab_figures.waterfall, bab_figures.trials, bab_figures.regimes)),
             (lowvol.PAPER, (lowvol.wealth, lowvol.ranking, lowvol.placebo)),
             (lowskew.PAPER, (lowskew.wealth, lowskew.ranking, lowskew.placebo)),
-            (hourly.PAPER, (hourly.grid, hourly.forecasts)),
+            (hourly.PAPER, (hourly.gap, hourly.grid, hourly.forecasts)),
             (variance.PAPER, (variance.wealth, variance.sweep, variance.thirds)),
             (cpi.PAPER, (cpi.wealth, cpi.cycles, cpi.years, cpi.timing)),
             (mayer.PAPER, (mayer.multiples, mayer.growth, mayer.attribution, mayer.grid)),
@@ -437,6 +434,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
             (mpsych.PAPER, (mpsych.profiles, mpsych.trials, mpsych.buildup, mpsych.mechanisms)),
             (fil.PAPER, (fil.buildup, fil.subsamples, fil.deciles, fil.family)),
             (loe.PAPER, (loe.wealth, loe.cycles, loe.classes, loe.timing)),
+            (trend.PAPER, (trend.gap, trend.placebo, trend.coins, trend.speed)),
             (fomc_ov.OVERLAY, (fomc_ov.eves, fomc_ov.placebo, fomc_ov.periods)),
             (fomc_hr.PAPER, (fomc_hr.windows, fomc_hr.parts, fomc_hr.placebo)),
             (trend12.PAPER, (trend12.gap, trend.placebo, trend.coins, trend.speed)),
@@ -458,6 +456,8 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **halving.FIGURES,
     **newsvol.FIGURES,
     **newsvol_hold.FIGURES,
+    **graph_clock.FIGURES,
+    **graph_draw.FIGURES,
     **graph_oot.FIGURES,
     **graph_pcmci.FIGURES,
     **graph_dates.FIGURES,

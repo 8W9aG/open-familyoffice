@@ -15,8 +15,8 @@ sources:
   - registry/tickers/CPIAUCSL.yaml
   - registry/datasets/fred.yaml
   - registry/README.md
-  - open_familyoffice/vintages.py
-  - open_familyoffice/panel.py
+  - open_familyoffice/store/vintages.py
+  - open_familyoffice/graph/panel.py
   - "backtests/*.json for the strategies in section 6"
   - docs/literature/bls.md
   - docs/literature/fred-api-point-in-time.md
@@ -50,7 +50,7 @@ The one registered source is `fred`, symbol `CPIAUCSL`: 957 monthly values from 
 
 - **A missing month.** The series has no value for October 2025. The numbers block shows it as the longest spacing, 61 days, from 2025-09-01 to 2025-11-01. The release of September 2025 also came late: it became known on 2025-10-25, 54 days after its date, against the median of 44. This report has no source that says why the month is missing.
 - **The gap changes the 12-month rules.** A rule such as `return(series(fred.CPIAUCSL), months)` counts the series' own values, not months (`registry/README.md`, "Offsets and clocks"). So each window of 12 values that ends from November 2025 to October 2026 spans 13 months. The October 2026 value, read 12 values back, is a rise of 4.08% from September 2025. The rise over the 11 months from November 2025 is 3.82%. `commodities-in-inflation`, `commodities-in-inflation-trend` and `ief-real-yield-cpi` read CPI inflation over 12 values. From the November 2026 value on, 12 values back is again 12 months.
-- **Point in time before 1972.** ALFRED's first vintage, of 1972-07-21, holds only the values from 1970-12-01. The 288 values from 1947-01-01 to 1970-11-01 first appear in the vintage of 1994-02-18. `open_familyoffice/vintages.py` does not use that date. It estimates each early value's release as its own date plus the series' usual lag. That is a model of when each value was public, not a record. No strategy here starts before 2002, so none reads these estimates.
+- **Point in time before 1972.** ALFRED's first vintage, of 1972-07-21, holds only the values from 1970-12-01. The 288 values from 1947-01-01 to 1970-11-01 first appear in the vintage of 1994-02-18. `open_familyoffice/store/vintages.py` does not use that date. It estimates each early value's release as its own date plus the series' usual lag. That is a model of when each value was public, not a record. No strategy here starts before 2002, so none reads these estimates.
 - **Two changes of base.** The value for December 1987 was 345.9 in the vintage of 1988-01-21 and 115.5 in that of 1988-02-27. The value for May 1972 was 124.68 until the vintage of 1994-02-18 made it 41.6. So the vintages before each change hold the index on another base, about three times larger. A rule that divides one vintage's value by another's across such a change would read a fall of two thirds. The repo reads each value as known at each bar. Every value in one vintage has the same base, so the strategies here read no false fall. The store does not name the bases.
 - **Revisions of the monthly change.** From 2000, this report compared each month's change as first published with the change in the latest vintage. The median absolute difference is 0.06 percentage points, and 30% of the months differ by more than 0.1. The largest is November 2004: +0.16% as first published and +0.47% now. A backtest that read only the latest vintage would see changes that nobody had at the time. The strategies here read the store as of each day.
 - **Headline only.** The series is all items. It has no core index (without food and energy) and no components.
@@ -75,7 +75,7 @@ These numbers come from `scripts/ticker_profile.py CPIAUCSL` through 2026-10-01.
 - **Day of week and month:** the "day of week" table gives the weekday of each month's first day, not of a release. So it has no meaning here. The month table shows the lowest means in November (+0.244 ± 0.071) and December (+0.266 ± 0.049). The highest is in September (+0.400 ± 0.057). The series is seasonally adjusted, and the means are in points, so this report reads no season into them.
 - **Market conditions:** the conditions come from VIX and the 2-to-10-year Treasury spread, so they start in 1990 and cover 429 months. The standard deviation of the change is 0.39 to 0.46 points in conditions 3 and 4, and 0.65 to 0.82 in conditions 1 and 2. The means are +0.51 and +0.59 points in conditions 1 and 2, and +0.31 to +0.37 in conditions 3 and 4. The conditions are not spread evenly over the decades, so the level's growth can explain part of this.
 - **Benchmarks:** the change has a correlation with the same month's return of +0.149 with SPY and −0.086 with AGG. It is +0.057 with GLD and −0.025 with BTC-USD. These rest on 134 to 260 months. Each beta is within 1.4 standard errors of zero. They are of the same month, but a value becomes public about 44 days later. So they say nothing about a lead.
-- **Dependency graph:** the latest build has no usable edge. The graph reads the series as a monthly log level (`open_familyoffice/panel.py`).
+- **Dependency graph:** the latest build has no usable edge. The graph reads the series as a monthly log level (`open_familyoffice/graph/panel.py`).
 
 **Inflation over 12 months.** Over 944 months with a value a year before, the 12-month rise had a median of 2.87%. It was above 3% in 47% of the months and below zero in 4%. Its peaks and troughs:
 

@@ -46,8 +46,8 @@ from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.filers.holdings import DATASET, FILER, SIGN
 from open_familyoffice.grammar import copy_reads
 from open_familyoffice.grammar.copy_reads import CLOSE, Record, chosen
-from open_familyoffice.store import KNOWN
-from open_familyoffice.tracks import _extend_track
+from open_familyoffice.rules.tracks import _extend_track
+from open_familyoffice.store.store import KNOWN
 from open_familyoffice.units import Source
 
 EMPTY: tuple[Any, ...] = ()  # the bars of a CUSIP that the feed lacks: one object, kept
@@ -70,7 +70,7 @@ def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: 
         SpecError: ``events`` isn't one of :data:`EVENTS`, ``weight`` isn't one of
             :data:`WEIGHTS`, or a field of :func:`copy_reads.check_params` is wrong.
     """
-    from open_familyoffice.spec import SpecError
+    from open_familyoffice.rules.spec import SpecError
 
     if args.get("events", "opened") not in EVENTS:
         raise SpecError(f"{where}.followed.events: one of {', '.join(EVENTS)}")

@@ -51,7 +51,7 @@ Refuted if the net Sharpe ratio is not above `crypto-vol-managed`'s over the sam
 
 ## The result
 
-The test: `scripts/backtest.py crypto-vol-managed-trend --family`, on Coinbase Exchange's daily BTC-USD and ETH-USD from 2016-01-02 to 2026-12-07 (3,993 periods), with idle cash at the three-month bill rate, costs and UK tax. The run also renewed `crypto-vol-managed`'s record over the same span, now with 2 trials in the family. Its verdict doesn't change.
+The test: `scripts/backtest.py crypto-vol-managed-trend --family`, on Coinbase Exchange's daily BTC-USD and ETH-USD from 2016-01-02 to 2026-12-07 (3,993 periods), with idle cash at the three-month bill rate and costs, before UK tax. The run also renewed `crypto-vol-managed`'s record over the same span, now with 2 trials in the family. Its verdict doesn't change.
 
 **The thesis is refuted.** The Sharpe ratio fell from +1.07 to +0.81. The drawdown is 67% against 69%, not under 60% as expected.
 

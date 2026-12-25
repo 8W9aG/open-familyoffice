@@ -17,11 +17,13 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
-from open_familyoffice.strategies import football_favourites_pinnacle_value as pinnacle_value
 from open_familyoffice.strategies.football import (
     football_strong_favourites_other_divisions as strong,
+)
+from open_familyoffice.strategies.football.pricing import (
+    football_favourites_pinnacle_value as pinnacle_value,
 )
 
 MAX_HOME = 0.2  # the report's bucket: home teams under 0.2 at Pinnacle's close

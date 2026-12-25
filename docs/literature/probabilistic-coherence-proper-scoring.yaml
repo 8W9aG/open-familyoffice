@@ -1,0 +1,4 @@
+credit: Predd et al., 2009
+section: Forecasts, calibration and scoring
+status: used
+why: "Every incoherent forecast is strongly dominated by a coherent Bregman projection under any continuous strictly proper score, including contract-weighted and unbounded rules on any finite subset of events. Grounds the equal-repair Brier benchmark in papers/coherent-strike-ladders (#3785)."

@@ -1,12 +1,12 @@
 """Follow a week's large move in Kalshi's CPI markets when the CPI nowcast moved the same way.
 
-A revision of :mod:`open_familyoffice.strategies.kalshi_cpi_gasoline_momentum`
+A revision of :mod:`open_familyoffice.strategies.kalshi.macro.kalshi_cpi_gasoline_momentum`
 (draw-1208223629). That rule took the sign of gasoline's newest weekly change as the week's
 news. This rule reads the Cleveland Fed's daily nowcast of the number that the market settles
 on (:mod:`open_familyoffice.data.macro.cleveland_nowcast`). It follows a market's move only
 when the nowcast of the market's month moved the same way over the same ``lookback`` days. The
 nowcast must have moved by ``news`` percentage points or more. The move, the side, the cap
-and the stake are those of :mod:`open_familyoffice.strategies.kalshi_momentum`.
+and the stake are those of :mod:`open_familyoffice.strategies.kalshi.trading.kalshi_momentum`.
 """
 
 from __future__ import annotations
@@ -15,11 +15,11 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
+from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Order
 from open_familyoffice.data.macro.cleveland_nowcast import DATASET, DELAY, FIELDS
-from open_familyoffice.event_contracts import SIGNALS, YES, Contract, Order
-from open_familyoffice.store import Bar
-from open_familyoffice.strategies.kalshi_cpi_gasoline_momentum import reference_month
-from open_familyoffice.strategies.kalshi_momentum import (
+from open_familyoffice.store.store import Bar
+from open_familyoffice.strategies.kalshi.macro.kalshi_cpi_gasoline_momentum import reference_month
+from open_familyoffice.strategies.kalshi.trading.kalshi_momentum import (
     CAP,
     DAYS_TO_CLOSE,
     FRESH,

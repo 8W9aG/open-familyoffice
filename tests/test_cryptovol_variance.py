@@ -1,5 +1,7 @@
 """Tests of the measures and helpers of the paper on ``crypto-vol-managed-variance`` (#2501)."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 import math
@@ -19,7 +21,7 @@ import cryptovol_variance_experiments as ve  # noqa: E402
 import cryptovol_variance_model as vm  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.harness import Run  # noqa: E402
+from open_familyoffice.evaluation.harness import Run  # noqa: E402
 
 
 def _run(returns, *, gross=0.5, start=datetime(2016, 1, 2, tzinfo=UTC)):

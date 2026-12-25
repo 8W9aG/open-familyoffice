@@ -1,12 +1,15 @@
 """Wanted datasets on strategies and portfolios, ranked on /datasets/wanted/ (#1039)."""
 
+# Reads data: site
+
 from pathlib import Path
 
 import pytest
 from labinacan.site import build as site_build
 
-from open_familyoffice import backtests, site, units, wanted
+from open_familyoffice import backtests, units
 from open_familyoffice.fields import RegistryError
+from open_familyoffice.site import site, wanted
 from tests.test_units import _write, root  # noqa: F401  (fixture)
 
 HERE = Path("registry/strategies/s.yaml")

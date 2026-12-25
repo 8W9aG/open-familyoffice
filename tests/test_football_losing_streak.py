@@ -4,9 +4,12 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.form import football_losing_streak as fls
-from open_familyoffice.strategies.football_season_start_reversion import AWAY, HOME
+from open_familyoffice.strategies.football.situational.football_season_start_reversion import (
+    AWAY,
+    HOME,
+)
 
 Prices = tuple[float, float, float]
 BOOKS = {"B365": (2.0, 3.4, 3.6), "WH": (2.1, 3.3, 3.8)}

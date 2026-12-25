@@ -31,7 +31,7 @@ The statistical tests follow the repository's standard sources. The deflated Sha
 
 ## Method
 
-**Terms.** A period's *excess return* is the net return less the return of three-month US Treasury bills (FRED series `DTB3`) in that period. The *Sharpe ratio* is the mean excess return divided by its sample standard deviation, times $\sqrt{P}$, where $P$ is the number of periods in a year. The *largest fall*, or maximum drawdown, is the largest fall of the compounded wealth from its earlier peak, in percent. The *cost model* charges each trade the commission, the spread and any venue fee of the member's own market, as the harness's default venues give them. The *tax regime* is that of a UK investor, but the harness applies no tax to a pool of mixed kinds of strategy (#3970). So every return, ratio and fall in this paper is before UK tax on gains and dividends, and so is the verdict's check against the benchmark. Each dividend is net of the tax withheld at source, which is 15% on a US dividend for a UK holder.
+**Terms.** A period's *excess return* is the net return less the return of three-month US Treasury bills (FRED series `DTB3`) in that period. The *Sharpe ratio* is the mean excess return divided by its sample standard deviation, times $\sqrt{P}$, where $P$ is the number of periods in a year. The *largest fall*, or maximum drawdown, is the largest fall of the compounded wealth from its earlier peak, in percent. The *cost model* charges each trade the commission, the spread and any venue fee of the member's own market, as the harness's default venues give them. The *tax regime* is that of a UK investor, and every return, ratio and fall in this paper is before UK tax on gains and dividends. Only the verdict's check against the benchmark is after that tax. It takes the tax of all the members in one return, as one investor pays it (#3970). Each dividend is net of the tax withheld at source, which is 15% on a US dividend for a UK holder.
 
 A *paper trade* runs a unit forward on live data that it never saw, with no money at risk. The evaluator gives a unit one of three verdicts: rejected, candidate or paper trade. For "paper trade", the harness must catch a planted *look-ahead oracle*, a rule that reads data before they were public, which tests for *look-ahead bias*. The *deflated Sharpe ratio* (DSR) must be at least 0.95. The DSR adjusts the Sharpe ratio for the number of trials, which guards against *data snooping*, the choice of the best of many tests. StepM must reject zero alpha at a family-wise error of 10%, and the unit's Sharpe ratio over bills must beat its benchmark's after costs. *In-sample* data are data that a rule's author could see when the rule was chosen. For a betting member, the harness also compares the model's forecasts with the closing odds by the log score and the Brier score. It also reports the *closing line value*: the share by which the odds taken beat the odds at kick-off.
 
@@ -68,7 +68,7 @@ $$
 
 The rebuild ignores the pool's scale-down, which bound on 6.8% of the bars, and the netting of trades between members. Its daily excess return has a correlation of 0.96 with the record's over the full run, and of 0.97 from 2016. Its Sharpe ratio is 1.60 over the full run, as the record's is, but its volatility is 4.3% a year where the record's is 3.9%. We use the rebuild only to compare rules on the same footing, never as a result in its own right.
 
-**The tests.** `scripts/eight_sources_study.py` reads the record and writes every number in this paper. Against the best member on each span, we test the difference of Sharpe ratios with a paired circular block bootstrap, with 5,000 draws and seed 0, in blocks of 63 days or 6 months. It gives a 95% percentile interval and the share of draws in which the difference is at most zero. The best member is the one with the highest daily Sharpe ratio on that span. A member's *share of the risk* is the covariance of its sized excess return with the rebuilt pool's, over the pool's variance. The shares sum to one. A member's *share of the return* is its sized mean excess return over the pool's.
+**The tests.** `scripts/eight_sources_study.py` reads the record and writes every number in this paper. Against the best member on each span, we test the difference of Sharpe ratios with a paired circular block bootstrap, with 5,000 draws and seed 0, in blocks of 63 days or 6 months. It gives a 95% percentile interval and the share of draws in which the difference is at most zero. The studentised bootstrap of Ledoit and Wolf (2008, [review](../../docs/literature/sharpe-ratio-difference-test.md)) gives a two-sided p-value for the same difference, with 4,999 draws in the same blocks. The best member is the one with the highest daily Sharpe ratio on that span. A member's *share of the risk* is the covariance of its sized excess return with the rebuilt pool's, over the pool's variance. The shares sum to one. A member's *share of the return* is its sized mean excess return over the pool's.
 
 Lo (2002, Eq. 20) converts a monthly Sharpe ratio to an annual one under serial correlation. Let $\rho_k$ be the $k$-th autocorrelation of the monthly excess returns. The annual ratio is the monthly ratio times
 
@@ -104,20 +104,20 @@ Table 1 gives the net results by span. On days, the pool's Sharpe ratio is 1.60 
 
 ## Does the pool beat its best member?
 
-The thesis claimed that the pool's Sharpe ratio is above its best member's on the same periods. Table 2 tests that claim on three spans. Over the full run, the best member is high-yield bonds, with a daily ratio of 0.94. The pool leads it by 0.66, with a 95% interval of 0.31 to 1.02, and by 0.72 on months. That lead is significant, but it is not the test that the thesis meant. High-yield bonds was the only member for nine years, and it held bills for part of the rest. The comparison thus sets a pool of up to eight sources against one source with long idle spells.
+The thesis claimed that the pool's Sharpe ratio is above its best member's on the same periods. Table 2 tests that claim on three spans. Over the full run, the best member is high-yield bonds, with a daily ratio of 0.94. The pool leads it by 0.66, with a 95% interval of 0.31 to 1.02, and by 0.72 on months. The studentised p-value is below 0.001 on both. That lead is significant, but it is not the test that the thesis meant. High-yield bonds was the only member for nine years, and it held bills for part of the rest. The comparison thus sets a pool of up to eight sources against one source with long idle spells.
 
-From 2016, when seven members trade, the best member is crypto timing, with a daily ratio of 1.50. The pool leads it by 0.13 on days, with an interval of −0.47 to +0.78, and by 0.36 on months, with an interval of −0.12 to +0.87. With all eight, from July 2021, the best member is prediction markets, with a daily ratio of 1.13. The pool leads it by 0.07 on days, with an interval of −0.73 to +0.87, and trails it by 0.06 on months. Every interval from 2016 contains zero. The point estimates agree with the claim on three of the four tests. But the record cannot tell the pool's ratio from that of its best member after 2016.
+From 2016, when seven members trade, the best member is crypto timing, with a daily ratio of 1.50. The pool leads it by 0.13 on days, with an interval of −0.47 to +0.78, and by 0.36 on months, with an interval of −0.12 to +0.87. With all eight, from July 2021, the best member is prediction markets, with a daily ratio of 1.13. The pool leads it by 0.07 on days, with an interval of −0.73 to +0.87, and trails it by 0.06 on months. Every interval from 2016 contains zero, and the smallest studentised p-value is 0.20. The point estimates agree with the claim on three of the four tests. But the record cannot tell the pool's ratio from that of its best member after 2016.
 
-**Table 2.** The pool's Sharpe ratio less that of its best member on the span, with the paired circular block-bootstrap 95% interval and the share of draws at or below zero.
+**Table 2.** The pool's Sharpe ratio less that of its best member on the span, with the paired circular block-bootstrap 95% interval, the share of draws at or below zero, and the two-sided p-value of the studentised test.
 
-| Span | Best member | Frequency | Pool less best (95% interval) | Share $\le 0$ |
-| --- | --- | --- | --- | --- |
-| Full run | high-yield bonds | daily | +0.66 (+0.31 to +1.02) | 0.00 |
-| Full run | high-yield bonds | monthly | +0.72 (+0.43 to +1.02) | 0.00 |
-| 2016 to 2026 | crypto timing | daily | +0.13 (−0.47 to +0.78) | 0.33 |
-| 2016 to 2026 | crypto timing | monthly | +0.36 (−0.12 to +0.87) | 0.07 |
-| With all eight | prediction markets | daily | +0.07 (−0.73 to +0.87) | 0.43 |
-| With all eight | prediction markets | monthly | −0.06 (−0.78 to +0.79) | 0.52 |
+| Span | Best member | Frequency | Pool less best (95% interval) | Share $\le 0$ | Studentised $p$ |
+| --- | --- | --- | --- | --- | --- |
+| Full run | high-yield bonds | daily | +0.66 (+0.31 to +1.02) | 0.00 | <0.001 |
+| Full run | high-yield bonds | monthly | +0.72 (+0.43 to +1.02) | 0.00 | <0.001 |
+| 2016 to 2026 | crypto timing | daily | +0.13 (−0.47 to +0.78) | 0.33 | 0.69 |
+| 2016 to 2026 | crypto timing | monthly | +0.36 (−0.12 to +0.87) | 0.07 | 0.20 |
+| With all eight | prediction markets | daily | +0.07 (−0.73 to +0.87) | 0.43 | 0.89 |
+| With all eight | prediction markets | monthly | −0.06 (−0.78 to +0.79) | 0.52 | 0.89 |
 
 The best member changes with the span, and that is part of the case for the pool. An investor in 2016 could not know that crypto timing would lead the next decade, or in 2021 that prediction markets would lead the next five years. Each member's own Sharpe ratio moved a long way between the two spans (Table 3). Crypto timing fell from 1.50 to 0.70, and company quality from 0.61 to 0.21. High-yield bonds fell from 0.28 to −0.27, and futures from 0.57 to −0.02. The pool held 1.20 through these changes, which suggests that its value lies in not having to pick the member, rather than in beating the one that turns out best.
 
@@ -225,14 +225,14 @@ There are other ways to read the results. The pool's strength from 2000 to 2015,
 
 ## Limitations
 
-- **No tax on gains.** The returns and the verdict are before UK tax on gains and dividends (#3970). Tax would lower the pool's return and its Sharpe ratio, and we did not measure by how much.
+- **Tax on gains.** The returns in this paper are before UK tax on gains and dividends. The verdict's check is after it (#3970). In the record of 24 December 2026, the tax lowers the pool's monthly Sharpe ratio over bills from 0.40 to 0.28, which is 1.38 to 0.97 a year. The pool still passes the check. That record also charges price impact (#3492), which lowers the return from 9.25% to 9.22% a year. The tables here give the record before it. The record includes two corrections to the harness's tax on futures (#4000, #4033).
 - **Selection on known results.** The thesis chose the eight members from strategies that had passed their own tests on the same years. The DSR counts 100 trials, but it cannot count the strategies that were tried and rejected before those 100 (#1554).
 - **The rebuild is not the harness.** The analyses of shares, removals and sizes from the past use a linear rebuild that ignores the pool's scale-down, the netting of trades and the costs of the pool's own rebalancing. It tracks the record with a correlation of 0.96 to 0.98. For sizes from the past only, a run in the harness gives 1.42 where the rebuild gives 1.41 (#3668).
 - **The calendar.** The daily Sharpe ratios depend on how the days of each span are counted. We follow the sizes' own rule, but a ratio on $\sqrt{252}$ would be about 17% lower from 2016. The monthly ratios avoid the choice.
 - **Lo's correction.** The correction on eleven monthly lags is noisy, and a mean that changes over time biases it upward. We report it on the first lag too, and treat the two as a range.
 - **The members' sources.** Two members, crypto timing and company quality, have no paper, and their sources are not reviewed here. Their records are each member's own.
 - **The 1990s.** For nine years the pool is one member at 70% of the capital, with the rest in bills. The full run's ratio thus mixes a one-source pool with an eight-source one.
-- **The percentile bootstrap.** We use a percentile interval, not the studentised one of Ledoit and Wolf (2008, [review](../../docs/literature/sharpe-ratio-difference-test.md)), whose test has a size close to nominal. The share of draws at or below zero is far from 5% on every test after 2016, so in our judgement the choice does not change the conclusion.
+- **The block length.** The interval and the studentised test both use one block length for each frequency. We did not calibrate it with the algorithm of Ledoit and Wolf (2008), and another length would move the p-values. The two methods agree at the 5% level on every comparison in Table 2.
 
 ## Conclusion
 

@@ -1,0 +1,36 @@
+name: S&P 500 put-writing while the VIX is above realised volatility
+description: "Each week, holds CBOE-PUT (Treasury bills with a one-month at-the-money S&P 500 put sold each month) at 100% while FRED's VIX (VIXCLS, as known then) exceeds SPY's realised volatility over the last 21 trading days, and three-month Treasury bills otherwise. Revises put-write-variance-managed by replacing blind inverse-variance scaling with a variance risk premium gate, so the rule stays invested when option premia are rich and steps out when realised volatility exceeds implied volatility. The parameter annual is 100 times the square root of 252, which puts daily return standard deviation in the VIX's units. SPY is read and never held. The benchmark is CBOE-PUT bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: put-write-variance-managed
+tickers: [CBOE-PUT]
+reads: [SPY]
+benchmark: CBOE-PUT
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  window: 21
+  annual: 1587.45
+rule:
+  score: price
+  when: ratio(series(fred.VIXCLS), volatility(ticker(SPY), window)) > $annual
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Bollerslev, Tauchen and Zhou (2009)
+  sample_end: 2007-12-31
+  published: 2009
+wanted:
+  - dataset: cboe-spx-intraday-5m
+    provider: Cboe DataShop / FirstRate Data
+    access: paid
+    adds: "Five-minute S&P 500 index returns from 1990 for intraday realised variance."
+    expected: "Replaces the daily close-to-close realised volatility proxy with the five-minute realised variance measure used by Bollerslev, Tauchen and Zhou (2009)."
+    impact: medium
+  - dataset: cboe-spx-option-chains-1990
+    provider: Cboe DataShop / OptionMetrics
+    access: paid
+    adds: "Historical S&P 500 option chains with bid and ask quotes at each monthly roll from 1990."
+    expected: "Extends the put-writing history before 2007 and measures crisis-specific roll spreads instead of a single 2008 to 2026 mean."
+    impact: high

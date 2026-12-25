@@ -1,0 +1,24 @@
+name: SOXX versus TLT dual-momentum risk rotation
+description: "Monthly dual-momentum risk-on/risk-off rotation between the iShares Semiconductor ETF (SOXX) and the iShares 20+ Year Treasury Bond ETF (TLT), grounded in Moskowitz, Ooi and Pedersen (2012) and docs/tickers/SOXX.md. Over 2002-2026 SOXX and TLT exhibit a -0.232 daily correlation, offering natural flight-to-safety diversification during semiconductor busts. Each month it selects the stronger of SOXX or TLT by trailing 126-day return whenever that return is positive and sizes it to a 20% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of SOXX and TLT held long. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [SOXX, TLT]
+parameters:
+  lookback: 126
+  vol_window: 63
+  target_vol: 0.20
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, lookback) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012

@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Order, Trade
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order, Trade
 from open_familyoffice.strategies.kalshi import kalshi_ladder_maker_arbitrage as k
 
 AT = datetime(2025, 3, 1, tzinfo=UTC)

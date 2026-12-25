@@ -15,13 +15,13 @@ from typing import Any
 import bab_model as bm
 import numpy as np
 
-from open_familyoffice import benchmarks, betas
-from open_familyoffice.costs import VENUES, CostModel
-from open_familyoffice.harness import CAPITAL, Market, Run, Settings, simulate
-from open_familyoffice.harness_checks import _excess
-from open_familyoffice.store import Store
-from open_familyoffice.trials import Ledger
-from open_familyoffice.verdict import Case, judge, mean_gross
+from open_familyoffice.costs.costs import VENUES, CostModel
+from open_familyoffice.evaluation import benchmarks, betas
+from open_familyoffice.evaluation.harness import CAPITAL, Market, Run, Settings, simulate
+from open_familyoffice.evaluation.harness_checks import _excess
+from open_familyoffice.evaluation.trials import Ledger
+from open_familyoffice.evaluation.verdict import Case, judge, mean_gross
+from open_familyoffice.store.store import Store
 
 SEED = 588  # fixed seed for StepM and bootstrap intervals (the issue number)
 YEAR_DAYS = 365.25

@@ -48,7 +48,7 @@ The claim is refuted if the return on the money staked is at or below 0, if the 
 
 The series was not on the Volume, so this unit registered it and pulled it first (the `add-dataset` skill). The pull stopped on HTTP 400: Gamma lists one market of the 2025 event with no condition id, and the fetcher asked the Data API for none. #1836 fixed the fetcher, with a test, and landed first. Polymarket's API then failed with HTTP 500 and timeouts several times, and the pull resumed each time from the markets already stored. The finished pull holds 644 markets and 3.4 million trades, from 1 October 2024 to 4 December 2026. It was uploaded to the Volume's `observations/polymarket/` on 2026-12-04 at 01:10 UTC, with no file replaced.
 
-`scripts/backtest.py polymarket-btc-monthly-favourites` ran the rule once through the contract replay (`open_familyoffice/event_replay.py`), with the parameters in the thesis. No parameter was tried twice.
+`scripts/backtest.py polymarket-btc-monthly-favourites` ran the rule once through the contract replay (`open_familyoffice/betting/event_replay.py`), with the parameters in the thesis. No parameter was tried twice.
 
 ## The result
 

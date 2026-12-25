@@ -50,7 +50,7 @@
 
 ## Use in this repo
 
-**The terms rule it out.** The site publishes results from its data to anyone (#236). The terms forbid sharing "derived results" without written approval. The deletion clause also conflicts with `open_familyoffice/store.py`'s archive. That archive keeps every value with its `seen_at` time, for good, so that a past backtest can be run again. A written agreement would have to cover both points before any use.
+**The terms rule it out.** The site publishes results from its data to anyone (#236). The terms forbid sharing "derived results" without written approval. The deletion clause also conflicts with `open_familyoffice/store/store.py`'s archive. That archive keeps every value with its `seen_at` time, for good, so that a past backtest can be run again. A written agreement would have to cover both points before any use.
 
 **The free part is already free.** `/stock/financials-reported` repackages SEC filings, and the specification points to a Kaggle copy of the SEC's data. The project already reads EDGAR directly, under the SEC's own terms (`registry/datasets/sec-edgar.yaml`).
 

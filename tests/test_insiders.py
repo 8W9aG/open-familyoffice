@@ -8,12 +8,12 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import insiders, spinoffs
-from open_familyoffice.data.markets import fetchers
-from open_familyoffice.storage import edgar_pages
+from open_familyoffice.data.filings import insiders, spinoffs
+from open_familyoffice.data.markets import fetchers, insider_owners
+from open_familyoffice.storage import edgar_pages, trade_prices
 from open_familyoffice.storage.insider_trades import Filing, Trade, pack, unpack
 from open_familyoffice.storage.symbol_windows import windowed
-from open_familyoffice.store import KNOWN, Store
+from open_familyoffice.store.store import KNOWN, Store
 from open_familyoffice.units import Source
 
 SUBMISSION = ["ACCESSION_NUMBER\tFILING_DATE\tDOCUMENT_TYPE\tISSUERCIK\tAFF10B5ONE\tREMARKS",
@@ -27,7 +27,7 @@ OWNERS = ["ACCESSION_NUMBER\tRPTOWNERCIK\tRPTOWNER_RELATIONSHIP",
           "a2\t3\tDirector,TenPercentOwner", "a3\t4\tOther", "a4\t5\tDirector",
           "a5\t6\tDirector"]  # fmt: skip
 TRADES = ["ACCESSION_NUMBER\tTRANS_CODE\tTRANS_SHARES\tTRANS_PRICEPERSHARE\tTRANS_DATE"
-          "\tSHRS_OWND_FOLWNG_TRANS\tDIRECT_INDIRECT_OWNERSHIP",
+          "\tSHRS_OWND_FOLWNG_TRANS\tDIRECT_INDIRECT_OWNERSHIP\tSECURITY_TITLE",
           "a1\tS\t100.0\t10.0\t11-AUG-2025\t60\tD", "a1\tS\t50\t\t11-AUG-2025\t10\tI",
           "a2\tP\t20\t5.5\t12-AUG-2025\t \tD", "a3\tA\t1000\t0\t12-AUG-2025\t\tD",
           "a4\tP\t999\t1\t\t\tD", "a5\tP\t7\tx\t29-AUG-2025\t7\tD"]  # fmt: skip
@@ -413,11 +413,11 @@ def test_unpublished_quarter_uses_filings_and_published_zip_takes_their_place(
 
 
 def test_parse_xml_and_pages_edge_cases():
-    assert insiders.parse_xml(b"<not-xml") is None
-    assert insiders.parse_xml(_form4_xml("0000320193", doc_type="3")) is None
-    assert insiders.parse_xml(_form4_xml("not-digits", doc_type="4")) is None
-    parsed = insiders.parse_xml(_form4_xml("0000320193", "4", "True"))
-    assert parsed is not None and parsed[1][insiders.PLANNED] == 1.0
+    assert insiders.parse_filing(b"<not-xml") is None
+    assert insiders.parse_filing(_form4_xml("0000320193", doc_type="3")) is None
+    assert insiders.parse_filing(_form4_xml("not-digits", doc_type="4")) is None
+    parsed = insiders.parse_filing(_form4_xml("0000320193", "4", "True"))
+    assert parsed is not None and parsed[1].fields[insiders.PLANNED] == 1.0
     assert edgar_pages.quarter_of("2025-11-10") == (2025, 4)
     no_files = json.dumps(
         {
@@ -556,7 +556,9 @@ def test_a_table_s_empty_cells_and_an_owner_with_no_cik_are_read_as_none():
     [filing] = insiders.filings(data)[320193]
     assert filing.owners == (9,) and not filing.large
     assert filing.trades == (
-        ("S", "", 5.0, 2.0, None, False), ("S", "2025-08-11", 5.0, 2.0, 0.0, True))  # fmt: skip
+        ("S", "", 5.0, 2.0, None, False, ""),
+        ("S", "2025-08-11", 5.0, 2.0, 0.0, True, ""),
+    )
 
 
 def test_an_indirect_holding_of_a_ten_percent_holder_reads_the_same_in_the_xml_and_when_packed():
@@ -565,7 +567,9 @@ def test_an_indirect_holding_of_a_ten_percent_holder_reads_the_same_in_the_xml_a
         b"<reportingOwner><reportingOwnerId><rptOwnerCik>9</rptOwnerCik></reportingOwnerId>"
         b"<reportingOwnerRelationship><isTenPercentOwner>1</isTenPercentOwner>"
         b"</reportingOwnerRelationship></reportingOwner><nonDerivativeTable>"
-        b"<nonDerivativeTransaction><transactionDate><value>2025-08-11</value></transactionDate>"
+        b"<nonDerivativeTransaction>"
+        b"<securityTitle><value>Series A Preferred</value></securityTitle>"
+        b"<transactionDate><value>2025-08-11</value></transactionDate>"
         b"<transactionCoding><transactionCode>S</transactionCode></transactionCoding>"
         b"<transactionAmounts><transactionShares><value>5</value></transactionShares>"
         b"</transactionAmounts><ownershipNature><directOrIndirectOwnership><value>I</value>"
@@ -574,10 +578,16 @@ def test_an_indirect_holding_of_a_ten_percent_holder_reads_the_same_in_the_xml_a
     )
     cik, filing = insiders.parse_filing(data, "a", "2025-08-12", 3.0)
     fields = dict.fromkeys(insiders.FIELDS, 0.0) | {"filings": 1.0, "ten_percent": 1.0}
-    trade = Trade("S", "2025-08-11", 5.0, 0.0, None, False)
+    trade = Trade("S", "2025-08-11", 5.0, 0.0, None, False, "Series A Preferred")
     assert (cik, filing) == (
-        1, Filing("a", "2025-08-12", 3.0, "4", (9,), True, fields, (trade,)))  # fmt: skip
+        1, Filing("a", "2025-08-12", 3.0, "4", (9,), True, fields, (trade,),
+                  (("ten_percent",),)))  # fmt: skip
     assert filing.large is True and unpack(pack([filing])) == [filing]
+
+
+def test_a_filing_with_no_ten_percent_holder_in_the_xml_is_not_large():
+    _, filing = insiders.parse_filing(_form4_xml("1", owners=(("isOfficer",),)))
+    assert filing.large is False and filing.fields["officer"] == 1.0
 
 
 def test_a_day_sums_its_filings_in_the_order_of_the_file_and_each_once():
@@ -592,3 +602,98 @@ def test_a_day_sums_its_filings_in_the_order_of_the_file_and_each_once():
     assert (first.time[:10], second.time[:10]) == ("2025-08-11", "2025-08-12")
     assert second.values["buys"] == 0.1 + 0.2 + 0.3 != 0.3 + 0.2 + 0.1
     assert second.values["filings"] == 3.0
+
+
+def test_non_decimal_digit_ciks_are_refused():
+    # "²".isdigit() is True, but int("²") raises ValueError; .isdecimal() rejects it.
+    with pytest.raises(ValueError, match="not a CIK"):
+        insiders.fetch("²", "daily", None, lambda _: b"")
+    data = _zip(SUBMISSION[:2], [OWNERS[0], "a1\t²\tOfficer", "a1\t9\tDirector"],
+                [TRADES[0], "a1\tP\t5\t2\t11-AUG-2025\t5\tD"])  # fmt: skip
+    [filing] = insiders.filings(data)[320193]
+    assert filing.owners == (9,)
+    bad_issuer = (
+        "<ownershipDocument><documentType>4</documentType>"
+        "<issuer><issuerCik>²</issuerCik></issuer></ownershipDocument>"
+    ).encode()
+    assert insiders.parse_filing(bad_issuer) is None
+    bad_owner = (
+        "<ownershipDocument><documentType>4</documentType>"
+        "<issuer><issuerCik>1</issuerCik></issuer>"
+        "<reportingOwner><reportingOwnerId><rptOwnerCik>²</rptOwnerCik></reportingOwnerId>"
+        "</reportingOwner></ownershipDocument>"
+    ).encode()
+    assert insiders.parse_filing(bad_owner)[1].owners == ()
+
+
+def _closes_at_ten(monkeypatch):
+    """Make the store's close 10 on every day, and give the roots that were asked for."""
+    asked = []
+
+    def closes(root, cik):
+        asked.append((root, cik))
+        return lambda day: [10.0]
+
+    monkeypatch.setattr(trade_prices, "closes", closes)
+    return asked
+
+
+@pytest.mark.parametrize("dataset", [insiders, insider_owners])
+def test_both_datasets_correct_a_price_in_the_wrong_unit(monkeypatch, tmp_path, dataset):
+    monkeypatch.setattr(insiders, "datetime", _Now)
+    zipped = _zip(SUBMISSION[:2], OWNERS[:2],
+                  [TRADES[0], "a1\tS\t5\t10010\t11-AUG-2025\t60\tD\tCommon Stock",
+                   "a1\tS\t5\t10.5\t11-AUG-2025\t55\tD\tCommon Stock"])  # fmt: skip
+
+    def pull(root):
+        monkeypatch.setattr(insiders, "_read", {})
+        [bar] = dataset.fetch("320193", "daily", "2025-08-15T00:00:00+00:00",
+                              lambda u: _sec(u, body=zipped), root=root)  # fmt: skip
+        return bar.values["sells"], bar.values["sell_value"]
+
+    assert pull(None) == (10.0, 50102.5)  # with no store, as filed
+    asked = _closes_at_ten(monkeypatch)
+    assert pull(tmp_path) == (10.0, pytest.approx(102.55))
+    assert asked == [(tmp_path, "320193")]
+
+
+def test_a_filing_in_xml_is_corrected_and_so_is_an_earlier_one_that_it_repeats(monkeypatch):
+    monkeypatch.setattr(insiders, "datetime", _Now)
+    monkeypatch.setattr(insiders, "_read", {})
+    monkeypatch.setattr(trade_prices, "closes", lambda root, cik: lambda day: [0.01])
+    found = insiders.read("320193", "2025-09-15T00:00:00+00:00", _late)
+    assert {t.price for f in [*found.filings, *found.older] for t in f.trades} == {0.01}
+    assert found.closings == ["2025-09-11"] and found.older
+    # No filing is read into both lists.
+    assert not {f.accession for f in found.older} & {f.accession for f in found.filings}
+
+
+def test_the_tick_gives_both_form_4_datasets_the_store():
+    assert {"sec-insiders", insider_owners.DATASET} <= fetchers.ROOTED
+
+
+@pytest.mark.parametrize(("accession", "document", "what"), [
+    ("../x", "a.xml", "accession: '../x'"),
+    ("0000000000-25-000001", "a b.xml", "document: 'a b.xml'"),
+])  # fmt: skip
+def test_a_bad_name_of_a_filing_is_refused(accession, document, what):
+    page = _submissions([("4", "2025-10-02", "", accession, document)])
+    with pytest.raises(ValueError, match=f"unexpected SEC {what}"):
+        insiders.from_filings(320193, {(2025, 4)}, lambda _: page, "2025-10-01")
+
+
+def test_the_table_gives_the_title_of_the_security():
+    data = _zip(SUBMISSION[:2], OWNERS[:2], [TRADES[0], "a1\tS\t5\t2\t\t\tD\tPreferred Stock"])
+    [filing] = insiders.filings(data)[320193]
+    assert filing.trades[0].title == "Preferred Stock"
+
+
+def test_the_filings_read_run_from_the_first_day_to_the_day_before_the_last():
+    days = ("2025-10-01", "2025-10-02", "2025-10-03", "2025-10-04")
+    page = _submissions([("4", d, "", f"0000000000-25-00000{i}", "a.xml")
+                         for i, d in enumerate(days)])  # fmt: skip
+    form = _form4_xml("0000320193", "4", owners=((),), trades=(("P", "1", "1"),))
+    found = insiders.from_filings(320193, {(2025, 4)},
+                                  lambda u: page if "submissions" in u else form,
+                                  "2025-10-02", "2025-10-04")  # fmt: skip
+    assert [f.filed for f in found] == ["2025-10-02", "2025-10-03"]

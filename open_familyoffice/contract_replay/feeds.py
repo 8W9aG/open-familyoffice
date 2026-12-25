@@ -15,13 +15,13 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
 from open_familyoffice.data.markets.fetchers import backfill
-from open_familyoffice.records import known_times
 from open_familyoffice.schedule import DAILY
-from open_familyoffice.store import Bar
+from open_familyoffice.store.records import known_times
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Source
 
 if TYPE_CHECKING:
-    from open_familyoffice.event_contracts import Contract
+    from open_familyoffice.betting.event_contracts import Contract
 
 SIGNALS = "signals"  # the key of the signals' bars in the params that step gets
 # The key of the payouts known at a decision, in the params that step gets (#3041). Its value

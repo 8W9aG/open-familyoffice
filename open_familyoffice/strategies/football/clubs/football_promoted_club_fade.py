@@ -19,10 +19,10 @@ from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
-from open_familyoffice.strategies.football_favourites_best_price import BOOKS
-from open_familyoffice.strategies.football_promoted_away_start import previous
+from open_familyoffice.strategies.football.pricing.football_favourites_best_price import BOOKS
+from open_familyoffice.strategies.football.situational.football_promoted_away_start import previous
 
 # Each division that the rule bets, and the division above it, or None for a top division.
 ABOVE: dict[str, str | None] = {

@@ -6,8 +6,8 @@ from datetime import date
 
 import pytest
 
-from open_familyoffice import betting
-from open_familyoffice.strategies import football_midweek_away as fma
+from open_familyoffice.betting import betting
+from open_familyoffice.strategies.football.situational import football_midweek_away as fma
 
 Prices = tuple[float, float, float]
 MONDAY, TUESDAY, THURSDAY, FRIDAY, SATURDAY = (

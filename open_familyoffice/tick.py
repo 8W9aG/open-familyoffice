@@ -10,8 +10,7 @@ tick does this, in order:
    pulled at the finest of their horizons. While any strategy is active, and the registry has
    FRED, the bill rate that idle cash earns (:data:`cash.RISK_FREE`) is pulled daily (#461).
    The short rates of each currency pair that it holds are pulled daily too (#1081). Each
-   registered prediction-market series is pulled daily, so paper trading has its markets
-   (#1495).
+   registered prediction-market series is pulled daily, for paper trading (#1495).
 2. **Pull.** A series is due once in each period of its horizon (:mod:`schedule`). The tick
    first pulls each due series that a live strategy or an active pool's gate reads
    (:func:`live_first`, #3616). It pulls the other series after step 4, when the live units
@@ -33,8 +32,7 @@ tick does this, in order:
    weight, and fills at that bar's close. With no weights, each gets an equal share. A regime
    portfolio keeps its state in its ledger (:mod:`switching.paper`, #3272).
 5. **Holes.** The tick lists each series that has failed for :data:`STALE_AFTER` with no
-   passing pull (:func:`stale`). The Modal app fails its run while the list isn't empty, so a
-   pull that never passes is seen (#2603).
+   passing pull (:func:`stale`). The Modal app fails its run while the list isn't empty (#2603).
 
 No real money moves. The ledgers are what the evaluation reads.
 """
@@ -51,11 +49,14 @@ from pathlib import Path
 
 from labinacan.progress import Stages, quiet
 
-from open_familyoffice import betting, contract_paper, event_replay, holdings, insiders, wikipedia
 from open_familyoffice import strategies as code
-from open_familyoffice.costs import PAPER_VENUE, VENUES
-from open_familyoffice.data import odds_api
-from open_familyoffice.data.markets import insider_owners, kalshi
+from open_familyoffice.betting import betting, contract_paper, event_replay
+from open_familyoffice.betting.event_contracts import events_of
+from open_familyoffice.costs.costs import PAPER_VENUE, VENUES
+from open_familyoffice.data import atp, odds_api
+from open_familyoffice.data.filings import holdings, insiders
+from open_familyoffice.data.macro import wikipedia
+from open_familyoffice.data.markets import kalshi
 from open_familyoffice.data.markets.fetchers import (
     FETCHERS,
     ROOTED,
@@ -66,8 +67,7 @@ from open_familyoffice.data.markets.fetchers import (
 from open_familyoffice.data.markets.filers import holdings as filer_holdings
 from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.web import redact
-from open_familyoffice.event_contracts import events_of
-from open_familyoffice.graphs import HORIZON, Graph, graph
+from open_familyoffice.graph.graphs import HORIZON, Graph, graph
 from open_familyoffice.paper_trading import betting as betting_paper
 from open_familyoffice.paper_trading import kalshi_books
 from open_familyoffice.pooling import paper as pool_paper
@@ -80,7 +80,7 @@ from open_familyoffice.storage.pull_holes import PASSED as PASSED
 from open_familyoffice.storage.pull_holes import STALE_AFTER as STALE_AFTER
 from open_familyoffice.storage.pull_holes import stale
 from open_familyoffice.storage.time_limit import SourceLimit
-from open_familyoffice.store import Store, series_key
+from open_familyoffice.store.store import Store, series_key
 from open_familyoffice.switching import paper as regime_paper
 from open_familyoffice.tick_reads import (
     data_at,
@@ -250,7 +250,6 @@ def pull(
     """
     clear_xbrl()
     insiders.clear()
-    insider_owners.clear()
     filer_holdings.clear()
     filer_sizes.clear()
     holdings.clear()
@@ -455,10 +454,11 @@ def run(
     limit = SourceLimit()  # a source that hangs can't stop the live units (#3624)
     fetchers = {dataset: limit.guard(dataset, fetch) for dataset, fetch in fetchers.items()}
     odds, books = limit.guard(odds_api.DATASET, odds), limit.guard(kalshi.DATASET, books)
+    seasons = limit.guard(atp.DATASET, atp.fetch)  # for a bet at a match's start (#3982)
     first, rest = live_first(registry, needs(registry))
     with store.batch():  # one write of the state, not one for each series (#2229)
         report = Report(pulls=pull(store, fetchers, first, now))
-        report.pulls.update(betting_paper.pull(registry, store, now, odds))  # #3252
+        report.pulls.update(betting_paper.pull(registry, store, now, odds, seasons))  # #3252
         settling = {s.id for s in betting_paper.active(registry, store)}  # with open bets (#3942)
         for s in registry.strategies.values():
             if s.status != LIVE and s.id not in settling:

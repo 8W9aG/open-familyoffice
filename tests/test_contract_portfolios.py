@@ -11,16 +11,17 @@ from typing import Any
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import betting_portfolios, cli, event_replay, units
-from open_familyoffice.betting_portfolios import BETS, CONTRACTS, PRICES
+from open_familyoffice import cli, units
+from open_familyoffice.betting import betting_portfolios, event_replay
+from open_familyoffice.betting.betting_portfolios import BETS, CONTRACTS, PRICES
+from open_familyoffice.betting.event_replay import YES, Contract, Order
+from open_familyoffice.betting.prediction_series import PAYOUT
 from open_familyoffice.bootstrap_blocks import harness_gap
 from open_familyoffice.bootstrap_blocks.gap_test import GapTest
-from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.data.markets import kalshi
-from open_familyoffice.event_replay import YES, Contract, Order
-from open_familyoffice.harness_checks import contract_payoffs
-from open_familyoffice.prediction_series import PAYOUT
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.evaluation.harness_checks import contract_payoffs
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
 
 T0 = datetime(2024, 1, 1, tzinfo=UTC)
@@ -304,8 +305,8 @@ def test_contract_portfolio_scales_payoffs_and_applies_tax(tmp_path: Path, monke
 def test_contract_portfolio_tax_skips_ruined_sleeve():
     from datetime import date
 
-    from open_familyoffice.harness_checks import contract_portfolio_tax
-    from open_familyoffice.matching import PREDICTION, Payoff
+    from open_familyoffice.costs.matching import PREDICTION, Payoff
+    from open_familyoffice.evaluation.harness_checks import contract_portfolio_tax
 
     times = ("2025-05-01T00:00:00+00:00", "2025-05-02T00:00:00+00:00")
     ruined = event_replay.Replay(

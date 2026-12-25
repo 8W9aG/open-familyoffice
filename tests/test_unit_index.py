@@ -1,5 +1,8 @@
 """The strategies' and portfolios' index pages: the best, the newest, and all (#1056, #1356)."""
 
+# Reads data: backtests/football-relegation-sensitive-games-second-divisions.json
+# Reads data: open_familyoffice/strategies, site, units
+
 import json
 import math
 import os
@@ -11,11 +14,11 @@ from types import SimpleNamespace
 import pytest
 from labinacan.site import build as site_build
 
-from open_familyoffice import labels, site
-from open_familyoffice import unit_index as si
 from open_familyoffice.backtests import BENCHMARK, NET
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.phases import portfolio_backtests
+from open_familyoffice.site import labels, site
+from open_familyoffice.site import unit_index as si
 from tests.test_tearsheet import _record, _series
 from tests.test_units import root  # noqa: F401  (a fixture)
 
@@ -284,7 +287,8 @@ def test_a_sharpe_of_zero_ranks_below_a_positive_one():
 
 
 def test_a_cash_benchmark_s_row_has_the_page_s_sharpe_ratio_over_the_bills():
-    from open_familyoffice import backtests, tearsheet_view, units
+    from open_familyoffice import backtests, units
+    from open_familyoffice.site import tearsheet_view
 
     registry = units.load()
     unit = registry.strategies["football-relegation-sensitive-games-second-divisions"]
@@ -318,7 +322,7 @@ def test_over_is_the_sharpe_ratio_less_the_best_member_s():
 
 
 def test_member_sharpes_are_over_the_portfolio_s_own_span_and_bills():
-    from open_familyoffice import tearsheet_view as tv
+    from open_familyoffice.site import tearsheet_view as tv
 
     rows = [(f"2026-0{m}-01T00:00:00+00:00", 0.01 * m, 0.0) for m in range(1, 5)]
     members = {"up": (0.01, 0.03, 0.02, 0.04), "flat": (0.01, 0.01, 0.01, 0.01),

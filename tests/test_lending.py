@@ -1,5 +1,8 @@
 """Tests of the measures and helpers of the paper on ``vwehx-lending-standards`` (#1855)."""
 
+# Reads data: backtests/hyg-lending-standards.json, backtests/vwehx-lending-standards.json
+# Reads data: papers/vwehx-lending-standards
+
 from __future__ import annotations
 
 import json
@@ -19,7 +22,7 @@ import lending_experiments as le  # noqa: E402
 import lending_figures as lf  # noqa: E402
 import lending_model as lm  # noqa: E402
 
-from open_familyoffice.harness import CAPITAL, Run  # noqa: E402
+from open_familyoffice.evaluation.harness import CAPITAL, Run  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 

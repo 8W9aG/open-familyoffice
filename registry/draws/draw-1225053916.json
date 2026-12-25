@@ -1,0 +1,17 @@
+{
+  "id": "draw-1225053916",
+  "drawn_at": "2026-12-25T05:39:16.552312+00:00",
+  "seed": 552312,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "options",
+  "horizon": "quarterly",
+  "unit": "cboe-cndr-variance-premium",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices options at it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1225053916"
+}

@@ -1,21 +1,30 @@
 """The carry of a currency pair: a held pair earns its base rate less its quote rate (#1081)."""
 
+# Reads data: units
+
 import re
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import fxcarry, tick, units
+from open_familyoffice import tick, units
 from open_familyoffice.autoeval import missing
-from open_familyoffice.cash import RISK_FREE
-from open_familyoffice.costs import FX_VENUE, VENUES
-from open_familyoffice.harness import Market, Settings, evaluate, simulate, strategy_policy
-from open_familyoffice.pairs import FX, Rates
-from open_familyoffice.store import KNOWN, Store
+from open_familyoffice.costs import fxcarry
+from open_familyoffice.costs.cash import RISK_FREE
+from open_familyoffice.costs.costs import FX_VENUE, VENUES
+from open_familyoffice.costs.pairs import FX, Rates
+from open_familyoffice.evaluation.harness import (
+    Market,
+    Settings,
+    evaluate,
+    simulate,
+    strategy_policy,
+)
+from open_familyoffice.store.store import KNOWN, Store
+from open_familyoffice.store.vintages import MIN_LAGS
 from open_familyoffice.strategies import harness_series, records
 from open_familyoffice.units import Dataset, Registry, RegistryError, Source, Strategy, Ticker
-from open_familyoffice.vintages import MIN_LAGS
 from tests.test_financing import PRICED
 from tests.test_harness import AT, FREE, T0
 from tests.test_units import TICKER, _write
@@ -188,8 +197,8 @@ def test_each_pair_s_rate_series_are_listed_once():
 
 def test_the_harness_reads_the_bill_and_the_pair_s_rates_and_the_strategy_sees_them_not():
     reg = _registry()
-    from open_familyoffice import factors
-    from open_familyoffice.betas import MARKET
+    from open_familyoffice.evaluation import factors
+    from open_familyoffice.evaluation.betas import MARKET
 
     assert harness_series(reg, reg.strategies["s"]) == list(dict.fromkeys(
         [RISK_FREE, BASE, QUOTE, MARKET, *factors.SOURCES]))  # #1842, each once  # fmt: skip
@@ -211,8 +220,8 @@ def test_the_rates_are_pulled_daily_and_are_optional(tmp_path):
     reg = _registry()
     store = Store(tmp_path)
     found = records(reg, store, [reg.strategies["s"]])
-    from open_familyoffice import factors
-    from open_familyoffice.betas import MARKET
+    from open_familyoffice.evaluation import factors
+    from open_familyoffice.evaluation.betas import MARKET
 
     assert found.keys() == {RISK_FREE, BASE, QUOTE, SPOT, MARKET, *factors.SOURCES}
     assert missing(reg, store, reg.strategies["s"]) == ["prices/PAIR"]

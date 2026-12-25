@@ -17,9 +17,9 @@ import fil_overnight_data as fd  # noqa: E402
 import fil_overnight_experiments as fe  # noqa: E402
 import fil_overnight_model as fm  # noqa: E402
 
+from open_familyoffice.data.macro.market_calendar import moment  # noqa: E402
 from open_familyoffice.data.markets import coinbase  # noqa: E402
-from open_familyoffice.market_calendar import moment  # noqa: E402
-from open_familyoffice.store import Bar  # noqa: E402
+from open_familyoffice.store.store import Bar  # noqa: E402
 
 ET_MIDNIGHT = "T05:00:00+00:00"  # Yahoo's daily bar time in winter
 
@@ -229,7 +229,7 @@ def test_data_main_screens_once_then_pulls(tmp_path, monkeypatch, capsys):
 
 def _synthetic(root, coins, days=700, seed=3):
     """Write SPY, coins and futures bars where FIL's big nights predict SPY's session."""
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
     from open_familyoffice.units import Source
 
     rng = random.Random(seed)

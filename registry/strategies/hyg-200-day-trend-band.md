@@ -56,7 +56,7 @@ I know some results in advance from `hyg-200-day-trend`. One spell, 2008-06-18 t
 
 ## The result
 
-**Rejected.** `scripts/backtest.py hyg-200-day-trend-band` ran the spec on HYG's daily bars from 2008-01-30 to 2026-12-16 (4,751 periods), net of spread, fees and UK tax, with idle cash at the three-month bill rate (DTB3). It is the fifth trial of the family `hyg-total-return-trend`.
+**Rejected.** `scripts/backtest.py hyg-200-day-trend-band` ran the spec on HYG's daily bars from 2008-01-30 to 2026-12-16 (4,751 periods), net of spread and fees, before UK tax, with idle cash at the three-month bill rate (DTB3). It is the fifth trial of the family `hyg-total-return-trend`.
 
 | Metric | Strategy, net | HYG bought and held |
 | --- | --- | --- |

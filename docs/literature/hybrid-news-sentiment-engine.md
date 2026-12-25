@@ -2,7 +2,7 @@
 
 **Citation.** Andreas A. Aigner (Tradeflags.com). "Hybrid News Sentiment Engine: Real-Time Market Analysis via Adaptive Ensemble Learning on News-Price Pairs". [arXiv:2606.03457](https://arxiv.org/abs/2606.03457) v1, 2 June 2026, q-fin.ST, cross-listed in q-fin.CP. Preprint, no venue given. The paper says that a full paper will go to "an upcoming conference". The code is at [github.com/tradeflags/news-sentiment-engine](https://github.com/tradeflags/news-sentiment-engine), under the MIT license. The paper gives no data statement, no funding and no disclosure of tool or LLM use. The author runs the Tradeflags service that the paper describes. The paper says the work is not affiliated with the frameworks it compares, but it doesn't discuss this tie.
 
-**Status.** **Planned.** The engine's lexicon score is a dictionary score of dated text, which is one of the testable forms for #812. The repo already has stronger forms of that score in `open_familyoffice/tone.py` and `open_familyoffice/emotions.py`. The paper reports no tested result, so it gives #812 no prior and no new method.
+**Status.** **Planned.** The engine's lexicon score is a dictionary score of dated text, which is one of the testable forms for #812. The repo already has stronger forms of that score in `open_familyoffice/data/filings/tone.py` and `open_familyoffice/data/macro/emotions.py`. The paper reports no tested result, so it gives #812 no prior and no new method.
 
 **Read.** Read on 2026-12-04. A web-fetch subagent read the abstract page and the HTML text of v1 in two fetches. It returned the abstract, Sections 1 to 7, Tables 1 and 2 and the formulas in the source's own text. I didn't see the PDF, the images of Figures 1 to 3, or the code.
 
@@ -51,7 +51,7 @@ The paper reports no accuracy, F1, return, Sharpe ratio or trade.
 
 ## Use in this repo
 
-**The lexicon is a smaller form of what the repo has.** `open_familyoffice/tone.py` scores filings with the full Loughran–McDonald lists and point-in-time tf.idf, so later filings never change earlier weights (#927). `open_familyoffice/emotions.py` scores GDELT's dictionaries for each ticker by day, known at the next 00:00 UTC (#965). The paper's 248 hand-weighted terms add no list that these lack.
+**The lexicon is a smaller form of what the repo has.** `open_familyoffice/data/filings/tone.py` scores filings with the full Loughran–McDonald lists and point-in-time tf.idf, so later filings never change earlier weights (#927). `open_familyoffice/data/macro/emotions.py` scores GDELT's dictionaries for each ticker by day, known at the next 00:00 UTC (#965). The paper's 248 hand-weighted terms add no list that these lack.
 
 **The adaptive parts can't be tested as the paper runs them.** A test of the cluster score needs the cluster state as of each headline, with only labels known by then. It also needs walk-forward weights and a fixed horizon. The paper stores none of these point-in-time. The repo's harness fills at the next close (`docs/soundness.md`), and GDELT has 15-minute batches. So a minute-scale ES rule needs intraday futures data that no registered dataset has.
 

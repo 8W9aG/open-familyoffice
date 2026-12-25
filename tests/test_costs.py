@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 
 import pytest
 
-from open_familyoffice.costs import (
+from open_familyoffice.costs.costs import (
     CHECKED,
     EXTRACT,
     FX_VENUE,

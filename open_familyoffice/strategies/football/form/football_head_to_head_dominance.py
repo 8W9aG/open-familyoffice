@@ -17,12 +17,17 @@ from collections.abc import Mapping, Sequence
 from datetime import date
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
 from open_familyoffice.strategies.football.calibration.football_mid_priced_fade import EVERY_MATCH
-from open_familyoffice.strategies.football_close_match_draws import forecast as market_forecast
-from open_familyoffice.strategies.football_favourites_best_price import BOOKS
-from open_familyoffice.strategies.football_season_start_reversion import AWAY, HOME
+from open_familyoffice.strategies.football.pricing.football_close_match_draws import (
+    forecast as market_forecast,
+)
+from open_familyoffice.strategies.football.pricing.football_favourites_best_price import BOOKS
+from open_familyoffice.strategies.football.situational.football_season_start_reversion import (
+    AWAY,
+    HOME,
+)
 
 MEETINGS = 5  # the number of last meetings that the rule reads.
 MIN_WINS = 4  # the least wins in those meetings of the team that dominates.

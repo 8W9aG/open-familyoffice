@@ -17,7 +17,7 @@ from dbb_danish_rate_easing_helpers import (
     series_stats,
 )
 
-from open_familyoffice import independence, metrics, selection
+from open_familyoffice.evaluation.stats import independence, metrics, selection
 
 REPO = Path(__file__).resolve().parent.parent
 BACKTESTS = REPO / "backtests"

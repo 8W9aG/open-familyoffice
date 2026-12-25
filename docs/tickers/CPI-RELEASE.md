@@ -16,7 +16,7 @@ sources:
   - "Registry dataset macro-calendar, series fomc.statement, release.50 and release.46, for the overlaps in section 4"
   - registry/tickers/CPI-RELEASE.yaml
   - registry/datasets/macro-calendar.yaml
-  - open_familyoffice/releases.py
+  - open_familyoffice/data/macro/releases.py
   - "backtests/*.json for the units in section 6"
   - "scripts/ticker_news.py TLT, run on 2026-12-13 for the sessions in section 7"
   - docs/tickers/CPIAUCSL.md
@@ -30,7 +30,7 @@ sources:
 
 `CPI-RELEASE` is the series `release.10` of `macro-calendar`
 (`registry/tickers/CPI-RELEASE.yaml`). FRED gives the Consumer Price Index the release id 10,
-and the Bureau of Labor Statistics (BLS) publishes it (`open_familyoffice/releases.py`). The
+and the Bureau of Labor Statistics (BLS) publishes it (`open_familyoffice/data/macro/releases.py`). The
 series is not a price. It has one bar for each day on which FRED's release calendar says the
 release gained data. Each bar has one field, `released`, which is always 1.
 
@@ -40,7 +40,7 @@ release gained data. Each bar has one field, `released`, which is always 1.
 - **When it is known.** FRED keeps no vintages of the schedule, and it lists a rescheduled
   release only on the day it came out. So the dataset makes each day known from 00:00 ET of
   the day before, the least notice that any announcement of a date gives
-  (`open_familyoffice/releases.py`). In our copy the lead from the known time to the bar is
+  (`open_familyoffice/data/macro/releases.py`). In our copy the lead from the known time to the bar is
   31.5 to 33.5 hours, by daylight saving time. A rule can therefore act on the day before a
   release, but never earlier.
 - **What a day means.** FRED's docs say that "release dates are published by data sources and
@@ -64,7 +64,7 @@ from FRED, the database of the Federal Reserve Bank of St. Louis (section 1).
 ## 3. The data
 
 `macro-calendar` reads the series from FRED's `release/dates` endpoint, in
-`open_familyoffice/releases.py`. Its earliest days come from FRED's archive
+`open_familyoffice/data/macro/releases.py`. Its earliest days come from FRED's archive
 (`registry/datasets/macro-calendar.yaml`).
 
 Faults and limits:

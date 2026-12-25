@@ -1,13 +1,13 @@
 """Buy a Kalshi Fed, CPI or payrolls side at its five-day low between releases, against the yield.
 
-A revision of :mod:`open_familyoffice.strategies.kalshi_quiet_dip_buy` (draw-1218010809).
+A revision of :mod:`open_familyoffice.strategies.kalshi.trading.kalshi_quiet_dip_buy` (draw-1218010809).
 That rule bought each low from ``days_to_close`` to ``min_days`` days before a market closes,
 and its lows were often news. Each market here asks whether a number is above a threshold.
 So news that lifts the 2-year Treasury yield (FRED's DGS2) lifts its yes price too. This rule
 buys a yes low only when the yield did not fall over the ``lookback`` days. It buys a no low
 only when the yield did not rise. A low with no news in the bond market is more likely order
 pressure. Markets with no threshold in their id are skipped.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -15,11 +15,11 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, YES, Contract, Order
-from open_familyoffice.strategies import kalshi_hourly_dip_buy as dips
-from open_familyoffice.strategies.kalshi_fed_bill_lead import change
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import threshold
-from open_familyoffice.strategies.kalshi_quiet_dip_buy import MIN_DAYS
+from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Order
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_bill_lead import change
+from open_familyoffice.strategies.kalshi.trading import kalshi_hourly_dip_buy as dips
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import threshold
+from open_familyoffice.strategies.kalshi.trading.kalshi_quiet_dip_buy import MIN_DAYS
 from open_familyoffice.units import Source
 
 SIGNAL = Source("fred", "DGS2")  # the 2-year yield, as the spec's datasets names it

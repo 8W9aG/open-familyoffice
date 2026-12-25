@@ -119,10 +119,10 @@ def harness_runs(record: dict) -> tuple[dict[str, dict], dict[str, list[dict]]]:
     from backtest import record as as_record
 
     from open_familyoffice import units
-    from open_familyoffice.costs import VENUES
-    from open_familyoffice.harness import Settings, evaluate
-    from open_familyoffice.pullcache import CACHE
-    from open_familyoffice.store import Store
+    from open_familyoffice.costs.costs import VENUES
+    from open_familyoffice.evaluation.harness import Settings, evaluate
+    from open_familyoffice.store.pullcache import CACHE
+    from open_familyoffice.store.store import Store
     from open_familyoffice.strategies import records, targets_for
 
     registry = units.load()

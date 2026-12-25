@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice.nyse_calendar import ET
+from open_familyoffice.data.macro.nyse_calendar import ET
 
 WINDOWS = ("first hour", "close", "1 day")  # a macro event's holding periods
 NEAR, CONTROLS = 21, 10  # a control's distance in sessions, and the fewest controls

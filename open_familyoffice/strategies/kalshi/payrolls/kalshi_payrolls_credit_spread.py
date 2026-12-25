@@ -8,9 +8,9 @@ a widening of ``move`` points or more chooses ``no``, and a tightening of ``move
 more chooses ``yes``. Otherwise the rule submits no orders. It buys the chosen side in each
 open payrolls market closing within ``days_to_close`` days. That side's last traded price
 must sit from ``low`` to ``high``. Each order spends ``stake`` of the bankroll as a taker who pays
-Kalshi's fee. :mod:`open_familyoffice.event_replay` holds each fill to settlement and buys each
+Kalshi's fee. :mod:`open_familyoffice.betting.event_replay` holds each fill to settlement and buys each
 market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -18,14 +18,14 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.strategies.kalshi.kalshi_payrolls_claims import HIGH, LOW, STAKE
 from open_familyoffice.strategies.kalshi.kalshi_payrolls_two_year_yield import (
     DAYS_TO_CLOSE,
     LOOKBACK,
 )
-from open_familyoffice.strategies.kalshi_fed_bill_lead import change
-from open_familyoffice.strategies.kalshi_gdp_credit_spread import SIGNAL, side_of
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_bill_lead import change
+from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_credit_spread import SIGNAL, side_of
 
 MOVE = 0.25  # minimum 28-day credit-spread move in percentage points (25 bps)
 

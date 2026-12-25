@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.form import football_head_to_head_dominance as h2h
 
 PRICES = {"B365.pre.H": 2.0, "B365.pre.D": 3.4, "B365.pre.A": 4.0}

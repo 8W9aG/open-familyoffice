@@ -3,7 +3,7 @@
 A revision of ``kalshi-macro-yes-optimism-fade``, whose taker orders paid the taker fee and
 the spread, and rarely filled. It chooses the same markets with that unit's ``step`` and the
 spec's parameters. Each order gets a limit: the no price at the market's last trade. So
-:mod:`open_familyoffice.event_replay` fills it as a maker, only when a taker who buys yes
+:mod:`open_familyoffice.betting.event_replay` fills it as a maker, only when a taker who buys yes
 trades through that price. The bid sells yes to those takers.
 """
 
@@ -14,8 +14,8 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, Contract, Order
-from open_familyoffice.strategies.kalshi_macro_yes_optimism_fade import step as fade
+from open_familyoffice.betting.event_contracts import NO, Contract, Order
+from open_familyoffice.strategies.kalshi.macro.kalshi_macro_yes_optimism_fade import step as fade
 
 
 def step(

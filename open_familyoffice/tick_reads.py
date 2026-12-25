@@ -14,18 +14,19 @@ from collections.abc import Iterable, Sequence
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from open_familyoffice import feed, vintages
 from open_familyoffice import strategies as code
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.data.markets.align import trading_date
 from open_familyoffice.portfolios import close_values
+from open_familyoffice.rules import feed
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon, due, finest
 from open_familyoffice.sizing.weights import drift
 from open_familyoffice.storage import false_bars, settled_bars
 from open_familyoffice.storage.futures_rolls import adjusted_records
 from open_familyoffice.storage.split_basis import carried
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store import vintages
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Portfolio, Registry, Source, Strategy, Ticker
 
 PRICE_FIELDS = ("Close", "value")  # a bar's price: Yahoo's close, or FRED's one value

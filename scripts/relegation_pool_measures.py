@@ -34,7 +34,7 @@ from relegation_pool import (  # noqa: E402
     PoolPath,
 )
 
-from open_familyoffice import metrics  # noqa: E402
+from open_familyoffice.evaluation.stats import metrics  # noqa: E402
 
 POOL = "pool"
 CORE = (TREND, PLATINUM)  # the two members that the thesis chose for their records

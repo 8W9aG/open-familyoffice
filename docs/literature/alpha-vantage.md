@@ -39,7 +39,7 @@ The premium page labels the annual prices "/month". Ten times the monthly price,
 
 **Listing dates are clipped.** In the same reply, AMR and H.J. Heinz show an IPO date of 2001-01-02, and Merrill Lynch shows 2006-12-28. All three listed decades before. Those dates look like starts of the vendor's data, not IPOs. So "25+ years" of history doesn't hold for these names.
 
-**Nothing on revisions.** The docs don't say whether past prices, dividends or fundamentals are revised in place. They give no date when each value became known, except the declared dividends. The only "revision history" is for analysts' estimates. So collection is point-in-time only from the tick's own `seen_at` (`open_familyoffice/store.py`), as with Yahoo.
+**Nothing on revisions.** The docs don't say whether past prices, dividends or fundamentals are revised in place. They give no date when each value became known, except the declared dividends. The only "revision history" is for analysts' estimates. So collection is point-in-time only from the tick's own `seen_at` (`open_familyoffice/store/store.py`), as with Yahoo.
 
 **FRED at one remove.** The economic series come from the FRED API. The docs don't say which vintage, so they are likely the latest, the problem that #295 fixed for FRED's own fetcher. Section 20 also binds the user to FRED's terms, so these series give nothing that `fetchers.fred` doesn't.
 
@@ -51,7 +51,7 @@ The premium page labels the annual prices "/month". Ten times the monthly price,
 
 **Free use is too small.** Twenty-five requests a day, with 100 days of history for each, can't backfill a universe or feed the hourly tick. A first universe of 500 stocks, with bars, splits and dividends, needs about 1,500 requests a day. The USD 49.99 plan covers that in about 20 minutes. Cost is not the obstacle, the terms are.
 
-**It doesn't fix survivorship.** #231 flags Yahoo as survivor-only (`registry/datasets/yahoo-finance.yaml`). This list is incomplete in the years that matter most for crises (`open_familyoffice/stress.py`, 2008), so `survivorship: free` wouldn't be honest for it. A source that is free of survivorship bias needs a complete record of delistings and their final returns.
+**It doesn't fix survivorship.** #231 flags Yahoo as survivor-only (`registry/datasets/yahoo-finance.yaml`). This list is incomplete in the years that matter most for crises (`open_familyoffice/evaluation/stats/stress.py`, 2008), so `survivorship: free` wouldn't be honest for it. A source that is free of survivorship bias needs a complete record of delistings and their final returns.
 
 **Options history is the one thing Yahoo lacks.** Daily chains since 2008, with implied volatility, would let hedges and options strategies be priced from quotes (#221, #175, #276). Before anyone pays for that, someone needs to answer three questions on a trial key. What is each row: a bid, an ask, a mid or a last trade? How complete are strikes and expiries in 2008 to 2010? How is the implied volatility computed? That trial needs the maintainer's account, so I didn't make it.
 

@@ -42,12 +42,12 @@
 
 **A checklist for any Darts forecast.** Before the harness sees a strategy that uses Darts, check five things:
 
-1. Each covariate is indexed by the time it became known. For FRED and the Yahoo bars, that is `store.known_lines`' time, not the reference date (`open_familyoffice/store.py`).
+1. Each covariate is indexed by the time it became known. For FRED and the Yahoo bars, that is `store.known_lines`' time, not the reference date (`open_familyoffice/store/store.py`).
 2. `historical_forecasts` runs with `retrain=True`, or with a model trained only before `start`.
 3. Every fitted transformer goes in `data_transformers`, never fitted on the whole series first.
 4. Labels that look forward get a purge, and serially correlated targets an embargo, by `splits.py` (#10), not by Darts.
 5. Hyperparameters are chosen by the walk-forward or a separate validation series, never by fitted values. Each model and setting tried enters the trial ledger (#7).
 
-**Score the forecast against a naive one.** A forecast must beat the last value before it feeds a strategy. `open_familyoffice/scoring.py`'s `compare` runs a Diebold–Mariano test (#109). That is the step that `ml-stock-price-forecasting.md`'s paper skipped. Darts' MASE scales errors by a naive forecast, but it is a point score, not a test.
+**Score the forecast against a naive one.** A forecast must beat the last value before it feeds a strategy. `open_familyoffice/evaluation/stats/scoring.py`'s `compare` runs a Diebold–Mariano test (#109). That is the step that `ml-stock-price-forecasting.md`'s paper skipped. Darts' MASE scales errors by a naive forecast, but it is a point score, not a test.
 
 **The dependency.** The core install adds about a dozen packages, numba among them. That suits an optional extra, like the literature map's, and not the core package. For classical models alone, statsmodels (`statsmodels.md`, #192) is lighter and is already planned. Darts is worth its weight only for global models across many series, or for re-running a forecasting paper with its own settings (#246, #251).

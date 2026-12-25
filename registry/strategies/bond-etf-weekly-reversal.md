@@ -43,7 +43,7 @@ Refuted if the net Sharpe ratio is not above the benchmark's over the same span,
 
 ## The test
 
-`uv run python scripts/backtest.py bond-etf-weekly-reversal` ran the spec once, on Yahoo's daily prices from 2002-11-05 to 2026-12-18 (6,069 periods), after costs and UK tax, with idle cash at the three-month bill rate. It is the family's first trial. The record is `backtests/bond-etf-weekly-reversal.json`. AGG and HYG list after 2002, so the first years choose between IEF and TLT only.
+`uv run python scripts/backtest.py bond-etf-weekly-reversal` ran the spec once, on Yahoo's daily prices from 2002-11-05 to 2026-12-18 (6,069 periods), after costs and before UK tax, with idle cash at the three-month bill rate. It is the family's first trial. The record is `backtests/bond-etf-weekly-reversal.json`. AGG and HYG list after 2002, so the first years choose between IEF and TLT only.
 
 ## The result
 

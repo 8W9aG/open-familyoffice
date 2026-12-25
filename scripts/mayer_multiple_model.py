@@ -13,8 +13,9 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 import numpy as np
+import studentised_gap
 
-from open_familyoffice.bootstrap import circular_batch
+from open_familyoffice.evaluation.stats.bootstrap import circular_batch
 
 ANN = 365.0  # crypto trades every day, so a year has 365 daily periods
 
@@ -189,7 +190,8 @@ def sharpe_gap(
         ann: The periods in a year.
 
     Returns:
-        The gap, its 2.5% and 97.5% points, and the share of replicates at or below 0.
+        The gap, its 2.5% and 97.5% points, the share of replicates at or below 0, and the
+        two-sided p-value of Ledoit and Wolf's studentised test in the same blocks (#4022).
     """
     xa, xb = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
     # One set of rows serves both series, so each replicate keeps the days paired.
@@ -211,6 +213,7 @@ def sharpe_gap(
         "low": float(np.quantile(diff, 0.025)),
         "high": float(np.quantile(diff, 0.975)),
         "at or below zero": float((diff <= 0).mean()),
+        "p_studentised": studentised_gap.p_value(xa, xb, block),
     }
 
 

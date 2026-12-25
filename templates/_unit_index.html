@@ -1,14 +1,9 @@
 {# The index pages that the strategies and the portfolios share (#1056, #1356). The tickers' index uses its table's parts (#1364). unit_index.pages gives "view" ("index", "top" or "newest"), "rows", "split", "recent" and "counts". Import with context: the macros read "root", "units", "kind", "title" and the formats. #}
-{% from "_units.html" import trail, head %}
+{% from "_units.html" import trail, head, pill %}
 {% set verdict_style = {"rejected": "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-100",
                         "candidate": "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100",
                         "paper trade": "bg-green-100 text-green-900 dark:bg-green-950 dark:text-green-100",
                         "reference": "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-100"} %}
-
-{# A short fact under a unit's name, such as its horizon or its status. #}
-{% macro pill(word) -%}
-<span class="whitespace-nowrap rounded-full border border-slate-300 px-2 py-0.5 text-xs text-slate-700 dark:border-slate-700 dark:text-slate-300">{{ word }}</span>
-{%- endmacro %}
 
 {# A strategy's pills, under its name in a table on any kind's page. #}
 {% macro strategy_tags(s) %}{{ pill(s.horizon) }} {{ pill(s.status) }}{% endmacro %}

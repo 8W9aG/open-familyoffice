@@ -19,7 +19,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from typing import Any
 
-from open_familyoffice.interpreter_context import Context, Node, Short
+from open_familyoffice.rules.interpreter_context import Context, Node, Short
 
 CLIP = 3.0  # a standardised value is clipped to this many standard deviations
 Read = Callable[[Node, Context, int], float]
@@ -36,7 +36,7 @@ def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: 
     Raises:
         SpecError: ``k`` is not a whole number of at least 1.
     """
-    from open_familyoffice.spec import SpecError
+    from open_familyoffice.rules.spec import SpecError
 
     k = float(parameters[args["k"]])
     if not (k.is_integer() and k >= 1):

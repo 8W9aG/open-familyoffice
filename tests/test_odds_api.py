@@ -63,7 +63,9 @@ def test_events_give_each_match_s_kick_off_from_the_free_endpoint():
         asked.append((url, dict(query)))
         return [EVENT, {**EVENT, "id": "bad", "commence_time": "soon"}, {"id": "none"}]
 
-    assert odds_api.events("P1", get) == [{"id": "ev1", "kickoff": "2026-12-19T18:00:00Z"}]
+    assert odds_api.events("P1", get) == [
+        {"id": "ev1", "kickoff": "2026-12-19T18:00:00Z", "sport": "soccer_portugal_primeira_liga"}
+    ]
     url = "https://api.the-odds-api.com/v4/sports/soccer_portugal_primeira_liga/events"
     assert asked == [(url, {"dateFormat": "iso"})]
 
@@ -267,3 +269,30 @@ def test_an_atp_pull_with_no_active_tournament_costs_nothing():
     api = Tennis()
     assert odds_api.quotes("ATP", api) == []
     assert [url for url, _ in api.asked] == [odds_api.LIST]
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [float("nan"), float("inf"), float("-inf"), 1.0, 0.5, -2.0, 1000.01, "bad", None],
+)
+def test_prices_refuse_non_finite_or_out_of_range_values(bad):
+    event = {**EVENT, "bookmakers": [_book("pinnacle", bad, 4.2, 6.5)]}
+    assert odds_api.quotes("P1", lambda *_: [event])[0]["books"] == {}
+
+
+def test_prices_accept_boundary_values_and_save_writes_atomically(tmp_path, monkeypatch):
+    event = {**EVENT, "bookmakers": [_book("pinnacle", 1.01, 2.0, odds_api.MAX_PRICE)]}
+    assert odds_api.quotes("P1", lambda *_: [event])[0]["books"] == {
+        "pinnacle": [1.01, 2.0, odds_api.MAX_PRICE]
+    }
+    assert odds_api.MAX_PRICE == 1000.0
+    calls = []
+    real = odds_api.write_atomic
+    monkeypatch.setattr(
+        odds_api, "write_atomic", lambda path, data: calls.append(path) or real(path, data)
+    )
+    odds_api.save(tmp_path, odds_api.ODDS, "P1", [{"id": "a", "books": {}}], PULLED)
+    odds_api.save(tmp_path, odds_api.ODDS, "P1", [{"id": "b", "books": {}}], PULLED)
+    assert len(calls) == 2
+    assert [r["id"] for r in odds_api.read(tmp_path, odds_api.ODDS, "P1")] == ["a", "b"]
+    assert not list((tmp_path / "odds").glob("*.part"))

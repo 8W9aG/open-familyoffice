@@ -5,9 +5,10 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import expr, spec, strategies
-from open_familyoffice.interpreter import Context, Short, interpret, value
-from open_familyoffice.store import Bar
+from open_familyoffice import strategies
+from open_familyoffice.rules import expr, spec
+from open_familyoffice.rules.interpreter import Context, Short, interpret, value
+from open_familyoffice.store.store import Bar
 from tests.test_overnight import PX, _registry
 
 SIZING = {"weights": "equal", "side": "long"}

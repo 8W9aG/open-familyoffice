@@ -67,7 +67,7 @@ Quality stocks did well in down markets: "We find no evidence of compensation fo
 
 `select` refuses absolute weights that sum to more than 1, so the long and short sides are 0.5 each. The financing charge (#554) applies the borrow fee to the short side. Its 0.20% a year is about the fee of the paper's best-quality decile. The paper's junk decile paid 1.51% (Table 19), so the default undercharges this strategy's short leg. The harness already flags the borrow fee as a default.
 
-**What `sec-xbrl` gives (point 1).** `open_familyoffice/xbrl.py` reads seven fields. QMJ needs these inputs:
+**What `sec-xbrl` gives (point 1).** `open_familyoffice/data/filings/xbrl.py` reads seven fields. QMJ needs these inputs:
 
 | Input | XBRL field here | Needed for |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ So `sec-xbrl` has only five of the items, and #589 adds the rest. Two inputs com
 
 A repo run that tries the score with and without payout has two trials.
 
-**The benchmark (#261).** QMJ is long-short, with a beta of about −0.2. Buy-and-hold of the market is the wrong comparison for its return. The paper's comparison is the excess return over the T-bill, and the alpha on the factors. `excess_sharpe` (`open_familyoffice/cash.py`) gives the first, and the French library's factors give the second.
+**The benchmark (#261).** QMJ is long-short, with a beta of about −0.2. Buy-and-hold of the market is the wrong comparison for its return. The paper's comparison is the excess return over the T-bill, and the alpha on the factors. `excess_sharpe` (`open_familyoffice/costs/cash.py`) gives the first, and the French library's factors give the second.
 
 **Decay (#65).** The paper's own recent decade is the weakest in the US. `post-publication-decay.md` predicts a fall of about 58% after publication. A repo run from about 2015 would start after the first draft, so it is nearly all out of sample.
 

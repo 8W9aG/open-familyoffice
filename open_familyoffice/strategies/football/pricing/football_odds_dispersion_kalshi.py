@@ -14,10 +14,10 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data.kalshi_matches import BOOK
 from open_familyoffice.data.markets import football
-from open_familyoffice.strategies.football_odds_dispersion import ALPHA, CONSENSUS
+from open_familyoffice.strategies.football.pricing.football_odds_dispersion import ALPHA, CONSENSUS
 
 
 def forecast(match: betting.Match, alpha: float) -> betting.Forecast | None:

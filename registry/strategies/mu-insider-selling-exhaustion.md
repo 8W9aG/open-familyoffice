@@ -17,6 +17,6 @@
 
 ## Result
 
-- **Outcome (`rejected`, DSR 0.832):** Over 2007-02-02 to 2026-12-22 (5,004 bars, 2,906 in market), the rule returned **+1.0%/yr** net of costs and tax at 46.6% volatility (**Sharpe +0.22**, max drawdown **−85.8%**) against `MU`'s +23.0%/yr (Sharpe +0.62, max drawdown −87.9%).
+- **Outcome (`rejected`, DSR 0.832):** Over 2007-02-02 to 2026-12-22 (5,004 bars, 2,906 in market), the rule returned **+1.0%/yr** net of costs and before UK tax at 46.6% volatility (**Sharpe +0.22**, max drawdown **−85.8%**) against `MU`'s +23.0%/yr (Sharpe +0.62, max drawdown −87.9%).
 - **Thesis evaluation:** Refuted. Routine Rule 10b5-1 executive sales accelerated precisely during `MU`'s strongest bull runs, kicking the strategy into bills during uptrends while keeping it invested during busts.
 - **Proxy limits:** Aggregate `sec-insiders` mixes scheduled 10b5-1 plans with discretionary sales (`wanted`).

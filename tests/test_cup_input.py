@@ -6,10 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import cup_reads, expr, fields, gdelt, spec, strategies, units
+from open_familyoffice import fields, strategies, units
+from open_familyoffice.data.macro import gdelt
 from open_familyoffice.data.markets import cups
-from open_familyoffice.interpreter import Context, interpret, value
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.rules import cup_reads, expr, spec
+from open_familyoffice.rules.interpreter import Context, interpret, value
+from open_familyoffice.store.store import KNOWN, Bar
 from open_familyoffice.strategies import own
 from open_familyoffice.units import Dataset, Registry, RegistryError, Source, Strategy, Ticker
 from tests.test_units import root  # noqa: F401  (root is a fixture)

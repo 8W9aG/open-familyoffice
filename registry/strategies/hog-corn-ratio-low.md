@@ -30,11 +30,11 @@ The prices are Yahoo's continuous front months, which have roll jumps (#464). Ho
 
 ## The test
 
-`uv run python scripts/backtest.py hog-corn-ratio-low` ran the spec once, from 2004-01-05 to 2026-12-11 (5,768 daily periods), with costs and UK tax. It was the first trial of its family. The first 756 bars only warm up the z-score, so the rule first holds `HE` in 2006.
+`uv run python scripts/backtest.py hog-corn-ratio-low` ran the spec once, from 2004-01-05 to 2026-12-11 (5,768 daily periods), with costs, before UK tax. It was the first trial of its family. The first 756 bars only warm up the z-score, so the rule first holds `HE` in 2006.
 
 ## The result
 
-The verdict is **paper trade**. Net of costs and tax, the rule made 12.1% a year with a Sharpe ratio of +0.47, a volatility of 29% and a largest drawdown of 58%. `HE` bought and held lost 3.0% a year, with a Sharpe ratio of +0.05 and a drawdown of 78%. The rule held `HE` 55% of the time, in 15 runs of one to eleven quarters. The deflated Sharpe ratio is 0.989 over 1 trial, and StepM rejects a zero alpha. The exposure null puts the rule at its 100th percentile (p = 0.001). In the quarters it held `HE`, its return equals the benchmark's, as it must, because it holds the benchmark then. So the whole edge is in when it holds.
+The verdict is **paper trade**. Net of costs and before UK tax, the rule made 12.1% a year with a Sharpe ratio of +0.47, a volatility of 29% and a largest drawdown of 58%. `HE` bought and held lost 3.0% a year, with a Sharpe ratio of +0.05 and a drawdown of 78%. The rule held `HE` 55% of the time, in 15 runs of one to eleven quarters. The deflated Sharpe ratio is 0.989 over 1 trial, and StepM rejects a zero alpha. The exposure null puts the rule at its 100th percentile (p = 0.001). In the quarters it held `HE`, its return equals the benchmark's, as it must, because it holds the benchmark then. So the whole edge is in when it holds.
 
 **After the source.** In the 5,268 periods after the publication of Liu (2005), the Sharpe ratio was +0.55 against the benchmark's +0.11, and the mean excess was +0.051% a period. So the edge held after the source's date. Almost all of the sample is after it, because the data starts in 2004.
 

@@ -6,8 +6,8 @@ from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice import betting
-from open_familyoffice.strategies import football_low_scoring_draws as fld
+from open_familyoffice.betting import betting
+from open_familyoffice.strategies.football.pricing import football_low_scoring_draws as fld
 
 Prices = tuple[float, float, float]
 BOOKS = {"B365": (2.0, 3.4, 3.6), "WH": (2.1, 3.3, 3.8)}

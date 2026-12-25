@@ -1,5 +1,7 @@
 """The pull of the filings that mark an event (#3729)."""
 
+# Reads data: units
+
 import json
 import sys
 import urllib.error
@@ -115,6 +117,16 @@ def test_the_pull_writes_a_file_a_company_and_keeps_its_answers(tmp_path):
     calls: list[str] = []
     pull.pull(tmp_path, [7, 8], _get(calls=calls), said.append)
     assert all("submissions" in c for c in calls)
+
+
+def test_the_pull_can_start_later_with_more_readers(tmp_path):
+    pull.pull(tmp_path / "all", [7, 8], _get(), lambda _: None)
+    pull.pull(tmp_path / "late", [7, 8], _get(), lambda _: None, start="2020-02-04", workers=2)
+    for cik in (7, 8):
+        every, late = ((tmp_path / d / pull.FOLDER / f"{cik}.jsonl").read_text().splitlines()
+                       for d in ("all", "late"))  # fmt: skip
+        assert late == [x for x in every if json.loads(x)["accepted"] >= "2020-02-04"]
+        assert 0 < len(late) < len(every)
 
 
 def test_the_limit_keeps_a_gap_between_requests(monkeypatch):

@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`rejected`, DSR 0.700, StepM not passed):** Over 2003-03-18 to 2026-12-21 (5,980 bars, 2,314 in market, 38.7% time in market), the rule returned **+2.26%/yr** net of costs and tax at 16.4% volatility (**Sharpe +0.108**, Sortino +0.16, max drawdown **−49.6%**) against buy-and-hold `STX`'s +22.56%/yr at 47.1% volatility (Sharpe +0.622, max drawdown −88.9%).
+- **Outcome (`rejected`, DSR 0.700, StepM not passed):** Over 2003-03-18 to 2026-12-21 (5,980 bars, 2,314 in market, 38.7% time in market), the rule returned **+2.26%/yr** net of costs and before UK tax at 16.4% volatility (**Sharpe +0.108**, Sortino +0.16, max drawdown **−49.6%**) against buy-and-hold `STX`'s +22.56%/yr at 47.1% volatility (Sharpe +0.622, max drawdown −88.9%).
 - **Thesis evaluation:** Refuted. Buying `STX` when it lagged `WDC` over 21 days systematically stepped into relative weakness during `WDC`-led cycles and stepped out during `STX`-led surges. Contrasted directly against `stx-wdc-duopoly-spread` (+0.395 Sharpe, −31.4% DD), duopoly relative performance behaves as momentum rather than 21-day mean reversion.

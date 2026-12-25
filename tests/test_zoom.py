@@ -1,5 +1,7 @@
 """The equity chart's data and groups for hover, zoom and pan (#2758)."""
 
+# Reads data: open_familyoffice/charts, site
+
 import json
 import math
 import re
@@ -9,8 +11,8 @@ from types import SimpleNamespace
 from labinacan.figures.svg import Figure, Panel
 
 from open_familyoffice.charts import zoom
-from open_familyoffice.tearsheet import Part, equity, part
-from open_familyoffice.tearsheet_members import MEMBER_CSS
+from open_familyoffice.site.tearsheet import Part, equity, part
+from open_familyoffice.site.tearsheet_members import MEMBER_CSS
 from tests.test_tearsheet import _build, _record, _series
 from tests.test_units import root  # noqa: F401  (root is a fixture)
 
@@ -111,7 +113,7 @@ def test_a_part_has_its_chart_s_data():
 
 
 def test_the_page_carries_the_data_and_the_script(root, tmp_path):  # noqa: F811
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     store = Store(tmp_path / "store")
     store.evaluate(_record(_series([0.01, -0.02, 0.03, 0.01])))

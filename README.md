@@ -13,7 +13,7 @@ The project studies four kinds of unit. Each one is a YAML file in `registry/`, 
 - **Strategies** (`registry/strategies/`): the rules that turn data into actions on one or more tickers. A strategy's page lists the portfolios that hold it.
 - **Portfolios** (`registry/portfolios/`): pools of strategies that work together for a better risk-return.
 
-`registry/README.md` gives the fields of each kind. `open_familyoffice/units.py` reads and checks them, and works out the links back, so a file never lists the units that use it. `open_familyoffice/site.py` writes the pages, and `templates/` holds their templates and the top bar.
+`registry/README.md` gives the fields of each kind. `open_familyoffice/units.py` reads and checks them, and works out the links back, so a file never lists the units that use it. `open_familyoffice/site/site.py` writes the pages, and `templates/` holds their templates and the top bar.
 
 ## The hourly tick
 
@@ -21,12 +21,12 @@ The project's one Modal app, `scripts/modal_app.py`, runs `open_familyoffice/tic
 
 1. **Plan.** Each `prelive` or `live` strategy needs its tickers' series and its other series, at its horizon. A series that several strategies need is pulled at the finest of their horizons. A `retired` strategy needs nothing.
 2. **Pull.** A series is due once in each period of its horizon: each hour, day, ISO week, month or quarter, in UTC (`open_familyoffice/schedule.py`). The fetchers are in `open_familyoffice/data/markets/fetchers.py`. A pull that fails is logged, and the tick goes on. A source that hangs or fails may take at most 15 minutes of a tick (`open_familyoffice/storage/time_limit.py`).
-3. **Strategies.** Each `live` strategy that is due records its target shares, with the latest prices, in its paper ledger. A prediction-market strategy records its orders instead, at the newest 00:00 UTC, or the newest hour for an hourly strategy. The tick replays the ledger's orders through the backtest's own contract replay. That replay fills each order at later trades, marks each position at its last trade and settles it at its payout. The tick records the paper account's new daily periods with the orders (`open_familyoffice/contract_paper.py`).
+3. **Strategies.** Each `live` strategy that is due records its target shares, with the latest prices, in its paper ledger. A prediction-market strategy records its orders instead, at the newest 00:00 UTC, or the newest hour for an hourly strategy. The tick replays the ledger's orders through the backtest's own contract replay. That replay fills each order at later trades, marks each position at its last trade and settles it at its payout. The tick records the paper account's new daily periods with the orders (`open_familyoffice/betting/contract_paper.py`).
 4. **Portfolios.** Each `live` portfolio records its combined targets in its own ledger. A live portfolio holds only live strategies, which the registry's checks enforce. A paper portfolio can't hold a prediction-market strategy yet.
 
 Two runs never work at the same time. A run that is due while another one works waits for it, up to 55 minutes (`open_familyoffice/storage/run_lock.py`).
 
-No real money moves. What the tick records stays on the Modal Volume `open-familyoffice-data` (`open_familyoffice/store.py`):
+No real money moves. What the tick records stays on the Modal Volume `open-familyoffice-data` (`open_familyoffice/store/store.py`):
 
 - `observations/<dataset>/<symbol>.jsonl`: each value of a series, when the tick first saw it, and again each time the source revised it. So the record says when a value appeared or changed, also for a source that doesn't say so.
 - `pulls.jsonl`: each pull, with its status and how many values were new or revised.
@@ -47,6 +47,7 @@ make install    # the locked dependencies, with the dev group
 make lint       # the checks of code and prose
 make lint BASE=origin/main  # the per-file checks read only the changed files
 make test
+make test BASE=origin/main  # only the tests that the branch's changes can affect
 make build      # the site, in dist/
 make serve
 ```

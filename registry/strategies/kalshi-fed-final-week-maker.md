@@ -59,7 +59,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-fed-final-week-maker --family` replayed the rule on every `KXFED` and `FED-` market from 4 July 2021 to 3 December 2026, 1,979 daily periods, with `open_familyoffice/event_replay.py`. The step is `open_familyoffice/strategies/kalshi_fed_final_week_maker.py`, which is the maker step of `kalshi-fed-favourites-maker`, with this spec's parameters. The run was the unit's only run. The parent ran again with it, so that each record counts the family's 2 trials.
+`scripts/backtest.py kalshi-fed-final-week-maker --family` replayed the rule on every `KXFED` and `FED-` market from 4 July 2021 to 3 December 2026, 1,979 daily periods, with `open_familyoffice/betting/event_replay.py`. The step is `open_familyoffice/strategies/kalshi/macro/kalshi_fed_final_week_maker.py`, which is the maker step of `kalshi-fed-favourites-maker`, with this spec's parameters. The run was the unit's only run. The parent ran again with it, so that each record counts the family's 2 trials.
 
 ## The result
 

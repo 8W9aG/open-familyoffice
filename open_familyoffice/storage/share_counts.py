@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice import xbrl
+from open_familyoffice.data.filings import xbrl
 
 if TYPE_CHECKING:
     from open_familyoffice.units import Source

@@ -60,7 +60,7 @@ Refuted if the net Sharpe ratio is at or below `HYG`'s, if the maximum drawdown 
 
 ## The result
 
-The test: `scripts/backtest.py hyg-baa-value-momentum`, on Yahoo Finance daily `HYG` bars and FRED `BAA10Y` from 2008-07-02 to 2026-12-11 (4,641 periods). The test starts a year later than trials 2 and 3, because the momentum half needs 252 bars of `HYG`, which listed in April 2007. So the benchmark's numbers here aren't the same as in their write-ups. Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs and UK tax. `scripts/backtest.py hyg-baa-value-momentum --family` then reran the three earlier trials with four trials counted. All three stay rejected.
+The test: `scripts/backtest.py hyg-baa-value-momentum`, on Yahoo Finance daily `HYG` bars and FRED `BAA10Y` from 2008-07-02 to 2026-12-11 (4,641 periods). The test starts a year later than trials 2 and 3, because the momentum half needs 252 bars of `HYG`, which listed in April 2007. So the benchmark's numbers here aren't the same as in their write-ups. Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs. The returns are before UK tax. `scripts/backtest.py hyg-baa-value-momentum --family` then reran the three earlier trials with four trials counted. All three stay rejected.
 
 **Verdict label: rejected.** Two checks that set the verdict fail. The deflated Sharpe ratio is 0.631 against the level 0.95, over 4 trials. The mean excess over `HYG` held always, after costs and tax, is −0.000005 a period, below zero. Over the market competitor `AGG` it is +0.000058. It doesn't qualify for the shared pool (exposure-null p-value 0.070 against 0.05).
 

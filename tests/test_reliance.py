@@ -1,21 +1,25 @@
 """The graph edges a strategy rests on, and how its verdict shows them (#430)."""
 
+# Reads data: units
+
 from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pytest
 
-from open_familyoffice import edges, graphs, units, verdict
-from open_familyoffice.evaluation import Evaluation
+from open_familyoffice import units
+from open_familyoffice.evaluation import verdict
+from open_familyoffice.evaluation.evaluation import Evaluation
+from open_familyoffice.evaluation.harness import Settings, evaluate
+from open_familyoffice.evaluation.source_dates import Source
+from open_familyoffice.evaluation.stats.metrics import psr, sharpe_ratio
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.graph import Edge
-from open_familyoffice.harness import Settings, evaluate
-from open_familyoffice.metrics import psr, sharpe_ratio
+from open_familyoffice.graph import edges, graphs
+from open_familyoffice.graph.graph import Edge
+from open_familyoffice.graph.reliance import Reliance, parse
 from open_familyoffice.phases import strategy_phases
-from open_familyoffice.reliance import Reliance, parse
-from open_familyoffice.source_dates import Source
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from tests.test_harness import AT, FREE, _hold, _registry, _walk
 
 HERE = Path("registry/strategies/s.yaml")
@@ -212,3 +216,12 @@ def test_a_window_with_under_2_periods_or_no_source_is_refused():
     later = [*times, "2020-02-02"]
     first, (check,) = edges.judged(EDGE, Source("b", published=date(2020, 1, 31)), later)
     assert first == 2 and "only the 2 periods" in check.reason and "of 4" in check.reason
+
+
+def test_an_edge_that_the_hours_of_the_closes_can_make_says_so():
+    late = Edge("yahoo-finance/FCX", "yahoo-finance/HG=F", "granger", 1, 1, 0.5, 0.1, 1e-5,
+                  1e-4, "daily", "2000-01-03", "2019-12-31", True, True)  # fmt: skip
+    (got,) = edges.check((Reliance("macro", late.source, late.target),),
+                         _reader({"macro": (V1, [late])}), AT)  # fmt: skip
+    assert not got.passed
+    assert "(granger), made by the hours of the closes (#3882)" in got.reason

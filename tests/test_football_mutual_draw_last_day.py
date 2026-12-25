@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from open_familyoffice import betting
-from open_familyoffice.strategies import football_relegation_sensitive_games as frs
+from open_familyoffice.betting import betting
+from open_familyoffice.strategies.football.situational import (
+    football_relegation_sensitive_games as frs,
+)
 from open_familyoffice.strategies.football.table import football_mutual_draw_last_day as fmd
 from open_familyoffice.units import Strategy
 from tests.test_football_relegation_sensitive_games import _match, _season

@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`rejected`, DSR 0.344, StepM not passed):** Over 2003-03-18 to 2026-12-21 (5,980 bars, 2,815 in market, 47.1% time in market), the rule returned **−1.27%/yr** net of costs and tax at 18.0% volatility (**Sharpe −0.082**, Sortino −0.11, max drawdown **−80.1%**) against buy-and-hold `STX`'s +22.56%/yr at 47.1% volatility (Sharpe +0.622, max drawdown −88.9%).
+- **Outcome (`rejected`, DSR 0.344, StepM not passed):** Over 2003-03-18 to 2026-12-21 (5,980 bars, 2,815 in market, 47.1% time in market), the rule returned **−1.27%/yr** net of costs and before UK tax at 18.0% volatility (**Sharpe −0.082**, Sortino −0.11, max drawdown **−80.1%**) against buy-and-hold `STX`'s +22.56%/yr at 47.1% volatility (Sharpe +0.622, max drawdown −88.9%).
 - **Thesis evaluation:** Decisively refuted. Just as on `AMD` (`amd-hyperscaler-capex-diffusion`), mega-cap hyperscaler equity returns fail as a timing proxy for upstream hardware suppliers: `MSFT` and `AMZN` rallied during software-driven periods while HDD hardware sold off, and sold off during early hardware inflections, producing a negative net Sharpe (−0.082) and −80.1% drawdown.

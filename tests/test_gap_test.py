@@ -1,5 +1,7 @@
 """The monthly Sharpe gap test of the check "excess after costs and tax" (#3583)."""
 
+# Reads data: open_familyoffice
+
 import random
 import statistics
 from datetime import date, timedelta
@@ -7,7 +9,7 @@ from datetime import date, timedelta
 import pytest
 
 from open_familyoffice.bootstrap_blocks import gap_test as g
-from open_familyoffice.sharpe_test import bootstrap_test
+from open_familyoffice.evaluation.stats.sharpe_test import bootstrap_test
 
 
 def _days(n, start=date(2020, 1, 1)):

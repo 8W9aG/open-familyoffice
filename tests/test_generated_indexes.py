@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import literature, paper_index, site
+from open_familyoffice.site import literature, paper_index, site
 
 ROOT = Path(__file__).parents[1]
 INDEXES = (literature.LITERATURE / literature.INDEX, paper_index.PAPERS / paper_index.INDEX)

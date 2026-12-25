@@ -4,9 +4,16 @@ from datetime import date
 
 import pytest
 
-from open_familyoffice import nz_fif
-from open_familyoffice.nz_fif import FDR, THRESHOLD, Holding, after_fif, fif_income, quick_sale
-from open_familyoffice.tax import REGIMES, Profile
+from open_familyoffice.costs import nz_fif
+from open_familyoffice.costs.nz_fif import (
+    FDR,
+    THRESHOLD,
+    Holding,
+    after_fif,
+    fif_income,
+    quick_sale,
+)
+from open_familyoffice.costs.tax import REGIMES, Profile
 
 
 def test_the_quick_sale_adjustment_is_ir461s_example():

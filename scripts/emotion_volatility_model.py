@@ -1,9 +1,10 @@
 """Does the emotion in a company's news predict its next-day volatility? (#2266).
 
 #2076 found that the overnight GDELT news count improves a HAR forecast of a stock's next-day
-range variance. #2266 asks whether the emotions of that news (``open_familyoffice.emotions``)
-improve it further. This module holds the pure steps, fixed on #2266's plan before any emotion
-was read against a price. ``scripts/emotion_volatility_study.py`` reads the data and runs them.
+range variance. #2266 asks whether the emotions of that news
+(``open_familyoffice.data.macro.emotions``) improve it further. This module holds the pure steps,
+fixed on #2266's plan before any emotion was read against a price.
+``scripts/emotion_volatility_study.py`` reads the data and runs them.
 
 - :func:`read_batches`: a ticker's 15-minute GDELT batches, with the fields that the emotions read.
 - :func:`window_sums`: each field's sum over the batches in each news window.
@@ -25,7 +26,7 @@ from pathlib import Path
 
 import numpy as np
 
-from open_familyoffice.emotions import EMOTIONS, PER, WINDOW, jump
+from open_familyoffice.data.macro.emotions import EMOTIONS, PER, WINDOW, jump
 
 DIMENSIONS = sorted({d for dims in EMOTIONS.values() for d in dims})  # the GCAM counts read
 FIELDS = ("mentions", "words", *DIMENSIONS)  # every field that a window sums
@@ -100,7 +101,7 @@ def window_scores(sums: Sequence[dict[str, float]], emotion: str,
 def emotion_jumps(scores: Sequence[float | None], window: int = WINDOW) -> list[float]:
     """How far each window's score sits above the ``window`` scored windows before it.
 
-    It is :func:`open_familyoffice.emotions.jump`: the score less the mean of the earlier
+    It is :func:`open_familyoffice.data.macro.emotions.jump`: the score less the mean of the earlier
     scores, over their standard deviation. A window with no score has no news to be
     emotional, so its jump is 0. So is a window with fewer than ``window`` scored windows
     before it, and one whose earlier scores are all equal.

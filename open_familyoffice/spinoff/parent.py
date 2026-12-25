@@ -19,7 +19,7 @@ from collections.abc import Callable, Mapping
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from open_familyoffice.spinoff_terms import (
+from open_familyoffice.data.filings.spinoff_terms import (
     ACCESSION,
     DOCUMENT,
     FILING_URL,

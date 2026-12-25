@@ -1,5 +1,7 @@
 """The guarded statsmodels wrappers (#315)."""
 
+# Reads data: open_familyoffice
+
 import ast
 import math
 import warnings
@@ -10,7 +12,7 @@ import pytest
 from statsmodels.stats.diagnostic import acorr_ljungbox, het_arch
 from statsmodels.stats.stattools import jarque_bera
 
-from open_familyoffice import econometrics as em
+from open_familyoffice.graph import econometrics as em
 
 PACKAGE = Path(__file__).resolve().parents[1] / "open_familyoffice"
 
@@ -168,7 +170,7 @@ def test_diagnostics_pass_their_lags_to_each_test():
 
 def test_serial_gives_the_lag_one_autocorrelation_and_the_ljung_box_p_value():
     """M1's ρ̂₁ and Ljung–Box test beside every Sharpe ratio (#2745)."""
-    from open_familyoffice.metrics import lag1
+    from open_familyoffice.evaluation.stats.metrics import lag1
 
     rng = np.random.default_rng(4)
     noise = rng.normal(size=500)

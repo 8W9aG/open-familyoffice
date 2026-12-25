@@ -35,7 +35,7 @@ sources:
 
 **Capital allocation and dividends.** Under its 2027–2031 Strategic Plan, management approved $122 billion in five-year capital expenditure. Roughly 70% to 75% goes to Exploration and Production, with 60% of upstream spend targeting pre-salt fields. Management targets $55 billion to $60 billion in ordinary dividends over 2027–2031 alongside periodic extraordinary payouts. Dividends drive most long-run `PBR` wealth. From 2000-08-10 to 2026-12-21, `PBR` price (`Close`) grew 2.29-fold (+3.20%/yr), while dividend-adjusted total return (`Adj Close`) grew 14.00-fold (+10.53%/yr). Between 2021-01-01 and 2026-12-21, price rose 1.47-fold while total return rose 5.15-fold.
 
-**Trading, costs, and tax.** `PBR` trades on the NYSE from 09:30 to 16:00 Eastern with high daily volume. Daily volume typically runs 13 to 35 million shares and spikes above 100 million during political shocks. `registry/tickers/PBR.yaml` has no custom SEC spread override, so the backtester applies its default equity cost model. Foreign investors must account for Brazilian dividend and interest-on-equity (JCP) withholding rules alongside domestic tax under `open_familyoffice/tax.py`.
+**Trading, costs, and tax.** `PBR` trades on the NYSE from 09:30 to 16:00 Eastern with high daily volume. Daily volume typically runs 13 to 35 million shares and spikes above 100 million during political shocks. `registry/tickers/PBR.yaml` has no custom SEC spread override, so the backtester applies its default equity cost model. Foreign investors must account for Brazilian dividend and interest-on-equity (JCP) withholding rules alongside domestic tax under `open_familyoffice/costs/tax.py`.
 
 ## 2. Who runs it
 

@@ -1,14 +1,16 @@
 """EIA's weekly petroleum and gas storage reports as point-in-time events (#1397)."""
 
+# Reads data: registry/tickers
+
 import time as time_module
 from datetime import UTC, date, datetime, time
 
 import pytest
 
-from open_familyoffice import eia
+from open_familyoffice.data.macro import eia
+from open_familyoffice.data.macro.fomc import ET
 from open_familyoffice.data.markets import web
-from open_familyoffice.fomc import ET
-from open_familyoffice.store import KNOWN
+from open_familyoffice.store.store import KNOWN
 
 NOW = datetime(2026, 12, 2, 20, tzinfo=UTC)
 
@@ -254,10 +256,12 @@ def test_the_macro_calendar_reads_an_eia_series(monkeypatch):
 
     asked = []
     monkeypatch.setattr(eia, "load", lambda get, now: asked.append((get, now)) or _pages())
+    before = datetime.now(UTC)
     assert len(fetchers.macro_calendar("wpsr.crude", "daily", None)) == 3
+    after = datetime.now(UTC)
     assert len(fetchers.macro_calendar("ngs.release", "daily", None)) == 1
     assert asked[0][0] is eia.fetch
-    assert abs(asked[0][1] - datetime.now(UTC)).total_seconds() < 60
+    assert before <= asked[0][1] <= after
     with pytest.raises(ValueError, match="ngs.propane"):
         fetchers.macro_calendar("ngs.propane", "daily", None)
 

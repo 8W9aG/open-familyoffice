@@ -63,7 +63,7 @@ Refuted if the mean excess return over bills is at or below 0, if the excess fro
 
 ## The test
 
-`scripts/backtest.py kalshi-fed-reachable-bill-veto --family` replayed the rule on every `KXFED` and `FED-` market from 4 July 2021 to 20 December 2026, 1,996 daily periods, with `open_familyoffice/event_replay.py`. The step is `open_familyoffice/strategies/kalshi/fed/kalshi_fed_reachable_bill_veto.py`. It takes the family's `step` with this spec's parameters, reads the parent's veto, and applies it only to a market in reach. `lookback` and `move` are `kalshi-fed-bill-lead`'s, and `reach` is the Fed's usual step, not tuned. It ran once.
+`scripts/backtest.py kalshi-fed-reachable-bill-veto --family` replayed the rule on every `KXFED` and `FED-` market from 4 July 2021 to 20 December 2026, 1,996 daily periods, with `open_familyoffice/betting/event_replay.py`. The step is `open_familyoffice/strategies/kalshi/fed/kalshi_fed_reachable_bill_veto.py`. It takes the family's `step` with this spec's parameters, reads the parent's veto, and applies it only to a market in reach. `lookback` and `move` are `kalshi-fed-bill-lead`'s, and `reach` is the Fed's usual step, not tuned. It ran once.
 
 The family now has six trials, and the run refreshed each member's record to count them. No member's verdict changed: all six are rejected.
 

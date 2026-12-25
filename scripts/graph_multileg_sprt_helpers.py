@@ -11,7 +11,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice.harness import Run
+from open_familyoffice.evaluation.harness import Run
 from open_familyoffice.research.graph_motifs import (
     MultiLegMotif,
     extract_common_drivers,

@@ -8,9 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import one_over_n
-from open_familyoffice.harness import CAPITAL, Market, benchmark_runs, simulate
-from open_familyoffice.labels import summary, text
+from open_familyoffice.costs.fxcarry import resized
+from open_familyoffice.evaluation import one_over_n
+from open_familyoffice.evaluation.harness import CAPITAL, Market, benchmark_runs, simulate
+from open_familyoffice.site.labels import summary, text
 from tests.test_harness import FREE, _span_market
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
@@ -172,3 +173,44 @@ def test_split_and_short_read_the_evaluation():
     assert backtest.short(RESULT) == SHORT["reason"]
     assert backtest.short({"checks": []}) is None and backtest.short({}) is None
     assert math.isclose(backtest.split(RESULT)["a year"], 0.05)
+
+
+# A forward is resized to its newest equal share, not to its first one (#4138)
+
+
+def _forwards(*unfunded):
+    """A from 30 January and B from 31 January, with bills of 1% a period, over five days."""
+    times = [datetime(2024, 1, 30, tzinfo=UTC) + timedelta(days=d) for d in range(5)]
+    closes = {"A": dict.fromkeys(times, 10.0), "B": dict.fromkeys(times[1:], 20.0)}
+    empty = {t: {} for t in closes}
+    return Market(times, closes, empty, dict(empty), cash=dict.fromkeys(times[1:], 0.01),
+                  carry={t: {} for t in unfunded})  # fmt: skip
+
+
+def test_a_pair_is_resized_to_its_share_after_a_later_listing_so_the_book_is_not_levered():
+    m = _forwards("A", "B")
+    policy = resized(one_over_n.buy_and_hold(["A", "B"], m), m.carry, "monthly")
+    run = simulate(m, policy, FREE, CAPITAL)
+    assert run.held[0] == pytest.approx({"A": 1.0})
+    assert run.held[1] == pytest.approx({"A": 0.5, "B": 0.5})  # B lists on 31 January
+    assert run.held[2] == pytest.approx({"A": 0.5, "B": 0.5})  # 1 February: the resize
+    assert max(sum(h.values()) for h in run.held) == pytest.approx(1.0)
+    assert run.held[3] == pytest.approx({"A": 0.5 / 1.01, "B": 0.5 / 1.01}, rel=1e-3)  # no resize
+
+
+def test_a_pair_that_lists_after_a_stock_is_resized_and_the_stock_drifts():
+    m = _forwards("B")
+    policy = resized(one_over_n.buy_and_hold(["A", "B"], m), m.carry, "monthly")
+    assert policy(m.times[0], {}) == {"A": 1.0}
+    assert policy(m.times[1], {"A": 1.0}) == {"A": 0.5, "B": 0.5}
+    assert policy(m.times[2], {"A": 0.6, "B": 0.4}) == {"A": 0.6, "B": 0.5}
+
+
+def test_a_listing_starts_the_resize_clock_again():
+    m = _forwards("A", "B")
+    m.closes["B"].pop(m.times[1])  # B lists on 1 February, the first time of a new month
+    policy = resized(one_over_n.buy_and_hold(["A", "B"], m), m.carry, "monthly")
+    policy(m.times[0], {})
+    assert policy(m.times[2], {"A": 1.0}) == {"A": 0.5, "B": 0.5}
+    drifted = {"A": 0.6, "B": 0.3}
+    assert policy(m.times[3], drifted) is drifted  # the listing was February's resize

@@ -61,9 +61,9 @@ The store does not state that AbbVie was the buyer of Allergan. It shows the two
 
 **Payouts.** The store's dividends rise from $0.40 a quarter in 2013 to $1.73 a quarter in 2026, with a rise each January from 2016. `sec-xbrl` gives $6.65 a share for 2025. Four payments of $1.73 are $6.92 a year, about 2.4% at $291.54.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 5.53 million shares, or about $1.31 billion. The median daily range was 2.2% of the close. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum: about 0.17 basis points at $291.54. The registry gives `ABBV` a quoted spread of 2.98 basis points since 2013, from the SEC's market data (`registry/tickers/ABBV.yaml`). The model's default borrow fee is 0.20% a year.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 5.53 million shares, or about $1.31 billion. The median daily range was 2.2% of the close. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum: about 0.17 basis points at $291.54. The registry gives `ABBV` a quoted spread of 2.98 basis points since 2013, from the SEC's market data (`registry/tickers/ABBV.yaml`). The model's default borrow fee is 0.20% a year.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

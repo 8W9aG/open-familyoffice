@@ -61,14 +61,14 @@ The vendor also forecasts the monthly CPI print, "since the launch of Truflation
 | LunarCrush (`lunarcrush.md`, #278) | the pricing FAQ allows commercial use "within the limits of your selected plan" | the terms returned only a title, so unread | the pricing page lists none, the developer hub lists one |
 | Unusual Whales (#282) | not reviewed yet | not reviewed yet | not reviewed yet |
 
-**Only frozen values recorded live are point-in-time.** A backtest needs the value that was known on each day. Before launch, no value was known. After launch, the frozen values are the candidates, if they really were published on their dates. The tick could record them with `seen_at` from now on (`open_familyoffice/store.py`), as it does for FRED (#295). But that needs a subscription, and the licence still bars the site from showing them.
+**Only frozen values recorded live are point-in-time.** A backtest needs the value that was known on each day. Before launch, no value was known. After launch, the frozen values are the candidates, if they really were published on their dates. The tick could record them with `seen_at` from now on (`open_familyoffice/store/store.py`), as it does for FRED (#295). But that needs a subscription, and the licence still bars the site from showing them.
 
 **How to test "leads CPI" properly.** If the project ever subscribes, the test is a forecast comparison, not a correlation:
 
 1. **The target.** Each month's CPI print, year on year and not seasonally adjusted, as first released. ALFRED gives first releases (`fred-api-point-in-time.md`).
 2. **The forecast.** The frozen Truflation value on the day before each release, from launch on. A simple mapping fitted only on earlier months turns it into a forecast of the print.
 3. **The baselines.** The last print, and the Cleveland Fed's inflation nowcast if its archive allows. Add the consensus forecast if a free source exists.
-4. **The test.** The errors of each forecast, compared with `open_familyoffice/scoring.py`'s Diebold–Mariano test, with Newey–West errors (#109).
+4. **The test.** The errors of each forecast, compared with `open_familyoffice/evaluation/stats/scoring.py`'s Diebold–Mariano test, with Newey–West errors (#109).
 5. **The power.** From November 2022 to now is about 48 prints. That sample can show only a large gain, so say so with the result.
 
 **A trading edge needs more than a good forecast.** If Truflation did forecast the print, the edge would sit in instruments that move on the release. Examples are CPI prediction markets, rate futures and TIPS. Their prices already hold the consensus. The vendor also runs its own prediction market on the prints. Its fees and liquidity would decide whether an edge survives, as on Kalshi (`kalshi-makers-takers.md`).

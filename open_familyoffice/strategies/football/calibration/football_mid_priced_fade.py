@@ -16,10 +16,10 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
-from open_familyoffice.strategies import football_close_match_draws
-from open_familyoffice.strategies.football_favourites_best_price import BOOKS
+from open_familyoffice.strategies.football.pricing import football_close_match_draws
+from open_familyoffice.strategies.football.pricing.football_favourites_best_price import BOOKS
 
 LOW = 0.4  # the lowest market probability of a mid-priced outcome
 HIGH = 0.6  # the highest market probability of a mid-priced outcome

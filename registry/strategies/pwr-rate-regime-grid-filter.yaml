@@ -1,0 +1,25 @@
+name: PWR falling-yield utility capex spread filter
+description: "Weekly interest-rate regime filter on Quanta Services (PWR) conditioned on the 10-year U.S. Treasury yield (DGS10), grounded in Averch and Johnson (1962) and docs/tickers/PWR.md. Falling borrowing costs widen regulated utilities' spread between allowed ROE and financing costs, encouraging rate-base capital budgets. Each week it holds PWR scaled to a 25% annualized volatility target whenever DGS10's trailing 63-bar return is negative and PWR's trailing 126-day return is positive, holding three-month Treasury bills otherwise. The benchmark is PWR bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [PWR]
+datasets:
+  - {dataset: fred, symbol: DGS10}
+parameters:
+  rate_window: 63
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(series(fred.DGS10, value), rate_window) < $zero and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Averch and Johnson (1962)
+  sample_end: 1962
+  published: 1962

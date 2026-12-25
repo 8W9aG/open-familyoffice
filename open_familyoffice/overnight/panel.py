@@ -20,8 +20,8 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice.interpreter_context import Context, Node, Short
 from open_familyoffice.overnight.opens import NEW_YORK
+from open_familyoffice.rules.interpreter_context import Context, Node, Short
 
 Read = Callable[[Node, Context, int], float]
 
@@ -74,7 +74,7 @@ def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: 
         SpecError: ``from`` is no day, or ``least`` or ``step`` is not a whole number of at
             least 1.
     """
-    from open_familyoffice.spec import SpecError
+    from open_familyoffice.rules.spec import SpecError
 
     try:
         first_day(float(parameters[args["from"]]))
@@ -99,7 +99,7 @@ def _extend(found: Rows, args: Mapping[str, Any], ctx: Context, cutoff: float, r
         read: The interpreter's ``value``.
     """
     from open_familyoffice.overnight.reads import HOLD
-    from open_familyoffice.spec import uses
+    from open_familyoffice.rules.spec import uses
 
     stamps = ctx.priced_stamps()
     newest = len(stamps) - 1

@@ -1,12 +1,14 @@
 """A source's symbol with a window of dates (#1352, #2531)."""
 
+# Reads data: units
+
 import re
 from dataclasses import replace
 
 import pytest
 
 from open_familyoffice.storage.symbol_windows import clip, joined, symbols, window
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Source, load
 
 

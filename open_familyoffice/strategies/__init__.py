@@ -1,7 +1,7 @@
 """What each strategy does, and the check of what it returns.
 
-A strategy says what it does in its YAML's ``rule``, which :mod:`open_familyoffice.spec`
-checks and :mod:`open_familyoffice.interpreter` runs (#612). :func:`targets_for` gives the
+A strategy says what it does in its YAML's ``rule``, which :mod:`open_familyoffice.rules.spec`
+checks and :mod:`open_familyoffice.rules.interpreter` runs (#612). :func:`targets_for` gives the
 function. No strategy needs code of its own: when the grammar can't say a rule, add an
 operator to the interpreter, with tests.
 
@@ -27,27 +27,31 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, cast
 
-from open_familyoffice import earnings as pead
-from open_familyoffice import factors, fxcarry, gdelt, spec, spincos, spinoffs
-from open_familyoffice.benchmarks import benchmark_tickers
-from open_familyoffice.betas import MARKET
-from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.costs import fxcarry
+from open_familyoffice.costs.cash import RISK_FREE
+from open_familyoffice.data.filings import earnings as pead
+from open_familyoffice.data.filings import spincos, spinoffs
+from open_familyoffice.data.filings.spincos import DATASET as SPINCOS
+from open_familyoffice.data.filings.spincos import DELISTED
+from open_familyoffice.data.macro import gdelt
 from open_familyoffice.data.markets import actions
 from open_familyoffice.data.markets.fetchers import backfill as backfill
 from open_familyoffice.data.markets.paydates import DATASET as PAY_DATASET
-from open_familyoffice.interpreter import interpret
+from open_familyoffice.evaluation import factors
+from open_familyoffice.evaluation.benchmarks import benchmark_tickers
+from open_familyoffice.evaluation.betas import MARKET
 from open_familyoffice.overnight import split
+from open_familyoffice.rules import spec
+from open_familyoffice.rules.interpreter import interpret
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon
 from open_familyoffice.sizing.passive import Hold
-from open_familyoffice.spincos import DATASET as SPINCOS
-from open_familyoffice.spincos import DELISTED
 from open_familyoffice.storage import insider_days, suspect_bars
 from open_familyoffice.storage.bar_keys import DailyBars as DailyBars
 from open_familyoffice.storage.bar_keys import at_bars as at_bars
 from open_familyoffice.storage.futures_rolls import adjusted_records
 from open_familyoffice.storage.insider_days import InsiderCache
 from open_familyoffice.storage.split_basis import SPLIT_FIELDS, Splits, on_basis
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.strategies.own import DAILY_ONLY as DAILY_ONLY
 from open_familyoffice.strategies.own import EDGAR as EDGAR
 from open_familyoffice.strategies.own import HOURLY_ONLY as HOURLY_ONLY
@@ -167,7 +171,9 @@ class Data:
             The jumps, each with ``value`` and its ``store.KNOWN``, in time order. None when
             the ticker has no ``gdelt`` series.
         """
-        from open_familyoffice import emotions  # emotions draws charts, which a rule never needs
+        from open_familyoffice.data.macro import (
+            emotions,  # emotions draws charts, which a rule never needs
+        )
 
         found = self.series.get(Source(gdelt.DATASET, ticker), [])
         return emotions.jumps(emotions.daily(found), name)

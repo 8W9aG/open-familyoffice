@@ -41,11 +41,11 @@ from functools import partial
 
 from labinacan.progress import Progress
 
-from open_familyoffice.bartime import HOUR
+from open_familyoffice.costs.quotes import BAR_SPREAD
 from open_familyoffice.data.dukascopy_line import DATASET as DATASET
 from open_familyoffice.data.dukascopy_line import FAILURES, MAX_BYTES, get
-from open_familyoffice.quotes import BAR_SPREAD
-from open_familyoffice.store import Bar
+from open_familyoffice.rules.bartime import HOUR
+from open_familyoffice.store.store import Bar
 
 FIRST = date(2003, 5, 1)  # the first month of Dukascopy's major currency pairs
 OVERLAP = timedelta(hours=3)  # how far before the last bar a later pull starts
@@ -57,6 +57,7 @@ FIELDS = ("Open", "Close", "Low", "High")  # a candle's prices, in the file's or
 POINTS = {"USDJPY": 1e3}
 DEFAULT_POINTS = 1e5
 BUDGET = 120.0  # the seconds that a later pull of one series may take, retries included
+MEMLIMIT = 64 * 1024 * 1024  # memory cap for one LZMA decompressor
 FRIDAY, SATURDAY, SUNDAY = 4, 5, 6  # datetime.weekday()
 
 Get = Callable[[str], bytes | None]  # reads one file's packed bytes, or None when there is none
@@ -99,7 +100,7 @@ def unpack(packed: bytes, record: struct.Struct) -> list[tuple[float, ...]]:
     """
     if not packed:
         return []
-    decompressor = lzma.LZMADecompressor()
+    decompressor = lzma.LZMADecompressor(memlimit=MEMLIMIT)
     data = decompressor.decompress(packed, max_length=MAX_BYTES)
     if not decompressor.eof:
         raise ValueError(f"{DATASET}: a file unpacks to more than {MAX_BYTES} bytes")

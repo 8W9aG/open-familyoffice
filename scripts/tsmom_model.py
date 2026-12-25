@@ -17,9 +17,10 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import cash, metrics
+from open_familyoffice.costs import cash
 from open_familyoffice.data.markets.actions import CLOSE, DIVIDEND
-from open_familyoffice.store import Bar
+from open_familyoffice.evaluation.stats import metrics
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies import Data, Targets
 
 ANN_DAYS = 252.0  # trading days per year for annualised performance ratios

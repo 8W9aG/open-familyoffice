@@ -7,13 +7,14 @@ from datetime import UTC, datetime, timedelta
 import numpy as np
 import pytest
 
-from open_familyoffice import spec, tick, units
-from open_familyoffice.costs import VENUES
-from open_familyoffice.harness import Market, simulate, strategy_policy
-from open_familyoffice.interpreter import interpret
+from open_familyoffice import tick, units
+from open_familyoffice.costs.costs import VENUES
+from open_familyoffice.evaluation.harness import Market, simulate, strategy_policy
+from open_familyoffice.rules import spec
+from open_familyoffice.rules.interpreter import interpret
 from open_familyoffice.sizing import rules as sizing_rules
 from open_familyoffice.sizing import weights as sizing_weights
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Dataset, Registry, RegistryError, Source, Strategy, Ticker
 from tests.test_harness import FREE
 from tests.test_units import TICKER, _write
@@ -340,7 +341,7 @@ def test_forecast_sizing_handles_zero_vol_and_short_vol_window():
     zero_feed = _Feed({"AAA": _bars([100.0, 0.0, 101.0, 102.0, 103.0, 104.0, 105.0, 106.0, 107.0])})
     assert interpret(rule, ["AAA"], params)(zero_feed, T0 + timedelta(days=8)) == {}
     # Non-finite past score values are skipped when averaging absolute forecasts.
-    from open_familyoffice.interpreter_context import Context
+    from open_familyoffice.rules.interpreter_context import Context
 
     ctx = Context(_Feed({"AAA": _bars([100.0 + i for i in range(10)])}), ["AAA"], {"w": 4})
     vals = iter([1.0, math.nan, 3.0, 2.0])
@@ -474,7 +475,7 @@ def test_leverage_bound_is_inclusive_and_basis_needs_exactly_window_plus_one_pri
 
 
 def _unit_ctx(prices: list[float], params: dict):
-    from open_familyoffice.interpreter_context import Context
+    from open_familyoffice.rules.interpreter_context import Context
 
     return Context(_Feed({"AAA": _bars(prices)}), ["AAA", "BBB"], params, ticker="AAA")
 

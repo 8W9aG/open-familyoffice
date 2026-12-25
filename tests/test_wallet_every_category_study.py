@@ -18,7 +18,7 @@ import wallet_copy_study  # noqa: E402
 import wallet_every_category_study as ws  # noqa: E402
 import wallet_record_measures as rm  # noqa: E402
 
-from open_familyoffice.event_contracts import Contract, Trade  # noqa: E402
+from open_familyoffice.betting.event_contracts import Contract, Trade  # noqa: E402
 
 T0 = datetime(2025, 3, 1, tzinfo=UTC)
 DAY = timedelta(days=1)

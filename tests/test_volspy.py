@@ -1,5 +1,7 @@
 """Unit tests for the volatility-managed SPY model, French replication and figures (#605)."""
 
+# Reads data: papers/volatility-managed-spy
+
 from __future__ import annotations
 
 import json
@@ -16,7 +18,7 @@ import volspy_figures as vfig  # noqa: E402
 import volspy_french as vf  # noqa: E402
 import volspy_model as vm  # noqa: E402
 
-from open_familyoffice.store import Bar  # noqa: E402
+from open_familyoffice.store.store import Bar  # noqa: E402
 
 
 def _synthetic_bars(months: int = 8, start_year: int = 2020) -> list[Bar]:

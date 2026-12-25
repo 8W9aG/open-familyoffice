@@ -1,5 +1,7 @@
 """Tests for the suspect-bar robustness diagnostic (#3051)."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
@@ -7,11 +9,12 @@ from typing import Any
 
 import pytest
 
-from open_familyoffice import harness, units
-from open_familyoffice.cash import RISK_FREE
-from open_familyoffice.contracts import Contract
-from open_familyoffice.costs import VENUES
-from open_familyoffice.harness import Settings
+from open_familyoffice import units
+from open_familyoffice.costs.cash import RISK_FREE
+from open_familyoffice.costs.contracts import Contract
+from open_familyoffice.costs.costs import VENUES
+from open_familyoffice.evaluation import harness
+from open_familyoffice.evaluation.harness import Settings
 from open_familyoffice.storage import suspect_bars, suspect_data
 from open_familyoffice.strategies import harness_series
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker

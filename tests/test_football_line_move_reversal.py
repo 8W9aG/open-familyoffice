@@ -6,10 +6,12 @@ from datetime import date
 
 import pytest
 
-from open_familyoffice import betting
-from open_familyoffice.strategies import football_line_move_momentum as flm
+from open_familyoffice.betting import betting
+from open_familyoffice.strategies.football.pricing import football_line_move_momentum as flm
 from open_familyoffice.strategies.football.pricing import football_line_move_reversal as flr
-from open_familyoffice.strategies.football_favourites_pinnacle_value import PINNACLE_STALE_FROM
+from open_familyoffice.strategies.football.pricing.football_favourites_pinnacle_value import (
+    PINNACLE_STALE_FROM,
+)
 
 Prices = tuple[float, float, float]
 BOOKS = {"B365": (2.0, 3.4, 3.6), "WH": (2.1, 3.3, 3.8)}

@@ -31,7 +31,7 @@ The contrary evidence, known before this test:
 - **Signal:** when the last traded yes price is from 30c to 70c (`low: 0.30`, `high: 0.70`), buy no. Outside that band, buy nothing.
 - **Size:** each order spends 2% of the bankroll (`stake: 0.02`). The replay fills it as a taker, at the prices of later trades in which a taker bought no, and pays Polymarket's taker fee. It buys a market at most once, and holds it to resolution.
 - **Benchmark:** cash.
-- **Code:** none of its own. The module `open_familyoffice/strategies/polymarket_btc_monthly_yes_optimism_fade.py` uses the `step` of `kalshi_macro_yes_optimism_fade`, with this spec's parameters.
+- **Code:** none of its own. The module `open_familyoffice/strategies/polymarket/trading/polymarket_btc_monthly_yes_optimism_fade.py` uses the `step` of `kalshi_macro_yes_optimism_fade`, with this spec's parameters.
 
 ## The result expected, and what refutes it
 
@@ -41,7 +41,7 @@ Refuted: a return on each dollar staked at or below zero after fees, or a return
 
 ## The test
 
-`scripts/backtest.py polymarket-btc-monthly-yes-optimism-fade` ran the rule once through the contract replay (`open_familyoffice/event_replay.py`), with the parameters in the thesis, on Polymarket's `bitcoin-hit-price-monthly` series, from 3 October 2024 to 4 December 2026. The data are the stored pull that `polymarket-btc-monthly-favourites` read, from the Volume's `observations/polymarket/`. No parameter was tried twice. The breakdown below comes from the same replay, with each settled position recorded and no bill rate on idle cash. The orders are the same, and the fills and stakes differ a little (218 fills against 224). It is not a second trial.
+`scripts/backtest.py polymarket-btc-monthly-yes-optimism-fade` ran the rule once through the contract replay (`open_familyoffice/betting/event_replay.py`), with the parameters in the thesis, on Polymarket's `bitcoin-hit-price-monthly` series, from 3 October 2024 to 4 December 2026. The data are the stored pull that `polymarket-btc-monthly-favourites` read, from the Volume's `observations/polymarket/`. No parameter was tried twice. The breakdown below comes from the same replay, with each settled position recorded and no bill rate on idle cash. The orders are the same, and the fills and stakes differ a little (218 fills against 224). It is not a second trial.
 
 ## The result
 

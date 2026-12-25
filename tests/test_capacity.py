@@ -7,12 +7,12 @@ from datetime import UTC, datetime, time, timedelta
 
 import pytest
 
-from open_familyoffice import stress
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.costs.matching import Trade
+from open_familyoffice.evaluation.evaluation import Estimate
+from open_familyoffice.evaluation.harness import Market, Settings, simulate
+from open_familyoffice.evaluation.stats import stress
 from open_familyoffice.fees import capacity
 from open_familyoffice.fees.impact import Impact
-from open_familyoffice.harness import Market, Settings, simulate
-from open_familyoffice.matching import Trade
 from tests.test_harness import FREE
 
 DAY0 = datetime(2024, 1, 1, 21, tzinfo=UTC)
@@ -162,6 +162,6 @@ def test_the_stress_report_carries_the_capacity():
 
 
 def test_the_site_writes_a_capacity_in_whole_currency():
-    from open_familyoffice.labels import text
+    from open_familyoffice.site.labels import text
 
     assert text("Y=1: capacity", 907_483_571.09) == "907,483,571"

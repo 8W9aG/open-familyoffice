@@ -2,7 +2,7 @@
 
 **Citation.** Cyril Dujava (Quant Analyst, Quantpedia). "Exploiting mean-reversion in decentralized prediction markets: evidence from Polymarket binary contracts". Quantpedia blog, 17 April 2026, tagged "own-research". [quantpedia.com](https://quantpedia.com/exploiting-mean-reversion-in-decentralized-prediction-markets-evidence-from-polymarket-binary-contracts/). A post, with no venue and no peer review. The issue (#424) took it for a summary of a paper. It isn't one: it is Quantpedia's own study, and I found no separate paper behind it. The prices come from Polymarket's APIs, collected by Quantpedia's team. No code or data is shared.
 
-**Status.** **Planned.** #540 reviews sources of Kalshi and Polymarket history, which a test of this rule would need. The fee model already has Polymarket's fees (`open_familyoffice/costs.py`). No code in the repo uses the post.
+**Status.** **Planned.** #540 reviews sources of Kalshi and Polymarket history, which a test of this rule would need. The fee model already has Polymarket's fees (`open_familyoffice/costs/costs.py`). No code in the repo uses the post.
 
 **Read.** Read on 2026-11-29. A `web-fetch` subagent read the whole page and copied its tables. I then read the page myself, and compared the author, the date, the method and the key numbers with its own text. I didn't see the figures.
 

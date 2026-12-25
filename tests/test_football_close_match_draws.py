@@ -6,8 +6,8 @@ from datetime import date
 
 import pytest
 
-from open_familyoffice import betting
-from open_familyoffice.strategies import football_close_match_draws as fcd
+from open_familyoffice.betting import betting
+from open_familyoffice.strategies.football.pricing import football_close_match_draws as fcd
 
 Prices = tuple[float, float, float]
 

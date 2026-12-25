@@ -67,7 +67,7 @@ I also report the Sharpe ratio against `1/N`. If `1/N` is higher, HRP adds no re
 
 ## The test
 
-I ran `scripts/backtest_portfolios.py --only hrp-long-trend-four-sleeves` once, on 2026-12-08. The run also evaluates `1/N` of the same four sleeves. It covers 1993-02-01 to 2026-12-07 (9,989 periods), after costs and UK tax, with bills (`DTB3`) on idle cash.
+I ran `scripts/backtest_portfolios.py --only hrp-long-trend-four-sleeves` once, on 2026-12-08. The run also evaluates `1/N` of the same four sleeves. It covers 1993-02-01 to 2026-12-07 (9,989 periods), after costs and before UK tax, with bills (`DTB3`) on idle cash.
 
 ## The result
 

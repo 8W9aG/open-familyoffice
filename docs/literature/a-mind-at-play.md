@@ -52,7 +52,7 @@ I simulated the 80% case, with 400 paths of 20 years rebalanced daily. The mean 
 
 ## Use in this repo
 
-**The harness can already measure the demon.** `open_familyoffice/harness.py`'s `one_over_n` rebalances to equal weights at each time, and `buy_and_hold` lets the weights drift. On the same universe, the difference in their log growth is the rebalancing gain or loss. Run both through `simulate` with the venue's costs and `tax.py`'s regime, and the gain is measured after costs and tax. That answers the issue's question with data the project has, without the book.
+**The harness can already measure the demon.** `open_familyoffice/evaluation/harness.py`'s `one_over_n` rebalances to equal weights at each time, and `buy_and_hold` lets the weights drift. On the same universe, the difference in their log growth is the rebalancing gain or loss. Run both through `simulate` with the venue's costs and `tax.py`'s regime, and the gain is measured after costs and tax. That answers the issue's question with data the project has, without the book.
 
 **Kelly's conditions are a checklist for any sizing rule.** A strategy that sizes by Kelly must reinvest, must have a known or shrunk edge, and must be judged over a long record. A short paper record can't show that full Kelly was right (#32). The growth rate is the capital-efficiency measure of RQ3 (#30).
 

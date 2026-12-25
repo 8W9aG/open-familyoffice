@@ -1,11 +1,13 @@
 """Graham's defensive criteria, scored on each stock's own filings (#828)."""
 
+# Reads data: units
+
 from datetime import UTC, datetime, timedelta
 
 import pytest
 
 from open_familyoffice import strategies, tick, units
-from open_familyoffice.harness import strategy_policy
+from open_familyoffice.evaluation.harness import strategy_policy
 from open_familyoffice.strategies import INDEX, XBRL, filed, reads, targets_for
 from open_familyoffice.units import Source
 

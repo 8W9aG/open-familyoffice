@@ -4,6 +4,10 @@ A monthly rule holds platinum futures when two conditions hold: the ratio of the
 
 **Status:** Preprint. Work left: #2216 (the review of the source, Huang and Kilic, 2019).
 
+## Note of 25 December 2026
+
+Yahoo gives platinum a volume of 0 on about 1,800 days, and the harness made no fill on such a day. It now reads that volume as unknown and makes the fill (#4191). On the rerun at the record's time, the rule's Sharpe ratio over bills rises from 0.332 to 0.393. Its deflated Sharpe ratio rises from 0.936 to 0.967, and its largest drawdown falls from 51.4% to 44.3%. So its verdict changes from *rejected* to *candidate*. The text and figures below are from the first run.
+
 ## Note of 22 December 2026
 
 Protocol version 15 (#3492) charges square-root price impact (`Y = 0.5`) on each price fill and each futures roll. On the rerun at the record's time, the rule's Sharpe ratio over bills falls from 0.403 to 0.332, and its deflated Sharpe ratio falls from 0.971 to 0.936. So its verdict changes from *candidate* to *rejected*.

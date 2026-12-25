@@ -31,10 +31,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import metalabel_model as mm  # noqa: E402
 from backtest_format import YEAR  # noqa: E402
 
-from open_familyoffice import fills, futures, metrics, scoring, units  # noqa: E402
-from open_familyoffice.capital import return_on_capital  # noqa: E402
-from open_familyoffice.costs import VENUES, CostModel  # noqa: E402
-from open_familyoffice.harness import (  # noqa: E402
+from open_familyoffice import units  # noqa: E402
+from open_familyoffice.costs import fills, futures  # noqa: E402
+from open_familyoffice.costs.capital import return_on_capital  # noqa: E402
+from open_familyoffice.costs.costs import VENUES, CostModel  # noqa: E402
+from open_familyoffice.evaluation.harness import (  # noqa: E402
     CAPITAL,
     Market,
     Run,
@@ -43,12 +44,13 @@ from open_familyoffice.harness import (  # noqa: E402
     strategy_market,
     strategy_policy,
 )
-from open_familyoffice.labels import summary  # noqa: E402
+from open_familyoffice.evaluation.stats import metrics, scoring  # noqa: E402
+from open_familyoffice.evaluation.stats.sharpe_test import hac_test  # noqa: E402
+from open_familyoffice.evaluation.trials import Ledger  # noqa: E402
 from open_familyoffice.schedule import DAILY  # noqa: E402
-from open_familyoffice.sharpe_test import hac_test  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.site.labels import summary  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 from open_familyoffice.strategies import Targets, records, targets_for  # noqa: E402
-from open_familyoffice.trials import Ledger  # noqa: E402
 
 PAGE = Path(__file__).resolve().parents[1] / "docs" / "analyses" / "meta-label-sizing.md"
 HAND = "## What it shows"  # the hand-written part of the page starts here
@@ -393,7 +395,7 @@ def page(results: Mapping[str, Any], at: str, written: str) -> str:
 
 def main() -> None:  # pragma: no cover (it reads the store)
     """Run every strategy of :data:`PAIRS`, keep the numbers, and write the page."""
-    from open_familyoffice.pullcache import CACHE
+    from open_familyoffice.store.pullcache import CACHE
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--store", type=Path, default=CACHE, help="the folder of the stores")

@@ -9,9 +9,9 @@ from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice import matching, tax
-from open_familyoffice.matching import FUTURE, WASH_DAYS, Gain, Payoff, Trade, uk_matching
-from open_familyoffice.tax import REGIMES, after_tax, yearly_tax
+from open_familyoffice.costs import matching, tax
+from open_familyoffice.costs.matching import FUTURE, WASH_DAYS, Gain, Payoff, Trade, uk_matching
+from open_familyoffice.costs.tax import REGIMES, after_tax, yearly_tax
 
 
 def old_uk_matching(trades):

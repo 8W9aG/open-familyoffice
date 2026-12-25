@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football import football_draws_other_divisions as fdo
 
 

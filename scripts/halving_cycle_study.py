@@ -31,9 +31,9 @@ from dollar_rising_half_study import bare, exposure, free, risk_line  # noqa: E4
 from labinacan.progress import Progress  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.benchmarks import buy_and_hold  # noqa: E402
-from open_familyoffice.costs import VENUES  # noqa: E402
-from open_familyoffice.harness import (  # noqa: E402
+from open_familyoffice.costs.costs import VENUES  # noqa: E402
+from open_familyoffice.evaluation.benchmarks import buy_and_hold  # noqa: E402
+from open_familyoffice.evaluation.harness import (  # noqa: E402
     Market,
     Run,
     Settings,
@@ -41,8 +41,8 @@ from open_familyoffice.harness import (  # noqa: E402
     strategy_market,
     strategy_policy,
 )
-from open_familyoffice.pullcache import CACHE  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.pullcache import CACHE  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 from open_familyoffice.strategies import records, targets_for  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -6,10 +6,10 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice.records import line_text
 from open_familyoffice.storage import time_limit
 from open_familyoffice.storage.time_limit import SourceHung, SourceLimit, held
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.records import line_text
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 
@@ -22,30 +22,42 @@ def the_timer_is_left_as_it_was():
 
 
 def test_a_block_that_ends_in_time_is_left_alone():
-    with time_limit.time_limit(30):
+    before = time.monotonic()
+    with time_limit.time_limit(900):
         delay, again = signal.getitimer(signal.ITIMER_REAL)
-        assert 29 < delay <= 30 and again == time_limit.AGAIN
+        assert 900 - (time.monotonic() - before) <= delay <= 900 and again == time_limit.AGAIN
 
 
 def test_a_block_that_hangs_is_stopped_through_its_own_retries():
     tries = []
-    with pytest.raises(SourceHung, match=r"^stopped after 0 s$"), time_limit.time_limit(0.05):
+    with pytest.raises(SourceHung, match=r"^stopped after 900 s$"), time_limit.time_limit(900):
         while True:
             try:
                 tries.append(1)
-                time.sleep(60)
+                signal.setitimer(signal.ITIMER_REAL, 0.01)  # the limit's timer, brought forward
+                time.sleep(3600)
             except Exception:  # noqa: BLE001, S110  (as a fetcher that tries again)
                 pass
     assert tries == [1]
 
 
+def _sleep_unheld():
+    """Hang with no hold, inside a block of :func:`held`."""
+    try:
+        time_limit._holds -= 1
+        time.sleep(3600)
+    finally:
+        time_limit._holds += 1
+
+
 def test_a_block_that_swallows_the_stop_still_fails(monkeypatch):
     monkeypatch.setattr(time_limit, "AGAIN", 0.05)
     swallowed = []
-    with pytest.raises(SourceHung), time_limit.time_limit(0.05):
+    # Under held(), a stop comes only in the sleep, however slow the rest is.
+    with pytest.raises(SourceHung), time_limit.time_limit(0.05), held():
         for _ in range(2):  # the timer tries again
             try:
-                time.sleep(60)
+                _sleep_unheld()
             except BaseException as stop:  # noqa: BLE001
                 swallowed.append(type(stop).__name__)
     assert swallowed == ["_Stop", "_Stop"]
@@ -79,7 +91,7 @@ def test_the_store_holds_a_stop_back_while_it_writes(tmp_path, monkeypatch):
         seen.append(time_limit._holds)
         return line_text(record)
 
-    monkeypatch.setattr("open_familyoffice.store.line_text", text)
+    monkeypatch.setattr("open_familyoffice.store.store.line_text", text)
     now = datetime(2026, 1, 5, 10, 7, tzinfo=UTC)
     Store(tmp_path).record(
         Source("kalshi", "M"), [Bar("2026-01-05T00:00:00+00:00", {"v": 1.0})], now

@@ -21,9 +21,9 @@ from typing import Any
 import congress_buys as cb
 import numpy as np
 
-from open_familyoffice.bootstrap import circular_batch
-from open_familyoffice.factors import fit as factor_fit
-from open_familyoffice.scoring import default_lags
+from open_familyoffice.evaluation.factors import fit as factor_fit
+from open_familyoffice.evaluation.stats.bootstrap import circular_batch
+from open_familyoffice.evaluation.stats.scoring import default_lags
 from open_familyoffice.units import Source
 
 DATASET = "french-library"
@@ -328,7 +328,8 @@ def factor_regression(
         factors: Mapping from factor name in :data:`FACTOR_NAMES` to ``{day: value}``.
         rf: Daily risk-free rate ``{day: value}`` to subtract, or None for zero-cost spreads.
         hold: Holding horizon in trading days, used for implied ``hold``-day alpha.
-        lags: Newey–West lag count; None uses :func:`open_familyoffice.scoring.default_lags`.
+        lags: Newey–West lag count; None uses
+            :func:`open_familyoffice.evaluation.stats.scoring.default_lags`.
 
     Returns:
         Dictionary of sample counts, Newey–West lag, R-squared, daily/annual/hold alphas,
@@ -459,7 +460,7 @@ def overlap_difference(
         weight: One of :data:`congress_buys.WEIGHTS`.
         block: Circular block length in calendar weeks.
         reps: Number of bootstrap draws.
-        seed: Random seed for :func:`open_familyoffice.bootstrap.circular_batch`.
+        seed: Random seed for :func:`open_familyoffice.evaluation.stats.bootstrap.circular_batch`.
 
     Returns:
         Point estimate, paired block-bootstrap SE, normal and bootstrap two-sided p-values,

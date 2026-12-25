@@ -24,9 +24,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gtt_checks as checks  # noqa: E402
 import gtt_sim as sim  # noqa: E402
 
-from open_familyoffice import independence, metrics, overfitting, selection, sharpe_test  # noqa: E402
-from open_familyoffice.bootstrap import circular_batch  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.evaluation.stats import (  # noqa: E402
+    independence,
+    metrics,
+    overfitting,
+    selection,
+    sharpe_test,
+)
+from open_familyoffice.evaluation.stats.bootstrap import circular_batch  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 STAGING = Path.home() / ".cache" / "open-familyoffice" / "volume-staging" / "gtt-study"

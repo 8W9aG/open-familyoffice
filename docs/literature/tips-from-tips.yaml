@@ -1,0 +1,5 @@
+credit: D'Amico, Kim and Wei, 2018
+section: Bonds, FX and commodities
+status: planned
+why: "A no-arbitrage model splits the breakeven rate into expected inflation, an inflation-risk premium and a TIPS liquidity premium that nears 3 points after Lehman and drives 36% of the 10-year rate's variance. It explains why the repo's gates on T10YIE misread 2008. The Fed posts the parts monthly but rewrites their history at each re-estimation; #4164 would register them with vintages."
+title: Tips from TIPS (D'Amico, Kim & Wei)

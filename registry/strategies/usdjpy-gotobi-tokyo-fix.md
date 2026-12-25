@@ -54,7 +54,7 @@ The test: `scripts/backtest.py usdjpy-gotobi-tokyo-fix`, on Yahoo's hourly `USDJ
 | Sharpe ratio | −2.19 | n/a |
 | Max drawdown | −0.7% | 0.0% |
 
-The strategy's return is after UK tax, and most of it is the bill rate on the idle book. Costs came to 2.1% of capital, about 1.4 bp for each of the 147 round trips.
+The strategy's return is before UK tax, and most of it is the bill rate on the idle book. Costs came to 2.1% of capital, about 1.4 bp for each of the 147 round trips.
 
 **The thesis didn't hold. The dollar fell in the held hour.** The rule held USDJPY in 147 hours from 09:00 to 10:00 Tokyo time. Their mean return, from the record's series, was −3.7 bp, with a standard error of 1.2 bp. This return includes the entry cost of about 0.7 bp, so before costs it was about −3.0 bp. 42% of the held hours gained. The thesis expected a gain of a few basis points before costs, and named a return before costs that isn't above 0 as the refutation. So the pattern that Ito and Yamada found from 1999 to 2013 didn't recur in 2024–2026. It went the other way, with a t-statistic of about −2.6 before costs. That is one hour on 147 days, and in a sample in which the yen had large moves, such as the carry-trade unwind of August 2024. So the result doesn't show that the pattern has reversed for good. It shows that the rule doesn't earn money in this sample.
 
@@ -90,7 +90,7 @@ The longer test agrees with the short one: the rule does not beat bills after co
 
 ## Rerun at the quoted spread (2026-12-20, #3296)
 
-A fill on these pairs now pays the bar's own quoted spread, or the registry's minimum when that is wider (`open_familyoffice/quotes.py`). Before, a fill before 2024 paid an estimate from the bars' ranges, which is mostly volatility. Both runs use the same bars, 2003-05-05 to 2026-12-18, 147,524 hourly periods.
+A fill on these pairs now pays the bar's own quoted spread, or the registry's minimum when that is wider (`open_familyoffice/costs/quotes.py`). Before, a fill before 2024 paid an estimate from the bars' ranges, which is mostly volatility. Both runs use the same bars, 2003-05-05 to 2026-12-18, 147,524 hourly periods.
 
 | | Estimated spread before 2024 | Quoted spread |
 |---|---|---|
@@ -105,7 +105,7 @@ The costs are lower at the quoted spread, but the verdict does not change. So th
 
 ## Rerun with uncapped fills (2026-12-23, #3910)
 
-The harness cut each fill on a Dukascopy bar to 10% of the bank's own volume, read as units of the currency. So a position was built in slices over many hours, and each slice paid the minimum commission. A bank's own volume isn't the market's, so it no longer caps a fill (`open_familyoffice/quotes.py`). Both runs use the same bars and the same rule.
+The harness cut each fill on a Dukascopy bar to 10% of the bank's own volume, read as units of the currency. So a position was built in slices over many hours, and each slice paid the minimum commission. A bank's own volume isn't the market's, so it no longer caps a fill (`open_familyoffice/costs/quotes.py`). Both runs use the same bars and the same rule.
 
 | | Capped fills | Uncapped fills |
 |---|---|---|

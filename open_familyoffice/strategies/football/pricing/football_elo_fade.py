@@ -17,10 +17,10 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
-from open_familyoffice.strategies import football_elo_disagreement as parent
-from open_familyoffice.strategies.football_favourites_best_price import BOOKS
+from open_familyoffice.strategies.football.pricing import football_elo_disagreement as parent
+from open_familyoffice.strategies.football.pricing.football_favourites_best_price import BOOKS
 
 OTHER = {parent.HOME: parent.AWAY, parent.AWAY: parent.HOME}  # the side against each side
 

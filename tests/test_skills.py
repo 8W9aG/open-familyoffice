@@ -1,5 +1,7 @@
 """Tests that project skills exist and cross-reference required procedures (#1162)."""
 
+# Reads data: .claude
+
 from pathlib import Path
 
 from open_familyoffice.research.reports import SECTIONS

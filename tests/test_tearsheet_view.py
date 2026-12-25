@@ -1,5 +1,7 @@
 """What a strategy's page leads with, and how it shows its evidence (#960)."""
 
+# Reads data: backtests/time-series-momentum-long-nofut.json, templates, units
+
 import math
 import random
 import statistics
@@ -8,14 +10,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice import heat_table as h
-from open_familyoffice import labels
-from open_familyoffice import tearsheet_view as v
 from open_familyoffice.backtests import BENCHMARK, NET, Recorded
-from open_familyoffice.evaluation import WARNING, Check, Estimate, Evaluation
-from open_familyoffice.metrics import eta, lag1
+from open_familyoffice.evaluation.evaluation import WARNING, Check, Estimate, Evaluation
+from open_familyoffice.evaluation.stats.metrics import eta, lag1
 from open_familyoffice.overnight.opens import AT_CLOSE
-from open_familyoffice.tearsheet import CVAR, SORTINO, part
+from open_familyoffice.site import heat_table as h
+from open_familyoffice.site import labels
+from open_familyoffice.site import tearsheet_view as v
+from open_familyoffice.site.tearsheet import CVAR, SORTINO, part
 from tests.test_tearsheet import _record, _series
 
 SIDE = {"total": 0.25, "a year": 0.1, "volatility": 0.2, "sharpe": 0.5, "max drawdown": -0.3}
@@ -79,7 +81,7 @@ def _with_series(metrics=None, table=None):
 
 
 def test_an_older_backtest_takes_its_sortino_and_beta_from_its_series():
-    from open_familyoffice import betas
+    from open_familyoffice.evaluation import betas
 
     kept, series = _with_series()
     tiles = {t.label: t for t in v.tiles(None, kept)}
@@ -473,8 +475,9 @@ def test_in_market_serialization_view_and_site_rendering():
 
     from jinja2 import Environment, FileSystemLoader
 
-    from open_familyoffice import exposure_benchmark as eb
-    from open_familyoffice import tearsheet_members as tm
+    from open_familyoffice.evaluation import exposure_benchmark as eb
+    from open_familyoffice.evaluation import in_market as im
+    from open_familyoffice.site import tearsheet_members as tm
 
     assert tm.in_market_recorded({}) == {}
     assert tm.in_market_kept({}) == {}
@@ -485,25 +488,25 @@ def test_in_market_serialization_view_and_site_rendering():
     assert tm._fmt_pair([0.5, None], "{:.2f}") == "0.50"
 
     metrics = {
-        eb.IN_PERIODS: Estimate(40.0),
-        eb.IN_RETURN: Estimate(0.0045, 0.0012),
-        eb.IN_BENCH_RETURN: Estimate(0.0005, 0.0010),
-        eb.IN_EXCESS: Estimate(0.0040, 0.0009),
-        eb.IN_SHARPE: Estimate(0.32, 0.16),
-        eb.IN_BENCH_SHARPE: Estimate(0.05, 0.16),
-        eb.IN_SHARPE_DIFF: Estimate(0.27, 0.14),
-        eb.IN_PSR: Estimate(0.975),
+        im.IN_PERIODS: Estimate(40.0),
+        im.IN_RETURN: Estimate(0.0045, 0.0012),
+        im.IN_BENCH_RETURN: Estimate(0.0005, 0.0010),
+        im.IN_EXCESS: Estimate(0.0040, 0.0009),
+        im.IN_SHARPE: Estimate(0.32, 0.16),
+        im.IN_BENCH_SHARPE: Estimate(0.05, 0.16),
+        im.IN_SHARPE_DIFF: Estimate(0.27, 0.14),
+        im.IN_PSR: Estimate(0.975),
         eb.NULL_PCT: Estimate(0.992),
         eb.NULL_P: Estimate(0.009),
     }
-    pool_ok = Check(eb.POOL_CHECK, True, "qualifies for the shared pool (40 in-market periods)")
+    pool_ok = Check(im.POOL_CHECK, True, "qualifies for the shared pool (40 in-market periods)")
     ev = Evaluation(
         "strategies", "s", RECORD.at, RECORD.start, RECORD.end, 1, metrics, (pool_ok,), "rejected"
     )
     # Volume Evaluation and JSON dict forms serialize identically.
     rec_ev = tm.in_market_of(ev, None)
     rec_dict = tm.in_market_kept(ev.to_dict()["metrics"], ev.to_dict()["checks"])
-    assert rec_dict == {eb.SECTION: rec_ev}
+    assert rec_dict == {im.SECTION: rec_ev}
     saved = Recorded(rec_dict, True)
     assert tm.in_market_of(None, saved) == rec_ev
 
@@ -527,7 +530,7 @@ def test_in_market_serialization_view_and_site_rendering():
     )
 
     # site._tearsheet passes the unit's benchmark name ("Cash") to in_market.
-    from open_familyoffice import site
+    from open_familyoffice.site import site
 
     cash_unit = SimpleNamespace(
         id="s", benchmark="cash", tickers=(), datasets=(), reads=(), horizon="daily",
@@ -552,7 +555,7 @@ def test_in_market_serialization_view_and_site_rendering():
                     NET: SIDE,
                     BENCHMARK: HOLD,
                     "metrics": {},
-                    eb.SECTION: rec_ev,
+                    im.SECTION: rec_ev,
                 }
             )
         )

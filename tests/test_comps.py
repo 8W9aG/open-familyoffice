@@ -4,11 +4,11 @@ import math
 
 import pytest
 
-from open_familyoffice import spec
 from open_familyoffice.grammar.comps import nearest, standardised
-from open_familyoffice.interpreter import Context, Short, interpret, value
-from open_familyoffice.interpreter_context import BARS, clock_of
-from open_familyoffice.store import Bar
+from open_familyoffice.rules import spec
+from open_familyoffice.rules.interpreter import Context, Short, interpret, value
+from open_familyoffice.rules.interpreter_context import BARS, clock_of
+from open_familyoffice.store.store import Bar
 
 P = {"k": 2, "one": 1, "floor": 5, "half": 0.5, "zero": 0, "holdings": 1}
 PRICE = {"price": {}}

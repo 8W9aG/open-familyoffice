@@ -5,6 +5,9 @@ each strategy in the registry needs ``backtests/<id>.json``, written by the scri
 strategy must not have changed since that run.
 """
 
+# Reads data: backtests, open_familyoffice/strategies, registry/draws, units
+
+import functools
 import importlib
 import json
 import re
@@ -17,11 +20,11 @@ from pathlib import Path
 import pytest
 
 from open_familyoffice import backtests, draw, families, units
-from open_familyoffice.contracts import LastDay
-from open_familyoffice.evaluation import VERDICTS
-from open_familyoffice.labels import rounded
-from open_familyoffice.metrics import sharpe_ratio
+from open_familyoffice.costs.contracts import LastDay
+from open_familyoffice.evaluation.evaluation import VERDICTS
+from open_familyoffice.evaluation.stats.metrics import sharpe_ratio
 from open_familyoffice.phases import portfolio_backtests
+from open_familyoffice.site.labels import rounded
 from open_familyoffice.units import Source
 
 ROOT = Path(__file__).parents[1]
@@ -160,7 +163,7 @@ def test_a_record_keeps_the_verdict_the_metrics_and_its_return_series():
 
 def test_a_record_keeps_its_bills_and_its_ratios_are_over_them():
     from open_familyoffice import backtests
-    from open_familyoffice.labels import summary
+    from open_familyoffice.site.labels import summary
 
     unit = REGISTRY.strategies["spy-intraday-momentum"]
     rows = [["2024-01-01T00:00:00+00:00", 0.1, 0.0], ["2024-07-01T00:00:00+00:00", -0.05, 0.2],
@@ -359,8 +362,8 @@ def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, 
 def test_pull_strategy_pulls_spinco_prices_and_fails_loudly_on_missing_fetcher(tmp_path):
     import functools
 
-    from open_familyoffice import spincos
-    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.data.filings import spincos
+    from open_familyoffice.store.store import Bar, Store
     from tests.test_spincos import DAY, INLINE, _bars, _form10_world
 
     # A strategy reading a dataset with no fetcher fails loudly naming the missing dataset (#1121).
@@ -399,8 +402,8 @@ def test_pull_strategy_pulls_spinco_prices_and_fails_loudly_on_missing_fetcher(t
 
 
 def test_pull_strategy_pulls_an_hourly_rule_s_page_views_as_daily_bars(tmp_path):
-    from open_familyoffice import wikipedia
-    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.data.macro import wikipedia
+    from open_familyoffice.store.store import Bar, Store
 
     rule = {"score": {"views": {}}, "sizing": {"weights": "equal", "side": "long"}}
     unit = units.Strategy("v", "V", "d", "hourly", "prelive", ("AAPL",), (), {}, rule=rule)
@@ -422,10 +425,16 @@ def test_pull_strategy_pulls_an_hourly_rule_s_page_views_as_daily_bars(tmp_path)
 REVISES = re.compile(r"(?:revising|revise draw for|revision of) `([a-z0-9][a-z0-9._-]*)`")
 
 
+@functools.cache  # a read of the ledger opens a file for each draw
+def _draws():
+    """Every draw of the ledger, by its id."""
+    return {e["id"]: e for e in draw.entries(units.REGISTRY / "draws")}
+
+
 def _revised(text):
     """The units that a write-up's opening paragraphs say that it revises (#1217)."""
     opening = text.split("\n## ")[0]
-    draws = {e["id"]: e for e in draw.entries(units.REGISTRY / "draws")}
+    draws = _draws()
     cited = [draws[i]["unit"] for i in re.findall(r"draw-\d+", opening)
              if i in draws and draws[i]["mode"] == "revise"]  # fmt: skip
     return {*REVISES.findall(opening), *cited}
@@ -653,7 +662,7 @@ def test_every_portfolio_record_keeps_its_members_on_its_times(portfolio):
 
 def test_a_record_s_metrics_are_annualised_at_its_kept_autocorrelation():
     """A kept Sharpe ratio is shown a year by η(q) at the record's ρ̂₁ (#2745)."""
-    from open_familyoffice.labels import periods_a_year, yearly
+    from open_familyoffice.site.labels import periods_a_year, yearly
 
     base = {"periods": 500, "start": "2020-01-01T00:00:00+00:00",
             "end": "2021-12-31T00:00:00+00:00"}  # fmt: skip

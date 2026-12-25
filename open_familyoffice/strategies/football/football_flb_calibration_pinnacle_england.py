@@ -17,13 +17,9 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
-from open_familyoffice.strategies.football_favourites_pinnacle_value import (
-    PINNACLE_STALE_FROM,
-    REFERENCE,
-)
-from open_familyoffice.strategies.football_flb_calibration import (
+from open_familyoffice.strategies.football.calibration.football_flb_calibration import (
     DEFAULT_MIN_MATCHES,
     DEFAULT_REFIT_DAYS,
     DEFAULT_Z_SCORE,
@@ -31,8 +27,17 @@ from open_familyoffice.strategies.football_flb_calibration import (
     Curve,
     PairObs,
 )
-from open_familyoffice.strategies.football_flb_calibration_by_division import Division
-from open_familyoffice.strategies.football_flb_calibration_margin_free import TEAMS, margin_free
+from open_familyoffice.strategies.football.calibration.football_flb_calibration_by_division import (
+    Division,
+)
+from open_familyoffice.strategies.football.calibration.football_flb_calibration_margin_free import (
+    TEAMS,
+    margin_free,
+)
+from open_familyoffice.strategies.football.pricing.football_favourites_pinnacle_value import (
+    PINNACLE_STALE_FROM,
+    REFERENCE,
+)
 
 
 def pinnacle_three(match: betting.Match) -> tuple[tuple[str, float], ...] | None:

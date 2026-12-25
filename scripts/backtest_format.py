@@ -8,9 +8,9 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice.backtests import BILLS, NET, rows
-from open_familyoffice.labels import SUMMARY, label, summary, text
-from open_familyoffice.out_of_sample import SECTION, heading
-from open_familyoffice.out_of_sample import table as split_rows
+from open_familyoffice.evaluation.out_of_sample import SECTION, heading
+from open_familyoffice.evaluation.out_of_sample import table as split_rows
+from open_familyoffice.site.labels import SUMMARY, label, summary, text
 
 ROOT = Path(__file__).parents[1]
 YEAR = 365.25

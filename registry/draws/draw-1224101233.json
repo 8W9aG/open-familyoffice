@@ -1,0 +1,34 @@
+{
+  "id": "draw-1224101233",
+  "drawn_at": "2026-12-24T10:12:33.682489+00:00",
+  "seed": 682489,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "CBOE-CLL",
+      "CBOE-BFLY",
+      "CBOE-PUT",
+      "CBOE-VXTH",
+      "CBOE-BXM"
+    ],
+    "datasets": [
+      "cboe-indices"
+    ],
+    "signals": [
+      "databento-cme",
+      "alpha-vantage-earnings",
+      "alpha-vantage-intraday",
+      "sec-insider-owners",
+      "polymarket"
+    ]
+  },
+  "branch": "experiment/draw-1224101233"
+}

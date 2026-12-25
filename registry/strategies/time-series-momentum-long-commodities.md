@@ -54,7 +54,7 @@ Refuted if the mean excess over bills after costs and tax is at or below zero, i
 
 ## The result
 
-The test: `scripts/backtest.py time-series-momentum-long-commodities`, on Yahoo Finance daily bars from 2005-12-02 to 2026-12-03 (5,283 periods, 21 years), rebalancing monthly. GLD trades from the start, SLV from 2006 and the DB funds from 2007, as each has 252 bars of history. Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR US stock costs and UK tax.
+The test: `scripts/backtest.py time-series-momentum-long-commodities`, on Yahoo Finance daily bars from 2005-12-02 to 2026-12-03 (5,283 periods, 21 years), rebalancing monthly. GLD trades from the start, SLV from 2006 and the DB funds from 2007, as each has 252 bars of history. Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR US stock costs. The returns are before UK tax.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.273 against the level 0.95, over the 15 trials of the family `time-series-momentum`. StepM does not reject zero alpha at a 10% family-wise error rate. The other gating checks passed: the mean excess after costs and UK tax is +0.000108 a period over `cash`, and the costs take 10% of the gross Sharpe ratio, within Carver's limit of a third.
 

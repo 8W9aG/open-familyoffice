@@ -71,7 +71,7 @@ Mean gross exposure was 50.4% and turnover 16.9% an hour, the same four fills a 
 
 **The thesis did not hold.** The costs fell by less than expected, and the move before costs fell by more:
 
-- **The costs fell by a fifth, not by half.** Each fill pays half the quoted spread and IBKR's spot-FX commission, 0.2 bp with a minimum of USD 2 an order (`open_familyoffice/costs.py`). On USD 100,000 of starting capital, each pair is about USD 25,000 a fill, so the minimum is about 0.8 bp, more than the half spread. The fill cost fell from about 1.8 bp to 1.3 bp, and it grows in basis points as the capital falls. So halving the spread didn't halve the cost.
+- **The costs fell by a fifth, not by half.** Each fill pays half the quoted spread and IBKR's spot-FX commission, 0.2 bp with a minimum of USD 2 an order (`open_familyoffice/costs/costs.py`). On USD 100,000 of starting capital, each pair is about USD 25,000 a fill, so the minimum is about 0.8 bp, more than the half spread. The fill cost fell from about 1.8 bp to 1.3 bp, and it grows in basis points as the capital falls. So halving the spread didn't halve the cost.
 - **The move before costs was smaller in the euro and the pound.** The trading-speed check sums the returns before costs. From it, the summed return before costs was about +10% of capital here, against about +24% for the parent. About 6% of each is the bills on the idle half of the book. That leaves about +4% from the pattern and the carry over 2.8 years, about 0.5 bp a day, against about +18%, about 2.5 bp a day, for USDCHF and USDCAD. The thesis expected the European currencies to move at least as much as the parent's pairs. Over this sample they moved less.
 
 The pattern is still positive before costs in both pairs, so the result doesn't refute the pattern. It refutes the rule as a trade, at these costs, for a second time.
@@ -113,7 +113,7 @@ The `wanted` entry for Dukascopy's hourly bars is met, so the YAML no longer lis
 
 ## Rerun at the quoted spread (2026-12-20, #3296)
 
-A fill on these pairs now pays the bar's own quoted spread, or the registry's minimum when that is wider (`open_familyoffice/quotes.py`). Before, a fill before 2024 paid an estimate from the bars' ranges, which is mostly volatility. Both runs use the same bars, 2003-05-04 to 2026-12-18, 147,552 hourly periods.
+A fill on these pairs now pays the bar's own quoted spread, or the registry's minimum when that is wider (`open_familyoffice/costs/quotes.py`). Before, a fill before 2024 paid an estimate from the bars' ranges, which is mostly volatility. Both runs use the same bars, 2003-05-04 to 2026-12-18, 147,552 hourly periods.
 
 | | Estimated spread before 2024 | Quoted spread |
 |---|---|---|
@@ -128,7 +128,7 @@ The rule still loses all its capital at the quoted spread. So the high estimate 
 
 ## Rerun with uncapped fills (2026-12-23, #3910)
 
-The harness cut each fill on a Dukascopy bar to 10% of the bank's own volume, read as units of the currency. So a position was built in slices over many hours, and each slice paid the minimum commission. A bank's own volume isn't the market's, so it no longer caps a fill (`open_familyoffice/quotes.py`). Both runs use the same bars and the same rule.
+The harness cut each fill on a Dukascopy bar to 10% of the bank's own volume, read as units of the currency. So a position was built in slices over many hours, and each slice paid the minimum commission. A bank's own volume isn't the market's, so it no longer caps a fill (`open_familyoffice/costs/quotes.py`). Both runs use the same bars and the same rule.
 
 | | Capped fills | Uncapped fills |
 |---|---|---|

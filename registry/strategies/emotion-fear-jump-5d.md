@@ -14,7 +14,7 @@ When news coverage of a company shows an abnormal jump in fear words, overreacti
 
 ## The mechanism
 
-GDELT's Global Knowledge Graph counts emotion words per 1,000 words across articles naming each company every 15 minutes (`open_familyoffice/emotions.py`). A day's score is public at the start of the next UTC day, and a jump occurs when the score exceeds its trailing 60 mention-day mean by more than 2 standard deviations. Days without mentions have no score, so news gaps do not create false jumps.
+GDELT's Global Knowledge Graph counts emotion words per 1,000 words across articles naming each company every 15 minutes (`open_familyoffice/data/macro/emotions.py`). A day's score is public at the start of the next UTC day, and a jump occurs when the score exceeds its trailing 60 mention-day mean by more than 2 standard deviations. Days without mentions have no score, so news gaps do not create false jumps.
 
 ## The sources
 
@@ -42,7 +42,7 @@ Refuted if the strategy fails StepM on alpha at 10% family-wise error across the
 
 **Note, 2026-12-09 (#2302): rerun with quoted spreads, still rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 42.8% of the starting capital, against 108.4% before. The Sharpe ratio is +0.14, against −2.08, and the return a year is 5.7%, against −24.7%. Buy-and-hold has a Sharpe ratio of +0.92. The DSR is 0.000 over 14 trials, against 0.000. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
-The test ran on Yahoo Finance daily prices and GDELT 15-minute emotion counts from 2023-03-10 to 2026-12-07 (940 daily periods), with IBKR US stock costs, range-estimated spreads, idle cash at `DTB3`, and after UK tax, with open positions not sold at the end.
+The test ran on Yahoo Finance daily prices and GDELT 15-minute emotion counts from 2023-03-10 to 2026-12-07 (940 daily periods), with IBKR US stock costs, range-estimated spreads, idle cash at `DTB3`, and before UK tax, with open positions not sold at the end.
 
 **Verdict: rejected.** The look-ahead oracle passed. DSR 0.000 against the level 0.95, over 14 trial(s). StepM on alpha at a family-wise error of 10% does not reject it against zero. Mean excess over SPY was -18.16 bp per day (t = -11.65).
 

@@ -1,5 +1,7 @@
 """Tests of the measures, experiment builders, and figures for ``pre-fomc-drift-hourly`` (#2054)."""
 
+# Reads data: backtests, papers/pre-fomc-drift-hourly
+
 from __future__ import annotations
 
 import json
@@ -17,7 +19,7 @@ import fomc_hourly_experiments as he  # noqa: E402
 import fomc_hourly_figures as hf  # noqa: E402
 import fomc_hourly_model as hm  # noqa: E402
 
-from open_familyoffice.harness import CAPITAL, Market, Run  # noqa: E402
+from open_familyoffice.evaluation.harness import CAPITAL, Market, Run  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 NY = ZoneInfo("America/New_York")

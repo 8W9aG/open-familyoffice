@@ -51,7 +51,7 @@ def fair(odds: list[float]) -> list[float]:
     Returns:
         The probabilities, which sum to 1.
     """
-    from open_familyoffice.odds import probabilities
+    from open_familyoffice.betting.odds import probabilities
 
     return list(probabilities(odds, method="basic")[0])
 
@@ -59,7 +59,7 @@ def fair(odds: list[float]) -> list[float]:
 def shin(odds: list[float]) -> list[float]:
     """Probabilities from one market's odds by Shin's (1993) method, as Štrumbelj (2014) gives it.
 
-    Delegates to :func:`open_familyoffice.odds.probabilities` (#746).
+    Delegates to :func:`open_familyoffice.betting.odds.probabilities` (#746).
 
     Args:
         odds: The decimal odds of every outcome.
@@ -67,7 +67,7 @@ def shin(odds: list[float]) -> list[float]:
     Returns:
         The probabilities, which sum to 1.
     """
-    from open_familyoffice.odds import probabilities
+    from open_familyoffice.betting.odds import probabilities
 
     return list(probabilities(odds, method="shin")[0])
 

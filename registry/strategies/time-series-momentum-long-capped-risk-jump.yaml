@@ -1,0 +1,45 @@
+name: Time-series momentum, long only and capped, with a cut when an asset's volatility jumps
+description: "A revision of time-series-momentum-long-capped-risk-fast that keeps the slow, 252-day risk target and cuts a share when its asset's volatility jumps. At the start of each month each of SPY, TLT, GLD, USO, EURUSD and BTC-USD whose return over the last 252 weekday bars is above zero holds 0.40 divided by its volatility over the last 252 bars, divided by six, capped at a third, with the book's gross capped at 1. Each share is then multiplied by the asset's 252-day over 63-day volatility, clipped at 1. The rest stays in bills. The benchmark is buy and hold, and 1/N, of the same six. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: time-series-momentum
+tickers: [SPY, TLT, GLD, USO, EURUSD, BTC-USD]
+parameters:
+  lookback: 252
+  vol_window: 252
+  long: 252
+  short: 63
+  third: 0.3333
+  zero: 0
+  target_vol: 0.40
+  one: 1
+rule:
+  score:
+    gt:
+      a:
+        return:
+          of: {price: {days: weekdays}}
+          window: lookback
+      b: {value: {name: zero}}
+  when:
+    gt:
+      a:
+        return:
+          of: {price: {days: weekdays}}
+          window: lookback
+      b: {value: {name: zero}}
+  sizing:
+    weights: forecast
+    side: long
+    window: vol_window
+    target_volatility: target_vol
+    forecast_cap: one
+    cap: third
+  scale:
+    ratio:
+      a: {volatility: {of: {price: {days: weekdays}}, window: long}}
+      b: {volatility: {of: {price: {days: weekdays}}, window: short}}
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012

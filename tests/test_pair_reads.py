@@ -4,10 +4,10 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import expr, pair_reads, spec
-from open_familyoffice.interpreter import Context, Short, interpret, value
-from open_familyoffice.interpreter_context import clock_of
-from open_familyoffice.store import Bar
+from open_familyoffice.rules import expr, pair_reads, spec
+from open_familyoffice.rules.interpreter import Context, Short, interpret, value
+from open_familyoffice.rules.interpreter_context import clock_of
+from open_familyoffice.store.store import Bar
 
 SLV = {"ticker": {"id": "SLV"}}
 P = {"w": 2}
@@ -278,7 +278,7 @@ def test_incremental_alignment_when_other_starts_empty_then_arrives():
 
 def test_incremental_alignment_rebuilds_on_list_replacement_and_handles_timezones():
     """Replacing either ticker's bar list (as on a split) rebuilds, and time zones align."""
-    from open_familyoffice.feed import incremental
+    from open_familyoffice.rules.feed import incremental
 
     feed = _GrowingFeed(
         GLD=[Bar(_iso(2, "-05:00", hour=16), {"Close": 200.0})],

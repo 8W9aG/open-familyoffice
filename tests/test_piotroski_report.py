@@ -6,9 +6,9 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import piotroski, piotroski_report
 from open_familyoffice.data.markets.actions import CLOSE, DIVIDEND
-from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.rules import piotroski, piotroski_report
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.units import Dataset, Registry, Source, Ticker
 from tests.test_share_counts import millions
 

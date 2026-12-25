@@ -1,16 +1,16 @@
 """Back the draw between two low-scoring teams that the market sees as even.
 
-This rule revises :mod:`open_familyoffice.strategies.football_low_scoring_draws`. That rule bet
+This rule revises :mod:`open_familyoffice.strategies.football.pricing.football_low_scoring_draws`. That rule bet
 the draw in every match between two low-scoring teams. The market priced most of the low
 scoring, and the draw in a lopsided match is a longshot that the market makes too short. So
 this rule also needs a close match, as
-:mod:`open_familyoffice.strategies.football_close_match_draws` defines it. A team is low
+:mod:`open_familyoffice.strategies.football.pricing.football_close_match_draws` defines it. A team is low
 scoring when its last ``window`` league matches in the division had at most ``max_goals`` goals
 a match, scored plus conceded. A match is close when the market's home and away probabilities
 differ by less than ``max_gap``. When both teams are low scoring and the match is close, the
 rule bets one unit on the draw. The bet is at the best price among the individual bookmakers.
 The forecast for the scoring checks is the market probabilities.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -18,11 +18,11 @@ import statistics
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
-from open_familyoffice.strategies.football_favourites_best_price import BOOKS
-from open_familyoffice.strategies.football_low_scoring_draws import Records
-from open_familyoffice.strategies.football_season_start_reversion import DRAW
+from open_familyoffice.strategies.football.pricing.football_favourites_best_price import BOOKS
+from open_familyoffice.strategies.football.pricing.football_low_scoring_draws import Records
+from open_familyoffice.strategies.football.situational.football_season_start_reversion import DRAW
 
 
 def forecast(

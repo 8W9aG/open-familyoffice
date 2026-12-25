@@ -39,7 +39,8 @@ Tables' names. ``paper_trading.fixtures.fixture`` joins a quote to the AFL Table
 for the tour. So an ATP request first reads the list of active sports, which costs no credit
 (:func:`keys`). Then it asks for each active tournament's matches, at 1 credit a tournament. With no
 active tournament it costs none. The players keep The Odds API's names, and ``atp.quote`` puts
-the two sides in the order of the ATP match rows (#3930).
+the two sides in the order of the ATP match rows (#3930). A pull can also name the tournaments
+that it needs, so that the others cost nothing (``paper_trading.at_start``, #3982).
 
 **The tables.** ``odds/<division>.jsonl`` keeps every pull's rows, each with ``pulled``. So the
 price of each bet can be checked against the quote that the tick saw. ``scores/<division>.jsonl``
@@ -49,10 +50,11 @@ keeps each completed match once.
 from __future__ import annotations
 
 import json
+import math
 import os
 import urllib.parse
 import urllib.request
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Any, cast
@@ -60,12 +62,14 @@ from urllib.parse import quote
 
 from open_familyoffice.data.markets import web  # also installs the redirect rules for every request
 from open_familyoffice.data.markets.fetchers import FetchSkipped
+from open_familyoffice.storage.files import write_atomic
 
 DATASET = "the-odds-api"  # the dataset's id in registry/datasets/
 KEY = "ODDS_API_KEY"  # the environment variable of the API key
 URL = "https://api.the-odds-api.com/v4/sports/{sport}/{endpoint}"
 LIST = "https://api.the-odds-api.com/v4/sports/"  # the active sports, at no cost
 MAX_BYTES = 2 * 1024 * 1024  # the most one reply may hold: a league's odds are about 50 KB
+MAX_PRICE = 1000.0  # the highest plausible decimal price on a match outcome
 ODDS, SCORES = "odds", "scores"  # the two tables, and the endpoints that fill them
 EVENTS = "events"  # the endpoint of a league's upcoming matches, with no price and at no cost
 DAYS_FROM = 3  # the days of completed matches that a scores request asks for: the API's most
@@ -170,7 +174,8 @@ def keys(division: str, get: Get) -> list[str]:
             if s["key"].startswith(TOURNAMENTS[division]) and s.get("active")]  # fmt: skip
 
 
-def _ask(division: str, endpoint: str, query: Mapping[str, str], get: Get) -> list[dict[str, Any]]:
+def _ask(division: str, endpoint: str, query: Mapping[str, str], get: Get,
+         sports: Collection[str] | None = None) -> list[dict[str, Any]]:  # fmt: skip
     """The events of a division from one endpoint, over each of its sport keys.
 
     Args:
@@ -178,11 +183,13 @@ def _ask(division: str, endpoint: str, query: Mapping[str, str], get: Get) -> li
         endpoint: :data:`ODDS`, :data:`SCORES` or :data:`EVENTS`.
         query: The query of each request.
         get: Makes a request (:func:`request`).
+        sports: The sport keys to ask for, or None for each of the division's.
 
     Returns:
-        The events, in the order of :func:`keys`.
+        The events, in the order of :func:`keys`, each with its key as ``sport_key``.
     """
-    return [event for key in keys(division, get)
+    return [{**event, "sport_key": key} for key in keys(division, get)
+            if sports is None or key in sports
             for event in get(URL.format(sport=key, endpoint=endpoint), query)]  # fmt: skip
 
 
@@ -196,14 +203,21 @@ def _prices(event: Mapping[str, Any], book: Mapping[str, Any],
         two_way: Whether the market can have no draw price, as AFL's (:data:`TWO_WAY`).
 
     Returns:
-        ``[home, draw, away]``, or None when the head-to-head market lacks one of them. In a
-        two-way market, a missing draw is None in the list.
+        ``[home, draw, away]``, or None when the head-to-head market lacks one of them or gives
+        a price that isn't finite, is at most 1, or is above :data:`MAX_PRICE`. In a two-way
+        market, a missing draw is None in the list.
     """
     names = (event["home_team"], DRAW, event["away_team"])
     for market in book.get("markets", []):
         if market.get("key") == "h2h":
-            found: dict[str, float | None] = {o["name"]: float(o["price"])
-                                              for o in market.get("outcomes", [])}  # fmt: skip
+            found: dict[str, float | None] = {}
+            for outcome in market.get("outcomes", []):
+                try:
+                    price = float(outcome["price"])
+                except (TypeError, ValueError):
+                    continue
+                if math.isfinite(price) and 1.0 < price <= MAX_PRICE:
+                    found[outcome["name"]] = price
             if two_way:
                 found.setdefault(DRAW, None)
             if all(n in found for n in names):
@@ -258,20 +272,24 @@ def events(division: str, get: Get = request) -> list[dict[str, str]]:
         get: Makes a request (:func:`request`).
 
     Returns:
-        One row per match: ``id``, as :func:`quotes` gives it, and ``kickoff`` (ISO 8601, UTC).
+        One row per match: ``id``, as :func:`quotes` gives it, ``kickoff`` (ISO 8601, UTC), and
+        ``sport``, the sport key to pull the match's odds with.
         An event whose id is not text, or whose kick-off is not a time with a zone, is left out.
     """
     found = _ask(division, EVENTS, {"dateFormat": "iso"}, get)
-    return [{"id": e["id"], "kickoff": e["commence_time"]} for e in found
+    return [{"id": e["id"], "kickoff": e["commence_time"], "sport": e["sport_key"]}
+            for e in found
             if isinstance(e.get("id"), str) and _zoned(e.get("commence_time"))]  # fmt: skip
 
 
-def quotes(division: str, get: Get = request) -> list[dict[str, Any]]:
+def quotes(division: str, get: Get = request,
+           sports: Collection[str] | None = None) -> list[dict[str, Any]]:  # fmt: skip
     """Each upcoming match of a division, with each requested bookmaker's prices now.
 
     Args:
         division: The division's code.
         get: Makes a request (:func:`request`).
+        sports: The sport keys to pull, at 1 credit each, or None for each of the division's.
 
     Returns:
         One row per match: ``id``, ``kickoff`` (ISO 8601, UTC), ``home``, ``away``, and
@@ -287,7 +305,7 @@ def quotes(division: str, get: Get = request) -> list[dict[str, Any]]:
     query = {"markets": "h2h", "oddsFormat": "decimal", "dateFormat": "iso",
              "bookmakers": ",".join(TWO_WAY.get(division, REQUESTED))}  # fmt: skip
     rows = []
-    events = _ask(division, ODDS, query, get)
+    events = _ask(division, ODDS, query, get, sports)
     for event in events:
         if not _zoned(event.get("commence_time")):
             continue
@@ -382,7 +400,8 @@ def save(root: Path, table: str, division: str, found: list[dict[str, Any]],
     new = [{**r, "pulled": pulled.isoformat()} for r in found if r["id"] not in known]
     if new:
         path = _file(root, table, division)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a", encoding="utf-8") as f:  # pragma: no mutate (ASCII JSON, any codec)
-            f.writelines(json.dumps(r, sort_keys=True) + "\n" for r in new)
+        # pragma: no mutate, equivalent: ASCII JSON, any UTF-8 codec
+        existing = path.read_text(encoding="utf-8") if path.is_file() else ""  # pragma: no mutate
+        added = "".join(json.dumps(r, sort_keys=True) + "\n" for r in new)
+        write_atomic(path, existing + added)
     return len(new)

@@ -1,6 +1,6 @@
 name: Harmonised index of consumer prices, euro area (19 countries), not seasonally adjusted
 market: economic
-venue: Eurostat, through FRED (Federal Reserve Bank of St. Louis)
+venue: Eurostat, via FRED
 regulated: false
 currency: EUR
 tradable: false

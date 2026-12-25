@@ -7,7 +7,7 @@ import statistics
 from typing import Any
 
 from open_familyoffice.autocorrelation import MAX_RHO
-from open_familyoffice.metrics import psr_from
+from open_familyoffice.evaluation.stats.metrics import psr_from
 from open_familyoffice.sizing.sprt import LOWER, MIN_OBS, llr_from_stats
 
 PSR_FLOOR = 0.05

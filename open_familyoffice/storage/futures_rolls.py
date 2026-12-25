@@ -22,7 +22,7 @@ from collections.abc import Mapping, Sequence
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from open_familyoffice.contracts import MONTH_CODES, ORDINALS, WEEKDAYS, Contract, LastDay
+from open_familyoffice.costs.contracts import MONTH_CODES, ORDINALS, WEEKDAYS, Contract, LastDay
 
 # A bar's stamp plus this falls on its session's date. A CME session opens at 17:00 Chicago
 # time (22:00 or 23:00 UTC) on the evening before its date. A daily bar is stamped 04:00 or

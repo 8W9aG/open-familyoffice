@@ -47,9 +47,9 @@ from event_filings_pull import TEXT_URL, ciks, limited  # noqa: E402
 from spillover_names import NAMES, NOT_CUSTOMERS  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
+from open_familyoffice.data.filings.filings import _submissions  # noqa: E402
+from open_familyoffice.data.filings.spinoffs import Get, retried  # noqa: E402
 from open_familyoffice.data.markets import fetchers, web  # noqa: E402
-from open_familyoffice.filings import _submissions  # noqa: E402
-from open_familyoffice.spinoffs import Get, retried  # noqa: E402
 
 STAGING = Path.home() / ".cache/open-familyoffice/volume-staging/spillover-3734"
 FOLDER = Path("events") / "links"  # the rows' folder, in the store's layout
@@ -132,10 +132,11 @@ def leading(chunks: Iterable[bytes], packed: bool) -> bytes:
     """
     unpack, out, seen = zlib.decompressobj(31), bytearray(), 0
     for chunk in chunks:
-        out += unpack.decompress(chunk) if packed else chunk
+        remaining = CAP - len(out)
+        out += unpack.decompress(chunk, remaining) if packed else chunk[:remaining]
         if any(REST.match(kind) for kind in DOCUMENT.findall(out, max(0, seen - 200))):
             break
-        if len(out) > CAP:
+        if len(out) >= CAP:
             break
         seen = len(out)
     return bytes(out)
@@ -286,7 +287,7 @@ def owners(registry: units.Registry) -> dict[int, list[str]]:
     for ticker, unit in registry.tickers.items():
         for source in unit.sources:
             number = source.symbol.split("@")[0]
-            if source.dataset == "sec-edgar" and number.isdigit() and int(number) in out:
+            if source.dataset == "sec-edgar" and number.isdecimal() and int(number) in out:
                 out[int(number)].append(ticker)
     return out
 

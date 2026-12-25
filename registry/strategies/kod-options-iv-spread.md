@@ -6,7 +6,7 @@ Built for #3798 to test Cremers and Weinbaum's (2010) put-call parity IV spread 
 
 - **Claim:** Positive call-minus-put IV spread without extreme front-month IV inversion forecasts positive forward returns in `KOD`.
 - **Rule:** Weekly, hold `KOD` when `iv_spread` exceeds its 126-bar mean and `term_slope < 0.15`. Otherwise hold bills.
-- **Result:** Net Sharpe −0.02 vs. +0.91 (2022–2026), max drawdown −86.4%, DSR 0.48; rejected.
+- **Result:** Net Sharpe −0.98 vs. +0.91 (2022–2026), max drawdown −94.2%, DSR 0.02; rejected.
 
 ## The claim
 
@@ -43,19 +43,20 @@ Refuted if net Sharpe fails to beat `KOD` buy-and-hold or if the rule misses `KO
 
 ## The result
 
-The test ran `scripts/backtest.py kod-options-iv-spread` on Yahoo Finance `KOD` bars and `alpha-vantage-options/KOD` weekly bars from 2022-07-12 to 2026-12-18 (1,116 periods). Idle cash earned FRED's three-month bill rate (`DTB3`). We ran one trial.
+The test ran `scripts/backtest.py kod-options-iv-spread` on Yahoo Finance `KOD` bars and `alpha-vantage-options/KOD` weekly bars from 2022-07-12 to 2026-12-21 (1,117 periods). Idle cash earned FRED's three-month bill rate (`DTB3`). This is the second trial. The first read Alpha Vantage's rounded implied volatility (net Sharpe −0.07, max drawdown −88.0%). This one reads volatilities that we compute from the quotes (#4127).
 
-**Verdict label: rejected.** Look-ahead oracle and position (23.97% mean gross exposure) passed. It failed DSR (0.484 vs. 0.95), StepM, and excess after costs ($p = 0.8982$). It also failed max drawdown (86.4% vs. 50%) and pool candidate (`null p = 0.839`).
+**Verdict label: rejected.** Look-ahead oracle and position (28.5% mean gross exposure) passed. It failed DSR (0.020 vs. 0.95), StepM, and excess after costs ($p = 0.9973$). It also failed max drawdown (94.2% vs. 50%) and pool candidate (`null p = 1.000`).
 
 | Metric | Strategy, net | KOD bought and held |
 | --- | --- | --- |
-| Total | −42.7% | +1,278.3% |
-| A year | −11.8% | +80.7% |
-| Volatility | 55.1% | 135.2% |
-| Sharpe ratio | −0.02 | +0.91 |
-| Sortino ratio | −0.03 | +1.98 |
-| Max drawdown | −86.4% | −88.8% |
+| Total | −92.3% | +1,229.4% |
+| A year | −43.8% | +79.0% |
+| Volatility | 50.5% | 135.1% |
+| Sharpe ratio | −0.98 | +0.91 |
+| Sortino ratio | −1.25 | +1.96 |
+| Max drawdown | −94.2% | −88.8% |
 
-- **Costs and exposure:** Costs took 27.7% of capital (77% of gross Sharpe) at 3.8% turnover a rebalance. Mean gross exposure and time in market were 24.0%, capital efficiency −4.8%, DSR 0.48, beta to benchmark 0.17, and exposure-matched null $p = 0.839$.
+- **Costs and exposure:** Costs took 27.5% of capital at 4.8% turnover a rebalance. Mean gross exposure and time in market were 28.5%, capital efficiency −169.1%, DSR 0.02, beta to benchmark 0.14, and exposure-matched null $p = 1.000$.
+- **The signal's error:** `KOD`'s options have wide quotes. The median size of `iv_spread` is 4.2 volatility points, and the median error from half of each bid-ask spread is 43.9 points. Every bar is within its error. On 18 of 305 bars, no matched pair has a bid on both sides, so there is no volatility at all.
 
-**What the result means.** The data refute weekly `iv_spread` timing with a `term_slope < 0.15` cap on single-name `KOD`. Stepping out during inverted pre-catalyst volatility missed `KOD`'s 2026 DAYBREAK and PEAK turnaround spikes. Weekly turnover costs also took 77% of gross Sharpe. Testing cross-sectional IV-spread ranking across a broader biotech universe would reduce single-name noise.
+**What the result means.** The data refute weekly `iv_spread` timing with a `term_slope < 0.15` cap on single-name `KOD`. Stepping out during inverted pre-catalyst volatility missed `KOD`'s 2026 DAYBREAK and PEAK turnaround spikes. The signal is also mostly quote noise, so the change of one trial's Sharpe ratio from −0.07 to −0.98 says little about informed demand. Testing cross-sectional IV-spread ranking across a broader biotech universe would reduce single-name noise.

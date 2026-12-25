@@ -54,7 +54,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-cpi-gasoline-month-maker --family` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `CPI` and `KXCPI` markets, from July 2021 to 16 December 2026. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_cpi_gasoline_month_maker.py`. It calls the `step` of `kalshi-cpi-gasoline-month-momentum` and gives each order a limit at its side's last traded price. Its tests are in `tests/test_kalshi_cpi_gasoline_month_maker.py`. It ran with the parameters above and with no others. The family's other seven trials ran again, so that each record counts eight trials. No verdict changed. The taker rule's deflated Sharpe ratio is now 0.866.
+`scripts/backtest.py kalshi-cpi-gasoline-month-maker --family` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `CPI` and `KXCPI` markets, from July 2021 to 16 December 2026. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_cpi_gasoline_month_maker.py`. It calls the `step` of `kalshi-cpi-gasoline-month-momentum` and gives each order a limit at its side's last traded price. Its tests are in `tests/test_kalshi_cpi_gasoline_month_maker.py`. It ran with the parameters above and with no others. The family's other seven trials ran again, so that each record counts eight trials. No verdict changed. The taker rule's deflated Sharpe ratio is now 0.866.
 
 ## The result
 

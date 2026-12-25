@@ -41,7 +41,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-hourly-jump-fade` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026. The replay decided each hour. Positions are marked and settled at 00:00 UTC, so the returns are daily (1,981 periods). The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi_hourly_jump_fade.py`, with its tests in `tests/test_kalshi_hourly_jump_fade.py`.
+`scripts/backtest.py kalshi-hourly-jump-fade` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026. The replay decided each hour. Positions are marked and settled at 00:00 UTC, so the returns are daily (1,981 periods). The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_hourly_jump_fade.py`, with its tests in `tests/test_kalshi_hourly_jump_fade.py`.
 
 One detail of the rule was fixed while its tests were written, before the run: the price before is the last trade strictly before `fresh` before the decision. So a last trade exactly an hour old can't be its own price before.
 

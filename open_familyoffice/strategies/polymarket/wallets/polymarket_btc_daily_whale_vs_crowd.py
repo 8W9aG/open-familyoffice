@@ -7,7 +7,7 @@ record a wallet. It sums each wallet's net dollars spent: positive for Up and ne
 Down. It acts when at least ``min_wallets`` directional wallets spent at least
 ``min_dollars`` in all. When at least ``dollar_share`` of those dollars are on the opposite
 side of most wallets, it buys the dollar-majority side at ``low`` to ``high``. Each order
-spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker
+spends ``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker
 within the hour and holds it to resolution. The replay buys each market at most once.
 """
 
@@ -17,7 +17,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Order, Trade
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order, Trade
 
 __all__ = ["signal", "step"]
 

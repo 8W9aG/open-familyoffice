@@ -1,5 +1,7 @@
 """optionsDX's option chains, read into the private store (#240)."""
 
+# Reads data: tests/fixtures
+
 import os
 import shutil
 from datetime import UTC, datetime
@@ -10,7 +12,7 @@ from click.testing import CliRunner
 
 from open_familyoffice.cli import main
 from open_familyoffice.data.markets import optionsdx
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import Source
 
 SAMPLE = Path(__file__).parent / "fixtures" / "optionsdx" / "spy_eod_202301.txt"

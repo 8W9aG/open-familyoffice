@@ -12,22 +12,24 @@ quotes (:mod:`paper_trading.betting`):
 - **The record.** At the first tick at or after a bet's kick-off, the bet gets one record
   (:func:`close`). It comes from the event's newest quote pulled before kick-off. A kick-off
   comes from the event's newest quote, so a moved match closes at its new time.
+- **A bet at the start.** A division such as ATP takes the closing price itself
+  (:mod:`paper_trading.at_start`, #3982). Its bets have no closing pull, no record and no CLV.
 - **The numbers.** :func:`numbers` gives the settled bets' return at the price taken and at the
   best closing price. It also gives their CLV, for the paper part of the strategy's page.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice import betting
-from open_familyoffice.betting_checks import mean_estimate
+from open_familyoffice.betting import betting
+from open_familyoffice.betting.betting_checks import mean_estimate
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import football
-from open_familyoffice.sports.matches import TWO_WAY
-from open_familyoffice.store import Store
+from open_familyoffice.sports.matches import AT_START, TWO_WAY
+from open_familyoffice.store.store import Store
 
 CLOSE_WITHIN = timedelta(hours=1)  # the closing pull comes in this time before a kick-off
 
@@ -71,6 +73,19 @@ def results(ledger: Iterable[Mapping[str, Any]]) -> dict[str, tuple[str, str]]:
     """
     return {e["event"]: (e["result"], line["at"]) for line in ledger
             for e in line.get("settled", [])}  # fmt: skip
+
+
+def voided(ledger: Iterable[Mapping[str, Any]]) -> set[tuple[str, str]]:
+    """The bets that a bookmaker voided, because their match ended early (#3982).
+
+    Args:
+        ledger: The ledger's lines.
+
+    Returns:
+        ``(event, bookmaker)`` for each. Only :func:`at_start.settle` records them.
+    """
+    return {(e["event"], book) for line in ledger for e in line.get("settled", [])
+            for book in e.get("void", [])}  # fmt: skip
 
 
 def _latest(store: Store, division: str) -> dict[str, dict[str, Any]]:
@@ -122,18 +137,22 @@ def due(store: Store, last: datetime | None, division: str,
     return False
 
 
-def unit_return(bet: Mapping[str, Any], result: str | None) -> float:
+def unit_return(bet: Mapping[str, Any], result: str | None,
+                void: Collection[tuple[str, str]] = ()) -> float:  # fmt: skip
     """The return on one unit of a settled bet, as :func:`betting.replay` settles it.
 
     Args:
         bet: The bet, with its side ("H", "D" or "A"), its price and its division. A bet with
             no division is in a three-way market.
         result: The match's result, "H", "D" or "A", or None before it is known.
+        void: The bets that are void (:func:`voided`).
 
     Returns:
         :func:`betting.settle`'s return: ``odds − 1`` for a win, −1 for a loss, and a dead heat
-        at half the stake in a two-way market (#3508).
+        at half the stake in a two-way market (#3508). 0 for a void bet.
     """
+    if void and (bet["event"], bet["bookmaker"]) in void:
+        return 0.0
     side = betting.OUTCOMES.index(bet["outcome"])
     found = betting.OUTCOMES.index(result) if result is not None else None
     return betting.settle(side, found, bet["odds"], bet.get("division") in TWO_WAY)
@@ -195,14 +214,15 @@ def close(store: Store, ledger: Sequence[Mapping[str, Any]], now: datetime) -> l
         now: The tick's time.
 
     Returns:
-        One record (:func:`record`) for each event and side, in the order of its first bet.
+        One record (:func:`record`) for each event and side, in the order of its first bet. A bet
+        of a division that decides at the start has none.
     """
     done = {(c["event"], c["outcome"]) for line in ledger for c in line.get("closed", [])}
     tables: dict[str, list[dict[str, Any]]] = {}
     found = []
     for bet in placed(ledger):
         # Two bets on one side of one event share one closing price, so they share one record.
-        if (bet["event"], bet["outcome"]) in done:
+        if (bet["event"], bet["outcome"]) in done or bet["division"] in AT_START:
             continue
         division = bet["division"]
         # Read each division's odds table once, however many bets it holds.
@@ -236,14 +256,14 @@ def numbers(ledger: Sequence[Mapping[str, Any]]) -> list[tuple[str, str]]:
         at their own price. CLV is ``odds × shin − 1`` (``betting._settle_bet``). There are no
         numbers before a bet settles.
     """
-    done = results(ledger)
+    done, void = results(ledger), voided(ledger)
     closed = {(c["event"], c["outcome"]): c for line in ledger for c in line.get("closed", [])}
     taken, at_close, own, clvs = [], [], [], []
     for bet in placed(ledger):
         if bet["event"] not in done:
             continue
         result = done[bet["event"]][0]
-        taken.append(unit_return(bet, result))
+        taken.append(unit_return(bet, result, void))
         c = closed.get((bet["event"], bet["outcome"]), {})
         if c.get("odds") is not None:
             at_close.append(unit_return({**bet, "odds": c["odds"]}, result))

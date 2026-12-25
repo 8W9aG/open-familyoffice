@@ -52,7 +52,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-fed-final-week-favourites` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on 660 Kalshi Fed markets, from July 2021 to 3 December 2026. The data are the pull of #1495. The step is the `step` of `kalshi-macro-favourites`, with this spec's parameters. It ran once.
+`scripts/backtest.py kalshi-fed-final-week-favourites` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on 660 Kalshi Fed markets, from July 2021 to 3 December 2026. The data are the pull of #1495. The step is the `step` of `kalshi-macro-favourites`, with this spec's parameters. It ran once.
 
 ## The result
 

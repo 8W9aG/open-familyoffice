@@ -20,14 +20,19 @@ from collections.abc import Mapping, Sequence
 from datetime import date
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.calibration.football_mid_priced_fade import (
     EVERY_MATCH,
     dutch,
 )
+from open_familyoffice.strategies.football.pricing.football_close_match_draws import (
+    forecast as market_forecast,
+)
 from open_familyoffice.strategies.football.seasonal.football_winter_home import MONTHS as WINTER
-from open_familyoffice.strategies.football_close_match_draws import forecast as market_forecast
-from open_familyoffice.strategies.football_season_start_reversion import AWAY, HOME
+from open_familyoffice.strategies.football.situational.football_season_start_reversion import (
+    AWAY,
+    HOME,
+)
 
 MIN_GAP_DAYS = 12  # a break: a gap of at least this many days between two match dates.
 ROUND_DAYS = 3  # the first round: the fixtures at most this many days after a break's end.

@@ -5,7 +5,7 @@ import sys
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Registry, Source, Ticker
 
 ROOT = Path(__file__).parents[1]
@@ -72,7 +72,7 @@ def test_a_ticker_whose_ciks_cover_its_membership_passes_and_a_gap_at_either_end
 
 
 def test_two_tickers_that_share_an_index_symbol_each_check_their_own_window(tmp_path):
-    from open_familyoffice import membership
+    from open_familyoffice.data.macro import membership
 
     # DuPont's DD: E. I. du Pont's to 2017, DuPont de Nemours' from 2019 (#2615).
     store = Store(tmp_path)

@@ -86,8 +86,9 @@ def command(
         near: Relative band around book value counted as ``near``.
         as_of: Optional point-in-time ISO 8601 cutoff.
     """
-    from open_familyoffice import greenwald, units
-    from open_familyoffice.store import Store
+    from open_familyoffice import units
+    from open_familyoffice.rules import greenwald
+    from open_familyoffice.store.store import Store
 
     at = _parse_as_of(as_of)
     registry = units.load()

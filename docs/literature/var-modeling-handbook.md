@@ -59,7 +59,7 @@ With 250 days at 99%, the test also rejects a correct model 9.5% of the time, no
 
 **A paper trade's risk check needs a lower level or a longer record.** A 99% VaR check on one year of paper trading can't tell a sound risk model from one that breaches twice as often. At 95%, a year catches a model that breaches at 10% instead of 5% almost nine times in ten. So the harness should run the check at 95%, or at 99% only after about 1,000 days. It should report the test's power beside its verdict (#32).
 
-**Report CVaR with its error, and check its breaches too.** CVaR is one of the project's metrics (#8). The breach count checks the VaR, and the mean of the breaches checks the CVaR. Both need their errors, from a block bootstrap when breaches cluster (`open_familyoffice/bootstrap.py`).
+**Report CVaR with its error, and check its breaches too.** CVaR is one of the project's metrics (#8). The breach count checks the VaR, and the mean of the breaches checks the CVaR. Both need their errors, from a block bootstrap when breaches cluster (`open_familyoffice/evaluation/stats/bootstrap.py`).
 
 **Use exact critical values on short samples.** Lopez sets "the size of the tests ... at 5 percent using finite-sample critical values". The harness should do the same, from the binomial distribution, rather than the asymptotic 3.84.
 

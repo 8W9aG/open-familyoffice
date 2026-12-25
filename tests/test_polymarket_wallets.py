@@ -1,5 +1,7 @@
 """Tests for Polymarket's trades with the taker's wallet, and their replay (#3041)."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
@@ -7,13 +9,14 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import event_replay, units
+from open_familyoffice import units
+from open_familyoffice.betting import event_replay
+from open_familyoffice.betting.event_contracts import HAIRCUTS, SETTLED
+from open_familyoffice.betting.event_replay import YES, Contract, Order, Trade
+from open_familyoffice.betting.prediction_series import PAYOUT
 from open_familyoffice.contract_replay.feeds import SIGNALS, SettledFeed
 from open_familyoffice.data.markets import fetchers, kalshi, polymarket, polymarket_wallets
-from open_familyoffice.event_contracts import HAIRCUTS, SETTLED
-from open_familyoffice.event_replay import YES, Contract, Order, Trade
-from open_familyoffice.prediction_series import PAYOUT
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 ADDRESS = "0xFB30ac0f213c80db02881dbc411a93c06737c480"

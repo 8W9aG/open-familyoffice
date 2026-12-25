@@ -39,7 +39,7 @@ Refuted if the mean excess return over bills is at or below zero, or if the harn
 
 ## The result
 
-The test: `scripts/backtest.py fomc-post-window-tlt`, on hourly `TLT` bars and `macro-calendar` `fomc.statement` from 2002-07-30 to 2026-12-03 (42,785 periods, 204 scheduled meetings). This sample is much longer than the 23 meetings that the thesis expected. It is trial 6 in the `fomc-window-tlt` family. Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the benchmark. Fills pay IBKR US stock costs, with `TLT`'s 1 bp spread, and UK tax.
+The test: `scripts/backtest.py fomc-post-window-tlt`, on hourly `TLT` bars and `macro-calendar` `fomc.statement` from 2002-07-30 to 2026-12-03 (42,785 periods, 204 scheduled meetings). This sample is much longer than the 23 meetings that the thesis expected. It is trial 6 in the `fomc-window-tlt` family. Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the benchmark. Fills pay IBKR US stock costs, with `TLT`'s 1 bp spread. The returns are before UK tax.
 
 **Verdict label: rejected.** The look-ahead oracle passed, and so did the excess check (+0.000004 a period over `cash`) and the position check (mean gross exposure 4.1%). These checks failed:
 

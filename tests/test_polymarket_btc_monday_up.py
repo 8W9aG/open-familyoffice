@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from open_familyoffice.event_contracts import YES, Contract, Order, Trade
-from open_familyoffice.strategies import polymarket_btc_monday_up as m
+from open_familyoffice.betting.event_contracts import YES, Contract, Order, Trade
+from open_familyoffice.strategies.polymarket.trading import polymarket_btc_monday_up as m
 
 MONDAY = datetime(2025, 3, 17, tzinfo=UTC)
 TUESDAY = MONDAY + timedelta(days=1)

@@ -47,7 +47,7 @@ Refuted if mean excess return over `cash` after costs and UK tax is at or below 
 
 ## The result
 
-The test: `scripts/backtest.py crypto-vol-managed`, on Yahoo Finance daily spot `BTC-USD` and `ETH-USD` bars evaluated at the `quarterly` horizon from 2014-09-18 to 2026-12-02 (4,458 daily periods, 12.2 years). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark; fills pay IBKR costs (with Yahoo range-estimated spreads, #1175) and UK tax.
+The test: `scripts/backtest.py crypto-vol-managed`, on Yahoo Finance daily spot `BTC-USD` and `ETH-USD` bars evaluated at the `quarterly` horizon from 2014-09-18 to 2026-12-02 (4,458 daily periods, 12.2 years). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark; fills pay IBKR costs (with Yahoo range-estimated spreads, #1175). The returns are before UK tax.
 
 **Verdict label: paper trade.** All hard gates passed: look-ahead oracle, **deflated Sharpe ratio** (**DSR 1.000** vs 0.95 over 1 trial), **StepM** (rejects zero alpha at a 10% family-wise error rate), **excess after costs and tax** (**+0.001289** a period over `cash`), **position** (75.48% mean gross exposure, 97.62% time in market), **risk-free rate** (`DTB3`), **UK tax**, **crisis windows** (covers the 2020 Covid crash, #557), **trading speed** (costs took **33%** of gross Sharpe, right at Carver's one-third boundary, with turnover of just **0.2%** a rebalance, #391), and **after the source** (3,988 periods after Moreira & Muir's 2015-12-31 sample end: net Sharpe **+1.07**, mean excess **+0.147%** a period, #1342). Warnings fired for Yahoo survivorship (#231), unregulated crypto venues (#231), lower tail exponent 2.40 ± 0.16 (#455), market competitor (`BTC-USD` raw arithmetic mean −0.000344/period, #961), and crypto bad ticks (#441, #439).
 
@@ -61,7 +61,7 @@ The test: `scripts/backtest.py crypto-vol-managed`, on Yahoo Finance daily spot 
 | Max drawdown | −67.7% | −87.9% | −83.4% | −0.0% |
 | Calmar ratio | 0.72 | 0.58 | 0.60 | — |
 
-Over the **9.1-year post-`ETH` overlap (`2017-11-10` to `2026-12-02`)** where both coins traded live, `crypto-vol-managed` (**net of costs and UK tax**) outperformed both passive `1/N` (**gross**) and `BTC-USD` (**gross**) on **every single metric** — total return (**+1,056.2%** vs +783.0% `1/N` and +736.1% `BTC-USD`), annualized return (**+31.0%/yr** vs +27.2% and +26.4%), volatility (**51.5%** vs 70.3% and 65.0%), Sharpe ratio (**+0.79** vs +0.70 and +0.69), max drawdown (**−67.7%** vs −87.9% and −83.4%), and Calmar ratio (**0.46** vs 0.31 and 0.32).
+Over the **9.1-year post-`ETH` overlap (`2017-11-10` to `2026-12-02`)** where both coins traded live, `crypto-vol-managed` (**net of costs and before UK tax**) outperformed both passive `1/N` (**gross**) and `BTC-USD` (**gross**) on **every single metric** — total return (**+1,056.2%** vs +783.0% `1/N` and +736.1% `BTC-USD`), annualized return (**+31.0%/yr** vs +27.2% and +26.4%), volatility (**51.5%** vs 70.3% and 65.0%), Sharpe ratio (**+0.79** vs +0.70 and +0.69), max drawdown (**−67.7%** vs −87.9% and −83.4%), and Calmar ratio (**0.46** vs 0.31 and 0.32).
 
 **The thesis held on all core predictions:**
 

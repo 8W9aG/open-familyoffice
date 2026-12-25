@@ -6,8 +6,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
-from open_familyoffice.store import Bar
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi import kalshi_cpi_gasoline_month_momentum as k
 
 AT = datetime(2025, 3, 20, tzinfo=UTC)

@@ -20,9 +20,9 @@ import numpy as np
 import statsmodels.api as sm
 from scipy import stats
 
-from open_familyoffice.market_calendar import CLOSE, moment
-from open_familyoffice.nyse_calendar import ET
-from open_familyoffice.store import Bar
+from open_familyoffice.data.macro.market_calendar import CLOSE, moment
+from open_familyoffice.data.macro.nyse_calendar import ET
+from open_familyoffice.store.store import Bar
 
 SIGNAL_AT = time(9)  # the last bar edge before the 09:30 open, in New York time
 HOUR = timedelta(hours=1)

@@ -1,5 +1,7 @@
 """The pools and the gap split of the commodity, trend and relegation paper (#3766)."""
 
+# Reads data: papers/futures-monthly-commodity-trend-relegation-pool, units
+
 import json
 import sys
 from datetime import UTC, datetime, timedelta

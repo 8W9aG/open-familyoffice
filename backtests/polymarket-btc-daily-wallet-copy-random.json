@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.035 against the level 0.95, over 6 trial(s)"
+      "reason": "DSR 0.008 against the level 0.95, over 7 trial(s)"
     },
     {
       "name": "StepM",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0470, one-sided p 0.3834 over 22 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.008250 (#2948), and its mean excess over the benchmark is 0.000309"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0469, one-sided p 0.3834 over 22 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.008248 (#2948), and its mean excess over the benchmark is 0.000309"
     },
     {
       "name": "maximum drawdown",
@@ -66,11 +66,11 @@
     }
   ],
   "strategy, net": {
-    "total": -0.0987646623825,
-    "a year": -0.0574458296718,
-    "volatility": 0.716566106159,
-    "sharpe": 0.158931063559,
-    "sortino": 0.336749372099,
+    "total": -0.0988096155019,
+    "a year": -0.0574725774557,
+    "volatility": 0.716566150066,
+    "sharpe": 0.158891249065,
+    "sortino": 0.336664964715,
     "max drawdown": -0.723095850807
   },
   "buy and hold": {
@@ -85,20 +85,20 @@
     "costs": 0.01612706,
     "mean gross exposure": 0.0143910069034,
     "time in market": 0.672231132279,
-    "capital efficiency": 7.86316815628,
-    "dsr": 0.0349513587881,
-    "sharpe": 0.0111301991829,
-    "sharpe, excess": 0.00825004041591,
+    "capital efficiency": 7.86119756863,
+    "dsr": 0.0082136224672,
+    "sharpe": 0.0111281309339,
+    "sharpe, excess": 0.00824797236389,
     "in-market periods": 509.0,
-    "in-market return": 0.000390765097163,
-    "in-market excess over benchmark": 0.000390765097163,
-    "in-market sharpe": 0.00927080627032,
-    "in-market psr": 0.583809104835
+    "in-market return": 0.000390667167568,
+    "in-market excess over benchmark": 0.000390667167568,
+    "in-market sharpe": 0.00926848229946,
+    "in-market psr": 0.583788420227
   },
   "in_market": {
     "periods": 509,
     "return": [
-      0.000390765,
+      0.000390667,
       0.00194493
     ],
     "benchmark_return": [
@@ -106,14 +106,14 @@
       0.0
     ],
     "excess": [
-      0.000390765,
+      0.000390667,
       0.00194493
     ],
     "sharpe": [
-      0.00927081,
+      0.00926848,
       0.0443252
     ],
-    "psr": 0.583809
+    "psr": 0.583788
   },
   "out of sample": {
     "cite": "Reichenbach and Walther (2026)",
@@ -128,9 +128,9 @@
     },
     "after": {
       "periods": 234,
-      "sharpe": 1.03403872794,
+      "sharpe": 1.03380678478,
       "benchmark sharpe": 33.3363524467,
-      "mean excess": 0.000839743162393
+      "mean excess": 0.00083952991453
     },
     "too short": false
   },
@@ -779,6 +779,6 @@
     ["2026-12-15T00:00:00+00:00", 0.0010446, 0.0001181],
     ["2026-12-16T00:00:00+00:00", 0.0024626, 0.0001183],
     ["2026-12-17T00:00:00+00:00", 0.0033051, 0.0001189],
-    ["2026-12-18T00:00:00+00:00", -0.0006672, 0.0001189]
+    ["2026-12-18T00:00:00+00:00", -0.0007171, 0.0001189]
   ]
 }

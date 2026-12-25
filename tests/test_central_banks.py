@@ -1,5 +1,7 @@
 """Five central banks' policy decisions as point-in-time events (#1399)."""
 
+# Reads data: registry/tickers
+
 import email.message
 import io
 import urllib.error
@@ -8,13 +10,13 @@ from datetime import UTC, date, datetime, time
 
 import pytest
 
-from open_familyoffice import bank_pages, boj_pages
-from open_familyoffice import central_bank_pages as pages
-from open_familyoffice import central_banks as cb
-from open_familyoffice.central_banks import BOC, BOE, BOJ, ECB, RBA, Decision
+from open_familyoffice.data.macro import bank_pages, boj_pages
+from open_familyoffice.data.macro import central_bank_pages as pages
+from open_familyoffice.data.macro import central_banks as cb
+from open_familyoffice.data.macro.central_banks import BOC, BOE, BOJ, ECB, RBA, Decision
+from open_familyoffice.data.macro.fomc import NONE_KNOWN
 from open_familyoffice.data.markets import web
-from open_familyoffice.fomc import NONE_KNOWN
-from open_familyoffice.store import KNOWN
+from open_familyoffice.store.store import KNOWN
 
 NOW = datetime(2026, 12, 3, 12, tzinfo=UTC)
 
@@ -140,9 +142,12 @@ def test_pull_reads_each_bank_once_an_hour(monkeypatch):
 
 def test_pull_defaults_to_now(monkeypatch):
     monkeypatch.setattr(cb, "_CACHE", {})
+    before = datetime.now(UTC)
     bars = cb.pull(RBA, "decision", lambda bank: [Decision(date(2020, 2, 4), time(14, 30), True)])
+    after = datetime.now(UTC)
     assert len(bars) == 1
-    assert list(cb._CACHE) == [datetime.now(UTC).strftime("%Y-%m-%dT%H")]
+    [hour] = cb._CACHE
+    assert hour in {t.strftime("%Y-%m-%dT%H") for t in (before, after)}
 
 
 def test_the_macro_calendar_reads_a_bank_series(monkeypatch):
@@ -553,9 +558,11 @@ def test_read_defaults_to_this_year():
         asked.append(url)
         return b""
 
+    before = datetime.now(UTC).year
     pages.read(RBA, get)
-    assert pages.RBA_YEAR.format(year=datetime.now(UTC).year) in asked
-    assert pages.RBA_YEAR.format(year=datetime.now(UTC).year + 1) not in asked
+    after = datetime.now(UTC).year  # another year only when the year ends during the read
+    assert pages.RBA_YEAR.format(year=before) in asked
+    assert pages.RBA_YEAR.format(year=after + 1) not in asked
 
 
 def test_fetch_asks_with_the_project_s_agent(monkeypatch):

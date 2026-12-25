@@ -10,13 +10,15 @@ from typing import Any
 
 import pytest
 
-from open_familyoffice import contract_paper, event_replay, site, tick
-from open_familyoffice.cash import RISK_FREE
+from open_familyoffice import tick
+from open_familyoffice.betting import contract_paper, event_replay
+from open_familyoffice.betting.event_replay import NO, YES, Contract, Order, Sell
+from open_familyoffice.betting.prediction_series import PAYOUT
+from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.data.markets import kalshi
-from open_familyoffice.event_replay import NO, YES, Contract, Order, Sell
-from open_familyoffice.prediction_series import PAYOUT
-from open_familyoffice.store import Bar, Store
-from open_familyoffice.tearsheet import PAPER_TITLE
+from open_familyoffice.site import site
+from open_familyoffice.site.tearsheet import PAPER_TITLE
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import (
     LIVE,
     Dataset,
@@ -316,7 +318,7 @@ def test_the_site_shows_a_contract_strategys_paper_part_from_its_ledger(tmp_path
 
 
 def test_paper_gives_a_price_strategys_part_from_its_targets(tmp_path: Path):
-    from open_familyoffice.costs import VENUES
+    from open_familyoffice.costs.costs import VENUES
 
     store = Store(tmp_path)
     price = replace(_strategy(sid="test-prices"), tickers=("SPY",))
@@ -332,7 +334,7 @@ def test_paper_gives_a_price_strategys_part_from_its_targets(tmp_path: Path):
 
 
 def test_part_of_takes_its_ratios_over_the_recorded_bills():
-    from open_familyoffice.tearsheet import part
+    from open_familyoffice.site.tearsheet import part
 
     rows = [(_at(d).isoformat(), 0.01 * d, 0.001 * d * d) for d in (2, 3, 4, 5)]
     ledger = [{"at": _at(1).isoformat(), "orders": [], "returns": [list(r) for r in rows]}]

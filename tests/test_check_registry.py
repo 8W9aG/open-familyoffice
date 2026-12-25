@@ -1,5 +1,7 @@
 """The registry check: the real registry passes, and a bad unit or failing code fails."""
 
+# Reads data: units
+
 import importlib.util
 import re
 from pathlib import Path

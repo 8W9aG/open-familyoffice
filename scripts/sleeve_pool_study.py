@@ -31,11 +31,11 @@ import shared_pool_study as sps  # noqa: E402
 from evaluate_sleeves import evaluate_sleeves  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.betting_portfolios import PRICES, held_kind  # noqa: E402
-from open_familyoffice.capital import SCALED_DOWN  # noqa: E402
-from open_familyoffice.labels import summary  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
-from open_familyoffice.trials import Ledger  # noqa: E402
+from open_familyoffice.betting.betting_portfolios import PRICES, held_kind  # noqa: E402
+from open_familyoffice.costs.capital import SCALED_DOWN  # noqa: E402
+from open_familyoffice.evaluation.trials import Ledger  # noqa: E402
+from open_familyoffice.site.labels import summary  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 PAGE = Path(__file__).resolve().parents[1] / "docs" / "analyses" / "sleeve-pool.md"
 EQUAL = "equal"  # the run that the others are set against, the first of sps.variants
@@ -224,7 +224,7 @@ def main() -> None:  # pragma: no cover (it reads the store)
                         help="run only this portfolio; once for each")  # fmt: skip
     parser.add_argument("--page", action="store_true", help="write the page from the numbers")
     args = parser.parse_args()
-    from open_familyoffice.pullcache import CACHE
+    from open_familyoffice.store.pullcache import CACHE
 
     store, folder = args.store or CACHE / "sleeve-pool-store", CACHE / "sleeve-pool-study"
     folder.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,23 @@
+name: Take the gaps between thresholds of Kalshi's Fed, CPI and payrolls ladders that takers have paid on both sides
+description: "A revision of kalshi-ladder-arbitrage, which read a gap from two last trades, whichever side the taker was on. In a Kalshi ladder, the yes price must fall as the threshold rises. Each day, for each Fed, CPI and payrolls ladder that closes within 92 days, it reads two yes prices of each market from the last 3 days: the last one at which a taker bought yes, and the last one at which a taker bought no. When a higher threshold's price from a taker of no is 5c or more above a lower threshold's price from a taker of yes, it buys yes on the lower and no on the higher, each with 2% of the bankroll, as a taker who pays Kalshi's fee. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+basket: kalshi-macro
+benchmark: cash
+family: kalshi-ladder-arbitrage
+parameters:
+  days_to_close: 92
+  fresh: 3
+  gap: 0.05
+  stake: 0.02
+source:
+  cite: Saguillo, Ghafouri, Kiffer and Suarez-Tangil (2025)
+  sample_end: 2025-04-01
+  published: 2025-08-05
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes in each market of a ladder, at each time, in place of trades alone."
+    expected: "Gaps read from quotes that stand at the decision, and both legs bought at those quotes at one time. Here the gaps came from trades of up to 3 days before, and the next day's fills of the two legs cost a median of $1.17 for a payout of $1 or $2 (more than $1 in 19 of 22 pairs)."
+    impact: high

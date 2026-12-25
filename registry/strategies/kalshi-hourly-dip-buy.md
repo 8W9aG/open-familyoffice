@@ -1,6 +1,6 @@
 # Buy the side of a Kalshi Fed, CPI or payrolls market that has just fallen to its five-day low
 
-Draw `draw-1203144410`: an explore draw for an hourly strategy in the prediction markets market. This thesis was written before any test. The draw suggested Polymarket's daily Bitcoin markets first, but the contract replay can't replay Polymarket yet: its fills can revert on-chain (#1490), and its trades record a side differently (`open_familyoffice/event_replay.py`). So this unit uses Kalshi's macro markets, which the replay reads. It is the first hourly unit on prediction markets. The replay decided once a day, so it first had to decide once each period of the strategy's horizon (a harness change in its own PR).
+Draw `draw-1203144410`: an explore draw for an hourly strategy in the prediction markets market. This thesis was written before any test. The draw suggested Polymarket's daily Bitcoin markets first, but the contract replay can't replay Polymarket yet: its fills can revert on-chain (#1490), and its trades record a side differently (`open_familyoffice/betting/event_replay.py`). So this unit uses Kalshi's macro markets, which the replay reads. It is the first hourly unit on prediction markets. The replay decided once a day, so it first had to decide once each period of the strategy's horizon (a harness change in its own PR).
 
 The existing Kalshi units buy by a price level (the favourites units), by a week's move (`kalshi-momentum`), by taker flow (`kalshi-taker-flow-fade`) and by gaps in a ladder (the arbitrage units). This unit buys a short-run low, the dip that Dujava (2026) buys on Polymarket.
 
@@ -46,7 +46,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-hourly-dip-buy` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026. The replay decided each hour, with the change of #1715: until then it decided once a day. Positions are marked and settled at 00:00 UTC, so the returns are daily (1,981 periods). The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi_hourly_dip_buy.py`, with its tests in `tests/test_kalshi_hourly_dip_buy.py`.
+`scripts/backtest.py kalshi-hourly-dip-buy` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026. The replay decided each hour, with the change of #1715: until then it decided once a day. Positions are marked and settled at 00:00 UTC, so the returns are daily (1,981 periods). The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_hourly_dip_buy.py`, with its tests in `tests/test_kalshi_hourly_dip_buy.py`.
 
 One detail of the rule was fixed while its tests were written, before the run: the window of earlier trades ends strictly before `fresh`. So the last trade can't be its own low.
 

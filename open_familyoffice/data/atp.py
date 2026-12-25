@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import functools
 import json
+import logging
 import re
 import time
 import unicodedata
@@ -59,6 +60,7 @@ PAUSE = 3.0  # the seconds between two seasons of a pull, to fetch slowly
 MAX_BYTES = 64 * 1024 * 1024  # the most a season may hold: the largest are about 30 MB
 SLACK = timedelta(days=7)  # how far outside its tournament a match's date may be
 SINGLES = "mens-singles"  # ESPN's name of the draw to keep
+log = logging.getLogger(__name__)
 NEW_YORK = ZoneInfo("America/New_York")  # the zone of ESPN's placeholder time
 COMPLETED, RETIRED = "completed", "retired"
 DEFAULTED, WALKOVER = "defaulted", "walkover"
@@ -225,18 +227,26 @@ def rows(reply: Mapping[str, Any]) -> list[dict[str, Any]]:
     """
     out: dict[tuple[str, str, str], dict[str, Any]] = {}
     seen = set()
+    skipped = 0
     for event in reply.get("events", []):
         for group in event.get("groupings", []):
             if group["grouping"].get("slug") != SINGLES:
                 continue
             for found in group["competitions"]:
-                row = _match(found, event)
+                try:
+                    row = _match(found, event)
+                except (KeyError, TypeError, ValueError, AttributeError):
+                    # One malformed match must not reject the whole season (#4027).
+                    skipped += 1
+                    continue
                 if row is None:
                     continue
                 meeting = (event["id"], row["round"], row["home"], row["away"])
                 if meeting not in seen:
                     out.setdefault(football.key(row), row)
                 seen.add(meeting)
+    if skipped:
+        log.warning("%s: skipped %d malformed match(es)", DIVISION, skipped)
     return list(out.values())
 
 

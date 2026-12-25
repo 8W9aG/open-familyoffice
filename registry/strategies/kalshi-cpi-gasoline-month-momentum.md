@@ -55,7 +55,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-cpi-gasoline-month-momentum --family` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `CPI` and `KXCPI` markets, from July 2021 to 11 December 2026. These are the stored markets that the family's other CPI rules read. The gasoline price is FRED's `GASREGW`, as each value was known at each decision. The rule is `open_familyoffice/strategies/kalshi/kalshi_cpi_gasoline_month_momentum.py`, with its tests in `tests/test_kalshi_cpi_gasoline_month_momentum.py`. It ran with the parameters above and with no others. The family's other six trials ran again, so that each record counts seven trials. No verdict changed. The weekly gasoline filter's deflated Sharpe ratio falls from 0.918 to 0.896.
+`scripts/backtest.py kalshi-cpi-gasoline-month-momentum --family` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `CPI` and `KXCPI` markets, from July 2021 to 11 December 2026. These are the stored markets that the family's other CPI rules read. The gasoline price is FRED's `GASREGW`, as each value was known at each decision. The rule is `open_familyoffice/strategies/kalshi/kalshi_cpi_gasoline_month_momentum.py`, with its tests in `tests/test_kalshi_cpi_gasoline_month_momentum.py`. It ran with the parameters above and with no others. The family's other six trials ran again, so that each record counts seven trials. No verdict changed. The weekly gasoline filter's deflated Sharpe ratio falls from 0.918 to 0.896.
 
 ## The result
 

@@ -21,13 +21,13 @@ from typing import Any
 
 from taker_flow_fade_measures import at_least, group
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
 from open_familyoffice.strategies.kalshi.kalshi_gdp_stock_quarter import (
     SIGNAL,
     next_quarter,
     quarter_move,
 )
-from open_familyoffice.strategies.kalshi_gdp_nowcast import quarter_of
+from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_nowcast import quarter_of
 
 PRICE_BANDS = ((0.15, 0.35), (0.35, 0.5), (0.5, 0.65), (0.65, 0.86))  # the side's price paid
 BEST = (1, 3)  # the counts of best quarters that the concentration groups leave out

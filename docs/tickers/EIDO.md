@@ -36,9 +36,9 @@ sources:
 
 **Holdings on 2026-12-07.** The fund held 47 positions and $487 million. Four banks made up 49% of it: Bank Central Asia (22.35%), Bank Rakyat Indonesia (12.98%), Bank Mandiri (9.69%) and Bank Negara Indonesia (4.40%). Telkom Indonesia (4.22%) and Astra International (4.14%) came next. By sector, financials were 51.5%, energy 13.5%, consumer staples 9.6% and materials 8.7%. So the fund is mostly a holding in Indonesian banks, priced in rupiah and quoted in dollars.
 
-**Venue, hours and costs.** It trades on NYSE Arca in US dollars, from 09:30 to 16:00 Eastern Time. The Jakarta exchange does not trade during that session. The expense ratio is 0.59% a year. iShares gives a 30-day median bid-ask spread of 0.09%. The median day of the last 252 bars traded 0.91 million shares, or $12.2 million. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum and a 1% cap. At $10.66 a share, $0.005 is about 5 basis points. The model's default borrow fee is 0.20% a year. We have no borrow rate for this fund, and the real one may be higher.
+**Venue, hours and costs.** It trades on NYSE Arca in US dollars, from 09:30 to 16:00 Eastern Time. The Jakarta exchange does not trade during that session. The expense ratio is 0.59% a year. iShares gives a 30-day median bid-ask spread of 0.09%. The median day of the last 252 bars traded 0.91 million shares, or $12.2 million. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum and a 1% cap. At $10.66 a share, $0.005 is about 5 basis points. The model's default borrow fee is 0.20% a year. We have no borrow rate for this fund, and the real one may be higher.
 
-**Tax (`open_familyoffice/tax.py`).** The fund is a US company for tax, so its gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** The fund is a US company for tax, so its gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than 365 days pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption. For a fund without UK reporting status, a gain on sale pays income tax. This report did not check EIDO's status, and `tax.py` does not model it.

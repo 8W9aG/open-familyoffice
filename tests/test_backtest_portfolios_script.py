@@ -1,5 +1,7 @@
 """``scripts/backtest_portfolios.py``'s comparison step on portfolios on other clocks (#1383)."""
 
+# Reads data: open_familyoffice, units
+
 import math
 import sys
 from pathlib import Path
@@ -41,7 +43,7 @@ def test_a_portfolio_with_losses_has_a_sortino_ratio():
 
 def test_a_portfolio_record_keeps_each_mean_weight_and_contribution():
     from open_familyoffice import backtests
-    from open_familyoffice.harness import Settings
+    from open_familyoffice.evaluation.harness import Settings
     from open_familyoffice.portfolios import evaluate_portfolio
     from tests.test_harness import AT, FREE
     from tests.test_portfolios import TARGETS, _world
@@ -71,9 +73,9 @@ def test_a_portfolio_record_without_contributions_keeps_none():
     from dataclasses import replace
 
     from open_familyoffice import backtests
-    from open_familyoffice.harness import Settings
+    from open_familyoffice.evaluation.harness import Settings
+    from open_familyoffice.evaluation.verdict import PROTOCOL, PROTOCOL_VERSION
     from open_familyoffice.portfolios import evaluate_portfolio
-    from open_familyoffice.verdict import PROTOCOL, PROTOCOL_VERSION
     from tests.test_harness import AT, FREE
     from tests.test_portfolios import TARGETS, _world
 
@@ -89,7 +91,8 @@ def test_a_portfolio_record_without_contributions_keeps_none():
 
 
 def test_a_mixed_portfolio_s_record_keeps_each_sleeve_for_its_page():
-    from open_familyoffice import backtests, betting_portfolios
+    from open_familyoffice import backtests
+    from open_familyoffice.betting import betting_portfolios
     from tests.test_mixed_portfolios import NOW, _at, _mixed_registry, _rep, _sleeve, _strategies
 
     reg = _mixed_registry(*_strategies())
@@ -119,7 +122,7 @@ def _evaluate_twice(monkeypatch, capsys, quiet):
 
     from labinacan.progress import QUIET_ENV
 
-    from open_familyoffice.harness import Settings
+    from open_familyoffice.evaluation.harness import Settings
     from tests.test_harness import AT, FREE
     from tests.test_portfolios import TARGETS, _world
 
@@ -166,7 +169,7 @@ def _pool_world(monkeypatch):
     """The test world, with ``--jobs 2`` run here and its results given in reverse (#3198)."""
     from dataclasses import replace
 
-    from open_familyoffice.harness import Settings
+    from open_familyoffice.evaluation.harness import Settings
     from tests.test_harness import AT, FREE
     from tests.test_portfolios import TARGETS, _world
 
@@ -218,7 +221,7 @@ def test_a_pool_needs_the_store_and_raises_a_worker_s_error(monkeypatch, tmp_pat
 
 def test_a_worker_reads_the_registry_and_the_store_once(tmp_path):
     from open_familyoffice import units
-    from open_familyoffice.harness import Settings
+    from open_familyoffice.evaluation.harness import Settings
     from tests.test_harness import FREE
 
     held = sorted(units.load().strategies)[:1]
@@ -230,7 +233,7 @@ def test_a_worker_reads_the_registry_and_the_store_once(tmp_path):
 
 def test_the_baseline_s_run_gives_the_climb_each_strategy_alone(monkeypatch):
     from open_familyoffice import climb
-    from open_familyoffice.harness import Settings
+    from open_familyoffice.evaluation.harness import Settings
     from tests.test_harness import AT, FREE
     from tests.test_portfolios import TARGETS, _world
 
@@ -245,8 +248,8 @@ def test_the_baseline_s_run_gives_the_climb_each_strategy_alone(monkeypatch):
 
 def test_the_climb_runs_no_strategy_again(monkeypatch, tmp_path):
     from open_familyoffice import climb
-    from open_familyoffice.harness import Settings
-    from open_familyoffice.trials import Ledger
+    from open_familyoffice.evaluation.harness import Settings
+    from open_familyoffice.evaluation.trials import Ledger
     from tests.test_harness import AT, FREE
     from tests.test_portfolios import TARGETS, _world
 

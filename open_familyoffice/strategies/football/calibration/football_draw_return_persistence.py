@@ -17,9 +17,9 @@ from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
-from open_familyoffice.strategies import football_close_match_draws
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.football_draws_other_divisions import EVERY_MATCH
+from open_familyoffice.strategies.football.pricing import football_close_match_draws
 
 DRAW = football_close_match_draws.DRAW
 MONTHS_A_YEAR = 12

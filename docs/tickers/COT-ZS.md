@@ -16,8 +16,8 @@ sources:
   - registry/tickers/COT-ZS.yaml
   - registry/tickers/ZS.yaml
   - registry/datasets/cftc-cot.yaml
-  - open_familyoffice/cot.py
-  - open_familyoffice/cot_calendar.py
+  - open_familyoffice/data/macro/cot.py
+  - open_familyoffice/data/macro/cot_calendar.py
   - "backtests/*.json for the units in section 6"
   - registry/strategies/soybean-hedging-pressure.md
   - docs/literature/commodity-futures-facts.md
@@ -31,11 +31,11 @@ sources:
 
 `COT-ZS` is the open interest of the CBOT soybean future, split by type of trader (`registry/tickers/COT-ZS.yaml`). It comes from the legacy Commitments of Traders report of the Commodity Futures Trading Commission (CFTC) (`registry/datasets/cftc-cot.yaml`). It is a count of contracts, not an asset, so nobody can trade it. It has no venue, cost or tax. The future that it describes is `ZS`, which trades on CBOT (CME Group), with a multiplier of 50. It has contracts in January, March, May, July, August, September and November (`registry/tickers/ZS.yaml`).
 
-**Definition.** Each report gives the positions on a Tuesday, in contracts, futures only (`open_familyoffice/cot.py`). The legacy report has three groups of traders: commercial (`comm_long`, `comm_short`), non-commercial (`noncomm_long`, `noncomm_short`, `noncomm_spread`) and non-reportable (`nonrept_long`, `nonrept_short`). It also gives `open_interest`. Our fetcher adds two nets: `noncomm_net`, the non-commercial long less short, and `comm_net`, the commercial long less short. `cot.py` calls `noncomm_net` "the speculators' net position". The ticker's `value_field` is `noncomm_net`, so the numbers block in section 4 reads that field.
+**Definition.** Each report gives the positions on a Tuesday, in contracts, futures only (`open_familyoffice/data/macro/cot.py`). The legacy report has three groups of traders: commercial (`comm_long`, `comm_short`), non-commercial (`noncomm_long`, `noncomm_short`, `noncomm_spread`) and non-reportable (`nonrept_long`, `nonrept_short`). It also gives `open_interest`. Our fetcher adds two nets: `noncomm_net`, the non-commercial long less short, and `comm_net`, the commercial long less short. `cot.py` calls `noncomm_net` "the speculators' net position". The ticker's `value_field` is `noncomm_net`, so the numbers block in section 4 reads that field.
 
 **An identity.** Each long contract has a short on its other side. So the three groups' nets add to zero. On 2026-12-11, `noncomm_net` was +154,013, `comm_net` was −140,719, and the non-reportable net was 51,067 − 64,361 = −13,294. So a rise in the speculators' net long is always a fall in the other groups' net, mostly the commercials'. The spread positions (`noncomm_spread`, a long and a short in two months of the same future) are not in the net.
 
-**Release.** The CFTC publishes the report on the Friday after its Tuesday at 15:30 ET, or later in a holiday week (`registry/datasets/cftc-cot.yaml`, <https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm>). The store puts each bar at its release time, and a rule can read it only from then. From December 2009, the release days come from the CFTC's schedule, as `open_familyoffice/cot_calendar.py` records them. From 2001 to November 2009 a weekly rule gives the day. Before 2001 the CFTC gave no release days, so the store takes a report as public 14 days after its date, at 17:00 ET.
+**Release.** The CFTC publishes the report on the Friday after its Tuesday at 15:30 ET, or later in a holiday week (`registry/datasets/cftc-cot.yaml`, <https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm>). The store puts each bar at its release time, and a rule can read it only from then. From December 2009, the release days come from the CFTC's schedule, as `open_familyoffice/data/macro/cot_calendar.py` records them. From 2001 to November 2009 a weekly rule gives the day. Before 2001 the CFTC gave no release days, so the store takes a report as public 14 days after its date, at 17:00 ET.
 
 **Revisions.** The values are the CFTC's latest. The dataset says that the CFTC rarely revises a report, and that it lists each revision on its special announcements page. Our store keeps no vintages, so a rare revision can be in a past bar.
 
@@ -59,7 +59,7 @@ Not applicable. The series is untradable. Its publisher is the Commodity Futures
 - **Options.** Every report is futures only, so positions in options on soybeans are not in it.
 - **The traders' reasons.** A commercial trader can also speculate, and a non-commercial trader can hedge. The report shows the CFTC's class of each trader, not the purpose of each position. The disaggregated report splits the classes more finely, but only from June 2006, and no registered ticker reads it for soybeans.
 - **Soybean products.** The registry has no soybean meal or soybean oil future, and no report for either. So this series can't show positions in the products of soybeans.
-- **Dependency graph.** `open_familyoffice/graphs.py` reads only a `value` field, so no COT position ticker is in the graph. Section 4 shows no edge for that reason, not because the graph tested the series and found none.
+- **Dependency graph.** `open_familyoffice/graph/graphs.py` reads only a `value` field, so no COT position ticker is in the graph. Section 4 shows no edge for that reason, not because the graph tested the series and found none.
 - **Better sources.** Three sources would each add what this series leaves out. They are the CFTC's combined futures and options report, a `COT-ZS-DISAGG` ticker on the registered disaggregated report, and the reports for soybean meal and oil.
 
 ## 4. How it behaves
@@ -124,7 +124,7 @@ The future `ZS` is held by many other strategies that don't read the report, suc
 
 ### The quarter's news
 
-The quarter runs from 2026-10-01 to `data_through`, 2026-12-11. The store has 11 reports in it, released from 2026-10-02 to 2026-12-11. Two came on a Monday: 2026-11-16 and 2026-11-30, for the holiday weeks of 2026-11-13 and 2026-11-27 (`open_familyoffice/cot_calendar.py`). The reports of 2026-12-04 and 2026-12-11 came after the last report that `cot_calendar.CHECKED` checked against a source, 2026-11-24. So they have no known time, and the store counts each as known when the tick saw it.
+The quarter runs from 2026-10-01 to `data_through`, 2026-12-11. The store has 11 reports in it, released from 2026-10-02 to 2026-12-11. Two came on a Monday: 2026-11-16 and 2026-11-30, for the holiday weeks of 2026-11-13 and 2026-11-27 (`open_familyoffice/data/macro/cot_calendar.py`). The reports of 2026-12-04 and 2026-12-11 came after the last report that `cot_calendar.CHECKED` checked against a source, 2026-11-24. So they have no known time, and the store counts each as known when the tick saw it.
 
 - The speculators' net long was 256,872 contracts on 2026-10-02 and 273,896 on 2026-10-09. Then it fell in five reports in a row, to 146,550 on 2026-11-16, and stayed between 145,816 and 167,992 to 154,013 on 2026-12-11.
 - Their long positions fell from 360,967 on 2026-10-09 to 225,413 on 2026-12-11. Their short positions stayed between 64,653 and 93,218. So the fall came from the speculators' sales of longs, not from new shorts.
@@ -138,7 +138,7 @@ The registered data holds no news on soybean markets for the quarter, and this u
 
 From `data_through` to the end of 2027Q1:
 
-- **Releases.** The schedule in `open_familyoffice/cot_calendar.py` gives Friday 2026-12-18 at 15:30 ET, and Monday 2026-12-28 in place of Friday 2026-12-25. The calendar holds no days after 2026-12-25 (`PAST`). A report after `CHECKED` that comes more than a day after its scheduled time has no known time (`registry/datasets/cftc-cot.yaml`).
+- **Releases.** The schedule in `open_familyoffice/data/macro/cot_calendar.py` gives Friday 2026-12-18 at 15:30 ET, and Monday 2026-12-28 in place of Friday 2026-12-25. The calendar holds no days after 2026-12-25 (`PAST`). A report after `CHECKED` that comes more than a day after its scheduled time has no known time (`registry/datasets/cftc-cot.yaml`).
 - **Contracts.** `ZS` lists January and March contracts in the window (`registry/tickers/ZS.yaml`), so Yahoo's continuous series rolls from January to March and from March to May near their expiries.
 - **Calendar check.** `CHECKED` and `PAST` in `cot_calendar.py` need the CFTC's 2027 schedule, which this run didn't read.
 

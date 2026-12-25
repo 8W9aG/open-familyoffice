@@ -1,17 +1,20 @@
 """Tests for the side that industrial production favours, when GDPNow agrees (draw-1217174554)."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from open_familyoffice import event_contracts, units
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
-from open_familyoffice.store import Bar
+from open_familyoffice import units
+from open_familyoffice.betting import event_contracts
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.gdp import kalshi_gdp_industrial_production as parent
 from open_familyoffice.strategies.kalshi.gdp import (
     kalshi_gdp_industrial_production_nowcast_agree as m,
 )
-from open_familyoffice.strategies.kalshi_gdp_nowcast import SIGNAL as NOWCAST
+from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_nowcast import SIGNAL as NOWCAST
 
 AT = datetime(2025, 6, 20, tzinfo=UTC)
 CLOSES = datetime(2025, 7, 30, tzinfo=UTC)  # resolves on 2025 Q2, inside 90 days of AT

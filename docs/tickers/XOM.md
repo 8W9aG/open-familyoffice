@@ -1,8 +1,8 @@
 ---
 ticker: XOM
-written: 2026-12-22T08:30:00Z
+written: 2026-12-24T03:05:00Z
 quarter: 2026Q4
-data_through: 2026-12-21
+data_through: 2026-12-23
 driver: ""
 summary: >-
   The common stock of ExxonMobil Holdings Corporation, a Texas-incorporated integrated oil,
@@ -10,8 +10,8 @@ summary: >-
   on 2026-07-01. Our copy has daily bars from 1962, fundamentals from 2006, earnings
   releases, insiders' Form 4 sums, Form 13F positions and GDELT news, split across two CIKs
   and two CUSIPs around the redomiciliation, while long-term debt in XBRL stops in 2017 and
-  cost of goods sold is missing. The stock is heavily liquid with a narrow quoted spread and
-  sits in the project's S&P 100 universe rather than any single-name strategy.
+  cost of goods sold is missing. The stock is heavily liquid with a narrow quoted spread,
+  contributes to S&P 100 cross-sectional factor rules, and resists single-name timing rules.
 sources:
   - https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/xom-20251231.htm
   - https://www.sec.gov/Archives/edgar/data/34088/000119312526147614/d16317ddef14a.htm
@@ -51,9 +51,9 @@ sources:
 - Operating cash flow reached $57.91 billion in the first nine months of 2026, against $20.18 billion of additions to property, plant and equipment. Share repurchases totaled $15.1 billion over those nine months, including $5.17 billion in Q3 2026.
 - At 2026-09-30, total debt was $34.3 billion ($29.73 billion long-term and $4.52 billion short-term), and cash was $12.15 billion. ExxonMobil stockholders' equity stood at $265.79 billion ($272.5 billion including noncontrolling interests).
 
-**Venue, hours and costs.** `XOM` trades on the New York Stock Exchange from 09:30 to 16:00 Eastern Time. Over the last 252 trading days to 2026-12-21, median daily volume was 15.39 million shares, or $2.31 billion a day (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), commission is $0.005 a share with a $1.00 minimum, or about 0.32 basis points at $155.90. The registry records a quoted spread of 1.17 basis points since 2013-01-01 (`registry/tickers/XOM.yaml`). Registered shareholders numbered 273,961 at 2026-01-31 (FY 2025 Form 10-K).
+**Venue, hours and costs.** `XOM` trades on the New York Stock Exchange from 09:30 to 16:00 Eastern Time. Over the last 252 trading days to 2026-12-21, median daily volume was 15.39 million shares, or $2.31 billion a day (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), commission is $0.005 a share with a $1.00 minimum, or about 0.32 basis points at $155.90. The registry records a quoted spread of 1.17 basis points since 2013-01-01 (`registry/tickers/XOM.yaml`). Registered shareholders numbered 273,961 at 2026-01-31 (FY 2025 Form 10-K).
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's standard rules for US corporate shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's standard rules for US corporate shares:
 
 - **US (2026):** first in, first out with the wash-sale rule. Positions held more than a year qualify for the long-term rate.
 - **UK (2026/27):** same-day, 30-day and Section 104 pool matching, with a GBP 3,000 annual exemption.
@@ -93,7 +93,7 @@ ExxonMobil combines the chair and chief executive roles under Darren W. Woods, b
 
 ## 3. The data
 
-The price source is `yahoo-finance`, symbol `XOM`, with 16,352 daily bars from 1962-01-02 to 2026-12-21. Seven more registered datasets cover the company (`registry/tickers/XOM.yaml`).
+The price source is `yahoo-finance`, symbol `XOM`, with 16,354 daily bars from 1962-01-02 to 2026-12-23. Seven more registered datasets cover the company (`registry/tickers/XOM.yaml`).
 
 | Dataset | What it gives | Main limit |
 | --- | --- | --- |
@@ -121,9 +121,9 @@ The price source is `yahoo-finance`, symbol `XOM`, with 16,352 daily bars from 1
 
 ## 4. How it behaves
 
-These figures come from `scripts/ticker_profile.py XOM` through 2026-12-21, unless noted as computed from `yahoo-finance`. They describe history and test no hypothesis.
+These figures come from `scripts/ticker_profile.py XOM` through 2026-12-23, unless noted as computed from `yahoo-finance`. They describe history and test no hypothesis.
 
-- **Return and risk:** `XOM` returned 12.22% a year over 65 years, with annual volatility of 23.02% and a Sharpe ratio over bills (`DTB3`) of 0.42 ± 0.12.
+- **Return and risk:** `XOM` returned 12.26% a year over 65 years, with annual volatility of 23.02% and a Sharpe ratio over bills (`DTB3`) of 0.42 ± 0.12.
 - **Largest loss:** 62.36%, from 2014-06-23 (close $104.38, adjusted $62.55) to 2020-03-23 (close $31.45, adjusted $23.52). The adjusted series recovered in 673 trading days.
 - **Shape:** daily returns have skew −0.00 and kurtosis 15.77 (against 3 for a normal distribution). Hill tail exponents are 2.93 ± 0.10 for losses and 3.04 ± 0.11 for gains, showing heavy symmetric tails.
 - **Autocorrelation:** raw returns show slight lag-1 reversal (−0.032, Bartlett SE 0.008) and near-zero correlation at lags 5 (−0.005) and 21 (−0.002). Absolute returns show strong persistence (0.254, 0.210 and 0.147), reflecting volatility clustering.
@@ -169,6 +169,11 @@ These figures come from `scripts/ticker_profile.py XOM` through 2026-12-21, unle
 
 **Literature.** Existing reviews in `docs/literature/`:
 
+- [The impact of oil price shocks on the U.S. stock market](../literature/oil-shocks-stock-market.md): Kilian and Park (2009) separate oil supply shocks from demand shocks.
+- [Oil and the stock markets](../literature/oil-and-stock-markets.md): Jones and Kaul (1996) show that rational cash-flow updates explain U.S. stock reactions to oil shocks.
+- [Oil price shocks and stock market activity](../literature/oil-price-shocks-volatility.md): Sadorsky (1999) documents asymmetric oil volatility effects that outweigh short-term interest rates after 1986.
+- [Vertical integration and value-relevance in oil and gas producers](../literature/vertical-integration-oil-valuation.md): Misund (2016) measures how downstream integration smooths upstream earnings volatility.
+- [Striking oil: equity predictability](../literature/striking-oil-equity-predictability.md): Driesprong, Jacobsen, and Maat (2008) test whether oil price changes predict equity returns with a lag.
 - [Commodity futures facts](../literature/commodity-futures-facts.md): return and risk structure of energy futures that drive upstream revenues.
 - [Share repurchase underreaction](../literature/share-repurchase-underreaction.md): long-horizon drift after large buyback programs, relevant to ExxonMobil's sustained repurchases.
 - [Post-earnings drift](../literature/post-earnings-drift.md): drift after quarterly earnings surprises, testable on `XOM`'s 123 quarters in `alpha-vantage-earnings`.
@@ -178,14 +183,27 @@ These figures come from `scripts/ticker_profile.py XOM` through 2026-12-21, unle
 
 Primary sources tracked as open literature issues:
 
-- **#3827:** Kilian and Park (2009) separate oil supply shocks from demand shocks in US stock returns.
-- **#1557:** Driesprong, Jacobsen and Maat (2008) find that oil price changes predict equity returns with a lag.
 - **#910:** Lakonishok and Lee (2001) examine whether insider trading predicts stock returns.
 - **#911:** Cohen, Malloy and Pomorski (2012) separate routine from opportunistic insider trades.
 
 ## 6. What the project knows
 
-61 strategies include `XOM` in their S&P 100 universe, and none trades `XOM` alone. Because `index-history` records `XOM` as an S&P 100 member continuously since 2008-12-02, every S&P 100 strategy can hold `XOM` throughout its test window. No strategy verdict below isolates `XOM` itself. Across those 61 strategies (`backtests/`), 23 are `candidate` and 38 are `rejected`. The table lists the representative non-redundant families and top strategies:
+Ten dedicated `XOM` strategies (`xom-*`) test oil-shock regimes, refining margins, volatility filters, peer spreads, energy rotation, rising rates, and earnings drift. All ten failed (`rejected`), and none beat buy-and-hold `XOM` (or passive `1/N`) on net Sharpe:
+
+| Strategy | Span | Net return a year | Net Sharpe | Max DD | DSR | Verdict |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| `xom-earnings-surprise-drift` | 2020–2026 | +8.29% | +0.419 | −13.1% | 0.859 | **rejected** |
+| `xom-integrated-energy-rotation` | 1962–2026 | +6.56% | +0.187 | −50.4% | 0.933 | **rejected** |
+| `xom-vix-trend-vol-target` | 1990–2026 | +3.78% | +0.141 | −43.7% | 0.804 | **rejected** |
+| `xom-cvx-pairs-reversion` | 1962–2026 | +5.08% | +0.093 | −44.3% | 0.773 | **rejected** |
+| `xom-oil-equity-lead-lag` | 1986–2026 | +2.93% | +0.038 | −38.2% | 0.596 | **rejected** |
+| `xom-oil-demand-shock-regime` | 1993–2026 | +2.03% | +0.009 | −62.4% | 0.520 | **rejected** |
+| `xom-upstream-divergence-spread` | 1982–2026 | +2.96% | −0.003 | −33.8% | 0.491 | **rejected** |
+| `xom-cvx-supermajor-momentum` | 1962–2026 | +3.31% | −0.056 | −43.0% | 0.327 | **rejected** |
+| `xom-inflation-rate-regime` | 1962–2026 | +1.93% | −0.185 | −54.3% | 0.069 | **rejected** |
+| `xom-refining-crack-margin-regime` | 2000–2026 | −1.70% | −0.309 | −59.1% | 0.058 | **rejected** |
+
+In addition, `XOM` sits in `lng-energy-infrastructure-rotation` (`candidate`, 1962–2026, Sharpe +0.321, DSR 0.995) and in 61 S&P 100 strategies. Because `index-history` records `XOM` as an S&P 100 member continuously since 2008-12-02, every S&P 100 strategy can hold `XOM` throughout its test window. No S&P 100 verdict below isolates `XOM` itself. Across those 61 S&P 100 strategies (`backtests/`), 23 are `candidate` and 38 are `rejected`. The table lists the representative non-redundant families and top strategies:
 
 | Strategy | Start | Net return a year | Net Sharpe | 1/N Sharpe | Verdict |
 | --- | --- | ---: | ---: | ---: | --- |

@@ -1,5 +1,7 @@
 """The home page: the newest units, the leader's time, the promotion rule and the page (#1708)."""
 
+# Reads data: site
+
 import subprocess
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta, timezone
@@ -9,10 +11,11 @@ import pytest
 from labinacan.site import build as site_build
 from markupsafe import Markup
 
-from open_familyoffice import home, site, units
-from open_familyoffice import unit_index as si
+from open_familyoffice import units
 from open_familyoffice.backtests import BENCHMARK, NET
-from open_familyoffice.store import Store
+from open_familyoffice.site import home, site
+from open_familyoffice.site import unit_index as si
+from open_familyoffice.store.store import Store
 from tests.test_backtests_site import _portfolio_record
 from tests.test_tearsheet import _record, _series
 from tests.test_unit_index import TEMPLATES, _git, _portfolios, _row

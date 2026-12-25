@@ -48,7 +48,7 @@ Refuted: a return a year at or below bills', or a return on each dollar staked a
 
 ## The test
 
-`scripts/backtest.py polymarket-btc-monthly-calm-long-shot-fade` ran the rule once through the contract replay (`open_familyoffice/event_replay.py`), with the parameters in the thesis, on Polymarket's `bitcoin-hit-price-monthly` series, from 3 October 2024 to 13 December 2026. The signal was Coinbase's daily closes of Bitcoin, as known at each decision. No parameter was tried twice. The breakdown below comes from a second run of the same replay in a scratch script, with each settled position recorded. Its orders and fills are the same. It is not a second trial.
+`scripts/backtest.py polymarket-btc-monthly-calm-long-shot-fade` ran the rule once through the contract replay (`open_familyoffice/betting/event_replay.py`), with the parameters in the thesis, on Polymarket's `bitcoin-hit-price-monthly` series, from 3 October 2024 to 13 December 2026. The signal was Coinbase's daily closes of Bitcoin, as known at each decision. No parameter was tried twice. The breakdown below comes from a second run of the same replay in a scratch script, with each settled position recorded. Its orders and fills are the same. It is not a second trial.
 
 ## The result
 

@@ -51,9 +51,9 @@ Weather-adjusted retail sales rose 4.5%, and industrial sales 4.9%, "driven by h
 
 **Financing.** The share count rose by about 4% in a year, because Entergy settles equity sold forward (October 2025, February, June and September 2026). It also issued junior subordinated debentures of $1.3 billion (November 2025) and $1.5 billion (August 2026). `sec-xbrl` shows long-term debt of $31.2 billion on 2026-03-31.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 2.76 million shares, or about $290 million. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $106.31 a share, $0.005 is about 0.5 basis points. The registry has no quoted spread for `ETR`, so the harness estimates one from daily ranges. The model's default borrow fee is 0.20% a year.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 2.76 million shares, or about $290 million. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $106.31 a share, $0.005 is about 0.5 basis points. The registry has no quoted spread for `ETR`, so the harness estimates one from daily ranges. The model's default borrow fee is 0.20% a year.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

@@ -26,8 +26,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cryptovol_model as cm  # noqa: E402
 import lending_experiments as le  # noqa: E402
 
-from open_familyoffice.harness import Run  # noqa: E402
-from open_familyoffice.pullcache import CACHE  # noqa: E402
+from open_familyoffice.evaluation.harness import Run  # noqa: E402
+from open_familyoffice.store.pullcache import CACHE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIT = "vwehx-cpi-easing"

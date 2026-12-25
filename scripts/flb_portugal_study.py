@@ -28,8 +28,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import flb_portugal_measures as fm  # noqa: E402
 from taker_flow_fade_study import factor_line  # noqa: E402
 
-from open_familyoffice import betting, units  # noqa: E402
-from open_familyoffice.strategies.football_flb_calibration_margin_free import (  # noqa: E402
+from open_familyoffice import units  # noqa: E402
+from open_familyoffice.betting import betting  # noqa: E402
+from open_familyoffice.strategies.football.calibration.football_flb_calibration_margin_free import (  # noqa: E402
     best_three,
 )
 
@@ -278,9 +279,9 @@ def main() -> None:  # pragma: no cover (local store)
     """Run every experiment, and write the results."""
     from labinacan.progress import Progress
 
-    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.costs.cash import RISK_FREE
     from open_familyoffice.schedule import DAILY
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     recorded = json.loads(RECORD.read_text())
     at = datetime.fromisoformat(recorded["run"])

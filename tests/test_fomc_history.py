@@ -1,12 +1,14 @@
 """The FOMC's history from the Fed's yearly pages, 1936 to 2020, as point-in-time events (#576)."""
 
+# Reads data: tests/fixtures
+
 from datetime import UTC, date, datetime, time
 from pathlib import Path
 
 import pytest
 
-from open_familyoffice import fomc
-from open_familyoffice.store import KNOWN, Store
+from open_familyoffice.data.macro import fomc
+from open_familyoffice.store.store import KNOWN, Store
 from open_familyoffice.units import Source
 
 # Each year's page, saved on 2026-11-28 and cut to its events.

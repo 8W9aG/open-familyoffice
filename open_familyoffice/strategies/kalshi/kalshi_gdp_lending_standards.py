@@ -11,8 +11,8 @@ real output. So after a rise of ``move`` points or more, the side is no. After a
 ``move`` points or more, the side is yes (:func:`kalshi_gdp_credit_spread.side_of`). The rule
 buys that side of each open GDP market that closes within ``days_to_close`` days. The side's
 last traded price must be from ``low`` to ``high``. Each order spends ``stake`` of the
-bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout.
-"""
+bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout.
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -20,10 +20,10 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
-from open_familyoffice.store import Bar
-from open_familyoffice.strategies.kalshi_gdp_credit_spread import side_of
-from open_familyoffice.strategies.kalshi_gdp_nowcast import nowcasts, threshold
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
+from open_familyoffice.store.store import Bar
+from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_credit_spread import side_of
+from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_nowcast import nowcasts, threshold
 from open_familyoffice.units import Source
 
 SIGNAL = Source("fred", "DRTSCILM")  # the survey, as the spec's datasets names it

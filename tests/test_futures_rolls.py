@@ -1,15 +1,17 @@
 """A provider's continuous futures series, back-adjusted at each roll of a stated rule (#2836)."""
 
+# Reads data: units
+
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import futures
-from open_familyoffice.contracts import Contract, LastDay
-from open_familyoffice.costs import VENUES
+from open_familyoffice.costs import futures
+from open_familyoffice.costs.contracts import Contract, LastDay
+from open_familyoffice.costs.costs import VENUES
+from open_familyoffice.evaluation.harness import Market
 from open_familyoffice.fees import rolls
-from open_familyoffice.harness import Market
 from open_familyoffice.storage import futures_rolls
 from open_familyoffice.storage.futures_rolls import (
     adjusted,
@@ -22,6 +24,11 @@ from open_familyoffice.units import Source
 IBKR = VENUES["ibkr-us-futures"]
 HOGS = Contract(400, ("G", "J"), "Yahoo's front month", "provider", "ratio",
                 LastDay(0, "start", 3))  # fmt: skip
+
+
+def _cost(*args):
+    """The cost of the rolls in a period, over every fill."""
+    return rolls.total(rolls.roll_fills(*args))
 
 
 def _weekdays(first: date, last: date, hour: int = 5) -> list[datetime]:
@@ -186,29 +193,29 @@ def test_a_stated_rule_charges_each_roll_on_its_own_bar():
     )
     k = times.index(feb)
     two = 2 * futures.fill(IBKR, 100.0, 800.0, 0.0, 400.0)
-    assert rolls.roll_cost(IBKR, {"HE": 800.0}, priced, times[k - 1], feb) == two
-    assert rolls.roll_cost(IBKR, {"HE": -800.0}, priced, times[k - 1], feb) == two
-    assert rolls.roll_cost(IBKR, {"HE": 800.0}, priced, times[k - 2], times[k - 1]) == 0.0
-    assert rolls.roll_cost(IBKR, {"HE": 800.0}, priced, feb, times[k + 1]) == 0.0
-    assert rolls.roll_cost(IBKR, {"HE": 0.0}, priced, times[k - 1], feb) == 0.0
+    assert _cost(IBKR, {"HE": 800.0}, priced, times[k - 1], feb) == two
+    assert _cost(IBKR, {"HE": -800.0}, priced, times[k - 1], feb) == two
+    assert _cost(IBKR, {"HE": 800.0}, priced, times[k - 2], times[k - 1]) == 0.0
+    assert _cost(IBKR, {"HE": 800.0}, priced, feb, times[k + 1]) == 0.0
+    assert _cost(IBKR, {"HE": 0.0}, priced, times[k - 1], feb) == 0.0
     # A period that spans the roll bar, over another market's carried days, still pays it.
-    assert rolls.roll_cost(IBKR, {"HE": 800.0}, priced, times[k - 1], times[k + 1]) == two
+    assert _cost(IBKR, {"HE": 800.0}, priced, times[k - 1], times[k + 1]) == two
     # Two futures that roll on the same bar each pay their own roll.
     pair = Market(times, {"HE": closes, "H2": closes}, {}, {"HE": {}, "H2": {}})
     both = futures.priced(pair, {"HE": HOGS, "H2": HOGS}, {"HE": times, "H2": times})
     held = {"HE": 800.0, "H2": 800.0}
-    assert rolls.roll_cost(IBKR, held, both, times[k - 1], feb) == pytest.approx(2 * two)
+    assert _cost(IBKR, held, both, times[k - 1], feb) == pytest.approx(2 * two)
     # After the last roll there is none to pay.
-    assert rolls.roll_cost(IBKR, {"HE": 800.0}, priced, times[-2], times[-1]) == 0.0
+    assert _cost(IBKR, {"HE": 800.0}, priced, times[-2], times[-1]) == 0.0
     # No close at the period's start: nothing is priced, so nothing is charged.
     gone = replace(priced, closes={"HE": {t: c for t, c in closes.items() if t != times[k - 1]}})
-    assert rolls.roll_cost(IBKR, {"HE": 800.0}, gone, times[k - 1], feb) == 0.0
+    assert _cost(IBKR, {"HE": 800.0}, gone, times[k - 1], feb) == 0.0
 
 
 def test_a_backtest_and_the_tick_read_a_future_adjusted_and_find_its_own_times(tmp_path):
     from open_familyoffice import strategies, tick_reads, units
     from open_familyoffice.schedule import DAILY
-    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.store.store import Bar, Store
 
     reg = units.load()
     unit = reg.strategies["hog-corn-ratio-low"]
@@ -238,7 +245,7 @@ def test_a_backtest_and_the_tick_read_a_future_adjusted_and_find_its_own_times(t
 def test_a_sunday_bar_in_the_store_does_not_move_a_roll(tmp_path):
     # The check of #3275: NYMEX's last trading day of CL's February contract is 2027-01-20.
     from open_familyoffice import units
-    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.store.store import Bar, Store
 
     reg = units.load()
     crude, source = reg.tickers["CL"], reg.tickers["CL"].sources[0]

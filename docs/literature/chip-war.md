@@ -38,9 +38,9 @@ Miller is a nonresident senior fellow at the American Enterprise Institute and a
 
 ## Use in this repo
 
-**Policy events are dated, but only by announcement.** Export controls, chip bans and supply restrictions are news with a date. An event study of exposed stocks needs each event's first public announcement, not its effective date or a later summary (`event-studies.md`, `event-study-cross-correlation.md`). The tick's `seen_at` gives that date for events it records live (`open_familyoffice/store.py`). For past events, the date must come from a source that kept it, such as the SEC filings of the firms affected.
+**Policy events are dated, but only by announcement.** Export controls, chip bans and supply restrictions are news with a date. An event study of exposed stocks needs each event's first public announcement, not its effective date or a later summary (`event-studies.md`, `event-study-cross-correlation.md`). The tick's `seen_at` gives that date for events it records live (`open_familyoffice/store/store.py`). For past events, the date must come from a source that kept it, such as the SEC filings of the firms affected.
 
-**Concentration is a tail risk to measure, not a story.** A portfolio heavy in semiconductors carries concentrated exposure to a few suppliers and to Taiwan. The stress report's crisis windows and its co-movement measure show how such a portfolio fell together in past stress (`open_familyoffice/stress.py`, #219). CVaR describes the tail better than volatility does (`expected-shortfall.md`).
+**Concentration is a tail risk to measure, not a story.** A portfolio heavy in semiconductors carries concentrated exposure to a few suppliers and to Taiwan. The stress report's crisis windows and its co-movement measure show how such a portfolio fell together in past stress (`open_familyoffice/evaluation/stats/stress.py`, #219). CVaR describes the tail better than volatility does (`expected-shortfall.md`).
 
 **A narrative picks its winners afterwards.** A history of an industry, written in 2022, knows which firms won. Any rule taken from it must be tested only on data after the rule was written. Or it must be tested on firms chosen by a rule fixed in advance. Otherwise the test inherits the book's hindsight (#87).
 

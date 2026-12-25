@@ -41,7 +41,7 @@ Expected: a return a year above bills' after fees, with most of the orders in 20
 
 ## The test
 
-`scripts/backtest.py kalshi-fed-bill-lead` ran the rule once through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's Fed decision markets (`KXFED` and the earlier `FED` series), from 4 July 2021 to 4 December 2026, with FRED's DTB3 read as known at each decision (`event_contracts.with_signals`). The rule is `open_familyoffice/strategies/kalshi_fed_bill_lead.py`, and its tests are in `tests/test_kalshi_fed_bill_lead.py`. It is one trial.
+`scripts/backtest.py kalshi-fed-bill-lead` ran the rule once through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's Fed decision markets (`KXFED` and the earlier `FED` series), from 4 July 2021 to 4 December 2026, with FRED's DTB3 read as known at each decision (`event_contracts.with_signals`). The rule is `open_familyoffice/strategies/kalshi/macro/kalshi_fed_bill_lead.py`, and its tests are in `tests/test_kalshi_fed_bill_lead.py`. It is one trial.
 
 ## The result
 

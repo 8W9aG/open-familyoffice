@@ -1,6 +1,6 @@
 # Buy no in Kalshi's mid-priced Fed, CPI, payrolls and GDP markets, against the takers' YES optimism
 
-Draw `draw-1203191842`: an explore draw for a daily strategy in the prediction markets market. This thesis was written before any test. The draw suggested Polymarket's daily Bitcoin markets first, but the contract replay reads only Kalshi (`open_familyoffice/event_replay.py`, #1490, #1496). So this unit uses Kalshi's Fed, CPI, payrolls and GDP series. The existing Kalshi units buy favourites by price, fade or follow a price move, or read taker flow. None of them buys one side, no, at every mid price. This unit tests only that.
+Draw `draw-1203191842`: an explore draw for a daily strategy in the prediction markets market. This thesis was written before any test. The draw suggested Polymarket's daily Bitcoin markets first, but the contract replay reads only Kalshi (`open_familyoffice/betting/event_replay.py`, #1490, #1496). So this unit uses Kalshi's Fed, CPI, payrolls and GDP series. The existing Kalshi units buy favourites by price, fade or follow a price move, or read taker flow. None of them buys one side, no, at every mid price. This unit tests only that.
 
 ## In brief
 
@@ -39,7 +39,7 @@ Refuted: a return a dollar staked at or below zero after fees, or a return a yea
 
 ## The test
 
-`scripts/backtest.py kalshi-macro-yes-optimism-fade` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXFED`, `KXCPI`, `KXPAYROLLS` and `KXGDP` markets, from 2 July 2021 to 3 December 2026. The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi_macro_yes_optimism_fade.py`, with its tests in `tests/test_kalshi_macro_yes_optimism_fade.py`. The breakdown below comes from the same replay, with each fill recorded and no bill rate on idle cash. The orders and fills are the same, and the stakes differ a little. It is not a second trial.
+`scripts/backtest.py kalshi-macro-yes-optimism-fade` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `KXFED`, `KXCPI`, `KXPAYROLLS` and `KXGDP` markets, from 2 July 2021 to 3 December 2026. The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi/macro/kalshi_macro_yes_optimism_fade.py`, with its tests in `tests/test_kalshi_macro_yes_optimism_fade.py`. The breakdown below comes from the same replay, with each fill recorded and no bill rate on idle cash. The orders and fills are the same, and the stakes differ a little. It is not a second trial.
 
 ## The result
 

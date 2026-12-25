@@ -1,12 +1,15 @@
 """Tests for the Kalshi GDP favourites maker strategy (draw-1203225111)."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from open_familyoffice import event_contracts, units
-from open_familyoffice.event_contracts import NO, YES, Contract, Order, Trade
-from open_familyoffice.strategies import kalshi_gdp_favourites_maker as k
+from open_familyoffice import units
+from open_familyoffice.betting import event_contracts
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order, Trade
+from open_familyoffice.strategies.kalshi.macro import kalshi_gdp_favourites_maker as k
 
 AT = datetime(2025, 3, 1, tzinfo=UTC)
 UNIT = "kalshi-gdp-favourites-maker"

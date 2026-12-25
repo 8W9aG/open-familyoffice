@@ -1,13 +1,15 @@
 """Tests for the Kalshi Fed long-dated favourites strategy (draw-1203120118)."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
 from open_familyoffice import units
-from open_familyoffice.event_contracts import NO, YES, Contract, Order, Trade
-from open_familyoffice.event_replay import step_for
-from open_familyoffice.strategies import kalshi_fed_far_favourites as far
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order, Trade
+from open_familyoffice.betting.event_replay import step_for
+from open_familyoffice.strategies.kalshi.macro import kalshi_fed_far_favourites as far
 
 AT = datetime(2025, 3, 1, tzinfo=UTC)
 ID = "kalshi-fed-long-dated-favourites"

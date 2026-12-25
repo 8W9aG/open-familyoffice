@@ -1,5 +1,7 @@
 """News emotion counts per ticker, from GDELT's GKG batches, fetched forward (#963)."""
 
+# Reads data: units
+
 import io
 import urllib.error
 import zipfile
@@ -9,11 +11,11 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import gdelt as g
+from open_familyoffice.data.macro import gdelt as g
 from open_familyoffice.data.markets import web
 from open_familyoffice.fields import RegistryError, aliases
 from open_familyoffice.schedule import HOURLY
-from open_familyoffice.store import KNOWN, Store
+from open_familyoffice.store.store import KNOWN, Store
 from open_familyoffice.units import Registry, Source, Ticker
 
 AT = datetime(2026, 12, 1, 22, 0, tzinfo=UTC)
@@ -61,6 +63,27 @@ def test_a_name_is_cleaned_as_news_gives_it():
     assert g.clean("Mondelēz International") == "mondelez international"
     assert g.clean("The Coca-Cola Company") == g.clean("coca-cola") == "coca cola"
     assert g.clean("Merck & Co.") == "merck" and g.clean("S&P Global") == "s p global"
+
+
+def test_a_name_loses_only_closed_parentheses():
+    assert g.clean("Alpha (one) Beta (two) Gamma") == "alpha beta gamma"
+    assert g.clean("Alpha (one) Beta (two") == "alpha beta two"
+    assert g.clean("Alpha (one") == "alpha one" and g.clean("Alpha) one") == "alpha one"
+
+
+def test_a_page_title_needs_both_of_its_tags():
+    def of(extras):
+        return g.title([""] * g.EXTRAS + [extras])
+
+    assert of("<X>a</X><PAGE_TITLE> A &amp; B\nC </PAGE_TITLE><Y>") == "A & B\nC"
+    assert of("<PAGE_TITLE>one</PAGE_TITLE><PAGE_TITLE>two</PAGE_TITLE>") == "one"
+    assert of("<PAGE_TITLE>open") == of("shut</PAGE_TITLE>") == of("") == ""
+
+
+def test_a_long_name_or_title_is_read_in_one_pass():
+    # A search that starts again at each opening takes many minutes here, past the tests' limit
+    assert g.clean("(" * 1_000_000) == ""
+    assert g.title([""] * g.EXTRAS + ["<PAGE_TITLE>" * 500_000]) == ""
 
 
 def test_a_name_drops_and_and_a_possessive_as_gdelt_does():  # #2007
@@ -487,3 +510,40 @@ def test_no_two_series_share_a_file_on_a_disk_that_ignores_case() -> None:
 
     found = [*units.load().tickers, g.ALL]  # the ticker ids, and the totals series
     assert len({name.casefold() for name in found}) == len(found)
+
+
+def test_latest_uses_https_and_corrupt_batch_is_skipped_and_logged(tmp_path, caplog, monkeypatch):
+    import logging
+
+    assert g.LATEST == "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/lastupdate.txt"
+    caplog.set_level(logging.WARNING, logger=g.log.name)
+    # Bad zip
+    assert g.batch(lambda _: b"not a zip", {}, AT) is None
+    assert "skipping corrupt batch" in caplog.text and AT.isoformat() in caplog.text
+    # Empty zip (IndexError)
+    empty = io.BytesIO()
+    with zipfile.ZipFile(empty, "w"):
+        pass
+    assert g.batch(lambda _: empty.getvalue(), {}, AT) is None
+    # Oversized CSV (ValueError)
+    monkeypatch.setattr(g, "MAX_CSV", 5)
+    assert g.batch(lambda _: _zip([_row("nvidia", "wc:10")]), {}, AT) is None
+    monkeypatch.undo()
+
+    # One corrupt batch in a pull does not hold back the newer batch after it.
+    store = Store(tmp_path)
+    prev = AT - 2 * g.STEP
+    corrupt_at = AT - g.STEP
+    store.record(Source(g.DATASET, g.ALL), [g.bars([], {}, prev)[1]], prev, HOURLY)
+
+    def get(url):
+        if url == g.LATEST:
+            return f"1 a http://x/{AT:%Y%m%d%H%M%S}.gkg.csv.zip\n".encode()
+        if corrupt_at.strftime("%Y%m%d%H%M%S") in url:
+            return b"corrupt"
+        return _zip([_row("nvidia", "wc:10")])
+
+    counts = g.pull(store, REGISTRY, get, AT)
+    assert counts == {"batches": 1, "missing": 1, "bars": 1}
+    assert [b.time for b in store.bars(Source(g.DATASET, g.ALL), HOURLY)] == [
+        prev.isoformat(), AT.isoformat()]  # fmt: skip

@@ -1,5 +1,7 @@
 """Each strategy's backtest in the repo, on its page and in the strategies index (#874)."""
 
+# Reads data: backtests, open_familyoffice, site, units
+
 import hashlib
 import json
 from dataclasses import replace
@@ -8,12 +10,13 @@ from pathlib import Path
 
 from labinacan.site import build as site_build
 
-from open_familyoffice import backtests, site, units
-from open_familyoffice.evaluation import Estimate
-from open_familyoffice.labels import ANNUAL, label
+from open_familyoffice import backtests, units
+from open_familyoffice.evaluation.evaluation import Estimate
+from open_familyoffice.evaluation.verdict import PROTOCOL, PROTOCOL_VERSION
 from open_familyoffice.phases import portfolio_backtests
-from open_familyoffice.store import Store
-from open_familyoffice.verdict import PROTOCOL, PROTOCOL_VERSION
+from open_familyoffice.site import site
+from open_familyoffice.site.labels import ANNUAL, label
+from open_familyoffice.store.store import Store
 from tests.test_tearsheet import _record, _series
 from tests.test_units import root  # noqa: F401  (a fixture)
 
@@ -247,7 +250,7 @@ def test_a_series_is_kept_rounded_and_written_one_row_to_a_line():
 
 
 def test_a_record_s_series_and_the_part_it_draws():
-    from open_familyoffice import tearsheet
+    from open_familyoffice.site import tearsheet
 
     rows = backtests.compact(_series([0.01, -0.02, 0.03, 0.0]))
     kept = backtests.Recorded({backtests.SERIES: rows}, True)
@@ -339,8 +342,8 @@ def test_the_recorded_series_and_the_paper_record_both_reach_the_page(root, tmp_
 def test_the_paper_record_earns_the_stored_bill_rate(root, tmp_path):  # noqa: F811
     from datetime import timedelta
 
-    from open_familyoffice.cash import RISK_FREE
-    from open_familyoffice.store import Bar
+    from open_familyoffice.costs.cash import RISK_FREE
+    from open_familyoffice.store.store import Bar
     from tests.test_tearsheet import T0
 
     _portfolio_record(root, tmp_path)
@@ -372,8 +375,8 @@ def test_a_strategy_s_page_names_its_cash_benchmark():
 
 
 def test_a_portfolio_s_evaluation_on_the_volume_draws_its_members(root, tmp_path):  # noqa: F811
-    from open_familyoffice.evaluation import Evaluation
-    from open_familyoffice.store import Store
+    from open_familyoffice.evaluation.evaluation import Evaluation
+    from open_familyoffice.store.store import Store
 
     registry = units.load(root)
     rows = tuple(tuple(r) for r in backtests.compact(_series([0.01, -0.02, 0.03, 0.01])))
@@ -402,7 +405,7 @@ def test_build_passes_root_to_facts_and_titles_wanted(root, tmp_path, monkeypatc
 
 
 def test_a_record_s_factor_fits_show_under_the_tiles(root, tmp_path):  # noqa: F811
-    from open_familyoffice import factors
+    from open_familyoffice.evaluation import factors
 
     _kept(root, tmp_path / "backtests")
     page, _ = _build(root, tmp_path)
@@ -422,8 +425,8 @@ def test_a_record_s_factor_fits_show_under_the_tiles(root, tmp_path):  # noqa: F
 
 
 def test_the_volume_s_evaluation_gives_the_page_its_factor_fits(root, tmp_path):  # noqa: F811
-    from open_familyoffice import factors
-    from open_familyoffice.evaluation import Estimate
+    from open_familyoffice.evaluation import factors
+    from open_familyoffice.evaluation.evaluation import Estimate
 
     _kept(root, tmp_path / "backtests")  # a recorded backtest with no fit
     fits = {"Carhart: R²": Estimate(0.4), "Carhart: periods": Estimate(4),
@@ -447,7 +450,7 @@ def test_the_capital_used_reads_the_recorded_backtest_s_metrics(root, tmp_path, 
 
 
 def test_strategy_and_portfolio_pages_collapse_repeated_warnings(root, tmp_path):  # noqa: F811
-    from open_familyoffice.evaluation import WARNING
+    from open_familyoffice.evaluation.evaluation import WARNING
 
     _kept(root, tmp_path / "backtests")
     path = tmp_path / "backtests" / "pair.json"
@@ -515,4 +518,4 @@ def test_a_build_from_the_memo_is_byte_identical_to_one_without_it(root, tmp_pat
     assert warm == cold == plain
     assert b"<svg" in cold[Path("strategies/pair.html")]
     kept = {p.name.rsplit("-", 1)[0] for p in (tmp_path / "cache" / site_memo.FOLDER).iterdir()}
-    assert {"open_familyoffice.tearsheet.part", "open_familyoffice.writeup.html"} <= kept
+    assert {"open_familyoffice.site.tearsheet.part", "open_familyoffice.site.writeup.html"} <= kept

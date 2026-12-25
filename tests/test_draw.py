@@ -1,5 +1,7 @@
 """The draw of the next strategy or portfolio to build (#610)."""
 
+# Reads data: registry/draws
+
 import json
 import random
 from collections import Counter

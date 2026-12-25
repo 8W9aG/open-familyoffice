@@ -3,7 +3,7 @@
 import time
 from datetime import UTC, datetime, timedelta
 
-from open_familyoffice import earnings
+from open_familyoffice.data.filings import earnings
 from open_familyoffice.data.markets.fetchers import EARNINGS_CLOSE, edgar_events
 
 
@@ -64,7 +64,7 @@ def test_the_close_is_new_york_s_whatever_the_machine_s_zone(monkeypatch):
 
 def _quarter_series(values: list[float], start_year: int = 2021) -> list:
     """Build quarterly diluted EPS bars (end dates 03-31, 06-30, 09-30, 12-31)."""
-    from open_familyoffice.store import KNOWN, Bar
+    from open_familyoffice.store.store import KNOWN, Bar
 
     ends = ((3, 31), (6, 30), (9, 30), (12, 31))
     bars = []
@@ -83,7 +83,7 @@ def test_seasonal_changes_and_bernard_thomas_sue_and_edge_cases():
 
     import pytest
 
-    from open_familyoffice.store import Bar
+    from open_familyoffice.store.store import Bar
 
     # 13 quarters give 9 seasonal changes. The prior 8 give sd; the 9th gives exact SUE.
     # Base year: [1.0, 1.0, 1.0, 1.0].
@@ -143,7 +143,7 @@ def test_seasonal_changes_and_bernard_thomas_sue_and_edge_cases():
 def test_at_release_and_release_bars_use_only_filings_known_at_the_event():
     import pytest
 
-    from open_familyoffice.store import KNOWN, Bar
+    from open_familyoffice.store.store import KNOWN, Bar
 
     eps_vals = [1.0, 1.0, 1.0, 1.0, 1.1, 1.3, 1.2, 1.5, 1.3, 1.7, 1.5, 2.1, 2.3]
     bars = _quarter_series(eps_vals)
@@ -223,9 +223,11 @@ def test_at_release_and_release_bars_use_only_filings_known_at_the_event():
 def test_declarative_pead_rule_holds_extreme_sue_from_reacting_close(tmp_path):
     import pytest
 
-    from open_familyoffice import expr, harness, spec, strategies
+    from open_familyoffice import strategies
     from open_familyoffice.data.markets.actions import basis
-    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.evaluation import harness
+    from open_familyoffice.rules import expr, spec
+    from open_familyoffice.store.store import Bar, Store
     from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
     rule = {
@@ -330,7 +332,7 @@ def test_declarative_pead_rule_holds_extreme_sue_from_reacting_close(tmp_path):
 
 def test_data_earnings_caches_and_invalidates_on_list_change(monkeypatch):
     from open_familyoffice import strategies
-    from open_familyoffice.store import KNOWN, Bar
+    from open_familyoffice.store.store import KNOWN, Bar
     from open_familyoffice.units import Dataset, Registry, Source, Ticker
 
     ds = {
@@ -438,9 +440,11 @@ def test_data_earnings_caches_and_invalidates_on_list_change(monkeypatch):
 
 
 def test_strategy_policy_reuses_earnings_cache_across_bars(tmp_path, monkeypatch):
-    from open_familyoffice import expr, harness, spec, strategies
+    from open_familyoffice import strategies
     from open_familyoffice.data.markets.actions import basis
-    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.evaluation import harness
+    from open_familyoffice.rules import expr, spec
+    from open_familyoffice.store.store import Bar, Store
     from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
     rule = spec.check(

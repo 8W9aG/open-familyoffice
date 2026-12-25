@@ -6,9 +6,9 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any
 
-from open_familyoffice.evaluation import Estimate
+from open_familyoffice.evaluation.evaluation import Estimate
 from open_familyoffice.site_parts import graph as site_graph
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 
 
 @dataclass(frozen=True)

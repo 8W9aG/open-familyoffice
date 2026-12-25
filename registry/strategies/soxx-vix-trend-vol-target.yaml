@@ -1,0 +1,25 @@
+name: SOXX volatility-managed VIX and trend filter
+description: "Weekly volatility-managed trend rule on the iShares Semiconductor ETF (SOXX), grounded in Moreira and Muir (2017), Ben-David, Franzoni and Moussawi (2018), and docs/tickers/SOXX.md. SOXX shows strong volatility clustering (lag-1 absolute autocorrelation 0.233) and earns positive daily means in calm VIX regimes while suffering negative means at double the volatility during VIX spikes. Each week it holds SOXX scaled to a 20% annualized volatility target whenever SOXX's trailing 200-day return is positive and VIX (VIXCLS) is below 30, holding three-month Treasury bills otherwise. The benchmark is SOXX bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [SOXX]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.20
+  max_vix: 30.0
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero and series(fred.VIXCLS) < $max_vix
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017

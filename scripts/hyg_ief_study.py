@@ -410,7 +410,7 @@ def stored(fund: str) -> dict[str, float]:  # pragma: no cover (the local cache)
     Args:
         fund: The ticker.
     """
-    from open_familyoffice.pullcache import CACHE, SHARED
+    from open_familyoffice.store.pullcache import CACHE, SHARED
 
     path = Path(CACHE) / SHARED / "observations" / "yahoo-finance" / f"{fund}.jsonl"
     lines = (json.loads(x) for x in path.read_text().splitlines())

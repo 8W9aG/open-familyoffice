@@ -14,23 +14,23 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
-from open_familyoffice import betting
-from open_familyoffice.strategies.football.calibration.football_flb_calibration_quadratic import (
-    QuadraticCurve,
-    eval_curve,
-    fit_curve,
-)
-from open_familyoffice.strategies.football_flb_calibration import (
+from open_familyoffice.betting import betting
+from open_familyoffice.strategies.football.calibration.football_flb_calibration import (
     DEFAULT_MIN_MATCHES,
     DEFAULT_REFIT_DAYS,
     DEFAULT_Z_SCORE,
     PROB_FLOOR,
     PairObs,
 )
-from open_familyoffice.strategies.football_flb_calibration_margin_free import (
+from open_familyoffice.strategies.football.calibration.football_flb_calibration_margin_free import (
     TEAMS,
     best_three,
     margin_free,
+)
+from open_familyoffice.strategies.football.calibration.football_flb_calibration_quadratic import (
+    QuadraticCurve,
+    eval_curve,
+    fit_curve,
 )
 
 

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from open_familyoffice.event_contracts import NO, Contract, Order, Trade
-from open_familyoffice.strategies import kalshi_macro_yes_optimism_fade as k
+from open_familyoffice.betting.event_contracts import NO, Contract, Order, Trade
+from open_familyoffice.strategies.kalshi.macro import kalshi_macro_yes_optimism_fade as k
 
 AT = datetime(2025, 3, 1, tzinfo=UTC)
 

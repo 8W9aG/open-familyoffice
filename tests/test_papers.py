@@ -1,5 +1,7 @@
 """The references and the structure of the papers in papers/."""
 
+# Reads data: docs/literature, papers
+
 import re
 import tomllib
 from pathlib import Path
@@ -12,9 +14,10 @@ PAPERS = Path(__file__).parents[1] / "papers"
 WRITTEN = sorted(path.parent.name for path in PAPERS.glob("*/results.jsonl"))
 # A capital letter of the Latin scripts, so that a name such as "Šidák" is cited too.
 UPPER = "[" + re.escape("".join(c for c in map(chr, range(0x41, 0x250)) if c.isupper())) + "]"
+START = rf"{UPPER}(?:['’]{UPPER})?"  # a surname can start as O'Hara does, but "Lo's" is no surname
 CITATION = re.compile(
-    rf"((?:{UPPER}[\w-]+ )*{UPPER}[\w-]+)"
-    rf"(?: et al\.| (?:&|and) {UPPER}[\w ]*?[a-z])?(?:, | \()((?:19|20)\d{{2}})\b"
+    rf"((?:{START}[\w-]+ )*{START}[\w-]+)"
+    rf"(?: et al\.| (?:&|and) {START}[\w ]*?[a-z])?(?:, | \()((?:19|20)\d{{2}})\b"
 )
 REFERENCE = re.compile(r"^- ([^,]+), .*?\(((?:19|20)\d{2})\)\.(.*)$", re.M)
 
@@ -22,6 +25,15 @@ REFERENCE = re.compile(r"^- ([^,]+), .*?\(((?:19|20)\d{2})\)\.(.*)$", re.M)
 def _same(cited: str, listed: str) -> bool:
     """True when a citation's name and a reference's name are the same surname."""
     return cited.endswith(listed) or listed.endswith(cited)
+
+
+@pytest.mark.parametrize(("text", "found"), [
+    ("Bartlett and O'Hara (2026) measure", [("Bartlett", "2026")]),
+    ("flow (O'Hara & Oldfield, 1986)", [("O'Hara", "1986")]),
+    ("Lo and Smith (2002), under Lo's error", [("Lo", "2002")]),
+])  # fmt: skip
+def test_citation_reads_a_surname_with_an_apostrophe(text, found):
+    assert CITATION.findall(text) == found
 
 
 def _sections(paper: str) -> tuple[str, str]:

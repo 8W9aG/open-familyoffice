@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import spinoff_sections
-from open_familyoffice.spinoff_sections import (
+from open_familyoffice.data.filings import spinoff_sections
+from open_familyoffice.data.filings.spinoff_sections import (
     DEBT_TO_ASSETS,
     DEBT_TO_EQUITY,
     INCENTIVE_SHARE,
@@ -464,9 +464,10 @@ def test_incentive_share_variants_and_bounds():
     "snippet",
     [
         "from open_familyoffice import units; assert units.load().strategies",
-        "from open_familyoffice import spinoffs; assert spinoffs.PRO_FORMA_DEBT",
-        "from open_familyoffice import filings; assert filings.section",
-        "from open_familyoffice import spinoff_sections as s; assert s.sections('') == {}",
+        "from open_familyoffice.data.filings import spinoffs; assert spinoffs.PRO_FORMA_DEBT",
+        "from open_familyoffice.data.filings import filings; assert filings.section",
+        "from open_familyoffice.data.filings import spinoff_sections as s; "
+        "assert s.sections('') == {}",
     ],
 )
 def test_fresh_interpreter_imports_without_cycle(snippet: str) -> None:

@@ -1,5 +1,7 @@
 """The climb over every kind of strategy, in the shared pool of sleeves (#3483)."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 import json
@@ -251,7 +253,7 @@ def test_the_command_climbs_from_the_records(tmp_path, monkeypatch):
     reg = type("R", (), {"strategies": dict.fromkeys(ids)})()
     monkeypatch.setattr(units, "load", lambda *_a: reg)
     monkeypatch.setattr("open_familyoffice.backtests.BACKTESTS", tmp_path)
-    monkeypatch.setattr("open_familyoffice.pullcache.CACHE", tmp_path / "cache")  # no series
+    monkeypatch.setattr("open_familyoffice.store.pullcache.CACHE", tmp_path / "cache")  # no series
     out = tmp_path / "climb.json"
     result = CliRunner().invoke(cli.main, ["climb-pool", "p", "--cap", "2", "--reps", "30",
                                            "--since", "2001-01-01", "--store", str(tmp_path),

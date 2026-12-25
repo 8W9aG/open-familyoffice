@@ -26,7 +26,7 @@ from datetime import date
 import numpy as np
 
 from open_familyoffice.autocorrelation import lag1, sr_variance
-from open_familyoffice.metrics import moments
+from open_familyoffice.evaluation.stats.metrics import moments
 from open_familyoffice.pooling.sleeve_pool import pooled
 from open_familyoffice.pooling.sleeves import Sleeve
 from open_familyoffice.portfolio_weights import hrp_from_covariance, ledoit_wolf_cc

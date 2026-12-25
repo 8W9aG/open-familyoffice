@@ -6,9 +6,9 @@ from datetime import date
 
 import pytest
 
-from open_familyoffice import betting
-from open_familyoffice.strategies import football_favourites_best_price as ffb
-from open_familyoffice.strategies import football_favourites_pinnacle_value as fpv
+from open_familyoffice.betting import betting
+from open_familyoffice.strategies.football.pricing import football_favourites_best_price as ffb
+from open_familyoffice.strategies.football.pricing import football_favourites_pinnacle_value as fpv
 
 Prices = tuple[float, float, float]
 PARAMS = {"SP1_min_odds": 1.09, "SP1_max_odds": 3.12, "I1_max_odds": 1.67, "min_edge": 0.0}

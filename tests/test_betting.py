@@ -1,5 +1,7 @@
 """Tests for the sports-betting evaluator, checks, and Dixon–Coles strategy (#742)."""
 
+# Reads data: open_familyoffice/strategies
+
 from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
@@ -7,12 +9,13 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import autoeval, betting, betting_checks, tick
-from open_familyoffice.cash import RISK_FREE
+from open_familyoffice import autoeval, tick
+from open_familyoffice.betting import betting, betting_checks
+from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.data.markets import football
-from open_familyoffice.evaluation import Estimate
-from open_familyoffice.store import Bar, Store
-from open_familyoffice.strategies import dixon_coles_football as dcf
+from open_familyoffice.evaluation.evaluation import Estimate
+from open_familyoffice.store.store import Bar, Store
+from open_familyoffice.strategies.football.pricing import dixon_coles_football as dcf
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
 NOW = datetime(2026, 1, 10, tzinfo=UTC)
@@ -165,8 +168,13 @@ def test_replay_and_evaluate_produce_verdict_scores_clv_and_benchmarks():
     assert "random null roi" in ev.metrics and "favourite roi" in ev.metrics
     assert "mean margin" in ev.metrics
     # ρ̂₁ of the excess beside the Sharpe ratio, and in MinTRL's error (#2745).
-    from open_familyoffice import cash
-    from open_familyoffice.metrics import lag1, min_track_record, moments, sharpe_ratio
+    from open_familyoffice.costs import cash
+    from open_familyoffice.evaluation.stats.metrics import (
+        lag1,
+        min_track_record,
+        moments,
+        sharpe_ratio,
+    )
 
     returns = [r[1] for r in ev.series]
     assert ev.metrics["autocorrelation"].value == pytest.approx(
@@ -496,7 +504,7 @@ def _bet_home(history, upcoming, params, state):
 
 @pytest.mark.parametrize(("days", "blocks"), [(16, 16), (15, None), (3, None)])
 def test_evaluate_judges_its_excess_over_cash_with_its_exposure(monkeypatch, days, blocks):
-    from open_familyoffice import verdict
+    from open_familyoffice.evaluation import verdict
 
     seen = []
     monkeypatch.setattr(betting, "judge", lambda case: seen.append(case) or verdict.judge(case))
@@ -551,7 +559,8 @@ def test_betting_null_matches_price_range_and_bet_count():
 
 
 def test_betting_evaluate_reports_in_market_capital_efficiency_and_pool_candidate():
-    from open_familyoffice import exposure_benchmark
+    from open_familyoffice.evaluation import exposure_benchmark
+    from open_familyoffice.evaluation import in_market as im
 
     start = date(2025, 1, 1)
     # 210 match days, 7 months: the excess check's monthly test needs 6 (#3583). The strategy
@@ -586,11 +595,11 @@ def test_betting_evaluate_reports_in_market_capital_efficiency_and_pool_candidat
     assert ev.metrics["mean gross exposure"].value < 0.01 and ev.at == NOW.isoformat()
     assert ev.verdict == "paper trade" and checks["position"].passed is True
     assert checks["position"].reason.startswith(f"it placed {len(win_days)} bet(s)")
-    assert checks[exposure_benchmark.POOL_CHECK].passed is True
+    assert checks[im.POOL_CHECK].passed is True
     assert ev.metrics["capital efficiency"].value > 0
     assert ev.metrics["random null roi"].se is not None and ev.metrics["random null roi"].se > 0
-    assert ev.metrics[exposure_benchmark.IN_PERIODS].value == float(len(win_days))
-    assert ev.metrics[exposure_benchmark.IN_SHARPE].se is not None
+    assert ev.metrics[im.IN_PERIODS].value == float(len(win_days))
+    assert ev.metrics[im.IN_SHARPE].se is not None
     assert ev.metrics[exposure_benchmark.NULL_P].value <= 0.05
     bench_reason = checks["betting benchmarks"].reason
     assert "price-matched random-bet null" in bench_reason
@@ -666,7 +675,7 @@ def test_betting_evaluate_reports_in_market_capital_efficiency_and_pool_candidat
 
 
 def test_the_extra_reports_use_the_seed_and_charge_capital_efficiency_over_the_bills():
-    from open_familyoffice import exposure_benchmark
+    from open_familyoffice.evaluation import exposure_benchmark
 
     n = 30
     times = tuple(f"2025-01-{d:02d}T00:00:00+00:00" for d in range(1, n + 1))

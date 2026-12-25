@@ -7,9 +7,9 @@ spec's ``datasets``. It reads the log change of the close over ``lookback`` days
 ``move`` or more, the side is yes. After a fall of ``move`` or more, the side is no. Otherwise
 the rule buys nothing. It buys the side in each market that closes within ``days_to_close``
 days, when that side's last traded price is from ``low`` to ``high``. Each order spends
-``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker and holds
+``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds
 it to its payout. The replay buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.strategies.kalshi.fed.kalshi_fed_stock_selloff import SIGNAL, log_change
 from open_familyoffice.strategies.kalshi.kalshi_payrolls_claims import HIGH, LOW, STAKE
 from open_familyoffice.strategies.kalshi.kalshi_payrolls_small_cap_lead import MOVE
@@ -25,7 +25,7 @@ from open_familyoffice.strategies.kalshi.kalshi_payrolls_two_year_yield import (
     DAYS_TO_CLOSE,
     LOOKBACK,
 )
-from open_familyoffice.strategies.kalshi_fed_bill_lead import side_of
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_bill_lead import side_of
 
 
 def step(

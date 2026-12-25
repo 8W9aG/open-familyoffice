@@ -47,9 +47,9 @@ sources:
 - **Results:** in the third quarter of 2026, net income to common stock was $698 million, or $2.00 a diluted share. A year before, it was $205 million, or $0.57. Oil was 82% of production revenues. The realized oil price was $92.02 a barrel, against $67.43 a year before (the 10-Q). Diluted earnings per share were $1.26, $2.11 and $2.00 in the first three quarters of 2026 (`sec-xbrl`).
 - **Balance sheet:** APA repaid $1.2 billion of debt in the first nine months of 2026. The 10-Q says total debt is $4.2 billion lower than at the end of 2021. Cash was $75 million at 2026-09-30, and equity $7.19 billion (`sec-xbrl`).
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 5.9 million shares, or about $225 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $39.98 a share, that is about 1.3 basis points. The registry gives `APA` a quoted spread of 2.48 bp from 2013 (`registry/tickers/APA.yaml`). The 10-K gives about 3,500 holders of record and 282,000 beneficial owners at 2026-01-31.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 5.9 million shares, or about $225 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $39.98 a share, that is about 1.3 basis points. The registry gives `APA` a quoted spread of 2.48 bp from 2013 (`registry/tickers/APA.yaml`). The 10-K gives about 3,500 holders of record and 282,000 beneficial owners at 2026-01-31.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 import pytest
 
 from open_familyoffice import strategies
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies import Data, StrategyError, checked, implementation
 from open_familyoffice.units import Registry, Source, Strategy, Ticker
 
@@ -65,9 +65,9 @@ def test_the_data_gives_a_tickers_first_source():
 def test_each_strategy_reads_its_series_at_its_own_bars_in_one_run(tmp_path):
     from dataclasses import replace
 
-    from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.costs.cash import RISK_FREE
     from open_familyoffice.schedule import bar_horizon
-    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.store.store import Bar, Store
     from tests.test_harness import _registry
 
     registry, daily = _registry(["AAA"])
@@ -101,7 +101,7 @@ def test_each_strategy_reads_its_series_at_its_own_bars_in_one_run(tmp_path):
 def test_strategies_filed_and_records_read_sec_insiders_as_daily(tmp_path):
     from dataclasses import replace
 
-    from open_familyoffice.store import Bar, Store
+    from open_familyoffice.store.store import Bar, Store
     from open_familyoffice.units import Dataset, Registry, Strategy, Ticker
 
     px_a, px_b = Source("prices", "AAA"), Source("prices", "BBB")
@@ -146,7 +146,7 @@ def test_strategies_filed_and_records_read_sec_insiders_as_daily(tmp_path):
 def test_a_text_rule_reads_each_ticker_s_sec_text_daily_by_its_cik(tmp_path):
     from dataclasses import replace
 
-    from open_familyoffice.store import Bar
+    from open_familyoffice.store.store import Bar
     from open_familyoffice.units import Dataset, Registry, Strategy, Ticker
 
     px = Source("prices", "AAA")
@@ -176,7 +176,7 @@ def test_a_text_rule_reads_each_ticker_s_sec_text_daily_by_its_cik(tmp_path):
 
 
 def test_own_sources_add_up_and_a_shared_cik_s_eps_is_read_once(monkeypatch):
-    from open_familyoffice import fxcarry
+    from open_familyoffice.costs import fxcarry
     from open_familyoffice.units import Dataset, Registry, Strategy, Ticker
 
     xbrl, edgar = Source("sec-xbrl", "320193"), Source("sec-edgar", "320193")
@@ -208,7 +208,7 @@ def test_an_hourly_strategy_reads_a_tickers_hourly_source_and_a_daily_one_its_fi
 
     from open_familyoffice.data.markets import alpha_vantage_intraday as intraday
     from open_familyoffice.data.markets.fetchers import HOUR
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
     from tests.test_harness import _registry
 
     registry, daily = _registry(["AAA"])
@@ -238,8 +238,8 @@ def test_an_hourly_strategy_reads_a_tickers_hourly_source_and_a_daily_one_its_fi
 
 
 def test_a_ticker_with_a_cik_for_each_window_reads_both_as_one_series():
-    from open_familyoffice.earnings import EPS_FIELD, RELEASE_CLOSE, RELEASE_ITEM
-    from open_familyoffice.store import KNOWN
+    from open_familyoffice.data.filings.earnings import EPS_FIELD, RELEASE_CLOSE, RELEASE_ITEM
+    from open_familyoffice.store.store import KNOWN
     from open_familyoffice.units import Dataset
 
     old, new = "34088@..2026-06-30", "2115436@2026-07-01.."  # XOM's two companies (#2531)
@@ -300,7 +300,7 @@ def test_a_ticker_with_a_cik_for_each_window_reads_both_as_one_series():
 
 
 def test_two_tickers_of_one_company_read_its_earnings_once():
-    from open_familyoffice.earnings import EPS_FIELD
+    from open_familyoffice.data.filings.earnings import EPS_FIELD
     from open_familyoffice.strategies import own
     from open_familyoffice.units import Dataset
 

@@ -21,8 +21,8 @@ sources:
   - "Registry dataset alpha-vantage-intraday, series GLD (hourly bars of the regular session, from 2004-11-18)"
   - "Registry dataset gdelt (no GLD series; registry/datasets/gdelt.yaml)"
   - registry/tickers/GLD.yaml
-  - open_familyoffice/costs.py
-  - open_familyoffice/tax.py
+  - open_familyoffice/costs/costs.py
+  - open_familyoffice/costs/tax.py
 ---
 
 ## 1. What it is
@@ -33,14 +33,14 @@ sources:
 
 **Size and fee.** On 2026-12-10 the trust held $124.4 billion, with 362.90 million shares and a NAV of $342.90 a share (issuer page). The close in our store that day was $338.14. The only recurring fixed expense is the sponsor's fee, 0.40% a year of the daily NAV (prospectus). The trust sells gold to pay it, so the gold behind each share falls over time (issuer page). Section 2 names the sponsor, the trustee and the marketing agent.
 
-**Venue, hours and costs.** The shares list on NYSE Arca in US dollars, and the registry marks the venue as regulated. The prospectus says the shares regularly trade until 8:00 PM New York time, but our bars hold only the regular session, 09:30 to 16:00. The median day of the last 252 bars in the store traded about 9.4 million shares, or about $3.7 billion. `registry/tickers/GLD.yaml` gives a quoted spread of 1 basis point from 2024-01-01, checked on 2026-12-01. Before 2024 the harness estimates the spread from the bars' ranges. The fee model is `ibkr-us-stocks` (`open_familyoffice/costs.py`): $0.005 a share with a $1.00 minimum. At $338.14 that is about 0.15 basis point a share, so the spread is most of the cost of a trade.
+**Venue, hours and costs.** The shares list on NYSE Arca in US dollars, and the registry marks the venue as regulated. The prospectus says the shares regularly trade until 8:00 PM New York time, but our bars hold only the regular session, 09:30 to 16:00. The median day of the last 252 bars in the store traded about 9.4 million shares, or about $3.7 billion. `registry/tickers/GLD.yaml` gives a quoted spread of 1 basis point from 2024-01-01, checked on 2026-12-01. Before 2024 the harness estimates the spread from the bars' ranges. The fee model is `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`): $0.005 a share with a $1.00 minimum. At $338.14 that is about 0.15 basis point a share, so the spread is most of the cost of a trade.
 
-**Tax (`open_familyoffice/tax.py`).** The trust pays no dividends, so all of a holder's return is a gain.
+**Tax (`open_familyoffice/costs/tax.py`).** The trust pays no dividends, so all of a holder's return is a gain.
 
-- **US (2026):** the trust is a grantor trust, so the tax law treats the holder as the owner of the gold. A gain on shares held more than a year is a gain on a collectible (FAQ, January 2026, and prospectus). The maximum rate on it is 28%, not the 20% on most long-term gains. Each sale of gold to pay the fee is also a small taxable sale for the holder (FAQ). `open_familyoffice/tax.py` taxes `GLD` like a share, at the ordinary long-term rate. So it charges too little tax on a holder who keeps the fund for more than a year. #2739 asks for the fix. On gains held a year or less, the law and the model both use the income rate.
+- **US (2026):** the trust is a grantor trust, so the tax law treats the holder as the owner of the gold. A gain on shares held more than a year is a gain on a collectible (FAQ, January 2026, and prospectus). The maximum rate on it is 28%, not the 20% on most long-term gains. Each sale of gold to pay the fee is also a small taxable sale for the holder (FAQ). `open_familyoffice/costs/tax.py` taxes `GLD` like a share, at the ordinary long-term rate. So it charges too little tax on a holder who keeps the fund for more than a year. #2739 asks for the fix. On gains held a year or less, the law and the model both use the income rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption. The model has no rule for offshore funds.
 - **Australia (2026-27):** first in, first out, with the 50% discount after 12 months.
-- **New Zealand (2026-27):** trading gains are income. A book of foreign shares over NZD 50,000 at cost is under the FIF rules (`open_familyoffice/nz_fif.py`).
+- **New Zealand (2026-27):** trading gains are income. A book of foreign shares over NZD 50,000 at cost is under the FIF rules (`open_familyoffice/costs/nz_fif.py`).
 - **UAE (2026):** no personal tax on gains. With no dividends, there is no withholding to lose.
 
 ## 2. Who runs it
@@ -143,7 +143,7 @@ The 24/7 Wall St. article gives gold's spot record as $5,594.82 on 2026-01-29, t
 
 ### Ahead
 
-- **The FOMC:** the market expects more increases in 2027 (Kitco, 2026-12-09). `open_familyoffice/fomc.py` does not yet hold the 2027 dates.
+- **The FOMC:** the market expects more increases in 2027 (Kitco, 2026-12-09). `open_familyoffice/data/macro/fomc.py` does not yet hold the 2027 dates.
 - **The fund:** the trust pays no distributions, has no rebalance and holds no futures, so it has no roll. The fee falls daily, at 0.40% a year.
 - **The report:** this report goes stale after 2026Q4, and a later research draw renews it.
 

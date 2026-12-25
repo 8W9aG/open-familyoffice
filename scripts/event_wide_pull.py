@@ -42,12 +42,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from event_filings_pull import INDEX, limited  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
+from open_familyoffice.data.filings.filings import _submissions  # noqa: E402
+from open_familyoffice.data.filings.spinoffs import GAP as SEC_GAP  # noqa: E402
+from open_familyoffice.data.filings.spinoffs import Get, retried  # noqa: E402
 from open_familyoffice.data.markets import fetchers  # noqa: E402
 from open_familyoffice.data.markets.alpha_vantage_earnings import QUARTERS, quarter_bars  # noqa: E402
 from open_familyoffice.data.markets.alpha_vantage_prices import price_bars  # noqa: E402
-from open_familyoffice.filings import _submissions  # noqa: E402
-from open_familyoffice.spinoffs import GAP as SEC_GAP  # noqa: E402
-from open_familyoffice.spinoffs import Get, retried  # noqa: E402
 from open_familyoffice.storage.symbol_windows import split  # noqa: E402
 
 ROOT = Path.home() / ".cache/open-familyoffice/volume-staging/events-3733"
@@ -68,6 +68,7 @@ NOT_COMMON = re.compile(
     re.I,
 )
 SYMBOL = re.compile(r"[A-Z0-9_]+")  # a slash, space or bracket marks a preferred share or a note
+CIK = re.compile(r"[0-9]+")  # a valid CIK before it becomes a file name
 AGAIN = (3.0, 3.0)  # the pauses before asking again for a series that came back empty
 LIMITED = ("Note", "Information")  # the keys of a refusal, which is a JSON reply
 
@@ -298,7 +299,11 @@ def pull(root: Path, ask: Callable[..., str], sec: Get, leave: frozenset[str]) -
         ask(function="EARNINGS", symbol=s)))  # fmt: skip
     whole = {"function": "TIME_SERIES_DAILY_ADJUSTED", "outputsize": "full", "datatype": "csv"}
     each("daily series", chosen, root / "daily", lambda s: daily(ask(symbol=s, **whole)))
-    listed = {r["ticker"]: str(r["cik_str"]) for r in json.loads(sec(CIKS)).values()}
+    listed = {
+        r["ticker"]: cik
+        for r in json.loads(sec(CIKS)).values()
+        if CIK.fullmatch(cik := str(r["cik_str"]))
+    }
     (root / "ciks.json").write_text(json.dumps({s: listed[s] for s in chosen if s in listed}),
                                     encoding="utf-8")  # fmt: skip
     with_consensus = [s for s in chosen if s in listed

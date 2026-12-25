@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice.haircut import t_quantile, t_tail
+from open_familyoffice.evaluation.stats.haircut import t_quantile, t_tail
 
 WINDOW, LEAST = 252, 126  # the sessions of a hedge's fit, and the fewest that give one
 LEVEL = 0.05  # 1 less the intervals' coverage

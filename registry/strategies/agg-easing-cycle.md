@@ -43,7 +43,7 @@ Refuted if the net Sharpe ratio is not above `AGG`'s, or if `AGG`'s mean quarter
 
 ## The result
 
-The harness ran the spec from October 2003 to December 2026 (`backtests/agg-easing-cycle.json`), with `AGG`'s coupons reinvested and costs and UK tax taken off. The verdict is **rejected**.
+The harness ran the spec from October 2003 to December 2026 (`backtests/agg-easing-cycle.json`), with `AGG`'s coupons reinvested and costs taken off, before UK tax. The verdict is **rejected**.
 
 | | The rule | `AGG` bought and held |
 | --- | --- | --- |

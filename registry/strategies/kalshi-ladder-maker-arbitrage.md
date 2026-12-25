@@ -58,7 +58,7 @@ Refuted: a return a year at or below bills', or a return on each dollar staked a
 
 ## The test
 
-`scripts/backtest.py kalshi-ladder-maker-arbitrage` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXFED`, `KXCPI` and `KXPAYROLLS` markets, from July 2021 to 10 December 2026, on the same stored pull as the parent. The rule is `open_familyoffice/strategies/kalshi/kalshi_ladder_maker_arbitrage.py`. It calls the parent's `step`, and gives each order a limit at its side's last traded price. Its tests are in `tests/test_kalshi_ladder_maker_arbitrage.py`. `scripts/backtest.py kalshi-ladder-maker-arbitrage --family` then reran the family, so that `kalshi-ladder-arbitrage`'s record counts 2 trials. Its verdict stays rejected.
+`scripts/backtest.py kalshi-ladder-maker-arbitrage` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `KXFED`, `KXCPI` and `KXPAYROLLS` markets, from July 2021 to 10 December 2026, on the same stored pull as the parent. The rule is `open_familyoffice/strategies/kalshi/kalshi_ladder_maker_arbitrage.py`. It calls the parent's `step`, and gives each order a limit at its side's last traded price. Its tests are in `tests/test_kalshi_ladder_maker_arbitrage.py`. `scripts/backtest.py kalshi-ladder-maker-arbitrage --family` then reran the family, so that `kalshi-ladder-arbitrage`'s record counts 2 trials. Its verdict stays rejected.
 
 The breakdown of pairs below comes from the same replay, with each fill recorded with the pair whose order it filled. It is not a further trial. The same count on the parent is in the table too. It counts a pair by its two markets, whatever day each leg filled, so the parent's counts differ from those in its own write-up (130 pairs there).
 
@@ -90,3 +90,5 @@ Most legs were in the CPI (57) and payrolls (26) ladders, and 12 in the Fed's.
 ## Literature
 
 The thesis rests on Saguillo, Ghafouri, Kiffer and Suarez-Tangil (2025), which `docs/literature/prediction-market-arbitrage.md` already reviews, and on `docs/literature/kalshi-makers-takers.md`. No new source was cited, so no literature issue was opened.
+
+**Note, 2026-12-24 (`draw-1224120752`): the family now has three trials.** `kalshi-ladder-taker-side-arbitrage` reads each gap only from trades in which a taker bought the side that the leg buys. It was rejected too, at a Sharpe ratio of -0.75. The rerun gives this unit a deflated Sharpe ratio of 0.061 over 3 trials, against 0.105 over 2 trials. Its verdict, rejected, did not change.

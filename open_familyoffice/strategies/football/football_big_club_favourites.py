@@ -21,16 +21,18 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
-from open_familyoffice.strategies import football_favourites_best_price as best_price
 from open_familyoffice.strategies.football.football_leader_fade_run_in import Tables
-from open_familyoffice.strategies.football_favourites_pinnacle_value import (
+from open_familyoffice.strategies.football.pricing import (
+    football_favourites_best_price as best_price,
+)
+from open_familyoffice.strategies.football.pricing.football_favourites_pinnacle_value import (
     PINNACLE_STALE_FROM,
     REFERENCE,
     fair_probs,
 )
-from open_familyoffice.strategies.football_promoted_away_start import previous
+from open_familyoffice.strategies.football.situational.football_promoted_away_start import previous
 
 DEFAULT_MIN_PROB = 0.6  # the fair probability above which a team is a strong favourite
 DEFAULT_TOP = 3  # the number of big clubs in each division's season

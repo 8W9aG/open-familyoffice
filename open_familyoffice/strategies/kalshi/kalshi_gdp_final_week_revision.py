@@ -1,17 +1,17 @@
 """Follow the last week's GDPNow revision in Kalshi's GDP markets in their final week.
 
-Draw-1210123039. :mod:`open_familyoffice.strategies.kalshi_gdp_nowcast` read the level of the
+Draw-1210123039. :mod:`open_familyoffice.strategies.kalshi.macro.kalshi_gdp_nowcast` read the level of the
 Atlanta Fed's GDPNow nowcast against each market's threshold. This rule reads only the change
 in the nowcast of the market's quarter over ``lookback`` days. It reads only the markets that
 close within ``days_to_close`` days, the last week before the advance estimate. After a rise
 of ``revision`` points or more, the side is yes. After a fall of ``revision`` points or more,
 the side is no. The rule buys that side when its last traded price is from ``low`` to
 ``high``. Each order spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout.
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout.
 
 The replay gives only the latest nowcast of each quarter. So at each decision the rule notes
 that nowcast in its state, and it reads the nowcast of ``lookback`` days earlier from there.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -19,12 +19,12 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order
-from open_familyoffice.strategies.kalshi_gdp_nowcast import (
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order
+from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_nowcast import (
     SIGNAL,
     nowcasts,
     quarter_of,
-    threshold,
+    threshold,  # on several lines before #2162
 )
 
 DAYS_TO_CLOSE = 7  # the markets that the rule reads: those that close within this many days

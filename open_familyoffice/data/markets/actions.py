@@ -1,6 +1,6 @@
 """Splits and dividends, applied at read time from what was known then (#272).
 
-The tick stores each bar as Yahoo gave it, with ``seen_at`` (:mod:`open_familyoffice.store`).
+The tick stores each bar as Yahoo gave it, with ``seen_at`` (:mod:`open_familyoffice.store.store`).
 Yahoo's ``Close`` and ``Dividends`` are adjusted for every split up to the pull. So a stored
 series mixes share bases. Bars seen before a split keep the prices that traded, and Yahoo has
 divided the bars seen after it by the split. With no correction, a 4-for-1 split looks like a
@@ -30,7 +30,7 @@ from datetime import datetime, timedelta
 from itertools import pairwise
 from typing import Any
 
-from open_familyoffice.store import Bar, known_lines
+from open_familyoffice.store.store import Bar, known_lines
 
 SPLIT, DIVIDEND, CLOSE = "Stock Splits", "Dividends", "Close"  # Yahoo's field names
 PER_SHARE = ("Open", "High", "Low", "Close", "Adj Close", DIVIDEND)  # divided by a split

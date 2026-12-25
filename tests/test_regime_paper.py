@@ -8,7 +8,7 @@ import pytest
 from open_familyoffice import tick
 from open_familyoffice.portfolios import combined
 from open_familyoffice.schedule import due
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.switching import paper
 from open_familyoffice.units import Source
 from tests.test_portfolios import _world
@@ -78,7 +78,8 @@ def _backtest(reg, p, store, horizon="daily"):
 @pytest.fixture(autouse=True)
 def a_bar_closes_a_day_after_its_start(monkeypatch):
     """The fake dataset's bars close like a real one's, so a decision never reads its own bar."""
-    from open_familyoffice import harness, tick_reads
+    from open_familyoffice import tick_reads
+    from open_familyoffice.evaluation import harness
     from open_familyoffice.strategies import own
 
     delays = {"prices": DAY}

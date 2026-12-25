@@ -1,0 +1,4 @@
+credit: d'Aliberti, Mok, Sieck & Horta Ribeiro, 2026
+section: Forecasts, calibration and scoring
+status: planned
+why: Language models trained on 1,736 Polymarket questions tie with the market's price because the prompt shows them the price and most return it unchanged. Without it they score worse than a constant. #4079 would test whether a forecast adds to the price.

@@ -6,13 +6,17 @@ from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice import betting
-from open_familyoffice.strategies import football_flb_calibration as flb
-from open_familyoffice.strategies import football_flb_calibration_margin_free as mf
+from open_familyoffice.betting import betting
+from open_familyoffice.strategies.football.calibration import football_flb_calibration as flb
+from open_familyoffice.strategies.football.calibration import (
+    football_flb_calibration_margin_free as mf,
+)
 from open_familyoffice.strategies.football.calibration import (
     football_flb_calibration_pinnacle_second_best as sb,
 )
-from open_familyoffice.strategies.football_favourites_pinnacle_value import PINNACLE_STALE_FROM
+from open_familyoffice.strategies.football.pricing.football_favourites_pinnacle_value import (
+    PINNACLE_STALE_FROM,
+)
 from open_familyoffice.units import Strategy
 
 DAY = date(2024, 1, 6)

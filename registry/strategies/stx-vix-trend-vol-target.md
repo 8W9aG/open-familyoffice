@@ -17,5 +17,5 @@
 
 ## Result
 
-- **Outcome (`candidate`, DSR 0.992, StepM not passed):** Over 2003-06-17 to 2026-12-21 (5,917 bars, 3,609 in market, 61.0% time in market), the rule returned **+10.52%/yr** net of costs and tax at 20.4% volatility (**Sharpe +0.495**, Sortino +0.71, max drawdown **−37.2%**) against buy-and-hold `STX`'s +19.75%/yr at 47.1% volatility (Sharpe +0.574, max drawdown −88.9%).
+- **Outcome (`candidate`, DSR 0.992, StepM not passed):** Over 2003-06-17 to 2026-12-21 (5,917 bars, 3,609 in market, 61.0% time in market), the rule returned **+10.52%/yr** net of costs and before UK tax at 20.4% volatility (**Sharpe +0.495**, Sortino +0.71, max drawdown **−37.2%**) against buy-and-hold `STX`'s +19.75%/yr at 47.1% volatility (Sharpe +0.574, max drawdown −88.9%).
 - **Thesis evaluation:** Held on drawdown and volatility compression, short of buy-and-hold Sharpe. Across 23.5 years, the rule cut volatility from 47.1% to 20.4% and slashed maximum drawdown from −88.9% to −37.2% while passing DSR at 0.992.

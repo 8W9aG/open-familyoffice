@@ -59,7 +59,7 @@ The rule was in IEF for 51% of the time, with a beta of 0.56 to it. Its costs we
 
 **The thesis is refuted.** The net Sharpe ratio is above IEF's and the largest loss is smaller, but the deflated Sharpe ratio fails, which the thesis named as a refutation. The gain over IEF comes from holding bills half of the time in a span when IEF earned less than bills, not from timing:
 
-- On the days that the rule held IEF, IEF earned a little less than its own mean. The in-market excess over IEF is −0.0015% a day, and the in-market PSR is 0.475.
+- On the days that the rule held IEF, IEF earned a little less than its own mean. The in-market excess over IEF is −0.0031% a day, and the in-market PSR is 0.413.
 - A random rule with the same exposure does as well or better 39% of the time (exposure null p-value 0.393).
 - The nowcast did not step out of the loss of 2022. The rule lost 9.2% in 2022, against IEF's 15.4%, which is close to what half the exposure gives. The headline nowcast was high in 2021 and early 2022, but it fell with oil prices in the second half of 2022 while the Fed still raised its rate, so the rule went back into IEF while yields still rose.
 

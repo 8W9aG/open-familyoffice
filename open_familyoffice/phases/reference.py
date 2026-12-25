@@ -10,10 +10,11 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from open_familyoffice.evaluation import REFERENCE, Check, Evaluation
-from open_familyoffice.exposure_benchmark import NULL_P, NULL_PCT, POOL_CHECK
+from open_familyoffice.evaluation.evaluation import REFERENCE, Check, Evaluation
+from open_familyoffice.evaluation.exposure_benchmark import NULL_P, NULL_PCT
+from open_familyoffice.evaluation.in_market import POOL_CHECK
+from open_familyoffice.evaluation.verdict import Case, judge
 from open_familyoffice.units import Strategy
-from open_familyoffice.verdict import Case, judge
 
 CHECKS = ("look-ahead oracle", "position", "returns vary")  # the verdict's checks that it keeps
 EDGE_METRICS = ("dsr", "pbo")  # the metrics that only a trial has

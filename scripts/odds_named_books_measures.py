@@ -17,9 +17,9 @@ from typing import Any
 
 import flb_portugal_measures as fm
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
-from open_familyoffice.strategies.football_odds_dispersion import BEST, CONSENSUS
+from open_familyoffice.strategies.football.pricing.football_odds_dispersion import BEST, CONSENSUS
 
 ODDSPORTAL_FROM = "1920"  # the first season whose Avg and Max come from Oddsportal, not Betbrain
 

@@ -1,0 +1,16 @@
+{
+  "id": "draw-1225023929",
+  "drawn_at": "2026-12-25T02:39:29.528244+00:00",
+  "seed": 528244,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "quarterly",
+  "unit": "eurusd-real-value-turn",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1225023929"
+}

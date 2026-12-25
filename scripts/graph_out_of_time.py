@@ -39,8 +39,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from labinacan.progress import Progress, Stages  # noqa: E402
 
-from open_familyoffice import pcmci_parallel, units  # noqa: E402
-from open_familyoffice.graph import (  # noqa: E402
+from open_familyoffice import units  # noqa: E402
+from open_familyoffice.graph import pcmci_parallel  # noqa: E402
+from open_familyoffice.graph.graph import (  # noqa: E402
     FDR,
     LAGS,
     MISSING,
@@ -51,10 +52,10 @@ from open_familyoffice.graph import (  # noqa: E402
     _sign_of,
     _spread,
 )
-from open_familyoffice.graphs import NAME, changes, events, graph, grid  # noqa: E402
-from open_familyoffice.panel import FREQUENCIES, Member  # noqa: E402
+from open_familyoffice.graph.graphs import NAME, changes, events, graph, grid  # noqa: E402
+from open_familyoffice.graph.panel import FREQUENCIES, Member  # noqa: E402
 from open_familyoffice.research.suggested_edges import tradable_keys  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "graph-edges-out-of-time"
 ALPHA = 0.05  # the level at which a refit after the build counts as significant

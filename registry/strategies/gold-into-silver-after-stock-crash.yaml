@@ -1,0 +1,30 @@
+name: Gold, moved into silver that fell further in a stock crash
+description: "A revision of gold-out-after-stock-crash, which sold gold for bills after stock crashes and gave up gold's return. It keeps the crash trigger and moves the forced-selling claim to silver, a thinner market. Each trading day it holds GLD, except when SPY's one-day return was below -3% on any of the last 15 days and SLV's 15-day return trails GLD's. Then it holds SLV. One metal is held at a time, with no leverage. The benchmark is GLD bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: gold-vix-safe-haven
+tickers: [GLD, SLV]
+reads: [SPY]
+benchmark: GLD
+parameters:
+  one: 1
+  floor: -0.03
+  hold: 15
+  zero: 0
+rule:
+  score: price
+  when: (ratio(price, ticker(SLV)) >= $one and ratio(price, ticker(SLV)) <= $one and mean(return(ticker(SPY), one) < $floor, hold) > $zero and return(ticker(SLV), hold) < return(ticker(GLD), hold)) or (ratio(price, ticker(GLD)) >= $one and ratio(price, ticker(GLD)) <= $one and not (mean(return(ticker(SPY), one) < $floor, hold) > $zero and return(ticker(SLV), hold) < return(ticker(GLD), hold)))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Baur and Lucey (2010)
+  sample_end: 2005-11-30
+  published: 2010
+wanted:
+  - dataset: lbma-precious-metal-prices
+    provider: LBMA (London Bullion Market Association)
+    access: paid
+    adds: "The daily London gold and silver prices from 1968, where SLV starts only in 2006."
+    expected: "Adds the crashes of 1987, 1998 and 2001 to the 26 windows here. Silver fell short of gold before costs, so the verdict would most likely stay rejected."
+    impact: low

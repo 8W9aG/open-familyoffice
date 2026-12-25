@@ -59,7 +59,7 @@ Refuted if the net Sharpe ratio is not above both the benchmark's and the earlie
 
 ## The result
 
-The harness ran the spec from October 2000 to December 2026 (`backtests/commodity-futures-rising-bill-yield.json`), with costs and UK tax taken off. The verdict is **rejected**. The earlier unit ran again on the same data, for the family's trial count.
+The harness ran the spec from October 2000 to December 2026 (`backtests/commodity-futures-rising-bill-yield.json`), with costs taken off, before UK tax. The verdict is **rejected**. The earlier unit ran again on the same data, for the family's trial count.
 
 | | This rule | The earlier unit | The futures bought and held |
 | --- | --- | --- | --- |

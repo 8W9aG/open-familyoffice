@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 535" width="760" height="535" role="img">
+<title>Two panels of dots with whiskers. The top one has five forecast tests, 3 pass. The bottom one has four differences of Sharpe ratios, and 0 pass.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="535" rx="10"/>
+<text x="20.0" y="30.0" class="title">3 of 5 forecasts improve on their fixed window,</text>
+<text x="20.0" y="53.0" class="title">and 0 of 4 trading rules do after Holm&#x27;s correction</text>
+<text x="20.0" y="73.0" class="sub">Each causal estimator against the fixed window that it replaces, with 95% intervals.</text>
+<text x="20.0" y="91.0" class="sub">A filled dot passes Holm&#x27;s correction over the nine tests. An open dot does not.</text>
+<text x="20.0" y="109.0" class="sub">The hedge ratio&#x27;s gain comes from a weak baseline, as Figure 2 shows.</text>
+<path class="grid" d="M301.2 159.0L301.2 309.0"/>
+<text x="301.2" y="324.0" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M413.8 159.0L413.8 309.0"/>
+<text x="413.8" y="324.0" class="small" text-anchor="middle">4</text>
+<path class="grid" d="M526.2 159.0L526.2 309.0"/>
+<text x="526.2" y="324.0" class="small" text-anchor="middle">8</text>
+<path class="grid" d="M638.8 159.0L638.8 309.0"/>
+<text x="638.8" y="324.0" class="small" text-anchor="middle">12</text>
+<path class="line sneutral" d="M301.2 159.0L301.2 309.0"/>
+<text x="245.0" y="151.0" class="head">Forecasts: fall in the loss, %</text>
+<text x="235.0" y="178.0" class="head" text-anchor="end">Kalman beta</text>
+<path class="line sc1" d="M297.5 174.0L325.7 174.0"/>
+<circle class="open sc1" cx="311.6" cy="174.0" r="5"/>
+<text x="235.0" y="208.0" class="head" text-anchor="end">Shrunk beta</text>
+<path class="line sc1" d="M299.5 204.0L306.5 204.0"/>
+<circle class="open sc1" cx="303.0" cy="204.0" r="5"/>
+<text x="235.0" y="238.0" class="head" text-anchor="end">Kalman hedge ratio, on prices</text>
+<path class="line sc1" d="M401.9 234.0L653.9 234.0"/>
+<circle class="fc1" cx="527.9" cy="234.0" r="5"/>
+<text x="235.0" y="268.0" class="head" text-anchor="end">HAR variance</text>
+<path class="line sc1" d="M542.1 264.0L658.1 264.0"/>
+<circle class="fc1" cx="600.1" cy="264.0" r="5"/>
+<text x="235.0" y="298.0" class="head" text-anchor="end">Shrunk goal difference</text>
+<path class="line sc1" d="M437.6 294.0L480.2 294.0"/>
+<circle class="fc1" cx="458.9" cy="294.0" r="5"/>
+<path class="grid" d="M245.0 367.0L245.0 487.0"/>
+<text x="245.0" y="502.0" class="small" text-anchor="middle">−0.4</text>
+<path class="grid" d="M373.6 367.0L373.6 487.0"/>
+<text x="373.6" y="502.0" class="small" text-anchor="middle">0.0</text>
+<path class="grid" d="M502.1 367.0L502.1 487.0"/>
+<text x="502.1" y="502.0" class="small" text-anchor="middle">0.4</text>
+<path class="grid" d="M630.7 367.0L630.7 487.0"/>
+<text x="630.7" y="502.0" class="small" text-anchor="middle">0.8</text>
+<path class="line sneutral" d="M373.6 367.0L373.6 487.0"/>
+<text x="245.0" y="359.0" class="head">Trading rules: rise in the annual net Sharpe ratio</text>
+<text x="235.0" y="386.0" class="head" text-anchor="end">Betting against beta, Kalman</text>
+<path class="line sc1" d="M371.8 382.0L488.1 382.0"/>
+<circle class="open sc1" cx="430.0" cy="382.0" r="5"/>
+<text x="235.0" y="416.0" class="head" text-anchor="end">Betting against beta, shrunk</text>
+<path class="line sc1" d="M353.7 412.0L370.5 412.0"/>
+<circle class="open sc1" cx="362.1" cy="412.0" r="5"/>
+<text x="235.0" y="446.0" class="head" text-anchor="end">Pairs, Kalman</text>
+<path class="line sc1" d="M402.2 442.0L666.4 442.0"/>
+<circle class="open sc1" cx="534.3" cy="442.0" r="5"/>
+<text x="235.0" y="476.0" class="head" text-anchor="end">Volatility-managed, HAR</text>
+<path class="line sc1" d="M349.1 472.0L381.4 472.0"/>
+<circle class="open sc1" cx="365.2" cy="472.0" r="5"/>
+</svg>

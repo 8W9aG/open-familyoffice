@@ -1,8 +1,8 @@
-"""Daily factors from the Kenneth R. French Data Library (#330).
+"""Daily factors and industry returns from the Kenneth R. French Data Library (#330, #3887).
 
-The library rebuilds each factor file's whole history each month, so a pull reads the whole
-file. A symbol is "<file>.<column>", such as "ff5.SMB", because the three- and five-factor
-files each have their own SMB and HML.
+The library rebuilds each file's whole history each month, so a pull reads the whole file. A
+symbol is "<file>.<column>", such as "ff5.SMB", because the three- and five-factor files each
+have their own SMB and HML.
 """
 
 from __future__ import annotations
@@ -13,23 +13,28 @@ import urllib.request
 import zipfile
 
 from open_familyoffice.data.markets import web
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 FRENCH_URL = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/"
 FRENCH_FILES = {
     "ff3": "F-F_Research_Data_Factors_daily_CSV.zip",  # Mkt-RF, SMB, HML, RF, from 1926
     "ff5": "F-F_Research_Data_5_Factors_2x3_daily_CSV.zip",  # adds RMW and CMA, from 1963
     "mom": "F-F_Momentum_Factor_daily_CSV.zip",  # Mom, from 1926
+    # The value-weighted returns of 49 industries, from 1926. The file's equal-weighted returns
+    # follow in a second section, which french_bars does not read.
+    "ind49": "49_Industry_Portfolios_daily_CSV.zip",
 }
 FRENCH_MISSING = (-99.99, -999.0)  # the library's marks of a missing value, in percent
-FRENCH_MAX = 20 * 1024 * 1024  # the most bytes a French download, or the file inside it, may have
+# The most bytes a French download, or the file inside it, may have. The industries' file has
+# 21 MB, and grows by about 0.2 MB a year.
+FRENCH_MAX = 40 * 1024 * 1024
 
 
 def french(symbol: str, horizon: str, last: str | None) -> list[Bar]:
-    """Pull one daily factor from the Kenneth R. French Data Library (#330).
+    """Pull one daily series from the Kenneth R. French Data Library (#330).
 
     The library rebuilds the whole history each month, so each pull reads the whole file.
-    :meth:`open_familyoffice.store.Store.record` keeps only the values that changed, so a
+    :meth:`open_familyoffice.store.store.Store.record` keeps only the values that changed, so a
     revision becomes a new line.
 
     Args:
@@ -62,7 +67,8 @@ def french_bars(text: str, column: str) -> list[Bar]:
     """One column of a French daily file, as bars.
 
     The file has notes, then a header line that starts with a comma, then one row per day
-    as "YYYYMMDD, value, ...", in percent. A blank line and a copyright line end it.
+    as "YYYYMMDD, value, ...", in percent. A blank line ends the rows. A copyright line or a
+    second section comes after it, and neither is read.
 
     Args:
         text: The file's text.
@@ -88,7 +94,7 @@ def french_bars(text: str, column: str) -> list[Bar]:
         cells = [cell.strip() for cell in line.split(",")]
         day = cells[0]
         if not day.isdigit():
-            break  # the blank line before the copyright
+            break  # the blank line after the last day
         value = float(cells[index])
         if math.isfinite(value) and value not in FRENCH_MISSING:
             bars.append(Bar(f"{day[:4]}-{day[4:6]}-{day[6:]}T00:00:00+00:00",

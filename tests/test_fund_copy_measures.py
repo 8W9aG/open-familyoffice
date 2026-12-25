@@ -14,8 +14,8 @@ import fund_copy_study as fs  # noqa: E402
 from open_familyoffice import strategies  # noqa: E402
 from open_familyoffice.data.markets.filers.holdings import DATASET, FILER, SIGN  # noqa: E402
 from open_familyoffice.grammar import filer_reads  # noqa: E402
-from open_familyoffice.interpreter import Context  # noqa: E402
-from open_familyoffice.store import KNOWN, Bar  # noqa: E402
+from open_familyoffice.rules.interpreter import Context  # noqa: E402
+from open_familyoffice.store.store import KNOWN, Bar  # noqa: E402
 from open_familyoffice.units import Dataset, Registry, Source, Ticker  # noqa: E402
 
 STAMPS = [float(i) for i in range(8)]

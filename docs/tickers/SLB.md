@@ -53,9 +53,9 @@ sources:
 - `sec-xbrl` gives revenue of $36.29 billion in 2024 and $35.71 billion in 2025, and net income of $4.46 billion and $3.37 billion. Diluted earnings per share were $0.50, $0.52 and $0.49 in the first three quarters of 2026. Long-term debt was $11.15 billion and equity $26.05 billion at 2026-09-30.
 - Cash and short-term investments were $3.6 billion at 2026-09-30. SLB had $5.0 billion of committed bank facilities, all unused (the 10-Q).
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 13.2 million shares, or about $669 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $44.11 a share, that is about 1.1 basis points, more than for higher-priced stocks such as `EMR`. The registry gives `SLB` a quoted spread of 9.13 bp from 2013 (`registry/tickers/SLB.yaml`). The 10-K gives 21,139 holders of record at 2025-12-31.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 13.2 million shares, or about $669 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $44.11 a share, that is about 1.1 basis points, more than for higher-priced stocks such as `EMR`. The registry gives `SLB` a quoted spread of 9.13 bp from 2013 (`registry/tickers/SLB.yaml`). The 10-K gives 21,139 holders of record at 2025-12-31.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.

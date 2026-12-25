@@ -1,5 +1,7 @@
 """The dependency graphs to build, and how a graph is built from the store (#427)."""
 
+# Reads data: registry/graphs, site, units
+
 import json
 import logging
 import math
@@ -8,8 +10,10 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import graphs
-from open_familyoffice.graphs import (
+from open_familyoffice.evaluation.stats.haircut import bh
+from open_familyoffice.evaluation.trials import Ledger
+from open_familyoffice.graph import graphs
+from open_familyoffice.graph.graphs import (
     FREQUENCIES,
     MACRO,
     TRANSFORMS,
@@ -21,9 +25,7 @@ from open_familyoffice.graphs import (
     grid,
     save,
 )
-from open_familyoffice.haircut import bh
-from open_familyoffice.store import KNOWN, Bar, Store
-from open_familyoffice.trials import Ledger
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source, load
 from tests.test_units import root  # noqa: F401  (a fixture)
 
@@ -264,7 +266,7 @@ def test_a_pcmci_failure_keeps_the_granger_build_in_the_store_the_ledger_and_the
         tmp_path, monkeypatch, caplog):  # fmt: skip
     from labinacan.site import build as site_build
 
-    from open_familyoffice import site
+    from open_familyoffice.site import site
     from tests.test_site_units import TEMPLATES
 
     store = Store(tmp_path / "store")
@@ -656,7 +658,7 @@ def test_pcmci_screen_leaves_out_members_without_a_granger_discovery_and_logs(tm
 
 
 def test_pcmci_screen_checks_fdr_boundary_per_frequency_and_empty_screen(tmp_path):
-    from open_familyoffice.graph import FDR, Edge
+    from open_familyoffice.graph.graph import FDR, Edge
 
     store = Store(tmp_path)
     s = _walks(store, n=5900, start=date(2003, 6, 2))
@@ -717,8 +719,8 @@ def test_graph_record_read_write_and_save_updates_per_method(tmp_path, monkeypat
 
     from click.testing import CliRunner
 
-    from open_familyoffice import graph_versions
     from open_familyoffice.cli import main
+    from open_familyoffice.graph import graph_versions
 
     record = tmp_path / "graphs" / "all.json"
     assert graph_versions.read_record(record) is None

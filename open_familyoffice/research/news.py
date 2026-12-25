@@ -15,8 +15,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 
-from open_familyoffice.emotions import EMOTIONS
-from open_familyoffice.store import Bar
+from open_familyoffice.data.macro.emotions import EMOTIONS
+from open_familyoffice.store.store import Bar
 
 BUSIEST = 5  # the days with the most mentions that the block names
 SHARE = 10_000  # the ticker's mentions are given per this many articles of ``_all``

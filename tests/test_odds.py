@@ -4,8 +4,8 @@ import math
 
 import pytest
 
-from open_familyoffice import odds as odds_mod
-from open_familyoffice.odds import probabilities
+from open_familyoffice.betting import odds as odds_mod
+from open_familyoffice.betting.odds import probabilities
 
 
 def test_strumbelj_2014_three_way_example_and_basic_normalisation():

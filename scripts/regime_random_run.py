@@ -64,7 +64,7 @@ class Wrapped:  # pragma: no cover (harness)
             data: Its records.
             settings: The harness's settings.
         """
-        from open_familyoffice.harness import strategy_policy
+        from open_familyoffice.evaluation.harness import strategy_policy
         from open_familyoffice.sizing.weights import buffer_of
         from open_familyoffice.strategies import targets_for
 
@@ -125,10 +125,11 @@ def _factors() -> list[Reading]:  # pragma: no cover (reads the store)
         The readings of ``regime_conditions.readings``. A row's probabilities are None
         before the first fit.
     """
-    from open_familyoffice import conditions, vintages
     from open_familyoffice.data.markets.fetchers import BACKFILL
-    from open_familyoffice.pullcache import CACHE
-    from open_familyoffice.store import Store
+    from open_familyoffice.evaluation import conditions
+    from open_familyoffice.store import vintages
+    from open_familyoffice.store.pullcache import CACHE
+    from open_familyoffice.store.store import Store
 
     store = Store(Path(CACHE) / "shared")
     lines = [store.records(s) for s in conditions.FACTORS]
@@ -173,7 +174,7 @@ def _simulate(m: Any, policy: Any, unit: Any, settings: Any) -> Any:  # pragma: 
     Returns:
         The run.
     """
-    from open_familyoffice.harness import simulate
+    from open_familyoffice.evaluation.harness import simulate
 
     return simulate(m, policy, settings.venue, settings.capital, unit.horizon,
                     maker=settings.maker)  # fmt: skip
@@ -196,9 +197,9 @@ def _variant(registry: Any, unit: Any, root: Path, now: datetime,
     import backtest
 
     from open_familyoffice.data.markets.fetchers import FETCHERS
-    from open_familyoffice.harness import strategy_market, strategy_policy
+    from open_familyoffice.evaluation.harness import strategy_market, strategy_policy
     from open_familyoffice.storage import bad_prints
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
     from open_familyoffice.strategies import records, targets_for
 
     backtest.pull_strategy(registry, unit, root, FETCHERS, now)
@@ -220,8 +221,8 @@ def _setup(base_id: str) -> tuple[Any, Any, float, datetime, Any]:  # pragma: no
         The five, as the regime study's runs have them (``regime_study.run_all``).
     """
     from open_familyoffice import units
-    from open_familyoffice.costs import VENUES
-    from open_familyoffice.harness import Settings
+    from open_familyoffice.costs.costs import VENUES
+    from open_familyoffice.evaluation.harness import Settings
     from open_familyoffice.sizing import rules
 
     registry = units.load()

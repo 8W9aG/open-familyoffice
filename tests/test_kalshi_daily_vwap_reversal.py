@@ -6,8 +6,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Order, Trade
-from open_familyoffice.strategies import kalshi_daily_vwap_reversal as k
+from open_familyoffice.betting.event_contracts import NO, YES, Contract, Order, Trade
+from open_familyoffice.strategies.kalshi.trading import kalshi_daily_vwap_reversal as k
 
 AT = datetime(2025, 3, 1, tzinfo=UTC)
 

@@ -58,9 +58,9 @@ sources:
 - It recognized about $1.1 billion of insurance recoveries to 2025-12-31, and used up its liability insurance for the Incident in 2025.
 - Its environmental liabilities for the Incident were $191 million at 2025-12-31. The 10-K says that the Federal Railroad Administration's investigation "will likely result in the assessment of civil penalties", of an amount that it can't estimate.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 1.10 million shares, or about $342 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $320.57 a share, that is about 0.2 basis points. The registry gives `NSC` a quoted spread of 2.49 bp from 2013 (`registry/tickers/NSC.yaml`). The 10-K gives 17,030 stockholders of record at 2025-12-31.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 1.10 million shares, or about $342 million (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $320.57 a share, that is about 0.2 basis points. The registry gives `NSC` a quoted spread of 2.49 bp from 2013 (`registry/tickers/NSC.yaml`). The 10-K gives 17,030 stockholders of record at 2025-12-31.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.
@@ -122,7 +122,7 @@ The price source is `yahoo-finance`, symbol `NSC`: 11,223 daily bars from 1982-0
 | `gdelt` | News mentions and emotions | From 2023 only |
 
 - **Results releases.** `sec-edgar` holds 24 Item 2.02 8-Ks, from 2021-04-28 to 2026-10-22. All but two were accepted before the open, between 12:02 and 13:06 UTC. The two after the close are 2024-07-25 (20:05 UTC) and 2025-10-23 (20:15 UTC). An extra 2.02 event on 2024-04-09 falls between two quarters' releases, and this report read no text on it. Our copy has no 2.02 event before 2021, so a results-day rule sees no `NSC` results from 2011 to 2020.
-- **Filing text.** The Volume's `filings/702165` holds the text of the 10-Ks and 10-Qs to the 10-Q accepted 2026-10-22. So this report read the filings of 2026. The tables of the filings are dropped as numbers (`open_familyoffice/filings.py`), so revenue by group and the reconciliations come from `sec-xbrl` or the text only.
+- **Filing text.** The Volume's `filings/702165` holds the text of the 10-Ks and 10-Qs to the 10-Q accepted 2026-10-22. So this report read the filings of 2026. The tables of the filings are dropped as numbers (`open_familyoffice/data/filings/filings.py`), so revenue by group and the reconciliations come from `sec-xbrl` or the text only.
 - **Long-term debt that stops.** `long_term_debt` has values from 2009-12-31 to 2018-03-31, and none after. The last value is $10.24 billion. `assets`, `liabilities` and `equity` go on to 2026-09-30. A rule that reads the field for `NSC` reads the 2018 value. #2986 reports this fault.
 - **Quarterly earnings.** `eps_diluted_q` has no value for the fourth quarter of 2025. The year's $12.75, less the first three quarters, gives $2.87 for it.
 - **Index membership.** `index-history` holds two records for `NSC`: a member from 2008-12-02, and not a member from 2016-06-15. This report did not check the dates against the index provider.

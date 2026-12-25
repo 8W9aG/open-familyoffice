@@ -37,7 +37,7 @@ Section 4 of the report says that the latest build has no usable edge into `CADU
 ## The rule
 
 - **Ticker:** `CADUSD`, at the daily horizon.
-- **When:** hold the pair long while `regime(markov)` is below 2, that is in condition 0 or 1, the two calmest. In condition 2 or 3, hold bills. `regime(markov)` is the hidden Markov model of `open_familyoffice/conditions.py` on FRED's `VIXCLS` and `T10Y2Y`, fitted on an expanding window, with each bar's condition from the forward filter only.
+- **When:** hold the pair long while `regime(markov)` is below 2, that is in condition 0 or 1, the two calmest. In condition 2 or 3, hold bills. `regime(markov)` is the hidden Markov model of `open_familyoffice/evaluation/conditions.py` on FRED's `VIXCLS` and `T10Y2Y`, fitted on an expanding window, with each bar's condition from the forward filter only.
 - **Sizing:** the whole book in the one pair. A held pair earns its carry, the Canadian three-month rate less the US one (#1081).
 - **Benchmark:** `CADUSD` bought and held.
 - **Parameters:** the threshold 2 and the model `markov`. Both are fixed before the test, and no other value is tried.
@@ -62,7 +62,7 @@ Section 4 of the report says that the latest build has no usable edge into `CADU
 
 - **Verdict: rejected.** The deflated Sharpe ratio is 0.689, against the level 0.95, over 1 trial. StepM at a family-wise error of 10% does not reject a zero alpha. The excess over the benchmark after costs and tax is positive but small, 0.002% a day.
 - **Time in the market: 38%.** The Markov model put only 38% of the days in its two calmest conditions. The report's section 4 put 91% of days in conditions 1 and 2. So the rule's split of days is not the split that the report's means describe, and the rule holds bills on many days that the report counts as calm.
-- **The exposure test.** Random exposure of the same size did as well as the rule on 26% of draws (null p 0.257). On its held days the rule earns what the pair earns, as it must, +0.005% a day, with an in-market PSR of 0.70. So the gain on Sharpe comes from holding the pair less, and the harness can't tell it from holding the pair at random on 38% of days.
+- **The exposure test.** Random exposure of the same size did as well as the rule on 26% of draws (null p 0.257). On its held days the rule earns what the pair earns, as it must, less the cost of its exits: +0.004% a day, with an in-market PSR of 0.69. So the gain on Sharpe comes from holding the pair less, and the harness can't tell it from holding the pair at random on 38% of days.
 - **After the source:** one bar after the report's `data_through` of 2026-12-11, under the 36 needed, so the check can't judge.
 - **Costs** take 7% of the Sharpe ratio before costs.
 

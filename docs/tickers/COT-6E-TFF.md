@@ -19,8 +19,8 @@ sources:
   - registry/tickers/COT-6E.yaml
   - registry/tickers/6E.yaml
   - registry/datasets/cftc-cot.yaml
-  - open_familyoffice/cot.py
-  - open_familyoffice/cot_calendar.py
+  - open_familyoffice/data/macro/cot.py
+  - open_familyoffice/data/macro/cot_calendar.py
   - "backtests/*.json for the units in section 6"
   - "EURUSD.md, section 7, for the euro's moves and the decisions of the FOMC and the ECB"
   - docs/literature/carry.md
@@ -35,11 +35,11 @@ sources:
 
 `COT-6E-TFF` is the open interest of the euro FX future, split by type of trader (`registry/tickers/COT-6E-TFF.yaml`). It comes from the Traders in Financial Futures (TFF) report of the Commodity Futures Trading Commission (CFTC). It is a count of contracts, not an asset, so nobody can trade it. It has no venue, cost or tax. The future that it describes is `6E`, which trades on CME at 125,000 euros a contract (`registry/tickers/6E.yaml`).
 
-**Definition.** The report is futures only (`open_familyoffice/cot.py`). It has five groups of traders: dealers (`dealer`), asset managers (`asset`), leveraged money (`lev`), other reportables (`other`) and non-reportable traders (`nonrept`). Each has its long and its short positions, and the first four have spreads too. Our fetcher adds a net, long less short, for each of the first four. The ticker's `value_field` is `lev_net`, so the numbers block in section 4 reads the net position of leveraged money.
+**Definition.** The report is futures only (`open_familyoffice/data/macro/cot.py`). It has five groups of traders: dealers (`dealer`), asset managers (`asset`), leveraged money (`lev`), other reportables (`other`) and non-reportable traders (`nonrept`). Each has its long and its short positions, and the first four have spreads too. Our fetcher adds a net, long less short, for each of the first four. The ticker's `value_field` is `lev_net`, so the numbers block in section 4 reads the net position of leveraged money.
 
 **An identity.** Each long contract has a short on its other side, so the five groups' nets add to zero. On 2026-12-18 they were −79,224 for leveraged money, +241,819 for asset managers, −190,456 for dealers, −9,971 for other reportables and +37,832 for non-reportable traders. So no group can sell unless another buys.
 
-**Release.** The usual report gives the positions of a Tuesday. It comes out on the Friday after it at 15:30 ET, or later in a holiday week (`registry/datasets/cftc-cot.yaml`, <https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm>). The release days come from the CFTC's schedule page (<https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm>), as `open_familyoffice/cot_calendar.py` records them. The week of 2026-12-14 broke this pattern (section 3).
+**Release.** The usual report gives the positions of a Tuesday. It comes out on the Friday after it at 15:30 ET, or later in a holiday week (`registry/datasets/cftc-cot.yaml`, <https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm>). The release days come from the CFTC's schedule page (<https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm>), as `open_familyoffice/data/macro/cot_calendar.py` records them. The week of 2026-12-14 broke this pattern (section 3).
 
 **Revisions.** The values are the CFTC's latest. The dataset says that the CFTC rarely revises a report, and that it lists each revision on its special announcements page. The report has no seasonal adjustment.
 
@@ -53,7 +53,7 @@ Not applicable. The series is untradable. Its publisher is the Commodity Futures
 
 **History.** Our copy has 1,070 reports, released from 2006-06-16 to 2026-12-18.
 
-**Backfill.** The CFTC published the TFF history back to June 2006 only on 2010-12-03 (`open_familyoffice/cot.py`). So a rule can't know any report before that day: 234 of our bars carry that one time as the time they became known. A backtest on this series starts in December 2010, not in 2006.
+**Backfill.** The CFTC published the TFF history back to June 2006 only on 2010-12-03 (`open_familyoffice/data/macro/cot.py`). So a rule can't know any report before that day: 234 of our bars carry that one time as the time they became known. A backtest on this series starts in December 2010, not in 2006.
 
 **Two reports in one week.** The API gives reports for Monday 2026-12-14 and Wednesday 2026-12-16, and none for Tuesday 2026-12-15. The store has them at releases of Wednesday 2026-12-16 and Friday 2026-12-18. The other markets that we checked, such as `NQ`, `ES` and `GC`, have the same two bars. This run read no web pages, so it can't say whether this is a new schedule or one unusual week. A rule that counts its window in reports, such as 156 reports for three years, gets a shorter window if it continues. #3979 follows this up.
 
@@ -66,7 +66,7 @@ Not applicable. The series is untradable. Its publisher is the Commodity Futures
 - **The rest of the currency market.** The report covers futures on one exchange. Positions in spot, forwards, swaps and options are not in it, so it is not the whole position of any group.
 - **The traders' reasons.** The report gives the CFTC's class of each trader, not the purpose of a position. A leveraged fund that is short futures can be long euros elsewhere.
 - **The two classes of speculator.** The legacy report's non-commercial group is not the same as leveraged money. From one report to the next, its net and `lev_net` have a correlation of 0.78. A rule on one is close to a rule on the other, but not equal to it.
-- **Dependency graph.** `open_familyoffice/graphs.py` reads only a `value` field, so no COT position ticker is in the graph. Section 4 shows no edge for that reason, not because the graph tested the series and found none.
+- **Dependency graph.** `open_familyoffice/graph/graphs.py` reads only a `value` field, so no COT position ticker is in the graph. Section 4 shows no edge for that reason, not because the graph tested the series and found none.
 - **Better sources.** `eurusd-asset-manager-flow` lists two under `wanted`. One is the TFF reports of the other CME currency futures, which are free. The other is CLS Group's FX flows by type of customer, which are paid and cover spot and forwards.
 
 ## 4. How it behaves
@@ -142,7 +142,7 @@ No source read gives the traders' reasons. `scripts/ticker_news.py` finds no `gd
 
 From `data_through` to the end of 2027Q1:
 
-- **Releases.** `open_familyoffice/cot_calendar.py` gives Monday 2026-12-28 in place of Friday 2026-12-25, and holds no later days. It doesn't list the extra release of 2026-12-16, so more reports can come between (#3979).
+- **Releases.** `open_familyoffice/data/macro/cot_calendar.py` gives Monday 2026-12-28 in place of Friday 2026-12-25, and holds no later days. It doesn't list the extra release of 2026-12-16, so more reports can come between (#3979).
 - **Calendar check.** `CHECKED` is 2026-11-24, the last report whose release has a check against a source. `cot_calendar.py` needs the CFTC's 2027 schedule, which this run didn't read.
 - **The roll.** The March 2027 contract stops trading two business days before the third Wednesday of March. The open interest and the dealers' spreads can jump again near it.
 - **The FOMC.** The next scheduled statements are on 2027-01-27 and 2027-03-17 ([EURUSD](EURUSD.md), section 7).

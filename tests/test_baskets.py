@@ -1,13 +1,16 @@
 """Baskets: their files, the strategies that name them, and the project's own ones (#3327)."""
 
+# Reads data: units
+
 from datetime import date
 from pathlib import Path
 
 import jsonschema
 import pytest
 
-from open_familyoffice import backtests, baskets, expr, units
+from open_familyoffice import backtests, baskets, units
 from open_familyoffice.baskets import Basket
+from open_familyoffice.rules import expr
 from open_familyoffice.units import RegistryError, load
 from tests.test_units import STRATEGY, _write, root  # noqa: F401  (a fixture)
 

@@ -51,9 +51,9 @@ sources:
 
 **The split.** The company announced a four-for-one forward split on 2024-11-07, effective with an amendment filed on 2024-12-03 (the 10-K for 2024). `yahoo-finance` adjusts every earlier bar for the split, and `sec-xbrl` holds both the old and the restated earnings per share (section 3).
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 7.37 million shares, or about $1.15 billion (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $219.67 a share, that is about 0.2 basis points. The registry gives `ANET` a quoted spread of 9.13 bp from 2013 (`registry/tickers/ANET.yaml`). The 10-K gives 38 holders of record at 2026-02-10.
+**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 7.37 million shares, or about $1.15 billion (`yahoo-finance`). Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), an order pays $0.005 a share, with a $1.00 minimum. At $219.67 a share, that is about 0.2 basis points. The registry gives `ANET` a quoted spread of 9.13 bp from 2013 (`registry/tickers/ANET.yaml`). The 10-K gives 38 holders of record at 2026-02-10.
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow each regime's rules for shares:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow each regime's rules for shares:
 
 - **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate.
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption.
@@ -121,7 +121,7 @@ The price source is `yahoo-finance`, symbol `ANET`: 3,153 daily bars from 2014-0
 - **Results releases.** `sec-edgar` holds 18 Item 2.02 8-Ks, from 2022-08-01 to 2026-11-03. Each was accepted between 20:06 and 21:11 UTC, after the close, so the next session took each. Our copy has no 2.02 event before August 2022.
 - **The split.** The 4-for-1 split of December 2024 (section 1) is in every adjusted bar: the first close shows as $3.44. `sec-xbrl` gives the diluted EPS of 2022 as $4.27 when first filed, and as $1.07 in the 10-K for 2024. A rule that reads EPS by its first filed value must restate it at the split.
 - **Fundamentals.** `sec-xbrl` holds a second copy of each year from 2023 to 2025 with rounded values, filed with the 10-K for 2025. It has no quarterly EPS for the fourth quarter of 2025.
-- **Filing text.** The tables are dropped (`open_familyoffice/filings.py`), so the 10-Qs give no total revenue in words. Section 1 gives the growth rates that the text states.
+- **Filing text.** The tables are dropped (`open_familyoffice/data/filings/filings.py`), so the 10-Qs give no total revenue in words. Section 1 gives the growth rates that the text states.
 - **Earnings surprises.** The copy of `alpha-vantage-earnings` that this report read held no records for `ANET`. So this report gives no consensus and no surprise.
 - **Index membership.** `index-history` holds two records: not a member from 2008-12-02, and a member from 2026-09-19. This report did not check the date against the index provider.
 - **News.** `gdelt` counts an article when an organisation in it, cleaned, equals "arista networks" (`registry/datasets/gdelt.yaml`). It gives 338 to 912 mentions a quarter from 2023, so the series is usable (section 7).

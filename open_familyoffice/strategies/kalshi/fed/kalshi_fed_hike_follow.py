@@ -9,7 +9,7 @@ compares the first day after the statement's UTC day with the last day up to it.
 hike, the rule reads one market at each of the two meetings that close next. It is the
 market of the lowest threshold above the new rate, which pays when the Fed hikes again. When
 its last yes trade is from ``low`` to ``high``, the rule buys yes with ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker within the day and holds it to its
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker within the day and holds it to its
 payout. The replay buys a market at most once, and the next statement ends the window.
 """
 
@@ -19,10 +19,10 @@ from collections.abc import Mapping, Sequence
 from datetime import date, datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, YES, Contract, Order
-from open_familyoffice.store import Bar
+from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Order
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_fed_post_decision_follow import statement
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import threshold
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import threshold
 from open_familyoffice.units import Source
 
 YIELD = Source("fred", "DGS3MO")  # the 3-month Treasury yield, in percent

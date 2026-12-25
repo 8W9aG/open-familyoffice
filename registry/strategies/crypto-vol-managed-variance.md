@@ -63,11 +63,11 @@ Refuted if the net Sharpe ratio is at or below `crypto-vol-managed`'s +1.10, or 
 
 ## The result
 
-The test: `scripts/backtest.py crypto-vol-managed-variance`, on Coinbase Exchange daily bars of BTC-USD and ETH-USD at the `quarterly` horizon, from 2016-01-02 to 2026-12-09 (3,995 periods). Idle cash earns `DTB3`, which is also the benchmark. Fills pay Coinbase costs with range-estimated spreads, and UK tax. The family rerun (`--family`) ran `crypto-vol-managed` on the same bars on the same day.
+The test: `scripts/backtest.py crypto-vol-managed-variance`, on Coinbase Exchange daily bars of BTC-USD and ETH-USD at the `quarterly` horizon, from 2016-01-02 to 2026-12-09 (3,995 periods). Idle cash earns `DTB3`, which is also the benchmark. Fills pay Coinbase costs with range-estimated spreads. The returns are before UK tax. The family rerun (`--family`) ran `crypto-vol-managed` on the same bars on the same day.
 
 **Verdict label: paper trade.** Every hard gate passed: the look-ahead oracle, the DSR (0.998 against 0.95, over 5 trials of the family), StepM, the excess after costs and tax (+0.000899 a period over bills), and the position (mean gross exposure 46.9%). Costs took 3% of the Sharpe ratio before costs. It is not a pool candidate (exposure null p = 0.103 against 0.05). Warnings: the market competitor (mean excess over BTC-USD of −0.000839 a period), the lower tail exponent (2.47 ± 0.17), the crisis windows, and bad ticks.
 
-| Metric, net of costs and tax | `crypto-vol-managed-variance` | `crypto-vol-managed` (rerun) |
+| Metric, net of costs and before UK tax | `crypto-vol-managed-variance` | `crypto-vol-managed` (rerun) |
 | --- | --- | --- |
 | A year | +40.9% | +53.9% |
 | Volatility | 34.5% | 46.6% |

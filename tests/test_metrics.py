@@ -1,4 +1,4 @@
-"""The metrics with their errors (open_familyoffice/metrics.py), against the papers' values."""
+"""The metrics with their errors (``evaluation/stats/metrics.py``), against the papers' values."""
 
 import math
 import random
@@ -7,9 +7,9 @@ import statistics
 
 import pytest
 
-from open_familyoffice import metrics
-from open_familyoffice.evaluation import Estimate
-from open_familyoffice.metrics import (
+from open_familyoffice.evaluation.evaluation import Estimate
+from open_familyoffice.evaluation.stats import metrics
+from open_familyoffice.evaluation.stats.metrics import (
     bootstrap_se,
     bootstrapped,
     capital_efficiency,

@@ -1,6 +1,6 @@
 # Buy both sides of a crossed pair of strikes in a Kalshi CPI, payrolls or Fed event
 
-Draw `draw-1203134608`: an explore draw for a monthly strategy in the prediction markets market. This thesis was written before any test. The existing Kalshi units each read one market at a time: its price's level (`kalshi-macro-favourites`, `kalshi-fed-far-favourites`), its change (`kalshi-momentum`) or its takers' flow (`kalshi-taker-flow-fade`). This unit reads two markets of the same event together, and trades only when their prices break a rule that the payouts always obey. The draw also suggested Polymarket's daily Bitcoin markets, but the replay reads only Kalshi (`open_familyoffice/event_replay.py`).
+Draw `draw-1203134608`: an explore draw for a monthly strategy in the prediction markets market. This thesis was written before any test. The existing Kalshi units each read one market at a time: its price's level (`kalshi-macro-favourites`, `kalshi-fed-far-favourites`), its change (`kalshi-momentum`) or its takers' flow (`kalshi-taker-flow-fade`). This unit reads two markets of the same event together, and trades only when their prices break a rule that the payouts always obey. The draw also suggested Polymarket's daily Bitcoin markets, but the replay reads only Kalshi (`open_familyoffice/betting/event_replay.py`).
 
 ## In brief
 
@@ -42,7 +42,7 @@ Refuted: a return a dollar staked at or below zero after fees, or a return a yea
 
 ## The test
 
-`scripts/backtest.py kalshi-strike-ladder-arbitrage` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026. The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi_strike_ladder_arbitrage.py`, with its tests in `tests/test_kalshi_strike_ladder_arbitrage.py`. The breakdown below comes from the same replay, with each fill recorded. It is not a second trial.
+`scripts/backtest.py kalshi-strike-ladder-arbitrage` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026. The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_strike_ladder_arbitrage.py`, with its tests in `tests/test_kalshi_strike_ladder_arbitrage.py`. The breakdown below comes from the same replay, with each fill recorded. It is not a second trial.
 
 ## The result
 

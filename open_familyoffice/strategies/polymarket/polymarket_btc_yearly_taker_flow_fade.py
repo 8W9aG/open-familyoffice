@@ -7,12 +7,12 @@ is yearly when its first market opened more than ``min_event_days`` days before 
 
 Each day, the rule reads each open market of a yearly event that closes more than
 ``min_days_to_close`` days later. It uses the flow test of
-:mod:`open_familyoffice.strategies.kalshi_taker_flow_fade`, with the spec's parameters. The
+:mod:`open_familyoffice.strategies.kalshi.trading.kalshi_taker_flow_fade`, with the spec's parameters. The
 flow is the contracts that takers bought on each side over the last ``lookback`` days. Some
 days, ``imbalance`` or more of the flow is on one side. If the last yes price is from ``low``
 to ``high`` then, the rule buys the other side with ``stake`` of the bankroll. The monthly
 unit trades only markets that close within 30 days, so the two units' trades do not overlap.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -20,8 +20,8 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
-from open_familyoffice.strategies.kalshi_taker_flow_fade import (
+from open_familyoffice.betting.event_contracts import Contract, Order
+from open_familyoffice.strategies.kalshi.trading.kalshi_taker_flow_fade import (
     DAYS_TO_CLOSE,
     LOOKBACK,
     STAKE,

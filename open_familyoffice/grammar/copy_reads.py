@@ -40,10 +40,10 @@ from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from open_familyoffice.data.markets.insider_owners import DATASET, OWNER
-from open_familyoffice.insiders import BUY_VALUE, SELL_VALUE
-from open_familyoffice.store import KNOWN
-from open_familyoffice.tracks import _extend_track
+from open_familyoffice.data.filings.insiders import BUY_VALUE, SELL_VALUE
+from open_familyoffice.data.markets.insider_owners import DATASET, OWNER, traded
+from open_familyoffice.rules.tracks import _extend_track
+from open_familyoffice.store.store import KNOWN
 
 CLOSE = "Close"  # the field of a close, as ``price`` reads it
 PICKS = ("skill", "hash")  # how ``copied`` chooses its insiders
@@ -66,7 +66,7 @@ def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: 
             :data:`TRADES`, ``least`` isn't a whole number of at least 2, ``hold`` isn't a whole
             number of at least 1, or ``share`` isn't above 0 and at most 1.
     """
-    from open_familyoffice.spec import SpecError
+    from open_familyoffice.rules.spec import SpecError
 
     if args["pick"] not in PICKS:
         raise SpecError(f"{where}.copied.pick: one of {', '.join(PICKS)}")
@@ -263,7 +263,8 @@ def _place(book: Book, upto: float) -> None:
         day = book.at.setdefault(j, {})
         owner = int(bar.values[OWNER])
         day[owner] = day.get(owner, 0.0) + book.net(bar)
-        book.months.setdefault(owner, set()).add(month_of(bar.time))
+        if traded(bar.values):  # not a day that only repeats an earlier filing (#3920)
+            book.months.setdefault(owner, set()).add(month_of(bar.time))
         # pragma: no mutate, a mutant can loop forever, which a test sees only as a timeout
         book.seen += 1  # pragma: no mutate
 

@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import selection
+from open_familyoffice.evaluation.stats import selection
 from scripts.crypto_vix_calm_helpers import (
     SQRT_YEAR,
     Z_POWER_80,

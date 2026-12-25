@@ -1,5 +1,7 @@
 """Declarative strategies: the grammar, the interpreter and the sizing (#612)."""
 
+# Reads data: units
+
 import math
 import statistics
 from dataclasses import replace
@@ -7,11 +9,12 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import interpreter, spec, units
+from open_familyoffice import units
+from open_familyoffice.evaluation.harness import Settings, evaluate, strategy_policy
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.harness import Settings, evaluate, strategy_policy
-from open_familyoffice.interpreter import Context, Short, interpret, per_year, size, value
-from open_familyoffice.store import Bar
+from open_familyoffice.rules import interpreter, spec
+from open_familyoffice.rules.interpreter import Context, Short, interpret, per_year, size, value
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies import targets_for
 from open_familyoffice.units import Source
 from tests.test_harness import AT, FREE, _registry, _walk
@@ -704,7 +707,7 @@ def test_member_reads_the_ticker_s_own_membership():
 
 
 def test_since_reads_days_from_a_spinco_event_causally():
-    from open_familyoffice.spinoffs import DISTRIBUTION, SPINCO
+    from open_familyoffice.data.filings.spinoffs import DISTRIBUTION, SPINCO
     from open_familyoffice.strategies import Data
     from open_familyoffice.units import Dataset, Registry, Ticker
 

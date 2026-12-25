@@ -52,9 +52,9 @@ sources:
 - **Q1 fiscal 2027:** For the quarter ended 2026-12-03, GAAP diluted EPS reached $41.19 (`sec-xbrl`). Management reported $63.6 billion in quarterly revenue ($46.5 billion DRAM, $16.6 billion NAND) and 87% non-GAAP gross margin (Micron Investor Relations, December 2026).
 - **Balance sheet and capital allocation:** At 2026-12-03, cash stood at $62.49 billion, total assets at $265.29 billion, and stockholders' equity at $184.20 billion (`sec-xbrl`). Long-term debt fell from $11.53 billion in fiscal 2025 to $2.79 billion in fiscal 2026. Unlike `SNDK`, Micron funded $30.71 billion in fiscal 2026 capital expenditures and debt reduction rather than large buybacks. Shares outstanding rose from 1,122.5 million in September 2025 to 1,130.7 million in December 2026 (`sec-xbrl`). Annual dividends rose from $0.46 per share in fiscal 2025 to $0.53 in fiscal 2026.
 
-**Venue, hours and costs.** Regular trading runs 09:30 to 16:00 Eastern Time on Nasdaq. Over the last 252 trading days through 2026-12-22, median daily volume was 36.50 million shares, or $24.21 billion in daily turnover (`yahoo-finance`). At the 2026-12-22 close of $773.91, Micron's 1,130.7 million shares represent a market capitalisation of about $875 billion. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), commission is $0.005 per share ($1.00 minimum, under 0.1 bp at $773.91). The registry assigns a quoted half-spread proxy of 7.54 bp from SEC market-structure data (`registry/tickers/MU.yaml`).
+**Venue, hours and costs.** Regular trading runs 09:30 to 16:00 Eastern Time on Nasdaq. Over the last 252 trading days through 2026-12-22, median daily volume was 36.50 million shares, or $24.21 billion in daily turnover (`yahoo-finance`). At the 2026-12-22 close of $773.91, Micron's 1,130.7 million shares represent a market capitalisation of about $875 billion. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), commission is $0.005 per share ($1.00 minimum, under 0.1 bp at $773.91). The registry assigns a quoted half-spread proxy of 7.54 bp from SEC market-structure data (`registry/tickers/MU.yaml`).
 
-**Tax (`open_familyoffice/tax.py`).** Gains follow standard equity rules across all five regimes:
+**Tax (`open_familyoffice/costs/tax.py`).** Gains follow standard equity rules across all five regimes:
 
 - **US (2026):** first in, first out, with wash-sale disallowance and long-term rates past 12 months.
 - **UK (2026/27):** same-day, 30-day, and Section 104 pooling, with a GBP 3,000 annual exemption.
@@ -99,7 +99,7 @@ Executive roles and appointments come from Micron's SEC proxy statements (DEF 14
 1. **`yahoo-finance` (`MU`):** 10,723 daily bars from 1984-06-01 to 2026-12-22, adjusted for splits and dividends, with zero gaps exceeding 7 days (longest: 2001-09-10 to 2001-09-17).
 2. **`sec-xbrl` (`723125.*`):** 18 annual observations (`revenue`, `cogs`, `capex`, `operating_income`, `net_income`, `eps_diluted`, `operating_cash_flow`) and 64–72 quarterly balance-sheet and EPS rows (`eps_diluted_q`, `cash`, `assets`, `equity`, `shares_outstanding`).
 3. **`sec-edgar` (`723125`):** 39 Form 8-K Item 2.02 earnings timestamps through 2026-12-17.
-4. **`alpha-vantage-options` (`MU`):** 302 weekly options surface snapshots from 2021-01-08 to 2026-12-21 (`atm_iv`, `call_iv`, `put_iv`, `iv_spread`, `front_iv`, `back_iv`, `term_slope`, `cp_vol_ratio`, `call_oi`, `put_oi`).
+4. **`alpha-vantage-options` (`MU`):** 302 weekly options surface snapshots from 2021-01-08 to 2026-12-21 (`atm_iv`, `call_iv`, `put_iv`, `iv_spread`, `front_iv`, `back_iv`, `term_slope`, `cp_vol_ratio`, `call_oi`, `put_oi`). We compute the volatilities from the quotes, because Alpha Vantage rounds its own to steps of about one point. On 96% of the bars, `iv_spread` is within the error that the bid-ask spread gives (`iv_spread_error`, #4127).
 5. **`sec-insiders` (`723125`):** 641 Form 4 daily aggregates through 2026-10-20.
 6. **`sec-13f-filers` & `sec-13f-filer-sizes` (`595112103`):** 13,750 institutional position rows through 2026-11-25.
 7. **`gdelt` (`MU@hourly`):** Hourly news mention and emotion counts from 2023Q1 to 2026-12-13.

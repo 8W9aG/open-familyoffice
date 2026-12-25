@@ -1,5 +1,7 @@
 """Daily page views of each ticker's Wikipedia article (#964)."""
 
+# Reads data: units
+
 import io
 import tomllib
 import urllib.error
@@ -8,11 +10,12 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import __version__, tick, units, wikipedia
+from open_familyoffice import __version__, tick, units
+from open_familyoffice.data.macro import wikipedia
 from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import BACKFILL, FETCHERS
 from open_familyoffice.fields import RegistryError, title
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Source
 from tests.test_units import _write, root  # noqa: F401  (root is a fixture)
 
@@ -131,10 +134,11 @@ def test_the_contact_is_the_repository_url_in_pyproject():
 
 
 def test_a_429_stops_every_pull_for_a_while_then_they_ask_again():
+    before = datetime.now(UTC)
     with pytest.raises(wikipedia.Throttled, match="^AAA: the API answered 429$"):
         wikipedia.fetch("AAA", "daily", None, _refuse(429), TODAY)
-    until = wikipedia._resting["until"]
-    assert timedelta(minutes=29) < until - datetime.now(UTC) <= wikipedia.REST
+    refused = wikipedia._resting["until"] - wikipedia.REST
+    assert before <= refused <= datetime.now(UTC)
     assert timedelta(minutes=30) == wikipedia.REST
 
     def fail(url):

@@ -57,7 +57,7 @@ I know some results in advance. `vwehx-200-day-trend` found that one spell, mid-
 
 ## The result
 
-**Rejected.** `scripts/backtest.py hyg-200-day-trend` ran the spec on HYG's daily bars from 2008-01-28 to 2026-12-11 (4,750 periods), net of spread, fees and UK tax, with idle cash at the three-month bill rate (DTB3). It is the fourth trial of the family `hyg-total-return-trend`.
+**Rejected.** `scripts/backtest.py hyg-200-day-trend` ran the spec on HYG's daily bars from 2008-01-28 to 2026-12-11 (4,750 periods), net of spread and fees, before UK tax, with idle cash at the three-month bill rate (DTB3). It is the fourth trial of the family `hyg-total-return-trend`.
 
 | Metric | Strategy, net | HYG bought and held |
 | --- | --- | --- |

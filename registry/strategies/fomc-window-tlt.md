@@ -43,7 +43,7 @@ Refuted if the average gross return across the 2024–2026 FOMC windows is at or
 
 ## The result
 
-The test: `scripts/backtest.py fomc-window-tlt`, on Yahoo Finance hourly `TLT` bars and `macro-calendar` `fomc.statement` from 2024-01-04 to 2026-12-01 (5,072 periods, 23 scheduled FOMC meetings). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs (using TLT's 1 bp quoted spread) and UK tax.
+The test: `scripts/backtest.py fomc-window-tlt`, on Yahoo Finance hourly `TLT` bars and `macro-calendar` `fomc.statement` from 2024-01-04 to 2026-12-01 (5,072 periods, 23 scheduled FOMC meetings). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs (using TLT's 1 bp quoted spread). The returns are before UK tax.
 
 **Verdict label: paper trade.** Every gating check passed. The deflated Sharpe ratio is 0.993 against the level 0.95, over 1 trial. StepM rejects zero alpha at a 10% family-wise error rate. Mean excess return after costs and tax is +0.000045 a period over `TLT` (and +0.000018 over market competitor `AGG`).
 

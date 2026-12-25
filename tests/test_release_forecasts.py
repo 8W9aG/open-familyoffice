@@ -9,7 +9,7 @@ from urllib.error import HTTPError
 import pytest
 
 from open_familyoffice.data.macro import release_forecasts as rf
-from open_familyoffice.store import KNOWN
+from open_familyoffice.store.store import KNOWN
 
 
 def _http_error(code: int) -> HTTPError:

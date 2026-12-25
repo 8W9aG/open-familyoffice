@@ -1,5 +1,8 @@
 """The sample of GDELT batches that counts what a match on the page title adds (#3447)."""
 
+# Reads data: docs/analyses/gdelt-title-match-labels.jsonl, docs/analyses/gdelt-title-match.jsonl
+# Reads data: units
+
 import io
 import json
 import sys
@@ -14,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import gdelt_title_sample as s  # noqa: E402
 
-from open_familyoffice import gdelt  # noqa: E402
+from open_familyoffice.data.macro import gdelt  # noqa: E402
 
 NAMED = {"uber": "UBER", "uber technologies": "UBER", "apple": "AAPL", "target": "TGT",
          "google": "GOOGL"}  # fmt: skip

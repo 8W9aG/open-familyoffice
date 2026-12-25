@@ -1,5 +1,8 @@
 """The Modal app imports, defines exactly one function, and dispatches every task (#105, #994)."""
 
+# Reads data: .github, open_familyoffice, scripts/modal-requirements.txt, scripts/modal_app.py,
+# Reads data: units
+
 import importlib.util
 import re
 import tomllib
@@ -122,7 +125,8 @@ def test_pull_filings_task_calls_real_sec_text_callback_with_and_without_diction
     """End-to-end check that ``--task pull-filings`` matches ``cli.sec_text`` (#1147)."""
     from types import SimpleNamespace
 
-    from open_familyoffice import cli, filings, spinoffs, tone
+    from open_familyoffice import cli
+    from open_familyoffice.data.filings import filings, spinoffs, tone
 
     modal_app = _app()
     pulled: list[tuple[Path, int, object]] = []
@@ -176,7 +180,7 @@ def test_pull_filings_task_calls_real_sec_text_callback_with_and_without_diction
 
 def test_the_app_mounts_the_stores_volume():
     """The app writes the Volume's name out, so it must be store.VOLUME (#300)."""
-    from open_familyoffice.store import VOLUME
+    from open_familyoffice.store.store import VOLUME
 
     assert f'modal.Volume.from_name("{VOLUME}", create_if_missing=True)' in SCRIPT.read_text()
 
@@ -385,8 +389,10 @@ def test_pull_afl_pulls_the_given_seasons_or_this_year_into_the_volume_then_comm
     monkeypatch.setattr(afl, "pull", lambda root, years: calls.append((root, list(years))) or lines)
     monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
     modal_app.tick.local("pull-afl", "2025-2026")
+    before = datetime.now(UTC).year
     modal_app.tick.local("pull-afl", "")
-    this_year = datetime.now(UTC).year
+    [this_year] = calls[2][1]
+    assert before <= this_year <= datetime.now(UTC).year
     assert calls == [(Path("/data"), [2025, 2026]), "commit",
                      (Path("/data"), [this_year]), "commit"]  # fmt: skip
 
@@ -405,9 +411,12 @@ def test_an_atp_task_pulls_the_given_seasons_or_this_year_then_commits(monkeypat
     )
     monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
     modal_app.tick.local(task, "2025-2026")
+    before = datetime.now(UTC).year
     modal_app.tick.local(task, "")
+    [this_year] = calls[2][1]
+    assert before <= this_year <= datetime.now(UTC).year
     assert calls == [(Path("/data"), [2025, 2026]), "commit",
-                     (Path("/data"), [datetime.now(UTC).year]), "commit"]  # fmt: skip
+                     (Path("/data"), [this_year]), "commit"]  # fmt: skip
     assert capsys.readouterr().out == "a line\n" * 2
 
 
@@ -477,8 +486,8 @@ def test_modal_queues_a_run_and_the_lock_outlives_the_longest_run():
 def test_a_correction_holds_the_ticks_lock_and_commits_only_what_it_wrote(
     monkeypatch, capsys, task, name
 ):
-    from open_familyoffice import migrations
     from open_familyoffice.storage import run_lock
+    from open_familyoffice.store import migrations
 
     modal_app, calls = _app(), []
 
@@ -497,3 +506,16 @@ def test_a_correction_holds_the_ticks_lock_and_commits_only_what_it_wrote(
     modal_app.tick.local(task, "corrections/x.jsonl", apply=True)
     assert calls[2:] == ["reload", (Path("/data"), True), "commit"]
     assert capsys.readouterr().out == '{"found": 1}\n' * 2
+
+
+@pytest.mark.parametrize("bad", ["../etc/passwd", "/etc/passwd", "", ".", "a/../../outside"])
+def test_append_revisions_refuses_paths_outside_data_folder(monkeypatch, bad):
+    from open_familyoffice.store import migrations
+
+    modal_app, called = _app(), []
+    monkeypatch.setattr(migrations, "append_revisions", lambda *a: called.append(a))
+    monkeypatch.setattr(modal_app.volume, "reload", lambda: None)
+    monkeypatch.setattr(modal_app.volume, "commit", lambda: called.append("commit"))
+    with pytest.raises(ValueError, match=r"must stay inside /data"):
+        modal_app.tick.local("append-revisions", bad, apply=True)
+    assert called == []

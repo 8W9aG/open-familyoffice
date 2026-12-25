@@ -19,8 +19,8 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
-from open_familyoffice.store import Bar
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.kalshi.kalshi_payrolls_claims import (
     DAYS_TO_CLOSE,
     HIGH,
@@ -31,8 +31,8 @@ from open_familyoffice.strategies.kalshi.kalshi_payrolls_claims import (
     claims_change,
     survey_week,
 )
-from open_familyoffice.strategies.kalshi_cpi_gasoline_momentum import reference_month
-from open_familyoffice.strategies.kalshi_fed_bill_lead import side_of
+from open_familyoffice.strategies.kalshi.macro.kalshi_cpi_gasoline_momentum import reference_month
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_bill_lead import side_of
 from open_familyoffice.units import Source
 
 INITIAL = Source("fred", "ICSA")  # weekly initial claims, as the spec's datasets names it

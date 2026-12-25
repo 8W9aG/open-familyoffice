@@ -6,12 +6,13 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import cash, graphs
-from open_familyoffice.graph import Edge
+from open_familyoffice.costs import cash
+from open_familyoffice.graph import graphs
+from open_familyoffice.graph.graph import Edge
 from open_familyoffice.research import profile as tp
 from open_familyoffice.research import profile_format as pf
 from open_familyoffice.schedule import DAILY
-from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.units import Dataset, Registry, Source, Ticker
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -401,7 +402,7 @@ def test_cli_plan_run_pull_and_main(tmp_path, monkeypatch, capsys):
         cli_script.run("NONE", registry=reg, store=store, now=AT)
 
     # Pull path with fake fetcher and mocked volume_seed
-    from open_familyoffice import volume_seed
+    from open_familyoffice.store import volume_seed
 
     dates = _days(6)
     fake_fetchers = {
@@ -488,7 +489,7 @@ def test_profile_edge_cases_staggered_factors_two_bars_and_sparse_benchmarks(tmp
 
 
 def test_profile_format_exact_markdown_for_returns_and_changes():
-    from open_familyoffice.evaluation import Estimate
+    from open_familyoffice.evaluation.evaluation import Estimate
     from open_familyoffice.research import profile_types as pt
 
     ret_prof = pt.Profile(
@@ -679,7 +680,7 @@ def test_profile_reads_a_ratio_future_back_adjusted_at_its_roll(tmp_path):
     """
     from dataclasses import replace
 
-    from open_familyoffice.contracts import Contract, LastDay
+    from open_familyoffice.costs.contracts import Contract, LastDay
 
     store, source = Store(tmp_path / "store"), Source("yahoo-finance", "HE=F")
     days = [datetime(2024, 1, 29, 5, tzinfo=UTC) + timedelta(days=i) for i in range(12)]

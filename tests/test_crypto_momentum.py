@@ -1,11 +1,13 @@
 """Crypto momentum holds each coin whose past week's return is above zero (#825)."""
 
+# Reads data: units
+
 from datetime import UTC, datetime, timedelta
 
 import pytest
 
 from open_familyoffice import units
-from open_familyoffice.harness import strategy_policy
+from open_familyoffice.evaluation.harness import strategy_policy
 from open_familyoffice.strategies import targets_for
 
 START = datetime(2024, 1, 1, tzinfo=UTC)  # 00:00 UTC, as Yahoo stamps a coin's day

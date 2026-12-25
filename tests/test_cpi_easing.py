@@ -1,5 +1,7 @@
 """Tests of the measures and figures of the paper on ``vwehx-cpi-easing`` (#2685)."""
 
+# Reads data: backtests/vwehx-cpi-easing.json, papers/vwehx-cpi-easing
+
 from __future__ import annotations
 
 import json

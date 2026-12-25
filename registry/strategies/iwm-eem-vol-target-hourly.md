@@ -50,7 +50,7 @@ Refuted if the net Sharpe ratio is at or below 1/N's, or if the drawdown is not 
 
 The harness ran the spec with `scripts/backtest.py iwm-eem-vol-target-hourly`, on 46,616 hourly bars from 2000-06-06 to 2026-12-14. The figures come from `backtests/iwm-eem-vol-target-hourly.json`.
 
-| | This unit, after costs and tax | 1/N of IWM and EEM | IWM and EEM bought and held |
+| | This unit, after costs and before UK tax | 1/N of IWM and EEM | IWM and EEM bought and held |
 | --- | ---: | ---: | ---: |
 | Return a year | +5.8% | +6.3% | +7.0% |
 | Volatility a year | 12.8% | — | 22.3% |

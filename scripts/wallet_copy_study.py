@@ -29,11 +29,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import taker_flow_fade_measures as tm  # noqa: E402
 import wallet_copy_measures as wm  # noqa: E402
 
-from open_familyoffice import event_replay as er  # noqa: E402
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.cash import RISK_FREE  # noqa: E402
-from open_familyoffice.contract_fills import venue_fee  # noqa: E402
-from open_familyoffice.event_contracts import Contract  # noqa: E402
+from open_familyoffice.betting import event_replay as er  # noqa: E402
+from open_familyoffice.betting.contract_fills import venue_fee  # noqa: E402
+from open_familyoffice.betting.event_contracts import Contract  # noqa: E402
+from open_familyoffice.costs.cash import RISK_FREE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = "polymarket-wallet-copy"
@@ -108,7 +108,7 @@ def main() -> None:  # pragma: no cover (local store)
     from labinacan.progress import Stages
 
     from open_familyoffice.schedule import DAILY
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
 
     stages = Stages(4)
     stages.next("Loading the contracts")

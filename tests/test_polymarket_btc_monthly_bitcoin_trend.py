@@ -1,5 +1,7 @@
 """Tests for buying monthly Bitcoin strikes on the side of Bitcoin's trend (draw-1219074830)."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 import math
@@ -9,9 +11,9 @@ from itertools import accumulate
 import pytest
 
 from open_familyoffice import units
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
-from open_familyoffice.event_replay import step_for
-from open_familyoffice.store import Bar
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
+from open_familyoffice.betting.event_replay import step_for
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies.polymarket import polymarket_btc_monthly_bitcoin_trend as m
 
 AT = datetime(2025, 3, 20, tzinfo=UTC)

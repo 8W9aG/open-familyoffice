@@ -10,9 +10,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice.graph import Edge
-from open_familyoffice.graphs import NAME, Graph, Member
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.graph.graph import Edge
+from open_familyoffice.graph.graphs import NAME, Graph, Member
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "graph_out_of_time.py"

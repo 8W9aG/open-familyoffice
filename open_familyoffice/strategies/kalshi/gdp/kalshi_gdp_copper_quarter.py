@@ -11,7 +11,7 @@ far (:func:`kalshi_gdp_stock_quarter.quarter_move`). After a rise of ``move`` or
 is yes. After a fall of ``move`` or more, the side is no
 (:func:`kalshi_gdp_stock_quarter.side_of`). The rule buys that side when its last traded price
 is from ``low`` to ``high``. Each order spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout.
+:mod:`open_familyoffice.betting.event_replay` fills it as a taker and holds it to its payout.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.strategies.kalshi.kalshi_gdp_stock_quarter import (
     DAYS_TO_CLOSE,
     HIGH,
@@ -29,7 +29,7 @@ from open_familyoffice.strategies.kalshi.kalshi_gdp_stock_quarter import (
     quarter_move,
     side_of,
 )
-from open_familyoffice.strategies.kalshi_gdp_nowcast import quarter_of, threshold
+from open_familyoffice.strategies.kalshi.macro.kalshi_gdp_nowcast import quarter_of, threshold
 from open_familyoffice.units import Source
 
 __all__ = ["DAYS_TO_CLOSE", "HIGH", "LOW", "MOVE", "SIGNAL", "STAKE", "step"]

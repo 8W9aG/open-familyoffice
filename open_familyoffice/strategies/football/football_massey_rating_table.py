@@ -21,10 +21,13 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
-from open_familyoffice.strategies.football_favourites_best_price import BOOKS
-from open_familyoffice.strategies.football_goal_difference_table import Record, Tables
+from open_familyoffice.strategies.football.pricing.football_favourites_best_price import BOOKS
+from open_familyoffice.strategies.football.situational.football_goal_difference_table import (
+    Record,
+    Tables,
+)
 
 MIN_MATCHES = 10  # the fewest league matches each team must have played this season
 MIN_RATING_GAP = 0.2  # the smallest gap in rating, in goals per match, that the rule bets on

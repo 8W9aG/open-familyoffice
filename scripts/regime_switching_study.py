@@ -39,12 +39,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from labinacan.progress import Progress  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.costs import VENUES  # noqa: E402
-from open_familyoffice.harness import Settings, simulate  # noqa: E402
+from open_familyoffice.costs.costs import VENUES  # noqa: E402
+from open_familyoffice.evaluation.harness import Settings, simulate  # noqa: E402
 from open_familyoffice.portfolios import combined, portfolio_market  # noqa: E402
-from open_familyoffice.pullcache import CACHE  # noqa: E402
 from open_familyoffice.schedule import finest  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.pullcache import CACHE  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 from open_familyoffice.strategies import records as strategy_records  # noqa: E402
 from open_familyoffice.strategies import targets_for  # noqa: E402
 from open_familyoffice.switching.regime import REGIME  # noqa: E402

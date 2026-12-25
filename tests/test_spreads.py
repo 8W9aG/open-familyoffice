@@ -7,8 +7,8 @@ import statistics
 
 import pytest
 
-from open_familyoffice.spreads import _next, _ranks, fill, lagged, monthly, two_day
-from open_familyoffice.store import Bar
+from open_familyoffice.costs.spreads import _next, _ranks, fill, lagged, monthly, two_day
+from open_familyoffice.store.store import Bar
 
 
 def _bar(day, high, low, close):

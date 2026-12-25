@@ -1,5 +1,7 @@
 """Tests for Kalshi's order books at the paper trade's decisions (#3725)."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 import json
@@ -12,13 +14,14 @@ from typing import Any
 
 import pytest
 
-from open_familyoffice import betting, contract_paper, tick
+from open_familyoffice import tick
+from open_familyoffice.betting import betting, contract_paper
 from open_familyoffice.data import kalshi_matches as km
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import kalshi
 from open_familyoffice.fees.rules import kalshi as fee
 from open_familyoffice.paper_trading import kalshi_books as kb
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -255,6 +258,7 @@ def test_a_big_round_is_read_in_requests_of_at_most_100_books() -> None:
         found += _event(f"26DEC19N{i}", home, away)
         matches.append({**_match(f"m{i}", home, away), "decided": NOW.isoformat()})
     venue = Venue(found)
+    before = datetime.now(UTC)
     rows = kb.record("D1", matches, venue)
     assert [len(q["tickers"]) for path, q in venue.asked if path == "orderbooks"] == [99, 3]
     assert [r["id"] for r in rows] == [m["id"] for m in matches]
@@ -262,7 +266,7 @@ def test_a_big_round_is_read_in_requests_of_at_most_100_books() -> None:
     # The default clock is the machine's, in UTC.
     read = datetime.fromisoformat(rows[0]["read"])
     assert read.utcoffset() == timedelta(0)
-    assert abs(datetime.now(UTC) - read) < timedelta(minutes=10)
+    assert before <= read <= datetime.now(UTC)
 
 
 def test_a_failed_read_is_logged_and_tried_again_for_three_hours(tmp_path: Path) -> None:

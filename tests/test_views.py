@@ -5,9 +5,11 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import expr, spec, strategies, tick, tick_reads, wikipedia
-from open_familyoffice.interpreter import Context, Short, interpret, value
-from open_familyoffice.store import Bar, Store
+from open_familyoffice import strategies, tick, tick_reads
+from open_familyoffice.data.macro import wikipedia
+from open_familyoffice.rules import expr, spec
+from open_familyoffice.rules.interpreter import Context, Short, interpret, value
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker, load
 from tests.test_tick import Fetchers
 from tests.test_units import _write, root  # noqa: F401  (a fixture)

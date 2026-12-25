@@ -46,7 +46,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-gdp-nowcast` ran the rule once through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's GDP markets, from 2 July 2021 to 4 December 2026. The markets are the stored `KALSHI-GDP` series that the earlier GDP units read. The nowcast is FRED's `GDPNOW` with all its vintages, which the run pulled (849 lines) and which is now on the Modal Volume. The rule is `open_familyoffice/strategies/kalshi_gdp_nowcast.py`, with its tests in `tests/test_kalshi_gdp_nowcast.py`. The replay could not give a contract strategy a series other than its contracts, so #1978 added that first: the spec's `datasets` are given to `step` as known at each decision.
+`scripts/backtest.py kalshi-gdp-nowcast` ran the rule once through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's GDP markets, from 2 July 2021 to 4 December 2026. The markets are the stored `KALSHI-GDP` series that the earlier GDP units read. The nowcast is FRED's `GDPNOW` with all its vintages, which the run pulled (849 lines) and which is now on the Modal Volume. The rule is `open_familyoffice/strategies/kalshi/macro/kalshi_gdp_nowcast.py`, with its tests in `tests/test_kalshi_gdp_nowcast.py`. The replay could not give a contract strategy a series other than its contracts, so #1978 added that first: the spec's `datasets` are given to `step` as known at each decision.
 
 The breakdown below comes from the same rule and the same fills, read again with each fill recorded. It is not a second trial.
 

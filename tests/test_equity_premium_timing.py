@@ -1,10 +1,12 @@
 """Equity premium timing holds SPY when the term spread forecasts a return above bills (#826)."""
 
+# Reads data: units
+
 import math
 from datetime import UTC, datetime, timedelta
 
 from open_familyoffice import units
-from open_familyoffice.harness import strategy_policy
+from open_familyoffice.evaluation.harness import strategy_policy
 from open_familyoffice.strategies import targets_for
 from open_familyoffice.units import Source
 

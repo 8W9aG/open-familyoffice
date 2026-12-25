@@ -1,9 +1,11 @@
 """A paper, or an issue for one, for each unit with the verdict "paper trade" (#1846)."""
 
+# Reads data: backtests, papers
+
 import json
 
-from open_familyoffice import unit_papers
-from open_familyoffice.evaluation import PROMOTED, VERDICTS
+from open_familyoffice.evaluation.evaluation import PROMOTED, VERDICTS
+from open_familyoffice.site import unit_papers
 
 
 def test_every_promoted_unit_has_a_paper_or_waits_for_one():

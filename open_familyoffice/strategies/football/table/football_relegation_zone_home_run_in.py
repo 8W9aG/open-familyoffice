@@ -21,11 +21,11 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.football_leader_fade_run_in import Tables
+from open_familyoffice.strategies.football.situational.football_heavy_defeat_rebound import priced
+from open_familyoffice.strategies.football.situational.football_season_start_reversion import HOME
 from open_familyoffice.strategies.football.table.football_doomed_team_fade import doomed
-from open_familyoffice.strategies.football_heavy_defeat_rebound import priced
-from open_familyoffice.strategies.football_season_start_reversion import HOME
 
 
 def in_places(tables: Tables, division: str, season: str, relegated: int) -> frozenset[str]:

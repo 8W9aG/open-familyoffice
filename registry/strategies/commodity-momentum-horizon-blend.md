@@ -65,7 +65,7 @@ The test: `scripts/backtest.py commodity-momentum-horizon-blend`, on Yahoo Finan
 
 **Verdict label: rejected.** The only check that decides the verdict and fails is the deflated Sharpe ratio: 0.236 against 0.95, over 8 trials. Excess after costs and tax, StepM, the maximum drawdown cap, the pool candidate check, tax and regulated venues all pass. The warnings: trading speed passes (costs take 21% of the Sharpe ratio before costs), the after-the-source check holds, and the lower tail exponent is 2.79 ± 0.16. The data-quality and bad-tick warnings of the family's earlier records remain.
 
-| After costs and tax | `commodity-momentum-horizon-blend` (trial 8) | `commodity-momentum-vol-managed` (trial 3) | `commodity-momentum-tsmom` (trial 4) |
+| After costs and before UK tax | `commodity-momentum-horizon-blend` (trial 8) | `commodity-momentum-vol-managed` (trial 3) | `commodity-momentum-tsmom` (trial 4) |
 | --- | --- | --- | --- |
 | A year | +6.3% | +7.5% | +6.4% |
 | Volatility | 8.6% | 11.1% | 10.2% |

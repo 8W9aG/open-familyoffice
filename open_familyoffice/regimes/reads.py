@@ -28,9 +28,9 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import conditions
-from open_familyoffice.interpreter_context import Short
-from open_familyoffice.tracks import _extend_track
+from open_familyoffice.evaluation import conditions
+from open_familyoffice.rules.interpreter_context import Short
+from open_familyoffice.rules.tracks import _extend_track
 from open_familyoffice.units import Source
 
 VALUE = "value"  # the field that a factor is read from, as ``series`` reads by default

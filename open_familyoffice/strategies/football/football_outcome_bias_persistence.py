@@ -16,8 +16,10 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any
 
-from open_familyoffice import betting
-from open_familyoffice.strategies.football_flb_calibration_margin_free import best_three
+from open_familyoffice.betting import betting
+from open_familyoffice.strategies.football.calibration.football_flb_calibration_margin_free import (
+    best_three,
+)
 
 Triple = tuple[float, float, float]
 

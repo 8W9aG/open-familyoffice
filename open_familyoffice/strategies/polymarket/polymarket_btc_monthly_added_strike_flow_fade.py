@@ -9,12 +9,12 @@ opened at most ``max_event_days`` days before its close.
 A market is added when it opened ``added_days`` or more after its event's first market. Each
 day, the rule reads each open added market of a monthly event. It reads a market only while the
 market is at most ``young_days`` old. It uses the flow test of
-:mod:`open_familyoffice.strategies.kalshi_taker_flow_fade`, with the spec's parameters, on the
+:mod:`open_familyoffice.strategies.kalshi.trading.kalshi_taker_flow_fade`, with the spec's parameters, on the
 markets that close within ``days_to_close`` days. The flow is the contracts that takers bought
 on each side over the last ``lookback`` days. Some days, ``imbalance`` or more of the flow is on
 one side. If the last yes price is from ``low`` to ``high`` then, the rule buys the other side
 with ``stake`` of the bankroll.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -22,8 +22,8 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
-from open_familyoffice.strategies.kalshi_taker_flow_fade import (
+from open_familyoffice.betting.event_contracts import Contract, Order
+from open_familyoffice.strategies.kalshi.trading.kalshi_taker_flow_fade import (
     DAYS_TO_CLOSE,
     LOOKBACK,
     STAKE,

@@ -26,21 +26,14 @@ import volspy_diagnostics as vd  # noqa: E402
 import volspy_french as vf  # noqa: E402
 import volspy_model as vm  # noqa: E402
 
-from open_familyoffice import (  # noqa: E402
-    cash,
-    dividend_tax,
-    harness,
-    metrics,
-    overfitting,
-    selection,
-    units,
-    verdict,
-    withholding,
-)
-from open_familyoffice.costs import VENUES  # noqa: E402
+from open_familyoffice import units, withholding
+from open_familyoffice.costs import cash, dividend_tax
+from open_familyoffice.costs.costs import VENUES  # noqa: E402
 from open_familyoffice.data.markets import fetchers  # noqa: E402
-from open_familyoffice.harness import Market, Run, Settings, evaluate, simulate  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.evaluation import harness, verdict  # noqa: E402
+from open_familyoffice.evaluation.harness import Market, Run, Settings, evaluate, simulate  # noqa: E402
+from open_familyoffice.evaluation.stats import metrics, overfitting, selection
+from open_familyoffice.store.store import Store  # noqa: E402
 from open_familyoffice.units import Source, Strategy  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -17,7 +17,7 @@ The parent rule's costs come partly from trades that earn nothing. With equal we
 - `metals-etf-weekly-reversal` held the one of GLD, SLV and DBB that fell most over 5 days. It bought into long bear markets and lost, before costs too.
 - `metals-etf-weekly-reversal-uptrend` added a 200-day trend filter. Costs took 127% of the return before costs.
 - `metals-etf-weekly-shock-uptrend` bought only z-scores of the 5-day return below −1.5. Costs fell, but the return before costs fell more. Sharpe −0.08, rejected.
-- `metals-etf-stretch-band-uptrend` held each stretched metal until its price was back at its 20-day mean. Its return before costs, about 5% a year, is the largest in the family. But costs came to about 3.3% a year and took 54% of its Sharpe ratio before costs, and it earned +1.9% a year against bills' 1.8%. Sharpe +0.06, rejected. Its in-market excess over the benchmark was +0.002% a period, about zero.
+- `metals-etf-stretch-band-uptrend` held each stretched metal until its price was back at its 20-day mean. Its return before costs, about 5% a year, is the largest in the family. But costs came to about 3.3% a year and took 54% of its Sharpe ratio before costs, and it earned +1.9% a year against bills' 1.8%. Sharpe +0.06, rejected. Its in-market excess over the benchmark was −0.025% a period.
 - That rule weighted the held metals equally. So a lone metal took all the capital, and it was cut to a half or a third whenever another metal's band opened. The parent's write-up did not measure these resizing trades. This revision removes them. It does not change which metal is held or when.
 
 ## The mechanism

@@ -4,9 +4,12 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from open_familyoffice import cash, harness, ready, strategies
-from open_familyoffice.costs import VENUES
-from open_familyoffice.spec import check
+from open_familyoffice import strategies
+from open_familyoffice.costs import cash
+from open_familyoffice.costs.costs import VENUES
+from open_familyoffice.evaluation import harness
+from open_familyoffice.rules import ready
+from open_familyoffice.rules.spec import check
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
 START = datetime(2020, 1, 2, 21, 0, tzinfo=UTC)
@@ -361,7 +364,7 @@ def test_point_in_time_hourly_events_earnings_and_ended_tickers():
     )
     assert events_called
     # Direct evaluable() check: before() requires ctx.now when price bars are empty.
-    from open_familyoffice.store import Bar
+    from open_familyoffice.store.store import Bar
 
     class _OnlyEvents:
         series = {

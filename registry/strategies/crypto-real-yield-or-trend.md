@@ -52,7 +52,7 @@ The rule is the same as `crypto-dollar-falling-or-trend`, with the real yield in
 
 ## The test
 
-`uv run python scripts/backtest.py crypto-real-yield-or-trend`, on Coinbase Exchange's daily bars from 2016-06-02 to 2026-12-04 (3,838 periods), after the harness's estimated costs and UK tax. The test starts in 2016, not 2015, because the 304-bar mean needs ten months of each coin. The real yield is read as known at each bar. It is the third trial in the family, so the deflated Sharpe ratio counts three trials.
+`uv run python scripts/backtest.py crypto-real-yield-or-trend`, on Coinbase Exchange's daily bars from 2016-06-02 to 2026-12-04 (3,838 periods), after the harness's estimated costs and before UK tax. The test starts in 2016, not 2015, because the 304-bar mean needs ten months of each coin. The real yield is read as known at each bar. It is the third trial in the family, so the deflated Sharpe ratio counts three trials.
 
 ## The result
 

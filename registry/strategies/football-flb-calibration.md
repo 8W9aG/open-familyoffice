@@ -34,7 +34,7 @@ Those who lose to a favourite–longshot calibration strategy (when it works) ar
 ## The exact rule
 
 - Tickers: `[E0, E1, E2, E3]` (English Premier League, Championship, League One, League Two via `football-data`).
-- Horizon: `quarterly` (`refit_days: 90` calendar days between causal WLS refits; evaluated match-by-match on blind pre-match fixtures in `open_familyoffice/betting.py`).
+- Horizon: `quarterly` (`refit_days: 90` calendar days between causal WLS refits; evaluated match-by-match on blind pre-match fixtures in `open_familyoffice/betting/betting.py`).
 - Benchmark: `cash` (`DTB3`), plus proper scoring against Shin de-margined closing odds, CLV, random-betting null, and favourite benchmark.
 - Parameters: `bookmaker: Max`, `z_score: 1.96`, `unit_stake: 0.01`, `min_matches: 1000`, `refit_days: 90`.
 - Probability forecast: on every upcoming match with `Max` pre-match odds, adjust Home and Away implied probabilities by $\hat{\alpha} + \hat{\beta} p_k$ (clipped into $(0, 1)$), set Draw probability to the remainder (clipped positive), and renormalize to sum to 1.0 for proper scoring against Shin closing odds.
@@ -48,7 +48,7 @@ Refuted if the strategy fails DSR (0.95) or StepM against `cash`, if net bankrol
 
 ## The result
 
-The test: `scripts/backtest.py football-flb-calibration`, running `open_familyoffice/strategies/football_flb_calibration.py` causally across English divisions `E0`–`E3` (`football-data`) with `bookmaker: Max`, `z_score: 1.96`, `min_matches: 1000`, and `refit_days: 90`. Because `football-data.co.uk` introduced the `MaxH`/`MaxD`/`MaxA` columns in the 2019/20 season (2019-08-02), the 1,000-match warmup completed on `2019-12-30`, evaluating **12,952 pure out-of-sample matches** across 1,280 match dates from `2019-12-30` to `2026-05-24` (100% after Angelini and De Angelis's 2017 sample end). Idle bankroll earned FRED `DTB3` (`cash` benchmark).
+The test: `scripts/backtest.py football-flb-calibration`, running `open_familyoffice/strategies/football/calibration/football_flb_calibration.py` causally across English divisions `E0`–`E3` (`football-data`) with `bookmaker: Max`, `z_score: 1.96`, `min_matches: 1000`, and `refit_days: 90`. Because `football-data.co.uk` introduced the `MaxH`/`MaxD`/`MaxA` columns in the 2019/20 season (2019-08-02), the 1,000-match warmup completed on `2019-12-30`, evaluating **12,952 pure out-of-sample matches** across 1,280 match dates from `2019-12-30` to `2026-05-24` (100% after Angelini and De Angelis's 2017 sample end). Idle bankroll earned FRED `DTB3` (`cash` benchmark).
 
 **Verdict label: rejected.** Look-ahead oracle, DSR (1.000 on cash returns), risk-free rate, crisis windows (covers 2020 Covid), betting margin (0.00% across 0 bets), and betting benchmarks (+0.00% vs random-betting null −2.68% and favourite −0.62%) passed, while **position** (**0.00%** mean gross exposure across **0 bets**, failing the 1% minimum exposure gate, #861), **StepM** (does not reject zero alpha), **excess after costs and tax** (**0.000000** a period over `cash`), **log score vs closing** (1.0221 vs Shin closing 1.0183, diff `+0.0038`, DM `z = +5.40`, `p < 0.001`), and **Brier score vs closing** (0.6130 vs 0.6104, diff `+0.0026`, DM `z = +5.50`, `p < 0.001`) all failed.
 

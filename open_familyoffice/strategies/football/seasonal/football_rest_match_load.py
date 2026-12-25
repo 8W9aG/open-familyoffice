@@ -16,8 +16,12 @@ from collections.abc import Mapping, Sequence
 from datetime import date
 from typing import Any
 
-from open_familyoffice import betting
-from open_familyoffice.strategies.football_rest_advantage import AWAY, HOME, forecast
+from open_familyoffice.betting import betting
+from open_familyoffice.strategies.football.situational.football_rest_advantage import (
+    AWAY,
+    HOME,
+    forecast,
+)
 
 WINDOW_DAYS = 14  # the days before a match in which a team's league matches count
 LIGHT_MAX = 2  # the most matches in the window of the light team

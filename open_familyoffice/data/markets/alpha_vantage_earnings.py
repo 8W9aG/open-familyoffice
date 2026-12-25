@@ -19,9 +19,9 @@ from __future__ import annotations
 import math
 from datetime import UTC, date, datetime, time
 
+from open_familyoffice.data.filings.earnings import NEW_YORK, first_close
 from open_familyoffice.data.markets import alpha_vantage_intraday as intraday
-from open_familyoffice.earnings import NEW_YORK, first_close
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 DATASET = "alpha-vantage-earnings"  # the dataset's id in the registry
 QUARTERS = "quarterlyEarnings"  # the reply's key for the quarters

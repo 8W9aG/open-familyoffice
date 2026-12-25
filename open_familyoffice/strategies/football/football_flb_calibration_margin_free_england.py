@@ -8,6 +8,8 @@ the same ``step``.
 
 from __future__ import annotations
 
-from open_familyoffice.strategies.football_flb_calibration_margin_free import step
+from open_familyoffice.strategies.football.calibration.football_flb_calibration_margin_free import (
+    step,
+)
 
 __all__ = ["step"]

@@ -16,7 +16,7 @@ The trend signal of `time-series-momentum-futures-long` can stay the same while 
 
 `time-series-momentum-futures-long` was a paper trade over 1 trial. With the family's trials counted (#1217), its DSR fell to 0.936 and it was rejected. Its `trading speed` check also warned: costs took 46% of the Sharpe ratio before costs, over Carver's limit of one third. `time-series-momentum-futures-slow` slowed the volatility window to 252 weekdays and dropped `ZC`. Its cost share fell only from 46% to 43%, so the volatility window was not the main cause of the trading.
 
-The cause is in the sizing. With `side: long` and `weights: inverse_volatility`, the interpreter divides each active contract's 1/σ by the sum over the active contracts only (`open_familyoffice/interpreter.py`, `size`). So when one contract's signal flips, the share of every other active contract changes. For example, when `ZN` (low volatility, large share) turns off, each equity and commodity share grows, until the 25% cap binds. Each flip thus trades most of the book, not one contract.
+The cause is in the sizing. With `side: long` and `weights: inverse_volatility`, the interpreter divides each active contract's 1/σ by the sum over the active contracts only (`open_familyoffice/rules/interpreter.py`, `size`). So when one contract's signal flips, the share of every other active contract changes. For example, when `ZN` (low volatility, large share) turns off, each equity and commodity share grows, until the 25% cap binds. Each flip thus trades most of the book, not one contract.
 
 With `weights: equal` and `cap: 1/8`, each active contract gets 1/k of capital, with k the number of active contracts, and the cap cuts that to 1/8 for every k up to 8. So each slot is fixed at 12.5%, and a flip trades 12.5% of capital. Only the monthly reset of drift still trades the other slots.
 
@@ -57,7 +57,7 @@ Refuted as a cost fix if the cost share does not fall under one third, or if the
 
 ## The result
 
-The test: `uv run python scripts/backtest.py time-series-momentum-futures-slots --family`, on Yahoo Finance daily continuous front-month bars for the eight contracts, from 2001-09-05 to 2026-12-02 (6,381 periods). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark. Fills pay IBKR futures costs, with spreads estimated from the daily range, and UK tax. The `--family` run also reran the eight earlier members, because this unit is the family's ninth trial.
+The test: `uv run python scripts/backtest.py time-series-momentum-futures-slots --family`, on Yahoo Finance daily continuous front-month bars for the eight contracts, from 2001-09-05 to 2026-12-02 (6,381 periods). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark. Fills pay IBKR futures costs, with spreads estimated from the daily range. The returns are before UK tax. The `--family` run also reran the eight earlier members, because this unit is the family's ninth trial.
 
 **Note, 2026-12-03 (#1562): the verdict is now rejected, not paper trade.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/time-series-momentum-futures-slots.json`) has a DSR of 0.739, against 0.962 before. The failed gating checks are: deflated Sharpe ratio. The text below is from the run before the change.
 

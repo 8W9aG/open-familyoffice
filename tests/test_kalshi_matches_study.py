@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice.betting import betting
 from open_familyoffice.data import kalshi_matches as km
 from open_familyoffice.data.markets import football
 

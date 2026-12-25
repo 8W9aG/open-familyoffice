@@ -1,5 +1,7 @@
 """The rules of capital, the prices and the splits of the capped shared pool's paper (#3781)."""
 
+# Reads data: papers/commodities-daily-four-drawn-rules-shared-pool, units
+
 import json
 import sys
 from dataclasses import replace
@@ -10,7 +12,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from open_familyoffice import betting, units
+from open_familyoffice import units
+from open_familyoffice.betting import betting
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -145,6 +148,7 @@ def test_the_paper_rests_on_the_recorded_run(rows):
     for r in by["split"]:
         assert r["football"] + r["others"] == pytest.approx(r["gain"])
     verdicts = {r["price"]: r["verdict"] for r in by["price"]}
-    assert verdicts[TAKEN] == "paper trade" and verdicts[AVERAGE] == "rejected"
+    assert verdicts[TAKEN] == "paper trade"
+    assert verdicts[UNDER] == "rejected" and verdicts[AVERAGE] == "rejected"
     full = next(r for r in by["parts"] if r["span"] == "full")
-    assert full["return"][FOOTBALL] == pytest.approx(0.935, abs=0.001)
+    assert full["return"][FOOTBALL] == pytest.approx(0.944, abs=0.001)

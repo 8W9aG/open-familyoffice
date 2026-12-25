@@ -16,9 +16,9 @@ sources:
   - "Registry dataset polymarket, symbol series:bitcoin-hit-price-monthly and each of its 670 markets (3,476,587 trades from 2024-10-01 to 2026-12-16), read from the Modal Volume on 2026-12-16"
   - "Registry dataset coinbase-exchange, BTC-USD daily bars to 2026-12-12, from the local store on 2026-12-16"
   - open_familyoffice/data/markets/polymarket.py
-  - open_familyoffice/prediction_series.py
-  - open_familyoffice/costs.py
-  - open_familyoffice/tax.py
+  - open_familyoffice/betting/prediction_series.py
+  - open_familyoffice/costs/costs.py
+  - open_familyoffice/costs/tax.py
   - "backtests/*.json for the units in section 6"
   - "scripts/ticker_profile.py POLYMARKET-BTC-MONTHLY and scripts/ticker_news.py POLYMARKET-BTC-MONTHLY, run on 2026-12-16"
   - papers/polymarket-btc-monthly-taker-flow-fade/README.md
@@ -56,13 +56,13 @@ yes share pays $1 if Bitcoin touches the strike, and a no share pays $1 if it do
 - **Where it trades.** On Polymarket's international exchange, on Polygon, in USDC. The
   registry marks the venue as not regulated. The series has a field for each market, not a
   price, so it is a set of contracts and not one tradable price.
-- **Costs.** `open_familyoffice/costs.py` charges the model `polymarket-economics`: a taker
+- **Costs.** `open_familyoffice/costs/costs.py` charges the model `polymarket-economics`: a taker
   pays 0.01 × C × p × (1 − p) and a maker pays nothing. Only markets listed from 5 March 2026
   pay, for their whole life. At 50c a taker pays 0.25c a share. Crypto markets listed from 5
   to 28 March 2026 paid 0.25 × C × (p(1 − p))², but no market of this series was listed then
   (#2513). Our copy has no quotes, so the
   spread is not known.
-- **Tax.** No government that `open_familyoffice/tax.py` models has guidance on prediction
+- **Tax.** No government that `open_familyoffice/costs/tax.py` models has guidance on prediction
   markets, so each regime takes the reading that charges tax. The US treats winnings as
   gambling income. The UK treats them as chargeable gains. Australia and New Zealand treat
   them as income.
@@ -83,7 +83,7 @@ APIs with no key (`registry/datasets/polymarket.yaml`, `open_familyoffice/data/m
 
 - **The series' bars are membership, not prices.** A bar of the series lists the markets
   that opened at its time, with each market's close as the field's value
-  (`open_familyoffice/prediction_series.py`). So `scripts/ticker_profile.py` finds no usable
+  (`open_familyoffice/betting/prediction_series.py`). So `scripts/ticker_profile.py` finds no usable
   bars and prints no numbers block, and the site has no price chart for this ticker. The
   numbers in this report come from the markets' own bars in the Volume's copy, read on
   2026-12-16.

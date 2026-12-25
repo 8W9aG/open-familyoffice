@@ -13,10 +13,11 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import filings, gdelt, holdings, insiders, spincos, spinoffs, wikipedia
+from open_familyoffice.data.filings import filings, holdings, insiders, spincos, spinoffs
+from open_familyoffice.data.macro import gdelt, wikipedia
 from open_familyoffice.data.markets import fetchers, french_library, web
 from open_familyoffice.storage import edgar_pages
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Registry, Source
 
 

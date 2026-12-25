@@ -34,6 +34,10 @@ The tick does this for each live betting strategy:
   bankroll at the start of its day. Idle cash earns the bill rate. So the site's paper part
   comes from :func:`contract_paper.part_of`.
 
+**A decision at the start.** A division such as ATP has a history of closing prices only. Its
+matches are decided in the last hour before the start, at the price then. They settle from ESPN's
+rows, with the bookmaker's rule on a void bet (:mod:`at_start`, #3982).
+
 The ledger line is ``{"at", "bets", "decided", "settled", "closed", "returns"}``. ``decided``
 lists each event decided at ``at``, with a bet or not. ``closed`` lists the closing records
 made at ``at``. A tick with nothing to record writes no line. :func:`closing.numbers` gives
@@ -51,20 +55,23 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from typing import Any
 
-from open_familyoffice import betting, cash
-from open_familyoffice.cash import RISK_FREE
-from open_familyoffice.data import odds_api
+from open_familyoffice.betting import betting
+from open_familyoffice.costs import cash
+from open_familyoffice.costs.cash import RISK_FREE
+from open_familyoffice.data import atp, odds_api
 from open_familyoffice.data.markets.fetchers import FetchSkipped
 from open_familyoffice.data.markets.web import redact
-from open_familyoffice.paper_trading import closing, odds_schedule
+from open_familyoffice.paper_trading import at_start, closing, odds_schedule
 from open_familyoffice.paper_trading.closing import placed as _bets
 from open_familyoffice.paper_trading.closing import results as _settled
 from open_familyoffice.paper_trading.fixtures import fixture
 from open_familyoffice.paper_trading.odds_schedule import DECIDE_WITHIN
 from open_familyoffice.schedule import DAILY
-from open_familyoffice.store import Store, series_key
+from open_familyoffice.sports.matches import AT_START
+from open_familyoffice.store.store import Store, series_key
 from open_familyoffice.units import LIVE, Registry, Source, Strategy
 
 KIND = "strategies"  # the ledger kind of a betting strategy
@@ -131,7 +138,7 @@ def open_bets(ledger: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
 
 
 def _pull_table(store: Store, division: str, table: str, now: datetime,
-                get: odds_api.Get) -> str:  # fmt: skip
+                get: odds_api.Get, sports: set[str] | None = None) -> str:  # fmt: skip
     """Pull one of a division's tables, keep its rows, and log the pull.
 
     Args:
@@ -140,14 +147,16 @@ def _pull_table(store: Store, division: str, table: str, now: datetime,
         table: :data:`odds_api.ODDS` or :data:`odds_api.SCORES`.
         now: The tick's time.
         get: Makes a request (:func:`odds_api.request`).
+        sports: The sport keys whose odds to pull, or None for each of the division's.
 
     Returns:
         "ok", or why it was skipped or failed.
     """
     series = source(division, table)
-    read = odds_api.quotes if table == odds_api.ODDS else odds_api.results
     try:
-        kept = odds_api.save(store.root, table, division, read(division, get), now)
+        rows = (odds_api.quotes(division, get, sports) if table == odds_api.ODDS
+                else odds_api.results(division, get))  # fmt: skip
+        kept = odds_api.save(store.root, table, division, rows, now)
     except FetchSkipped as skipped:  # no key: the next tick tries again, at no cost
         status = redact(str(skipped))
         store.log_pull(series, now, status)
@@ -204,8 +213,8 @@ def _due(store: Store, series: Source, every: timedelta, now: datetime) -> bool:
     return last is None or now - last >= every
 
 
-def pull(registry: Registry, store: Store, now: datetime,
-         get: odds_api.Get = odds_api.request) -> dict[str, str]:  # fmt: skip
+def pull(registry: Registry, store: Store, now: datetime, get: odds_api.Get = odds_api.request,
+         seasons: at_start.Seasons = atp.fetch) -> dict[str, str]:  # fmt: skip
     """Pull each due table of the live betting strategies' divisions, and of each STANDING one.
 
     Args:
@@ -213,13 +222,15 @@ def pull(registry: Registry, store: Store, now: datetime,
         store: The store.
         now: The tick's time.
         get: Makes a request (:func:`odds_api.request`).
+        seasons: Reads one ESPN season, for a division that decides at the start of a match.
 
     Returns:
         Each table's status by its key (``store.series_key``), "ok", "not due", or why it was
         skipped or failed. A live strategy's division also has the status of its events. Its
         odds are pulled when :func:`odds_schedule.due` or :func:`closing.due` says so. A
         division's scores are listed only while a bet on a match that has kicked off is open. A
-        :data:`STANDING` division's odds are pulled at its own interval, held or not.
+        :data:`STANDING` division's odds are pulled at its own interval, held or not. A division
+        of ``matches.AT_START`` has ESPN's rows in place of the scores (:mod:`at_start`).
     """
     pending: dict[str, list[dict[str, Any]]] = {}  # each division's open bets
     for s in (found := active(registry, store)):
@@ -229,24 +240,36 @@ def pull(registry: Registry, store: Store, now: datetime,
     held = {d for s in found if s.status == LIVE for d in divisions(registry, s)}
     for division in STANDING:
         pending.setdefault(division, [])
-    statuses = {}
+    statuses: dict[str, str] = {}
     for division, bets in pending.items():
         series = source(division, odds_api.ODDS)
-        last = store.last_pull(series)
-        due = division in STANDING and _due(store, series, STANDING[division], now)
-        if division in held:
-            status, events = _upcoming(division, store, now, get)
-            statuses[series_key(source(division, odds_api.EVENTS))] = status
-            done = odds_schedule.quoted(odds_api.read(store.root, odds_api.ODDS, division))
-            due = (due or odds_schedule.due(events, done, last, now)
-                   or closing.due(store, last, division, bets, now))  # fmt: skip
-        tables = [(odds_api.ODDS, due)]
-        if any(datetime.fromisoformat(b["kickoff"]) <= now for b in bets):
-            scores = source(division, odds_api.SCORES)
-            tables.append((odds_api.SCORES, _due(store, scores, SCORES_EVERY, now)))
-        for table, wanted in tables:
-            status = _pull_table(store, division, table, now, get) if wanted else "not due"
-            statuses[series_key(source(division, table))] = status
+        try:
+            last = store.last_pull(series)
+            due = division in STANDING and _due(store, series, STANDING[division], now)
+            events: list[dict[str, str]] = []
+            if division in held:
+                status, events = _upcoming(division, store, now, get)
+                statuses[series_key(source(division, odds_api.EVENTS))] = status
+            if division in AT_START:
+                read = partial(_pull_table, store, division, odds_api.ODDS, now, get)
+                statuses |= at_start.pull(store, division, events, bets, division in held, due, now,
+                                          read, seasons)  # fmt: skip
+                continue
+            if division in held:
+                done = odds_schedule.quoted(odds_api.read(store.root, odds_api.ODDS, division))
+                due = (due or odds_schedule.due(events, done, last, now)
+                       or closing.due(store, last, division, bets, now))  # fmt: skip
+            tables = [(odds_api.ODDS, due)]
+            if any(datetime.fromisoformat(b["kickoff"]) <= now for b in bets):
+                scores = source(division, odds_api.SCORES)
+                tables.append((odds_api.SCORES, _due(store, scores, SCORES_EVERY, now)))
+            for table, needed in tables:
+                status = _pull_table(store, division, table, now, get) if needed else "not due"
+                statuses[series_key(source(division, table))] = status
+        except Exception as error:  # noqa: BLE001 (one failed division mustn't stop the tick)
+            status = redact(f"error: {type(error).__name__}: {error}")[:300]
+            store.log_pull(series, now, status)
+            statuses[series_key(series)] = status
     return statuses
 
 
@@ -262,15 +285,17 @@ def _quoted(store: Store, registry: Registry, s: Strategy, now: datetime,
         decided: The events decided before.
 
     Returns:
-        ``(division, row)`` for each match, in the table's order.
+        ``(division, row)`` for each match, in the table's order. An ATP row has the sides of the
+        ATP match rows (:func:`atp.quote`), so that a bet's side names its player.
     """
     found = []
     for division in divisions(registry, s):
+        within = at_start.START_WITHIN if division in AT_START else DECIDE_WITHIN
         for row in odds_api.read(store.root, odds_api.ODDS, division):
             kickoff = datetime.fromisoformat(row["kickoff"])
             fresh = datetime.fromisoformat(row["pulled"]) == now
-            if fresh and row["id"] not in decided and now < kickoff <= now + DECIDE_WITHIN:
-                found.append((division, row))
+            if fresh and row["id"] not in decided and now < kickoff <= now + within:
+                found.append((division, atp.quote(row) if division == atp.DIVISION else row))
     return found
 
 
@@ -322,25 +347,32 @@ def decide(registry: Registry, store: Store, s: Strategy, now: datetime,
     return [row["id"] for _, row in quoted], bets, missed
 
 
-def settle(store: Store, ledger: Sequence[Mapping[str, Any]]) -> list[dict[str, str]]:
-    """The open bets' events that the scores table now has a result for.
+def settle(store: Store, ledger: Sequence[Mapping[str, Any]],
+           now: datetime) -> list[dict[str, Any]]:  # fmt: skip
+    """The open bets' events that the scores table, or ESPN's rows, now have a result for.
 
     Args:
         store: The store, with the scores tables.
         ledger: The strategy's ledger's lines.
+        now: The tick's time.
 
     Returns:
         ``{"event", "result"}`` for each such event, once, in the order of its first bet. The
-        result is "H", "D" or "A".
+        result is "H", "D" or "A". An event of a division that decides at the start also has
+        ``void`` (:func:`at_start.settle`).
     """
-    found: dict[str, str] = {}
+    found: dict[str, dict[str, Any]] = {}
     pending = open_bets(ledger)
     for division in dict.fromkeys(b["division"] for b in pending):
+        if division in AT_START:
+            found |= at_start.settle(store, [b for b in pending if b["division"] == division], now)
+            continue
         for row in odds_api.read(store.root, odds_api.SCORES, division):
             home, away = row["home_goals"], row["away_goals"]
-            found[row["id"]] = "H" if home > away else "D" if home == away else "A"
+            result = "H" if home > away else "D" if home == away else "A"
+            found[row["id"]] = {"event": row["id"], "result": result}
     events = dict.fromkeys(b["event"] for b in pending if b["event"] in found)
-    return [{"event": e, "result": found[e]} for e in events]
+    return [found[e] for e in events]
 
 
 def _day(at: datetime) -> datetime:
@@ -379,7 +411,7 @@ def periods(ledger: Sequence[Mapping[str, Any]], now: datetime,
         times.append(times[-1] + DAY)
     bills = cash.bill_returns(bill_records, times)
     bets = _bets(ledger)
-    results = _settled(ledger)
+    results, void = _settled(ledger), closing.voided(ledger)
     wagers: dict[int, float] = {}  # each placed bet's wager, by its place in ``bets``
     # Each return scales with the bankroll, so any starting bankroll gives the same returns.
     equity, rows = 1.0, []  # pragma: no mutate
@@ -394,7 +426,7 @@ def periods(ledger: Sequence[Mapping[str, Any]], now: datetime,
                 continue  # settled on an earlier day
             staked += wager
             if at is not None and datetime.fromisoformat(at) < end:
-                pnl += wager * closing.unit_return(bets[i], result)
+                pnl += wager * closing.unit_return(bets[i], result, void)
         bill = bills.get(end, 0.0)
         r = (pnl + max(equity - staked, 0.0) * bill) / equity if equity > 0 else 0.0
         opening = equity
@@ -427,7 +459,7 @@ def act(registry: Registry, store: Store, s: Strategy, now: datetime,
         # Every line that act() writes has "decided", so a mutant of the default is equivalent.
         decided = {e for line in ledger for e in line.get("decided", [])}  # pragma: no mutate
         events, bets, missed = decide(registry, store, s, now, step, decided)
-        settled = settle(store, ledger)
+        settled = settle(store, ledger, now)
         closed = closing.close(store, ledger, now)
         # periods() reads no bet or result of this line: each is in no day that has ended.
         line = {"at": now.isoformat(), "bets": bets,  # pragma: no mutate

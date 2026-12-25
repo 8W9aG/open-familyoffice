@@ -67,7 +67,7 @@ Table 6 gives the carry strategy under each filter.
 
 ## Use in this repo
 
-**The paper tested both factors of the repo's regime model.** `open_familyoffice/conditions.py` reads the VIX and the 10-year less 2-year yield spread. As filters for carry in Table 6, they give 0.50 and 0.68, against 0.51 unfiltered. So the paper finds nothing in the VIX for carry. It says that the assets' own returns are the better signal.
+**The paper tested both factors of the repo's regime model.** `open_familyoffice/evaluation/conditions.py` reads the VIX and the 10-year less 2-year yield spread. As filters for carry in Table 6, they give 0.50 and 0.68, against 0.51 unfiltered. So the paper finds nothing in the VIX for carry. It says that the assets' own returns are the better signal.
 
 **The repo's turbulence score ignores correlations.** The first fit in `conditions.py` starts from a sum of squared standardised factors. That is the paper's index with all correlations set to zero. The score only starts the fit, so this is not an error. #2230 asks if such a score should also order the conditions. The paper's form is then a candidate, and it would count as a trial (#7).
 

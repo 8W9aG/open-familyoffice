@@ -16,9 +16,9 @@ sources:
   - registry/datasets/kalshi.yaml
   - "Registry dataset kalshi, series KXFED and each FED- and KXFED- market (660 markets, trades from 2021-07-02 to 2026-12-14), read from the Modal Volume on 2026-12-14"
   - open_familyoffice/data/markets/kalshi.py
-  - open_familyoffice/costs.py
-  - open_familyoffice/tax.py
-  - open_familyoffice/fomc.py
+  - open_familyoffice/costs/costs.py
+  - open_familyoffice/costs/tax.py
+  - open_familyoffice/data/macro/fomc.py
   - "backtests/*.json and backtests/portfolios/*.json for the units in section 6"
   - "scripts/ticker_profile.py KALSHI-FED and scripts/ticker_news.py KALSHI-FED, run on 2026-12-14"
   - docs/literature/kalshi-makers-takers.md
@@ -50,10 +50,10 @@ and a no contract pays $1 if not.
   series has a field for each open market, not a price, so it is a set of contracts and not
   one tradable price.
 - **Costs.** A taker pays 0.07 × C × P × (1 − P) dollars and a maker 0.0175 × C × P ×
-  (1 − P), rounded up to the cent on each order (`open_familyoffice/costs.py`). The fee is
+  (1 − P), rounded up to the cent on each order (`open_familyoffice/costs/costs.py`). The fee is
   largest at 50c. At a price of 95c a taker pays about 0.3c a contract before the rounding. Our copy has no
   quotes, so the spread is not known.
-- **Tax.** No government that `open_familyoffice/tax.py` models has guidance on prediction
+- **Tax.** No government that `open_familyoffice/costs/tax.py` models has guidance on prediction
   markets, so each regime takes the reading that charges tax. The US treats winnings as
   gambling income. 90% of the losses deduct, up to the winnings, and only when the
   taxpayer itemizes. The UK treats them as chargeable gains. Australia and New Zealand
@@ -66,7 +66,7 @@ The series is a contract on an exchange, so the exchange that lists it runs it: 
 a hash of each market's rules text at its open, so an edit to the rules shows as a new
 vintage (`registry/datasets/kalshi.yaml`). No market in our copy has more than one vintage
 of its rules. The FOMC sets the rate that settles the markets, and its calendar is in
-`open_familyoffice/fomc.py`.
+`open_familyoffice/data/macro/fomc.py`.
 
 ## 3. The data
 

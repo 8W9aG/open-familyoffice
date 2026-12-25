@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import pullcache
 from open_familyoffice.schedule import DAILY, HOURLY
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store import pullcache
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 SPY, TLT = Source("prices", "SPY"), Source("prices", "TLT")
@@ -113,7 +113,7 @@ def _btc_history(shared, copy=None):
 
 
 def test_stores_copied_at_other_times_have_the_shared_cache_s_revisions(tmp_path):
-    from open_familyoffice import quality
+    from open_familyoffice.store import quality
 
     shared = Store(tmp_path / pullcache.SHARED)
     pull, plan = {"coinbase-exchange": lambda *_: []}, {(BTC, DAILY): DAILY}
@@ -176,7 +176,7 @@ def test_a_series_with_nothing_cached_copies_nothing(tmp_path):
 
 
 def test_series_with_known_copies_every_vintage_and_repairs_stale_stores(tmp_path):
-    from open_familyoffice import vintages
+    from open_familyoffice.store import vintages
 
     cpi = Source("fred", "CPIAUCSL")
     obs = "2015-06-01T00:00:00+00:00"
@@ -424,3 +424,52 @@ def test_the_shared_store_locks_its_state_and_the_seed_runs_under_the_series_loc
     pullcache.pull_through(Store(tmp_path / "s1"), shared, {"prices": Prices()}, plan,
                            DAY0 + timedelta(days=4, hours=12), seed=seed)  # fmt: skip
     assert held == [(name, shared, list(plan)) for name in names]
+
+
+def test_a_replay_at_a_record_s_time_reads_the_same_after_a_later_pull_and_refresh(tmp_path):
+    # #2841: the Volume's copy replaced the local lines, so a pinned rerun read other values.
+    from open_familyoffice.data.markets.actions import total_returns
+    from open_familyoffice.store import volume_seed
+
+    held = Store(tmp_path / "volume")  # the Volume, whose tick pulls the same series
+    shared, store = Store(tmp_path / pullcache.SHARED), Store(tmp_path / "s1")
+    days = [(DAY0 + timedelta(days=d)).isoformat() for d in range(9)]
+    closes = {"factor": 1.0}  # a provider's rewrite of the whole history changes it
+
+    def fetch(symbol, horizon, last):
+        return [Bar(t, {"Close": (100.0 + i * i) * closes["factor"] + i * closes["factor"] ** 2})
+                for i, t in enumerate(days) if t <= closes["now"]]  # fmt: skip
+
+    class Volume:
+        def read_file(self, path):
+            return [(held.root / path).read_bytes()]
+
+    def run(now):
+        closes["now"] = now.isoformat()
+        return pullcache.pull_through(
+            store, shared, {"prices": fetch}, {(SPY, DAILY): DAILY}, now,
+            seed=lambda cache, needed: volume_seed.seed(Volume(), cache, needed, now))  # fmt: skip
+
+    def replay(at):
+        return total_returns(store.records(SPY), at, timedelta(days=1))
+
+    def tick(now):  # the Volume's own pull, with the history that the provider gives then
+        closes["now"] = now.isoformat()
+        held.record(SPY, fetch("SPY", DAILY, None), now)
+        held.pulled(SPY, now)
+
+    at = DAY0 + timedelta(days=4, hours=12)
+    assert run(at) == {"prices/SPY": "ok"}
+    recorded, lines = replay(at), store.raw_records(SPY)
+    assert len(recorded) == 4
+    closes["factor"] = 1.01
+    tick(DAY0 + timedelta(days=6, hours=1))  # the Volume's first pull: a new history
+    closes["factor"] = 1.02
+    assert run(DAY0 + timedelta(days=6, hours=12)) == {"prices/SPY": "not due"}  # refreshed
+    assert replay(at) == recorded
+    assert run(DAY0 + timedelta(days=8, hours=12)) == {"prices/SPY": "ok"}  # and pulled again
+    assert replay(at) == recorded
+    assert store.raw_records(SPY)[: len(lines)] == lines
+    # At the newest time, the replay reads the newest values, as before.
+    now = DAY0 + timedelta(days=8, hours=13)
+    assert store.bars(SPY) == fetch("SPY", DAILY, None) and len(replay(now)) == 8

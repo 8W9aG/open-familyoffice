@@ -16,31 +16,33 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from open_familyoffice import (
+from open_familyoffice.data import dukascopy
+from open_familyoffice.data.filings import (
+    earnings,
+    filings,
+    insiders,
+    narrative,
+    spincos,
+    spinoffs,
+    xbrl,
+)
+from open_familyoffice.data.filings import holdings as sec13f
+from open_familyoffice.data.macro import (
     auctions,
     central_bank_pages,
     central_banks,
+    cleveland_nowcast,
     cot,
-    earnings,
     eia,
-    filings,
     gdelt,
-    insiders,
     market_events,
     membership,
-    narrative,
+    release_forecasts,
     releases,
-    spincos,
-    spinoffs,
     wikipedia,
-    xbrl,
 )
-from open_familyoffice import fomc as calendar
-from open_familyoffice import fred as api
-from open_familyoffice import holdings as sec13f
-from open_familyoffice.bartime import HOUR
-from open_familyoffice.data import dukascopy
-from open_familyoffice.data.macro import cleveland_nowcast, release_forecasts
+from open_familyoffice.data.macro import fomc as calendar
+from open_familyoffice.data.macro import fred as api
 from open_familyoffice.data.markets import (
     alpha_vantage_earnings,
     alpha_vantage_intraday,
@@ -71,13 +73,15 @@ from open_familyoffice.data.markets.filers import holdings as filer_holdings
 from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.french_library import french
 from open_familyoffice.data.markets.options import alpha_vantage as alpha_vantage_options
+from open_familyoffice.data.markets.options import cboe_indices
 from open_familyoffice.data.markets.wallets import positions as wallet_positions
 from open_familyoffice.data.markets.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACTIONS
 from open_familyoffice.data.markets.yahoo_rows import kept as _kept
 from open_familyoffice.data.markets.yahoo_rows import utc as _utc
+from open_familyoffice.rules.bartime import HOUR
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.storage.symbol_windows import windowed
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.store.store import KNOWN, Bar
 
 OVERLAP = timedelta(days=7)  # how far back a later pull starts, to see revisions
 # Only the store's bar horizons: a 3-month bar once went into a daily file (#1548).
@@ -98,6 +102,7 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             filings.DATASET: timedelta(0),  # accepted (#928)
             narrative.DATASET: timedelta(0),  # stamped at filing acceptance time (#800)
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
+            cboe_indices.DATASET: timedelta(days=1),  # out at 22:30 UTC that day (#3925)
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),  # with release times
             release_forecasts.DATASET: timedelta(0),  # stamped at cutoff or settlement (#1405)
             cot.DATASET: timedelta(0),  # each bar stores its release (#1398)
@@ -213,7 +218,7 @@ def fred(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     became public, 00:00 UTC on the day after the period's start (:func:`fred_known`).
 
     Every pull asks for the whole window and every observation, because old observations
-    can be revised years later. :meth:`open_familyoffice.store.Store.record` keeps only the
+    can be revised years later. :meth:`open_familyoffice.store.store.Store.record` keeps only the
     new vintages. FRED serves at most :data:`fred.SPAN` vintage dates in one request. So a
     longer window is asked for in parts (:func:`fred.windows`). A part cuts the real-time
     period of a value that crosses its start, and :func:`fred.merge` joins those again.
@@ -438,7 +443,9 @@ Fetcher = Callable[[str, str, str | None], list[Bar]]
 # Datasets keeping side files beside their series; the tick passes store.root as ``root``.
 # Each records its markets.
 _MARKETS = (kalshi, polymarket, polymarket_prices, polymarket_wallets, polymarket_wallet_makers)
-ROOTED = frozenset({filings.DATASET, narrative.DATASET, *(m.DATASET for m in _MARKETS)})
+# The Form 4 datasets read the closes beside their series (#4145).
+ROOTED = frozenset({filings.DATASET, narrative.DATASET, "sec-insiders", insider_owners.DATASET,
+                    *(m.DATASET for m in _MARKETS)})  # fmt: skip
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "sec-edgar": windowed(sec_edgar), "sec-xbrl": windowed(sec_xbrl),
     "sec-insiders": windowed(functools.partial(insiders.fetch, get=_sec_paced)),  # #2531
@@ -461,4 +468,5 @@ FETCHERS: dict[str, Fetcher] = {
     cleveland_nowcast.DATASET: cleveland_nowcast.fetch, **{m.DATASET: m.fetch for m in _MARKETS},
     dukascopy.DATASET: dukascopy.fetch, wallet_positions.DATASET: wallet_positions.fetch,
     alpha_vantage_options.DATASET: alpha_vantage_options.fetch,
+    cboe_indices.DATASET: cboe_indices.fetch,  # #3925
 }  # fmt: skip

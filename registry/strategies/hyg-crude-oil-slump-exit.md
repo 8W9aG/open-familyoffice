@@ -64,7 +64,7 @@ Refuted if any of these is true:
 
 ## The test
 
-`uv run python scripts/backtest.py hyg-crude-oil-slump-exit`, from 28 January 2008 to 22 December 2026 (4,757 daily periods), with the harness's costs and UK tax.
+`uv run python scripts/backtest.py hyg-crude-oil-slump-exit`, from 28 January 2008 to 22 December 2026 (4,757 daily periods), with the harness's costs, before UK tax.
 
 ## The result
 

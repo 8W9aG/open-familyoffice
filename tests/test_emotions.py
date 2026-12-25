@@ -1,5 +1,7 @@
 """Each ticker's emotions in the news, by day, from the gdelt counts (#965)."""
 
+# Reads data: site, tests/fixtures
+
 import re
 from datetime import UTC, datetime
 from pathlib import Path
@@ -7,9 +9,11 @@ from pathlib import Path
 import pytest
 from labinacan.site import build as site_build
 
-from open_familyoffice import emotions, gdelt, site, units
+from open_familyoffice import units
+from open_familyoffice.data.macro import emotions, gdelt
 from open_familyoffice.schedule import HOURLY
-from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.site import site
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source
 from tests.test_units import root  # noqa: F401  (a fixture)
 

@@ -110,7 +110,7 @@ So the first build is a currency strategy from FRED, or US stocks with the survi
 
 **Compared with carry.** The same authors' carry paper (`carry.md`) is the third signal for the same markets. This paper doesn't use carry. Its currency value measure strips out the interest differential, so it is a different bet from currency carry. Both papers weight markets by full-sample volatility. A strategy here must use a trailing estimate, as `carry.md` says.
 
-**The benchmark (#261).** The strategy is long-short with no net exposure, so buy-and-hold of the class is the wrong comparison for its return. The paper's comparison is the excess return over the T-bill, and the alpha on the class's market index. The harness's `excess_sharpe` (`open_familyoffice/cash.py`) gives the first. The verdict should report both #261 benchmarks and the excess Sharpe ratio, and say which one the strategy must beat.
+**The benchmark (#261).** The strategy is long-short with no net exposure, so buy-and-hold of the class is the wrong comparison for its return. The paper's comparison is the excess return over the T-bill, and the alpha on the class's market index. The harness's `excess_sharpe` (`open_familyoffice/costs/cash.py`) gives the first. The verdict should report both #261 benchmarks and the excess Sharpe ratio, and say which one the strategy must beat.
 
 **Trials to count (#7).** These choices count as trials in the ledger:
 

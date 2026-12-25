@@ -50,7 +50,7 @@ The claim is refuted if the net Sharpe ratio is at or below 1/N's, or if the dra
 
 The harness ran the spec with `scripts/backtest.py commodity-etf-vol-target-hourly`, on 38,826 hourly bars from 2004-11-26 to 2026-12-16. The figures come from `backtests/commodity-etf-vol-target-hourly.json`.
 
-| | This unit, after costs and tax | The three bought and held | 1/N, reset each hour |
+| | This unit, after costs and before UK tax | The three bought and held | 1/N, reset each hour |
 | --- | ---: | ---: | ---: |
 | Return a year | +4.4% | +6.3% | +2.6% |
 | Volatility a year | 13.2% | 21.9% | — |

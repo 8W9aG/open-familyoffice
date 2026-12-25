@@ -1,5 +1,7 @@
 """Tests of scripts/sleeve_pool_study.py: the shared pool of sleeves against equal (#1747)."""
 
+# Reads data: units
+
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -11,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import sleeve_pool_study as s  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.betting_portfolios import PRICES, held_kind  # noqa: E402
+from open_familyoffice.betting.betting_portfolios import PRICES, held_kind  # noqa: E402
 
 
 def _ev(returns, bills):

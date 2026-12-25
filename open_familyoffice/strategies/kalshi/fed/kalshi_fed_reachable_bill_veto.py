@@ -8,8 +8,8 @@ reach (:func:`in_reach`). Count the meetings up to and including the market's ow
 is in reach when its threshold is within ``reach`` points a meeting of the federal funds rate.
 The funds rate is FRED's ``DGS3MO`` less ``T3MFF``, as :mod:`kalshi_fed_hike_follow` reads it.
 When the funds rate is unknown, every market is in reach, so the rule is the parent's.
-:mod:`open_familyoffice.event_replay` fills each order as a taker and holds it to its payout.
-"""
+:mod:`open_familyoffice.betting.event_replay` fills each order as a taker and holds it to its payout.
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -17,22 +17,22 @@ from collections.abc import Mapping, Sequence
 from datetime import date, datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, Contract, Order
+from open_familyoffice.betting.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.strategies.kalshi.fed.kalshi_fed_far_favourites_bill_veto import vetoed
 from open_familyoffice.strategies.kalshi.fed.kalshi_fed_hike_follow import (
     SPREAD,
     YIELD,
     funds_rate,
 )
-from open_familyoffice.strategies.kalshi_fed_bill_lead import (
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_bill_lead import (
     LOOKBACK,
     MOVE,
     SIGNAL,
     change,
     side_of,
 )
-from open_familyoffice.strategies.kalshi_fed_far_favourites import step as favourites
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import threshold
+from open_familyoffice.strategies.kalshi.macro.kalshi_fed_far_favourites import step as favourites
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import threshold
 
 REACH = 0.25  # the Fed's usual step at one meeting, in percentage points
 

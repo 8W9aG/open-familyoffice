@@ -6,6 +6,6 @@ unchanged. Only the spec's divisions are different.
 
 from __future__ import annotations
 
-from open_familyoffice.strategies.football_odds_dispersion import step
+from open_familyoffice.strategies.football.pricing.football_odds_dispersion import step
 
 __all__ = ["step"]

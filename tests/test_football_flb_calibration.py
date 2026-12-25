@@ -1,4 +1,4 @@
-"""Tests for open_familyoffice.strategies.football_flb_calibration."""
+"""Tests for open_familyoffice.strategies.football.calibration.football_flb_calibration."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ from datetime import date
 import numpy as np
 import pytest
 
-from open_familyoffice import betting
-from open_familyoffice.strategies import football_flb_calibration as flb
+from open_familyoffice.betting import betting
+from open_familyoffice.strategies.football.calibration import football_flb_calibration as flb
 
 
 def _match(

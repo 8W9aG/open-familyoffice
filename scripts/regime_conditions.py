@@ -29,7 +29,7 @@ from typing import Any
 import numpy as np
 from regime_study_stats import per_year, sharpe
 
-from open_familyoffice import conditions
+from open_familyoffice.evaluation import conditions
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = True  # the hidden Markov model, as ``regime(markov)`` in the study
@@ -207,10 +207,10 @@ def by_condition(unit: str) -> dict[str, Any]:  # pragma: no cover (reads the lo
     Returns:
         The strategy, its span and its rows from :func:`split`.
     """
-    from open_familyoffice import vintages
     from open_familyoffice.data.markets.fetchers import BACKFILL
-    from open_familyoffice.pullcache import CACHE
-    from open_familyoffice.store import Store
+    from open_familyoffice.store import vintages
+    from open_familyoffice.store.pullcache import CACHE
+    from open_familyoffice.store.store import Store
 
     record = json.loads((ROOT / "backtests" / f"{unit}.json").read_text())
     store = Store(Path(CACHE) / "shared")

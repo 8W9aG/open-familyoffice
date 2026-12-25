@@ -5,10 +5,10 @@ unit's ``step`` and the spec's parameters. Each pair is yes on the lower thresho
 the higher. The higher threshold's last trade is ``gap`` or more above the lower one's. That unit
 bought each leg as a taker, and the next takers' prices had already closed the gap. Here each
 order gets a limit: its side's price at the market's last trade. So
-:func:`open_familyoffice.event_replay.fill` fills it as a maker, only when a taker of the other
+:func:`open_familyoffice.betting.event_replay.fill` fills it as a maker, only when a taker of the other
 side trades through that price. A pair whose two legs fill costs at most 1 less the gap, with
 the maker fee.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -17,8 +17,8 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import step as ladder
+from open_familyoffice.betting.event_contracts import Contract, Order
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import step as ladder
 
 
 def step(

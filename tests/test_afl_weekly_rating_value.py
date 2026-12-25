@@ -7,7 +7,7 @@ from statistics import NormalDist
 
 import pytest
 
-from open_familyoffice import betting, odds
+from open_familyoffice.betting import betting, odds
 from open_familyoffice.strategies.afl import afl_weekly_rating_value as wrv
 
 MONDAY = date(2024, 5, 6)

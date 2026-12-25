@@ -61,7 +61,7 @@ Refuted if the net Sharpe ratio over bills is at or below buy and hold's (failin
 
 ## The result
 
-The test: `uv run python scripts/backtest.py bond-etf-tsmom-6m-long-invvol --family`, on Yahoo Finance daily bars for `AGG`, `IEF`, `HYG` and `TLT` from 2003-02-04 to 2026-12-16 (6,006 periods), with a weekly rebalance. Idle cash earns FRED's three-month bill rate (`DTB3`). IBKR costs and UK tax apply. The benchmark is buy and hold of the four funds (it holds `IEF` and `TLT` from 2003-02-03 and buys `AGG` and `HYG` at their listings, #1184, #1422). The verdict read the weekly-reset buy and hold (+103.6% total) as the harder benchmark (#1903). Sharpe ratios are over the bills (#1562, #2948). The `--family` run updated the five earlier family records to count six trials. Every earlier member stays `rejected`.
+The test: `uv run python scripts/backtest.py bond-etf-tsmom-6m-long-invvol --family`, on Yahoo Finance daily bars for `AGG`, `IEF`, `HYG` and `TLT` from 2003-02-04 to 2026-12-16 (6,006 periods), with a weekly rebalance. Idle cash earns FRED's three-month bill rate (`DTB3`). IBKR costs apply. The returns are before UK tax. The benchmark is buy and hold of the four funds (it holds `IEF` and `TLT` from 2003-02-03 and buys `AGG` and `HYG` at their listings, #1184, #1422). The verdict read the weekly-reset buy and hold (+103.6% total) as the harder benchmark (#1903). Sharpe ratios are over the bills (#1562, #2948). The `--family` run updated the five earlier family records to count six trials. Every earlier member stays `rejected`.
 
 **Verdict label: rejected.** It failed three gating checks and the shared-pool screen:
 

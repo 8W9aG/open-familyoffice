@@ -1,13 +1,16 @@
 """Closed rule expression compiler and JSON Schema (#643)."""
 
+# Reads data: backtests/etf-momentum.json, registry/strategy.schema.json, units
+
 import json
 
 import jsonschema
 import pytest
 import yaml
 
-from open_familyoffice import backtests, expr, spec, units
+from open_familyoffice import backtests, units
 from open_familyoffice.fields import RegistryError
+from open_familyoffice.rules import expr, spec
 
 PARAMS = {
     "day": 20230103,

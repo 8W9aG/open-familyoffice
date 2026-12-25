@@ -1,5 +1,7 @@
 """Tests of the measures of the paper on ``kalshi-payrolls-two-year-yield`` (#3171)."""
 
+# Reads data: backtests
+
 from __future__ import annotations
 
 import json
@@ -15,9 +17,9 @@ import gdp_stock_quarter_measures as gm  # noqa: E402
 import payrolls_two_year_measures as pm  # noqa: E402
 import payrolls_two_year_study as study  # noqa: E402
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade  # noqa: E402
-from open_familyoffice.metrics import dsr, psr  # noqa: E402
-from open_familyoffice.store import Bar  # noqa: E402
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade  # noqa: E402
+from open_familyoffice.evaluation.stats.metrics import dsr, psr  # noqa: E402
+from open_familyoffice.store.store import Bar  # noqa: E402
 from open_familyoffice.strategies.kalshi import kalshi_payrolls_two_year_yield as rule  # noqa: E402
 
 CLOSES = datetime(2025, 3, 7, 13, 30, tzinfo=UTC)  # the report of 7 March 2025
@@ -166,5 +168,6 @@ def test_family_reads_the_recorded_runs_of_every_payrolls_rule():
     line = study.family()
     rec = json.loads(study.RECORD.read_text())
     assert line["trials"] == 1 + len(study.OTHERS) and line["selected"] == study.UNIT
-    assert line["psr"] == pytest.approx(rec["metrics"]["dsr"], abs=1e-6)  # one trial: the PSR
+    # One trial, so the DSR is the PSR. The record keeps its returns to 7 decimals.
+    assert line["psr"] == pytest.approx(rec["metrics"]["dsr"], abs=1e-5)
     assert line["dsr"] < line["dsr_independent"] < line["psr"]

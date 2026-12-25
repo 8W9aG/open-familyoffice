@@ -2,8 +2,8 @@
 
 A ticker's dividends come from one country (:func:`source_of`). Each country in
 :data:`WITHHOLDING` gives its statutory rate. It also gives the rate that a resident of each
-regime of :mod:`open_familyoffice.tax` bears after treaty relief.
-:mod:`open_familyoffice.dividend_tax` nets the dividends of that rate, and credits it against
+regime of :mod:`open_familyoffice.costs.tax` bears after treaty relief.
+:mod:`open_familyoffice.costs.dividend_tax` nets the dividends of that rate, and credits it against
 the regime's tax on them.
 """
 

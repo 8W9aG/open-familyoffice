@@ -1,5 +1,7 @@
 """Passive strategies: bought at fixed weights and held, judged as a reference (#3933)."""
 
+# Reads data: open_familyoffice, registry/draws, units
+
 from collections import Counter
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -8,21 +10,28 @@ import pytest
 
 from open_familyoffice import autoeval, draw, strategies, tick
 from open_familyoffice.backtests import fingerprint
-from open_familyoffice.evaluation import REFERENCE, Check, Evaluation
+from open_familyoffice.evaluation.evaluation import REFERENCE, Check, Estimate, Evaluation
+from open_familyoffice.evaluation.exposure_benchmark import NULL_P, NULL_PCT
+from open_familyoffice.evaluation.harness import (
+    Settings,
+    benchmark_runs,
+    evaluate,
+    simulate,
+    strategy_policy,
+)
+from open_familyoffice.evaluation.harness import strategy_market as market_of
+from open_familyoffice.evaluation.one_over_n import shares
+from open_familyoffice.evaluation.trials import Ledger
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.harness import Settings, benchmark_runs, evaluate, simulate, strategy_policy
-from open_familyoffice.harness import strategy_market as market_of
-from open_familyoffice.one_over_n import shares
 from open_familyoffice.phases import reference
 from open_familyoffice.portfolios import combined, evaluate_portfolio
 from open_familyoffice.research import draws as research_draws
 from open_familyoffice.research.markets import strategy_horizons
+from open_familyoffice.site.unit_index import best, counts
 from open_familyoffice.sizing import passive
 from open_familyoffice.sizing.book import booked, reads_book
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.strategies import targets_for
-from open_familyoffice.trials import Ledger
-from open_familyoffice.unit_index import best, counts
 from open_familyoffice.units import Source, load
 from tests.test_autoeval import NOW, _prices
 from tests.test_autoeval import _world as _stored
@@ -211,17 +220,20 @@ def test_its_verdict_is_a_reference_with_no_test_of_an_edge():
     note = next(c for c in e.checks if c.name == REFERENCE)
     assert note.passed and note.reason == reference.REASON
     active = replace(s, passive=None)
-    judged = evaluate(reg, _records(AAA=0, BBB=0), active, lambda _d, _n: {"AAA": 1.0}, AT,
-                      Settings(FREE))  # fmt: skip
+    judged = evaluate(reg, _records(AAA=0, BBB=0), active,
+                      lambda _d, now: {"AAA": 1.0 if now.day % 2 else 0.5}, AT,
+                      Settings(FREE))  # its exposure varies, so the null applies  # fmt: skip
     assert judged.verdict != REFERENCE and "dsr" in judged.metrics
     assert "pool candidate" in {c.name for c in judged.checks}
     assert "exposure null p-value" in judged.metrics
 
 
-def test_only_a_reference_loses_its_competitor_check():
+def test_only_a_reference_loses_its_competitor_check_and_its_null():
     checks = (Check("competitor", False, "its own ticker"), Check("tax", True, "after tax"))
-    e = Evaluation("strategies", "s", "t", "t0", "t1", 1, {}, checks, REFERENCE)
+    metrics = dict.fromkeys((NULL_P, NULL_PCT, "sharpe"), Estimate(0.5))
+    e = Evaluation("strategies", "s", "t", "t0", "t1", 1, metrics, checks, REFERENCE)
     assert [c.name for c in reference.untimed(e).checks] == ["tax"]
+    assert set(reference.untimed(e).metrics) == {"sharpe"}
     rejected = replace(e, verdict="rejected")
     assert reference.untimed(rejected) is rejected
 

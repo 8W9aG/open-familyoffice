@@ -1,5 +1,7 @@
 """Tests for the Polymarket monthly Bitcoin no maker strategy (draw-1204162651)."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
@@ -7,9 +9,9 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice import units
-from open_familyoffice.event_contracts import NO, Contract, Order, Trade
-from open_familyoffice.event_replay import step_for
-from open_familyoffice.strategies import polymarket_btc_monthly_no_maker as maker
+from open_familyoffice.betting.event_contracts import NO, Contract, Order, Trade
+from open_familyoffice.betting.event_replay import step_for
+from open_familyoffice.strategies.polymarket.trading import polymarket_btc_monthly_no_maker as maker
 
 AT = datetime(2025, 3, 1, tzinfo=UTC)
 ID = "polymarket-btc-monthly-no-maker"

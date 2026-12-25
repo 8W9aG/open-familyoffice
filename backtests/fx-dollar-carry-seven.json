@@ -87,7 +87,7 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (quarterly) (buy and hold -32.3%, reset quarterly +46.6%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +46.6%, reset quarterly +46.6%)"
     },
     {
       "name": "competitor",

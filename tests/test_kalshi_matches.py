@@ -1,5 +1,7 @@
 """Tests for Kalshi's quotes on football matches (#3719)."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 import json
@@ -11,10 +13,11 @@ from typing import Any
 
 import pytest
 
-from open_familyoffice import autoeval, betting, tick, units
+from open_familyoffice import autoeval, tick, units
+from open_familyoffice.betting import betting
 from open_familyoffice.data import kalshi_matches as km
 from open_familyoffice.data.markets import football
-from open_familyoffice.store import Store
+from open_familyoffice.store.store import Store
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 

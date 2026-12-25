@@ -9,7 +9,7 @@ both counts once, by its id. There is no historical order book.
 A symbol is a market's ticker, or a series' ticker, such as ``KXFED`` for every Fed decision's
 markets (#1495). A market's ticker has a hyphen and a series' ticker has none. A series' pull
 lists its markets in both tiers, and records each market's bars as its own series
-(:mod:`open_familyoffice.prediction_series`). A market's bars are:
+(:mod:`open_familyoffice.betting.prediction_series`). A market's bars are:
 
 - each trade, at its own time: the yes price in dollars, the contracts, and whether the
   taker bought yes;
@@ -31,10 +31,10 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice.betting.prediction_series import PAYOUT as PAYOUT
+from open_familyoffice.betting.prediction_series import Listed, patient, pull
 from open_familyoffice.data.markets import web
-from open_familyoffice.prediction_series import PAYOUT as PAYOUT
-from open_familyoffice.prediction_series import Listed, patient, pull
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 
 DATASET = "kalshi"  # the dataset's registry id
 URL = "https://api.elections.kalshi.com/trade-api/v2"

@@ -50,7 +50,7 @@ Refuted if the rule's Sharpe ratio after costs isn't above FIL-USD's, or if its 
 
 ## The result
 
-`uv run python scripts/backtest.py fil-btc-own-trend-gate`, from 2021-01-29 to 2026-12-09 (2,141 daily bars), after Coinbase's costs and UK tax. Verdict: **rejected**.
+`uv run python scripts/backtest.py fil-btc-own-trend-gate`, from 2021-01-29 to 2026-12-09 (2,141 daily bars), after Coinbase's costs and before UK tax. Verdict: **rejected**.
 
 | | The rule | `fil-btc-trend-gate` | FIL-USD bought and held |
 | --- | --- | --- | --- |

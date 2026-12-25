@@ -12,8 +12,9 @@ from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
+import studentised_gap
 
-from open_familyoffice import metrics
+from open_familyoffice.evaluation.stats import metrics
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIT = "bonds-hourly-events-credit-equal"
@@ -171,6 +172,10 @@ def _boot_sr_diff(
         bills: Bill return array.
         ppy: Periods per year.
         block_len: Circular block length.
+
+    Returns:
+        The difference, its 95% percentile interval, the share of draws at or below zero, and
+        the two-sided p-value of Ledoit and Wolf's studentised test in the same blocks (#4022).
     """
     rng = np.random.default_rng(SEED)
     ex1, ex2 = r1 - bills, r2 - bills
@@ -202,6 +207,7 @@ def _boot_sr_diff(
         "ci_lo": float(lo),
         "ci_hi": float(hi),
         "p_le_0": float(np.mean(diffs <= 0.0)),
+        "p_studentised": studentised_gap.p_value(ex1, ex2, block_len),
     }
 
 

@@ -53,7 +53,7 @@ sources:
 5. **Write the eight fixed sections** in order:
 
    - **`## 1. What it is`**
-     - For a tradable ticker: describe the asset, issuer or index provider, and construction rules (index method, fund holdings, expense ratio, contract specs). Cover where it trades, hours, liquidity, costs, and tax treatment across the regimes in `open_familyoffice/tax.py`.
+     - For a tradable ticker: describe the asset, issuer or index provider, and construction rules (index method, fund holdings, expense ratio, contract specs). Cover where it trades, hours, liquidity, costs, and tax treatment across the regimes in `open_familyoffice/costs/tax.py`.
      - For an untradable series (such as FRED or EIA series): describe the definition, publisher, measurement method, seasonal adjustment, revision policy, and release calendar. This replaces trading venue, costs, and tax.
    - **`## 2. Who runs it`** (#2434)
      - For a company (a stock or a spin-off): name the chief executive, the chief financial officer and the chair. Also name any other officer who matters in the sources.
@@ -114,7 +114,7 @@ Sections 1, 2, 5 and 7 give facts from outside the project: index changes, credi
 - Before you add a fact from outside the project, find the source that states it. Add that source to `sources`, or name it in the sentence when it is a file in this repo.
 - A fact that you remember but can't find a source for is not a fact for the report. Remove it.
 - In unattended mode (step 4), you can't read external pages. Then the only sources are the repo's files and the registered datasets. Don't give an external fact that they don't back.
-- Facts from the project's own records (the numbers block, `registry/`, `backtests/`, `docs/literature/`, `open_familyoffice/tax.py`) need no entry in `sources`. Name the file instead.
+- Facts from the project's own records (the numbers block, `registry/`, `backtests/`, `docs/literature/`, `open_familyoffice/costs/tax.py`) need no entry in `sources`. Name the file instead.
 
 ## Hindsight caution
 
@@ -139,4 +139,4 @@ A ticker research report reads the full history up to `data_through`. Any patter
 - [ ] Untradable series uses the methodology and release-calendar variant in sections 1 and 7, and section 2 says "Not applicable".
 - [ ] Do not claim an edge. Every idea in section 8 states its source, refutation test, and `data_through`.
 - [ ] Literature issues opened (and prioritised) for unreviewed primary sources cited in section 5.
-- [ ] `make build`, `make lint`, and `make test` pass before landing with `land-experiment`.
+- [ ] `make build`, `make lint`, and `make test BASE=origin/main` pass before landing with `land-experiment`.

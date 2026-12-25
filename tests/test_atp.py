@@ -3,6 +3,8 @@
 The replies here are made up, in the shape of ESPN's scoreboard (#3930).
 """
 
+# Reads data: units
+
 from __future__ import annotations
 
 import io
@@ -14,8 +16,9 @@ from datetime import UTC, date, datetime
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import betting, units
 from open_familyoffice import draw as d
+from open_familyoffice import units
+from open_familyoffice.betting import betting
 from open_familyoffice.cli import main
 from open_familyoffice.data import atp
 from open_familyoffice.data.markets import football
@@ -181,8 +184,7 @@ def _match(ended, full_sets=0, won=1):
     return matches.from_row({"division": "ATP", "season": "2024", "date": "2024-01-02",
                              "home": "A", "away": "B", "home_goals": won, "away_goals": 1 - won,
                              "ended": ended, "full_sets": full_sets,
-                             "odds": {"PS.pre.H": 1.5, "PS.pre.A": 2.7, "PS.closing.H": 1.4,
-                                      "PS.closing.A": 3.0}})  # fmt: skip
+                             "odds": {"PS.closing.H": 1.5, "PS.closing.A": 2.7}})  # fmt: skip
 
 
 @pytest.mark.parametrize(("ended", "full_sets", "pinnacle", "bet365"), [
@@ -323,7 +325,8 @@ def test_pull_keeps_each_season_waits_between_them_and_keeps_added_fields(tmp_pa
     football.save(tmp_path, "ATP", [joined], PULLED)
     assert pull()[0] == "ATP 2024: 1 matches, 0 new or changed"  # the new row keeps the prices
     [match] = betting.load_matches(tmp_path, ["ATP"], PULLED)
-    assert match.outcome == 0 and match.odds == {"PS.closing.H": 1.5}
+    # The closing price is also the price now, because a rule decides at the start (#3982).
+    assert match.outcome == 0 and match.odds == {"PS.closing.H": 1.5, "PS.pre.H": 1.5}
 
 
 def test_the_command_pulls_into_the_store(tmp_path, monkeypatch):
@@ -342,3 +345,20 @@ def test_the_registry_has_the_atp_ticker_and_a_sports_draw_suggests_it():
     assert atp.DATASET in betting.MATCH_DATASETS
     stub = d.Draw("x", PULLED.isoformat(), 0, "strategies", "explore", betting.MARKET, "daily")
     assert "ATP" in d._ingredients(random.Random(0), registry, stub, {}, {})["tickers"]
+
+
+def test_a_malformed_match_is_skipped_and_counted_without_rejecting_the_season(caplog):
+    import logging
+
+    caplog.set_level(logging.WARNING, logger=atp.log.name)
+    bad_date = _found(at="not-a-date")
+    bad_score = _found()
+    bad_score["competitors"][0]["linescores"] = [{"value": "x"}]
+    missing_status = {"competitors": []}
+    rows = _rows(bad_date, bad_score, missing_status, None, _found())
+    assert len(rows) == 1 and rows[0]["home"] == "Alexei Popyrin"
+    assert [r.getMessage() for r in caplog.records] == ["ATP: skipped 4 malformed match(es)"]
+
+    caplog.clear()
+    assert len(_rows(_found())) == 1
+    assert caplog.text == ""

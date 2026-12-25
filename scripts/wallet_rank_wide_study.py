@@ -37,8 +37,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wallet_copy_measures as wm  # noqa: E402
 import wallet_copy_study as study  # noqa: E402
 
+from open_familyoffice.betting.event_contracts import Contract  # noqa: E402
 from open_familyoffice.data.markets.polymarket_wallets import DATASET  # noqa: E402
-from open_familyoffice.event_contracts import Contract  # noqa: E402
 from open_familyoffice.strategies.polymarket.wallet_book import MIN_MARKETS  # noqa: E402
 from open_familyoffice.units import Source  # noqa: E402
 
@@ -155,9 +155,9 @@ def main() -> None:  # pragma: no cover (local store)
     """Run every experiment, and write the results."""
     from labinacan.progress import Stages
 
-    from open_familyoffice import event_replay as er
     from open_familyoffice import units
-    from open_familyoffice.store import Store
+    from open_familyoffice.betting import event_replay as er
+    from open_familyoffice.store.store import Store
 
     stages = Stages(3)
     stages.next("Loading the contracts")

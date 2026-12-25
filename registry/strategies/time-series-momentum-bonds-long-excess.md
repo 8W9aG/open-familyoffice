@@ -59,7 +59,7 @@ Refuted if the mean excess over cash after costs and tax is at or below zero, or
 
 ## The result
 
-The test: `scripts/backtest.py time-series-momentum-bonds-long-excess`, on Yahoo's prices from 2003-08-04 to 2026-12-10 (5,877 periods), rebalanced monthly. Idle cash earns FRED's three-month bill rate (`DTB3`), fills pay IBKR's US stock costs, and the result is after UK tax. The rule could start only when TLT and IEF had 252 bars; AGG and HYG join when they have theirs.
+The test: `scripts/backtest.py time-series-momentum-bonds-long-excess`, on Yahoo's prices from 2003-08-04 to 2026-12-10 (5,877 periods), rebalanced monthly. Idle cash earns FRED's three-month bill rate (`DTB3`), fills pay IBKR's US stock costs, and the result is before UK tax. The rule could start only when TLT and IEF had 252 bars; AGG and HYG join when they have theirs.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.200 against the level 0.95, over the family's 25 trials. StepM doesn't reject a zero alpha. The mean excess over cash after costs and tax is +0.000028 a period, so that check passed. The pool-candidate check failed: the in-market PSR is 0.909 against 0.95, and the exposure null's p-value is 0.371.
 

@@ -13,11 +13,11 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
-from open_familyoffice.costs import VENUES
+from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.units import Registry
 
 if TYPE_CHECKING:
-    from open_familyoffice.harness import Market
+    from open_familyoffice.evaluation.harness import Market
 
 
 def venues(registry: Registry, tickers: list[str]) -> dict[str, str]:
@@ -41,13 +41,16 @@ def venues(registry: Registry, tickers: list[str]) -> dict[str, str]:
 
 
 def venued(m: Market, registry: Registry) -> Market:
-    """The market, with each ticker's own fee venue where the registry names one.
+    """The market, with each ticker's own fee venue, and each options index's roll cost (#3925).
 
     Args:
         m: The market.
         registry: The registry.
 
     Returns:
-        The market, whose ``fees`` :func:`harness.simulate` charges in place of the run's.
+        The market, whose ``fees`` :func:`harness.simulate` charges in place of the run's. It
+        charges ``replications`` at each monthly roll.
     """
-    return replace(m, fees=venues(registry, list(m.closes)))
+    copied = {t: r.roll_bps / 10_000 for t in m.closes
+              if (r := registry.tickers[t].replication) is not None}  # fmt: skip
+    return replace(m, fees=venues(registry, list(m.closes)), replications=copied)

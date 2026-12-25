@@ -1,5 +1,7 @@
 """Read-only signal tickers on strategy specs: the ``reads`` field (#1411)."""
 
+# Reads data: site
+
 from __future__ import annotations
 
 from dataclasses import replace
@@ -10,24 +12,15 @@ from typing import Any
 import pytest
 from labinacan.site import build as site_build
 
-from open_familyoffice import (
-    backtests,
-    expr,
-    fragility,
-    harness,
-    portfolios,
-    ready,
-    site,
-    spec,
-    strategies,
-    tick,
-    tick_reads,
-    units,
-)
+from open_familyoffice import backtests, portfolios, strategies, tick, tick_reads, units
+from open_familyoffice.costs.quotes import Spread
+from open_familyoffice.evaluation import harness
+from open_familyoffice.evaluation.harness import Settings
+from open_familyoffice.evaluation.stats import fragility
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.harness import Settings
-from open_familyoffice.quotes import Spread
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.rules import expr, ready, spec
+from open_familyoffice.site import site
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import (
     Contract,
     Dataset,

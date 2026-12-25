@@ -2,7 +2,7 @@
 
 Draw `draw-1203054525`: an explore draw for a weekly portfolio in the sports betting market. This thesis was written before any test.
 
-The draw suggested `eth-btc-ratio-hourly` and `football-ghost-games-away`, with `shrunk_min_variance` weighting. The betting-portfolio harness can't hold a betting strategy beside a price strategy (`open_familyoffice/betting_portfolios.py`), so `eth-btc-ratio-hourly` can't be a member. `football-ghost-games-away` acts daily, so it is left out for the draw's weekly horizon. Its bets also fall only from May 2020 to June 2021, so its sleeve is cash on almost every date. The weighting is the draw's own.
+The draw suggested `eth-btc-ratio-hourly` and `football-ghost-games-away`, with `shrunk_min_variance` weighting. The betting-portfolio harness can't hold a betting strategy beside a price strategy (`open_familyoffice/betting/betting_portfolios.py`), so `eth-btc-ratio-hourly` can't be a member. `football-ghost-games-away` acts daily, so it is left out for the draw's weekly horizon. Its bets also fall only from May 2020 to June 2021, so its sleeve is cash on almost every date. The weighting is the draw's own.
 
 ## In brief
 

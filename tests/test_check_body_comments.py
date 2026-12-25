@@ -1,5 +1,7 @@
 """Long function bodies need a comment (scripts/check_body_comments.py, #3159)."""
 
+# Reads data: open_familyoffice, scripts
+
 import importlib.util
 from pathlib import Path
 

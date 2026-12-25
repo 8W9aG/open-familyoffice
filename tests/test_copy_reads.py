@@ -5,11 +5,12 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import expr, spec, strategies
+from open_familyoffice import strategies
 from open_familyoffice.data.markets.insider_owners import DATASET, OWNER
 from open_familyoffice.grammar import copy_reads
-from open_familyoffice.interpreter import Context, interpret
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.rules import expr, spec
+from open_familyoffice.rules.interpreter import Context, interpret
+from open_familyoffice.store.store import KNOWN, Bar
 from open_familyoffice.strategies import own
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
@@ -33,12 +34,17 @@ def _closes(count):
     return [Bar((START + i * DAY).isoformat(), {"Close": 10.0 + i}) for i in range(count)]
 
 
+def _net(net):
+    """A net purchase, or a net sale, of shares at $1."""
+    bought, sold = max(net, 0.0), max(-net, 0.0)
+    return {"buys": bought, "sells": sold, "buy_value": bought, "sell_value": sold}
+
+
 def _event(day, owner, net, n=0, known=None):
     """An owner's day: filed on ``day``, public at the start of the next unless ``known``."""
     at = START + day * DAY + n * timedelta(microseconds=1)
     public = known if known is not None else (START + (day + 1) * DAY).timestamp()
-    return Bar(at.isoformat(), {OWNER: float(owner), "buy_value": max(net, 0.0),
-                                "sell_value": max(-net, 0.0), KNOWN: public})  # fmt: skip
+    return Bar(at.isoformat(), {OWNER: float(owner), **_net(net), KNOWN: public})
 
 
 # Owner 9 buys on days 0 and 1, and the stock rises: a skill above 0. Owner 10 sells then:
@@ -162,9 +168,7 @@ def test_purchases_only_leave_sales_out_of_the_record():
 def _yearly(day, year, net=100.0, n=0):
     """An event filed in January of ``year``, and public at the start of 2025-01-(day + 1)."""
     at = datetime(year, 1, 5, tzinfo=UTC) + n * timedelta(microseconds=1)
-    return Bar(at.isoformat(), {OWNER: 9.0, "buy_value": max(net, 0.0),
-                                "sell_value": max(-net, 0.0),
-                                KNOWN: (START + day * DAY).timestamp()})  # fmt: skip
+    return Bar(at.isoformat(), {OWNER: 9.0, **_net(net), KNOWN: (START + day * DAY).timestamp()})
 
 
 def test_routine_purchases_count_for_neither_the_record_nor_the_copy():
@@ -177,6 +181,10 @@ def test_routine_purchases_count_for_neither_the_record_nor_the_copy():
     args = ARGS | {"trades": "opportunistic"}
     assert copy_reads.on_bars(_ctx(series, now), args) == [0.0] * 9
     assert copy_reads.book(_ctx(series, now), args).records[9].n == 2  # not bar 5's
+    # A day of 2022 that only repeats an earlier filing is no trade (#3920).
+    again = [_yearly(0, 2022, 0.0), *events[1:]]
+    series = {PX: _closes(9), OWNERS: again}
+    assert copy_reads.on_bars(_ctx(series, now), args)[5] == 100.0
     # Without the sale of 2022, the same purchase is opportunistic.
     series = {PX: _closes(9), OWNERS: events[1:]}
     assert copy_reads.on_bars(_ctx(series, now), args)[5] == 100.0

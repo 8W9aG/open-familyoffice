@@ -6,7 +6,7 @@ the spec's ``datasets``). It takes the mean of the last ``recent`` days and the 
 ``base`` days before them. The log of their ratio is the abnormal attention of Da, Engelberg and
 Gao (2011). When it is log(``ratio``) or more, the rule buys yes in each open market that closes
 within ``days_to_close`` days. It buys only when the last traded yes price is from ``low`` to
-``high``. Each order spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay`
+``high``. Each order spends ``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay`
 fills it as a taker and holds it to its payout. The replay buys a market at most once.
 """
 
@@ -18,10 +18,10 @@ from datetime import datetime, timedelta
 from statistics import mean, median
 from typing import Any
 
-from open_familyoffice.event_contracts import SIGNALS, YES, Contract, Order
-from open_familyoffice.store import Bar
+from open_familyoffice.betting.event_contracts import SIGNALS, YES, Contract, Order
+from open_familyoffice.data.macro.wikipedia import VIEWS
+from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Source
-from open_familyoffice.wikipedia import VIEWS
 
 SIGNAL = Source("wikipedia-pageviews", "Bitcoin")  # as the spec's datasets names it
 RECENT = 7  # the days in the recent mean

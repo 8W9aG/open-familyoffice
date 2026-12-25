@@ -1,5 +1,7 @@
 """Yahoo's daily bars of a currency pair, stamped on the day of their close (#933, #2314)."""
 
+# Reads data: units
+
 import json
 import sys
 import types
@@ -8,9 +10,10 @@ from datetime import date
 import pandas as pd
 import pytest
 
-from open_familyoffice import migrations, units
+from open_familyoffice import units
 from open_familyoffice.data.markets import fetchers, yahoo_fx
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.store import migrations
+from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 EURUSD = Source("yahoo-finance", "EURUSD=X")

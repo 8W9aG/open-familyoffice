@@ -35,8 +35,9 @@ from flb_portugal_measures import monthly  # noqa: E402
 from payrolls_two_year_measures import family_line  # noqa: E402
 from taker_flow_fade_study import factor_line  # noqa: E402
 
-from open_familyoffice import betting, units
-from open_familyoffice import betting_portfolios as bp  # noqa: E402
+from open_familyoffice import units
+from open_familyoffice.betting import betting
+from open_familyoffice.betting import betting_portfolios as bp  # noqa: E402
 from open_familyoffice.data.markets import football  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -118,8 +119,8 @@ def run(
     Raises:
         SystemExit: The run differs from the record, or the kept bets from a replay's.
     """
-    from open_familyoffice import cash
-    from open_familyoffice.store import Store
+    from open_familyoffice.costs import cash
+    from open_familyoffice.store.store import Store
 
     registry = units.load()
     portfolio = registry.portfolios[UNIT]

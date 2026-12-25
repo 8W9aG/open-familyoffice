@@ -1,7 +1,10 @@
 """The registry of units: its checks, and the links back between units."""
 
+# Reads data: registry/README.md, units
+
 import re
 import textwrap
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -159,6 +162,24 @@ def test_the_fields_are_read_into_the_unit(root):
     assert s.datasets == (units.Source("rates", "DGS10"),)
 
 
+def test_each_optional_field_of_a_ticker_reaches_the_unit():
+    sources = [{"dataset": "prices", "symbol": "X"}]
+    source = {"source": "https://example.org/", "checked": date(2026, 12, 2)}
+    base = {"name": "X", "venue": "V", "regulated": True, "currency": "USD", "sources": sources}
+    pair = units._ticker(Path("tickers/pair.yaml"), base | {
+        "market": "fx", "spread": {"bps": 2, "since": date(2024, 1, 1)} | source,
+        "wikipedia": "A pair", "aliases": ["the pair"], "title_names": ["pair title"],
+        "rates": {"base": "R1", "quote": "R2"}, "fees": "ibkr-fx", "team": "Wales"})  # fmt: skip
+    assert pair.spread is not None and pair.spread.bps == 2
+    assert (pair.wikipedia, pair.aliases, pair.title_names) == (
+        "A_pair", ("the pair",), ("pair title",))  # fmt: skip
+    assert pair.rates is not None and (pair.rates.base, pair.rates.quote) == ("R1", "R2")
+    assert (pair.fees, pair.team, pair.replication) == ("ibkr-fx", "Wales", None)
+    index = units._ticker(Path("tickers/index.yaml"), base | {
+        "market": "options", "replication": {"roll_bps": 5} | source})  # fmt: skip
+    assert index.replication is not None and index.replication.roll_bps == 5
+
+
 def test_a_ticker_names_the_country_its_dividends_come_from(root):
     _write(root, "tickers", "CHX", TICKER.format(symbol="CHX") + "dividend_source: CH\n")
     reg = load(root)
@@ -232,7 +253,7 @@ def test_a_future_and_option_chains_are_read_with_their_blocks(root):
     ],
 )
 def test_a_provider_future_reads_its_last_trading_day(root, anchor, bars, read):
-    from open_familyoffice.contracts import LastDay
+    from open_familyoffice.costs.contracts import LastDay
 
     text = FUTURE.replace("trigger: days before expiry", "trigger: provider")
     _write(root, "tickers", "ES", text + LAST_DAY.format(month=-1, anchor=anchor, bars=bars))
@@ -922,7 +943,7 @@ def test_the_registry_coins_trade_on_coinbase():
 
 
 def test_contract_and_chain_stay_importable_from_units():
-    from open_familyoffice import contracts
+    from open_familyoffice.costs import contracts
 
     assert units.Contract is contracts.Contract and units.Chain is contracts.Chain
     assert units.MONTH_CODES == contracts.MONTH_CODES and units.STYLES == contracts.STYLES
@@ -1006,8 +1027,8 @@ def test_every_cik_sec_edgar_ticker_has_sec_insiders_pulled_daily():
         if s.dataset == "sec-edgar" and window(s.symbol)[0].isdigit()
     ]
     # 140 S&P 100, 17 departed (#1352), 11 extra CIKs (#2531, #2558), 4 biotechs (#3795),
-    # and STX + WDC.
-    assert len(cik_tickers) == 175
+    # and STX + WDC + PBR + LNG + SHEL + ASML + PWR.
+    assert len(cik_tickers) == 179
     for ticker, _cik in cik_tickers:
         sources = reg.tickers[ticker].sources
         edgar = {s.symbol for s in sources if s.dataset == "sec-edgar"}

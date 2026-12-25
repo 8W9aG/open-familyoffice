@@ -1,0 +1,24 @@
+name: SMH yield-curve capex cycle filter
+description: "Weekly macro yield-curve filter on the VanEck Semiconductor ETF (SMH), grounded in docs/tickers/SMH.md Section 4 market conditions. SMH averages -0.267% per day at 3.895% daily standard deviation when the Treasury curve is inverted under elevated volatility, versus positive drift under an upward-sloping curve. Each week it holds SMH scaled to a 20% annualized volatility target whenever T10Y2Y is positive and SMH's trailing 126-day return is positive, holding three-month Treasury bills otherwise. The benchmark is SMH bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [SMH]
+datasets:
+  - {dataset: fred, symbol: T10Y2Y}
+parameters:
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.20
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero and series(fred.T10Y2Y) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Estrella and Mishkin (1998)
+  sample_end: 1995
+  published: 1998

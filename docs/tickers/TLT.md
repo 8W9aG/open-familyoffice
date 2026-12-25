@@ -22,8 +22,8 @@ sources:
   - docs/tickers/DTB3.md
   - docs/tickers/KALSHI-FED.md
   - docs/tickers/AUCTION-BOND-30Y.md
-  - open_familyoffice/costs.py
-  - open_familyoffice/tax.py
+  - open_familyoffice/costs/costs.py
+  - open_familyoffice/costs/tax.py
   - open_familyoffice/offshore_funds/__init__.py
   - open_familyoffice/withholding/__init__.py
 ---
@@ -32,16 +32,16 @@ sources:
 
 `TLT` is the iShares 20+ Year Treasury Bond ETF (`registry/tickers/TLT.yaml`). It is an exchange-traded fund of US Treasury bonds with 20 years or more to maturity, so it holds the longest part of the curve. The registry gives the issuer's page as the source of its spread. This unattended run read no page of the issuer, so the report gives no index rule, holdings, duration or expense ratio. A fee and the bonds' coupons are both in the adjusted close that the store holds.
 
-**Venue, hours and costs.** The registry gives the venue as Nasdaq, regulated, in US dollars. Our daily bars are the regular session's, and the hourly bars come from `alpha-vantage-intraday`. In the last 252 bars of the store, the median day traded about 32 million shares, or about $2.7 billion. `registry/tickers/TLT.yaml` gives a quoted spread of 1 basis point from 2001-04-09, checked on 2026-11-29. So the harness charges that spread for the whole sample. The fee model is `ibkr-us-stocks` (`open_familyoffice/costs.py`): $0.005 a share with a $1.00 minimum. At the close of $81.64 on 2026-12-16, that is about 0.6 basis point a share. So the spread and the fee are each near 1 basis point, small against the fund's daily volatility of about 0.9%.
+**Venue, hours and costs.** The registry gives the venue as Nasdaq, regulated, in US dollars. Our daily bars are the regular session's, and the hourly bars come from `alpha-vantage-intraday`. In the last 252 bars of the store, the median day traded about 32 million shares, or about $2.7 billion. `registry/tickers/TLT.yaml` gives a quoted spread of 1 basis point from 2001-04-09, checked on 2026-11-29. So the harness charges that spread for the whole sample. The fee model is `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`): $0.005 a share with a $1.00 minimum. At the close of $81.64 on 2026-12-16, that is about 0.6 basis point a share. So the spread and the fee are each near 1 basis point, small against the fund's daily volatility of about 0.9%.
 
 **Distributions.** The adjusted close differs from the close on 6,104 of the 6,136 bars. So the fund pays the bonds' interest out often, and a return on the raw close misses that income.
 
-**Tax (`open_familyoffice/tax.py`).**
+**Tax (`open_familyoffice/costs/tax.py`).**
 
 - **US (2026):** short-term gains are taxed as income, and gains on shares held more than a year at the long-term rate. A buy within 30 days of a loss defers the loss (the wash-sale rule).
 - **UK (2026/27):** same-day, 30-day, then Section 104 matching. `TLT` is not on HMRC's list of reporting funds of 2026-12-04 (`open_familyoffice/offshore_funds/__init__.py`). So each gain is an offshore income gain, taxed as income, with no annual exemption.
 - **Australia (2026-27):** first in, first out, with the 50% discount after 12 months.
-- **New Zealand (2026-27):** trading gains are income. A book of foreign shares over NZD 50,000 at cost is under the FIF rules (`open_familyoffice/nz_fif.py`).
+- **New Zealand (2026-27):** trading gains are income. A book of foreign shares over NZD 50,000 at cost is under the FIF rules (`open_familyoffice/costs/nz_fif.py`).
 - **UAE (2026):** no personal tax on gains.
 
 `open_familyoffice/withholding/__init__.py` withholds US tax on the fund's distributions at 15% for UK, Australian and New Zealand holders, and 30% for UAE holders. Its source, the IRS treaty table, applies the dividend rate to a regulated investment company such as an ETF. The model has no separate rule for a fund whose income is interest.

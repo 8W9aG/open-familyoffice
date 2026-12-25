@@ -49,7 +49,7 @@ Refuted: a return on each dollar staked at or below zero after fees, or a return
 
 ## The test
 
-`scripts/backtest.py kalshi-taker-flow-fade-favourite` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 12 December 2026. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_taker_flow_fade_favourite.py`, with its tests in `tests/test_kalshi_taker_flow_fade_favourite.py`. The breakdown below comes from the same replay, with each fill recorded. It is not a second trial.
+`scripts/backtest.py kalshi-taker-flow-fade-favourite` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 12 December 2026. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_taker_flow_fade_favourite.py`, with its tests in `tests/test_kalshi_taker_flow_fade_favourite.py`. The breakdown below comes from the same replay, with each fill recorded. It is not a second trial.
 
 `scripts/backtest.py kalshi-taker-flow-fade-favourite --family` then reran the family's other members, so that each record counts 4 trials. All three stay rejected. `kalshi-taker-flow-fade` now has a Sharpe ratio of +0.27, not the +0.40 of its first run, because the harness changed after that run: a taker's order now leaves the book at the next scheduled release (#2852). `kalshi-taker-flow-fade-maker` has +0.22, and `polymarket-btc-monthly-taker-flow-fade` +1.16 with a DSR under 0.95.
 

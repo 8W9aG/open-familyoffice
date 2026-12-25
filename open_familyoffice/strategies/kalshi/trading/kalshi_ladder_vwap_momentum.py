@@ -1,6 +1,6 @@
 """Follow a week's volume-weighted move in a Kalshi market when its ladder moved the same way.
 
-This revises :mod:`open_familyoffice.strategies.kalshi_weekly_vwap_momentum`, which could not
+This revises :mod:`open_familyoffice.strategies.kalshi.trading.kalshi_weekly_vwap_momentum`, which could not
 tell a move on news from one-sided order flow. News about the number that settles a ladder
 moves every threshold the same way. Order flow in one threshold moves only that threshold.
 Each day, the rule reads each open market that closes within ``days_to_close`` days and whose
@@ -10,9 +10,9 @@ least ``min_contracts`` contracts. A rise of ``move`` or more to at most ``cap``
 ``move`` or more to at least 1 − ``cap`` buys no. The rule reads the other markets of the
 same ladder that have both prices. It buys only when their mean change has the sign of the
 move. Each
-order spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a
+order spends ``stake`` of the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a
 taker and holds it to its payout. The replay buys a market at most once.
-"""
+"""  # noqa: E501  (a moved module's name, #2158)
 
 from __future__ import annotations
 
@@ -21,10 +21,13 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import YES, Contract, Order
-from open_familyoffice.strategies.kalshi_daily_vwap_reversal import MIN_CONTRACTS, vwap
-from open_familyoffice.strategies.kalshi_ladder_arbitrage import _THRESHOLD, DIGITS
-from open_familyoffice.strategies.kalshi_momentum import (
+from open_familyoffice.betting.event_contracts import YES, Contract, Order
+from open_familyoffice.strategies.kalshi.trading.kalshi_daily_vwap_reversal import (
+    MIN_CONTRACTS,
+    vwap,
+)
+from open_familyoffice.strategies.kalshi.trading.kalshi_ladder_arbitrage import _THRESHOLD, DIGITS
+from open_familyoffice.strategies.kalshi.trading.kalshi_momentum import (
     CAP,
     DAYS_TO_CLOSE,
     LOOKBACK,

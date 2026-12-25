@@ -50,7 +50,7 @@ Refuted if the return on each dollar staked after fees is at or below 0, or the 
 
 ## The test
 
-`uv run python scripts/backtest.py kalshi-fed-stock-selloff` ran the rule once through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's Fed decision markets (`KXFED` and the earlier `FED` series), from 4 July 2021 to 17 December 2026, with SPY's closes from `yahoo-finance` read as known at each decision. The rule is `open_familyoffice/strategies/kalshi/fed/kalshi_fed_stock_selloff.py`, and its tests are in `tests/test_kalshi_fed_stock_selloff.py`. It is one trial, the first of a new family.
+`uv run python scripts/backtest.py kalshi-fed-stock-selloff` ran the rule once through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's Fed decision markets (`KXFED` and the earlier `FED` series), from 4 July 2021 to 17 December 2026, with SPY's closes from `yahoo-finance` read as known at each decision. The rule is `open_familyoffice/strategies/kalshi/fed/kalshi_fed_stock_selloff.py`, and its tests are in `tests/test_kalshi_fed_stock_selloff.py`. It is one trial, the first of a new family.
 
 ## The result
 

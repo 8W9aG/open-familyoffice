@@ -55,7 +55,7 @@ Refuted if the net Sharpe ratio is at or below `BITO`'s, if the mean excess retu
 
 ## The result
 
-The test: `uv run python scripts/backtest.py bito-vol-managed-monthly`, on Yahoo Finance daily `BITO` bars from 2021-12-02 to 2026-12-11 (1,262 trading days, about five years), acting at the start of each month. Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs and UK tax, which includes dividend tax on `BITO`'s monthly distributions. The benchmark is `BITO` bought and held. The family now has two trials, so `bito-vol-managed` was rerun with `--family` and its record is committed with this one.
+The test: `uv run python scripts/backtest.py bito-vol-managed-monthly`, on Yahoo Finance daily `BITO` bars from 2021-12-02 to 2026-12-11 (1,262 trading days, about five years), acting at the start of each month. Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs. The returns are before UK tax, with `BITO`'s monthly distributions net of the tax withheld at source. The benchmark is `BITO` bought and held. The family now has two trials, so `bito-vol-managed` was rerun with `--family` and its record is committed with this one.
 
 **Verdict label: rejected.** The deflated Sharpe ratio was **0.407** against 0.95, over 2 trials, and StepM did not reject zero alpha at a family-wise error of 10%. The look-ahead oracle, the position check (63.8% mean gross exposure) and the excess after costs and tax passed: the mean excess over `BITO` was **+0.000023** a period. The trading-speed warning still failed, but only just: costs took **36%** of the Sharpe ratio before costs, against Carver's limit of 33%.
 

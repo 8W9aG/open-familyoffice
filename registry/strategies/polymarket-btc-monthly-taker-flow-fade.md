@@ -6,7 +6,7 @@ Draw `draw-1204122459`: an explore draw for a monthly strategy in the prediction
 
 - **Claim:** In Polymarket's monthly Bitcoin markets, the side that takers crowd into for a week is too dear.
 - **Rule:** In a market's last 30 days, after 85% of a week's 500 or more taker contracts bought one side, buy the other side at 15c to 85c with 2% of the bankroll.
-- **Result:** Sharpe +1.24 and +14.0% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 4.7%; rejected.
+- **Result:** Sharpe +1.40 and +16.7% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 4.7%; rejected.
 
 ## The claim
 
@@ -48,7 +48,7 @@ The claim is refuted if the return on the money staked is at or below 0, if the 
 
 ## The test
 
-The series was already on this machine from `polymarket-btc-monthly-favourites`: 644 markets from 1 October 2024 to 4 December 2026. A module of two lines, `open_familyoffice/strategies/polymarket_btc_monthly_taker_flow_fade.py`, takes the `step` of `kalshi_taker_flow_fade`. `scripts/backtest.py polymarket-btc-monthly-taker-flow-fade` ran the rule once through the contract replay, with the parameters in the thesis. No parameter was tried twice.
+The series was already on this machine from `polymarket-btc-monthly-favourites`: 644 markets from 1 October 2024 to 4 December 2026. A module of two lines, `open_familyoffice/strategies/polymarket/trading/polymarket_btc_monthly_taker_flow_fade.py`, takes the `step` of `kalshi_taker_flow_fade`. `scripts/backtest.py polymarket-btc-monthly-taker-flow-fade` ran the rule once through the contract replay, with the parameters in the thesis. No parameter was tried twice.
 
 ## The result
 
@@ -87,3 +87,7 @@ The spec's `wanted` lists the order book and Bitcoin's minute bars.
 ## The literature
 
 The thesis cites only sources that `docs/literature/` already covers (`kalshi-makers-takers.md`). No new source was read, so no literature issue was opened.
+
+## Note, 2026-12-24: the later reruns missed two weeks of trades
+
+The reruns of 11, 12 and 18 December read a copy of Polymarket's data that ended on 4 December 2026 (#4044). On complete data to 18 December, the return is +16.7% a year with a Sharpe ratio of +1.40 and a drawdown of 4.7%. The rule won 20 of 29 settled positions. StepM and the excess check now pass, but the DSR is 0.755 over the family's seven trials, against the level of 0.95. The verdict stays "rejected". Alone, as one trial, the DSR would be 0.981. The addendum of 2026-12-24 in [the paper](../../papers/polymarket-btc-monthly-taker-flow-fade/README.md) gives the rest.

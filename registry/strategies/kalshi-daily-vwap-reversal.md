@@ -53,7 +53,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 ## The test
 
-`scripts/backtest.py kalshi-daily-vwap-reversal` ran the rule through the contract replay (`open_familyoffice/event_replay.py`). The data are Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026, from the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi_daily_vwap_reversal.py`, which takes the band and the side from the first unit's code, and its tests are in `tests/test_kalshi_daily_vwap_reversal.py`. It is the family's second trial, so `scripts/backtest.py kalshi-daily-vwap-reversal --family` also ran `kalshi-daily-reversal` again, which now counts 2 trials. Its verdict did not change. The split by series below came from the same replay, run on each series' contracts alone. It is a reading of the result, not a further trial.
+`scripts/backtest.py kalshi-daily-vwap-reversal` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`). The data are Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 3 December 2026, from the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_daily_vwap_reversal.py`, which takes the band and the side from the first unit's code, and its tests are in `tests/test_kalshi_daily_vwap_reversal.py`. It is the family's second trial, so `scripts/backtest.py kalshi-daily-vwap-reversal --family` also ran `kalshi-daily-reversal` again, which now counts 2 trials. Its verdict did not change. The split by series below came from the same replay, run on each series' contracts alone. It is a reading of the result, not a further trial.
 
 ## The result
 

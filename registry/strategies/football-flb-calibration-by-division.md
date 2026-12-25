@@ -49,7 +49,7 @@ Refuted if the return per unit staked is at or below zero, if the deflated Sharp
 
 ## The result
 
-The test: `scripts/backtest.py football-flb-calibration-by-division`, with `open_familyoffice/strategies/football_flb_calibration_by_division.py`, on `E0` to `E3` (`football-data`). The best individual bookmaker's price exists for 52,662 of the 66,908 matches, so each division's fit reaches 1,000 matches in its first seasons, and the unit forecast 28,229 matches with closing prices from 2002 to May 2026. The old unit forecast 12,952.
+The test: `scripts/backtest.py football-flb-calibration-by-division`, with `open_familyoffice/strategies/football/calibration/football_flb_calibration_by_division.py`, on `E0` to `E3` (`football-data`). The best individual bookmaker's price exists for 52,662 of the 66,908 matches, so each division's fit reaches 1,000 matches in its first seasons, and the unit forecast 28,229 matches with closing prices from 2002 to May 2026. The old unit forecast 12,952.
 
 **Verdict label: rejected.** The unit placed **0 bets**, as the old unit did. In no division, at no quarterly refit from 2002 to 2026, did the 95% lower edge of the efficiency curve rise above zero. Its bankroll is the bill rate: +51.2% in total, +1.7% a year, the same as `cash`. The position check (0.00% mean gross exposure) and StepM failed. The log score (1.0266 against 1.0220 for Shin's closing odds, DM `z = +9.07`) and the Brier score (0.6158 against 0.6129, `z = +8.76`) also failed. Over these years the random-bet null lost 6.35% per unit staked and the favourite lost 4.87%, at a mean margin of 5.72%.
 

@@ -29,9 +29,11 @@ from commodities_three_sleeves_study import (  # noqa: E402
 from eight_sources_study import COVID, GFC, _lo_sharpe, _ppy  # noqa: E402
 from idle_capital_pool import CAPPED, FOOTBALL, MEMBERS, PARENT, UNDER, UNIT, Book  # noqa: E402
 
-from open_familyoffice import factors, metrics, units  # noqa: E402
+from open_familyoffice import units  # noqa: E402
+from open_familyoffice.evaluation import factors  # noqa: E402
+from open_familyoffice.evaluation.stats import metrics  # noqa: E402
 from open_familyoffice.pooling.search import per_period  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORDS = ROOT / "backtests"

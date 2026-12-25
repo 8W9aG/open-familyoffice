@@ -1,5 +1,7 @@
 """Tests of the measures and helpers of the paper on ``pre-fomc-drift-overlay`` (#1856)."""
 
+# Reads data: backtests, papers/pre-fomc-drift-overlay
+
 from __future__ import annotations
 
 import json
@@ -19,8 +21,8 @@ import fomc_overlay_experiments as fe  # noqa: E402
 import fomc_overlay_figures as ff  # noqa: E402
 import fomc_overlay_model as fm  # noqa: E402
 
-from open_familyoffice.costs import VENUES  # noqa: E402
-from open_familyoffice.harness import CAPITAL, Run  # noqa: E402
+from open_familyoffice.costs.costs import VENUES  # noqa: E402
+from open_familyoffice.evaluation.harness import CAPITAL, Run  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 

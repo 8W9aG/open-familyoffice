@@ -61,7 +61,7 @@ When most of the last month's New York opening hours rose, bitcoin and ether go 
 
 ## The result
 
-The test: `scripts/backtest.py crypto-new-york-open-votes-hourly`, on Coinbase Exchange's hourly bars from 2015-01-31 to 2026-12-23 (104,264 periods; ETH-USD from 2016-05-23). Fills pay Coinbase Advanced's Intro tier and a spread estimated from each bar's range (#1175). Idle cash earns three-month bills, and the returns are after UK tax.
+The test: `scripts/backtest.py crypto-new-york-open-votes-hourly`, on Coinbase Exchange's hourly bars from 2015-01-31 to 2026-12-23 (104,264 periods; ETH-USD from 2016-05-23). Fills pay Coinbase Advanced's Intro tier and a spread estimated from each bar's range (#1175). Idle cash earns three-month bills, and the returns are before UK tax.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over the family's 7 trials. StepM doesn't reject a zero alpha. The mean excess over the benchmark is −0.000060 a period. The drawdown of 50.4% is just over the cap of 50%.
 
@@ -77,7 +77,7 @@ The book held a coin in 31.8% of the hours, with a mean gross exposure of 20.8%.
 
 **After the source.** The split is at the end of 2022. Before it, the Sharpe ratio was +1.11 against buy and hold's +1.15. After it, the Sharpe ratio was −0.12 against +0.53. So the rule lost money against bills in the four years after the source.
 
-**In the market.** Over its 33,208 hours in the market, the rule earned +0.009% an hour against buy and hold's +0.015%. A random exposure of the same size does as well 16% of the time (p 0.163), so the unit is not a candidate for the shared pool.
+**In the market.** Over its 33,208 hours in the market, the rule earned +0.008% an hour against buy and hold's +0.015%. A random exposure of the same size does as well 16% of the time (p 0.163), so the unit is not a candidate for the shared pool.
 
 ### The trades, before costs
 

@@ -21,10 +21,10 @@ sources:
   - "Registry dataset gdelt (no EURUSD series; registry/datasets/gdelt.yaml)"
   - registry/tickers/EURUSD.yaml
   - registry/README.md
-  - open_familyoffice/costs.py
-  - open_familyoffice/tax.py
+  - open_familyoffice/costs/costs.py
+  - open_familyoffice/costs/tax.py
   - open_familyoffice/storage/false_bars.py
-  - open_familyoffice/conditions.py
+  - open_familyoffice/evaluation/conditions.py
   - "backtests/*.json and backtests/portfolios/*.json for the units in section 6"
   - "scripts/ticker_news.py EURUSD --benchmark DXY, run on 2026-12-18 for the sessions in section 7"
   - "GLD.md, section 7, for the FOMC decision of 2026-12-09 (from Kitco, 2026-12-09)"
@@ -41,13 +41,13 @@ sources:
 
 `EURUSD` is the price of one euro in US dollars (`registry/tickers/EURUSD.yaml`). It is a spot currency pair, not a fund or a future, so it has no issuer, no fee and no index rules. A long position is long the euro against the US dollar. The CME's euro future, `6E`, is a separate ticker in the registry, and section 6 names the units that trade it.
 
-**Venue.** The registry gives the venue as "the interbank market, as Yahoo Finance quotes it", with the symbol `EURUSD=X`. The market has no exchange of its own, and the registry marks the ticker `regulated: false`. Each daily close is the price at the next day's 00:00 UTC (#933, #2314). So a daily bar does not end at a New York, London or Frankfurt close.
+**Venue.** The registry gives the venue as "Interbank FX (Yahoo Finance)", with the symbol `EURUSD=X`. The market has no exchange of its own, and the registry marks the ticker `regulated: false`. Each daily close is the price at the next day's 00:00 UTC (#933, #2314). So a daily bar does not end at a New York, London or Frankfurt close.
 
-**Costs.** The registry gives a quoted spread of 1 basis point from 2024-01-01, checked on 2026-12-01, from the tastyfx product page that `registry/tickers/EURUSD.yaml` names. Every fill of a currency pair goes to the `ibkr-fx` venue in `open_familyoffice/costs.py`: 0.20 basis point of the trade's value, with a minimum of USD 2.00. So on a trade of USD 100,000 the commission is USD 2.00, and the spread is USD 10.
+**Costs.** The registry gives a quoted spread of 1 basis point from 2024-01-01, checked on 2026-12-01, from the tastyfx product page that `registry/tickers/EURUSD.yaml` names. Every fill of a currency pair goes to the `ibkr-fx` venue in `open_familyoffice/costs/costs.py`: 0.20 basis point of the trade's value, with a minimum of USD 2.00. So on a trade of USD 100,000 the commission is USD 2.00, and the spread is USD 10.
 
 **Carry.** A held pair earns its base currency's short rate less its quote currency's, each day, and a short position pays it (`registry/README.md`, #1081). For `EURUSD` the base rate is the OECD's three-month interbank rate of the euro area (`IR3TIB01EZM156N`), and the quote rate is the US one (`IR3TIB01USM156N`). The latest US value in our copy is 4.19% for November 2026, known from 2026-12-16. The latest euro value is 2.03% for January 2026, known from 2026-02-17. The pull of 2026-12-14 found no later euro value. So a long position pays about 2.16 points a year on these values, but the euro side is ten months old (section 3). The profile numbers in section 4 are the price alone, without this carry.
 
-**Tax (`open_familyoffice/tax.py`).** The tax model has no rule of its own for currency gains. It taxes a gain on a pair as it taxes a gain on a share, by the holding period:
+**Tax (`open_familyoffice/costs/tax.py`).** The tax model has no rule of its own for currency gains. It taxes a gain on a pair as it taxes a gain on a share, by the holding period:
 
 - **US (2026):** short-term gains at the income rate, long-term gains at the gains rate.
 - **UK (2026/27):** net gains over the GBP 3,000 exemption, at the gains rate.
@@ -95,7 +95,7 @@ These numbers come from `scripts/ticker_profile.py EURUSD` through 2026-12-17, a
 - **Shape:** the skew is 0.04 and the kurtosis 5.71, against 3 for a normal distribution. The tail exponents are 3.11 ± 0.18 for losses and 3.24 ± 0.19 for gains, so the two tails are about as heavy.
 - **Autocorrelation:** at lags 1, 5 and 21 the daily return shows −0.019, +0.016 and +0.008, against a standard error of 0.013. Only lag 1 is just beyond one standard error. Absolute returns show 0.155, 0.167 and 0.120, so volatility clusters, but less than in `CADUSD`.
 - **Calendar:** the day-of-week rows mix two eras (section 3). December has the highest monthly mean (+0.040% ± 0.024%) and May the lowest (−0.037% ± 0.025%). These are the extremes of 12 means, so they are not evidence of a pattern.
-- **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by `VIXCLS` and `T10Y2Y` (`open_familyoffice/conditions.py`). The daily mean was −0.004% ± 0.011% in condition 1 (44% of days) and +0.001% ± 0.009% in condition 2 (47%). It was +0.137% ± 0.071% in condition 3 (93 days) and −0.015% ± 0.040% in condition 4 (448 days). The daily volatility in condition 4 was 0.86%, against about 0.50% to 0.57% in the calm conditions. So the euro moved more in turbulent days, but in no direction that the data can tell. The condition 3 mean rests on 93 days and is under two standard errors from zero.
+- **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by `VIXCLS` and `T10Y2Y` (`open_familyoffice/evaluation/conditions.py`). The daily mean was −0.004% ± 0.011% in condition 1 (44% of days) and +0.001% ± 0.009% in condition 2 (47%). It was +0.137% ± 0.071% in condition 3 (93 days) and −0.015% ± 0.040% in condition 4 (448 days). The daily volatility in condition 4 was 0.86%, against about 0.50% to 0.57% in the calm conditions. So the euro moved more in turbulent days, but in no direction that the data can tell. The condition 3 mean rests on 93 days and is under two standard errors from zero.
 - **Benchmarks:** the correlation with `GLD` is 0.353, with a beta of 0.17 ± 0.01. With `SPY` it is 0.225 (beta 0.11), with `AGG` 0.148 (beta 0.26), and with `BTC-USD` 0.080. So the euro moves most with gold, as the other side of a dollar move, and only a little with US stocks.
 - **Dependency graph:** the latest build has no usable edge into `EURUSD`.
 

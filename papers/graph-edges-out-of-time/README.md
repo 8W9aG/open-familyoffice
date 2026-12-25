@@ -177,3 +177,13 @@ cp "$STAGE/graphs/all.jsonl" "$STAGE/named/graphs/all-2020-01-01.jsonl"
 modal volume put open-familyoffice-data "$STAGE/named/graphs/all-2020-01-01.jsonl" graphs/all-2020-01-01.jsonl
 uv run python scripts/suggested_edges.py --store "$STAGE/named"
 ```
+
+### 2026-12-24
+
+**Much of the replication of daily edges comes from the closing hours (#3882).** [A later paper](../graph-edges-clock/README.md) measures the hour at which each daily series closes. When the source closes later than the target, the two changes share some hours, and the source predicts the target with nothing to trade. In the build as of 2020 that the draw uses, 46% of the daily pairs with a usable Granger edge and known hours are of this kind. After the build, their edges replicate 63% of the time, and 6% when the source is moved one more day back. The other daily edges replicate 9% of the time, against 7% for a control. The same holds for edges with $q \le 0.001$: 81% and 11%.
+
+So three results of this paper need care for daily edges. These are the lift of the usable edges over the control, the ranking by q-value, and the high rate of links from market prices into FRED series. The later paper did not test the monthly, weekly and quarterly edges.
+
+**What changed.** An overlapping edge is no longer usable, so `scripts/suggested_edges.py` leaves it out. The file `registry/graphs/suggested-edges.json` now holds 236 edges onto 120 targets, not 270 onto 133.
+
+**The draw suggests no edges now (#4088).** [A later paper](../graph-edges-draw/README.md) tests the suggested edges themselves, after builds as of 2013 and 2020, against edges of the same source and lag that were not discoveries. The daily edges replicate 6% and 9% of the time, against 6% and 7%. The monthly edges, with the source one more month back because it is released after its month, replicate 14% and 26% of the time, against 10% and 31%. Neither clearly beats its control, so `registry/graphs/suggested-edges.json` now holds no edge.

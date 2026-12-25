@@ -1,0 +1,30 @@
+name: Put-writing, out from an inverted VIX curve until it is clearly normal
+description: "Each day it holds CBOE-PUT, Treasury bills with a one-month at-the-money put on the S&P 500 sold each month. It leaves for three-month Treasury bills when the five-day mean of the VIX (FRED VIXCLS) rises above the five-day mean of Cboe's three-month volatility index (FRED VXVCLS). It comes back when the first mean is at or below 95% of the second, or when no value of the last 21 was inverted. It revises put-write-vix-curve-week-mean, which left and came back at one line, so that most of its exits lasted three days or fewer. Neither index is read before FRED posts it. The ticker is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is CBOE-PUT bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: put-write-vix-curve
+tickers: [CBOE-PUT]
+benchmark: CBOE-PUT
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+  - {dataset: fred, symbol: VXVCLS}
+parameters:
+  lookback: 5
+  floor: 0.95
+  open: 0.05
+  close: 0
+  hold: 21
+  zero: 0
+rule:
+  score: price
+  when: band(difference(ratio(mean(series(fred.VIXCLS), lookback), mean(series(fred.VXVCLS), lookback)), $floor), open, close, hold) <= $zero
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: cboe-vix-term-structure
+    provider: Cboe Global Indices
+    access: free
+    adds: "Daily closes of the VIX and the three-month index from Cboe itself, known on the evening of their day, and with one calendar for both."
+    expected: "Lets the rule act on a curve that is one session old at most, where FRED's posting time makes it two. It also removes the holidays on which FRED gives only the VIX."
+    impact: medium

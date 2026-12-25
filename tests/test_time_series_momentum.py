@@ -1,5 +1,7 @@
 """Time-series momentum goes long what rose and short what fell, at equal risk (#823)."""
 
+# Reads data: units
+
 import math
 import random
 from datetime import UTC, datetime, timedelta
@@ -7,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice import units
-from open_familyoffice.harness import strategy_policy
+from open_familyoffice.evaluation.harness import strategy_policy
 from open_familyoffice.strategies import targets_for
 
 START = datetime(2023, 1, 2, tzinfo=UTC)  # a Monday

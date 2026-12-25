@@ -45,10 +45,10 @@ from event_study_measures import Panel, hedges, likeness, tested  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.data import dukascopy  # noqa: E402
-from open_familyoffice.haircut import bh, bhy  # noqa: E402
-from open_familyoffice.nyse_calendar import ET  # noqa: E402
+from open_familyoffice.data.macro.nyse_calendar import ET  # noqa: E402
+from open_familyoffice.evaluation.stats.haircut import bh, bhy  # noqa: E402
 from open_familyoffice.schedule import HOURLY  # noqa: E402
-from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "analyses" / "event-catalogue.jsonl"

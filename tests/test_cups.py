@@ -3,9 +3,9 @@
 import io
 from datetime import UTC, date, datetime, timedelta
 
-from open_familyoffice import feed
 from open_familyoffice.data.markets import cups
-from open_familyoffice.store import KNOWN, Store
+from open_familyoffice.rules import feed
+from open_familyoffice.store.store import KNOWN, Store
 from open_familyoffice.units import Source
 
 HEAD = "date,home_team,away_team,home_score,away_score,tournament,city,country,neutral\n"

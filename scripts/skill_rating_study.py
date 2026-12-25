@@ -104,10 +104,10 @@ def polymarket_inputs() -> tuple[Any, Any, Any, Any]:  # pragma: no cover (reads
     import wallet_copy_study as study
     import wallet_rank_wide_study as wide
 
-    from open_familyoffice import event_replay as er
     from open_familyoffice import units
+    from open_familyoffice.betting import event_replay as er
     from open_familyoffice.data.markets.polymarket_wallets import DATASET
-    from open_familyoffice.store import Store
+    from open_familyoffice.store.store import Store
     from open_familyoffice.units import Source
 
     print("loading the contracts", flush=True)
@@ -257,7 +257,7 @@ def football() -> list[dict[str, Any]]:  # pragma: no cover (reads the local sto
 
     import skill_rating_football as sb
 
-    from open_familyoffice import betting
+    from open_familyoffice.betting import betting
 
     run = json.loads((ROOT / "backtests" / "football-pi-ratings.json").read_text())["run"]
     matches = betting.load_matches(MATCHES, sb.DIVISIONS, datetime.fromisoformat(run))

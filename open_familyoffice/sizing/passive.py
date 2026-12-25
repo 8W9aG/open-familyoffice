@@ -22,7 +22,7 @@ from open_familyoffice.data.markets.align import trading_date
 from open_familyoffice.fields import RegistryError, choice, read_fields
 
 if TYPE_CHECKING:  # the registry imports this module, so its types come in only for checks
-    from open_familyoffice.one_over_n import Policy
+    from open_familyoffice.evaluation.one_over_n import Policy
     from open_familyoffice.units import Registry, Strategy
 
 BENCHMARK = "SPY"  # the benchmark of a passive strategy that names none
@@ -176,7 +176,7 @@ class Hold:
         Returns:
             Each priced ticker's share. The shares sum to 1, or there are none with no price.
         """
-        from open_familyoffice.one_over_n import shares  # a cycle through the spec
+        from open_familyoffice.evaluation.one_over_n import shares  # a cycle through the spec
 
         held = [t for t in self.passive.weights if data.ticker(t)]
         return shares(held, self.passive.weights) if held else {}
@@ -230,7 +230,7 @@ def policy(registry: Registry, records: Mapping[Any, Any], hold: Hold) -> Policy
     Returns:
         The policy.
     """
-    from open_familyoffice.one_over_n import buy_and_hold, listed, shares  # a cycle
+    from open_familyoffice.evaluation.one_over_n import buy_and_hold, listed, shares  # a cycle
 
     weights = hold.passive.weights
     tickers = list(weights)

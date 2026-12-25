@@ -22,25 +22,16 @@ from typing import cast
 
 from labinacan.progress import Stages
 
-from open_familyoffice import (
-    betas,
-    cash,
-    factors,
-    fragility,
-    futures,
-    fxcarry,
-    portfolio_weights,
-    survivorship,
-)
-from open_familyoffice import capital as use
-from open_familyoffice.benchmarks import Policy
+from open_familyoffice import portfolio_weights
 from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
+from open_familyoffice.costs import capital as use
+from open_familyoffice.costs import cash, futures, fxcarry
+from open_familyoffice.costs.dividend_tax import net_dividends
 from open_familyoffice.data.markets.actions import CLOSE, basis
-from open_familyoffice.dividend_tax import net_dividends
-from open_familyoffice.evaluation import Estimate, Evaluation
-from open_familyoffice.feed import Feed, incremental, incremental_scheduled
-from open_familyoffice.fees import venues as fee_venues
-from open_familyoffice.harness import (
+from open_familyoffice.evaluation import betas, factors, in_market, survivorship
+from open_familyoffice.evaluation.benchmarks import Policy
+from open_familyoffice.evaluation.evaluation import Estimate, Evaluation
+from open_familyoffice.evaluation.harness import (
     Records,
     Settings,
     benchmark_runs,
@@ -48,26 +39,29 @@ from open_familyoffice.harness import (
     simulate,
     strategy_policy,
 )
-from open_familyoffice.harness_checks import _excess, _versus
-from open_familyoffice.harness_checks import with_checks as _report
-from open_familyoffice.market_setup import Market
-from open_familyoffice.oracle import Oracle
+from open_familyoffice.evaluation.harness_checks import _excess, _versus
+from open_familyoffice.evaluation.harness_checks import with_checks as _report
+from open_familyoffice.evaluation.market_setup import Market
+from open_familyoffice.evaluation.oracle import Oracle
+from open_familyoffice.evaluation.stats import fragility
+from open_familyoffice.evaluation.stats.stress import excess_runs, report
+from open_familyoffice.evaluation.verdict import Case, judge, mean_gross
+from open_familyoffice.fees import venues as fee_venues
 from open_familyoffice.phases.contributions import contributions as contributions  # re-exported
 from open_familyoffice.phases.contributions import in_force as in_force
 from open_familyoffice.phases.paced import Paced
 from open_familyoffice.phases.simulated import Simulated, used_sources, watched
+from open_familyoffice.rules.feed import Feed, incremental, incremental_scheduled
 from open_familyoffice.schedule import due, finest
 from open_familyoffice.sizing.book import reads_book
 from open_familyoffice.sizing.weights import drift, net_buffer, prices_at
 from open_familyoffice.storage import bad_prints
 from open_familyoffice.storage.futures_rolls import own_times
-from open_familyoffice.store import Bar
+from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies import DailyBars, Targets, _ticker_delays, at_bars, targets_for
-from open_familyoffice.stress import excess_runs, report
 from open_familyoffice.switching import regime as regime_switch
 from open_familyoffice.switching.regime import Regime
 from open_familyoffice.units import SHARED_POOL, Holding, Portfolio, Registry
-from open_familyoffice.verdict import Case, judge, mean_gross
 from open_familyoffice.withholding import source_of
 
 # The steps of one portfolio's simulate phase, which :func:`simulated_portfolio` names (#1748).
@@ -449,7 +443,9 @@ def judged_portfolio(sim: Simulated, registry: Registry, portfolio: Portfolio, a
     series = tuple(zip(run.times, run.returns, base, strict=True))  # pragma: no mutate
     e = _report(replace(judge(case), series=series, bills=run.bills, members=dict(sim.members),
                         weights=dict(sim.weights)), run,
-                registry, tickers, settings, {**sim.reports, **over}, sim.survivor)  # fmt: skip
+                registry, tickers, settings,
+                {**sim.reports, **in_market.report(run, benchmarks[0]), **over},
+                sim.survivor)  # fmt: skip
     return replace(e, checks=e.checks + sim.checks)
 
 

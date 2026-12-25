@@ -12,9 +12,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import cpi_nowcast_value_measures as cm  # noqa: E402
 
-from open_familyoffice.contract_fills import FILL_WINDOW, Fill  # noqa: E402
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade  # noqa: E402
-from open_familyoffice.store import Bar  # noqa: E402
+from open_familyoffice.betting.contract_fills import FILL_WINDOW, Fill  # noqa: E402
+from open_familyoffice.betting.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade  # noqa: E402
+from open_familyoffice.store.store import Bar  # noqa: E402
 from open_familyoffice.strategies.kalshi import kalshi_cpi_nowcast_value as rule  # noqa: E402
 
 AT = datetime(2025, 3, 20, tzinfo=UTC)

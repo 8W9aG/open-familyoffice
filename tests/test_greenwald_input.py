@@ -6,8 +6,9 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import expr, greenwald, interpreter, spec, strategies
-from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice import strategies
+from open_familyoffice.rules import expr, greenwald, interpreter, spec
+from open_familyoffice.store.store import KNOWN, Bar
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
 
