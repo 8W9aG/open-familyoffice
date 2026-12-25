@@ -155,7 +155,8 @@ class Store(GraphVersions, TickState):
         full = self.root / path
         if not full.is_file():
             return []
-        return parsed_lines(full.read_text(encoding="utf-8"), str(path))
+        text = full.read_text(encoding="utf-8")  # pragma: no mutate, equivalent: UTF-8
+        return parsed_lines(text, str(path))
 
     def _series(self, source: Source, horizon: str = DAILY) -> Path:
         """The observations file of a series. The symbol is quoted, so ``^GSPC`` is safe.
