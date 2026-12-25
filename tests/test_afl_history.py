@@ -53,7 +53,7 @@ class Pages:
 
 
 def _pull(root, now=T0):
-    return history.pull(Store(root), now, "get-page")
+    return history.pull(Store(root), "AFL", now, "get-page", None)
 
 
 def test_a_finished_match_with_no_row_pulls_its_season_once(tmp_path, monkeypatch):
@@ -142,7 +142,7 @@ def test_a_moved_match_counts_at_its_newest_kick_off(tmp_path, monkeypatch):
 
 
 def _behind(root, *events):
-    return history.behind(Store(root), events, T0)
+    return history.behind(Store(root), "AFL", events, T0)
 
 
 def test_a_decided_match_counts_when_a_team_has_an_earlier_match_with_no_row(tmp_path):
@@ -151,11 +151,13 @@ def test_a_decided_match_counts_when_a_team_has_an_earlier_match_with_no_row(tmp
     _quote(tmp_path, "giants", T0 + DAY, GIANTS, "Richmond Tigers")
     _quote(tmp_path, "other", T0 + DAY, SWANS, "Melbourne Demons")
     _quote(tmp_path, "later", T0 + 7 * DAY, SWANS, "Essendon Bombers")
-    assert _behind(tmp_path, "cats", "giants", "other") == 2
-    assert _behind(tmp_path, "later") == 1  # "other" comes before it, and has no result yet
-    assert _behind(tmp_path, "unknown") == 0
+    clubs = ("Carlton", "Geelong", "Greater Western Sydney", "Richmond", "Sydney", "Melbourne")
+    _keep(tmp_path, *(_row("2026-06-01", club, "Essendon") for club in clubs))
+    assert _behind(tmp_path, "cats", "giants", "other") == (2, 0)
+    assert _behind(tmp_path, "later") == (1, 0)  # "other" comes before it, and has no result yet
+    assert _behind(tmp_path, "unknown") == (0, 0)
     _keep(tmp_path, _row((T0 - 5 * DAY).date().isoformat(), "Greater Western Sydney", "Geelong"))
-    assert _behind(tmp_path, "cats", "giants", "other") == 0
+    assert _behind(tmp_path, "cats", "giants", "other") == (0, 0)
 
 
 def _registry(status="live", division="AFL"):
@@ -181,7 +183,8 @@ def _step(past, upcoming, params, state):
 
 
 def _tick(registry, store, events):
-    pulls = paper.pull(registry, store, T0, lambda _url, _query: events, pages="get-page")
+    pulls = paper.pull(registry, store, T0, lambda _url, _query: events, pages="get-page",
+                       files=lambda *_: "Date,HomeTeam,AwayTeam")  # fmt: skip
     [s] = registry.strategies.values()
     return pulls, paper.act(registry, store, s, T0, lambda _s: _step)
 
@@ -197,7 +200,7 @@ def test_a_live_strategy_decides_on_the_refreshed_history(tmp_path, monkeypatch)
 
 
 def test_the_status_says_that_a_decided_match_has_a_gap_before_it(tmp_path, monkeypatch):
-    _keep(tmp_path, _row("2026-09-26"))
+    _keep(tmp_path, _row("2026-09-26"), _row("2026-08-01", "Greater Western Sydney", "Richmond"))
     _quote(tmp_path, "last", T0 - 5 * DAY)
     Pages(monkeypatch, error=OSError("late"))
     events = [_event("next", T0 + DAY), _event("fine", T0 + DAY, GIANTS, "Richmond Tigers")]
@@ -218,12 +221,14 @@ def test_the_history_is_left_alone_with_no_live_strategy_on_the_afl(tmp_path, mo
 
 def test_a_strategy_on_another_division_reads_no_afl_quote(tmp_path, monkeypatch):
     football.save(tmp_path, "E0", [{**_row("2026-09-26"), "division": "E0"}], T0 - DAY)
-    monkeypatch.setattr(history, "behind", lambda *_: pytest.fail("read"))
-    event = _event("next", T0 + DAY)
+    real = history.behind
+    monkeypatch.setattr(history, "behind", lambda store, division, *rest: (
+        pytest.fail("read") if division == "AFL" else real(store, division, *rest)))  # fmt: skip
+    event = _event("next", T0 + DAY, "Sydney", "Geelong")
     event["bookmakers"][0]["markets"][0]["outcomes"].append({"name": "Draw", "price": 4.0})
     _, action = _tick(_registry(division="E0"), Store(tmp_path), [event])
     assert action == "acted"
 
 
 def test_the_source_of_the_results_is_the_afl_ticker_s():
-    assert Source("afl-tables", "AFL") == history.RESULTS
+    assert Source("afl-tables", "AFL") == history.source("AFL")

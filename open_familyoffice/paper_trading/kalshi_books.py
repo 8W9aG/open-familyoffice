@@ -35,7 +35,7 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice.betting import betting
-from open_familyoffice.data import kalshi_matches, odds_api
+from open_familyoffice.data import football_teams, kalshi_matches, odds_api
 from open_familyoffice.data.kalshi_matches import NEAR, SERIES, TEAMS, TIE
 from open_familyoffice.data.markets import kalshi
 from open_familyoffice.data.markets.web import redact
@@ -53,11 +53,10 @@ STAKE = 1_000.0  # the order in USD that the numbers test, as #3719 did
 taker_fee = partial(kalshi_fee, maker=False)  # an order at the ask is a taker's
 NO_EVENT = "no open event"
 # The Odds API's name of each club whose name shares no words with Kalshi's, or shares them with
-# another club too. The value is football-data's name.
-ALIASES = {
-    "Athletic Bilbao": "Ath Bilbao", "Atlético Madrid": "Ath Madrid",
-    "Borussia Monchengladbach": "M'gladbach", "Inter Milan": "Inter",
-}  # fmt: skip
+# another club too. Such a name fits only by its football-data name (football_teams).
+ALIASES = frozenset(
+    ("Athletic Bilbao", "Atlético Madrid", "Borussia Monchengladbach", "Inter Milan")
+)
 
 
 def words(name: str) -> frozenset[str]:
@@ -87,7 +86,7 @@ def club(name: str, known: Iterable[str]) -> str | None:
         when no club or several clubs fit. A name in :data:`ALIASES` fits only by its
         football-data name.
     """
-    ours = ALIASES.get(name) or TEAMS.get(name, name)
+    ours = football_teams.ODDS_API_TEAMS.get(name) or TEAMS.get(name, name)
     clubs = {k: TEAMS.get(k, k) for k in known}
     if ours in clubs.values():
         return ours
