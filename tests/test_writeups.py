@@ -1,5 +1,7 @@
 """The summary "In brief" of each write-up, and how a unit's page shows it (#1354)."""
 
+# Reads data: backtests, registry/portfolios, registry/strategies, site
+
 import json
 import re
 

@@ -1,5 +1,7 @@
 """Tests for scripts/provider.py and agent_loop.sh --provider."""
 
+# Reads data: scripts/agent_loop.sh, scripts/providers.toml
+
 from __future__ import annotations
 
 import importlib.util

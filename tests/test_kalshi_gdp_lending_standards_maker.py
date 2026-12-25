@@ -1,5 +1,7 @@
 """Tests for the lending-standards maker on Kalshi GDP markets (draw-1217171119)."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta

@@ -1,5 +1,7 @@
 """Market regimes, and strategies gated by them, in the climb over every kind (#3484)."""
 
+# Reads data: registry/regimes.yaml
+
 from __future__ import annotations
 
 import json

@@ -1,5 +1,7 @@
 """The false bars of Yahoo's currency pairs are left out of each read of the store (#2292)."""
 
+# Reads data: units
+
 from datetime import UTC, date, datetime, timedelta
 
 import pytest

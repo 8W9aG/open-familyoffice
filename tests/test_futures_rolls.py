@@ -1,5 +1,7 @@
 """A provider's continuous futures series, back-adjusted at each roll of a stated rule (#2836)."""
 
+# Reads data: units
+
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 

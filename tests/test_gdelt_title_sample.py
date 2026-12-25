@@ -1,5 +1,8 @@
 """The sample of GDELT batches that counts what a match on the page title adds (#3447)."""
 
+# Reads data: docs/analyses/gdelt-title-match-labels.jsonl, docs/analyses/gdelt-title-match.jsonl
+# Reads data: units
+
 import io
 import json
 import sys

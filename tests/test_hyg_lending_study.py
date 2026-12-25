@@ -1,5 +1,7 @@
 """Tests of the study behind the paper on ``hyg-lending-standards`` (#1854)."""
 
+# Reads data: backtests, papers/hyg-lending-standards
+
 from __future__ import annotations
 
 import json

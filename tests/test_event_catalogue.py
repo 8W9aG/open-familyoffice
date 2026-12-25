@@ -1,5 +1,7 @@
 """The event catalogue: no event is visible before it was public (#3729)."""
 
+# Reads data: units
+
 import json
 import sys
 from datetime import UTC, date, datetime, timedelta

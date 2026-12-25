@@ -1,5 +1,7 @@
 """Tests for scripts/token_usage.py and scripts/agent_loop.sh (#1448)."""
 
+# Reads data: scripts/agent_loop.sh, scripts/agent_loop_worktree.sh
+
 from __future__ import annotations
 
 import importlib.util

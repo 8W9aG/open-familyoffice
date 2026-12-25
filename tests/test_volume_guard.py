@@ -6,6 +6,8 @@ that reads the newest Volume would act on another session's. So the first rule t
 Volume fails here until it is listed below.
 """
 
+# Reads data: open_familyoffice/strategies, registry/strategies
+
 import re
 from pathlib import Path
 

@@ -1,5 +1,7 @@
 """Package folders hold at most 25 tracked files (scripts/check_folder_files.py, #1518)."""
 
+# Reads data: open_familyoffice, scripts/folder_files_baseline.txt
+
 import importlib.util
 import subprocess
 from pathlib import Path

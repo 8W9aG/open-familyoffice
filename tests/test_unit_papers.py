@@ -1,5 +1,7 @@
 """A paper, or an issue for one, for each unit with the verdict "paper trade" (#1846)."""
 
+# Reads data: backtests, papers
+
 import json
 
 from open_familyoffice.evaluation.evaluation import PROMOTED, VERDICTS

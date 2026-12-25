@@ -1,5 +1,7 @@
 """The rules of capital, the prices and the splits of the capped shared pool's paper (#3781)."""
 
+# Reads data: papers/commodities-daily-four-drawn-rules-shared-pool, units
+
 import json
 import sys
 from dataclasses import replace

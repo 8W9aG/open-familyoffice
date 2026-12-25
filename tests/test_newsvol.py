@@ -1,5 +1,7 @@
 """Tests of the experiments and the figures of the open-sized news paper (#2092)."""
 
+# Reads data: backtests, papers/news-volatility-open-to-open
+
 from __future__ import annotations
 
 import math

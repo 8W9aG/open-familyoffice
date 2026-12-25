@@ -1,5 +1,7 @@
 """Tests for per-review literature metadata and index generation (#1086)."""
 
+# Reads data: open_familyoffice/site
+
 from __future__ import annotations
 
 import runpy

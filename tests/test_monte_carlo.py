@@ -1,5 +1,7 @@
 """Monte Carlo wealth fan chart, max-drawdown histogram, and Politis-White block rule (#1350)."""
 
+# Reads data: site
+
 from __future__ import annotations
 
 import json

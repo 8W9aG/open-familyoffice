@@ -1,5 +1,7 @@
 """The supplier link on 1,000 stocks a year: who counts, what it pays, one family (#3884)."""
 
+# Reads data: docs/analyses, papers/event-spillovers-sp100, units
+
 import json
 import sys
 from collections import Counter

@@ -1,5 +1,7 @@
 """The papers' figures agree with their results, and the animated ones move safely."""
 
+# Reads data: papers
+
 import re
 import sys
 from pathlib import Path

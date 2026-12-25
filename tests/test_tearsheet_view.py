@@ -1,5 +1,7 @@
 """What a strategy's page leads with, and how it shows its evidence (#960)."""
 
+# Reads data: backtests/time-series-momentum-long-nofut.json, templates, units
+
 import math
 import random
 import statistics

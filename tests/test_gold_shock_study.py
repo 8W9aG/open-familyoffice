@@ -1,5 +1,7 @@
 """Tests of the study behind the paper on ``gold-real-yield-shock-exit`` (#2659)."""
 
+# Reads data: backtests, papers/gold-real-yield-shock-exit
+
 from __future__ import annotations
 
 import json

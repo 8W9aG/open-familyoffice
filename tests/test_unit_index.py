@@ -1,5 +1,8 @@
 """The strategies' and portfolios' index pages: the best, the newest, and all (#1056, #1356)."""
 
+# Reads data: backtests/football-relegation-sensitive-games-second-divisions.json
+# Reads data: open_familyoffice/strategies, site, units
+
 import json
 import math
 import os

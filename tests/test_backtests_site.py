@@ -1,5 +1,7 @@
 """Each strategy's backtest in the repo, on its page and in the strategies index (#874)."""
 
+# Reads data: backtests, open_familyoffice, site, units
+
 import hashlib
 import json
 from dataclasses import replace

@@ -1,5 +1,7 @@
 """The graph edges a strategy rests on, and how its verdict shows them (#430)."""
 
+# Reads data: units
+
 from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path

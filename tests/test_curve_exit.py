@@ -1,5 +1,7 @@
 """Tests of the measures and helpers of the paper on ``vwehx-curve-inversion-exit`` (#2570)."""
 
+# Reads data: backtests/vwehx-curve-inversion-exit.json, papers/vwehx-curve-inversion-exit
+
 from __future__ import annotations
 
 import json

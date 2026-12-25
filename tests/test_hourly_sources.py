@@ -1,5 +1,7 @@
 """A ticker's hourly source: what an hourly strategy reads in its place (#1360)."""
 
+# Reads data: units
+
 import re
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta

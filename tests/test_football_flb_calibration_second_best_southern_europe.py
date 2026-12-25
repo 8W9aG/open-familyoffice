@@ -1,5 +1,7 @@
 """Tests for open_familyoffice.strategies.football.calibration's second-best rule in the south."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 from open_familyoffice import units

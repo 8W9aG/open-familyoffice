@@ -1,5 +1,7 @@
 """The FOMC's meetings, from the Fed's calendar page, as point-in-time events (#570)."""
 
+# Reads data: tests/fixtures
+
 import io
 from datetime import UTC, date, datetime
 from pathlib import Path

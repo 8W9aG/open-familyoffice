@@ -1,5 +1,8 @@
 """Tests of the study behind the paper on the half put-writing portfolio (#4195)."""
 
+# Reads data: backtests/portfolios/options-weekly-put-write-half-fixed-weights-buffer.json
+# Reads data: papers/options-weekly-put-write-half-fixed-weights-buffer, units
+
 from __future__ import annotations
 
 import json

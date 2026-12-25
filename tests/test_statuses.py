@@ -1,5 +1,7 @@
 """Each strategy's status against its verdict, by the rule of registry/README.md (#3942)."""
 
+# Reads data: backtests, site, units
+
 import subprocess
 import sys
 from datetime import UTC, datetime, timedelta

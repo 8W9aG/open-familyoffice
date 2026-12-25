@@ -1,5 +1,7 @@
 """The page of the graph over every ticker, and each ticker's edges (#572)."""
 
+# Reads data: registry/graphs, site, units
+
 import hashlib
 import json
 import re

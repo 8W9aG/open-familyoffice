@@ -1,5 +1,7 @@
 """optionsDX's option chains, read into the private store (#240)."""
 
+# Reads data: tests/fixtures
+
 import os
 import shutil
 from datetime import UTC, datetime

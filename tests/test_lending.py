@@ -1,5 +1,8 @@
 """Tests of the measures and helpers of the paper on ``vwehx-lending-standards`` (#1855)."""
 
+# Reads data: backtests/hyg-lending-standards.json, backtests/vwehx-lending-standards.json
+# Reads data: papers/vwehx-lending-standards
+
 from __future__ import annotations
 
 import json

@@ -1,5 +1,7 @@
 """The units' pages that open_familyoffice/site/site.py adds to the site."""
 
+# Reads data: site
+
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader

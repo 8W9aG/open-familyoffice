@@ -1,5 +1,7 @@
 """The baskets' pages: the index, each basket's members and stays, and its strategies (#3591)."""
 
+# Reads data: site
+
 from datetime import UTC, datetime
 from pathlib import Path
 

@@ -1,5 +1,7 @@
 """The references and the structure of the papers in papers/."""
 
+# Reads data: docs/literature, papers
+
 import re
 import tomllib
 from pathlib import Path

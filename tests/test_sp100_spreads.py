@@ -1,5 +1,7 @@
 """The S&P 100 tickers' quoted spreads (scripts/sp100_spreads.py, #2302)."""
 
+# Reads data: units
+
 import importlib.util
 import sys
 import zipfile

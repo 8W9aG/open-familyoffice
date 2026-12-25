@@ -1,5 +1,7 @@
 """The copy of the store from the Modal Volume, for the site build (#300). No test uses Modal."""
 
+# Reads data: docs/tickers, units
+
 import importlib.util
 from dataclasses import dataclass
 from datetime import UTC, datetime

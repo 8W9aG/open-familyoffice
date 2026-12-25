@@ -1,5 +1,7 @@
 """An hourly Yahoo bar is visible at its close, not a day after its start (#1229)."""
 
+# Reads data: units
+
 import sys
 import types
 from datetime import UTC, datetime, timedelta

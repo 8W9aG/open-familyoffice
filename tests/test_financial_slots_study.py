@@ -1,5 +1,7 @@
 """Tests of the study behind the paper on ``futures-dual-ma-trend-financial-slots`` (#4179)."""
 
+# Reads data: backtests/futures-dual-ma-trend-financial-slots.json
+
 from __future__ import annotations
 
 import math

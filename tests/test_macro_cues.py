@@ -1,5 +1,7 @@
 """Unit-weighted macro cues hold SPY when the signed cues add up above zero (#827)."""
 
+# Reads data: units
+
 from datetime import UTC, datetime, timedelta
 
 from open_familyoffice import units

@@ -1,5 +1,7 @@
 """Tests for the sports-betting evaluator, checks, and Dixon–Coles strategy (#742)."""
 
+# Reads data: open_familyoffice/strategies
+
 from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
