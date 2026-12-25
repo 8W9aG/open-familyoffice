@@ -41,7 +41,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (6,042 in-market periods, null p=0.387 vs 0.05, in-market return +0.003%, in-market PSR 0.700 vs 0.95)"
+      "reason": "does not qualify for the shared pool (6,042 in-market periods, null p=0.431 vs 0.05, in-market return +0.003%, in-market PSR 0.700 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -807,8 +807,8 @@
     "beta, market up": 0.112550977878,
     "excess over competitor": 3.20132201214e-05,
     "excess over exposure-matched buy and hold": -3.25318852828e-05,
-    "exposure null percentile": 0.614,
-    "exposure null p-value": 0.386613386613,
+    "exposure null percentile": 0.57,
+    "exposure null p-value": 0.430569430569,
     "in-market periods": 6042.0,
     "in-market return": 3.20132201214e-05,
     "in-market excess over benchmark": 1.74937606363e-07,
@@ -906,11 +906,11 @@
       0.0149002
     ],
     "psr": 0.700037,
-    "null_percentile": 0.614,
-    "null_p_value": 0.386613,
+    "null_percentile": 0.57,
+    "null_p_value": 0.430569,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (6,042 in-market periods, null p=0.387 vs 0.05, in-market return +0.003%, in-market PSR 0.700 vs 0.95)"
+      "reason": "does not qualify for the shared pool (6,042 in-market periods, null p=0.431 vs 0.05, in-market return +0.003%, in-market PSR 0.700 vs 0.95)"
     }
   },
   "out of sample": {

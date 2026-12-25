@@ -76,6 +76,8 @@ The after-the-source check gives Sharpe ratios on its own basis, not over bills.
 
 A correction to the thesis above: it first said that this is the fifth trial over 5 trials. The family has seven members with this one, as the run counted. The claim, the rule and the refutation test did not change.
 
+**Note (2026-12-26, #4282):** The old exposure null shifted an almost constant gross exposure, so it only said whether the rule beat its benchmark's mean (p = 0.001). Circular shifts of the weights put the rule's timing at the 29th percentile (p = 0.709). So the pool-candidate check changes from pass to fail. The verdict stays `rejected`.
+
 ## What it did without
 
 - **Weights by asset class.** The grammar gives each contract the same risk, so the commodity class took most of it (see above).

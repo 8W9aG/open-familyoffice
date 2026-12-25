@@ -87,6 +87,8 @@ The test ran on Yahoo Finance daily prices and GDELT 15-minute emotion counts fr
 
 **Whether the thesis held.** Partially, but refuted on the formal bar. Requiring an extreme sadness jump (> 3 SD) confirmed by a 5-day price drop with a 10% position cap and 25% buffer fixed every operational failure of `emotion-sadness-jump-21d`: costs dropped by two-thirds (37.2% to 12.4% of capital, 40% to 11% of gross Sharpe), net annual return rose from +11.3% to +19.8% (beating SPY's +17.0%), net Sharpe rose from +0.51 to +0.99 (beating SPY's +0.86), FF5 + momentum alpha rose by +8.65 percentage points a year, and the strategy qualified as a shared-pool candidate (exposure-matched null p = 0.001, in-market PSR 0.972). Even so, it remains **rejected**: realised UK capital gains tax flips after-tax excess against buy-and-hold SPY slightly negative, and 928 trading days across 15 family trials cannot clear DSR 0.95 (0.027) or StepM at 10% family-wise error.
 
+**Note (2026-12-26, #4282):** The old exposure null shifted an almost constant gross exposure, so it only said whether the rule beat its benchmark's mean (p = 0.001). Circular shifts of the weights put the rule's timing at the 70th percentile (p = 0.301). So the pool-candidate check changes from pass to fail. The verdict stays `rejected`.
+
 ## What it did without
 
 - **Pre-2023 GDELT history:** the 2023–2026 sample covers none of the protocol's crisis windows (LTCM and Russia, the 2008 financial crisis, or the 2020 Covid crash), and the lower tail exponent (2.39 ± 0.35) warns that kurtosis-based standard errors may not hold.

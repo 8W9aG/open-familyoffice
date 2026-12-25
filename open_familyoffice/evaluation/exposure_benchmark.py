@@ -172,7 +172,7 @@ def report(
         else simulate(m, buy_and_hold(tickers, m), settings.venue, settings.capital).returns
     )
     # Only the weight shift reads tx inside exposure_null.
-    tx = ticker_excess(m, run.held, run.bills) if method(exposures) == WEIGHTS else None
+    tx = ticker_excess(m, run.held, run.bills) if method(exposures, run.held) == WEIGHTS else None
     if (
         null := exposure_null(
             run.returns,
