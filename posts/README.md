@@ -23,3 +23,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-25: [The Incretin Monolith and the Cost of Stepping Aside](lly-incretin-monolith-and-the-cost-of-stepping-aside/README.md)
 - 2026-12-25: [Five Trillion Dollars of Volatility: Taming Apple's 45-Year Tail Risk](aapl-five-trillion-dollars-of-volatility/README.md)
 - 2026-12-25: [Fifteen Years Underwater and the Right-Tail Foundry: Why TSMC Resists Simple Trend Timing](tsm-fifteen-years-underwater-right-tail-foundry/README.md)
+- 2026-12-25: [Two Stocks in an Offshore Wrapper: How Taxes and Concentration Reshaped Ten Strategies on IHE](ihe-two-stocks-in-an-offshore-wrapper/README.md)

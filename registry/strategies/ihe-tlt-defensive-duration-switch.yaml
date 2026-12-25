@@ -1,0 +1,25 @@
+name: IHE versus TLT defensive pharmaceuticals and long Treasury switch
+description: "Monthly dual-momentum switch between iShares U.S. Pharmaceuticals ETF (IHE) and iShares 20+ Year Treasury Bond ETF (TLT), grounded in Antonacci (2014) and docs/tickers/IHE.md. IHE has near-zero correlation to US bonds (0.018 to AGG), testing whether pairing low-beta pharma with long-duration Treasuries dampens equity bear markets without succumbing to post-2021 rate hikes. Each month it holds the stronger of IHE or TLT by trailing 126-day return whenever its trailing 200-day return is positive, scaled to a 15% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of IHE and TLT bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [IHE, TLT]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Antonacci (2014)
+  sample_end: 2013
+  published: 2014
