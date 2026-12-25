@@ -97,7 +97,7 @@ The checklist has six parts. The items in parts 1 to 3 hold in every market. Par
 **O1. A complete trial ledger.**
 
 - *Measures:* the true number of trials N, which every correction needs.
-- *Compute:* one row for each run, through one evaluation entry point. Count parameter sets, design choices (dates, cleaning, frequency, weighting), candidate signals, sign and weight rules, window lengths and agents' reruns. Store each trial's return series on a common index.
+- *Compute:* one row for each run, through one evaluation entry point. Count parameter sets, design choices (dates, cleaning, frequency, weighting), candidate signals, sign and weight rules, window lengths and agents' reruns. A rerun of an unchanged strategy, on newer data or under a newer decision rule, tests nothing new, so it replaces its trial (#3954). Store each trial's return series on a common index.
 - *Warning:* a count that the author types. Gençay: a ledger that relies on authors or agents to log their runs misses trials. A backtest without N "can't be judged".
 - *Reviews:* [Gençay](literature/llm-strategy-honest-evaluation.md), [Wiecki et al.](literature/all-that-glitters.md), [Coqueret](literature/forking-paths.md), [Menkveld et al.](literature/nonstandard-errors.md), [Novy-Marx](literature/novy-marx-multiple-signals.md), [PBO](literature/probability-of-backtest-overfitting.md).
 

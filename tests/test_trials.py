@@ -145,3 +145,50 @@ def test_add_all_refuses_a_bad_family_or_strategy_id(tmp_path):
         ledger.add_all("ok", [{}], now, family="/x")
     with pytest.raises(TrialError, match="^strategy '/y' is not a registry id$"):
         ledger.add_all("/y", [{}], now, family="ok")
+
+
+def test_a_second_run_of_a_version_replaces_its_trial_in_its_place(tmp_path):
+    ledger = Ledger(tmp_path)
+    ledger.add("s", _days(0.01, 0.03), T0, version="v1", choices={"start": "2020"})
+    ledger.add("s-rev", _days(0.02, 0.05), T0, family="s", version="v1")  # another strategy
+    ledger.add("s", _days(0.04, 0.01), T0, version="v2")
+    ledger.add("s", _days(0.5, 0.6), T0, version="v1", planted=True)
+    assert ledger.trials("s")[0].choices == {"start": "2020", "fingerprint": "v1"}
+    again = ledger.add("s", _days(0.02, 0.03, 0.07), T0 + timedelta(days=1), version="v1")
+    assert again.number == 1 and again.returns == 3
+    assert [t.number for t in ledger.trials("s")] == [1, 2, 3, 4]
+    assert ledger.trials("s")[0] == again and ledger.count("s") == 3
+    assert ledger.series("s", 1) == _days(0.02, 0.03, 0.07)
+    # Every run stays in the file, and the next new version gets a new number.
+    assert len((tmp_path / "trials" / "s.jsonl").read_text().splitlines()) == 5
+    assert ledger.add("s", _days(0.1, 0.2), T0, version="v3").number == 5
+    assert ledger.add("s", _days(0.1, 0.2), T0).number == 6  # with no version, always a new trial
+
+
+def test_the_number_of_a_version_is_its_newest_counted_trial(tmp_path):
+    ledger = Ledger(tmp_path)
+    for _ in range(2):  # two rows from before #3954
+        ledger.add("s", _days(0.01, 0.03), T0, choices={"fingerprint": "v1"})
+    ledger.add("s", _days(0.01, 0.03), T0, choices={"fingerprint": "v1"}, planted=True)
+    assert ledger.number("s", "s", "v1") == 2
+    assert ledger.number("s", "s", "v2") is None and ledger.number("s", "other", "v1") is None
+
+
+def test_two_strategies_with_one_number_stay_two_trials(tmp_path):
+    ledger = Ledger(tmp_path)
+    ledger.add("s", _days(0.01, 0.03), T0)
+    rows = tmp_path / "trials" / "s.jsonl"
+    rows.write_text(rows.read_text() + rows.read_text().replace('"strategy": "s"',
+                                                                '"strategy": "b"'))  # fmt: skip
+    assert [t.strategy for t in ledger.trials("s")] == ["s", "b"]
+
+
+def test_a_trial_can_be_left_out_of_the_rows_and_the_ratios(tmp_path):
+    ledger = Ledger(tmp_path)
+    ledger.add("s", _days(0.01, 0.03), T0)
+    ledger.add("s", _days(0.02, 0.05), T0)
+    times = [t for t, _ in _days(0, 0)]
+    rows, ratios = ledger.on_times("s", times, 1)
+    assert rows == [[0.02, 0.05]] and ratios == [ledger.trials("s")[1].sharpe]
+    assert ledger.excess_sharpes("s", {}, 2) == [pytest.approx(math.sqrt(2))]
+    assert len(ledger.excess_sharpes("s", {})) == 2

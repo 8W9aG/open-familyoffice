@@ -34,10 +34,11 @@ from typing import Any
 from open_familyoffice.data.moved import Unpickler
 from open_familyoffice.evaluation.evaluation import Check, Estimate
 from open_familyoffice.evaluation.runs import Run
-from open_familyoffice.phases.source_keys import MARK, source_hashes
+from open_familyoffice.phases.source_keys import MARK, source_hashes, stale
 from open_familyoffice.storage.files import digest, write_atomic
 
 SIMULATIONS = "simulations"  # the cache's folder, beside the backtests' store, never in git
+NAMED = 5  # the most changed definitions that a refusal names
 TOOL_NAME = "open-familyoffice simulation"  # its name in sys.monitoring
 
 
@@ -401,6 +402,29 @@ def unit_keys(registry: Any, kind: str, unit: str) -> tuple[str, str]:
         return fingerprint(strategy), context_fingerprint(registry, strategy, 1)
     portfolio = registry.portfolios[unit]
     return portfolio_fingerprint(registry, portfolio), portfolio_context(registry, portfolio)
+
+
+def refusal(cached: Cached, registry: Any, kind: str, unit: str) -> str:
+    """Why a cached simulation can't judge the unit now, or empty when it can.
+
+    Args:
+        cached: The cache file's content.
+        registry: The registry.
+        kind: "strategies" or "portfolios".
+        unit: The unit's id.
+
+    Returns:
+        The reason, or "".
+    """
+    fingerprint, context = unit_keys(registry, kind, unit)
+    if cached.fingerprint != fingerprint:
+        return "its spec changed since the simulation"
+    if cached.context != context:
+        return "its cost context changed since the simulation"
+    if changed := stale(cached.sources):
+        more = f" and {len(changed) - NAMED} more" if len(changed) > NAMED else ""
+        return f"simulation code changed: {', '.join(changed[:NAMED])}{more}"
+    return ""
 
 
 def keep(simulated: Simulated, registry: Any, settings: Any,
