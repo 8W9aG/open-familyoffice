@@ -88,6 +88,7 @@ FUNDS: dict[str, Fund] = {
     "IWM": Fund(((date(2024, 4, 1), None),), "US4642876555"),
     "QQQ": Fund(((date(2024, 10, 1), None),), "US46090E1038"),
     "SMH": Fund(((date(2011, 12, 20), None),), "US92189F6768"),
+    "VHT": Fund(((date(2010, 9, 1), None),), "US92204A5048"),
     "VNM": Fund(((date(2011, 1, 1), None),), "US92189F8178"),
     "VNQ": Fund(((date(2011, 2, 1), None),), "US9229085538"),
     # Not reporting funds: on 2026-12-04 HMRC's list had no entry under the fund's name.

@@ -1,0 +1,25 @@
+name: VHT versus IHE broad healthcare and concentrated pharmaceuticals switch
+description: "Monthly dual-momentum switch between Vanguard Health Care ETF (VHT) and iShares U.S. Pharmaceuticals ETF (IHE), grounded in Fama and French (1997), Moskowitz and Grinblatt (1999), and docs/tickers/VHT.md. VHT spreads exposure across 400+ healthcare stocks with HMRC reporting-fund status, while IHE concentrates roughly 45% in Eli Lilly and Johnson & Johnson without reporting status, testing whether rotating between broad healthcare and pure pharma adds value net of taxes. Each month it holds the stronger of VHT or IHE by trailing 126-day return whenever its trailing 200-day return is positive, scaled to a 15% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of VHT and IHE bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [VHT, IHE]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Moskowitz and Grinblatt (1999)
+  sample_end: 1995
+  published: 1999
