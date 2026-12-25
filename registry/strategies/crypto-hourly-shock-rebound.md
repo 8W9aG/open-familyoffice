@@ -6,7 +6,7 @@ Draw `draw-1203195541`: an explore draw for an hourly strategy in the crypto mar
 
 - **Claim:** After an hourly crash, bitcoin and ether recover part of the fall over the next day.
 - **Rule:** Hold BTC-USD and ETH-USD long for the 24 hours after an hourly return below −4 standard deviations of the last 720 hours, else bills.
-- **Result:** Sharpe −1.56 against 1/N's +0.79 from 2015 to 2026, with a drawdown of 100% against 90%; rejected.
+- **Result:** Sharpe −1.56 against 1/N's +0.80 from 2015 to 2026, with a drawdown of 100% against 90%; rejected.
 
 ## The claim
 

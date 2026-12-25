@@ -8,7 +8,7 @@ The harness charges an exit at the start of the next period. When that period ho
 its cost is in no in-market return. So :func:`with_exits` takes it off the last period of the
 spell that it closes (#4221).
 
-These figures read only the finished runs. So this module is one of ``simulated.JUDGING``, and
+These figures read only the finished runs. So this module is one of ``source_keys.JUDGING``, and
 a change to it rejudges the records with no new simulation.
 """
 

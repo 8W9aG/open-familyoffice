@@ -6,7 +6,7 @@ Draw `draw-1213145357`: a revise draw for an hourly strategy in the crypto marke
 
 - **Claim:** After an hourly crash of 5% or more in an uptrend, bitcoin and ether recover more than a round trip's fees over the next day.
 - **Rule:** Hold BTC-USD and ETH-USD long for the 24 hours after an hourly fall of 5% and −4 standard deviations while above the 90-day mean, else bills.
-- **Result:** Sharpe +0.03 against 1/N's +0.80 from 2015 to 2026, with a drawdown of 57% against 90%; rejected.
+- **Result:** Sharpe +0.03 against 1/N's +0.81 from 2015 to 2026, with a drawdown of 57% against 90%; rejected.
 
 ## The claim
 

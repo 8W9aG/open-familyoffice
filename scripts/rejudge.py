@@ -8,7 +8,7 @@ give it:
 
 - no cached simulation exists at the record's ``run`` time, here or on the Modal Volume;
 - the unit's spec or its cost context changed;
-- a source file that the simulation used changed;
+- source code that the simulation used changed;
 - the record is not the one that the cached simulation made (``simulated.bind``), such as a
   record that was edited later;
 - the new verdict is "paper trade" and the suspect-bar reruns were never simulated.
@@ -38,7 +38,7 @@ from typing import Any
 from labinacan.progress import Progress
 
 from open_familyoffice import backtests, units
-from open_familyoffice.phases import simulated, simulation_volume
+from open_familyoffice.phases import simulated, simulation_volume, source_keys
 from open_familyoffice.site import result_line
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -47,6 +47,7 @@ from portfolio_record import portfolio_record  # noqa: E402
 
 KINDS = ("strategies", "portfolios")
 SAME, REWRITTEN, REFUSED = "same", "rewritten", "refused"  # an outcome's status
+NAMED = 5  # the most changed definitions that a refusal names
 NO_VERDICT = "no record"  # the old verdict of a unit that had no record
 
 
@@ -128,8 +129,9 @@ def _refusal(cached: simulated.Cached, registry: Any, kind: str, unit: str) -> s
         return "its spec changed since the simulation"
     if cached.context != context:
         return "its cost context changed since the simulation"
-    if changed := simulated.stale(cached.sources):
-        return f"simulation code changed: {', '.join(changed)}"
+    if changed := source_keys.stale(cached.sources):
+        more = f" and {len(changed) - NAMED} more" if len(changed) > NAMED else ""
+        return f"simulation code changed: {', '.join(changed[:NAMED])}{more}"
     return ""
 
 

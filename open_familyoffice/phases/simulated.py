@@ -6,9 +6,9 @@ those runs: it computes the tax, the verdict, the harness's own checks and the m
 module holds what the simulate phase gives (:class:`Simulated`) and keeps it in a local cache.
 
 A cache file holds one bundle, for one unit and one as-of time. With the bundle it keeps a
-SHA-256 for each package source file that the simulate phase used (:func:`used_sources`).
-``scripts/rejudge.py`` reads a bundle only when each of those files is the same now. A change
-to a judging module (:data:`JUDGING`) doesn't change those hashes, so the record is judged
+SHA-256 for each package definition that the simulate phase used (``phases.source_keys``).
+``scripts/rejudge.py`` reads a bundle only when each of those is the same now. A change to a
+judging module (``source_keys.JUDGING``) doesn't change those hashes, so the record is judged
 again in milliseconds and not simulated again.
 
 The cache is never committed, because an hourly run's fills are large. Machines share it through
@@ -18,9 +18,8 @@ run holds trades, dividends and marks keyed by tuples, and only this project wri
 
 from __future__ import annotations
 
-import ast
+import atexit
 import gzip
-import hashlib
 import io
 import pickle
 import sys
@@ -32,19 +31,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice.data.moved import Unpickler, moved_path
+from open_familyoffice.data.moved import Unpickler
 from open_familyoffice.evaluation.evaluation import Check, Estimate
 from open_familyoffice.evaluation.runs import Run
+from open_familyoffice.phases.source_keys import MARK, source_hashes
 from open_familyoffice.storage.files import digest, write_atomic
 
-PACKAGE = Path(__file__).resolve().parents[1]  # only this package's files are hashed
 SIMULATIONS = "simulations"  # the cache's folder, beside the backtests' store, never in git
-# The judge phase's own modules. :func:`source_hashes` doesn't follow an import of one, so a
-# change to it keeps the bundle. It does hash one that the simulate phase runs.
-JUDGING = frozenset({"evaluation/verdict.py", "evaluation/harness_checks.py", "costs/tax.py",
-                     "evaluation/in_market.py", "evaluation/stats/overfitting.py",
-                     "evaluation/out_of_sample.py", "evaluation/stats/selection.py"})  # fmt: skip
-VERSIONED = "__init__.py"  # the root file has only a docstring and __version__: not hashed (#3738)
 TOOL_NAME = "open-familyoffice simulation"  # its name in sys.monitoring
 
 
@@ -109,8 +102,8 @@ class Simulated:  # the attributes are the simulate phase's outputs, one by one
         members: A portfolio's holdings' returns alone, by id.
         exposure: A portfolio's holdings' gross exposure alone in each period, by id (#3199).
         weights: A portfolio's holdings' mean weights, by id.
-        used: The source files whose functions ran in the simulate phase
-            (:func:`used_sources`), or None when they couldn't be collected.
+        used: The functions that ran in the simulate phase (:func:`used_sources`), or None
+            when they couldn't be collected.
     """
 
     kind: str
@@ -143,7 +136,7 @@ class Cached:
         fingerprint: The unit's spec fingerprint (``backtests.fingerprint``).
         context: The cost context without the protocol (``backtests.cost_context``).
         settings: The evaluation's settings (``harness.Settings``).
-        sources: The SHA-256 of each package source file that the simulate phase used, by path.
+        sources: The SHA-256 of the source that the simulate phase used (``source_hashes``).
     """
 
     simulated: Simulated
@@ -165,144 +158,67 @@ def _free_tool() -> int | None:
     return None
 
 
-@contextmanager
-def used_sources() -> Iterator[set[str] | None]:
-    """Collect the source file of each Python function that starts inside the block.
+# Coverage can't trace a monitoring callback, and tests/test_simulated.py asserts on what it
+# keeps. It runs as any function of the process starts, so a mutant of it breaks mutmut itself.
+# For the same reason, it calls no function of the package.
+def _started(code: Any, _offset: int) -> Any:  # pragma: no cover, no mutate block
+    """Keep a function that starts, and stop its event.
 
-    Each function reports once, and then its event is turned off (``sys.monitoring.DISABLE``),
-    so a run takes almost no more time.
+    Args:
+        code: The function's code object.
+        _offset: The instruction's offset, not read.
 
-    Yields:
-        The set of files, filled as the block runs, or None when no monitoring tool is free.
-        Then nothing may be cached, because the key would be incomplete.
+    Returns:
+        ``sys.monitoring.DISABLE``, so each function reports once and a run stays fast.
+    """
+    name = f"{code.co_filename}{MARK}{code.co_qualname}"
+    for kept in (_STARTED, *_BLOCKS):
+        kept.add(name)
+    return sys.monitoring.DISABLE
+
+
+def _watch() -> bool:
+    """Start to collect each function that starts in this process, until it ends (#4233).
+
+    Returns:
+        False when no monitoring tool is free. Then nothing is collected.
     """
     tool = _free_tool()
     if tool is None:
+        return False
+    events = sys.monitoring.events
+    sys.monitoring.use_tool_id(tool, TOOL_NAME)
+    sys.monitoring.register_callback(tool, events.PY_START, _started)
+    sys.monitoring.set_events(tool, events.PY_START)
+    # The interpreter clears this module as it ends, and still starts functions after that.
+    atexit.register(sys.monitoring.set_events, tool, events.NO_EVENTS)
+    return True
+
+
+_STARTED: set[str] = set()  # each function that started since this module's import
+_BLOCKS: list[set[str]] = []  # the same for each open block of used_sources
+WATCHING = _watch()  # from the import on, so that the code that prepares a run is known too
+
+
+@contextmanager
+def used_sources() -> Iterator[set[str] | None]:
+    """Collect each Python function that starts inside the block, with its source file.
+
+    Yields:
+        The functions, each as ``<file>::<qualified name>``, in a set that fills as the block runs.
+        None when the process isn't watched (:func:`_watch`). Then nothing may be cached,
+        because the key would be incomplete.
+    """
+    if not WATCHING:
         yield None
         return
     seen: set[str] = set()
-    events = sys.monitoring.events
-
-    # Coverage can't trace a monitoring callback; tests/test_simulated.py asserts on ``seen``.
-    def started(code: Any, _offset: int) -> Any:  # pragma: no cover
-        """Keep the function's file, and stop its event.
-
-        Args:
-            code: The function's code object.
-            _offset: The instruction's offset, not read.
-
-        Returns:
-            ``sys.monitoring.DISABLE``.
-        """
-        seen.add(code.co_filename)
-        return sys.monitoring.DISABLE
-
-    sys.monitoring.use_tool_id(tool, TOOL_NAME)
-    sys.monitoring.register_callback(tool, events.PY_START, started)
-    sys.monitoring.set_events(tool, events.PY_START)
-    sys.monitoring.restart_events()  # a function turned off in an earlier block reports again
+    _BLOCKS.append(seen)
+    sys.monitoring.restart_events()  # a function that started before reports again
     try:
         yield seen
     finally:
-        sys.monitoring.set_events(tool, events.NO_EVENTS)
-        sys.monitoring.register_callback(tool, events.PY_START, None)
-        sys.monitoring.free_tool_id(tool)
-
-
-def _module_file(name: str) -> Path | None:
-    """The package file of a dotted module name, or None when it isn't in the package.
-
-    Args:
-        name: Such as ``open_familyoffice.evaluation.harness`` or ``open_familyoffice.storage``.
-
-    Returns:
-        The module's file, or the package's ``__init__.py``.
-    """
-    parts = name.split(".")
-    if parts[0] != PACKAGE.name:
-        return None
-    base = PACKAGE.joinpath(*parts[1:])
-    for path in (base.with_suffix(".py"), base / "__init__.py"):
-        if path.is_file():
-            return path
-    return None
-
-
-def imported(path: Path) -> set[Path]:
-    """The package files that one file imports, anywhere in it.
-
-    Args:
-        path: A package source file.
-
-    Returns:
-        Each imported module's file. For ``from open_familyoffice import a, b``, ``a`` and
-        ``b`` count when they are modules.
-    """
-    out: set[Path] = set()
-    for node in ast.walk(ast.parse(path.read_text())):
-        if isinstance(node, ast.Import):
-            names = [a.name for a in node.names]
-        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
-            names = [node.module, *(f"{node.module}.{a.name}" for a in node.names)]
-        else:
-            continue
-        out |= {f for n in names if (f := _module_file(n)) is not None}
-    return out
-
-
-def _judging(path: Path) -> bool:
-    """Whether a package file is one of the judge phase's own modules (:data:`JUDGING`).
-
-    Args:
-        path: A package source file.
-
-    Returns:
-        True for a file whose path in the package is in :data:`JUDGING`.
-    """
-    return path.relative_to(PACKAGE).as_posix() in JUDGING
-
-
-def source_hashes(used: set[str]) -> dict[str, str]:
-    """The SHA-256 of each package file that the simulate phase used or that those import.
-
-    The import step catches a constant that a used file reads from a module whose functions
-    didn't run. It goes one level, and not into :data:`JUDGING`. :data:`VERSIONED` is left out.
-
-    Args:
-        used: The files that :func:`used_sources` collected.
-
-    Returns:
-        Each file's SHA-256, by its path in the package, sorted by path.
-    """
-    ran = {p for f in used if (p := Path(f).resolve()).is_relative_to(PACKAGE) and p.is_file()}
-    near = {i for p in ran for i in imported(p) if not _judging(i)}
-    return {str(p.relative_to(PACKAGE)): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in sorted((ran | near) - {PACKAGE / VERSIONED})}  # fmt: skip
-
-
-def stale(sources: Mapping[str, str]) -> list[str]:
-    """The hashed files that changed or went since the simulation, without :data:`VERSIONED`.
-
-    Args:
-        sources: The bundle's hashes (:attr:`Cached.sources`).
-
-    Returns:
-        Each such file's path in the package, sorted.
-    """
-
-    def now(name: str) -> str | None:
-        """The file's SHA-256 now, or None when it is gone.
-
-        Args:
-            name: The file's path in the package.
-
-        Returns:
-            The hash, or None.
-        """
-        path = PACKAGE / moved_path(name)  # a bundle from before a move names the old path
-        return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
-
-    return sorted(n for n, sha in sources.items() if n != VERSIONED and now(n) != sha)
+        _BLOCKS.pop()
 
 
 def default_root() -> Path:
@@ -426,11 +342,11 @@ def load(kind: str, unit: str, at: datetime, root: Path | None = None) -> Cached
 
 def watched(used: AbstractSet[str] | None,
             more: AbstractSet[str] | None = frozenset()) -> frozenset[str] | None:  # fmt: skip
-    """The files of one or two monitored blocks together, or None when either has none.
+    """The functions of one or two monitored blocks together, or None when either has none.
 
     Args:
-        used: The first block's files (:func:`used_sources`).
-        more: A second block's files, or the empty set when there was no second block.
+        used: The first block's functions (:func:`used_sources`).
+        more: A second block's functions, or the empty set when there was no second block.
 
     Returns:
         Their union.
@@ -480,7 +396,7 @@ def keep(simulated: Simulated, registry: Any, settings: Any,
         root: The cache's root, or None for :func:`default_root`.
 
     Returns:
-        The file, or None when nothing was cached: the files used are unknown, or the
+        The file, or None when nothing was cached: the functions used are unknown, or the
         settings can't be kept or pickled, such as a cost model with a lambda. Then an older
         bundle at the same time is removed.
     """
@@ -489,7 +405,7 @@ def keep(simulated: Simulated, registry: Any, settings: Any,
     used, where = simulated.used, (simulated.kind, simulated.unit, simulated.at, root)
     if used is not None and settings.feed is basis and settings.graphs is None:
         fingerprint, context = unit_keys(registry, simulated.kind, simulated.unit)
-        cached = Cached(simulated, fingerprint, context, settings, source_hashes(set(used)))
+        cached = Cached(simulated, fingerprint, context, settings, source_hashes(used, _STARTED))
         try:
             return save(cached, root)
         except (pickle.PicklingError, AttributeError, TypeError):  # a backtest never fails on it
