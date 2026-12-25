@@ -74,23 +74,25 @@ Refuted if any of these is true, after costs and on the same days:
 
 ## The test
 
-`uv run python scripts/backtest.py option-side-variance-premium`, on 2026-12-25. It ran on daily bars from 1993-04-02 to 2026-12-24 (8,487 periods), with the spreads and the monthly roll costs. It is the fifth trial of its family. No other rule or parameter was tried.
+`uv run python scripts/backtest.py option-side-variance-premium`, on 2026-12-25. It ran on daily bars from 1993-04-02 to 2026-12-23 (8,486 periods), with the spreads and the monthly roll costs. It is the fifth trial of its family. No other rule or parameter was tried.
+
+**A rerun without the last day.** My first runs ended on 2026-12-24, when the store had a close for `CBOE-PPUT` and none yet for `CBOE-BXMD`. The harness read that day as idle. The record is evaluated as of 2026-12-24 at 12:00 UTC, so it ends on the last day when both have a close. The rule and the verdict did not change. One check did: with the idle day, the random-choice check gave p = 0.001 and the pool check passed, and both were artefacts.
 
 ## The result
 
 **Verdict: `rejected`.** The deflated Sharpe ratio is 0.931 over 5 trials, below the level of 0.95. Two other checks fail:
 
 - StepM does not reject a zero alpha at a family-wise error of 10%.
-- After costs and tax, the monthly Sharpe ratio over the bills is 0.028 below the benchmark's (one-sided p 0.89).
+- After costs and tax, the monthly Sharpe ratio over the bills is 0.036 below the benchmark's (one-sided p 0.96).
 
 After costs and before UK tax, on the same days:
 
 | | The rule | The two in equal shares | `CBOE-BXMD` alone | `CBOE-PPUT` alone |
 | --- | --- | --- | --- | --- |
-| Total | +1,777.1% | +1,608.9% | +2,176.5% | +1,041.4% |
+| Total | +1,777.2% | +1,605.3% | +2,176.6% | +1,034.0% |
 | Return a year | +9.1% | +8.8% | +9.7% | +7.5% |
 | Volatility | 15.5% | 14.3% | 15.7% | 13.6% |
-| Sharpe ratio | +0.525 | +0.517 | +0.565 | +0.422 |
+| Sharpe ratio | +0.525 | +0.516 | +0.565 | +0.421 |
 | Max drawdown | −48.6% | −45.2% | −47.1% | −42.1% |
 
 The first two columns are the record's. The last two hold one index throughout, in the harness's own simulator with the same costs. They are the comparisons that the thesis names, not trials.
@@ -99,7 +101,7 @@ The first two columns are the record's. The last two hold one index throughout, 
 
 | Test fixed in the thesis | Result |
 | --- | --- |
-| Sharpe ratio above the two in equal shares | Yes, +0.525 against +0.517, but the gap is not separated from zero |
+| Sharpe ratio above the two in equal shares | Yes, +0.525 against +0.516, but the gap is not separated from zero |
 | Sharpe ratio above `CBOE-BXMD` alone | **No**, +0.525 against +0.565 |
 | Smaller maximum drawdown than both | **No**, 48.6% against 45.2% and 47.1% |
 | While options were cheap, `CBOE-PPUT` returned more than `CBOE-BXMD` | **No**, a mean of +1.2% a quarter against +2.0% |
@@ -128,9 +130,9 @@ By span, the Sharpe ratio over the bills, with no adjustment for autocorrelation
 | 2010 to 2019 | +0.82 | +0.79 | +0.75 | +0.81 |
 | From 2020 | +0.47 | +0.54 | +0.48 | +0.61 |
 
-**After the source.** The edge did not hold. Over the 4,773 periods after 2007, the harness's split gives a Sharpe ratio of +0.60 against the benchmark's +0.66, with a mean excess of −0.001% a period. Before that date it was +0.85 against +0.76. The split does not subtract the bills.
+**After the source.** The edge did not hold. Over the 4,772 periods after 2007, the harness's split gives a Sharpe ratio of +0.60 against the benchmark's +0.66, with a mean excess of −0.001% a period. Before that date it was +0.85 against +0.76. The split does not subtract the bills.
 
-**What the revision fixed, and what it did not.** The position now earns a return: +9.1% a year against the parent's +3.8%. That is the return on stocks, with a market beta of 0.80. The alpha after the Fama–French five factors and momentum is −0.9% a year (standard error 0.7%). The record passes the check for the shared pool, which compares with bills and random timing of the exposure, and not with `CBOE-BXMD` alone.
+**What the revision fixed, and what it did not.** The position now earns a return: +9.1% a year against the parent's +3.8%. That is the return on stocks, with a market beta of 0.80. The alpha after the Fama–French five factors and momentum is −0.9% a year (standard error 0.7%). The record does not qualify for the shared pool. When the harness moves the rule's own choices to random dates, 80% of the random versions do at least as well (p = 0.80).
 
 **The family's count.** The four condor units are rerun with this fifth trial. Their deflated Sharpe ratios fall a lot, because one trial that holds stocks also widens the spread of the family's Sharpe ratios. Each stays rejected.
 
