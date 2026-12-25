@@ -78,7 +78,7 @@ def test_ci_runs_every_shard_and_takes_the_count_from_the_matrix():
 def test_a_shard_runs_the_selected_tests_and_measures_coverage_only_when_asked(
     tmp_path, tests, coverage, expected
 ):
-    for name, line in (("pytest", 'echo "$@"'), ("make", "echo a b")):
+    for name, line in (("pytest", 'printf "%s\\n" "$*"'), ("make", "echo a b")):
         (tmp_path / name).write_text(f"#!/bin/sh\n{line}\n")
         (tmp_path / name).chmod(0o755)
     [step] = [s for s in SHARDS["steps"] if "SHARD" in s.get("env", {})]

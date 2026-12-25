@@ -27,8 +27,15 @@ affected = util.module_from_spec(_spec)
 sys.modules[_spec.name] = affected  # a dataclass looks its module up
 _spec.loader.exec_module(affected)
 
-# Python's own reads of source: an import, a traceback, and pytest's rewrite of asserts.
-SOURCE_READERS = ("<frozen importlib", "<frozen zipimport", "linecache.py", "_pytest/assertion")
+# Python's own reads of source: an import, a traceback, and pytest's rewrite of asserts. A search
+# for installed packages lists each folder of sys.path, but only when the folder has changed.
+SOURCE_READERS = (
+    "<frozen importlib",
+    "<frozen zipimport",
+    "importlib/metadata",
+    "linecache.py",
+    "_pytest/assertion",
+)
 
 
 class Guard:

@@ -1,5 +1,6 @@
 """The guard that makes each test file declare the data that it reads (#3131)."""
 
+import importlib.metadata
 import subprocess
 import sys
 
@@ -88,16 +89,21 @@ def test_nothing_counts_between_the_tests(guard):
     assert not guard.reads
 
 
-def test_an_import_is_not_a_read(guard, monkeypatch):
+@pytest.mark.parametrize(
+    "reader", ["<frozen importlib._bootstrap_external>", importlib.metadata.__file__]
+)
+def test_an_import_and_a_search_for_packages_are_no_reads(guard, reader):
     def importer(path):
         guard.hook("open", (path, "r", 0))
 
-    code = compile(
-        "def get(call, path): call(path)", "<frozen importlib._bootstrap_external>", "exec"
-    )
+    def lister(path):
+        guard.hook("os.listdir", (path,))
+
+    code = compile("def get(call, path): call(path)", reader, "exec")
     space = {}
     exec(code, space)  # noqa: S102  (a frame with the importer's file name)
     space["get"](importer, "pkg/mod.py")
+    space["get"](lister, "docs")
     guard.check(TEST)
     space["get"](importer, "docs/x.md")  # data that a module reads as it is imported counts
     assert guard.undeclared(TEST) == ["docs/x.md"]
