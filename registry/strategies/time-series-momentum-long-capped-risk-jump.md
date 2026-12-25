@@ -59,7 +59,7 @@ Refuted if the drawdown is deeper than −20.7%, or the net Sharpe ratio is belo
 
 ## The result
 
-The test: `uv run python scripts/backtest.py time-series-momentum-long-capped-risk-jump`, on Yahoo's prices (Coinbase Exchange's for BTC-USD) from 1994-02-02 to 2026-12-24 (9,937 periods), with idle cash at the three-month bill rate and FX carry. The spec was run once, as the thesis states it.
+The test: `uv run python scripts/backtest.py time-series-momentum-long-capped-risk-jump`, on Yahoo's prices (Coinbase Exchange's for BTC-USD) from 1994-02-02 to 2026-12-24 (9,937 periods), with idle cash at the three-month bill rate and FX carry. The spec was run once, as the thesis states it. The family now counts 38 trials, and every other member was rerun to count them. No member's verdict changed.
 
 **Verdict label: rejected.** Three gating checks fail:
 
