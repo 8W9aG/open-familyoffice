@@ -70,7 +70,7 @@ These figures are net of costs and before UK tax. The mean gross exposure was 75
 
 **Did the thesis hold?** No. The Sharpe ratio is below the benchmark's, which the thesis named as its refutation. The drawdown is smaller, as expected, and the realised volatility is close to the target.
 
-**The timing part is refuted too.** The rule's return in the market is below that of every random exposure with the same profile (p = 1.00). A constant 75% share of the benchmark, with bills for the rest, would keep the Sharpe ratio of +0.74 before the cost of rebalancing it. So the loss comes from when the rule held less, not from holding less. This is a statement about one sample of 2.4 years. The gap in the Sharpe ratio is about one standard error, so it does not show that volatility targeting harms these futures in general.
+**The timing did not help.** A constant 75% share of the benchmark, with bills for the rest, keeps the benchmark's Sharpe ratio of about +0.75 over bills, before the cost of rebalancing it. So the shortfall comes from when the rule held less, not from holding less. The record's exposure null can't measure this. The rule is idle in one period only, so that null has only two possible values, and its p-value of 1.00 has no meaning (#4251). As a check after the test, 4,000 circular shifts of the rule's exposures against the benchmark's returns gave a mean Sharpe ratio of +0.73, with a standard deviation of 0.19. The rule, at +0.48 before costs, is at the 5th percentile. So its timing was worse than most random timing, in one sample of 2.4 years. That does not show that volatility targeting harms these futures in general.
 
 **What happened in the turbulent months:**
 
