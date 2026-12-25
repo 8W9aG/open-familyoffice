@@ -48,7 +48,8 @@ def _state(relied: Reliance, read: Reader, at: datetime) -> tuple[bool, str]:
     best = max(found, key=lambda e: (e.usable, -e.q))  # a usable one first, then the strongest
     state = ("usable" if best.usable else "made by the hours of the closes (#3882)"
              if best.clock else "released after the target's period starts (#4111)"
-             if best.late else "no longer usable")  # fmt: skip
+             if best.late else "made by the target's stale price (#4112)"
+             if best.stale_price else "no longer usable")  # fmt: skip
     return best.usable, f"{name}: {best.kind} ({best.method}), {state}"
 
 
