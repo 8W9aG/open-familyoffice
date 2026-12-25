@@ -6,7 +6,7 @@ Draw `draw-1202105412`: an explore draw for an hourly strategy in the crypto mar
 
 - **Claim:** When the bitcoin-to-ether ratio stretches, it partly reverses, so trading the pair earns a positive return after costs.
 - **Rule:** Hold the cheap coin of BTC-USD and ETH-USD long and the dear one short while the ratio is over two standard deviations from its 672-hour mean, else bills.
-- **Result:** Sharpe -8.14 against the benchmark's +0.93 from 2016 to 2026, with a drawdown of 100% against 91%; rejected.
+- **Result:** Sharpe -8.14 against the benchmark's +0.94 from 2016 to 2026, with a drawdown of 100% against 91%; rejected.
 
 ## The claim
 
