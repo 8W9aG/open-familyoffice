@@ -6,7 +6,7 @@ A passive reference, added by #3933. It has no signal, so it makes no claim that
 
 - **Claim:** A 60/40 book of stocks and Treasuries shows what a common passive core earns with no signal.
 - **Rule:** Hold 60% SPY and 40% IEF, reset monthly.
-- **Result:** From August 2002, when IEF lists, 7.8% a year against SPY's 10.6%, with a drawdown of 33% against 55%; reference.
+- **Result:** 8.3% a year against SPY's 10.3% from 1993 to 2026, with a drawdown of 47% against 55%. Before IEF lists in July 2002, the book is all SPY; reference.
 
 ## The benchmark
 
