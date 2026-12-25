@@ -36,7 +36,7 @@ from open_familyoffice.store.store import Store, series_key
 from open_familyoffice.units import Source
 
 START_WITHIN = timedelta(hours=1)  # a match is decided in this time before its start
-RESULTS_EVERY = timedelta(hours=6)  # the least time between two pulls of ESPN's season
+RESULTS_EVERY = timedelta(hours=6)  # the least time between two pulls of a results source
 # How far ESPN's start of a match can be from the bet's. Rain can move a match by two days,
 # and two players can meet again after that. ESPN's time can also be the start of the day's session.
 EARLIER, LATER = timedelta(hours=12), timedelta(hours=48)
@@ -62,6 +62,28 @@ def starting(events: Iterable[Mapping[str, Any]], done: Collection[str],
             and now < datetime.fromisoformat(e["kickoff"]) <= now + START_WITHIN}  # fmt: skip
 
 
+def logged(store: Store, series: Source, now: datetime, work: Callable[[], object]) -> str:
+    """Pull a results source and log the pull. A failed pull waits for the interval too.
+
+    Args:
+        store: The store.
+        series: The series under which the pull is logged.
+        now: The tick's time.
+        work: Pulls the source and keeps its rows.
+
+    Returns:
+        "ok", or why the pull failed.
+    """
+    try:
+        work()
+        status = "ok"
+    except Exception as error:  # noqa: BLE001 (one failed pull mustn't stop the tick)
+        status = redact(f"error: {type(error).__name__}: {error}")[:300]
+    store.log_pull(series, now, status)
+    store.pulled(series, now)
+    return status
+
+
 def pull_results(store: Store, bets: Sequence[Mapping[str, Any]], soon: bool, now: datetime,
                  get: Seasons) -> str:  # fmt: skip
     """Pull ESPN's season when a decision or a settlement needs its rows, and log the pull.
@@ -82,15 +104,10 @@ def pull_results(store: Store, bets: Sequence[Mapping[str, Any]], soon: bool, no
     last = store.last_pull(RESULTS)
     if not (soon or started) or (last is not None and now - last < RESULTS_EVERY):
         return "not due"
-    try:
-        # A bet of late December can need last year's season in January.
-        atp.pull(store.root, sorted(started | {now.year}), get=get, clock=lambda: now)
-        status = "ok"
-    except Exception as error:  # noqa: BLE001 (one failed pull mustn't stop the tick)
-        status = redact(f"error: {type(error).__name__}: {error}")[:300]
-    store.log_pull(RESULTS, now, status)
-    store.pulled(RESULTS, now)
-    return status
+    # A bet of late December can need last year's season in January.
+    years = sorted(started | {now.year})
+    return logged(store, RESULTS, now,
+                  lambda: atp.pull(store.root, years, get=get, clock=lambda: now))  # fmt: skip
 
 
 def pull(store: Store, division: str, events: Sequence[Mapping[str, Any]],

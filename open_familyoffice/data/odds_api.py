@@ -31,7 +31,7 @@ the two sources' times. So the 7 are as close as the timing lets any mean be
 (``paper_trading.betting.STANDING``, #1504). An AFL pull names Pinnacle and nine Australian
 bookmakers (:data:`TWO_WAY`). AFL's head-to-head market has two outcomes, so a row's draw price
 is None when a bookmaker gives none. Then :func:`average` takes the mean of the home and away
-prices only. The rows keep The Odds API's team names, which ``afl.ODDS_API_TEAMS`` maps to AFL
+prices only. The rows keep The Odds API's team names, which :func:`afl.team` maps to AFL
 Tables' names. ``paper_trading.fixtures.fixture`` joins a quote to the AFL Tables rows with them
 (#3508).
 
