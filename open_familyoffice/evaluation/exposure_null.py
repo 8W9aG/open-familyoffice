@@ -4,8 +4,8 @@ Splits the null helpers out of :mod:`exposure_benchmark` to keep both modules co
 The null shuffles the active blocks among the idle periods. A unit with few idle periods has
 few such placements, and then the percentile is close to 0, 0.5 or 1 whatever its timing. So
 below :data:`MIN_PLACEMENTS` the null circularly shifts gross exposure against the benchmark
-(#4251). When that exposure is constant while the unit holds something, the shifts tie, so the
-null shifts per-ticker weights against per-ticker excess returns instead (#4158).
+(#4251). Those shifts tie when that exposure is constant while the unit holds something. Then
+the null shifts per-ticker weights against per-ticker excess returns instead (#4158).
 """
 
 from __future__ import annotations

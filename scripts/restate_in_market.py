@@ -2,9 +2,9 @@
 
 The in-market figures (``evaluation.in_market``) read only a finished run and its benchmark.
 ``scripts/rejudge.py`` refuses a record when any source file of its simulation changed since,
-because the rest of the record could change too. This script changes only the in-market metrics,
-the ``in_market`` section, the exposure null and the ``pool candidate`` check, so those changes
-don't matter to it.
+because the rest of the record could change too. Those changes don't matter to this script. It
+changes only the in-market metrics, the ``in_market`` section, the exposure null and the
+``pool candidate`` check.
 It never changes the verdict. It proves first that the cached run is the record's own run:
 
 - the run's returns and its benchmark's are the record's series;
