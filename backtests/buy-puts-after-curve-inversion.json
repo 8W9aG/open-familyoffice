@@ -2,7 +2,7 @@
   "strategy": "buy-puts-after-curve-inversion",
   "fingerprint": "41da27d349e1a7a6616e5891199641abe3c97a13ae3b61306e78322cd8159904",
   "context": "fb2d4a64ac9445703e0ab36126463ff18ead5b872168e57f19fa1a1768d67e88",
-  "run": "2026-12-25T18:41:05.421412+00:00",
+  "run": "2026-12-25T18:51:24.633009+00:00",
   "start": "1993-04-02T05:00:00+00:00",
   "end": "2026-12-24T05:00:00+00:00",
   "periods": 8491,
@@ -41,7 +41,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (8,491 in-market periods, null p=1.000 vs 0.05, in-market return +0.031%, in-market PSR 0.998 vs 0.95)"
+      "reason": "does not qualify for the shared pool (8,491 in-market periods, null p=0.573 vs 0.05, in-market return +0.031%, in-market PSR 0.998 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -456,8 +456,8 @@
     "beta, market down": 0.823116136121,
     "beta, market up": 0.899400694243,
     "excess over exposure-matched buy and hold": -5.08856136984e-05,
-    "exposure null percentile": 0.0,
-    "exposure null p-value": 1.0,
+    "exposure null percentile": 0.427,
+    "exposure null p-value": 0.573426573427,
     "in-market periods": 8491.0,
     "in-market return": 0.000309907873741,
     "in-market excess over benchmark": -4.73495497424e-05,
@@ -555,11 +555,11 @@
       0.00330771
     ],
     "psr": 0.997577,
-    "null_percentile": 0.0,
-    "null_p_value": 1.0,
+    "null_percentile": 0.427,
+    "null_p_value": 0.573427,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (8,491 in-market periods, null p=1.000 vs 0.05, in-market return +0.031%, in-market PSR 0.998 vs 0.95)"
+      "reason": "does not qualify for the shared pool (8,491 in-market periods, null p=0.573 vs 0.05, in-market return +0.031%, in-market PSR 0.998 vs 0.95)"
     }
   },
   "out of sample": {

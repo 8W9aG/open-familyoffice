@@ -94,7 +94,7 @@ Three of the four refutations came true:
 | Sharpe ratio above `CBOE-PPUT`'s | Yes, +0.48 against +0.42. The gap is not separated from zero |
 | `CBOE-PPUT` returned more than `SPY` in the quarters with the put | **No**, a mean of +2.1% a quarter against +3.0% |
 
-**The inversion did not pick the quarters when a put pays.** The rule held the put in 46 of 135 quarters, 34% of the days, and switched 9 times. In those quarters the put cost 0.86 percentage points a quarter against `SPY` (standard error 0.60). In the other 89 it would have cost 0.79 (standard error 0.37). The put beat `SPY` in 6 of the 46 quarters, and in 12 of the 89. So the put was no better a buy after an inversion than at any other time, and the fixed mix did as well.
+**The inversion did not pick the quarters when a put pays.** The rule held the put in 46 of 135 quarters, 34% of the days, and switched 9 times. In those quarters the put cost 0.86 percentage points a quarter against `SPY` (standard error 0.60). In the other 89 it would have cost 0.79 (standard error 0.37). The put beat `SPY` in 6 of the 46 quarters, and in 12 of the 89. So the put was no better a buy after an inversion than at any other time, and the fixed mix did as well. The harness's own null agrees. It shifts the rule's weights in time, and the rule's mean return beats 43% of the shifts (p 0.57).
 
 **One quarter carries the gain.** In the first quarter of 2020, `CBOE-PPUT` lost 4.2% and `SPY` lost 23.9%. Without that quarter, the put cost 1.32 points a quarter after an inversion (standard error 0.39). The curve had inverted in 2019. That inversion can't have known of the pandemic, so I don't count this quarter as support for the mechanism.
 
