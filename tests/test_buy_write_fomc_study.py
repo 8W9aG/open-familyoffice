@@ -20,7 +20,8 @@ import buy_write_fomc_model as model  # noqa: E402
 import buy_write_fomc_runs as runs  # noqa: E402
 import buy_write_fomc_study as study  # noqa: E402
 
-from open_familyoffice import units  # noqa: E402
+from open_familyoffice import families, units  # noqa: E402
+from open_familyoffice.backtests import BENCHMARK, NET  # noqa: E402
 
 DAYS = [f"2020-01-{d:02d}" for d in range(1, 11)]
 
@@ -172,10 +173,13 @@ def test_the_implied_variance_gives_back_the_records_ratio(record):
 
 
 def test_the_study_is_of_the_committed_record(rows, record):
+    # A later trial in the family changes the record's DSR, but not the rule's returns (#4220).
     row = _one(rows, kind="record")
-    assert row["run"] == record["run"] and row["dsr"] == record["metrics"]["dsr"]
+    assert row["net"] == record[NET] and row["bills"] == record[BENCHMARK]
+    assert row["held"] == record["metrics"]["in-market periods"]
     own = _one(rows, kind="harness", run=study.OWN)
-    assert own["dsr"] == pytest.approx(record["metrics"]["dsr"]) and own["verdict"] == "paper trade"
+    assert own["dsr"] == pytest.approx(row["dsr"])
+    assert own["verdict"] == row["verdict"] == record["verdict"] == "paper trade"
 
 
 def test_the_rule_passes_without_its_filter_and_the_rebuilt_ratio_agrees(rows):
@@ -251,4 +255,7 @@ def test_more_trials_lower_the_deflated_ratio(record):
     own = [r[1] - b for r, b in zip(record["series"], record["bills"], strict=True)]
     got = study.trial_rows(record, {"twice the bills": own})
     values = [r["dsr"] for r in got if r["rule"] == study.OWN]
-    assert values == sorted(values, reverse=True) and got[0]["trials"] == 9
+    assert values == sorted(values, reverse=True)
+    registry = units.load().strategies
+    others = families.members(registry, registry[study.UNIT])  # the family without the rule
+    assert got[0]["trials"] == len(others) + 1
