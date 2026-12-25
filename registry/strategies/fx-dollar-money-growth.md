@@ -2,6 +2,12 @@
 
 Draw `draw-1225102422`: an explore draw for a quarterly strategy in the fx market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Foreign currencies earn more than the dollar after US money grows faster than usual, and less after it grows more slowly.
+- **Rule:** Each quarter, hold seven currencies against the dollar all long when 12-month US M2 growth is above its ten-year mean, else all short.
+- **Result:** Sharpe +0.02 against the seven pairs' buy and hold's +0.01 from 1996 to 2026, with a drawdown of 28% against 30%; rejected.
+
 ## The claim
 
 The dollar falls for several quarters after US money grows faster than usual, and rises after it grows more slowly. When the 12-month growth of US M2 is above its own ten-year mean, seven foreign currencies earn more than the dollar over the next quarter. When it is below, the dollar earns more. The net Sharpe ratio is above 0 and above that of the seven pairs bought and held.
@@ -44,3 +50,51 @@ Expected: a net Sharpe ratio from 0 to 0.25, above the benchmark's. The rule sho
 
 Refuted if the net Sharpe ratio is at or below 0 or at or below the benchmark's, or if the deflated Sharpe ratio is below the harness's level.
 
+## The result
+
+The harness says **rejected**. It ran on 1996-11-01 to 2026-12-24, 7,840 daily periods, with each pair's carry, its spread and IBKR's FX commission. The first position was at the start of 1997. The mean gross exposure was 99%. This was the only run of the rule: no other window or series was tried. The returns, Sharpe ratios and drawdowns below are net of costs and before UK tax.
+
+| | Strategy, net | Buy and hold |
+| --- | --- | --- |
+| Total return | +90.1% | +81.9% |
+| Return a year | +2.2% | +2.0% |
+| Volatility | 8.7% | 8.7% |
+| Sharpe ratio | +0.02 | +0.01 |
+| Max drawdown | -27.6% | -29.6% |
+
+- Deflated Sharpe ratio 0.554 over 1 trial, against the level 0.95: failed.
+- StepM at a family-wise error of 10% does not reject a zero alpha: failed.
+- Excess after costs and tax: the monthly Sharpe ratio over bills is 0.005 above the benchmark's, with a one-sided p of 0.47: failed.
+- Tax: the rule holds shorts, which the tax rules here don't cover, so the result is before tax: failed.
+- The look-ahead oracle was caught. Costs take 4% of the Sharpe ratio before costs. The beta to the benchmark is 0.27.
+
+**After the source (split at 1995-12-31, the end of the year of publication).** All 7,840 periods come after it, so there is no span before it to compare with. The mean excess over the benchmark is +0.000005 a period, which is not different from 0. The edge can't be said to hold after the source's date.
+
+**The thesis did not hold.** It said that a deflated Sharpe ratio below the harness's level refutes it, and 0.554 is below 0.95. The net Sharpe ratio is above 0 and above the benchmark's, but both gaps are too small to tell from luck.
+
+**The first seven years test almost nothing.** These figures were worked out after the test, from the recorded daily returns. Until late 2003 only JPYUSD has bars, and the rule was long in every quarter up to then. So the strategy and the benchmark were nearly the same thing.
+
+| Span | Periods | Strategy's Sharpe ratio | Buy and hold's |
+| --- | ---: | ---: | ---: |
+| 1996-11 to 2003-12, the yen alone at first | 1,856 | +0.14 | +0.12 |
+| 2004-01 to 2026-12, the seven pairs | 5,984 | -0.03 | -0.05 |
+
+On the span with all the pairs, the rule lost to bills.
+
+**The signal had the wrong sign.** This too was worked out after the test: the rule is long in a quarter when its returns move with the benchmark's. From 2004 it was long in 33 quarters and short in 59, with 15 changes of side. The seven currencies bought and held earned 0.15 percentage points a quarter less than bills in the long quarters, and 0.05 less in the short ones. The thesis needs the long quarters to be better.
+
+**The years that the thesis named.** The rule gained 3.7%, 3.2% and 4.9% in the last three quarters of 2020, as expected. But it stayed long to the middle of 2022 and lost 6.6% in the second quarter, because the 12-month growth known then was still above its ten-year mean. It was short in the second half of 2022, and gained 6.2% and then lost 5.4%. The danger of 2008 did not come true: the rule was short in the last two quarters of 2008 and gained 9.5% and 4.3%.
+
+## What it had to do without
+
+- **Foreign money growth.** The monetary model reads US money against the other country's. The registry has only US M2, so all seven pairs get one signal. The `wanted` entry in the spec asks for the rest.
+- **A policy shock.** The claim about a slow fall is about surprises in policy. M2 growth also holds the demand for money, which can move the dollar the other way.
+- **Prices before late 2003 for six of the seven pairs.** So the test with the full set covers 23 years and 15 changes of side.
+- **Carry in the early years.** The yen's short rate wasn't known yet in 1,410 of its 7,800 held periods, so it earned no carry there. The yen's rate was below the dollar's in most of those years, so the yen's early returns are probably too high, for the strategy and the benchmark alike.
+- **The papers themselves.** They weren't read in this run, so the rule is this test's own and not a replication.
+
+## Literature
+
+- Issue #4265: Eichenbaum and Evans (1995).
+- Issue #4266: Dornbusch (1976).
+- Issue #4264: Meese and Rogoff (1983).
