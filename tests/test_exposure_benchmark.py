@@ -430,6 +430,17 @@ def test_weights_that_hardly_move_give_a_null_only_with_enough_placements():
     # A short that is always the same size has its entries tested.
     entries = [{"A": -1.0} if tx["A"][i] < -0.01 else {} for i in range(n)]
     assert _null(entries, tx)[1] < 0.05
+    exposures = [sum(map(abs, h.values())) for h in entries]
+    args = ([0.0] * n, [0.001] * n, exposures)
+    assert exposure_benchmark.exposure_null(*args, weights=entries) is None  # no ticker returns
+
+
+def test_a_book_that_moves_by_the_limit_has_a_null(monkeypatch):
+    # Binary fractions, so exactly 12.5% of the book moves.
+    monkeypatch.setattr("open_familyoffice.evaluation.exposure_null.MIN_MOVED", 0.125)
+    tx = {"A": [0.02 * math.sin(7.0 * i * i) for i in range(20)]}
+    assert _null([{"A": -(0.875 + 0.25 * (i % 2))} for i in range(20)], tx) is not None
+    assert _null([{"A": -(0.9375 + 0.125 * (i % 2))} for i in range(20)], tx) is None
 
 
 def test_exposure_null_block_shuffles_and_detects_good_and_bad_timing():
@@ -803,6 +814,11 @@ def test_report_reads_each_ticker_s_returns_only_for_the_weight_shift(monkeypatc
         run = simulate(m, lambda now, _d, f=share: {"AAA": f(now.day)}, FREE, 10_000.0)
         run = replace(run, held=tuple({"AAA": share(i)} for i in range(len(run.held))))
         exposure_benchmark.report(run, m, Settings(FREE), excess=False)
+        assert len(calls) == want
+    # A short with enough placements needs them too (#4282).
+    for side, want in ((0.5, 1), (-0.5, 2)):
+        timed = replace(run, held=tuple({"AAA": side} if i == 5 else {} for i in range(19)))
+        exposure_benchmark.report(timed, m, Settings(FREE), excess=False)
         assert len(calls) == want
 
 
