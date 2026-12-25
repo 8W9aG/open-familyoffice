@@ -36,6 +36,6 @@ def patiently(read: Callable[[], T]) -> T:
         try:
             return read()
         except ResourceExhaustedError as error:
-            print(f"{error} Asking again in {pause} seconds.", file=sys.stderr, flush=True)
+            print(f"{error} Asking again in {pause} seconds.", file=sys.stderr)
         time.sleep(pause)
     return read()
