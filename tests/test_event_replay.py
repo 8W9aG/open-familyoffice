@@ -470,10 +470,21 @@ def test_autoeval_finds_missing_series_and_evaluates(tmp_path: Path, monkeypatch
         return real(*args, **kwargs)
 
     monkeypatch.setattr(event_replay, "evaluate", spy)
+    given: list[Any] = []
+    load, times = event_replay.load, event_replay.event_times
+    monkeypatch.setattr(event_replay, "load", lambda *a: given.append(a) or load(*a))
+    monkeypatch.setattr(event_replay, "event_times", lambda *a: given.append(a) or times(*a))
     ev = autoeval.evaluate_one(reg, store, strat, NOW)
     assert ev.fingerprint is not None and ev.series
     assert callable(seen["family"])  # the ledger's earlier trials deflate the Sharpe ratio
-    assert seen["signals"] == {}
+    assert seen["signals"] == {} and seen["bill_records"] == store.records(RISK_FREE)
+    venues = event_replay.venues_of(reg, [strat])
+    assert given[0] == (store, reg, [strat])
+    assert given[1][3:] == (venues, times(store, reg, [strat]))
+    assert ev.at == NOW.isoformat() and ev.trials == 1
+    # Another version is the family's second trial, and the same one again replaces it (#3954).
+    other = replace(strat, parameters={"note": 1})
+    assert [autoeval.evaluate_one(reg, store, other, NOW).trials for _ in range(2)] == [2, 2]
 
 
 def test_autoeval_reads_a_contract_strategys_signals(tmp_path: Path, monkeypatch):

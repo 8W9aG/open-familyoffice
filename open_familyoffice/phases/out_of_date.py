@@ -41,10 +41,12 @@ def out_of_date(registry: Registry, unit: Strategy, record: Evaluation,
     """
     if unit.status != LIVE and record.verdict == REJECTED:
         return False
-    tried = failure.get("protocol", 0) if failure else 0
-    seen = max(judged.evaluation_protocol(record, registry, unit) or 0,
-               judged.applied(tried, registry, unit) if tried else 0)  # fmt: skip
-    return seen < judged.applied(PROTOCOL_VERSION, registry, unit)
+    now = judged.applied(PROTOCOL_VERSION, registry, unit)
+    # A failure from before #3954 names no protocol.
+    if (failure and "protocol" in failure
+            and judged.applied(failure["protocol"], registry, unit) == now):  # fmt: skip
+        return False
+    return judged.evaluation_protocol(record, registry, unit) != now
 
 
 def newest_fit(registry: Registry, unit: Strategy, root: Path, settings: Settings,
@@ -67,7 +69,7 @@ def newest_fit(registry: Registry, unit: Strategy, root: Path, settings: Setting
     folder = simulated.path("strategies", unit.id, since, root).parent
     for at in sorted((at_of(p.name) for p in folder.glob(f"*{BUNDLE}")), reverse=True):
         if at < since:
-            break
+            return None
         found = simulated.load("strategies", unit.id, at, root)
         if (found is not None and found.settings == settings
                 and not simulated.refusal(found, registry, "strategies", unit.id)):  # fmt: skip

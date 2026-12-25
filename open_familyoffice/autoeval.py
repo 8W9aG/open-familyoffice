@@ -227,8 +227,9 @@ def judge_again(registry: Registry, store: Store, unit: Strategy, now: datetime,
     Returns:
         The evaluation: from a cached simulation when one fits, or else from a full run.
     """
-    found = newest_fit(registry, unit, store.root / simulated.SIMULATIONS,
-                       Settings(VENUES[VENUE], REGIME), datetime.fromisoformat(old.at))  # fmt: skip
+    settings = Settings(VENUES[VENUE], REGIME)  # pragma: no mutate, equivalent: the default regime
+    root, since = store.root / simulated.SIMULATIONS, datetime.fromisoformat(old.at)
+    found = newest_fit(registry, unit, root, settings, since)
     if found is None:
         return evaluate_one(registry, store, unit, now)
     sim = found.simulated

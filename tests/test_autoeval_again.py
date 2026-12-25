@@ -50,6 +50,7 @@ def held(tmp_path, monkeypatch):
     """A registry of one strategy that holds AAA, and a store with its evaluation by the harness."""
     registry, s, store = _world(tmp_path)
     _prices(store)
+    monkeypatch.setattr(simulated, "default_root", lambda: tmp_path / "this machine's cache")
     monkeypatch.setattr(strategies, "implementation", lambda sid: lambda data, now: {"AAA": 1.0})
     return registry, s, store, autoeval.evaluate_one(registry, store, s, NOW)
 
@@ -96,6 +97,16 @@ def test_new_strategies_come_first_then_live_ones_in_one_cap(tmp_path):
     report = autoeval.run(registry, store, LATER, cap=3, evaluate_unit=fake, again=_again(calls))
     assert fake.calls == ["d"] and [i for i, _ in calls] == ["c", "a"]
     assert list(report) == ["d", "c", "a", "b"] and report["b"] == "waits: for the next run"
+
+
+def test_a_retired_strategy_hides_none_after_it(tmp_path):
+    registry, s, store = _world(tmp_path)
+    _prices(store)
+    many = {"a": replace(s, id="a", status="retired"), "b": replace(s, id="b")}
+    registry = Registry(registry.datasets, registry.tickers, many, {})
+    assert autoeval.run(registry, store, NOW, evaluate_unit=_fake()) == {
+        "b": "evaluated: candidate"
+    }
 
 
 def test_a_waiting_strategy_s_series_are_not_read(tmp_path, monkeypatch):
@@ -150,6 +161,41 @@ def test_it_judges_from_the_cached_simulation_and_simulates_nothing(held, monkey
     assert trial.at == LATER.isoformat()
 
 
+def test_a_cached_judgment_is_deflated_by_the_other_trials_of_the_family(held):
+    registry, s, store, first = held
+    autoeval.evaluate_one(registry, store, replace(s, id="s-rev", family="s"), NOW)
+    again = autoeval.judge_again(registry, store, s, LATER, first)
+    assert again.trials == 2 and Ledger(store.root).count("s") == 2
+
+
+def test_the_replaced_trial_is_in_neither_the_rows_nor_the_variance(tmp_path):
+    ledger, times = Ledger(tmp_path), [(NOW + timedelta(days=i)).isoformat() for i in range(3)]
+    for row in ([0.01, -0.02, 0.03], [0.05, 0.01, 0.02]):
+        ledger.add("s", list(zip(times, row, strict=True)), NOW)
+    run, bills = (0.02, 0.01, 0.03), (0.001, 0.002, 0.003)
+    rows, variance = autoeval.trials_before(ledger, "s", 2)(tuple(times), run, bills)
+    alone = Ledger(tmp_path / "alone")
+    alone.add("s", ledger.series("s", 1), NOW)
+    assert (rows, variance) == autoeval.trials_before(alone, "s")(tuple(times), run, bills)
+    assert rows == [[0.01, -0.02, 0.03]]
+    with pytest.raises(ValueError, match="shorter"):  # a bill return for each period
+        autoeval.trials_before(ledger, "s")(tuple(times), run, bills[:2])
+
+
+def test_the_time_budget_ends_exactly_at_its_last_second(tmp_path):
+    registry, s, store = _world(tmp_path)
+    _prices(store)
+    clock = iter([0.0, 10.0])
+    report = autoeval.run(registry, store, NOW, budget=10, clock=lambda: next(clock))
+    assert report == {"s": "waits: for the next run"}
+
+
+def test_each_missing_series_is_named(tmp_path):
+    registry, s, store = _world(tmp_path, ("AAA", "BBB"))
+    report = autoeval.run(registry, store, NOW)
+    assert report == {"s": "skipped: no data yet for prices/AAA, prices/BBB"}
+
+
 def test_a_paper_trade_that_needs_reruns_gets_a_full_run(held, monkeypatch):
     registry, s, store, first = held
 
@@ -157,15 +203,15 @@ def test_a_paper_trade_that_needs_reruns_gets_a_full_run(held, monkeypatch):
         raise simulated.Unsimulated("no reruns")
 
     monkeypatch.setattr(strategy_phases, "judged_strategy", unsimulated)
-    monkeypatch.setattr(autoeval, "evaluate_one", lambda reg, st, u, now: (u.id, now))
-    assert autoeval.judge_again(registry, store, s, LATER, first) == ("s", LATER)
+    monkeypatch.setattr(autoeval, "evaluate_one", lambda *args: args)
+    assert autoeval.judge_again(registry, store, s, LATER, first) == (registry, store, s, LATER)
 
 
 def test_with_no_simulation_that_fits_it_runs_in_full(held, monkeypatch):
     registry, s, store, first = held
     newer = replace(first, at=LATER.isoformat())  # the simulation's data is older
-    monkeypatch.setattr(autoeval, "evaluate_one", lambda reg, st, u, now: (u.id, now))
-    assert autoeval.judge_again(registry, store, s, LATER, newer) == ("s", LATER)
+    monkeypatch.setattr(autoeval, "evaluate_one", lambda *args: args)
+    assert autoeval.judge_again(registry, store, s, LATER, newer) == (registry, store, s, LATER)
 
 
 def test_the_newest_simulation_that_fits_is_used(held, monkeypatch):
