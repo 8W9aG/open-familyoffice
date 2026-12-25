@@ -2,6 +2,12 @@
 
 Draw `draw-1225183759`: an explore draw for a quarterly strategy in the options market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** A put on stocks is worth its price only in the year after the yield curve inverts.
+- **Rule:** Each quarter, hold `CBOE-PPUT` if the 10-year less three-month spread was below zero in the last 252 days, else `SPY`.
+- **Result:** Sharpe +0.48 against SPY's +0.53 from 1993 to 2026, with a drawdown of 57% against 55%; candidate.
+
 ## The claim
 
 Always hold the S&P 500, and pay for a put on it only in the year after the US yield curve inverts. At the start of each quarter, look at the last 252 daily values of the 10-year Treasury yield less the three-month bill yield. If any of them is below zero, hold `CBOE-PPUT`: the S&P 500 with a one-month 95% put bought each month. Otherwise hold `SPY`, with no put. This earns a higher net Sharpe ratio than `SPY` bought and held, with a smaller maximum drawdown. It also earns a higher one than `CBOE-PPUT` bought and held.
@@ -56,3 +62,68 @@ Refuted if any of these is true:
 - The maximum drawdown is not smaller than `SPY`'s.
 - The net Sharpe ratio is at or below that of `CBOE-PPUT` bought and held on the same days.
 - In the quarters with the put, `CBOE-PPUT` returned no more than `SPY` on average.
+
+## The result
+
+The test: `scripts/backtest.py buy-puts-after-curve-inversion`, on Cboe's daily index values, Yahoo Finance's daily `SPY` bars and FRED's `T10Y3M`. It ran from 1993-04-02 to 2026-12-24 (8,491 periods). The run charges the put's roll and each spread. It is one trial, in a family of its own.
+
+**Verdict label: candidate, and the thesis is refuted.** The label comes from the deflated Sharpe ratio, 0.998 against the level 0.95. That tests the return against bills, and any book that holds stocks for 33 years has a good chance to pass it. The checks that matter here fail:
+
+- After costs and tax, the monthly Sharpe ratio over the bills is 0.050 below `SPY`'s (one-sided p 0.96).
+- StepM does not reject zero alpha at a 10% family-wise error rate.
+- The maximum drawdown of 57.0% is over the cap of 50%.
+
+After costs and before UK tax, on the same days:
+
+| Metric | This rule | `SPY` | `CBOE-PPUT` alone | Fixed 34% `CBOE-PPUT`, 66% `SPY` |
+| --- | --- | --- | --- | --- |
+| Total | +1,915.8% | +2,628.9% | +1,041.4% | +1,978.1% |
+| A year | +9.3% | +10.3% | +7.5% | +9.4% |
+| Volatility | 16.9% | 18.6% | 13.6% | 16.4% |
+| Sharpe ratio | +0.48 | +0.53 | +0.42 | +0.50 |
+| Max drawdown | −57.0% | −55.4% | −42.1% | −50.8% |
+
+The first two columns are the harness's record. The last two are comparisons from the harness's own simulator, with the same costs. No choice was made from them. The fixed mix holds the put for the rule's own average share, reset each quarter. The thesis did not name it, and I added it after the test to separate the timing from the amount of insurance.
+
+Three of the four refutations came true:
+
+| Test fixed in the thesis | Result |
+| --- | --- |
+| Sharpe ratio above `SPY`'s | **No**, +0.48 against +0.53 |
+| Maximum drawdown smaller than `SPY`'s | **No**, 57.0% against 55.4% |
+| Sharpe ratio above `CBOE-PPUT`'s | Yes, +0.48 against +0.42. The gap is not separated from zero |
+| `CBOE-PPUT` returned more than `SPY` in the quarters with the put | **No**, a mean of +2.1% a quarter against +3.0% |
+
+**The inversion did not pick the quarters when a put pays.** The rule held the put in 46 of 135 quarters, 34% of the days, and switched 9 times. In those quarters the put cost 0.86 percentage points a quarter against `SPY` (standard error 0.60). In the other 89 it would have cost 0.79 (standard error 0.37). The put beat `SPY` in 6 of the 46 quarters, and in 12 of the 89. So the put was no better a buy after an inversion than at any other time, and the fixed mix did as well.
+
+**One quarter carries the gain.** In the first quarter of 2020, `CBOE-PPUT` lost 4.2% and `SPY` lost 23.9%. Without that quarter, the put cost 1.32 points a quarter after an inversion (standard error 0.39). The curve had inverted in 2019. That inversion can't have known of the pandemic, so I don't count this quarter as support for the mechanism.
+
+Each spell with the put, in total return:
+
+| Spell with the put | Quarters | `CBOE-PPUT` | `SPY` |
+| --- | --- | --- | --- |
+| October 1998 to December 1999 | 5 | +28.4% | +48.9% |
+| July 2000 to March 2002 | 7 | −14.7% | −20.8% |
+| April 2006 to September 2008 | 10 | −14.5% | −6.8% |
+| April 2019 to March 2021 | 8 | +48.9% | +44.5% |
+| January 2023 to December 2026, still open | 16 | +72.5% | +102.8% |
+
+- **2008 was the worst of both.** In the spell to September 2008, stocks fell in steps, so the put paid its premium and lost more than `SPY`. The last inverted day was 2007-08-27, so the year ended before the last quarter of 2008. In that quarter `CBOE-PPUT` gained 2.8%, and the rule, back in `SPY`, lost 19.4%. That is why its drawdown is deeper than `SPY`'s.
+- **The last inversion brought no recession that the rule could use.** The curve was below zero on days from October 2022 to October 2025, so the rule has paid for the put in all 16 quarters since.
+
+A circular block bootstrap, with blocks of 21 days and no adjustment for autocorrelation, gives 95% intervals for the gap in the Sharpe ratio. They are −0.11 to +0.08 against `SPY`, −0.07 to +0.16 against `CBOE-PPUT`, and −0.09 to +0.07 against the fixed mix. So 33 years don't separate the four. With five spells, the test has little power, and it can't show that the inversion has no value.
+
+**After the source.** Over the 7,038 periods after the end of 1998, the Sharpe ratio was +0.51 against `SPY`'s +0.55, by the harness's split, which does not subtract the bills. The mean excess was −0.005% a period, so the harness warns that the edge was absent. It was absent before that date too.
+
+**What I expected and what came.** The share of time with the put, the 9 switches, the gains in 2001 and 2020, and the return below `SPY`'s were as expected. I expected a gain in the first three quarters of 2008, and the put lost more than `SPY` in the second and third. I expected a drawdown a little smaller than `SPY`'s, and it was larger.
+
+## What it did without
+
+- **Costs before 2008.** The registry's roll cost comes from quotes of 2008 to 2026. Spreads were wider before, so the result to 2007 is too good for the put. The `wanted` entry would measure them.
+- **Live index values for the early years.** Cboe back-tested the values from before the index's launch.
+- **More inversions.** `SPY` starts in 1993, so the inversions before 1998 are not in the test.
+- **A longer put.** A put with a life of a year, bought once at the inversion, fits the thesis better than twelve one-month puts. It would keep its strike while stocks fall in steps. The registry has no such index, and a test of one would be another trial.
+
+## Literature issues opened
+
+None. #1802 already asks for a review of Estrella and Mishkin (1998), and the other two sources have reviews in `docs/literature/`. No new source was read: this was an unattended run.
