@@ -18,6 +18,7 @@ from collections import defaultdict
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from itertools import accumulate, pairwise
+from pathlib import Path
 
 import pytest
 
@@ -269,6 +270,8 @@ BREAKS = {
 }  # fmt: skip
 
 
+# mutmut puts a trampoline in place of `simulate`, so its copy has no line to plant a break in.
+@pytest.mark.skipif("mutants" in Path(harness.__file__).parts, reason="mutmut rewrote simulate")
 @pytest.mark.parametrize(("check", "line", "broken"), BREAKS.values(), ids=BREAKS)
 def test_each_check_catches_its_planted_break(monkeypatch, check, line, broken):
     source = inspect.getsource(simulate)
