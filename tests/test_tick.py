@@ -4,6 +4,7 @@
 
 import json
 import re
+import signal
 import time
 from datetime import UTC, datetime, timedelta
 
@@ -423,9 +424,10 @@ def test_main_takes_the_clocks_time_by_default(tmp_path, monkeypatch):
         return tick.Report()
 
     monkeypatch.setattr(tick, "run", run)
+    before = datetime.now(UTC)
     tick.main(tmp_path)
     assert seen["kept"] is None
-    assert seen["now"].tzinfo is UTC and (datetime.now(UTC) - seen["now"]).total_seconds() < 60
+    assert seen["now"].tzinfo is UTC and before <= seen["now"] <= datetime.now(UTC)
 
 
 def test_a_pull_s_status_never_shows_an_api_key(root, tmp_path, monkeypatch):  # noqa: F811
@@ -654,17 +656,18 @@ def test_a_live_unit_s_source_that_hangs_stops_at_its_limit_and_the_others_act( 
     # #3624: hold-a reads prices and rates, and pair reads prices only. Rates hang.
     _status(root, "hold-a", "live")
     _status(root, "pair", "live")
-    monkeypatch.setattr(tick, "SourceLimit", lambda: SourceLimit(0.2))
+    monkeypatch.setattr(tick, "SourceLimit", lambda: SourceLimit(900))
     store, fetchers = Store(tmp_path), Fetchers()
 
     def hangs(symbol, horizon, last):
-        time.sleep(60)
+        # The limit's own timer, brought forward. The good source keeps its 900 s at any load.
+        assert signal.getitimer(signal.ITIMER_REAL)[0] > 0
+        signal.setitimer(signal.ITIMER_REAL, 0.01)
+        time.sleep(3600)
 
-    started = time.monotonic()
     rules = code({"hold-a": {"AAA": 1.0}, "pair": {"AAA": 0.5}})
     report = tick.run(load(root), store, T0, {"prices": fetchers._fetch, "rates": hangs}, rules)
-    assert 0.2 <= time.monotonic() - started < 30
-    assert report.pulls["rates/DGS10"] == "error: SourceHung: stopped after 0 s"
+    assert report.pulls["rates/DGS10"] == "error: SourceHung: stopped after 900 s"
     assert report.pulls["prices/AAA"] == "ok"
     assert report.pulls["prices/BBB"] == "ok"  # pulled after the hang: each source has its own time
     assert report.actions["strategies/pair"] == "acted"

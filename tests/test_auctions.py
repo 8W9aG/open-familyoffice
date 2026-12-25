@@ -211,11 +211,12 @@ def test_the_macro_calendar_reads_an_auction_series(monkeypatch):
 
     found, asked = [a.from_history(_history_row())], []
     monkeypatch.setattr(a, "load", lambda get, now: asked.append(now) or found)
+    before = datetime.now(UTC)
     assert len(fetchers.macro_calendar("auction.note-10y", "daily", None)) == 1
     assert len(fetchers.macro_calendar("result.note-10y", "daily", None)) == 1
     assert fetchers.macro_calendar("auction.bond-99y", "daily", None) == []
-    assert all(n.tzinfo is UTC and abs(datetime.now(UTC) - n).total_seconds() < 60
-               for n in asked)  # the pull's own time, in UTC  # fmt: skip
+    after = datetime.now(UTC)  # each call gets the pull's own time, in UTC
+    assert all(n.tzinfo is UTC and before <= n <= after for n in asked)
 
 
 def test_the_history_says_how_far_it_is(monkeypatch):

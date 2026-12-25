@@ -389,8 +389,10 @@ def test_pull_afl_pulls_the_given_seasons_or_this_year_into_the_volume_then_comm
     monkeypatch.setattr(afl, "pull", lambda root, years: calls.append((root, list(years))) or lines)
     monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
     modal_app.tick.local("pull-afl", "2025-2026")
+    before = datetime.now(UTC).year
     modal_app.tick.local("pull-afl", "")
-    this_year = datetime.now(UTC).year
+    [this_year] = calls[2][1]
+    assert before <= this_year <= datetime.now(UTC).year
     assert calls == [(Path("/data"), [2025, 2026]), "commit",
                      (Path("/data"), [this_year]), "commit"]  # fmt: skip
 
@@ -409,9 +411,12 @@ def test_an_atp_task_pulls_the_given_seasons_or_this_year_then_commits(monkeypat
     )
     monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
     modal_app.tick.local(task, "2025-2026")
+    before = datetime.now(UTC).year
     modal_app.tick.local(task, "")
+    [this_year] = calls[2][1]
+    assert before <= this_year <= datetime.now(UTC).year
     assert calls == [(Path("/data"), [2025, 2026]), "commit",
-                     (Path("/data"), [datetime.now(UTC).year]), "commit"]  # fmt: skip
+                     (Path("/data"), [this_year]), "commit"]  # fmt: skip
     assert capsys.readouterr().out == "a line\n" * 2
 
 

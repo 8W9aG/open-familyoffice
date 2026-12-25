@@ -232,9 +232,10 @@ def test_the_clock_is_the_default_now(closes):
         "startDate": (datetime.now(UTC) - timedelta(days=1)).isoformat(),
     }
     read, asked = _reader(gamma=(open_market,))
+    before = int(datetime.now(UTC).timestamp())  # the request gives whole seconds
     prices.fetch(CONDITION, DAILY, None, read)
     stop = int(_query([u for u in asked if u.startswith(prices.HISTORY_URL)][-1])["end"])
-    assert abs(stop - datetime.now(UTC).timestamp()) < 60
+    assert before <= stop <= datetime.now(UTC).timestamp()
 
 
 def test_a_series_records_each_market_s_prices_and_returns_its_membership(tmp_path):
