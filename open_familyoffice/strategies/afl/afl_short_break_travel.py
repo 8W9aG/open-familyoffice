@@ -1,10 +1,10 @@
 """Back the rested AFL team against one on a short break that has also flown between states.
 
-The rested and the tired team are those of ``afl_short_break_fade``: the tired team has at most
-``tired_max`` days since its last match of the season, and its opponent has from ``rested_min``
-to ``rested_max`` days. A team flies for a match when it is the away team and its opponent comes
-from another state. The rule bets one unit on the rested team, at the opening price, only when
-the tired team flies for this match or flew for its last one.
+The rested and the tired team are those of ``afl_short_break_fade``. The tired team has at most
+``tired_max`` days since its last match of the season. Its opponent has from ``rested_min`` to
+``rested_max`` days. A team flies for a match when it is the away team and its opponent comes
+from another state. The rule bets one unit on the rested team, at the opening price. It bets
+only when the tired team flies for this match or flew for its last one.
 """
 
 from __future__ import annotations
