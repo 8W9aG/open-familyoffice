@@ -723,6 +723,19 @@ def test_the_null_shifts_only_below_the_least_number_of_placements():
     # A single placement is never a null, even in one period; two are enough in two periods.
     assert few(1, [1.0]) is True
     assert few(2, [1.0]) is False
+    # 200 blocks that differ have more orders than a float can hold.
+    assert few(500, *([float(i)] for i in range(1, 201))) is False
+
+
+def test_report_reads_each_ticker_s_returns_only_for_the_weight_shift(monkeypatch):
+    calls = []
+    monkeypatch.setattr(exposure_benchmark, "ticker_excess", lambda *a: calls.append(a) or {})
+    m = market({"AAA": _daily_bars([100.0 + i % 7 for i in range(20)])}, AT)
+    for share, want in ((lambda day: 0.1 + 0.01 * day, 0), (lambda _day: 0.5, 1)):
+        run = simulate(m, lambda now, _d, f=share: {"AAA": f(now.day)}, FREE, 10_000.0)
+        run = replace(run, held=tuple({"AAA": share(i)} for i in range(len(run.held))))
+        exposure_benchmark.report(run, m, Settings(FREE), excess=False)
+        assert len(calls) == want
 
 
 def test_a_constant_exposure_with_an_idle_period_shifts_the_weights():

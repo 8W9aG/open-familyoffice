@@ -180,6 +180,7 @@ def test_a_record_with_one_idle_period_gets_the_shifted_null(tmp_path):
     assert held[0] == 0 and min(held[1:]) > 0  # no exit, and two placements only
     path = base / "s.json"
     path.write_text(backtests.dumps(good))
+
     # The null of the two placements, as the record held it before #4251.
     def placed(r):
         """The null's best value, which either placement could give."""
