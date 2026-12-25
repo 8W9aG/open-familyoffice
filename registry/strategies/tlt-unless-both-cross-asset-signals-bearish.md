@@ -6,7 +6,7 @@ Draw `draw-1215204548`: a revise draw for a quarterly strategy, on `tlt-cross-as
 
 - **Claim:** Treasuries keep falling after a year in which they fell and stocks rose, so leave them only then.
 - **Rule:** Each quarter, hold TLT unless its 252-day return is negative and SPY's is positive, else bills.
-- **Result:** Sharpe -0.03 against TLT's +0.13 from 2002 to 2026, with a drawdown of 35% against 49%; rejected.
+- **Result:** Sharpe -0.03 against TLT's +0.12 from 2002 to 2026, with a drawdown of 35% against 49%; rejected.
 
 ## What failed in the unit it revises
 

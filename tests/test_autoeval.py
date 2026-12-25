@@ -12,7 +12,7 @@ import pytest
 from open_familyoffice import autoeval, strategies
 from open_familyoffice.backtests import fingerprint
 from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
-from open_familyoffice.phases import simulated
+from open_familyoffice.phases import simulated, source_keys
 from open_familyoffice.store.store import Bar
 from open_familyoffice.units import Registry, Source
 from tests.test_harness import _registry, _walk
@@ -174,7 +174,7 @@ def test_evaluate_one_runs_the_harness_and_stamps_the_fingerprint(tmp_path, monk
     assert not simulated.default_root().exists()
     cached = simulated.load("strategies", "s", NOW, store.root / "simulations")
     assert cached.settings == replace(seen_settings[0], graphs=None)
-    assert cached.simulated.unit == "s" and simulated.stale(cached.sources) == []
+    assert cached.simulated.unit == "s" and source_keys.stale(cached.sources) == []
     autoeval.evaluate_one(registry, store, replace(s, id="other"), NOW)  # not in the registry
     assert simulated.load("strategies", "other", NOW, store.root / "simulations") is None
 

@@ -1,0 +1,64 @@
+name: Natural gas futures while US gas storage is in deficit
+description: "Holds NYMEX Henry Hub natural gas futures (NG) long in the weeks when US working gas in storage is below its mean for the same week of the five years before, and three-month Treasury bills otherwise. The mean is of the stocks 52, 104, 156, 208 and 260 reports back, from macro-calendar's ngs.storage (EIA's Weekly Natural Gas Storage Report), the last release visible when the rule acts. The theory of storage says that futures pay a larger premium when stocks are thin. The idea is the first in docs/tickers/NG.md, which read the history to 2026-12-22. It revises natgas-storage-deficit-hourly, on daily bars back-adjusted at each roll and with no short side. The stored reports start in January 2010, so the mean starts in about January 2015. The storage values are EIA's latest, not as first published. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: natgas-storage-deficit-hourly
+benchmark: cash
+tickers: [NG]
+datasets:
+  - {dataset: macro-calendar, symbol: ngs.storage}
+parameters:
+  year1: 52
+  year2: 104
+  year3: 156
+  year4: 208
+  year5: 260
+  years: 5
+  zero: 0
+rule:
+  score:
+    price: {}
+  when:
+    gt:
+      a:
+        difference:
+          a:
+            ratio:
+              a:
+                difference:
+                  a: {lag: {of: {series: {dataset: macro-calendar, symbol: ngs.storage, field: stocks}}, bars: year1}}
+                  b:
+                    difference:
+                      a:
+                        difference:
+                          a:
+                            difference:
+                              a:
+                                difference:
+                                  a: {value: {name: zero}}
+                                  b: {lag: {of: {series: {dataset: macro-calendar, symbol: ngs.storage, field: stocks}}, bars: year2}}
+                              b: {lag: {of: {series: {dataset: macro-calendar, symbol: ngs.storage, field: stocks}}, bars: year3}}
+                          b: {lag: {of: {series: {dataset: macro-calendar, symbol: ngs.storage, field: stocks}}, bars: year4}}
+                      b: {lag: {of: {series: {dataset: macro-calendar, symbol: ngs.storage, field: stocks}}, bars: year5}}
+              b: {value: {name: years}}
+          b: {series: {dataset: macro-calendar, symbol: ngs.storage, field: stocks}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Gorton, Hayashi and Rouwenhorst (2013), via docs/tickers/NG.md
+  sample_end: 2026-12-22
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    adds: "Daily bars of each NYMEX NG contract, so that a test can read the curve's slope and roll before a contract's last days."
+    expected: "A test of the theory's own measure of scarcity. The gap here was less than one standard error, so a pass stays unlikely."
+    impact: medium
+  - dataset: EIA natural gas storage as first published
+    provider: EIA (archive copies of each weekly report)
+    access: free
+    adds: "Each week's storage as the report first gave it, in place of EIA's latest values, which include later revisions."
+    expected: "A small change, in the few weeks when the deficit is near 0."
+    impact: low

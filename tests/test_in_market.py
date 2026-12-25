@@ -17,7 +17,7 @@ from open_familyoffice.evaluation.exposure_benchmark import (
     report,
 )
 from open_familyoffice.evaluation.harness import Market, Settings, simulate
-from open_familyoffice.phases import simulated
+from open_familyoffice.phases import source_keys
 from open_familyoffice.site.labels import FLAT
 
 RATE = 0.001  # the fee of a fill, as a share of its value
@@ -96,7 +96,7 @@ def test_a_run_that_never_held_has_no_figures():
 
 
 def test_a_change_to_the_in_market_figures_keeps_the_cached_simulations():
-    assert "evaluation/in_market.py" in simulated.JUDGING
+    assert "evaluation/in_market.py" in source_keys.JUDGING
 
 
 def test_two_periods_are_enough_for_the_sharpe_ratios():

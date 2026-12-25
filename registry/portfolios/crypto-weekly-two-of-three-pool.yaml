@@ -1,0 +1,10 @@
+name: Bitcoin and ether while two of three weekly signals agree
+description: "Three weekly rules that hold BTC-USD and ETH-USD or bills, each on a different source: the coins' 180-day trend (crypto-momentum-180d), US financial conditions (crypto-nfci-turn) and the Federal Reserve's Treasury holdings (crypto-fed-holdings-growth). Each rule that is in the market asks a shared pool for half of the capital, and a rule that is out asks for nothing. So the pool is fully invested while two or three rules are in, half invested while one is, and in bills while none is. The claim is that an exit which two sources confirm is less often an error than an exit on one, so the pool's net Sharpe ratio is above each member's and above the coins' bought and held. The members were chosen with their results known. Orders are netted across members before costs."
+status: prelive
+weighting: shared_pool
+cap: 0.5
+chosen_by_results: 2026-12-26
+strategies:
+  - strategy: crypto-fed-holdings-growth
+  - strategy: crypto-momentum-180d
+  - strategy: crypto-nfci-turn
