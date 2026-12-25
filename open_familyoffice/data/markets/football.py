@@ -40,7 +40,8 @@ from zoneinfo import ZoneInfo
 from open_familyoffice.data.markets import web
 from open_familyoffice.storage.files import hold_file, write_atomic
 
-URL = "https://www.football-data.co.uk/mmz4281/{season}/{division}.csv"
+# The site redirects www. to this host, and web.SameHostRedirects refuses to follow that (#4334).
+URL = "https://football-data.co.uk/mmz4281/{season}/{division}.csv"
 MAX_BYTES = 5 * 1024 * 1024  # the most a season's file may hold: the largest are about 400 KB
 UK = ZoneInfo("Europe/London")  # the zone of the files' kickoff times
 PRE, CLOSING = "pre", "closing"  # an odds column's stage

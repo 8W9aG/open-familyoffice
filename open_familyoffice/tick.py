@@ -56,7 +56,7 @@ from open_familyoffice.costs.costs import PAPER_VENUE, VENUES
 from open_familyoffice.data import atp, odds_api
 from open_familyoffice.data.filings import holdings, insiders
 from open_familyoffice.data.macro import wikipedia
-from open_familyoffice.data.markets import afl, kalshi
+from open_familyoffice.data.markets import afl, football, kalshi
 from open_familyoffice.data.markets.fetchers import (
     FETCHERS,
     ROOTED,
@@ -452,10 +452,11 @@ def run(
     odds, books = limit.guard(odds_api.DATASET, odds), limit.guard(kalshi.DATASET, books)
     seasons = limit.guard(atp.DATASET, atp.fetch)  # for a bet at a match's start (#3982)
     pages = limit.guard(afl.DATASET, afl.fetch)  # for the AFL's history (#3977)
+    files = limit.guard(betting.DATASET, football.fetch)  # for a football one (#4334)
     first, rest = live_first(registry, needs(registry))
     with store.batch():  # one write of the state, not one for each series (#2229)
         report = Report(pulls=pull(store, fetchers, first, now))
-        report.pulls.update(betting_paper.pull(registry, store, now, odds, seasons, pages))  # #3252
+        report.pulls.update(betting_paper.pull(registry, store, now, odds, seasons, pages, files))
         settling = {s.id for s in betting_paper.active(registry, store)}  # with open bets (#3942)
         for s in registry.strategies.values():
             if s.status != LIVE and s.id not in settling:

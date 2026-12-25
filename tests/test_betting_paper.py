@@ -11,13 +11,20 @@ from open_familyoffice.betting import betting, contract_paper
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import football
 from open_familyoffice.paper_trading import betting as betting_paper
-from open_familyoffice.paper_trading import closing, fixtures, odds_schedule
+from open_familyoffice.paper_trading import closing, fixtures, history, odds_schedule
 from open_familyoffice.sports import matches
 from open_familyoffice.store.store import Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
 T0 = datetime(2026, 12, 17, 9, 7, tzinfo=UTC)  # a Thursday tick
 SID = "flb-test"
+
+
+@pytest.fixture(autouse=True)
+def _no_history_pull(monkeypatch):
+    """These tests are about the odds. test_football_history.py tests the history's pull."""
+    monkeypatch.setattr(history, "pull", lambda *_: "not due")
+    monkeypatch.setattr(history, "note", lambda *_: "")
 
 
 def _strategy(status: str = "live", tickers: tuple[str, ...] = ("P1",)) -> Strategy:
@@ -85,7 +92,8 @@ class Api:
         return self.scores if url.endswith("/scores") else self.events
 
 
-EVENTS_OK = {"the-odds-api/P1/events": "ok"}  # each tick reads a held league's matches for free
+# Each tick reads a held league's matches for free, and looks at its history.
+EVENTS_OK = {"the-odds-api/P1/events": "ok", "football-data/P1": "not due"}
 PULLED = {**EVENTS_OK, "the-odds-api/P1/odds": "ok"}
 NOT_DUE = {**EVENTS_OK, "the-odds-api/P1/odds": "not due"}
 
@@ -203,7 +211,7 @@ def test_a_pull_with_no_key_is_skipped_and_tried_again_next_tick(tmp_path, monke
     registry = _registry(_strategy())
     statuses = betting_paper.pull(registry, store, T0)
     skipped = "no key: set ODDS_API_KEY"
-    assert statuses == {"the-odds-api/P1/events": skipped, "the-odds-api/P1/odds": "not due"}
+    assert statuses == {**NOT_DUE, "the-odds-api/P1/events": skipped}
     assert _last(store) is None
     assert store.pulls()[-1]["status"] == skipped
     assert tick.stale(store.pulls(), T0, statuses) == ["the-odds-api/P1/events"]  # #3596
