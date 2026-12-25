@@ -2,6 +2,12 @@
 
 Draw `draw-1225075336`: an explore draw for an hourly portfolio in the equities market. This thesis was written before any test of this unit.
 
+## In brief
+
+- **Claim:** The pre-FOMC rule can use the capital that SPY's hourly volatility target leaves idle, and so raise its Sharpe ratio.
+- **Rule:** Hold SPY at a 12% volatility target, and the whole book in SPY in the day before each scheduled FOMC statement.
+- **Result:** Sharpe +0.51 against SPY's +0.40 from 2000 to 2026, with a drawdown of 41% against 56%; candidate.
+
 ## Why these members
 
 The draw suggested six strategies and the weighting `shrunk_min_variance`. None of the six is an hourly equities rule: they hold commodity funds, coins, S&P 100 stocks each day, gold, and Kalshi contracts. So this unit uses none of them.
@@ -57,3 +63,64 @@ Refuted if:
 2. its maximum drawdown is more than 2 percentage points deeper.
 
 The mechanism is refuted if the capital that the pool adds in the windows earned less for each unit than the FOMC rule's own mean window. Then the drift is not at least as large when the volatility target has cut its share.
+
+## The result
+
+The test: one run of `scripts/backtest_portfolios.py --only equities-hourly-vol-target-fomc-pool`, on Alpha Vantage's hourly SPY bars from 2000-01-03 to 2026-12-24 (47,451 periods). It has Interactive Brokers' costs, and idle cash at the three-month bill rate (`DTB3`).
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.996 against the level 0.95, over 1 trial. StepM rejects a zero alpha at a family-wise error of 10%. The one verdict check that fails is the excess after costs and tax: the pool's monthly Sharpe ratio after UK tax is 0.07 below SPY's. The tail exponent warning fails too (2.39 ± 0.05).
+
+The record gives the pool a Sharpe ratio of +0.51 and SPY +0.40. The table below uses one simpler method for every row, from the record's own series on the same bars: the mean over the standard deviation of the excess over bills, annualised. By that method the pool has +0.52. All figures are net of costs and before UK tax.
+
+| Pool, member or benchmark | A year | Volatility | Sharpe ratio over bills | Max drawdown |
+| --- | ---: | ---: | ---: | ---: |
+| **The pool** | **+7.5%** | **11.4%** | **+0.52** | **−41.0%** |
+| `spy-vol-target-hourly` alone | +6.7% | 11.2% | +0.46 | −41.3% |
+| `pre-fomc-drift-hourly` alone | +3.7% | 2.3% | +0.74 | −4.9% |
+| SPY bought and held | +7.8% | 17.8% | +0.40 | −56.2% |
+
+**The thesis held.** The pool's Sharpe ratio is 0.06 above the volatility member's, twice the 0.03 expected. Its drawdown is no deeper. A block bootstrap of the two series (5,000 draws, blocks of 147 bars, about a month) gives the gap a 5% to 95% range of 0.04 to 0.09. The pool does not beat `pre-fomc-drift-hourly` alone on the Sharpe ratio. The thesis did not claim that it would: that rule is in bills on 97% of the bars.
+
+**The mechanism held too.** The run has 215 windows before a statement. The volatility target left 19% of the book idle in them on average. The FOMC rule alone made 21.2 bp over bills in a mean window (t = 4.3), and the pool added 9.8 bp to the book (t = 4.0). For each unit of idle capital, that is 51 bp, more than twice the mean window. The gain sits where the target had cut its share most:
+
+| Idle share in the window | Windows | The FOMC rule's mean excess | Added to the book | t of the added part |
+| --- | ---: | ---: | ---: | ---: |
+| up to 5% | 47 | +5.7 bp | +0.2 bp | 1.8 |
+| 5% to 35% | 125 | +10.4 bp | +2.5 bp | 2.5 |
+| 35% to 60% | 36 | +46.6 bp | +23.9 bp | 3.2 |
+| over 60% | 7 | +188.8 bp | +132.4 bp | 3.3 |
+
+These bands were chosen after the test, so they describe the result and test nothing.
+
+**A few windows carry it.** The seven windows with over 60% idle gave 44% of all that the pool added. The five windows that added most began on 2008-03-17, 2008-10-28, 2008-12-15, 2009-01-27 and 2020-11-04. Without those five, the gain in the Sharpe ratio falls from 0.061 to 0.032. Without the ten best, it is 0.018. So the gain rests mostly on the financial crisis, and one crisis is one draw.
+
+**By period:**
+
+| Period | Pool's Sharpe ratio | Volatility member's | Added a window |
+| --- | ---: | ---: | ---: |
+| to March 2011 (Lucca and Moench's sample) | +0.10 | −0.00 | +15.6 bp |
+| from April 2011 | +0.83 | +0.80 | +5.6 bp |
+| from 2018 (after Harvey et al.'s sample) | +0.76 | +0.71 | +8.3 bp |
+
+The gain is still there after each source's sample, but after March 2011 it is a third of its earlier size. From 2011 to 2017 the pool added only 1.2 bp a window (t = 0.7).
+
+**Is it the calendar, or only more SPY?** As a check after the test, I filled the same idle share in 215 random windows of six bars that start at the same hours. This was drawn 20,000 times, before costs. The windows before the Fed added 9.3 bp each, and random windows added 0.3 bp. Only 0.5% of the draws added as much. For each unit of idle capital, only 0.2% did. So the gain comes from the dates, and not from a higher mean share of SPY.
+
+**The record's exposure null does not apply.** It gives p = 1.000, and that is also why the pool-candidate check fails. The pool is idle in one spell only, at the start, so that null has only two possible values (#4251). The random windows above take its place here.
+
+**Costs.** The mean turnover is 0.40% of the book a bar, against 0.23% for the volatility member. Costs take 2% of the Sharpe ratio before costs.
+
+## What stands against it
+
+- **It is in sample.** Both members were chosen with their good records known. The deflated Sharpe ratio counts 1 trial, because a portfolio spec has no `family` (#1554). It counts neither the members' own trials nor the four earlier hourly equities portfolios.
+- **It is still mostly the volatility target.** That member uses 78% of the capital on average, and the FOMC rule 1.3%. The pool returns less than SPY (+7.5% a year against +7.8%).
+- **Two related units that I read only after the thesis was committed.** `pre-fomc-drift-sized` sized a daily pre-FOMC holding by the VIX, and that lowered its Sharpe ratio. The paper [on the buy-write before statements](../../papers/buy-write-pre-fomc-high-vix/README.md) finds that a high VIX picked better statement days in its own sample, but could not confirm it on 66 earlier ones. So the project's evidence that the drift is larger in turbulent times is mixed. The table by idle share above is not independent of it, because most of the statements are the same.
+
+## What it had to do without
+
+- **The paper's window.** The hourly bars give 15:30 to 13:30, and not 14:00 to 13:45. `pre-fomc-drift-hourly` lists the minute bars that would fix this under its own `wanted`, so this spec does not repeat them.
+- **The statements from 1994 to 1999.** The hourly bars start in 2000.
+
+## Literature
+
+No new literature issues. Both sources of the thesis are already reviewed in `docs/literature/`.
