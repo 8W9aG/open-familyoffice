@@ -350,7 +350,7 @@ def test_exposure_null_validates_inputs_and_handles_empty_or_always_in_market():
     assert exposure_benchmark.exposure_null(bench, bench, drifting, reps=20, seed=1) is None
 
 
-def test_a_book_moves_by_the_distance_of_its_weights_from_their_means():
+def test_a_book_spreads_by_the_distance_of_its_weights_from_their_means():
     import numpy as np
 
     from open_familyoffice.evaluation import exposure_null as en
@@ -358,6 +358,8 @@ def test_a_book_moves_by_the_distance_of_its_weights_from_their_means():
     assert en._moved(np.array([[1.0], [3.0]])) == pytest.approx(0.5)  # 1 from the mean of 2
     assert en._moved(np.array([[1.0, 0.0], [0.0, 1.0]])) == pytest.approx(1.0)
     assert en._moved(np.array([[1.0], [-1.0]])) == pytest.approx(1.0)  # the sign counts
+    # Three periods at 0 and one at 4 are 1, 1, 1 and 3 from the mean of 1.
+    assert en._moved(np.array([[0.0], [0.0], [0.0], [4.0]])) == pytest.approx(math.sqrt(3))
     # The number of tickers doesn't change it, as it would a standard deviation.
     wide = np.array([[0.1] * 10 + [0.0] * 10, [0.0] * 10 + [0.1] * 10])
     assert en._moved(wide) == pytest.approx(1.0)
@@ -373,7 +375,7 @@ def test_the_null_shifts_weights_for_a_book_that_hardly_moves_and_for_a_short(mo
     )
 
     assert MIN_MOVED == 0.1
-    # Half the periods at 1 - x and half at 1 + x move x of the book.
+    # Half the periods at 1 - x and half at 1 + x spread by x.
     assert method([0.9375, 1.0625] * 10) == WEIGHTS
     assert method([0.875, 1.125] * 10) == EXPOSURE
     # Exactly the limit moves enough. Binary fractions keep the sum exact.
@@ -842,7 +844,7 @@ def test_a_constant_exposure_with_an_idle_period_shifts_the_weights():
     args = {"reps": 20, "ticker_excess": tx}
     assert exposure_benchmark.exposure_null(returns, b_ex, exposures, weights=alone, **args) is None
     assert method(exposures) == WEIGHTS
-    assert method([0.0, 0.5] + [1.0] * (n - 2)) == WEIGHTS  # 2% of it moves (#4282)
+    assert method([0.0, 0.5] + [1.0] * (n - 2)) == WEIGHTS  # it spreads by 7% (#4282)
     assert method([0.0] + [0.5] * 10 + [1.0] * (n - 11)) == EXPOSURE  # the exposure varies
     assert method([0.0] * 40 + [1.0] * 10 + [0.0] * 40) == WEIGHTS  # 81 placements in 90
     assert method([0.0, 1.0, 0.0]) == PLACEMENTS  # 3 placements in 3 periods

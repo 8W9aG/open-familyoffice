@@ -30,8 +30,8 @@ if TYPE_CHECKING:  # the harness imports stress, which imports exposure_benchmar
 
 REPS = 1000  # random exposure-matched paths drawn for the null (#1535)
 MIN_PLACEMENTS = REPS  # a placement null needs as many placements as it has draws (#4251)
-# The share of a book that must move for a shift to test its timing (#4282). A shifted null's
-# standard deviation is about this share times the standard error of the benchmark's mean. So
+# The spread of a book (:func:`_moved`) from which a shift tests its timing (#4282). A shifted
+# null's standard deviation is about this spread times the standard error of the benchmark's mean. So
 # below 10% the null is ten times narrower than the noise in that mean, and its percentile says
 # whether the unit beat the mean, not whether its timing was good.
 MIN_MOVED = 0.1
@@ -83,17 +83,20 @@ def _few_placements(blocks: Sequence[np.ndarray], n: int) -> bool:
 
 
 def _moved(weights: np.ndarray) -> float:
-    """The share of a book that moves: how far its weights are from their own means (#4282).
+    """How far a book's weights spread around their own means, as a share of the book (#4282).
 
-    A standard deviation would shrink with the number of tickers, and this share doesn't.
+    One column gives its relative standard deviation. With many tickers, each period's
+    distances are summed before they are squared. So the share doesn't shrink with the number
+    of tickers, as the standard deviation of each weight does. A rule that moves the book in a
+    few periods only counts more than it would in a mean distance.
 
     Args:
         weights: The weights, one row for each period in the market and one column for each
             ticker. Or one column of gross exposures.
 
     Returns:
-        The mean over the periods of the summed distance of each weight from its ticker's
-        mean, over the mean gross exposure.
+        The root mean square over the periods of the summed distance of each weight from its
+        ticker's mean, over the mean gross exposure.
 
     Examples:
         >>> _moved(np.array([[1.0], [1.0]]))
@@ -102,7 +105,7 @@ def _moved(weights: np.ndarray) -> float:
         1.0
     """
     gaps = np.abs(weights - weights.mean(axis=0)).sum(axis=1)
-    return float(gaps.mean() / np.abs(weights).sum(axis=1).mean())
+    return float(np.sqrt((gaps**2).mean()) / np.abs(weights).sum(axis=1).mean())
 
 
 def method(exposures: Sequence[float], weights: Sequence[Mapping[str, float]] = ()) -> str | None:
@@ -114,9 +117,9 @@ def method(exposures: Sequence[float], weights: Sequence[Mapping[str, float]] = 
 
     Returns:
         :data:`WEIGHTS` when the unit ever holds a short. Otherwise :data:`PLACEMENTS` when
-        the active blocks have enough distinct placements. Otherwise :data:`WEIGHTS` when less
-        than :data:`MIN_MOVED` of the gross exposure moves while in the market, or
-        :data:`EXPOSURE` when more does. None when the strategy never enters the market.
+        the active blocks have enough distinct placements. Otherwise :data:`WEIGHTS` when
+        the gross exposure spreads less than :data:`MIN_MOVED` while in the market, or
+        :data:`EXPOSURE` when it spreads more. None when the strategy never enters the market.
     """
     blocks = _active_blocks(exposures)
     if not blocks:
@@ -189,7 +192,7 @@ def _weight_null(
     """Circular-shift null over per-ticker weights (#4158, #4282).
 
     Returns None when weights or ticker excess returns are missing, or no held ticker matches
-    ``ticker_excess_map``. Also None when less than :data:`MIN_MOVED` of the book moves while
+    ``ticker_excess_map``. Also None when the book spreads less than :data:`MIN_MOVED` while
     the strategy holds something, and its idle periods give too few distinct placements.
 
     Args:
