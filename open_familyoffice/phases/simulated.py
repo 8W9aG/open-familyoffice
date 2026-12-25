@@ -354,6 +354,25 @@ def watched(used: AbstractSet[str] | None,
     return None if used is None or more is None else frozenset(used | more)
 
 
+def traded(simulated: Simulated) -> frozenset[str]:
+    """The assets that the judge phase can tax: each one that a run of the bundle traded.
+
+    Only for these does the tax read a run's marks (``offshore_funds.marks``), so only their
+    entries in the table of funds can change a record (#4297).
+
+    Args:
+        simulated: The bundle.
+
+    Returns:
+        The assets of the unit's run, its benchmarks, the runs that a metric is an excess
+        over, and the suspect-bar reruns.
+    """
+    runs = [simulated.run, *simulated.benchmarks, *simulated.excess_over.values()]
+    for rerun in simulated.suspect.reruns if simulated.suspect else ():
+        runs += [rerun.run, *rerun.benchmarks]
+    return frozenset(t.asset for run in runs for t in run.taxed)
+
+
 def unit_keys(registry: Any, kind: str, unit: str) -> tuple[str, str]:
     """A unit's spec fingerprint and its cost context without the protocol.
 
@@ -405,7 +424,8 @@ def keep(simulated: Simulated, registry: Any, settings: Any,
     used, where = simulated.used, (simulated.kind, simulated.unit, simulated.at, root)
     if used is not None and settings.feed is basis and settings.graphs is None:
         fingerprint, context = unit_keys(registry, simulated.kind, simulated.unit)
-        cached = Cached(simulated, fingerprint, context, settings, source_hashes(used, _STARTED))
+        sources = source_hashes(used, _STARTED, traded(simulated))
+        cached = Cached(simulated, fingerprint, context, settings, sources)
         try:
             return save(cached, root)
         except (pickle.PicklingError, AttributeError, TypeError):  # a backtest never fails on it

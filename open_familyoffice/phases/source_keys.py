@@ -9,7 +9,9 @@ fetcher that a strategy never calls keeps the strategy's bundle readable. The ke
 - a function that is named but didn't run there, when its result can still reach the run:
   it ran earlier in the process, a constant calls it at import, or its decorator can keep a
   result on disk. For any other such function, the key says only that it is a function;
-- the functions that prepare a run's inputs (:data:`PREPARING`).
+- the functions that prepare a run's inputs (:data:`PREPARING`);
+- for a table with an entry for each ticker (:data:`TABLES`), only the entries of the assets
+  that the run traded (#4297).
 
 Where the reader can't tell which definition is used, it hashes the whole file.
 """
@@ -32,6 +34,7 @@ from open_familyoffice.phases.code_names import (
     digest,
     parsed,
     plain_function,
+    table_entry,
 )
 
 PACKAGE = Path(__file__).resolve().parents[1]  # only this package's files are hashed
@@ -45,6 +48,9 @@ MARK = "::"  # between a file and a definition's name, in a key and in a used fu
 FUNCTION = "function"  # the value of a named function that didn't run, in place of its hash
 # These give a run its bars and its policy before the watched block starts.
 PREPARING = tuple(f"strategies/__init__.py{MARK}{name}" for name in ("records", "targets_for"))
+# Each table that is hashed by entry, with the functions of its file that read it only for
+# their own tickers. When another function of the file ran, the whole table counts.
+TABLES = {f"offshore_funds/__init__.py{MARK}FUNDS": frozenset({"marks", "disposal_days"})}
 
 
 def _module(path: Path) -> Module:
@@ -93,14 +99,16 @@ def _judging(path: Path) -> bool:
 class _Keys:
     """The walk from the functions that ran to each definition that they can read."""
 
-    def __init__(self, ran: Mapping[Path, set[str]], started: Mapping[Path, set[str]]) -> None:
+    def __init__(self, ran: Mapping[Path, set[str]], started: Mapping[Path, set[str]],
+                 assets: AbstractSet[str] | None = None) -> None:  # fmt: skip
         """Start the walk.
 
         Args:
             ran: The qualified names that ran in the block, by package file.
             started: Those that ran at any time in the process.
+            assets: The assets that the run traded, or None when they aren't known.
         """
-        self.ran, self.started = ran, started
+        self.ran, self.started, self.assets = ran, started, assets
         self.keys: dict[str, str] = {}
         self.done: set[tuple[Path, str, bool]] = set()
         self.todo: list[tuple[Path, str, bool]] = []
@@ -151,7 +159,7 @@ class _Keys:
         if plain_function(module, name) and name not in known and not runs:
             self.keys.setdefault(key, FUNCTION)
             return
-        self.keys[key] = str(digest(module, name))
+        self.keys.update(self.entries(path, name, key) or {key: str(digest(module, name))})
         for node in module.names[name]:
             if isinstance(node, Def):
                 self.function(path, node, name, runs)
@@ -161,6 +169,24 @@ class _Keys:
                 self.follow(alias(node)[name], (), runs)
             else:
                 self.read(path, [node], calls=True)
+
+    def entries(self, path: Path, name: str, key: str) -> dict[str, str]:
+        """The hash of each entry that the run can read, for a table in :data:`TABLES`.
+
+        Args:
+            path: The table's file.
+            name: Its name.
+            key: Its key.
+
+        Returns:
+            By ``<key>[<asset>]``, the entry's hash (:func:`code_names.table_entry`). Empty when the
+            whole table counts.
+        """
+        if self.assets is None or key not in TABLES or not self.ran.get(path, set()) <= TABLES[key]:
+            return {}
+        found = {f"{key}[{a}]": table_entry(_module(path), name, a) for a in self.assets}
+        kept = {k: sha for k, sha in found.items() if sha is not None}
+        return kept if len(kept) == len(found) else {}
 
     def function(self, path: Path, node: Def, qual: str, runs: bool) -> None:
         """Queue the names that a function reads.
@@ -300,7 +326,8 @@ def _by_file(used: AbstractSet[str]) -> dict[Path, set[str]]:
     return out
 
 
-def source_hashes(used: AbstractSet[str], started: AbstractSet[str]) -> dict[str, str]:
+def source_hashes(used: AbstractSet[str], started: AbstractSet[str],
+                  assets: AbstractSet[str] | None = None) -> dict[str, str]:  # fmt: skip
     """The SHA-256 of each definition that the simulate phase ran or that this code reads.
 
     The walk goes through imports, but not into :data:`JUDGING`.
@@ -309,12 +336,15 @@ def source_hashes(used: AbstractSet[str], started: AbstractSet[str]) -> dict[str
         used: The functions that ``simulated.used_sources`` collected.
         started: Each function that ran in the process, so that a value from before the block
             brings the code that made it, such as a warm cache.
+        assets: The assets that the runs traded, which are the entries of :data:`TABLES` that
+            count. With None, or with no asset, the whole table counts.
 
     Returns:
         By ``<path in the package>::<name>``, the definition's hash, or :data:`FUNCTION`. By a
-        path alone, a whole file's hash. Sorted.
+        path alone, a whole file's hash. By ``<path>::<table>[<asset>]``, an entry's hash or
+        ``code_names.ABSENT``. Sorted.
     """
-    return _Keys(_by_file(used), _by_file(used | started)).walk()
+    return _Keys(_by_file(used), _by_file(used | started), assets).walk()
 
 
 def stale(sources: Mapping[str, str]) -> list[str]:
@@ -332,7 +362,7 @@ def stale(sources: Mapping[str, str]) -> list[str]:
         """Whether one key's code is as it was.
 
         Args:
-            key: The file, or the file and the definition.
+            key: The file, the file and the definition, or these and a table's entry.
             sha: Its hash then, or :data:`FUNCTION`.
 
         Returns:
@@ -347,6 +377,9 @@ def stale(sources: Mapping[str, str]) -> list[str]:
         module = _module(path)
         if sha == FUNCTION:
             return plain_function(module, definition)
+        table, bracket, asset = definition.removesuffix("]").partition("[")
+        if bracket:
+            return table_entry(module, table, asset) == sha
         return digest(module, definition) == sha
 
     return sorted(k for k, sha in sources.items() if k != VERSIONED and not same(k, sha))
