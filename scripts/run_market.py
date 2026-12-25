@@ -2,8 +2,8 @@
 
 A null that shifts the weights reads each ticker's returns, and a cached run holds none.
 :func:`ticker_excess` reads them from the unit's own local store, or else from the shared one.
-It then proves that they are what the run earned: each period's return over the bills is the
-sum of weight times ticker return, less the costs and the financing. So a store whose data was
+It then proves that they are what the run earned. In each period, the return over the bills is
+the sum of weight times ticker return, less the costs and the financing. So a store whose data was
 revised since the run gives no wrong null. It gives a reason instead.
 """
 
@@ -16,8 +16,6 @@ from datetime import datetime
 from itertools import pairwise
 from pathlib import Path
 from typing import Any
-
-import numpy as np
 
 from open_familyoffice.costs import cash
 from open_familyoffice.evaluation import exposure_null
@@ -100,7 +98,8 @@ def ticker_excess(kind: str, unit: str, run: Any, at: datetime, settings: Any,
         if not (root / name).is_dir():
             continue
         try:
-            m = portfolio_market(reg, records(reg, Store(root / name), lean), folio, at, settings)[0]
+            read = records(reg, Store(root / name), lean)
+            m = portfolio_market(reg, read, folio, at, settings)[0]
         except (LookupError, ValueError) as error:  # a series that the store lacks
             why = f"the local store gives no market: {type(error).__name__}: {error}"
             continue

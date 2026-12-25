@@ -6,8 +6,8 @@ few such placements, and then the percentile is close to 0, 0.5 or 1 whatever it
 below :data:`MIN_PLACEMENTS` the null circularly shifts gross exposure against the benchmark
 (#4251). Those shifts almost tie when that exposure is almost constant while the unit holds
 something. Then the null shifts per-ticker weights against per-ticker excess returns instead
-(#4158, #4282). A unit that holds a short always gets that null, because gross exposure drops
-the sign and the choice of ticker, which hold its timing (#4282).
+(#4158, #4282). A unit that holds a short always gets that null (#4282). Its timing is in the
+sign and the choice of ticker, and gross exposure drops both.
 """
 
 from __future__ import annotations
@@ -31,9 +31,9 @@ if TYPE_CHECKING:  # the harness imports stress, which imports exposure_benchmar
 REPS = 1000  # random exposure-matched paths drawn for the null (#1535)
 MIN_PLACEMENTS = REPS  # a placement null needs as many placements as it has draws (#4251)
 # The spread of a book (:func:`_moved`) from which a shift tests its timing (#4282). A shifted
-# null's standard deviation is about this spread times the standard error of the benchmark's mean. So
-# below 10% the null is ten times narrower than the noise in that mean, and its percentile says
-# whether the unit beat the mean, not whether its timing was good.
+# null's standard deviation is about this spread times the standard error of the benchmark's
+# mean. Below 10%, the null is ten times narrower than the noise in that mean. Then its
+# percentile says whether the unit beat the mean, not whether its timing was good.
 MIN_MOVED = 0.1
 # The three nulls of :func:`method`: what each one moves.
 PLACEMENTS, EXPOSURE, WEIGHTS = "placements", "exposure", "weights"
