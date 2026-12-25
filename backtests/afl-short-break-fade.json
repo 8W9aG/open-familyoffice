@@ -2,7 +2,7 @@
   "strategy": "afl-short-break-fade",
   "fingerprint": "f834a865a11040dec771ef8291d0bc2e61592fa0e0468f4ee267bc1504e88ddb",
   "context": "8346999b53beaace331f123ff99b5b918dba3b978e7ba1273264e4f86ba9e9ad",
-  "run": "2026-12-23T01:44:44.544025+00:00",
+  "run": "2026-12-25T01:17:11.964554+00:00",
   "start": "2013-03-22T00:00:00+00:00",
   "end": "2026-09-26T00:00:00+00:00",
   "periods": 1293,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.447 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.272 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -105,7 +105,7 @@
     "mean gross exposure": 0.0122041763341,
     "time in market": 0.347254447022,
     "capital efficiency": -0.582167622022,
-    "dsr": 0.447437756689,
+    "dsr": 0.271516199626,
     "sharpe": 0.0053977822131,
     "sharpe, excess": -0.00355961419552,
     "autocorrelation": -0.0318201538987,
