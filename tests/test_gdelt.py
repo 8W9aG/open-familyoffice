@@ -77,6 +77,9 @@ def test_a_page_title_needs_both_of_its_tags():
 
     assert of("<X>a</X><PAGE_TITLE> A &amp; B\nC </PAGE_TITLE><Y>") == "A & B\nC"
     assert of("<PAGE_TITLE>one</PAGE_TITLE><PAGE_TITLE>two</PAGE_TITLE>") == "one"
+    assert of(f"<PAGE_TITLE>{'a' * g.MAX_TITLE}</PAGE_TITLE>") == "a" * 2000
+    assert of(f"<PAGE_TITLE>{'a' * (g.MAX_TITLE + 1)}</PAGE_TITLE>") == ""  # too long (#3846)
+    assert of(f"{'a' * 5000}<PAGE_TITLE>late</PAGE_TITLE>") == "late"  # only the title has a limit
     assert of("<PAGE_TITLE>open") == of("shut</PAGE_TITLE>") == of("") == ""
 
 

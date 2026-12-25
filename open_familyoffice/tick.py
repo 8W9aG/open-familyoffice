@@ -295,33 +295,33 @@ def _pull_one(store: Store, fetchers: Mapping[str, Fetcher], source: Source, bar
         now: The tick's time.
 
     Returns:
-        "ok", or why it failed.
+        "ok", or why it failed or stopped part way. Only "ok" makes the series not due.
     """
     fetch = fetchers.get(source.dataset)
     if fetch is None:
         status = f"no fetcher for {source.dataset}"
         store.log_pull(source, now, status, horizon=bars)
         return status
-    known = store.bars(source, bars)
+    known, status = store.bars(source, bars), "ok"
     try:
         rooted = {"root": store.root} if source.dataset in ROOTED else {}
-        fetched = fetch(source.symbol, bars, known[-1].time if known else None, **rooted)
-        if not fetched and not known:
+        try:
+            fetched = fetch(source.symbol, bars, known[-1].time if known else None, **rooted)
+        except FetchSkipped as skipped:  # it can hold what it read before it stopped (#3846)
+            fetched, status = skipped.bars, redact(str(skipped))
+        if not fetched and not known and status == "ok":
             # Leave last_pull unset so the next tick or cached rerun retries (#1096).
             store.log_pull(source, now, "no bars", horizon=bars)
             return "no bars"
         new, revised = store.record(source, fetched, now, bars)
-    except FetchSkipped as skipped:
-        status = redact(str(skipped))
-        store.log_pull(source, now, status, horizon=bars)
-        return status
     except Exception as error:  # noqa: BLE001 (one failed pull mustn't stop the tick)
         status = redact(f"error: {type(error).__name__}: {error}")[:300]
         store.log_pull(source, now, status, horizon=bars)
         return status
-    store.log_pull(source, now, "ok", new, revised, bars)
-    store.pulled(source, now, bars)
-    return "ok"
+    store.log_pull(source, now, status, new, revised, bars)
+    if status == "ok":
+        store.pulled(source, now, bars)
+    return status
 
 
 def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,

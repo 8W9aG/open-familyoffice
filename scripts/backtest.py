@@ -43,6 +43,7 @@ from open_familyoffice.backtests import (
     recorded_family,
     with_split,
 )
+from open_familyoffice.data.markets.fetchers import PARTIAL
 from open_familyoffice.evaluation.evaluation import EXPOSURES
 from open_familyoffice.evaluation.factors import kept as factor_fits
 from open_familyoffice.families import root as family_root
@@ -75,9 +76,10 @@ __all__ = ["BACKTESTS", "KEPT", "SPLIT", "check_fetchers", "context_fingerprint"
 
 
 def failed_reads(statuses: Mapping[str, str], sources: Sequence[Any]) -> list[str]:
-    """The series a strategy's rule reads beyond its prices whose pull failed.
+    """The series a strategy's rule reads beyond its prices whose pull failed or is not complete.
 
-    A failed pull leaves the series empty, and the rule then runs as if no event happened.
+    A failed pull leaves the series empty, and the rule then runs as if no event happened. A
+    pull that stopped part way leaves its history short (#3846), and a rerun goes on from there.
     Every Form 4 pull once failed this way, on a missing column. So the run must stop.
 
     Args:
@@ -88,7 +90,7 @@ def failed_reads(statuses: Mapping[str, str], sources: Sequence[Any]) -> list[st
         The failed series, as ``dataset/symbol``, in the order of ``sources``.
     """
     keys = [f"{s.dataset}/{s.symbol}" for s in sources]
-    return [k for k in keys if statuses.get(k, "").startswith("error")]
+    return [k for k in keys if statuses.get(k, "").startswith(("error", PARTIAL))]
 
 
 def check_fetchers(strategy: str, plan: Mapping[Any, str], fetchers: Mapping[str, Any]) -> None:

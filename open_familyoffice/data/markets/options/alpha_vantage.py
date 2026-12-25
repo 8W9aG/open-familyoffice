@@ -41,6 +41,9 @@ DELTA_BAND = (0.25, 0.75)
 # The most pairs that one window tries, the best first. Without it, a chain of bad quotes that no
 # volatility gives would solve every pair (#4209).
 MAX_PAIRS = 100
+# The most chains that one pull asks for. A first pull has over 2,000 weekdays, and once read them
+# all in one tick (#3846). The weekly history to 2026 fits in one pull.
+MAX_CHAINS = 500
 
 Get = Callable[[str], bytes]
 
@@ -344,13 +347,15 @@ def fetch(  # long-function: validates key, builds dates, and loops over histori
         The summarized option-surface bars in ascending time order.
 
     Raises:
-        FetchSkipped: If ``ALPHA_VANTAGE_API_KEY`` is unset or Alpha Vantage returns a rate
-            limit or error message before any bar is fetched.
+        FetchSkipped: ``ALPHA_VANTAGE_API_KEY`` is unset, or the pull stopped before its last
+            day. It stops at a rate limit or an error message, at a failed request, and after
+            :data:`MAX_CHAINS` chains when it generates the dates. The exception holds the
+            bars read before that, and the next pull goes on after them.
 
-    The pull stops before a day that is newer than the stock's last close, so that the next pull
-    reads that day again.
+    A request that fails before any bar is read raises its own error. The pull stops before a
+    day that is newer than the stock's last close, so that the next pull reads that day again.
     """
-    from open_familyoffice.data.markets.fetchers import ALPHA_VANTAGE_URL, FetchSkipped
+    from open_familyoffice.data.markets.fetchers import ALPHA_VANTAGE_URL, PARTIAL, FetchSkipped
 
     key = os.environ.get("ALPHA_VANTAGE_API_KEY")
     if not key:
@@ -386,7 +391,9 @@ def fetch(  # long-function: validates key, builds dates, and loops over histori
 
     stock = _underlying(ask, symbol)
     bars: list[Bar] = []
-    # Pull one quote day per request and stop on mid-pull rate limits.
+    asked = 0
+
+    # Pull one quote day per request, and keep what was read when the pull stops part way.
     progress = Progress(f"options days for {symbol}", len(target))
     for day in target:
         progress.step()
@@ -394,12 +401,21 @@ def fetch(  # long-function: validates key, builds dates, and loops over histori
             break
         if day not in stock.closes:  # the market was closed
             continue
-        reply = ask({"function": "HISTORICAL_OPTIONS", "symbol": symbol, "date": day.isoformat()})
+        # With no bar yet, the next pull would start at the same day, so this one goes on.
+        if dates is None and asked >= MAX_CHAINS and bars:
+            raise FetchSkipped(f"{PARTIAL}read {asked} chains, up to {day.isoformat()}", bars)
+        asked += 1
+        query = {"function": "HISTORICAL_OPTIONS", "symbol": symbol, "date": day.isoformat()}
+        try:
+            reply = ask(query)
+        except OSError as error:
+            if not bars:
+                raise
+            raise FetchSkipped(f"{PARTIAL}{type(error).__name__}: {error}", bars) from error
         contracts = reply.get("data")
         if not isinstance(contracts, list):
-            if not bars:
-                raise FetchSkipped(f"no chain: {web.note(reply)}")
-            break
+            why = f"no chain: {web.note(reply)}"
+            raise FetchSkipped(f"{PARTIAL}{why}" if bars else why, bars)
         summary = summarize(contracts, day, stock)
         if summary is not None:
             midnight = datetime.combine(day, datetime.min.time(), NEW_YORK)

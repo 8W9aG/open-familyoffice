@@ -374,3 +374,28 @@ def test_fetch_forecast_surprise_and_incremental():
         rf.fetch("bogus.forecast", "daily", None, read=fake_read)
     with pytest.raises(ValueError, match="unknown release forecast series"):
         rf.fetch("cpi.bogus", "daily", None, read=fake_read)
+
+
+def test_a_settlement_in_the_future_is_left_out_and_the_other_events_stay(caplog):  # #3846
+    now = datetime(2026, 11, 1, tzinfo=UTC)
+
+    def event(name: str, settled: datetime) -> dict[str, dict]:
+        market = {
+            "event_ticker": name,
+            "strike_type": "greater",
+            "floor_strike": 0.2,
+            "close_time": "2026-10-14T12:25:00Z",
+            "settlement_ts": settled.isoformat(),
+            "expiration_value": "0.3",
+            "result": "yes",
+        }
+        return {name: market}
+
+    edge = now + rf.FUTURE_GRACE
+    late = edge + timedelta(seconds=1)
+    markets = event("LATE", late) | event("EDGE", edge) | event("PAST", now - timedelta(days=1))
+    found = rf._collect_candidates(markets, rf.SURPRISE, 8, 30, True, None, now)
+    assert [c[3][0]["event_ticker"] for c in found] == ["PAST", "EDGE"]
+    assert caplog.messages == [f"Kalshi: LATE settled in the future, at {late.isoformat()}"]
+    # A forecast is known at its cutoff, so a bad settlement time doesn't matter to it.
+    assert len(rf._collect_candidates(markets, rf.FORECAST, 8, 30, True, None, now)) == 3
