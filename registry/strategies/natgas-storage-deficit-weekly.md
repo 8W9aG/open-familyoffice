@@ -2,6 +2,12 @@
 
 Draw `draw-1225163600`: an explore draw for a weekly strategy in the futures market. It tests the first idea in the research report on `NG` (`docs/tickers/NG.md`, `data_through: 2026-12-22`). This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Natural gas futures earn more in the weeks when US gas storage is below its five-year mean for the week than in the other weeks.
+- **Rule:** Each week, hold NG long while storage is below the mean of the same week in the five years before, else three-month bills.
+- **Result:** Return -5.4% a year against bills' +2.2% from 2015 to 2026, Sharpe -0.04, with a drawdown of 73%; rejected.
+
 ## The claim
 
 Henry Hub natural gas futures (`NG`) earn more in the weeks when US working gas in storage is below its mean for the same week of the five years before than in the other weeks. A rule that holds `NG` only in the deficit weeks, and bills otherwise, earns more than bills after costs.
@@ -44,3 +50,51 @@ The thesis is refuted if any of these holds:
 - `NG`'s mean return in the deficit weeks is not above its mean in the surplus weeks.
 - The rule's net Sharpe ratio over bills is not above 0.
 - The rule fails the deflated Sharpe ratio, counted over its family.
+
+## The result
+
+`uv run python scripts/backtest.py natgas-storage-deficit-weekly --family` ran from 2015-01-06 to 2026-12-23, 3,011 daily periods (`backtests/natgas-storage-deficit-weekly.json`). The verdict is **rejected**. The figures are net of costs and before UK tax.
+
+| | The rule | Bills (DTB3) |
+| --- | ---: | ---: |
+| Return a year | −5.4% | +2.2% |
+| Volatility | 35.5% | 0.2% |
+| Sharpe ratio | −0.04 | — |
+| Largest drawdown | −72.7% | 0.0% |
+| Costs, in total | 88.2% of capital | — |
+
+- **Checks failed:** the deflated Sharpe ratio (0.093 against 0.95, over two trials in the family), StepM on alpha, the excess over bills after costs and tax, and the drawdown cap of 50%. The look-ahead oracle and the position check passed.
+- **Time in the market:** 38.8% of the days, in 19 spells.
+- **After the source:** only one period falls after `data_through`, 2026-12-22. So the check can't judge the idea out of sample.
+- **The family:** the rerun of `natgas-storage-deficit-hourly` now counts two trials. It is still rejected.
+
+**The held weeks against the other weeks.** I worked this out outside the harness, from the same stored bars and reports, before costs. Each week runs from the close of its first session to the close of the next week's first session.
+
+| Weeks | Count | Mean return of `NG` | Standard error |
+| --- | ---: | ---: | ---: |
+| Deficit | 242 | +0.35% | 0.51% |
+| Surplus | 382 | −0.17% | 0.45% |
+
+The gap is +0.52% a week, with a standard error of 0.68%. So the sign agrees with the theory, but the gap is less than one standard error. The harness's own test agrees: a random choice of days at the same exposure does as well 31% of the time.
+
+**Why the rule still lost.** Two things took more than the held weeks gave:
+
+- **Volatility.** The mean of the held weeks is +0.35% as a simple return, and only +0.03% as a log return. Compounding at this volatility took nearly all of it.
+- **Costs.** They came to 88% of capital over 12 years, for the trades and for each monthly roll. The harness estimates the spread from the daily ranges, and other write-ups on `NG` say that this is probably far too high. But the verdict doesn't rest on it. With no cost at all, I estimate a Sharpe ratio over bills of about +0.17. Over 12 years, that is about 0.6 standard errors above zero, so it would fail the deflated Sharpe ratio too.
+
+**The thesis is refuted,** by two of the three tests set before the run. The net Sharpe ratio isn't above 0, and the rule fails the deflated Sharpe ratio. The first test didn't refute it, because the deficit weeks had the higher mean. That is no evidence for it either, at less than one standard error. Three long spells made all of the held gain in log terms: 97 weeks from December 2017, 42 from March 2021 and 41 from February 2022. So the sample is closer to three events than to 242 weeks.
+
+This agrees with `crude-stocks-low-cl-weekly` and `distillate-stocks-low-ho-cl-weekly`. A deficit printed in a public report has not paid a holder of energy futures in this project's tests.
+
+## What it did without
+
+- **Single contracts and the curve.** The theory works through the slope of the curve, and Yahoo's series gives only the front month. The series also holds each contract to its last day, so the held weeks book jumps that a trader who rolled earlier would not get.
+- **A quoted spread.** The costs rest on an estimate from daily ranges.
+- **Storage as first published.** `ngs.storage` holds EIA's latest values, so a past gate can read a number revised later. The revisions are small against most deficits, but they can move the days near the line at 0.
+- **More history.** The reports start in 2010, so the five-year mean starts in 2015.
+
+The datasets that would help are under `wanted` in the spec.
+
+## Literature issues opened
+
+None. `docs/literature/commodity-futures-fundamentals.md` already reviews the one paper that the thesis cites.
