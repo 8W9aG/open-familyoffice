@@ -1,0 +1,18 @@
+{
+  "id": "draw-1225135313",
+  "drawn_at": "2026-12-25T13:53:13.379894+00:00",
+  "seed": 379894,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "hourly",
+  "unit": "crypto-hourly-deep-crash-rebound",
+  "notes": [
+    "horizon hourly: no ticker in crypto has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1225135313"
+}
