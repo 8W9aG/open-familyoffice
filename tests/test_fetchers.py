@@ -1,7 +1,9 @@
 """The fetchers, with yfinance and FRED's API replaced by fakes: no test uses the network."""
 
+import http.client
 import io
 import json
+import socket
 import sys
 import time
 import types
@@ -794,6 +796,22 @@ def test_read_keeps_a_reply_at_the_cap_and_refuses_one_over_it():
         web.read(_Reply(b"abcde"), "page", cap=4)
     assert web.MAX_BYTES == 128 * 1024 * 1024
     assert web.MAX_PAGES == 1_000
+
+
+@pytest.mark.parametrize("stated", [5, 100])
+def test_read_refuses_a_reply_that_ends_before_its_stated_length(stated):
+    ours, theirs = socket.socketpair()
+    with ours, theirs:
+        theirs.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\n\r\n1,234" % stated)
+        theirs.shutdown(socket.SHUT_WR)
+        with http.client.HTTPResponse(ours) as reply:
+            reply.begin()
+            if stated == 5:
+                assert web.read(reply, "page") == b"1,234"
+            else:
+                with pytest.raises(ValueError, match=(
+                        "^page: the reply was cut short, 95 bytes are missing$")):  # fmt: skip
+                    web.read(reply, "page")
 
 
 def test_each_fetcher_refuses_a_reply_over_its_cap(monkeypatch):
