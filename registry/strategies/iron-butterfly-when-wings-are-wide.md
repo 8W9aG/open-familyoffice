@@ -135,6 +135,8 @@ The factor model finds the same: after the Fama–French five factors and moment
 
 **What I expected and what came.** The share of months held (49%) was as expected. The volatility was 7.2%, just above the 7% that I gave. The Sharpe ratio was below my range of 0 to 0.4.
 
+**2026-12-25 (family rerun).** Adding `iron-butterfly-wide-wings-rich-vol` brought the family to 2 trials. The rerun updated the deflated Sharpe ratio from 0.147 to 0.100, and the verdict stays `rejected`.
+
 ## What it had to do without
 
 - **Costs before 2008.** `roll_bps` is a mean of quotes from 2008 to 2026. Spreads were probably wider before, so the good years are too good. The `wanted` entry would measure them.

@@ -1,0 +1,17 @@
+{
+  "id": "draw-1225001704",
+  "drawn_at": "2026-12-25T00:17:04.992437+00:00",
+  "seed": 992437,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "options",
+  "horizon": "weekly",
+  "unit": "options-weekly-put-write-commodities-bond-trend-hrp",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: a portfolio needs a strategy in options at it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1225001704"
+}
