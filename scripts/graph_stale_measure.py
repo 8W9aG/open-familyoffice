@@ -1,8 +1,8 @@
 """Find the graph's daily series whose price is stale (#4112).
 
-A stale price takes in the stock market's move of one day over the next days. For each daily
-member and each of :data:`WINDOWS`, this script regresses the member's change on SPY's change of
-the same day and of each of the :data:`DAYS` days before. A difference between the hours of two
+A stale price takes in the stock market's move of one day over the next days. This script reads
+each daily member in each of :data:`WINDOWS`. It regresses the member's change on SPY's change
+of the same day, and on those of the :data:`DAYS` days before. A difference between the hours of two
 closes delays a response by one day at most. So the rule reads the response **two** days late. A
 member is stale when, in every window with enough dates:
 

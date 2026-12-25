@@ -134,8 +134,8 @@ class Edge:
     def usable(self) -> bool:
         """Whether a strategy may rest on it: the data hold it, and it can be known and traded.
 
-        So no overlap of the closing hours can make it, its source is released before the
-        target's period starts, and its target's price isn't stale.
+        So no overlap of the closing hours can make it, and its source is released before the
+        target's period starts. Nor can a stale price of its target make it.
         """
         return self.found and not self.clock and not self.late and not self.stale_price
 
