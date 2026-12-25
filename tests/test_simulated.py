@@ -12,7 +12,6 @@ import subprocess
 import sys
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 import pytest
 
@@ -127,24 +126,35 @@ def test_the_simulate_phase_runs_no_judging_code():
 
 
 def test_used_sources_collects_the_functions_that_start_in_each_open_block():
-    simulated.watched({"before"})
+    def twice():
+        """Starts before the blocks and in both."""
+
+    def outer():
+        """Starts in the outer block only."""
+
+    def late():
+        """Starts after the blocks."""
+
+    twice()
     with simulated.used_sources() as seen:
         with simulated.used_sources() as inner:
-            simulated.watched({"a"})
-        simulated.sidecar("strategies", "s", AT, Path())
-    simulated._free_tool()
-    ran = f"{simulated.__file__}::watched"
-    assert ran in seen and ran in inner and ran in simulated._STARTED
-    assert f"{simulated.__file__}::sidecar" in seen - inner
-    assert f"{simulated.__file__}::_free_tool" not in seen  # it started after the block
+            twice()
+        outer()
+    late()
+    named = {f: f"{__file__}::{f.__qualname__}" for f in (twice, outer, late)}
+    assert named[twice] in seen & inner and named[outer] in seen - inner
+    assert named[late] not in seen | inner
+    assert set(named.values()) <= simulated._STARTED
     assert simulated._BLOCKS == []
 
 
 def test_the_watch_starts_with_the_import_and_ends_before_the_interpreter_does():
     # The interpreter still starts functions after it clears the modules.
-    code = ("import sys, logging; from open_familyoffice.phases import simulated as s; "
-            "assert s.WATCHING; assert s.TOOL_NAME in map(sys.monitoring.get_tool, range(6)); "
-            "s.watched({'a'}); assert f'{s.__file__}::watched' in s._STARTED")  # fmt: skip
+    code = ("import sys, logging; from open_familyoffice.phases import simulated as s\n"
+            "def own(): pass\n"
+            "own()\n"
+            "assert s.WATCHING and '<string>::own' in s._STARTED\n"
+            "assert s.TOOL_NAME in map(sys.monitoring.get_tool, range(6))\n")  # fmt: skip
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
     assert (done.returncode, done.stderr) == (0, "")
 
