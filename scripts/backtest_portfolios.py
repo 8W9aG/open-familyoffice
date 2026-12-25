@@ -315,6 +315,20 @@ def chosen(registry: Any, only: Sequence[str] = ()) -> list[str]:
     return sorted(set(only)) if only else every
 
 
+def _write(pid: str, record: dict[str, Any], at: datetime) -> None:
+    """Write a portfolio's record, bind its cached simulation to it, and refresh its write-up.
+
+    Args:
+        pid: The portfolio's id.
+        record: The record.
+        at: The run's time.
+    """
+    text, folder = backtests.dumps(record), backtests.PORTFOLIO_BACKTESTS
+    (folder / f"{pid}.json").write_text(text)
+    simulated.bind("portfolios", pid, at, text)  # the record its cache made (#3196)
+    result_line.refresh_unit("portfolios", pid, record, folder.parent)  # (#4252)
+
+
 def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
             only: Sequence[str] = (), as_of: str | None = None,
             jobs: int = 1) -> dict[str, Any]:  # fmt: skip
@@ -352,13 +366,7 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
     stages.next(f"writing {len(pids)} records to {backtests.PORTFOLIO_BACKTESTS}")
     backtests.PORTFOLIO_BACKTESTS.mkdir(parents=True, exist_ok=True)
     for pid in pids:
-        rec = _portfolio_record(reg, reg.portfolios[pid], evals[pid], times[pid])
-        text = backtests.dumps(rec)
-        (backtests.PORTFOLIO_BACKTESTS / f"{pid}.json").write_text(text)
-        simulated.bind("portfolios", pid, times[pid], text)  # the record its cache made (#3196)
-        result_line.refresh_unit(
-            "portfolios", pid, rec, backtests.PORTFOLIO_BACKTESTS.parent
-        )  # (#4252)
+        _write(pid, _portfolio_record(reg, reg.portfolios[pid], evals[pid], times[pid]), times[pid])
     simulation_volume.share_apart("portfolios", list(times.items()))  # (#3216)
     all_ids = [*pids, equal_p.id]
     stages.next("comparing the portfolios and climbing the pool score")
