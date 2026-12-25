@@ -44,6 +44,8 @@ Refuted if net Sharpe fails to beat 1/N or if time in market is too sparse to pr
 
 ## The result
 
+**Note, 2026-12-25 (#4329): rerun after a data fix, still rejected.** Before the merger of 2009-11-03, `MRK` read the insiders' trades of Schering-Plough, whose CIK the merged company kept. It now reads Old Merck's. At the same date, the Sharpe ratio is +0.186, against +0.170. The return a year is 3.44%, against 3.17%. The DSR is 0.800, against 0.779.
+
 The test: `uv run python scripts/backtest.py biotech-insider-net-buyers --verbose`, on Yahoo Finance daily bars and `sec-insiders` Form 4 histories for 13 biopharma equities from 2006-07-11 to 2026-12-18 (5,144 periods), rebalanced weekly. Idle cash earned FRED's three-month bill rate (`DTB3`). It was run once (1 trial).
 
 **Rerun after a data fix (#3904).** `sec-insiders` counted some trades twice. The numbers here are from the rerun on the corrected sums, at the same date. Before the fix, the rule earned 4.1% a year at a Sharpe ratio of 0.23. The verdict is the same.

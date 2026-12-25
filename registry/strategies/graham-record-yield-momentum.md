@@ -58,6 +58,8 @@ The first run finished on an incomplete dividend series. `sec-xbrl` read only th
 
 ## The result
 
+**Note, 2026-12-25 (#4329): rerun after a data fix, still rejected.** `MRK` read Schering-Plough's filings from before the merger of 2009-11-03, because the merged company kept that CIK. It now reads Old Merck's. At the same date, the Sharpe ratio is +0.585, against +0.587. The return a year is 10.32%, against 10.36%. The DSR is 0.713, against 0.716. The annual EPS of 2007 and 2008 drops out for now, so the rule can't hold `MRK` from 2017 to early 2019 (#4333).
+
 **Note, 2026-12-09 (#2302): rerun with quoted spreads, still rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 1.5% of the starting capital, against 13.1% before. The Sharpe ratio is +0.55, against +0.50, and the return a year is 11.0%, against 10.2%. Buy-and-hold has a Sharpe ratio of +0.82. The DSR is 0.872 over 4 trials, against 0.849. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
 `scripts/backtest.py graham-record-yield-momentum --family`, from 2016-04-04 to 2026-12-07 (2,686 periods): **`rejected`**. The deflated Sharpe ratio is 0.849 over the family's 4 trials, against the level of 0.95. StepM and the excess after costs and tax failed too.

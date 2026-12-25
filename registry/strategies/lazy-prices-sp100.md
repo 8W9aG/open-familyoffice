@@ -45,6 +45,8 @@ A stock's score is its newest filing's, held until its next 10-K or 10-Q. So a s
 
 ## The result
 
+**Note, 2026-12-25 (#4329): rerun after a data fix, still rejected.** `MRK` read Schering-Plough's filings from before the merger of 2009-11-03, because the merged company kept that CIK. It now reads Old Merck's, and compares neither with the other's. At the same date, the Sharpe ratio is −0.240, against −0.229. The return a year is 0.18%, against 0.24%. The DSR is 0.154, against 0.166.
+
 **Note, 2026-12-09 (#2302): rerun with quoted spreads, still rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 17.8% of the starting capital, against 35.1% before. The Sharpe ratio is −0.35, against −0.60, and the return a year is −0.4%, against −1.6%. Buy-and-hold has a Sharpe ratio of +0.86. The DSR is 0.069 over 1 trial, against 0.005. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
 **Refuted.** The test is one run of `scripts/backtest.py lazy-prices-sp100`, on 2026-12-03. It used Yahoo Finance daily bars as #1566 repaired them, Wikipedia `sp100` membership, and `sec-text` filings public from their acceptance time. It ran from 2009-01-05 to 2026-12-02 (4,506 trading days). Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR costs and the 0.20% a year borrow fee.

@@ -45,6 +45,8 @@ Refuted if its Sharpe ratio after costs and tax does not beat 1/N of the members
 
 ## The result
 
+**Note, 2026-12-25 (#4329): rerun after a data fix, still candidate.** `MRK` read Schering-Plough's filings from before the merger of 2009-11-03, because the merged company kept that CIK. It now reads Old Merck's. At the same date, the Sharpe ratio is +0.584, against +0.597. The return a year is 11.00%, against 11.28%. The DSR is 0.993, against 0.994.
+
 The test: `uv run python scripts/backtest.py sp100-announcement-month`. It ran on Yahoo Finance and Alpha Vantage daily bars, Wikipedia's `sp100` index history, SEC EDGAR 8-K Item 2.02 releases and real-time `sec-xbrl` `eps_diluted_q` filings, from 2009-08-04 to 2026-12-15 (4,369 periods). Three members have no `eps_diluted_q` series (CIKs 1067983, 1403161 and 65100), so they have no `since(earnings)` and are never held. Idle cash earns FRED's three-month bill rate, and fills pay IBKR costs and spreads. The returns are before UK tax.
 
 **Verdict label: candidate.** The look-ahead oracle, the deflated Sharpe ratio (DSR 0.995 against 0.95, over 1 trial) and the position check passed. The DSR is measured over the bills, not over the benchmark. StepM and the excess after costs and tax failed: its Sharpe ratio over the bills was 0.022 a period below the benchmark's. So the label says only that the strategy earned more than bills. It does not say that it beat the market.

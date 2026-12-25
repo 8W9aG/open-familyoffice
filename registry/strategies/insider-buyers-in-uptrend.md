@@ -50,6 +50,8 @@ Refuted if the mean excess over 1/N after costs and tax is at or below zero. If 
 
 ## The result
 
+**Note, 2026-12-25 (#4329): rerun after a data fix, still candidate.** Before the merger of 2009-11-03, `MRK` read the insiders' trades of Schering-Plough, whose CIK the merged company kept. It now reads Old Merck's. At the same date, the Sharpe ratio is +0.562, against +0.561. The return a year is 9.56%, against 9.54%. The DSR is 0.973, against 0.973.
+
 The test: `scripts/backtest.py insider-buyers-in-uptrend`, on Yahoo's daily prices and the SEC's Form 4 data sets, with idle cash at the three-month bill rate and UK tax. The span is 2008-12-09 to 2026-12-18 (4,535 periods). The family is then rerun with `--family`, so each member counts 3 trials.
 
 **Note, 2026-12-23 (#3904): rerun after a data fix, still a candidate.** `sec-insiders` counted some trades twice. On the corrected sums, at the same date, the rule earns 9.6% a year, as before the fix. The Sharpe ratio is +0.57, against +0.56. The drawdown is still 41.4%, and the DSR is still 0.974. The numbers below are from the first run.
