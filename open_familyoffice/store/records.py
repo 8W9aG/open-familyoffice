@@ -103,6 +103,25 @@ def latest_values(lines: list[dict[str, Any]]) -> dict[str, dict[str, float]]:
     return latest
 
 
+def _parsed(line: str, where: str) -> dict[str, Any]:
+    """One line's record.
+
+    Args:
+        line: The line.
+        where: Its file and number, for the error.
+
+    Returns:
+        The record.
+
+    Raises:
+        ValueError: The line isn't one JSON value.
+    """
+    try:
+        return dict(json.loads(line))
+    except json.JSONDecodeError as error:
+        raise ValueError(f"{where}: {error}") from error
+
+
 def parsed_lines(text: str, name: str) -> list[dict[str, Any]]:
     """The records of a JSON-lines file's text, parsed in one call.
 
@@ -127,13 +146,7 @@ def parsed_lines(text: str, name: str) -> list[dict[str, Any]]:
     # The count finds what the commas hide: a line cut in two at a comma parses as one record.
     if len(rows) == len(lines):
         return rows
-    rows = []
-    for number, line in enumerate(lines, 1):
-        try:
-            rows.append(json.loads(line))
-        except json.JSONDecodeError as error:
-            raise ValueError(f"{name}, line {number}: {error}") from error
-    return rows
+    return [_parsed(line, f"{name}, line {number}") for number, line in enumerate(lines, 1)]
 
 
 def line_text(record: dict[str, Any]) -> str:
