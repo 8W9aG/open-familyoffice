@@ -189,3 +189,17 @@ def test_a_takeover_that_ends_between_the_put_and_the_read_is_no_error():
     entries = Ended(_held("dead", LONGEST))
     entries[run_lock.TAKEOVER] = {"holder": "c", "at": T0.isoformat()}
     assert run_lock._take(entries, "b", LONGEST, T0) is False
+
+
+def test_a_dead_takeover_that_another_run_removes_first_is_no_error():
+    class Removed(Entries):
+        def get(self, key, default=None):
+            found = super().get(key, default)
+            if key == run_lock.TAKEOVER:
+                self.clear()  # another run read the same dead entry, and was quicker
+            return found
+
+    entries = Removed(_held("dead", LONGEST))
+    entries[run_lock.TAKEOVER] = {"holder": "killed", "at": (T0 - run_lock.GUARD).isoformat()}
+    assert run_lock._take(entries, "b", LONGEST, T0) is False
+    assert entries == {}

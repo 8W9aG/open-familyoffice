@@ -556,4 +556,5 @@ def test_a_batch_with_an_encrypted_member_is_skipped(caplog):
     with pytest.raises(RuntimeError, match="encrypted"):
         g.rows(bytes(raw))
     assert g.batch(lambda _: bytes(raw), {}, AT) is None
-    assert "skipping corrupt batch" in caplog.text
+    [message] = caplog.messages
+    assert message.startswith(f"GDELT: skipping corrupt batch {AT.isoformat()}: File ")
