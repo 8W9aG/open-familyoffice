@@ -12,7 +12,7 @@ import hashlib
 import json
 import statistics
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -109,6 +109,8 @@ def fingerprint(unit: Any, code: Path = STRATEGIES) -> str:
         what["benchmark"] = unit.benchmark
     if unit.leverage != 1.0:
         what["leverage"] = unit.leverage
+    if unit.passive is not None:  # what it holds, in place of a rule (#3933)
+        what["passive"] = asdict(unit.passive)
     if unit.fill != AT_CLOSE:  # the default isn't hashed, so the other records keep their hash
         what["fill"] = unit.fill
     if unit.model is not None:

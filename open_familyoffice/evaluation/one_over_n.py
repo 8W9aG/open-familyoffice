@@ -12,7 +12,7 @@ and hold starts with.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -44,7 +44,30 @@ def listed(tickers: Sequence[str], m: Market | None, now: datetime) -> list[str]
     return found or list(tickers)
 
 
-def buy_and_hold(tickers: Sequence[str], m: Market | None = None) -> Policy:
+def shares(held: Sequence[str], weights: Mapping[str, float] | None = None) -> dict[str, float]:
+    """The tickers' shares of the book: equal, or in proportion to ``weights`` (#3933).
+
+    Args:
+        held: The tickers to share the book among, at least one.
+        weights: Each ticker's weight, or None for equal shares.
+
+    Returns:
+        Each ticker's share. They sum to 1.
+
+    Examples:
+        >>> shares(["A", "B"])
+        {'A': 0.5, 'B': 0.5}
+        >>> shares(["A", "B"], {"A": 0.375, "B": 0.125, "C": 0.5})
+        {'A': 0.75, 'B': 0.25}
+    """
+    if weights is None:
+        return dict.fromkeys(held, 1 / len(held))
+    total = math.fsum(weights[t] for t in held)
+    return {t: weights[t] / total for t in held}
+
+
+def buy_and_hold(tickers: Sequence[str], m: Market | None = None,
+                 weights: Mapping[str, float] | None = None) -> Policy:  # fmt: skip
     """Equal shares of the listed tickers at the start and at each new listing, else drift.
 
     The maintainer chose this rule on #1422 (option 2). A ticker that the policy has not bought
@@ -54,6 +77,7 @@ def buy_and_hold(tickers: Sequence[str], m: Market | None = None) -> Policy:
     Args:
         tickers: The universe.
         m: The market, to share the book among the tickers listed then, or None.
+        weights: A passive strategy's weights (:mod:`sizing.passive`), or None for equal shares.
 
     Returns:
         The policy.
@@ -77,7 +101,7 @@ def buy_and_hold(tickers: Sequence[str], m: Market | None = None) -> Policy:
             bought.clear()
         held = listed(tickers, m, now)
         bought.update(held)
-        return dict.fromkeys(held, 1 / len(held))
+        return shares(held, weights)
 
     return policy
 

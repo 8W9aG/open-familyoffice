@@ -1,0 +1,27 @@
+name: Sell calls while policy uncertainty is high, buy VIX calls while it is low
+description: "Always holds the S&P 500 with one option trade, and lets the news about economic policy choose its side. Each day, while the mean of the last 30 daily values of the US Economic Policy Uncertainty index (FRED USEPUINDXD) is above the median of the last 365, it holds CBOE-BXMD, which sells a one-month 30-delta call each month. Otherwise it holds CBOE-VXTH, which spends 0% to 1% of its value each month on VIX calls. Pástor and Veronesi (2013) argue that political uncertainty commands a risk premium; they test stocks and not options. The index is read from its vintages, which start in March 2014, and at an estimated lag before then. Both tickers are Cboe indices copied with listed options, and the harness charges their rolls. The benchmark is the two held in equal shares. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [CBOE-BXMD, CBOE-VXTH]
+datasets:
+  - {dataset: fred, symbol: USEPUINDXD}
+parameters:
+  one: 1
+  month: 30
+  year: 365
+rule:
+  score: price
+  when: (ratio(price, ticker(CBOE-BXMD)) >= $one and ratio(price, ticker(CBOE-BXMD)) <= $one and mean(series(fred.USEPUINDXD), month) > median(series(fred.USEPUINDXD), year)) or (ratio(price, ticker(CBOE-VXTH)) >= $one and ratio(price, ticker(CBOE-VXTH)) <= $one and mean(series(fred.USEPUINDXD), month) <= median(series(fred.USEPUINDXD), year))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Pástor and Veronesi (2013)
+  published: 2013
+wanted:
+  - dataset: vix-option-quotes
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of VIX options from 2006, at each monthly roll of CBOE-VXTH."
+    expected: "Replaces the estimated roll cost and spread of CBOE-VXTH with measured ones, and shows whether VIX calls are in fact cheaper while policy uncertainty is low."
+    impact: low

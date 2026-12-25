@@ -11,6 +11,7 @@ from typing import Any
 
 from open_familyoffice.research import reports as ticker_reports
 from open_familyoffice.research.reports import MISSING, STALE, Report, ideas, quarter_key
+from open_familyoffice.sizing.passive import researched
 from open_familyoffice.units import Registry
 
 RESEARCH = "research"  # the kind of a draw that researches one ticker (#1706)
@@ -19,15 +20,18 @@ RESEARCH = "research"  # the kind of a draw that researches one ticker (#1706)
 def used(registry: Registry) -> set[str]:
     """The tickers that a strategy trades or reads, and so a portfolio holds.
 
+    A passive strategy doesn't count, because it researches nothing (#3933).
+
     Args:
         registry: The registry.
 
     Returns:
         The tickers' ids.
     """
-    read = {s for strategy in registry.strategies.values() for s in strategy.datasets}
-    traded = {t for strategy in registry.strategies.values() for t in strategy.tickers}
-    referenced = {t for strategy in registry.strategies.values() for t in strategy.reads}
+    tested = researched(registry)
+    read = {s for strategy in tested for s in strategy.datasets}
+    traded = {t for strategy in tested for t in strategy.tickers}
+    referenced = {t for strategy in tested for t in strategy.reads}
     return traded | referenced | {t.id for t in registry.tickers.values() if read & set(t.sources)}
 
 

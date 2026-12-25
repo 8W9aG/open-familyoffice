@@ -20,6 +20,8 @@ draw holds weigh less, so agents spread out. The agent must accept the draw: dra
 better one is cherry-picking. Each draw is a file of its own in the draw ledger (:data:`LEDGER`).
 The claim commits it, so a draw that comes to nothing still counts. A shared file would make two
 claims conflict (#1076).
+
+A passive strategy tests no idea, so no draw revises, counts or suggests one (#3933).
 """
 
 from __future__ import annotations
@@ -38,6 +40,7 @@ from open_familyoffice.research import suggested_edges
 from open_familyoffice.research.draws import RESEARCH as RESEARCH
 from open_familyoffice.research.markets import markets_of, priced, strategy_horizons
 from open_familyoffice.research.reports import Report
+from open_familyoffice.sizing.passive import researched
 from open_familyoffice.switching.regime import REGIME
 from open_familyoffice.units import (
     ECONOMIC,
@@ -114,7 +117,7 @@ def _built(registry: Registry, kind: str) -> list[tuple[str, set[str], set[str]]
         (id, markets, horizons) for each unit.
     """
     if kind == "strategies":
-        return [(s.id, markets_of(registry, s), {s.horizon}) for s in registry.strategies.values()]
+        return [(s.id, markets_of(registry, s), {s.horizon}) for s in researched(registry)]
     out = []
     for p in registry.portfolios.values():
         held = [registry.strategies[h.strategy] for h in p.holdings]
@@ -146,7 +149,7 @@ def _kind(rng: random.Random, registry: Registry, d: Draw) -> None:
         d: The draw so far, which this sets.
     """
     d.kind = rng.choices([k for k, _ in KIND_ODDS], [w for _, w in KIND_ODDS])[0]
-    if d.kind == "portfolios" and len(registry.strategies) < 2:
+    if d.kind == "portfolios" and len(researched(registry)) < 2:
         d.kind = "strategies"
         d.notes.append("kind: a portfolio needs two strategies to hold, so this is a strategy")
 
@@ -179,7 +182,7 @@ def _market(rng: random.Random, registry: Registry, d: Draw, built: Sequence[Any
         ValueError: No market can be drawn.
     """
     can = priced(registry)
-    traded = {m for s in registry.strategies.values() for m in markets_of(registry, s)}
+    traded = {m for s in researched(registry) for m in markets_of(registry, s)}
     counts = Counter(m for _, markets, _ in built for m in markets)
     options = list(TRADED)
     while options:
@@ -281,7 +284,7 @@ def _ingredients(rng: random.Random, registry: Registry, d: Draw,
         of the tickers (:func:`research.suggested_edges.onto`).
     """
     level = HORIZONS.index(d.horizon)
-    usage = Counter(t for s in registry.strategies.values() for t in s.tickers)
+    usage = Counter(t for s in researched(registry) for t in s.tickers)
     tickers, datasets, keys = list[str](), set[str](), dict[str, str]()
     for t in registry.tickers.values():
         fine = [
@@ -336,7 +339,7 @@ def _portfolio(rng: random.Random, registry: Registry, d: Draw) -> dict[str, lis
     Returns:
         The strategies and the weighting.
     """
-    ids = sorted(registry.strategies)
+    ids = sorted(s.id for s in researched(registry))
     inside = [s for s in ids if d.market in markets_of(registry, registry.strategies[s])]
     first = rng.choice(inside)
     rest = [s for s in ids if s != first]
