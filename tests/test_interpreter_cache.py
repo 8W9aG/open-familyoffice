@@ -351,6 +351,8 @@ def test_per_year_stamps_falls_back_to_a_stock_session_with_no_whole_date():
     assert bartime.per_year_stamps(_sessions(0, 23, days=2)) == 252 * 7
     three_hours = [(T0 + timedelta(hours=3 * i)).timestamp() for i in range(24)]  # Monday on
     assert bartime.per_year_stamps(three_hours) == 252 * 8  # a gap of 3 hours is hourly
+    four_hours = [(T0 + timedelta(hours=4 * i)).timestamp() for i in range(18)]
+    assert bartime.per_year_stamps(four_hours) == 252  # not hourly, so the table's count
 
 
 def test_per_year_stamps_at_the_saturday_share_and_the_gaps_bounds():

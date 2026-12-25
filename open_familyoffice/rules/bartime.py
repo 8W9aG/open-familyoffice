@@ -144,8 +144,8 @@ def per_year_stamps(stamps: Sequence[float]) -> int:
 
     A series with Saturday bars (:data:`SATURDAYS`) trades every day, so its hourly and daily
     counts come from :data:`EVERY_DAY` (#2401). Its weekly and monthly counts don't change.
-    The hourly count of another series is 252 days of its own session (:func:`session_bars`): 7
-    bars for a US stock, 23 for a CME future and 24 for a currency pair.
+    The hourly count of another series is 252 days of its own session (:func:`session_bars`).
+    That is 7 bars for a US stock, 23 for a CME future and 24 for a currency pair.
 
     Args:
         stamps: The bars' POSIX timestamps, in seconds since 1970, at least 2.
