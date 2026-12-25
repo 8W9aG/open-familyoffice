@@ -360,6 +360,21 @@ def broad_lines(  # long-function: one market, then the experiments on it, in or
     return [*lines, model.sets_of(len(chosen), excess, hold, bills, chosen)]
 
 
+def old_held(five: Lab, own: Run) -> dict:  # pragma: no cover (the harness)
+    """The parent's contracts always held in fixed slots, on the days of the rule's run.
+
+    Args:
+        five: The lab of the rule on the parent's contracts.
+        own: The rule's run.
+    """
+    tickers = five.unit.tickers
+    always = {t: np.ones(len(five.m.times) - 1, dtype=bool) for t in tickers}
+    run = five.slots(dict.fromkeys(tickers, 1 / len(tickers)), always)
+    returns = np.array(aligned(own.times, list(zip(run.times, run.returns, strict=True))))
+    days = [datetime.fromisoformat(t).date() for t in own.times]
+    return {"kind": "old contracts held"} | summary(returns, np.array(own.bills), days)
+
+
 def change_lines(registry: units.Registry, own: Run, parent: Run,
                  at: datetime) -> list[dict]:  # pragma: no cover (the harness)  # fmt: skip
     """The two changes run apart, and the deflated Sharpe ratio with their trials counted.
@@ -392,12 +407,7 @@ def change_lines(registry: units.Registry, own: Run, parent: Run,
                       "weights": {t: float(np.mean([h.get(t, 0.0) for h in run.held]))
                                   for t in (new if contracts != "parent's" else old).tickers}}
                      | summary(net, bills, days))  # fmt: skip
-    wide = lab(registry, five, at)
-    always = {t: np.ones(len(wide.m.times) - 1, dtype=bool) for t in old.tickers}
-    kept_five = wide.slots(dict.fromkeys(old.tickers, 1 / len(old.tickers)), always)
-    series = list(zip(kept_five.times, kept_five.returns, strict=True))
-    lines.append({"kind": "old contracts held"}
-                 | summary(np.array(aligned(times, series)), bills, days))  # fmt: skip
+    lines.append(old_held(lab(registry, five, at), own))
     root = registry.strategies[RELATED]
     related = []
     for other in [root, *members(registry.strategies, root)]:

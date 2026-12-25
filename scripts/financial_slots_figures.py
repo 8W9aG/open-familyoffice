@@ -103,9 +103,9 @@ def growth(lines: list[dict]) -> str:
         f"volatility at {end['matched']:.2f}. The always-held line falls most in 2008 and in "
         f"2022, when the rule falls much less.",
     )  # fmt: skip
-    (panel,) = columns(fig, 1, 60, fig.body_top + 24, 290, (2001.3, 2027.1), (-0.12, 1.65),
+    (panel,) = columns(fig, 1, 60, fig.body_top + 24, 290, (2001.3, 2027.1), (-0.12, 1.85),
                        right=90)  # fmt: skip
-    ticks = (1, 1.5, 2, 3, 4, 5)
+    ticks = (1, 1.5, 2, 3, 4, 6)
     logs = [dict(m) | {k: math.log(m[k]) for k, _, _, _ in BOOKS} for m in months]
     for tick in ticks:
         panel.horizontal(math.log(tick), "grid")
