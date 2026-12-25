@@ -16,7 +16,14 @@ from labinacan.progress import Stages
 
 from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
 from open_familyoffice.costs import fxcarry
-from open_familyoffice.evaluation import betas, factors, harness, out_of_sample, survivorship
+from open_familyoffice.evaluation import (
+    betas,
+    factors,
+    harness,
+    in_market,
+    out_of_sample,
+    survivorship,
+)
 from open_familyoffice.evaluation.benchmarks import (
     CASH,
     competitor_check,
@@ -228,7 +235,8 @@ def judged_strategy(sim: Simulated, registry: Registry, strategy: Strategy, at: 
     judged = replace(judge(case), series=series, bills=run.bills, trades=harness.spells(run.held),
                      exposures=used)  # fmt: skip
     e = with_checks(judged, run, registry, list(strategy.tickers), settings,
-                    {**sim.reports, **over}, sim.survivor, strategy.leverage)  # fmt: skip
+                    {**sim.reports, **in_market.report(run, held), **over},
+                    sim.survivor, strategy.leverage)  # fmt: skip
     rival = (competitor_check(sim.competitor, over[COMPETITOR].value),) if sim.competitor else ()
     suspect = suspect_bars.judged_checks(sim.suspect, strategy, at, settings, resolved,
                                          sim.oracle_ok, judged.verdict)  # fmt: skip

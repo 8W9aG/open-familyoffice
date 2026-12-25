@@ -42,7 +42,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (798 in-market periods, null p=0.494 vs 0.05, in-market return +0.055%, in-market PSR 0.800 vs 0.95)"
+      "reason": "does not qualify for the shared pool (798 in-market periods, null p=0.494 vs 0.05, in-market return +0.031%, in-market PSR 0.686 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -491,10 +491,10 @@
     "exposure null percentile": 0.507,
     "exposure null p-value": 0.493506493506,
     "in-market periods": 798.0,
-    "in-market return": 0.000547930894721,
-    "in-market excess over benchmark": -6.91189360571e-05,
-    "in-market sharpe": 0.0345450078326,
-    "in-market psr": 0.800491190149
+    "in-market return": 0.000312527077046,
+    "in-market excess over benchmark": -0.000304522753732,
+    "in-market sharpe": 0.0196785061365,
+    "in-market psr": 0.68569205497
   },
   "factors": {
     "FF5 + momentum": {
@@ -563,35 +563,35 @@
   "in_market": {
     "periods": 798,
     "return": [
-      0.000547931,
-      0.00062956
+      0.000312527,
+      0.000627009
     ],
     "benchmark_return": [
       0.00061705,
       0.000510579
     ],
     "excess": [
-      -6.91189e-05,
-      0.000269223
+      -0.000304523,
+      0.000269433
     ],
     "sharpe": [
-      0.034545,
-      0.0354102
+      0.0196785,
+      0.035403
     ],
     "benchmark_sharpe": [
       0.0435453,
       0.0354164
     ],
     "sharpe_diff": [
-      -0.00900029,
-      0.0172731
+      -0.0238668,
+      0.0173499
     ],
-    "psr": 0.800491,
+    "psr": 0.685692,
     "null_percentile": 0.507,
     "null_p_value": 0.493506,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (798 in-market periods, null p=0.494 vs 0.05, in-market return +0.055%, in-market PSR 0.800 vs 0.95)"
+      "reason": "does not qualify for the shared pool (798 in-market periods, null p=0.494 vs 0.05, in-market return +0.031%, in-market PSR 0.686 vs 0.95)"
     }
   },
   "out of sample": {

@@ -41,7 +41,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (358 in-market periods, null p=1.000 vs 0.05, in-market return -1.033%, in-market PSR 0.000 vs 0.95)"
+      "reason": "does not qualify for the shared pool (358 in-market periods, null p=1.000 vs 0.05, in-market return -2.456%, in-market PSR 0.000 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -375,10 +375,10 @@
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 358.0,
-    "in-market return": -0.010331316803,
-    "in-market excess over benchmark": -0.0142180113836,
-    "in-market sharpe": -0.279722487454,
-    "in-market psr": 3.79965334751e-08
+    "in-market return": -0.0245623788109,
+    "in-market excess over benchmark": -0.0284490733915,
+    "in-market sharpe": -0.670760042807,
+    "in-market psr": 0.0
   },
   "factors": {
     "FF5 + momentum": {
@@ -447,35 +447,35 @@
   "in_market": {
     "periods": 358,
     "return": [
-      -0.0103313,
-      0.00182229
+      -0.0245624,
+      0.00183799
     ],
     "benchmark_return": [
       0.00388669,
       0.00184424
     ],
     "excess": [
-      -0.014218,
-      0.000271794
+      -0.0284491,
+      0.000544912
     ],
     "sharpe": [
-      -0.279722,
-      0.0538756
+      -0.67076,
+      0.0584951
     ],
     "benchmark_sharpe": [
       0.103802,
       0.0529938
     ],
     "sharpe_diff": [
-      -0.383524,
-      0.0147324
+      -0.774562,
+      0.0297112
     ],
-    "psr": 3.79965e-08,
+    "psr": 0.0,
     "null_percentile": 0.0,
     "null_p_value": 1.0,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (358 in-market periods, null p=1.000 vs 0.05, in-market return -1.033%, in-market PSR 0.000 vs 0.95)"
+      "reason": "does not qualify for the shared pool (358 in-market periods, null p=1.000 vs 0.05, in-market return -2.456%, in-market PSR 0.000 vs 0.95)"
     }
   },
   "out of sample": {

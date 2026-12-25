@@ -42,7 +42,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (7,292 in-market periods, null p=0.622 vs 0.05, in-market return +0.008%, in-market PSR 0.911 vs 0.95)"
+      "reason": "does not qualify for the shared pool (7,292 in-market periods, null p=0.622 vs 0.05, in-market return +0.008%, in-market PSR 0.910 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -117,10 +117,10 @@
     "exposure null percentile": 0.378,
     "exposure null p-value": 0.622377622378,
     "in-market periods": 7292.0,
-    "in-market return": 7.77370067037e-05,
-    "in-market excess over benchmark": -2.98953126128e-05,
-    "in-market sharpe": 0.0161556853241,
-    "in-market psr": 0.911365494416,
+    "in-market return": 7.73464366319e-05,
+    "in-market excess over benchmark": -3.02858826845e-05,
+    "in-market sharpe": 0.0160730591258,
+    "in-market psr": 0.910262971048,
     "beta, benchmark": 0.373257072711,
     "beta, market": 0.147077339009,
     "beta, market down": 0.169013444182,

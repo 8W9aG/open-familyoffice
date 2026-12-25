@@ -60,7 +60,7 @@ The strategy stayed in `XBI` on `22.9%` of trading days (`1,147` in-market days 
 - **Excess after costs and tax:** Monthly Sharpe ratio over bills trailed `XBI` by `−0.5896` (`p = 0.9999` over `239` months, mean daily excess `−0.255%`).
 - **StepM:** Alpha did not reject zero at the 10% family-wise error rate.
 - **Maximum drawdown:** `99.5%`, far above the `50%` cap.
-- **Pool candidate:** Failed with an exposure-null percentile of `0.0` (`p = 1.000`), an in-market daily return of `−0.162%`, and an in-market PSR of `0.005` (bar `0.95`).
+- **Pool candidate:** Failed with an exposure-null percentile of `0.0` (`p = 1.000`), an in-market daily return of `−0.451%`, and an in-market PSR of `0.000` (bar `0.95`).
 
 Two forces drove the collapse. First, daily switching generated `29.6%` daily turnover and cumulative trading costs of `133.8%` of initial capital. The `trading speed` warning flagged that costs took `367%` of the strategy's Sharpe ratio before costs, over eleven times Carver's one-third cap. Second, high-volume declines in `XBI` did not produce a net rebound. In-market excess return over `XBI` averaged `−0.293%` per day, and five-factor plus momentum alpha was `−30.2%` a year (SE `3.6%`, `Mkt-RF` beta `0.37`).
 

@@ -13,6 +13,7 @@ from open_familyoffice.costs import cash
 from open_familyoffice.costs.cash import TOLERANCE
 from open_familyoffice.costs.costs import CostModel
 from open_familyoffice.evaluation import exposure_benchmark
+from open_familyoffice.evaluation import in_market as im
 from open_familyoffice.evaluation.harness import Market, Run, Settings, evaluate, market, simulate
 from open_familyoffice.evaluation.stats import stress
 from open_familyoffice.evaluation.verdict import PROTOCOL_VERSION, mean_gross
@@ -381,60 +382,60 @@ def test_exposure_null_block_shuffles_and_detects_good_and_bad_timing():
 
 
 def test_in_market_reports_paired_returns_sharpe_and_handles_edge_cases():
-    assert exposure_benchmark.in_market([0.0, 0.0], [0.01, -0.01], [0.0, 0.0]) == {}
+    assert im.in_market([0.0, 0.0], [0.01, -0.01], [0.0, 0.0]) == {}
     # Single in-market period gives means with no SE and omits Sharpe ratios.
-    one = exposure_benchmark.in_market([0.05, 0.001], [0.01, 0.02], [1.0, 0.0], [0.001, 0.001])
-    assert one[exposure_benchmark.IN_PERIODS].value == 1.0
-    assert one[exposure_benchmark.IN_RETURN].value == pytest.approx(0.049)
-    assert one[exposure_benchmark.IN_RETURN].se is None
-    assert one[exposure_benchmark.IN_BENCH_RETURN].value == pytest.approx(0.009)
-    assert one[exposure_benchmark.IN_EXCESS].value == pytest.approx(0.04)
-    assert exposure_benchmark.IN_SHARPE not in one
-    assert exposure_benchmark.IN_PSR not in one
+    one = im.in_market([0.05, 0.001], [0.01, 0.02], [1.0, 0.0], [0.001, 0.001])
+    assert one[im.IN_PERIODS].value == 1.0
+    assert one[im.IN_RETURN].value == pytest.approx(0.049)
+    assert one[im.IN_RETURN].se is None
+    assert one[im.IN_BENCH_RETURN].value == pytest.approx(0.009)
+    assert one[im.IN_EXCESS].value == pytest.approx(0.04)
+    assert im.IN_SHARPE not in one
+    assert im.IN_PSR not in one
 
     # Multi-period active run reports strategy, benchmark, and paired differences with SEs.
     ret = [0.03, 0.001, 0.05, 0.001, 0.04, 0.001, 0.06, 0.001]
     bench = [0.01, 0.02, -0.01, -0.03, 0.02, 0.01, 0.00, -0.02]
     exp = [1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0]
     bills = [0.001] * 8
-    m = exposure_benchmark.in_market(ret, bench, exp, bills)
-    assert m[exposure_benchmark.IN_PERIODS].value == 4.0
-    assert m[exposure_benchmark.IN_RETURN].value == pytest.approx(0.044)
-    assert m[exposure_benchmark.IN_RETURN].se is not None and m[exposure_benchmark.IN_RETURN].se > 0
-    assert m[exposure_benchmark.IN_BENCH_RETURN].value == pytest.approx(0.004)
-    assert m[exposure_benchmark.IN_EXCESS].value == pytest.approx(0.04)
-    assert m[exposure_benchmark.IN_EXCESS].se is not None
-    assert m[exposure_benchmark.IN_SHARPE].value > 0
-    assert m[exposure_benchmark.IN_SHARPE].se is not None and m[exposure_benchmark.IN_SHARPE].se > 0
-    assert m[exposure_benchmark.IN_BENCH_SHARPE].se is not None
-    assert m[exposure_benchmark.IN_SHARPE_DIFF].value == pytest.approx(
-        m[exposure_benchmark.IN_SHARPE].value - m[exposure_benchmark.IN_BENCH_SHARPE].value
+    m = im.in_market(ret, bench, exp, bills)
+    assert m[im.IN_PERIODS].value == 4.0
+    assert m[im.IN_RETURN].value == pytest.approx(0.044)
+    assert m[im.IN_RETURN].se is not None and m[im.IN_RETURN].se > 0
+    assert m[im.IN_BENCH_RETURN].value == pytest.approx(0.004)
+    assert m[im.IN_EXCESS].value == pytest.approx(0.04)
+    assert m[im.IN_EXCESS].se is not None
+    assert m[im.IN_SHARPE].value > 0
+    assert m[im.IN_SHARPE].se is not None and m[im.IN_SHARPE].se > 0
+    assert m[im.IN_BENCH_SHARPE].se is not None
+    assert m[im.IN_SHARPE_DIFF].value == pytest.approx(
+        m[im.IN_SHARPE].value - m[im.IN_BENCH_SHARPE].value
     )
-    assert m[exposure_benchmark.IN_SHARPE_DIFF].se is not None
-    assert m[exposure_benchmark.IN_PSR].value > 0.95
+    assert m[im.IN_SHARPE_DIFF].se is not None
+    assert m[im.IN_PSR].value > 0.95
 
     # Cash benchmark has zero excess spread on in-market periods: benchmark Sharpe is omitted.
-    cash_m = exposure_benchmark.in_market(ret, bills, exp, bills)
-    assert exposure_benchmark.IN_SHARPE in cash_m
-    assert exposure_benchmark.IN_BENCH_SHARPE not in cash_m
-    assert exposure_benchmark.IN_SHARPE_DIFF not in cash_m
+    cash_m = im.in_market(ret, bills, exp, bills)
+    assert im.IN_SHARPE in cash_m
+    assert im.IN_BENCH_SHARPE not in cash_m
+    assert im.IN_SHARPE_DIFF not in cash_m
     # Identical series produce zero paired Sharpe diff and zero Memmel SE.
-    same = exposure_benchmark._paired_sharpe_diff([0.01, 0.03, -0.01], [0.01, 0.03, -0.01])
+    same = im._paired_sharpe_diff([0.01, 0.03, -0.01], [0.01, 0.03, -0.01])
     assert same is not None and same.value == pytest.approx(0.0) and same.se == pytest.approx(0.0)
-    assert exposure_benchmark._paired_sharpe_diff([0.01, 0.01], [0.01, 0.02]) is None
+    assert im._paired_sharpe_diff([0.01, 0.01], [0.01, 0.02]) is None
     # Exact Memmel (2003) SE, exact Newey-West lag count, and exact TOLERANCE boundary on ties.
     import statistics
 
     from open_familyoffice.evaluation.stats.metrics import long_run_variance, sharpe_ratio
 
     ours_p, theirs_p = [0.02, 0.04, 0.01, 0.05], [0.01, 0.02, -0.01, 0.03]
-    diff_p = exposure_benchmark._paired_sharpe_diff(ours_p, theirs_p)
+    diff_p = im._paired_sharpe_diff(ours_p, theirs_p)
     sr1, sr2 = sharpe_ratio(ours_p), sharpe_ratio(theirs_p)
     rho = statistics.correlation(ours_p, theirs_p)
     want_var = (2 * (1 - rho) + 0.5 * (sr1**2 + sr2**2 - 2 * sr1 * sr2 * rho**2)) / len(ours_p)
     assert diff_p is not None and diff_p.se == pytest.approx(math.sqrt(want_var))
     short_vals = [0.01, 0.03, 0.02]
-    assert exposure_benchmark._mean_se(short_vals).se == pytest.approx(
+    assert im._mean_se(short_vals).se == pytest.approx(
         math.sqrt(long_run_variance(short_vals, 2) / 3)
     )
     assert exposure_benchmark._null_stats(0.0, [TOLERANCE, -TOLERANCE]) == pytest.approx((0.5, 1.0))
@@ -455,31 +456,29 @@ def test_capital_efficiency_metric_and_pool_candidate_verdict_checks():
     assert "capital efficiency" in eff and eff["capital efficiency"].value > 0
 
     good = {
-        exposure_benchmark.IN_PERIODS: Estimate(20.0),
-        exposure_benchmark.IN_RETURN: Estimate(0.01, 0.002),
-        exposure_benchmark.IN_EXCESS: Estimate(0.008, 0.002),
-        exposure_benchmark.IN_PSR: Estimate(0.95),
+        im.IN_PERIODS: Estimate(20.0),
+        im.IN_RETURN: Estimate(0.01, 0.002),
+        im.IN_EXCESS: Estimate(0.008, 0.002),
+        im.IN_PSR: Estimate(0.95),
         exposure_benchmark.NULL_P: Estimate(0.05),
     }
-    ok = exposure_benchmark.pool_candidate(True, good)
-    assert ok.name == exposure_benchmark.POOL_CHECK and ok.passed is True
+    ok = im.pool_candidate(True, good)
+    assert ok.name == im.POOL_CHECK and ok.passed is True
     assert "qualifies for the shared pool" in ok.reason
     # Failing oracle rejects even with strong statistics.
-    bad_oracle = exposure_benchmark.pool_candidate(False, good)
+    bad_oracle = im.pool_candidate(False, good)
     assert bad_oracle.passed is False
     assert bad_oracle.reason == "planted look-ahead oracle was not caught"
     # Missing required metrics fails clearly.
-    missing = exposure_benchmark.pool_candidate(
-        True, {exposure_benchmark.IN_PERIODS: Estimate(5.0)}
-    )
+    missing = im.pool_candidate(True, {im.IN_PERIODS: Estimate(5.0)})
     assert missing.passed is False and "not enough in-market data" in missing.reason
     # Failing any individual threshold fails the pool-candidate verdict.
     for key, bad_val in (
         (exposure_benchmark.NULL_P, 0.06),
-        (exposure_benchmark.IN_RETURN, 0.0),
-        (exposure_benchmark.IN_PSR, 0.94),
+        (im.IN_RETURN, 0.0),
+        (im.IN_PSR, 0.94),
     ):
-        chk = exposure_benchmark.pool_candidate(True, good | {key: Estimate(bad_val)})
+        chk = im.pool_candidate(True, good | {key: Estimate(bad_val)})
         assert chk.passed is False and "does not qualify" in chk.reason
 
 
@@ -505,27 +504,25 @@ def test_low_exposure_timing_strategy_is_rejected_standalone_but_passes_pool_can
     assert ev.verdict == "rejected"
     assert checks["position"].passed is False
     # Separate pool-candidate verdict passes on exposure-matched null and in-market figures.
-    assert checks[exposure_benchmark.POOL_CHECK].passed is True
+    assert checks[im.POOL_CHECK].passed is True
     assert ev.metrics[exposure_benchmark.NULL_P].value <= 0.05
     assert ev.metrics[exposure_benchmark.NULL_PCT].value >= 0.95
-    assert ev.metrics[exposure_benchmark.IN_PERIODS].value == float(len(up_days))
-    assert ev.metrics[exposure_benchmark.IN_SHARPE].se is not None
+    assert ev.metrics[im.IN_PERIODS].value == float(len(up_days))
+    assert ev.metrics[im.IN_SHARPE].se is not None
 
     # Cash-benchmarked asset strategy uses asset buy-and-hold for the null and cash for paired diff.
     cash_strat = replace(strat, benchmark="cash")
     reg_cash = replace(reg, strategies={"s": cash_strat})
     ev_cash = evaluate(reg_cash, recs, cash_strat, event_policy, AT, Settings(FREE, seed=3))
     assert ev_cash.metrics[exposure_benchmark.NULL_P].value <= 0.05
-    assert ev_cash.metrics[exposure_benchmark.IN_BENCH_RETURN].value == pytest.approx(
-        0.0, abs=1e-12
-    )
-    assert exposure_benchmark.IN_BENCH_SHARPE not in ev_cash.metrics
+    assert ev_cash.metrics[im.IN_BENCH_RETURN].value == pytest.approx(0.0, abs=1e-12)
+    assert im.IN_BENCH_SHARPE not in ev_cash.metrics
 
     # Labels include all new #1535 metrics and p-value uses 3 decimal places.
     assert labels.text(exposure_benchmark.NULL_P, 0.009) == "0.009"
     assert labels.text(exposure_benchmark.NULL_PCT, 0.991) == "99.1%"
     assert exposure_benchmark.NULL_P in backtests.KEPT
-    assert exposure_benchmark.IN_SHARPE in backtests.KEPT
+    assert im.IN_SHARPE in backtests.KEPT
 
 
 def test_the_null_reads_a_risky_primary_benchmark_s_own_returns():

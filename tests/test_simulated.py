@@ -93,6 +93,15 @@ def test_a_strategy_judged_from_its_cached_bundle_gets_the_full_run_s_record(tmp
     assert (cached.fingerprint, cached.context) == simulated.unit_keys(reg, "strategies", "s")
 
 
+def test_a_levered_strategy_s_record_names_its_gross_cap():
+    reg, strat, _folio, records = _fixture()
+    levered = replace(strat, leverage=1.5)
+    reg = replace(reg, strategies={"s": levered})
+    e = evaluate(reg, records, levered, _timed, AT, Settings(FREE))
+    (found,) = [c for c in e.checks if c.name == "leverage"]
+    assert "gross cap 1.5x" in found.reason
+
+
 def test_a_portfolio_judged_from_its_cached_bundle_gets_the_full_run_s_record(tmp_path):
     reg, _strat, folio, records = _fixture()
     settings = Settings(FREE, seed=1)

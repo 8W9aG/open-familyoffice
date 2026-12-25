@@ -81,7 +81,7 @@ Refuted if any of these is true:
 
 - StepM does not reject a zero alpha at a family-wise error of 10%.
 - The excess over bills after costs and tax fails, with a monthly Sharpe gap of −0.099 (one-sided p = 0.98 over 405 months).
-- The pool check fails (2,840 in-market days, null p = 0.82, in-market return −0.014% a day, in-market PSR 0.109).
+- The pool check fails (2,840 in-market days, null p = 0.82, in-market return −0.020% a day, in-market PSR 0.047).
 
 The maximum drawdown check passes at 38.9%, under the 50% cap. The table shows net performance before UK tax over the common 1993-04-02 to 2026-12-23 span.
 

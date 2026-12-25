@@ -42,7 +42,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (701 in-market periods, null p=0.914 vs 0.05, in-market return -0.010%, in-market PSR 0.248 vs 0.95)"
+      "reason": "does not qualify for the shared pool (701 in-market periods, null p=0.914 vs 0.05, in-market return -0.016%, in-market PSR 0.133 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -1845,10 +1845,10 @@
     "exposure null percentile": 0.086,
     "exposure null p-value": 0.914085914086,
     "in-market periods": 701.0,
-    "in-market return": -9.92870573694e-05,
-    "in-market excess over benchmark": -9.92870573694e-05,
-    "in-market sharpe": -0.0268656830544,
-    "in-market psr": 0.247879534149
+    "in-market return": -0.000164068387067,
+    "in-market excess over benchmark": -0.000164068387067,
+    "in-market sharpe": -0.0440830829891,
+    "in-market psr": 0.132583425836
   },
   "factors": {
     "FF5 + momentum": {
@@ -1917,27 +1917,27 @@
   "in_market": {
     "periods": 701,
     "return": [
-      -9.92871e-05,
-      0.000143696
+      -0.000164068,
+      0.000144046
     ],
     "benchmark_return": [
       -8.14703e-18,
       4.6005e-18
     ],
     "excess": [
-      -9.92871e-05,
-      0.000143696
+      -0.000164068,
+      0.000144046
     ],
     "sharpe": [
-      -0.0268657,
-      0.0377763
+      -0.0440831,
+      0.0377878
     ],
-    "psr": 0.24788,
+    "psr": 0.132583,
     "null_percentile": 0.086,
     "null_p_value": 0.914086,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (701 in-market periods, null p=0.914 vs 0.05, in-market return -0.010%, in-market PSR 0.248 vs 0.95)"
+      "reason": "does not qualify for the shared pool (701 in-market periods, null p=0.914 vs 0.05, in-market return -0.016%, in-market PSR 0.133 vs 0.95)"
     }
   },
   "out of sample": {

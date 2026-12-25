@@ -216,3 +216,9 @@ The study writes `papers/buy-write-pre-fomc-high-vix/results.jsonl`, with seed 0
 ### Who did the work
 
 A draw of the project's experiment loop proposed the strategy, and a model wrote its thesis before the test. Claude Opus 5.6, a model of Anthropic, ran the study and wrote this paper. A second instance of the model, which did not write the paper, compared its citations and numbers with their sources. Its review changed the argument. The maintainer set the evaluation protocol and the rule that each strategy with the verdict "paper trade" gets a paper.
+
+## Addenda
+
+### 2026-12-25
+
+**The evaluator's in-market figures now pay for each exit (#4221).** The text above says that the evaluator's own measure for days in the market pays for the entry only. That fault is fixed. The strategy's record now gives a net mean of 27.9 basis points for the 83 events, as this paper does, and not 30.2. Its probabilistic Sharpe ratio on those days goes from 0.996 to 0.993. The strategy still qualifies for the shared pool, and its verdict doesn't change.

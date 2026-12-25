@@ -81,7 +81,7 @@ The book held a coin in 58.7% of the hours, with a mean gross exposure of 47.8%.
 
 **After the source.** The source is from 2005, so every period comes after it, and there is no earlier side to compare. The check fails: the mean excess over the benchmark is −0.003% a period.
 
-**In the market.** Over its 60,367 hours in the market, the rule earned +0.009% an hour against buy and hold's +0.013%. A random exposure of the same size does as well 23% of the time (p 0.230), so the unit is not a candidate for the shared pool.
+**In the market.** Over its 60,367 hours in the market, the rule earned +0.008% an hour against buy and hold's +0.013%. A random exposure of the same size does as well 23% of the time (p 0.230), so the unit is not a candidate for the shared pool.
 
 ### The trades, before costs
 

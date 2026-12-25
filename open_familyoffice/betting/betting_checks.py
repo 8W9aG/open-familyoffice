@@ -22,10 +22,9 @@ from open_familyoffice.evaluation.exposure_benchmark import (
     REPS,
     _null_stats,
     capital_efficiency_metric,
-    in_market,
-    pool_candidate,
 )
 from open_familyoffice.evaluation.harness_checks import averages
+from open_familyoffice.evaluation.in_market import in_market, pool_candidate
 from open_familyoffice.evaluation.stats import scoring, stress, tails
 from open_familyoffice.evaluation.stats.metrics import (
     long_run_variance,

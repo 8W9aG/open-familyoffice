@@ -48,7 +48,7 @@ The first run held nothing: its spec named SPY in the rule but not under `datase
 
 ## The result
 
-**Rejected.** The net return was +2.2% a year against bills' +2.3%, with a Sharpe ratio of +0.01 and a largest loss of 15%. The two pairs bought and held in equal shares returned +1.0% a year, with a Sharpe of −0.08 and a largest loss of 41%. So the rule beat the pairs bought and held, but only because it held bills four fifths of the time: it was in the pairs on 22% of the bars, and in those bars its mean return was about zero (in-market Sharpe +0.001, PSR 0.52). The exposure null test puts it at the 60th percentile of random entries with the same time in the market (p = 0.40). The deflated Sharpe ratio is 0.51 against the level of 0.95.
+**Rejected.** The net return was +2.2% a year against bills' +2.3%, with a Sharpe ratio of +0.01 and a largest loss of 15%. The two pairs bought and held in equal shares returned +1.0% a year, with a Sharpe of −0.08 and a largest loss of 41%. So the rule beat the pairs bought and held, but only because it held bills four fifths of the time: it was in the pairs on 22% of the bars, and in those bars its mean return was about zero (in-market Sharpe +0.001, PSR 0.51). The exposure null test puts it at the 60th percentile of random entries with the same time in the market (p = 0.40). The deflated Sharpe ratio is 0.51 against the level of 0.95.
 
 The thesis did not hold. Its first test, a return above bills', fails. Its second, a Sharpe above the pairs bought and held, passes, but a rule that holds bills most of the time passes it whatever its signal. The year-by-year returns show why the signal does not work:
 

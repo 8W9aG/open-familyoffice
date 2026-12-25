@@ -67,7 +67,7 @@ Refuted if any of these holds:
 
 ## The result
 
-**Verdict: `paper trade`.** Every gate passes. The deflated Sharpe ratio is 0.977 over the family's 9 trials (gate 0.95). StepM rejects a zero alpha at a 10% family-wise error rate. After costs and UK tax, the monthly Sharpe ratio over bills beats the benchmark by 0.140 (one-sided p = 0.0010 over 298 months). The strategy also qualifies for the shared pool (83 in-market periods, exposure-null p = 0.003, in-market PSR 0.996).
+**Verdict: `paper trade`.** Every gate passes. The deflated Sharpe ratio is 0.977 over the family's 9 trials (gate 0.95). StepM rejects a zero alpha at a 10% family-wise error rate. After costs and UK tax, the monthly Sharpe ratio over bills beats the benchmark by 0.140 (one-sided p = 0.0010 over 298 months). The strategy also qualifies for the shared pool (83 in-market periods, exposure-null p = 0.003, in-market PSR 0.993).
 
 | 2002 to 2026 | The rule, net | Bills |
 | --- | --- | --- |

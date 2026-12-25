@@ -216,10 +216,10 @@
     "exposure null percentile": 0.879,
     "exposure null p-value": 0.121878121878,
     "in-market periods": 717.0,
-    "in-market return": 0.00011174243646,
-    "in-market excess over benchmark": 0.00011174243646,
-    "in-market sharpe": 0.0183382460376,
-    "in-market psr": 0.684326592927
+    "in-market return": 0.000111686673266,
+    "in-market excess over benchmark": 0.000111686673266,
+    "in-market sharpe": 0.0183291282723,
+    "in-market psr": 0.684242721681
   },
   "factors": {
     "FF5 + momentum": {
@@ -288,7 +288,7 @@
   "in_market": {
     "periods": 717,
     "return": [
-      0.000111742,
+      0.000111687,
       0.000224242
     ],
     "benchmark_return": [
@@ -296,14 +296,14 @@
       3.62493e-18
     ],
     "excess": [
-      0.000111742,
+      0.000111687,
       0.000224242
     ],
     "sharpe": [
-      0.0183382,
+      0.0183291,
       0.0373488
     ],
-    "psr": 0.684327,
+    "psr": 0.684243,
     "null_percentile": 0.879,
     "null_p_value": 0.121878,
     "pool_candidate": {

@@ -402,12 +402,12 @@ def report(run: Run, m: Market, records: Records, at: datetime,
         records: Each series' stored lines, the stress series' among them.
         at: When the evaluation is made.
         settings: The capital, the stress series and the factor series.
-        benchmark: Optional primary benchmark run for paired in-market figures (#1535).
+        benchmark: Optional primary benchmark run for the exposure-matched null (#1535).
 
     Returns:
         Exposure, size against volume, capacity (#1382), the crisis windows and, with a stress
         series, the share of the variance it explains. With factor series, the run in each
-        market condition. The exposure-matched null and in-market figures (#1535). The excess
+        market condition. The exposure-matched null (#1535). The excess
         over exposure-matched buy and hold (#837) and over the inverse-volatility benchmark
         (#332) are after tax, so the judge phase adds them from :func:`excess_runs` (#3196).
     """

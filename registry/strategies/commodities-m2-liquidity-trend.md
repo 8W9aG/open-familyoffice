@@ -93,7 +93,7 @@ Key harness checks failed across return, statistical significance, and risk:
 - **After the source (`2008-06-30`):** Over `4,648` post-sample trading days, net Sharpe is `-0.05` against the benchmark's `+0.11`, with mean daily excess `-0.012%`.
   Before `2008-06-30` (`501` trading days), net Sharpe was `+1.77` against `+1.07`.
   The edge did not hold after the source's sample end.
-- **Pool candidate:** Does not qualify (`null p = 0.649` against `0.05`, in-market return `+0.003%`, in-market PSR `0.541` against `0.95`).
+- **Pool candidate:** Does not qualify (`null p = 0.649` against `0.05`, in-market return `+0.002%`, in-market PSR `0.541` against `0.95`).
 - **Costs and warnings:** Trading costs took `10%` of gross Sharpe (passed).
   The lower tail exponent is `1.98 ± 0.12` (warning), and mean daily excess over `GLD` is `-0.000358` (warning).
   FF5 plus momentum alpha is `-1.67%` a year (SE `3.20%`).

@@ -60,7 +60,7 @@ Section 4 of the report says that the latest build has no usable edge into `CADU
 
 - **Verdict: rejected.** The deflated Sharpe ratio is 0.110, against the level 0.95, over 1 trial. StepM at a family-wise error of 10% does not reject a zero alpha. The mean excess over the benchmark after costs is −0.0023% a day.
 - **Time in the market: 5.7%,** 342 days in 23 years, about 15 a year, as the thesis expected.
-- **The exposure test.** On its held days the rule earned +0.002% a day over bills, with an in-market PSR of 0.53. Random exposure of the same size did at least as well on 95% of draws (null p 0.951).
+- **The exposure test.** On its held days, after the costs of each exit, the rule lost 0.040% a day against bills, with an in-market PSR of 0.10. Random exposure of the same size did at least as well on 95% of draws (null p 0.951).
 - **Costs** came to 28% of capital over the 23 years. The trading-speed warning says that they take 50% of the Sharpe ratio before costs. So the signal before costs is near zero too, and costs alone don't explain the result.
 - **After the source:** one bar after the report's `data_through` of 2026-12-11, under the 36 needed, so the check can't judge.
 - **Tax:** the rule holds short positions, which the tax rules don't cover, so the result is before tax.

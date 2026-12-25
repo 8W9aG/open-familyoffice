@@ -42,7 +42,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (4,601 in-market periods, null p=0.089 vs 0.05, in-market return +0.007%, in-market PSR 0.812 vs 0.95)"
+      "reason": "does not qualify for the shared pool (4,601 in-market periods, null p=0.089 vs 0.05, in-market return +0.007%, in-market PSR 0.808 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -436,10 +436,10 @@
     "exposure null percentile": 0.912,
     "exposure null p-value": 0.0889110889111,
     "in-market periods": 4601.0,
-    "in-market return": 6.86270816836e-05,
-    "in-market excess over benchmark": 1.05705593062e-05,
-    "in-market sharpe": 0.0128522009337,
-    "in-market psr": 0.811581572595
+    "in-market return": 6.770090907e-05,
+    "in-market excess over benchmark": 9.64438669256e-06,
+    "in-market sharpe": 0.0126789704446,
+    "in-market psr": 0.808460718133
   },
   "factors": {
     "FF5 + momentum": {
@@ -508,19 +508,19 @@
   "in_market": {
     "periods": 4601,
     "return": [
-      6.86271e-05,
-      7.7514e-05
+      6.77009e-05,
+      7.74799e-05
     ],
     "benchmark_return": [
       5.80565e-05,
       7.80236e-05
     ],
     "excess": [
-      1.05706e-05,
-      0.000115153
+      9.64439e-06,
+      0.000115124
     ],
     "sharpe": [
-      0.0128522,
+      0.012679,
       0.0147432
     ],
     "benchmark_sharpe": [
@@ -528,15 +528,15 @@
       0.014743
     ],
     "sharpe_diff": [
-      0.00201246,
-      0.0212069
+      0.00183923,
+      0.0212071
     ],
-    "psr": 0.811582,
+    "psr": 0.808461,
     "null_percentile": 0.912,
     "null_p_value": 0.0889111,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (4,601 in-market periods, null p=0.089 vs 0.05, in-market return +0.007%, in-market PSR 0.812 vs 0.95)"
+      "reason": "does not qualify for the shared pool (4,601 in-market periods, null p=0.089 vs 0.05, in-market return +0.007%, in-market PSR 0.808 vs 0.95)"
     }
   },
   "out of sample": {

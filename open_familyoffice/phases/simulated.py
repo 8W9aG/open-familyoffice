@@ -41,9 +41,9 @@ PACKAGE = Path(__file__).resolve().parents[1]  # only this package's files are h
 SIMULATIONS = "simulations"  # the cache's folder, beside the backtests' store, never in git
 # The judge phase's own modules. :func:`source_hashes` doesn't follow an import of one, so a
 # change to it keeps the bundle. It does hash one that the simulate phase runs.
-JUDGING = frozenset({"evaluation/verdict.py", "evaluation/harness_checks.py",
-                     "evaluation/out_of_sample.py", "evaluation/stats/selection.py",
-                     "evaluation/stats/overfitting.py", "costs/tax.py"})  # fmt: skip
+JUDGING = frozenset({"evaluation/verdict.py", "evaluation/harness_checks.py", "costs/tax.py",
+                     "evaluation/in_market.py", "evaluation/stats/overfitting.py",
+                     "evaluation/out_of_sample.py", "evaluation/stats/selection.py"})  # fmt: skip
 VERSIONED = "__init__.py"  # the root file has only a docstring and __version__: not hashed (#3738)
 TOOL_NAME = "open-familyoffice simulation"  # its name in sys.monitoring
 

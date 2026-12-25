@@ -1744,9 +1744,9 @@
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 6495.0,
-    "in-market return": -0.0117079971537,
-    "in-market excess over benchmark": -0.0117079971537,
-    "in-market sharpe": -0.759077720332,
+    "in-market return": -0.0117099287014,
+    "in-market excess over benchmark": -0.0117099287014,
+    "in-market sharpe": -0.75925798722,
     "in-market psr": 0.0
   },
   "factors": {
@@ -1816,20 +1816,20 @@
   "in_market": {
     "periods": 6495,
     "return": [
-      -0.011708,
-      0.000212028
+      -0.0117099,
+      0.000211994
     ],
     "benchmark_return": [
       -8.89583e-18,
       1.11211e-18
     ],
     "excess": [
-      -0.011708,
-      0.000212028
+      -0.0117099,
+      0.000211994
     ],
     "sharpe": [
-      -0.759078,
-      0.0140827
+      -0.759258,
+      0.0140834
     ],
     "psr": 0.0,
     "null_percentile": 0.0,

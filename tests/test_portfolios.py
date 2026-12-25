@@ -22,7 +22,7 @@ from open_familyoffice.costs.quotes import Spread
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.data.markets.actions import known_at
 from open_familyoffice.evaluation import betas, verdict
-from open_familyoffice.evaluation import exposure_benchmark as eb
+from open_familyoffice.evaluation import in_market as im
 from open_familyoffice.evaluation.harness import Settings, benchmark_runs, market, simulate
 from open_familyoffice.evaluation.stats import metrics
 from open_familyoffice.phases import paced
@@ -105,9 +105,9 @@ def test_a_portfolios_in_market_figures_pair_it_with_its_first_benchmark():
     reg, p, records = _world()
     e = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
     returns, base = [r for _t, r, _b in e.series], [b for _t, _r, b in e.series]
-    assert e.metrics[eb.IN_PERIODS].value == len(returns)  # always held, so every period
-    want = eb.in_market(returns, base, [1.0] * len(returns), e.bills)
-    assert e.metrics[eb.IN_BENCH_RETURN].value == pytest.approx(want[eb.IN_BENCH_RETURN].value)
+    assert e.metrics[im.IN_PERIODS].value == len(returns)  # always held, so every period
+    want = im.in_market(returns, base, [1.0] * len(returns), e.bills)
+    assert e.metrics[im.IN_BENCH_RETURN].value == pytest.approx(want[im.IN_BENCH_RETURN].value)
 
 
 def test_a_portfolio_skips_a_bad_print_as_its_strategies_do():
