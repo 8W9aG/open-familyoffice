@@ -3,6 +3,7 @@
 import math
 import random
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
@@ -288,6 +289,44 @@ def test_a_bar_of_0_in_one_ticker_still_lets_the_others_trade():
     assert run.held[1] == {"B": pytest.approx(0.5)}
     assert [(t.asset, t.day) for t in run.trades] == [("B", m.times[1].date()),
                                                         ("A", m.times[2].date())]  # fmt: skip
+
+
+def test_the_cut_fills_are_counted_for_each_ticker_in_order():
+    thin = {"B": [1000.0, 0.0, 0.0, 1000.0, 1000.0], "A": [1000.0, 0.0, 1000.0, 1000.0, 1000.0]}
+    m = _market({"A": [100.0] * 5, "B": [100.0] * 5, "C": [100.0] * 5}, thin)
+    want = {"A": 0.3, "B": 0.3, "C": 0.3}
+    run = simulate(m, lambda n, _w: want if n != m.times[0] else {}, FREE, 1000.0)
+    assert run.cuts == (("A", 1), ("B", 2))
+    assert run.capped == 3
+
+
+def _cut(periods, *cuts):
+    return SimpleNamespace(returns=(0.0,) * periods, cuts=cuts)
+
+
+def test_cut_check_names_each_ticker_cut_in_more_than_1_percent_of_the_periods():
+    got = fills.cut_check(_cut(6446, ("6E", 645), ("GC", 64), ("HE", 700), ("SI", 65)))
+    assert (got.name, got.passed) == ("cut fills", False)
+    assert got.reason == (
+        f"{WARNING} (#4191): the volume cap cut fills in many of the 6,446 periods, so the run "
+        "held other weights than its rule wants: HE 700, 6E 645, SI 65")
+    tied = fills.cut_check(_cut(100, ("B", 2), ("A", 2)))
+    assert tied.reason.endswith(": A 2, B 2")
+
+
+def test_a_run_with_many_cut_fills_gets_the_warning_and_another_run_gets_none():
+    registry, _ = _registry(["A"])
+    thin = _market({"A": [100.0] * 5}, {"A": [1000.0, 0.0, 1000.0, 1000.0, 1000.0]})
+    run = simulate(thin, lambda n, _w: {"A": 1.0} if n != thin.times[0] else {}, FREE, 1000.0)
+    assert fills.cut_check(run) in _warnings(run, registry, ["A"], Settings(FREE), 1.0)
+    whole = simulate(_market({"A": [100.0] * 5}), lambda _n, _w: {"A": 1.0}, FREE, 1000.0)
+    assert all(c.name != "cut fills"
+               for c in _warnings(whole, registry, ["A"], Settings(FREE), 1.0))  # fmt: skip
+
+
+def test_cut_check_says_nothing_up_to_1_percent_of_the_periods():
+    assert fills.cut_check(_cut(200, ("A", 2))) is None
+    assert fills.cut_check(_cut(200)) is None
 
 
 # An order of 0 units makes no trade (#2304)

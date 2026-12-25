@@ -18,8 +18,10 @@ from open_familyoffice.evaluation.stats.stress import PARTICIPATION
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
     from open_familyoffice.evaluation.harness import Market
+    from open_familyoffice.evaluation.runs import Run
 
 LIMIT_WARNING = f"{WARNING} (#439)"
+MANY_CUTS = 0.01  # the share of a run's periods from which a ticker's cut fills are reported
 
 
 def tradable(
@@ -63,6 +65,7 @@ def capped(m: Market, ticker: str, at: datetime, quantity: float) -> tuple[float
     ``Market.reported`` gives the ticker's first volume above 0. From that time, a bar of volume
     0 is a bar in which nothing traded, so nothing fills in it (#2646). Before that time, the
     source reports no volume, so nothing is capped. A spot currency pair reports no volume.
+    ``futures.priced`` leaves out a provider's future's bars of 0, so they cap nothing (#4191).
 
     Args:
         m: The market.
@@ -84,6 +87,29 @@ def capped(m: Market, ticker: str, at: datetime, quantity: float) -> tuple[float
     # Futures bar volume is in contracts while quantity is in underlying units (#652).
     capacity = volume * m.multipliers.get(ticker, 1.0)
     return min(quantity, PARTICIPATION * capacity), quantity / capacity
+
+
+def cut_check(run: Run) -> Check | None:
+    """A warning that the volume cap kept the run from the weights that its rule wants (#4191).
+
+    A cut fill waits for the next bar, so each one is a period that holds less than the rule
+    wants, or more on the way out.
+
+    Args:
+        run: The run.
+
+    Returns:
+        The check, named ``cut fills``, with each ticker whose fills the cap cut in more than
+        :data:`MANY_CUTS` of the periods, the most first. None when there is no such ticker. It
+        never changes the verdict.
+    """
+    many = [(n, t) for t, n in run.cuts if n > MANY_CUTS * len(run.returns)]
+    if not many:
+        return None
+    named = ", ".join(f"{t} {n:,}" for n, t in sorted(many, key=lambda c: (-c[0], c[1])))
+    return Check("cut fills", False, f"{WARNING} (#4191): the volume cap cut fills in many of the "
+                 f"{len(run.returns):,} periods, so the run held other weights than its rule "
+                 f"wants: {named}")  # fmt: skip
 
 
 def hold(target: dict[str, float], weights: Mapping[str, float], ticker: str) -> None:

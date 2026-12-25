@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import math
 import statistics
+from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
@@ -186,7 +187,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     weights, units = dict[str, float](), dict[str, float]()  # units: what the tax matching reads
     returns, trades, turnovers, held, bills, drags = [], [], [], [], [], []
     costs, short, financed, last = 0.0, False, 0.0, None
-    worst, capped, unvolumed = 0.0, 0, 0  # the fills against their bars' volume (#383)
+    worst, unvolumed = 0.0, 0  # the fills against their bars' volume (#383)
+    cuts = Counter[str]()  # the fills that the cap cut, by ticker (#4191)
     unfilled, touched = 0, 0  # maker orders that didn't trade through (#439)
     ruined: str | None = None  # the end of the period that lost all the capital (#1069)
     impact = Impact(m, y)  # each day's order so far in each ticker (#699)
@@ -231,7 +233,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                 worst = max(worst, share or 0.0)
                 if quantity < wanted:  # the rest trades at the next bar, as a desk works it
                     aim = target.get(ticker, 0.0)
-                    capped, retry[ticker] = capped + 1, aim
+                    cuts[ticker], retry[ticker] = cuts[ticker] + 1, aim
                     moved = math.copysign(quantity * price / capital, change)
                     target[ticker] = fills.partial(weights.get(ticker, 0.0), moved, aim)
             # An order of 0 units makes no trade. Either nothing traded in the bar (#2646), or
@@ -295,10 +297,10 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     held, bills = held + [{} for _ in rest], bills + [m.cash.get(t, 0.0) for t in rest]
     return Run(tuple(t.isoformat() for t in m.times[1:]), tuple(returns),
                statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held),
-               tuple(bills) if m.cash else (), financed, worst, capped, unvolumed,
+               tuple(bills) if m.cash else (), financed, worst, cuts.total(), unvolumed,
                tuple(received), unfilled, touched, ruined, cash.gaps(m.cash, m.times[1:]),
                tuple(drags), offshore_funds.marks(m.closes), impact.missing,
-               tuple(resized))  # fmt: skip
+               tuple(resized), tuple(sorted(cuts.items())))  # fmt: skip
 
 
 def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel, capital: float,

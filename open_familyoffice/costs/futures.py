@@ -187,6 +187,31 @@ def period_close(m: Market, ticker: str, end: datetime) -> float:
     return roll.old_close if roll is not None else m.closes[ticker][end]
 
 
+def reported(volumes: Mapping[str, Mapping[datetime, float]],
+             contracts: Mapping[str, Contract]) -> dict[str, dict[datetime, float]]:  # fmt: skip
+    """The volumes without the bars of 0 of a provider's continuous future (#4191).
+
+    Yahoo gives some futures a volume of 0 for years in which they traded: 1,810 daily bars of
+    ``PL``, and all but 12 have a new close. So a 0 there means that the provider has no volume.
+
+    Args:
+        volumes: Each ticker's volume at each bar that has one.
+        contracts: Each futures ticker's contract.
+
+    Returns:
+        The volumes by ticker. Only a future whose trigger is ``provider`` loses its bars of 0.
+
+    Examples:
+        >>> from open_familyoffice.costs.contracts import Contract
+        >>> pl = Contract(50, ("F",), "Yahoo's series", "provider", "none")
+        >>> bars = {datetime(2024, 1, 2): 0.0, datetime(2024, 1, 3): 7.0}
+        >>> [len(v) for v in reported({"PL": bars, "SPY": bars}, {"PL": pl}).values()]
+        [1, 2]
+    """
+    silent = {t for t, c in contracts.items() if c.trigger == "provider"}
+    return {t: {k: v for k, v in vs.items() if v or t not in silent} for t, vs in volumes.items()}
+
+
 def priced(m: Market, contracts: Mapping[str, Any],
            times: Mapping[str, Sequence[datetime]] | None = None) -> Market:  # fmt: skip
     """The market with each futures ticker's multiplier and roll days in the run (#2836).
@@ -198,13 +223,15 @@ def priced(m: Market, contracts: Mapping[str, Any],
 
     Returns:
         The market, with ``multipliers``, and a stated rule's ``roll_bars``, else ``rolls``.
+        Its ``volumes`` leave out each bar where a provider's future has none (#4191).
     """
     found, times = {t: c for t, c in contracts.items() if c is not None}, times or {}
     multipliers, rolls = setup(found, m.times[0].date(), m.times[-1].date())
     bars = {t: [times[t][i] for i in roll_bars(times[t], c)] for t, c in found.items()
             if c.last_trading_day is not None and t in times}  # fmt: skip
     rolls = {t: days for t, days in rolls.items() if t not in bars}
-    return replace(m, multipliers=multipliers, rolls=rolls, roll_bars=bars)
+    return replace(m, multipliers=multipliers, rolls=rolls, roll_bars=bars,
+                   volumes=reported(m.volumes, found))  # fmt: skip
 
 
 def with_series(

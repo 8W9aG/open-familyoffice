@@ -163,6 +163,26 @@ def test_priced_sets_the_multipliers_and_rolls_of_futures_only():
     }
 
 
+def test_a_providers_future_loses_its_bars_of_0_and_fills_in_full_there():
+    m = _market()
+    zeros = dict.fromkeys(m.times, 1e6) | {m.times[1]: 0.0}
+    m = replace(m, closes={t: next(iter(m.closes.values())) for t in ("PL", "OWN", "SPY")},
+                spreads={t: {} for t in ("PL", "OWN", "SPY")},
+                volumes={t: zeros for t in ("PL", "OWN", "SPY")})  # fmt: skip
+    own = _spec("volume", "none")
+    got = futures.priced(m, {"PL": replace(own, trigger="provider"), "OWN": own, "SPY": None})
+    assert m.times[1] not in got.volumes["PL"] and len(got.volumes["PL"]) == len(m.times) - 1
+    assert got.volumes["OWN"] == got.volumes["SPY"] == zeros
+    held = {}
+    for ticker in ("PL", "SPY"):
+        want = {ticker: 0.5}
+        run = simulate(got, lambda n, _w, w=want: w if n != m.times[0] else {},
+                       VENUES["ibkr-us-stocks"], 100_000.0)  # fmt: skip
+        held[ticker] = (run.held[1].get(ticker, 0.0), run.unvolumed, run.capped)
+    assert held["PL"] == (pytest.approx(0.5), 1, 0)
+    assert held["SPY"] == (0.0, 0, 1)
+
+
 def _rec(day: datetime, close: float, *, vol: float = 100.0, oi: float = 100.0,
          seen: datetime | None = None, ohlc: bool = False) -> dict:  # fmt: skip
     values = {"Close": close, "Volume": vol, "Open Interest": oi}
