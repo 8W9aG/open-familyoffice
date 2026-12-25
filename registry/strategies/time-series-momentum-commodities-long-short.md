@@ -78,7 +78,7 @@ The figures in this table are net of costs and before UK tax. The tax rules here
 | Sharpe ratio | +0.16 | +0.24 | +0.31 | +0.21 | +0.13 |
 | Max drawdown | −24.5% | −38.5% | −29.0% | −64.6% | −71.1% |
 
-The mean gross exposure was 64.4%. Costs came to 17.7% of capital and took 18% of the Sharpe ratio before costs. The exposure null gives a p of 0.88: random timing with the same exposure usually did better.
+The mean gross exposure was 64.4%. Costs came to 17.7% of capital and took 18% of the Sharpe ratio before costs. The exposure null shifts the book's weights in time against each fund's returns (#4282), and gives a p of 0.28. So the timing beat 72% of random shifts, which is not enough to tell it from chance.
 
 **The thesis is refuted.** It named a net Sharpe ratio at or below +0.31 as a refutation, and the Sharpe ratio is +0.16. The drawdown is shallower than 29%, as expected, but the book also carries less exposure than the parent's.
 
