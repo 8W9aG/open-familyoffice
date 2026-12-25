@@ -2,6 +2,12 @@
 
 Draw `draw-1225043011`: a revise draw for a quarterly strategy in the sports betting market, of `football-flb-calibration-portugal`. This thesis was written before any test. It is a new trial in that unit's family (`family: football-flb-calibration`).
 
+## In brief
+
+- **Claim:** Portugal's favourite–longshot bias is wide enough to pay at a price that at least two bookmakers offer.
+- **Rule:** Bet 1% on a home or away team in `P1` at the second-best price when the 95% lower edge of its margin-free curve is above 1 / that price.
+- **Result:** Sharpe +0.48 and +3.2% a year, against bills' +1.7% a year, from 2003 to 2026, with a drawdown of 5%; rejected.
+
 ## What failed before
 
 `football-flb-calibration-portugal` is the family's best trial. It bet 1,530 times in the Portuguese Primeira Liga (`P1`) and returned +6.45% per unit staked. It is rejected today, because its deflated Sharpe ratio is 0.940 over thirteen trials, below the level of 0.95. Its other weaknesses come from the price that it used, the best of up to 14 bookmakers' quotes:
@@ -59,3 +65,72 @@ The claim is refuted if any of these holds:
 - The mean excess return after 2017 is at or below zero.
 
 I don't make a negative closing line value a refutation. The revised unit's paper found that Portugal's closing price keeps the bias, so the closing price isn't a fair measure of these bets. I report the value, and I expect it to be negative, because the second-best price is lower than the best.
+
+## The result
+
+The test: `scripts/backtest.py football-flb-calibration-second-best-portugal --family`, on `P1` (`football-data`). The harness replayed 3 November 2003 to 16 May 2026, and scored 4,147 forecasts against closing prices. The returns, Sharpe ratio and drawdown are net of costs and before UK tax.
+
+**Verdict label: rejected.** It failed the deflated Sharpe ratio (0.500 over 14 trials, against a level of 0.95), StepM against `cash`, the closing line value, and the log and Brier scores against Shin's closing odds. Neither score's difference is significant. It passed the excess over bills after costs and tax, the drawdown cap, the betting benchmarks and the pool-candidate check.
+
+| Measure | This unit, second-best price | `football-flb-calibration-portugal`, best price |
+| --- | --- | --- |
+| Bets | 815 | 1,530 |
+| Return per unit staked | +4.17% | +6.45% |
+| Random bets at the same prices; the favourite | −2.08%; −3.38% | −3.49%; −3.37% |
+| Mean closing line value | −1.36% (34.7% of 804 bets beat it) | −0.68% (45.4%) |
+| Bankroll, a year | +3.2% | +6.1% |
+| Bills (`DTB3`), a year | +1.7% | +1.7% |
+| Bankroll Sharpe ratio | +0.48 | +0.81 |
+| Max drawdown | −5.2% | −12.1% |
+| Mean gross exposure | 0.30% | 0.56% |
+| Deflated Sharpe ratio | 0.500 (14 trials) | 0.933 (14 trials) |
+| Log score | 0.9243, against closing 0.9183 (DM `z = +1.90`) | 0.9238, against 0.9181 |
+| Brier score | 0.5428, against closing 0.5422 (DM `z = +0.67`) | 0.5427, against 0.5420 |
+| Sharpe ratio to 2017 and after it | +0.62 and +1.49 | +0.83 and +1.50 |
+
+I replayed the rule outside the harness to split its bets. The replay matches the record on each of its 2,717 days. I made these splits after the test, so they describe the bets. They are not rules to bet. The t-statistics treat bets as independent.
+
+| Bets | Number | Return per unit staked |
+| --- | --- | --- |
+| All | 815 | +4.17% (t +2.33) |
+| To 2017; after 2017 | 320; 495 | +2.26% (t +0.74); +5.41% (t +2.47) |
+| Home; away | 555; 260 | +4.54% (t +2.28); +3.40% (t +0.92) |
+| Odds below 1.50; 1.50 or more | 726; 89 | +5.47% (t +3.16); −6.37% (t −0.77) |
+| Booksum of the second-best prices below 1.02; 1.02 to 1.04; 1.04 or more | 29; 490; 296 | —; +4.14% (t +1.69); +4.84% (t +1.92) |
+| Porto; Benfica | 256; 252 | +3.27% (t +1.08); +3.49% (t +1.15) |
+| Sporting; Braga | 184; 93 | +11.39% (t +3.38); +2.98% (t +0.46) |
+| Other clubs | 30 | −22.9% (t −1.58) |
+
+The next table compares the two units bet by bet.
+
+| Bets | Number | Return per unit staked |
+| --- | --- | --- |
+| In both units, at the second-best price | 793 | +4.75% (t +2.65) |
+| The same bets at the best price | 793 | +5.69% (t +3.14) |
+| Only in the revised unit, at the best price | 737 | +7.27% (t +2.60) |
+| The same bets at the second-best price | 737 | +5.44% (t +1.99) |
+| All of the revised unit's bets, at the second-best price | 1,530 | +5.08% (t +3.15) |
+
+- **The edge doesn't need the single best quote.** The revised unit's 1,530 bets still return +5.08% at the second-best price, against +6.45% at the best. So the last quote gave about a fifth of the return per bet, and not most of it.
+- **This rule lost by betting less, not by betting worse.** It made 815 bets, and 793 of them are also in the revised unit. A second-best price has a larger booksum, so the curve's lower edge clears it less often. The 737 bets that it left out would have returned +5.44% at the second-best price. So the best price worked partly as a trigger.
+- **No one bookmaker carries it.** Pinnacle gave 208 of the prices, Bwin 160, Interwetten 141 and Bet365 101. The bets at Interwetten returned +2.86%, against +12.8% in the revised unit.
+- **The slope is as steep at this price.** On all the matches, α = −0.055 and β = +0.151 (t = +7.01), against −0.048 and +0.131 (t = +6.17) at the best price. These fits use all the data, so they are not a test.
+- **It is still a bet on the large clubs.** Porto, Benfica, Sporting and Braga took 785 of the 815 bets, 96%.
+- **The bets begin in 2012.** The curve's band was too wide to clear the second-best price before then. So the record holds about nine years of bills and 14 years of bets, and that lowers its Sharpe ratio over the full period.
+- **After the source.** The mean excess over bills was +0.004% a period to 2017 and +0.025% after it. The return after Angelini and De Angelis's sample end is above zero.
+- **The closing line value is negative, as expected.** The bets with a closing price returned +5.00% (t = +2.76) at the best closing price, so the closing price keeps the bias here too.
+
+The thesis is refuted on its own terms: the deflated Sharpe ratio is far below 0.95, and StepM doesn't reject. Two of its parts held. The return per unit is above zero, inside the range that I expected, and it stayed above zero after 2017. So the test gives no proof of an edge at this price, but it answers the question about the revised unit: its return wasn't mainly one bookmaker's late quotes.
+
+The comparison suggests another rule, which finds bets at the best price and takes the second-best. I saw that rule's return on this data before I named it, so a test on the same matches would prove nothing. Only new matches can test it.
+
+The run also refreshed the records of the family's thirteen earlier trials, so each counts fourteen trials. Their returns are the same, and no verdict changed. `football-flb-calibration-portugal` fell from a deflated Sharpe ratio of 0.940 to 0.933.
+
+## What it did without
+
+- **Executable prices.** Two bookmakers must offer the price, but the files don't say when each quote was taken or how large a stake each would accept. Bookmakers limit winning bettors. The `exchange-executable-odds` entry in `wanted` covers this.
+- **A blind sample.** The family has read these matches before, so only the matches after May 2026 are new.
+
+## Literature issues opened
+
+None. The thesis cites only Angelini and De Angelis (2019) and Shin (1991, 1993), which `docs/literature/football-betting-efficiency.md` and `docs/literature/shin-betting-odds.md` already review.
