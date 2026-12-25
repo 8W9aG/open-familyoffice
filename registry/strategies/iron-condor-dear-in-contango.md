@@ -128,3 +128,5 @@ The spec records `cboe-vxv-pre-2007` and `spx-option-quotes-before-2008` under `
 ## Literature
 
 No new literature issue opens here. Existing pages cover Carr and Wu (2009) (`docs/literature/variance-risk-premiums.md`) and Bollerslev, Tauchen and Zhou (2009) (`docs/literature/expected-stock-returns-variance-risk-premia.md`), and open issue `#4095` already tracks Simon and Campasano (2014).
+
+**Note, 2026-12-25 (`draw-1225053916`): the family now has five trials.** `option-side-variance-premium` holds a covered call while options are dear and a protective put while they are cheap, in place of the condor and bills, and names this family. It was rejected. The rerun gives this unit a deflated Sharpe ratio of 0.055 over 5 trials, against 0.320 over 4 trials. Its verdict, rejected, did not change.
