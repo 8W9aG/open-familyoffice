@@ -57,13 +57,22 @@ class Guard:
         self.groups = affected.read_groups(root) if self.files else {}
         self.reads: dict[str, set[str]] = defaultdict(set)
         self.current: str | None = None  # the test file that runs now
+        self._noted: tuple[str | None, set[str]] = (None, set())  # a file, and paths it read
+
+    def start(self, test: str) -> None:
+        """Note the reads of ``test`` from now on, until ``current`` is set to None."""
+        self.current = test
+        if self._noted[0] != test:
+            self._noted = (test, set())
 
     def hook(self, event: str, args: tuple) -> None:
         """Note a read of the current test file. This is an audit hook, so it must be fast."""
         if self.current is None:
             return
         if event == "open":
-            self._note(args[0], self.files)
+            # A test can open one file a thousand times, so a path that it read costs one lookup.
+            if not (isinstance(args[0], str) and args[0] in self._noted[1]):
+                self._note(args[0], self.files)
         elif event in ("os.listdir", "os.scandir"):
             self._note("." if args[0] is None else args[0], self.listed)
         elif event == "subprocess.Popen":
@@ -79,12 +88,15 @@ class Guard:
         """Keep ``path`` when it is one of ``among`` and the test itself reads it."""
         if not isinstance(path, (str, bytes, os.PathLike)):
             return  # a file that is already open
-        full = os.path.abspath(os.fsdecode(path))
+        given = os.fsdecode(path)
+        full = os.path.abspath(given)
         if not full.startswith(self.prefix):
             return
         name = full[len(self.prefix) :]
         if name in among and name != self.current and not self._code(name):
             self.reads[self.current].add(name)
+            if given == full:  # a relative path can mean another file after a chdir
+                self._noted[1].add(given)
 
     def _code(self, name: str) -> bool:
         """Whether this is Python's own read of a module, which the import graph covers."""

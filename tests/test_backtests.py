@@ -7,6 +7,7 @@ strategy must not have changed since that run.
 
 # Reads data: backtests, open_familyoffice/strategies, registry/draws, units
 
+import functools
 import importlib
 import json
 import re
@@ -424,10 +425,16 @@ def test_pull_strategy_pulls_an_hourly_rule_s_page_views_as_daily_bars(tmp_path)
 REVISES = re.compile(r"(?:revising|revise draw for|revision of) `([a-z0-9][a-z0-9._-]*)`")
 
 
+@functools.cache  # a read of the ledger opens a file for each draw
+def _draws():
+    """Every draw of the ledger, by its id."""
+    return {e["id"]: e for e in draw.entries(units.REGISTRY / "draws")}
+
+
 def _revised(text):
     """The units that a write-up's opening paragraphs say that it revises (#1217)."""
     opening = text.split("\n## ")[0]
-    draws = {e["id"]: e for e in draw.entries(units.REGISTRY / "draws")}
+    draws = _draws()
     cited = [draws[i]["unit"] for i in re.findall(r"draw-\d+", opening)
              if i in draws and draws[i]["mode"] == "revise"]  # fmt: skip
     return {*REVISES.findall(opening), *cited}

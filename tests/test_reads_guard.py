@@ -30,7 +30,7 @@ def guard(tmp_path, monkeypatch):
     (tmp_path / "untracked.txt").write_text("")
     monkeypatch.chdir(tmp_path)
     found = Guard(tmp_path)
-    found.current = TEST
+    found.start(TEST)
     return found
 
 
@@ -89,6 +89,27 @@ def test_the_message_names_the_groups(guard):
         guard.check(TEST)
 
 
+def test_a_path_read_again_costs_one_lookup_and_counts_for_each_test_file(guard, tmp_path):
+    path = str(tmp_path / "docs/x.md")
+    guard.hook("open", (path, "r", 0))
+    note, guard._note = guard._note, None  # a second look at the path would call it
+    guard.hook("open", (path, "r", 0))
+    guard._note = note
+    guard.start("tests/test_b.py")
+    guard.hook("open", (path, "r", 0))
+    assert guard.reads == {TEST: {"docs/x.md"}, "tests/test_b.py": {"docs/x.md"}}
+
+
+def test_a_relative_path_is_looked_up_each_time(guard, tmp_path, monkeypatch):
+    (tmp_path / "other").mkdir()
+    monkeypatch.chdir(tmp_path / "other")
+    guard.hook("open", ("docs/x.md", "r", 0))  # other/docs/x.md
+    guard.check(TEST)
+    monkeypatch.chdir(tmp_path)
+    guard.hook("open", ("docs/x.md", "r", 0))
+    assert guard.undeclared(TEST) == ["docs/x.md"]
+
+
 def test_nothing_counts_between_the_tests(guard):
     guard.current = None
     guard.hook("open", ("docs/x.md", "r", 0))
@@ -118,7 +139,7 @@ def test_an_import_and_a_search_for_packages_are_no_reads(guard, reader):
 def test_a_copy_with_no_tracked_file_sees_no_read(tmp_path):
     (tmp_path / "a.md").write_text("")
     guard = Guard(tmp_path)
-    guard.current = TEST
+    guard.start(TEST)
     guard.hook("open", (str(tmp_path / "a.md"), "r", 0))
     guard.check(TEST)
 

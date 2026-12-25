@@ -77,7 +77,7 @@ def pytest_make_collect_report(collector):
     """Note what a test file reads when pytest imports it, such as its parameters (#3131)."""
     if not isinstance(collector, pytest.Module):
         return (yield)
-    GUARD.current = _test_file(collector)
+    GUARD.start(_test_file(collector))
     try:
         return (yield)
     finally:
@@ -87,7 +87,7 @@ def pytest_make_collect_report(collector):
 @pytest.hookimpl(wrapper=True, tryfirst=True)
 def pytest_runtest_protocol(item):
     """Note what a test and its fixtures read (#3131)."""
-    GUARD.current = _test_file(item)
+    GUARD.start(_test_file(item))
     try:
         return (yield)
     finally:
