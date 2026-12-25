@@ -141,7 +141,7 @@ def test_fetch_keeps_a_file_at_the_limit_and_refuses_one_over_it(monkeypatch):
     monkeypatch.setattr(football.urllib.request, "urlopen", lambda url, timeout: Response(b"abcd"))
     assert football.fetch("E0", "2324") == "abcd"
     monkeypatch.setattr(football.urllib.request, "urlopen", lambda url, timeout: Response(b"abcde"))
-    with pytest.raises(ValueError, match="E0 2324: the file is over 4 bytes"):
+    with pytest.raises(ValueError, match="^E0 2324: the reply is over 4 bytes$"):
         football.fetch("E0", "2324")
 
 
