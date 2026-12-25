@@ -59,6 +59,7 @@ from open_familyoffice.phases.simulated import Simulated, used_sources, watched
 from open_familyoffice.rules.feed import Feed, Lazy, carried, incremental, incremental_scheduled
 from open_familyoffice.rules.ready import visible_records
 from open_familyoffice.schedule import bar_horizon, due
+from open_familyoffice.sizing import passive
 from open_familyoffice.sizing.weights import apply_buffer, buffer_of
 from open_familyoffice.storage.insider_days import InsiderCache
 from open_familyoffice.store import quality
@@ -325,6 +326,8 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     """
     # The strategy's own bars, in a portfolio's records that also hold finer ones (#2614).
     records = at_bars(registry, records, [strategy])
+    if isinstance(targets, passive.Hold):  # it reads no signal, only its drifted book (#3933)
+        return passive.policy(registry, records, targets)
     # The cash's rates are in the records for the harness, not for the strategy, unless it
     # names them (#461, #1081). A rule that reads ``carry`` names its pairs' rates (#1415).
     wanted, shown = visible_records(registry, strategy, records)

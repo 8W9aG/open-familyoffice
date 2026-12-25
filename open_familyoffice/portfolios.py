@@ -53,7 +53,8 @@ from open_familyoffice.phases.paced import Paced
 from open_familyoffice.phases.simulated import Simulated, used_sources, watched
 from open_familyoffice.rules.feed import Feed, incremental, incremental_scheduled
 from open_familyoffice.schedule import due, finest
-from open_familyoffice.sizing.weights import buffer_of, drift, net_buffer, prices_at
+from open_familyoffice.sizing.book import reads_book
+from open_familyoffice.sizing.weights import drift, net_buffer, prices_at
 from open_familyoffice.storage import bad_prints
 from open_familyoffice.storage.futures_rolls import own_times
 from open_familyoffice.store.store import Bar
@@ -231,22 +232,22 @@ def combined(  # long-function: the policy closure, with the weights and demands
     delays = _ticker_delays(registry, [registry.strategies[h.strategy] for h in portfolio.holdings])
     state = (None if portfolio.regime is None
              else regime_reader(registry, portfolio.regime, records, read, events))  # fmt: skip
-    # A member with a buffer buffers against its own book (#3473). The book is its last
+    # A member with a buffer or a passive one reads its own book (#3473, #3933): its last
     # targets and its tickers' fill prices then. It drifts to now as the tick's ledger does
     # (``drift``). A member with no buffer reads no drifted weights.
     books: dict[str, tuple[dict[str, float], dict[str, float]]] = {
         h.strategy: ({}, {}) for h in portfolio.holdings
-        if buffer_of(registry.strategies[h.strategy]) is not None
+        if reads_book(registry.strategies[h.strategy])
     }  # fmt: skip
     fills = closes or {}
 
     def own(sid: str, now: datetime, drifted: dict[str, float]) -> dict[str, float]:
-        """A member's targets at ``now``, buffered against its own book when it has a buffer.
+        """A member's targets at ``now``, from its own book when it reads one (``reads_book``).
 
         Args:
             sid: The member's id.
             now: The time.
-            drifted: The portfolio's drifted weights, which a member with no buffer ignores.
+            drifted: The portfolio's drifted weights, which a member with no book ignores.
 
         Returns:
             The member's targets.

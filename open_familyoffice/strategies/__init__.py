@@ -44,6 +44,7 @@ from open_familyoffice.overnight import split
 from open_familyoffice.rules import spec
 from open_familyoffice.rules.interpreter import interpret
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon
+from open_familyoffice.sizing.passive import Hold
 from open_familyoffice.storage import insider_days, suspect_bars
 from open_familyoffice.storage.bar_keys import DailyBars as DailyBars
 from open_familyoffice.storage.bar_keys import at_bars as at_bars
@@ -334,8 +335,11 @@ def targets_for(
         find: Finds a strategy's module by its id. The default is :func:`implementation`.
 
     Returns:
-        The function, or None when the strategy has neither a rule nor code.
+        The function, or None when the strategy has neither a rule nor code. A passive
+        strategy's is its :class:`sizing.passive.Hold`.
     """
+    if strategy.passive is not None:
+        return Hold(strategy.passive)
     if strategy.rule is not None:
         return cast(Targets, interpret(strategy.rule, strategy.tickers, strategy.parameters))
     return (find or implementation)(strategy.id)
