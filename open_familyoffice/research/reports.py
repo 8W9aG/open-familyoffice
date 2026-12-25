@@ -34,13 +34,13 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-import yaml
 from labinacan.site.maths import enable_maths
 from labinacan.site.pii import redact_text
 from markdown_it import MarkdownIt
 from markupsafe import Markup
 
 from open_familyoffice.research import report_dress, report_links
+from open_familyoffice.storage import yaml_text
 
 REPORTS = Path("docs/tickers")  # one report per ticker, <TICKER>.md
 README = "README.md"  # the folder's description of the format, which is not a report
@@ -283,7 +283,7 @@ def parse(path: Path) -> Report:
     head, fence, body = text.removeprefix(FENCE + "\n").partition("\n" + FENCE + "\n")
     if not text.startswith(FENCE + "\n") or not fence:
         raise ValueError(f"{path}: a report starts with front matter between {FENCE} lines")
-    meta = yaml.safe_load(head)
+    meta = yaml_text.parse(head)
     if not isinstance(meta, dict):
         raise ValueError(f"{path}: the front matter is not a mapping")
     missing = [f for f in FIELDS if f not in meta]

@@ -21,8 +21,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 from open_familyoffice import baskets, families, fields, model_spec
 from open_familyoffice.baskets import Basket
 from open_familyoffice.costs import contracts
@@ -49,6 +47,7 @@ from open_familyoffice.rules import expr, spec
 from open_familyoffice.rules.spec import MAX_LEVERAGE
 from open_familyoffice.site import wanted
 from open_familyoffice.sizing import passive
+from open_familyoffice.storage import yaml_text
 from open_familyoffice.switching import regime as regime_switch
 from open_familyoffice.weightings import (
     SHARED_POOL,
@@ -441,7 +440,7 @@ def _read(root: Path, kind: str, groups: dict[str, Basket]) -> dict[str, Any]:
         if not ID.fullmatch(path.stem):
             raise RegistryError(f"{path}: {path.stem!r} is not a valid id")
         text = path.read_text(encoding="utf-8")  # pragma: no mutate, equivalent: UTF-8
-        data = yaml.safe_load(text)
+        data = yaml_text.parse(text)
         units[path.stem] = READERS[kind](
             path, baskets.expand(path, data, groups) if kind == "strategies" else data)  # fmt: skip
     return units

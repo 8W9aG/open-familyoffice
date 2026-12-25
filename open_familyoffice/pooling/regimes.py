@@ -22,9 +22,8 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 from open_familyoffice.pooling.sleeves import Sleeve
+from open_familyoffice.storage import yaml_text
 from open_familyoffice.units import REGISTRY, Source
 
 REGIMES = REGISTRY / "regimes.yaml"  # the regime set, fixed before any climb (#3484)
@@ -85,7 +84,7 @@ def read(path: Path = REGIMES) -> list[Regime]:
     Returns:
         Each regime, in the file's order.
     """
-    return [parse(str(item["id"]), item) for item in yaml.safe_load(path.read_text())["regimes"]]
+    return [parse(str(item["id"]), item) for item in yaml_text.parse(path.read_text())["regimes"]]
 
 
 def _epoch(text: str) -> float:
