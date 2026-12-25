@@ -403,9 +403,7 @@ def save(root: Path, table: str, division: str, found: list[dict[str, Any]],
         new = [{**r, "pulled": pulled.isoformat()} for r in found if r["id"] not in known]
         if new:
             # pragma: no mutate, equivalent: ASCII JSON, any UTF-8 codec
-            existing = (
-                path.read_text(encoding="utf-8") if path.is_file() else ""
-            )  # pragma: no mutate
+            existing = path.read_text("utf-8") if path.is_file() else ""  # pragma: no mutate
             added = "".join(json.dumps(r, sort_keys=True) + "\n" for r in new)
             write_atomic(path, existing + added)
     return len(new)

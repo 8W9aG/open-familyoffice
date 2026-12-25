@@ -299,9 +299,7 @@ def save(root: Path, division: str, found: list[dict[str, Any]], pulled: datetim
                 new.append({**row, "pulled": pulled.isoformat()})
         if new:
             # pragma: no mutate, equivalent: ASCII JSON, any UTF-8 codec
-            existing = (
-                path.read_text(encoding="utf-8") if path.is_file() else ""
-            )  # pragma: no mutate
+            existing = path.read_text("utf-8") if path.is_file() else ""  # pragma: no mutate
             added = "".join(json.dumps(r, sort_keys=True) + "\n" for r in new)
             write_atomic(path, existing + added)
     return len(new)
