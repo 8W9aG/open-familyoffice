@@ -9,7 +9,7 @@ fetcher that a strategy never calls keeps the strategy's bundle readable. The ke
 - a function that is named but didn't run there, when its result can still reach the run:
   it ran earlier in the process, a constant calls it at import, or its decorator can keep a
   result on disk. For any other such function, the key says only that it is a function;
-- the functions that prepare a run's inputs (:data:`PREPARING`);
+- the functions and the methods that prepare a run's inputs (:data:`PREPARING`);
 - for a table with an entry for each ticker (:data:`TABLES`), only the entries of the assets
   that the run traded (#4297).
 
@@ -34,6 +34,7 @@ from open_familyoffice.phases.code_names import (
     digest,
     parsed,
     plain_function,
+    statements,
     table_entry,
 )
 
@@ -46,8 +47,14 @@ JUDGING = frozenset({"evaluation/verdict.py", "evaluation/harness_checks.py", "c
 VERSIONED = "__init__.py"  # the root file has only a docstring and __version__: not hashed (#3738)
 MARK = "::"  # between a file and a definition's name, in a key and in a used function
 FUNCTION = "function"  # the value of a named function that didn't run, in place of its hash
-# These give a run its bars and its policy before the watched block starts.
-PREPARING = tuple(f"strategies/__init__.py{MARK}{name}" for name in ("records", "targets_for"))
+RECORDS = f"strategies/__init__.py{MARK}records"  # reads every series of a run from the store
+READ = f"store/store.py{MARK}Store.records"  # cleans each series as RECORDS reads it (#4320)
+# These give a run its bars and its policy before the watched block starts. The walk can't
+# follow a call on a parameter or on ``self``, so each method that READ calls is listed too
+# (tests/test_source_keys.py). The whole class would bring methods that a run never uses.
+PREPARING = (RECORDS, f"strategies/__init__.py{MARK}targets_for", READ,
+             *(f"store/store.py{MARK}Store.{name}" for name in ("raw_records", "_lines",
+                                                                "_series")))  # fmt: skip
 # Each table that is hashed by entry, with the functions of its file that read it only for
 # their own tickers. When another function of the file ran, or none did, the whole table
 # counts. No other file of the package may read the table (tests/test_source_keys.py).
@@ -149,7 +156,7 @@ class _Keys:
 
         Args:
             path: Its file.
-            name: Its name, which the file binds.
+            name: Its name, which the file binds, or a method's as ``<class>.<method>``.
             runs: Whether a function counts although the process never reported it.
         """
         module = _module(path)
@@ -161,7 +168,7 @@ class _Keys:
             self.keys.setdefault(key, FUNCTION)
             return
         self.keys.update(self.entries(path, name, key) or {key: str(digest(module, name))})
-        for node in module.names[name]:
+        for node in statements(module, name):
             if isinstance(node, Def):
                 self.function(path, node, name, runs)
             elif isinstance(node, ast.ClassDef):
@@ -357,7 +364,8 @@ def stale(sources: Mapping[str, str]) -> list[str]:
             only whole files.
 
     Returns:
-        Each such key, sorted.
+        Each such key, sorted. :data:`READ` is one when the bundle has :data:`RECORDS` without
+        it. Such a bundle is from before #4320, and nothing says which cleaning its bars had.
     """
 
     def same(key: str, sha: str) -> bool:
@@ -384,4 +392,6 @@ def stale(sources: Mapping[str, str]) -> list[str]:
             return table_entry(module, table, asset) == sha
         return digest(module, definition) == sha
 
-    return sorted(k for k, sha in sources.items() if k != VERSIONED and not same(k, sha))
+    unknown = {READ} if RECORDS in sources and READ not in sources else set()
+    changed = {k for k, sha in sources.items() if k != VERSIONED and not same(k, sha)}
+    return sorted(changed | unknown)
