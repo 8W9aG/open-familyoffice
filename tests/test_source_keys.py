@@ -169,7 +169,112 @@ def test_the_preparing_functions_are_functions_of_the_package():
     for key in source_keys.PREPARING:
         file, name = key.split(source_keys.MARK)
         module = code_names.parsed((source_keys.PACKAGE / file).read_text())
-        assert code_names.plain_function(module, name)
+        (node,) = code_names.statements(module, name)
+        assert isinstance(node, code_names.Def) and not code_names.caches(node)
+
+
+STORE = """
+from open_familyoffice import near, other
+
+class Store:
+    def records(self):
+        return near.below(self.raw_records())
+
+    def raw_records(self):
+        return other.W
+
+    def act(self):
+        return near.UNREAD
+"""
+READING = ("strategies/__init__.py::records", "store/store.py::Store.records",
+           "store/store.py::Store.raw_records", "store/store.py::Store.act",
+           "near.py::below")  # fmt: skip
+
+
+@pytest.fixture
+def store(root) -> Path:
+    """The fake package's store, at the real one's path."""
+    path = root / "store" / "store.py"
+    path.parent.mkdir()
+    path.write_text(STORE)
+    return path
+
+
+def test_the_store_s_read_is_in_the_key_without_the_rest_of_its_class(root, store):
+    found = _key(root, "ran.py::go", started=READING)
+    assert {k for k in found if k.startswith("store/")} == {
+        "store/store.py::Store.records", "store/store.py::Store.raw_records",
+        "store/store.py::near", "store/store.py::other"}  # fmt: skip
+    assert _counts(found, "near.py::below") and "other.py::W" in found
+    assert "near.py::UNREAD" not in found
+
+
+@pytest.mark.parametrize(("file", "old", "new", "keys"), [
+    ("near.py", "return x", "return -x", ["near.py::below"]),  # a cleaner
+    ("other.py", "W = 1", "W = 2", ["other.py::W"]),  # what a method that it calls reads
+    ("store/store.py", "return other.W", "return 5", ["store/store.py::Store.raw_records"]),
+    ("store/store.py", "def records", "def gone", ["store/store.py::Store.records"]),
+    ("store/store.py", "return near.UNREAD", "return 5", []),  # a method that reads no series
+    ("near.py", "UNREAD = 1", "UNREAD = 2", []),
+])  # fmt: skip
+def test_a_change_to_the_store_counts_only_where_it_reads(root, store, file, old, new, keys):
+    found = _run(root, "def go():\n    return 1\n", *READING)
+    assert stale(found) == []
+    _edit(root / file, old, new)
+    assert stale(found) == keys
+
+
+def test_a_bundle_with_no_key_for_the_store_s_read_is_stale(root, store):
+    found = _key(root, "ran.py::go", started=READING)
+    old = {k: v for k, v in found.items() if not k.startswith("store/")}
+    assert stale(old) == [source_keys.READ]
+    del old[source_keys.RECORDS]  # such as a portfolio, whose bars come another way
+    assert stale(old) == []
+
+
+CLEANERS = ("cot_weeks.py::weekly", "false_bars.py::without", "late_posts.py::corrected",
+            "proxy_facts.py::without", "settled_bars.py::settled",
+            "share_counts.py::without")  # fmt: skip
+
+
+@pytest.fixture
+def copied(tmp_path, monkeypatch) -> Path:
+    """A copy of the real package, whose files a test can change."""
+    root = tmp_path / "open_familyoffice"
+    for path in source_keys.PACKAGE.rglob("*.py"):
+        out = root / path.relative_to(source_keys.PACKAGE)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(path.read_bytes())
+    monkeypatch.setattr(source_keys, "PACKAGE", root)
+    return root
+
+
+def test_the_real_store_s_cleaners_are_in_the_key_and_its_ledgers_are_not(copied):
+    started = (*source_keys.PREPARING, *(f"storage/{c}" for c in CLEANERS))
+    found = source_hashes(set(), {f"{copied}/{s}" for s in started})
+    assert all(_counts(found, f"storage/{c}") for c in CLEANERS)
+    assert stale(found) == []
+    _edit(copied / "store" / "store.py", '"orders": orders', '"placed": orders')
+    assert stale(found) == []
+    _edit(copied / "storage" / "false_bars.py", "source.dataset != DATASET", "False")
+    assert stale(found) == ["storage/false_bars.py::without"]
+
+
+def test_each_method_that_the_store_s_read_calls_on_itself_is_listed():
+    # The walk doesn't follow ``self``, so a method left out here could change bars unseen.
+    file, _, name = source_keys.READ.partition(source_keys.MARK)
+    module = code_names.parsed((source_keys.PACKAGE / file).read_text())
+    owner = name.split(".")[0]
+    todo, reached = [name.split(".")[1]], set()
+    while todo:
+        method = todo.pop()
+        reached.add(method)
+        (node,) = code_names.statements(module, f"{owner}.{method}")
+        used = {n.attr for n in ast.walk(node) if isinstance(n, ast.Attribute)
+                and isinstance(n.value, ast.Name) and n.value.id == "self"}  # fmt: skip
+        todo += used - {"root"} - reached  # the folder is data, not code
+    listed = {k.split(".")[-1] for k in source_keys.PREPARING if k.startswith(f"{file}::{owner}.")}
+    assert listed == reached
 
 
 def test_only_the_methods_that_ran_read_names(root):
@@ -441,6 +546,16 @@ def test_digest_hashes_the_exact_text_of_each_statement_of_a_name():
     assert code_names.digest(module, "a") == sha("import ('x', '')\na = (1,\n     2)\n")
     assert code_names.digest(module, "f") == sha("@deco\ndef f():\n    pass\n")
     assert code_names.digest(module, "gone") is None
+
+
+def test_digest_hashes_a_method_alone():
+    text = ("class A:\n    x = 1\n    @p\n    def f(self): pass\n    def g(self): pass\n\n"
+            "def h(): pass\n")  # fmt: skip
+    module = code_names.parsed(text)
+    own = hashlib.sha256(b"    @p\n    def f(self): pass\n").hexdigest()
+    assert code_names.digest(module, "A.f") == own
+    for name in ("A.x", "A.gone", "h.f", "gone.f"):  # not a method of a class
+        assert code_names.digest(module, name) is None
 
 
 def test_an_attribute_of_a_value_still_brings_what_made_the_value(root):
