@@ -62,7 +62,7 @@ The one source is `release-forecasts`, from Kalshi's public API: 43 bars from 20
 
 **The prints are right.** Each of the 43 `actual` values equals the change in `PAYEMS` in ALFRED's first vintage for that month.
 
-> **One forecast is seven weeks old.** The report on September 2025 came out on 2025-11-20, but its markets closed for the first date, 2025-10-03. So that bar compares the print of 119,000 with a forecast from 48 days earlier, and its surprise of +84,909 isn't a surprise against the market's last view. In the other 42 bars, the forecast is from the day of the report. #4342 asks for a fix.
+> **One forecast is seven weeks old.** The report on September 2025 came out on 2025-11-20, but its markets closed for the first date, 2025-10-03. So that bar compares the print of 119,000 with a forecast from 48 days earlier. Its value of +84,909 doesn't measure news on the day. In the other 42 bars, the forecast is from the day of the report. #4342 asks for a fix.
 
 **Late stamps.** A rule can't read the surprise at 08:30 ET. It must wait for Kalshi to settle:
 
@@ -134,7 +134,7 @@ The two missing days are Good Fridays, 2023-04-07 and 2026-04-03, when the funds
 
 **The block's benchmarks** compare the change in the surprise with each fund's return over the same weeks. They show −0.44 with AGG and −0.40 with GLD, the same signs as above, and almost none with SPY (−0.01) or BTC-USD (+0.13).
 
-**The first print isn't the last word.** For 42 reports (the last has no revision yet), the store's latest change in payrolls is below the first print in 33 and above it in 9. The median revision is −63,000 jobs, about the size of a typical surprise. In 12 of the 42, the latest value would turn the sign of the surprise. So the surprise says what the market learned that day, not how many jobs there were.
+**The first print isn't the last word.** The last report has no revision yet. In the other 42, the store's latest change in payrolls is below the first print in 33 and above it in 9. The median revision is −63,000 jobs, about the size of a typical surprise. In 12 of the 42, the latest value would turn the sign of the surprise. So the surprise says what the market learned that day, not how many jobs there were.
 
 **Market conditions.** 41 of the 42 changes fall in one condition of VIXCLS and T10Y2Y, so the block can't compare conditions.
 
@@ -194,7 +194,7 @@ The quarter had three jobs reports by `data_through`, each at 08:30 ET. That is 
 
 - **October's report went against the usual link.** Payrolls missed, and the two-year yield still rose. Each move is a whole day's, so it holds other news too, such as the report's other numbers.
 - **November's report was the third fall in payrolls in the sample's first prints**, after those of 2026-03-06 (−92,000) and 2026-08-07 (−23,000). The miss was the third largest. Yields fell and `TLT` rose, as in most misses.
-- **The surprise has changed sign at each of the last four reports.** 2026-09-04 was +116,545.
+- **The surprise changed sign at each of the last four reports.** 2026-09-04 was +116,545.
 
 Sentiment: not applicable. `gdelt` has no series for this ticker.
 
@@ -211,5 +211,5 @@ None of these is evidence of an edge. Each comes after a read of the whole histo
 
 - **Fade the last surprise in Kalshi's next payrolls markets.** Surprises changed sign more often than they repeated (section 6). Buy no after a beat and yes after a miss, with the other rules of `kalshi-macro-surprise-drift`. This is a new trial in that family. Source: this report and that write-up. Refuted if the mean excess over bills after fees isn't above zero, or if the surprises after `data_through` don't have a negative autocorrelation. data_through: 2026-12-04.
 - **Bonds after the surprise is known.** Hold `IEF` or `TLT` for five sessions after a miss of 50,000 jobs or more, from the first close after the bar's known time, else bills. Source: Andersen et al. (2003), #1375, which argues for a fast reaction, so the expected result is a rejection. The next-session correlations in section 4 point the same way. Refuted if the mean return after misses isn't above the mean after beats, or if the net excess over bills isn't above zero. data_through: 2026-12-04.
-- **Uncertainty before the report.** The strikes also give the width of the market's forecast, not only its median. Store the distance between the 25% and 75% points as a new field, known at the cutoff. Then hold `TLT` over the report only when that width is above its median so far. Source: Hu, Pan, Wang and Zhu (2022), #2633, on the premium for heightened uncertainty before announcements. It is a new trial in the `ief-announcement-day` family, which holds `tlt-announcement-day`. Refuted if the mean return on wide-forecast days isn't above the mean on the other report days, or if the net excess over bills isn't above zero. data_through: 2026-12-04.
+- **Uncertainty before the report.** The strikes also give the width of the market's forecast, not only its median. Store the distance between the 25% and 75% points as a new field, known at the cutoff. Then hold `TLT` over the report only when that width is above its median so far. Source: Hu, Pan, Wang and Zhu (2022), #2633, on the premium for heightened uncertainty before announcements. It is a new trial in the `ief-announcement-day` family, which holds `tlt-announcement-day`. Refuted if the mean return on wide-forecast days isn't above the mean on the other report days. Also refuted if the net excess over bills isn't above zero. data_through: 2026-12-04.
 - **A longer history first.** Each idea above has little power. The economists' consensus would give decades of surprises (section 3). Test with it that yields move with the surprise on the day, then test the days after. Refuted as a source if its surprises don't agree in sign with these in most of the 43 reports. data_through: 2026-12-04.
