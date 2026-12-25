@@ -22,7 +22,7 @@ def _three(book: str, home: float, draw: float, away: float) -> dict[str, float]
     return {f"{book}.pre.H": home, f"{book}.pre.D": draw, f"{book}.pre.A": away}
 
 
-# The second-best prices are 2.0 (WH), 4.0 (B365) and 4.0 (WH). Their booksum is 1.
+# The booksum of the second-best prices is 1.
 QUOTES = {
     **_three("B365", 2.2, 4.0, 3.6),
     **_three("WH", 2.0, 3.5, 4.0),
@@ -163,7 +163,7 @@ def test_step_bets_the_side_that_history_says_wins() -> None:
     single = _match(_three("B365", 2.0, 4.0, 4.0))
     upcoming = [_match(QUOTES, division="E2"), single, _match(QUOTES)]
     forecasts, state = mod.step(_history(40, True), upcoming, params)
-    assert len(forecasts) == 1  # E2 has no fit, and one bookmaker is not enough
+    assert len(forecasts) == 1  # E2 has no fit.
     assert forecasts[0].bets == (betting.Bet(0, 1.0, "WH", 2.0),)
     assert state.seen == 40
     lost, _ = mod.step(_history(40, False), upcoming, params)
