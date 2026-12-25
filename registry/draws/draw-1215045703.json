@@ -1,0 +1,30 @@
+{
+  "id": "draw-1215045703",
+  "drawn_at": "2026-12-15T04:57:03.540151+00:00",
+  "seed": 540151,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [
+    "horizon hourly: no ticker in fx has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)",
+    "mode: no portfolios in fx at hourly to revise, so explore"
+  ],
+  "redraws": [
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "crypto-lending-standards",
+      "fil-btc-own-trend-gate",
+      "gold-out-after-stock-shock",
+      "usd-fix-reversal-euro-pound"
+    ],
+    "weighting": [
+      "inverse_volatility"
+    ]
+  },
+  "branch": "experiment/draw-1215045703",
+  "driver": "agy/gemini-4-neon-high"
+}
