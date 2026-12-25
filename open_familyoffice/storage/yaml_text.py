@@ -14,14 +14,14 @@ import yaml
 def parse(text: str) -> Any:
     """The data of one YAML document, read safely: a tag never builds a Python object.
 
+    PyYAML raises ``yaml.YAMLError`` for text that is not valid YAML, and for an unsafe tag.
+    Both loaders raise it.
+
     Args:
         text: The document's text.
 
     Returns:
         The data, or None for an empty document.
-
-    Raises:
-        yaml.YAMLError: The text is not valid YAML, or has an unsafe tag.
     """
     # A PyYAML built without libyaml has no CSafeLoader.
     loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
