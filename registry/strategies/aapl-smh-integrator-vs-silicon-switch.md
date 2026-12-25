@@ -4,7 +4,7 @@
 
 - **Claim:** Rotating monthly between `AAPL` and `SMH` captures cyclical handoffs between consumer hardware integration and upstream semiconductor suppliers.
 - **Rule:** Monthly, hold the stronger of `AAPL` or `SMH` by 126-day return if its 200-day return is positive, scaled to 15% volatility, else Treasury bills.
-- **Result:** Net Sharpe +0.63 vs +0.49 for 1/N (1981–2026), +12.09%/yr, max drawdown −29.75% vs −84.82%, OOS Sharpe +1.006 vs +1.009, DSR 1.000, StepM passed; candidate.
+- **Result:** +12.09%/yr, Sharpe +0.626, DD −29.75%, DSR 1.000 over 11,399 days; candidate.
 
 ## The claim and mechanism
 

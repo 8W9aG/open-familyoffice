@@ -4,7 +4,7 @@
 
 - **Claim:** Rotating monthly between `AAPL` and `TLT` hedges equity bear markets with long-duration Treasury bonds while preserving upside in tech expansions.
 - **Rule:** Monthly, hold the stronger of `AAPL` or `TLT` by 126-day return if its 200-day return is positive, scaled to 15% volatility, else Treasury bills.
-- **Result:** Net Sharpe +0.56 vs +0.42 for 1/N (1981–2026), +11.26%/yr, max drawdown −29.75% vs −81.39%, DSR 1.000, StepM passed; candidate.
+- **Result:** +11.26%/yr, Sharpe +0.565, DD −29.75%, DSR 1.000 over 11,399 days; candidate.
 
 ## The claim and mechanism
 

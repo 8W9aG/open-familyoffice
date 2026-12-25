@@ -4,7 +4,7 @@
 
 - **Claim:** Rotating monthly between `AAPL` and `MSFT` captures multi-year leadership cycles between consumer hardware-services and enterprise cloud while capping crash drawdowns.
 - **Rule:** Monthly, hold the stronger of `AAPL` or `MSFT` by 126-day return if its 200-day return is positive, scaled to 15% volatility, else Treasury bills.
-- **Result:** Net Sharpe +0.73 vs +0.65 for 1/N (1981–2026), +14.45%/yr, max drawdown −28.46% vs −76.89%, DSR 1.000, StepM passed; candidate.
+- **Result:** +14.45%/yr, Sharpe +0.734, DD −28.46%, DSR 1.000 over 11,399 days; candidate.
 
 ## The claim and mechanism
 

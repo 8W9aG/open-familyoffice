@@ -4,7 +4,7 @@
 
 - **Claim:** Switching monthly between `AAPL` and `SPY` with a 200-day trend filter and 15% volatility target harvests Apple's alpha while capping single-stock drawdowns.
 - **Rule:** Monthly, hold the stronger of `AAPL` or `SPY` by 126-day return if its 200-day return is positive, scaled to 15% volatility, else Treasury bills.
-- **Result:** Net Sharpe +0.69 vs +0.53 for 1/N (1981–2026), +13.18%/yr, max drawdown −32.61% vs −76.89%, DSR 1.000, StepM passed; candidate.
+- **Result:** +13.18%/yr, Sharpe +0.694, DD −32.61%, DSR 1.000 over 11,399 days; candidate.
 
 ## The claim and mechanism
 

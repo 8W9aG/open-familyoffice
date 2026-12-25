@@ -4,7 +4,7 @@
 
 - **Claim:** Buying `AAPL` after sharp 5-day sell-offs below −5% inside a positive 200-day trend captures short-term oversold bounces.
 - **Rule:** Weekly, hold `AAPL` scaled to 15% volatility when its 200-day return is positive and its trailing 5-day return is below −5%, else Treasury bills.
-- **Result:** Net Sharpe −0.28 vs +0.57 for buy-and-hold (1981–2026), +2.21%/yr, max drawdown −19.79% vs −81.80%, DSR 0.029, StepM failed; rejected.
+- **Result:** +2.21%/yr, Sharpe −0.282, DD −19.79%, DSR 0.029 over 11,397 days; rejected.
 
 ## The claim and mechanism
 

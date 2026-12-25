@@ -4,7 +4,7 @@
 
 - **Claim:** Rotating monthly between `AAPL` and `QQQ` with a 200-day trend filter reduces single-name crash exposure while preserving Nasdaq-100 upside.
 - **Rule:** Monthly, hold the stronger of `AAPL` or `QQQ` by 126-day return if its 200-day return is positive, scaled to 15% volatility, else Treasury bills.
-- **Result:** Net Sharpe +0.59 vs +0.46 for 1/N (1981–2026), +11.49%/yr, max drawdown −29.75% vs −81.39%, DSR 1.000, StepM passed; candidate.
+- **Result:** +11.49%/yr, Sharpe +0.586, DD −29.75%, DSR 1.000 over 11,399 days; candidate.
 
 ## The claim and mechanism
 

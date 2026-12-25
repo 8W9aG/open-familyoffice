@@ -4,7 +4,7 @@
 
 - **Claim:** Holding `AAPL` only during positive 200-day trends when `VIXCLS` is below 25 avoids negative turbulent-regime returns and cuts Apple's drawdown.
 - **Rule:** Weekly, hold `AAPL` scaled to 18% volatility when its 200-day return is positive and `VIXCLS` is below 25, else Treasury bills.
-- **Result:** Net Sharpe +0.55 vs +0.62 for buy-and-hold (1990–2026), +10.42%/yr, max drawdown −36.69% vs −81.80%, DSR 1.000, StepM passed; candidate.
+- **Result:** +10.42%/yr, Sharpe +0.550, DD −36.69%, DSR 1.000 over 9,309 days; candidate.
 
 ## The claim and mechanism
 
