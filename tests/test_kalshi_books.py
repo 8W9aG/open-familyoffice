@@ -258,6 +258,7 @@ def test_a_big_round_is_read_in_requests_of_at_most_100_books() -> None:
         found += _event(f"26DEC19N{i}", home, away)
         matches.append({**_match(f"m{i}", home, away), "decided": NOW.isoformat()})
     venue = Venue(found)
+    before = datetime.now(UTC)
     rows = kb.record("D1", matches, venue)
     assert [len(q["tickers"]) for path, q in venue.asked if path == "orderbooks"] == [99, 3]
     assert [r["id"] for r in rows] == [m["id"] for m in matches]
@@ -265,7 +266,7 @@ def test_a_big_round_is_read_in_requests_of_at_most_100_books() -> None:
     # The default clock is the machine's, in UTC.
     read = datetime.fromisoformat(rows[0]["read"])
     assert read.utcoffset() == timedelta(0)
-    assert abs(datetime.now(UTC) - read) < timedelta(minutes=10)
+    assert before <= read <= datetime.now(UTC)
 
 
 def test_a_failed_read_is_logged_and_tried_again_for_three_hours(tmp_path: Path) -> None:

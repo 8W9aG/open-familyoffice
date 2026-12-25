@@ -142,9 +142,12 @@ def test_pull_reads_each_bank_once_an_hour(monkeypatch):
 
 def test_pull_defaults_to_now(monkeypatch):
     monkeypatch.setattr(cb, "_CACHE", {})
+    before = datetime.now(UTC)
     bars = cb.pull(RBA, "decision", lambda bank: [Decision(date(2020, 2, 4), time(14, 30), True)])
+    after = datetime.now(UTC)
     assert len(bars) == 1
-    assert list(cb._CACHE) == [datetime.now(UTC).strftime("%Y-%m-%dT%H")]
+    [hour] = cb._CACHE
+    assert hour in {t.strftime("%Y-%m-%dT%H") for t in (before, after)}
 
 
 def test_the_macro_calendar_reads_a_bank_series(monkeypatch):
@@ -555,9 +558,11 @@ def test_read_defaults_to_this_year():
         asked.append(url)
         return b""
 
+    before = datetime.now(UTC).year
     pages.read(RBA, get)
-    assert pages.RBA_YEAR.format(year=datetime.now(UTC).year) in asked
-    assert pages.RBA_YEAR.format(year=datetime.now(UTC).year + 1) not in asked
+    after = datetime.now(UTC).year  # another year only when the year ends during the read
+    assert pages.RBA_YEAR.format(year=before) in asked
+    assert pages.RBA_YEAR.format(year=after + 1) not in asked
 
 
 def test_fetch_asks_with_the_project_s_agent(monkeypatch):

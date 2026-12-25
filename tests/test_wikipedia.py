@@ -134,10 +134,11 @@ def test_the_contact_is_the_repository_url_in_pyproject():
 
 
 def test_a_429_stops_every_pull_for_a_while_then_they_ask_again():
+    before = datetime.now(UTC)
     with pytest.raises(wikipedia.Throttled, match="^AAA: the API answered 429$"):
         wikipedia.fetch("AAA", "daily", None, _refuse(429), TODAY)
-    until = wikipedia._resting["until"]
-    assert timedelta(minutes=29) < until - datetime.now(UTC) <= wikipedia.REST
+    refused = wikipedia._resting["until"] - wikipedia.REST
+    assert before <= refused <= datetime.now(UTC)
     assert timedelta(minutes=30) == wikipedia.REST
 
     def fail(url):

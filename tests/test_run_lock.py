@@ -123,10 +123,10 @@ def test_another_run_that_takes_a_dead_lock_first_wins():
 
 
 def test_the_lock_reads_the_clock_in_utc_by_default():
-    entries = Entries()
+    entries, before = Entries(), datetime.now(UTC)
     with run_lock.alone(entries, "a", LONGEST, WAIT):
         at = datetime.fromisoformat(entries[run_lock.KEY]["at"])
-        assert at.utcoffset() == timedelta(0) and abs(datetime.now(UTC) - at) < timedelta(minutes=1)
+        assert at.utcoffset() == timedelta(0) and before <= at <= datetime.now(UTC)
 
 
 def test_two_waiters_reading_the_same_dead_lock_cannot_both_take_it():

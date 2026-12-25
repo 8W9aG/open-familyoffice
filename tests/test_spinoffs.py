@@ -271,8 +271,10 @@ def test_sec_edgar_reads_the_spin_offs_from_the_quarter_of_the_last_bar(monkeypa
         return []
 
     monkeypatch.setattr(spinoffs, "bars", bars)
+    before = datetime.now(UTC).date()
     assert fetchers.sec_edgar("spin-offs", "daily", "2025-01-08T00:00:00+00:00") == []
-    assert seen["start"] == date(2025, 1, 1) and seen["end"] == datetime.now(UTC).date()
+    assert seen["start"] == date(2025, 1, 1)
+    assert before <= seen["end"] <= datetime.now(UTC).date()
     fetchers.sec_edgar("spin-offs", "daily", None)
     assert seen["start"] == spinoffs.FIRST == date(1993, 1, 1)
 
