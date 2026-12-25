@@ -23,7 +23,8 @@ from open_familyoffice.evaluation.harness import strategy_market as market_of
 from open_familyoffice.evaluation.one_over_n import shares
 from open_familyoffice.evaluation.trials import Ledger
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.phases import reference
+from open_familyoffice.phases import reference, strategy_phases
+from open_familyoffice.phases.simulated import Suspect
 from open_familyoffice.portfolios import combined, evaluate_portfolio
 from open_familyoffice.research import draws as research_draws
 from open_familyoffice.research.markets import strategy_horizons
@@ -44,6 +45,10 @@ from tests.test_tick import T0, _status, code
 from tests.test_unit_index import _row
 from tests.test_units import RATES, STRATEGY, _write, root  # noqa: F401 (root is a fixture)
 
+ACTIVE = """fill: open
+source: {cite: A (2015), published: 2015}
+model: {provider: p, id: m, released: 2024-01-01, prompt_version: v1}
+"""
 BLOCK = "passive:\n  weights: {weights}\n  rebalance: {rebalance}\n"
 
 
@@ -85,7 +90,14 @@ def test_the_fields_beside_the_passive_block_are_still_read(root):  # noqa: F811
     _write(root, "baskets", "two", PAIR)
     _write(root, "strategies", "on", ON_BASKET.format(basket="two"))
     s = load(root).strategies["on"]
-    assert s.baskets and s.wanted == () and s.search == {}
+    assert s.baskets and s.wanted == () and s.search == {} and s.edges == ()
+
+
+def test_an_active_strategy_keeps_the_fields_that_a_passive_one_can_t_have(root):  # noqa: F811
+    _write(root, "strategies", "open", STRATEGY.format(tickers="AAA") + ACTIVE)
+    s = load(root).strategies["open"]
+    assert s.passive is None and s.fill == "open" and s.model.prompt_version == "v1"
+    assert s.source.cite == "A (2015)"
 
 
 def test_the_default_benchmark_is_spy(root):  # noqa: F811
@@ -194,6 +206,13 @@ def test_the_book_is_shared_by_the_weights_of_the_listed_tickers():
     assert shares(["BBB"], s.passive.weights) == {"BBB": 1.0}
 
 
+def test_with_no_rebalance_the_book_starts_at_the_weights_and_then_drifts():
+    reg, s = _registry(["AAA", "BBB"])
+    _, run = _run(reg, _hold(s, {"AAA": 0.75, "BBB": 0.25}), _records(AAA=0, BBB=0))
+    assert run.held[0] == {"AAA": 0.75, "BBB": 0.25} and len(run.trades) == 2
+    assert run.held[-1]["AAA"] != pytest.approx(0.75, abs=1e-6)
+
+
 def test_a_ticker_is_listed_from_the_series_that_the_run_read():
     reg, s = _registry(["AAA", "BBB"])
     hourly = Source("hourly", "AAA")
@@ -238,6 +257,17 @@ def test_its_verdict_is_a_reference_with_no_test_of_an_edge():
     assert judged.verdict != REFERENCE and "dsr" in judged.metrics
     assert "pool candidate" in {c.name for c in judged.checks}
     assert "exposure null p-value" in judged.metrics
+
+
+def test_a_reference_needs_no_rerun_on_flattened_suspect_bars():
+    reg, s = _registry(["AAA", "BBB"])
+    s = _hold(s, {"AAA": 1.0}, benchmark="BBB")
+    settings = Settings(FREE)
+    sim = strategy_phases.simulated_strategy(reg, _records(AAA=0, BBB=0), s, targets_for(s), AT,
+                                             settings)  # fmt: skip
+    sim = replace(sim, suspect=Suspect(("AAA",), 1))
+    assert strategy_phases._verdict(sim, s, AT, settings, None) == REFERENCE
+    assert not strategy_phases.needs_reruns(sim, s, AT, settings, None)
 
 
 def test_only_a_reference_loses_its_competitor_check_and_its_null():
