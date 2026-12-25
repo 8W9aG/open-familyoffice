@@ -23,7 +23,7 @@ from open_familyoffice.autocorrelation import lag1
 from open_familyoffice.costs import cash, dividend_tax, fills
 from open_familyoffice.costs.matching import Payoff
 from open_familyoffice.costs.tax import REGIMES, yearly_tax
-from open_familyoffice.evaluation import betas, exposure_benchmark
+from open_familyoffice.evaluation import betas, in_market
 from open_familyoffice.evaluation.evaluation import WARNING, Check, Estimate, Evaluation
 from open_familyoffice.evaluation.stats import growth, stress, tails
 from open_familyoffice.evaluation.stats.metrics import min_track_record, moments, sharpe_ratio
@@ -126,7 +126,7 @@ def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[s
     loose = sorted(t for t in tickers if not registry.tickers[t].regulated)
     oracle_ok = all(c.passed for c in e.checks if c.name == "look-ahead oracle")
     checks: tuple[Check, ...] = (
-        exposure_benchmark.pool_candidate(oracle_ok, metrics),
+        in_market.pool_candidate(oracle_ok, metrics),
         cash.check(run.bills, run.bill_gaps),
         Check("tax", not run.short, f"after tax under {settings.regime}, with open positions "
               "not sold at the end" if not run.short else

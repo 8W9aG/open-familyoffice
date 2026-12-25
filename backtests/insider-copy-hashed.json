@@ -42,7 +42,7 @@
     {
       "name": "pool candidate",
       "passed": true,
-      "reason": "qualifies for the shared pool (2,765 in-market periods, null p=0.001 vs 0.05, in-market return +0.114%, in-market PSR 1.000 vs 0.95)"
+      "reason": "qualifies for the shared pool (2,765 in-market periods, null p=0.001 vs 0.05, in-market return +0.113%, in-market PSR 1.000 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -39366,10 +39366,10 @@
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999001,
     "in-market periods": 2765.0,
-    "in-market return": 0.00113609885151,
-    "in-market excess over benchmark": 0.000107563907238,
-    "in-market sharpe": 0.0558391315949,
-    "in-market psr": 0.999674663723
+    "in-market return": 0.00113105712182,
+    "in-market excess over benchmark": 0.000102522177549,
+    "in-market sharpe": 0.0555869893761,
+    "in-market psr": 0.999655681401
   },
   "factors": {
     "FF5 + momentum": {
@@ -39438,35 +39438,35 @@
   "in_market": {
     "periods": 2765,
     "return": [
-      0.0011361,
-      0.000347466
+      0.00113106,
+      0.000347526
     ],
     "benchmark_return": [
       0.00102853,
       0.00020986
     ],
     "excess": [
-      0.000107564,
-      0.000276055
+      0.000102522,
+      0.000276159
     ],
     "sharpe": [
-      0.0558391,
-      0.0190323
+      0.055587,
+      0.0190321
     ],
     "benchmark_sharpe": [
       0.0868646,
       0.0190533
     ],
     "sharpe_diff": [
-      -0.0310254,
-      0.0176217
+      -0.0312776,
+      0.0176226
     ],
-    "psr": 0.999675,
+    "psr": 0.999656,
     "null_percentile": 1.0,
     "null_p_value": 0.000999001,
     "pool_candidate": {
       "passed": true,
-      "reason": "qualifies for the shared pool (2,765 in-market periods, null p=0.001 vs 0.05, in-market return +0.114%, in-market PSR 1.000 vs 0.95)"
+      "reason": "qualifies for the shared pool (2,765 in-market periods, null p=0.001 vs 0.05, in-market return +0.113%, in-market PSR 1.000 vs 0.95)"
     }
   },
   "out of sample": {

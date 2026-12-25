@@ -44,7 +44,7 @@ Refuted if net Sharpe fails to beat `XBI` or if exposure-matched returns lag buy
 
 The test ran `scripts/backtest.py xbi-options-iv-spread` on Yahoo Finance `XBI` bars and `alpha-vantage-options/XBI` weekly bars from 2021-04-13 to 2026-12-18 (1,430 periods). Idle cash earned FRED's three-month bill rate (`DTB3`). This is the second trial. The first read Alpha Vantage's rounded implied volatility (net Sharpe −0.93, max drawdown −46.2%). This one reads volatilities that we compute from the quotes (#4127).
 
-**Verdict label: rejected.** Look-ahead oracle and position (26.3% mean gross exposure) passed. It failed maximum drawdown (56.2% vs. 50% cap), deflated Sharpe ratio (0.01 vs. 0.95 over 1 trial), StepM, excess after costs and tax, and pool candidate (`null p = 0.995`, in-market PSR 0.03 vs. 0.95).
+**Verdict label: rejected.** Look-ahead oracle and position (26.3% mean gross exposure) passed. It failed maximum drawdown (56.2% vs. 50% cap), deflated Sharpe ratio (0.01 vs. 0.95 over 1 trial), StepM, excess after costs and tax, and pool candidate (`null p = 0.995`, in-market PSR 0.01 vs. 0.95).
 
 | Metric | Strategy, net | XBI bought and held |
 | --- | --- | --- |
@@ -58,4 +58,4 @@ The test ran `scripts/backtest.py xbi-options-iv-spread` on Yahoo Finance `XBI` 
 - **Costs and exposure:** Costs took 23.5% of capital at 6.6% turnover a rebalance. Mean gross exposure and time in market were 26.3%, capital efficiency −52.5%, DSR 0.01, beta to benchmark 0.20, and exposure-matched null $p = 0.995$.
 - **After the source (Cremers & Weinbaum, 2010, split at 2005-12-31):** All 1,430 periods fall after the sample end, with net Sharpe −0.76 against the benchmark's +0.30.
 
-**What the result means.** The data strongly refute requiring both positive `iv_spread` z-score and contango (`term_slope < 0`) on `XBI` (in-market return −0.164% per period over bills, 0.5th percentile against exposure-matched buy-and-hold). In biotech ETFs, the sharpest forward rallies begin out of volatility backwardation (`term_slope > 0`) rather than calm contango.
+**What the result means.** The data strongly refute requiring both positive `iv_spread` z-score and contango (`term_slope < 0`) on `XBI` (in-market return −0.208% per period over bills, 0.5th percentile against exposure-matched buy-and-hold). In biotech ETFs, the sharpest forward rallies begin out of volatility backwardation (`term_slope > 0`) rather than calm contango.

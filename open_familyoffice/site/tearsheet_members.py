@@ -17,7 +17,8 @@ from typing import Any
 from markupsafe import Markup
 
 from open_familyoffice.costs import cash
-from open_familyoffice.evaluation.exposure_benchmark import (
+from open_familyoffice.evaluation.exposure_benchmark import NULL_P, NULL_PCT
+from open_familyoffice.evaluation.in_market import (
     IN_BENCH_RETURN,
     IN_BENCH_SHARPE,
     IN_EXCESS,
@@ -26,8 +27,6 @@ from open_familyoffice.evaluation.exposure_benchmark import (
     IN_RETURN,
     IN_SHARPE,
     IN_SHARPE_DIFF,
-    NULL_P,
-    NULL_PCT,
     POOL_CHECK,
     SECTION,
 )

@@ -560,6 +560,7 @@ def test_betting_null_matches_price_range_and_bet_count():
 
 def test_betting_evaluate_reports_in_market_capital_efficiency_and_pool_candidate():
     from open_familyoffice.evaluation import exposure_benchmark
+    from open_familyoffice.evaluation import in_market as im
 
     start = date(2025, 1, 1)
     # 210 match days, 7 months: the excess check's monthly test needs 6 (#3583). The strategy
@@ -594,11 +595,11 @@ def test_betting_evaluate_reports_in_market_capital_efficiency_and_pool_candidat
     assert ev.metrics["mean gross exposure"].value < 0.01 and ev.at == NOW.isoformat()
     assert ev.verdict == "paper trade" and checks["position"].passed is True
     assert checks["position"].reason.startswith(f"it placed {len(win_days)} bet(s)")
-    assert checks[exposure_benchmark.POOL_CHECK].passed is True
+    assert checks[im.POOL_CHECK].passed is True
     assert ev.metrics["capital efficiency"].value > 0
     assert ev.metrics["random null roi"].se is not None and ev.metrics["random null roi"].se > 0
-    assert ev.metrics[exposure_benchmark.IN_PERIODS].value == float(len(win_days))
-    assert ev.metrics[exposure_benchmark.IN_SHARPE].se is not None
+    assert ev.metrics[im.IN_PERIODS].value == float(len(win_days))
+    assert ev.metrics[im.IN_SHARPE].se is not None
     assert ev.metrics[exposure_benchmark.NULL_P].value <= 0.05
     bench_reason = checks["betting benchmarks"].reason
     assert "price-matched random-bet null" in bench_reason

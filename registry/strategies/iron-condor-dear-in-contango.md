@@ -81,7 +81,7 @@ I ran `uv run python scripts/backtest.py iron-condor-dear-in-contango --family` 
 
 - StepM does not reject zero alpha at a 10% family-wise error rate.
 - Excess return over bills after costs and tax fails. The monthly Sharpe ratio over bills trails the benchmark by 0.0850 (one-sided p = 0.7405 over 228 months, mean daily excess −0.001%).
-- The unit does not qualify for the shared pool (3,673 in-market periods, exposure-null p = 0.310, 69.1st percentile, in-market return −0.001%, in-market PSR 0.434).
+- The unit does not qualify for the shared pool (3,673 in-market periods, exposure-null p = 0.310, 69.1st percentile, in-market return −0.002%, in-market PSR 0.410).
 
 Three warnings also fire: trading speed, tail exponent (lower tail 1.77 ± 0.11), and after the source. Costs take 35% of gross Sharpe ratio, above Carver's 33% cap. All 4,771 periods fall after Carr and Wu's (2009) sample end of 2003-02-28. Over that span, raw Sharpe is +0.18 against bills' +5.64 with mean excess −0.001% a period, so the edge did not hold after the source.
 

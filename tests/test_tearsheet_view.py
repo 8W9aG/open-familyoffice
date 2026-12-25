@@ -476,6 +476,7 @@ def test_in_market_serialization_view_and_site_rendering():
     from jinja2 import Environment, FileSystemLoader
 
     from open_familyoffice.evaluation import exposure_benchmark as eb
+    from open_familyoffice.evaluation import in_market as im
     from open_familyoffice.site import tearsheet_members as tm
 
     assert tm.in_market_recorded({}) == {}
@@ -487,25 +488,25 @@ def test_in_market_serialization_view_and_site_rendering():
     assert tm._fmt_pair([0.5, None], "{:.2f}") == "0.50"
 
     metrics = {
-        eb.IN_PERIODS: Estimate(40.0),
-        eb.IN_RETURN: Estimate(0.0045, 0.0012),
-        eb.IN_BENCH_RETURN: Estimate(0.0005, 0.0010),
-        eb.IN_EXCESS: Estimate(0.0040, 0.0009),
-        eb.IN_SHARPE: Estimate(0.32, 0.16),
-        eb.IN_BENCH_SHARPE: Estimate(0.05, 0.16),
-        eb.IN_SHARPE_DIFF: Estimate(0.27, 0.14),
-        eb.IN_PSR: Estimate(0.975),
+        im.IN_PERIODS: Estimate(40.0),
+        im.IN_RETURN: Estimate(0.0045, 0.0012),
+        im.IN_BENCH_RETURN: Estimate(0.0005, 0.0010),
+        im.IN_EXCESS: Estimate(0.0040, 0.0009),
+        im.IN_SHARPE: Estimate(0.32, 0.16),
+        im.IN_BENCH_SHARPE: Estimate(0.05, 0.16),
+        im.IN_SHARPE_DIFF: Estimate(0.27, 0.14),
+        im.IN_PSR: Estimate(0.975),
         eb.NULL_PCT: Estimate(0.992),
         eb.NULL_P: Estimate(0.009),
     }
-    pool_ok = Check(eb.POOL_CHECK, True, "qualifies for the shared pool (40 in-market periods)")
+    pool_ok = Check(im.POOL_CHECK, True, "qualifies for the shared pool (40 in-market periods)")
     ev = Evaluation(
         "strategies", "s", RECORD.at, RECORD.start, RECORD.end, 1, metrics, (pool_ok,), "rejected"
     )
     # Volume Evaluation and JSON dict forms serialize identically.
     rec_ev = tm.in_market_of(ev, None)
     rec_dict = tm.in_market_kept(ev.to_dict()["metrics"], ev.to_dict()["checks"])
-    assert rec_dict == {eb.SECTION: rec_ev}
+    assert rec_dict == {im.SECTION: rec_ev}
     saved = Recorded(rec_dict, True)
     assert tm.in_market_of(None, saved) == rec_ev
 
@@ -554,7 +555,7 @@ def test_in_market_serialization_view_and_site_rendering():
                     NET: SIDE,
                     BENCHMARK: HOLD,
                     "metrics": {},
-                    eb.SECTION: rec_ev,
+                    im.SECTION: rec_ev,
                 }
             )
         )

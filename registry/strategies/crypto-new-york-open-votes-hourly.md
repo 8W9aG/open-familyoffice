@@ -77,7 +77,7 @@ The book held a coin in 31.8% of the hours, with a mean gross exposure of 20.8%.
 
 **After the source.** The split is at the end of 2022. Before it, the Sharpe ratio was +1.11 against buy and hold's +1.15. After it, the Sharpe ratio was −0.12 against +0.53. So the rule lost money against bills in the four years after the source.
 
-**In the market.** Over its 33,208 hours in the market, the rule earned +0.009% an hour against buy and hold's +0.015%. A random exposure of the same size does as well 16% of the time (p 0.163), so the unit is not a candidate for the shared pool.
+**In the market.** Over its 33,208 hours in the market, the rule earned +0.008% an hour against buy and hold's +0.015%. A random exposure of the same size does as well 16% of the time (p 0.163), so the unit is not a candidate for the shared pool.
 
 ### The trades, before costs
 

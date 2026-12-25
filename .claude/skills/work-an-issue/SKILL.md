@@ -37,7 +37,7 @@ Open work is in GitHub issues, and Linear mirrors them (`docs/development.md`, *
 
    If the plan would change the decision rule, say so. That needs a `PROTOCOL_VERSION` bump (`docs/PROTOCOL.md` §6).
 
-   **A change to the judging only rejudges, and doesn't rerun.** The judging is the tax, the harness's checks (`harness_checks.py`), the verdict (`verdict.py`) and a protocol bump. Each backtest caches its simulate phase on its machine (`open_familyoffice/phases/simulated.py`, #3196) and on the Modal Volume (`simulation_volume.py`, #3216). Rewrite the records from that cache:
+   **A change to the judging only rejudges, and doesn't rerun.** The judging is the tax, the harness's checks (`harness_checks.py`), the in-market figures (`in_market.py`), the verdict (`verdict.py`) and a protocol bump. Each backtest caches its simulate phase on its machine (`open_familyoffice/phases/simulated.py`, #3196) and on the Modal Volume (`simulation_volume.py`, #3216). Rewrite the records from that cache:
    ```bash
    uv run python scripts/rejudge.py --all                 # strategies
    uv run python scripts/rejudge.py --all --portfolios

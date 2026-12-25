@@ -65,7 +65,7 @@ The thesis failed on three gating checks.
 
 - **Excess after costs and tax (failed):** The strategy's monthly Sharpe ratio over bills lagged `CBOE-CNDR` by `-0.0174` (one-sided `p = 0.7321` over `405` months). Its daily mean excess return over `CBOE-CNDR` was `-0.0018%`. Lower volatility reduced variance drag enough to edge out buy-and-hold in compounded return (`+3.8%` against `+3.6%` a year) and cut maximum drawdown from `24.5%` to `18.5%`. Still, the filter added no statistically reliable excess return.
 - **Deflated Sharpe ratio and StepM (failed):** The deflated Sharpe ratio was `0.907` over `1` trial against the `0.95` threshold. StepM did not reject zero alpha at `10%` family-wise error.
-- **Exposure-null check (failed):** Over `7,231` in-market days, the strategy landed at the `84.4`th percentile of random matched-exposure portfolios (`p = 0.157` against `0.05`). Its in-market probabilistic Sharpe ratio was `0.910` against `0.95`.
+- **Exposure-null check (failed):** Over `7,231` in-market days, the strategy landed at the `84.4`th percentile of random matched-exposure portfolios (`p = 0.157` against `0.05`). Its in-market probabilistic Sharpe ratio was `0.907` against `0.95`.
 
 **After the source (`2007-12-31`).** The `after the source` check passed. After Bollerslev, Tauchen and Zhou's `2007-12-31` sample end (`4,772` trading days), the strategy earned a Sharpe ratio of `+0.09` against `CBOE-CNDR`'s `+0.05` (mean excess `+0.001%` a day). Before `2007-12-31` (`3,714` days), the strategy earned `+1.36` against `+1.25`. The dominant feature of the data is the collapse of `CBOE-CNDR` itself after 2007.
 

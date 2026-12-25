@@ -68,7 +68,7 @@ The harness says **rejected**. It ran from `2002-01-08` to `2026-12-18` (6,278 d
 - **Excess after costs and tax:** Monthly Sharpe ratio over bills beat `VWEHX` by -0.1692 (`p = 0.9983` one-sided over 300 months), with mean excess -0.000125 per period: failed.
 - **Maximum drawdown and position:** Passed (25.1% drawdown against the 50% cap, 51.4% mean gross exposure).
 - **Look-ahead oracle:** Caught: passed.
-- **Pool candidate:** Failed (`null p = 0.998`, in-market return -0.002% per period, in-market PSR 0.366).
+- **Pool candidate:** Failed (`null p = 0.998`, in-market return -0.004% per period, in-market PSR 0.294).
 - **After the source (`2014-12-31`):** Over 3,009 post-sample periods (2015 to 2026), the strategy earned a Sharpe ratio of +0.44 against `VWEHX`'s +0.55, with mean excess -0.005% per period. Before `2014-12-31` (3,269 periods), its Sharpe ratio was +0.08 against `VWEHX`'s +0.77, with mean excess -0.021% per period.
 
 The timing sign was inverted. At the same 51.4% exposure, the strategy sat at the 0.2nd percentile of random timing (`p = 0.998`). High-yield credit earned its strong returns while `FINCP` was still contracting (during early credit recoveries when spreads were wide), and lost money when `FINCP` was expanding late in the cycle. That pattern matches a countercyclical intermediary risk premium, where expected credit returns are highest when wholesale funding is scarce, not flush.
