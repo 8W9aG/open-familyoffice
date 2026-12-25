@@ -14,7 +14,7 @@ None of the three sits in an existing portfolio. The harness rejects all three a
 
 - **Claim:** Three hourly gold futures rules under hierarchical risk parity earn a higher net Sharpe ratio over cash than the best member alone.
 - **Rule:** Hold `precious-metals-overnight-mgc`, `metals-pre-fomc-gold` and `gold-follows-euro-shock-hourly`, weighted by hierarchical risk parity over 460 hourly bars.
-- **Result:** Sharpe +1.44 against buy and hold's +1.03 from 2024 to 2026, with a drawdown of 14.9% against 44.5%; candidate.
+- **Result:** Sharpe +1.44 against buy and hold's +1.03 from 2024 to 2026, with a drawdown of 14.9% against 44.5%. With price impact and the fills on bars of volume 0 (#4191), the Sharpe ratio is +1.02 and the DSR is 0.945; rejected.
 
 ## The claim
 
@@ -101,6 +101,8 @@ The spec has no `source` with a sample end, so there is no `after the source` ch
 - **Contract-level futures data and quoted `GC` spreads.** The series are Yahoo's continuous front months with unadjusted rolls (#464). `MGC` uses a quoted 1 bp spread, while `GC` still uses range-estimated spreads.
 - **Short-side tax and borrow rules.** `gold-follows-euro-shock-hourly` holds short positions, so the harness reports returns before tax with a flat 0.20% borrow fee.
 - **Multi-trial family accounting across sleeves.** Portfolio DSR counts 1 trial, not the prior trials inside `precious-metals-overnight` and `metals-macro-announcement`.
+
+**Note, 2026-12-25 (#4191): the verdict is now "rejected", not "candidate".** Yahoo gives some hourly bars of `MGC` and `GC` a volume of 0, although the price moved. The harness made no fill on such a bar. Now it reads the volume as unknown and makes the fill. On the same bars, the Sharpe ratio is +1.02, against +1.11 with the old reading. The deflated Sharpe ratio is 0.945 over 1 trial, under the level of 0.95. The total return is +61.4% and the largest drawdown is 15.2%. The +1.44 above is older than the charge for price impact.
 
 ## Literature issues
 

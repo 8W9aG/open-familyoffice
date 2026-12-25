@@ -79,7 +79,8 @@ def market(level: str, *, reported: bool = False) -> Market:  # pragma: no cover
 
     Args:
         level: The level.
-        reported: Whether to read each bar of volume 0 as a bar that reports no volume (#4191).
+        reported: Whether to read each bar of volume 0 as a bar that reports no volume. The
+            harness itself does so since #4191, so a new run gives both readings the same.
     """
     lab: hp.Lab = _LAB["lab"]
     m = hp.at_level(lab.m, lab.raw, level)

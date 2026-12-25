@@ -122,3 +122,12 @@ def test_the_exposure_null_is_drawn_with_the_settings_seed():
     want = exposure_null(run.returns, base.returns, exposures, run.bills, seed=7)
     assert (found[NULL_PCT].value, found[NULL_P].value) == want
     assert not found.keys() & {im.IN_RETURN, im.IN_PSR}  # the judge phase adds them
+
+
+def test_the_pool_check_s_text_names_what_is_missing_or_the_result():
+    few = im.pool_candidate(True, {im.IN_PERIODS: Estimate(5.0)}).reason
+    names = ", ".join((im.IN_RETURN, im.IN_PSR, NULL_P))
+    assert few == f"not enough in-market data to judge (missing {names})"
+    figures = {im.IN_PERIODS: Estimate(5.0), im.IN_RETURN: Estimate(-0.01),
+               im.IN_PSR: Estimate(0.2), NULL_P: Estimate(0.5)}  # fmt: skip
+    assert im.pool_candidate(True, figures).reason.startswith("does not qualify for the shared")

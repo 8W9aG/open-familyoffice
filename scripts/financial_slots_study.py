@@ -13,14 +13,15 @@ with a ``kind``:
   ``buffered`` is the rule with a buffer that also works when all its slots are full.
 - ``cost``: what each of those books trades and pays.
 - ``gap``, ``bootstrap``: the rule against each of those books.
-- ``filled``: the rule and the held book with each bar of volume 0 read as not reported.
+- ``skipped``: the rule and the held book with no fill in a bar of volume 0, as the harness
+  ran until #4191.
 - ``null``: the harness's exposure null, with the spells that it shuffles.
 - ``parts``: the rule's excess return split into exposure, tilt and timing.
 - ``shift``: the rule's timing against random shifts of its days held.
 - ``own contract``, ``parent contract``: each contract's mean return with the signal on and off.
 - ``unadjusted``: the same on closes with no adjustment at the rolls.
 - ``contract``, ``group``, ``sets``: the rule on 21 futures, alone, by group, and in every set
-  of six. Each bar of volume 0 is read as not reported.
+  of six.
 - ``sum check``: the chosen six as one book, and as the sum of their slots.
 - ``change``: the parent, each change alone, and the rule. ``old contracts held`` is the
   parent's contracts always held.
@@ -271,13 +272,12 @@ def rule_lines(  # long-function: the experiments on the unit's own contracts, i
     lines += test_lines(net, bills, days)
     lines += [cost_line(k, r) for k, r in runs.items()]
     lines += null_lines(own, run, net["held"])
-    full = own.filled()
-    done = {"rule": full.rule(), "held": full.slots(dict.fromkeys(tickers, slot), always)}
+    old = own.skipping()
+    done = {"rule": old.rule(), "held": old.slots(dict.fromkeys(tickers, slot), always)}
     both = {k: np.array(r.returns) for k, r in done.items()}
-    held = flags_of(run, tickers)
-    lines.append({"kind": "filled", "cut fills": run.capped,
-                  "bars of volume 0": idle_bars(own.m.volumes, own.m.times[0], own.m.times[-1]),
-                  "cut fills, filled": done["rule"].capped,
+    held = flags_of(done["rule"], tickers)
+    lines.append({"kind": "skipped", "cut fills": done["rule"].capped, "cut fills, now": run.capped,
+                  "bars of volume 0": idle_bars(old.m.volumes, old.m.times[0], old.m.times[-1]),
                   "missed": {t: int((flags[:, j] & ~held[:, j]).sum())
                              for j, t in enumerate(tickers)},
                   "p": p_value(both["rule"] - bills, both["held"] - bills, BLOCK)}
@@ -318,7 +318,7 @@ def broad_lines(  # long-function: one market, then the experiments on it, in or
         at: The time of the evaluation.
     """
     tickers = registry.strategies[BROAD].tickers
-    wide = lab(registry, replace(unit, tickers=tickers), at).filled()
+    wide = lab(registry, replace(unit, tickers=tickers), at)
     slot, flags, moves = float(unit.parameters["slot"]), wide.signal(), wide.moves()
     first = ready(wide.m, tickers, int(unit.parameters["slow"]))
     times = [t.isoformat() for t in wide.m.times[1:]]
@@ -349,7 +349,7 @@ def broad_lines(  # long-function: one market, then the experiments on it, in or
                ("the parent's physical three", dropped))]  # fmt: skip
     lines.append(model.group_line("the chosen six less the others", chosen, gaps, rest))
     # The six run as one book, to check that a set's slots can be added up.
-    own = np.array(lab(registry, unit, at).filled().rule().returns)[-len(bills) :] - bills
+    own = np.array(lab(registry, unit, at).rule().returns)[-len(bills) :] - bills
     lines.append({"kind": "sum check", "together": annual_sharpe(list(own)),
                   "added up": annual_sharpe(list(excess[:, chosen].sum(axis=1)))})  # fmt: skip
     every = [np.array(x).sum(axis=1) for x in (excess, hold)]

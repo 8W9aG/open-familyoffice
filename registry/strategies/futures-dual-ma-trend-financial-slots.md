@@ -79,7 +79,7 @@ The test: `scripts/backtest.py futures-dual-ma-trend-financial-slots --family`, 
 
 The parent stays rejected.
 
-**Did the thesis hold? No. It is refuted by its second test, by a small margin.**
+**Did the thesis hold? No. It is refuted by its second test, by a small margin.** (The rerun of 2026-12-25 puts this test at its limit. See the last note.)
 
 | Test, set before the run | Result | Passed |
 | --- | --- | --- |
@@ -133,6 +133,20 @@ The unit stays `prelive`. A person decides whether it goes live.
 - **The run didn't hold the euro on 645 days when the signal was on.** Yahoo gives `6E=F` a volume of 0 from August 2001 to July 2004, so the harness filled nothing (#4191). With those fills made, the Sharpe ratio is higher by 0.02.
 
 The paper also runs each of the two changes alone. The contracts gave about four fifths of the improvement in the Sharpe ratio. With those two runs counted, the deflated Sharpe ratio is 0.981. With the `time-series-momentum` family counted too, it is 0.825, under the level.
+
+**Note, 2026-12-25 (#4191): the harness now makes the euro's missing fills, and the thesis's second test sits at its limit.** The harness read a bar of volume 0 as a day with no trades. Now it reads such a bar of a Yahoo future as one with no known volume. The record is rerun on the same data. The tables above are from the first run.
+
+| Metric | First run | Rerun |
+| --- | --- | --- |
+| Return a year | +6.0% | +6.1% |
+| Sharpe ratio over bills | +0.72 | +0.74 |
+| Maximum drawdown | −9.7% | −9.7% |
+| Deflated Sharpe ratio, 2 trials | 0.994 | 0.995 |
+| Mean gross exposure | 63.9% | 65.5% |
+| Exposure null p-value | 0.104 | 0.099 |
+
+- **The verdict label is still paper trade.** The other checks pass or fail as before.
+- **The second test no longer refutes the thesis, and it doesn't support it either.** The limit is 0.10. The harness's 1,000 draws give 0.099, and the paper's 10,000 draws give 0.111. So the result depends on the draws. The paper finds no other support for the thesis.
 
 ## Literature issues opened
 
