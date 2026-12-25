@@ -63,7 +63,7 @@ Refuted if any of these is true:
 
 ## The test
 
-`uv run python scripts/backtest.py option-side-policy-uncertainty`, on 2026-12-25. It ran on daily values from 2006-04-04 to 2026-12-24 (5,212 periods). It charges each index's roll and spread. It is one trial, in a family of its own. I changed nothing in the rule after the thesis.
+`uv run python scripts/backtest.py option-side-policy-uncertainty`, on 2026-12-25. It ran on daily values from 2006-04-04 to 2026-12-24 (5,212 periods). It charges each index's roll and spread. It is one trial, in a family of its own. After #4271 changed how the harness fills a purchase, I ran it again as of the same time, and the record was identical. I changed nothing in the rule after the thesis.
 
 ## The result
 
@@ -128,7 +128,7 @@ By span, the Sharpe ratio over the bills by the same formula:
 | 2015 to 2019 | +0.67 | +0.68 | +0.39 | +0.55 |
 | 2020 to 2026 | +0.32 | +0.48 | +0.71 | +0.69 |
 
-- **After the source.** After Pástor and Veronesi (2013) was published, the harness gives the rule a Sharpe ratio of +0.72 against +0.83 for equal shares, and a mean excess of −0.006% a day. So the `after the source` warning fires. These split figures don't subtract the bill rate.
+- **After the source.** After Pástor and Veronesi (2013) was published, the harness gives the rule a Sharpe ratio of +0.72 against +0.83 for equal shares. The mean excess is −0.006% a day. So the `after the source` warning fires. These split figures don't subtract the bill rate.
 - **With real vintages only.** From 2014-03-27, by my formula, the rule has +0.48 and equal shares +0.66. So the result doesn't rest on the estimated release times.
 
 **What I expected and what came.** I expected `CBOE-BXMD` on 40% to 55% of days, and it was 64%. A probable reason is that a mean is often above a median when a series has high peaks. I expected about 10 switches a year, and there were 11. I expected a Sharpe ratio within 0.10 of that of equal shares. The gap was 0.11 in the record and 0.13 by my formula.
@@ -143,7 +143,7 @@ By span, the Sharpe ratio over the bills by the same formula:
 
 ## Literature issues opened
 
-- #4274 asks for a review of Kelly, Pástor and Veronesi (2016), on the price of political uncertainty in options.
-- #4275 asks for a review of Baker, Bloom and Davis (2016), the source of the index.
+- Issue #4274 asks for a review of Kelly, Pástor and Veronesi (2016), on the price of political uncertainty in options.
+- Issue #4275 asks for a review of Baker, Bloom and Davis (2016), the source of the index.
 
 Pástor and Veronesi (2013) has a review in `docs/literature/`. No new source was read: this was an unattended run.
