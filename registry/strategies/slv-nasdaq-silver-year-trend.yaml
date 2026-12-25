@@ -1,0 +1,20 @@
+name: Silver while Nasdaq-100 futures and silver both rose over a year
+description: "Revises slv-follows-nasdaq-futures-weekly to read a year in place of a week, and to ask silver to confirm. At the start of each week, it holds SLV (iShares Silver Trust) when NQ=F (E-mini Nasdaq-100 futures, front month, back-adjusted) and SLV both rose over the last 252 daily bars, and holds three-month Treasury bills otherwise. NQ=F is only read, never held. The 12-month window and its sign come from Moskowitz, Ooi and Pedersen (2012), whose sample ends in 2009. The Nasdaq condition is this family's own. The benchmark is SLV bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: slv-follows-nasdaq-futures-weekly
+tickers: [SLV]
+reads: [NQ]
+parameters:
+  lookback: 252
+  zero: 0
+rule:
+  score: price
+  when: return(ticker(NQ), lookback) > $zero and return(price, lookback) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
