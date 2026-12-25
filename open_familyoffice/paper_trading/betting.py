@@ -30,7 +30,8 @@ The tick does this for each live betting strategy:
   ``odds − 1``, and a loss loses the wager, as :func:`betting.replay` settles a bet. An AFL
   match that ends level is a dead heat, which pays half the wager at the price (#3508).
 - **History.** The tick pulls AFL Tables or football-data when a finished match isn't in the
-  history of a division that a live strategy holds (:mod:`paper_trading.history`, #3977, #4334).
+  history. It does so for each division that a live strategy holds
+  (:mod:`paper_trading.history`, #3977, #4334).
 - **Returns.** Each ledger line holds the paper account's new daily periods, as ``[end, return,
   bill, share staked]``, as a contract strategy's do (#3485). A wager is its share of the
   bankroll at the start of its day. Idle cash earns the bill rate. So the site's paper part

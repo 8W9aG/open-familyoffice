@@ -5,21 +5,20 @@ has the football divisions'. ``pull-afl`` and ``pull-matches`` pull them by hand
 an old history gives a wrong bet or no bet. ``afl-short-break-fade``, for example, counts the days
 since each team's last match. This module does two things about that:
 
-- **The pull.** The odds table has the matches that the tick quoted, so it says which matches the
-  history must have. When one has finished and has no result, and a live strategy holds its
-  division, :func:`pull` pulls that season.
+- **The pull.** The odds table has the matches that the tick quoted. So it says which matches the
+  history must have. :func:`pull` pulls a season when one of its matches has finished and has no
+  result. It does so only for a division that a live strategy holds.
 - **The report.** A source can be late, or a pull can fail. football-data posts a result some days
   after the match. The strategy still decides, and :func:`note` counts the matches that it decided
-  on a history with a gap. It also counts those with a team that the history doesn't have, such as
-  a new club whose two names :mod:`football_teams` doesn't join.
+  on a history with a gap. It also counts those with a team that has no result in the history.
+  Such a team can be a new club whose two names :mod:`football_teams` doesn't join.
 
 **When a strategy goes live.** The tick quotes every AFL match before it is played
-(``paper_trading.betting.STANDING``), but a football division only while a live strategy holds it.
-So the odds table can't show the matches before that. A football division is thus also pulled when
-the tick never pulled it, or when its newest result is older than :data:`STALE`. In August this can
-ask for a season that football-data has no file of yet, which is no failure. A season with a
-finished match must have its file. AFL Tables has no page of a season before its first match either,
-but the AFL needs no such pull.
+(``paper_trading.betting.STANDING``). It quotes a football division only while a live strategy
+holds it. The odds table can't show the matches before that. So the tick pulls a football
+division in two more cases: it never pulled it, or its newest result is older than :data:`STALE`.
+In August this can ask for a season that football-data has no file of yet, which is no failure. A
+season with a finished match must have its file.
 
 A match that was called off after its last quote has no result either. It counts as a gap for
 :data:`LOOKBACK`, which costs one request in each :data:`RESULTS_EVERY`.
