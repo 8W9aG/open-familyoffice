@@ -297,6 +297,8 @@ def test_the_cut_fills_are_counted_for_each_ticker_in_order():
     want = {"A": 0.3, "B": 0.3, "C": 0.3}
     run = simulate(m, lambda n, _w: want if n != m.times[0] else {}, FREE, 1000.0)
     assert run.cuts == (("A", 1), ("B", 2))
+    assert run.max_fill_share == pytest.approx(0.003)  # 3 shares of 1,000
+    assert run.marks == {}  # no ticker is an offshore fund
     assert run.capped == 3
 
 
@@ -309,7 +311,8 @@ def test_cut_check_names_each_ticker_cut_in_more_than_1_percent_of_the_periods()
     assert (got.name, got.passed) == ("cut fills", False)
     assert got.reason == (
         f"{WARNING} (#4191): the volume cap cut fills in many of the 6,446 periods, so the run "
-        "held other weights than its rule wants: HE 700, 6E 645, SI 65")
+        "held other weights than its rule wants: HE 700, 6E 645, SI 65"
+    )
     tied = fills.cut_check(_cut(100, ("B", 2), ("A", 2)))
     assert tied.reason.endswith(": A 2, B 2")
 

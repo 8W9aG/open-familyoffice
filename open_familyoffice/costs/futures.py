@@ -191,8 +191,8 @@ def reported(volumes: Mapping[str, Mapping[datetime, float]],
              contracts: Mapping[str, Contract]) -> dict[str, dict[datetime, float]]:  # fmt: skip
     """The volumes without the bars of 0 of a provider's continuous future (#4191).
 
-    Yahoo gives some futures a volume of 0 for years in which they traded: 1,810 daily bars of
-    ``PL``, and all but 12 have a new close. So a 0 there means that the provider has no volume.
+    Yahoo gives some futures a volume of 0 for years in which they traded. ``PL`` has 1,810 such
+    daily bars, and all but 12 have a new close. So a 0 there means that no volume is known.
 
     Args:
         volumes: Each ticker's volume at each bar that has one.
