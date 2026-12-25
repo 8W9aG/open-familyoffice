@@ -1,0 +1,28 @@
+name: Buy puts in the year after the yield curve inverts
+description: "Always holds the S&P 500, and buys a put on it only in the year after the US yield curve inverts. At the start of each quarter, reads the last 252 daily values of the 10-year less three-month Treasury spread (FRED T10Y3M, as known then). When any of them is below zero, it holds CBOE-PPUT, the S&P 500 with a one-month 95% put bought each month. Otherwise it holds SPY, with no put. Estrella and Mishkin (1998) find that the spread predicts US recessions; they do not test options. CBOE-PPUT is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [CBOE-PPUT, SPY]
+benchmark: SPY
+datasets:
+  - {dataset: fred, symbol: T10Y3M}
+parameters:
+  window: 252
+  zero: 0
+  one: 1
+rule:
+  score: price
+  when: (ratio(price, ticker(CBOE-PPUT)) >= $one and ratio(price, ticker(CBOE-PPUT)) <= $one and min(series(fred.T10Y3M), window) < $zero) or (ratio(price, ticker(SPY)) >= $one and ratio(price, ticker(SPY)) <= $one and min(series(fred.T10Y3M), window) >= $zero)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Estrella and Mishkin (1998)
+  published: 1998
+wanted:
+  - dataset: spx-option-quotes-before-2008
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of S&P 500 index options from before 2008, at each monthly roll of the put."
+    expected: "Gives the put's roll cost in the 12 insured quarters from 1998 to 2002, where the registry's cost from later quotes is too low. The rule already loses at that cost, so a better verdict is unlikely."
+    impact: low
