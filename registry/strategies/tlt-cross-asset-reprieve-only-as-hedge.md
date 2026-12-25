@@ -6,7 +6,7 @@ Draw `draw-1218032111`: a revise draw for a quarterly bonds strategy, on `tlt-un
 
 - **Claim:** Falling stocks are good news for falling Treasuries only while bonds hedge stocks, so otherwise leave on the bonds' own fall.
 - **Rule:** Each quarter, hold TLT unless its 252-day return is negative and SPY's is positive or their correlation is positive, else bills.
-- **Result:** Sharpe -0.03 against TLT's +0.13 from 2002 to 2026, with a drawdown of 35% against 49%; rejected.
+- **Result:** Sharpe -0.03 against TLT's +0.12 from 2002 to 2026, with a drawdown of 35% against 49%; rejected.
 
 ## What failed in the unit it revises
 

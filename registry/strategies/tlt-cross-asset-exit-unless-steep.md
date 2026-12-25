@@ -6,7 +6,7 @@ Draw `draw-1218004722`: a revise draw for a quarterly bonds strategy, on `tlt-un
 
 - **Claim:** Leave Treasuries after a year of falling bonds and rising stocks, but only when the yield curve is flat.
 - **Rule:** Each quarter, hold TLT unless its 252-day return is negative, SPY's is positive and T10Y3M is at or below its five-year mean, else bills.
-- **Result:** Sharpe +0.11 against TLT's +0.13 from 2002 to 2026, with a drawdown of 44% against 49%; rejected.
+- **Result:** Sharpe +0.11 against TLT's +0.12 from 2002 to 2026, with a drawdown of 44% against 49%; rejected.
 
 ## What failed in the unit it revises
 
