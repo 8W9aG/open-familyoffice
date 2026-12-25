@@ -1,0 +1,28 @@
+{
+  "id": "draw-1225170303",
+  "drawn_at": "2026-12-25T17:03:03.233351+00:00",
+  "seed": 233351,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "amd-nvda-leader-diffusion",
+      "football-draw-fade-england",
+      "football-low-scoring-draws",
+      "football-tv-slot-underdogs",
+      "sndk-memory-wfe-pairs",
+      "time-series-momentum-long-capped-risk-jump"
+    ],
+    "weighting": [
+      "inverse_volatility"
+    ]
+  },
+  "branch": "experiment/draw-1225170303"
+}
