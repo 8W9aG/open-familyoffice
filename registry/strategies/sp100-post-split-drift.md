@@ -6,7 +6,7 @@ Built for the `SNDK` deep dive to test Ikenberry, Rankine, and Stice's (1996, #1
 
 - **Claim:** Forward stock splits signal managerial confidence and earn positive post-split excess returns over the following 12 months.
 - **Rule:** Monthly, hold point-in-time S&P 100 members between 2 and 365 calendar days after a forward stock split ex-date (`since(split) >= 2` and `<= 365`), inverse-63-day-volatility weighted (20% cap). Idle cash earns bills.
-- **Result:** Net Sharpe +0.67 vs. +0.80 for 1/N (2009–2026), annualized return +9.8%, volatility 12.7%, max drawdown −20.1% vs. −38.1%, DSR 0.9978; candidate.
+- **Result:** Net Sharpe +0.67 vs. +0.80 for 1/N (2009–2026), +9.8% a year, volatility 12.7%, max drawdown −20.1% vs. −38.1%, DSR 0.9978; candidate.
 
 ## The claim and mechanism
 

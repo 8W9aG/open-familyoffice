@@ -6,7 +6,7 @@ Revision of `emotion-sadness-jump-21d` (draw `draw-1215040202`) in the `#966` / 
 
 - **Claim:** Extreme 3 SD GDELT sadness jumps paired with a 5-day price drop predict 21-day overreaction rebounds.
 - **Rule:** Hold qualifying S&P 100 stocks equally for 21 trading days, capped at 10% each with a 25% trading buffer and idle cash in `DTB3` bills.
-- **Result:** Sharpe +1.01 against SPY's +0.91 from 2023 to 2026, with a drawdown of 18% against 19%; rejected.
+- **Result:** Sharpe +0.99 against SPY's +0.91 from 2023 to 2026, with a drawdown of 18% against 19%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1214060223`: an explore draw for an hourly strategy in the bonds mark
 
 - **Claim:** Long Treasuries rise in the daytime of each month's last session, when index funds buy duration.
 - **Rule:** Hold TLT from 10:30 to 16:00 New York time on the month's last session, else bills.
-- **Result:** Sharpe +0.23 and +2.2% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 5%; rejected.
+- **Result:** Sharpe +0.11 and +2.0% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 6%; rejected.
 
 ## The claim
 

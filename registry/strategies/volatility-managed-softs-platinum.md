@@ -6,7 +6,7 @@ Draw `draw-1211005553`: the second trial in the family of [`volatility-managed-s
 
 - **Claim:** A long basket of softs and platinum futures, scaled by the inverse of its past month's variance, beats the same basket held at a fixed weight.
 - **Rule:** Each month hold CT, KC, CC, SB and PL equally, scaled to 15% volatility over the past 21 days, at a gross of at most 2.
-- **Result:** Sharpe +0.12 against buy and hold's +0.33 from 1998 to 2026, with a drawdown of 77% against 79%; rejected.
+- **Result:** Sharpe +0.09 against buy and hold's +0.17 from 1998 to 2026, with a drawdown of 78% against 70%; rejected.
 
 ## Thesis
 

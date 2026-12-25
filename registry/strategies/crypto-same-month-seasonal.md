@@ -4,7 +4,7 @@
 
 - **Claim:** A Coinbase coin that rose most in a calendar month of last year rises more than the average coin in that month again.
 - **Rule:** At the start of each month, hold in equal shares the four of 14 coins with the highest return over the 30 days that began a year before, long only.
-- **Result:** Sharpe +0.31 against the monthly 1/N's +0.74 from 2016 to 2026, with a drawdown of 98% against 92%; rejected.
+- **Result:** Sharpe +0.27 against the benchmark's +0.73 from 2016 to 2026, with a drawdown of 99% against 92%; rejected.
 
 ## The claim
 

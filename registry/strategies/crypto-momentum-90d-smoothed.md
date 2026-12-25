@@ -6,7 +6,7 @@ Draw `draw-1204052222`: a revise draw for `crypto-momentum-90d-capped` (weekly, 
 
 - **Claim:** Smoothing the 90-day return over four weeks cuts the flips of `crypto-momentum-90d-capped`, so its Sharpe ratio after costs rises.
 - **Rule:** At the start of each ISO week, hold each of BTC-USD and ETH-USD at 50% while the 28-day mean of its 90-day return is above zero, else bills.
-- **Result:** Sharpe +0.98 against 1/N's +0.98 from 2015 to 2026 on Coinbase's prices, with a drawdown of 73% against 89%; rejected.
+- **Result:** Sharpe +1.02 against 1/N's +1.00 from 2015 to 2026 on Coinbase's prices, with a drawdown of 74% against 89%; rejected.
 
 ## What failed in `crypto-momentum-90d-capped`
 

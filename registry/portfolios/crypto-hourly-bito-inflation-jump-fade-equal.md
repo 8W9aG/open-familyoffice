@@ -10,7 +10,7 @@ The draw suggested `bito-vol-managed-monthly`, `commodities-in-inflation-acceler
 
 - **Claim:** BITO under a volatility target, commodities while inflation speeds up and a Polymarket Bitcoin jump fade, in equal thirds, beat the best of the three alone.
 - **Rule:** Hold the three drawn strategies as sleeves of one bankroll, a third each, set again at each bar.
-- **Result:** Sharpe −0.00 and +1.6% a year, against bills' +1.8% a year, from 2005 to 2026, with a drawdown of 32%; rejected.
+- **Result:** Sharpe −0.00 and +1.5% a year, against bills' +1.8% a year, from 2005 to 2026, with a drawdown of 32%; rejected.
 
 ## The members
 

@@ -6,7 +6,7 @@ Draw `draw-1202055002`: a revise draw for `spy-intraday-momentum-confirm` (hourl
 
 - **Claim:** The confirmation rule failed because its signals read one bar too early, so re-timing them to the acting bar fixes it.
 - **Rule:** Hold SPY from 15:30 to 16:00, long when the 09:30 to 10:30 and 13:30 to 14:30 returns are both positive, short when both are negative, else bills.
-- **Result:** Sharpe -1.46 and +0.7% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 3%; rejected.
+- **Result:** Sharpe -0.45 and +0.1% a year, against bills' +2.0% a year, from 2000 to 2026, with a drawdown of 28%; rejected.
 
 ## What failed in `spy-intraday-momentum-confirm`
 

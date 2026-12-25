@@ -4,7 +4,7 @@
 
 - **Claim:** Holding `WDC` quarterly only when point-in-time `sec-xbrl` gross profitability is positive and rising improves risk-adjusted returns.
 - **Rule:** Hold `WDC` quarterly when `(revenue - cogs) / assets` is positive and exceeds its prior filing, else bills.
-- **Result:** Beat `WDC` on return (+36.69%/yr vs. +34.46%/yr) and Sharpe (+0.803 vs. +0.753) from 2019 to 2026 (DSR 0.984); candidate.
+- **Result:** Beat `WDC` on return (+36.44%/yr vs. +34.23%/yr) and Sharpe (+0.799 vs. +0.750) from 2019 to 2026 (DSR 0.984); candidate.
 
 ## Thesis
 

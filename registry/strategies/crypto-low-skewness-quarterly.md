@@ -6,7 +6,7 @@ Draw `draw-1211165453`: an explore draw for a quarterly strategy in the crypto m
 
 - **Claim:** Among 14 Coinbase coins, the four whose daily returns were least right-skewed over the last quarter beat the average coin over the next quarter (Jia, Liu and Yan).
 - **Rule:** At the start of each quarter, hold in equal shares the four coins with the lowest skewness of their last 91 daily returns, long only.
-- **Result:** Sharpe +0.81 against the quarterly 1/N's +0.72 from 2016 to 2026, with a drawdown of 91% against 93%; candidate.
+- **Result:** Sharpe +0.81 against the benchmark's +0.74 from 2016 to 2026, with a drawdown of 91% against 93%; candidate.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1204071743`: an explore draw for a daily strategy in the equity marke
 
 - **Claim:** Antonacci's dual momentum on US and non-US stocks, read each day, earns more per unit of risk than the S&P 500.
 - **Rule:** Each day, when IVV's 252-day return is above 0, hold the better of IVV and EFA over 252 days, else bills.
-- **Result:** Sharpe +0.51 against IVV's +0.44 from 2001 to 2026, with a drawdown of 26% against 55%; candidate.
+- **Result:** Sharpe +0.50 against IVV's +0.47 from 2001 to 2026, with a drawdown of 26% against 55%; candidate.
 
 ## The claim
 

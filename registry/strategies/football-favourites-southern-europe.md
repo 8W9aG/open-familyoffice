@@ -6,7 +6,7 @@ Draw `draw-1202232801`: a revise draw for a daily strategy in the sports betting
 
 - **Claim:** Where many bookmakers compete, the best price on a favourite can beat its true chance in Italy, Spain and Greece.
 - **Rule:** Bet one unit on a team in I1, SP1 or G1 when its best pre-match odds fall in the paper's range for its league.
-- **Result:** Sharpe -0.28 and -8.3% a year, against bills' +1.8% a year, from 2000 to 2026, with a drawdown of 92%; rejected.
+- **Result:** Sharpe -0.35 and -8.3% a year, against bills' +1.8% a year, from 2000 to 2026, with a drawdown of 92%; rejected.
 
 ## What failed before
 

@@ -105,6 +105,19 @@ def test_a_record_that_judging_changes_is_rewritten_with_what_changed(recorded):
     assert found.line().startswith(head)
 
 
+def test_a_rewritten_record_refreshes_the_writeups_result_line(recorded):
+    reg, base, root = recorded
+    note = base.parent / "registry" / "strategies" / "s.md"
+    note.parent.mkdir(parents=True)
+    note.write_text("## In brief\n\n- **Claim:** a.\n- **Rule:** b.\n"
+                    "- **Result:** Sharpe +99.00; x.\n")  # fmt: skip
+    old = _edit(base / "s.json", root, metrics={})
+    rejudge.rejudge(reg, "strategies", "s", base, root, write=False)
+    assert "Sharpe +99.00" in note.read_text()  # a dry run writes nothing
+    rejudge.rejudge(reg, "strategies", "s", base, root)
+    assert f"Sharpe {old['strategy, net']['sharpe']:+.2f}; x." in note.read_text()
+
+
 def test_a_record_changed_outside_the_verdict_lists_no_verdict(recorded):
     reg, base, root = recorded
     _edit(base / "s.json", root, metrics={})

@@ -6,7 +6,7 @@ Draw `draw-1203014627`: a revise draw of `crypto-intraday-momentum-timed`, for a
 
 - **Claim:** The first hour of the UTC day predicts the last hour only when the first hour moves a lot.
 - **Rule:** Trade BTC-USD and ETH-USD in the last UTC hour, in the direction of the first hour, only when the first hour's return is over two standard deviations from its 30-day mean, else bills.
-- **Result:** Sharpe -6.41 against 1/N's -0.44 from 2025 to 2026, with a drawdown of 55% against 62%; rejected.
+- **Result:** Sharpe -4.40 against the benchmark's +0.95 from 2015 to 2026, with a drawdown of 100% against 90%; rejected.
 
 ## What failed in `crypto-intraday-momentum-timed`
 

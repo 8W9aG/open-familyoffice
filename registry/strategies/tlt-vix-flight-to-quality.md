@@ -6,7 +6,7 @@ Draw `draw-1203004748`: an explore draw for a monthly strategy in the bond marke
 
 - **Claim:** Long-term Treasuries rise for a month after equity fear rises.
 - **Rule:** At the start of each month, hold TLT while the VIX is above its 252-day mean, else bills.
-- **Result:** Sharpe +0.12 against TLT's +0.14 from 2002 to 2026, with a drawdown of 39% against 49%; rejected.
+- **Result:** Sharpe +0.32 against TLT's +0.15 from 2002 to 2026, with a drawdown of 29% against 49%; rejected.
 
 ## The claim
 

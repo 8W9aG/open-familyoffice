@@ -6,7 +6,7 @@ Draw `draw-1209062834`: an explore draw for a monthly strategy in the equities m
 
 - **Claim:** Country funds with the highest return from 12 months to 1 month before keep beating the other country funds.
 - **Rule:** At the start of each month, hold the 13 of the 39 registered country funds with the highest return from 252 to 21 bars before, in equal weights.
-- **Result:** Sharpe +0.28 against equal weights' +0.30 from 1997 to 2026, with a drawdown of 62% against 63%; rejected.
+- **Result:** Sharpe +0.27 against the benchmark's +0.33 from 1997 to 2026, with a drawdown of 62% against 62%; rejected.
 
 ## The claim
 

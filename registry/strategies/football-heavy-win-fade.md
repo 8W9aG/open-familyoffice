@@ -6,7 +6,7 @@ Draw `draw-1210164107`: an explore draw for a weekly strategy in the sports bett
 
 - **Claim:** The odds overreact to a heavy win, so the opponent of a team that won its last league match by 3 goals or more is too long.
 - **Rule:** Bet one unit at the best pre-match price on the opponent of the only team of a match that won its last league match by 3 or more goals.
-- **Result:** Sharpe -0.52 and -13.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 98.4%; rejected.
+- **Result:** Sharpe -0.51 and -13.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 98.4%; rejected.
 
 ## The claim
 

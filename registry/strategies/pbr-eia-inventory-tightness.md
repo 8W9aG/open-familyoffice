@@ -4,7 +4,7 @@
 
 - **Claim:** Falling U.S. crude inventories signal tight supply and higher convenience yield for `PBR` (Gorton, Hayashi, and Rouwenhorst, 2013).
 - **Rule:** Weekly hold `PBR` (25% vol target) when EIA `wpsr.crude` stocks fell over 13 releases and `PBR` 126d return > 0; else T-bills.
-- **Result:** 2011–2026 (3,801d): +2.93%/yr, Sharpe +0.151, DSR 0.722, max DD -42.0% vs. B&H +4.01%/yr, Sharpe +0.298; rejected.
+- **Result:** 2011–2026 (3,802d): +2.88%/yr, Sharpe +0.148, DSR 0.718, max DD -42.1% vs. B&H +4.08%/yr, Sharpe +0.299; rejected.
 
 ## Thesis
 

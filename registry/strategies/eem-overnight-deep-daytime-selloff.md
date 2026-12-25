@@ -6,7 +6,7 @@ Draw `draw-1212121948`: a revise draw for an hourly strategy in the equities mar
 
 - **Claim:** Holding EEM overnight only after a deep US-day selloff earns a rebound above bills after costs and tax.
 - **Rule:** Hold EEM with all capital from 16:00 to 10:30 New York time when its 10:30–15:30 return falls below −1.5 hourly standard deviations, else bills.
-- **Result:** Sharpe +0.09 and +2.2% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 30%; rejected.
+- **Result:** Sharpe +0.02 and +1.7% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 32%; rejected.
 
 ## What failed, and what this changes
 

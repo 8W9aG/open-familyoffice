@@ -6,7 +6,7 @@ Draw `draw-1202100642`: an explore draw for an hourly strategy in the commoditie
 
 - **Claim:** A gold-to-silver ratio that stretches within hours partly reverses.
 - **Rule:** When the ratio is more than two standard deviations from its recent mean, hold the cheap metal long and the dear one short in equal halves.
-- **Result:** Sharpe −1.44 against buy and hold's +0.35 from 2006 to 2026, with a drawdown of 74% against 58%; rejected.
+- **Result:** Sharpe −1.59 against buy and hold's +0.34 from 2006 to 2026, with a drawdown of 77% against 58%; rejected.
 
 ## The claim
 

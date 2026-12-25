@@ -6,7 +6,7 @@ Draw `draw-1221052405`: a revise draw for `crypto-range-breakout` (daily, crypto
 
 - **Claim:** Carver forecast-scaled 25% volatility targeting and a 10% buffer on the 15-day smoothed 60-day Donchian channel cuts drawdown below 50% while beating buy-and-hold.
 - **Rule:** Daily, forecast-size BTC-USD and ETH-USD on positive 15-day smoothed 60-day channel position at 25% target volatility, 50% coin cap, and 10% buffer, else bills.
-- **Result:** Sharpe +1.31 against buy-and-hold's +1.04 from 2015 to 2026, drawdown 26% against 91%, costs 17% of gross Sharpe; candidate.
+- **Result:** Sharpe +1.30 against buy-and-hold's +1.04 from 2015 to 2026, drawdown 26% against 91%, costs 17% of gross Sharpe; candidate.
 
 ## What failed in `crypto-range-breakout` and `crypto-range-breakout-channel`
 

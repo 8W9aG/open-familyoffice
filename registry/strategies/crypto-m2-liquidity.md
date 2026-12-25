@@ -6,7 +6,7 @@ Draw `draw-1201230451`: an explore draw for a quarterly strategy in the crypto m
 
 - **Claim:** Crypto falls when US money supply contracts, so a filter on M2 growth avoids those losses at low turnover.
 - **Rule:** At the start of each quarter, hold BTC-USD and ETH-USD in equal shares while 12-month US M2 growth is above zero, else bills.
-- **Result:** Sharpe +0.82 against 1/N's +0.93 from 2014 to 2026, with a drawdown of 88% against 83%; candidate.
+- **Result:** Sharpe +1.07 against the benchmark's +1.12 from 2015 to 2026, with a drawdown of 88% against 88%; candidate.
 
 ## The claim
 

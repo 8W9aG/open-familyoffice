@@ -4,7 +4,7 @@
 
 - **Claim:** Crypto loses while US financial conditions tighten, so a gate on the Chicago Fed's NFCI keeps the coins out of that stress better than a gate on the Baa spread.
 - **Rule:** At the start of each week, hold BTC-USD and ETH-USD while the NFCI's 4-week mean is at or below its 52-week mean or its value 4 weeks earlier, else bills.
-- **Result:** Sharpe +1.08 against 1/N's +0.99 from 2015 to 2026, with a drawdown of 90% against 89%; rejected.
+- **Result:** Sharpe +1.06 against 1/N's +1.00 from 2015 to 2026, with a drawdown of 90% against 89%; rejected.
 
 ## What failed in `crypto-baa-turn`
 

@@ -6,7 +6,7 @@ Draw `draw-1205005731`: an explore draw for a monthly strategy in the crypto mar
 
 - **Claim:** Crypto falls with stocks since 2020, so holding it only while the Nasdaq-100 trends up beats holding it always.
 - **Rule:** At the start of each month, hold BTC-USD and ETH-USD while QQQ closes above its 200-day mean, else bills.
-- **Result:** Sharpe +1.02 against 1/N's +0.97 from 2015 to 2026, with a drawdown of 75% against 89%; candidate.
+- **Result:** Sharpe +1.06 against 1/N's +0.99 from 2015 to 2026, with a drawdown of 75% against 89%; candidate.
 
 ## The claim
 

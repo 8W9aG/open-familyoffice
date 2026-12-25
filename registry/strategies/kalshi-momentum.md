@@ -6,7 +6,7 @@ Draw `draw-1203120245`: an explore draw for a monthly strategy in the prediction
 
 - **Claim:** Kalshi Fed, CPI and payrolls prices underreact, so a week's large move continues.
 - **Rule:** In a market's last 30 days, after a 15c move in a week, buy the side it favours at up to 85c with 2% of the bankroll, and hold it.
-- **Result:** Sharpe +0.07 and +4.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 20.5%; rejected.
+- **Result:** Sharpe +0.02 and +3.5% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 20.6%; rejected.
 
 ## The claim
 

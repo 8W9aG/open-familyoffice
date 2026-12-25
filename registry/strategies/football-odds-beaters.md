@@ -6,7 +6,7 @@ Draw `draw-1209190104`: an explore draw for a monthly strategy in the sports bet
 
 - **Claim:** A team that beat its odds over half a season keeps beating them the next month.
 - **Rule:** Each month, back to win at the best price each team that beat its odds by 0.4 points a match over 19 matches.
-- **Result:** Sharpe -1.28 and -37.2% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -1.31 and -37.2% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
 
 ## The claim
 

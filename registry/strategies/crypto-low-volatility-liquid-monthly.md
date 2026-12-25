@@ -4,7 +4,7 @@
 
 - **Claim:** Among 14 Coinbase coins, dropping coins whose median day traded under $1 million before the low-volatility rank beats the rank on all 14.
 - **Rule:** At the start of each month, hold in equal shares the four calmest (180-day volatility) of the coins with a 90-day median dollar volume of at least $1 million.
-- **Result:** Sharpe +1.03 against 1/N's +0.64 and the unfloored parent's +1.21 from 2016 to 2026, with a drawdown of 91% against 94%; candidate.
+- **Result:** Sharpe +1.01 against 1/N's +0.63 from 2016 to 2026, with a drawdown of 91% against 94%; candidate.
 
 ## The claim
 

@@ -4,7 +4,7 @@
 
 - **Claim:** Silver earns more in the week after commercial hedgers bought silver futures on net, and less after they sold.
 - **Rule:** Each week, hold SLV long when the latest COT report shows the commercials' net long position rose, as a share of open interest, and short when it fell.
-- **Result:** Sharpe -0.70 against SLV's +0.27 from 2006 to 2026, with a drawdown of 99.8% against 76%; rejected.
+- **Result:** Sharpe -0.72 against SLV's +0.27 from 2006 to 2026, with a drawdown of 99.8% against 76%; rejected.
 
 ## The claim
 

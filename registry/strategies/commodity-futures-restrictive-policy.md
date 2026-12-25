@@ -2,7 +2,7 @@
 
 - **Claim:** Commodity futures earn more than bills while US monetary policy is restrictive.
 - **Rule:** Each quarter, hold eight CME commodity futures in equal shares while the fed funds rate is more than 0.125 points above its value a year earlier, else bills.
-- **Result:** Sharpe +0.16 against the eight futures' +0.26 from 2000 to 2026, with a drawdown of 14% against 55%; rejected.
+- **Result:** Sharpe +0.15 against the eight futures' +0.25 from 2000 to 2026, with a drawdown of 14% against 55%; rejected.
 
 ## The claim
 

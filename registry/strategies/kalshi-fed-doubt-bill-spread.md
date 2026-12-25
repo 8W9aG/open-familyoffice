@@ -6,7 +6,7 @@ Draw `draw-1222032625` (revise, prediction markets, daily, revising `kalshi-fed-
 
 - **Claim:** Within 30 days of an FOMC meeting, the threshold in doubt favoured by `T3MFF` beats bills after fees.
 - **Rule:** When `T3MFF` is at least 0.125 points from zero, buy that side of the threshold nearest 50c at 15c to 85c, staking 5%.
-- **Result:** Sharpe −0.53 and +2.0% a year, against bills' +3.7% a year, from 2021 to 2026, with an 8.7% drawdown; rejected.
+- **Result:** Sharpe −0.52 and +2.0% a year, against bills' +3.7% a year, from 2021 to 2026, with an 8.7% drawdown; rejected.
 
 ## The claim
 

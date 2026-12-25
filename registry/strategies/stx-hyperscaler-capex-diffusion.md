@@ -4,7 +4,7 @@
 
 - **Claim:** Timing volatility-managed `STX` on cloud customer (`MSFT`, `AMZN`) momentum captures downstream demand diffusion.
 - **Rule:** Hold `STX` weekly at a 25% volatility target when both `MSFT` and `AMZN` have positive trailing 63-day returns, else bills.
-- **Result:** Sharpe -0.082 against `STX`'s +0.622 from 2003 to 2026, with -1.27%/yr net return and DSR 0.344; rejected.
+- **Result:** Sharpe -0.089 against `STX`'s +0.622 from 2003 to 2026, with -1.38%/yr net return and DSR 0.332; rejected.
 
 ## Thesis
 

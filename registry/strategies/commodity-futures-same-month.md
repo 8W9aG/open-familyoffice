@@ -6,7 +6,7 @@ Draw `draw-1203101925`: an explore draw for a monthly strategy in the futures ma
 
 - **Claim:** A commodity future that beat the others in a calendar month of past years beats them in that month again.
 - **Rule:** Each month, hold long the two of eight CME commodity futures with the highest five-year same-month return, and short the two lowest.
-- **Result:** Return −11.7% a year against bills' +1.8% from 2005 to 2026, Sharpe −0.93, with a drawdown of 94%; rejected.
+- **Result:** Return −12.0% a year against bills' +1.8% from 2005 to 2026, Sharpe −0.95, with a drawdown of 94%; rejected.
 
 ## The claim
 

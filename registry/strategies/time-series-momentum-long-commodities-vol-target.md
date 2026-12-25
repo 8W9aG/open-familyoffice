@@ -4,7 +4,7 @@
 
 - **Claim:** A 10% volatility target cuts the drawdown of the long-only 12-month trend rule on five commodity ETFs, at no cost to its Sharpe ratio.
 - **Rule:** Each month, hold each of GLD, SLV, DBA, DBB and DBE long if its 252-day return is positive, weighted by inverse volatility with a 25% cap, scaled down to 10% volatility, else bills.
-- **Result:** Sharpe +0.28 and +3.9% a year, against bills' +1.8% a year, from 2005 to 2026, with a drawdown of 35%; rejected.
+- **Result:** Sharpe +0.26 and +3.8% a year, against bills' +1.8% a year, from 2005 to 2026, with a drawdown of 35%; rejected.
 
 ## What failed in `time-series-momentum-long-nofut` and `time-series-momentum-long-commodities`
 

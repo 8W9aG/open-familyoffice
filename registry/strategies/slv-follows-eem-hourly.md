@@ -4,7 +4,7 @@
 
 - **Claim:** emerging-market stocks' last session predicts silver's next hour, with the same sign.
 - **Rule:** each hour, hold SLV long when EEM rose over the last 7 hourly bars, and short when it fell.
-- **Result:** Sharpe -4.59 against SLV's +0.27 from 2006 to 2026, with a drawdown of 100% against 77%; rejected.
+- **Result:** Sharpe -7.11 against SLV's +0.26 from 2006 to 2026, with a drawdown of 100% against 77%; rejected.
 
 ## Thesis
 

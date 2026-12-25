@@ -6,7 +6,7 @@ Draw `draw-1220153523` (explore, futures, monthly, a shared pool). The sections 
 
 - **Claim:** In a pool with futures trend, platinum and relegation bets at equal risk, the commodity premium sits in a mix with a Sharpe ratio over bills above +0.50.
 - **Rule:** Hold four rules in one pool of capital, each sized to 2% volatility a year over its own volatility so far.
-- **Result:** Sharpe +0.40 from 1997 to 2026, return +4.0% a year against bills' +2.2%, with a drawdown of 15%; paper trade.
+- **Result:** Sharpe +0.38 from 1997 to 2026, return +3.9% a year against bills' +2.2%, with a drawdown of 14%; paper trade.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1202145747`: an explore draw for a daily strategy in the sports betti
 
 - **Claim:** The average of many bookmakers' odds is a well-calibrated forecast, so a price far above it returns more than its cost.
 - **Rule:** Bet one unit on an outcome when the best odds are above 1 over the consensus probability, less a margin of 0.05.
-- **Result:** Sharpe -0.06 and +1.0% a year, against bills' +1.7% a year, from 2005 to 2026, with a drawdown of 28%; rejected.
+- **Result:** Sharpe -0.07 and +1.0% a year, against bills' +1.7% a year, from 2005 to 2026, with a drawdown of 28%; rejected.
 
 ## The claim
 

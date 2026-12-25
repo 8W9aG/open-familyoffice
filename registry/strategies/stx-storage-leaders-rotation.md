@@ -4,7 +4,7 @@
 
 - **Claim:** Rotating weekly into the top two positive-momentum leaders across `STX`, `WDC`, `MU`, `AMD`, and `NVDA` improves risk control over 1/N buy-and-hold.
 - **Rule:** Rank the five stocks weekly by 63-day return, hold the top two positive names inverse-vol weighted (50% cap) at 25% target vol, else bills.
-- **Result:** Sharpe +0.421 against 1/N's +0.577 from 1979 to 2026, cutting max drawdown to 59.2% against 81.8% (DSR 0.998); candidate.
+- **Result:** Sharpe +0.380 against the benchmark's +0.571 from 1979 to 2026, cutting max drawdown to 62.7% against 81.8% (DSR 0.996); candidate.
 
 ## Thesis
 

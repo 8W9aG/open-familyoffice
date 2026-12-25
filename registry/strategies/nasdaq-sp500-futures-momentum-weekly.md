@@ -4,7 +4,7 @@
 
 - **Claim:** Of the Nasdaq-100 and S&P 500 futures, last year's winner earns more than the other in the next week.
 - **Rule:** Each week, hold the one with the higher 12-month return, less the last month, long and the other short.
-- **Result:** Return −0.8% a year against bills' +1.8% from 2001 to 2026, Sharpe −0.47, with a drawdown of 29%; rejected.
+- **Result:** Return −0.8% a year against bills' +1.8% from 2001 to 2026, Sharpe −0.47, with a drawdown of 30%; rejected.
 
 ## The claim
 

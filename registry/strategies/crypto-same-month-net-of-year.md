@@ -4,7 +4,7 @@
 
 - **Claim:** A coin's return in a calendar month of last year, ranked against its return over the last year, predicts its return in that month.
 - **Rule:** Each month, hold in equal shares the four of 14 coins whose same-month rank a year before is highest above their 12-month rank, long only.
-- **Result:** Sharpe +0.40 against 1/N's +0.74 from 2016 to 2026, with a drawdown of 98% against 92%; rejected.
+- **Result:** Sharpe +0.35 against the benchmark's +0.73 from 2016 to 2026, with a drawdown of 98% against 92%; rejected.
 
 ## The claim
 

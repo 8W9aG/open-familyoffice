@@ -6,7 +6,7 @@ Draw `draw-1203092804`: a revise draw for a daily strategy in the crypto market,
 
 - **Claim:** After an abnormally low day, a coin rebounds over the next week.
 - **Rule:** Hold BTC-USD and ETH-USD long for the 7 days after a daily return below −2 z-scores, else bills.
-- **Result:** Sharpe −0.63 against the 1/N book's +1.01 from 2015 to 2026, with a drawdown of 98% against 89%; rejected.
+- **Result:** Sharpe −0.83 against the 1/N book's +0.96 from 2016 to 2026, with a drawdown of 99% against 89%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1204023810`: a revise draw for `time-series-momentum-long-capped` (mo
 
 - **Claim:** Trend timing of four currencies against the dollar, long only and capped at a third each, earns above dollar bills.
 - **Rule:** Each month, hold each of EURUSD, GBPUSD, AUDUSD and NZDUSD long if its 252-day return is positive, weighted by inverse volatility, capped at a third, else bills.
-- **Result:** Sharpe -0.22 against 1/N's -0.06 from 2005 to 2026, with a drawdown of 23% against 44%; rejected.
+- **Result:** Sharpe -0.27 against 1/N's -0.26 from 2004 to 2026, with a drawdown of 22% against 43%; rejected.
 
 ## What failed in `time-series-momentum-long-capped`
 

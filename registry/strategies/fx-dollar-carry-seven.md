@@ -6,7 +6,7 @@ Draw `draw-1211050225`: a revise draw for a quarterly strategy in the fx market.
 
 - **Claim:** The dollar's premium against the whole basket of the signal's currencies follows the average foreign rate less the US rate.
 - **Rule:** Each quarter, hold seven developed currencies all long against the dollar when their average 3-month rate is above the US rate, else all short.
-- **Result:** Sharpe +0.01 against the seven pairs' buy and hold's +0.01 from 2002 to 2026, with a drawdown of 30% against 30%; rejected.
+- **Result:** Sharpe +0.05 against the seven pairs' buy and hold's +0.01 from 2002 to 2026, with a drawdown of 30% against 30%; rejected.
 
 ## The claim
 

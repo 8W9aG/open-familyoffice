@@ -4,7 +4,7 @@
 
 - **Claim:** A rising four-week trend in weekly jobless claims predicts that intermediate Treasuries beat bills over the next week.
 - **Rule:** Each week, hold IEF while the 4-week mean of initial claims is above the 26-week mean, else bills.
-- **Result:** Sharpe +0.06 against IEF's +0.19 from 2002 to 2026, with a drawdown of 12% against 25%; rejected.
+- **Result:** Sharpe +0.06 against IEF's +0.20 from 2002 to 2026, with a drawdown of 12% against 25%; rejected.
 
 ## The claim
 

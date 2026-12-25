@@ -6,7 +6,7 @@ Draw `draw-1207154213`: an explore draw for a quarterly strategy in the FX marke
 
 - **Claim:** Combining five-year currency value and 12-1 momentum by cross-sectional rank earns a positive excess return over Treasury bills across seven G10 pairs.
 - **Rule:** Each quarter, rank AUDUSD, EURUSD, GBPUSD, NZDUSD, USDCAD, USDCHF, and USDJPY by value and 12-1 momentum percentiles and weight long-short by distance from the mean.
-- **Result:** −1.1% a year against bills' +1.5% a year (Sharpe −0.35) from 2008 to 2026, with a 33% drawdown; rejected.
+- **Result:** −0.4% a year against bills' +1.5% a year (Sharpe −0.27) from 2008 to 2026, with a 30% drawdown; rejected.
 
 ## The claim
 

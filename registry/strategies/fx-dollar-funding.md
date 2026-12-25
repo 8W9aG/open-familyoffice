@@ -6,7 +6,7 @@ Draw `draw-1208190541`: an explore draw for a quarterly strategy in the fx marke
 
 - **Claim:** The dollar rises after short-term dollar funding is easy, and falls after it dries up.
 - **Rule:** Each quarter, hold EURUSD, GBPUSD, AUDUSD and NZDUSD all short when US financial commercial paper is above its three-year mean, else all long.
-- **Result:** Sharpe +0.16 against the four pairs' buy and hold's -0.00 from 2004 to 2026, with a drawdown of 21% against 31%; rejected.
+- **Result:** Sharpe +0.20 against the four pairs' buy and hold's +0.03 from 2004 to 2026, with a drawdown of 24% against 29%; rejected.
 
 ## The claim
 

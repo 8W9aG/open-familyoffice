@@ -4,7 +4,7 @@
 
 - **Claim:** SLV earns more for its risk in the weeks after Nasdaq-100 futures (NQ=F) rose.
 - **Rule:** Each week, hold SLV when NQ=F's return over the last five bars is above zero, else bills.
-- **Result:** Sharpe -0.21 against SLV's +0.27 from 2006 to 2026, with a drawdown of 85% against 76%; rejected.
+- **Result:** Sharpe -0.22 against SLV's +0.27 from 2006 to 2026, with a drawdown of 85% against 76%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1223220514`: a revise draw for a monthly strategy in the futures mark
 
 - **Claim:** A seasonal score that forecasts three months keeps its edge at a lower cost when the book holds for those three months.
 - **Rule:** Each quarter, hold long the four of sixteen commodity futures whose next three months beat their own five-year mean most, and short the four lowest.
-- **Result:** Return −6.4% a year against bills' +1.8% from 2005 to 2026, Sharpe −0.63, with a drawdown of 84%; rejected.
+- **Result:** Return −6.4% a year against bills' +1.8% from 2005 to 2026, Sharpe −0.63, with a drawdown of 83%; rejected.
 
 ## What failed in the earlier units
 

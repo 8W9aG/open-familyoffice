@@ -6,7 +6,7 @@ Draw `draw-1216203138`: an explore draw for a monthly strategy in the prediction
 
 - **Claim:** Kalshi's payrolls prices lag the unemployment rate's three-month trend.
 - **Rule:** In a market's last 30 days, buy no after a 0.10-point rise of the rate's three-month mean or yes after a like fall, at 15c to 85c, with 5% each.
-- **Result:** Sharpe −0.37 and +3.8% a year, against bills' +4.6% a year, from 2023 to 2026, with a drawdown of 3.5%; rejected.
+- **Result:** Sharpe −0.40 and +3.7% a year, against bills' +4.6% a year, from 2023 to 2026, with a drawdown of 3.5%; rejected.
 
 ## The claim
 

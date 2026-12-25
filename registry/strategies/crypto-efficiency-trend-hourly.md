@@ -6,7 +6,7 @@ Draw `draw-1207064228`: an explore draw for an hourly strategy in the crypto mar
 
 - **Claim:** Filtering a three-week hourly Bitcoin and Ether trend by Kaufman's efficiency ratio avoids choppy whipsaws and improves risk-adjusted returns.
 - **Rule:** Hold each of BTC-USD and ETH-USD in a 50% sleeve when its 504-hour return is positive and efficiency ratio exceeds 0.07, else bills.
-- **Result:** Sharpe −0.89 against 1/N's +0.85 from 2015 to 2026, with a drawdown of 100% against 90%; rejected.
+- **Result:** Sharpe −1.55 against 1/N's +0.78 from 2015 to 2026, with a drawdown of 100% against 90%; rejected.
 
 ## The claim
 

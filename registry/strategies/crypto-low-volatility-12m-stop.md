@@ -4,7 +4,7 @@
 
 - **Claim:** A stop-loss of about 5% raises the Sharpe ratio of Kaya and Mostowfi's 12-month low-volatility portfolio (Section 3, Figure 2).
 - **Rule:** `crypto-low-volatility-12m`, but a coin is sold for the rest of the month once its close is more than 5% below its close at the month's first tick, and bought again at the next month's.
-- **Result:** Sharpe +0.19 against 1/N's +0.59, a return of −2.6% a year, 2017 to 2026; rejected.
+- **Result:** Sharpe +0.13 against 1/N's +0.60, a return of −5.3% a year, 2017 to 2026; rejected.
 
 ## The claim
 

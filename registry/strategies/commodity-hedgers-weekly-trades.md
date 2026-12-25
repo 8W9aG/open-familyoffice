@@ -2,7 +2,7 @@
 
 - **Claim:** Commodity futures that the commercial hedgers bought most in a week earn more in the next week than those they sold most.
 - **Rule:** Each week, hold the two of eight COT futures with the largest rise in the hedgers' net long position, over open interest, long and the two with the largest fall short.
-- **Result:** Return -39.7% a year against bills' +1.9% from 2000 to 2026, Sharpe -3.49, with a drawdown of 100%; rejected.
+- **Result:** Return -42.2% a year against bills' +1.9% from 2000 to 2026, Sharpe -3.74, with a drawdown of 100%; rejected.
 
 ## The claim
 

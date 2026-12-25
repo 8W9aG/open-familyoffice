@@ -4,7 +4,7 @@
 
 - **Claim:** High-yield bonds earn more for their risk unless UK money-market rates rose over the last six months.
 - **Rule:** Each quarter, hold HYG unless the UK's three-month interbank rate is above its value six months before, else bills.
-- **Result:** Sharpe +0.32 against HYG's +0.26 from 2007 to 2026, with a drawdown of 29% against 35%; rejected.
+- **Result:** Sharpe +0.33 against HYG's +0.26 from 2007 to 2026, with a drawdown of 29% against 35%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1203081313`: an explore draw for a monthly strategy in the fx market.
 
 - **Claim:** Carry pays after the VIX is high, so hold the carry book only then.
 - **Rule:** Each month, while the VIX is above its 252-day median, hold the two highest-carry dollar pairs long and the two lowest short, else bills.
-- **Result:** Sharpe -0.11 against the seven pairs' +0.22 from 2003 to 2026, with a drawdown of 32% against 30%; rejected.
+- **Result:** Sharpe -0.02 against the seven pairs' +0.20 from 2003 to 2026, with a drawdown of 33% against 14%; rejected.
 
 ## The claim
 

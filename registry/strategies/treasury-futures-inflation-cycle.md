@@ -6,7 +6,7 @@ Draw `draw-1221033828`: an explore draw for a quarterly strategy in the futures 
 
 - **Claim:** Controlling for 10-year trend inflation alongside short and long yields isolates a cyclical Treasury term premium that beats buy-and-hold futures.
 - **Rule:** Each quarter, hold ZN and ZB in 50% slots when a 5-year rolling OLS forecast from DGS1, DGS10 and 10-year CPI inflation is positive, else bills.
-- **Result:** Sharpe +0.32 against ZN and ZB buy-and-hold's +0.11 from 2006 to 2026, with a drawdown of 15.5% against 30.4% and DSR 0.925; rejected.
+- **Result:** Sharpe +0.31 against ZN and ZB buy-and-hold's +0.11 from 2006 to 2026, with a drawdown of 15.5% against 30.4% and DSR 0.925; rejected.
 
 ## The claim
 

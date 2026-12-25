@@ -6,7 +6,7 @@ Draw `draw-1210165415`: an explore draw for a quarterly strategy in the bond mar
 
 - **Claim:** Intermediate Treasuries earn more than bills in the quarters after the market's 10-year inflation expectations have fallen over a year.
 - **Rule:** Each quarter, hold IEF while the 10-year breakeven inflation rate is below its value 252 days earlier, else bills.
-- **Result:** Sharpe -0.05 against IEF's +0.14 from 2004 to 2026, with a drawdown of 13% against 25%; rejected.
+- **Result:** Sharpe -0.04 against IEF's +0.15 from 2004 to 2026, with a drawdown of 13% against 25%; rejected.
 
 ## The claim
 

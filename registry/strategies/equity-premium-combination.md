@@ -6,7 +6,7 @@ A revision of [`equity-premium-timing`](equity-premium-timing.yaml), drawn as `d
 
 - **Claim:** the mean of four univariate forecasts of SPY's next quarter times SPY against bills better than the term spread alone.
 - **Rule:** each quarter, hold SPY when the mean forecast from the term spread, bill rate, long yield and inflation is above the bill, else bills.
-- **Result:** Sharpe +0.54 against SPY's +0.56 from 2003 to 2026, with a drawdown of 45% against 51%; candidate.
+- **Result:** Sharpe +0.58 against SPY's +0.61 from 2003 to 2026, with a drawdown of 45% against 55%; candidate.
 
 ## What failed in the unit that this revises
 

@@ -8,7 +8,7 @@ It is a new trial in the `pre-fomc-drift` family, the family of `pre-fomc-drift-
 
 - **Claim:** A second unit of SPY held only in the hours before each FOMC statement adds the drift to SPY's return.
 - **Rule:** Hold SPY always, and two units from 15:30 on the day before each scheduled statement to 13:30 on its day.
-- **Result:** Sharpe +0.48 against SPY's +0.40 from 2000 to 2026, with a drawdown of 50% against 56% (DSR 0.927 over 7 family trials); rejected.
+- **Result:** Sharpe +0.48 against SPY's +0.40 from 2000 to 2026, with a drawdown of 50% against 56% (DSR 0.937); rejected.
 
 ## The claim
 

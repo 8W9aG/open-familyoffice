@@ -4,7 +4,7 @@
 
 - **Claim:** Scaling BITO down when its volatility is high, but rebalancing only monthly, beats holding BITO after costs.
 - **Rule:** At the start of each month, hold BITO at min(1.0, 0.30 / its 21-day annualized volatility), with the rest in bills.
-- **Result:** Sharpe -0.04 against BITO's -0.04 from 2021 to 2026, with a drawdown of 58% against 74%; rejected.
+- **Result:** Sharpe -0.05 against BITO's -0.05 from 2021 to 2026, with a drawdown of 59% against 74%; rejected.
 
 ## The claim
 

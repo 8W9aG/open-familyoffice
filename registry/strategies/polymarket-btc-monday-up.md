@@ -2,7 +2,7 @@
 
 - **Claim:** Bitcoin's returns are higher on Mondays, so Up in Polymarket's daily Bitcoin up-or-down market that closes on a Monday is too cheap.
 - **Rule:** At 00:00 UTC each Monday, buy Up in the market that closes that day, when its price is 35c to 65c, with 10% of the bankroll, as a taker, and hold it to resolution.
-- **Result:** Sharpe +0.09 and -3.3% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 32.6%; rejected.
+- **Result:** Sharpe +0.03 and -5.9% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 31.7%; rejected.
 
 ## The claim
 

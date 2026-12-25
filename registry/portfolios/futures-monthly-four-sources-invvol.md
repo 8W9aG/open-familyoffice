@@ -6,7 +6,7 @@ Draw `draw-1213065207`: an explore draw for a monthly portfolio in the futures m
 
 - **Claim:** Trend, seasonality, volatility timing and an equity risk gate in futures earn at different times, so inverse-volatility weights on the four beat the best alone.
 - **Rule:** Hold four monthly futures rules, each weighted by the inverse of its last 252 days' volatility, set again each month.
-- **Result:** Sharpe +0.27 against buy and hold's +0.32 from 1997 to 2026, with a drawdown of 25% against 88%; rejected.
+- **Result:** Sharpe +0.26 against buy and hold's +0.18 from 1997 to 2026, with a drawdown of 25% against 49%; rejected.
 
 ## The claim
 

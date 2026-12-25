@@ -6,7 +6,7 @@ Draw `draw-1203214920`: an explore draw for an hourly strategy in the bond marke
 
 - **Claim:** Long-term Treasuries fall in the hours before a long-bond auction and rise in the hours after its results.
 - **Rule:** On each 10-, 20- and 30-year auction day, hold `TLT` short from 10:30 to 12:30 ET and long from 13:30 to 16:00 ET, else bills.
-- **Result:** Sharpe +0.32 and +2.6% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 9%; rejected.
+- **Result:** Sharpe -0.09 and +1.5% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 12%; rejected.
 
 ## The claim
 

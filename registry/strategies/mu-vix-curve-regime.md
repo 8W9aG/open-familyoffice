@@ -4,7 +4,7 @@
 
 - **Claim:** Combining a 126-day trend, `VIXCLS < 30`, and 25% volatility targeting beats `MU` on risk-adjusted return.
 - **Rule:** Hold `MU` weekly at a 25% volatility target when 126-day return is positive and `VIXCLS < 30`, else bills.
-- **Result:** Sharpe +0.62 against `MU`'s +0.55 from 1990 to 2026, with a drawdown of 42.6% against 98.2%; candidate.
+- **Result:** Sharpe +0.62 against `MU`'s +0.55 from 1990 to 2026, with a drawdown of 43.4% against 98.2%; candidate.
 
 ## Thesis
 

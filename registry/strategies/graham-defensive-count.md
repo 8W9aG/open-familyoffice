@@ -6,7 +6,7 @@ Draw `draw-1202234709`: a revise draw for a quarterly strategy in the equities m
 
 - **Claim:** Holding the S&P 100 stocks that pass the most of Graham's defensive tests beats the universe.
 - **Rule:** Each quarter, hold the ten members that pass the most of seven tests, in equal shares, with ties broken by earnings yield.
-- **Result:** Sharpe +0.63 against buy-and-hold's +0.82 from 2016 to 2026, with a drawdown of 30% against 34%; rejected.
+- **Result:** Sharpe +0.74 against buy-and-hold's +0.91 from 2016 to 2026, with a drawdown of 34% against 36%; rejected.
 
 ## What failed before
 

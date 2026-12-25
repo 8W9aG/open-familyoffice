@@ -13,7 +13,7 @@ No portfolio in the registry holds hourly currency rules yet. The draw's note sa
 
 - **Claim:** Four sparse hourly currency rules, each timed by one kind of event, give a book whose Sharpe ratio over bills is above the best member's.
 - **Rule:** Hold `fomc-dollar-expected-move`, `cad-follows-crude-eia-reaction`, `usdjpy-gotobi-tokyo-fix` and `aud-nzd-sydney-hours-follow`, weighted by inverse volatility over 120 hourly bars.
-- **Result:** Return −2.1% a year against bills' +4.4% from 2024 to 2026, Sharpe −2.36, with a drawdown of 8.0%; rejected.
+- **Result:** Return −3.3% a year against bills' +1.8% from 2003 to 2026, Sharpe −1.48, with a drawdown of 56.6%; rejected.
 
 ## The claim
 

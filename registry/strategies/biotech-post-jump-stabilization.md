@@ -6,7 +6,7 @@ Built for #3796 to test a price-and-volatility proxy for Corwin's (2003) post-ca
 
 - **Claim:** Biopharma stocks that pull back after a 63-day surge and show volatility compression rebound as temporary supply clears.
 - **Rule:** Weekly, hold biopharma stocks with 63-day return above +20%, 10-day return below −5%, and 5-day volatility below 20-day volatility, inverse-63d-vol weighted, capped at 33%; else bills.
-- **Result:** Net Sharpe −0.07 vs. +0.62 (1962–2026), max drawdown −41.9%, DSR 0.30; rejected.
+- **Result:** Net Sharpe −0.17 vs. +0.60 (1962–2026), max drawdown −49.6%, DSR 0.09; rejected.
 
 ## The claim
 

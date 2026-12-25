@@ -6,7 +6,7 @@ Draw `draw-1222221505`: a revise draw for a daily strategy in the crypto market.
 
 - **Claim:** An altcoin stretched far below its 50-day price in bitcoin catches up while bitcoin trends up.
 - **Rule:** Each day bitcoin is above its 50-day mean, hold each of 13 coins from a ratio z-score below -1 until it is back at 0, else bills.
-- **Result:** Sharpe +0.23 against the 13 coins' buy and hold +0.70 from 2016 to 2026, with a drawdown of 59% against 94%; rejected.
+- **Result:** Sharpe +0.15 against the 13 coins' buy and hold +0.70 from 2016 to 2026, with a drawdown of 65% against 94%; rejected.
 
 ## The claim
 

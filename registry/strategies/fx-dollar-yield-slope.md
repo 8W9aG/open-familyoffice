@@ -6,7 +6,7 @@ Draw `draw-1208200223`: an explore draw for a monthly strategy in the fx market.
 
 - **Claim:** The dollar earns more than foreign currencies after the US yield curve is flat, and less after it is steep.
 - **Rule:** Each month, hold USDCAD, USDCHF and USDJPY all long when the ten-year less three-month Treasury spread is below its five-year mean, else all short.
-- **Result:** Sharpe +0.22 against buy and hold's +0.28 from 1996 to 2026, with a drawdown of 21% against 33%; rejected.
+- **Result:** Sharpe +0.21 against buy and hold's +0.17 from 1996 to 2026, with a drawdown of 25% against 28%; rejected.
 
 ## The claim
 

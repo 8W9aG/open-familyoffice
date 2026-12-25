@@ -6,7 +6,7 @@ Draw `draw-1203231654`: a revise draw for `futures-risk-parity-unlevered` (weekl
 
 - **Claim:** Slower inverse-volatility weights cut the unlevered futures risk-parity book's rebalancing costs, with its mix kept.
 - **Rule:** Each week, hold ES, NQ, ZN and ZB long, weighted inverse to their 252-day volatility, at a gross of 1, with no volatility target.
-- **Result:** Sharpe +0.57 against 1/N's +0.65 from 2001 to 2026, with a drawdown of 22% against 26%; candidate.
+- **Result:** Sharpe +0.57 against the benchmark's +0.65 from 2001 to 2026, with a drawdown of 22% against 26%; candidate.
 
 ## What failed in `futures-risk-parity-unlevered`
 

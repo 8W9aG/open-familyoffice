@@ -4,7 +4,7 @@
 
 - **Claim:** Holding volatility-managed `STX` only when it leads duopoly rival `WDC` improves risk-adjusted control over buy-and-hold `STX`.
 - **Rule:** Hold `STX` weekly at a 25% volatility target when its 63-day return is positive and exceeds `WDC`'s 63-day return, else bills.
-- **Result:** Sharpe +0.395 against `STX`'s +0.622 from 2003 to 2026, slashing max drawdown to 31.4% against 88.9% (DSR 0.973); candidate.
+- **Result:** Sharpe +0.386 against `STX`'s +0.622 from 2003 to 2026, slashing max drawdown to 31.9% against 88.9% (DSR 0.970); candidate.
 
 ## Thesis
 

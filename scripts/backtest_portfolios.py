@@ -42,6 +42,7 @@ from open_familyoffice.evaluation.stats import metrics  # noqa: E402
 from open_familyoffice.evaluation.trials import Ledger  # noqa: E402
 from open_familyoffice.phases import simulated, simulation_volume  # noqa: E402
 from open_familyoffice.portfolios import evaluated_portfolio  # noqa: E402
+from open_familyoffice.site import result_line  # noqa: E402
 from open_familyoffice.store.store import Store  # noqa: E402
 from open_familyoffice.strategies import records as strategy_records  # noqa: E402
 from open_familyoffice.strategies import targets_for  # noqa: E402
@@ -351,9 +352,11 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
     stages.next(f"writing {len(pids)} records to {backtests.PORTFOLIO_BACKTESTS}")
     backtests.PORTFOLIO_BACKTESTS.mkdir(parents=True, exist_ok=True)
     for pid in pids:
-        text = backtests.dumps(_portfolio_record(reg, reg.portfolios[pid], evals[pid], times[pid]))
+        rec = _portfolio_record(reg, reg.portfolios[pid], evals[pid], times[pid])
+        text = backtests.dumps(rec)
         (backtests.PORTFOLIO_BACKTESTS / f"{pid}.json").write_text(text)
         simulated.bind("portfolios", pid, times[pid], text)  # the record its cache made (#3196)
+        result_line.refresh_unit("portfolios", pid, rec, backtests.PORTFOLIO_BACKTESTS.parent)  # (#4252)
     simulation_volume.share_apart("portfolios", list(times.items()))  # (#3216)
     all_ids = [*pids, equal_p.id]
     stages.next("comparing the portfolios and climbing the pool score")
@@ -410,6 +413,7 @@ def run_betting(store_root: Path, pid: str, venue: str = "ibkr-us-stocks", regim
     backtests.PORTFOLIO_BACKTESTS.mkdir(parents=True, exist_ok=True)
     rec = _portfolio_record(reg, unit, ev, at)
     path.write_text(backtests.dumps(rec))
+    result_line.refresh_unit("portfolios", pid, rec, backtests.PORTFOLIO_BACKTESTS.parent)  # (#4252)
     return ev
 
 

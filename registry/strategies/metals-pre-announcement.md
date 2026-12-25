@@ -6,7 +6,7 @@ Draw `draw-1202040057`: a revise draw for `metals-macro-announcement` (hourly, f
 
 - **Claim:** The announcement premium is earned up to the release, not after it.
 - **Rule:** Hold GC, SI and HG from 12 hours before to 1 hour after each CPI or payroll release, else bills.
-- **Result:** Return -0.7% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.71, with a drawdown of 9%; rejected.
+- **Result:** Return -0.8% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.72, with a drawdown of 9%; rejected.
 
 ## What failed in `metals-macro-announcement`
 

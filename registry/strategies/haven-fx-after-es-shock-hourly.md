@@ -4,7 +4,7 @@
 
 - **Claim:** After an hour of an unusually large fall in S&P 500 futures, the yen and the franc keep rising against the dollar for six hours.
 - **Rule:** Hold JPYUSD and CHFUSD long for the 6 hourly bars after an ES return below −2 standard deviations of its last 120 bars, else bills.
-- **Result:** −3.5% a year against bills' +4.2% from 2024 to 2026, Sharpe −2.21, with a drawdown of 10.3%; rejected.
+- **Result:** −3.5% a year against bills' +4.2% from 2024 to 2026, Sharpe −2.21, with a drawdown of 10.4%; rejected.
 
 ## The claim
 

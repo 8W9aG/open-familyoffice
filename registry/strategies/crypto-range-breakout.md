@@ -6,7 +6,7 @@ Draw `draw-1203140352`: an explore draw for a daily strategy in the crypto marke
 
 - **Claim:** Bitcoin and ether earn more a unit of risk in the ten days after a close above their 50-day high than when held all the time.
 - **Rule:** Hold BTC-USD and ETH-USD long while each coin's highest close of the last 60 days came in the last 10, else bills.
-- **Result:** Sharpe +0.76 against the 1/N book's +0.90 from 2014 to 2026, with a drawdown of 61% against 89%; candidate.
+- **Result:** Sharpe +0.92 against the 1/N book's +1.02 from 2015 to 2026, with a drawdown of 69% against 89%; candidate.
 
 ## The claim
 

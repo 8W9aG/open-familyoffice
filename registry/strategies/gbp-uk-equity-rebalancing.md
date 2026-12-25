@@ -6,7 +6,7 @@ Draw `draw-1209234156`: an explore draw (`strategies`, `fx`, `monthly`). This th
 
 - **Claim:** The pound rises after UK stocks in pounds trail US stocks, and falls after they beat them, as investors rebalance.
 - **Rule:** At the start of each month, hold GBPUSD long when SPY's 21-day return beat EWU's in pounds, and short when it trailed.
-- **Result:** -3.9% a year against bills' +1.8% from 2004 to 2026, with a Sharpe of -0.57 and a drawdown of 65%; rejected.
+- **Result:** -3.8% a year against bills' +1.8% from 2004 to 2026, with a Sharpe of -0.55 and a drawdown of 65%; rejected.
 
 ## The claim
 

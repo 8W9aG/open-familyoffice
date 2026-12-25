@@ -6,7 +6,7 @@ Draw `draw-1217140525`: a revise draw for a monthly portfolio in the sports bett
 
 - **Claim:** Equal weight for each family of slow football betting rules gives a Sharpe ratio over cash above 0 and above each rule alone.
 - **Rule:** Hold the 42 football rules that act monthly or quarterly, each of their 21 families with 1/21 of the bankroll split equally among its members, with monthly rebalancing.
-- **Result:** Sharpe −3.39 and −22.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 99.9%; rejected.
+- **Result:** Sharpe −3.37 and −22.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 99.9%; rejected.
 
 ## What failed, and what this revision changes
 

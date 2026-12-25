@@ -6,7 +6,7 @@ Draw `draw-1223030427`: an explore draw for a weekly strategy in the prediction 
 
 - **Claim:** Kalshi's payrolls prices lag the month's move in the S&P 500, the stock market's view of the economy.
 - **Rule:** In a market's last 7 days, buy yes after SPY rose 3% over 28 days or no after it fell 3%, at 15c to 85c, with 5% of the bankroll, and hold it.
-- **Result:** Sharpe -0.58 and -4.3% a year, against bills' +4.6% a year, from 2023 to 2026, with a drawdown of 27.4%; rejected.
+- **Result:** Sharpe -0.54 and -3.9% a year, against bills' +4.6% a year, from 2023 to 2026, with a drawdown of 27.4%; rejected.
 
 ## The claim
 

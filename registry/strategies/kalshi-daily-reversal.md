@@ -4,7 +4,7 @@
 
 - **Claim:** A day's 10c move in a Kalshi Fed, CPI or payrolls market goes too far, so the side against it is too cheap.
 - **Rule:** In a market's last 30 days, after a day's move of 10c or more, buy the side the move went against, from 15c to 85c, with 2% of the bankroll, and hold it.
-- **Result:** Sharpe +0.30 and +6.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 14.5%; rejected.
+- **Result:** Sharpe -0.07 and +2.7% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 16.8%; rejected.
 
 ## The claim
 

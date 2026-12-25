@@ -13,7 +13,7 @@ This trial keeps the signal, and changes only how it buys. Each order rests on t
 
 - **Claim:** After a gasoline-backed 15c weekly move in a Kalshi CPI market, a maker bid at the last price earns more than bills.
 - **Rule:** In a market's last 30 days, after a 15c move that the month's adjusted gasoline change agreed with, bid 2% of the bankroll at the side's last price for a day, and hold it.
-- **Result:** Sharpe +0.44 and +5.1% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 2.6%; rejected.
+- **Result:** Sharpe +0.47 and +5.3% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 2.6%; rejected.
 
 ## The claim
 

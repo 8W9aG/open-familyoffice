@@ -4,7 +4,7 @@
 
 - **Claim:** Broad commodity ETFs earn a higher net Sharpe ratio and smaller drawdown when held only while US M2 growth exceeds its five-year mean.
 - **Rule:** Hold `DBA`, `DBB`, `DBE`, `USO`, and `SLV` equally each quarter when 12-month `M2SL` growth beats its 60-month mean, else bills.
-- **Result:** Sharpe +0.02 against the quarterly-reset benchmark's +0.12 from 2006 to 2026, with a drawdown of 71.6% against 73.7%; rejected.
+- **Result:** Sharpe +0.02 against the quarterly-reset benchmark's +0.12 from 2006 to 2026, with a drawdown of 71.7% against 73.7%; rejected.
 
 ## Thesis
 

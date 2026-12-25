@@ -6,7 +6,7 @@ Draw `draw-1209065328`: an explore draw for a daily strategy in the crypto marke
 
 - **Claim:** Bitcoin's trend reads the crypto market's, so gating an altcoin on it beats holding the altcoin.
 - **Rule:** Each day, hold FIL-USD while BTC-USD closes above its 50-day mean, else bills.
-- **Result:** Sharpe +0.15 against FIL-USD's -0.10 from 2021 to 2026, with a drawdown of 98% against 99.8%; rejected.
+- **Result:** Sharpe +0.03 against FIL-USD's -0.11 from 2021 to 2026, with a drawdown of 99% against 99.8%; rejected.
 
 ## The claim
 

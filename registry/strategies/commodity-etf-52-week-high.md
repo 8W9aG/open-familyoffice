@@ -6,7 +6,7 @@ Draw `draw-1203085302`: an explore draw for a daily strategy in the commodities 
 
 - **Claim:** A commodity near its 52-week high keeps beating one far below its own 52-week high.
 - **Rule:** Each day, hold long the one of DBA, DBB, DBE, GLD and SLV nearest its 52-week high and short the one furthest from it, half the book each.
-- **Result:** Sharpe -0.18 and -2.5% a year, against bills' +1.6% a year, from 2007 to 2026, with a drawdown of 69%; rejected.
+- **Result:** Sharpe -0.28 and -3.9% a year, against bills' +1.6% a year, from 2007 to 2026, with a drawdown of 76%; rejected.
 
 ## The claim
 

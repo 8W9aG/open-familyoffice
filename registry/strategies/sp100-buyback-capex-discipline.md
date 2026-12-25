@@ -6,7 +6,7 @@ Built for the `SNDK` deep dive to combine Ikenberry, Lakonishok, and Vermaelen's
 
 - **Claim:** Combining net share-count reduction with restrained total asset growth isolates disciplined capital allocators and improves risk-adjusted returns over either signal alone.
 - **Rule:** Quarterly, rank point-in-time S&P 100 members by year-over-year net diluted share reduction minus year-over-year total asset growth (`sec-xbrl`), and hold the top 25 names inverse-63-day-volatility weighted (10% cap).
-- **Result:** Net Sharpe +0.88 vs. +0.77 for 1/N (2010–2026), annualized return +14.0% vs. +13.1%, max drawdown −33.9% vs. −38.1%, DSR 0.9999; candidate.
+- **Result:** Net Sharpe +0.88 vs. +0.77 for 1/N (2010–2026), +14.0% a year vs. +13.1%, max drawdown −33.9% vs. −38.1%, DSR 0.9999; candidate.
 
 ## The claim and mechanism
 

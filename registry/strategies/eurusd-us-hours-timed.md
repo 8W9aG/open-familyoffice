@@ -6,7 +6,7 @@ A revision of `eurusd-us-hours` for #1260. `eurusd-us-hours` stays published unc
 
 - **Claim:** With the window read from the right bar, the dollar falls against the euro in US hours.
 - **Rule:** Hold EURUSD long from 12:00 to 20:00 London time, else bills.
-- **Result:** Sharpe -1.84 against EURUSD's -0.25 from 2024 to 2026, with a drawdown of 15% against 9%; rejected.
+- **Result:** Sharpe -0.96 against EURUSD's -0.11 from 2003 to 2026, with a drawdown of 79% against 43%; rejected.
 
 ## What failed in `eurusd-us-hours`
 

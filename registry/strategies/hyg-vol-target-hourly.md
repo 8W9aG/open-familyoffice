@@ -6,7 +6,7 @@ Draw `draw-1215104112`: an explore draw for an hourly strategy in the bonds mark
 
 - **Claim:** Scaling HYG each hour to a 10% volatility target raises its Sharpe ratio and cuts its drawdown, as Harvey et al. (2018) claim for credit.
 - **Rule:** Each hour, hold HYG at the lesser of 1 and 10% over its 35-hour volatility, kept within a 25% buffer, else bills.
-- **Result:** Sharpe +0.17 against HYG's +0.27 from 2007 to 2026, with a drawdown of 25% against 35%; rejected.
+- **Result:** Sharpe +0.17 against HYG's +0.27 from 2007 to 2026, with a drawdown of 26% against 35%; rejected.
 
 ## The claim
 

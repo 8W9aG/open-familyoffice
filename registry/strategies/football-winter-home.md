@@ -6,7 +6,7 @@ Draw `draw-1211141358`: an explore draw for a quarterly strategy in the sports b
 
 - **Claim:** The home advantage is larger in winter than the odds price, so home teams are too long in December, January and February.
 - **Rule:** Bet one unit at the best pre-match price on the home team of every match in December, January and February, in thirteen divisions.
-- **Result:** Sharpe -1.06 and -47.1% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -1.02 and -47.1% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
 
 ## The claim
 

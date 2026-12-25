@@ -4,7 +4,7 @@
 
 - **Claim:** Combining 126-day `WDC` trend with a `VIXCLS < 25` gate and 25% volatility targeting controls catastrophic hardware drawdowns.
 - **Rule:** Hold `WDC` weekly at 25% target volatility when its 126-day return is positive and `VIXCLS` is under 25, else bills.
-- **Result:** Sharpe +0.394 against `WDC`'s +0.477 from 1990 to 2026, slashing max drawdown to 44.9% against 96.2% (DSR 0.992); candidate.
+- **Result:** Sharpe +0.379 against `WDC`'s +0.476 from 1990 to 2026, slashing max drawdown to 46.0% against 96.2% (DSR 0.989); candidate.
 
 ## Thesis
 

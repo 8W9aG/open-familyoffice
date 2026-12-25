@@ -4,7 +4,7 @@
 
 - **Claim:** A currency pair's move from the 17:00 New York close to 10:00 predicts its move from 15:00 to 16:00 New York time, in the same direction.
 - **Rule:** Each weekday, hold USDCAD, USDCHF, GBPUSD, NZDUSD and USDJPY long or short from 15:00 to 16:00 New York time by the sign of that morning move, else bills.
-- **Result:** Sharpe -11.76 and -6.3% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 16.6%; rejected.
+- **Result:** Sharpe -1.03 and -100.0% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 100.0%; rejected.
 
 ## The claim
 

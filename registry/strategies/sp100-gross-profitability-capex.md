@@ -4,7 +4,7 @@
 
 - **Claim:** Ranking S&P 100 equities quarterly on gross profitability minus capex intensity outperforms on drawdown and quality.
 - **Rule:** Hold the top 25 S&P 100 names by gross-profitability rank minus capex-to-assets rank, inverse-vol weighted.
-- **Result:** Sharpe +0.85 against 1/N's +0.95 from 2010 to 2026, with a drawdown of 26.2% against 36.2%; candidate.
+- **Result:** Sharpe +0.85 against the benchmark's +0.95 from 2010 to 2026, with a drawdown of 26.2% against 36.2%; candidate.
 
 ## Thesis
 

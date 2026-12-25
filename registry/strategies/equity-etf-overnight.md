@@ -6,7 +6,7 @@ Draw `draw-1203042645`: an explore draw (`strategies`, `equities`, `hourly`). Th
 
 - **Claim:** A holder of IWM and EEM across the night earns a premium, so it beats bills after costs and tax.
 - **Rule:** Hold IWM and EEM in equal shares from the 16:00 close to 10:30 New York time, else bills.
-- **Result:** Sharpe +0.11 and +4.9% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 19%; rejected.
+- **Result:** Sharpe -3.09 and -43.3% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
 
 ## The claim
 

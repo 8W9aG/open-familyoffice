@@ -6,7 +6,7 @@ Draw `draw-1218041615`: a revise draw for a monthly portfolio in the futures mar
 
 - **Claim:** With futures trend in place of a losing commodity sleeve and a monthly cadence, the parent's inverse-volatility mix beats its best sleeve.
 - **Rule:** Hold `time-series-momentum-futures-long`, `crypto-vix-calm` and `equity-premium-timing`, reweighted each month by inverse volatility over 252 daily closes.
-- **Result:** Sharpe +0.65 against buy and hold's +0.54 from 1993 to 2026, with a drawdown of 17% against 84%; candidate.
+- **Result:** Sharpe +0.66 against buy and hold's +0.57 from 1993 to 2026, with a drawdown of 17% against 84%; candidate.
 
 ## The claim
 

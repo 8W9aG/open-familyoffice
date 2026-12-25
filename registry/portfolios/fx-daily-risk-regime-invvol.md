@@ -6,7 +6,7 @@ Draw `draw-1204130043`: an explore draw for a daily portfolio in the fx market. 
 
 - **Claim:** Currency momentum gains in the carry unwinds that two calm-market filters exit late, so an inverse-volatility mix beats its best sleeve.
 - **Rule:** Hold `aud-calm-filter`, `yen-stress-exit` and `g10-fx-momentum-3m`, reweighted each day by inverse volatility over 252 daily returns.
-- **Result:** Sharpe −0.21 against buy and hold's +0.29 from 1996 to 2026, with a drawdown of 31% against 34%; rejected.
+- **Result:** Sharpe −0.21 against buy and hold's −0.23 from 1996 to 2026, with a drawdown of 31% against 31%; rejected.
 
 ## The claim
 

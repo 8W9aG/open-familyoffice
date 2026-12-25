@@ -6,7 +6,7 @@ Draw `draw-1204043815`: an explore draw for a daily strategy in the sports betti
 
 - **Claim:** The odds overreact to a heavy defeat, so a team that lost its last league match by 3 goals or more is too long in its next match.
 - **Rule:** Bet one unit at the best pre-match price on the only team of a match that lost its last league match by 3 or more goals.
-- **Result:** Sharpe -0.66 and -13.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 98.0%; rejected.
+- **Result:** Sharpe -0.67 and -13.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 98.0%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1219221313`: a revise draw for a weekly strategy in the equities mark
 
 - **Claim:** Stocks with insider purchases beat their peers once their price trends up.
 - **Rule:** Each week, hold in equal shares the S&P 100 members with an insider purchase over 126 days that close above their 200-day mean, else bills.
-- **Result:** Sharpe +0.57 against buy-and-hold's +1.00 from 2008 to 2026, with a drawdown of 41% against 36%; candidate.
+- **Result:** Sharpe +0.56 against buy-and-hold's +1.00 from 2008 to 2026, with a drawdown of 41% against 36%; candidate.
 
 ## The claim
 

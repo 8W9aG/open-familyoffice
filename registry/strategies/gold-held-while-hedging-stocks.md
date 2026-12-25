@@ -4,7 +4,7 @@
 
 - **Claim:** Gold earns more after spells in which it moved against US stocks than after spells in which it moved with them.
 - **Rule:** Hold GLD when it and SPY moved in opposite directions on most of the last 60 days, else bills.
-- **Result:** Sharpe +0.02 against GLD's +0.50 from 2004 to 2026, with a drawdown of 47% against 46%; rejected.
+- **Result:** Sharpe +0.02 against GLD's +0.50 from 2004 to 2026, with a drawdown of 48% against 46%; rejected.
 
 ## The claim
 

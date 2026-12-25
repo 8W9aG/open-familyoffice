@@ -4,7 +4,7 @@
 
 - **Claim:** Bitcoin's returns are higher on Mondays than on the other days, so holding it only on Mondays beats holding it all week.
 - **Rule:** It holds BTC-USD from Sunday's close to Monday's close each week, UTC, and three-month bills on the other six days.
-- **Result:** Sharpe -3.40 and -53.8% a year, against BTC-USD's +0.99 and +58.5% a year, from 2015 to 2026, with a drawdown of 100.0% against 83.8%; rejected.
+- **Result:** Sharpe -3.22 and -54.2% a year, against BTC-USD's +1.01 and +55.9% a year, from 2015 to 2026, with a drawdown of 100.0% against 83.8%; rejected.
 
 ## The claim
 

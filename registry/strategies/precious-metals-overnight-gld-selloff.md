@@ -6,7 +6,7 @@ Draw `draw-1209184623`: a revise draw for an hourly strategy in the commodities 
 
 - **Claim:** Gold's night return comes after US daytime selling, so GLD held overnight only after a US-day drop beats bills.
 - **Rule:** Hold GLD from the 16:00 close to the 10:30 close after a 10:30–15:30 drop of more than one hourly volatility, else bills.
-- **Result:** Sharpe -0.39 and -1.0% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 54%; rejected.
+- **Result:** Sharpe -0.46 and -1.5% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 56%; rejected.
 
 ## What failed in the family
 

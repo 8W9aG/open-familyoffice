@@ -6,7 +6,7 @@ Draw `draw-1211134251`: an explore draw for a monthly strategy in the crypto mar
 
 - **Claim:** Among the coins Coinbase listed by 2019, the coins nearest their 52-week high earn more next month than the average coin (George and Hwang).
 - **Rule:** At the start of each month, hold in equal shares the four of 14 coins whose close is nearest their 365-day high, long only.
-- **Result:** Sharpe +0.67 against buy and hold's +0.70 from 2016 to 2026, with a drawdown of 89% against 92%; candidate.
+- **Result:** Sharpe +0.67 against buy and hold's +0.73 from 2016 to 2026, with a drawdown of 89% against 92%; candidate.
 
 ## The claim
 

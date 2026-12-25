@@ -4,7 +4,7 @@
 
 - **Claim:** A stock holder who moves into gold for 15 trading days after each VIX spike beats holding stocks.
 - **Rule:** Hold SPY, and hold GLD in its place for 15 trading days after each day when the VIX is more than one standard deviation above its 252-day mean.
-- **Result:** Sharpe +0.48 against SPY's +0.51 from 2004 to 2026, with a drawdown of 36% against 52%; rejected.
+- **Result:** Sharpe +0.42 against SPY's +0.57 from 2004 to 2026, with a drawdown of 44% against 55%; rejected.
 
 ## The claim
 

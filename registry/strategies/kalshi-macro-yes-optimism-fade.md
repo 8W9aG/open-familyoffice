@@ -6,7 +6,7 @@ Draw `draw-1203191842`: an explore draw for a daily strategy in the prediction m
 
 - **Claim:** Kalshi's takers buy yes too often, so the no side of a mid-priced Fed, CPI, payrolls or GDP market is too cheap.
 - **Rule:** In a market's last 30 days, buy no when the yes price is from 30c to 70c, with 2% of the bankroll, and hold it to its payout.
-- **Result:** Sharpe +0.44 and +6.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 7.7%; rejected.
+- **Result:** Sharpe +0.46 and +6.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 6.8%; rejected.
 
 ## The claim
 

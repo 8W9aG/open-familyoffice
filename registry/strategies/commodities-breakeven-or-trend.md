@@ -6,7 +6,7 @@ Draw `draw-1204211755`: a revise draw of `commodities-breakeven-trend`, in the c
 
 - **Claim:** A commodity fund needs to leave only when expected inflation and its own 3-month trend both fall.
 - **Rule:** Each month, hold each of DBA, DBB, DBE, GLD and SLV, a fifth each, while the 10-year breakeven rate has risen over 63 days or the fund's 63-day return is above zero, else bills.
-- **Result:** Sharpe +0.27 against the equal-weight book's +0.51 from 2005 to 2026, with a drawdown of 57% against 46%; rejected.
+- **Result:** Sharpe +0.25 against the benchmark's +0.33 from 2005 to 2026, with a drawdown of 57% against 55%; rejected.
 
 ## What failed in `commodities-breakeven-trend`
 

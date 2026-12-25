@@ -6,7 +6,7 @@ A revision of `crypto-intraday-momentum-ny` for #1260. `crypto-intraday-momentum
 
 - **Claim:** Read from the right bar, the first New York hour predicts the 15:00 hour in bitcoin and ether, and the rule beats bills after costs.
 - **Rule:** Hold BTC-USD and ETH-USD long or short from 15:00 to 16:00 New York time in the direction of the 09:00 to 10:00 return, else bills.
-- **Result:** Sharpe -26.44 and -99.9% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -16.27 and -99.9% a year, against bills' +2.2% a year, from 2015 to 2026, with a drawdown of 100%; rejected.
 
 ## What failed in `crypto-intraday-momentum-ny`
 

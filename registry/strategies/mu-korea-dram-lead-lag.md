@@ -4,7 +4,7 @@
 
 - **Claim:** Holding `MU` weekly only when South Korea's `EWY` rallies and outperforms `SPY` captures global DRAM demand.
 - **Rule:** Hold `MU` long when `EWY` 21-day return is positive and exceeds `SPY` 21-day return, else bills.
-- **Result:** Sharpe +0.40 against `MU`'s +0.40 from 2000 to 2026, with a drawdown of 81.2% against 98.2%; candidate.
+- **Result:** Sharpe +0.40 against `MU`'s +0.40 from 2000 to 2026, with a drawdown of 81.6% against 98.2%; candidate.
 
 ## Thesis
 

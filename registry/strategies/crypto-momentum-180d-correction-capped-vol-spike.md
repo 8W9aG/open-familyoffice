@@ -6,7 +6,7 @@ Draw `draw-1215212437`: a revise draw for `crypto-momentum-180d-correction-cappe
 
 - **Claim:** Halving a coin only when its 90-day volatility is above its 365-day volatility keeps a fixed target's drawdown cut and gives back less of the rallies.
 - **Rule:** Each week, hold BTC-USD and ETH-USD at up to half the book each while their 180-day return is above zero, halved in a 30-day fall and halved in a volatility spike, else bills.
-- **Result:** Sharpe +0.82 against buy and hold's +1.01 from 2016 to 2026, with a drawdown of 60% against 88%; rejected.
+- **Result:** Sharpe +0.81 against buy and hold's +1.02 from 2016 to 2026, with a drawdown of 61% against 88%; rejected.
 
 ## What failed in `crypto-momentum-180d-correction-capped-vol-target`
 

@@ -6,7 +6,7 @@ Draw `draw-1212002706`: a revise draw for a daily portfolio in the prediction ma
 
 - **Claim:** Equal shares of a Kalshi fade rule, a maker rule that sells yes to takers' optimism, and GDP favourites beat the best member's Sharpe ratio over cash.
 - **Rule:** Hold the three rules as sleeves of one bankroll, a third each, set again each day.
-- **Result:** Sharpe +0.31 and +5.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 5.7%; rejected.
+- **Result:** Sharpe +0.02 and +3.7% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 6.3%; rejected.
 
 ## What failed, and what this revision changes
 

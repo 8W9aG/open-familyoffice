@@ -6,7 +6,7 @@ Draw `draw-1214071205`: an explore draw for a quarterly strategy in the crypto m
 
 - **Claim:** Among 14 Coinbase coins, the 12-1 month winners whose gains came in the most small daily steps beat the average coin over the next quarter.
 - **Rule:** At the start of each quarter, hold in equal shares the four coins with a positive 12-1 month return and the most up days less down days, else bills.
-- **Result:** Sharpe +0.48 against the quarterly 1/N's +0.75 from 2016 to 2026, with a drawdown of 85% against 93%; rejected.
+- **Result:** Sharpe +0.47 against the benchmark's +0.75 from 2016 to 2026, with a drawdown of 85% against 93%; rejected.
 
 ## The claim
 

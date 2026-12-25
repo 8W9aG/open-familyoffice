@@ -4,7 +4,7 @@
 
 - **Claim:** Among the coins Coinbase listed by 2019, the top three-week gainers beat the average coin over the next week (Liu, Tsyvinski and Wu).
 - **Rule:** At the start of each ISO week, hold in equal shares the four of 14 coins with the highest 21-day return, long only.
-- **Result:** Sharpe +0.10 against BTC-USD's +0.99 from 2015 to 2026, with a drawdown of 100% against 84%; rejected.
+- **Result:** Sharpe +0.01 against BTC-USD's +0.79 from 2015 to 2026, with a drawdown of 100% against 92%; rejected.
 
 ## What failed in `crypto-momentum`
 

@@ -4,7 +4,7 @@
 
 - **Claim:** The US dollar rises from the European open to the ECB fix and falls from the London 4 p.m. fix to the New York close.
 - **Rule:** Each hour, hold USDCHF and USDCAD long from 08:00 to 14:00 Frankfurt time and short from 16:00 to 22:00 London time, else bills.
-- **Result:** Sharpe -5.72 and -16.9% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 40%; rejected.
+- **Result:** Sharpe -0.92 and -100.0% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 100%; rejected.
 
 ## The claim
 

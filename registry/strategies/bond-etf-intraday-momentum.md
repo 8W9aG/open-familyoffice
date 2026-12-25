@@ -6,7 +6,7 @@ Draw `draw-1214025402`: explore, bonds, hourly.
 
 - **Claim:** In TLT, AGG and HYG, the move from the previous close to 10:30 carries on into the last half-hour of the day.
 - **Rule:** Hold each fund long or short, by the sign of that move, from 15:30 to 16:00 New York time, and bills otherwise.
-- **Result:** Sharpe −8.17 against the three funds' +0.24 from 2002 to 2026, with a drawdown of 95% against 28%; rejected.
+- **Result:** Sharpe −7.19 against the three funds' +0.23 from 2002 to 2026, with a drawdown of 100% against 28%; rejected.
 
 ## Thesis
 

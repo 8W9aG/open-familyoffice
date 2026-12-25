@@ -6,7 +6,7 @@ Draw `draw-1220042040`: an explore draw for an hourly strategy in the futures ma
 
 - **Claim:** Euro, gold and Nasdaq futures keep moving in the direction of their last month's return.
 - **Rule:** Each hour, hold 6E, MGC and NQ long or short by the sign of their return over the last 480 bars, weighted by inverse volatility.
-- **Result:** Sharpe −0.37 against buy and hold's +1.08 from 2024 to 2026, with a drawdown of 13% against 15%; rejected.
+- **Result:** Sharpe −0.38 against buy and hold's +1.08 from 2024 to 2026, with a drawdown of 13% against 15%; rejected.
 
 ## The claim
 

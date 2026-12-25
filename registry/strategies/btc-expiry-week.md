@@ -6,7 +6,7 @@ Draw `draw-1209001325`: an explore draw for a daily strategy in the crypto marke
 
 - **Claim:** Bitcoin earns less in the days up to Deribit's monthly options expiry than on other days.
 - **Rule:** Hold BTC-USD, except from the Sunday to the Friday of each monthly expiry, when it holds bills.
-- **Result:** Sharpe +0.13 against BTC-USD's +0.64 from 2020 to 2026, with a drawdown of 88% against 77%; rejected.
+- **Result:** Sharpe +0.11 against BTC-USD's +0.67 from 2020 to 2026, with a drawdown of 89% against 77%; rejected.
 
 ## The claim
 

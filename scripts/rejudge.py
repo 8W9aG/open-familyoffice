@@ -37,8 +37,9 @@ from typing import Any
 
 from labinacan.progress import Progress
 
-from open_familyoffice import backtests
+from open_familyoffice import backtests, units
 from open_familyoffice.phases import simulated, simulation_volume
+from open_familyoffice.site import result_line
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from backtest import record  # noqa: E402
@@ -201,6 +202,7 @@ def rejudge(registry: Any, kind: str, unit: str, base: Path = backtests.BACKTEST
     if write:
         path.write_text(fresh)
         simulated.bind(kind, unit, at, fresh, root)  # the new record is the bundle's now
+        result_line.refresh_unit(kind, unit, new, base)  # (#4252)
     before = old.get("verdict", NO_VERDICT)
     verdicts = (before, new["verdict"]) if before != new["verdict"] else None
     checks = changed_checks(old.get("checks", ()), new["checks"])
@@ -269,8 +271,6 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover (the reg
     Returns:
         0, or 1 when any record was refused.
     """
-    from open_familyoffice import units
-
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("units", nargs="*", help="the strategies or portfolios to rejudge")
     parser.add_argument("--all", action="store_true", help="every record of the kind")

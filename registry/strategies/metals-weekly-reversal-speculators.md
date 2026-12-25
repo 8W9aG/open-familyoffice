@@ -6,7 +6,7 @@ Draw `draw-1210020603`: a revise draw for `metals-weekly-reversal` (weekly strat
 
 - **Claim:** A metal that fell last week, while speculators sold it, recovers in the next week.
 - **Rule:** Each week, hold the worst of GC, SI and HG by 5-day return if it fell and speculators cut their net long, else bills.
-- **Result:** Return -7.9% a year against bills' +1.9% from 2000 to 2026, Sharpe -0.44, with a drawdown of 95%; rejected.
+- **Result:** Return -9.3% a year against bills' +1.9% from 2000 to 2026, Sharpe -0.52, with a drawdown of 96%; rejected.
 
 ## What failed in the family
 

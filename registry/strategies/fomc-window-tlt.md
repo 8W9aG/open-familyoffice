@@ -6,7 +6,7 @@ Draw `draw-1201224431`: an explore draw for an hourly strategy in the bonds mark
 
 - **Claim:** The 48 hours around each FOMC statement carry the gain in long-term Treasuries, so holding `TLT` only then beats holding it all year.
 - **Rule:** Hold `TLT` from 24 hours before each FOMC statement to 24 hours after it, else three-month Treasury bills.
-- **Result:** Sharpe +0.12 against `TLT`'s -0.57 from 2024 to 2026, with a drawdown of 3% against 18%; rejected.
+- **Result:** Sharpe +0.31 against `TLT`'s +0.15 from 2002 to 2026, with a drawdown of 16% against 50%; rejected.
 
 ## The claim
 

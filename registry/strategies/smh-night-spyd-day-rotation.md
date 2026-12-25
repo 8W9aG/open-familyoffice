@@ -6,7 +6,7 @@ Draw `draw-1210191731`: an explore draw (`strategies`, `equities`, `hourly`). Th
 
 - **Claim:** Semiconductors earn overnight and high-dividend stocks earn by day, so holding SMH by night and SPYD by day beats holding both.
 - **Rule:** Hold SMH from the 16:00 close to 10:30 New York time, and SPYD from 10:30 to 16:00, switching twice each trading day.
-- **Result:** Sharpe −9.60 and −97.3% a year, against buy and hold's +0.82 and +22.9% a year, from 2015 to 2026, with a drawdown of 100% against 39%; rejected.
+- **Result:** Sharpe −9.61 and −99.1% a year, against buy and hold's +0.81 and +22.2% a year, from 2015 to 2026, with a drawdown of 100% against 39%; rejected.
 
 ## The claim
 
