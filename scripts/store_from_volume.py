@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import shutil
 import sys
-import time
 from collections.abc import Callable, Iterable, Sequence
 from datetime import UTC, datetime
 from functools import partial
@@ -34,15 +33,13 @@ from open_familyoffice.baskets import pages as basket_pages
 from open_familyoffice.paper_trading.kalshi_books import FOLDER as KALSHI_BOOKS
 from open_familyoffice.research import profile, reports
 from open_familyoffice.site.site import STORE_READ_AT
+from open_familyoffice.store import patient
 from open_familyoffice.store.store import EVALUATIONS, GRAPHS, LEDGERS, OBSERVATIONS, VOLUME, Store
 from open_familyoffice.units import REGISTRY, load
 
 # What the site build reads from the store.
 FOLDERS = (EVALUATIONS, LEDGERS, GRAPHS, FAILURES, KALSHI_BOOKS)
 FILE = 1  # modal.volume.FileEntryType.FILE
-# The waits after Modal refuses a read for its rate limit, in seconds (#3953). Modal gives no
-# time to wait. Together they are under 4 minutes, and the deploy job may run for 60.
-PAUSES = (15, 30, 60, 120)
 T = TypeVar("T")
 
 
@@ -72,9 +69,7 @@ class VolumeError(Exception):
 
 
 def _patiently(read: Callable[[], T]) -> T:
-    """What ``read`` gives, asked again after each of :data:`PAUSES` at Modal's rate limit.
-
-    Modal's client asks again after a lost connection, but not after a rate limit (#3953).
+    """:func:`patient.patiently`, with its error as the one that stops the build.
 
     Args:
         read: Reads from the Volume. It must be safe to call again after it fails halfway.
@@ -83,20 +78,12 @@ def _patiently(read: Callable[[], T]) -> T:
         Its result.
 
     Raises:
-        VolumeError: The read failed for another reason, or the rate limit outlasted the waits.
+        VolumeError: The read failed, or the rate limit outlasted the waits.
     """
-    from modal.exception import ResourceExhaustedError  # noqa: PLC0415 (only a copy needs it)
-
-    waits = iter(PAUSES)
-    while True:
-        try:
-            return read()
-        except Exception as error:  # noqa: BLE001 (any failure to read must stop the build)
-            pause = next(waits, None) if isinstance(error, ResourceExhaustedError) else None
-            if pause is None:
-                raise VolumeError(f"can't read the Volume {VOLUME}: {error}") from error
-            print(f"{error} Asking again in {pause} seconds.", flush=True)
-        time.sleep(pause)
+    try:
+        return patient.patiently(read)
+    except Exception as error:  # any failure to read must stop the build
+        raise VolumeError(f"can't read the Volume {VOLUME}: {error}") from error
 
 
 def _save(volume: Volume, path: str, target: Path) -> None:

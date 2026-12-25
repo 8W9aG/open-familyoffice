@@ -10,11 +10,12 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from modal.exception import NotFoundError, ResourceExhaustedError
 
 from open_familyoffice.backtests import BACKTESTS
 from open_familyoffice.phases import simulated
 from open_familyoffice.phases import simulation_volume as sv
-from open_familyoffice.store import volume_seed
+from open_familyoffice.store import patient, volume_seed
 
 AT = datetime(2026, 12, 1, 9, 7, 5, 123456, tzinfo=UTC)
 KIND, UNIT = "strategies", "s"
@@ -27,6 +28,8 @@ class FakeVolume:
         self.root, self.puts, self.reads, self.removed = root, [], [], []
 
     def listdir(self, path):
+        if not (self.root / path).is_dir():
+            raise NotFoundError("No such file or directory")  # as Modal's own Volume does
         return [SimpleNamespace(path=f"{path}/{p.name}", size=p.stat().st_size)
                 for p in (self.root / path).iterdir()]  # fmt: skip
 
@@ -175,6 +178,63 @@ def test_a_fetch_replaces_another_bundle_and_drops_its_records(tmp_path, volume)
     volume.reads.clear()  # now the sizes agree, so only the sidecar is read
     assert sv.fetch(volume, tmp_path, KIND, (UNIT, AT, "theirs")) == AT
     assert [Path(p).suffix for p in volume.reads] == [".record"]
+
+
+@pytest.fixture
+def slept(monkeypatch):
+    pauses = []
+    monkeypatch.setattr(patient.time, "sleep", pauses.append)
+    monkeypatch.setattr(sv, "main_run", lambda kind, unit: None)
+    return pauses
+
+
+def _refuse(volume, method, times, error):
+    """Make the first calls of one of the Volume's methods fail."""
+    real, left = getattr(volume, method), [error] * times
+
+    def call(path):
+        if left:
+            raise left.pop()
+        return real(path)
+
+    setattr(volume, method, call)
+
+
+@pytest.mark.parametrize("method", ["listdir", "read_file"])
+def test_a_read_that_the_rate_limit_refuses_is_asked_again(tmp_path, volume, slept, method):
+    one, two, three = tmp_path / "one", tmp_path / "two", tmp_path / "three"
+    _bundle(one)
+    sv.share_all(volume, one, KIND, [(UNIT, AT)], True)
+    _bundle(two, record="branch")
+    volume.puts.clear()
+    _refuse(volume, method, 2, ResourceExhaustedError("Rate limit exceeded."))
+    assert sv.share_all(volume, two, KIND, [(UNIT, AT)], False) == []
+    assert slept == [15, 30]
+    assert volume.puts == [simulated.sidecar(KIND, UNIT, AT).name]  # no bundle again
+    _refuse(volume, method, 1, ResourceExhaustedError("Rate limit exceeded."))
+    assert sv.fetch_all(volume, three, KIND, [(UNIT, AT, "record")]) == {UNIT: AT}
+    assert slept == [15, 30, 15]
+    assert _bound(three, "record") and _bound(three, "branch")  # both machines' records
+
+
+@pytest.mark.parametrize(("error", "waits"), [
+    (ResourceExhaustedError("Rate limit exceeded."), [15, 30, 60, 120]),
+    (ConnectionError("gone"), []),
+])  # fmt: skip
+def test_a_refused_listing_is_reported_and_changes_nothing(
+        tmp_path, volume, slept, capsys, error, waits):  # fmt: skip
+    one, two = tmp_path / "one", tmp_path / "two"
+    _bundle(one)
+    sv.share_all(volume, one, KIND, [(UNIT, AT)], True)
+    _bundle(two, record="branch")
+    volume.puts.clear()
+    _refuse(volume, "listdir", 10, error)
+    assert sv.share_all(volume, two, KIND, [(UNIT, AT)], False) == [
+        f"{UNIT}: simulation not shared: {type(error).__name__}: {error}"]  # fmt: skip
+    assert slept == waits
+    assert volume.puts == []  # the Volume's sidecar still names the first machine's record
+    assert sv.fetch_all(volume, two, KIND, [(UNIT, AT, "record")]) == {}
+    assert f"{UNIT}: simulation not fetched: {error}" in capsys.readouterr().err
 
 
 def test_main_run_reads_the_record_on_main(monkeypatch):
