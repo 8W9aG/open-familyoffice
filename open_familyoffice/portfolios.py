@@ -377,13 +377,15 @@ def simulated_portfolio(  # long-function: one run, then its members, benchmarks
     pace = Paced(f"{portfolio.id}: periods simulated", m.times, 2 + len(held))  # (#3213)
     policy = combined(registry, portfolio, records, targets_of, feed, seen, asked, states,
                       closes=m.closes)  # fmt: skip
-    run = simulate(m, pace(0, policy), model, capital, horizon)
+    run = simulate(m, pace(0, policy), model, capital, horizon,
+                   max_gross=max(s.leverage for s in held))  # fmt: skip
     stages.next(f"{portfolio.id}: {STAGES[1]}")
     benchmarks = benchmark_runs(m, tickers, model, capital, horizon)
     oracle = Oracle(held[0].tickers[0])  # through the first strategy's feed, which all share
     simulate(m, pace(1, strategy_policy(registry, held[0], records, oracle, feed)), model, capital)
     alone = {s.id: simulate(m, pace(2 + k, strategy_policy(registry, s, records, targets_of[s.id],
-                                                           feed)), model, capital, s.horizon)
+                                                           feed)), model, capital, s.horizon,
+                            max_gross=s.leverage)
              for k, s in enumerate(held)}  # fmt: skip
     pace.finish()
     ids = [h.strategy for h in portfolio.holdings]

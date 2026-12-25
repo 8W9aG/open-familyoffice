@@ -74,3 +74,7 @@ Buy and hold holds BTC-USD from 2015 and buys BCH-USD with an equal share of the
 ## Literature
 
 No new source. The thesis cites only Liu, Tsyvinski and Wu, which `docs/literature/crypto-risk-factors.md` reviews. So no literature issue was opened.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −0.45 to −0.43, and the largest drawdown stays at 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

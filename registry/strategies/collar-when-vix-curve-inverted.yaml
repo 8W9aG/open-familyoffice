@@ -1,0 +1,23 @@
+name: Buy the put at the cheap end of the VIX curve
+description: "Always holds the S&P 500 with a put 5% below the market, and lets the VIX curve choose the life of the put. Each day, while the VIX (FRED VIXCLS) is below Cboe's three-month volatility index (FRED VXVCLS), it holds CBOE-PPUT, which buys a one-month put each month. Otherwise it holds CBOE-CLL, the 95-110 collar, which buys a three-month put each quarter and sells a one-month 110% call each month. Neither volatility index is read before FRED posts it, so the signal is about two sessions old. Both tickers are Cboe indices copied with listed options, and the harness charges their rolls. The benchmark is the two held in equal shares. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [CBOE-CLL, CBOE-PPUT]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+  - {dataset: fred, symbol: VXVCLS}
+parameters:
+  one: 1
+rule:
+  score: price
+  when: (ratio(price, ticker(CBOE-PPUT)) >= $one and ratio(price, ticker(CBOE-PPUT)) <= $one and series(fred.VIXCLS) < series(fred.VXVCLS)) or (ratio(price, ticker(CBOE-CLL)) >= $one and ratio(price, ticker(CBOE-CLL)) <= $one and series(fred.VIXCLS) >= series(fred.VXVCLS))
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: spx-option-quotes-by-strike
+    provider: Cboe DataShop
+    access: paid
+    adds: "Daily bids and asks of S&P 500 index options by strike and expiry from 2009, for the 95% put at one month and at three months, and the 110% call."
+    expected: "Would compare the prices of the two puts themselves, where the VIX curve mixes all strikes. It would also separate the effect of old strikes from that of volatility. The rule loses before the cost of its switches, so a better verdict is unlikely."
+    impact: low
