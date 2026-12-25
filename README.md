@@ -47,6 +47,7 @@ make install    # the locked dependencies, with the dev group
 make lint       # the checks of code and prose
 make lint BASE=origin/main  # the per-file checks read only the changed files
 make test
+make test BASE=origin/main  # only the tests that the branch's changes can affect
 make build      # the site, in dist/
 make serve
 ```

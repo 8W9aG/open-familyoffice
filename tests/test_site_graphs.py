@@ -1,5 +1,7 @@
 """The dependency graphs' pages that open_familyoffice/site/site.py adds to the site (#429)."""
 
+# Reads data: registry/graphs, site, units
+
 import math
 from datetime import UTC, datetime
 

@@ -1,5 +1,7 @@
 """The wide earnings study: its pull, its universe, its size groups and its record (#3733)."""
 
+# Reads data: units
+
 import json
 import sys
 from datetime import UTC, date, datetime, timedelta

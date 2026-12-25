@@ -1,5 +1,7 @@
 """Tests of the study of the credits that ATP's pulls at the start need (#3982)."""
 
+# Reads data: docs/analyses
+
 from __future__ import annotations
 
 import json

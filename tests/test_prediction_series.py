@@ -5,6 +5,8 @@ The Kalshi and Polymarket responses are cut from ones the two APIs returned on 2
 fetcher reads.
 """
 
+# Reads data: tests/fixtures, units
+
 import gzip
 import io
 import json

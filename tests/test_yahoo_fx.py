@@ -1,5 +1,7 @@
 """Yahoo's daily bars of a currency pair, stamped on the day of their close (#933, #2314)."""
 
+# Reads data: units
+
 import json
 import sys
 import types

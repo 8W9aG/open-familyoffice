@@ -1,5 +1,7 @@
 """The screen for a reverse that makes money after costs (scripts/reversal_screen.py, #2267)."""
 
+# Reads data: docs/analyses/reversal-screen.jsonl, docs/analyses/reversal-screen.md
+
 import importlib.util
 import json
 import math

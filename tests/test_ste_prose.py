@@ -1,5 +1,7 @@
 """The STE linter skips a paper's reference list (scripts/ste_prose.py, issue #3137)."""
 
+# Reads data: .claude
+
 import importlib.util
 from pathlib import Path
 

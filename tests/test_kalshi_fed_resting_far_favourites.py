@@ -1,5 +1,7 @@
 """Tests for the Kalshi Fed resting far favourites strategy (draw-1216173956)."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta

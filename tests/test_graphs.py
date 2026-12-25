@@ -1,5 +1,7 @@
 """The dependency graphs to build, and how a graph is built from the store (#427)."""
 
+# Reads data: registry/graphs, site, units
+
 import json
 import logging
 import math

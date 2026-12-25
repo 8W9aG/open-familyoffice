@@ -1,5 +1,7 @@
 """The promotion PR of rule (b) (#1835). The remote is a local folder. No test uses Modal."""
 
+# Reads data: units
+
 import importlib.util
 import json
 import shutil

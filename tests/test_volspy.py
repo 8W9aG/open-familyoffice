@@ -1,5 +1,7 @@
 """Unit tests for the volatility-managed SPY model, French replication and figures (#605)."""
 
+# Reads data: papers/volatility-managed-spy
+
 from __future__ import annotations
 
 import json

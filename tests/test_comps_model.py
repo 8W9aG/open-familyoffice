@@ -1,5 +1,7 @@
 """The pure parts of the comps study (scripts/comps_model.py, #1976)."""
 
+# Reads data: docs/analyses/financial-comps.jsonl
+
 import importlib.util
 import json
 import math

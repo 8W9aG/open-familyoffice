@@ -1,5 +1,7 @@
 """The customers that 1,000 stocks' 10-Ks name: the right company, name and report (#3884)."""
 
+# Reads data: papers/supplier-spillovers-wide
+
 import json
 import sys
 from pathlib import Path

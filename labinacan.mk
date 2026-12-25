@@ -63,9 +63,13 @@ TEST_WORKERS ?= auto
 # name, and prints the name (#2221). A flaky test's traceback then survives a rerun that passes.
 keep_failed = { kept=logs/$(1)-failed-$$(date -u +%Y%m%dT%H%M%SZ).log; \
 	cp logs/$(1)-last.log "$$kept"; echo "The failed run's output is in $$kept"; exit 1; }
+# With BASE, for example `make test BASE=origin/main`, only the test files that the branch's
+# changes can affect run (scripts/affected_tests.py, #3131). It prints why. When it can't be
+# sure, every test runs. Plain `make test` is the full suite, as CI runs on main.
+AFFECTED = $(if $(BASE),$$(uv run python scripts/affected_tests.py --base $(BASE)))
 test:
 	@mkdir -p logs
-	bash -o pipefail -c 'OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run $(TEST_WRAPPER) pytest -n $(TEST_WORKERS) 2>&1 | tee logs/test-last.log' || $(call keep_failed,test)
+	bash -e -o pipefail -c 'tests="$(AFFECTED)"; OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run $(TEST_WRAPPER) pytest -n $(TEST_WORKERS) $$tests 2>&1 | tee logs/test-last.log' || $(call keep_failed,test)
 
 # The suite with branch coverage (#3166) of PACKAGES: it fails below fail_under in .coveragerc.
 # Then diff-cover requires fail_under in .diff-cover.toml of the lines this branch changes

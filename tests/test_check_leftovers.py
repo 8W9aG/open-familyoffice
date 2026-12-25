@@ -1,5 +1,7 @@
 """The template's files hold no word of this project, past the ratchet's baseline (#6631)."""
 
+# Reads data: scripts/leftover_terms.txt, scripts/leftovers_baseline.txt
+
 import importlib
 import sys
 from pathlib import Path

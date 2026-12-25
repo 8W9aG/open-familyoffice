@@ -1,5 +1,7 @@
 """Tests of the measures and study of the paper on ``sports-weekly-afl-credit-dollar-hrp``."""
 
+# Reads data: papers/sports-weekly-afl-credit-dollar-hrp
+
 from __future__ import annotations
 
 import json

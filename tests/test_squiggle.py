@@ -5,6 +5,8 @@ matches of round 1 of 2027, and two of round 17, whose times are not set. The la
 with no teams.
 """
 
+# Reads data: tests/fixtures
+
 import copy
 import io
 import json

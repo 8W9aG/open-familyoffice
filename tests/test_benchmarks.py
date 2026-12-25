@@ -1,5 +1,7 @@
 """Named strategy benchmarks and automatic main market competitors (#961)."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 import math

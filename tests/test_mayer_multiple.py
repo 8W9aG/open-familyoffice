@@ -1,5 +1,7 @@
 """Tests of the measures and helpers of the paper on ``crypto-mayer-multiple`` (#2011)."""
 
+# Reads data: backtests/crypto-mayer-multiple.json, units
+
 from __future__ import annotations
 
 import math

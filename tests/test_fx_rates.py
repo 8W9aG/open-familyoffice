@@ -1,5 +1,7 @@
 """FRED's FX spot rates and the OECD's short rates, for a currency carry strategy (#656)."""
 
+# Reads data: units
+
 from open_familyoffice import units
 
 SPOT = ("DEXUSEU", "DEXJPUS", "DEXUSUK", "DEXSZUS", "DEXCAUS", "DEXUSAL", "DEXUSNZ", "DEXSDUS",

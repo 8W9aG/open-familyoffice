@@ -1,5 +1,7 @@
 """``scripts/backtest_portfolios.py``'s comparison step on portfolios on other clocks (#1383)."""
 
+# Reads data: open_familyoffice, units
+
 import math
 import sys
 from pathlib import Path

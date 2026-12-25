@@ -1,5 +1,7 @@
 """Closed rule expression compiler and JSON Schema (#643)."""
 
+# Reads data: backtests/etf-momentum.json, registry/strategy.schema.json, units
+
 import json
 
 import jsonschema

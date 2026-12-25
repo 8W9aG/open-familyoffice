@@ -1,5 +1,7 @@
 """Tests of the measures and helpers of the paper on ``crypto-vol-managed-hourly`` (#2404)."""
 
+# Reads data: backtests/crypto-vol-managed-hourly.json, units
+
 from __future__ import annotations
 
 import math

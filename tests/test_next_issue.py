@@ -1,5 +1,7 @@
 """Choosing the next issue (scripts/next_issue.py)."""
 
+# Reads data: backtests, papers/awaiting_paper
+
 import importlib.util
 import sys
 from collections import Counter

@@ -1,5 +1,7 @@
 """The equity chart's data and groups for hover, zoom and pan (#2758)."""
 
+# Reads data: open_familyoffice/charts, site
+
 import json
 import math
 import re

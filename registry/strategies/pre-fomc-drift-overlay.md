@@ -6,7 +6,7 @@ A revision of `pre-fomc-drift` (draw-1203213305), in its family. It is the famil
 
 - **Claim:** Holding a second unit of the S&P 500 on each FOMC eve adds the pre-FOMC drift to SPY's return, not in place of it.
 - **Rule:** Hold SPY always, and add IVV at one more unit of capital from the close before each scheduled FOMC statement to the close on its day.
-- **Result:** Sharpe +0.54 against SPY's +0.52 from 1994 to 2026, with a drawdown of 54% against 55%, and a DSR of 0.945 with price impact (#3492); rejected.
+- **Result:** Sharpe +0.55 against SPY's +0.53 from 1994 to 2026, with a drawdown of 54% against 55%, and a DSR of 0.954 over 9 trials; candidate.
 
 ## What failed so far
 
@@ -99,3 +99,5 @@ None. Lucca and Moench (2015) is reviewed already (`docs/literature/pre-fomc-dri
 With seven trials in the family, the record before protocol version 9 was rejected, with a DSR of 0.944. From 2026-12-12 (#2745), the PSR and the DSR allow for the lag-1 autocorrelation of the excess over bills (the 2026 form of López de Prado, Lipton and Zoonekynd). The overlay's $\hat\rho_1$ is −0.087, and the Ljung–Box p-value at 10 lags is below $10^{-14}$. A negative $\hat\rho_1$ makes the Sharpe ratio more certain, so the DSR over 7 trials rises to 0.958, above the level of 0.95. The old formula on the same returns gives 0.944. StepM does not reject a zero alpha, and the mean excess over SPY after costs and tax is below 0, so the verdict is candidate, not paper trade.
 
 **Note, 2026-12-23 (#3492): the verdict is now "rejected", not "candidate".** Protocol version 15 charges square-root price impact on each price fill, with `Y = 0.5`. The Sharpe ratio over the bills goes from +0.56 to +0.54, and the deflated Sharpe ratio goes from 0.957 to 0.945, under the level of 0.95. The text above gives the record before price impact.
+
+**Note, 2026-12-25: the verdict is now "candidate", not "rejected".** Adding `buy-write-pre-fomc-high-vix` (`draw-1225011341`) as the family's ninth trial and refreshing `SPY` and `IVV` through 2026-12-24 moved the net Sharpe ratio from +0.54 to +0.55 and the deflated Sharpe ratio over 9 trials from 0.945 to 0.954 (above 0.95). StepM and excess after costs and tax still fail, so the verdict is `candidate`.

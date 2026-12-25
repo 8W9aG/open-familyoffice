@@ -102,6 +102,13 @@ automatic_issue_workflows = ["deploy.yml"]
 # The workflows that auto-merge starts on main after its merge (#104): a push would.
 main_runs = ["labinacan-ci.yml", "deploy.yml", "modal.yml"]
 
+[tool.labinacan.reads]
+# The groups that a test file's "# Reads data:" line can name (scripts/affected_tests.py, #3131).
+# units: what units.load() reads. site: what a build of the site reads beside the units.
+units = ["registry/baskets", "registry/datasets", "registry/portfolios", "registry/regimes.yaml",
+         "registry/strategies", "registry/tickers"]
+site = ["CHANGELOG.md", "docs", "papers", "templates", "vendor", "open_familyoffice/brand"]
+
 [tool.labinacan.breaking]
 # A change to the decision rule's version is breaking (scripts/changelog.py next, #12).
 file = "open_familyoffice/evaluation/verdict.py"

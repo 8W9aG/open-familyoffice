@@ -1,5 +1,7 @@
 """A strategy's source dates, and the backtest split at them (#1342)."""
 
+# Reads data: backtests, site, units
+
 import importlib
 import json
 import math

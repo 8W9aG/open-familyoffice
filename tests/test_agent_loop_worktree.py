@@ -1,5 +1,7 @@
 """Tests for the worktree of scripts/agent_loop.sh: each loop works in its own."""
 
+# Reads data: scripts/agent_loop.sh
+
 from __future__ import annotations
 
 import json

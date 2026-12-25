@@ -4,6 +4,8 @@
 ``[tool.labinacan.brand]``, or to the name, needs them drawn again.
 """
 
+# Reads data: open_familyoffice/brand
+
 from __future__ import annotations
 
 from pathlib import Path

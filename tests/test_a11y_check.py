@@ -1,5 +1,7 @@
 """Accessibility check (scripts/a11y_check.py, issue #3280): page choice and failure rule."""
 
+# Reads data: scripts
+
 import importlib.util
 from pathlib import Path
 

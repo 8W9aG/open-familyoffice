@@ -1,5 +1,7 @@
 """Tests of the measures and helpers of the paper on ``btc-halving-cycle`` (#2960)."""
 
+# Reads data: backtests/btc-halving-cycle.json, units
+
 from __future__ import annotations
 
 import json

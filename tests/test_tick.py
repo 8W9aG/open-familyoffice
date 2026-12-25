@@ -1,5 +1,7 @@
 """The hourly tick, end to end, on a small registry with fake fetchers and fake strategies."""
 
+# Reads data: units
+
 import json
 import re
 import time

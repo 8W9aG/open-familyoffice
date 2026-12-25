@@ -1,5 +1,7 @@
 """Tests for scripts/check_markdown.py."""
 
+# Reads data: .pymarkdown.yml
+
 import importlib.util
 import shutil
 import subprocess

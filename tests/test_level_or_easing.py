@@ -3,6 +3,8 @@
 The paper is #2711.
 """
 
+# Reads data: backtests, papers/vwehx-lending-standards-level-or-easing
+
 from __future__ import annotations
 
 import json

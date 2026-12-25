@@ -1,5 +1,7 @@
 """The tearsheet on the strategy and portfolio pages (#236)."""
 
+# Reads data: site, tests/fixtures
+
 import json
 import math
 import re
