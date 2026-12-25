@@ -27,7 +27,8 @@ from open_familyoffice.evaluation.exposure_null import (
     REPS as REPS,
 )
 from open_familyoffice.evaluation.exposure_null import (
-    _is_constant,
+    WEIGHTS,
+    method,
     ticker_excess,
 )
 from open_familyoffice.evaluation.exposure_null import (
@@ -170,10 +171,8 @@ def report(
         if risky_bench and benchmark is not None
         else simulate(m, buy_and_hold(tickers, m), settings.venue, settings.capital).returns
     )
-    # Only constant-exposure runs read tx inside exposure_null.
-    tx = None  # pragma: no mutate, equivalent: unused outside constant exposure
-    if all(g > 0 for g in exposures) and _is_constant(exposures):  # pragma: no mutate
-        tx = ticker_excess(m, run.held, run.bills)
+    # Only the weight shift reads tx inside exposure_null.
+    tx = ticker_excess(m, run.held, run.bills) if method(exposures) == WEIGHTS else None
     if (
         null := exposure_null(
             run.returns,

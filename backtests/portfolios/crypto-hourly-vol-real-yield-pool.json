@@ -42,7 +42,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (104,568 in-market periods, null p=1.000 vs 0.05, in-market return +0.007%, in-market PSR 1.000 vs 0.95)"
+      "reason": "does not qualify for the shared pool (104,568 in-market periods, null p=0.898 vs 0.05, in-market return +0.007%, in-market PSR 1.000 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -114,8 +114,8 @@
     "mean gross exposure": 0.914264000268,
     "time in market": 0.997481684982,
     "capital efficiency": 0.680691378617,
-    "exposure null percentile": 0.0,
-    "exposure null p-value": 1.0,
+    "exposure null percentile": 0.102,
+    "exposure null p-value": 0.898101898102,
     "capital used crypto-real-yield-or-trend": 0.392142085629,
     "capital used crypto-vol-managed-hourly": 0.522763792733,
     "pool scaled down": 0.678876678877,
