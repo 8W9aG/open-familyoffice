@@ -77,6 +77,7 @@ class Venue:
 
     def __init__(self, markets: list[dict[str, Any]], fail: bool = False) -> None:
         self.markets, self.fail, self.asked = markets, fail, []
+        self.lost: set[str] = set()  # the contracts whose book a reply lacks
 
     def __call__(self, url: str) -> Any:
         parsed = urllib.parse.urlsplit(url)
@@ -91,7 +92,7 @@ class Venue:
         return {"orderbooks": [{"ticker": t, "orderbook_fp": {
             "yes_dollars": [["0.3000", "10.00"], ["0.3800", "5.00"]],
             "no_dollars": [["0.5000", "7000.00"], ["0.6000", "500.00"]]}}
-            for t in query["tickers"]]}  # fmt: skip
+            for t in query["tickers"] if t not in self.lost]}  # fmt: skip
 
 
 def _pull(store: Store, venue: Venue, now: datetime = NOW,
@@ -280,6 +281,24 @@ def test_a_failed_read_is_logged_and_tried_again_for_three_hours(tmp_path: Path)
     assert _pull(store, Venue(_event()), late + timedelta(seconds=1)) == {}  # too late
     assert _pull(store, Venue(_event()), late) == {KEY: "ok"}
     assert kb.read_rows(tmp_path, "D1")[0]["decided"] == NOW.isoformat()  # not the read's time
+
+
+def test_a_match_with_a_missing_book_is_tried_again_and_the_others_are_kept(
+    tmp_path: Path,
+) -> None:  # fmt: skip  (#3846)
+    other = "26DEC19VFBFCA"
+    store, venue = Store(tmp_path), Venue(_event() + _event(other, "Stuttgart", "Augsburg"))
+    matches = [_match(), _match("m2", "VfB Stuttgart", "Augsburg")]
+    odds_api.save(tmp_path, odds_api.ODDS, "D1", matches, NOW)
+    _decide(store, matches)
+    venue.lost = {"KXBUNDESLIGAGAME-26DEC19BVBM05-TIE"}
+    status = "no order book for 1 of 2 matches"
+    assert _pull(store, venue) == {KEY: status}
+    assert (store.pulls()[-1]["status"], store.pulls()[-1]["new"]) == (status, 1)
+    assert [r["id"] for r in kb.read_rows(tmp_path, "D1")] == ["m2"]
+    venue.lost = set()
+    assert _pull(store, venue, NOW + timedelta(hours=1)) == {KEY: "ok"}
+    assert [r["id"] for r in kb.read_rows(tmp_path, "D1")] == ["m2", "m1"]
 
 
 def test_a_long_error_is_cut(tmp_path: Path) -> None:
