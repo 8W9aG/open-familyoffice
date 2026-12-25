@@ -387,12 +387,11 @@ def test_exposure_null_block_shuffles_and_detects_good_and_bad_timing():
         bad_ret, bench, bad_exp, bills, reps=200, seed=42
     )
     assert pct_bad < 0.3 and pval_bad > 0.95
-    # Alternating pattern with zero free idle periods (free == 0) still runs cleanly.
+    # Equal blocks with no free idle period have one placement, so no null without weights (#4251).
     alt_b = [0.03, -0.02, 0.03, -0.02, 0.03]
-    alt_e = [1.0, 0.0, 1.0, 0.0, 1.0]
     alt_r = [0.03, 0.0, 0.03, 0.0, 0.03]
-    pct_a, pval_a = exposure_benchmark.exposure_null(alt_r, alt_b, alt_e, reps=20, seed=0)
-    assert pct_a == pytest.approx(0.5) and pval_a == pytest.approx(1.0)
+    alt_e = [1.0, 0.0, 1.0, 0.0, 1.0]
+    assert exposure_benchmark.exposure_null(alt_r, alt_b, alt_e, reps=20, seed=0) is None
     # Single active block with n_idle=2 explores all 3 positions (free = n_idle - (a - 1) = 2).
     pct_one, pval_one = exposure_benchmark.exposure_null(
         [0.0, 0.0, 0.1], [0.0, 0.0, 0.1], [0.0, 0.0, 1.0], reps=100, seed=0
@@ -675,6 +674,94 @@ def test_constant_exposure_weight_null_shifts_weights_and_handles_degenerate_cas
         exposure_benchmark.exposure_null(
             good_r, bench, exp, bills, weights=good_w, ticker_excess={"A": [0.0, 0.0], "B": b_ex}
         )
+
+
+def _shifts(exposures, bench, n, seed, reps):
+    """The circular-shift null's draws, by ``np.roll``."""
+    import random
+
+    import numpy as np
+
+    rng = random.Random(seed)
+    return [float(np.dot(exposures, np.roll(bench, rng.randrange(n)))) / n for _ in range(reps)]
+
+
+def test_one_idle_period_gets_the_circular_shift_and_not_two_placements():
+    # Sized from 0.2 to 1.0 with no skill, and idle in the first period only (#4251).
+    n = 60
+    bench = [0.02 * math.sin(7.0 * i * i) for i in range(n)]
+    exposures = [0.0, *(0.2 + 0.2 * (i * i % 5) for i in range(1, n))]
+    returns = [g * r for g, r in zip(exposures, bench, strict=True)]
+    pct, pval = exposure_benchmark.exposure_null(returns, bench, exposures, reps=300, seed=3)
+    draws = _shifts(exposures, bench, n, 3, 300)
+    want = exposure_benchmark._null_stats(math.fsum(returns) / n, draws)
+    assert (pct, pval) == pytest.approx(want)
+    assert len({round(d, 12) for d in draws}) > 50 and 0.05 < pct < 0.95
+
+
+def test_the_null_shifts_only_below_the_least_number_of_placements():
+    import numpy as np
+
+    from open_familyoffice.evaluation import exposure_null as en
+
+    def few(n, *blocks):
+        return en._few_placements([np.asarray(b) for b in blocks], n)
+
+    assert en.MIN_PLACEMENTS == en.REPS == 1000
+    # One block has idle + 1 placements.
+    block = [1.0] * 2000
+    assert few(2998, block) is True  # 999
+    assert few(2999, block) is False  # 1,000
+    # A run shorter than the limit compares with its periods: 3 in 3, then 3 in 4.
+    assert few(3, [1.0]) is False
+    assert few(4, [1.0, 1.0]) is True
+    # Equal blocks have no order, so they have fewer placements than blocks that differ.
+    assert few(3, [1.0], [1.0]) is True
+    assert few(5, [1.0], [2.0]) is False  # C(4, 2) gaps in 2 orders: 12
+    assert few(6, [1.0, 1.0], [1.0, 1.0]) is True  # C(3, 2) gaps in 1 order: 3
+    assert few(6, [1.0, 1.0], [2.0, 2.0]) is False  # C(3, 2) gaps in 2 orders: 6
+    # A single placement is never a null, even in one period; two are enough in two periods.
+    assert few(1, [1.0]) is True
+    assert few(2, [1.0]) is False
+    # 200 blocks that differ have more orders than a float can hold.
+    assert few(500, *([float(i)] for i in range(1, 201))) is False
+
+
+def test_report_reads_each_ticker_s_returns_only_for_the_weight_shift(monkeypatch):
+    calls = []
+    monkeypatch.setattr(exposure_benchmark, "ticker_excess", lambda *a: calls.append(a) or {})
+    m = market({"AAA": _daily_bars([100.0 + i % 7 for i in range(20)])}, AT)
+    for share, want in ((lambda day: 0.1 + 0.01 * day, 0), (lambda _day: 0.5, 1)):
+        run = simulate(m, lambda now, _d, f=share: {"AAA": f(now.day)}, FREE, 10_000.0)
+        run = replace(run, held=tuple({"AAA": share(i)} for i in range(len(run.held))))
+        exposure_benchmark.report(run, m, Settings(FREE), excess=False)
+        assert len(calls) == want
+
+
+def test_a_constant_exposure_with_an_idle_period_shifts_the_weights():
+    from open_familyoffice.evaluation.exposure_null import EXPOSURE, PLACEMENTS, WEIGHTS, method
+
+    n = 50
+    a_idx = {2, 7, 15, 24, 31, 43}
+    a_ex = [0.04 if i in a_idx else -0.005 for i in range(n)]
+    b_ex = [-0.005 if i in a_idx else 0.02 for i in range(n)]
+    weights = [{}, *({"A": 1.0} if i in a_idx else {"B": 1.0} for i in range(1, n))]
+    exposures = [0.0] + [1.0] * (n - 1)
+    returns = [0.0, *(a_ex[i] if i in a_idx else b_ex[i] for i in range(1, n))]
+    tx = {"A": a_ex, "B": b_ex}
+    pct, pval = exposure_benchmark.exposure_null(
+        returns, b_ex, exposures, reps=200, seed=5, weights=weights, ticker_excess=tx
+    )
+    assert pct > 0.95 and pval <= 0.05
+    # The idle period is no change of weights, so constant weights while held give no null.
+    alone = [{}, *({"A": 0.5, "B": 0.5} for _ in range(1, n))]
+    args = {"reps": 20, "ticker_excess": tx}
+    assert exposure_benchmark.exposure_null(returns, b_ex, exposures, weights=alone, **args) is None
+    assert method(exposures) == WEIGHTS
+    assert method([0.0, 0.5] + [1.0] * (n - 2)) == EXPOSURE  # the exposure varies
+    assert method([0.0] * 40 + [1.0] * 10 + [0.0] * 40) == WEIGHTS  # 81 placements in 90
+    assert method([0.0, 1.0, 0.0]) == PLACEMENTS  # 3 placements in 3 periods
+    assert method([0.0, 0.0]) is None
 
 
 def test_ticker_excess_handles_dividends_futures_fx_carry_and_unlisted_bars():

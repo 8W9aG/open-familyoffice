@@ -6,7 +6,9 @@ from __future__ import annotations
 
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -22,6 +24,7 @@ from open_familyoffice.costs.costs import CostModel  # noqa: E402
 from open_familyoffice.evaluation import in_market as im  # noqa: E402
 from open_familyoffice.evaluation.harness import Settings, evaluated  # noqa: E402
 from open_familyoffice.phases import simulated  # noqa: E402
+from open_familyoffice.units import Source  # noqa: E402
 
 
 def _fee(price, quantity, _m) -> float:
@@ -158,6 +161,57 @@ def test_a_record_with_no_exit_needs_no_cached_run(kept, tmp_path):
     assert rs.restate("strategies", "s", base, tmp_path).line() == "s: same, no exits"
     _edit(path, lambda r: r.__setitem__("exposures", [*[0.6] * (n - 1), 0.0]))
     assert rs.restate("strategies", "s", base, tmp_path).status == rs.REFUSED
+
+
+def test_a_record_with_one_idle_period_gets_the_shifted_null(tmp_path):
+    reg, strat, _, records = _fixture()
+    base, root, settings = tmp_path / "backtests", tmp_path / "cache", Settings(FEE)
+    base.mkdir()
+    first = datetime.fromisoformat(records[Source("prices", "AAA")][0]["time"])
+
+    def sized(_data, now):
+        """Hold AAA in every period after the first, with a share that varies."""
+        return {"AAA": 0.2 + 0.1 * (now.day % 7)} if now > first else {}
+
+    sim, e = evaluated(reg, records, strat, sized, AT, settings)
+    simulated.keep(sim, reg, settings, root)
+    good = record(strat, e.to_dict(), AT, reg)
+    held = good["exposures"]
+    assert held[0] == 0 and min(held[1:]) > 0  # no exit, and two placements only
+    path = base / "s.json"
+    path.write_text(backtests.dumps(good))
+
+    # The null of the two placements, as the record held it before #4251.
+    def placed(r):
+        """The null's best value, which either placement could give."""
+        r["metrics"] |= {rs.NULL_PCT: 1.0, rs.NULL_P: 0.001}
+        r["in_market"] |= {"null_percentile": 1.0, "null_p_value": 0.001}
+
+    _edit(path, placed)
+    found = rs.restate("strategies", "s", base, root)
+    p_value = good["metrics"][rs.NULL_P]
+    assert found.status == rs.RESTATED and found.null == (0.001, p_value) and p_value > 0.001
+    assert f"null p 0.001 -> {p_value:.3f}" in found.line()
+    assert path.read_text() == backtests.dumps(good)
+    # The next run finds nothing to change.
+    assert rs.restate("strategies", "s", base, root).line() == "s: same"
+    # A record that has no null keeps none.
+    _edit(path, lambda r: [r["metrics"].pop(k) for k in (rs.NULL_PCT, rs.NULL_P)])
+    rs.restate("strategies", "s", base, root)
+    assert rs.NULL_P not in json.loads(path.read_text())["metrics"]
+
+
+def test_the_null_is_drawn_again_only_where_it_needs_no_market():
+    run = SimpleNamespace(returns=[0.005, 0.018, -0.014, 0.016], bills=())
+    bench = SimpleNamespace(returns=[0.01, 0.03, -0.02, 0.02], held=[{"AAA": 1.0}] * 4)
+    varies = [0.5, 0.6, 0.7, 0.8]
+    drawn = {s: rs._null(run, bench, varies, s) for s in range(8)}
+    assert all(set(d) == {rs.NULL_PCT, rs.NULL_P} for d in drawn.values())
+    assert len({d[rs.NULL_PCT].value for d in drawn.values()}) > 1  # the seed counts
+    cash = SimpleNamespace(returns=bench.returns, held=[{}] * 4)
+    assert rs._null(run, cash, varies, 0) == {}  # it needs buy and hold's returns
+    assert rs._null(run, bench, [1.0] * 4, 0) == {}  # it needs each ticker's returns
+    assert rs._null(run, bench, [0.0, 1.0, 0.0, 0.0], 0) == {}  # it has enough placements
 
 
 def test_an_outcome_s_line_names_the_pool_check():

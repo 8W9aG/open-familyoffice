@@ -108,6 +108,8 @@ The gain is still there after each source's sample, but after March 2011 it is a
 
 **The record's exposure null does not apply.** It gives p = 1.000, and that is also why the pool-candidate check fails. The pool is idle in one spell only, at the start, so that null has only two possible values (#4251). The random windows above take its place here.
 
+**Note (2026-12-25, #4251):** The record now holds a null of circular shifts of the gross exposure, with p = 0.308. The pool-candidate check still fails. That null reads the gross exposure of the whole book, so the random windows above remain the test of the Fed's dates.
+
 **Costs.** The mean turnover is 0.40% of the book a bar, against 0.23% for the volatility member. Costs take 2% of the Sharpe ratio before costs.
 
 ## What stands against it
