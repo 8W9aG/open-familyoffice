@@ -5,7 +5,10 @@ from datetime import date
 import pytest
 import yaml
 
+from open_familyoffice.pooling import regimes
+from open_familyoffice.research import reports
 from open_familyoffice.storage.yaml_text import parse
+from open_familyoffice.units import Source
 
 # Scalars that YAML 1.1 reads in unusual ways, and the block forms that the registry uses.
 TRICKY = """
@@ -69,3 +72,19 @@ def test_each_loader_gives_the_same_data():
 def test_each_loader_refuses_bad_yaml_and_an_unsafe_tag(text):
     with pytest.raises(yaml.YAMLError):
         parse(text)
+
+
+def test_the_regime_set_is_read_from_the_file(tmp_path):
+    path = tmp_path / "regimes.yaml"
+    path.write_text("regimes:\n  - {id: fear, series: {dataset: cboe, symbol: VIX}, "
+                    "test: zscore-above, window: 252, level: 1, reason: r}\n")  # fmt: skip
+    source = Source("cboe", "VIX")
+    assert regimes.read(path) == [regimes.Regime("fear", source, "zscore-above", 252, 1.0, "r")]
+
+
+def test_a_report_s_front_matter_is_read_as_a_mapping(tmp_path):
+    path = tmp_path / "SPY.md"
+    path.write_text("---\nticker: SPY\n---\nbody\n")
+    with pytest.raises(ValueError, match="the front matter has no ") as error:
+        reports.parse(path)
+    assert "ticker" not in str(error.value).split(" has no ")[1].split(", ")
