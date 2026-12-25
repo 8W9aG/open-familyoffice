@@ -1,9 +1,10 @@
-"""Restate the in-market figures of recorded backtests from their own cached runs (#4221).
+"""Restate the in-market figures and the null of recorded backtests from their cached runs (#4221).
 
 The in-market figures (``evaluation.in_market``) read only a finished run and its benchmark.
 ``scripts/rejudge.py`` refuses a record when any source file of its simulation changed since,
 because the rest of the record could change too. This script changes only the in-market metrics,
-the ``in_market`` section and the ``pool candidate`` check, so those changes don't matter to it.
+the ``in_market`` section, the exposure null and the ``pool candidate`` check, so those changes
+don't matter to it.
 It never changes the verdict. It proves first that the cached run is the record's own run:
 
 - the run's returns and its benchmark's are the record's series;
@@ -11,6 +12,10 @@ It never changes the verdict. It proves first that the cached run is the record'
   the figures that the record holds now.
 
 It refuses every other record, and says why.
+
+It draws the exposure null again only where the null shifts the gross exposure (#4251). A null
+that shifts the weights needs the market, and so does one against a benchmark that holds
+nothing. Those records keep their null: rerun them with ``scripts/backtest.py --as-of record``.
 
 Usage::
 
@@ -33,7 +38,7 @@ from typing import Any
 from labinacan.progress import Progress
 
 from open_familyoffice import backtests
-from open_familyoffice.evaluation import in_market
+from open_familyoffice.evaluation import exposure_null, in_market
 from open_familyoffice.evaluation.evaluation import EXPOSURES, Check, Estimate
 from open_familyoffice.evaluation.exposure_benchmark import NULL_P, NULL_PCT
 from open_familyoffice.phases import simulated, simulation_volume
@@ -61,6 +66,7 @@ class Outcome:
         reason: Why it refused, or empty.
         pool: The old and the new result of the pool check, when it has one.
         returns: The old and the new in-market return.
+        null: The old and the new p-value of the exposure null, when it changed.
     """
 
     unit: str
@@ -68,6 +74,7 @@ class Outcome:
     reason: str = ""
     pool: tuple[bool, bool] | None = None
     returns: tuple[float, float] | None = None
+    null: tuple[float, float] | None = None
 
     def line(self) -> str:
         """The outcome as one line.
@@ -79,6 +86,8 @@ class Outcome:
         if self.returns:
             old, new = (r * 1e4 for r in self.returns)
             parts.append(f"in-market return {old:.4g} -> {new:.4g} bps")
+        if self.null:
+            parts.append(f"null p {self.null[0]:.3f} -> {self.null[1]:.3f}")
         if self.pool:
             parts.append(f"pool {self.pool[0]} -> {self.pool[1]}")
         return ", ".join([f"{self.unit}: {self.status}", *parts])
@@ -136,12 +145,31 @@ def _holds(record: Mapping[str, Any], figures: Mapping[str, Estimate]) -> bool:
     )
 
 
-def restated(record: Mapping[str, Any], sim: Any) -> dict[str, Any] | str:
-    """A record with the in-market figures and the pool check of its own cached run.
+def _null(run: Any, bench: Any, exposures: Sequence[float], seed: int) -> dict[str, Estimate]:
+    """The exposure null of a cached run, where it needs no market (#4251).
+
+    Args:
+        run: The record's run.
+        bench: Its primary benchmark's run.
+        exposures: The run's gross exposure in each period.
+        seed: The evaluation's random seed.
+
+    Returns:
+        The null's percentile and p-value, or empty when the record keeps the null that it has.
+    """
+    if exposure_null.method(exposures) != exposure_null.EXPOSURE or not any(bench.held):
+        return {}
+    found = exposure_null.exposure_null(run.returns, bench.returns, exposures, run.bills, seed=seed)
+    return dict(zip((NULL_PCT, NULL_P), map(Estimate, found), strict=True)) if found else {}
+
+
+def restated(record: Mapping[str, Any], sim: Any, seed: int = 0) -> dict[str, Any] | str:
+    """A record with the in-market figures, the null and the pool check of its own cached run.
 
     Args:
         record: The record, as its file holds it.
         sim: The cached bundle (``simulated.Simulated``) at the record's ``run`` time.
+        seed: The evaluation's random seed (``harness.Settings``).
 
     Returns:
         The new record, or why the bundle's run isn't shown to be the record's.
@@ -150,7 +178,7 @@ def restated(record: Mapping[str, Any], sim: Any) -> dict[str, Any] | str:
     rows = zip(run.times, run.returns, bench.returns, strict=True)
     if backtests.compact(tuple(rows)) != record[backtests.SERIES]:
         return "the cached run's returns aren't the record's"
-    # #4221 doesn't change the null or the oracle, so both stay as the record has them.
+    # The oracle stays as the record has it. The null does too, unless _null draws it again.
     null = {k: Estimate(v) for k in (NULL_PCT, NULL_P)
             if (v := record["metrics"].get(k)) is not None}  # fmt: skip
     oracle = all(c["passed"] for c in record["checks"] if c["name"] == ORACLE)
@@ -159,7 +187,10 @@ def restated(record: Mapping[str, Any], sim: Any) -> dict[str, Any] | str:
     after = in_market.report(run, bench)
     if not (_holds(record, before | null) or _holds(record, after | null)):
         return "the cached run doesn't give the record's in-market figures"
-    pool = in_market.pool_candidate(oracle, after | null)
+    if null:  # a record without a null keeps none
+        null |= _null(run, bench, exposures, seed)
+    after |= null
+    pool = in_market.pool_candidate(oracle, after)
     new = dict(record)
     new["metrics"] = {k: after[k].value if k in after else v
                       for k, v in record["metrics"].items()}  # fmt: skip
@@ -167,7 +198,7 @@ def restated(record: Mapping[str, Any], sim: Any) -> dict[str, Any] | str:
                      for c in record["checks"]]  # fmt: skip
     if in_market.SECTION in record:
         has_pool = "pool_candidate" in record[in_market.SECTION]
-        new[in_market.SECTION] = in_market_recorded(after | null, (pool,) if has_pool else ())
+        new[in_market.SECTION] = in_market_recorded(after, (pool,) if has_pool else ())
     return new
 
 
@@ -215,12 +246,13 @@ def restate(kind: str, unit: str, base: Path = backtests.BACKTESTS, root: Path |
     if in_market.IN_RETURN not in old["metrics"]:
         return Outcome(unit, SAME, "no in-market figures")
     held = old.get(EXPOSURES)
-    if held and not any(a > 0 >= b for a, b in pairwise(held)):
+    exits = not held or any(a > 0 >= b for a, b in pairwise(held))
+    if not exits and exposure_null.method(held) != exposure_null.EXPOSURE:
         return Outcome(unit, SAME, "no exits")
     at = datetime.fromisoformat(old["run"])
     if (cached := simulated.load(kind, unit, at, root)) is None:
         return Outcome(unit, REFUSED, "no cached simulation at the record's run time", _both(old))
-    new = restated(old, cached.simulated)
+    new = restated(old, cached.simulated, cached.settings.seed)
     if isinstance(new, str):
         return Outcome(unit, REFUSED, new, _both(old))
     if (fresh := backtests.dumps(new)) == text:
@@ -232,8 +264,10 @@ def restate(kind: str, unit: str, base: Path = backtests.BACKTESTS, root: Path |
             simulated.bind(kind, unit, at, fresh, root)
     before, after = _pool(old), _pool(new)
     pool = (before, after) if before is not None and after is not None else None
+    was, now = old["metrics"], new["metrics"]
+    null = (was[NULL_P], now[NULL_P]) if was.get(NULL_P) != now.get(NULL_P) else None
     name = in_market.IN_RETURN
-    return Outcome(unit, RESTATED, "", pool, (old["metrics"][name], new["metrics"][name]))
+    return Outcome(unit, RESTATED, "", pool, (was[name], now[name]), null)
 
 
 def _both(record: Mapping[str, Any]) -> tuple[bool, bool] | None:

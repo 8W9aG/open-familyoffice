@@ -1,16 +1,18 @@
-"""Exposure-matched and ticker-weight-shifted permutation nulls (#1535, #4158).
+"""Exposure-matched and ticker-weight-shifted permutation nulls (#1535, #4158, #4251).
 
 Splits the null helpers out of :mod:`exposure_benchmark` to keep both modules compact.
-When gross exposure varies over time, the null shuffles active blocks or circularly shifts
-gross exposure against the benchmark. When gross exposure is constant and positive, every
-exposure shift ties, so the null shifts per-ticker weights against per-ticker excess returns
-instead (#4158).
+The null shuffles the active blocks among the idle periods. A unit with few idle periods has
+few such placements, and then the percentile is close to 0, 0.5 or 1 whatever its timing. So
+below :data:`MIN_PLACEMENTS` the null circularly shifts gross exposure against the benchmark
+(#4251). When that exposure is constant while the unit holds something, the shifts tie, so the
+null shifts per-ticker weights against per-ticker excess returns instead (#4158).
 """
 
 from __future__ import annotations
 
 import math
 import random
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from itertools import pairwise
 from typing import TYPE_CHECKING
@@ -25,6 +27,9 @@ if TYPE_CHECKING:  # the harness imports stress, which imports exposure_benchmar
     from open_familyoffice.evaluation.harness import Market
 
 REPS = 1000  # random exposure-matched paths drawn for the null (#1535)
+MIN_PLACEMENTS = REPS  # a placement null needs as many placements as it has draws (#4251)
+# The three nulls of :func:`method`: what each one moves.
+PLACEMENTS, EXPOSURE, WEIGHTS = "placements", "exposure", "weights"
 
 
 def _active_blocks(exposures: Sequence[float]) -> list[np.ndarray]:
@@ -47,6 +52,46 @@ def _active_blocks(exposures: Sequence[float]) -> list[np.ndarray]:
     if start is not None:
         blocks.append(np.asarray(exposures[start:]))
     return blocks
+
+
+def _few_placements(blocks: Sequence[np.ndarray], n: int) -> bool:
+    """Whether ``blocks`` have too few distinct placements in ``n`` periods for a null (#4251).
+
+    Blocks keep one idle period or more between them. So ``a`` blocks take ``a`` of the
+    ``idle + 1`` gaps, in each order that differs.
+
+    Args:
+        blocks: The active blocks, at least one.
+        n: Number of periods.
+
+    Returns:
+        True below :data:`MIN_PLACEMENTS`, or below ``n`` in a shorter run. A circular shift
+        has only ``n`` values, so there the placements are the finer null. Always True for a
+        single placement.
+    """
+    n_idle = n - sum(len(blk) for blk in blocks)
+    same = Counter(blk.tobytes() for blk in blocks)
+    orders = math.factorial(len(blocks)) // math.prod(map(math.factorial, same.values()))
+    return math.comb(n_idle + 1, len(blocks)) * orders < max(2, min(MIN_PLACEMENTS, n))
+
+
+def method(exposures: Sequence[float]) -> str | None:
+    """Which null :func:`exposure_null` draws for these exposures (#4251).
+
+    Args:
+        exposures: Per-period gross exposures.
+
+    Returns:
+        :data:`PLACEMENTS` when the active blocks have enough distinct placements. Otherwise
+        :data:`WEIGHTS` when the gross exposure is constant while in the market, or
+        :data:`EXPOSURE` when it varies. None when the strategy never enters the market.
+    """
+    blocks = _active_blocks(exposures)
+    if not blocks:
+        return None
+    if not _few_placements(blocks, len(exposures)):
+        return PLACEMENTS
+    return WEIGHTS if _is_constant([g for g in exposures if g > 0]) else EXPOSURE
 
 
 def _validate_series(
@@ -122,7 +167,7 @@ def _weight_null(
     """Circular-shift null over per-ticker weights for constant-exposure strategies (#4158).
 
     Returns None when weights or ticker excess returns are missing, no held ticker matches
-    ``ticker_excess_map``, or weights stay constant.
+    ``ticker_excess_map``, or weights stay constant while the strategy holds something.
 
     Args:
         obs: Strategy mean excess return over bills.
@@ -152,7 +197,8 @@ def _weight_null(
                 f"returns length {n}"
             )
     w_mat = np.array([[h.get(t, 0.0) for t in tickers] for h in weights])
-    if not np.any(np.ptp(w_mat, axis=0) > TOLERANCE):
+    held = w_mat[np.any(w_mat != 0, axis=1)]  # an idle period isn't a change of weights (#4251)
+    if not np.any(np.ptp(held, axis=0) > TOLERANCE):
         return None
     rx_mat = np.column_stack([ticker_excess_map[t] for t in tickers])
     # Circular cross-correlation gives sum_i W[i] * RX[(i - s) mod n] for every shift s.
@@ -212,12 +258,14 @@ def exposure_null(
     weights: Sequence[Mapping[str, float]] = (),
     ticker_excess: Mapping[str, Sequence[float]] | None = None,
 ) -> tuple[float, float] | None:
-    """Block-shuffled exposure-matched null for asset strategies (#1535, #4158).
+    """Block-shuffled exposure-matched null for asset strategies (#1535, #4158, #4251).
 
     Holds ``benchmark`` on random calendar periods. Keeps the exact in-market count, every
     active run length, and each active period's gross exposure. Idle periods earn the bill
-    rate. When gross exposure is constant and positive, circularly shifts ``weights`` against
-    ``ticker_excess`` instead, or returns None when weights are absent or constant (#4158).
+    rate. With too few distinct placements, circularly shifts the exposures against
+    ``benchmark`` instead (#4251). When the exposure is also constant while in the market,
+    shifts ``weights`` against ``ticker_excess``, or returns None when weights are absent or
+    constant (#4158).
 
     Args:
         returns: Strategy period returns.
@@ -240,9 +288,10 @@ def exposure_null(
     if reps < 1:
         raise ValueError(f"reps must be at least 1: {reps}")
     bill_arr = _validate_series(returns, benchmark, exposures, bills)
-    blocks = _active_blocks(exposures)
-    if not blocks:
+    drawn = method(exposures)
+    if drawn is None:
         return None
+    blocks = _active_blocks(exposures)
     n = len(returns)
     # Lengths are validated above, so strict is equivalent.
     rpairs = zip(returns, bill_arr, strict=True)  # pragma: no mutate
@@ -251,10 +300,10 @@ def exposure_null(
     bx = np.asarray([m - b for m, b in bpairs])
     n_idle = n - sum(len(blk) for blk in blocks)
     rng = random.Random(seed)
-    if n_idle == 0:
-        if _is_constant(exposures):
-            return _weight_null(obs, n, weights, ticker_excess, reps, rng)
-        # Always in the market with varying exposure: test sizing timing by circular shifts.
+    if drawn == WEIGHTS:
+        return _weight_null(obs, n, weights, ticker_excess, reps, rng)
+    if drawn == EXPOSURE:
+        # Almost always in the market with varying exposure: test sizing by circular shifts.
         exp_arr = np.asarray(exposures)
         nulls = [float(np.dot(exp_arr, np.roll(bx, rng.randrange(n)))) / n for _ in range(reps)]
         return _null_stats(obs, nulls)
