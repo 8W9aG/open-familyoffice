@@ -26,7 +26,7 @@ def out_of_date(registry: Registry, unit: Strategy, record: Evaluation,
     """Whether an evaluation of a strategy's current version must be judged again (#3954).
 
     It must when the decision rule that applies to the strategy has changed since. A rejected
-    strategy that isn't live is left alone, because all of them would take longer than the time
+    strategy that isn't live is left alone. To judge them all would take longer than the time
     between two changes to the rule. The site shows their repo records (``phases.judged``).
 
     Args:
