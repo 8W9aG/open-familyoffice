@@ -345,23 +345,91 @@ def test_exposure_null_validates_inputs_and_handles_empty_or_always_in_market():
     sized_ret = [g * r for g, r in zip(sized_exp, big, strict=True)]
     pct_s, pval_s = exposure_benchmark.exposure_null(sized_ret, big, sized_exp, reps=200, seed=7)
     assert pct_s > 0.9 and pval_s < 0.1
-    # Exposure spread at or below TOLERANCE is constant; strictly above TOLERANCE varies.
-    from open_familyoffice.evaluation.exposure_null import _is_constant
+    # An almost constant exposure needs the weights too (#4282).
+    drifting = [1.0, 1.01, 0.99, 1.0, 1.02]
+    assert exposure_benchmark.exposure_null(bench, bench, drifting, reps=20, seed=1) is None
 
-    assert _is_constant([0.0, TOLERANCE]) is True
-    assert _is_constant([0.0, 2 * TOLERANCE]) is False
-    assert (
-        exposure_benchmark.exposure_null(
-            bench, bench, [1.0, 1.0, 1.0, 1.0, 1.0 + TOLERANCE / 2], reps=20, seed=1
-        )
-        is None
+
+def test_a_book_moves_by_the_distance_of_its_weights_from_their_means():
+    import numpy as np
+
+    from open_familyoffice.evaluation import exposure_null as en
+
+    assert en._moved(np.array([[1.0], [3.0]])) == pytest.approx(0.5)  # 1 from the mean of 2
+    assert en._moved(np.array([[1.0, 0.0], [0.0, 1.0]])) == pytest.approx(1.0)
+    assert en._moved(np.array([[1.0], [-1.0]])) == pytest.approx(1.0)  # the sign counts
+    # The number of tickers doesn't change it, as it would a standard deviation.
+    wide = np.array([[0.1] * 10 + [0.0] * 10, [0.0] * 10 + [0.1] * 10])
+    assert en._moved(wide) == pytest.approx(1.0)
+
+
+def test_the_null_shifts_weights_for_a_book_that_hardly_moves_and_for_a_short(monkeypatch):
+    from open_familyoffice.evaluation.exposure_null import (
+        EXPOSURE,
+        MIN_MOVED,
+        PLACEMENTS,
+        WEIGHTS,
+        method,
     )
-    assert (
-        exposure_benchmark.exposure_null(
-            bench, bench, [1.0, 1.0, 1.0, 1.0, 1.0 + 2 * TOLERANCE], reps=20, seed=1
-        )
-        is not None
-    )
+
+    assert MIN_MOVED == 0.1
+    # Half the periods at 1 - x and half at 1 + x move x of the book.
+    assert method([0.9375, 1.0625] * 10) == WEIGHTS
+    assert method([0.875, 1.125] * 10) == EXPOSURE
+    # Exactly the limit moves enough. Binary fractions keep the sum exact.
+    with monkeypatch.context() as patch:
+        patch.setattr("open_familyoffice.evaluation.exposure_null.MIN_MOVED", 0.125)
+        assert method([0.875, 1.125] * 10) == EXPOSURE
+    # The idle periods don't count as moves.
+    assert method([0.0, *[1.0] * 30]) == WEIGHTS
+    # A short decides at any exposure and any number of placements, a rounding error doesn't.
+    timed = [0.0, 1.0, 0.0]
+    longs = [{}, {"A": 1.0}, {}]
+    assert method(timed) == method(timed, longs) == PLACEMENTS
+    assert method(timed, [{}, {"A": 0.5, "B": -0.5}, {}]) == WEIGHTS
+    assert method(timed, [{}, {"A": 1.0, "B": -TOLERANCE}, {}]) == PLACEMENTS
+    assert method([0.0, 0.0], [{}, {}]) is None
+
+
+def _null(weights, tx):
+    """The null of a run that earns its weights' excess returns, against a flat benchmark."""
+    n = len(weights)
+    returns = [sum(w * tx[t][i] for t, w in h.items()) for i, h in enumerate(weights)]
+    exposures = [sum(map(abs, h.values())) for h in weights]
+    return exposure_benchmark.exposure_null(
+        returns, [0.001] * n, exposures, reps=300, seed=3, weights=weights, ticker_excess=tx,
+    )  # fmt: skip
+
+
+def test_a_rotation_with_a_drifting_exposure_is_judged_by_its_timing():
+    # Two tickers that rise, held by turns with no skill. The gross exposure drifts by 1%, so
+    # its own shifts all give almost the same mean, far below the rule's (#4282).
+    n = 60
+    tx = {
+        "A": [0.01 + 0.02 * math.sin(7.0 * i * i) for i in range(n)],
+        "B": [0.01 + 0.02 * math.sin(5.0 * i * i) for i in range(n)],
+    }
+    turns = [{("A", "B")[i // 7 % 2]: 1.0 + 0.01 * (i % 3)} for i in range(n)]
+    pct, pval = _null(turns, tx)
+    assert 0.05 < pval < 0.95 and 0.05 < pct < 0.95
+    # A skilled rotation still passes.
+    best = [{max(tx, key=lambda t: tx[t][i]): 1.0 + 0.01 * (i % 3)} for i in range(n)]
+    assert _null(best, tx)[1] < 0.05
+    # A long and short book is judged by its sides.
+    sides = [{"A": 1.0 if tx["A"][i] > 0 else -1.0} for i in range(n)]
+    assert _null(sides, tx)[1] < 0.05
+    assert _null([{"A": -w["A"]} for w in sides], tx)[1] > 0.95
+
+
+def test_weights_that_hardly_move_give_a_null_only_with_enough_placements():
+    n = 60
+    tx = {"A": [0.02 * math.sin(7.0 * i * i) for i in range(n)]}
+    # Buy and hold that drifts, and one that only leaves out a period.
+    assert _null([{"A": 1.0 + 0.01 * (i % 3)} for i in range(n)], tx) is None
+    assert _null([{"A": -1.0} if i else {} for i in range(n)], tx) is None
+    # A short that is always the same size has its entries tested.
+    entries = [{"A": -1.0} if tx["A"][i] < -0.01 else {} for i in range(n)]
+    assert _null(entries, tx)[1] < 0.05
 
 
 def test_exposure_null_block_shuffles_and_detects_good_and_bad_timing():
@@ -758,7 +826,8 @@ def test_a_constant_exposure_with_an_idle_period_shifts_the_weights():
     args = {"reps": 20, "ticker_excess": tx}
     assert exposure_benchmark.exposure_null(returns, b_ex, exposures, weights=alone, **args) is None
     assert method(exposures) == WEIGHTS
-    assert method([0.0, 0.5] + [1.0] * (n - 2)) == EXPOSURE  # the exposure varies
+    assert method([0.0, 0.5] + [1.0] * (n - 2)) == WEIGHTS  # 2% of it moves (#4282)
+    assert method([0.0] + [0.5] * 10 + [1.0] * (n - 11)) == EXPOSURE  # the exposure varies
     assert method([0.0] * 40 + [1.0] * 10 + [0.0] * 40) == WEIGHTS  # 81 placements in 90
     assert method([0.0, 1.0, 0.0]) == PLACEMENTS  # 3 placements in 3 periods
     assert method([0.0, 0.0]) is None

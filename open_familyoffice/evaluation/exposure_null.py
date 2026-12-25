@@ -1,11 +1,13 @@
-"""Exposure-matched and ticker-weight-shifted permutation nulls (#1535, #4158, #4251).
+"""Exposure-matched and ticker-weight-shifted permutation nulls (#1535, #4158, #4251, #4282).
 
 Splits the null helpers out of :mod:`exposure_benchmark` to keep both modules compact.
 The null shuffles the active blocks among the idle periods. A unit with few idle periods has
 few such placements, and then the percentile is close to 0, 0.5 or 1 whatever its timing. So
 below :data:`MIN_PLACEMENTS` the null circularly shifts gross exposure against the benchmark
-(#4251). Those shifts tie when that exposure is constant while the unit holds something. Then
-the null shifts per-ticker weights against per-ticker excess returns instead (#4158).
+(#4251). Those shifts almost tie when that exposure is almost constant while the unit holds
+something. Then the null shifts per-ticker weights against per-ticker excess returns instead
+(#4158, #4282). A unit that holds a short always gets that null, because gross exposure drops
+the sign and the choice of ticker, which hold its timing (#4282).
 """
 
 from __future__ import annotations
@@ -28,6 +30,11 @@ if TYPE_CHECKING:  # the harness imports stress, which imports exposure_benchmar
 
 REPS = 1000  # random exposure-matched paths drawn for the null (#1535)
 MIN_PLACEMENTS = REPS  # a placement null needs as many placements as it has draws (#4251)
+# The share of a book that must move for a shift to test its timing (#4282). A shifted null's
+# standard deviation is about this share times the standard error of the benchmark's mean. So
+# below 10% the null is ten times narrower than the noise in that mean, and its percentile says
+# whether the unit beat the mean, not whether its timing was good.
+MIN_MOVED = 0.1
 # The three nulls of :func:`method`: what each one moves.
 PLACEMENTS, EXPOSURE, WEIGHTS = "placements", "exposure", "weights"
 
@@ -75,23 +82,50 @@ def _few_placements(blocks: Sequence[np.ndarray], n: int) -> bool:
     return math.comb(n_idle + 1, len(blocks)) * orders < max(2, min(MIN_PLACEMENTS, n))
 
 
-def method(exposures: Sequence[float]) -> str | None:
-    """Which null :func:`exposure_null` draws for these exposures (#4251).
+def _moved(weights: np.ndarray) -> float:
+    """The share of a book that moves: how far its weights are from their own means (#4282).
+
+    A standard deviation would shrink with the number of tickers, and this share doesn't.
+
+    Args:
+        weights: The weights, one row for each period in the market and one column for each
+            ticker. Or one column of gross exposures.
+
+    Returns:
+        The mean over the periods of the summed distance of each weight from its ticker's
+        mean, over the mean gross exposure.
+
+    Examples:
+        >>> _moved(np.array([[1.0], [1.0]]))
+        0.0
+        >>> _moved(np.array([[1.0, 0.0], [0.0, 1.0]]))
+        1.0
+    """
+    gaps = np.abs(weights - weights.mean(axis=0)).sum(axis=1)
+    return float(gaps.mean() / np.abs(weights).sum(axis=1).mean())
+
+
+def method(exposures: Sequence[float], weights: Sequence[Mapping[str, float]] = ()) -> str | None:
+    """Which null :func:`exposure_null` draws for these exposures (#4251, #4282).
 
     Args:
         exposures: Per-period gross exposures.
+        weights: Per-period signed weights by ticker, or empty when unknown.
 
     Returns:
-        :data:`PLACEMENTS` when the active blocks have enough distinct placements. Otherwise
-        :data:`WEIGHTS` when the gross exposure is constant while in the market, or
-        :data:`EXPOSURE` when it varies. None when the strategy never enters the market.
+        :data:`WEIGHTS` when the unit ever holds a short. Otherwise :data:`PLACEMENTS` when
+        the active blocks have enough distinct placements. Otherwise :data:`WEIGHTS` when less
+        than :data:`MIN_MOVED` of the gross exposure moves while in the market, or
+        :data:`EXPOSURE` when more does. None when the strategy never enters the market.
     """
     blocks = _active_blocks(exposures)
     if not blocks:
         return None
+    if any(w < -TOLERANCE for held in weights for w in held.values()):
+        return WEIGHTS
     if not _few_placements(blocks, len(exposures)):
         return PLACEMENTS
-    return WEIGHTS if _is_constant([g for g in exposures if g > 0]) else EXPOSURE
+    return WEIGHTS if _moved(np.concatenate(blocks)[:, None]) < MIN_MOVED else EXPOSURE
 
 
 def _validate_series(
@@ -144,34 +178,23 @@ def _null_stats(obs: float, nulls: Sequence[float]) -> tuple[float, float]:
     return (less + 0.5 * ties) / reps, (1 + ge) / (reps + 1)
 
 
-def _is_constant(exposures: Sequence[float]) -> bool:
-    """Whether ``exposures`` stays within :data:`TOLERANCE` of one level across all periods.
-
-    Args:
-        exposures: Non-empty per-period gross exposures.
-
-    Returns:
-        True when the largest and smallest exposures differ by at most :data:`TOLERANCE`.
-    """
-    return max(exposures) - min(exposures) <= TOLERANCE
-
-
 def _weight_null(
     obs: float,
-    n: int,
+    exposures: Sequence[float],
     weights: Sequence[Mapping[str, float]],
     ticker_excess_map: Mapping[str, Sequence[float]] | None,
     reps: int,
     rng: random.Random,
 ) -> tuple[float, float] | None:
-    """Circular-shift null over per-ticker weights for constant-exposure strategies (#4158).
+    """Circular-shift null over per-ticker weights (#4158, #4282).
 
-    Returns None when weights or ticker excess returns are missing, no held ticker matches
-    ``ticker_excess_map``, or weights stay constant while the strategy holds something.
+    Returns None when weights or ticker excess returns are missing, or no held ticker matches
+    ``ticker_excess_map``. Also None when less than :data:`MIN_MOVED` of the book moves while
+    the strategy holds something, and its idle periods give too few distinct placements.
 
     Args:
         obs: Strategy mean excess return over bills.
-        n: Number of periods.
+        exposures: Per-period gross exposures.
         weights: Per-period signed weights by ticker.
         ticker_excess_map: Per-ticker period excess returns over bills, or None.
         reps: Number of circular shifts to sample.
@@ -181,8 +204,10 @@ def _weight_null(
         ``(percentile, p_value)``, or None when the weight-shift null does not apply.
 
     Raises:
-        ValueError: ``weights`` or any held ticker's excess series has length different from ``n``.
+        ValueError: ``weights`` or any held ticker's excess series has length different from
+            ``exposures``.
     """
+    n = len(exposures)
     if not weights or not ticker_excess_map:
         return None
     if len(weights) != n:
@@ -197,8 +222,9 @@ def _weight_null(
                 f"returns length {n}"
             )
     w_mat = np.array([[h.get(t, 0.0) for t in tickers] for h in weights])
-    held = w_mat[np.any(w_mat != 0, axis=1)]  # an idle period isn't a change of weights (#4251)
-    if not np.any(np.ptp(held, axis=0) > TOLERANCE):
+    held = w_mat[np.any(w_mat != 0, axis=1)]
+    # A few idle periods aren't a change of weights (#4251). Many are: they test the entries.
+    if _moved(held) < MIN_MOVED and _few_placements(_active_blocks(exposures), n):
         return None
     rx_mat = np.column_stack([ticker_excess_map[t] for t in tickers])
     # Circular cross-correlation gives sum_i W[i] * RX[(i - s) mod n] for every shift s.
@@ -263,9 +289,9 @@ def exposure_null(
     Holds ``benchmark`` on random calendar periods. Keeps the exact in-market count, every
     active run length, and each active period's gross exposure. Idle periods earn the bill
     rate. With too few distinct placements, circularly shifts the exposures against
-    ``benchmark`` instead (#4251). When the exposure is also constant while in the market,
-    shifts ``weights`` against ``ticker_excess``, or returns None when weights are absent or
-    constant (#4158).
+    ``benchmark`` instead (#4251). When the exposure is also almost constant while in the
+    market, or the unit holds a short, shifts ``weights`` against ``ticker_excess``. Returns
+    None there when weights are absent or almost constant (#4158, #4282).
 
     Args:
         returns: Strategy period returns.
@@ -274,9 +300,9 @@ def exposure_null(
         bills: Per-period bill returns, or empty for zero.
         reps: Number of random paths to draw, at least 1.
         seed: Random seed for reproducibility.
-        weights: Optional per-period signed weights by ticker for constant-exposure runs.
-        ticker_excess: Optional per-ticker period excess returns over bills for constant-exposure
-            runs.
+        weights: Optional per-period signed weights by ticker, for the weight shift.
+        ticker_excess: Optional per-ticker period excess returns over bills, for the weight
+            shift.
 
     Returns:
         ``(percentile, p_value)`` of the strategy's mean excess return over bills in the null
@@ -288,7 +314,7 @@ def exposure_null(
     if reps < 1:
         raise ValueError(f"reps must be at least 1: {reps}")
     bill_arr = _validate_series(returns, benchmark, exposures, bills)
-    drawn = method(exposures)
+    drawn = method(exposures, weights)
     if drawn is None:
         return None
     blocks = _active_blocks(exposures)
@@ -301,7 +327,7 @@ def exposure_null(
     n_idle = n - sum(len(blk) for blk in blocks)
     rng = random.Random(seed)
     if drawn == WEIGHTS:
-        return _weight_null(obs, n, weights, ticker_excess, reps, rng)
+        return _weight_null(obs, exposures, weights, ticker_excess, reps, rng)
     if drawn == EXPOSURE:
         # Almost always in the market with varying exposure: test sizing by circular shifts.
         exp_arr = np.asarray(exposures)
