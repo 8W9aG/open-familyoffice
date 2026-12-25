@@ -10,10 +10,6 @@
 {# A text with a capital, and the rest as it is: "StepM" stays "StepM". #}
 {% macro cap(words) -%}{{ words[:1] | upper }}{{ words[1:] }}{%- endmacro %}
 
-{% macro pill(word) -%}
-<span class="rounded-full border border-slate-300 px-2 py-0.5 text-xs text-slate-700 dark:border-slate-700 dark:text-slate-300">{{ word }}</span>
-{%- endmacro %}
-
 {# The verdict badge: its word, its source and its date. #}
 {% macro verdict_badge() %}
 {% if badge %}

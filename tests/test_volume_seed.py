@@ -107,6 +107,112 @@ def test_an_older_local_series_takes_the_volume_s_copy_and_asks_no_provider(tmp_
     assert asked == [] and run.bars(SPY)[-1].values["Close"] == 601.0  # the Volume's bars
 
 
+def _line(day, close, seen, **more):
+    """A line of a daily bar in December 2026, seen at 09:00 on the day ``seen``."""
+    return {"time": f"2026-12-{day:02}T05:00:00+00:00", "values": {"Close": close, **more},
+            "seen_at": f"2026-12-{seen:02}T09:00:00+00:00"}  # fmt: skip
+
+
+def _at(day):
+    """The ``seen_at`` of :func:`_line` for one day."""
+    return f"2026-12-{day:02}T09:00:00+00:00"
+
+
+def test_a_merge_keeps_this_machine_s_lines_and_appends_what_the_volume_saw_later():
+    mine = [_line(1, 1.0, 5), _line(2, 2.0, 5), _line(3, 3.0, 5)]
+    theirs = [
+        _line(1, 1.5, 2),  # Seen before the local line: left out.
+        _line(2, 2.0, 6),  # The same values: left out.
+        _line(3, 3.5, 5),  # Seen at the same time: left out.
+        _line(1, 1.7, 7),  # Seen later: appended.
+        _line(1, 1.7, 8),  # The values just appended: left out.
+        _line(1, 1.8, 9),  # One more revision: appended.
+        _line(4, 4.0, 2),  # A bar that the local series lacks: appended.
+        _line(4, 4.5, 3),
+    ]
+    assert volume_seed.merged(mine, theirs, {_at(5)}) == [
+        *mine, theirs[3], theirs[5], theirs[6], theirs[7]]  # fmt: skip
+
+
+def test_a_merge_leaves_out_what_a_run_since_the_last_pull_never_read():
+    # The tick saw a revision at 03:07. This machine pulled at 03:28 and didn't get it.
+    mine, last = [_line(1, 1.0, 5), _line(2, 2.0, 5)], datetime.fromisoformat(_at(7))
+    theirs = [
+        _line(1, 1.5, 6),  # Seen before the local pull: left out.
+        _line(2, 2.5, 7),  # Seen at its time: left out.
+        _line(3, 3.0, 6),  # A bar that the local series lacks: appended.
+        _line(2, 2.7, 8),  # Seen after it: appended.
+    ]
+    assert volume_seed.merged(mine, theirs, {_at(5)}, last) == [*mine, theirs[2], theirs[3]]
+    # The same when every local line is a copy, and the last pull was this machine's.
+    copied = [*mine, *theirs]
+    assert volume_seed.merged(mine, copied, {_at(7)}, last) == [*mine, theirs[2], theirs[3]]
+    assert volume_seed.merged(mine, copied, {_at(4)}, last) is copied  # the Volume's last pull
+    # A correction of a vintage is taken whenever the Volume saw it.
+    vintage, fixed = _line(1, 1.0, 5, known=100.0), _line(1, 1.5, 6, known=100.0)
+    assert volume_seed.merged([vintage], [fixed], {_at(5)}, last) == [vintage, fixed]
+
+
+def test_a_merge_drops_a_copied_line_that_the_volume_repaired():
+    copied, repaired, mine = _line(1, 9.0, 2), _line(2, 2.0, 2), _line(3, 3.0, 5)
+    theirs = [_line(1, 1.0, 2), repaired]  # the Volume rewrote the first bar's line
+    assert volume_seed.merged([copied, repaired, mine], theirs, {_at(5)}) == [
+        repaired, mine, theirs[0]]  # fmt: skip
+    # A line that this machine and the Volume both hold isn't this machine's alone.
+    assert volume_seed.merged([copied, repaired], theirs, {_at(2)}) == [
+        copied, repaired]  # fmt: skip
+    # With no line of this machine alone, the Volume's copy is taken whole.
+    assert volume_seed.merged([copied, repaired], theirs, set()) is theirs
+    assert volume_seed.merged([repaired], theirs, {_at(2)}) is theirs
+
+
+def test_a_merge_treats_each_vintage_as_a_bar_of_its_own():
+    first, second = _line(1, 1.0, 5, known=100.0), _line(1, 2.0, 5, known=300.0)
+    theirs = [
+        _line(1, 1.0, 2, known=100.0),  # a vintage kept already
+        _line(1, 1.5, 2, known=200.0),  # a vintage that the local series lacks
+        _line(1, 2.5, 6, known=300.0),  # a correction of a vintage, seen later
+        _line(1, 0.5, 2, known=300.0),  # an older line of that vintage
+    ]
+    assert volume_seed.merged([first, second], theirs, {_at(5)}) == [
+        first, second, theirs[1], theirs[2]]  # fmt: skip
+
+
+def test_a_refresh_reads_each_series_own_pulls_and_keeps_its_lines(tmp_path):
+    volume, held = _volume(tmp_path)
+    shared = Store(tmp_path / "shared")
+    stale = datetime(2026, 11, 20, tzinfo=UTC)
+    bars = [Bar("2026-11-19T05:00:00+00:00", {"Close": 590.0})]
+    needed = [(SPY, "daily"), (SPY, "hourly")]
+    for _, horizon in needed:
+        shared.record(SPY, bars, stale, horizon)
+        shared.pulled(SPY, stale, horizon)
+    shared.log_pull(SPY, stale, "ok", 1, horizon="hourly")  # only the hourly line is a pull's
+    mine = shared.raw_records(SPY, "hourly")
+    found = volume_seed.seed(volume, shared, needed, SEEN)
+    assert set(found.values()) == {"refreshed"}
+    assert shared.raw_records(SPY) == held.raw_records(SPY)
+    assert shared.raw_records(SPY, "hourly") == mine + held.raw_records(SPY, "hourly")
+    assert shared.last_pull(SPY, "hourly") == SEEN  # the Volume's, so the top-up starts there
+
+
+def test_a_refresh_leaves_out_what_the_volume_saw_before_the_local_pull(tmp_path):
+    held, shared = Store(tmp_path / "volume"), Store(tmp_path / "shared")
+    bar = "2026-11-27T14:30:00+00:00"
+    early, mine = datetime(2026, 12, 1, 3, 7, tzinfo=UTC), datetime(2026, 12, 1, 3, 28, tzinfo=UTC)
+    first = datetime(2026, 11, 30, tzinfo=UTC)
+    for store in (held, shared):
+        store.record(SPY, [Bar(bar, {"Close": 600.0})], first, "hourly")
+    held.record(SPY, [Bar(bar, {"Close": 601.0})], early, "hourly")
+    held.pulled(SPY, SEEN, "hourly")
+    shared.log_pull(SPY, mine, "ok", horizon="hourly")  # it returned the values already held
+    shared.pulled(SPY, mine, "hourly")
+    before = shared.raw_records(SPY, "hourly")
+    found = volume_seed.seed(FakeVolume(held.root), shared, [(SPY, "hourly")], LATER)
+    assert found == {"yahoo-finance/SPY@hourly": "refreshed"}
+    assert shared.raw_records(SPY, "hourly") == before
+
+
 def test_a_local_series_with_no_pull_time_takes_the_volume_s_copy(tmp_path):
     volume, _ = _volume(tmp_path)
     shared = Store(tmp_path / "shared")

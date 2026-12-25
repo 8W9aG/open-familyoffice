@@ -1,6 +1,6 @@
 name: Weekdays to the next scheduled Reserve Bank of Australia decision
 market: economic
-venue: Reserve Bank of Australia, Monetary Policy Board
+venue: Reserve Bank of Australia
 regulated: false
 currency: AUD
 tradable: false

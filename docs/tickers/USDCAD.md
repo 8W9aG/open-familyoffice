@@ -42,7 +42,7 @@ sources:
 
 `USDCAD` is the price of one US dollar in Canadian dollars (`registry/tickers/USDCAD.yaml`). It is a spot currency pair, not a fund or a future, so it has no issuer, no fee and no index rules. A long position is long the US dollar against the Canadian dollar. `CADUSD` is the same pair the other way up, and has its own report ([CADUSD](CADUSD.md)). Both come from Yahoo Finance (`USDCAD=X` and `CADUSD=X`). Most of the project's G10 units trade this side of the pair (section 6).
 
-**Venue.** The registry gives the venue as "the interbank market, as Yahoo Finance quotes it". The market has no exchange of its own, and the registry marks the ticker `regulated: false`. Each daily close is the price at the next day's 00:00 UTC (#933, #2314). So a daily bar does not end at a New York or a Toronto close.
+**Venue.** The registry gives the venue as "Interbank FX (Yahoo Finance)". The market has no exchange of its own, and the registry marks the ticker `regulated: false`. Each daily close is the price at the next day's 00:00 UTC (#933, #2314). So a daily bar does not end at a New York or a Toronto close.
 
 **Costs.** The registry gives a quoted spread of 2 basis points from 2024-01-01, checked on 2026-12-02, from tastyfx's product page that `registry/tickers/USDCAD.yaml` names. Every fill of a currency pair goes to the `ibkr-fx` venue in `open_familyoffice/costs/costs.py`: 0.20 basis point of the trade's value, with a minimum of USD 2.00. So on a trade of USD 100,000 the commission is USD 2.00, and the spread is most of the cost.
 

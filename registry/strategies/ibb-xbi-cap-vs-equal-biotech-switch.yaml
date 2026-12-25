@@ -1,0 +1,25 @@
+name: IBB versus XBI cap-weighted and equal-weighted biotech switch
+description: "Monthly momentum switch between the iShares Biotechnology ETF (IBB) and the SPDR S&P Biotech ETF (XBI), grounded in Thakor et al. (2017), Lo and Thakor (2022), and docs/tickers/IBB.md. IBB concentrates in profitable large-cap commercial biotech leaders while XBI equal-weights smaller clinical-stage developers exposed to binary trial risk and funding cycles. Each month it selects the stronger of IBB or XBI by trailing 126-day return whenever that fund's trailing 200-day return is positive, sized to a 15% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of IBB and XBI held long. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [IBB, XBI]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Thakor et al. (2017)
+  sample_end: 2015
+  published: 2017

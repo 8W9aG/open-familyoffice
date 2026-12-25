@@ -1,0 +1,16 @@
+{
+  "id": "draw-1224235544",
+  "drawn_at": "2026-12-24T23:55:44.618854+00:00",
+  "seed": 618854,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "options",
+  "horizon": "monthly",
+  "unit": "iron-butterfly-when-wings-are-wide",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1224235544"
+}

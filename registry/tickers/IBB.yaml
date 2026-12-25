@@ -1,0 +1,11 @@
+name: iShares Biotechnology ETF
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: IBB
+hourly:
+  dataset: alpha-vantage-intraday
+  symbol: IBB

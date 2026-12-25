@@ -298,7 +298,8 @@ def granger_edges(series: Mapping[str, Sequence[float]], times: Sequence[str],
 
 def _mci(data: np.ndarray, names: Sequence[str], lags: int, parents: Parents | None = None,
          alpha: float = PC_ALPHA, *, val_only: bool = False, pool: Any = None,
-         scores: str = DEFAULT_SCORES) -> tuple[dict[str, np.ndarray], dict[int, Any]]:  # fmt: skip
+         scores: str = DEFAULT_SCORES,
+         what: str = "pcmci") -> tuple[dict[str, np.ndarray], dict[int, Any]]:  # fmt: skip
     """PCMCI with ParCorr on one stretch of the data, from lag 1 to ``lags``.
 
     Args:
@@ -310,6 +311,7 @@ def _mci(data: np.ndarray, names: Sequence[str], lags: int, parents: Parents | N
         val_only: Skip p-values and intervals when only ``val_matrix`` is needed.
         pool: Optional process pool for target-parallel execution (#971).
         scores: Column score transform, one of :data:`SCORES` (#2990).
+        what: The run's name in its progress lines (#2662).
 
     Returns:
         Tigramite's results (``val_matrix``, ``p_matrix`` and ``conf_matrix``) and parents.
@@ -317,7 +319,8 @@ def _mci(data: np.ndarray, names: Sequence[str], lags: int, parents: Parents | N
     n_jobs = 1 if pool is None else pool._max_workers
     return pcmci_parallel.run_mci(data, names, lags, parents=parents, alpha=alpha,
                                   missing=MISSING, level=LEVEL, jobs=n_jobs,
-                                  val_only=val_only, pool=pool, scores=scores)  # fmt: skip
+                                  val_only=val_only, pool=pool, scores=scores,
+                                  what=what)  # fmt: skip
 
 
 class NoSpread(ValueError):
@@ -346,7 +349,8 @@ def _spread(column: np.ndarray) -> bool:
 
 
 def _stretch(data: np.ndarray, names: Sequence[str], lags: int, parents: Parents, *,
-             pool: Any = None, scores: str = DEFAULT_SCORES) -> np.ndarray:  # fmt: skip
+             pool: Any = None, scores: str = DEFAULT_SCORES,
+             what: str = "pcmci") -> np.ndarray:  # fmt: skip
     """The MCI partial correlations on one stretch, given the parents found on the fit.
 
     A series with no spread in the stretch is left out, with its parents, so its links are
@@ -360,6 +364,7 @@ def _stretch(data: np.ndarray, names: Sequence[str], lags: int, parents: Parents
         parents: Each series' parents on the fit, by column.
         pool: Optional process pool for target-parallel execution (#971).
         scores: How to transform each column before ParCorr, one of :data:`SCORES` (#2990).
+        what: The stretch's name in its progress lines (#2662).
 
     Returns:
         The partial correlations, indexed [source, target, lag], NaN where untested.
@@ -372,7 +377,7 @@ def _stretch(data: np.ndarray, names: Sequence[str], lags: int, parents: Parents
     kept = {at[i]: [(at[j], lag) for j, lag in parents[i] if j in at] for i in keep}
     try:
         res, _ = _mci(data[:, keep], [names[i] for i in keep], lags, kept, val_only=True,
-                      pool=pool, scores=scores)  # fmt: skip
+                      pool=pool, scores=scores, what=what)  # fmt: skip
         val = res["val_matrix"]
     except ValueError:  # Tigramite: no valid samples, when the series share no dates here
         return out
@@ -434,12 +439,15 @@ def pcmci_edges(series: Mapping[str, Sequence[float | None]], times: Sequence[st
     count = pcmci_parallel.workers(len(names), jobs)
     cm = pcmci_parallel.make_pool(count) if count > 1 else contextlib.nullcontext()
     with cm as active:
-        fit, parents = _mci(data[:cut], names, lags, alpha=alpha, pool=active, scores=scores)
+        fit, parents = _mci(data[:cut], names, lags, alpha=alpha, pool=active, scores=scores,
+                            what=f"pcmci {frequency} fit")  # fmt: skip
         parts = [
             _stretch(data[i * step : (i + 1) * step], names, lags, parents, pool=active,
-                     scores=scores) for i in range(periods)
+                     scores=scores, what=f"pcmci {frequency} part {i + 1} of {periods}")
+            for i in range(periods)
         ]  # fmt: skip
-        after = _stretch(data[cut:], names, lags, parents, pool=active, scores=scores)
+        after = _stretch(data[cut:], names, lags, parents, pool=active, scores=scores,
+                         what=f"pcmci {frequency} holdout")  # fmt: skip
     z = float(norm.ppf(0.5 + LEVEL / 2))
     found = []
     for i, source in enumerate(names):

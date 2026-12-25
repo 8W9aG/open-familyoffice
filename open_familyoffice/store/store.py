@@ -298,7 +298,8 @@ class Store(GraphVersions, TickState):
     def mirror(self, source: Source, lines: list[dict[str, Any]], horizon: str = DAILY) -> bool:
         """Make a series' file hold exactly ``lines``, each with its own ``seen_at`` (#3429).
 
-        Only a local backtest's store calls this, to copy a series of its shared cache. Then
+        Only a local backtest calls this. Its shared cache takes the Volume's newer lines with it
+        (``volume_seed.merged``, #2841). Its store copies a series of its shared cache with it. Then
         each run's store has the revision history of the shared cache. Before, each copied line
         got the time of the copy, so each store had a history of its own. A line that the
         shared cache dropped, such as in a repair (#1608), goes from the run's store too. The

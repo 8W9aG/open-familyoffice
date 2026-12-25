@@ -43,7 +43,7 @@ sources:
 
 `USDCHF` is the price of one US dollar in Swiss francs (`registry/tickers/USDCHF.yaml`). It is a spot currency pair, not a fund or a future, so it has no issuer, no fee and no index rules. A long position is long the US dollar against the franc. `CHFUSD` is the same pair the other way up, and has its own ticker. Some of the project's units on this pair trade that side (section 6).
 
-**Venue.** The registry gives the venue as "the interbank market, as Yahoo Finance quotes it", with the symbol `USDCHF=X`. The market has no exchange of its own, and the registry marks the ticker `regulated: false`. Each daily close is the price at the next day's 00:00 UTC (#933, #2314). So a daily bar does not end at a New York or a Zurich close.
+**Venue.** The registry gives the venue as "Interbank FX (Yahoo Finance)", with the symbol `USDCHF=X`. The market has no exchange of its own, and the registry marks the ticker `regulated: false`. Each daily close is the price at the next day's 00:00 UTC (#933, #2314). So a daily bar does not end at a New York or a Zurich close.
 
 **Costs.** The registry gives a quoted spread of 2 basis points from 2024-01-01, checked on 2026-12-02, from the tastyfx product page that `registry/tickers/USDCHF.yaml` names. Every fill of a currency pair goes to the `ibkr-fx` venue in `open_familyoffice/costs/costs.py`: 0.20 basis point of the trade's value, with a minimum of USD 2.00. So on a trade of USD 100,000 the commission is USD 2.00, and the spread is USD 20. An hourly fill pays the spread of the `dukascopy` bar when that is wider than the registry's (#3296). In 2026 the median spread of those bars was about 1 basis point at most hours. It was about 4 in the hour from 20:00 UTC and 7.5 in the hour from 21:00.
 

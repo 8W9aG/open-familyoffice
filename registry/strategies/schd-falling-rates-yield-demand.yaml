@@ -1,0 +1,25 @@
+name: SCHD falling-rates dividend demand filter
+description: "Weekly rate-regime filter on the Schwab U.S. Dividend Equity ETF (SCHD), grounded in Hartzmark and Solomon (2019) and docs/tickers/SCHD.md. The dividend-disconnect hypothesis predicts stronger investor demand for dividend payers when Treasury yields fall. Each week it holds SCHD scaled to a 15% annualized volatility target whenever SCHD's trailing 200-day return is positive and the 10-year Treasury yield (DGS10) sits below its 63-day moving average, holding three-month Treasury bills otherwise. The benchmark is SCHD bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [SCHD]
+datasets:
+  - {dataset: fred, symbol: DGS10}
+parameters:
+  trend_window: 200
+  rate_window: 63
+  vol_window: 63
+  target_vol: 0.15
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero and series(fred.DGS10) < mean(series(fred.DGS10), rate_window)
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Hartzmark and Solomon (2019)
+  sample_end: 2015
+  published: 2019

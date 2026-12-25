@@ -1,6 +1,6 @@
 name: Reserve Bank of Australia policy decisions, scheduled and unscheduled
 market: economic
-venue: Reserve Bank of Australia, Monetary Policy Board
+venue: Reserve Bank of Australia
 regulated: false
 currency: AUD
 tradable: false

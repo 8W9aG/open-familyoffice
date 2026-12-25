@@ -1,6 +1,6 @@
 name: EIA Weekly Petroleum Status Report release times
 market: economic
-venue: US Energy Information Administration, Weekly Petroleum Status Report
+venue: US Energy Information Administration
 regulated: false
 currency: USD
 tradable: false

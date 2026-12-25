@@ -1,6 +1,6 @@
 name: Chicago SRW wheat futures positions by type of trader, CFTC disaggregated report (producers, swap dealers, managed money), weekly (contracts)
 market: economic
-venue: Commodity Futures Trading Commission, Commitments of Traders
+venue: Commodity Futures Trading Commission
 regulated: false
 currency: USD
 tradable: false
