@@ -2,7 +2,7 @@
 
 - **Claim:** Hierarchical risk parity cuts SPY beta and crash correlation across six multi-asset strategies and beats `1/N` and `inverse-volatility` on Sharpe ratio.
 - **Rule:** Hold six multi-asset strategies, weighted by hierarchical risk parity over 120 daily bars, with weekly rebalancing.
-- **Result:** Sharpe +0.44 against the 7-ticker buy and hold's +0.56 from 1993 to 2026, with a drawdown of 18% against 87%; candidate.
+- **Result:** Sharpe +0.45 against the 7-ticker buy and hold's +0.59 from 1993 to 2026, with a drawdown of 18% against 86%; candidate.
 
 ## Why this portfolio was chosen
 

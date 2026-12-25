@@ -6,7 +6,7 @@ Draw `draw-1212235622`: a revise draw for `equities-hourly-three-rules-equal`, a
 
 - **Claim:** Two hourly equity ETF rules that trade on fewer days, with equal weights, give a higher Sharpe ratio over cash than the best member.
 - **Rule:** Hold `eem-overnight-deep-daytime-selloff` and `spy-intraday-momentum-large-move`, each with half of the book at each hourly bar.
-- **Result:** Sharpe +0.02 against buy and hold's +0.32 from 2000 to 2026, with a drawdown of 19% against 62%; rejected.
+- **Result:** Sharpe -0.05 against buy and hold's +0.32 from 2000 to 2026, with a drawdown of 21% against 62%; rejected.
 
 ## What failed in the revised units
 

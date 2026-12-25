@@ -2,7 +2,7 @@
 
 - **Claim:** Rotating across U.S. chips (`SMH`), Korea (`EWY`), and Netherlands (`EWN`) captures global silicon supply-chain leadership (Da and Shive, 2018; Caldara and Iacoviello, 2022).
 - **Rule:** Monthly, hold the top performer of `SMH`, `EWY`, or `EWN` by 126-day return at 20% target vol when its 200-day return is positive; else bills.
-- **Result:** +7.67%/yr, Sharpe +0.401, DD −50.23%, DSR 0.986 over 7,541 days; candidate.
+- **Result:** +7.69%/yr, Sharpe +0.402, DD −50.33%, DSR 0.986 over 7,541 days; candidate.
 
 ## Thesis
 

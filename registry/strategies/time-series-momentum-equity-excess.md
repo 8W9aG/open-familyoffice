@@ -6,7 +6,7 @@ Draw `draw-1204205322`: a revise draw of `time-series-momentum-long-nofut`, in e
 
 - **Claim:** Long-only trend timing of five equity funds, on total return in excess of bills, beats the parent's price-over-zero signal.
 - **Rule:** Each month, hold each of SPY, QQQ, IWM, EFA and EEM long if its 252-day total return beats bills, weighted by inverse volatility with a 25% cap, else bills.
-- **Result:** Sharpe +0.47 and +7.7% a year, against bills' +2.6% a year, from 1994 to 2026, with a drawdown of 23%; rejected.
+- **Result:** Sharpe +0.49 and +7.6% a year, against bills' +2.6% a year, from 1994 to 2026, with a drawdown of 23%; rejected.
 
 ## What failed in `time-series-momentum-long-nofut`
 

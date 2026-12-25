@@ -14,7 +14,7 @@ As in `futures-hourly-clock-hrp`, each member is the family's latest revision, n
 
 - **Claim:** Three hourly equity ETF rules give one book a higher Sharpe ratio over cash than its best member.
 - **Rule:** Hold `equity-etf-overnight`, `etf-rod-intraday-momentum-timed` and `spy-intraday-momentum-timed`, weighted by hierarchical risk parity over 140 hourly bars.
-- **Result:** Sharpe -1.07 against buy and hold's +0.84 from 2024 to 2026, with a drawdown of 38% against 21%; rejected.
+- **Result:** Sharpe -14.71 against buy and hold's +0.38 from 2000 to 2026, with a drawdown of 100% against 61%; rejected.
 
 ## The claim
 

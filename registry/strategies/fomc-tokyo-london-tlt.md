@@ -6,7 +6,7 @@ Draw `draw-1203024938`: a revision draw for an hourly strategy in the bonds mark
 
 - **Claim:** Bonds rise in the window before each FOMC statement that spans the Tokyo and London sessions, so holding TLT then beats bills.
 - **Rule:** Hold TLT from the US close two days before each scheduled FOMC statement to 11:30 New York time the day before, else bills.
-- **Result:** Sharpe -0.28 and +3.8% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 3%; rejected.
+- **Result:** Sharpe +0.29 and +2.3% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 3%; rejected.
 
 ## The claim
 

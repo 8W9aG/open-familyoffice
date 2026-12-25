@@ -6,7 +6,7 @@ Draw `draw-1202125627`: a revise draw for a quarterly strategy in the FX market,
 
 - **Claim:** Five-year currency value works across seven G10 dollar pairs when a threshold band skips small misalignments.
 - **Rule:** Each quarter, hold a pair long if its base currency fell more than 10% over five years, short if it rose more than 10%, else bills.
-- **Result:** Sharpe -0.09 and +1.2% a year, against bills' +1.8% a year, from 2001 to 2026, with a drawdown of 22%; rejected.
+- **Result:** Sharpe -0.02 and +1.6% a year, against bills' +1.8% a year, from 2001 to 2026, with a drawdown of 15%; rejected.
 
 ## What failed in `eurusd-real-value-band`
 

@@ -6,7 +6,7 @@ Draw `draw-1205003201`: a revise draw for `crypto-real-yield-falling` (`strategi
 
 - **Claim:** A rising real yield hurts crypto only when the coin's own trend confirms it, so step aside only then.
 - **Rule:** At the start of each month, hold each of BTC-USD and ETH-USD unless the 10-year TIPS yield is above its value 126 days before and the coin is below its 304-day mean, else bills.
-- **Result:** Sharpe +1.04 against 1/N's +0.94 from 2016 to 2026, with a drawdown of 74% against 89%; candidate.
+- **Result:** Sharpe +1.09 against 1/N's +0.95 from 2016 to 2026, with a drawdown of 74% against 89%; candidate.
 
 ## What failed in the family
 

@@ -4,7 +4,7 @@
 
 - **Claim:** VNQ does worse in the days after the three-month bill yield rises, so stepping out of it then raises its Sharpe ratio.
 - **Rule:** Each hour, hold VNQ unless the three-month Treasury yield is above its level four daily values before, else bills.
-- **Result:** Sharpe −0.01 against VNQ's +0.31 from 2004 to 2026, with a drawdown of 61% against 75%; rejected.
+- **Result:** Sharpe −0.08 against VNQ's +0.31 from 2004 to 2026, with a drawdown of 63% against 75%; rejected.
 
 ## The claim
 

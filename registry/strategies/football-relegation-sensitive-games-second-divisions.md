@@ -6,7 +6,7 @@ Draw `draw-1203012154`: a revise draw for a weekly strategy in the sports bettin
 
 - **Claim:** On the last day, a team in danger of relegation wins more often than its odds say, in the second divisions of Spain and Italy.
 - **Rule:** Bet one unit on the team in danger to win, at the best pre-match price, in its last match of the season in the Segunda Division and Serie B.
-- **Result:** Sharpe +1.49 and +2.0% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 3%; rejected.
+- **Result:** Sharpe +0.12 and +2.0% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 3%; rejected.
 
 ## What failed in the first trial
 

@@ -48,6 +48,15 @@ def test_workflow_issue_needs_a_workflows_title(monkeypatch, title):
     assert not issue_state.eligibility("1")[0]
 
 
+def test_a_red_main_issue_is_eligible_only_from_the_workflow(monkeypatch):
+    # The maintainer decided this on #4224. Anyone can open an issue with this title.
+    title = "Lint and tests failed on main"
+    _stub(monkeypatch, "github-actions[bot]", title=title)
+    assert issue_state.eligibility("1") == (True, f"opened by a workflow ({title})")
+    _stub(monkeypatch, OUT, title=title)
+    assert not issue_state.eligibility("1")[0]
+
+
 def test_outside_issue_needs_the_maintainers_thumbs_up(monkeypatch):
     _stub(monkeypatch, OUT)
     assert not issue_state.eligibility("1")[0]

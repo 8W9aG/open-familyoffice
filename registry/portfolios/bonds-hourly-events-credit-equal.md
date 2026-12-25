@@ -6,7 +6,7 @@ Draw `draw-1214011328`: a revise draw for an hourly portfolio in the bonds marke
 
 - **Claim:** The three bond event and credit sleeves of the minimum-variance book, each with a fixed third, beat the best of the three alone.
 - **Rule:** Hold `fomc-window-tlt`, `tlt-auction-intraday-pressure` and `vwehx-lending-standards-level` with equal weights at each hourly bar, a sleeve in bills keeping its third in bills.
-- **Result:** Sharpe +0.46 against buy and hold's +0.25 from 1980 to 2026, with a drawdown of 6% against 29%; candidate.
+- **Result:** Sharpe +0.28 against buy and hold's +0.25 from 1980 to 2026, with a drawdown of 7% against 29%; candidate.
 
 ## The claim
 

@@ -278,6 +278,31 @@
           "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
         }
       }
+    },
+    "passive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "weights",
+        "rebalance"
+      ],
+      "properties": {
+        "weights": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1
+          }
+        },
+        "rebalance": {
+          "enum": [
+            "horizon",
+            "none"
+          ]
+        }
+      }
     }
   },
   "$defs": {

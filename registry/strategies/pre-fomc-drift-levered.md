@@ -6,7 +6,7 @@ Draw `draw-1202053645`: a revise draw for `pre-fomc-drift` (daily, equities). It
 
 - **Claim:** SPY's drift before FOMC statements is real, but a book in SPY on 3% of days cannot match SPY held always, so size it up.
 - **Rule:** Hold SPY at five times capital from the close before each scheduled FOMC statement to the close on its day, else bills.
-- **Result:** Sharpe +0.31 against SPY's +0.48 from 1994 to 2026, with a drawdown of 44% against 49%; rejected.
+- **Result:** Sharpe +0.26 against SPY's +0.53 from 1994 to 2026, with a drawdown of 48% against 55%; rejected.
 
 ## What failed in `pre-fomc-drift`
 

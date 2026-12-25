@@ -6,7 +6,7 @@ Draw `draw-1210144438`: an explore draw for a quarterly strategy in the bonds ma
 
 - **Claim:** Long-term Treasuries earn more than bills while the US unemployment rate rises.
 - **Rule:** Each quarter, hold TLT while the three-month mean unemployment rate is above its value a year earlier, else bills.
-- **Result:** Sharpe +0.03 against TLT's +0.12 from 2002 to 2026, with a drawdown of 27% against 49%; rejected.
+- **Result:** Sharpe +0.03 against TLT's +0.13 from 2002 to 2026, with a drawdown of 27% against 49%; rejected.
 
 ## The claim
 

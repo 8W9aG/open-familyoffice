@@ -6,7 +6,7 @@ A revision of `piotroski-f-score-long-short-sp100`, for draw `draw-1209152201`, 
 
 - **Claim:** Among cheap S&P 100 stocks, those with an F-score of 5–9 beat those with 0–4.
 - **Rule:** Each quarter, hold +50% long in cheap S&P 100 members with F-score 5–9 and −50% short in 0–4, else Treasury bills.
-- **Result:** Sharpe −0.33 and −4.9% a year, against bills' +1.6% a year, from 2010 to 2026, with a drawdown of 76%; rejected.
+- **Result:** Sharpe −0.32 and −4.7% a year, against bills' +1.6% a year, from 2010 to 2026, with a drawdown of 75%; rejected.
 
 ## Thesis
 

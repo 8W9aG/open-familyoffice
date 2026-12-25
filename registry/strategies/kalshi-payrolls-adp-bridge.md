@@ -6,7 +6,7 @@ Draw `draw-1212045057`: an explore draw for a monthly strategy in the prediction
 
 - **Claim:** Kalshi's payrolls prices don't move far enough toward ADP's private payrolls in the two days before the BLS report.
 - **Rule:** Between ADP's report and the BLS report, buy the side whose chance from ADP's change is 10c or more above its price, at 15c to 85c, with 5% of the bankroll, and hold it.
-- **Result:** Sharpe +0.36 and +10.4% a year, against bills' +4.6% a year, from 2023 to 2026, with a drawdown of 20.2%; rejected.
+- **Result:** Sharpe +0.42 and +11.9% a year, against bills' +4.6% a year, from 2023 to 2026, with a drawdown of 20.4%; rejected.
 
 ## The claim
 

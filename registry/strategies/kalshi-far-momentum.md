@@ -6,7 +6,7 @@ Draw `draw-1204073825`: an explore draw for a quarterly strategy in the predicti
 
 - **Claim:** Kalshi GDP and Fed prices underreact to news that comes in steps, so a four-week move one to three months before the close continues.
 - **Rule:** From 100 to 30 days before the close, after a 15c move in four weeks, buy the side it favours at up to 85c with 2% of the bankroll, and hold it.
-- **Result:** Sharpe +0.51 and +5.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 6.1%; rejected.
+- **Result:** Sharpe +0.56 and +5.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 6.1%; rejected.
 
 ## The claim
 

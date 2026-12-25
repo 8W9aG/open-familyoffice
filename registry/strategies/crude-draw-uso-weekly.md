@@ -6,7 +6,7 @@ Draw `draw-1203011023`: an explore draw for a weekly strategy in the commodities
 
 - **Claim:** USO earns more in the week after a fall in US crude stocks than after a rise.
 - **Rule:** Each week, hold USO after a draw in US commercial crude stocks in the last EIA report, else bills.
-- **Result:** Sharpe -0.36 against USO's +0.05 from 2011 to 2026, with a drawdown of 81% against 95%; rejected.
+- **Result:** Sharpe -0.38 against USO's +0.02 from 2011 to 2026, with a drawdown of 81% against 95%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1202065427`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** Gold does well unless a rising dollar and a falling gold trend occur together.
 - **Rule:** Each week, hold GLD if the US Dollar Index is below its 126-day mean or GLD is above its own, else bills.
-- **Result:** Sharpe +0.50 against GLD's +0.49 from 2004 to 2026, with a drawdown of 49% against 46%; candidate.
+- **Result:** Sharpe +0.51 against GLD's +0.53 from 2005 to 2026, with a drawdown of 49% against 46%; candidate.
 
 ## The claim
 

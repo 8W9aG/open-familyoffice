@@ -6,7 +6,7 @@ A new trial in the `time-series-momentum` family, from issue #1870, not from a d
 
 - **Claim:** The capped long-only trend rule, run with the trend filter that time-series-momentum-long-capped omitted, beats that unfiltered capped book.
 - **Rule:** Each month, hold each of the six assets long if its 252-day return is positive, weighted by inverse volatility, capped at a third, else bills.
-- **Result:** Sharpe +0.54 against buy and hold's +0.47 from 1994 to 2026, with a drawdown of 21% against 49%; rejected.
+- **Result:** Sharpe +0.54 against buy and hold's +0.53 from 1994 to 2026, with a drawdown of 19% against 78%; rejected.
 
 ## What failed in `time-series-momentum-long-capped`
 

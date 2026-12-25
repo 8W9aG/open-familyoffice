@@ -6,7 +6,7 @@ Draw `draw-1204065853`: an explore draw for a daily strategy in the bond market.
 
 - **Claim:** A high-yield mutual fund's net asset value lags the stock market by more than a day.
 - **Rule:** Each day, hold VWEHX when SPY's 5-day return is above 0, else bills.
-- **Result:** Sharpe +0.09 against VWEHX's +0.52 from 1993 to 2026, with a drawdown of 20% against 31%; rejected.
+- **Result:** Sharpe +0.07 against VWEHX's +0.38 from 1993 to 2026, with a drawdown of 20% against 31%; rejected.
 
 ## The claim
 

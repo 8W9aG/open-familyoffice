@@ -6,7 +6,7 @@ Draw `draw-1209064830`: an explore draw for a quarterly strategy in the predicti
 
 - **Claim:** A quarter-on-quarter change of 10 points in the loan officer survey's net tightening predicts Kalshi's GDP payouts better than their prices do.
 - **Rule:** After the survey's net tightening rises 10 points buy no, and after it falls 10 points buy yes, at 15c to 85c in GDP markets within 90 days, with 3% each.
-- **Result:** +3.1% a year against bills' +3.7% a year (Sharpe -0.63) from 2021 to 2026, with a drawdown of 1.8% and 0.36% exposure; rejected.
+- **Result:** +3.3% a year against bills' +3.7% a year (Sharpe -0.34) from 2021 to 2026, with a drawdown of 1.8% and 0.36% exposure; rejected.
 
 ## The claim
 

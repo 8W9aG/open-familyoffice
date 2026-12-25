@@ -6,7 +6,7 @@ Draw `draw-1209125749`: an explore draw for a weekly strategy in the equities ma
 
 - **Claim:** S&P 100 stocks that lagged the others last week beat them this week, and last week's leaders lag.
 - **Rule:** Each Monday, go long last week's losers and short its winners, weighted by distance from the mean return.
-- **Result:** −45.0% a year against bills' +1.5% a year from 2008 to 2026, with a drawdown of 100%; rejected.
+- **Result:** −42.8% a year against bills' +1.5% a year from 2008 to 2026, with a drawdown of 100%; rejected.
 
 ## The claim
 

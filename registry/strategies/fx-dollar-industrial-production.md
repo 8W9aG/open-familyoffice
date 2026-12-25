@@ -6,7 +6,7 @@ Draw `draw-1209023246`: an explore draw for a quarterly strategy in the fx marke
 
 - **Claim:** Foreign currencies earn more than the dollar after US output growth is low, and less after it is high.
 - **Rule:** Each quarter, hold EURUSD, GBPUSD, AUDUSD and NZDUSD all long when 12-month US industrial production growth is below its ten-year mean, else all short.
-- **Result:** Sharpe +0.04 against the four pairs' buy and hold's +0.01 from 2003 to 2026, with a drawdown of 31% against 31%; rejected.
+- **Result:** Sharpe +0.04 against the four pairs' buy and hold's +0.04 from 2003 to 2026, with a drawdown of 33% against 29%; rejected.
 
 ## The claim
 

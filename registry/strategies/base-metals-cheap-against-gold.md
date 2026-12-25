@@ -6,7 +6,7 @@ Draw `draw-1219051539`: an explore draw for a monthly strategy in the commoditie
 
 - **Claim:** base metals earn more in the month after the ratio of gold to base metals is above its three-year mean.
 - **Rule:** Each month, hold DBB while the ratio of GLD to DBB is above its mean of the past 756 daily bars, else bills.
-- **Result:** Sharpe +0.17 against DBB's +0.10 from 2010 to 2026, with a drawdown of 51% against 57%; rejected.
+- **Result:** Sharpe +0.16 against DBB's +0.10 from 2010 to 2026, with a drawdown of 51% against 57%; rejected.
 
 ## The claim
 

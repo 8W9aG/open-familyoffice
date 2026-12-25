@@ -6,7 +6,7 @@ Draw `draw-1204142747`: an explore draw for a quarterly strategy in the predicti
 
 - **Claim:** Kalshi's Fed markets one to three months from the decision lag the Treasury bill market, so a four-week bill move predicts their payout.
 - **Rule:** After DTB3 moves 15 basis points in 28 days, buy yes after a rise or no after a fall, at 15c to 85c, in Fed markets 30 to 100 days from the close, with 2% each.
-- **Result:** Sharpe +0.01 and +3.7% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.9%; rejected.
+- **Result:** Sharpe +0.24 and +4.1% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 1.8%; rejected.
 
 ## The claim
 

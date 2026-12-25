@@ -4,7 +4,7 @@
 
 - **Claim:** Rotating weekly into the top 3 uptrending silicon leaders across `AMD`'s technology-linked peers captures sector leadership at lower volatility.
 - **Rule:** Rank `AMD`, `NVDA`, `AVGO`, `INTC`, `MU`, `QCOM`, and `LRCX` weekly by 63-day return; hold top 3 positive names inverse-vol weighted at 25% vol target.
-- **Result:** Annual return +13.0% and Sharpe +0.46 against 1/N's +25.1% and +0.65 from 1980 to 2026, with DSR 0.999; candidate.
+- **Result:** Sharpe +0.43 and +12.3% a year, against the benchmark's +0.65 and +25.1% a year, from 1980 to 2026, with DSR 0.998; candidate.
 
 ## Thesis
 

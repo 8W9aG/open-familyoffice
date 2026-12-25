@@ -6,7 +6,7 @@ Draw `draw-1203003540`: an explore draw for a quarterly strategy in the fx marke
 
 - **Claim:** The dollar earns a premium that changes with the gap between the average foreign short rate and the US short rate.
 - **Rule:** Each quarter, hold EURUSD, GBPUSD, AUDUSD and NZDUSD all long when the average foreign 3-month rate is above the US rate, else all short.
-- **Result:** Sharpe -0.05 against the four pairs' buy and hold's +0.01 from 2003 to 2026, with a drawdown of 32% against 31%; rejected.
+- **Result:** Sharpe -0.04 against the four pairs' buy and hold's +0.05 from 2003 to 2026, with a drawdown of 34% against 29%; rejected.
 
 ## The claim
 

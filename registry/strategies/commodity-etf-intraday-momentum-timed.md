@@ -6,7 +6,7 @@ A revision of `commodity-etf-intraday-momentum` for #1260. `commodity-etf-intrad
 
 - **Claim:** Read from the right bar, the first-hour return predicts the last half hour in commodity ETFs.
 - **Rule:** Each day, trade GLD, SLV and USO in the last half hour in the direction of their return from the previous close to 10:30, else bills.
-- **Result:** Sharpe -8.06 against the equal-weight book's +0.79 from 2024 to 2026, with a drawdown of 44% against 39%; rejected.
+- **Result:** Sharpe -15.13 against the benchmark's +0.31 from 2004 to 2026, with a drawdown of 100% against 59%; rejected.
 
 ## What failed in `commodity-etf-intraday-momentum`
 

@@ -6,7 +6,7 @@ Draw `draw-1208204847`: an explore draw for a quarterly strategy in the sports b
 
 - **Claim:** A division's odds follow a slow change in its rates of home wins, draws and away wins late, so an outcome underrated for two years is still too long.
 - **Rule:** Each quarter, find the outcomes that beat their margin-free odds over 730 days, and bet 1% on each whose ratio is above the match's booksum, at the best price.
-- **Result:** Sharpe -0.30 and -25.8% a year, against bills' +1.7% a year, from 2001 to 2026, with a drawdown of 99.9%; rejected.
+- **Result:** Sharpe -0.31 and -25.8% a year, against bills' +1.7% a year, from 2001 to 2026, with a drawdown of 99.9%; rejected.
 
 ## The claim
 

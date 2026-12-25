@@ -6,7 +6,7 @@ Pre-registered trial of the `#966` / `#1986` market-psychology family (`emotion-
 
 - **Claim:** A 2 SD jump in a stock's GDELT anger score predicts a long return over 5 trading days.
 - **Rule:** Each day, hold equal long weights in stocks with a anger jump above 2 SD in the past 5 trading days.
-- **Result:** Sharpe +0.46 against buy-and-hold's +0.98 from 2023 to 2026, with a drawdown of 18% against 19%; rejected.
+- **Result:** Sharpe +0.45 against buy-and-hold's +0.98 from 2023 to 2026, with a drawdown of 18% against 19%; rejected.
 
 ## The claim
 

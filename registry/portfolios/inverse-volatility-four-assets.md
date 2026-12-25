@@ -6,7 +6,7 @@ Draw `draw-1208070146`: a revise draw for a weekly portfolio in the bonds market
 
 - **Claim:** Replacing three rejected sleeves and two duplicate SPY sleeves with four long-only asset-class rules beats `inverse-volatility` and `1/N` under 60-bar inverse-volatility weights.
 - **Rule:** Hold `hyg-lending-standards`, `volatility-managed-spy`, `gold-real-yield` and `crypto-momentum-180d`, weighted by trailing 60-bar inverse volatility and rebalanced weekly.
-- **Result:** Sharpe +0.55 against buy and hold's +0.60 from 1993 to 2026, with a drawdown of 42% against 88%; candidate.
+- **Result:** Sharpe +0.54 against buy and hold's +0.60 from 1993 to 2026, with a drawdown of 42% against 88%; candidate.
 
 ## What failed in `inverse-volatility`
 

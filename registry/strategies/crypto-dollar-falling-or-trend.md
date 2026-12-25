@@ -6,7 +6,7 @@ Draw `draw-1204095412`: a revise draw (`strategies`, `crypto`, `quarterly`) of `
 
 - **Claim:** Crypto is worth holding in a quarter unless the dollar rose and the coin fell, so the gate keeps more of crypto's mean than the dollar gate alone.
 - **Rule:** At the start of each quarter, hold each of BTC-USD and ETH-USD when the broad dollar fell over 63 values or the coin rose over 90 days, else bills.
-- **Result:** Sharpe +0.93 against 1/N's +0.95 from 2016 to 2026, with a drawdown of 92% against 89%; candidate.
+- **Result:** Sharpe +1.03 against 1/N's +0.96 from 2016 to 2026, with a drawdown of 85% against 89%; candidate.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Issue #928. This thesis is committed before any test.
 
 - **Claim:** Firms that change their filings the most underperform over the next months.
 - **Rule:** Each month, hold the 20 S&P 100 members with the most similar new filing long and the 20 least similar short.
-- **Result:** Sharpe −0.35 against buy-and-hold's +0.86 from 2009 to 2026, with a drawdown of 30% against 35%; rejected.
+- **Result:** Sharpe −0.23 against buy-and-hold's +0.97 from 2009 to 2026, with a drawdown of 24% against 36%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1204085628`: a revise draw for `bitcoin-momentum-180d` (weekly, crypt
 
 - **Claim:** Scaling Bitcoin's 180-day trend position down when its volatility is high lifts the Sharpe ratio above holding the coin.
 - **Rule:** Each week, hold BTC-USD while its 180-day return is above zero, scaled down to a 40% volatility on 90 days, else bills.
-- **Result:** Sharpe +1.04 against BTC-USD's +0.96 from 2016 to 2026 on Coinbase's prices, with a drawdown of 51% against 84%; rejected.
+- **Result:** Sharpe +1.04 against BTC-USD's +1.00 from 2016 to 2026 on Coinbase's prices, with a drawdown of 51% against 84%; rejected.
 
 ## What failed in `bitcoin-momentum-180d`
 

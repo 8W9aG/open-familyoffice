@@ -4,7 +4,7 @@
 
 - **Claim:** Intermediate Treasuries earn more for their risk while the ten-year yield is calm than after it has been turbulent.
 - **Rule:** Each month, hold IEF while the 63-day spread of the ten-year yield's daily changes is below its one-year mean, else bills.
-- **Result:** Sharpe +0.23 against IEF's +0.20 from 2002 to 2026, with a drawdown of 10% against 25%; rejected.
+- **Result:** Sharpe +0.24 against IEF's +0.21 from 2002 to 2026, with a drawdown of 10% against 25%; rejected.
 
 ## The claim
 

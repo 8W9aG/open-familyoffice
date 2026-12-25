@@ -6,7 +6,7 @@ Draw `draw-1214010757`: a revise draw for a daily strategy in the bond market, o
 
 - **Claim:** Long Treasuries earn their payroll and PPI release-day premium when bond volatility is high.
 - **Rule:** Hold TLT from the close before each payroll or PPI release to the release day's close when its month's volatility exceeds its year's, else bills.
-- **Result:** Sharpe +0.10 and +2.1% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 10%; rejected.
+- **Result:** Sharpe +0.06 and +2.0% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 10%; rejected.
 
 ## The claim
 

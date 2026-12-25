@@ -6,7 +6,7 @@ Draw `draw-1204102834`: a revise draw for `eurusd-real-value-band` (`strategies`
 
 - **Claim:** The euro reverts to its five-year real value, so a 10% misalignment held only when momentum agrees beats bills.
 - **Rule:** Each quarter, hold EURUSD long if the euro is over 10% cheap in real terms and rising, short if over 10% rich and falling, else bills.
-- **Result:** Sharpe +0.00 and +1.4% a year, against bills' +1.5% a year, from 2009 to 2026, with a drawdown of 9%; rejected.
+- **Result:** Sharpe +0.15 and +2.0% a year, against bills' +1.5% a year, from 2009 to 2026, with a drawdown of 11%; rejected.
 
 ## The claim
 

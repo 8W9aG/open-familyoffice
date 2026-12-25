@@ -4,7 +4,7 @@
 
 - **Claim:** Cocoa, sugar and platinum futures trend, so a daily 16/64-day crossover beats bills after costs.
 - **Rule:** Each day, hold CC, SB and PL long or short by their 16-day over 64-day mean, sized as Carver forecasts at a 20% volatility target.
-- **Result:** Return -4.2% a year against bills' +2.1% from 1998 to 2026, Sharpe -0.33, with a drawdown of 90%; rejected.
+- **Result:** Return -4.8% a year against bills' +2.1% from 1998 to 2026, Sharpe -0.33, with a drawdown of 90%; rejected.
 
 ## The claim
 

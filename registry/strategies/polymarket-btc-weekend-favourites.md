@@ -11,7 +11,7 @@ What I read before it, and so what this thesis may have seen:
 
 - **Claim:** At the weekend, when Bitcoin moves less, the favourite in Polymarket's daily Bitcoin market at 00:00 UTC wins more often than its price says.
 - **Rule:** At 00:00 UTC on Saturday and Sunday, buy the side of the day's market that costs 70c to 95c, with 10% of the bankroll, as a taker, and hold it.
-- **Result:** Sharpe +0.96 and +32.7% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 24.8%; rejected.
+- **Result:** Sharpe +0.98 and +32.2% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 24.8%; rejected.
 
 ## The claim
 

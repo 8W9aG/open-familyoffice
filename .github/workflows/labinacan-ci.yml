@@ -27,6 +27,10 @@ concurrency:
   # run only the tests that it affects (#3131), so main's full suite is the backstop.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# A checkout can hang: one took 18 minutes, in a job whose limit is 20 (#4231).
+# actions/checkout retries a fetch that fails, but sets no time limit on one. So each job with
+# a limit of 20 minutes or less stops its checkout after 4 minutes, and checks out once more.
+# Of 3,277 checkouts, three took more than 168 seconds: 409, 968 and 1,099.
 jobs:
   code-changes:
     name: Code changes
@@ -93,9 +97,17 @@ jobs:
       # which gives the full run.
       CHANGED_SINCE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        timeout-minutes: 4
+        continue-on-error: true
         with:
           fetch-depth: 0  # the IFTTT lint diffs against the PR's base branch
+      - name: Check out again after a failed or hung checkout
+        if: steps.checkout.outcome != 'success'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           enable-cache: true
@@ -182,7 +194,13 @@ jobs:
       matrix:
         shard: ${{ fromJSON(needs.code-changes.outputs.shards || '[1, 2, 3, 4, 5, 6]') }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        timeout-minutes: 4
+        continue-on-error: true
+      - name: Check out again after a failed or hung checkout
+        if: steps.checkout.outcome != 'success'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           enable-cache: true
@@ -253,10 +271,20 @@ jobs:
           echo "Lint: $LINT. Tests: $SHARDS."
           [ "$LINT" = success ] && [ "$SHARDS" = success ]
       # The shards of a change with no package code measured no coverage (#3131).
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         if: needs.code-changes.outputs.coverage != 'false'
+        timeout-minutes: 4
+        continue-on-error: true
         with:
           fetch-depth: 0  # diff-cover compares with the PR's base branch
+      - name: Check out again after a failed or hung checkout
+        if: >-
+          ${{ needs.code-changes.outputs.coverage != 'false'
+          && steps.checkout.outcome != 'success' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         if: needs.code-changes.outputs.coverage != 'false'
         with:
@@ -418,11 +446,19 @@ jobs:
       && needs.code-changes.outputs.code == 'true'
       && github.event.pull_request.user.login == github.repository_owner }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        timeout-minutes: 4
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - name: Check out again after a failed or hung checkout
+        if: steps.checkout.outcome != 'success'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
       - name: The body records a local run with no survivor

@@ -15,7 +15,7 @@ As in `equities-hourly-clock-hrp`, the `pre-fomc-drift` member is the family's l
 
 - **Claim:** Four daily equity rules give one book a higher Sharpe ratio over cash than its best member.
 - **Rule:** Hold `equity-turn-of-month`, `fomc-cycle-even-weeks`, `pead-sp100-sue` and `vnq-real-yield`, weighted by hierarchical risk parity over 63 daily bars.
-- **Result:** Sharpe +0.19 against buy-and-hold's +0.70 from 1962 to 2026, with a drawdown of 58% against 52%, and a DSR of 0.940 under protocol version 11; rejected.
+- **Result:** Sharpe +0.11 against buy-and-hold's +0.69 from 1962 to 2026, with a drawdown of 65% against 52%, and a DSR of 0.814; rejected.
 
 ## The claim
 

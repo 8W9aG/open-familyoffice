@@ -6,7 +6,7 @@ Draw `draw-1203090846`: an explore draw for a quarterly strategy in the bonds ma
 
 - **Claim:** Banks that tighten their lending standards less than before mark a better time to hold high-yield bonds.
 - **Rule:** Each quarter, hold HYG while the Fed survey's net tightening of business-loan standards fell, else bills.
-- **Result:** Sharpe +0.58 against HYG's +0.26 from 2007 to 2026, with a drawdown of 10% against 35%; rejected.
+- **Result:** Sharpe +0.59 against HYG's +0.26 from 2007 to 2026, with a drawdown of 10% against 35%; rejected.
 
 ## The claim
 

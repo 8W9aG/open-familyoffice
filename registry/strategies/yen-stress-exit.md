@@ -6,7 +6,7 @@ Draw `draw-1202194432`: a revision draw for a daily strategy in the fx market, r
 
 - **Claim:** Holding USDJPY except in high-stress spells beats holding it always.
 - **Rule:** Each day, hold USDJPY while the z-score of the 20-day mean VIX over 252 days is below 1.0, else bills.
-- **Result:** Sharpe +0.20 against USDJPY's +0.25 from 1996 to 2026, with a drawdown of 24% against 34%; rejected.
+- **Result:** Sharpe +0.24 against USDJPY's +0.28 from 1996 to 2026, with a drawdown of 23% against 34%; rejected.
 
 ## What failed in `yen-calm-filter` and `yen-calm-filter-smoothed`
 

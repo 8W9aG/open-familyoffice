@@ -6,7 +6,7 @@ Draw `draw-1209071833`: an explore draw (`strategies`, `crypto`, `quarterly`). T
 
 - **Claim:** Crypto earns more in a quarter after a low bitcoin futures carry, so holding it only then beats holding it always.
 - **Rule:** At the start of each quarter, hold BTC-USD and ETH-USD when BITO fell behind BTC-USD by less than 3% over 63 days, else bills.
-- **Result:** Sharpe -0.13 against 1/N of the two coins' +0.01 from 2022 to 2026, with a drawdown of 69% against 70%; rejected.
+- **Result:** Sharpe -0.15 against 1/N of the two coins' -0.01 from 2022 to 2026, with a drawdown of 69% against 70%; rejected.
 
 ## The claim
 

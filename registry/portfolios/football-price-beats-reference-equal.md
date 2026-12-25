@@ -6,7 +6,7 @@ Draw `draw-1211093412`: a revise draw for `football-three-rules-equal`, a portfo
 
 - **Claim:** Two football rules that bet when the best price beats a consensus or Pinnacle price give a Sharpe ratio over cash above 0 with equal weights.
 - **Rule:** Hold `football-odds-dispersion-all-divisions` and `football-favourites-pinnacle-value-all-divisions` at half of the bankroll each, rebalanced each day.
-- **Result:** Sharpe +0.55 and +7.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 33%; paper trade.
+- **Result:** Sharpe +0.54 and +7.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 33%; paper trade.
 
 ## What failed, and what this revision changes
 

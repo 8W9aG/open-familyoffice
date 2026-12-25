@@ -6,7 +6,7 @@ Draw `draw-1210215517`: strategies, explore, FX, monthly. The draw suggested USD
 
 - **Claim:** Among seven G10 currencies quoted in dollars, last month's two best beat last month's two worst over the next month.
 - **Rule:** Each month, hold the two currencies with the highest one-month excess return long and the two lowest short, at equal weights.
-- **Result:** +0.8% a year against bills' +1.8% a year from 2003 to 2026, with a Sharpe of −0.17 and a drawdown of 20%; rejected.
+- **Result:** +0.9% a year against bills' +1.8% a year from 2003 to 2026, with a Sharpe of −0.18 and a drawdown of 20%; rejected.
 
 ## The claim
 

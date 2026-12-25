@@ -6,7 +6,7 @@ Draw `draw-1204145145`: a revise draw for a daily strategy in the sports betting
 
 - **Claim:** Ten matches into a season, a 0.10 gap between a goal-based Elo rating and the odds shows the side Elo favours is too long.
 - **Rule:** Bet one unit at the best pre-match price on that side, in D1, D2, SP1, SP2, F2 and G1, once each team has 20 rated matches and 10 of the season.
-- **Result:** Sharpe -0.57 and -12.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 98%; rejected.
+- **Result:** Sharpe -0.58 and -12.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 98%; rejected.
 
 ## What failed in the unit it revises
 

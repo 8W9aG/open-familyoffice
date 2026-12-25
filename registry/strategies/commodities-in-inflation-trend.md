@@ -6,7 +6,7 @@ Draw `draw-1203001156`: a revise draw for a quarterly strategy in the commoditie
 
 - **Claim:** High inflation favours commodities, but only those still rising, as CPI lags the commodity cycle.
 - **Rule:** At the start of each quarter, hold each of DBA, DBB, DBE, GLD and SLV, a fifth each, while CPI has risen more than 3% over a year and the fund's 63-day return is above zero, else bills.
-- **Result:** Sharpe -0.02 against the equal-weight book's +0.51 from 2005 to 2026, with a drawdown of 25% against 46%; rejected.
+- **Result:** Sharpe -0.05 against the benchmark's +0.34 from 2005 to 2026, with a drawdown of 25% against 55%; rejected.
 
 ## The claim
 

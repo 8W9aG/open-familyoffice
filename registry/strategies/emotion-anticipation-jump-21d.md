@@ -6,7 +6,7 @@ Pre-registered trial of the `#966` / `#1986` market-psychology family (`emotion-
 
 - **Claim:** A 2 SD jump in a stock's GDELT anticipation score predicts a short return over 21 trading days.
 - **Rule:** Each day, sell short equal weights in stocks with a anticipation jump above 2 SD in the past 21 trading days.
-- **Result:** Sharpe −1.78 against buy-and-hold's +0.91 from 2023 to 2026, with a drawdown of 57% against 19%; rejected.
+- **Result:** Sharpe −1.74 against buy-and-hold's +0.91 from 2023 to 2026, with a drawdown of 56% against 19%; rejected.
 
 ## The claim
 

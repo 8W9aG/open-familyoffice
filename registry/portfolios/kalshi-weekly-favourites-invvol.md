@@ -8,7 +8,7 @@ This portfolio is a revision of `kalshi-weekly-favourites-equal`, a new trial in
 
 - **Claim:** Inverse-volatility weights on Kalshi's Fed, GDP, and CPI and payrolls favourite rules beat the equal-weight portfolio's Sharpe ratio over cash of −0.47.
 - **Rule:** Hold the three favourite rules as sleeves of one bankroll, each weighted by the inverse of its last 250 days' volatility, set again each week.
-- **Result:** Sharpe −0.12 and +3.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 1.1%; rejected.
+- **Result:** Sharpe −0.11 and +3.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 1.1%; rejected.
 
 ## The claim
 

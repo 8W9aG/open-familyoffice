@@ -2,7 +2,7 @@
 
 - **Claim:** Takers buy yes too often in Polymarket's monthly Bitcoin markets, so a maker who bids for no on a mid-priced strike earns their optimism without a fee.
 - **Rule:** Each day, bid for no at its last price on each strike whose yes price is 30c to 70c with 2% of the bankroll, as a maker, and hold it to resolution.
-- **Result:** Sharpe -1.46 and -19.5% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 38.7%; rejected.
+- **Result:** Sharpe -1.47 and -22.3% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 43.3%; rejected.
 
 ## The claim
 

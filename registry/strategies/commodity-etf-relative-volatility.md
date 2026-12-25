@@ -6,7 +6,7 @@ Draw `draw-1213142142`: revise, commodities, quarterly. A revision of [`commodit
 
 - **Claim:** Commodity funds that are calm against their own past earn more than those that are turbulent against it.
 - **Rule:** At the start of each quarter, hold long the two of DBA, DBB, DBE, USO, SLV and GLD with the highest 504-day over 63-day volatility, and hold short the two with the lowest.
-- **Result:** Sharpe −0.25 against the six funds' +0.12 from 2008 to 2026, with a drawdown of 58.5% against 57.0%; rejected.
+- **Result:** Sharpe −0.26 against the six funds' +0.11 from 2008 to 2026, with a drawdown of 59.4% against 57.0%; rejected.
 
 ## Thesis
 

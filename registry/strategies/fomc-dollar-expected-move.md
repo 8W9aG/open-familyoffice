@@ -6,7 +6,7 @@ Draw `draw-1209020007`: a revise draw for an hourly strategy in the fx market, o
 
 - **Claim:** The dollar moves before an FOMC statement in the direction of the rate change that the Treasury market expects.
 - **Rule:** For the 48 hours before each statement, hold EURUSD and GBPUSD long if a cut is expected and short if a rise is, else bills.
-- **Result:** Sharpe -0.76 and +3.5% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 2%; rejected.
+- **Result:** Sharpe -0.22 and +1.5% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 2%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1202005842`: a revision draw for a quarterly strategy in the futures 
 
 - **Claim:** Long-only momentum in seven broad commodity futures earns more than bills.
 - **Rule:** At the start of each quarter, hold up to the top three of seven futures by 252-day return, if it is above zero, weighted by inverse volatility, else bills.
-- **Result:** Return +8.0% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.43, with a drawdown of 53%; rejected.
+- **Result:** Return +7.7% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.42, with a drawdown of 53%; rejected.
 
 ## The claim
 

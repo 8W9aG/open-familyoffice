@@ -2,7 +2,7 @@
 
 - **Claim:** A week's 15c move in a strike of Polymarket's monthly Bitcoin hit-price markets continues, because crypto returns have time-series momentum.
 - **Rule:** In each monthly market, after a 15c move in the yes price over a week, buy the side it favours at up to 85c with 2% of the bankroll, and hold it.
-- **Result:** Sharpe +0.01 and +2.4% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 29.9%; rejected.
+- **Result:** Sharpe +0.06 and +3.3% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 29.6%; rejected.
 
 ## The claim
 

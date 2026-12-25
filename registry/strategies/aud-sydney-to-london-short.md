@@ -4,7 +4,7 @@
 
 - **Claim:** The Australian dollar falls against the US dollar from the Sydney open to the London open, by enough to pay the costs.
 - **Rule:** Each weekday, hold AUDUSD short from 09:00 Sydney time to 08:00 London time, else bills.
-- **Result:** Sharpe -1.61 and -4.2% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 16%; rejected.
+- **Result:** Sharpe -0.83 and -100.0% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 100%; rejected.
 
 ## What failed in `aud-nzd-sydney-hours-short`
 

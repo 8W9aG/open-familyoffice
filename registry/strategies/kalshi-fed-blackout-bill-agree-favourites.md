@@ -6,7 +6,7 @@ Draw `draw-1224003753`: a revise draw for a weekly strategy in the prediction ma
 
 - **Claim:** In the FOMC blackout, Kalshi's Fed favourites fail less often when the rate that one-month bills imply falls on the same side.
 - **Rule:** In each Fed market's last 11 days, buy the favourite at 80c to 97c with 10% of the bankroll, only where bills agree, resting until the close.
-- **Result:** Sharpe +0.49 and +5.7% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 9.6%; rejected.
+- **Result:** Sharpe +0.53 and +5.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 9.6%; rejected.
 
 ## The claim
 

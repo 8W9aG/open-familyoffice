@@ -6,7 +6,7 @@ Draw `draw-1202113423`: a revise draw for `yen-calm-filter` (daily, fx). `yen-ca
 
 - **Claim:** A smoothed VIX gives a steadier calm signal for holding USDJPY.
 - **Rule:** Each day, hold USDJPY while the 20-day mean VIX is below its 252-day median, else bills.
-- **Result:** Sharpe -0.01 against USDJPY's +0.25 from 1996 to 2026, with a drawdown of 26% against 34%; rejected.
+- **Result:** Sharpe +0.04 against USDJPY's +0.28 from 1996 to 2026, with a drawdown of 22% against 34%; rejected.
 
 ## What failed in `yen-calm-filter`
 

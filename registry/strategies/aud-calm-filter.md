@@ -6,7 +6,7 @@ Draw `draw-1202125039`: an explore draw for a daily strategy in the fx market. T
 
 - **Claim:** Hold AUDUSD only while markets are calm, and it beats holding AUDUSD, as the Australian dollar falls when risk rises.
 - **Rule:** Each day, hold AUDUSD long while the VIX's 20-day mean is below its 1-year median, else bills.
-- **Result:** Sharpe -0.22 against AUDUSD's +0.08 from 2006 to 2026, with a drawdown of 44% against 39%; rejected.
+- **Result:** Sharpe -0.15 against AUDUSD's +0.08 from 2006 to 2026, with a drawdown of 39% against 39%; rejected.
 
 ## The claim
 

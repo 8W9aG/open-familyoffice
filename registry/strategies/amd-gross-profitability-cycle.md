@@ -4,7 +4,7 @@
 
 - **Claim:** Holding `AMD` only when point-in-time gross profitability is positive and rising captures Data Center mix expansion.
 - **Rule:** Hold `AMD` quarterly when `sec-xbrl` `(revenue - cogs) / assets` is positive and exceeds its prior filing, else bills.
-- **Result:** Annual return +30.1% and Sharpe +0.77 against `AMD`'s +46.8% and +0.94 from 2013 to 2026; candidate.
+- **Result:** Sharpe +0.77 and +30.1% a year, against `AMD`'s +0.94 and +46.8% a year, from 2013 to 2026; candidate.
 
 ## Thesis
 

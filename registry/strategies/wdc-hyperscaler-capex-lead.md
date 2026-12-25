@@ -4,7 +4,7 @@
 
 - **Claim:** Holding volatility-managed `WDC` when cloud hyperscalers `MSFT` and `AMZN` show positive momentum captures customer-to-supplier lead-lag.
 - **Rule:** Hold `WDC` weekly at 25% target volatility when both `MSFT` and `AMZN` post positive 63-day returns, else bills.
-- **Result:** Returned −3.34%/yr and Sharpe −0.237 against `WDC`'s +0.412 from 1997 to 2026 (DSR 0.100, drawdown 85.7%); rejected.
+- **Result:** Returned −3.44%/yr and Sharpe −0.243 against `WDC`'s +0.412 from 1997 to 2026 (DSR 0.094, drawdown 85.8%); rejected.
 
 ## Thesis
 

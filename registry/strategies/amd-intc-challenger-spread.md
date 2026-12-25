@@ -4,7 +4,7 @@
 
 - **Claim:** Holding volatility-managed `AMD` only when it trends up and beats x86 rival `INTC` captures share-shift cycles while avoiding busts.
 - **Rule:** Hold `AMD` weekly at a 25% volatility target when `AMD`'s 63-day return is positive and beats `INTC`, else bills.
-- **Result:** Sharpe +0.43 against `AMD`'s +0.41 from 1980 to 2026 (StepM passed), with a drawdown of 32.0% against 96.6%; candidate.
+- **Result:** Sharpe +0.40 against `AMD`'s +0.41 from 1980 to 2026 (StepM passed), with a drawdown of 33.2% against 96.6%; candidate.
 
 ## Thesis
 

@@ -14,7 +14,7 @@ The portfolio's horizon is the finest of its members' horizons (`schedule.finest
 
 - **Claim:** A Treasury duration sleeve hedges two daily equity sleeves, so under HRP the book beats each member's Sharpe ratio over cash.
 - **Rule:** Hold `treasury-curve-carry`, `us-intl-dual-momentum-daily` and `pead-sp100-sue`, weighted by hierarchical risk parity over 63 daily bars.
-- **Result:** Sharpe +0.34 against buy-and-hold's +0.70 from 1962 to 2026, with a drawdown of 36% against 51%, and a DSR of 0.997; candidate.
+- **Result:** Sharpe +0.33 against buy-and-hold's +0.70 from 1962 to 2026, with a drawdown of 36% against 51%, and a DSR of 0.997; candidate.
 
 ## The claim
 

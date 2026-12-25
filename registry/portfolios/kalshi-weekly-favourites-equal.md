@@ -11,7 +11,7 @@ Two limits of the harness and the registry shape this portfolio:
 
 - **Claim:** Equal shares of Kalshi's three favourite rules, one each for Fed, CPI and payrolls, and GDP markets, beat the best member's Sharpe ratio over cash.
 - **Rule:** Hold the three favourite rules as sleeves of one bankroll, a third each, set again each week.
-- **Result:** Sharpe −0.47 and +3.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.8%; rejected.
+- **Result:** Sharpe −0.51 and +3.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.8%; rejected.
 
 ## The claim
 

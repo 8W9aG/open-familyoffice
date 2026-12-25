@@ -6,7 +6,7 @@ Draw `draw-1203031019`: a revise draw of `hyg-equity-lead`, a weekly strategy. T
 
 - **Claim:** Stock returns lead high-yield bond returns, most after large moves in stocks.
 - **Rule:** Hold HYG at all times, except hold bills when SPY's 5-day return is below -2%.
-- **Result:** Sharpe -0.08 against HYG's +0.25 from 2007 to 2026, with a drawdown of 27% against 35%; rejected.
+- **Result:** Sharpe -0.10 against HYG's +0.25 from 2007 to 2026, with a drawdown of 27% against 35%; rejected.
 
 ## What failed in hyg-equity-lead
 

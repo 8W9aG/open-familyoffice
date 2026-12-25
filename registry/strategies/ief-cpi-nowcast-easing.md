@@ -2,7 +2,7 @@
 
 - **Claim:** Intermediate Treasuries earn more for their risk while the Cleveland Fed's nowcast of monthly CPI inflation is low.
 - **Rule:** Each month, hold IEF while the 21-day mean of the headline CPI nowcast is below its 252-day mean, else bills.
-- **Result:** Sharpe −0.06 against IEF's −0.17 from 2014 to 2026, with a drawdown of 17% against 25%, and a DSR of 0.416; rejected.
+- **Result:** Sharpe −0.06 against IEF's −0.17 from 2014 to 2026, with a drawdown of 18% against 25%, and a DSR of 0.412; rejected.
 
 ## The claim
 

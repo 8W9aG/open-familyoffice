@@ -6,7 +6,7 @@ Draw `draw-1222012728`: an explore draw for a monthly strategy in the prediction
 
 - **Claim:** Twenty-eight-day moves of 25 bps in US high-yield credit spreads predict Kalshi's monthly payrolls payouts faster than the contracts reprice.
 - **Rule:** In the final 7 days, buy no after a 25 bp widening or yes after a tightening, at 15c to 85c, staking 5%.
-- **Result:** +6.4% a year against bills' +4.6% a year (Sharpe +0.22) from 2023 to 2026, with a drawdown of 8.3%; rejected.
+- **Result:** +6.5% a year against bills' +4.6% a year (Sharpe +0.23) from 2023 to 2026, with a drawdown of 8.3%; rejected.
 
 ## The claim
 

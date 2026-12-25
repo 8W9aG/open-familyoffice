@@ -6,7 +6,7 @@ Draw `draw-1212032227`: a revise draw for a monthly strategy in the prediction m
 
 - **Claim:** A maker's bid against a week of one-sided taker buying in Kalshi's Fed, CPI and payrolls markets earns more than bills.
 - **Rule:** In a market's last 30 days, after 85% of a week's 500 or more taker contracts bought one side, bid for the other side at its last price for a day with 2% of the bankroll.
-- **Result:** Sharpe +0.20 and +5.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 6.7%; rejected.
+- **Result:** Sharpe +0.31 and +5.7% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 6.8%; rejected.
 
 ## What failed in the unit it revises
 

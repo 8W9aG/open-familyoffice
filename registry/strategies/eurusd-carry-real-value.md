@@ -6,7 +6,7 @@ Draw `draw-1207193941`: a revise draw of `eurusd-carry` for a monthly strategy i
 
 - **Claim:** Gating `EURUSD` carry on five-year real exchange-rate value avoids overvalued carry crashes and beats Treasury bills.
 - **Rule:** Each month, hold `EURUSD` on the higher 3-month rate side when five-year real value agrees, else bills.
-- **Result:** +0.4% a year against bills' +1.8% from 2004 to 2026 (Sharpe −0.21, drawdown 30%); rejected.
+- **Result:** +0.5% a year against bills' +1.8% from 2004 to 2026 (Sharpe −0.23, drawdown 30%); rejected.
 
 ## The claim
 

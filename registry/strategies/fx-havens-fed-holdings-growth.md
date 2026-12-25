@@ -4,7 +4,7 @@
 
 - **Claim:** The yen, the franc and the Canadian dollar gain against the US dollar while the Federal Reserve adds to its Treasury holdings.
 - **Rule:** At the start of each week, hold JPYUSD, CHFUSD and CADUSD in equal shares while the Fed's Treasury holdings are above their level 13 weeks earlier, else bills.
-- **Result:** Sharpe −0.08 against 1/N's −0.25 from 2003 to 2026, with a drawdown of 35% against 43%; rejected.
+- **Result:** Sharpe −0.08 against 1/N's −0.27 from 2003 to 2026, with a drawdown of 35% against 43%; rejected.
 
 ## The claim
 

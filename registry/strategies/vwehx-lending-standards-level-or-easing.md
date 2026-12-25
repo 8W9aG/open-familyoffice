@@ -6,7 +6,7 @@ Draw `draw-1211160735`: a revise draw for a quarterly strategy in the bonds mark
 
 - **Claim:** Banks that tighten on net and more than before mark the only time to be out of high-yield bonds.
 - **Rule:** Each quarter, hold VWEHX while the Fed survey's net tightening is zero or less or fell, else bills.
-- **Result:** Sharpe +0.85 against VWEHX's +0.67 from 1990 to 2026, with a drawdown of 14% against 31%; candidate.
+- **Result:** Sharpe +0.67 against VWEHX's +0.49 from 1990 to 2026, with a drawdown of 14% against 31%; candidate.
 
 ## What failed in the unit that this revises
 

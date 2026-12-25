@@ -6,7 +6,7 @@ Draw `draw-1202055141`: an explore draw for an hourly strategy in the futures ma
 
 - **Claim:** The dollar falls against the euro in US hours, so holding euro futures then beats bills after costs.
 - **Rule:** Hold 6E long from 12:00 to 20:00 London time, else bills.
-- **Result:** Sharpe -2.33 against buy and hold's -0.03 from 2024 to 2026, with a drawdown of 18% against 8%; rejected.
+- **Result:** Sharpe -2.36 against buy and hold's -0.05 from 2024 to 2026, with a drawdown of 18% against 8%; rejected.
 
 ## The claim
 

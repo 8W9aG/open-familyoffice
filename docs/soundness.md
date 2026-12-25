@@ -331,6 +331,7 @@ The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the s
 
 - The maintainer decided on 2026-11-28 that the score covers every strategy, whatever its verdict label. A rejected strategy is scored, can join the pool, and is published with its label.
 - The verdict stays as it is. It labels each evaluation rejected, candidate or paper trade. `PROTOCOL_VERSION` stayed at 2 for this. It moved to 3 for flat runs (#882), 4 for empty runs (#861) and 5 for named benchmarks (#961). It moved to 6 for statistics over the bills (#1562) and 7 for the harder of buy-and-hold and the horizon-reset benchmark (#1903). It moved to 8 for the window after the graph build (#2744), and 9 for the PSR and DSR with autocorrelation (#2745). It moved to 10 for futures without roll gaps (#2836), and 11 for the excess check on the Sharpe ratio (#2948). It moved to 12 for bets in place of exposure in a discrete event run (#3123). It moved to 13 for a cap on the maximum drawdown of a paper trade (#3118). It moved to 14 for a tested monthly Sharpe gap in the excess check (#3583), and 15 for price impact on each fill (#3492).
+- A passive strategy buys and holds, so it has no edge to test. Its label is `reference` (#3933). It writes no trial to the ledger, and no DSR counts it. The label changes no other strategy's verdict, so `PROTOCOL_VERSION` stayed as it was.
 - Any part that should also become a gate in the verdict, such as a cap on beta, is a decision for the maintainer (below).
 
 **S2. The score: the pool's achievable return (#596).**

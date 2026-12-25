@@ -4,7 +4,7 @@
 
 - **Claim:** A 12-month trend condition keeps the recoveries that a 90-day condition missed, and lifts a volatility-managed crypto book's Sharpe ratio.
 - **Rule:** Each quarter, hold BTC-USD and ETH-USD if their 365-day return is above zero, by inverse volatility, scaled to 40% volatility, else bills.
-- **Result:** Sharpe +0.72 and +26.1% a year, against bills' +2.5% a year, from 2016 to 2026, with a drawdown of 73%; rejected.
+- **Result:** Sharpe +0.76 and +25.9% a year, against bills' +2.5% a year, from 2016 to 2026, with a drawdown of 73%; rejected.
 
 ## What failed in `crypto-vol-managed-trend`
 

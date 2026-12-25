@@ -6,7 +6,7 @@ A revision of `time-series-momentum-long-capped-risk` in the `time-series-moment
 
 - **Claim:** Leaving an asset when its one-month return turns negative cuts `time-series-momentum-long-capped-risk`'s 2008 drawdown and keeps its Sharpe ratio.
 - **Rule:** Each month, hold each of six assets whose 252-day and 21-day returns are both positive at 0.40 / σ / 6, capped at a third, gross at most 1, else bills.
-- **Result:** Sharpe +0.48 against buy and hold's +0.54 from 1994 to 2026, with a drawdown of 16% against 78%; rejected.
+- **Result:** Sharpe +0.48 against buy and hold's +0.53 from 1994 to 2026, with a drawdown of 16% against 78%; rejected.
 
 ## What failed in `time-series-momentum-long-capped-risk`
 

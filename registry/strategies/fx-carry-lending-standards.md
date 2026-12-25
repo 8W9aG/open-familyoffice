@@ -4,7 +4,7 @@
 
 - **Claim:** The carry currencies AUD and NZD earn more for their risk while US banks tighten their business-loan standards less than before.
 - **Rule:** Each quarter, hold AUDUSD and NZDUSD in equal shares while the Fed survey's net tightening fell, else bills.
-- **Result:** Sharpe +0.25 against the two pairs' +0.15 from 2004 to 2026, with a drawdown of 14% against 45%; rejected.
+- **Result:** Sharpe +0.25 against the two pairs' +0.13 from 2004 to 2026, with a drawdown of 14% against 34%; rejected.
 
 ## The claim
 

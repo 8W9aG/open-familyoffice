@@ -6,7 +6,7 @@ Draw `draw-1214044728`: a revise draw for `commodity-etf-intraday-momentum-timed
 
 - **Claim:** After GLD rises more than 1% from the previous close to 14:30, it keeps rising in the last half hour.
 - **Rule:** Each day, hold GLD long from 15:30 to 16:00 if its return from the previous close to 14:30 is above 1%, else bills.
-- **Result:** Sharpe -1.97 and -0.9% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 33%; rejected.
+- **Result:** Sharpe -2.32 and -1.5% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 39%; rejected.
 
 ## What failed in the family
 

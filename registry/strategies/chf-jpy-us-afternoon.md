@@ -2,7 +2,7 @@
 
 - **Claim:** The dollar falls against the franc and the yen in the New York afternoon, when neither currency's home market is open.
 - **Rule:** Hold CHFUSD and JPYUSD long in equal shares from 11:00 to 17:00 New York time, else bills.
-- **Result:** Sharpe -3.15 against buy and hold's -0.70 from 2024 to 2026, with a drawdown of 17% against 11%; rejected.
+- **Result:** Sharpe -3.24 against buy and hold's -0.74 from 2024 to 2026, with a drawdown of 17% against 11%; rejected.
 
 ## The claim
 

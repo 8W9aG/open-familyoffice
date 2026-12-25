@@ -2,7 +2,7 @@
 
 - **Claim:** Rotating monthly among four US Dividend Kings (`JNJ`, `KO`, `PG`, `WMT`) captures defensive quality leadership across rate cycles (Asness, Frazzini and Pedersen, 2019).
 - **Rule:** Monthly, hold the top 2 of `{JNJ, KO, PG, WMT}` by 126-day return when 200-day return is positive at 15% target vol; else bills.
-- **Result:** +10.38%/yr, Sharpe +0.434, DD −32.21%, DSR 1.000 over 16,141 days; candidate.
+- **Result:** +10.37%/yr, Sharpe +0.434, DD −31.66%, DSR 1.000 over 16,141 days; candidate.
 
 ## Thesis
 

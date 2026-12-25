@@ -6,7 +6,7 @@ Draw `draw-1218111854`: a revise draw of `gold-silver-ratio-hourly-close-at-mean
 
 - **Claim:** A gold-to-silver stretch pays to trade only in years when the ratio's path was choppier than a random walk's, so a gate on that earns more than bills.
 - **Rule:** Hold the cheap metal of GLD and SLV long and the dear one short from a two-standard-deviation stretch to the mean, only while the ratio's 12-month efficiency ratio is below 1/√1764.
-- **Result:** Sharpe −0.88 against buy and hold's +0.36 from 2007 to 2026, with a drawdown of 56% against 58%; rejected.
+- **Result:** Sharpe −0.96 against buy and hold's +0.36 from 2007 to 2026, with a drawdown of 59% against 58%; rejected.
 
 ## The claim
 

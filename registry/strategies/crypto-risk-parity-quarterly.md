@@ -6,7 +6,7 @@ Draw `draw-1215002721`: an explore draw for a quarterly strategy in the crypto m
 
 - **Claim:** Weighting 14 Coinbase coins inversely by trailing one-year volatility beats equal-weighted 1/N over the next quarter.
 - **Rule:** At the start of each quarter, hold every ready coin long only in shares proportional to inverse 365-day daily return volatility.
-- **Result:** Sharpe +0.73 against quarterly 1/N's +0.75 from 2016 to 2026, with a drawdown of 89% against 93%; candidate.
+- **Result:** Sharpe +0.73 against the benchmark's +0.74 from 2016 to 2026, with a drawdown of 89% against 93%; candidate.
 
 ## The claim
 

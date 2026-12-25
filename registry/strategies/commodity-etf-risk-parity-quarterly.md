@@ -6,7 +6,7 @@ Draw `draw-1215012056`: an explore draw for a quarterly strategy in the commodit
 
 - **Claim:** Weighting six US commodity ETFs inversely by trailing one-year volatility beats equal-weighted benchmarks over the next quarter.
 - **Rule:** At the start of each quarter, hold every ready fund of DBA, DBB, DBE, USO, SLV and GLD long in shares proportional to inverse 252-day volatility.
-- **Result:** Sharpe +0.30 against the equal-weight benchmark's +0.22 from 2006 to 2026, with a drawdown of 55% against 63%; rejected.
+- **Result:** Sharpe +0.30 against the benchmark's +0.21 from 2006 to 2026, with a drawdown of 55% against 63%; rejected.
 
 ## The claim
 

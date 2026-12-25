@@ -6,7 +6,7 @@ Draw `draw-1202093839`: an explore draw for a weekly strategy in the futures mar
 
 - **Claim:** A one-standard-deviation breakout filters out sideways whipsaws and captures lasting trends, so it beats three-month Treasury bills after costs and tax.
 - **Rule:** Each week, hold long each of five futures whose 63-day z-score is above 1.0, weighted by inverse volatility with a cap of 25%, else bills.
-- **Result:** Return +0.2% a year against bills' +1.9% from 2000 to 2026, Sharpe -0.18, with a drawdown of 48%; rejected.
+- **Result:** Return +0.1% a year against bills' +1.9% from 2000 to 2026, Sharpe -0.19, with a drawdown of 48%; rejected.
 
 ## The claim
 

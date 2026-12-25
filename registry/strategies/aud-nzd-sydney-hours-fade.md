@@ -4,7 +4,7 @@
 
 - **Claim:** AUD and NZD fall by more in Sydney hours after they rose overnight, by enough to pay the costs.
 - **Rule:** Each hour in Sydney's business day, hold AUDUSD or NZDUSD short while its 16-hour rise is above one standard deviation, else bills.
-- **Result:** Sharpe -2.06 and -0.4% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 6.1%; rejected.
+- **Result:** Sharpe -2.77 and -5.6% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 73.8%; rejected.
 
 ## The claim
 

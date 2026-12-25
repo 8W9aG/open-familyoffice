@@ -6,7 +6,7 @@ Draw `draw-1216195731`: an explore draw for a monthly strategy in the futures ma
 
 - **Claim:** A rise in crude oil over a quarter comes before gains in cotton futures, because polyester made from oil then costs more.
 - **Rule:** Each month, hold CT if FRED's spot WTI price rose over its last 63 daily values, else bills.
-- **Result:** Sharpe −0.24 against CT's −0.13 from 2000 to 2026, with a drawdown of 87% against 88%; rejected.
+- **Result:** Sharpe −0.22 against CT's −0.15 from 2000 to 2026, with a drawdown of 85% against 89%; rejected.
 
 ## The claim
 

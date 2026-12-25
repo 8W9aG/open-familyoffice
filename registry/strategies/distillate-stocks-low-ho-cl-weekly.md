@@ -6,7 +6,7 @@ Draw `draw-1209210313`: an explore draw for a weekly strategy in the futures mar
 
 - **Claim:** HO earns more than CL in the weeks when US distillate stocks are well below their five-year same-week mean.
 - **Rule:** Each week, hold HO long and CL short in equal halves while EIA distillate stocks are over 5% below that mean, else bills.
-- **Result:** Return -2.1% a year against bills' +2.5% from 2016 to 2026, Sharpe -0.28, with a drawdown of 42%; rejected.
+- **Result:** Return -2.3% a year against bills' +2.5% from 2016 to 2026, Sharpe -0.29, with a drawdown of 42%; rejected.
 
 ## The claim
 

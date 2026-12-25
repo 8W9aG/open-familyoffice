@@ -1,0 +1,1 @@
+- Add `AAPL` deep dive with 3 literature reviews (`#2390`, `#1365`, Grullon and Michaely 2004), updated report, 10 strategies, and full post.

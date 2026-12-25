@@ -4,7 +4,7 @@
 
 - **Claim:** The Canadian dollar follows crude oil's reaction to the weekly EIA report over the rest of the US afternoon.
 - **Rule:** On each report day, hold CADUSD long or short by the sign of CL's four-hour move that spans the release, from 12:00 to 16:00 ET, else bills.
-- **Result:** Return +3.7% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.43, with a drawdown of 0.6%; rejected.
+- **Result:** Return +3.7% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.44, with a drawdown of 0.6%; rejected.
 
 ## The claim
 

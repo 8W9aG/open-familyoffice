@@ -6,7 +6,7 @@ Draw `draw-1203211932`: a revise draw of `kalshi-fed-final-week-favourites`, for
 
 - **Claim:** A week before an FOMC decision, a maker who bids for the favourite of Kalshi's Fed markets at its last price earns more than bills.
 - **Rule:** In each Fed market's last week, bid at the last price for yes at 80c to 97c or no at 3c to 20c with 10% of the bankroll, as a maker, held to payout.
-- **Result:** Sharpe −0.17 and +2.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 9.9%; rejected.
+- **Result:** Sharpe −0.21 and +3.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 9.9%; rejected.
 
 ## The claim
 

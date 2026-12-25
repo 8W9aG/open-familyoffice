@@ -6,7 +6,7 @@ Draw `draw-1210011828`: a revise draw for a daily strategy in the sports betting
 
 - **Claim:** A favourite priced by a soft bookmaker above Pinnacle's margin-free odds returns more than its cost, in every division.
 - **Rule:** Bet one unit on the match favourite in twelve divisions when its best soft price is above Pinnacle's fair odds.
-- **Result:** Sharpe +0.47 and +9.2% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 47%; rejected.
+- **Result:** Sharpe +0.46 and +9.2% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 47%; rejected.
 
 ## What failed before
 

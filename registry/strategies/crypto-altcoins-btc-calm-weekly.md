@@ -4,7 +4,7 @@
 
 - **Claim:** Altcoins earn more for their risk in weeks when bitcoin's own volatility is low, so holding them only then beats holding them always.
 - **Rule:** Each week, hold 12 Coinbase altcoins in equal shares when bitcoin's 30-day volatility is below its one-year median, else bills.
-- **Result:** Sharpe -0.20 against the 12 coins' buy and hold +0.30 from 2017 to 2026, with a drawdown of 95% against 96%; rejected.
+- **Result:** Sharpe -0.21 against the 12 coins' buy and hold +0.30 from 2017 to 2026, with a drawdown of 95% against 96%; rejected.
 
 ## The claim
 

@@ -2,7 +2,7 @@
 
 - **Claim:** Commodity funds whose daily returns were negatively skewed over the past year beat those with positive skew over the next month.
 - **Rule:** Each month, hold the two of DBA, DBB, DBE, USO, SLV and GLD with the most negative 252-day skewness long and the two with the most positive short.
-- **Result:** Sharpe −0.21 against the six funds' +0.20 from 2007 to 2026, with a drawdown of 49% against 65%; rejected.
+- **Result:** Sharpe −0.21 against the six funds' +0.20 from 2007 to 2026, with a drawdown of 50% against 65%; rejected.
 
 ## Thesis
 

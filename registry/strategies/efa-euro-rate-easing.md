@@ -4,7 +4,7 @@
 
 - **Claim:** EFA earns more for its risk unless euro-area money-market rates rose over the last six months.
 - **Rule:** Each week, hold EFA unless the euro area's three-month interbank rate is above its value six months before, else bills.
-- **Result:** Sharpe +0.36 against EFA's +0.30 from 2001 to 2026, with a drawdown of 34% against 61%; rejected.
+- **Result:** Sharpe +0.40 against EFA's +0.32 from 2001 to 2026, with a drawdown of 34% against 61%; rejected.
 
 ## The claim
 

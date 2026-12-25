@@ -6,7 +6,7 @@ Draw `draw-1211042004`: a revise draw of `vwehx-200-day-trend`, for a weekly str
 
 - **Claim:** A wait of 22 weekdays before each return to a high-yield fund obeys Vanguard's 30-day rule and keeps the trend rule's edge.
 - **Rule:** Each week, hold VWEHX after 22 straight days of its total return above its 200-day average, else bills.
-- **Result:** Sharpe +0.38 against VWEHX's +0.43 from 1980 to 2026, with a drawdown of 14% against 31%; rejected.
+- **Result:** Sharpe +0.34 against VWEHX's +0.36 from 1980 to 2026, with a drawdown of 14% against 31%; rejected.
 
 ## The claim
 

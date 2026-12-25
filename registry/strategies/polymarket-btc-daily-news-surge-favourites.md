@@ -12,7 +12,7 @@ What I read before it, and so what this thesis may have seen:
 
 - **Claim:** In an hour when the world's news is much heavier than usual, the favourite of Polymarket's daily Bitcoin market is too cheap.
 - **Rule:** In an hour with 22% more GDELT news articles than the median of that hour in 8 weeks, buy a side at 70c to 95c with 5% of the bankroll, and hold it.
-- **Result:** Sharpe -1.02 and -5.0% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 13.6%; rejected.
+- **Result:** Sharpe -1.01 and -4.9% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 13.6%; rejected.
 
 ## The claim
 

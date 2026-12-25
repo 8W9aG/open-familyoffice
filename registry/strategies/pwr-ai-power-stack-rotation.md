@@ -2,7 +2,7 @@
 
 - **Claim:** Rotating monthly across the five-layer AI-to-electrons stack (`PWR`, `GEV`, `CAT`, `NVDA`, `NEE`) captures electrification profit shifts (Aschauer, 1989).
 - **Rule:** Monthly, hold the top 2 of `{PWR, GEV, CAT, NVDA, NEE}` by 126-day return when 200-day return is positive at 25% target vol; else bills.
-- **Result:** +11.02%/yr, Sharpe +0.380, DD −54.32%, DSR 0.999 over 16,141 days; candidate.
+- **Result:** +11.03%/yr, Sharpe +0.380, DD −54.32%, DSR 0.999 over 16,141 days; candidate.
 
 ## Thesis
 

@@ -6,7 +6,7 @@ Issue #3575. The sections before *The result* were written and committed before 
 
 - **Claim:** Eight sources of return that move little with each other, at equal risk in one pool of capital, beat the best of them alone.
 - **Rule:** Hold one strategy from each source, sized to 2% volatility a year, or two-thirds of that for the three that overlap, with no leverage.
-- **Result:** Sharpe +1.60 from 1990 to 2026, and +1.62 from 2016, with a maximum drawdown of 7.2%; paper trade.
+- **Result:** Sharpe +1.59 from 1990 to 2026, with a maximum drawdown of 7.2%; paper trade.
 
 ## The claim
 

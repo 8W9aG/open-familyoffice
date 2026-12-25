@@ -6,7 +6,7 @@ Draw `draw-1203205648`: an explore draw for a quarterly strategy in the FX marke
 
 - **Claim:** The euro continues in the direction of the speculators' net position in euro futures when that position is at an extreme.
 - **Rule:** Each quarter, hold EURUSD long or short with the speculators when their net share of open interest is more than one standard deviation from its three-year mean, and bills otherwise.
-- **Result:** A return of +3.1% a year against bills' +1.8% from 2003 to 2026, with a Sharpe ratio of +0.19 and a drawdown of 27%; rejected.
+- **Result:** A return of +3.2% a year against bills' +1.8% from 2003 to 2026, with a Sharpe ratio of +0.23 and a drawdown of 26%; rejected.
 
 ## The claim
 

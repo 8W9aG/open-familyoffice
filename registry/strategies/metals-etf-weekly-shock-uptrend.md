@@ -6,7 +6,7 @@ Draw `draw-1204082104`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** A metal ETF in an uptrend rebounds after a large weekly fall by enough to pay for the trade.
 - **Rule:** Each week, hold the one of GLD, SLV and DBB whose 5-day return has the lowest z-score, if it is below -1.5 and the ETF is above its 200-day mean, else bills.
-- **Result:** Sharpe -0.08 against buy and hold's +0.52 from 2005 to 2026, with a drawdown of 36% against 46%; rejected.
+- **Result:** Sharpe -0.12 against buy and hold's +0.35 from 2005 to 2026, with a drawdown of 37% against 57%; rejected.
 
 ## The claim
 

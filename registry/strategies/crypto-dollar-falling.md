@@ -6,7 +6,7 @@ Draw `draw-1203072012`: an explore draw (`strategies`, `crypto`, `quarterly`). T
 
 - **Claim:** Crypto earns more in a quarter after the broad dollar falls, so holding it only then beats holding it always.
 - **Rule:** At the start of each quarter, hold BTC-USD and ETH-USD when FRED's broad dollar index fell over its last 63 values, else bills.
-- **Result:** Sharpe +1.36 against BTC-USD's +0.93 from 2014 to 2026, with a drawdown of 75% against 83%; candidate.
+- **Result:** Sharpe +1.51 against BTC-USD's +1.12 from 2015 to 2026, with a drawdown of 68% against 88%; candidate.
 
 ## The claim
 

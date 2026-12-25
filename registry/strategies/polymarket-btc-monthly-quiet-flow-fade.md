@@ -8,7 +8,7 @@ It is a new trial in the family `kalshi-taker-flow-fade` (`family: kalshi-taker-
 
 - **Claim:** One-sided taker buying in Polymarket's monthly Bitcoin markets, while Bitcoin is quiet, leaves the other side cheap.
 - **Rule:** Each hour, when Bitcoin barely moved in 3 hours and 85% of a market's takers' contracts bought one side, buy the other side with 2% of the bankroll.
-- **Result:** Sharpe -0.13 and +2.9% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 8.4%; rejected.
+- **Result:** Sharpe -0.23 and +2.0% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 9.0%; rejected.
 
 ## The claim
 

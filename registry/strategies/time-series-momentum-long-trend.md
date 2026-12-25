@@ -6,7 +6,7 @@ A new trial in the `time-series-momentum` family, from issue #1870, not from a d
 
 - **Claim:** Long-only trend timing of six assets, run with the trend filter that time-series-momentum-long-only omitted, beats that unfiltered book.
 - **Rule:** Each month, hold each of SPY, TLT, GLD, USO, EURUSD and BTC-USD long if its 252-day return is positive, weighted by inverse volatility, else bills.
-- **Result:** Sharpe +0.43 against buy and hold's +0.47 from 1994 to 2026, with a drawdown of 38% against 49%; rejected.
+- **Result:** Sharpe +0.42 against buy and hold's +0.53 from 1994 to 2026, with a drawdown of 38% against 78%; rejected.
 
 ## What failed in `time-series-momentum-long-only`
 

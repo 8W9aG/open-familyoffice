@@ -6,7 +6,7 @@ A revision of `time-series-momentum-long-capped-risk` in the `time-series-moment
 
 - **Claim:** Capping each asset at a sixth in place of a third cuts `time-series-momentum-long-capped-risk`'s 2008 drawdown and keeps its Sharpe ratio.
 - **Rule:** Each month, hold each of six assets with a positive 252-day return at 0.40 / σ / 6, capped at a sixth, else bills.
-- **Result:** Sharpe +0.64 against buy and hold's +0.54 from 1994 to 2026, with a drawdown of 19% against 78%; rejected.
+- **Result:** Sharpe +0.64 against buy and hold's +0.53 from 1994 to 2026, with a drawdown of 19% against 78%; rejected.
 
 ## What failed in `time-series-momentum-long-capped-risk`
 

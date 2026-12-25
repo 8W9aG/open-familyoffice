@@ -6,7 +6,7 @@ Draw `draw-1202040735`: an explore draw for a daily strategy in the bonds market
 
 - **Claim:** Treasuries rise in the last days of the month, so hold them only then.
 - **Rule:** Hold IEF while three or fewer trading days remain in the calendar month, else bills.
-- **Result:** Sharpe -0.56 against IEF's +0.20 from 2002 to 2026, with a drawdown of 19% against 25%; rejected.
+- **Result:** Sharpe -0.63 against IEF's +0.21 from 2002 to 2026, with a drawdown of 20% against 25%; rejected.
 
 ## The claim
 

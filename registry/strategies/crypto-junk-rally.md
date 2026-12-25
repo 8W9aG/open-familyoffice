@@ -6,7 +6,7 @@ Draw `draw-1204161413`: an explore draw (`strategies`, `crypto`, `monthly`). Thi
 
 - **Claim:** Crypto earns more in a month after junk stocks have beaten quality stocks, so holding it only then beats holding it always.
 - **Rule:** At the start of each month, hold BTC-USD and ETH-USD when AQR's US QMJ factor summed over its last three known months is below zero, else bills.
-- **Result:** Sharpe +0.76 against BTC-USD's +0.99 from 2015 to 2026, with a drawdown of 59% against 84%; candidate.
+- **Result:** Sharpe +0.79 against BTC-USD's +1.08 from 2015 to 2026, with a drawdown of 59% against 88%; candidate.
 
 ## The claim
 

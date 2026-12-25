@@ -4,7 +4,7 @@
 
 - **Claim:** Pairing 126-day trend with a `VIXCLS < 30` filter and 25% volatility target tames `STX`'s 88.7% crash risk.
 - **Rule:** Hold `STX` weekly at a 25% volatility target when its 126-day return is positive and `VIXCLS < 30`, else bills.
-- **Result:** Sharpe +0.495 against `STX`'s +0.574 from 2003 to 2026, slashing max drawdown to 37.2% against 88.9% (DSR 0.992); candidate.
+- **Result:** Sharpe +0.491 against `STX`'s +0.574 from 2003 to 2026, slashing max drawdown to 37.4% against 88.9% (DSR 0.991); candidate.
 
 ## Thesis
 

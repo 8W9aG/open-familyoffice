@@ -4,7 +4,7 @@
 
 - **Claim:** Holding volatility-managed `WDC` when it outperforms legacy PC peer `HPQ` isolates cloud-storage decoupling across 48 years.
 - **Rule:** Hold `WDC` weekly at 25% target volatility when `WDC` 63-day return is positive and beats `HPQ`, else bills.
-- **Result:** Sharpe +0.288 against `WDC`'s +0.436 from 1979 to 2026, cutting drawdown to 61.9% against 96.2% (DSR 0.977); candidate.
+- **Result:** Sharpe +0.247 against `WDC`'s +0.435 from 1979 to 2026, cutting drawdown to 63.4% against 96.2% (DSR 0.956); candidate.
 
 ## Thesis
 

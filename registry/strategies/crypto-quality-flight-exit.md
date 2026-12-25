@@ -6,7 +6,7 @@ Draw `draw-1210122514`: a revise draw (`strategies`, `crypto`, `monthly`) of `cr
 
 - **Claim:** Crypto loses in an unusual flight to quality, so holding it in every other month beats holding it always.
 - **Rule:** Each month, hold BTC-USD and ETH-USD unless AQR's three-month US QMJ sum is over one standard deviation above its five-year mean, else bills.
-- **Result:** Sharpe +0.97 against 1/N's +0.95 from 2015 to 2026, with a drawdown of 88% against 89%; candidate.
+- **Result:** Sharpe +1.01 against 1/N's +0.99 from 2015 to 2026, with a drawdown of 88% against 89%; candidate.
 
 ## The claim
 

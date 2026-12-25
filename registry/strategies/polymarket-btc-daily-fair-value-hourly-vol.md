@@ -6,7 +6,7 @@ Draw `draw-1209203541`: a revise draw for an hourly strategy in the prediction m
 
 - **Claim:** A volatility for each hour of the day makes the first unit's chance accurate enough that a side below it is cheap.
 - **Rule:** Each hour, buy a side that last traded 5c or more below the chance from Bitcoin's move and the variance of each hour left, at 10c to 90c, with 5% of the bankroll, and hold it.
-- **Result:** Sharpe -0.01 and -12.9% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 60.7%; rejected.
+- **Result:** Sharpe +0.02 and -11.1% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 59.9%; rejected.
 
 ## The claim
 

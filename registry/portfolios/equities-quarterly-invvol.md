@@ -6,7 +6,7 @@ Draw `draw-1202085054`: an explore draw for a quarterly portfolio in the equitie
 
 - **Claim:** Inverse-volatility weights over a macro timing rule and a value selector beat equal weights and the equity market.
 - **Rule:** Hold `equity-premium-timing` and `graham-defensive`, weighted in inverse proportion to their volatility over 63 daily bars, with quarterly rebalancing.
-- **Result:** Sharpe +0.35 against buy-and-hold's +0.52 from 1962 to 2026, with a drawdown of 40% against 53%; candidate.
+- **Result:** Sharpe +0.35 against buy-and-hold's +0.69 from 1962 to 2026, with a drawdown of 40% against 52%; candidate.
 
 ## The claim
 

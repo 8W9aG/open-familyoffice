@@ -6,7 +6,7 @@ Draw `draw-1219202524`: a revise draw for a daily strategy in the bond market, o
 
 - **Claim:** The 10-year Treasury note carries on with its recent trend in the week up to the US payroll release.
 - **Rule:** Hold ZN for the five days to each first Friday's close, long above its 41-day mean and short below it, else bills.
-- **Result:** Sharpe -0.59 and -0.2% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 26%; rejected.
+- **Result:** Sharpe -0.62 and -0.3% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 26%; rejected.
 
 ## The claim
 

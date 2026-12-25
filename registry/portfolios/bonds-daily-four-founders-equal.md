@@ -18,7 +18,7 @@ There are five families of daily bond rules. The portfolio holds the first unit 
 
 - **Claim:** Four daily bond rules with a quarter of the book each give a higher Sharpe ratio over cash than their best member.
 - **Rule:** Hold `tlt-post-auction`, `treasury-month-end`, `ief-announcement-day` and `hyg-total-return-trend` in equal fixed shares.
-- **Result:** Sharpe −0.29 against buy-and-hold's +0.16 from 2002 to 2026, with a drawdown of 16% against 39%; rejected.
+- **Result:** Sharpe −0.34 against buy-and-hold's +0.23 from 2002 to 2026, with a drawdown of 16% against 29%; rejected.
 
 ## The claim
 

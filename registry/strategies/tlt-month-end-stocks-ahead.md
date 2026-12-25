@@ -6,7 +6,7 @@ Draw `draw-1223045058`: a revise draw of `tlt-month-end-refunding-last-session` 
 
 - **Claim:** Long Treasuries rise in the daytime of the month's last session after stocks beat bonds, because balanced funds must then buy bonds.
 - **Rule:** Hold TLT from 10:30 to 16:00 New York time on the month's last session while SPY is ahead of TLT for the month, else bills.
-- **Result:** Sharpe +0.23 and +2.1% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 4%; rejected.
+- **Result:** Sharpe +0.12 and +2.0% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 4%; rejected.
 
 ## The claim
 

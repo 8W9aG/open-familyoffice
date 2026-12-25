@@ -4,7 +4,7 @@
 
 - **Claim:** Requiring positive Brazil equity momentum (`EWZ`) and `PBR` outperformance over `EWZ` isolates Petrobras-specific strength from Brazil-wide selloffs (Pástor and Veronesi, 2013).
 - **Rule:** Each week hold `PBR` scaled to a 25% volatility target whenever `EWZ`'s trailing 63-day return is positive and `PBR`'s trailing 63-day return exceeds `EWZ`; otherwise hold three-month Treasury bills.
-- **Result:** Across 2000-11-14 to 2026-12-21 (6,563 days), the rule compounded at +1.08%/yr (Sharpe +0.020, DSR 0.540, max drawdown -36.6%) versus +9.51%/yr (Sharpe +0.392, max drawdown -95.4%) for buy-and-hold `PBR`; rejected.
+- **Result:** Across 2000-11-14 to 2026-12-21 (6,564 days), the rule compounded at +0.99%/yr (Sharpe +0.013, DSR 0.527, max drawdown -36.7%) versus +9.55%/yr (Sharpe +0.393, max drawdown -95.4%) for buy-and-hold `PBR`; rejected.
 
 ## Thesis
 

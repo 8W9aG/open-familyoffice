@@ -6,7 +6,7 @@ Draw `draw-1218051925`: an explore draw for an hourly strategy in the equities m
 
 - **Claim:** An equity ETF's return over the last half-hour of the session repeats in that half-hour on later days.
 - **Rule:** Hold SPY, IWM, EEM, SMH, VNQ and SPYD long or short from 15:30 to 16:00 by the sign of their compounded closing half-hour return over the last 20 days.
-- **Result:** Sharpe −14.95 against 1/N's +0.23 from 2000 to 2026, with a drawdown of 100% against 64%; rejected.
+- **Result:** Sharpe −15.59 against 1/N's +0.23 from 2000 to 2026, with a drawdown of 100% against 64%; rejected.
 
 ## The claim
 

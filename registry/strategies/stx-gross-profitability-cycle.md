@@ -4,7 +4,7 @@
 
 - **Claim:** Holding `STX` only when SEC XBRL gross profitability is positive and rising captures HDD margin upcycles and avoids downturns.
 - **Rule:** Hold `STX` quarterly when point-in-time `(revenue - cogs) / assets` is positive and exceeds its prior filing, else bills.
-- **Result:** Sharpe +0.586 against `STX`'s +0.860 from 2011 to 2026, with +19.22%/yr net return and a 62.2% drawdown (DSR 0.989); candidate.
+- **Result:** Sharpe +0.585 against `STX`'s +0.860 from 2011 to 2026, with +19.19%/yr net return and a 62.2% drawdown (DSR 0.989); candidate.
 
 ## Thesis
 

@@ -6,7 +6,7 @@ Draw `draw-1219090033`: an explore draw for a quarterly strategy in the predicti
 
 - **Claim:** Kalshi's GDP markets give too little weight to weekly jobless claims in the quarter.
 - **Rule:** When a quarter's mean claims are 3% from the 13 weeks before it, buy that quarter's GDP markets, yes on a fall and no on a rise, at 15c to 85c, within 90 days of the close, with 3% each.
-- **Result:** Sharpe −0.51 and +2.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 5.3%; rejected.
+- **Result:** Sharpe −0.52 and +2.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 5.3%; rejected.
 
 ## The claim
 

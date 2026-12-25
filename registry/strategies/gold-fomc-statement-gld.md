@@ -6,7 +6,7 @@ Draw `draw-1212010240`: a revise draw for `gold-fomc-statement` (hourly, futures
 
 - **Claim:** Gold earns a premium across scheduled FOMC statements, on a record eight times as long as the futures gave.
 - **Rule:** Hold GLD from 13:30 ET to the close on each scheduled FOMC statement's day, else bills.
-- **Result:** Sharpe +0.05 and +1.95% a year, against bills' +1.84% a year, from 2004 to 2026, with a drawdown of 9%; rejected.
+- **Result:** Sharpe +0.00 and +1.82% a year, against bills' +1.85% a year, from 2004 to 2026, with a drawdown of 10%; rejected.
 
 ## What failed in `gold-fomc-statement`
 
