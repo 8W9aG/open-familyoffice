@@ -83,6 +83,12 @@ def test_a_long_list_is_cut(guard):
         guard.check(TEST)
 
 
+def test_the_message_names_the_groups(guard):
+    guard.hook("open", ("docs/x.md", "r", 0))
+    with pytest.raises(AssertionError, match=r"groups of paths: units \(\[tool"):
+        guard.check(TEST)
+
+
 def test_nothing_counts_between_the_tests(guard):
     guard.current = None
     guard.hook("open", ("docs/x.md", "r", 0))

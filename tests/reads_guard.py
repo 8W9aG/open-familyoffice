@@ -116,5 +116,6 @@ class Guard:
             shown = ", ".join(missing[:5]) + (", ..." if len(missing) > 5 else "")
             raise AssertionError(
                 f"{test} reads {shown}. Declare it in a '# Reads data:' line of that file, so that "
-                "a change to it selects this test (scripts/affected_tests.py)"
+                "a change to it selects this test (scripts/affected_tests.py). These names stand "
+                f"for groups of paths: {', '.join(self.groups)} ([tool.labinacan.reads])"
             )
