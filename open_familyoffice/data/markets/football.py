@@ -37,6 +37,7 @@ from typing import Any
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
+from open_familyoffice.data.markets import web
 from open_familyoffice.storage.files import write_atomic
 
 URL = "https://www.football-data.co.uk/mmz4281/{season}/{division}.csv"
@@ -66,7 +67,7 @@ def fetch(division: str, season: str) -> str:
         The file's text.
 
     Raises:
-        ValueError: The division or the season is malformed, or the file is over
+        ValueError: The division or the season is malformed, or the file is cut short or over
             :data:`MAX_BYTES`.
     """
     if not SEASON.match(season):
@@ -75,9 +76,7 @@ def fetch(division: str, season: str) -> str:
         raise ValueError(f"division {division!r}: a code such as E0, SP1 or B1")
     url = URL.format(season=season, division=division)
     with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (a fixed https host)
-        data: bytes = response.read(MAX_BYTES + 1)
-    if len(data) > MAX_BYTES:
-        raise ValueError(f"{division} {season}: the file is over {MAX_BYTES} bytes")
+        data = web.read(response, f"{division} {season}", MAX_BYTES)
     return data.decode("utf-8-sig", errors="replace")  # pragma: no mutate (a codec's case)
 
 
