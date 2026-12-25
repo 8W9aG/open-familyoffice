@@ -440,3 +440,20 @@ def test_digest_hashes_the_exact_text_of_each_statement_of_a_name():
     assert code_names.digest(module, "a") == sha("import ('x', '')\na = (1,\n     2)\n")
     assert code_names.digest(module, "f") == sha("@deco\ndef f():\n    pass\n")
     assert code_names.digest(module, "gone") is None
+
+
+def test_an_attribute_of_a_value_still_brings_what_made_the_value(root):
+    found = _run(root, "Z = 1\nY = Z\ndef go():\n    return Y.real\n")
+    assert set(found) == {"ran.py::go", "ran.py::Y", "ran.py::Z"}
+
+
+def test_a_call_that_the_run_never_reached_counts_as_a_name_only(root):
+    found = _run(root, f"{FOUR}def go():\n    if False:\n        only()\n")
+    assert not _counts(found, "ran.py::only")
+
+
+def test_an_import_inside_code_that_runs_at_import_is_followed_the_same_way(root):
+    (root / "base.py").write_text("def other():\n    return 2\n")
+    found = _run(root, "def make():\n    from open_familyoffice.base import other\n"
+                       "    return other\nX = make()\ndef go():\n    return X\n")  # fmt: skip
+    assert _counts(found, "base.py::other")
