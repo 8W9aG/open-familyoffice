@@ -6,7 +6,7 @@ Draw `draw-1208232331`: a revise draw for a quarterly strategy in the equities m
 
 - **Claim:** S&P 100 stocks with Graham's 10-year earnings and dividend record beat the universe when ranked by dividend yield and momentum.
 - **Rule:** Each quarter, hold in equal shares the 20 members with the record that have the highest sum of yield and momentum percentiles.
-- **Result:** Sharpe +0.59 against buy-and-hold's +0.91 from 2016 to 2026, with a drawdown of 38% against 36%; rejected.
+- **Result:** Sharpe +0.58 against buy-and-hold's +0.91 from 2016 to 2026, with a drawdown of 38% against 36%; rejected.
 
 ## What failed before
 

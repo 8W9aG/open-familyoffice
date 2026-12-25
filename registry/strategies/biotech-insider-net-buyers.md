@@ -6,7 +6,7 @@ Built for #3797 to test Form 4 open-market insider buying across the 13 register
 
 - **Claim:** Biopharma stocks with net open-market insider buying and positive price trend outperform on a risk-adjusted basis.
 - **Rule:** Weekly, hold biopharma stocks where 126-day Form 4 buys exceed sells and price is above its 200-day mean, inverse-63d-vol weighted, capped at 33%; else bills.
-- **Result:** Net Sharpe +0.17 vs. +0.73 (2006–2026), max drawdown −52.3% vs. −52.5%; rejected.
+- **Result:** Net Sharpe +0.19 vs. +0.73 (2006–2026), max drawdown −52.3% vs. −52.5%; rejected.
 
 ## The claim
 

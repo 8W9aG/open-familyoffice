@@ -109,15 +109,20 @@ def split(symbol: str) -> tuple[str, str]:
     return name + rest[found.end() :], name + WINDOW + found.group(0)
 
 
-def windowed(fetch: Callable[..., list[Bar]]) -> Callable[..., list[Bar]]:
+def windowed(fetch: Callable[..., list[Bar]], since: bool = False) -> Callable[..., list[Bar]]:
     """A fetcher that also reads a symbol with a window, and keeps only the window's bars.
 
     The SEC's fetchers read a CIK. A ticker can name two CIKs, each with its window, when a
     new holding company took its company over (#2531). So the fetcher reads the CIK, and
     then drops the bars out of the window.
 
+    A bar in the window can still use a filing from before it, such as a filing compared with
+    the one a year before. Under CIK 310158, those are Schering-Plough's before Merck's (#4329).
+    So with ``since``, the fetcher also gets the window's first date, and reads no earlier filing.
+
     Args:
         fetch: The fetcher, which takes the symbol, the horizon and the last bar's time.
+        since: Whether ``fetch`` takes the window's first date, as ``since``.
 
     Returns:
         The fetcher of windowed symbols. Its ``__wrapped__`` is ``fetch``.
@@ -139,7 +144,9 @@ def windowed(fetch: Callable[..., list[Bar]]) -> Callable[..., list[Bar]]:
         bare, dated = split(symbol)
         if bare == symbol:
             return fetch(symbol, horizon, last, **kwargs)
-        window(dated)  # a bad window is refused before any request
+        first = window(dated)[1]  # a bad window is refused before any request
+        if since:
+            kwargs["since"] = first
         return clip(fetch(bare, horizon, last, **kwargs), dated)
 
     return run

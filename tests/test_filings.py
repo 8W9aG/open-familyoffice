@@ -1,5 +1,6 @@
 """The text of 10-K, 10-Q and S-1 filings by section, and its year-on-year measures (#568)."""
 
+import inspect
 import json
 from datetime import UTC, datetime
 
@@ -325,6 +326,18 @@ def test_a_windowed_cik_keeps_the_filings_accepted_in_its_window(tmp_path):
     assert fetch("1@..2026-01-31", "daily", None, get=_edgar()[0], root=tmp_path) == []
     bars = fetch("1@2026-02-01..", "daily", None, get=_edgar()[0], root=tmp_path)
     assert [b.time for b in bars] == ["2026-02-01T20:00:00+00:00"]
+
+
+def test_a_windowed_cik_compares_no_filing_with_one_from_before_its_window(tmp_path):
+    # The 10-K of 2025-02-03 is another company's when the window starts a day later (#4329).
+    fetch = windowed(filings.fetch, since=True)
+    get, asked = _edgar()
+    assert fetch("1@2025-02-04..", "daily", None, get=get, root=tmp_path) == []
+    assert not [url for url in asked if url.endswith(("k25.htm", "s1.htm"))]  # not read either
+    (bar,) = fetch("1@2025-02-03..", "daily", None, get=get, root=tmp_path)
+    assert bar.time == "2026-02-01T20:00:00+00:00" and "cosine_risk" in bar.values
+    read = inspect.getclosurevars(fetchers.FETCHERS["sec-text"]).nonlocals
+    assert read["since"] is True  # the tick's fetcher does the same
 
 
 def test_incremental_fetch_reads_only_new_measured_filings_and_their_priors(tmp_path):

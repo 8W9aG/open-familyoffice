@@ -6,7 +6,7 @@ Draw `draw-1202001208`: an explore draw for a weekly strategy in the equities ma
 
 - **Claim:** Stocks that insiders net bought beat their peers over the next months.
 - **Rule:** Each week, hold in equal shares the S&P 100 members with net insider buying over 126 days, else bills.
-- **Result:** Sharpe +0.43 against buy-and-hold's +1.00 from 2008 to 2026, with a drawdown of 42% against 36%; rejected.
+- **Result:** Sharpe +0.42 against buy-and-hold's +1.00 from 2008 to 2026, with a drawdown of 43% against 36%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1216063652`: an explore draw for a weekly strategy in the equities ma
 
 - **Claim:** S&P 100 stocks earn more in the weeks around their expected quarterly results.
 - **Rule:** Each week, hold the members 70 to 120 days after their last release or within 6 days of one, in equal shares.
-- **Result:** Sharpe +0.60 against buy-and-hold's +0.97 from 2009 to 2026, with a drawdown of 39% against 36%; candidate.
+- **Result:** Sharpe +0.58 against buy-and-hold's +0.97 from 2009 to 2026, with a drawdown of 39% against 36%; candidate.
 
 ## The claim
 
