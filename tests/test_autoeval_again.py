@@ -86,17 +86,32 @@ def test_a_rejected_strategy_is_judged_again_only_when_it_is_live(tmp_path):
     assert out_of_date.out_of_date(registry, replace(s, status="live"), record, None)
 
 
-def test_new_strategies_come_first_then_live_ones_in_one_cap(tmp_path):
+def test_live_strategies_go_first_then_prelive_new_and_out_of_date_alternate(tmp_path):
     registry, s, store = _world(tmp_path)
     _prices(store)
-    many = {i: replace(s, id=i, status="live" if i == "c" else "prelive") for i in "abcd"}
+    statuses = {"a": "prelive", "b": "prelive", "c": "live", "d": "prelive",
+                "e": "live", "f": "prelive"}  # fmt: skip
+    many = {i: replace(s, id=i, status=statuses[i]) for i in statuses}
     registry = Registry(registry.datasets, registry.tickers, many, {})
-    for i in "abc":
+    for i in ("a", "b", "c"):
         _old(store, many[i])
     calls, fake = [], _fake()
+    report = autoeval.run(registry, store, LATER, cap=4, evaluate_unit=fake, again=_again(calls))
+    assert fake.calls == ["e", "d"] and [i for i, _ in calls] == ["c", "a"]
+    assert list(report) == ["e", "c", "d", "a", "f", "b"]
+    assert report["f"] == report["b"] == "waits: for the next run"
+
+
+def test_prelive_queues_of_unequal_length_interleave_and_finish_the_longer_one(tmp_path):
+    registry, s, store = _world(tmp_path)
+    _prices(store)
+    many = {i: replace(s, id=i, status="prelive") for i in ("a", "b", "c", "d")}
+    registry = Registry(registry.datasets, registry.tickers, many, {})
+    _old(store, many["a"])
+    calls, fake = [], _fake()
     report = autoeval.run(registry, store, LATER, cap=3, evaluate_unit=fake, again=_again(calls))
-    assert fake.calls == ["d"] and [i for i, _ in calls] == ["c", "a"]
-    assert list(report) == ["d", "c", "a", "b"] and report["b"] == "waits: for the next run"
+    assert fake.calls == ["b", "c"] and [i for i, _ in calls] == ["a"]
+    assert list(report) == ["b", "a", "c", "d"] and report["d"] == "waits: for the next run"
 
 
 def test_a_retired_strategy_hides_none_after_it(tmp_path):
