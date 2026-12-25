@@ -1,0 +1,35 @@
+{
+  "id": "draw-1225183759",
+  "drawn_at": "2026-12-25T18:37:59.527306+00:00",
+  "seed": 527306,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices options at it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "CBOE-CLL",
+      "CBOE-BFLY",
+      "CBOE-VXTH",
+      "CBOE-CNDR",
+      "CBOE-PPUT"
+    ],
+    "datasets": [
+      "cboe-indices"
+    ],
+    "signals": [
+      "orats",
+      "alpha-vantage",
+      "databento-cme",
+      "polymarket-wallet-positions",
+      "kalshi"
+    ]
+  },
+  "branch": "experiment/draw-1225183759"
+}
