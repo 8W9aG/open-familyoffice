@@ -149,3 +149,5 @@ The parent's spec lists the paid option quotes and intraday data that would fill
 Both sources have their reviews in `docs/literature/`, so this draw opens no literature issue. This was an unattended run, and it read no new source.
 
 **Note, 2026-12-24 (`draw-1224193255`): the family now has four trials.** `iron-condor-dear-in-contango` adds a VIX term-structure contango gate (`VIXCLS < VXVCLS`) to the monthly variance-premium rule, and names this family. It beat `iron-condor-when-options-dear` over 2008 to 2026 but trailed bills, and was rejected. The rerun gives this unit a deflated Sharpe ratio of 0.382 over 4 trials, against 0.456 over 3 trials. Its returns and its verdict, rejected, did not change.
+
+**Note, 2026-12-25 (`draw-1225053916`): the family now has five trials.** `option-side-variance-premium` holds a covered call while options are dear and a protective put while they are cheap, in place of the condor and bills, and names this family. It was rejected. The rerun gives this unit a deflated Sharpe ratio of 0.172 over 5 trials, against 0.382 over 4 trials. Its verdict, rejected, did not change.

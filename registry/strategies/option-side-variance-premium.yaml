@@ -1,0 +1,30 @@
+name: Sell calls while options are dear, buy puts while they are cheap
+description: "At the start of each quarter, compares the VIX (FRED VIXCLS, as known then) with SPY's realised volatility over the last 21 trading days. While the VIX is higher, it holds CBOE-BXMD, the S&P 500 with a one-month 30-delta call sold each month. Otherwise it holds CBOE-PPUT, the S&P 500 with a one-month 95% put bought each month. The book is always 100% in one of the two, so the signal chooses only the side of the option trade. Bollerslev, Tauchen and Zhou (2009) report that the gap between implied and realised variance predicts S&P 500 returns best at one quarter; they do not test option strategies. The parameter annual is 100 times the square root of 252, which puts a daily standard deviation in the VIX's units. Both tickers are Cboe indices copied with listed options, and the harness charges their rolls. SPY is read and never held. The benchmark is the two held in equal shares. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: cboe-cndr-variance-premium
+tickers: [CBOE-BXMD, CBOE-PPUT]
+reads: [SPY]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  window: 21
+  annual: 1587.45
+  one: 1
+rule:
+  score: price
+  when: (ratio(price, ticker(CBOE-BXMD)) >= $one and ratio(price, ticker(CBOE-BXMD)) <= $one and ratio(series(fred.VIXCLS), volatility(ticker(SPY), window)) > $annual) or (ratio(price, ticker(CBOE-PPUT)) >= $one and ratio(price, ticker(CBOE-PPUT)) <= $one and ratio(series(fred.VIXCLS), volatility(ticker(SPY), window)) <= $annual)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Bollerslev, Tauchen and Zhou (2009)
+  sample_end: 2007-12-31
+  published: 2009
+wanted:
+  - dataset: spx-option-quotes-before-2008
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of S&P 500 index options from before 2008, at each monthly roll of the two indices."
+    expected: "Gives the cost of the rolls and of the switches in 1993 to 2007, where the registry's cost from later quotes is too low."
+    impact: low
