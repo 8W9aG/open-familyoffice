@@ -103,6 +103,7 @@ class Lab:  # pragma: no cover (the harness and the local store)
         """
         index = {t: i for i, t in enumerate(self.m.times)}
         buffer = float(self.unit.parameters["buffer"])
+        top = most(weight, buffer)
 
         def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
             """The flagged contracts at their weights, less the trades inside the buffer.
@@ -112,7 +113,7 @@ class Lab:  # pragma: no cover (the harness and the local store)
                 drifted: The weights drifted to now.
             """
             want = {t: w for t, w in weight.items() if flags[t][index[now]]}
-            return apply_buffer(want, drifted, buffer, 1.0 + 1e-6)
+            return apply_buffer(want, drifted, buffer, top)
 
         return self.policy(policy)
 
@@ -138,6 +139,44 @@ def lab(registry: units.Registry, unit: units.Strategy,
     """
     data = records(registry, Store(STORE), [unit])
     return Lab(registry, unit, data, strategy_market(registry, data, unit, at, SETTINGS))
+
+
+def most(weight: Mapping[str, float], buffer: float) -> float:
+    """The largest sum that slots can drift to inside their buffer.
+
+    ``apply_buffer`` trades every slot back to its size when the sum passes its cap. Six slots
+    of 0.1667 pass a cap of 1 with no drift at all, so a cap of 1 would switch the buffer off.
+
+    Args:
+        weight: Each contract's weight when it is held.
+        buffer: The drift that is left alone, as a share of the position.
+    """
+    return sum(weight.values()) / (1 - buffer)
+
+
+def cost_line(name: str, run: Run) -> dict:
+    """What a book trades and pays.
+
+    Args:
+        name: The book's name.
+        run: The book's run.
+    """
+    return {"kind": "cost", "book": name, "turnover": run.turnover,
+            "costs a year": float(np.mean(run.drags)) * model.YEAR,
+            "exposure": float(np.mean([sum(h.values()) for h in run.held]))}  # fmt: skip
+
+
+def idle_bars(volumes: Mapping[str, Mapping[datetime, float]], first: datetime,
+              last: datetime) -> dict[str, int]:  # fmt: skip
+    """How many bars of each contract have a volume of 0.
+
+    Args:
+        volumes: Each contract's volume by time.
+        first: The first time to count.
+        last: The last one.
+    """
+    return {t: sum(v == 0 and first <= at <= last for at, v in bars.items())
+            for t, bars in volumes.items()}  # fmt: skip
 
 
 def flags_of(run: Run, tickers: Sequence[str]) -> np.ndarray:

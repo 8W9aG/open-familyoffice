@@ -132,7 +132,7 @@ The unit stays `prelive`. A person decides whether it goes live.
 - **The reason to drop soybeans and cattle was mostly a fault in the data.** The gaps of −2.7, −4.0 and −5.5 basis points a day under *What failed in the parent* come from closes that were not adjusted at the rolls. On adjusted closes they are −2.9 for wheat, +0.1 for soybeans and −1.5 for cattle.
 - **The run didn't hold the euro on 645 days when the signal was on.** Yahoo gives `6E=F` a volume of 0 from August 2001 to July 2004, so the harness filled nothing (#4191). With those fills made, the Sharpe ratio is higher by 0.02.
 
-The paper also runs each of the two changes alone. The contracts gave about four fifths of the improvement in the Sharpe ratio. With those two runs counted, the deflated Sharpe ratio is 0.981. With the `time-series-momentum` family counted too, it is 0.826, under the level.
+The paper also runs each of the two changes alone. The contracts gave about four fifths of the improvement in the Sharpe ratio. With those two runs counted, the deflated Sharpe ratio is 0.981. With the `time-series-momentum` family counted too, it is 0.825, under the level.
 
 ## Literature issues opened
 

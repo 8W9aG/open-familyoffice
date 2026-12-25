@@ -9,6 +9,9 @@ with a ``kind``:
 - ``record``: the committed record's numbers.
 - ``book``: the rule, the contracts always held, and a fixed share of each, by period, with
   ``net`` true or false. ``matched`` is the held book at the rule's volatility.
+  ``past mean`` holds a contract while its mean move so far is above zero (Huang et al., 2020).
+  ``buffered`` is the rule with a buffer that also works when all its slots are full.
+- ``cost``: what each of those books trades and pays.
 - ``gap``, ``bootstrap``: the rule against each of those books.
 - ``filled``: the rule and the held book with each bar of volume 0 read as not reported.
 - ``null``: the harness's exposure null, with the spells that it shuffles.
@@ -19,7 +22,8 @@ with a ``kind``:
 - ``contract``, ``group``, ``sets``: the rule on 21 futures, alone, by group, and in every set
   of six. Each bar of volume 0 is read as not reported.
 - ``sum check``: the chosen six as one book, and as the sum of their slots.
-- ``change``: the parent, each change alone, and the rule.
+- ``change``: the parent, each change alone, and the rule. ``old contracts held`` is the
+  parent's contracts always held.
 - ``trials``: the deflated Sharpe ratio by the trials counted.
 - ``fall``, ``year``, ``path``: the falls, the years, and the growth of 1.
 - ``leave out``: the rule without each contract.
@@ -48,7 +52,16 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import financial_slots_model as model  # noqa: E402
-from financial_slots_lab import Lab, flags_of, lab, matches, null_lines, raw_line  # noqa: E402
+from financial_slots_lab import (  # noqa: E402
+    Lab,
+    cost_line,
+    flags_of,
+    idle_bars,
+    lab,
+    matches,
+    null_lines,
+    raw_line,
+)
 from hyg_lending_study import BLOCK, annual_sharpe, load, paper_years, summary  # noqa: E402
 from studentised_gap import p_value  # noqa: E402
 
@@ -244,6 +257,10 @@ def rule_lines(  # long-function: the experiments on the unit's own contracts, i
     always = {t: np.ones(len(days), dtype=bool) for t in tickers}
     runs = {"rule": run, "held": own.slots(dict.fromkeys(tickers, slot), always),
             "fixed share": own.slots(share, always)}  # fmt: skip
+    past = model.past_mean(moves)
+    for name, on in (("past mean", past), ("buffered", flags)):
+        runs[name] = own.slots(dict.fromkeys(tickers, slot),
+                               {t: on[:, j] for j, t in enumerate(tickers)})  # fmt: skip
     net = {k: np.array(r.returns) for k, r in runs.items()}
     gross = {k: np.array(r.returns) + np.array(r.drags) for k, r in runs.items()}
     # The held book at the rule's volatility: a part of it, with the rest of the book in bills.
@@ -252,12 +269,14 @@ def rule_lines(  # long-function: the experiments on the unit's own contracts, i
     lines = [{"kind": "matched", "scale": scale, "share": share}]
     lines += book_lines(net, bills, days, net=True) + book_lines(gross, bills, days, net=False)
     lines += test_lines(net, bills, days)
+    lines += [cost_line(k, r) for k, r in runs.items()]
     lines += null_lines(own, run, net["held"])
     full = own.filled()
     done = {"rule": full.rule(), "held": full.slots(dict.fromkeys(tickers, slot), always)}
     both = {k: np.array(r.returns) for k, r in done.items()}
     held = flags_of(run, tickers)
     lines.append({"kind": "filled", "cut fills": run.capped,
+                  "bars of volume 0": idle_bars(own.m.volumes, own.m.times[0], own.m.times[-1]),
                   "cut fills, filled": done["rule"].capped,
                   "missed": {t: int((flags[:, j] & ~held[:, j]).sum())
                              for j, t in enumerate(tickers)},
@@ -276,6 +295,10 @@ def rule_lines(  # long-function: the experiments on the unit's own contracts, i
                         for k, f in (("rule", flags), ("held", np.ones_like(flags)))})  # fmt: skip
     for of in ("held", "rule"):
         lines += model.fall_lines(net, days, of)
+    invested = [sum(h.values()) for h in run.held]
+    for line in [x for x in lines if x["kind"] == "fall"]:
+        peak, trough = (days.index(date.fromisoformat(line[k])) for k in ("peak", "trough"))
+        line |= {"rule invested, peak": invested[peak], "rule invested, trough": invested[trough]}
     for k in ("bills", "held", "fixed share", "matched"):
         sharpe = annual_sharpe(list(net["rule"] - (bills if k == "bills" else net[k])))
         lines.append({"kind": "paper trade", "over": k, "sharpe": sharpe,
@@ -365,8 +388,16 @@ def change_lines(registry: units.Registry, own: Run, parent: Run,
         lines.append({"kind": "change", "contracts": contracts, "sizing": sizing,
                       "gross sharpe": annual_sharpe(list(gross - bills)),
                       "turnover": run.turnover,
-                      "exposure": float(np.mean([sum(h.values()) for h in run.held]))}
+                      "exposure": float(np.mean([sum(h.values()) for h in run.held])),
+                      "weights": {t: float(np.mean([h.get(t, 0.0) for h in run.held]))
+                                  for t in (new if contracts != "parent's" else old).tickers}}
                      | summary(net, bills, days))  # fmt: skip
+    wide = lab(registry, five, at)
+    always = {t: np.ones(len(wide.m.times) - 1, dtype=bool) for t in old.tickers}
+    kept_five = wide.slots(dict.fromkeys(old.tickers, 1 / len(old.tickers)), always)
+    series = list(zip(kept_five.times, kept_five.returns, strict=True))
+    lines.append({"kind": "old contracts held"}
+                 | summary(np.array(aligned(times, series)), bills, days))  # fmt: skip
     root = registry.strategies[RELATED]
     related = []
     for other in [root, *members(registry.strategies, root)]:

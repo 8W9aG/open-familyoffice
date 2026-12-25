@@ -94,6 +94,19 @@ def gap(flags: np.ndarray, moves: np.ndarray) -> dict[str, float]:
             "scaled": diff / float(moves.std(ddof=1)) * math.sqrt(YEAR)}  # fmt: skip
 
 
+def past_mean(moves: np.ndarray) -> np.ndarray:
+    """The days on which each contract's mean move so far is above zero.
+
+    It is the long side of the benchmark of Huang et al. (2020), which needs no trend. The
+    first day has no past, and counts as on.
+
+    Args:
+        moves: The daily moves, one contract a column.
+    """
+    before = np.cumsum(moves, axis=0)[:-1]
+    return np.vstack([np.ones((1, moves.shape[1]), dtype=bool), before > 0])
+
+
 def parts(flags: np.ndarray, moves: np.ndarray, slot: float) -> dict[str, float]:
     """The book's excess return a year before costs, split into exposure, tilt and timing.
 

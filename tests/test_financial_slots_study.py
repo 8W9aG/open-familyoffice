@@ -87,6 +87,12 @@ def test_a_shifted_gap_moves_the_flags_later(shift: int):
     assert np.allclose(model.shifted_gaps(flags, moves)[shift], want)
 
 
+def test_the_past_mean_uses_only_the_days_before():
+    moves = np.array([[-0.02, 0.01], [0.03, -0.01], [0.0, -0.01], [0.0, 0.0]])
+    want = [[True, True], [False, True], [True, False], [True, False]]
+    assert model.past_mean(moves).tolist() == want
+
+
 def test_a_group_takes_its_mean_gap_and_a_second_groups_off():
     gaps = np.array([[1.0, 3.0, -1.0], [0.0, 0.0, 0.0], [2.0, 4.0, 0.0]])
     one = model.group_line("a", [0, 1], gaps)
@@ -166,6 +172,29 @@ def test_a_run_that_differs_from_its_record_stops_the_study():
         lab.matches(SimpleNamespace(times=("t1", "t2"), returns=(0.01, 0.021)), record)
     with pytest.raises(SystemExit, match="days differ"):
         lab.matches(SimpleNamespace(times=("t1", "t3"), returns=(0.01, 0.02)), record)
+
+
+def test_the_cap_lets_full_slots_drift_inside_their_buffer():
+    slots = dict.fromkeys("ABCDEF", 0.1667)
+    top = lab.most(slots, 0.1)
+    drifted = dict.fromkeys(slots, 0.18)  # inside the buffer: 0.0133 is under 10% of 0.18
+    assert lab.apply_buffer(slots, drifted, 0.1, top) == drifted
+    assert lab.apply_buffer(slots, drifted, 0.1, 1.0) == slots  # a cap of 1 drops the buffer
+    past = drifted | {"A": 0.19}
+    assert lab.apply_buffer(slots, past, 0.1, top) == drifted | {"A": 0.1667}
+
+
+def test_a_cost_line_gives_a_books_costs_a_year():
+    run = SimpleNamespace(turnover=0.01, drags=(0.0001, 0.0003), held=({"A": 0.2}, {}))
+    line = lab.cost_line("rule", run)
+    assert math.isclose(line["costs a year"], 0.0002 * 252)
+    assert (line["book"], line["turnover"], line["exposure"]) == ("rule", 0.01, 0.1)
+
+
+def test_bars_of_volume_zero_are_counted_inside_the_record():
+    at = [datetime(2020, 1, d) for d in range(1, 6)]
+    volumes = {"A": dict(zip(at, (0.0, 0.0, 5.0, 0.0, 0.0), strict=True)), "B": {at[2]: 1.0}}
+    assert lab.idle_bars(volumes, at[1], at[3]) == {"A": 2, "B": 0}
 
 
 def test_the_flags_of_a_run_are_the_contracts_it_holds():
