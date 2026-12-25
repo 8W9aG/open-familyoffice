@@ -1,5 +1,11 @@
 # Long the dollar against the yen and the franc while hourly volatility is low
 
+## In brief
+
+- **Claim:** Leaving `USDJPY` and `USDCHF` while their hourly volatility is high keeps the carry and misses part of the jumps.
+- **Rule:** Each hour, hold each pair long while its volatility over 120 hours is below that over 6,000 hours, else bills.
+- **Result:** Sharpe −0.14 against the held pairs' +0.15 from 2004 to 2026, with a drawdown of 39% against 38%; rejected.
+
 ## The claim
 
 The yen and the Swiss franc have low interest rates, so a dollar holder who sells them earns carry. That carry is paid for one risk: the two currencies jump when currency volatility rises. A rule that holds `USDJPY` and `USDCHF` long only while each pair's own hourly volatility is low keeps most of the carry and misses part of the jumps. So its Sharpe ratio after costs is above that of the same two pairs bought and held.
@@ -45,3 +51,45 @@ The rule can't avoid a jump that comes from calm, such as the end of the Swiss f
 Expected: a smaller drawdown than the held pairs, a similar return, and so a slightly higher Sharpe ratio. A pass of the deflated Sharpe ratio at 0.95 is unlikely, because the held pairs earned little.
 
 Refuted if the Sharpe ratio after costs is not above that of the two pairs held. Also refuted if the timing earns nothing: the return in the market is not above that of random entries with the same exposure (the harness's exposure null).
+
+## The result
+
+The test: `scripts/backtest.py usd-funding-hourly-calm`, on hourly bars from 2004-04-19 to 2026-12-25 (141,660 periods). The figures are net of costs and carry, and before UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.247 against the level 0.95. The monthly Sharpe ratio is 0.087 below the benchmark's after costs and tax (one-sided p = 0.99).
+
+| Metric | Strategy | The two pairs held |
+| --- | --- | --- |
+| Total | +13.8% | +86.0% |
+| A year | +0.6% | +2.8% |
+| Volatility | 7.0% | 8.4% |
+| Sharpe ratio over bills | −0.14 | +0.15 |
+| Max drawdown | −39.1% | −37.8% |
+
+**The thesis is refuted, on both tests set before the run.** The Sharpe ratio is below that of the held pairs. The harness's exposure null puts the rule at percentile 0, so its hours in the market were no better than random ones.
+
+**Costs explain only part of it.** The rule was in the market 81% of the hours, and its costs came to 33.6% of the starting capital, about 1.5% of it a year. Adding that back gives roughly 2% a year before costs, still below the held pairs' 2.8%. So the timing itself did not help.
+
+**It cut some shocks and missed recoveries.** From September to December 2008 the rule lost 7.1% against 9.2% for the held pairs. From 20 February to the end of March 2020 it lost 0.2% against 2.6%. But in 2013 it lost 0.5% while the held pairs gained 7.7%. In 2022 it was in the market 34% of the hours, and gained 3.6% against 11.0%. The dollar rose in that year while volatility was high. In 2010 and 2011 the pairs fell mostly while the gate was open: the rule lost 16.4% and 9.6%, against 12.0% and 3.4%.
+
+**One expectation was wrong.** The thesis said that the rule couldn't avoid the end of the franc's floor on 2015-01-15. The book held nothing in that hour, when the held pairs lost 7.4%. That is one event, and it doesn't show that the gate foresees jumps.
+
+**After the source.** After 2009-08-31, the harness's split gives a Sharpe ratio of +0.14 against the held pairs' +0.45. The rule was behind before that date too, at +0.05 against +0.17. These ratios are the split's own, and are not comparable with the table's.
+
+## Two runs, one change
+
+The backtest was run twice, and the rule changed between the runs.
+
+1. **The first run had no trading buffer.** While both pairs were held, it reset each to exactly half of the book every hour. Each small trade paid IBKR's minimum commission of USD 2. The book started at USD 100,000 and lost all its capital by 2010-11-16. The verdict was rejected.
+2. **The second run is the one recorded.** It adds `buffer: 0.10`: a held share stays while its target differs by at most a tenth of it. `aud-nzd-sydney-session-votes` uses the same value for the same reason. No other value was tried, and the windows did not change.
+
+The buffer was chosen after a result was seen, so this is a second trial. The recorded deflated Sharpe ratio counts one trial, so it is slightly too high. The verdict is rejected in both runs.
+
+## What it had to do without
+
+- **Fresh bars for the last hours.** Dukascopy's server refused the first run's update with a 503 error, so that run read the bars already stored, up to 2026-12-25.
+- **A forward-looking volatility.** The gate reads past volatility only. Implied volatility on the two pairs would show the risk that options price. No dataset is listed under `wanted`, because the timing lost before costs and nothing here suggests that a better measure would change that.
+
+## Literature
+
+The paper has a review already ([carry-fx-volatility](../../docs/literature/carry-fx-volatility.md)), so no new literature issue was opened.
