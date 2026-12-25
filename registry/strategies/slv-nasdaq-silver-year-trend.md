@@ -56,7 +56,7 @@ Refuted if any of these is true:
 
 ## The result
 
-**Verdict: `rejected`.** Four checks fail:
+**Verdict: `rejected`.** These four checks decide it:
 
 - The deflated Sharpe ratio is 0.713 over 2 trials, below the level of 0.95.
 - StepM does not reject a zero alpha at a family-wise error of 10%.
