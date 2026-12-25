@@ -1,0 +1,46 @@
+name: S&P 500 put-writing, its extra delta hedged only while the VIX rises
+description: "Holds CBOE-PUT (Treasury bills with a one-month at-the-money S&P 500 put sold each month) at 100% of capital all the time. Each week it trades SPY against the drift of the put's delta from one half. When the estimated delta is below 0.5, it holds the difference long in SPY, bought with borrowed cash. When the delta is above 0.5, it holds the difference short, but only while the VIX is higher than five trading days before. The delta is estimated as the volatility of CBOE-PUT over that of SPY, on the last five daily returns. Revises put-write-delta-hedged, whose short lost money because it also stayed open while the stress passed and stocks rose. The benchmark is CBOE-PUT bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: put-write-variance-managed
+tickers: [CBOE-PUT, SPY]
+benchmark: CBOE-PUT
+leverage: 2
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  window: 5
+  lookback: 5
+  target: 0.5
+  one: 1
+  zero: 0
+  gross: 2
+rule:
+  # CBOE-PUT's level is above SPY's price, so the first comparison is 1 for CBOE-PUT and 0 for SPY.
+  # CBOE-PUT scores above 0 and is long. SPY's score is 0.5 less the delta, so its sign is the hedge's side.
+  score: >-
+    difference(ratio(ratio(price, ticker(SPY)) > $one, $target),
+    difference(ratio(volatility(ticker(CBOE-PUT), window), volatility(ticker(SPY), window)), $target))
+  # The scale is 1 for CBOE-PUT, after the clip, and the absolute size of the hedge for SPY.
+  # SPY's divisor is 0 when the delta is above 0.5 and the VIX hasn't risen, so SPY has no value and isn't held.
+  scale: >-
+    difference(ratio(price, ticker(SPY)) > $one, difference($zero, ratio(
+    difference(ratio(volatility(ticker(CBOE-PUT), window), volatility(ticker(SPY), window)), $target),
+    difference(ratio(volatility(ticker(CBOE-PUT), window), volatility(ticker(SPY), window)) > $target
+    and (return(series(fred.VIXCLS), lookback) > $zero or ratio(price, ticker(SPY)) > $one),
+    ratio(volatility(ticker(CBOE-PUT), window), volatility(ticker(SPY), window)) < $target))))
+  sizing:
+    weights: equal
+    side: sign
+    gross: gross
+source:
+  cite: Israelov and Nielsen (2015)
+  sample_end: 2014-12-31
+  published: 2015
+wanted:
+  - dataset: cboe-spx-option-chains-1990
+    provider: Cboe DataShop / OptionMetrics
+    access: paid
+    adds: "Historical S&P 500 option chains with bid and ask quotes and deltas at each daily close from 1990."
+    expected: "Hedges the sold put at its own delta, not at an estimate from five returns, and adds the years before 2007. It also charges each month's own roll spread."
+    impact: high
