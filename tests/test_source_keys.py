@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import re
 from pathlib import Path
 
 import pytest
@@ -534,6 +535,11 @@ def test_the_whole_table_counts_when_its_entries_are_not_enough(root, funds):
     ran = "offshore_funds/__init__.py::total"
     for found in (_traded(root, None), _traded(root, set()), _traded(root, {"SPY"}, ran)):
         assert found[TABLE] == whole and not any(k.startswith(f"{TABLE}[") for k in found)
+    # Code of another file reads the table, so no function of its own file ran.
+    (root / "other.py").write_text("from open_familyoffice.offshore_funds import FUNDS\n"
+                                   "def every():\n    return list(FUNDS)\n")  # fmt: skip
+    found = source_hashes({f"{root}/other.py::every"}, set(), {"SPY"})
+    assert found[TABLE] == whole and f"{TABLE}[SPY]" not in found
     funds.write_text(FUND_TABLE + '\nFUNDS["GLD"] = Fund(1)\n')
     found = _traded(root, {"SPY"})
     assert TABLE in found and f"{TABLE}[SPY]" not in found
@@ -558,3 +564,14 @@ def test_each_table_and_its_readers_are_real():
         module = code_names.parsed((source_keys.PACKAGE / file).read_text())
         assert code_names.table_entry(module, name, "SPY") not in (None, code_names.ABSENT)
         assert all(code_names.plain_function(module, r) for r in readers)
+
+
+def test_no_other_file_of_the_package_reads_a_table():
+    for key in source_keys.TABLES:
+        file, name = key.split(source_keys.MARK)
+        module = file.removesuffix("/__init__.py").removesuffix(".py").replace("/", ".")
+        reads = re.compile(rf"\b{module.split('.')[-1]}(\.{name}\b| import .*\b{name}\b)")
+        assert reads.search(f"from open_familyoffice.{module} import Fund, {name}")
+        found = [p for p in source_keys.PACKAGE.rglob("*.py")
+                 if p != source_keys.PACKAGE / file and reads.search(p.read_text())]  # fmt: skip
+        assert found == []

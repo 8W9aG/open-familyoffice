@@ -49,7 +49,8 @@ FUNCTION = "function"  # the value of a named function that didn't run, in place
 # These give a run its bars and its policy before the watched block starts.
 PREPARING = tuple(f"strategies/__init__.py{MARK}{name}" for name in ("records", "targets_for"))
 # Each table that is hashed by entry, with the functions of its file that read it only for
-# their own tickers. When another function of the file ran, the whole table counts.
+# their own tickers. When another function of the file ran, or none did, the whole table
+# counts. No other file of the package may read the table (tests/test_source_keys.py).
 TABLES = {f"offshore_funds/__init__.py{MARK}FUNDS": frozenset({"marks", "disposal_days"})}
 
 
@@ -182,7 +183,8 @@ class _Keys:
             By ``<key>[<asset>]``, the entry's hash (:func:`code_names.table_entry`). Empty when the
             whole table counts.
         """
-        if self.assets is None or key not in TABLES or not self.ran.get(path, set()) <= TABLES[key]:
+        ran = self.ran.get(path)  # with none, code of another file reads the table
+        if self.assets is None or key not in TABLES or not ran or not ran <= TABLES[key]:
             return {}
         found = {f"{key}[{a}]": table_entry(_module(path), name, a) for a in self.assets}
         # A table that isn't one plain dict gives None for every asset.
