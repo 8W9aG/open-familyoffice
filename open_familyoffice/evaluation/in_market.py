@@ -21,7 +21,8 @@ from itertools import pairwise
 from typing import TYPE_CHECKING
 
 from open_familyoffice.evaluation.evaluation import Check, Estimate
-from open_familyoffice.evaluation.exposure_benchmark import NULL_P, _validate_series
+from open_familyoffice.evaluation.exposure_benchmark import NULL_P
+from open_familyoffice.evaluation.exposure_null import _validate_series
 from open_familyoffice.evaluation.stats.metrics import long_run_variance, psr, sharpe, sharpe_ratio
 from open_familyoffice.site.labels import FLAT
 
@@ -181,11 +182,14 @@ def pool_candidate(oracle_caught: bool, metrics: Mapping[str, Estimate]) -> Chec
     """
     if not oracle_caught:
         return Check(POOL_CHECK, False, "planted look-ahead oracle was not caught")
-    needed = (IN_PERIODS, IN_RETURN, IN_PSR, NULL_P)
-    missing = [k for k in needed if k not in metrics]
-    if missing:
+    in_market_keys = (IN_PERIODS, IN_RETURN, IN_PSR)
+    missing_in_market = [k for k in in_market_keys if k not in metrics]
+    if missing_in_market:
+        missing = [*missing_in_market, *([NULL_P] if NULL_P not in metrics else [])]
         detail = ", ".join(missing)
         return Check(POOL_CHECK, False, f"not enough in-market data to judge (missing {detail})")
+    if NULL_P not in metrics:
+        return Check(POOL_CHECK, False, "exposure-matched null does not apply")
     # Judge timing against the exposure-matched null and edge over bills on in-market periods.
     n = int(metrics[IN_PERIODS].value)
     ret, in_psr, pval = metrics[IN_RETURN].value, metrics[IN_PSR].value, metrics[NULL_P].value
