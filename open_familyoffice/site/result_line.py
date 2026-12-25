@@ -169,9 +169,12 @@ def _figures(line: str, record: Mapping[str, Any]) -> Iterator[tuple[int, int, f
             yield start, end, None if value is None else value * scale
         owners = named | owners
     after = (record.get(SECTION) or {}).get("after") or {}
-    single = ((_DSR, record.get("metrics", {}).get("dsr")), (_DAYS, record.get("periods")),
-              (_POST_BUILD, after.get("sharpe")), (_POST_PERIODS, after.get("periods")))  # fmt: skip
-    for pattern, value in single:
+    for pattern, value in (
+        (_DSR, record.get("metrics", {}).get("dsr")),
+        (_DAYS, record.get("periods")),
+        (_POST_BUILD, after.get("sharpe")),
+        (_POST_PERIODS, after.get("periods")),
+    ):
         if found := pattern.search(line):
             yield *found.span("own"), value
     if found := _YEARS.search(line):

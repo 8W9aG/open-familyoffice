@@ -356,7 +356,9 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
         text = backtests.dumps(rec)
         (backtests.PORTFOLIO_BACKTESTS / f"{pid}.json").write_text(text)
         simulated.bind("portfolios", pid, times[pid], text)  # the record its cache made (#3196)
-        result_line.refresh_unit("portfolios", pid, rec, backtests.PORTFOLIO_BACKTESTS.parent)  # (#4252)
+        result_line.refresh_unit(
+            "portfolios", pid, rec, backtests.PORTFOLIO_BACKTESTS.parent
+        )  # (#4252)
     simulation_volume.share_apart("portfolios", list(times.items()))  # (#3216)
     all_ids = [*pids, equal_p.id]
     stages.next("comparing the portfolios and climbing the pool score")
@@ -413,7 +415,9 @@ def run_betting(store_root: Path, pid: str, venue: str = "ibkr-us-stocks", regim
     backtests.PORTFOLIO_BACKTESTS.mkdir(parents=True, exist_ok=True)
     rec = _portfolio_record(reg, unit, ev, at)
     path.write_text(backtests.dumps(rec))
-    result_line.refresh_unit("portfolios", pid, rec, backtests.PORTFOLIO_BACKTESTS.parent)  # (#4252)
+    result_line.refresh_unit(
+        "portfolios", pid, rec, backtests.PORTFOLIO_BACKTESTS.parent
+    )  # (#4252)
     return ev
 
 

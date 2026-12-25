@@ -73,7 +73,10 @@ RECORD = {
             "A 9.0% drawdown vs. a hold's 7.0% drawdown; x.",
             "A 31.5% drawdown vs. a hold's 50.5% drawdown; x.",
         ),
-        ("The pair lost 4.0% a year over 77 days; x.", "The pair lost 5.1% a year over 12345 days; x."),
+        (
+            "The pair lost 4.0% a year over 77 days; x.",
+            "The pair lost 5.1% a year over 12345 days; x.",
+        ),
         (
             "Post-build Sharpe ratio of −1.44 over 1,749 periods after 2001-01-01; x.",
             "Post-build Sharpe ratio of −0.78 over 1,750 periods after 2001-01-01; x.",
@@ -94,7 +97,9 @@ def test_a_figure_that_rounds_to_the_record_keeps_its_text():
 
 def test_an_unsigned_figure_stays_unsigned_and_commas_stay():
     record = RECORD | {"strategy, net": {"sharpe": 1234.5, "a year": 12.5}}
-    assert refresh("Sharpe 1.0 and 1,000% a year; x.", record) == "Sharpe 1234.5 and 1,250% a year; x."
+    assert (
+        refresh("Sharpe 1.0 and 1,000% a year; x.", record) == "Sharpe 1234.5 and 1,250% a year; x."
+    )
 
 
 @pytest.mark.parametrize("owner", ["the parent's", "the baseline's"])

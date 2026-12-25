@@ -11,7 +11,10 @@ from tests.test_result_line import RECORD, TEXT
 @pytest.fixture
 def repo(tmp_path, monkeypatch):
     """Two strategies and a portfolio with records. One strategy's line is up to date."""
-    folders = {"strategies": tmp_path / "backtests", "portfolios": tmp_path / "backtests/portfolios"}
+    folders = {
+        "strategies": tmp_path / "backtests",
+        "portfolios": tmp_path / "backtests/portfolios",
+    }
     for kind, unit, text in (("strategies", "old", TEXT), ("portfolios", "pool", TEXT),
                              ("strategies", "new", TEXT.replace("+0.73", "-0.11"))):  # fmt: skip
         note = tmp_path / "registry" / kind / f"{unit}.md"
