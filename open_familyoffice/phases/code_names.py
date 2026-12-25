@@ -110,21 +110,40 @@ def caches(node: Def) -> bool:
     return any(ast.unparse(n).split(".")[-1] not in PLAIN for n in names)
 
 
-def digest(module: Module, name: str) -> str | None:
-    """The SHA-256 of a name's top-level statements.
+def statements(module: Module, name: str) -> tuple[ast.stmt, ...]:
+    """The statements that bind or change a name, or that define a method.
 
     Args:
         module: The module.
-        name: The name.
+        name: A top-level name, or a method as ``<class>.<method>``.
 
     Returns:
-        The hash, or None when the module doesn't bind the name. An import counts only what it
+        The statements, in order. Empty when the module has no such name.
+    """
+    owner, _, method = name.partition(".")
+    nodes = module.names.get(owner, ())
+    if not method:
+        return nodes
+    inner = (i for node in nodes if isinstance(node, ast.ClassDef) for i in node.body)
+    return tuple(i for i in inner if isinstance(i, Def) and i.name == method)
+
+
+def digest(module: Module, name: str) -> str | None:
+    """The SHA-256 of a name's statements.
+
+    Args:
+        module: The module.
+        name: The name, or a method's (:func:`statements`).
+
+    Returns:
+        The hash, or None when the module doesn't have the name. An import counts only what it
         binds to this name, so another name in the same statement changes nothing.
     """
-    if name not in module.names:
+    nodes = statements(module, name)
+    if not nodes:
         return None
     parts = []
-    for node in module.names[name]:
+    for node in nodes:
         if isinstance(node, ast.Import | ast.ImportFrom):
             parts.append(f"import {alias(node)[name]}\n")
             continue
