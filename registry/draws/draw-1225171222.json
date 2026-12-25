@@ -1,0 +1,16 @@
+{
+  "id": "draw-1225171222",
+  "drawn_at": "2026-12-25T17:12:22.423129+00:00",
+  "seed": 423129,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "equities",
+  "horizon": "quarterly",
+  "unit": "tlt-cross-asset-momentum",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1225171222"
+}
