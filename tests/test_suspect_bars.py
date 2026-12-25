@@ -476,6 +476,7 @@ def test_rerun_passes_case_fields_horizon_maker_and_k_slice(monkeypatch):
         rule=None,
         benchmark="cash",
         source="asness-2012",
+        leverage=1.5,
     )
     reg2 = Registry(
         datasets=reg.datasets,
@@ -498,7 +499,7 @@ def test_rerun_passes_case_fields_horizon_maker_and_k_slice(monkeypatch):
     settings = Settings(VENUES["ibkr-us-stocks"], "uk", maker=True, feed=custom_feed)
 
     seen_cases: list[Any] = []
-    seen_sim: list[tuple[Any, Any]] = []
+    seen_sim: list[tuple[Any, Any, Any]] = []
     seen_k: list[Any] = []
     seen_feeds: list[Any] = []
     seen_sources: list[Any] = []
@@ -513,9 +514,9 @@ def test_rerun_passes_case_fields_horizon_maker_and_k_slice(monkeypatch):
 
     seen_runs: list[Any] = []
 
-    def spy_sim(m, pol, venue, capital, horizon=None, *, maker=False):
-        seen_sim.append((horizon, maker))
-        res = real_sim(m, pol, venue, capital, horizon, maker=maker)
+    def spy_sim(m, pol, venue, capital, horizon=None, *, maker=False, leverage=1.0):
+        seen_sim.append((horizon, maker, leverage))
+        res = real_sim(m, pol, venue, capital, horizon, maker=maker, leverage=leverage)
         seen_runs.append(res)
         return res
 
@@ -540,7 +541,7 @@ def test_rerun_passes_case_fields_horizon_maker_and_k_slice(monkeypatch):
     # A pre-sliced family (74 periods = 79 - 5): judged_rerun does not slice it again
     pre_sliced = ([[0.001] * 74], 0.01)
     out = _rerun(reg2, recs, strat, SEEN, settings, pre_sliced)
-    assert seen_sim[0] == ("weekly", True)
+    assert seen_sim[0] == ("weekly", True, 1.5)
     assert seen_k == [5]
     assert seen_feeds == [custom_feed]
     assert seen_sources == ["asness-2012"]

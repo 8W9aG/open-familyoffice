@@ -1,12 +1,13 @@
 """One backtest's results, as :func:`harness.simulate` gives them.
 
 It was in :mod:`harness`, moved out so that the harness stays under its line limit (#1069).
-:mod:`harness` imports it again, so ``harness.Run`` still names it.
+:mod:`harness` imports it again, so ``harness.Run`` still names it. It imports
+:func:`spells` again too.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 
