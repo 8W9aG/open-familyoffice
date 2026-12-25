@@ -104,9 +104,9 @@ The figures from here on are my own computations. I rebuilt the choices from `SP
 | Within 10% of the high | 4,982 | +8.9% | +4.9% | −0.6% (standard error 0.9) | 13.5% |
 | After a deeper fall | 1,247 | +11.3% | +5.8% | −1.2% (standard error 3.6) | 32.7% |
 
-The mechanism says that the call's price covers the lost rises near a high. It didn't: the seller gave up four points a year of `SPY`'s return, and that is what its smaller stock exposure alone would cost.
+The mechanism says that the call's price covers the lost rises near a high. It didn't. The covered call earned 4.0 points a year less than `SPY` there. Its smaller stock exposure explains 3.4 of them, and the sold option lost the other 0.6.
 
-**The gate put the most stock risk in the wildest days.** `SPY`'s volatility was 33% on the days after a fall, against 13% near the high. The rule held a beta of 1 on the first and about 0.6 on the second. `SPY` did earn more after a fall, but not enough for that risk. This is why the mean return is above the median of the random dates and the Sharpe ratio is far below it.
+**The gate put the most stock risk in the wildest days.** `SPY`'s volatility was 32.7% on the days after a fall, against 13.5% near the high. The rule held a beta of 1 on the first and about 0.6 on the second. `SPY` did earn more after a fall, but not enough for that risk. This is why the mean return is above the median of the random dates and the Sharpe ratio is far below it.
 
 **It did catch the rebounds, and paid for them in the falls.** I chose these spans after the test. The rule and the equal shares are after costs, and the two tickers are before costs:
 
