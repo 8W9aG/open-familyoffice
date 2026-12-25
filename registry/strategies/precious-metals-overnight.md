@@ -111,3 +111,7 @@ Both runs used one store and the same bars. The only change between them is #123
 ## Rerun over 3 trials (2026-12-03, draw-1203104938)
 
 `precious-metals-overnight-gc` added trial 3 to the family, so this record now counts 3 trials and its DSR is lower. The verdict did not change. See `precious-metals-overnight-gc` for the table of the family.
+
+## Note, 2026-12-25: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −10.72 to −10.69, and the largest drawdown stays at 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

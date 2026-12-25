@@ -197,7 +197,7 @@ def alone_runs(registry: Registry, records: Records, strategies: Sequence[str],
     units = [registry.strategies[s] for s in strategies]
     return {u.id: simulate(m, strategy_policy(registry, u, records, targets_of[u.id],
                                               settings.feed), settings.venue, settings.capital,
-                           u.horizon)
+                           u.horizon, max_gross=u.leverage)
             for u in units}  # fmt: skip
 
 

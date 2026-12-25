@@ -4,6 +4,10 @@ A study of 84 cryptocurrencies reports that coins with more right-skewed returns
 
 **Status:** Preprint. Work left: #2714 (the review of Jia, Liu and Yan).
 
+## Note of 25 December 2026
+
+When the volume cap cut a sale, the harness still filled the purchase beside it in full, so a run could hold more than its capital. Now the purchase waits for the sale (#4243). On the rerun at the record's time, the rule's Sharpe ratio over bills goes from 0.807 to 0.817. Its return a year goes from 36.7% to 38.1%, and its largest drawdown stays at 90.9%. The rerun also counts the units that remain after each cost (#4000). Its verdict stays *candidate*. The text and figures below are from the first run.
+
 ## Note of 15 December 2026
 
 On the rerun under protocol version 12 (#3123) of 15 December 2026, the rule's verdict is *candidate*, not *paper trade*. Protocol 12 changes only the position check of discrete event runs, so it is not the cause. Three more days of data and revised returns on 3 and 4 December move StepM at 10% from a rejection to no rejection. The rule's Sharpe ratio after tax still beats its benchmark's, by 0.0045 a day. This agrees with the finding below that the edge over the benchmark is not significant. The text below gives the record of 11 December 2026.
