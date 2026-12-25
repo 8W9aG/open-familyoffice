@@ -1,0 +1,41 @@
+name: S&P 500 put-writing, with the drift of its delta hedged
+description: "Holds CBOE-PUT (Treasury bills with a one-month at-the-money S&P 500 put sold each month) at 100% of capital all the time. Each week it holds SPY at 0.5 less the estimated delta of the put, so the book's stock exposure returns to one half. That is a short after a fall and a long after a rise. The delta is estimated as the volatility of CBOE-PUT over that of SPY, on the last five daily returns. Israelov and Nielsen (2015) find that this drift adds risk to a covered call with no reliable return. Revises put-write-variance-managed, which cut the whole position when variance was high and gave up the premium with the risk. The long in SPY is bought with borrowed cash. The benchmark is CBOE-PUT bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: put-write-variance-managed
+tickers: [CBOE-PUT, SPY]
+benchmark: CBOE-PUT
+leverage: 2
+parameters:
+  window: 5
+  target: 0.5
+  one: 1
+  zero: 0
+  gross: 2
+rule:
+  # CBOE-PUT's level is above SPY's price, so the first comparison is 1 for CBOE-PUT and 0 for SPY.
+  # CBOE-PUT scores above 0 and is long. SPY's score is 0.5 less the delta, so its sign is the hedge's side.
+  score: >-
+    difference(ratio(ratio(price, ticker(SPY)) > $one, $target),
+    difference(ratio(volatility(ticker(CBOE-PUT), window), volatility(ticker(SPY), window)), $target))
+  # The scale is 1 for CBOE-PUT, after the clip, and the absolute size of the hedge for SPY.
+  scale: >-
+    difference(ratio(price, ticker(SPY)) > $one, difference($zero, ratio(
+    difference(ratio(volatility(ticker(CBOE-PUT), window), volatility(ticker(SPY), window)), $target),
+    difference(ratio(volatility(ticker(CBOE-PUT), window), volatility(ticker(SPY), window)) > $target,
+    ratio(volatility(ticker(CBOE-PUT), window), volatility(ticker(SPY), window)) < $target))))
+  sizing:
+    weights: equal
+    side: sign
+    gross: gross
+source:
+  cite: Israelov and Nielsen (2015)
+  sample_end: 2014-12-31
+  published: 2015
+wanted:
+  - dataset: cboe-spx-option-chains-1990
+    provider: Cboe DataShop / OptionMetrics
+    access: paid
+    adds: "Historical S&P 500 option chains with bid and ask quotes and deltas at each daily close from 1990."
+    expected: "Hedges the sold put at its own delta, not at an estimate from five returns, and adds the years before 2007. It also charges each month's own roll spread."
+    impact: high
