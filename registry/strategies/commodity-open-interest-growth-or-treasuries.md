@@ -112,6 +112,8 @@ These numbers were worked out after the backtest, from the same prices and the p
 
 The candidate label rests on a deflated Sharpe ratio that is 0.009 above its level. The rule is a mix of two assets that each earned a premium, and this test gives no evidence that the choice between them adds to it after 2008.
 
+**Note (2026-12-26, #4282):** The old exposure null shifted an almost constant gross exposure, so it only said whether the rule beat its benchmark's mean (p = 0.001). Circular shifts of the weights put the rule's timing at the 86th percentile (p = 0.144). So the pool-candidate check changes from pass to fail. The verdict stays `candidate`.
+
 ## What it did without
 
 - **Eight futures, not a broad cross-section,** and contracts, not dollars, as in the parent. Both datasets that would fix this are under `wanted`.
