@@ -737,3 +737,23 @@ def test_a_tradable_ticker_meets_its_benchmarks_over_bills(tmp_path):
     assert prof is not None and [b.ticker for b in prof.benchmarks] == ["SPY"]
     assert prof.benchmarks[0].correlation == pytest.approx(1.0)
     assert prof.benchmarks[0].beta.value == pytest.approx(1.0)
+
+
+def test_run_reads_its_time_after_the_pull(tmp_path, monkeypatch):
+    from open_familyoffice.store import volume_seed
+
+    times, real = [], tp.context
+
+    def context(registry, store, at):
+        times.append(at)
+        return real(registry, store, at)
+
+    bars = [Bar((AT - timedelta(days=9 - i)).isoformat(), {"Close": 100.0 + i}) for i in range(6)]
+    monkeypatch.setattr(volume_seed, "from_env", lambda: None)
+    monkeypatch.setattr(cli_script.profile, "context", context)
+    start = datetime.now(UTC)
+    out = cli_script.run("AAA", registry=_registry(), root=tmp_path,  # no pinned time (#4390)
+                         fetchers={"yahoo-finance": lambda *_: bars})  # fmt: skip
+    assert "### Profile numbers: `AAA`" in out
+    pulls = Store(tmp_path / "shared").pulls()
+    assert pulls and all(start <= datetime.fromisoformat(p["at"]) <= times[0] for p in pulls)
