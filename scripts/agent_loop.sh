@@ -226,6 +226,10 @@ scripts=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # fresh_worktree.
 # shellcheck source=scripts/agent_loop_worktree.sh
 source "$scripts/agent_loop_worktree.sh"
+
+# py: the project's Python, which runs the helper scripts below (#4360).
+# shellcheck source=scripts/agent_loop_python.sh
+source "$scripts/agent_loop_python.sh"
 [ -z "$log_file" ] || log_file=$(absolute "$log_file")
 [ -z "$stop_file" ] || stop_file=$(absolute "$stop_file")
 
@@ -333,8 +337,8 @@ fi
 
 # With a provider, provider.py sets the environment for its model, then runs claude.
 if [ -n "$provider" ] && [ "$provider" != anthropic ]; then
-  driver=$(python3 "$scripts/provider.py" driver "$provider")  # fails for an unknown name
-  cmd=(python3 "$scripts/provider.py" exec "$provider" -- "${cmd[@]}")
+  driver=$("$py" "$scripts/provider.py" driver "$provider")  # fails for an unknown name
+  cmd=("$py" "$scripts/provider.py" exec "$provider" -- "${cmd[@]}")
 fi
 
 if [ "$dry_run" = true ]; then
@@ -374,7 +378,7 @@ say "folder: $place | log: $log_file | stop file: $stop_file"
 
 mkdir -p "$(dirname "$log_file")" "$(dirname "$stop_file")"
 events_file="${log_file%.jsonl}.events.jsonl"
-filter=(python3 "$scripts/token_usage.py" --stream "$log_file" --events "$events_file")
+filter=("$py" "$scripts/token_usage.py" --stream "$log_file" --events "$events_file")
 if [ "$quiet" = true ]; then
   filter+=(--quiet)
 fi
@@ -443,7 +447,7 @@ while :; do
   fi
   # agy with no --model: the model with quota left, chosen again for each run.
   if [ "$cli" = agy ] && [ -z "$model" ]; then
-    if ! chosen=$(python3 "$scripts/agy_model.py" choose --agy "$agy"); then
+    if ! chosen=$("$py" "$scripts/agy_model.py" choose --agy "$agy"); then
       say "stopped before run ${run}: no agy model to use (see above)"
       exit 3
     fi
