@@ -51,13 +51,14 @@ def test_quotes_keep_each_bookmaker_with_the_three_prices_and_cost_one_credit():
     assert set(named) == {*odds_api.BOOKS, *odds_api.EXCHANGES, *odds_api.AVERAGED}
 
 
-@pytest.mark.parametrize("bad", [None, 5, "soon", "2026-12-19T18:00:00"])
+@pytest.mark.parametrize("bad", [None, 5, "soon", "2026-12-19T18:00:00",
+                                 "1999-12-31T23:59:59Z", "2100-01-01T00:00:00Z"])  # fmt: skip
 def test_an_event_whose_kickoff_has_no_zoned_time_is_left_out(bad):
     wrong = {**EVENT, "id": "ev0", "commence_time": bad}
     assert [r["id"] for r in odds_api.quotes("P1", lambda *_: [wrong, EVENT])] == ["ev1"]
     with pytest.raises(
         ValueError,
-        match="^the-odds-api: no event of P1 has a text id and a kick-off with a time zone$",
+        match="^the-odds-api: no event of P1 has a text id, two text teams and a kick-off with a time zone$",
     ):
         odds_api.quotes("P1", lambda *_: [wrong])
 
@@ -311,6 +312,19 @@ def test_an_event_whose_id_is_not_text_is_left_out(bad):
     without = {k: v for k, v in EVENT.items() if k != "id"}
     with pytest.raises(ValueError, match="has a text id"):
         odds_api.quotes("P1", lambda *_: [without])
+
+
+@pytest.mark.parametrize("side", ["home_team", "away_team"])
+@pytest.mark.parametrize("bad", [None, 5, ["Braga"]])
+def test_an_event_whose_team_is_not_text_is_left_out(side, bad):
+    wrong = {**EVENT, "id": "ev0", side: bad}
+    assert [r["id"] for r in odds_api.quotes("P1", lambda *_: [wrong, EVENT])] == ["ev1"]
+
+
+@pytest.mark.parametrize("time", ["2000-01-01T00:00:00Z", "2099-12-31T23:59:59Z"])
+def test_a_kick_off_in_a_plausible_year_is_kept(time):
+    kept = odds_api.quotes("P1", lambda *_: [{**EVENT, "commence_time": time}])
+    assert [r["kickoff"] for r in kept] == [time]
 
 
 def test_a_save_waits_for_another_writer_of_the_same_table(tmp_path):
