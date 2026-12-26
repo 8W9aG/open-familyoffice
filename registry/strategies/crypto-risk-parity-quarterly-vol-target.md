@@ -1,0 +1,47 @@
+# Volatility-targeted quarterly risk parity across 14 Coinbase coins
+
+Draw `draw-1226103538`: a revise draw for a quarterly strategy in the crypto market, revising `crypto-risk-parity-quarterly`. This thesis precedes any test.
+
+## The claim
+
+This rule scales a quarterly inverse-volatility book of 14 Coinbase coins down to a 30% annual portfolio volatility target using a 90-day window. It should raise the net Sharpe ratio above quarterly 1/N and cut the maximum drawdown below 50%. It should also earn a positive mean excess over quarterly 1/N after costs.
+
+## The mechanism
+
+The parent trial, `crypto-risk-parity-quarterly`, weighted all ready coins by inverse 365-day volatility and kept gross exposure pinned at 100%. It failed four checks. Its net Sharpe ratio (+0.73) trailed quarterly 1/N (+0.75), and its mean excess over 1/N was −0.011% a day. StepM did not reject zero alpha, and its maximum drawdown reached 88.8% against the 50% cap.
+
+Two structural defects caused that failure:
+
+- **No portfolio-level risk budget.** In stocks and bonds, inverse-volatility weights pair assets with low or negative correlation. Across these 14 crypto coins, every coin loads heavily on the common crypto market factor. Reweighting among 14 volatile coins cut annualised volatility by only 2.4 percentage points (80.5% vs 82.9%). Maximum drawdown stayed at 88.8%.
+- **A slow one-year volatility window.** A 365-day trailing window averages over a full prior year and reacts slowly when crypto volatility doubles during a crash.
+
+This revision adds portfolio-level volatility targeting (`target_volatility: 0.30`) and shortens the trailing volatility window to one calendar quarter (`window: 90`). At each quarterly rebalance, the rule first sets relative coin shares proportional to $1/\sigma_i$ over the last 90 daily closes. It then measures the realised volatility of that weighted book over the same 90-day window, capturing cross-coin correlations. Finally, it scales total exposure by $\min(1,\, 0.30 / \sigma_{\text{port}})$. Scaled-out capital earns the three-month US Treasury bill rate (`DTB3`).
+
+Harvey, Hoyle, Korgaonkar, Rattray, Sargaison and Van Hemert (2018) show that scaling both assets and the portfolio cuts left-tail losses and volatility of volatility. They also show that volatility targeting raises the Sharpe ratio of risk assets when volatility clusters after losses. Moreira and Muir (2017) show that cutting exposure after volatility spikes avoids high-risk, low-return periods. Crypto shows strong volatility clustering and sharp multi-quarter crashes. Investors who stay fully invested in spot crypto during high-volatility regimes absorb the worst drawdowns and fund the bill-protected Sharpe gain.
+
+## The sources
+
+- **Main source:** Campbell R. Harvey, Edward Hoyle, Russell Korgaonkar, Sandy Rattray, Matthew Sargaison and Otto Van Hemert, "The Impact of Volatility Targeting" (*JPM* 45(1), Fall 2018, pp. 14–33). `docs/literature/impact-of-volatility-targeting.md` reviews this paper. Its samples end in 2017 (`sample_end: 2017`, `published: 2018`).
+- **Risk-parity foundation:** Sébastien Maillard, Thierry Roncalli and Jérôme Teïletche, "The Properties of Equally Weighted Risk Contribution Portfolios", *The Journal of Portfolio Management* 36(4), 2010, pp. 60–70, reviewed in `docs/literature/equal-risk-contribution.md` (`sample_end: 2008`, `published: 2010`), and Clifford S. Asness, Andrea Frazzini and Lasse H. Pedersen, "Leverage Aversion and Risk Parity", *Financial Analysts Journal* 68(1), 2012, pp. 47–59, reviewed in `docs/literature/leverage-aversion-risk-parity.md`.
+- **Volatility-managed portfolios:** Alan Moreira and Tyler Muir, "Volatility-Managed Portfolios", *The Journal of Finance* 72(4), 2017, pp. 1611–1644, reviewed in `docs/literature/volatility-managed-portfolios.md` (`sample_end: 2015`, `published: 2017`).
+- **What this rule changes.** Harvey et al. (2018) rebalance daily with a 20-day exponentially weighted half-life and a 10% volatility target on traditional assets. This rule rebalances quarterly (the draw's horizon) on the 14 Coinbase coins of `crypto-risk-parity-quarterly`. It uses a 90-day simple rolling window (one quarter, matching `crypto-vol-managed`). It scales down only to a 30% annual volatility target (matching `bito-vol-managed-monthly` and `crude-vol-managed-monthly`) with no leverage.
+
+## What the dependency graph says
+
+The latest dependency graph (`registry/graphs/all.json`) includes `yahoo-finance/BTC-USD`, `yahoo-finance/ETH-USD`, and `yahoo-finance/BITO`, and none of the other 12 Coinbase coins. No ticker report in `docs/tickers/` covers a crypto coin, and `registry/graphs/suggested-edges.json` has no edge targeting a crypto coin. The dependency graph therefore says nothing about cross-sectional risk weights or portfolio volatility scaling across these 14 coins. This thesis uses no graph edge and sets no `edges`.
+
+## The exact rule
+
+- **Family:** `crypto-risk-parity-quarterly` (trial 2 of the family).
+- **Universe:** the 14 Coinbase Exchange coins in basket `crypto-coinbase` (`BTC-USD`, `ETH-USD`, `LTC-USD`, `BCH-USD`, `ETC-USD`, `ZRX-USD`, `XLM-USD`, `EOS-USD`, `REP-USD`, `LINK-USD`, `XTZ-USD`, `ALGO-USD`, `DASH-USD`, and `OXT-USD`).
+- **Horizon:** `quarterly`.
+- **Parameters:** `window: 90` (one calendar quarter of daily bars) and `target_vol: 0.30` (30% annual portfolio volatility target). This thesis fixes both values before testing from prior repo conventions and tunes neither value.
+- **Sizing:** `weights: inverse_volatility`, `side: long`, `window: window`, `target_volatility: target_vol`. Each coin enters once it has 91 daily closes. At each quarterly rebalance, ready coins receive shares proportional to $1/\sigma_i$ over the last 90 daily returns, normalised to sum to 1. The interpreter then computes the 90-day annualised volatility of that weighted book and multiplies all shares by $\min(1,\, 0.30 / \sigma_{\text{port}})$. Unallocated capital earns the three-month US Treasury bill rate (`DTB3`).
+- **No short leg and no leverage.** Regulated US spot venues do not lend most of these coins, and the crypto margin cap is 1.
+- **Benchmark:** 1/N of the listed coins (the default when a spec omits `benchmark`), matching `crypto-risk-parity-quarterly`.
+- This trial tests one window (`90`) and one volatility target (`0.30`). It tries no other parameter set.
+
+## The result expected, and what refutes it
+
+- **Expected:** a net Sharpe ratio above quarterly 1/N's after costs and a maximum drawdown below 50%. Mean excess over quarterly 1/N should be positive over the full sample and after 2017 (the sample end of Harvey et al. 2018).
+- **Refuted:** a net Sharpe ratio at or below quarterly 1/N's, or a maximum drawdown above 50%. A mean excess over quarterly 1/N at or below zero also refutes the thesis.
