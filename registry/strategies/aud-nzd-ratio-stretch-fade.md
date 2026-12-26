@@ -53,7 +53,7 @@ The thesis is refuted if the Sharpe ratio over bills is at or below 0 after cost
 
 ## The test
 
-`uv run python scripts/backtest.py aud-nzd-ratio-stretch-fade`, one run, with the values that the thesis gives. The harness ran from 2007-08-13 to 2026-12-25, 5,041 daily bars. The run starts when both pairs have the 252 bars that the z-score needs.
+`uv run python scripts/backtest.py aud-nzd-ratio-stretch-fade`, one run, with the values that the thesis gives. The harness ran from 2007-08-13 to 2026-12-25, 5,041 daily bars. It cannot start earlier, because Yahoo Finance's AUDUSD history has only 5,364 daily bars and the z-score needs 252 of them.
 
 ## The result
 
@@ -85,9 +85,9 @@ In both, the ratio kept moving away. The 126-bar limit counts from the last extr
 
 **By period,** in Sharpe ratio over bills, from the recorded daily series: −0.12 from 2007 to 2013, +0.07 from 2014 to 2019, and +0.13 from 2020 to 2026. None is far from 0.
 
-**Costs** did not decide the result. They took 28% of the Sharpe ratio before costs, by the harness's trading-speed check, which counts returns before subtracting bills.
+**Costs** took what there was. They sum to 12.4% of capital, or about 0.6% a year. So before costs the rule earned about 0.6% a year over bills at a volatility of 2.4%, a Sharpe ratio near 0.27. That is my estimate from the recorded figures, not a harness number. Over 19 years, a ratio of that size is still within about 1.2 standard errors of 0, so it is no proof of an edge before costs.
 
-**After the source.** The source's sample ends in 2002, before the first bar here, so the whole backtest is after it and there is no earlier span to compare. The mean excess over bills is +0.0001% a day. That is above 0 only in name, so the source's edge did not carry over to this pair.
+**After the source.** The source's sample ends in 2002, before the first bar here, so the whole backtest is after it and there is no earlier span to compare. The mean excess over bills is +0.00005% a day. That is above 0 only in name, so the source's edge did not carry over to this pair.
 
 ## What it had to do without
 
