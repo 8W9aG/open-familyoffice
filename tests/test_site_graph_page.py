@@ -134,9 +134,29 @@ def test_the_page_lists_the_usable_edges_and_draws_them_from_its_data(tmp_path, 
 
 def test_a_build_with_no_usable_edge_says_so(tmp_path, monkeypatch, root):  # noqa: F811
     out = _build(tmp_path, monkeypatch, root, [edge(A, B, q=0.5)])
-    assert "No usable edges in this build." in (out / "graph" / "index.html").read_text()
+    page = (out / "graph" / "index.html").read_text()
+    assert "No usable edges in this build." in page
+    assert "it tests only the members that have a Granger discovery" in page
+    assert "Its latest build tested" not in page  # no PCMCI build
     assert json.loads((out / "graph" / "edges.json").read_text())["edges"] == []
     assert "No usable edge in the latest build." in (out / "tickers" / "BBB.html").read_text()
+
+
+def test_the_page_says_how_many_members_pcmci_tested(tmp_path, monkeypatch, root):  # noqa: F811
+    edges = [edge(A, R), edge(A, B, method="pcmci"), edge(B, A, q=0.5, method="pcmci")]
+    out = _build(tmp_path, monkeypatch, root, edges)
+    page = (out / "graph" / "index.html").read_text()
+    assert ("at the frequency it runs at: it checks the links that Granger found, given the other "
+            "members. Its latest build tested 2 of the 3 members.</p>") in page  # fmt: skip
+
+
+def test_tested_counts_the_members_at_either_end_of_a_method_s_edges():
+    builds = {"pcmci": (JUNE, [edge(A, B, method="pcmci"), edge(R, A, method="pcmci")]),
+              "granger": (JUNE, [edge(A, B)])}  # fmt: skip
+    assert site_graph.tested(builds, "pcmci") == 3
+    assert site_graph.tested(builds, "granger") == 2
+    assert site_graph.tested({"granger": builds["granger"]}, "pcmci") is None
+    assert site_graph.tested({"pcmci": (JUNE, [])}, "pcmci") == 0
 
 
 def test_the_served_library_is_the_recorded_release():

@@ -155,6 +155,25 @@ def methods(builds: Builds) -> list[tuple[str, datetime | None]]:
     return [(LABELS[m], builds[m][0] if m in builds else None) for m in BUILDERS]
 
 
+def tested(builds: Builds, method: str) -> int | None:
+    """How many members a method's latest build tested: the members at either end of its edges.
+
+    PCMCI tests only the members that pass the Granger screen (``graphs.passed``, #1511). So
+    the page says how many it tested.
+
+    Args:
+        builds: Each method's latest build.
+        method: The method, a key of :data:`graphs.BUILDERS`.
+
+    Returns:
+        The number of members, or None when the method has no build.
+    """
+    if method not in builds:
+        return None
+    edges = builds[method][1]
+    return len({e.source for e in edges} | {e.target for e in edges})
+
+
 def write(render: Any, found: dict[str, Node], builds: Builds, read_at: str | None) -> None:
     """Write the page, its data file and the library it draws with.
 
@@ -179,4 +198,5 @@ def write(render: Any, found: dict[str, Node], builds: Builds, read_at: str | No
         (folder / DATA).write_text(text, encoding="utf-8")  # pragma: no mutate, equivalent
     render(f"{FOLDER}/index.html", "_graph_all.html", title=TITLE, as_of=as_of, nodes=found,
            edges=kept, tested=len(edges), fdr=FDR, shown=SHOWN, read_at=read_at,
-           data_file=DATA, methods=methods(builds))  # fmt: skip
+           data_file=DATA, methods=methods(builds),
+           pcmci_tested=tested(builds, "pcmci"))  # fmt: skip

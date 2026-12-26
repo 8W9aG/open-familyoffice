@@ -19,12 +19,21 @@ from tigramite.independence_tests.parcorr import ParCorr
 from tigramite.pcmci import PCMCI
 
 PARALLEL_MIN = 8  # minimum series count before auto-spawning worker processes
+# The variables that set how many threads numpy's BLAS starts. Each worker is one of a pool's
+# processes on the cores, so each uses one thread. Without this, each starts one per core, and
+# a pool of 10 ran PCMCI on 40 members 6.5 times slower (#1511).
+THREADS = ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS")
 Parents = dict[int, list[tuple[int, int]]]
 
 
 def make_pool(count: int, initializer: Callable[..., object] | None = None,
               initargs: tuple[Any, ...] = ()) -> ProcessPoolExecutor:  # fmt: skip
     """Create a spawn-based process pool that cleans up all workers on exit (#971).
+
+    Each worker uses one BLAS thread (:data:`THREADS`, #1511). A spawned worker reads the
+    variables from this process's environment when it starts, so they are set here, before
+    any worker starts. A variable that is already set is kept, so a caller can choose more.
+    This process's own BLAS has started by then, so it doesn't change.
 
     Args:
         count: Number of worker processes.
@@ -35,6 +44,8 @@ def make_pool(count: int, initializer: Callable[..., object] | None = None,
     Returns:
         Configured ``ProcessPoolExecutor`` using the ``spawn`` start method.
     """
+    for name in THREADS:
+        os.environ.setdefault(name, "1")
     return ProcessPoolExecutor(max_workers=count, mp_context=multiprocessing.get_context("spawn"),
                                initializer=initializer, initargs=initargs)  # fmt: skip
 

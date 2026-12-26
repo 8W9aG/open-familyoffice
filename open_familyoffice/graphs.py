@@ -28,7 +28,7 @@ from open_familyoffice import granger_pool, pcmci_parallel
 from open_familyoffice.actions import basis
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.granger_pool import Moved
-from open_familyoffice.graph import Edge, NoSpread, pcmci_edges
+from open_familyoffice.graph import FDR, Edge, NoSpread, pcmci_edges
 from open_familyoffice.graph import compare as compare  # re-exported: it lives in graph
 from open_familyoffice.haircut import bh
 from open_familyoffice.panel import FRED as FRED
@@ -225,21 +225,24 @@ class Built:
     skipped: list[str]
 
 
-def build(store: Store, graph: Graph, as_of: datetime, method: str = "granger") -> Built:
+def build(store: Store, graph: Graph, as_of: datetime, method: str = "granger",
+          screen: Sequence[Edge] | None = None) -> Built:  # fmt: skip
     """Test every pair of a graph's members, as known at ``as_of``, with one method.
 
     Each pair is read at the slower of its frequencies. For "granger", its edges in both
     directions come from :func:`graph.granger_edges`, on the dates where both members have
     a change. For "pcmci", one :func:`graph.pcmci_edges` run per frequency tests every
-    member that can be read at it. So each link is conditioned on the others (#428). A
-    pair's edges come from the run at its frequency. Then q is Benjamini–Hochberg across
-    every edge of the graph, so the search is the whole graph, for that method.
+    member that can be read at it. So each link is conditioned on the others (#428). With a
+    screen, each run tests only the members that the screen found a link for (:func:`passed`,
+    #1511). A pair's edges come from the run at its frequency. Then q is Benjamini–Hochberg
+    across every edge of the graph, so the search is the whole graph, for that method.
 
     Args:
         store: The store.
         graph: The graph.
         as_of: The time of the build, with a time zone.
         method: "granger" or "pcmci".
+        screen: For "pcmci", the Granger build's edges, or None to test every member.
 
     Returns:
         The edges, and the pairs skipped.
@@ -263,7 +266,9 @@ def build(store: Store, graph: Graph, as_of: datetime, method: str = "granger") 
              for m in graph.members for f in FREQUENCIES
              if FREQUENCIES.index(f) <= FREQUENCIES.index(m.frequency)}  # fmt: skip
     log.info("%s: read the members in %.0fs", method, _clock() - start)
-    edges, skipped = BUILDERS[method](graph, dates, moved)
+    run = BUILDERS[method]
+    edges, skipped = run(graph, dates, moved, screen) if method == "pcmci" else run(
+        graph, dates, moved)  # fmt: skip
     log.info("%s: %d edges and %d skipped pairs in %.0fs", method, len(edges), len(skipped),
              _clock() - start)  # fmt: skip
     qs = bh([e.p for e in edges]) if edges else []
@@ -367,18 +372,61 @@ def _window(series: Changes, days: list[date]) -> tuple[Changes, list[date], dic
     return kept, days[first : last + 1], out
 
 
-def _pcmci(graph: Graph, dates: dict[str, list[date]],
-           moved: Moved) -> tuple[list[Edge], list[str]]:  # fmt: skip
-    """Each pair's PCMCI edges, from one run at the pair's frequency over every member read at it.
+def passed(screen: Sequence[Edge], frequency: str) -> set[str]:
+    """The members that a PCMCI run at a frequency tests: each end of a Granger discovery at it.
 
-    The run keeps the members with enough history, on the dates they share (:func:`_window`).
-    A member with no spread in the fit is then left out too, and the run goes again. Each
-    member left out has its pairs skipped, with the reason.
+    PCMCI can't test all of a frequency's members together in under an hour (#1511). The
+    maintainer chose on 2026-12-03 to screen them with Granger. A member stays when it is the
+    source or the target of a Granger edge at the run's frequency whose q is at most
+    :data:`graph.FDR`. So PCMCI checks the links that Granger found, given the other members.
+
+    Args:
+        screen: The Granger build's edges, with q across that build.
+        frequency: The run's frequency.
+
+    Returns:
+        The members' keys.
+    """
+    found = [e for e in screen if e.frequency == frequency and e.q <= FDR]
+    return {e.source for e in found} | {e.target for e in found}
+
+
+def _screened(read: Changes, screen: Sequence[Edge] | None,
+              frequency: str) -> tuple[Changes, dict[str, str]]:  # fmt: skip
+    """The members a run tests after the screen (:func:`passed`), and why each other one isn't.
+
+    Args:
+        read: Each member's changes at the run's frequency.
+        screen: The Granger build's edges, or None to keep every member.
+        frequency: The run's frequency.
+
+    Returns:
+        The members kept, and the reason for each member left out.
+    """
+    if screen is None:
+        return read, {}
+    keep = passed(screen, frequency)
+    out = {k: f"{k} has no Granger edge with q ≤ {FDR:g} at {frequency}" for k in read
+           if k not in keep}  # fmt: skip
+    log.info("pcmci %s: the Granger screen keeps %d of %d members", frequency,
+             len(read) - len(out), len(read))  # fmt: skip
+    return {k: v for k, v in read.items() if k not in out}, out
+
+
+def _pcmci(graph: Graph, dates: dict[str, list[date]], moved: Moved,
+           screen: Sequence[Edge] | None = None) -> tuple[list[Edge], list[str]]:  # fmt: skip
+    """Each pair's PCMCI edges, from one run at the pair's frequency over the members read at it.
+
+    With a screen, the run keeps only the members with a Granger discovery at its frequency
+    (:func:`passed`). It then keeps those with enough history, on the dates they share
+    (:func:`_window`). A member with no spread in the fit is then left out too, and the run
+    goes again. Each member left out has its pairs skipped, with the reason.
 
     Args:
         graph: The graph.
         dates: Each frequency's grid.
         moved: Each member's changes at each frequency it can be read at.
+        screen: The Granger build's edges, or None to test every member.
 
     Returns:
         The edges, and the pairs skipped.
@@ -387,10 +435,15 @@ def _pcmci(graph: Graph, dates: dict[str, list[date]],
     for f in FREQUENCIES:
         pairs = [(a.key, b.key) for a, b in combinations(graph.members, 2)
                  if _slower(a.frequency, b.frequency) == f]  # fmt: skip
+        if not pairs:  # no pair is tested at this frequency, so there is no run
+            continue
         read = {m.key: moved[m.key, f] for m in graph.members if (m.key, f) in moved}
-        series, days, out = _window(read, dates[f])
-        if out:
-            log.info("pcmci %s: %d members with under %d years left out", f, len(out), MIN_YEARS)
+        read, screened = _screened(read, screen, f)
+        series, days, short = _window(read, dates[f])
+        if short:
+            log.info("pcmci %s: %d members with under %d years left out", f, len(short),
+                     MIN_YEARS)  # fmt: skip
+        out = screened | short
         skipped += [f"{a} -> {b}: {out[a] if a in out else out[b]}" for a, b in pairs
                     if a in out or b in out]  # fmt: skip
         pairs = [(a, b) for a, b in pairs if a not in out and b not in out]
@@ -423,6 +476,7 @@ def save(store: Store, graph: Graph, as_of: datetime, agent: str = "") -> Built:
     Each method's edges have q over that method's own search (#428). When a method ends, its
     edges are counted in the trial ledger and kept as that method's build, before the next
     method starts (#1510). So a later method that fails doesn't lose an earlier one's build.
+    Granger runs first, and its edges screen the members that PCMCI tests (:func:`passed`, #1511).
     Each edge is one trial (#7): one method, ordered pair and lag, in the family
     "graph-<name>".
 
@@ -438,7 +492,8 @@ def save(store: Store, graph: Graph, as_of: datetime, agent: str = "") -> Built:
     """
     edges, skipped = list[Edge](), list[str]()
     for method in BUILDERS:
-        run = build(store, graph, as_of, method)
+        screen = [e for e in edges if e.method == "granger"] if method == "pcmci" else None
+        run = build(store, graph, as_of, method, screen)
         choices: list[dict[str, Value]] = [
             {"method": e.method, "source": e.source, "target": e.target, "lag": e.lag,
              "frequency": e.frequency} for e in run.edges]  # fmt: skip

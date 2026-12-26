@@ -9,6 +9,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 
 from open_familyoffice import graphs
+from open_familyoffice.graph import FDR, Edge
 from open_familyoffice.graphs import (
     FREQUENCIES,
     MACRO,
@@ -258,6 +259,62 @@ def test_save_counts_each_test_in_the_ledger_and_keeps_the_graph(tmp_path):
     }
     as_of, edges = store.graph("g", AS_OF)
     assert as_of == AS_OF and edges == built.edges
+
+
+def _granger(source, target, q, frequency="daily"):
+    return Edge(source, target, "granger", 1, 1, 0.5, 0.1, q / 10, q, frequency, "2020-01-01",
+                "2024-01-01", True, True)  # fmt: skip
+
+
+def test_the_screen_keeps_each_end_of_a_granger_discovery_at_the_run_s_frequency():
+    screen = [
+        _granger("a", "b", FDR),  # a discovery at the level itself
+        _granger("c", "a", 0.001),
+        _granger("d", "e", FDR * 1.01),  # just above the level
+        _granger("f", "g", 0.001, "monthly"),  # a discovery at another frequency
+    ]
+    assert graphs.passed(screen, "daily") == {"a", "b", "c"}
+    assert graphs.passed(screen, "monthly") == {"f", "g"}
+    assert graphs.passed(screen, "weekly") == set()
+
+
+def test_pcmci_tests_only_the_members_the_granger_screen_keeps(tmp_path, caplog):
+    store = Store(tmp_path)
+    s = _walks(store)
+    g = Graph("g", tuple(Member(s[k], "daily") for k in "ABC"))
+    granger = build(store, g, AS_OF)
+    assert graphs.passed(granger.edges, "daily") == {"yahoo-finance/A", "yahoo-finance/B"}
+    caplog.set_level(logging.INFO, logger=graphs.log.name)
+    built = build(store, g, AS_OF, "pcmci", granger.edges)
+    assert {(e.source, e.target) for e in built.edges} == {
+        ("yahoo-finance/A", "yahoo-finance/B"),
+        ("yahoo-finance/B", "yahoo-finance/A"),
+    }
+    why = "yahoo-finance/C has no Granger edge with q ≤ 0.1 at daily"
+    assert built.skipped == [f"yahoo-finance/A -> yahoo-finance/C: {why}",
+                             f"yahoo-finance/B -> yahoo-finance/C: {why}"]  # fmt: skip
+    lines = [r.getMessage() for r in caplog.records if r.name == graphs.log.name]
+    assert [line for line in lines if "screen" in line or " members on " in line] == [
+        "pcmci daily: the Granger screen keeps 2 of 3 members",
+        "pcmci daily: 2 members on 781 dates",
+    ]
+    unscreened = build(store, g, AS_OF, "pcmci")
+    assert unscreened.skipped == [] and len(unscreened.edges) == 3 * 2 * 5
+
+
+def test_save_screens_pcmci_with_the_granger_build(tmp_path):
+    store = Store(tmp_path)
+    s = _walks(store)
+    built = save(store, Graph("g", tuple(Member(s[k], "daily") for k in "ABC")), AS_OF)
+    pcmci = [e for e in built.edges if e.method == "pcmci"]
+    assert len(pcmci) == 10 and all("yahoo-finance/C" not in (e.source, e.target) for e in pcmci)
+    assert sum(e.method == "granger" for e in built.edges) == 30
+    assert built.skipped == [
+        "pcmci: yahoo-finance/A -> yahoo-finance/C: yahoo-finance/C has no Granger edge with "
+        "q ≤ 0.1 at daily",
+        "pcmci: yahoo-finance/B -> yahoo-finance/C: yahoo-finance/C has no Granger edge with "
+        "q ≤ 0.1 at daily",
+    ]
 
 
 def test_a_pcmci_failure_keeps_the_granger_build_in_the_store_the_ledger_and_the_page(
