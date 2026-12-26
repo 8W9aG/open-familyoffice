@@ -1,7 +1,7 @@
 {
   "strategy": "polymarket-btc-daily-quiet-jump-fade",
   "fingerprint": "3a05b37f49b77b6828df0b0dcb4588cdc5896638f8ca9f0f421ba29bf13ca8bd",
-  "context": "52f0f310336c4e8a38cb80741f67d862995a037ba125e01c3af8078a1713a572",
+  "context": "e9904e8a1f8a304cdb2b9307f115580868e8692f8fd14fc2d6377665b8a335fe",
   "run": "2026-12-17T00:32:26.635703+00:00",
   "start": "2025-03-16T00:00:00+00:00",
   "end": "2026-12-06T00:00:00+00:00",

@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-hourly-jump-fade",
   "fingerprint": "bb753a0e8862b084b21f88635c63c4e4899fb8154667727579f99593faeeddb4",
-  "context": "a1186535dc1718a700991b4c798e3d9e3e7c0dbb6330de66132f219674c8484f",
+  "context": "09f29bcd14b2a06b6fed2fc7a94045d795f8b45a12867c4885283d0a25c6eb82",
   "run": "2026-12-16T03:03:19.434402+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -85,7 +85,7 @@
     "mean gross exposure": 0.00466873263967,
     "time in market": 0.623655032231,
     "capital efficiency": 0.138571656406,
-    "dsr": 0.375027730755,
+    "dsr": 0.37506138666,
     "sharpe": 0.0604712416674,
     "sharpe, excess": 0.00104915049074,
     "in-market periods": 1268.0,

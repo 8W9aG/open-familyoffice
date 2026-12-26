@@ -1,7 +1,7 @@
 {
   "strategy": "haven-fx-weekly-continuation",
   "fingerprint": "fa23093efae965767e71a27644b32b123fcca648b52db401991f5d0a8199735c",
-  "context": "fd05675845af9681ee785e5d9f62cd0f1b4f079ee86717a137e7cb7c697f4e41",
+  "context": "355e181f308c1154345e497e9ff71f6883ae08290d1727583b71c38308b70e80",
   "run": "2026-12-16T03:20:01.967893+00:00",
   "start": "1996-11-12T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -91,12 +91,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): JPYUSD, 7812 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): JPYUSD, 7812 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 4 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CHFUSD, 6045 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2015-01-15T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CHFUSD, 6045 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2015-01-15T00:00:00+00:00, 4 times revised"
     },
     {
       "name": "bad tick",

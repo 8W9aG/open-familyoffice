@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-gdp-favourites",
   "fingerprint": "7bf3370b24d214ba1490f1179c7f171253f5e6f10e9b2d2b34bae129d70c55e4",
-  "context": "d73d63d89dbcb252fd6047889bb69f4fb452ede19a74df577289944bce22cf5e",
+  "context": "0380f00cb5bba6199ed06d88f11b30b1d16b2a425f7ad97ceb540cd890fec052",
   "run": "2026-12-16T03:50:05.487844+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -80,7 +80,7 @@
     "mean gross exposure": 0.00489460403013,
     "time in market": 0.225653696572,
     "capital efficiency": -0.247715192896,
-    "dsr": 0.348953853207,
+    "dsr": 0.348953616384,
     "sharpe": 0.0821034619821,
     "sharpe, excess": -0.00281012876921,
     "in-market periods": 465.0,

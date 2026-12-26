@@ -2,11 +2,11 @@
   "strategy": "har-news-hold-vol-managed-open-wide",
   "fingerprint": "03df607e6561f26bfa3d9898bbc9a70bde990d086c78fc346c30163826707f4f",
   "family": "har-vol-managed-open",
-  "context": "ff1fd29261dc425d71d59fd28b8e86488a6d6e23f405ed8bb7aee5a4bed44c1a",
+  "context": "74b84e0665d6cd81bd94b20667731f04e5e2e944bb1ce616778ff1c1831c5c7c",
   "run": "2026-12-16T03:12:13.665336+00:00",
   "start": "2024-01-03T14:30:00+00:00",
-  "end": "2026-12-14T14:30:00+00:00",
-  "periods": 740,
+  "end": "2026-12-15T14:30:00+00:00",
+  "periods": 741,
   "verdict": "rejected",
   "checks": [
     {
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.825 against the level 0.95, over 5 trial(s)"
+      "reason": "DSR 0.815 against the level 0.95, over 5 trial(s)"
     },
     {
       "name": "StepM",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.007939 a period (#2948); its mean excess over the benchmark is -0.000196 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.008055 a period (#2948); its mean excess over the benchmark is -0.000192 a period"
     },
     {
       "name": "maximum drawdown",
@@ -37,12 +37,12 @@
     {
       "name": "position",
       "passed": true,
-      "reason": "its mean gross exposure is 96.02%, at least the least of 1%"
+      "reason": "its mean gross exposure is 95.99%, at least the least of 1%"
     },
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (740 in-market periods, null p=0.996 vs 0.05, in-market return +0.032%, in-market PSR 0.904 vs 0.95)"
+      "reason": "does not qualify for the shared pool (741 in-market periods, null p=0.990 vs 0.05, in-market return +0.031%, in-market PSR 0.897 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -57,7 +57,7 @@
     {
       "name": "survivorship",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#231, #1058): it chooses from a universe that changes over time and reads yahoo-finance, which drop delisted assets: on 2024-01-03 only 93 of the S&P 100's about 100 members have prices here, so at least 7 are missing, such as delisted members."
+      "reason": "a warning that doesn't change the verdict (#231, #1058): it chooses from a universe that changes over time and reads alpha-vantage-earnings, yahoo-finance, which drop delisted assets: on 2024-01-03 only 93 of the S&P 100's about 100 members have prices here, so at least 7 are missing, such as delisted members."
     },
     {
       "name": "regulated venues",
@@ -87,672 +87,672 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (daily) (buy and hold +53.6%, reset daily +54.0%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (daily) (buy and hold +52.3%, reset daily +52.6%)"
     },
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000196 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000192 a period"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AAPL, 11594 bars: 408 expected days missing in 403 runs, the longest 4, 0 runs of 5 or more equal closes, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AAPL, 11595 bars: 408 expected days missing in 403 runs, the longest 4, 0 runs of 5 or more equal closes, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ABBV, 3509 bars: 130 expected days missing in 130 runs, the longest 1, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-01-26T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ABBV, 3510 bars: 130 expected days missing in 130 runs, the longest 1, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-01-26T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ABT, 11782 bars: 414 expected days missing in 409 runs, the longest 4, 0 runs of 5 or more equal closes, 4 suspect moves, first 1992-06-08T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ABT, 11783 bars: 414 expected days missing in 409 runs, the longest 4, 0 runs of 5 or more equal closes, 4 suspect moves, first 1992-06-08T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ACN, 6389 bars: 239 expected days missing in 234 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-06-28T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ACN, 6390 bars: 239 expected days missing in 234 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-06-28T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ADBE, 10162 bars: 362 expected days missing in 357 runs, the longest 4, 5 runs of 5 or more equal closes, the longest 6, 6 suspect moves, first 1990-05-25T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ADBE, 10163 bars: 362 expected days missing in 357 runs, the longest 4, 5 runs of 5 or more equal closes, the longest 6, 6 suspect moves, first 1990-05-25T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMAT, 11782 bars: 414 expected days missing in 409 runs, the longest 4, 9 runs of 5 or more equal closes, the longest 6, 1 suspect moves, first 2016-05-20T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMAT, 11783 bars: 414 expected days missing in 409 runs, the longest 4, 9 runs of 5 or more equal closes, the longest 6, 1 suspect moves, first 2016-05-20T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMD, 11782 bars: 414 expected days missing in 409 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMD, 11783 bars: 414 expected days missing in 409 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMGN, 10959 bars: 388 expected days missing in 383 runs, the longest 4, 8 runs of 5 or more equal closes, the longest 7, 4 suspect moves, first 2005-07-20T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMGN, 10960 bars: 388 expected days missing in 383 runs, the longest 4, 8 runs of 5 or more equal closes, the longest 7, 4 suspect moves, first 2005-07-20T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMT, 7244 bars: 268 expected days missing in 263 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2001-11-06T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMT, 7245 bars: 268 expected days missing in 263 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2001-11-06T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMZN, 7442 bars: 276 expected days missing in 271 runs, the longest 4, 0 runs of 5 or more equal closes, 10 suspect moves, first 2005-07-27T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMZN, 7443 bars: 276 expected days missing in 271 runs, the longest 4, 0 runs of 5 or more equal closes, 10 suspect moves, first 2005-07-27T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ANET, 3150 bars: 117 expected days missing in 117 runs, the longest 1, 0 runs of 5 or more equal closes, 7 suspect moves, first 2017-02-17T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ANET, 3151 bars: 117 expected days missing in 117 runs, the longest 1, 0 runs of 5 or more equal closes, 7 suspect moves, first 2017-02-17T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AVGO, 4366 bars: 162 expected days missing in 161 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2018-07-12T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AVGO, 4367 bars: 162 expected days missing in 161 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2018-07-12T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AXP, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AXP, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BA, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 1987-07-28T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BA, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 1987-07-28T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BAC, 13568 bars: 471 expected days missing in 466 runs, the longest 4, 34 runs of 5 or more equal closes, the longest 13, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BAC, 13569 bars: 471 expected days missing in 466 runs, the longest 4, 34 runs of 5 or more equal closes, the longest 13, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BKNG, 6970 bars: 259 expected days missing in 254 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 6, 8 suspect moves, first 2005-11-03T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BKNG, 6971 bars: 259 expected days missing in 254 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 6, 8 suspect moves, first 2005-11-03T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BLK, 6842 bars: 255 expected days missing in 250 runs, the longest 4, 0 runs of 5 or more equal closes, 2 suspect moves, first 2002-04-12T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BLK, 6843 bars: 255 expected days missing in 250 runs, the longest 4, 0 runs of 5 or more equal closes, 2 suspect moves, first 2002-04-12T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BMY, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 6, 4 suspect moves, first 2002-03-20T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BMY, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 6, 4 suspect moves, first 2002-03-20T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BNY, 13518 bars: 470 expected days missing in 465 runs, the longest 4, 29 runs of 5 or more equal closes, the longest 9, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BNY, 13519 bars: 470 expected days missing in 465 runs, the longest 4, 29 runs of 5 or more equal closes, the longest 9, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BRK-B, 7699 bars: 284 expected days missing in 279 runs, the longest 4, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BRK-B, 7700 bars: 284 expected days missing in 279 runs, the longest 4, 0 runs of 5 or more equal closes, 0 suspect moves, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): C, 12591 bars: 440 expected days missing in 435 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): C, 12592 bars: 440 expected days missing in 435 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CAT, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 8, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CAT, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 8, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CMCSA, 11782 bars: 414 expected days missing in 409 runs, the longest 4, 27 runs of 5 or more equal closes, the longest 11, 2 suspect moves, first 1997-06-09T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CMCSA, 11783 bars: 414 expected days missing in 409 runs, the longest 4, 27 runs of 5 or more equal closes, the longest 11, 2 suspect moves, first 1997-06-09T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): COF, 8072 bars: 297 expected days missing in 292 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1997-01-20T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): COF, 8073 bars: 297 expected days missing in 292 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1997-01-20T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): COP, 11329 bars: 399 expected days missing in 394 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 6, 3 suspect moves, first 1985-07-05T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): COP, 11330 bars: 399 expected days missing in 394 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 6, 3 suspect moves, first 1985-07-05T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): COST, 10187 bars: 362 expected days missing in 357 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1989-06-20T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): COST, 10188 bars: 362 expected days missing in 357 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1989-06-20T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CRM, 5656 bars: 208 expected days missing in 206 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-08-26T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CRM, 5657 bars: 208 expected days missing in 206 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-08-26T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CSCO, 9273 bars: 334 expected days missing in 329 runs, the longest 4, 0 runs of 5 or more equal closes, 10 suspect moves, first 2006-08-09T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CSCO, 9274 bars: 334 expected days missing in 329 runs, the longest 4, 0 runs of 5 or more equal closes, 10 suspect moves, first 2006-08-09T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CVS, 13568 bars: 471 expected days missing in 466 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CVS, 13569 bars: 471 expected days missing in 466 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CVX, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CVX, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DE, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2005-08-16T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DE, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2005-08-16T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DELL, 2596 bars: 98 expected days missing in 98 runs, the longest 1, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-12-24T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DELL, 2597 bars: 98 expected days missing in 98 runs, the longest 1, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-12-24T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DHR, 12088 bars: 424 expected days missing in 419 runs, the longest 4, 44 runs of 5 or more equal closes, the longest 13, 3 suspect moves, first 1990-04-03T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DHR, 12089 bars: 424 expected days missing in 419 runs, the longest 4, 44 runs of 5 or more equal closes, the longest 13, 3 suspect moves, first 1990-04-03T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DIS, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 1983-11-10T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DIS, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 1983-11-10T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DUK, 11782 bars: 414 expected days missing in 409 runs, the longest 4, 9 runs of 5 or more equal closes, the longest 7, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DUK, 11783 bars: 414 expected days missing in 409 runs, the longest 4, 9 runs of 5 or more equal closes, the longest 7, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EMR, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 6, 4 suspect moves, first 2001-07-11T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EMR, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 6, 4 suspect moves, first 2001-07-11T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): FDX, 12270 bars: 429 expected days missing in 424 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): FDX, 12271 bars: 429 expected days missing in 424 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GD, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 6, 10 suspect moves, first 1976-08-20T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GD, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 6, 10 suspect moves, first 1976-08-20T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GE, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GE, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): GEV, 682 bars: 27 expected days missing in 27 runs, the longest 1, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): GEV, 683 bars: 27 expected days missing in 27 runs, the longest 1, 0 runs of 5 or more equal closes, 0 suspect moves, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GILD, 8786 bars: 318 expected days missing in 313 runs, the longest 4, 3 runs of 5 or more equal closes, the longest 6, 2 suspect moves, first 2007-02-01T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GILD, 8787 bars: 318 expected days missing in 313 runs, the longest 4, 3 runs of 5 or more equal closes, the longest 6, 2 suspect moves, first 2007-02-01T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GM, 4041 bars: 152 expected days missing in 151 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2018-05-31T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GM, 4042 bars: 152 expected days missing in 151 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2018-05-31T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GOOGL, 5616 bars: 207 expected days missing in 205 runs, the longest 2, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-10-21T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GOOGL, 5617 bars: 207 expected days missing in 205 runs, the longest 2, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-10-21T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GS, 6947 bars: 258 expected days missing in 253 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2024-11-06T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GS, 6948 bars: 258 expected days missing in 253 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2024-11-06T05:00:00+00:00, 35 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HD, 11399 bars: 401 expected days missing in 396 runs, the longest 4, 28 runs of 5 or more equal closes, the longest 22, 4 suspect moves, first 1984-08-17T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HD, 11400 bars: 401 expected days missing in 396 runs, the longest 4, 28 runs of 5 or more equal closes, the longest 22, 4 suspect moves, first 1984-08-17T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IBM, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 0 runs of 5 or more equal closes, 9 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): IBM, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 0 runs of 5 or more equal closes, 9 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): INTC, 11782 bars: 414 expected days missing in 409 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): INTC, 11783 bars: 414 expected days missing in 409 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): INTU, 8498 bars: 309 expected days missing in 304 runs, the longest 4, 0 runs of 5 or more equal closes, 9 suspect moves, first 1994-10-14T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): INTU, 8499 bars: 309 expected days missing in 304 runs, the longest 4, 0 runs of 5 or more equal closes, 9 suspect moves, first 1994-10-14T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ISRG, 6663 bars: 249 expected days missing in 244 runs, the longest 4, 0 runs of 5 or more equal closes, 12 suspect moves, first 2004-07-27T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ISRG, 6664 bars: 249 expected days missing in 244 runs, the longest 4, 0 runs of 5 or more equal closes, 12 suspect moves, first 2004-07-27T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): JPM, 11782 bars: 414 expected days missing in 409 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 7, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): JPM, 11783 bars: 414 expected days missing in 409 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 7, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): KO, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): KO, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 57 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LIN, 8684 bars: 315 expected days missing in 310 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 1993-04-26T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LIN, 8685 bars: 315 expected days missing in 310 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 1993-04-26T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LLY, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 0 runs of 5 or more equal closes, 7 suspect moves, first 1986-03-19T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LLY, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 0 runs of 5 or more equal closes, 7 suspect moves, first 1986-03-19T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LMT, 16346 bars: 599 expected days missing in 593 runs, the longest 4, 6 runs of 5 or more equal closes, the longest 7, 8 suspect moves, first 1986-11-14T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LMT, 16347 bars: 599 expected days missing in 593 runs, the longest 4, 6 runs of 5 or more equal closes, the longest 7, 8 suspect moves, first 1986-11-14T05:00:00+00:00, 57 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LRCX, 10736 bars: 381 expected days missing in 376 runs, the longest 4, 16 runs of 5 or more equal closes, the longest 9, 0 suspect moves, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LRCX, 10737 bars: 381 expected days missing in 376 runs, the longest 4, 16 runs of 5 or more equal closes, the longest 9, 0 suspect moves, 35 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MA, 5171 bars: 192 expected days missing in 190 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2007-10-31T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MA, 5172 bars: 192 expected days missing in 190 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2007-10-31T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MDLZ, 6414 bars: 240 expected days missing in 235 runs, the longest 4, 0 runs of 5 or more equal closes, 4 suspect moves, first 2003-01-29T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MDLZ, 6415 bars: 240 expected days missing in 235 runs, the longest 4, 0 runs of 5 or more equal closes, 4 suspect moves, first 2003-01-29T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MDT, 13519 bars: 470 expected days missing in 465 runs, the longest 4, 7 runs of 5 or more equal closes, the longest 6, 7 suspect moves, first 1974-06-21T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MDT, 13520 bars: 470 expected days missing in 465 runs, the longest 4, 7 runs of 5 or more equal closes, the longest 6, 7 suspect moves, first 1974-06-21T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): META, 3664 bars: 138 expected days missing in 137 runs, the longest 2, 0 runs of 5 or more equal closes, 8 suspect moves, first 2013-07-25T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): META, 3665 bars: 138 expected days missing in 137 runs, the longest 2, 0 runs of 5 or more equal closes, 8 suspect moves, first 2013-07-25T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MO, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1993-04-02T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MO, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1993-04-02T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MRK, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MRK, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MS, 8511 bars: 309 expected days missing in 304 runs, the longest 4, 0 runs of 5 or more equal closes, 2 suspect moves, first 2007-07-02T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MS, 8512 bars: 309 expected days missing in 304 runs, the longest 4, 0 runs of 5 or more equal closes, 2 suspect moves, first 2007-07-02T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MSFT, 10268 bars: 365 expected days missing in 360 runs, the longest 4, 0 runs of 5 or more equal closes, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MSFT, 10269 bars: 365 expected days missing in 360 runs, the longest 4, 0 runs of 5 or more equal closes, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MU, 10717 bars: 380 expected days missing in 375 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 1 suspect moves, first 2015-06-26T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MU, 10718 bars: 380 expected days missing in 375 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 1 suspect moves, first 2015-06-26T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NEE, 13568 bars: 471 expected days missing in 466 runs, the longest 4, 17 runs of 5 or more equal closes, the longest 8, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NEE, 13569 bars: 471 expected days missing in 466 runs, the longest 4, 17 runs of 5 or more equal closes, the longest 8, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NFLX, 6180 bars: 228 expected days missing in 226 runs, the longest 2, 0 runs of 5 or more equal closes, 14 suspect moves, first 2004-07-16T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NFLX, 6181 bars: 228 expected days missing in 226 runs, the longest 2, 0 runs of 5 or more equal closes, 14 suspect moves, first 2004-07-16T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NOW, 3635 bars: 137 expected days missing in 136 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2016-01-28T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NOW, 3636 bars: 137 expected days missing in 136 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2016-01-28T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NVDA, 7017 bars: 260 expected days missing in 255 runs, the longest 4, 0 runs of 5 or more equal closes, 9 suspect moves, first 2000-03-07T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NVDA, 7018 bars: 260 expected days missing in 255 runs, the longest 4, 0 runs of 5 or more equal closes, 9 suspect moves, first 2000-03-07T05:00:00+00:00, 57 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ORCL, 10269 bars: 365 expected days missing in 360 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 15 suspect moves, first 1990-03-28T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ORCL, 10270 bars: 365 expected days missing in 360 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 15 suspect moves, first 1990-03-28T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PANW, 3621 bars: 136 expected days missing in 135 runs, the longest 2, 0 runs of 5 or more equal closes, 6 suspect moves, first 2017-03-01T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PANW, 3622 bars: 136 expected days missing in 135 runs, the longest 2, 0 runs of 5 or more equal closes, 6 suspect moves, first 2017-03-01T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PEP, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 14 runs of 5 or more equal closes, the longest 8, 1 suspect moves, first 1997-01-23T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PEP, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 14 runs of 5 or more equal closes, the longest 8, 1 suspect moves, first 1997-01-23T05:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PFE, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 31 runs of 5 or more equal closes, the longest 18, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PFE, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 31 runs of 5 or more equal closes, the longest 18, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PLTR, 1559 bars: 60 expected days missing in 60 runs, the longest 1, 0 runs of 5 or more equal closes, 3 suspect moves, first 2024-02-06T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PLTR, 1560 bars: 60 expected days missing in 60 runs, the longest 1, 0 runs of 5 or more equal closes, 3 suspect moves, first 2024-02-06T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PM, 4717 bars: 174 expected days missing in 173 runs, the longest 2, 0 runs of 5 or more equal closes, 4 suspect moves, first 2015-04-16T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PM, 4718 bars: 174 expected days missing in 173 runs, the longest 2, 0 runs of 5 or more equal closes, 4 suspect moves, first 2015-04-16T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): QCOM, 8812 bars: 320 expected days missing in 315 runs, the longest 4, 0 runs of 5 or more equal closes, 8 suspect moves, first 1992-09-30T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): QCOM, 8813 bars: 320 expected days missing in 315 runs, the longest 4, 0 runs of 5 or more equal closes, 8 suspect moves, first 1992-09-30T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): RTX, 16284 bars: 597 expected days missing in 591 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): RTX, 16285 bars: 597 expected days missing in 591 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SBUX, 8677 bars: 315 expected days missing in 310 runs, the longest 4, 0 runs of 5 or more equal closes, 7 suspect moves, first 2017-07-28T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SBUX, 8678 bars: 315 expected days missing in 310 runs, the longest 4, 0 runs of 5 or more equal closes, 7 suspect moves, first 2017-07-28T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SCHW, 9882 bars: 353 expected days missing in 348 runs, the longest 4, 7 runs of 5 or more equal closes, the longest 6, 0 suspect moves, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SCHW, 9883 bars: 353 expected days missing in 348 runs, the longest 4, 7 runs of 5 or more equal closes, the longest 6, 0 suspect moves, 11 times revised"
     },
     {
       "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): SNDK, 460 bars: 18 expected days missing in 18 runs, the longest 1, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): SNDK, 461 bars: 18 expected days missing in 18 runs, the longest 1, 0 runs of 5 or more equal closes, 0 suspect moves, 31 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SO, 11329 bars: 399 expected days missing in 394 runs, the longest 4, 16 runs of 5 or more equal closes, the longest 6, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SO, 11330 bars: 399 expected days missing in 394 runs, the longest 4, 16 runs of 5 or more equal closes, the longest 6, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TMO, 11782 bars: 414 expected days missing in 409 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 1 suspect moves, first 2005-02-03T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TMO, 11783 bars: 414 expected days missing in 409 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 1 suspect moves, first 2005-02-03T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TMUS, 4946 bars: 182 expected days missing in 181 runs, the longest 2, 0 runs of 5 or more equal closes, 5 suspect moves, first 2009-08-06T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TMUS, 4947 bars: 182 expected days missing in 181 runs, the longest 2, 0 runs of 5 or more equal closes, 5 suspect moves, first 2009-08-06T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): TSLA, 4141 bars: 154 expected days missing in 153 runs, the longest 2, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): TSLA, 4142 bars: 154 expected days missing in 153 runs, the longest 2, 0 runs of 5 or more equal closes, 0 suspect moves, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TXN, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1983-06-13T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TXN, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1983-06-13T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): UBER, 1910 bars: 72 expected days missing in 72 runs, the longest 1, 0 runs of 5 or more equal closes, 1 suspect moves, first 2024-02-14T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): UBER, 1911 bars: 72 expected days missing in 72 runs, the longest 1, 0 runs of 5 or more equal closes, 1 suspect moves, first 2024-02-14T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): UNH, 10621 bars: 378 expected days missing in 373 runs, the longest 4, 14 runs of 5 or more equal closes, the longest 17, 8 suspect moves, first 1987-05-04T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): UNH, 10622 bars: 378 expected days missing in 373 runs, the longest 4, 14 runs of 5 or more equal closes, the longest 17, 8 suspect moves, first 1987-05-04T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): UNP, 11834 bars: 415 expected days missing in 410 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): UNP, 11835 bars: 415 expected days missing in 410 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): UPS, 6814 bars: 255 expected days missing in 250 runs, the longest 4, 0 runs of 5 or more equal closes, 8 suspect moves, first 2005-01-12T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): UPS, 6815 bars: 255 expected days missing in 250 runs, the longest 4, 0 runs of 5 or more equal closes, 8 suspect moves, first 2005-01-12T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USB, 13518 bars: 470 expected days missing in 465 runs, the longest 4, 197 runs of 5 or more equal closes, the longest 34, 10 suspect moves, first 1973-09-06T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USB, 13519 bars: 470 expected days missing in 465 runs, the longest 4, 197 runs of 5 or more equal closes, the longest 34, 10 suspect moves, first 1973-09-06T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): V, 4715 bars: 174 expected days missing in 173 runs, the longest 2, 0 runs of 5 or more equal closes, 3 suspect moves, first 2010-12-16T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): V, 4716 bars: 174 expected days missing in 173 runs, the longest 2, 0 runs of 5 or more equal closes, 3 suspect moves, first 2010-12-16T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): VZ, 10850 bars: 386 expected days missing in 381 runs, the longest 4, 0 runs of 5 or more equal closes, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): VZ, 10851 bars: 386 expected days missing in 381 runs, the longest 4, 0 runs of 5 or more equal closes, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WFC, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 32 runs of 5 or more equal closes, the longest 9, 2 suspect moves, first 2008-07-16T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WFC, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 32 runs of 5 or more equal closes, the longest 9, 2 suspect moves, first 2008-07-16T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WMT, 13688 bars: 479 expected days missing in 474 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 6, 9 suspect moves, first 1973-03-22T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WMT, 13689 bars: 479 expected days missing in 474 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 6, 9 suspect moves, first 1973-03-22T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): XOM, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1962-05-28T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): XOM, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1962-05-28T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AEP, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 22 runs of 5 or more equal closes, the longest 9, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AEP, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 22 runs of 5 or more equal closes, the longest 9, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AES, 8924 bars: 324 expected days missing in 319 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 1992-06-23T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AES, 8924 bars: 324 expected days missing in 319 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 1992-06-23T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AIG, 13602 bars: 473 expected days missing in 468 runs, the longest 4, 12 runs of 5 or more equal closes, the longest 7, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AIG, 13603 bars: 473 expected days missing in 468 runs, the longest 4, 12 runs of 5 or more equal closes, the longest 7, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ALL, 8441 bars: 307 expected days missing in 302 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 2001-07-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ALL, 8442 bars: 307 expected days missing in 302 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 2001-07-19T04:00:00+00:00, 15 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): APA, 11994 bars: 421 expected days missing in 416 runs, the longest 4, 14 runs of 5 or more equal closes, the longest 7, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): APA, 11995 bars: 421 expected days missing in 416 runs, the longest 4, 14 runs of 5 or more equal closes, the longest 7, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BAX, 11374 bars: 401 expected days missing in 396 runs, the longest 4, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BAX, 11375 bars: 401 expected days missing in 396 runs, the longest 4, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BIIB, 8874 bars: 321 expected days missing in 316 runs, the longest 4, 6 runs of 5 or more equal closes, the longest 8, 15 suspect moves, first 2004-02-18T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BIIB, 8875 bars: 321 expected days missing in 316 runs, the longest 4, 6 runs of 5 or more equal closes, the longest 8, 15 suspect moves, first 2004-02-18T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CHTR, 4262 bars: 158 expected days missing in 157 runs, the longest 2, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 2024-02-02T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CHTR, 4263 bars: 158 expected days missing in 157 runs, the longest 2, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 2024-02-02T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CI, 11267 bars: 397 expected days missing in 392 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 14 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CI, 11268 bars: 397 expected days missing in 392 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 14 suspect moves, first 1987-10-19T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CL.N, 13519 bars: 470 expected days missing in 465 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1985-10-15T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CL.N, 13520 bars: 470 expected days missing in 465 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1985-10-15T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CTSH, 7166 bars: 266 expected days missing in 261 runs, the longest 4, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-02-10T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CTSH, 7167 bars: 266 expected days missing in 261 runs, the longest 4, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-02-10T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DVN, 10430 bars: 371 expected days missing in 366 runs, the longest 4, 32 runs of 5 or more equal closes, the longest 14, 4 suspect moves, first 1987-10-21T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DVN, 10431 bars: 371 expected days missing in 366 runs, the longest 4, 32 runs of 5 or more equal closes, the longest 14, 4 suspect moves, first 1987-10-21T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EBAY, 7099 bars: 264 expected days missing in 259 runs, the longest 4, 0 runs of 5 or more equal closes, 8 suspect moves, first 2005-01-20T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EBAY, 7100 bars: 264 expected days missing in 259 runs, the longest 4, 0 runs of 5 or more equal closes, 8 suspect moves, first 2005-01-20T05:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETR, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 37 runs of 5 or more equal closes, the longest 8, 5 suspect moves, first 1984-06-15T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETR, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 37 runs of 5 or more equal closes, the longest 8, 5 suspect moves, first 1984-06-15T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EXC, 13519 bars: 470 expected days missing in 465 runs, the longest 4, 33 runs of 5 or more equal closes, the longest 8, 3 suspect moves, first 1974-04-23T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EXC, 13520 bars: 470 expected days missing in 465 runs, the longest 4, 33 runs of 5 or more equal closes, the longest 8, 3 suspect moves, first 1974-04-23T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): F, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): F, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): FCX, 7911 bars: 290 expected days missing in 285 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 1997-12-10T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): FCX, 7912 bars: 290 expected days missing in 285 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 1997-12-10T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HAL, 13748 bars: 480 expected days missing in 475 runs, the longest 4, 0 runs of 5 or more equal closes, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HAL, 13749 bars: 480 expected days missing in 475 runs, the longest 4, 0 runs of 5 or more equal closes, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 13 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HIG, 7799 bars: 288 expected days missing in 283 runs, the longest 4, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-12-05T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HIG, 7800 bars: 288 expected days missing in 283 runs, the longest 4, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-12-05T05:00:00+00:00, 14 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HON, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1986-05-28T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HON, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1986-05-28T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HPQ, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 11 suspect moves, first 1978-11-01T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HPQ, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 11 suspect moves, first 1978-11-01T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IP, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 0 runs of 5 or more equal closes, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): IP, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 0 runs of 5 or more equal closes, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): KHC, 2879 bars: 107 expected days missing in 107 runs, the longest 1, 0 runs of 5 or more equal closes, 2 suspect moves, first 2017-02-17T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): KHC, 2880 bars: 107 expected days missing in 107 runs, the longest 1, 0 runs of 5 or more equal closes, 2 suspect moves, first 2017-02-17T05:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): KMI, 3983 bars: 149 expected days missing in 148 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2014-08-11T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): KMI, 3984 bars: 149 expected days missing in 148 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2014-08-11T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MET, 6713 bars: 251 expected days missing in 246 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 2005-05-04T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MET, 6714 bars: 251 expected days missing in 246 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 2005-05-04T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NKE, 11602 bars: 408 expected days missing in 403 runs, the longest 4, 7 runs of 5 or more equal closes, the longest 8, 8 suspect moves, first 2007-06-27T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NKE, 11603 bars: 408 expected days missing in 403 runs, the longest 4, 7 runs of 5 or more equal closes, the longest 8, 8 suspect moves, first 2007-06-27T04:00:00+00:00, 14 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NOV, 7579 bars: 281 expected days missing in 276 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-07-27T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NOV, 7580 bars: 281 expected days missing in 276 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-07-27T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NSC, 11224 bars: 395 expected days missing in 390 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2012-09-20T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NSC, 11225 bars: 395 expected days missing in 390 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2012-09-20T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): OXY, 11329 bars: 399 expected days missing in 394 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 7, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): OXY, 11330 bars: 399 expected days missing in 394 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 7, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PYPL, 2879 bars: 107 expected days missing in 107 runs, the longest 1, 0 runs of 5 or more equal closes, 4 suspect moves, first 2016-10-21T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PYPL, 2880 bars: 107 expected days missing in 107 runs, the longest 1, 0 runs of 5 or more equal closes, 4 suspect moves, first 2016-10-21T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): RF, 11782 bars: 414 expected days missing in 409 runs, the longest 4, 66 runs of 5 or more equal closes, the longest 18, 6 suspect moves, first 1981-10-29T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): RF, 11783 bars: 414 expected days missing in 409 runs, the longest 4, 66 runs of 5 or more equal closes, the longest 18, 6 suspect moves, first 1981-10-29T05:00:00+00:00, 14 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SLB, 11329 bars: 399 expected days missing in 394 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SLB, 11330 bars: 399 expected days missing in 394 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 13 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPG, 8306 bars: 304 expected days missing in 299 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2000-06-30T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPG, 8307 bars: 304 expected days missing in 299 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2000-06-30T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TGT, 13568 bars: 471 expected days missing in 466 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 10 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TGT, 13569 bars: 471 expected days missing in 466 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 10 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TJX, 9942 bars: 355 expected days missing in 350 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 1989-06-14T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TJX, 9943 bars: 355 expected days missing in 350 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 1989-06-14T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WMB, 11329 bars: 399 expected days missing in 394 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1986-11-06T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WMB, 11330 bars: 399 expected days missing in 394 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1986-11-06T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WY, 13518 bars: 470 expected days missing in 465 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WY, 13519 bars: 470 expected days missing in 465 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): XRX, 16347 bars: 598 expected days missing in 592 runs, the longest 4, 0 runs of 5 or more equal closes, 7 suspect moves, first 1984-01-31T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): XRX, 16348 bars: 598 expected days missing in 592 runs, the longest 4, 0 runs of 5 or more equal closes, 7 suspect moves, first 1984-01-31T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "bad tick",
@@ -36531,886 +36531,887 @@
     }
   ],
   "strategy, net": {
-    "total": 0.411300360232,
-    "a year": 0.12405761833,
-    "volatility": 0.107959720859,
-    "sharpe": 0.76076195375,
-    "sortino": 1.04872496048,
-    "max drawdown": -0.119897996746
+    "total": 0.401694561941,
+    "a year": 0.1213353551,
+    "volatility": 0.107987469751,
+    "sharpe": 0.737121283255,
+    "sortino": 1.01559067079,
+    "max drawdown": -0.119902087664
   },
   "buy and hold": {
-    "total": 0.539716022932,
-    "a year": 0.157782644719,
-    "volatility": 0.160283476715,
-    "sharpe": 0.869113131534,
-    "sortino": 1.23913781805,
-    "max drawdown": -0.198017758604
+    "total": 0.525788899167,
+    "a year": 0.154063389458,
+    "volatility": 0.160308054396,
+    "sharpe": 0.845346548805,
+    "sortino": 1.20463138363,
+    "max drawdown": -0.198017759521
   },
   "metrics": {
-    "costs": 0.0348741025765,
-    "turnover": 0.020381385204,
-    "mean gross exposure": 0.960243399422,
+    "costs": 0.0350551080137,
+    "turnover": 0.020370710201,
+    "mean gross exposure": 0.959880945913,
     "time in market": 1.0,
-    "capital efficiency": 0.0826696008172,
-    "dsr": 0.825445204189,
-    "sharpe": 0.0717293393,
-    "sharpe, excess": 0.04636054504,
-    "autocorrelation": -0.0342053081957,
-    "ljung-box p": 0.623287303241,
-    "beta, benchmark": 0.504382527221,
-    "beta, market": 0.119392763176,
-    "beta, market down": 0.195460394365,
-    "beta, market up": 0.0462372637085,
-    "excess over competitor": -0.000195937641389,
-    "excess over exposure-matched buy and hold": -0.000234903136095,
-    "exposure null percentile": 0.004,
-    "exposure null p-value": 0.996003996004,
-    "in-market periods": 740.0,
-    "in-market return": 0.00031602213162,
-    "in-market excess over benchmark": -0.000145586896602,
-    "in-market sharpe": 0.04636054504,
-    "in-market psr": 0.904061176075
+    "capital efficiency": 0.0801769293044,
+    "dsr": 0.815118147001,
+    "sharpe": 0.0702814469103,
+    "sharpe, excess": 0.044925191574,
+    "autocorrelation": -0.0338764997816,
+    "ljung-box p": 0.636468116953,
+    "beta, benchmark": 0.504641022018,
+    "beta, market": 0.119393127402,
+    "beta, market down": 0.195465581111,
+    "beta, market up": 0.0462329900394,
+    "excess over competitor": -0.000192333474155,
+    "excess over exposure-matched buy and hold": -0.000230762253235,
+    "exposure null percentile": 0.01,
+    "exposure null p-value": 0.99000999001,
+    "in-market periods": 741.0,
+    "in-market return": 0.000306248563821,
+    "in-market excess over benchmark": -0.000142371369207,
+    "in-market sharpe": 0.044925191574,
+    "in-market psr": 0.897078183858
   },
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        0.0776966,
-        0.0529244
+        0.0776589,
+        0.0529242
       ],
       "loadings": {
         "Mkt-RF": [
-          0.170719,
-          0.0757922
+          0.170718,
+          0.0757936
         ],
         "SMB": [
-          0.0653057,
-          0.0481134
+          0.0653143,
+          0.0481133
         ],
         "HML": [
-          0.135827,
+          0.135824,
           0.0599094
         ],
         "RMW": [
-          0.111899,
-          0.0421138
+          0.1119,
+          0.0421139
         ],
         "CMA": [
-          -0.117764,
+          -0.117763,
           0.0635024
         ],
         "Mom": [
-          0.00263543,
-          0.0421169
+          0.00263604,
+          0.0421173
         ]
       },
-      "r2": 0.0696807,
+      "r2": 0.0696818,
       "periods": 710,
-      "left out": 30
+      "left out": 31
     },
     "Carhart": {
       "alpha": [
-        0.0704413,
-        0.0520322
+        0.0704035,
+        0.0520321
       ],
       "loadings": {
         "Mkt-RF": [
-          0.157281,
-          0.076079
+          0.15728,
+          0.0760804
         ],
         "SMB": [
-          0.00689144,
-          0.0479757
+          0.00689962,
+          0.0479758
         ],
         "HML": [
           0.146573,
-          0.0583989
+          0.058399
         ],
         "Mom": [
-          -0.0133246,
-          0.0454795
+          -0.0133244,
+          0.0454799
         ]
       },
-      "r2": 0.0550792,
+      "r2": 0.05508,
       "periods": 710,
-      "left out": 30
+      "left out": 31
     }
   },
   "in_market": {
-    "periods": 740,
+    "periods": 741,
     "return": [
-      0.000316022,
-      0.000240229
+      0.000306249,
+      0.000240838
     ],
     "benchmark_return": [
-      0.000461609,
-      0.000319368
+      0.00044862,
+      0.00031996
     ],
     "excess": [
-      -0.000145587,
-      0.000221262
+      -0.000142371,
+      0.000220992
     ],
     "sharpe": [
-      0.0463605,
-      0.0367805
+      0.0449252,
+      0.0367544
     ],
     "benchmark_sharpe": [
-      0.0456158,
-      0.0367798
+      0.0443351,
+      0.036754
     ],
     "sharpe_diff": [
-      0.000744719,
-      0.0260816
+      0.000590044,
+      0.0260466
     ],
-    "psr": 0.904061,
-    "null_percentile": 0.004,
-    "null_p_value": 0.996004,
+    "psr": 0.897078,
+    "null_percentile": 0.01,
+    "null_p_value": 0.99001,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (740 in-market periods, null p=0.996 vs 0.05, in-market return +0.032%, in-market PSR 0.904 vs 0.95)"
+      "reason": "does not qualify for the shared pool (741 in-market periods, null p=0.990 vs 0.05, in-market return +0.031%, in-market PSR 0.897 vs 0.95)"
     }
   },
-  "bills": [0.0001458, 0.0001444, 0.000145, 0.0004367, 0.0001456, 0.0001456, 0.0001458, 0.0001456, 0.0005811, 0.0001453, 0.000145, 0.000145, 0.0004367, 0.000145, 0.000145, 0.000145, 0.0001447, 0.0004342, 0.0001447, 0.0001447, 0.000145, 0.0001447, 0.000435, 0.000145, 0.0001453, 0.000145, 0.0001453, 0.0004358, 0.0001453, 0.0001456, 0.0001453, 0.0001458, 0.0005811, 0.0001453, 0.0001456, 0.0001456, 0.0004367, 0.0001458, 0.0001461, 0.0001461, 0.0001458, 0.0004367, 0.0001458, 0.0001453, 0.0001456, 0.0001453, 0.0004306, 0.0001456, 0.0001456, 0.0001456, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.0001458, 0.0001456, 0.0004367, 0.0001458, 0.0001456, 0.0001453, 0.00058, 0.0001453, 0.0001453, 0.0001453, 0.000145, 0.000435, 0.0001447, 0.0001453, 0.0001453, 0.0001453, 0.0004375, 0.0001458, 0.0001458, 0.0001458, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.000145, 0.0001458, 0.0004383, 0.0001461, 0.0001458, 0.0001458, 0.0001458, 0.0004383, 0.0001458, 0.0001458, 0.0001458, 0.0001458, 0.0004375, 0.0001458, 0.0001461, 0.0001458, 0.0001456, 0.0004375, 0.0001458, 0.0001458, 0.0001458, 0.0001458, 0.0005833, 0.0001461, 0.0001461, 0.0001461, 0.0004383, 0.0001461, 0.0001458, 0.0001461, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.0001461, 0.0001458, 0.0004375, 0.0001458, 0.0002917, 0.0001458, 0.0004367, 0.0001456, 0.0001453, 0.0001456, 0.0001453, 0.0004367, 0.0001453, 0.000145, 0.0002911, 0.0004367, 0.0001456, 0.0001453, 0.0001453, 0.0001453, 0.0004358, 0.0001447, 0.0001447, 0.0001444, 0.0001444, 0.0004333, 0.0001447, 0.0001444, 0.0001442, 0.0001439, 0.0004317, 0.0001436, 0.0001433, 0.0001431, 0.0001428, 0.0004292, 0.0001422, 0.0001403, 0.0001414, 0.0001414, 0.0004242, 0.0001414, 0.0001414, 0.0001408, 0.0001406, 0.0004225, 0.0001414, 0.0001411, 0.0001406, 0.00014, 0.0004183, 0.00014, 0.0001392, 0.0001383, 0.0001383, 0.0005511, 0.0001383, 0.0001383, 0.0001381, 0.0004133, 0.0001372, 0.0001369, 0.0001358, 0.0001347, 0.0004075, 0.0001347, 0.0001328, 0.0001319, 0.0001319, 0.0003875, 0.0001281, 0.0001267, 0.0001258, 0.000125, 0.0003758, 0.000125, 0.000125, 0.0001256, 0.000125, 0.0003733, 0.0001244, 0.0001258, 0.0001264, 0.0001258, 0.0003783, 0.0001261, 0.0001261, 0.0001258, 0.0001256, 0.0003758, 0.0001261, 0.0001258, 0.0001253, 0.0001253, 0.0003767, 0.000125, 0.0001256, 0.0001247, 0.0001247, 0.0003777, 0.0001233, 0.0001225, 0.0001233, 0.0001231, 0.00037, 0.0001231, 0.0001231, 0.0001231, 0.0001231, 0.0003667, 0.0001225, 0.0001225, 0.0001228, 0.0001225, 0.0003683, 0.0001231, 0.0001231, 0.0002456, 0.0003667, 0.0001222, 0.0001219, 0.0001217, 0.0001211, 0.0003625, 0.0001206, 0.0001197, 0.0001194, 0.0001192, 0.000355, 0.0001175, 0.0001175, 0.0001181, 0.0001183, 0.0003542, 0.0001175, 0.000235, 0.0001175, 0.0003567, 0.0001178, 0.0002328, 0.0001175, 0.0003525, 0.0001172, 0.0001167, 0.0002339, 0.0003508, 0.0001169, 0.0001172, 0.0001175, 0.0001172, 0.0004678, 0.0001169, 0.0001167, 0.0001172, 0.0003517, 0.0001172, 0.0001169, 0.0001167, 0.0001167, 0.00035, 0.0001164, 0.0001167, 0.0001172, 0.0001172, 0.0003517, 0.0001172, 0.0001178, 0.0001175, 0.0001175, 0.00047, 0.0001172, 0.0001172, 0.0001175, 0.0003517, 0.0001169, 0.0001169, 0.0001164, 0.0001164, 0.00035, 0.0001167, 0.0001167, 0.0001169, 0.0001167, 0.000346, 0.0001167, 0.0001167, 0.0001164, 0.0001167, 0.0003508, 0.0001167, 0.0001167, 0.0001167, 0.0001167, 0.00035, 0.0001164, 0.0001164, 0.0001164, 0.0001164, 0.00035, 0.0001167, 0.0001167, 0.0001169, 0.0001167, 0.0003508, 0.0001167, 0.0001158, 0.0001158, 0.0001164, 0.0003533, 0.0001172, 0.0001175, 0.0001172, 0.0004689, 0.0001175, 0.0001175, 0.0001172, 0.0001172, 0.0003517, 0.0001169, 0.0001169, 0.0001167, 0.0001167, 0.00035, 0.0001167, 0.0001172, 0.0001172, 0.0001172, 0.0003517, 0.0001175, 0.0001172, 0.0001197, 0.0001192, 0.0003575, 0.0001186, 0.0001181, 0.0001189, 0.0001183, 0.0004711, 0.0001181, 0.0001178, 0.0001178, 0.0003533, 0.0001181, 0.0001181, 0.0001181, 0.0001178, 0.0003542, 0.0001181, 0.0001181, 0.0001181, 0.0001183, 0.000355, 0.0001186, 0.0001183, 0.0002356, 0.0003525, 0.0001175, 0.0001169, 0.0001164, 0.0001164, 0.0003492, 0.0001169, 0.0001167, 0.0001178, 0.0004711, 0.0001178, 0.0001183, 0.0001183, 0.0001183, 0.000355, 0.0001181, 0.0001181, 0.0001183, 0.0001181, 0.0003533, 0.0001178, 0.0001178, 0.0001178, 0.0001178, 0.0003542, 0.0001181, 0.0001181, 0.0001178, 0.0001178, 0.0003542, 0.0001178, 0.0001164, 0.0001156, 0.0001156, 0.000345, 0.000115, 0.000115, 0.0001153, 0.000115, 0.0003425, 0.0001144, 0.0001144, 0.000115, 0.0001144, 0.0003433, 0.000115, 0.0001139, 0.0001139, 0.0001139, 0.0004533, 0.0001133, 0.0001125, 0.0001125, 0.0003358, 0.0001114, 0.0001089, 0.0001097, 0.0001097, 0.0003283, 0.0001094, 0.0001094, 0.0001086, 0.0001083, 0.0003233, 0.0001081, 0.0001081, 0.0001072, 0.0001072, 0.0003225, 0.0001081, 0.0001075, 0.0001072, 0.0001072, 0.0003208, 0.0001072, 0.0001075, 0.0001072, 0.0001069, 0.0003208, 0.0001075, 0.0001075, 0.0001072, 0.0001069, 0.0003225, 0.0001072, 0.0001067, 0.0001058, 0.0001056, 0.0003167, 0.0001056, 0.0001047, 0.0001036, 0.0001036, 0.0003185, 0.0001044, 0.0001036, 0.0001061, 0.0001056, 0.0003167, 0.0001047, 0.0001047, 0.0001047, 0.0001053, 0.0003158, 0.0001056, 0.0001056, 0.0001056, 0.000105, 0.0003158, 0.000105, 0.0001042, 0.0002083, 0.0003117, 0.0001044, 0.0001036, 0.0001031, 0.0001022, 0.0003033, 0.0001008, 0.0001006, 0.0001011, 0.0001011, 0.0003, 9.94e-05, 9.83e-05, 9.89e-05, 9.89e-05, 0.0002958, 9.81e-05, 9.83e-05, 0.0001978, 0.0002967, 9.89e-05, 9.89e-05, 0.0001983, 0.0002958, 9.92e-05, 9.83e-05, 9.83e-05, 9.81e-05, 0.0002933, 9.78e-05, 9.78e-05, 9.89e-05, 9.92e-05, 0.0003967, 9.92e-05, 9.92e-05, 9.97e-05, 0.0002992, 0.0001, 9.97e-05, 9.97e-05, 9.94e-05, 0.0002992, 9.97e-05, 9.94e-05, 0.0001, 0.0001, 0.0003, 9.97e-05, 0.0001, 0.0001, 0.0001, 0.0004011, 0.0001003, 0.0001, 0.0001003, 0.0003008, 0.0001003, 0.0001, 0.0001, 0.0001, 0.0003, 0.0001, 9.97e-05, 0.0001003, 0.0001, 0.0002958, 9.97e-05, 9.94e-05, 0.0001003, 0.0001, 0.0003008, 0.0001003, 0.0001003, 0.0001003, 0.0001003, 0.0003017, 0.0001006, 0.0001008, 0.0001008, 0.0001008, 0.0003025, 0.0001008, 0.0001006, 0.0001006, 0.0004011, 0.0001003, 0.0001006, 0.0001011, 0.0001006, 0.0003008, 0.0001, 0.0001, 0.0001006, 0.0001006, 0.0003017, 0.0001006, 0.0001003, 0.0001006, 0.0001, 0.0003, 0.0001, 0.0001, 0.0001, 0.0001, 0.0003, 9.97e-05, 9.97e-05, 0.0001003, 0.0001003, 0.0003008, 0.0001003, 0.0001, 0.0001003, 0.0001003, 0.0003008, 0.0001, 0.0001, 0.0001, 9.97e-05, 0.0003967, 9.97e-05, 9.97e-05, 0.0001, 0.0002992, 0.0001, 0.0001, 0.0001008, 0.0001008, 0.0003025, 0.0001008, 0.0001008, 0.0001014, 0.0001011, 0.0003033, 0.0001008, 0.0001008, 0.0001011, 0.0004044, 0.0001022, 0.0001019, 0.0001028, 0.0001028, 0.0003083, 0.0001025, 0.0001019, 0.0001039, 0.0004156, 0.0001031, 0.0001022, 0.0001039, 0.0001036, 0.0003108, 0.0001025, 0.0001031, 0.0001044, 0.0001031, 0.0003083, 0.0001028, 0.0001031, 0.0001036, 0.0001039, 0.0003125, 0.0001058, 0.0001058, 0.0001061, 0.0001047, 0.0003083, 0.0001025, 0.0001025, 0.0001042, 0.0001039, 0.0003117, 0.0001039, 0.0001033, 0.0001039, 0.0001039, 0.00031, 0.0001031, 0.0001031, 0.0001033, 0.0001031, 0.0003092, 0.0001031, 0.0001033, 0.0001033, 0.0001031, 0.0003083, 0.0001025, 0.0001039, 0.000105, 0.000105, 0.00042, 0.0001042, 0.0001047, 0.0001056, 0.0003175, 0.0001072, 0.0001089, 0.0001103, 0.0001103, 0.0003325, 0.0001103, 0.0001108, 0.0001117, 0.0001114, 0.0003367, 0.0001133, 0.0001133, 0.0001139, 0.0001131, 0.0003358, 0.0001111, 0.0001114, 0.0001125, 0.0001122, 0.0003375, 0.0001125, 0.0001125, 0.0001128, 0.0001136, 0.0003417, 0.0001139, 0.0001133, 0.0001139, 0.0001133, 0.0003392, 0.0001122, 0.0001122, 0.0001125, 0.0001125, 0.0003388, 0.0001111, 0.0001108, 0.0001119, 0.0001119, 0.0003358, 0.0001111, 0.0001114, 0.0001128, 0.0001128, 0.0003433, 0.000115, 0.0001147, 0.0001156, 0.0001153, 0.0003467, 0.0001156, 0.0001147, 0.0002322, 0.0003483, 0.0001156, 0.0001158, 0.0001169, 0.0001172, 0.0003517, 0.0001172, 0.0001175, 0.0001183, 0.0001183, 0.000355],
-  "trades": [[0, 739]],
+  "bills": [0.0001458, 0.0001444, 0.000145, 0.0004367, 0.0001456, 0.0001456, 0.0001458, 0.0001456, 0.0005811, 0.0001453, 0.000145, 0.000145, 0.0004367, 0.000145, 0.000145, 0.000145, 0.0001447, 0.0004342, 0.0001447, 0.0001447, 0.000145, 0.0001447, 0.000435, 0.000145, 0.0001453, 0.000145, 0.0001453, 0.0004358, 0.0001453, 0.0001456, 0.0001453, 0.0001458, 0.0005811, 0.0001453, 0.0001456, 0.0001456, 0.0004367, 0.0001458, 0.0001461, 0.0001461, 0.0001458, 0.0004367, 0.0001458, 0.0001453, 0.0001456, 0.0001453, 0.0004306, 0.0001456, 0.0001456, 0.0001456, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.0001458, 0.0001456, 0.0004367, 0.0001458, 0.0001456, 0.0001453, 0.00058, 0.0001453, 0.0001453, 0.0001453, 0.000145, 0.000435, 0.0001447, 0.0001453, 0.0001453, 0.0001453, 0.0004375, 0.0001458, 0.0001458, 0.0001458, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.000145, 0.0001458, 0.0004383, 0.0001461, 0.0001458, 0.0001458, 0.0001458, 0.0004383, 0.0001458, 0.0001458, 0.0001458, 0.0001458, 0.0004375, 0.0001458, 0.0001461, 0.0001458, 0.0001456, 0.0004375, 0.0001458, 0.0001458, 0.0001458, 0.0001458, 0.0005833, 0.0001461, 0.0001461, 0.0001461, 0.0004383, 0.0001461, 0.0001458, 0.0001461, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.0001461, 0.0001458, 0.0004375, 0.0001458, 0.0002917, 0.0001458, 0.0004367, 0.0001456, 0.0001453, 0.0001456, 0.0001453, 0.0004367, 0.0001453, 0.000145, 0.0002911, 0.0004367, 0.0001456, 0.0001453, 0.0001453, 0.0001453, 0.0004358, 0.0001447, 0.0001447, 0.0001444, 0.0001444, 0.0004333, 0.0001447, 0.0001444, 0.0001442, 0.0001439, 0.0004317, 0.0001436, 0.0001433, 0.0001431, 0.0001428, 0.0004292, 0.0001422, 0.0001403, 0.0001414, 0.0001414, 0.0004242, 0.0001414, 0.0001414, 0.0001408, 0.0001406, 0.0004225, 0.0001414, 0.0001411, 0.0001406, 0.00014, 0.0004183, 0.00014, 0.0001392, 0.0001383, 0.0001383, 0.0005511, 0.0001383, 0.0001383, 0.0001381, 0.0004133, 0.0001372, 0.0001369, 0.0001358, 0.0001347, 0.0004075, 0.0001347, 0.0001328, 0.0001319, 0.0001319, 0.0003875, 0.0001281, 0.0001267, 0.0001258, 0.000125, 0.0003758, 0.000125, 0.000125, 0.0001256, 0.000125, 0.0003733, 0.0001244, 0.0001258, 0.0001264, 0.0001258, 0.0003783, 0.0001261, 0.0001261, 0.0001258, 0.0001256, 0.0003758, 0.0001261, 0.0001258, 0.0001253, 0.0001253, 0.0003767, 0.000125, 0.0001256, 0.0001247, 0.0001247, 0.0003777, 0.0001233, 0.0001225, 0.0001233, 0.0001231, 0.00037, 0.0001231, 0.0001231, 0.0001231, 0.0001231, 0.0003667, 0.0001225, 0.0001225, 0.0001228, 0.0001225, 0.0003683, 0.0001231, 0.0001231, 0.0002456, 0.0003667, 0.0001222, 0.0001219, 0.0001217, 0.0001211, 0.0003625, 0.0001206, 0.0001197, 0.0001194, 0.0001192, 0.000355, 0.0001175, 0.0001175, 0.0001181, 0.0001183, 0.0003542, 0.0001175, 0.000235, 0.0001175, 0.0003567, 0.0001178, 0.0002328, 0.0001175, 0.0003525, 0.0001172, 0.0001167, 0.0002339, 0.0003508, 0.0001169, 0.0001172, 0.0001175, 0.0001172, 0.0004678, 0.0001169, 0.0001167, 0.0001172, 0.0003517, 0.0001172, 0.0001169, 0.0001167, 0.0001167, 0.00035, 0.0001164, 0.0001167, 0.0001172, 0.0001172, 0.0003517, 0.0001172, 0.0001178, 0.0001175, 0.0001175, 0.00047, 0.0001172, 0.0001172, 0.0001175, 0.0003517, 0.0001169, 0.0001169, 0.0001164, 0.0001164, 0.00035, 0.0001167, 0.0001167, 0.0001169, 0.0001167, 0.000346, 0.0001167, 0.0001167, 0.0001164, 0.0001167, 0.0003508, 0.0001167, 0.0001167, 0.0001167, 0.0001167, 0.00035, 0.0001164, 0.0001164, 0.0001164, 0.0001164, 0.00035, 0.0001167, 0.0001167, 0.0001169, 0.0001167, 0.0003508, 0.0001167, 0.0001158, 0.0001158, 0.0001164, 0.0003533, 0.0001172, 0.0001175, 0.0001172, 0.0004689, 0.0001175, 0.0001175, 0.0001172, 0.0001172, 0.0003517, 0.0001169, 0.0001169, 0.0001167, 0.0001167, 0.00035, 0.0001167, 0.0001172, 0.0001172, 0.0001172, 0.0003517, 0.0001175, 0.0001172, 0.0001197, 0.0001192, 0.0003575, 0.0001186, 0.0001181, 0.0001189, 0.0001183, 0.0004711, 0.0001181, 0.0001178, 0.0001178, 0.0003533, 0.0001181, 0.0001181, 0.0001181, 0.0001178, 0.0003542, 0.0001181, 0.0001181, 0.0001181, 0.0001183, 0.000355, 0.0001186, 0.0001183, 0.0002356, 0.0003525, 0.0001175, 0.0001169, 0.0001164, 0.0001164, 0.0003492, 0.0001169, 0.0001167, 0.0001178, 0.0004711, 0.0001178, 0.0001183, 0.0001183, 0.0001183, 0.000355, 0.0001181, 0.0001181, 0.0001183, 0.0001181, 0.0003533, 0.0001178, 0.0001178, 0.0001178, 0.0001178, 0.0003542, 0.0001181, 0.0001181, 0.0001178, 0.0001178, 0.0003542, 0.0001178, 0.0001164, 0.0001156, 0.0001156, 0.000345, 0.000115, 0.000115, 0.0001153, 0.000115, 0.0003425, 0.0001144, 0.0001144, 0.000115, 0.0001144, 0.0003433, 0.000115, 0.0001139, 0.0001139, 0.0001139, 0.0004533, 0.0001133, 0.0001125, 0.0001125, 0.0003358, 0.0001114, 0.0001089, 0.0001097, 0.0001097, 0.0003283, 0.0001094, 0.0001094, 0.0001086, 0.0001083, 0.0003233, 0.0001081, 0.0001081, 0.0001072, 0.0001072, 0.0003225, 0.0001081, 0.0001075, 0.0001072, 0.0001072, 0.0003208, 0.0001072, 0.0001075, 0.0001072, 0.0001069, 0.0003208, 0.0001075, 0.0001075, 0.0001072, 0.0001069, 0.0003225, 0.0001072, 0.0001067, 0.0001058, 0.0001056, 0.0003167, 0.0001056, 0.0001047, 0.0001036, 0.0001036, 0.0003185, 0.0001044, 0.0001036, 0.0001061, 0.0001056, 0.0003167, 0.0001047, 0.0001047, 0.0001047, 0.0001053, 0.0003158, 0.0001056, 0.0001056, 0.0001056, 0.000105, 0.0003158, 0.000105, 0.0001042, 0.0002083, 0.0003117, 0.0001044, 0.0001036, 0.0001031, 0.0001022, 0.0003033, 0.0001008, 0.0001006, 0.0001011, 0.0001011, 0.0003, 9.94e-05, 9.83e-05, 9.89e-05, 9.89e-05, 0.0002958, 9.81e-05, 9.83e-05, 0.0001978, 0.0002967, 9.89e-05, 9.89e-05, 0.0001983, 0.0002958, 9.92e-05, 9.83e-05, 9.83e-05, 9.81e-05, 0.0002933, 9.78e-05, 9.78e-05, 9.89e-05, 9.92e-05, 0.0003967, 9.92e-05, 9.92e-05, 9.97e-05, 0.0002992, 0.0001, 9.97e-05, 9.97e-05, 9.94e-05, 0.0002992, 9.97e-05, 9.94e-05, 0.0001, 0.0001, 0.0003, 9.97e-05, 0.0001, 0.0001, 0.0001, 0.0004011, 0.0001003, 0.0001, 0.0001003, 0.0003008, 0.0001003, 0.0001, 0.0001, 0.0001, 0.0003, 0.0001, 9.97e-05, 0.0001003, 0.0001, 0.0002958, 9.97e-05, 9.94e-05, 0.0001003, 0.0001, 0.0003008, 0.0001003, 0.0001003, 0.0001003, 0.0001003, 0.0003017, 0.0001006, 0.0001008, 0.0001008, 0.0001008, 0.0003025, 0.0001008, 0.0001006, 0.0001006, 0.0004011, 0.0001003, 0.0001006, 0.0001011, 0.0001006, 0.0003008, 0.0001, 0.0001, 0.0001006, 0.0001006, 0.0003017, 0.0001006, 0.0001003, 0.0001006, 0.0001, 0.0003, 0.0001, 0.0001, 0.0001, 0.0001, 0.0003, 9.97e-05, 9.97e-05, 0.0001003, 0.0001003, 0.0003008, 0.0001003, 0.0001, 0.0001003, 0.0001003, 0.0003008, 0.0001, 0.0001, 0.0001, 9.97e-05, 0.0003967, 9.97e-05, 9.97e-05, 0.0001, 0.0002992, 0.0001, 0.0001, 0.0001008, 0.0001008, 0.0003025, 0.0001008, 0.0001008, 0.0001014, 0.0001011, 0.0003033, 0.0001008, 0.0001008, 0.0001011, 0.0004044, 0.0001022, 0.0001019, 0.0001028, 0.0001028, 0.0003083, 0.0001025, 0.0001019, 0.0001039, 0.0004156, 0.0001031, 0.0001022, 0.0001039, 0.0001036, 0.0003108, 0.0001025, 0.0001031, 0.0001044, 0.0001031, 0.0003083, 0.0001028, 0.0001031, 0.0001036, 0.0001039, 0.0003125, 0.0001058, 0.0001058, 0.0001061, 0.0001047, 0.0003083, 0.0001025, 0.0001025, 0.0001042, 0.0001039, 0.0003117, 0.0001039, 0.0001033, 0.0001039, 0.0001039, 0.00031, 0.0001031, 0.0001031, 0.0001033, 0.0001031, 0.0003092, 0.0001031, 0.0001033, 0.0001033, 0.0001031, 0.0003083, 0.0001025, 0.0001039, 0.000105, 0.000105, 0.00042, 0.0001042, 0.0001047, 0.0001056, 0.0003175, 0.0001072, 0.0001089, 0.0001103, 0.0001103, 0.0003325, 0.0001103, 0.0001108, 0.0001117, 0.0001114, 0.0003367, 0.0001133, 0.0001133, 0.0001139, 0.0001131, 0.0003358, 0.0001111, 0.0001114, 0.0001125, 0.0001122, 0.0003375, 0.0001125, 0.0001125, 0.0001128, 0.0001136, 0.0003417, 0.0001139, 0.0001133, 0.0001139, 0.0001133, 0.0003392, 0.0001122, 0.0001122, 0.0001125, 0.0001125, 0.0003388, 0.0001111, 0.0001108, 0.0001119, 0.0001119, 0.0003358, 0.0001111, 0.0001114, 0.0001128, 0.0001128, 0.0003433, 0.000115, 0.0001147, 0.0001156, 0.0001153, 0.0003467, 0.0001156, 0.0001147, 0.0002322, 0.0003483, 0.0001156, 0.0001158, 0.0001169, 0.0001172, 0.0003517, 0.0001172, 0.0001175, 0.0001183, 0.0001183, 0.000355, 0.0001181],
+  "trades": [[0, 740]],
   "series": [
-    ["2024-01-03T14:30:00+00:00", 0.0049196, -0.0037244],
-    ["2024-01-04T14:30:00+00:00", -0.005804, -0.0045278],
-    ["2024-01-05T14:30:00+00:00", -0.0011042, -0.0017297],
+    ["2024-01-03T14:30:00+00:00", 0.0049068, -0.0037244],
+    ["2024-01-04T14:30:00+00:00", -0.0058041, -0.0045278],
+    ["2024-01-05T14:30:00+00:00", -0.0011043, -0.0017297],
     ["2024-01-08T14:30:00+00:00", 0.0015586, 0.0020107],
     ["2024-01-09T14:30:00+00:00", 0.0061285, 0.0073437],
-    ["2024-01-10T14:30:00+00:00", 0.0014163, 0.004853],
-    ["2024-01-11T14:30:00+00:00", 0.0017029, 0.0072338],
-    ["2024-01-12T14:30:00+00:00", 0.0022445, 0.0005235],
-    ["2024-01-16T14:30:00+00:00", -0.0090974, -0.0053993],
+    ["2024-01-10T14:30:00+00:00", 0.001416, 0.004853],
+    ["2024-01-11T14:30:00+00:00", 0.0017026, 0.0072338],
+    ["2024-01-12T14:30:00+00:00", 0.0022444, 0.0005235],
+    ["2024-01-16T14:30:00+00:00", -0.0090975, -0.0053993],
     ["2024-01-17T14:30:00+00:00", -0.0126763, -0.0072381],
-    ["2024-01-18T14:30:00+00:00", 0.0017671, 0.0046416],
-    ["2024-01-19T14:30:00+00:00", 0.0085789, 0.0076791],
+    ["2024-01-18T14:30:00+00:00", 0.001767, 0.0046416],
+    ["2024-01-19T14:30:00+00:00", 0.0085787, 0.0076791],
     ["2024-01-22T14:30:00+00:00", 0.0122611, 0.0133152],
-    ["2024-01-23T14:30:00+00:00", 0.0007078, 0.0],
+    ["2024-01-23T14:30:00+00:00", 0.0007076, 0.0],
     ["2024-01-24T14:30:00+00:00", 0.0077414, 0.0078511],
-    ["2024-01-25T14:30:00+00:00", -0.0020423, -0.0004715],
-    ["2024-01-26T14:30:00+00:00", 0.0050071, 2.05e-05],
-    ["2024-01-29T14:30:00+00:00", 0.0011993, 0.0002872],
-    ["2024-01-30T14:30:00+00:00", 0.0052771, 0.0058024],
+    ["2024-01-25T14:30:00+00:00", -0.0020424, -0.0004715],
+    ["2024-01-26T14:30:00+00:00", 0.005007, 2.05e-05],
+    ["2024-01-29T14:30:00+00:00", 0.0011991, 0.0002872],
+    ["2024-01-30T14:30:00+00:00", 0.005277, 0.0058024],
     ["2024-01-31T14:30:00+00:00", 0.0026898, -0.0039547],
     ["2024-02-01T14:30:00+00:00", -0.0120336, -0.0081658],
     ["2024-02-02T14:30:00+00:00", 0.0081974, 0.0103584],
-    ["2024-02-05T14:30:00+00:00", -0.0005037, 0.0082713],
-    ["2024-02-06T14:30:00+00:00", -0.0014902, -0.0003646],
-    ["2024-02-07T14:30:00+00:00", 0.0104312, 0.0056128],
-    ["2024-02-08T14:30:00+00:00", -0.0006746, 0.0036471],
-    ["2024-02-09T14:30:00+00:00", -0.0011133, 0.0014856],
-    ["2024-02-12T14:30:00+00:00", 0.0007086, 0.0046709],
-    ["2024-02-13T14:30:00+00:00", -0.0037346, -0.013249],
+    ["2024-02-05T14:30:00+00:00", -0.000504, 0.0082713],
+    ["2024-02-06T14:30:00+00:00", -0.0014904, -0.0003646],
+    ["2024-02-07T14:30:00+00:00", 0.0104311, 0.0056128],
+    ["2024-02-08T14:30:00+00:00", -0.0006747, 0.0036471],
+    ["2024-02-09T14:30:00+00:00", -0.0011135, 0.0014856],
+    ["2024-02-12T14:30:00+00:00", 0.0007085, 0.0046709],
+    ["2024-02-13T14:30:00+00:00", -0.0037348, -0.013249],
     ["2024-02-14T14:30:00+00:00", -0.0023195, 0.00457],
     ["2024-02-15T14:30:00+00:00", 0.002795, 0.0050323],
-    ["2024-02-16T14:30:00+00:00", 0.0080773, 0.0048269],
-    ["2024-02-20T14:30:00+00:00", -0.004435, -0.007933],
-    ["2024-02-21T14:30:00+00:00", 0.0002677, -0.004621],
-    ["2024-02-22T14:30:00+00:00", 0.0105916, 0.0173388],
-    ["2024-02-23T14:30:00+00:00", 0.0090965, 0.0104363],
-    ["2024-02-26T14:30:00+00:00", -0.0001719, -0.0019047],
-    ["2024-02-27T14:30:00+00:00", -0.0048748, -0.0031477],
+    ["2024-02-16T14:30:00+00:00", 0.0080771, 0.0048269],
+    ["2024-02-20T14:30:00+00:00", -0.0044351, -0.007933],
+    ["2024-02-21T14:30:00+00:00", 0.0002676, -0.004621],
+    ["2024-02-22T14:30:00+00:00", 0.0105914, 0.0173388],
+    ["2024-02-23T14:30:00+00:00", 0.0090964, 0.0104363],
+    ["2024-02-26T14:30:00+00:00", -0.000172, -0.0019047],
+    ["2024-02-27T14:30:00+00:00", -0.0048749, -0.0031477],
     ["2024-02-28T14:30:00+00:00", -0.0012018, -0.0027038],
     ["2024-02-29T14:30:00+00:00", 0.0083433, 0.0054222],
-    ["2024-03-01T14:30:00+00:00", -0.0016947, 0.0017911],
-    ["2024-03-04T14:30:00+00:00", 0.0023195, 0.0059924],
+    ["2024-03-01T14:30:00+00:00", -0.0016948, 0.0017911],
+    ["2024-03-04T14:30:00+00:00", 0.0023194, 0.0059924],
     ["2024-03-05T14:30:00+00:00", 0.0023238, -0.003496],
     ["2024-03-06T14:30:00+00:00", 0.0028894, 0.0006076],
     ["2024-03-07T14:30:00+00:00", 0.0068599, 0.005073],
-    ["2024-03-08T14:30:00+00:00", -0.000141, 0.0045212],
-    ["2024-03-11T13:30:00+00:00", -0.0041072, -0.0096613],
+    ["2024-03-08T14:30:00+00:00", -0.0001411, 0.0045212],
+    ["2024-03-11T13:30:00+00:00", -0.0041074, -0.0096613],
     ["2024-03-12T13:30:00+00:00", 0.0090157, 0.0058181],
-    ["2024-03-13T13:30:00+00:00", 0.0048934, 0.0071282],
-    ["2024-03-14T13:30:00+00:00", 0.00115, -0.0002708],
+    ["2024-03-13T13:30:00+00:00", 0.0048933, 0.0071282],
+    ["2024-03-14T13:30:00+00:00", 0.0011499, -0.0002708],
     ["2024-03-15T13:30:00+00:00", -0.014668, -0.0104537],
     ["2024-03-18T13:30:00+00:00", 0.0081054, 0.0074177],
-    ["2024-03-19T13:30:00+00:00", 0.0003749, -0.0035996],
-    ["2024-03-20T13:30:00+00:00", 0.0047644, 0.0070678],
+    ["2024-03-19T13:30:00+00:00", 0.0003746, -0.0035996],
+    ["2024-03-20T13:30:00+00:00", 0.0047643, 0.0070678],
     ["2024-03-21T13:30:00+00:00", 0.0153116, 0.0147736],
     ["2024-03-22T13:30:00+00:00", 0.0033897, -0.002446],
-    ["2024-03-25T13:30:00+00:00", -0.0086925, -0.0044255],
+    ["2024-03-25T13:30:00+00:00", -0.0086926, -0.0044255],
     ["2024-03-26T13:30:00+00:00", 0.0014045, 0.0027507],
-    ["2024-03-27T13:30:00+00:00", 0.0037667, 0.0009206],
-    ["2024-03-28T13:30:00+00:00", 0.0101574, 0.0028748],
+    ["2024-03-27T13:30:00+00:00", 0.0037666, 0.0009206],
+    ["2024-03-28T13:30:00+00:00", 0.0101572, 0.0028748],
     ["2024-04-01T13:30:00+00:00", 0.0014308, 0.0011835],
     ["2024-04-02T13:30:00+00:00", -0.0133317, -0.0106718],
     ["2024-04-03T13:30:00+00:00", -0.0021978, -0.0010038],
     ["2024-04-04T13:30:00+00:00", 0.0081455, 0.0112027],
-    ["2024-04-05T13:30:00+00:00", -0.0214968, -0.0173063],
-    ["2024-04-08T13:30:00+00:00", 0.0080292, 0.0091152],
-    ["2024-04-09T13:30:00+00:00", 0.002561, 0.0026],
+    ["2024-04-05T13:30:00+00:00", -0.0214969, -0.0173063],
+    ["2024-04-08T13:30:00+00:00", 0.0080291, 0.0091152],
+    ["2024-04-09T13:30:00+00:00", 0.0025609, 0.0026],
     ["2024-04-10T13:30:00+00:00", -0.0141211, -0.0134875],
     ["2024-04-11T13:30:00+00:00", 0.0004515, 0.0042841],
-    ["2024-04-12T13:30:00+00:00", -0.0091629, -0.0025407],
-    ["2024-04-15T13:30:00+00:00", 0.0008709, 0.0014764],
-    ["2024-04-16T13:30:00+00:00", -0.016329, -0.0197818],
-    ["2024-04-17T13:30:00+00:00", -0.0006542, 0.0021979],
-    ["2024-04-18T13:30:00+00:00", -0.0029966, -0.008043],
+    ["2024-04-12T13:30:00+00:00", -0.009163, -0.0025407],
+    ["2024-04-15T13:30:00+00:00", 0.0008708, 0.0014764],
+    ["2024-04-16T13:30:00+00:00", -0.0163291, -0.0197818],
+    ["2024-04-17T13:30:00+00:00", -0.0006544, 0.0021979],
+    ["2024-04-18T13:30:00+00:00", -0.0029967, -0.008043],
     ["2024-04-19T13:30:00+00:00", 0.0018605, -0.0050604],
     ["2024-04-22T13:30:00+00:00", 0.0083056, -0.0032248],
-    ["2024-04-23T13:30:00+00:00", 0.0099088, 0.0079341],
-    ["2024-04-24T13:30:00+00:00", 0.0018637, 0.0095257],
-    ["2024-04-25T13:30:00+00:00", -0.0057058, -0.0145693],
-    ["2024-04-26T13:30:00+00:00", -0.0017543, 0.0143632],
-    ["2024-04-29T13:30:00+00:00", 0.005878, 0.007385],
-    ["2024-04-30T13:30:00+00:00", -0.0008362, -0.0029999],
-    ["2024-05-01T13:30:00+00:00", -0.0168924, -0.0141183],
-    ["2024-05-02T13:30:00+00:00", 0.0074696, 0.0055247],
-    ["2024-05-03T13:30:00+00:00", 0.0081367, 0.0139046],
-    ["2024-05-06T13:30:00+00:00", 0.0035063, 0.0050669],
-    ["2024-05-07T13:30:00+00:00", 0.0038084, 0.0074161],
-    ["2024-05-08T13:30:00+00:00", -0.0021584, -0.0044439],
-    ["2024-05-09T13:30:00+00:00", 0.0046404, 0.0041144],
-    ["2024-05-10T13:30:00+00:00", 0.0113779, 0.0085624],
-    ["2024-05-13T13:30:00+00:00", 0.0030988, 0.0014373],
+    ["2024-04-23T13:30:00+00:00", 0.0099086, 0.0079341],
+    ["2024-04-24T13:30:00+00:00", 0.0018636, 0.0095257],
+    ["2024-04-25T13:30:00+00:00", -0.0057061, -0.0145693],
+    ["2024-04-26T13:30:00+00:00", -0.0017544, 0.0143632],
+    ["2024-04-29T13:30:00+00:00", 0.0058778, 0.007385],
+    ["2024-04-30T13:30:00+00:00", -0.0008364, -0.0029999],
+    ["2024-05-01T13:30:00+00:00", -0.0168925, -0.0141183],
+    ["2024-05-02T13:30:00+00:00", 0.0074695, 0.0055247],
+    ["2024-05-03T13:30:00+00:00", 0.0081365, 0.0139046],
+    ["2024-05-06T13:30:00+00:00", 0.0035062, 0.0050669],
+    ["2024-05-07T13:30:00+00:00", 0.0038082, 0.0074161],
+    ["2024-05-08T13:30:00+00:00", -0.0021585, -0.0044439],
+    ["2024-05-09T13:30:00+00:00", 0.0046401, 0.0041144],
+    ["2024-05-10T13:30:00+00:00", 0.0113777, 0.0085624],
+    ["2024-05-13T13:30:00+00:00", 0.0030987, 0.0014373],
     ["2024-05-14T13:30:00+00:00", -0.0010001, -0.0027748],
-    ["2024-05-15T13:30:00+00:00", 0.0058318, 0.0090576],
+    ["2024-05-15T13:30:00+00:00", 0.0058317, 0.0090576],
     ["2024-05-16T13:30:00+00:00", 0.0046992, 0.0077021],
-    ["2024-05-17T13:30:00+00:00", 0.0013504, -0.0020193],
+    ["2024-05-17T13:30:00+00:00", 0.0013503, -0.0020193],
     ["2024-05-20T13:30:00+00:00", -0.0007082, 0.0014372],
-    ["2024-05-21T13:30:00+00:00", -0.0039453, -0.0005476],
+    ["2024-05-21T13:30:00+00:00", -0.0039454, -0.0005476],
     ["2024-05-22T13:30:00+00:00", -0.0016073, 0.0025884],
     ["2024-05-23T13:30:00+00:00", -0.0004046, 0.0043531],
-    ["2024-05-24T13:30:00+00:00", -0.0139379, -0.009588],
-    ["2024-05-28T13:30:00+00:00", -0.001262, 0.0045847],
+    ["2024-05-24T13:30:00+00:00", -0.013938, -0.009588],
+    ["2024-05-28T13:30:00+00:00", -0.0012623, 0.0045847],
     ["2024-05-29T13:30:00+00:00", -0.0159409, -0.008656],
     ["2024-05-30T13:30:00+00:00", -0.0042854, -0.0022066],
     ["2024-05-31T13:30:00+00:00", 0.0041491, -0.001773],
-    ["2024-06-03T13:30:00+00:00", 0.018221, 0.0103707],
-    ["2024-06-04T13:30:00+00:00", -0.0074234, -0.0048391],
+    ["2024-06-03T13:30:00+00:00", 0.0182209, 0.0103707],
+    ["2024-06-04T13:30:00+00:00", -0.0074236, -0.0048391],
     ["2024-06-05T13:30:00+00:00", 0.0079828, 0.0081868],
-    ["2024-06-06T13:30:00+00:00", 0.0010127, 0.0079318],
+    ["2024-06-06T13:30:00+00:00", 0.0010126, 0.0079318],
     ["2024-06-07T13:30:00+00:00", -0.0014102, -0.0024674],
     ["2024-06-10T13:30:00+00:00", 0.0006089, -0.0008994],
-    ["2024-06-11T13:30:00+00:00", -0.000534, 0.0016693],
-    ["2024-06-12T13:30:00+00:00", 0.0080454, 0.0141554],
-    ["2024-06-13T13:30:00+00:00", -0.0121256, 0.0028064],
-    ["2024-06-14T13:30:00+00:00", -0.0056419, -0.0041794],
-    ["2024-06-17T13:30:00+00:00", -0.0001311, 0.0022186],
-    ["2024-06-18T13:30:00+00:00", 0.0092376, 0.0093712],
-    ["2024-06-20T13:30:00+00:00", 0.0025811, 0.004167],
+    ["2024-06-11T13:30:00+00:00", -0.0005341, 0.0016693],
+    ["2024-06-12T13:30:00+00:00", 0.0080451, 0.0141554],
+    ["2024-06-13T13:30:00+00:00", -0.0121257, 0.0028064],
+    ["2024-06-14T13:30:00+00:00", -0.0056421, -0.0041794],
+    ["2024-06-17T13:30:00+00:00", -0.0001312, 0.0022186],
+    ["2024-06-18T13:30:00+00:00", 0.0092375, 0.0093712],
+    ["2024-06-20T13:30:00+00:00", 0.002581, 0.004167],
     ["2024-06-21T13:30:00+00:00", 0.0102617, -0.0064517],
-    ["2024-06-24T13:30:00+00:00", 0.002983, -0.0001386],
+    ["2024-06-24T13:30:00+00:00", 0.0029828, -0.0001386],
     ["2024-06-25T13:30:00+00:00", 0.0038107, -0.0006251],
-    ["2024-06-26T13:30:00+00:00", -0.0081609, -0.0005519],
+    ["2024-06-26T13:30:00+00:00", -0.008161, -0.0005519],
     ["2024-06-27T13:30:00+00:00", 0.0016255, 0.0030896],
-    ["2024-06-28T13:30:00+00:00", 0.0006953, 0.0032817],
-    ["2024-07-01T13:30:00+00:00", 0.0014597, -0.0027974],
-    ["2024-07-02T13:30:00+00:00", -0.0072818, -0.0035376],
+    ["2024-06-28T13:30:00+00:00", 0.0006951, 0.0032817],
+    ["2024-07-01T13:30:00+00:00", 0.0014595, -0.0027974],
+    ["2024-07-02T13:30:00+00:00", -0.0072819, -0.0035376],
     ["2024-07-03T13:30:00+00:00", 0.007324, 0.0091774],
-    ["2024-07-05T13:30:00+00:00", -0.000301, 0.0056126],
-    ["2024-07-08T13:30:00+00:00", 0.0037517, 0.0066501],
-    ["2024-07-09T13:30:00+00:00", -0.0030147, 0.0014759],
-    ["2024-07-10T13:30:00+00:00", -0.0001017, 0.0014558],
+    ["2024-07-05T13:30:00+00:00", -0.0003011, 0.0056126],
+    ["2024-07-08T13:30:00+00:00", 0.0037516, 0.0066501],
+    ["2024-07-09T13:30:00+00:00", -0.003015, 0.0014759],
+    ["2024-07-10T13:30:00+00:00", -0.0001018, 0.0014558],
     ["2024-07-11T13:30:00+00:00", 0.0091518, 0.0078442],
-    ["2024-07-12T13:30:00+00:00", 0.0066326, -0.0067865],
+    ["2024-07-12T13:30:00+00:00", 0.0066325, -0.0067865],
     ["2024-07-15T13:30:00+00:00", 0.0071153, 0.0078894],
     ["2024-07-16T13:30:00+00:00", 0.0046079, 0.0014941],
-    ["2024-07-17T13:30:00+00:00", 0.0091267, -0.0072312],
-    ["2024-07-18T13:30:00+00:00", 0.003996, -0.0005193],
-    ["2024-07-19T13:30:00+00:00", -0.0055895, -0.0109044],
-    ["2024-07-22T13:30:00+00:00", -0.0069572, 0.0010488],
-    ["2024-07-23T13:30:00+00:00", 0.0011915, 0.0027844],
-    ["2024-07-24T13:30:00+00:00", -0.0064828, -0.0102431],
-    ["2024-07-25T13:30:00+00:00", -0.003746, -0.0136833],
+    ["2024-07-17T13:30:00+00:00", 0.0091266, -0.0072312],
+    ["2024-07-18T13:30:00+00:00", 0.0039957, -0.0005193],
+    ["2024-07-19T13:30:00+00:00", -0.0055897, -0.0109044],
+    ["2024-07-22T13:30:00+00:00", -0.0069574, 0.0010488],
+    ["2024-07-23T13:30:00+00:00", 0.0011914, 0.0027844],
+    ["2024-07-24T13:30:00+00:00", -0.0064829, -0.0102431],
+    ["2024-07-25T13:30:00+00:00", -0.0037466, -0.0136833],
     ["2024-07-26T13:30:00+00:00", 0.0050878, 0.0017176],
-    ["2024-07-29T13:30:00+00:00", 0.0075614, 0.0068956],
-    ["2024-07-30T13:30:00+00:00", 0.0021278, 0.0004391],
-    ["2024-07-31T13:30:00+00:00", 0.0074457, 0.0049789],
-    ["2024-08-01T13:30:00+00:00", 0.0029337, 0.0065394],
+    ["2024-07-29T13:30:00+00:00", 0.0075612, 0.0068956],
+    ["2024-07-30T13:30:00+00:00", 0.0021276, 0.0004391],
+    ["2024-07-31T13:30:00+00:00", 0.0074456, 0.0049789],
+    ["2024-08-01T13:30:00+00:00", 0.0029334, 0.0065394],
     ["2024-08-02T13:30:00+00:00", -0.0198185, -0.0304396],
-    ["2024-08-05T13:30:00+00:00", -0.0283613, -0.0450023],
-    ["2024-08-06T13:30:00+00:00", -0.0023565, 0.014815],
-    ["2024-08-07T13:30:00+00:00", 0.0096558, 0.0178152],
-    ["2024-08-08T13:30:00+00:00", -0.0058326, -0.0086287],
-    ["2024-08-09T13:30:00+00:00", 0.0090343, 0.0112615],
-    ["2024-08-12T13:30:00+00:00", 0.0034277, 0.0083049],
-    ["2024-08-13T13:30:00+00:00", 0.0001721, 0.0043429],
-    ["2024-08-14T13:30:00+00:00", 0.0049595, 0.0117793],
-    ["2024-08-15T13:30:00+00:00", 0.0145379, 0.0122502],
-    ["2024-08-16T13:30:00+00:00", 0.0009203, 0.0034941],
-    ["2024-08-19T13:30:00+00:00", 0.0050484, 0.0060027],
-    ["2024-08-20T13:30:00+00:00", 0.0047085, 0.0079679],
-    ["2024-08-21T13:30:00+00:00", 0.0037489, 0.0011088],
-    ["2024-08-22T13:30:00+00:00", 0.0011382, 0.0049842],
-    ["2024-08-23T13:30:00+00:00", 0.0006767, -0.005386],
+    ["2024-08-05T13:30:00+00:00", -0.0283617, -0.0450023],
+    ["2024-08-06T13:30:00+00:00", -0.0023568, 0.014815],
+    ["2024-08-07T13:30:00+00:00", 0.0096548, 0.0178152],
+    ["2024-08-08T13:30:00+00:00", -0.0058329, -0.0086287],
+    ["2024-08-09T13:30:00+00:00", 0.009034, 0.0112615],
+    ["2024-08-12T13:30:00+00:00", 0.0034276, 0.0083049],
+    ["2024-08-13T13:30:00+00:00", 0.0001718, 0.0043429],
+    ["2024-08-14T13:30:00+00:00", 0.0049592, 0.0117793],
+    ["2024-08-15T13:30:00+00:00", 0.0145377, 0.0122502],
+    ["2024-08-16T13:30:00+00:00", 0.00092, 0.0034941],
+    ["2024-08-19T13:30:00+00:00", 0.0050482, 0.0060027],
+    ["2024-08-20T13:30:00+00:00", 0.0047083, 0.0079679],
+    ["2024-08-21T13:30:00+00:00", 0.0037486, 0.0011088],
+    ["2024-08-22T13:30:00+00:00", 0.0011379, 0.0049842],
+    ["2024-08-23T13:30:00+00:00", 0.0006763, -0.005386],
     ["2024-08-26T13:30:00+00:00", 0.0071281, 0.0065233],
-    ["2024-08-27T13:30:00+00:00", 0.0006342, -0.0065521],
-    ["2024-08-28T13:30:00+00:00", 0.0009024, 0.0030743],
-    ["2024-08-29T13:30:00+00:00", 0.0034196, -0.0016037],
+    ["2024-08-27T13:30:00+00:00", 0.0006341, -0.0065521],
+    ["2024-08-28T13:30:00+00:00", 0.0009023, 0.0030743],
+    ["2024-08-29T13:30:00+00:00", 0.0034195, -0.0016037],
     ["2024-08-30T13:30:00+00:00", 0.0016533, 0.000821],
-    ["2024-09-03T13:30:00+00:00", 0.0016623, -0.0005351],
-    ["2024-09-04T13:30:00+00:00", -0.0053656, -0.0183238],
-    ["2024-09-05T13:30:00+00:00", 0.0033353, 0.0012541],
-    ["2024-09-06T13:30:00+00:00", -0.0092576, -0.0017245],
+    ["2024-09-03T13:30:00+00:00", 0.0016622, -0.0005351],
+    ["2024-09-04T13:30:00+00:00", -0.0053657, -0.0183238],
+    ["2024-09-05T13:30:00+00:00", 0.0033352, 0.0012541],
+    ["2024-09-06T13:30:00+00:00", -0.0092577, -0.0017245],
     ["2024-09-09T13:30:00+00:00", -0.0074118, -0.0096192],
-    ["2024-09-10T13:30:00+00:00", 0.0099363, 0.0068116],
-    ["2024-09-11T13:30:00+00:00", -0.0058203, 0.0006201],
-    ["2024-09-12T13:30:00+00:00", 0.0031782, 0.0114999],
+    ["2024-09-10T13:30:00+00:00", 0.0099362, 0.0068116],
+    ["2024-09-11T13:30:00+00:00", -0.0058205, 0.0006201],
+    ["2024-09-12T13:30:00+00:00", 0.0031779, 0.0114999],
     ["2024-09-13T13:30:00+00:00", 0.0044883, 0.0084683],
-    ["2024-09-16T13:30:00+00:00", 0.0087484, 0.0036268],
-    ["2024-09-17T13:30:00+00:00", 0.0041726, 0.0059814],
+    ["2024-09-16T13:30:00+00:00", 0.0087481, 0.0036268],
+    ["2024-09-17T13:30:00+00:00", 0.0041724, 0.0059814],
     ["2024-09-18T13:30:00+00:00", -0.0027529, -0.0024066],
-    ["2024-09-19T13:30:00+00:00", 0.0098236, 0.0128961],
+    ["2024-09-19T13:30:00+00:00", 0.0098235, 0.0128961],
     ["2024-09-20T13:30:00+00:00", -0.0062442, -0.0029525],
     ["2024-09-23T13:30:00+00:00", 0.0031772, 0.0026322],
     ["2024-09-24T13:30:00+00:00", 0.0025331, 0.0020019],
-    ["2024-09-25T13:30:00+00:00", 0.0010469, 0.0011566],
-    ["2024-09-26T13:30:00+00:00", -0.0035396, 0.0056725],
+    ["2024-09-25T13:30:00+00:00", 0.0010468, 0.0011566],
+    ["2024-09-26T13:30:00+00:00", -0.0035397, 0.0056725],
     ["2024-09-27T13:30:00+00:00", 0.0043886, -0.0017239],
     ["2024-09-30T13:30:00+00:00", -0.0005412, -0.0051807],
-    ["2024-10-01T13:30:00+00:00", 0.0038934, 0.005224],
+    ["2024-10-01T13:30:00+00:00", 0.0038933, 0.005224],
     ["2024-10-02T13:30:00+00:00", -0.0048643, -0.0099236],
-    ["2024-10-03T13:30:00+00:00", -0.0037948, -0.0006169],
+    ["2024-10-03T13:30:00+00:00", -0.003795, -0.0006169],
     ["2024-10-04T13:30:00+00:00", 0.0035067, 0.0087948],
-    ["2024-10-07T13:30:00+00:00", 0.0013528, -0.0018355],
-    ["2024-10-08T13:30:00+00:00", -0.0040286, -0.0015407],
-    ["2024-10-09T13:30:00+00:00", 0.0014467, 0.0048031],
+    ["2024-10-07T13:30:00+00:00", 0.0013527, -0.0018355],
+    ["2024-10-08T13:30:00+00:00", -0.0040287, -0.0015407],
+    ["2024-10-09T13:30:00+00:00", 0.0014466, 0.0048031],
     ["2024-10-10T13:30:00+00:00", 0.010221, 0.0045535],
-    ["2024-10-11T13:30:00+00:00", -0.0009553, 0.0004859],
+    ["2024-10-11T13:30:00+00:00", -0.0009554, 0.0004859],
     ["2024-10-14T13:30:00+00:00", 0.0084371, 0.0089739],
-    ["2024-10-15T13:30:00+00:00", 0.0078357, 0.0057979],
+    ["2024-10-15T13:30:00+00:00", 0.0078355, 0.0057979],
     ["2024-10-16T13:30:00+00:00", -0.0029552, -0.0082283],
-    ["2024-10-17T13:30:00+00:00", 0.0113432, 0.0105726],
-    ["2024-10-18T13:30:00+00:00", -0.0044539, -0.0031407],
+    ["2024-10-17T13:30:00+00:00", 0.0113431, 0.0105726],
+    ["2024-10-18T13:30:00+00:00", -0.004454, -0.0031407],
     ["2024-10-21T13:30:00+00:00", -0.0001185, -0.0003777],
-    ["2024-10-22T13:30:00+00:00", -0.0129101, -0.0047961],
+    ["2024-10-22T13:30:00+00:00", -0.0129102, -0.0047961],
     ["2024-10-23T13:30:00+00:00", 0.0023676, 0.0003611],
-    ["2024-10-24T13:30:00+00:00", 0.0013524, -0.0022025],
-    ["2024-10-25T13:30:00+00:00", 0.0016319, 0.0026377],
-    ["2024-10-28T13:30:00+00:00", -0.00699, 0.0018391],
+    ["2024-10-24T13:30:00+00:00", 0.0013522, -0.0022025],
+    ["2024-10-25T13:30:00+00:00", 0.0016318, 0.0026377],
+    ["2024-10-28T13:30:00+00:00", -0.0069903, 0.0018391],
     ["2024-10-29T13:30:00+00:00", -0.0039953, -0.0046864],
-    ["2024-10-30T13:30:00+00:00", -0.0048446, 0.0024831],
+    ["2024-10-30T13:30:00+00:00", -0.0048447, 0.0024831],
     ["2024-10-31T13:30:00+00:00", -0.001066, -0.0098577],
-    ["2024-11-01T13:30:00+00:00", 0.001679, -0.0073667],
-    ["2024-11-04T14:30:00+00:00", -0.0023549, -0.0002451],
-    ["2024-11-05T14:30:00+00:00", -0.0023596, -0.0007703],
+    ["2024-11-01T13:30:00+00:00", 0.0016788, -0.0073667],
+    ["2024-11-04T14:30:00+00:00", -0.0023551, -0.0002451],
+    ["2024-11-05T14:30:00+00:00", -0.0023597, -0.0007703],
     ["2024-11-06T14:30:00+00:00", 0.0413919, 0.032344],
     ["2024-11-07T14:30:00+00:00", 0.0006794, 0.0065852],
-    ["2024-11-08T14:30:00+00:00", -0.0016796, 0.00521],
-    ["2024-11-11T14:30:00+00:00", 0.0070246, 0.0061057],
-    ["2024-11-12T14:30:00+00:00", 0.0040934, -0.0018839],
-    ["2024-11-13T14:30:00+00:00", -0.0067748, -0.0021881],
-    ["2024-11-14T14:30:00+00:00", 0.0035181, -8.37e-05],
-    ["2024-11-15T14:30:00+00:00", -0.0124673, -0.0127236],
-    ["2024-11-18T14:30:00+00:00", -0.002405, -0.005935],
+    ["2024-11-08T14:30:00+00:00", -0.0016806, 0.00521],
+    ["2024-11-11T14:30:00+00:00", 0.0070244, 0.0061057],
+    ["2024-11-12T14:30:00+00:00", 0.0040933, -0.0018839],
+    ["2024-11-13T14:30:00+00:00", -0.0067749, -0.0021881],
+    ["2024-11-14T14:30:00+00:00", 0.0035178, -8.37e-05],
+    ["2024-11-15T14:30:00+00:00", -0.0124675, -0.0127236],
+    ["2024-11-18T14:30:00+00:00", -0.0024051, -0.005935],
     ["2024-11-19T14:30:00+00:00", -0.0030302, -0.0025757],
     ["2024-11-20T14:30:00+00:00", 0.0017119, 0.0096971],
-    ["2024-11-21T14:30:00+00:00", 0.0034608, 0.0051154],
-    ["2024-11-22T14:30:00+00:00", 0.0087515, 0.0004381],
-    ["2024-11-25T14:30:00+00:00", 0.0141896, 0.009871],
-    ["2024-11-26T14:30:00+00:00", -0.0005201, -0.001201],
-    ["2024-11-27T14:30:00+00:00", 0.0042391, 0.0027723],
+    ["2024-11-21T14:30:00+00:00", 0.0034607, 0.0051154],
+    ["2024-11-22T14:30:00+00:00", 0.0087513, 0.0004381],
+    ["2024-11-25T14:30:00+00:00", 0.0141892, 0.009871],
+    ["2024-11-26T14:30:00+00:00", -0.0005203, -0.001201],
+    ["2024-11-27T14:30:00+00:00", 0.004239, 0.0027723],
     ["2024-11-29T14:30:00+00:00", 0.0004324, -0.0013324],
-    ["2024-12-02T14:30:00+00:00", 0.0031855, 0.0055198],
-    ["2024-12-03T14:30:00+00:00", -0.0041247, 0.0006966],
+    ["2024-12-02T14:30:00+00:00", 0.0031854, 0.0055198],
+    ["2024-12-03T14:30:00+00:00", -0.0041248, 0.0006966],
     ["2024-12-04T14:30:00+00:00", -0.0056062, 0.0037123],
     ["2024-12-05T14:30:00+00:00", -0.0009936, 0.0033518],
-    ["2024-12-06T14:30:00+00:00", 0.0003541, -0.000362],
+    ["2024-12-06T14:30:00+00:00", 0.000354, -0.000362],
     ["2024-12-09T14:30:00+00:00", 6.21e-05, 0.0004116],
-    ["2024-12-10T14:30:00+00:00", -0.0106321, -0.0038177],
-    ["2024-12-11T14:30:00+00:00", 0.0015965, 0.0006773],
+    ["2024-12-10T14:30:00+00:00", -0.0106322, -0.0038177],
+    ["2024-12-11T14:30:00+00:00", 0.0015963, 0.0006773],
     ["2024-12-12T14:30:00+00:00", -0.0031169, 0.0013206],
-    ["2024-12-13T14:30:00+00:00", -0.0045541, -0.0002967],
+    ["2024-12-13T14:30:00+00:00", -0.0045543, -0.0002967],
     ["2024-12-16T14:30:00+00:00", -0.0020333, -0.0006597],
     ["2024-12-17T14:30:00+00:00", -0.0086731, -0.0029868],
-    ["2024-12-18T14:30:00+00:00", -0.0013355, -0.0003476],
+    ["2024-12-18T14:30:00+00:00", -0.0013356, -0.0003476],
     ["2024-12-19T14:30:00+00:00", -0.0201954, -0.0208947],
-    ["2024-12-20T14:30:00+00:00", -0.0082945, -0.0133909],
+    ["2024-12-20T14:30:00+00:00", -0.0082947, -0.0133909],
     ["2024-12-23T14:30:00+00:00", 0.0108958, 0.015667],
-    ["2024-12-24T14:30:00+00:00", 0.0047518, 0.0087491],
-    ["2024-12-26T14:30:00+00:00", 0.0051302, 0.0057706],
-    ["2024-12-27T14:30:00+00:00", -0.0008293, -0.0032698],
-    ["2024-12-30T14:30:00+00:00", -0.0098434, -0.0161505],
+    ["2024-12-24T14:30:00+00:00", 0.0047517, 0.0087491],
+    ["2024-12-26T14:30:00+00:00", 0.00513, 0.0057706],
+    ["2024-12-27T14:30:00+00:00", -0.0008294, -0.0032698],
+    ["2024-12-30T14:30:00+00:00", -0.0098436, -0.0161505],
     ["2024-12-31T14:30:00+00:00", 0.000252, 0.0034356],
     ["2025-01-02T14:30:00+00:00", 0.0050136, -0.0008821],
-    ["2025-01-03T14:30:00+00:00", -0.0049933, -0.0031561],
+    ["2025-01-03T14:30:00+00:00", -0.0049935, -0.0031561],
     ["2025-01-06T14:30:00+00:00", 0.0062805, 0.0148748],
-    ["2025-01-07T14:30:00+00:00", -0.0023495, 0.0019283],
-    ["2025-01-08T14:30:00+00:00", -0.0081136, -0.0145964],
+    ["2025-01-07T14:30:00+00:00", -0.0023496, 0.0019283],
+    ["2025-01-08T14:30:00+00:00", -0.0081138, -0.0145964],
     ["2025-01-10T14:30:00+00:00", -0.003129, -0.0047909],
     ["2025-01-13T14:30:00+00:00", -0.014068, -0.0172571],
     ["2025-01-14T14:30:00+00:00", 0.0155302, 0.0149187],
-    ["2025-01-15T14:30:00+00:00", 0.0164347, 0.010216],
+    ["2025-01-15T14:30:00+00:00", 0.0164346, 0.010216],
     ["2025-01-16T14:30:00+00:00", -0.0016606, 0.0065044],
-    ["2025-01-17T14:30:00+00:00", 0.0129313, 0.0046954],
-    ["2025-01-21T14:30:00+00:00", 0.0054915, 0.0062134],
-    ["2025-01-22T14:30:00+00:00", 0.009396, 0.0087399],
-    ["2025-01-23T14:30:00+00:00", -0.0012501, -0.0001984],
-    ["2025-01-24T14:30:00+00:00", 0.0053713, 0.006619],
-    ["2025-01-27T14:30:00+00:00", -1.45e-05, -0.0245988],
-    ["2025-01-28T14:30:00+00:00", 0.0120134, 0.0097675],
-    ["2025-01-29T14:30:00+00:00", -0.0051465, 0.005161],
-    ["2025-01-30T14:30:00+00:00", 0.0015687, 0.0003973],
-    ["2025-01-31T14:30:00+00:00", 0.0040923, 0.005861],
-    ["2025-02-03T14:30:00+00:00", -0.0177115, -0.0244116],
-    ["2025-02-04T14:30:00+00:00", 0.0052004, 0.0087064],
-    ["2025-02-05T14:30:00+00:00", 0.0040255, 0.0047003],
-    ["2025-02-06T14:30:00+00:00", 0.0069269, 0.0089071],
-    ["2025-02-07T14:30:00+00:00", -0.0005206, 0.0014852],
+    ["2025-01-17T14:30:00+00:00", 0.0129311, 0.0046954],
+    ["2025-01-21T14:30:00+00:00", 0.0054913, 0.0062134],
+    ["2025-01-22T14:30:00+00:00", 0.0093957, 0.0087399],
+    ["2025-01-23T14:30:00+00:00", -0.0012502, -0.0001984],
+    ["2025-01-24T14:30:00+00:00", 0.0053712, 0.006619],
+    ["2025-01-27T14:30:00+00:00", -1.47e-05, -0.0245988],
+    ["2025-01-28T14:30:00+00:00", 0.0120131, 0.0097675],
+    ["2025-01-29T14:30:00+00:00", -0.0051466, 0.005161],
+    ["2025-01-30T14:30:00+00:00", 0.0015686, 0.0003973],
+    ["2025-01-31T14:30:00+00:00", 0.0040922, 0.005861],
+    ["2025-02-03T14:30:00+00:00", -0.0177118, -0.0244116],
+    ["2025-02-04T14:30:00+00:00", 0.0052003, 0.0087064],
+    ["2025-02-05T14:30:00+00:00", 0.0040252, 0.0047003],
+    ["2025-02-06T14:30:00+00:00", 0.0069268, 0.0089071],
+    ["2025-02-07T14:30:00+00:00", -0.0005208, 0.0014852],
     ["2025-02-10T14:30:00+00:00", -0.0043778, -0.0047125],
-    ["2025-02-11T14:30:00+00:00", -0.0023091, -0.0024503],
-    ["2025-02-12T14:30:00+00:00", -0.0001402, -0.0055597],
-    ["2025-02-13T14:30:00+00:00", 0.0085549, 0.0088117],
-    ["2025-02-14T14:30:00+00:00", 0.004807, 0.0090326],
-    ["2025-02-18T14:30:00+00:00", -0.0027837, 0.0015411],
-    ["2025-02-19T14:30:00+00:00", 0.0016982, -0.0013096],
-    ["2025-02-20T14:30:00+00:00", 0.0030066, 0.0023931],
-    ["2025-02-21T14:30:00+00:00", -0.0004803, -0.0022566],
-    ["2025-02-24T14:30:00+00:00", -0.005829, -0.0133407],
-    ["2025-02-25T14:30:00+00:00", 0.0028192, -0.0080894],
+    ["2025-02-11T14:30:00+00:00", -0.0023092, -0.0024503],
+    ["2025-02-12T14:30:00+00:00", -0.0001404, -0.0055597],
+    ["2025-02-13T14:30:00+00:00", 0.0085548, 0.0088117],
+    ["2025-02-14T14:30:00+00:00", 0.0048068, 0.0090326],
+    ["2025-02-18T14:30:00+00:00", -0.002784, 0.0015411],
+    ["2025-02-19T14:30:00+00:00", 0.0016981, -0.0013096],
+    ["2025-02-20T14:30:00+00:00", 0.0030065, 0.0023931],
+    ["2025-02-21T14:30:00+00:00", -0.0004804, -0.0022566],
+    ["2025-02-24T14:30:00+00:00", -0.0058291, -0.0133407],
+    ["2025-02-25T14:30:00+00:00", 0.0028191, -0.0080894],
     ["2025-02-26T14:30:00+00:00", 0.0019815, -0.0020431],
-    ["2025-02-27T14:30:00+00:00", -0.0052601, 0.0015438],
-    ["2025-02-28T14:30:00+00:00", 0.0004616, -0.0189159],
-    ["2025-03-03T14:30:00+00:00", 0.0131818, 0.0181365],
-    ["2025-03-04T14:30:00+00:00", -0.0129051, -0.0276258],
-    ["2025-03-05T14:30:00+00:00", -0.0141011, -0.0052095],
-    ["2025-03-06T14:30:00+00:00", 0.0027888, -0.0020982],
-    ["2025-03-07T14:30:00+00:00", -0.0033592, -0.0079585],
-    ["2025-03-10T13:30:00+00:00", 0.0024614, -0.0057979],
-    ["2025-03-11T13:30:00+00:00", -0.0065553, -0.0144294],
-    ["2025-03-12T13:30:00+00:00", -0.006566, 0.0049517],
+    ["2025-02-27T14:30:00+00:00", -0.0052604, 0.0015438],
+    ["2025-02-28T14:30:00+00:00", 0.0004615, -0.0189159],
+    ["2025-03-03T14:30:00+00:00", 0.0131817, 0.0181365],
+    ["2025-03-04T14:30:00+00:00", -0.0129052, -0.0276258],
+    ["2025-03-05T14:30:00+00:00", -0.0141015, -0.0052095],
+    ["2025-03-06T14:30:00+00:00", 0.0027885, -0.0020982],
+    ["2025-03-07T14:30:00+00:00", -0.0033594, -0.0079585],
+    ["2025-03-10T13:30:00+00:00", 0.0024613, -0.0057979],
+    ["2025-03-11T13:30:00+00:00", -0.0065561, -0.0144294],
+    ["2025-03-12T13:30:00+00:00", -0.0065663, 0.0049517],
     ["2025-03-13T13:30:00+00:00", -0.0046335, -0.006546],
     ["2025-03-14T13:30:00+00:00", -0.0030859, -0.0042615],
-    ["2025-03-17T13:30:00+00:00", 0.0073557, 0.012012],
-    ["2025-03-18T13:30:00+00:00", 0.0076306, 0.0035715],
+    ["2025-03-17T13:30:00+00:00", 0.0073555, 0.012012],
+    ["2025-03-18T13:30:00+00:00", 0.0076303, 0.0035715],
     ["2025-03-19T13:30:00+00:00", -0.0022891, -0.0034879],
-    ["2025-03-20T13:30:00+00:00", -0.0013148, 0.0008884],
-    ["2025-03-21T13:30:00+00:00", -0.0032451, -0.0046303],
-    ["2025-03-24T13:30:00+00:00", 0.0079797, 0.0205883],
-    ["2025-03-25T13:30:00+00:00", 0.0039707, 0.0078834],
-    ["2025-03-26T13:30:00+00:00", -0.0013147, -0.0001915],
-    ["2025-03-27T13:30:00+00:00", -0.0023234, -0.0139261],
+    ["2025-03-20T13:30:00+00:00", -0.0013149, 0.0008884],
+    ["2025-03-21T13:30:00+00:00", -0.0032453, -0.0046303],
+    ["2025-03-24T13:30:00+00:00", 0.0079795, 0.0205883],
+    ["2025-03-25T13:30:00+00:00", 0.0039703, 0.0078834],
+    ["2025-03-26T13:30:00+00:00", -0.001315, -0.0001915],
+    ["2025-03-27T13:30:00+00:00", -0.0023236, -0.0139261],
     ["2025-03-28T13:30:00+00:00", -0.0002303, -0.0029094],
-    ["2025-03-31T13:30:00+00:00", -0.0158294, -0.0277625],
+    ["2025-03-31T13:30:00+00:00", -0.0158296, -0.0277625],
     ["2025-04-01T13:30:00+00:00", 0.0116165, 0.0138585],
-    ["2025-04-02T13:30:00+00:00", -0.0046796, -0.0043057],
+    ["2025-04-02T13:30:00+00:00", -0.0046798, -0.0043057],
     ["2025-04-03T13:30:00+00:00", -0.0094263, -0.0179086],
     ["2025-04-04T13:30:00+00:00", -0.0268799, -0.0393318],
-    ["2025-04-07T13:30:00+00:00", -0.0504828, -0.0658439],
-    ["2025-04-08T13:30:00+00:00", 0.0281087, 0.0667835],
-    ["2025-04-09T13:30:00+00:00", -0.0206931, -0.0544593],
-    ["2025-04-10T13:30:00+00:00", 0.0253091, 0.0784894],
-    ["2025-04-11T13:30:00+00:00", -0.0044824, -0.0172128],
+    ["2025-04-07T13:30:00+00:00", -0.050483, -0.0658439],
+    ["2025-04-08T13:30:00+00:00", 0.0281073, 0.0667835],
+    ["2025-04-09T13:30:00+00:00", -0.0206943, -0.0544593],
+    ["2025-04-10T13:30:00+00:00", 0.025309, 0.0784894],
+    ["2025-04-11T13:30:00+00:00", -0.0044834, -0.0172128],
     ["2025-04-14T13:30:00+00:00", 0.007449, 0.0402277],
-    ["2025-04-15T13:30:00+00:00", 0.0006251, -0.0080511],
-    ["2025-04-16T13:30:00+00:00", -0.0021218, -0.0148056],
-    ["2025-04-17T13:30:00+00:00", -0.0040244, -0.0075988],
-    ["2025-04-21T13:30:00+00:00", -0.0005184, -0.0122825],
-    ["2025-04-22T13:30:00+00:00", -0.0017597, -0.0019574],
-    ["2025-04-23T13:30:00+00:00", 0.0128921, 0.0390084],
-    ["2025-04-24T13:30:00+00:00", -0.0043019, -0.0068653],
+    ["2025-04-15T13:30:00+00:00", 0.000625, -0.0080511],
+    ["2025-04-16T13:30:00+00:00", -0.0021221, -0.0148056],
+    ["2025-04-17T13:30:00+00:00", -0.0040248, -0.0075988],
+    ["2025-04-21T13:30:00+00:00", -0.0005185, -0.0122825],
+    ["2025-04-22T13:30:00+00:00", -0.0017601, -0.0019574],
+    ["2025-04-23T13:30:00+00:00", 0.0128919, 0.0390084],
+    ["2025-04-24T13:30:00+00:00", -0.004302, -0.0068653],
     ["2025-04-25T13:30:00+00:00", 0.0064964, 0.0185011],
     ["2025-04-28T13:30:00+00:00", 0.0022424, 0.00867],
-    ["2025-04-29T13:30:00+00:00", -0.0017823, -0.0044981],
-    ["2025-04-30T13:30:00+00:00", 0.0023881, -0.0024414],
-    ["2025-05-01T13:30:00+00:00", 0.0045404, 0.023376],
-    ["2025-05-02T13:30:00+00:00", 0.004934, 0.0077805],
-    ["2025-05-05T13:30:00+00:00", -0.0010401, -0.0038248],
-    ["2025-05-06T13:30:00+00:00", -0.0033724, -0.0082479],
-    ["2025-05-07T13:30:00+00:00", 0.0016762, 0.0039791],
-    ["2025-05-08T13:30:00+00:00", 0.0038368, 0.0090868],
-    ["2025-05-09T13:30:00+00:00", 0.001626, 0.0021937],
-    ["2025-05-12T13:30:00+00:00", 0.0106933, 0.0264616],
-    ["2025-05-13T13:30:00+00:00", 0.0004182, 0.0033364],
-    ["2025-05-14T13:30:00+00:00", -0.0015727, 0.0075419],
-    ["2025-05-15T13:30:00+00:00", -0.0025433, -0.0038278],
-    ["2025-05-16T13:30:00+00:00", 0.0123308, 0.0097172],
-    ["2025-05-19T13:30:00+00:00", -0.0017111, -0.0053277],
-    ["2025-05-20T13:30:00+00:00", 0.0042286, 0.008485],
-    ["2025-05-21T13:30:00+00:00", -0.0041981, -0.0078403],
-    ["2025-05-22T13:30:00+00:00", -0.012638, -0.0098226],
+    ["2025-04-29T13:30:00+00:00", -0.0017825, -0.0044981],
+    ["2025-04-30T13:30:00+00:00", 0.0023879, -0.0024414],
+    ["2025-05-01T13:30:00+00:00", 0.0045402, 0.023376],
+    ["2025-05-02T13:30:00+00:00", 0.0049339, 0.0077805],
+    ["2025-05-05T13:30:00+00:00", -0.0010403, -0.0038248],
+    ["2025-05-06T13:30:00+00:00", -0.0033727, -0.0082479],
+    ["2025-05-07T13:30:00+00:00", 0.0016761, 0.0039791],
+    ["2025-05-08T13:30:00+00:00", 0.0038365, 0.0090868],
+    ["2025-05-09T13:30:00+00:00", 0.0016255, 0.0021937],
+    ["2025-05-12T13:30:00+00:00", 0.0106932, 0.0264616],
+    ["2025-05-13T13:30:00+00:00", 0.0004174, 0.0033364],
+    ["2025-05-14T13:30:00+00:00", -0.0015728, 0.0075419],
+    ["2025-05-15T13:30:00+00:00", -0.0025435, -0.0038278],
+    ["2025-05-16T13:30:00+00:00", 0.0123306, 0.0097172],
+    ["2025-05-19T13:30:00+00:00", -0.0017114, -0.0053277],
+    ["2025-05-20T13:30:00+00:00", 0.0042282, 0.008485],
+    ["2025-05-21T13:30:00+00:00", -0.0041983, -0.0078403],
+    ["2025-05-22T13:30:00+00:00", -0.0126386, -0.0098226],
     ["2025-05-23T13:30:00+00:00", -0.0091339, -0.0114647],
-    ["2025-05-27T13:30:00+00:00", 0.0143689, 0.017518],
-    ["2025-05-28T13:30:00+00:00", 0.0084943, 0.0093675],
-    ["2025-05-29T13:30:00+00:00", -0.0036451, 0.0025357],
-    ["2025-05-30T13:30:00+00:00", -0.0002294, -0.0069639],
+    ["2025-05-27T13:30:00+00:00", 0.0143687, 0.017518],
+    ["2025-05-28T13:30:00+00:00", 0.0084941, 0.0093675],
+    ["2025-05-29T13:30:00+00:00", -0.0036452, 0.0025357],
+    ["2025-05-30T13:30:00+00:00", -0.0002295, -0.0069639],
     ["2025-06-02T13:30:00+00:00", -4.48e-05, -0.0019866],
-    ["2025-06-03T13:30:00+00:00", 0.0040831, 0.0077923],
+    ["2025-06-03T13:30:00+00:00", 0.004083, 0.0077923],
     ["2025-06-04T13:30:00+00:00", 0.0093057, 0.0077996],
     ["2025-06-05T13:30:00+00:00", -0.0008795, 0.0011223],
-    ["2025-06-06T13:30:00+00:00", 0.0039733, 0.0017234],
-    ["2025-06-09T13:30:00+00:00", 0.0025529, 0.0017706],
-    ["2025-06-10T13:30:00+00:00", 0.0016211, 0.0008337],
-    ["2025-06-11T13:30:00+00:00", 0.0068478, 0.0066143],
-    ["2025-06-12T13:30:00+00:00", -0.0044574, -0.0069183],
+    ["2025-06-06T13:30:00+00:00", 0.0039732, 0.0017234],
+    ["2025-06-09T13:30:00+00:00", 0.0025528, 0.0017706],
+    ["2025-06-10T13:30:00+00:00", 0.0016209, 0.0008337],
+    ["2025-06-11T13:30:00+00:00", 0.0068477, 0.0066143],
+    ["2025-06-12T13:30:00+00:00", -0.0044576, -0.0069183],
     ["2025-06-13T13:30:00+00:00", -0.0025846, -0.0025166],
-    ["2025-06-16T13:30:00+00:00", 0.0006381, 0.0031746],
+    ["2025-06-16T13:30:00+00:00", 0.0006379, 0.0031746],
     ["2025-06-17T13:30:00+00:00", -0.0020512, -0.0003165],
-    ["2025-06-18T13:30:00+00:00", -0.0057724, -0.002949],
-    ["2025-06-20T13:30:00+00:00", 0.0019254, 0.002401],
-    ["2025-06-23T13:30:00+00:00", -0.0023493, -0.0055905],
-    ["2025-06-24T13:30:00+00:00", 0.0125779, 0.0156122],
+    ["2025-06-18T13:30:00+00:00", -0.0057725, -0.002949],
+    ["2025-06-20T13:30:00+00:00", 0.0019253, 0.002401],
+    ["2025-06-23T13:30:00+00:00", -0.0023494, -0.0055905],
+    ["2025-06-24T13:30:00+00:00", 0.0125778, 0.0156122],
     ["2025-06-25T13:30:00+00:00", 0.0036379, 0.0059236],
-    ["2025-06-26T13:30:00+00:00", 0.0005796, 0.0017763],
+    ["2025-06-26T13:30:00+00:00", 0.0005795, 0.0017763],
     ["2025-06-27T13:30:00+00:00", 0.0078328, 0.0063874],
-    ["2025-06-30T13:30:00+00:00", 0.0074789, 0.0073415],
-    ["2025-07-01T13:30:00+00:00", 0.0017034, -0.0016525],
-    ["2025-07-02T13:30:00+00:00", 0.0104188, 0.0014275],
-    ["2025-07-03T13:30:00+00:00", 0.0051052, 0.0084405],
-    ["2025-07-07T13:30:00+00:00", 0.0018749, 0.0014608],
+    ["2025-06-30T13:30:00+00:00", 0.0074788, 0.0073415],
+    ["2025-07-01T13:30:00+00:00", 0.0017033, -0.0016525],
+    ["2025-07-02T13:30:00+00:00", 0.0104186, 0.0014275],
+    ["2025-07-03T13:30:00+00:00", 0.0051049, 0.0084405],
+    ["2025-07-07T13:30:00+00:00", 0.0018748, 0.0014608],
     ["2025-07-08T13:30:00+00:00", -0.0061983, -0.0032248],
-    ["2025-07-09T13:30:00+00:00", 0.0027951, 0.0022851],
+    ["2025-07-09T13:30:00+00:00", 0.002795, 0.0022851],
     ["2025-07-10T13:30:00+00:00", -0.003355, 0.0022959],
-    ["2025-07-11T13:30:00+00:00", -0.001449, -0.0023393],
-    ["2025-07-14T13:30:00+00:00", -0.0037897, 0.0006736],
+    ["2025-07-11T13:30:00+00:00", -0.0014492, -0.0023393],
+    ["2025-07-14T13:30:00+00:00", -0.0037898, 0.0006736],
     ["2025-07-15T13:30:00+00:00", 0.003689, 0.0069964],
     ["2025-07-16T13:30:00+00:00", -0.0091918, -0.006024],
-    ["2025-07-17T13:30:00+00:00", -0.0004355, 0.0010579],
+    ["2025-07-17T13:30:00+00:00", -0.0004356, 0.0010579],
     ["2025-07-18T13:30:00+00:00", 0.0099766, 0.0078472],
-    ["2025-07-21T13:30:00+00:00", -0.0032281, -0.000843],
-    ["2025-07-22T13:30:00+00:00", -0.0030462, 0.0005245],
+    ["2025-07-21T13:30:00+00:00", -0.0032282, -0.000843],
+    ["2025-07-22T13:30:00+00:00", -0.0030463, 0.0005245],
     ["2025-07-23T13:30:00+00:00", 0.0109043, 0.0038942],
-    ["2025-07-24T13:30:00+00:00", 0.0025313, 0.0048291],
-    ["2025-07-25T13:30:00+00:00", -0.0030303, 0.0007719],
-    ["2025-07-28T13:30:00+00:00", 0.0012058, 0.0037623],
-    ["2025-07-29T13:30:00+00:00", -0.0031773, 0.0013645],
+    ["2025-07-24T13:30:00+00:00", 0.002531, 0.0048291],
+    ["2025-07-25T13:30:00+00:00", -0.0030304, 0.0007719],
+    ["2025-07-28T13:30:00+00:00", 0.0012056, 0.0037623],
+    ["2025-07-29T13:30:00+00:00", -0.0031774, 0.0013645],
     ["2025-07-30T13:30:00+00:00", -0.0039257, -0.003807],
-    ["2025-07-31T13:30:00+00:00", -0.0070111, 0.0055665],
-    ["2025-08-01T13:30:00+00:00", -0.0159715, -0.0205799],
-    ["2025-08-04T13:30:00+00:00", -0.0019847, -0.0010059],
-    ["2025-08-05T13:30:00+00:00", 0.0080454, 0.0097815],
-    ["2025-08-06T13:30:00+00:00", -0.0015576, -0.0043369],
-    ["2025-08-07T13:30:00+00:00", 0.005449, 0.0114299],
-    ["2025-08-08T13:30:00+00:00", -0.0039942, -0.0034264],
-    ["2025-08-11T13:30:00+00:00", 0.0052195, 0.0053623],
-    ["2025-08-12T13:30:00+00:00", -0.0001836, 0.001302],
-    ["2025-08-13T13:30:00+00:00", 0.0090148, 0.0103715],
-    ["2025-08-14T13:30:00+00:00", 4.54e-05, -0.0032873],
-    ["2025-08-15T13:30:00+00:00", 0.0057425, 0.0049783],
-    ["2025-08-18T13:30:00+00:00", -0.0040726, -0.0048453],
-    ["2025-08-19T13:30:00+00:00", 0.0007958, 0.0004045],
-    ["2025-08-20T13:30:00+00:00", 0.0022669, -0.0057843],
+    ["2025-07-31T13:30:00+00:00", -0.0070113, 0.0055665],
+    ["2025-08-01T13:30:00+00:00", -0.0159716, -0.0205799],
+    ["2025-08-04T13:30:00+00:00", -0.001985, -0.0010059],
+    ["2025-08-05T13:30:00+00:00", 0.0080452, 0.0097815],
+    ["2025-08-06T13:30:00+00:00", -0.0015577, -0.0043369],
+    ["2025-08-07T13:30:00+00:00", 0.0054486, 0.0114299],
+    ["2025-08-08T13:30:00+00:00", -0.0039944, -0.0034264],
+    ["2025-08-11T13:30:00+00:00", 0.0052194, 0.0053623],
+    ["2025-08-12T13:30:00+00:00", -0.0001838, 0.001302],
+    ["2025-08-13T13:30:00+00:00", 0.0090147, 0.0103715],
+    ["2025-08-14T13:30:00+00:00", 4.53e-05, -0.0032873],
+    ["2025-08-15T13:30:00+00:00", 0.0057424, 0.0049783],
+    ["2025-08-18T13:30:00+00:00", -0.0040728, -0.0048453],
+    ["2025-08-19T13:30:00+00:00", 0.0007955, 0.0004045],
+    ["2025-08-20T13:30:00+00:00", 0.0022668, -0.0057843],
     ["2025-08-21T13:30:00+00:00", -0.0018019, -0.0048796],
-    ["2025-08-22T13:30:00+00:00", 0.0039122, 0.002326],
-    ["2025-08-25T13:30:00+00:00", 0.0077081, 0.0098469],
-    ["2025-08-26T13:30:00+00:00", -0.0070603, -0.0028569],
-    ["2025-08-27T13:30:00+00:00", 0.0029556, 0.0036904],
-    ["2025-08-28T13:30:00+00:00", 0.0042989, 0.0041423],
+    ["2025-08-22T13:30:00+00:00", 0.0039121, 0.002326],
+    ["2025-08-25T13:30:00+00:00", 0.0077078, 0.0098469],
+    ["2025-08-26T13:30:00+00:00", -0.0070604, -0.0028569],
+    ["2025-08-27T13:30:00+00:00", 0.0029555, 0.0036904],
+    ["2025-08-28T13:30:00+00:00", 0.0042988, 0.0041423],
     ["2025-08-29T13:30:00+00:00", -0.0007708, 0.0003553],
-    ["2025-09-02T13:30:00+00:00", -0.0068594, -0.0153984],
-    ["2025-09-03T13:30:00+00:00", 0.0010986, 0.0081098],
+    ["2025-09-02T13:30:00+00:00", -0.0068595, -0.0153984],
+    ["2025-09-03T13:30:00+00:00", 0.0010985, 0.0081098],
     ["2025-09-04T13:30:00+00:00", -0.0021907, 0.002723],
-    ["2025-09-05T13:30:00+00:00", 0.0059979, 0.0109556],
+    ["2025-09-05T13:30:00+00:00", 0.0059978, 0.0109556],
     ["2025-09-08T13:30:00+00:00", -0.0080268, -0.00439],
-    ["2025-09-09T13:30:00+00:00", -0.0006606, 0.0005396],
-    ["2025-09-10T13:30:00+00:00", 0.0057955, 0.0071652],
-    ["2025-09-11T13:30:00+00:00", -0.0017183, 0.0008568],
-    ["2025-09-12T13:30:00+00:00", 0.0082816, 0.0052279],
-    ["2025-09-15T13:30:00+00:00", -0.0025739, 0.0031022],
-    ["2025-09-16T13:30:00+00:00", -0.0016395, 0.0027742],
+    ["2025-09-09T13:30:00+00:00", -0.0006607, 0.0005396],
+    ["2025-09-10T13:30:00+00:00", 0.0057953, 0.0071652],
+    ["2025-09-11T13:30:00+00:00", -0.0017185, 0.0008568],
+    ["2025-09-12T13:30:00+00:00", 0.0082814, 0.0052279],
+    ["2025-09-15T13:30:00+00:00", -0.002574, 0.0031022],
+    ["2025-09-16T13:30:00+00:00", -0.0016396, 0.0027742],
     ["2025-09-17T13:30:00+00:00", -8.98e-05, -0.0022071],
     ["2025-09-18T13:30:00+00:00", 0.006389, 0.0028484],
-    ["2025-09-19T13:30:00+00:00", 0.0052061, 0.0030161],
-    ["2025-09-22T13:30:00+00:00", -0.00519, -0.0002042],
-    ["2025-09-23T13:30:00+00:00", 0.0042728, 0.0068254],
+    ["2025-09-19T13:30:00+00:00", 0.005206, 0.0030161],
+    ["2025-09-22T13:30:00+00:00", -0.0051901, -0.0002042],
+    ["2025-09-23T13:30:00+00:00", 0.0042727, 0.0068254],
     ["2025-09-24T13:30:00+00:00", 0.0018123, -0.0033149],
-    ["2025-09-25T13:30:00+00:00", -0.004201, -0.0098872],
-    ["2025-09-26T13:30:00+00:00", 3.16e-05, 0.002386],
-    ["2025-09-29T13:30:00+00:00", 0.0057388, 0.0073531],
+    ["2025-09-25T13:30:00+00:00", -0.0042011, -0.0098872],
+    ["2025-09-26T13:30:00+00:00", 3.15e-05, 0.002386],
+    ["2025-09-29T13:30:00+00:00", 0.0057387, 0.0073531],
     ["2025-09-30T13:30:00+00:00", -0.0025893, -0.0021527],
-    ["2025-10-01T13:30:00+00:00", 0.0017246, 0.0003618],
-    ["2025-10-02T13:30:00+00:00", 0.0027316, 0.0109774],
-    ["2025-10-03T13:30:00+00:00", 0.0008576, -0.0006864],
-    ["2025-10-06T13:30:00+00:00", 0.0051641, 0.0024321],
-    ["2025-10-07T13:30:00+00:00", 0.0006104, 0.0013695],
-    ["2025-10-08T13:30:00+00:00", -0.0015779, -0.0034052],
+    ["2025-10-01T13:30:00+00:00", 0.0017245, 0.0003618],
+    ["2025-10-02T13:30:00+00:00", 0.0027313, 0.0109774],
+    ["2025-10-03T13:30:00+00:00", 0.0008573, -0.0006864],
+    ["2025-10-06T13:30:00+00:00", 0.005164, 0.0024321],
+    ["2025-10-07T13:30:00+00:00", 0.0006103, 0.0013695],
+    ["2025-10-08T13:30:00+00:00", -0.001578, -0.0034052],
     ["2025-10-09T13:30:00+00:00", 0.0002213, 0.0048935],
-    ["2025-10-10T13:30:00+00:00", -0.0044222, -0.0020789],
+    ["2025-10-10T13:30:00+00:00", -0.0044224, -0.0020789],
     ["2025-10-13T13:30:00+00:00", -0.0156161, -0.0170807],
-    ["2025-10-14T13:30:00+00:00", -0.0014475, -0.0052679],
-    ["2025-10-15T13:30:00+00:00", 0.015603, 0.014684],
-    ["2025-10-16T13:30:00+00:00", 0.0005372, -3e-07],
+    ["2025-10-14T13:30:00+00:00", -0.0014478, -0.0052679],
+    ["2025-10-15T13:30:00+00:00", 0.0156029, 0.014684],
+    ["2025-10-16T13:30:00+00:00", 0.0005369, -3e-07],
     ["2025-10-17T13:30:00+00:00", -0.009545, -0.0109777],
-    ["2025-10-20T13:30:00+00:00", 0.0091671, 0.0118567],
-    ["2025-10-21T13:30:00+00:00", 0.0067436, 0.0061737],
-    ["2025-10-22T13:30:00+00:00", 0.0030703, 0.0008338],
-    ["2025-10-23T13:30:00+00:00", -0.0019495, -0.0057741],
-    ["2025-10-24T13:30:00+00:00", 0.0040884, 0.0124826],
-    ["2025-10-27T13:30:00+00:00", 0.0015113, 0.009268],
-    ["2025-10-28T13:30:00+00:00", 0.003285, 0.0063273],
-    ["2025-10-29T13:30:00+00:00", -0.0074392, 0.0024304],
-    ["2025-10-30T13:30:00+00:00", -0.0116648, -0.0069986],
-    ["2025-10-31T13:30:00+00:00", -0.0010981, 0.0016666],
-    ["2025-11-03T14:30:00+00:00", 0.0037445, 0.0009197],
-    ["2025-11-04T14:30:00+00:00", -0.0085607, -0.0139426],
-    ["2025-11-05T14:30:00+00:00", 0.0007731, -0.0016713],
-    ["2025-11-06T14:30:00+00:00", 0.0006891, 0.0022075],
-    ["2025-11-07T14:30:00+00:00", -0.0030522, -0.0126539],
-    ["2025-11-10T14:30:00+00:00", 0.0067708, 0.013969],
+    ["2025-10-20T13:30:00+00:00", 0.0091668, 0.0118567],
+    ["2025-10-21T13:30:00+00:00", 0.0067435, 0.0061737],
+    ["2025-10-22T13:30:00+00:00", 0.0030702, 0.0008338],
+    ["2025-10-23T13:30:00+00:00", -0.0019498, -0.0057741],
+    ["2025-10-24T13:30:00+00:00", 0.0040883, 0.0124826],
+    ["2025-10-27T13:30:00+00:00", 0.0015109, 0.009268],
+    ["2025-10-28T13:30:00+00:00", 0.0032849, 0.0063273],
+    ["2025-10-29T13:30:00+00:00", -0.0074395, 0.0024304],
+    ["2025-10-30T13:30:00+00:00", -0.011665, -0.0069986],
+    ["2025-10-31T13:30:00+00:00", -0.0010982, 0.0016666],
+    ["2025-11-03T14:30:00+00:00", 0.0037444, 0.0009197],
+    ["2025-11-04T14:30:00+00:00", -0.0085608, -0.0139426],
+    ["2025-11-05T14:30:00+00:00", 0.000773, -0.0016713],
+    ["2025-11-06T14:30:00+00:00", 0.000689, 0.0022075],
+    ["2025-11-07T14:30:00+00:00", -0.0030525, -0.0126539],
+    ["2025-11-10T14:30:00+00:00", 0.0067706, 0.013969],
     ["2025-11-11T14:30:00+00:00", 0.0040278, 0.0040016],
-    ["2025-11-12T14:30:00+00:00", 0.0091616, 0.0071181],
-    ["2025-11-13T14:30:00+00:00", 0.002062, -0.0062647],
-    ["2025-11-14T14:30:00+00:00", -0.0101907, -0.0222189],
-    ["2025-11-17T14:30:00+00:00", -0.0009007, 0.0064925],
-    ["2025-11-18T14:30:00+00:00", -0.0105074, -0.0113484],
-    ["2025-11-19T14:30:00+00:00", -0.000815, -0.0019936],
-    ["2025-11-20T14:30:00+00:00", 0.0041374, 0.018357],
-    ["2025-11-21T14:30:00+00:00", -0.0121054, -0.0265414],
-    ["2025-11-24T14:30:00+00:00", 0.0098764, 0.0116633],
-    ["2025-11-25T14:30:00+00:00", 0.0001817, 0.0089635],
-    ["2025-11-26T14:30:00+00:00", 0.0080897, 0.0134604],
-    ["2025-11-28T14:30:00+00:00", 0.0036038, 0.0047666],
-    ["2025-12-01T14:30:00+00:00", 0.0018447, -0.0030109],
-    ["2025-12-02T14:30:00+00:00", -0.001026, 0.0045815],
-    ["2025-12-03T14:30:00+00:00", 0.0003354, -0.0019797],
-    ["2025-12-04T14:30:00+00:00", 0.0068393, 0.00695],
+    ["2025-11-12T14:30:00+00:00", 0.0091615, 0.0071181],
+    ["2025-11-13T14:30:00+00:00", 0.0020618, -0.0062647],
+    ["2025-11-14T14:30:00+00:00", -0.0101908, -0.0222189],
+    ["2025-11-17T14:30:00+00:00", -0.0009008, 0.0064925],
+    ["2025-11-18T14:30:00+00:00", -0.0105075, -0.0113484],
+    ["2025-11-19T14:30:00+00:00", -0.0008151, -0.0019936],
+    ["2025-11-20T14:30:00+00:00", 0.0041373, 0.018357],
+    ["2025-11-21T14:30:00+00:00", -0.0121055, -0.0265414],
+    ["2025-11-24T14:30:00+00:00", 0.0098762, 0.0116633],
+    ["2025-11-25T14:30:00+00:00", 0.0001814, 0.0089635],
+    ["2025-11-26T14:30:00+00:00", 0.0080896, 0.0134604],
+    ["2025-11-28T14:30:00+00:00", 0.0036037, 0.0047666],
+    ["2025-12-01T14:30:00+00:00", 0.0018446, -0.0030109],
+    ["2025-12-02T14:30:00+00:00", -0.0010264, 0.0045815],
+    ["2025-12-03T14:30:00+00:00", 0.0003353, -0.0019797],
+    ["2025-12-04T14:30:00+00:00", 0.0068392, 0.00695],
     ["2025-12-05T14:30:00+00:00", -0.0009654, 0.000248],
     ["2025-12-08T14:30:00+00:00", 0.0005424, 0.001634],
-    ["2025-12-09T14:30:00+00:00", -0.0037754, -0.0050103],
+    ["2025-12-09T14:30:00+00:00", -0.0037755, -0.0050103],
     ["2025-12-10T14:30:00+00:00", -0.0032237, -0.0008637],
-    ["2025-12-11T14:30:00+00:00", 0.0103618, 0.0037799],
-    ["2025-12-12T14:30:00+00:00", 0.0087393, 0.0044224],
-    ["2025-12-15T14:30:00+00:00", 0.0004377, -0.0035311],
-    ["2025-12-16T14:30:00+00:00", -0.0005939, -0.0094934],
+    ["2025-12-11T14:30:00+00:00", 0.0103617, 0.0037799],
+    ["2025-12-12T14:30:00+00:00", 0.0087391, 0.0044224],
+    ["2025-12-15T14:30:00+00:00", 0.0004376, -0.0035311],
+    ["2025-12-16T14:30:00+00:00", -0.000594, -0.0094934],
     ["2025-12-17T14:30:00+00:00", -0.0045208, 0.0009717],
-    ["2025-12-18T14:30:00+00:00", -0.0005726, -0.0033682],
-    ["2025-12-19T14:30:00+00:00", -0.0028175, 0.0010096],
-    ["2025-12-22T14:30:00+00:00", 0.0050576, 0.0108555],
-    ["2025-12-23T14:30:00+00:00", 0.0029788, -2.95e-05],
-    ["2025-12-24T14:30:00+00:00", 0.0018244, 0.0058923],
-    ["2025-12-26T14:30:00+00:00", 0.0039125, 0.0039097],
-    ["2025-12-29T14:30:00+00:00", -0.0012494, -0.0044894],
-    ["2025-12-30T14:30:00+00:00", -0.0017886, -0.0001311],
-    ["2025-12-31T14:30:00+00:00", -0.0008723, -0.0004512],
-    ["2026-01-02T14:30:00+00:00", -0.0059391, -0.0020816],
-    ["2026-01-05T14:30:00+00:00", 0.0038266, 0.0012096],
-    ["2026-01-06T14:30:00+00:00", 0.0086193, 0.0020244],
-    ["2026-01-07T14:30:00+00:00", 0.0115997, 0.0061923],
-    ["2026-01-08T14:30:00+00:00", -0.0114283, -0.0048688],
-    ["2026-01-09T14:30:00+00:00", 0.0092952, 0.0026274],
-    ["2026-01-12T14:30:00+00:00", -0.0044438, 7.17e-05],
-    ["2026-01-13T14:30:00+00:00", 0.003627, 0.0069639],
-    ["2026-01-14T14:30:00+00:00", -0.0078023, -0.0064561],
-    ["2026-01-15T14:30:00+00:00", 0.0072849, 0.0051662],
-    ["2026-01-16T14:30:00+00:00", -0.0001316, -0.0013105],
-    ["2026-01-20T14:30:00+00:00", -0.012823, -0.0175456],
-    ["2026-01-21T14:30:00+00:00", -0.0012453, -0.0027002],
-    ["2026-01-22T14:30:00+00:00", 0.0108003, 0.0150074],
-    ["2026-01-23T14:30:00+00:00", -0.0004534, -0.0024645],
-    ["2026-01-26T14:30:00+00:00", 0.0007081, 0.0033996],
+    ["2025-12-18T14:30:00+00:00", -0.0005728, -0.0033682],
+    ["2025-12-19T14:30:00+00:00", -0.0028176, 0.0010096],
+    ["2025-12-22T14:30:00+00:00", 0.0050575, 0.0108555],
+    ["2025-12-23T14:30:00+00:00", 0.0029786, -2.95e-05],
+    ["2025-12-24T14:30:00+00:00", 0.0018243, 0.0058923],
+    ["2025-12-26T14:30:00+00:00", 0.0039122, 0.0039097],
+    ["2025-12-29T14:30:00+00:00", -0.0012499, -0.0044894],
+    ["2025-12-30T14:30:00+00:00", -0.001789, -0.0001311],
+    ["2025-12-31T14:30:00+00:00", -0.0008724, -0.0004512],
+    ["2026-01-02T14:30:00+00:00", -0.0059393, -0.0020816],
+    ["2026-01-05T14:30:00+00:00", 0.0038265, 0.0012096],
+    ["2026-01-06T14:30:00+00:00", 0.0086192, 0.0020244],
+    ["2026-01-07T14:30:00+00:00", 0.0115994, 0.0061923],
+    ["2026-01-08T14:30:00+00:00", -0.0114286, -0.0048688],
+    ["2026-01-09T14:30:00+00:00", 0.0092947, 0.0026274],
+    ["2026-01-12T14:30:00+00:00", -0.0044445, 7.17e-05],
+    ["2026-01-13T14:30:00+00:00", 0.0036268, 0.0069639],
+    ["2026-01-14T14:30:00+00:00", -0.0078025, -0.0064561],
+    ["2026-01-15T14:30:00+00:00", 0.0072847, 0.0051662],
+    ["2026-01-16T14:30:00+00:00", -0.000132, -0.0013105],
+    ["2026-01-20T14:30:00+00:00", -0.0128232, -0.0175456],
+    ["2026-01-21T14:30:00+00:00", -0.0012457, -0.0027002],
+    ["2026-01-22T14:30:00+00:00", 0.0108002, 0.0150074],
+    ["2026-01-23T14:30:00+00:00", -0.0004535, -0.0024645],
+    ["2026-01-26T14:30:00+00:00", 0.000708, 0.0033996],
     ["2026-01-27T14:30:00+00:00", 0.0011408, 0.0053438],
-    ["2026-01-28T14:30:00+00:00", 0.0009428, 0.0041341],
-    ["2026-01-29T14:30:00+00:00", -0.0023005, -0.0009471],
-    ["2026-01-30T14:30:00+00:00", -0.0002152, -0.0066058],
-    ["2026-02-02T14:30:00+00:00", 0.0041561, -0.0031946],
+    ["2026-01-28T14:30:00+00:00", 0.0009427, 0.0041341],
+    ["2026-01-29T14:30:00+00:00", -0.0023008, -0.0009471],
+    ["2026-01-30T14:30:00+00:00", -0.0002154, -0.0066058],
+    ["2026-02-02T14:30:00+00:00", 0.0041559, -0.0031946],
     ["2026-02-03T14:30:00+00:00", 0.0036755, 0.0096146],
-    ["2026-02-04T14:30:00+00:00", 0.0032894, -0.0084171],
-    ["2026-02-05T14:30:00+00:00", 0.0014832, -0.0136307],
-    ["2026-02-06T14:30:00+00:00", -0.00063, 0.0007637],
-    ["2026-02-09T14:30:00+00:00", 0.0046547, 0.0116807],
-    ["2026-02-10T14:30:00+00:00", 0.0011848, 0.0080213],
-    ["2026-02-11T14:30:00+00:00", 0.00101, 0.0020721],
-    ["2026-02-12T14:30:00+00:00", 0.0002232, -0.0030874],
-    ["2026-02-13T14:30:00+00:00", -0.0089277, -0.0180773],
-    ["2026-02-17T14:30:00+00:00", 0.0041029, -0.0022737],
-    ["2026-02-18T14:30:00+00:00", -0.0004295, 0.0057047],
-    ["2026-02-19T14:30:00+00:00", 0.0011298, -0.0002631],
-    ["2026-02-20T14:30:00+00:00", -0.0017283, -0.0022228],
-    ["2026-02-23T14:30:00+00:00", 0.001615, 0.0080754],
-    ["2026-02-24T14:30:00+00:00", -0.0052736, -0.0086213],
-    ["2026-02-25T14:30:00+00:00", 0.0052171, 0.0121425],
-    ["2026-02-26T14:30:00+00:00", 0.0024327, 0.0044916],
+    ["2026-02-04T14:30:00+00:00", 0.0032891, -0.0084171],
+    ["2026-02-05T14:30:00+00:00", 0.0014821, -0.0136307],
+    ["2026-02-06T14:30:00+00:00", -0.0006306, 0.0007637],
+    ["2026-02-09T14:30:00+00:00", 0.0046543, 0.0116807],
+    ["2026-02-10T14:30:00+00:00", 0.0011846, 0.0080213],
+    ["2026-02-11T14:30:00+00:00", 0.0010099, 0.0020721],
+    ["2026-02-12T14:30:00+00:00", 0.0002229, -0.0030874],
+    ["2026-02-13T14:30:00+00:00", -0.0089281, -0.0180773],
+    ["2026-02-17T14:30:00+00:00", 0.0041027, -0.0022737],
+    ["2026-02-18T14:30:00+00:00", -0.0004297, 0.0057047],
+    ["2026-02-19T14:30:00+00:00", 0.0011296, -0.0002631],
+    ["2026-02-20T14:30:00+00:00", -0.0017284, -0.0022228],
+    ["2026-02-23T14:30:00+00:00", 0.0016149, 0.0080754],
+    ["2026-02-24T14:30:00+00:00", -0.0052737, -0.0086213],
+    ["2026-02-25T14:30:00+00:00", 0.005217, 0.0121425],
+    ["2026-02-26T14:30:00+00:00", 0.0024326, 0.0044916],
     ["2026-02-27T14:30:00+00:00", -0.0037919, -0.0146982],
     ["2026-03-02T14:30:00+00:00", 0.0006008, -0.0064267],
     ["2026-03-03T14:30:00+00:00", -0.0053534, -0.0053632],
     ["2026-03-04T14:30:00+00:00", 0.0052409, 0.0097325],
-    ["2026-03-05T14:30:00+00:00", -0.0017481, 0.0006602],
-    ["2026-03-06T14:30:00+00:00", -0.0094098, -0.0127112],
-    ["2026-03-09T13:30:00+00:00", -0.0042551, -0.0104245],
+    ["2026-03-05T14:30:00+00:00", -0.0017482, 0.0006602],
+    ["2026-03-06T14:30:00+00:00", -0.0094099, -0.0127112],
+    ["2026-03-09T13:30:00+00:00", -0.0042552, -0.0104245],
     ["2026-03-10T13:30:00+00:00", 0.0046802, 0.017002],
     ["2026-03-11T13:30:00+00:00", -0.0022578, -0.0002065],
     ["2026-03-12T13:30:00+00:00", -0.006212, -0.009475],
     ["2026-03-13T13:30:00+00:00", 0.0003306, -0.002816],
-    ["2026-03-16T13:30:00+00:00", 0.0003155, -0.0013298],
-    ["2026-03-17T13:30:00+00:00", 0.0042561, 0.0059996],
-    ["2026-03-18T13:30:00+00:00", -0.0067138, -0.0059936],
-    ["2026-03-19T13:30:00+00:00", -0.0108541, -0.0170417],
-    ["2026-03-20T13:30:00+00:00", 0.0011411, 0.0016249],
-    ["2026-03-23T13:30:00+00:00", 0.0025573, 0.0023683],
-    ["2026-03-24T13:30:00+00:00", -0.0090442, -0.0102575],
-    ["2026-03-25T13:30:00+00:00", 0.0093199, 0.0112845],
-    ["2026-03-26T13:30:00+00:00", -0.0037438, -0.0100356],
+    ["2026-03-16T13:30:00+00:00", 0.0003154, -0.0013298],
+    ["2026-03-17T13:30:00+00:00", 0.0042559, 0.0059996],
+    ["2026-03-18T13:30:00+00:00", -0.006714, -0.0059936],
+    ["2026-03-19T13:30:00+00:00", -0.0108542, -0.0170417],
+    ["2026-03-20T13:30:00+00:00", 0.001141, 0.0016249],
+    ["2026-03-23T13:30:00+00:00", 0.0025572, 0.0023683],
+    ["2026-03-24T13:30:00+00:00", -0.0090447, -0.0102575],
+    ["2026-03-25T13:30:00+00:00", 0.0093198, 0.0112845],
+    ["2026-03-26T13:30:00+00:00", -0.0037439, -0.0100356],
     ["2026-03-27T13:30:00+00:00", -0.0041891, -0.0146615],
     ["2026-03-30T13:30:00+00:00", -0.0016204, -0.0037206],
     ["2026-03-31T13:30:00+00:00", 0.0023491, -0.001828],
-    ["2026-04-01T13:30:00+00:00", 0.0074301, 0.0234136],
+    ["2026-04-01T13:30:00+00:00", 0.00743, 0.0234136],
     ["2026-04-02T13:30:00+00:00", -0.0059302, -0.0114394],
-    ["2026-04-06T13:30:00+00:00", 0.0056332, 0.0146026],
-    ["2026-04-07T13:30:00+00:00", 0.0016655, 0.0012043],
+    ["2026-04-06T13:30:00+00:00", 0.0056331, 0.0146026],
+    ["2026-04-07T13:30:00+00:00", 0.0016653, 0.0012043],
     ["2026-04-08T13:30:00+00:00", 0.0111043, 0.0300614],
     ["2026-04-09T13:30:00+00:00", 0.0006519, -0.0022918],
     ["2026-04-10T13:30:00+00:00", 0.0068664, 0.009602],
-    ["2026-04-13T13:30:00+00:00", -0.0084526, -0.0057396],
-    ["2026-04-14T13:30:00+00:00", 0.0066033, 0.0151753],
+    ["2026-04-13T13:30:00+00:00", -0.0084527, -0.0057396],
+    ["2026-04-14T13:30:00+00:00", 0.006603, 0.0151753],
     ["2026-04-15T13:30:00+00:00", 0.0050578, 0.0110077],
-    ["2026-04-16T13:30:00+00:00", -0.0003636, 0.008342],
+    ["2026-04-16T13:30:00+00:00", -0.0003637, 0.008342],
     ["2026-04-17T13:30:00+00:00", 0.0042916, 0.007246],
     ["2026-04-20T13:30:00+00:00", 0.0038108, 0.003738],
-    ["2026-04-21T13:30:00+00:00", 0.0003143, 0.0021161],
+    ["2026-04-21T13:30:00+00:00", 0.0003142, 0.0021161],
     ["2026-04-22T13:30:00+00:00", -0.0042839, -0.0015911],
     ["2026-04-23T13:30:00+00:00", -0.00298, 0.0004933],
-    ["2026-04-24T13:30:00+00:00", 0.0030322, 0.0017616],
-    ["2026-04-27T13:30:00+00:00", -0.0038177, 0.0034042],
-    ["2026-04-28T13:30:00+00:00", 0.0045918, -0.0018931],
-    ["2026-04-29T13:30:00+00:00", -0.0027038, -0.0011522],
-    ["2026-04-30T13:30:00+00:00", 0.0019519, 0.0051053],
-    ["2026-05-01T13:30:00+00:00", 0.0128395, 0.0092635],
-    ["2026-05-04T13:30:00+00:00", -0.0077758, -0.001636],
-    ["2026-05-05T13:30:00+00:00", -0.0018269, 0.0023609],
+    ["2026-04-24T13:30:00+00:00", 0.003032, 0.0017616],
+    ["2026-04-27T13:30:00+00:00", -0.0038179, 0.0034042],
+    ["2026-04-28T13:30:00+00:00", 0.0045916, -0.0018931],
+    ["2026-04-29T13:30:00+00:00", -0.0027039, -0.0011522],
+    ["2026-04-30T13:30:00+00:00", 0.0019517, 0.0051053],
+    ["2026-05-01T13:30:00+00:00", 0.0128393, 0.0092635],
+    ["2026-05-04T13:30:00+00:00", -0.0077762, -0.001636],
+    ["2026-05-05T13:30:00+00:00", -0.001827, 0.0023609],
     ["2026-05-06T13:30:00+00:00", 0.0050482, 0.0088532],
-    ["2026-05-07T13:30:00+00:00", 0.0022612, 0.0094622],
-    ["2026-05-08T13:30:00+00:00", -0.0024985, -0.0001632],
+    ["2026-05-07T13:30:00+00:00", 0.0022611, 0.0094622],
+    ["2026-05-08T13:30:00+00:00", -0.0024987, -0.0001632],
     ["2026-05-11T13:30:00+00:00", -0.0028591, 0.0020683],
-    ["2026-05-12T13:30:00+00:00", 0.0001183, 0.0005975],
+    ["2026-05-12T13:30:00+00:00", 0.000118, 0.0005975],
     ["2026-05-13T13:30:00+00:00", 4.19e-05, 0.0021441],
-    ["2026-05-14T13:30:00+00:00", 0.0050623, 0.0070146],
-    ["2026-05-15T13:30:00+00:00", 7.34e-05, -0.0025012],
-    ["2026-05-18T13:30:00+00:00", -0.0045994, -0.0026422],
+    ["2026-05-14T13:30:00+00:00", 0.0050621, 0.0070146],
+    ["2026-05-15T13:30:00+00:00", 7.33e-05, -0.0025012],
+    ["2026-05-18T13:30:00+00:00", -0.0045996, -0.0026422],
     ["2026-05-19T13:30:00+00:00", 0.0049791, -0.0068259],
-    ["2026-05-20T13:30:00+00:00", 0.0006999, 0.0012657],
+    ["2026-05-20T13:30:00+00:00", 0.0006998, 0.0012657],
     ["2026-05-21T13:30:00+00:00", 0.0002718, 0.0039825],
-    ["2026-05-22T13:30:00+00:00", 0.0072005, 0.0102891],
-    ["2026-05-26T13:30:00+00:00", 0.0024638, 0.005052],
-    ["2026-05-27T13:30:00+00:00", -0.0029811, 0.00116],
+    ["2026-05-22T13:30:00+00:00", 0.0072004, 0.0102891],
+    ["2026-05-26T13:30:00+00:00", 0.0024637, 0.005052],
+    ["2026-05-27T13:30:00+00:00", -0.0029813, 0.00116],
     ["2026-05-28T13:30:00+00:00", -0.0001227, -0.000839],
-    ["2026-05-29T13:30:00+00:00", 0.0016634, 0.0075309],
+    ["2026-05-29T13:30:00+00:00", 0.0016633, 0.0075309],
     ["2026-06-01T13:30:00+00:00", -0.0040794, -0.0007144],
-    ["2026-06-02T13:30:00+00:00", -0.0025008, 0.0022109],
-    ["2026-06-03T13:30:00+00:00", -0.000231, 0.0014795],
+    ["2026-06-02T13:30:00+00:00", -0.0025009, 0.0022109],
+    ["2026-06-03T13:30:00+00:00", -0.0002313, 0.0014795],
     ["2026-06-04T13:30:00+00:00", 0.0066823, -0.00798],
-    ["2026-06-05T13:30:00+00:00", 0.0034467, 0.0002792],
-    ["2026-06-08T13:30:00+00:00", -0.0026464, -0.0118967],
-    ["2026-06-09T13:30:00+00:00", -0.0010725, 0.0003632],
-    ["2026-06-10T13:30:00+00:00", 0.0034054, -0.0137703],
-    ["2026-06-11T13:30:00+00:00", -0.0031745, -0.0063132],
-    ["2026-06-12T13:30:00+00:00", 0.0078077, 0.0163977],
-    ["2026-06-15T13:30:00+00:00", 0.0025048, 0.0150396],
-    ["2026-06-16T13:30:00+00:00", 0.0014996, 0.0035912],
+    ["2026-06-05T13:30:00+00:00", 0.0034465, 0.0002792],
+    ["2026-06-08T13:30:00+00:00", -0.0026467, -0.0118967],
+    ["2026-06-09T13:30:00+00:00", -0.0010726, 0.0003632],
+    ["2026-06-10T13:30:00+00:00", 0.0034053, -0.0137703],
+    ["2026-06-11T13:30:00+00:00", -0.0031746, -0.0063132],
+    ["2026-06-12T13:30:00+00:00", 0.0078076, 0.0163977],
+    ["2026-06-15T13:30:00+00:00", 0.0025044, 0.0150396],
+    ["2026-06-16T13:30:00+00:00", 0.0014995, 0.0035912],
     ["2026-06-17T13:30:00+00:00", -0.0010245, -0.0043205],
     ["2026-06-18T13:30:00+00:00", -0.0041879, -0.0025444],
-    ["2026-06-22T13:30:00+00:00", -0.0061316, -8.74e-05],
+    ["2026-06-22T13:30:00+00:00", -0.0061317, -8.74e-05],
     ["2026-06-23T13:30:00+00:00", 0.0010521, -0.0185772],
-    ["2026-06-24T13:30:00+00:00", 0.0019484, 0.0018531],
+    ["2026-06-24T13:30:00+00:00", 0.0019483, 0.0018531],
     ["2026-06-25T13:30:00+00:00", 0.0004873, 0.005087],
     ["2026-06-26T13:30:00+00:00", 0.0017834, -0.0134795],
-    ["2026-06-29T13:30:00+00:00", 0.0056831, 0.0103979],
-    ["2026-06-30T13:30:00+00:00", -0.0029734, 0.0064624],
-    ["2026-07-01T13:30:00+00:00", -0.0015154, 0.0050046],
-    ["2026-07-02T13:30:00+00:00", 0.0079579, 0.0032213],
-    ["2026-07-06T13:30:00+00:00", 0.0064104, 0.0017919],
+    ["2026-06-29T13:30:00+00:00", 0.005683, 0.0103979],
+    ["2026-06-30T13:30:00+00:00", -0.0029736, 0.0064624],
+    ["2026-07-01T13:30:00+00:00", -0.0015157, 0.0050046],
+    ["2026-07-02T13:30:00+00:00", 0.0079577, 0.0032213],
+    ["2026-07-06T13:30:00+00:00", 0.0064102, 0.0017919],
     ["2026-07-07T13:30:00+00:00", 0.0046053, 0.0019764],
-    ["2026-07-08T13:30:00+00:00", -0.0047542, -0.0094108],
-    ["2026-07-09T13:30:00+00:00", -0.0069339, 0.0056379],
-    ["2026-07-10T13:30:00+00:00", 0.0047877, 0.0062887],
-    ["2026-07-13T13:30:00+00:00", 0.0026136, 0.0005578],
-    ["2026-07-14T13:30:00+00:00", -0.0026252, -0.0020734],
-    ["2026-07-15T13:30:00+00:00", -0.0006512, 0.0044344],
-    ["2026-07-16T13:30:00+00:00", 0.0052012, -0.0019624],
+    ["2026-07-08T13:30:00+00:00", -0.0047543, -0.0094108],
+    ["2026-07-09T13:30:00+00:00", -0.006934, 0.0056379],
+    ["2026-07-10T13:30:00+00:00", 0.0047876, 0.0062887],
+    ["2026-07-13T13:30:00+00:00", 0.0026135, 0.0005578],
+    ["2026-07-14T13:30:00+00:00", -0.0026253, -0.0020734],
+    ["2026-07-15T13:30:00+00:00", -0.0006514, 0.0044344],
+    ["2026-07-16T13:30:00+00:00", 0.0052011, -0.0019624],
     ["2026-07-17T13:30:00+00:00", 0.0053606, -0.014188],
-    ["2026-07-20T13:30:00+00:00", -0.0049211, 0.0067102],
+    ["2026-07-20T13:30:00+00:00", -0.0049214, 0.0067102],
     ["2026-07-21T13:30:00+00:00", -0.0049546, -0.001031],
     ["2026-07-22T13:30:00+00:00", 0.0044194, 0.000442],
     ["2026-07-23T13:30:00+00:00", -0.002392, -0.0097107],
-    ["2026-07-24T13:30:00+00:00", 0.0019524, -0.0011634],
-    ["2026-07-27T13:30:00+00:00", 0.0062509, 0.0086654],
+    ["2026-07-24T13:30:00+00:00", 0.0019523, -0.0011634],
+    ["2026-07-27T13:30:00+00:00", 0.0062506, 0.0086654],
     ["2026-07-28T13:30:00+00:00", 0.0066883, -0.007679],
     ["2026-07-29T13:30:00+00:00", 0.0029239, 0.0010549],
     ["2026-07-30T13:30:00+00:00", -0.0081094, -0.0052977],
-    ["2026-07-31T13:30:00+00:00", -9.29e-05, 0.0117245],
+    ["2026-07-31T13:30:00+00:00", -9.3e-05, 0.0117245],
     ["2026-08-03T13:30:00+00:00", 0.0061353, 0.006392],
-    ["2026-08-04T13:30:00+00:00", -0.0019846, 0.0149312],
-    ["2026-08-05T13:30:00+00:00", 0.0089814, 0.0200097],
-    ["2026-08-06T13:30:00+00:00", 0.0022137, -0.0072694],
-    ["2026-08-07T13:30:00+00:00", -0.0069009, 0.0010517],
-    ["2026-08-10T13:30:00+00:00", 0.0036044, 0.0020492],
-    ["2026-08-11T13:30:00+00:00", 0.002297, 0.0024981],
-    ["2026-08-12T13:30:00+00:00", -0.0007753, 0.0002324],
-    ["2026-08-13T13:30:00+00:00", 0.0052107, 0.0002065],
-    ["2026-08-14T13:30:00+00:00", 0.00118, 0.0047363],
-    ["2026-08-17T13:30:00+00:00", -0.0023006, -0.0030313],
-    ["2026-08-18T13:30:00+00:00", 0.0002308, -0.0096369],
-    ["2026-08-19T13:30:00+00:00", 0.0029816, 0.0021595],
-    ["2026-08-20T13:30:00+00:00", -0.0025542, -0.0057116],
+    ["2026-08-04T13:30:00+00:00", -0.0019848, 0.0149312],
+    ["2026-08-05T13:30:00+00:00", 0.0089812, 0.0200097],
+    ["2026-08-06T13:30:00+00:00", 0.0022136, -0.0072694],
+    ["2026-08-07T13:30:00+00:00", -0.0069011, 0.0010517],
+    ["2026-08-10T13:30:00+00:00", 0.0036043, 0.0020492],
+    ["2026-08-11T13:30:00+00:00", 0.0022969, 0.0024981],
+    ["2026-08-12T13:30:00+00:00", -0.0007755, 0.0002324],
+    ["2026-08-13T13:30:00+00:00", 0.0052106, 0.0002065],
+    ["2026-08-14T13:30:00+00:00", 0.0011799, 0.0047363],
+    ["2026-08-17T13:30:00+00:00", -0.0023007, -0.0030313],
+    ["2026-08-18T13:30:00+00:00", 0.0002306, -0.0096369],
+    ["2026-08-19T13:30:00+00:00", 0.0029815, 0.0021595],
+    ["2026-08-20T13:30:00+00:00", -0.0025543, -0.0057116],
     ["2026-08-21T13:30:00+00:00", -0.0018385, 0.0001175],
-    ["2026-08-24T13:30:00+00:00", 0.0022586, -0.0016578],
-    ["2026-08-25T13:30:00+00:00", 0.0025696, 0.0018044],
+    ["2026-08-24T13:30:00+00:00", 0.0022585, -0.0016578],
+    ["2026-08-25T13:30:00+00:00", 0.0025695, 0.0018044],
     ["2026-08-26T13:30:00+00:00", -0.0015302, -0.0018664],
-    ["2026-08-27T13:30:00+00:00", -0.0033698, 0.0049299],
-    ["2026-08-28T13:30:00+00:00", 0.0018925, 0.004242],
-    ["2026-08-31T13:30:00+00:00", -0.002816, -0.0057401],
-    ["2026-09-01T13:30:00+00:00", -0.0009189, -0.0069331],
-    ["2026-09-02T13:30:00+00:00", -0.0020932, 0.0005774],
+    ["2026-08-27T13:30:00+00:00", -0.0033699, 0.0049299],
+    ["2026-08-28T13:30:00+00:00", 0.0018924, 0.004242],
+    ["2026-08-31T13:30:00+00:00", -0.0028163, -0.0057401],
+    ["2026-09-01T13:30:00+00:00", -0.0009191, -0.0069331],
+    ["2026-09-02T13:30:00+00:00", -0.0020933, 0.0005774],
     ["2026-09-03T13:30:00+00:00", 0.0054828, 0.007148],
     ["2026-09-04T13:30:00+00:00", -0.0022902, 0.0053522],
     ["2026-09-08T13:30:00+00:00", -0.0048958, -0.0038082],
-    ["2026-09-09T13:30:00+00:00", -0.0055897, -0.0064883],
+    ["2026-09-09T13:30:00+00:00", -0.0055898, -0.0064883],
     ["2026-09-10T13:30:00+00:00", -0.0047218, -0.007918],
-    ["2026-09-11T13:30:00+00:00", 0.0057883, 0.0088254],
+    ["2026-09-11T13:30:00+00:00", 0.0057882, 0.0088254],
     ["2026-09-14T13:30:00+00:00", -0.0009711, -0.0074798],
-    ["2026-09-15T13:30:00+00:00", -0.0023967, 0.0014756],
+    ["2026-09-15T13:30:00+00:00", -0.0023969, 0.0014756],
     ["2026-09-16T13:30:00+00:00", -0.0016072, -0.0008157],
-    ["2026-09-17T13:30:00+00:00", -0.0022929, 0.0048058],
-    ["2026-09-18T13:30:00+00:00", -0.0073774, -0.0003071],
-    ["2026-09-21T13:30:00+00:00", 0.0018095, 0.0064819],
-    ["2026-09-22T13:30:00+00:00", 0.0029961, 0.0101531],
-    ["2026-09-23T13:30:00+00:00", -0.0071512, -0.0016023],
-    ["2026-09-24T13:30:00+00:00", -0.0029995, -0.011284],
-    ["2026-09-25T13:30:00+00:00", -0.0022231, 0.0061641],
+    ["2026-09-17T13:30:00+00:00", -0.002293, 0.0048058],
+    ["2026-09-18T13:30:00+00:00", -0.0073776, -0.0003071],
+    ["2026-09-21T13:30:00+00:00", 0.0018094, 0.0064819],
+    ["2026-09-22T13:30:00+00:00", 0.0029956, 0.0101531],
+    ["2026-09-23T13:30:00+00:00", -0.0071513, -0.0016023],
+    ["2026-09-24T13:30:00+00:00", -0.0029996, -0.011284],
+    ["2026-09-25T13:30:00+00:00", -0.0022232, 0.0061641],
     ["2026-09-28T13:30:00+00:00", 0.0010986, -0.0005601],
     ["2026-09-29T13:30:00+00:00", -0.0034955, -0.0019785],
     ["2026-09-30T13:30:00+00:00", 0.0013047, -0.0004958],
     ["2026-10-01T13:30:00+00:00", -0.0071034, -0.0027271],
     ["2026-10-02T13:30:00+00:00", 0.0025787, 0.0081373],
-    ["2026-10-05T13:30:00+00:00", -0.0010841, -0.0011557],
-    ["2026-10-06T13:30:00+00:00", 0.0062295, 0.0109912],
+    ["2026-10-05T13:30:00+00:00", -0.0010843, -0.0011557],
+    ["2026-10-06T13:30:00+00:00", 0.0062293, 0.0109912],
     ["2026-10-07T13:30:00+00:00", -8.64e-05, -0.0030588],
-    ["2026-10-08T13:30:00+00:00", -0.0018313, -0.0011733],
-    ["2026-10-09T13:30:00+00:00", 0.0058828, 0.0017807],
-    ["2026-10-12T13:30:00+00:00", 0.0069579, 0.0032715],
-    ["2026-10-13T13:30:00+00:00", 0.0050858, -0.0018493],
+    ["2026-10-08T13:30:00+00:00", -0.0018314, -0.0011733],
+    ["2026-10-09T13:30:00+00:00", 0.0058827, 0.0017807],
+    ["2026-10-12T13:30:00+00:00", 0.0069578, 0.0032715],
+    ["2026-10-13T13:30:00+00:00", 0.0050856, -0.0018493],
     ["2026-10-14T13:30:00+00:00", -0.0067087, -0.0031135],
     ["2026-10-15T13:30:00+00:00", 0.0099973, -0.0111885],
-    ["2026-10-16T13:30:00+00:00", 0.0055798, 0.0091221],
-    ["2026-10-19T13:30:00+00:00", -0.0041684, -0.0077732],
-    ["2026-10-20T13:30:00+00:00", 0.0003143, -0.0017859],
+    ["2026-10-16T13:30:00+00:00", 0.0055797, 0.0091221],
+    ["2026-10-19T13:30:00+00:00", -0.0041687, -0.0077732],
+    ["2026-10-20T13:30:00+00:00", 0.0003142, -0.0017859],
     ["2026-10-21T13:30:00+00:00", 0.0025967, 0.0069331],
-    ["2026-10-22T13:30:00+00:00", 0.0002618, -0.0062245],
-    ["2026-10-23T13:30:00+00:00", 0.0036223, -0.0084426],
-    ["2026-10-26T13:30:00+00:00", -0.0004677, 0.0030918],
-    ["2026-10-27T13:30:00+00:00", 0.0013691, 0.0066774],
-    ["2026-10-28T13:30:00+00:00", -0.0010366, 0.0053298],
-    ["2026-10-29T13:30:00+00:00", 0.0070645, -0.0034225],
-    ["2026-10-30T13:30:00+00:00", 0.0062406, -0.0096387],
-    ["2026-11-02T14:30:00+00:00", -0.0026826, -0.0025349],
-    ["2026-11-03T14:30:00+00:00", -0.0004328, -0.0088486],
-    ["2026-11-04T14:30:00+00:00", 0.0089031, 0.0136304],
-    ["2026-11-05T14:30:00+00:00", 0.01001, 0.0032503],
-    ["2026-11-06T14:30:00+00:00", -0.0322259, -0.0400407],
-    ["2026-11-09T14:30:00+00:00", 0.0082625, 0.0097031],
-    ["2026-11-10T14:30:00+00:00", 0.0029906, 0.0080733],
-    ["2026-11-11T14:30:00+00:00", 0.0026293, 0.0118459],
-    ["2026-11-12T14:30:00+00:00", 0.0065401, -0.0037262],
-    ["2026-11-13T14:30:00+00:00", -0.0020215, 0.0080772],
-    ["2026-11-16T14:30:00+00:00", 0.0016396, -0.0136962],
-    ["2026-11-17T14:30:00+00:00", -0.0119396, -0.0150334],
-    ["2026-11-18T14:30:00+00:00", -0.0089691, -0.0067986],
-    ["2026-11-19T14:30:00+00:00", -0.0019116, 0.005577],
+    ["2026-10-22T13:30:00+00:00", 0.0002617, -0.0062245],
+    ["2026-10-23T13:30:00+00:00", 0.0036221, -0.0084426],
+    ["2026-10-26T13:30:00+00:00", -0.0004679, 0.0030918],
+    ["2026-10-27T13:30:00+00:00", 0.001369, 0.0066774],
+    ["2026-10-28T13:30:00+00:00", -0.0010368, 0.0053298],
+    ["2026-10-29T13:30:00+00:00", 0.0070644, -0.0034225],
+    ["2026-10-30T13:30:00+00:00", 0.0062405, -0.0096387],
+    ["2026-11-02T14:30:00+00:00", -0.0026828, -0.0025349],
+    ["2026-11-03T14:30:00+00:00", -0.0004329, -0.0088486],
+    ["2026-11-04T14:30:00+00:00", 0.008903, 0.0136304],
+    ["2026-11-05T14:30:00+00:00", 0.0100098, 0.0032503],
+    ["2026-11-06T14:30:00+00:00", -0.0322265, -0.0400407],
+    ["2026-11-09T14:30:00+00:00", 0.0082615, 0.0097031],
+    ["2026-11-10T14:30:00+00:00", 0.0029903, 0.0080733],
+    ["2026-11-11T14:30:00+00:00", 0.0026292, 0.0118459],
+    ["2026-11-12T14:30:00+00:00", 0.0065399, -0.0037262],
+    ["2026-11-13T14:30:00+00:00", -0.0020217, 0.0080772],
+    ["2026-11-16T14:30:00+00:00", 0.0016395, -0.0136962],
+    ["2026-11-17T14:30:00+00:00", -0.0119398, -0.0150334],
+    ["2026-11-18T14:30:00+00:00", -0.0089692, -0.0067986],
+    ["2026-11-19T14:30:00+00:00", -0.0019117, 0.005577],
     ["2026-11-20T14:30:00+00:00", -0.0096263, -0.0324086],
-    ["2026-11-23T14:30:00+00:00", -0.0017585, 0.0150934],
-    ["2026-11-24T14:30:00+00:00", -2.34e-05, -0.0126738],
+    ["2026-11-23T14:30:00+00:00", -0.0017586, 0.0150934],
+    ["2026-11-24T14:30:00+00:00", -2.37e-05, -0.0126738],
     ["2026-11-25T14:30:00+00:00", 0.0028005, -0.0167098],
-    ["2026-11-27T14:30:00+00:00", 0.0122727, 0.0322241],
-    ["2026-11-30T14:30:00+00:00", 0.0041652, 0.0082248],
-    ["2026-12-01T14:30:00+00:00", -0.0016281, 0.0050422],
-    ["2026-12-02T14:30:00+00:00", 0.0016197, 0.0033038],
+    ["2026-11-27T14:30:00+00:00", 0.0122725, 0.0322241],
+    ["2026-11-30T14:30:00+00:00", 0.0041649, 0.0082248],
+    ["2026-12-01T14:30:00+00:00", -0.0016284, 0.0050422],
+    ["2026-12-02T14:30:00+00:00", 0.0016195, 0.0033038],
     ["2026-12-03T14:30:00+00:00", -0.0050959, -0.0065723],
     ["2026-12-04T14:30:00+00:00", 0.0089122, 0.0013777],
-    ["2026-12-07T14:30:00+00:00", -0.0013315, -0.0126003],
-    ["2026-12-08T14:30:00+00:00", -0.0065503, -0.0028557],
+    ["2026-12-07T14:30:00+00:00", -0.0013316, -0.0126003],
+    ["2026-12-08T14:30:00+00:00", -0.0065506, -0.0028557],
     ["2026-12-09T14:30:00+00:00", 0.000236, -0.0007886],
-    ["2026-12-10T14:30:00+00:00", -0.0066219, -0.0058984],
-    ["2026-12-11T14:30:00+00:00", -0.0116508, -0.0210597],
-    ["2026-12-14T14:30:00+00:00", -0.0002934, 0.0067013]
+    ["2026-12-10T14:30:00+00:00", -0.0066225, -0.0058984],
+    ["2026-12-11T14:30:00+00:00", -0.0116522, -0.0210597],
+    ["2026-12-14T14:30:00+00:00", -0.0004445, 0.0067013],
+    ["2026-12-15T14:30:00+00:00", -0.0065412, -0.0090452]
   ]
 }

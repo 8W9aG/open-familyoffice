@@ -2,7 +2,7 @@
   "strategy": "football-shrunk-goal-difference-table",
   "fingerprint": "6334d4f9f1734da491bb6d6133af5a320634f99b87ab51e1c8c1d6d63cc2c56f",
   "family": "football-goal-difference-table",
-  "context": "04d603f70946c2db5169d64d9cbb7339769a99f9f2bbaa86685b573ebdded5f3",
+  "context": "6f391a8613773602555cdb656e3a9dbb4013bc8e9d26f612e31dfda88c068e7b",
   "run": "2026-12-16T04:25:06.449057+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",

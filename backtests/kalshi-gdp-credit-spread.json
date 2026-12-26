@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-gdp-credit-spread",
   "fingerprint": "ad5c454b8dc88e28c50ef62fc8fa93ca71a8a52c03be8b47c074208057edce9c",
-  "context": "d73d63d89dbcb252fd6047889bb69f4fb452ede19a74df577289944bce22cf5e",
+  "context": "0380f00cb5bba6199ed06d88f11b30b1d16b2a425f7ad97ceb540cd890fec052",
   "run": "2026-12-16T03:49:57.287581+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",

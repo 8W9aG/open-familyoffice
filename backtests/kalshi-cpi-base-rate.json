@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-cpi-base-rate",
   "fingerprint": "2c395490df763939d5822c9b067096a5f282d5b066c315731895754d9afecf36",
-  "context": "0d687d51da666817c63dd36b931fde187d9a52b284f64c9786ce8a8d2a085e45",
+  "context": "bce69472294b13c2953b0b3aa0858aaf30279ca08d09903ef982b9f7f5b02dab",
   "run": "2026-12-16T03:46:55.921191+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",

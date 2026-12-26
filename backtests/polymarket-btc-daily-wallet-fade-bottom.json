@@ -1,7 +1,7 @@
 {
   "strategy": "polymarket-btc-daily-wallet-fade-bottom",
   "fingerprint": "2449c9dd04db748870f960131cda9ad9d382c70ab8576237e56d427a3a2f5fa1",
-  "context": "1756d1bc5cf86dc39ed81535ae7f219119812ad8be3460d94a0e97eeaf6544aa",
+  "context": "1536df3f2af337ee87505b55b2d3758ac18832ff61fb60e437dd70eae418c15f",
   "run": "2026-12-18T03:02:12.882570+00:00",
   "start": "2025-03-16T00:00:00+00:00",
   "end": "2026-12-18T00:00:00+00:00",

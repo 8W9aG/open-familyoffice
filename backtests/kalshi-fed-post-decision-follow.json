@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-fed-post-decision-follow",
   "fingerprint": "3eb03114034dd00bbfbb25b7d0e9f8632f6aaf381925cb3d5ac4a325151b4bfd",
-  "context": "2e014a47cb5380b44b29a3527d486d912013d46c6aa5a45a9c573c08892b7232",
+  "context": "8b17e15c257653e2abee29ccbd99b0d43888e7c88d6da19e7919be329ccdaf24",
   "run": "2026-12-16T03:49:41.964216+00:00",
   "start": "2021-07-04T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",

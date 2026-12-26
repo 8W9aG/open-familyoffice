@@ -1,7 +1,7 @@
 {
   "strategy": "gbp-uk-equity-rebalancing",
   "fingerprint": "82442a82657e6ec606570f26831cf66da293c4dd9adfc7e5071ebea40a15b044",
-  "context": "86aff7764c3e57d89dfae35bce54d8fd348bafcec05d5c0b93999930acb4603e",
+  "context": "84be2563b515274e2790c793ea60556100a9975265b0c85229f06fde10e4b694",
   "run": "2026-12-16T01:59:42.214777+00:00",
   "start": "2004-01-02T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -91,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GBPUSD, 5992 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2016-06-26T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GBPUSD, 5992 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2016-06-26T00:00:00+00:00, 15 times revised"
     },
     {
       "name": "bad tick",

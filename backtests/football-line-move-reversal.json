@@ -2,7 +2,7 @@
   "strategy": "football-line-move-reversal",
   "fingerprint": "326b699cfce13ca337906ec02f6f7982aafbb37aebb95cf8f1f204676cd6bb58",
   "family": "football-line-move-momentum",
-  "context": "4f2063e248d224f2484e6c475a7864f5e992bc7f3c9d4610c372df797e2fcaa8",
+  "context": "f552f931f92915502575eb63f202a6eff28e5953c65f183779b152f574396099",
   "run": "2026-12-16T04:36:49.358056+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",

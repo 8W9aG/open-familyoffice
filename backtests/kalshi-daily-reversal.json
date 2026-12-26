@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-daily-reversal",
   "fingerprint": "e9425c08b0c168de6c27e9567939505baca4790a0c7e4562c18e64442fd3e305",
-  "context": "a1186535dc1718a700991b4c798e3d9e3e7c0dbb6330de66132f219674c8484f",
+  "context": "09f29bcd14b2a06b6fed2fc7a94045d795f8b45a12867c4885283d0a25c6eb82",
   "run": "2026-12-16T03:47:33.700540+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -90,7 +90,7 @@
     "mean gross exposure": 0.0116872070375,
     "time in market": 0.771918982846,
     "capital efficiency": -0.547291803441,
-    "dsr": 0.159278037689,
+    "dsr": 0.159327039113,
     "sharpe": 0.0175655038514,
     "sharpe, excess": -0.00371185202847,
     "in-market periods": 1566.0,

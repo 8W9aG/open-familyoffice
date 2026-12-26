@@ -2,7 +2,7 @@
   "strategy": "football-massey-rating-table",
   "fingerprint": "c6efa032fbd7855444654d8c3cb2bc82f564e94b32f1b66bbf17cd015c5cc94f",
   "family": "football-goal-difference-table",
-  "context": "04d603f70946c2db5169d64d9cbb7339769a99f9f2bbaa86685b573ebdded5f3",
+  "context": "6f391a8613773602555cdb656e3a9dbb4013bc8e9d26f612e31dfda88c068e7b",
   "run": "2026-12-16T04:34:24.031799+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",

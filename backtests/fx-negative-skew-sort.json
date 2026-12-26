@@ -2,7 +2,7 @@
   "strategy": "fx-negative-skew-sort",
   "fingerprint": "293cf18aefa28b97525d745cbe1b88088d5b137e16f897e12c4535e6833ae56d",
   "family": "fx-negative-skew-side",
-  "context": "1e0d8f94accf4e6a786c22ad96ba836477972fca589a636c6fe6d020b45ffe82",
+  "context": "d2039eb8058bb90ddc6b47025b17f90b85af9e8c95dfb41ba24e827ea851db20",
   "run": "2026-12-16T01:57:01.745445+00:00",
   "start": "2004-09-07T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.041509 a period (#2948); its mean excess over the benchmark is -0.000169 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.041551 a period (#2948); its mean excess over the benchmark is -0.000170 a period"
     },
     {
       "name": "maximum drawdown",
@@ -77,7 +77,7 @@
     {
       "name": "trading speed",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#391): its costs take 351% of its Sharpe ratio before costs, over Carver's limit of a third"
+      "reason": "a warning that doesn't change the verdict (#391): its costs take 352% of its Sharpe ratio before costs, over Carver's limit of a third"
     },
     {
       "name": "tail exponent",
@@ -87,42 +87,42 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over cash is -0.000169 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over cash is -0.000170 a period"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5970 bars: 895 expected days missing in 880 runs, the longest 11, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5970 bars: 895 expected days missing in 880 runs, the longest 11, 0 runs of 5 or more equal closes, 0 suspect moves, 15 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 7806 bars: 907 expected days missing in 891 runs, the longest 11, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 7806 bars: 907 expected days missing in 891 runs, the longest 11, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 15 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GBPUSD, 5992 bars: 873 expected days missing in 868 runs, the longest 3, 0 runs of 5 or more equal closes, 1 suspect moves, first 2016-06-26T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GBPUSD, 5992 bars: 873 expected days missing in 868 runs, the longest 3, 0 runs of 5 or more equal closes, 1 suspect moves, first 2016-06-26T00:00:00+00:00, 15 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 5356 bars: 868 expected days missing in 866 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-04-06T00:00:00+00:00, 0 times revised"
-    },
-    {
-      "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): NZDUSD, 5981 bars: 884 expected days missing in 877 runs, the longest 3, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
-    },
-    {
-      "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): USDCAD, 6049 bars: 871 expected days missing in 868 runs, the longest 2, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 5356 bars: 868 expected days missing in 866 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-04-06T00:00:00+00:00, 17 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USDCHF, 6044 bars: 874 expected days missing in 871 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2015-01-15T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NZDUSD, 5981 bars: 884 expected days missing in 877 runs, the longest 3, 0 runs of 5 or more equal closes, 0 suspect moves, 17 times revised"
+    },
+    {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): USDCAD, 6049 bars: 871 expected days missing in 868 runs, the longest 2, 0 runs of 5 or more equal closes, 0 suspect moves, 15 times revised"
+    },
+    {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): USDCHF, 6044 bars: 874 expected days missing in 871 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2015-01-15T00:00:00+00:00, 15 times revised"
     },
     {
       "name": "bad tick",
@@ -756,11 +756,11 @@
     }
   ],
   "strategy, net": {
-    "total": -0.464174474169,
-    "a year": -0.027628910542,
-    "volatility": 0.065918610382,
-    "sharpe": -0.683410048458,
-    "sortino": -0.927603667515,
+    "total": -0.464671849981,
+    "a year": -0.027669458776,
+    "volatility": 0.0659148452832,
+    "sharpe": -0.684082511142,
+    "sortino": -0.928464886054,
     "max drawdown": -0.555949534723
   },
   "buy and hold": {
@@ -772,29 +772,29 @@
     "max drawdown": -2.77777584878e-06
   },
   "metrics": {
-    "costs": 0.565412687767,
-    "turnover": 0.0542233804472,
+    "costs": 0.565412856014,
+    "turnover": 0.0542241744769,
     "mean gross exposure": 1.0,
     "time in market": 1.0,
-    "capital efficiency": -0.0441365777496,
-    "dsr": 5.92944005884e-06,
-    "sharpe": -0.0242925755224,
-    "sharpe, excess": -0.0415093941209,
-    "autocorrelation": -0.0200560377023,
-    "ljung-box p": 0.17351769967,
-    "beta, benchmark": 2.19455957886e-21,
+    "capital efficiency": -0.0441785220149,
+    "dsr": 5.87544705555e-06,
+    "sharpe": -0.0243333936336,
+    "sharpe, excess": -0.0415511985832,
+    "autocorrelation": -0.0200328536926,
+    "ljung-box p": 0.173422385579,
+    "beta, benchmark": 2.19664513224e-21,
     "beta, market": 0.0916518378968,
     "beta, market down": 0.0872241499605,
     "beta, market up": 0.0964796604547,
-    "excess over competitor": -0.000169496014461,
-    "excess over exposure-matched buy and hold": -5.6857665745e-05,
+    "excess over competitor": -0.000169657091421,
+    "excess over exposure-matched buy and hold": -5.70187792781e-05,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 5799.0,
-    "in-market return": -0.000169496014461,
-    "in-market excess over benchmark": -0.000169496014461,
-    "in-market sharpe": -0.0415093941209,
-    "in-market psr": 0.00062978779538
+    "in-market return": -0.000169657091421,
+    "in-market excess over benchmark": -0.000169657091421,
+    "in-market sharpe": -0.0415511985832,
+    "in-market psr": 0.000622843058858
   },
   "factors": {
     "FF5 + momentum": {
@@ -863,22 +863,22 @@
   "in_market": {
     "periods": 5799,
     "return": [
-      -0.000169496,
-      5.31083e-05
+      -0.000169657,
+      5.31033e-05
     ],
     "benchmark_return": [
       -1.29476e-17,
       1.27758e-18
     ],
     "excess": [
-      -0.000169496,
-      5.31083e-05
+      -0.000169657,
+      5.31033e-05
     ],
     "sharpe": [
-      -0.0415094,
+      -0.0415512,
       0.0131374
     ],
-    "psr": 0.000629788,
+    "psr": 0.000622843,
     "null_percentile": 0.0,
     "null_p_value": 1.0,
     "pool_candidate": {
@@ -6675,18 +6675,18 @@
     ["2026-11-30T00:00:00+00:00", 0.0037623, 0.0001156],
     ["2026-12-01T00:00:00+00:00", 0.0044736, 0.0001156],
     ["2026-12-02T00:00:00+00:00", -0.0002809, 0.0001158],
-    ["2026-12-03T00:00:00+00:00", 0.0045454, 0.0001169],
-    ["2026-12-04T00:00:00+00:00", -0.0004797, 0.0001172],
-    ["2026-12-05T00:00:00+00:00", 2.96e-05, 0.0001172],
-    ["2026-12-06T00:00:00+00:00", -0.0002054, 0.0001172],
-    ["2026-12-07T00:00:00+00:00", -0.0023766, 0.0001172],
-    ["2026-12-08T00:00:00+00:00", 0.0014502, 0.0001172],
-    ["2026-12-09T00:00:00+00:00", -0.0013629, 0.0001175],
-    ["2026-12-10T00:00:00+00:00", 0.0098814, 0.0001183],
-    ["2026-12-11T00:00:00+00:00", -0.0009027, 0.0001183],
-    ["2026-12-12T00:00:00+00:00", 3.16e-05, 0.0001183],
-    ["2026-12-13T00:00:00+00:00", -0.0006868, 0.0001181],
-    ["2026-12-14T00:00:00+00:00", 0.0043342, 0.0001181],
-    ["2026-12-15T00:00:00+00:00", -6.78e-05, 0.0001181]
+    ["2026-12-03T00:00:00+00:00", 0.0035269, 0.0001169],
+    ["2026-12-04T00:00:00+00:00", -0.0003928, 0.0001172],
+    ["2026-12-05T00:00:00+00:00", 2.94e-05, 0.0001172],
+    ["2026-12-06T00:00:00+00:00", -0.0002055, 0.0001172],
+    ["2026-12-07T00:00:00+00:00", -0.0023768, 0.0001172],
+    ["2026-12-08T00:00:00+00:00", 0.00145, 0.0001172],
+    ["2026-12-09T00:00:00+00:00", -0.0013631, 0.0001175],
+    ["2026-12-10T00:00:00+00:00", 0.0098812, 0.0001183],
+    ["2026-12-11T00:00:00+00:00", -0.0009029, 0.0001183],
+    ["2026-12-12T00:00:00+00:00", 3.14e-05, 0.0001183],
+    ["2026-12-13T00:00:00+00:00", -0.0006869, 0.0001181],
+    ["2026-12-14T00:00:00+00:00", 0.00402, 0.0001181],
+    ["2026-12-15T00:00:00+00:00", 0.0002451, 0.0001181]
   ]
 }

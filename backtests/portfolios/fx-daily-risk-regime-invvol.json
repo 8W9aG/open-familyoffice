@@ -117,7 +117,6 @@
     "mean gross exposure": 0.843355170205,
     "time in market": 0.917400740457,
     "capital efficiency": -0.04813811756,
-    "excess over exposure-matched buy and hold": -0.000244520978984,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 7186.0,
@@ -129,6 +128,7 @@
     "beta, market": -0.0218746514855,
     "beta, market down": -0.00604581417413,
     "beta, market up": -0.0387021100499,
+    "excess over exposure-matched buy and hold": -0.000244520978984,
     "sharpe, excess": -0.0370861816429,
     "autocorrelation": 0.0120017780611,
     "ljung-box p": 0.335357316989

@@ -1,11 +1,11 @@
 {
   "strategy": "piotroski-f-score-sp100",
   "fingerprint": "eca2282047394d407b8a7dc0f420e31b24abcbe08b947b10d5d78a64b477bc4d",
-  "context": "2b69bde16aa69c8e3f1d0c099e473d9397a760faf19d78d0565596952df9e0aa",
+  "context": "c48978dd8a62da3ec0a25cd1e122490e5f44c5dfa883f3b791afe93018e4b836",
   "run": "2026-12-16T03:19:15.579373+00:00",
   "start": "2010-07-02T04:00:00+00:00",
-  "end": "2026-12-14T05:00:00+00:00",
-  "periods": 4138,
+  "end": "2026-12-15T05:00:00+00:00",
+  "periods": 4139,
   "verdict": "rejected",
   "checks": [
     {
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.023 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.022 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.044546 a period (#2948); its mean excess over the benchmark is -0.000573 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.044257 a period (#2948); its mean excess over the benchmark is -0.000569 a period"
     },
     {
       "name": "maximum drawdown",
@@ -36,12 +36,12 @@
     {
       "name": "position",
       "passed": true,
-      "reason": "its mean gross exposure is 8.96%, at least the least of 1%"
+      "reason": "its mean gross exposure is 8.95%, at least the least of 1%"
     },
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (380 in-market periods, null p=0.572 vs 0.05, in-market return +0.058%, in-market PSR 0.764 vs 0.95)"
+      "reason": "does not qualify for the shared pool (380 in-market periods, null p=0.594 vs 0.05, in-market return +0.058%, in-market PSR 0.763 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -56,7 +56,7 @@
     {
       "name": "survivorship",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#231, #1058): it chooses from a universe that changes over time and reads yahoo-finance, which drop delisted assets: on 2010-07-02 only 93 of the S&P 100's about 100 members have prices here, so at least 7 are missing, such as delisted members."
+      "reason": "a warning that doesn't change the verdict (#231, #1058): it chooses from a universe that changes over time and reads alpha-vantage-earnings, yahoo-finance, which drop delisted assets: on 2010-07-02 only 93 of the S&P 100's about 100 members have prices here, so at least 7 are missing, such as delisted members."
     },
     {
       "name": "regulated venues",
@@ -76,12 +76,12 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +1439.8%, reset quarterly +1217.6%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +1413.7%, reset quarterly +1197.1%)"
     },
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000467 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000464 a period"
     },
     {
       "name": "benchmark tickers",
@@ -91,702 +91,702 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AAPL, 11594 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AAPL, 11595 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ABBV, 3509 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-01-26T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ABBV, 3510 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-01-26T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ABT, 11782 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 1992-06-08T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ABT, 11783 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 1992-06-08T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ACN, 6389 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-06-28T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ACN, 6390 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-06-28T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ADBE, 10162 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 6, 6 suspect moves, first 1990-05-25T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ADBE, 10163 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 6, 6 suspect moves, first 1990-05-25T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMAT, 11782 bars: gaps not counted, 9 runs of 5 or more equal closes, the longest 6, 1 suspect moves, first 2016-05-20T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMAT, 11783 bars: gaps not counted, 9 runs of 5 or more equal closes, the longest 6, 1 suspect moves, first 2016-05-20T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMD, 11782 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1987-10-19T04:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMD, 11783 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMGN, 10959 bars: gaps not counted, 8 runs of 5 or more equal closes, the longest 7, 4 suspect moves, first 2005-07-20T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMGN, 10960 bars: gaps not counted, 8 runs of 5 or more equal closes, the longest 7, 4 suspect moves, first 2005-07-20T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMT, 7244 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2001-11-06T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMT, 7245 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2001-11-06T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMZN, 7442 bars: gaps not counted, 0 runs of 5 or more equal closes, 10 suspect moves, first 2005-07-27T04:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMZN, 7443 bars: gaps not counted, 0 runs of 5 or more equal closes, 10 suspect moves, first 2005-07-27T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ANET, 3150 bars: gaps not counted, 0 runs of 5 or more equal closes, 7 suspect moves, first 2017-02-17T05:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ANET, 3151 bars: gaps not counted, 0 runs of 5 or more equal closes, 7 suspect moves, first 2017-02-17T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AVGO, 4366 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2018-07-12T04:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AVGO, 4367 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2018-07-12T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AXP, 13748 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AXP, 13749 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BA, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 1987-07-28T04:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BA, 16348 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 1987-07-28T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BAC, 13568 bars: gaps not counted, 34 runs of 5 or more equal closes, the longest 13, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BAC, 13569 bars: gaps not counted, 34 runs of 5 or more equal closes, the longest 13, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BKNG, 6970 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 6, 8 suspect moves, first 2005-11-03T05:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BKNG, 6971 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 6, 8 suspect moves, first 2005-11-03T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BLK, 6842 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2002-04-12T04:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BLK, 6843 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2002-04-12T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BMY, 13748 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 6, 4 suspect moves, first 2002-03-20T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BMY, 13749 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 6, 4 suspect moves, first 2002-03-20T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BNY, 13518 bars: gaps not counted, 29 runs of 5 or more equal closes, the longest 9, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BNY, 13519 bars: gaps not counted, 29 runs of 5 or more equal closes, the longest 9, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BRK-B, 7699 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BRK-B, 7700 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): C, 12591 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): C, 12592 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CAT, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 8, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CAT, 16348 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 8, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CMCSA, 11782 bars: gaps not counted, 27 runs of 5 or more equal closes, the longest 11, 2 suspect moves, first 1997-06-09T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CMCSA, 11783 bars: gaps not counted, 27 runs of 5 or more equal closes, the longest 11, 2 suspect moves, first 1997-06-09T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): COF, 8072 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1997-01-20T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): COF, 8073 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1997-01-20T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): COP, 11329 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 6, 3 suspect moves, first 1985-07-05T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): COP, 11330 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 6, 3 suspect moves, first 1985-07-05T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): COST, 10187 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1989-06-20T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): COST, 10188 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1989-06-20T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CRM, 5656 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-08-26T04:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CRM, 5657 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-08-26T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CSCO, 9273 bars: gaps not counted, 0 runs of 5 or more equal closes, 10 suspect moves, first 2006-08-09T04:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CSCO, 9274 bars: gaps not counted, 0 runs of 5 or more equal closes, 10 suspect moves, first 2006-08-09T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CVS, 13568 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CVS, 13569 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CVX, 16347 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CVX, 16348 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DE, 13748 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2005-08-16T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DE, 13749 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2005-08-16T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DELL, 2596 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-12-24T05:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DELL, 2597 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-12-24T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DHR, 12088 bars: gaps not counted, 44 runs of 5 or more equal closes, the longest 13, 3 suspect moves, first 1990-04-03T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DHR, 12089 bars: gaps not counted, 44 runs of 5 or more equal closes, the longest 13, 3 suspect moves, first 1990-04-03T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DIS, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 1983-11-10T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DIS, 16348 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 1983-11-10T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DUK, 11782 bars: gaps not counted, 9 runs of 5 or more equal closes, the longest 7, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DUK, 11783 bars: gaps not counted, 9 runs of 5 or more equal closes, the longest 7, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EMR, 13748 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 6, 4 suspect moves, first 2001-07-11T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EMR, 13749 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 6, 4 suspect moves, first 2001-07-11T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): FDX, 12270 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): FDX, 12271 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GD, 16347 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 6, 10 suspect moves, first 1976-08-20T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GD, 16348 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 6, 10 suspect moves, first 1976-08-20T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GE, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GE, 16348 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GEV, 682 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GEV, 683 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GILD, 8786 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 6, 2 suspect moves, first 2007-02-01T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GILD, 8787 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 6, 2 suspect moves, first 2007-02-01T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GM, 4041 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2018-05-31T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GM, 4042 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2018-05-31T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GOOG, 5616 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-10-21T04:00:00+00:00, 7 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GOOG, 5617 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-10-21T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GOOGL, 5616 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-10-21T04:00:00+00:00, 7 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GOOGL, 5617 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-10-21T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GS, 6947 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2024-11-06T05:00:00+00:00, 24 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GS, 6948 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2024-11-06T05:00:00+00:00, 35 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HD, 11399 bars: gaps not counted, 28 runs of 5 or more equal closes, the longest 22, 4 suspect moves, first 1984-08-17T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HD, 11400 bars: gaps not counted, 28 runs of 5 or more equal closes, the longest 22, 4 suspect moves, first 1984-08-17T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IBM, 16347 bars: gaps not counted, 0 runs of 5 or more equal closes, 9 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): IBM, 16348 bars: gaps not counted, 0 runs of 5 or more equal closes, 9 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): INTC, 11782 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 1987-10-19T04:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): INTC, 11783 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): INTU, 8498 bars: gaps not counted, 0 runs of 5 or more equal closes, 9 suspect moves, first 1994-10-14T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): INTU, 8499 bars: gaps not counted, 0 runs of 5 or more equal closes, 9 suspect moves, first 1994-10-14T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ISRG, 6663 bars: gaps not counted, 0 runs of 5 or more equal closes, 12 suspect moves, first 2004-07-27T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ISRG, 6664 bars: gaps not counted, 0 runs of 5 or more equal closes, 12 suspect moves, first 2004-07-27T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): JNJ, 16347 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 1963-10-15T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): JNJ, 16348 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 1963-10-15T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): JPM, 11782 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 7, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): JPM, 11783 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 7, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): KO, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): KO, 16348 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 57 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LIN, 8684 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 1993-04-26T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LIN, 8685 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 1993-04-26T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LLY, 13748 bars: gaps not counted, 0 runs of 5 or more equal closes, 7 suspect moves, first 1986-03-19T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LLY, 13749 bars: gaps not counted, 0 runs of 5 or more equal closes, 7 suspect moves, first 1986-03-19T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LMT, 16346 bars: gaps not counted, 6 runs of 5 or more equal closes, the longest 7, 8 suspect moves, first 1986-11-14T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LMT, 16347 bars: gaps not counted, 6 runs of 5 or more equal closes, the longest 7, 8 suspect moves, first 1986-11-14T05:00:00+00:00, 57 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LOW, 11782 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 1981-11-02T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LOW, 11783 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 1981-11-02T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LRCX, 10736 bars: gaps not counted, 16 runs of 5 or more equal closes, the longest 9, 0 suspect moves, 25 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LRCX, 10737 bars: gaps not counted, 16 runs of 5 or more equal closes, the longest 9, 0 suspect moves, 35 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MA, 5171 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2007-10-31T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MA, 5172 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2007-10-31T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MCD, 15212 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 1968-05-21T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MCD, 15213 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 1968-05-21T04:00:00+00:00, 57 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MDLZ, 6414 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2003-01-29T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MDLZ, 6415 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2003-01-29T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MDT, 13519 bars: gaps not counted, 7 runs of 5 or more equal closes, the longest 6, 7 suspect moves, first 1974-06-21T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MDT, 13520 bars: gaps not counted, 7 runs of 5 or more equal closes, the longest 6, 7 suspect moves, first 1974-06-21T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): META, 3664 bars: gaps not counted, 0 runs of 5 or more equal closes, 8 suspect moves, first 2013-07-25T04:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): META, 3665 bars: gaps not counted, 0 runs of 5 or more equal closes, 8 suspect moves, first 2013-07-25T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MMM, 16347 bars: gaps not counted, 0 runs of 5 or more equal closes, 10 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MMM, 16348 bars: gaps not counted, 0 runs of 5 or more equal closes, 10 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MO, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1993-04-02T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MO, 16348 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1993-04-02T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MRK, 16347 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MRK, 16348 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MS, 8511 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2007-07-02T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MS, 8512 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2007-07-02T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MSFT, 10268 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MSFT, 10269 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MU, 10717 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 1 suspect moves, first 2015-06-26T04:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MU, 10718 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 1 suspect moves, first 2015-06-26T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NEE, 13568 bars: gaps not counted, 17 runs of 5 or more equal closes, the longest 8, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NEE, 13569 bars: gaps not counted, 17 runs of 5 or more equal closes, the longest 8, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NFLX, 6180 bars: gaps not counted, 0 runs of 5 or more equal closes, 14 suspect moves, first 2004-07-16T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NFLX, 6181 bars: gaps not counted, 0 runs of 5 or more equal closes, 14 suspect moves, first 2004-07-16T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NOW, 3635 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2016-01-28T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NOW, 3636 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2016-01-28T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NVDA, 7017 bars: gaps not counted, 0 runs of 5 or more equal closes, 9 suspect moves, first 2000-03-07T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NVDA, 7018 bars: gaps not counted, 0 runs of 5 or more equal closes, 9 suspect moves, first 2000-03-07T05:00:00+00:00, 57 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ORCL, 10269 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 15 suspect moves, first 1990-03-28T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ORCL, 10270 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 15 suspect moves, first 1990-03-28T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PANW, 3621 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2017-03-01T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PANW, 3622 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2017-03-01T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PEP, 13748 bars: gaps not counted, 14 runs of 5 or more equal closes, the longest 8, 1 suspect moves, first 1997-01-23T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PEP, 13749 bars: gaps not counted, 14 runs of 5 or more equal closes, the longest 8, 1 suspect moves, first 1997-01-23T05:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PFE, 13748 bars: gaps not counted, 31 runs of 5 or more equal closes, the longest 18, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PFE, 13749 bars: gaps not counted, 31 runs of 5 or more equal closes, the longest 18, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PG, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PG, 16348 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PLTR, 1559 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2024-02-06T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PLTR, 1560 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2024-02-06T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PM, 4717 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2015-04-16T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PM, 4718 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2015-04-16T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): QCOM, 8812 bars: gaps not counted, 0 runs of 5 or more equal closes, 8 suspect moves, first 1992-09-30T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): QCOM, 8813 bars: gaps not counted, 0 runs of 5 or more equal closes, 8 suspect moves, first 1992-09-30T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): RTX, 16284 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): RTX, 16285 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SBUX, 8677 bars: gaps not counted, 0 runs of 5 or more equal closes, 7 suspect moves, first 2017-07-28T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SBUX, 8678 bars: gaps not counted, 0 runs of 5 or more equal closes, 7 suspect moves, first 2017-07-28T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SCHW, 9882 bars: gaps not counted, 7 runs of 5 or more equal closes, the longest 6, 0 suspect moves, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SCHW, 9883 bars: gaps not counted, 7 runs of 5 or more equal closes, the longest 6, 0 suspect moves, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SNDK, 460 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 22 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SNDK, 461 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 31 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SO, 11329 bars: gaps not counted, 16 runs of 5 or more equal closes, the longest 6, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SO, 11330 bars: gaps not counted, 16 runs of 5 or more equal closes, the longest 6, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): T, 10850 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-10-24T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): T, 10851 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-10-24T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TMO, 11782 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 1 suspect moves, first 2005-02-03T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TMO, 11783 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 1 suspect moves, first 2005-02-03T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TMUS, 4946 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 2009-08-06T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TMUS, 4947 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 2009-08-06T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TSLA, 4141 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TSLA, 4142 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TXN, 13748 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1983-06-13T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TXN, 13749 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1983-06-13T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): UBER, 1910 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2024-02-14T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): UBER, 1911 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2024-02-14T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): UNH, 10621 bars: gaps not counted, 14 runs of 5 or more equal closes, the longest 17, 8 suspect moves, first 1987-05-04T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): UNH, 10622 bars: gaps not counted, 14 runs of 5 or more equal closes, the longest 17, 8 suspect moves, first 1987-05-04T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): UNP, 11834 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): UNP, 11835 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): UPS, 6814 bars: gaps not counted, 0 runs of 5 or more equal closes, 8 suspect moves, first 2005-01-12T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): UPS, 6815 bars: gaps not counted, 0 runs of 5 or more equal closes, 8 suspect moves, first 2005-01-12T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USB, 13518 bars: gaps not counted, 197 runs of 5 or more equal closes, the longest 34, 10 suspect moves, first 1973-09-06T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USB, 13519 bars: gaps not counted, 197 runs of 5 or more equal closes, the longest 34, 10 suspect moves, first 1973-09-06T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): V, 4715 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2010-12-16T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): V, 4716 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2010-12-16T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): VZ, 10850 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): VZ, 10851 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WFC, 13748 bars: gaps not counted, 32 runs of 5 or more equal closes, the longest 9, 2 suspect moves, first 2008-07-16T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WFC, 13749 bars: gaps not counted, 32 runs of 5 or more equal closes, the longest 9, 2 suspect moves, first 2008-07-16T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WMT, 13688 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 6, 9 suspect moves, first 1973-03-22T05:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WMT, 13689 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 6, 9 suspect moves, first 1973-03-22T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): XOM, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1962-05-28T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): XOM, 16348 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1962-05-28T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AEP, 16347 bars: gaps not counted, 22 runs of 5 or more equal closes, the longest 9, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AEP, 16348 bars: gaps not counted, 22 runs of 5 or more equal closes, the longest 9, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AES, 8924 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 1992-06-23T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AES, 8924 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 1992-06-23T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AIG, 13602 bars: gaps not counted, 12 runs of 5 or more equal closes, the longest 7, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AIG, 13603 bars: gaps not counted, 12 runs of 5 or more equal closes, the longest 7, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ALL, 8441 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2001-07-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ALL, 8442 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2001-07-19T04:00:00+00:00, 15 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): APA, 11994 bars: gaps not counted, 14 runs of 5 or more equal closes, the longest 7, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): APA, 11995 bars: gaps not counted, 14 runs of 5 or more equal closes, the longest 7, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BAX, 11374 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BAX, 11375 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BIIB, 8874 bars: gaps not counted, 6 runs of 5 or more equal closes, the longest 8, 15 suspect moves, first 2004-02-18T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BIIB, 8875 bars: gaps not counted, 6 runs of 5 or more equal closes, the longest 8, 15 suspect moves, first 2004-02-18T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CHTR, 4262 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 2024-02-02T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CHTR, 4263 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 2024-02-02T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CI, 11267 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 14 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CI, 11268 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 14 suspect moves, first 1987-10-19T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CL.N, 13519 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1985-10-15T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CL.N, 13520 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1985-10-15T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CPB, 13568 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 6, 6 suspect moves, first 1989-04-10T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CPB, 13569 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 6, 6 suspect moves, first 1989-04-10T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CTSH, 7166 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-02-10T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CTSH, 7167 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-02-10T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DVN, 10430 bars: gaps not counted, 32 runs of 5 or more equal closes, the longest 14, 4 suspect moves, first 1987-10-21T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DVN, 10431 bars: gaps not counted, 32 runs of 5 or more equal closes, the longest 14, 4 suspect moves, first 1987-10-21T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EBAY, 7099 bars: gaps not counted, 0 runs of 5 or more equal closes, 8 suspect moves, first 2005-01-20T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EBAY, 7100 bars: gaps not counted, 0 runs of 5 or more equal closes, 8 suspect moves, first 2005-01-20T05:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETR, 13748 bars: gaps not counted, 37 runs of 5 or more equal closes, the longest 8, 5 suspect moves, first 1984-06-15T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETR, 13749 bars: gaps not counted, 37 runs of 5 or more equal closes, the longest 8, 5 suspect moves, first 1984-06-15T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EXC, 13519 bars: gaps not counted, 33 runs of 5 or more equal closes, the longest 8, 3 suspect moves, first 1974-04-23T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EXC, 13520 bars: gaps not counted, 33 runs of 5 or more equal closes, the longest 8, 3 suspect moves, first 1974-04-23T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): F, 13748 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): F, 13749 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): FCX, 7911 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 1997-12-10T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): FCX, 7912 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 1997-12-10T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HAL, 13748 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HAL, 13749 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 13 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HIG, 7799 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-12-05T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HIG, 7800 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-12-05T05:00:00+00:00, 14 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HON, 16347 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1986-05-28T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HON, 16348 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1986-05-28T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HPQ, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 11 suspect moves, first 1978-11-01T05:00:00+00:00, 7 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HPQ, 16348 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 11 suspect moves, first 1978-11-01T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IP, 16347 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): IP, 16348 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): KHC, 2879 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2017-02-17T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): KHC, 2880 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2017-02-17T05:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): KMI, 3983 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2014-08-11T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): KMI, 3984 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2014-08-11T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MET, 6713 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2005-05-04T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MET, 6714 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2005-05-04T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NKE, 11602 bars: gaps not counted, 7 runs of 5 or more equal closes, the longest 8, 8 suspect moves, first 2007-06-27T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NKE, 11603 bars: gaps not counted, 7 runs of 5 or more equal closes, the longest 8, 8 suspect moves, first 2007-06-27T04:00:00+00:00, 14 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NOV, 7579 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-07-27T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NOV, 7580 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-07-27T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NSC, 11224 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2012-09-20T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NSC, 11225 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2012-09-20T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): OXY, 11329 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 7, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): OXY, 11330 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 7, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PYPL, 2879 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2016-10-21T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PYPL, 2880 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2016-10-21T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): RF, 11782 bars: gaps not counted, 66 runs of 5 or more equal closes, the longest 18, 6 suspect moves, first 1981-10-29T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): RF, 11783 bars: gaps not counted, 66 runs of 5 or more equal closes, the longest 18, 6 suspect moves, first 1981-10-29T05:00:00+00:00, 14 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SLB, 11329 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SLB, 11330 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 13 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPG, 8306 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2000-06-30T04:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPG, 8307 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2000-06-30T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TGT, 13568 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 10 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TGT, 13569 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 10 suspect moves, first 1987-10-19T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TJX, 9942 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 1989-06-14T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TJX, 9943 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 1989-06-14T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WMB, 11329 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1986-11-06T05:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WMB, 11330 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1986-11-06T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WY, 13518 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WY, 13519 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): XRX, 16347 bars: gaps not counted, 0 runs of 5 or more equal closes, 7 suspect moves, first 1984-01-31T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): XRX, 16348 bars: gaps not counted, 0 runs of 5 or more equal closes, 7 suspect moves, first 1984-01-31T05:00:00+00:00, 11 times revised"
     },
     {
       "name": "data quality",
@@ -826,7 +826,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DD, 1895 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2024-01-24T05:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DD, 1896 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2024-01-24T05:00:00+00:00, 7 times revised"
     },
     {
       "name": "data quality",
@@ -866,12 +866,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AA.OLD, 6821 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2016-11-01T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AA.OLD, 6822 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2016-11-01T04:00:00+00:00, 6 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DOW, 1946 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DOW, 1947 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 7 times revised"
     },
     {
       "name": "bad tick",
@@ -41331,151 +41331,151 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 4138 periods after the sample end of Piotroski (2000), 1996-12-31: Sharpe ratio +0.38 against the benchmark's +1.09, mean excess -0.061% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 4139 periods after the sample end of Piotroski (2000), 1996-12-31: Sharpe ratio +0.38 against the benchmark's +1.09, mean excess -0.061% a period"
     }
   ],
   "strategy, net": {
-    "total": 0.543190508395,
-    "a year": 0.0267219822378,
-    "volatility": 0.0729327901543,
-    "sharpe": 0.174878739765,
-    "sortino": 0.248644797818,
+    "total": 0.540411320529,
+    "a year": 0.0266050081595,
+    "volatility": 0.0729329245568,
+    "sharpe": 0.173349998177,
+    "sortino": 0.246405324541,
     "max drawdown": -0.201754385965
   },
   "buy and hold": {
-    "total": 14.3975340292,
-    "a year": 0.180804021021,
-    "volatility": 0.182340081953,
-    "sharpe": 0.997602207545,
-    "sortino": 1.40371318527,
+    "total": 14.1370488185,
+    "a year": 0.179547631662,
+    "volatility": 0.18237647121,
+    "sharpe": 0.990689617175,
+    "sortino": 1.39365539905,
     "max drawdown": -0.36193838951
   },
   "1/N": {
-    "a year": 0.140068658931,
-    "sharpe": 0.820843946492,
-    "max drawdown": -0.381068928705
+    "a year": 0.138930024243,
+    "sharpe": 0.814102146962,
+    "max drawdown": -0.38107437761
   },
   "metrics": {
-    "costs": 0.0251687945823,
-    "turnover": 0.00218315717633,
-    "mean gross exposure": 0.0895716102385,
-    "time in market": 0.0918318028033,
-    "capital efficiency": 0.147401571884,
-    "dsr": 0.0233508401944,
-    "sharpe": 0.0251091072592,
-    "sharpe, excess": 0.0114124127093,
-    "autocorrelation": 0.034621756443,
-    "ljung-box p": 1.51830712836e-16,
-    "beta, benchmark": 0.0737565820054,
-    "beta, market": 0.0794788086483,
-    "beta, market down": 0.0697852775212,
-    "beta, market up": 0.0900459194172,
-    "excess over competitor": -0.00046658913491,
-    "excess over exposure-matched buy and hold": -2.47121543926e-05,
-    "exposure null percentile": 0.428,
-    "exposure null p-value": 0.572427572428,
+    "costs": 0.0276204096733,
+    "turnover": 0.00218262971627,
+    "mean gross exposure": 0.0895499693566,
+    "time in market": 0.0918096158492,
+    "capital efficiency": 0.14611446233,
+    "dsr": 0.0224029547968,
+    "sharpe": 0.0250096501579,
+    "sharpe, excess": 0.0113095812785,
+    "autocorrelation": 0.0343875028766,
+    "ljung-box p": 1.52116484314e-16,
+    "beta, benchmark": 0.0737007051682,
+    "beta, market": 0.0794486078999,
+    "beta, market down": 0.0697750410524,
+    "beta, market up": 0.0899939552111,
+    "excess over competitor": -0.00046379061675,
+    "excess over exposure-matched buy and hold": -2.48522669359e-05,
+    "exposure null percentile": 0.406,
+    "exposure null p-value": 0.594405594406,
     "in-market periods": 380.0,
-    "in-market return": 0.000580897963103,
-    "in-market excess over benchmark": -0.00040827647208,
-    "in-market sharpe": 0.0382531647956,
-    "in-market psr": 0.764455959793
+    "in-market return": 0.000577522934825,
+    "in-market excess over benchmark": -0.000411648296873,
+    "in-market sharpe": 0.0380278390772,
+    "in-market psr": 0.763162686667
   },
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        0.00537255,
-        0.0174424
+        0.00525294,
+        0.0174405
       ],
       "loadings": {
         "Mkt-RF": [
-          0.0720925,
-          0.0158122
+          0.072085,
+          0.0158102
         ],
         "SMB": [
-          -0.000463653,
-          0.0112543
+          -0.000499511,
+          0.0112317
         ],
         "HML": [
-          0.0115812,
-          0.0141918
+          0.0116375,
+          0.014196
         ],
         "RMW": [
-          -0.0109394,
-          0.0196805
+          -0.0108934,
+          0.0196863
         ],
         "CMA": [
-          -0.0297284,
-          0.0188567
+          -0.0296872,
+          0.0188548
         ],
         "Mom": [
-          -0.0478263,
-          0.0116149
+          -0.0477582,
+          0.0116214
         ]
       },
-      "r2": 0.0481362,
+      "r2": 0.0480718,
       "periods": 4108,
-      "left out": 30
+      "left out": 31
     },
     "Carhart": {
       "alpha": [
-        0.0047446,
-        0.0174158
+        0.00462662,
+        0.0174138
       ],
       "loadings": {
         "Mkt-RF": [
-          0.0751494,
-          0.0157486
+          0.0751349,
+          0.0157466
         ],
         "SMB": [
-          0.00471742,
-          0.0116013
+          0.00466562,
+          0.0115821
         ],
         "HML": [
-          1.67251e-05,
-          0.0129146
+          8.58415e-05,
+          0.0129218
         ],
         "Mom": [
-          -0.0488315,
-          0.0115834
+          -0.0487634,
+          0.0115889
         ]
       },
-      "r2": 0.0474876,
+      "r2": 0.0474256,
       "periods": 4108,
-      "left out": 30
+      "left out": 31
     }
   },
   "in_market": {
     "periods": 380,
     "return": [
-      0.000580898,
-      0.000762126
+      0.000577523,
+      0.000762072
     ],
     "benchmark_return": [
-      0.000989174,
+      0.000989171,
       0.00054151
     ],
     "excess": [
-      -0.000408276,
-      0.00054951
+      -0.000411648,
+      0.000549653
     ],
     "sharpe": [
-      0.0382532,
-      0.0513177
+      0.0380278,
+      0.0513175
     ],
     "benchmark_sharpe": [
-      0.0921285,
+      0.0921282,
       0.0514077
     ],
     "sharpe_diff": [
-      -0.0538754,
-      0.0429119
+      -0.0541004,
+      0.0429142
     ],
-    "psr": 0.764456,
-    "null_percentile": 0.428,
-    "null_p_value": 0.572428,
+    "psr": 0.763163,
+    "null_percentile": 0.406,
+    "null_p_value": 0.594406,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (380 in-market periods, null p=0.572 vs 0.05, in-market return +0.058%, in-market PSR 0.764 vs 0.95)"
+      "reason": "does not qualify for the shared pool (380 in-market periods, null p=0.594 vs 0.05, in-market return +0.058%, in-market PSR 0.763 vs 0.95)"
     }
   },
   "out of sample": {
@@ -41490,17 +41490,17 @@
       "mean excess": null
     },
     "after": {
-      "periods": 4138,
-      "sharpe": 0.384926075442,
-      "benchmark sharpe": 1.09236029169,
-      "mean excess": -0.00061185698405
+      "periods": 4139,
+      "sharpe": 0.383505292177,
+      "benchmark sharpe": 1.08543314936,
+      "mean excess": -0.000608055230732
     },
     "too short": false
   },
-  "bills": [4.7e-06, 1.67e-05, 5e-06, 4.7e-06, 4.7e-06, 1.42e-05, 4.4e-06, 4.2e-06, 4.4e-06, 4.4e-06, 1.25e-05, 4.2e-06, 4.2e-06, 4.2e-06, 4.7e-06, 1.33e-05, 4.4e-06, 4.4e-06, 4.4e-06, 4.4e-06, 1.25e-05, 4.2e-06, 4.2e-06, 4.2e-06, 4.4e-06, 1.33e-05, 4.4e-06, 4.2e-06, 4.2e-06, 4.2e-06, 1.25e-05, 4.2e-06, 4.4e-06, 4.2e-06, 4.4e-06, 1.42e-05, 4.4e-06, 4.4e-06, 4.2e-06, 4.4e-06, 1.33e-05, 4.4e-06, 4.4e-06, 4.2e-06, 3.9e-06, 1.56e-05, 3.6e-06, 3.9e-06, 3.9e-06, 1.17e-05, 3.9e-06, 3.9e-06, 3.9e-06, 4.2e-06, 1.25e-05, 4.2e-06, 4.4e-06, 4.4e-06, 4.7e-06, 1.42e-05, 4.4e-06, 4.4e-06, 4.2e-06, 4.4e-06, 1.33e-05, 4.4e-06, 4.4e-06, 4.4e-06, 3.6e-06, 1e-05, 3.6e-06, 3.6e-06, 3.6e-06, 3.3e-06, 1.08e-05, 3.6e-06, 3.9e-06, 3.9e-06, 4.2e-06, 1.25e-05, 3.9e-06, 3.6e-06, 3.6e-06, 3.9e-06, 1.17e-05, 3.9e-06, 3.6e-06, 3.3e-06, 3.6e-06, 1.1e-05, 3.6e-06, 3.6e-06, 3.6e-06, 3.6e-06, 1.08e-05, 3.6e-06, 3.6e-06, 3.6e-06, 3.9e-06, 1.25e-05, 3.9e-06, 4.2e-06, 7.8e-06, 1.25e-05, 4.2e-06, 4.4e-06, 4.4e-06, 5e-06, 1.42e-05, 4.4e-06, 4.4e-06, 3.9e-06, 4.2e-06, 1.17e-05, 4.2e-06, 3.9e-06, 3.6e-06, 4.2e-06, 1.25e-05, 3.9e-06, 3.6e-06, 3.1e-06, 1.56e-05, 3.9e-06, 3.9e-06, 3.9e-06, 4.7e-06, 1.25e-05, 3.6e-06, 3.3e-06, 3.3e-06, 4.2e-06, 1.17e-05, 3.9e-06, 4.2e-06, 3.9e-06, 4.2e-06, 1.67e-05, 4.2e-06, 4.2e-06, 4.2e-06, 1.33e-05, 4.4e-06, 4.4e-06, 4.4e-06, 4.4e-06, 1.33e-05, 4.4e-06, 4.2e-06, 4.2e-06, 4.2e-06, 1.25e-05, 4.4e-06, 3.9e-06, 4.2e-06, 4.4e-06, 1.25e-05, 3.9e-06, 3.3e-06, 3.3e-06, 3.6e-06, 1.44e-05, 3.3e-06, 2.5e-06, 2.8e-06, 1e-05, 3.3e-06, 3.6e-06, 3.6e-06, 4.2e-06, 1.17e-05, 3.6e-06, 3.6e-06, 3.3e-06, 3.1e-06, 9e-06, 2.8e-06, 2.2e-06, 2.2e-06, 2.5e-06, 8.3e-06, 2.8e-06, 2.2e-06, 1.9e-06, 2.8e-06, 8.3e-06, 2.5e-06, 2.5e-06, 2.5e-06, 3.1e-06, 8.3e-06, 2.8e-06, 2.5e-06, 1.9e-06, 1.7e-06, 5.8e-06, 1.7e-06, 1.1e-06, 1.1e-06, 1.4e-06, 4.2e-06, 1.7e-06, 1.9e-06, 1.9e-06, 7.8e-06, 1.7e-06, 1.7e-06, 1.7e-06, 1.9e-06, 5.8e-06, 1.7e-06, 1.1e-06, 1.1e-06, 1.4e-06, 2.5e-06, 8e-07, 6e-07, 6e-07, 8e-07, 2.5e-06, 8e-07, 6e-07, 8e-07, 1.1e-06, 3.3e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.7e-06, 6.7e-06, 1.7e-06, 1.4e-06, 1.4e-06, 5e-06, 1.4e-06, 1.1e-06, 1.1e-06, 1.4e-06, 4.2e-06, 1.1e-06, 1.4e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.4e-06, 1.4e-06, 1.1e-06, 8e-07, 2.5e-06, 6e-07, 3e-07, 6e-07, 6e-07, 3.3e-06, 6e-07, 8e-07, 6e-07, 1.7e-06, 3e-07, 8e-07, 8e-07, 8e-07, 2.5e-06, 3e-07, 3e-07, 6e-07, 6e-07, 2.5e-06, 6e-07, 1.4e-06, 1.4e-06, 1.4e-06, 5.8e-06, 2.2e-06, 1.9e-06, 2.8e-06, 2.8e-06, 5e-06, 6e-07, 6e-07, 3e-07, 1.4e-06, 2.5e-06, 6e-07, 8e-07, 6e-07, 6e-07, 2.5e-06, 3e-07, 3e-07, 6e-07, 3e-07, 8e-07, 6e-07, 3e-07, 3e-07, 6e-07, 1.1e-06, 3e-07, 6e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 3e-07, 3e-07, 8e-07, 3e-07, 3e-07, 3e-07, 3e-07, 8e-07, 3e-07, 0.0, 3e-07, 6e-07, 8e-07, 6e-07, 6e-07, 6e-07, 6e-07, 8e-07, 0.0, 0.0, 3e-07, 3e-07, 1.7e-06, 6e-07, 6e-07, 6e-07, 1.1e-06, 3.3e-06, 8e-07, 8e-07, 6e-07, 6e-07, 8e-07, 6e-07, 6e-07, 3e-07, 3e-07, 8e-07, 3e-07, 3e-07, 3e-07, 3e-07, 8e-07, 3e-07, 3e-07, 3e-07, 3e-07, 8e-07, 3e-07, 6e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 6e-07, 8e-07, 1.7e-06, 3e-07, 3e-07, 6e-07, 3e-07, 8e-07, 6e-07, 3e-07, 3e-07, 3e-07, 8e-07, 3e-07, 0.0, 0.0, 3e-07, 1.1e-06, 3e-07, 3e-07, 3e-07, 2.2e-06, 3e-07, 6e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 6e-07, 3e-07, 2.2e-06, 6e-07, 8e-07, 8e-07, 2.5e-06, 8e-07, 1.4e-06, 1.4e-06, 1.1e-06, 3.3e-06, 1.1e-06, 1.4e-06, 1.7e-06, 1.4e-06, 5e-06, 1.7e-06, 2.2e-06, 2.2e-06, 2.2e-06, 6.7e-06, 2.5e-06, 2.5e-06, 2.5e-06, 3.1e-06, 1.33e-05, 3.1e-06, 2.8e-06, 2.5e-06, 6.7e-06, 2.5e-06, 2.5e-06, 2.8e-06, 3.3e-06, 8.3e-06, 2.2e-06, 2.2e-06, 1.9e-06, 2.2e-06, 6.6e-06, 2.2e-06, 2.5e-06, 2.5e-06, 2.2e-06, 7.5e-06, 2.2e-06, 2.5e-06, 2.8e-06, 2.8e-06, 8.3e-06, 2.2e-06, 2.2e-06, 2.5e-06, 2.5e-06, 7.5e-06, 1.9e-06, 1.9e-06, 2.2e-06, 8.9e-06, 2.2e-06, 1.9e-06, 2.5e-06, 2.5e-06, 7.5e-06, 2.5e-06, 2.5e-06, 2.2e-06, 2.2e-06, 5.8e-06, 1.9e-06, 2.2e-06, 2.2e-06, 2.5e-06, 7.5e-06, 2.5e-06, 2.5e-06, 2.8e-06, 2.5e-06, 6.7e-06, 2.5e-06, 1.9e-06, 2.8e-06, 2.5e-06, 7.5e-06, 2.8e-06, 2.8e-06, 2.8e-06, 2.5e-06, 8.3e-06, 2.8e-06, 2.2e-06, 2.5e-06, 2.5e-06, 1e-05, 2.8e-06, 2.5e-06, 2.5e-06, 5.8e-06, 1.9e-06, 1.9e-06, 2.2e-06, 2.2e-06, 7.5e-06, 2.5e-06, 2.5e-06, 2.5e-06, 2.8e-06, 8.3e-06, 3.1e-06, 2.5e-06, 2.8e-06, 2.5e-06, 7.5e-06, 2.5e-06, 2.5e-06, 2.8e-06, 2.8e-06, 7.5e-06, 2.5e-06, 5e-06, 2.8e-06, 7.5e-06, 2.2e-06, 2.2e-06, 2.5e-06, 2.5e-06, 8.3e-06, 2.8e-06, 2.8e-06, 2.8e-06, 2.8e-06, 7.5e-06, 2.5e-06, 2.5e-06, 2.8e-06, 2.8e-06, 8.3e-06, 3.1e-06, 3.1e-06, 3.1e-06, 3.1e-06, 8.3e-06, 2.5e-06, 2.5e-06, 2.8e-06, 3.1e-06, 9.2e-06, 3.1e-06, 2.8e-06, 3.1e-06, 3.1e-06, 7.5e-06, 2.5e-06, 2.5e-06, 3.1e-06, 3.1e-06, 9.2e-06, 3.1e-06, 2.8e-06, 3.1e-06, 2.8e-06, 1.33e-05, 2.8e-06, 2.5e-06, 2.8e-06, 9.2e-06, 3.1e-06, 3.1e-06, 2.8e-06, 2.8e-06, 8.3e-06, 2.8e-06, 3.1e-06, 3.1e-06, 2.8e-06, 9.2e-06, 3.1e-06, 3.1e-06, 3.1e-06, 3.1e-06, 9.2e-06, 3.1e-06, 2.8e-06, 2.5e-06, 2.5e-06, 7.5e-06, 2.8e-06, 2.8e-06, 3.1e-06, 2.8e-06, 8.3e-06, 2.8e-06, 3.1e-06, 3.1e-06, 2.5e-06, 9.2e-06, 2.8e-06, 2.8e-06, 2.8e-06, 3.1e-06, 1.53e-05, 3.1e-06, 3.3e-06, 9.3e-06, 2.5e-06, 2.5e-06, 3.1e-06, 2.8e-06, 8.3e-06, 2.8e-06, 2.8e-06, 2.5e-06, 3.1e-06, 8.3e-06, 2.2e-06, 1.7e-06, 5e-06, 6.7e-06, 2.8e-06, 2.8e-06, 2.8e-06, 2.8e-06, 8.3e-06, 2.5e-06, 2.2e-06, 2.8e-06, 2.8e-06, 8.3e-06, 2.8e-06, 2.5e-06, 2.5e-06, 2.2e-06, 5.8e-06, 1.7e-06, 1.1e-06, 1.4e-06, 1.7e-06, 4.2e-06, 3.3e-06, 1.7e-06, 1.7e-06, 7.5e-06, 4.4e-06, 3e-07, 1.4e-06, 6.7e-06, 2.2e-06, 1.9e-06, 1.9e-06, 1.9e-06, 5e-06, 1.7e-06, 1.9e-06, 2.2e-06, 2.5e-06, 8.9e-06, 1.9e-06, 2.2e-06, 2.2e-06, 6.7e-06, 2.2e-06, 2.2e-06, 1.9e-06, 1.9e-06, 5.8e-06, 1.9e-06, 1.7e-06, 1.9e-06, 1.9e-06, 5.8e-06, 1.9e-06, 1.9e-06, 2.5e-06, 2.5e-06, 1.11e-05, 3.1e-06, 2.8e-06, 3.3e-06, 1e-05, 3.6e-06, 3.6e-06, 3.3e-06, 3.9e-06, 9.2e-06, 3.1e-06, 3.1e-06, 3.1e-06, 3.1e-06, 8.2e-06, 2.8e-06, 2.8e-06, 2.8e-06, 2.8e-06, 7.5e-06, 2.8e-06, 2.5e-06, 1.9e-06, 1.9e-06, 5.8e-06, 1.9e-06, 1.9e-06, 2.2e-06, 7.8e-06, 1.9e-06, 1.9e-06, 2.2e-06, 1.9e-06, 5e-06, 1.9e-06, 1.9e-06, 1.9e-06, 1.7e-06, 5.8e-06, 1.9e-06, 1.7e-06, 1.7e-06, 1.7e-06, 5e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.4e-06, 5e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.4e-06, 5e-06, 1.4e-06, 1.4e-06, 1.1e-06, 1.1e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.4e-06, 1.4e-06, 3.3e-06, 8e-07, 1.1e-06, 1.4e-06, 1.1e-06, 4.4e-06, 1.4e-06, 1.1e-06, 1.4e-06, 4.2e-06, 1.1e-06, 1.1e-06, 1.4e-06, 1.1e-06, 4.2e-06, 1.4e-06, 1.1e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.4e-06, 1.4e-06, 1.7e-06, 1.7e-06, 5e-06, 1.7e-06, 1.1e-06, 2.2e-06, 2.5e-06, 1.4e-06, 1.1e-06, 1.4e-06, 1.1e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.1e-06, 8e-07, 2.5e-06, 8e-07, 8e-07, 1.1e-06, 6e-07, 2.5e-06, 6e-07, 8e-07, 8e-07, 1.1e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.4e-06, 1.1e-06, 4.2e-06, 1.4e-06, 1.4e-06, 1.7e-06, 1.7e-06, 4.2e-06, 1.4e-06, 1.4e-06, 1.7e-06, 1.1e-06, 3.3e-06, 8e-07, 8e-07, 1.1e-06, 1.4e-06, 3.3e-06, 6e-07, 8e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 6e-07, 6e-07, 1.7e-06, 3e-07, 3e-07, 6e-07, 3e-07, 8e-07, 3e-07, 3e-07, 6e-07, 6e-07, 1.7e-06, 0.0, 6e-07, 6e-07, 6e-07, 1.7e-06, 8e-07, 8e-07, 8e-07, 1.4e-06, 4.2e-06, 1.4e-06, 1.4e-06, 2.2e-06, 3.9e-06, 8.3e-06, 1.4e-06, 1.1e-06, 1.1e-06, 1.1e-06, 3.3e-06, 8e-07, 1.1e-06, 1.1e-06, 1.1e-06, 3.4e-06, 1.1e-06, 1.1e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.4e-06, 1.4e-06, 1.7e-06, 2.2e-06, 6.7e-06, 2.2e-06, 2.2e-06, 2.5e-06, 2.2e-06, 6.7e-06, 1.9e-06, 1.9e-06, 4.4e-06, 5.8e-06, 1.9e-06, 1.7e-06, 1.4e-06, 1.7e-06, 5e-06, 1.7e-06, 1.7e-06, 1.7e-06, 1.9e-06, 5.8e-06, 1.9e-06, 1.9e-06, 1.9e-06, 1.9e-06, 5.8e-06, 1.7e-06, 3.9e-06, 1.9e-06, 5.8e-06, 1.9e-06, 3.9e-06, 1.9e-06, 5.8e-06, 1.9e-06, 1.9e-06, 1.4e-06, 1.1e-06, 4.2e-06, 1.1e-06, 1.4e-06, 8e-07, 1.1e-06, 4.4e-06, 1.1e-06, 1.1e-06, 1.1e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.4e-06, 1.4e-06, 3.3e-06, 6e-07, 6e-07, 1.4e-06, 1.7e-06, 5.8e-06, 1.9e-06, 2.2e-06, 1.9e-06, 1.4e-06, 5.6e-06, 8e-07, 6e-07, 1.4e-06, 5e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.1e-06, 1.1e-06, 1.4e-06, 1.4e-06, 4.9e-06, 1.4e-06, 1.7e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.4e-06, 1.4e-06, 1.7e-06, 1.4e-06, 5e-06, 1.7e-06, 1.7e-06, 1.7e-06, 1.4e-06, 4.2e-06, 1.1e-06, 1.1e-06, 1.4e-06, 1.1e-06, 1.7e-06, 6e-07, 8e-07, 8e-07, 8e-07, 3.3e-06, 1.1e-06, 1.1e-06, 1.1e-06, 4.4e-06, 8e-07, 8e-07, 1.1e-06, 8e-07, 1.7e-06, 3e-07, 8e-07, 8e-07, 6e-07, 2.5e-06, 8e-07, 6e-07, 8e-07, 8e-07, 2.5e-06, 8e-07, 8e-07, 8e-07, 8e-07, 2.5e-06, 8e-07, 8e-07, 8e-07, 8e-07, 4.4e-06, 8e-07, 1.1e-06, 1.1e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.1e-06, 1.1e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.1e-06, 1.1e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.1e-06, 1.1e-06, 2.5e-06, 6e-07, 6e-07, 8e-07, 8e-07, 2.5e-06, 1.1e-06, 8e-07, 1.1e-06, 2.2e-06, 6e-07, 3e-07, 1.1e-06, 8e-07, 2.5e-06, 6e-07, 6e-07, 8e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 8e-07, 8e-07, 2.5e-06, 8e-07, 8e-07, 1.1e-06, 6e-07, 3.3e-06, 8e-07, 8e-07, 1.1e-06, 8e-07, 2.5e-06, 8e-07, 8e-07, 1.1e-06, 8e-07, 3.3e-06, 1.1e-06, 8e-07, 8e-07, 8e-07, 3.3e-06, 6e-07, 8e-07, 1.1e-06, 8e-07, 4.4e-06, 8e-07, 8e-07, 8e-07, 2.5e-06, 8e-07, 8e-07, 6e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 6e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 3e-07, 3e-07, 1.7e-06, 3e-07, 3e-07, 6e-07, 6e-07, 1.7e-06, 3e-07, 3e-07, 6e-07, 6e-07, 8e-07, 3e-07, 3e-07, 3e-07, 6e-07, 1.7e-06, 8e-07, 6e-07, 6e-07, 6e-07, 1.7e-06, 3e-07, 3e-07, 6e-07, 6e-07, 2.5e-06, 3e-07, 3e-07, 6e-07, 8e-07, 2.5e-06, 8e-07, 8e-07, 8e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 8e-07, 6e-07, 8e-07, 6e-07, 3e-07, 1.1e-06, 1.7e-06, 6e-07, 6e-07, 8e-07, 8e-07, 8e-07, 6e-07, 6e-07, 8e-07, 1.1e-06, 2.5e-06, 8e-07, 6e-07, 1.1e-06, 8e-07, 2.5e-06, 1.1e-06, 1.1e-06, 2.8e-06, 2.5e-06, 8e-07, 3e-07, 1.7e-06, 2.5e-06, 8e-07, 6e-07, 8e-07, 8e-07, 2.5e-06, 8e-07, 6e-07, 8e-07, 8e-07, 4.4e-06, 8e-07, 8e-07, 8e-07, 2.5e-06, 8e-07, 6e-07, 8e-07, 6e-07, 1.7e-06, 8e-07, 6e-07, 6e-07, 6e-07, 8e-07, 6e-07, 6e-07, 3e-07, 3e-07, 1.1e-06, 6e-07, 6e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 6e-07, 6e-07, 1.7e-06, 8e-07, 6e-07, 6e-07, 6e-07, 1.6e-06, 6e-07, 3e-07, 6e-07, 6e-07, 2.5e-06, 8e-07, 8e-07, 1.4e-06, 1.4e-06, 2.5e-06, 8e-07, 3e-07, 8e-07, 6e-07, 3.3e-06, 8e-07, 1.1e-06, 1.1e-06, 3.3e-06, 6e-07, 6e-07, 8e-07, 6e-07, 2.5e-06, 8e-07, 6e-07, 8e-07, 6e-07, 1.7e-06, 6e-07, 3e-07, 8e-07, 8e-07, 2.5e-06, 8e-07, 8e-07, 6e-07, 6e-07, 8e-07, 3e-07, 3e-07, 6e-07, 3e-07, 1.7e-06, 3e-07, 3e-07, 6e-07, 8e-07, 1.7e-06, 3e-07, 6e-07, 6e-07, 6e-07, 2.2e-06, 6e-07, 6e-07, 6e-07, 8e-07, 3e-07, 3e-07, 6e-07, 3e-07, 1.7e-06, 6e-07, 8e-07, 6e-07, 6e-07, 1.7e-06, 3e-07, 6e-07, 6e-07, 3e-07, 8e-07, 3e-07, 3e-07, 3e-07, 3e-07, 8e-07, 3e-07, 3e-07, 6e-07, 1.1e-06, 3e-07, 3e-07, 6e-07, 6e-07, 1.7e-06, 8e-07, 3e-07, 6e-07, 3e-07, 1.7e-06, 6e-07, 8e-07, 1.1e-06, 8e-07, 3.3e-06, 8e-07, 1.1e-06, 1.4e-06, 1.4e-06, 5e-06, 1.9e-06, 2.2e-06, 2.2e-06, 2.2e-06, 6.7e-06, 1.1e-06, 1.7e-06, 3.3e-06, 2.8e-06, 8.3e-06, 2.8e-06, 2.5e-06, 2.8e-06, 1.9e-06, 4.2e-06, 6e-07, 8e-07, 1.7e-06, 1.9e-06, 5e-06, 1.7e-06, 1.7e-06, 2.2e-06, 8e-07, 3.3e-06, 6e-07, 6e-07, 1.7e-06, 2.5e-06, 6e-07, 1.1e-06, 1.9e-06, 1.9e-06, 5e-06, 3e-07, -3e-07, 3e-07, -3e-07, 8e-07, 3e-07, -3e-07, 3e-07, 3e-07, -8e-07, -6e-07, 0.0, 3e-07, 0.0, 0.0, -3e-07, -3e-07, 3e-07, 3e-07, 0.0, 3e-07, 3e-07, 6e-07, 6e-07, 8e-07, 0.0, 3e-07, 6e-07, 8e-07, 3.4e-06, 1.9e-06, 2.2e-06, 2.2e-06, 1.7e-06, 4.2e-06, 1.4e-06, 2.2e-06, 3.9e-06, 3.9e-06, 1.08e-05, 3.9e-06, 3.6e-06, 4.2e-06, 3.9e-06, 1e-05, 3.1e-06, 3.1e-06, 7.8e-06, 1.33e-05, 5.3e-06, 4.7e-06, 6.1e-06, 5.8e-06, 1.75e-05, 5.8e-06, 6.1e-06, 8.1e-06, 7.5e-06, 2.17e-05, 6.7e-06, 6.1e-06, 7.2e-06, 6.9e-06, 2.25e-05, 6.4e-06, 5.3e-06, 6.7e-06, 2.33e-05, 5.6e-06, 5.6e-06, 6.4e-06, 2.56e-05, 5.8e-06, 4.4e-06, 6.1e-06, 5.6e-06, 1.75e-05, 5.6e-06, 5.6e-06, 5.8e-06, 5.8e-06, 2.44e-05, 6.9e-06, 6.4e-06, 7.2e-06, 2.17e-05, 7.2e-06, 7.2e-06, 7.2e-06, 8.6e-06, 2.67e-05, 9.4e-06, 8.9e-06, 9.7e-06, 9.4e-06, 2.75e-05, 8.1e-06, 8.1e-06, 8.9e-06, 8.3e-06, 3.44e-05, 7.8e-06, 8.1e-06, 8.3e-06, 2.5e-05, 8.3e-06, 8.3e-06, 9.2e-06, 8.9e-06, 2.75e-05, 8.9e-06, 8.9e-06, 9.2e-06, 9.2e-06, 2.92e-05, 7.5e-06, 7.8e-06, 8.9e-06, 8.1e-06, 2.47e-05, 8.6e-06, 8.9e-06, 9.4e-06, 9.4e-06, 2.58e-05, 8.1e-06, 8.1e-06, 8.6e-06, 3.33e-05, 8.1e-06, 8.1e-06, 8.1e-06, 6.4e-06, 1.67e-05, 5.8e-06, 6.4e-06, 6.4e-06, 6.4e-06, 1.92e-05, 6.4e-06, 6.4e-06, 6.4e-06, 6.1e-06, 1.92e-05, 6.1e-06, 6.1e-06, 6.1e-06, 5.8e-06, 1.92e-05, 6.4e-06, 6.4e-06, 6.9e-06, 6.7e-06, 2e-05, 6.1e-06, 6.1e-06, 6.1e-06, 5.8e-06, 1.58e-05, 5.6e-06, 5.3e-06, 6.7e-06, 6.7e-06, 2.17e-05, 7.5e-06, 7.8e-06, 7.8e-06, 7.8e-06, 2.5e-05, 8.3e-06, 8.9e-06, 9.7e-06, 9.7e-06, 3.67e-05, 8.3e-06, 8.6e-06, 9.4e-06, 2.5e-05, 7.8e-06, 8.1e-06, 7.8e-06, 7.8e-06, 2e-05, 6.9e-06, 6.9e-06, 7.5e-06, 7.5e-06, 2.17e-05, 7.5e-06, 7.2e-06, 7.8e-06, 7.5e-06, 2.25e-05, 8.3e-06, 7.2e-06, 7.5e-06, 7.2e-06, 2.89e-05, 7.2e-06, 7.5e-06, 7.8e-06, 2.25e-05, 8.1e-06, 7.5e-06, 8.6e-06, 8.1e-06, 2.58e-05, 8.6e-06, 8.6e-06, 8.9e-06, 8.6e-06, 2.67e-05, 8.6e-06, 8.9e-06, 8.9e-06, 8.6e-06, 2.58e-05, 6.9e-06, 7.5e-06, 8.1e-06, 8.1e-06, 2.33e-05, 7.2e-06, 7.5e-06, 8.6e-06, 8.1e-06, 2.33e-05, 7.8e-06, 7.8e-06, 8.6e-06, 7.5e-06, 2.5e-05, 8.1e-06, 8.1e-06, 8.1e-06, 8.3e-06, 2.58e-05, 9.2e-06, 9.2e-06, 9.2e-06, 9.2e-06, 3.67e-05, 9.2e-06, 8.9e-06, 8.9e-06, 2.83e-05, 9.4e-06, 9.4e-06, 1.03e-05, 1e-05, 2.75e-05, 8.1e-06, 8.1e-06, 8.3e-06, 8.3e-06, 1.83e-05, 5e-06, 5e-06, 6.9e-06, 7.2e-06, 2.25e-05, 7.2e-06, 7.8e-06, 8.9e-06, 9.2e-06, 2.67e-05, 8.9e-06, 8.9e-06, 8.9e-06, 9.7e-06, 3e-05, 8.1e-06, 8.6e-06, 9.4e-06, 9.4e-06, 2.83e-05, 9.4e-06, 9.2e-06, 9.2e-06, 9.4e-06, 2.75e-05, 8.1e-06, 8.1e-06, 9.4e-06, 9.7e-06, 3.04e-05, 1.03e-05, 1.03e-05, 1.14e-05, 1.19e-05, 3.67e-05, 1.22e-05, 1.31e-05, 1.5e-05, 1.39e-05, 3.83e-05, 1.19e-05, 1.19e-05, 2.56e-05, 4e-05, 1.39e-05, 1.33e-05, 1.33e-05, 1.33e-05, 4e-05, 1.31e-05, 1.33e-05, 1.36e-05, 1.36e-05, 4.25e-05, 1.39e-05, 1.47e-05, 1.42e-05, 1.5e-05, 4.5e-05, 1.39e-05, 1.39e-05, 1.44e-05, 1.44e-05, 5.67e-05, 1.39e-05, 1.42e-05, 1.42e-05, 5.78e-05, 1.28e-05, 1.39e-05, 1.47e-05, 4.33e-05, 1.42e-05, 1.44e-05, 1.39e-05, 1.42e-05, 5.67e-05, 1.42e-05, 1.44e-05, 1.5e-05, 4.33e-05, 1.44e-05, 1.36e-05, 1.42e-05, 1.39e-05, 4.08e-05, 1.39e-05, 1.42e-05, 1.42e-05, 1.44e-05, 4.17e-05, 1.42e-05, 1.39e-05, 1.47e-05, 1.47e-05, 4.42e-05, 1.47e-05, 1.5e-05, 1.44e-05, 1.5e-05, 5.89e-05, 1.44e-05, 1.44e-05, 1.47e-05, 4.33e-05, 1.42e-05, 1.42e-05, 1.39e-05, 1.47e-05, 5.17e-05, 1.83e-05, 1.94e-05, 2.03e-05, 2.08e-05, 5.92e-05, 2e-05, 2.03e-05, 2.17e-05, 2.14e-05, 6e-05, 2e-05, 2e-05, 2.08e-05, 2.11e-05, 6.33e-05, 2.08e-05, 2.14e-05, 2.14e-05, 2.14e-05, 6.42e-05, 2.14e-05, 2.08e-05, 2.08e-05, 2.17e-05, 6.58e-05, 2.17e-05, 2.25e-05, 2.25e-05, 9e-05, 2.22e-05, 2.22e-05, 2.28e-05, 2.25e-05, 6.67e-05, 2.22e-05, 2.22e-05, 2.22e-05, 2.25e-05, 6.83e-05, 2.22e-05, 2.19e-05, 2.28e-05, 2.25e-05, 7e-05, 2.33e-05, 2.44e-05, 2.5e-05, 2.5e-05, 7.42e-05, 2.42e-05, 2.39e-05, 2.47e-05, 2.47e-05, 7.42e-05, 2.53e-05, 2.5e-05, 2.56e-05, 2.53e-05, 0.0001022, 2.56e-05, 2.56e-05, 2.56e-05, 8e-05, 2.67e-05, 2.67e-05, 2.64e-05, 2.67e-05, 8.17e-05, 2.75e-05, 2.75e-05, 2.69e-05, 2.75e-05, 8.25e-05, 2.78e-05, 2.81e-05, 2.81e-05, 2.78e-05, 8.08e-05, 2.61e-05, 2.64e-05, 2.72e-05, 2.75e-05, 8.33e-05, 5.67e-05, 2.81e-05, 2.89e-05, 8.58e-05, 2.83e-05, 2.86e-05, 2.86e-05, 2.86e-05, 8.58e-05, 2.86e-05, 2.83e-05, 2.92e-05, 2.92e-05, 9.08e-05, 3.14e-05, 3.17e-05, 3.19e-05, 3.22e-05, 9.25e-05, 3.03e-05, 2.94e-05, 2.92e-05, 2.94e-05, 8.83e-05, 2.94e-05, 2.94e-05, 2.81e-05, 2.89e-05, 8.67e-05, 2.86e-05, 2.81e-05, 2.81e-05, 2.83e-05, 8.33e-05, 2.72e-05, 2.78e-05, 2.75e-05, 2.75e-05, 8.17e-05, 2.78e-05, 2.81e-05, 2.69e-05, 2.81e-05, 0.0001122, 2.75e-05, 2.78e-05, 2.81e-05, 8.75e-05, 2.86e-05, 2.83e-05, 2.89e-05, 2.83e-05, 8.5e-05, 2.86e-05, 2.86e-05, 2.89e-05, 2.86e-05, 8.5e-05, 2.83e-05, 2.81e-05, 2.89e-05, 2.92e-05, 8.75e-05, 2.89e-05, 2.89e-05, 2.78e-05, 2.92e-05, 8.83e-05, 2.92e-05, 2.92e-05, 2.92e-05, 2.94e-05, 9e-05, 2.97e-05, 2.97e-05, 3.03e-05, 2.97e-05, 8.92e-05, 3e-05, 3.03e-05, 3e-05, 3.06e-05, 9.17e-05, 3.03e-05, 3e-05, 3.06e-05, 3.14e-05, 9.8e-05, 3.19e-05, 3.22e-05, 3.25e-05, 3.33e-05, 0.0001008, 3.36e-05, 3.36e-05, 3.39e-05, 3.44e-05, 0.0001025, 3.47e-05, 3.5e-05, 7.11e-05, 0.0001067, 3.53e-05, 3.5e-05, 3.47e-05, 3.56e-05, 0.0001058, 3.47e-05, 3.47e-05, 3.56e-05, 3.56e-05, 0.0001067, 3.53e-05, 3.5e-05, 3.64e-05, 3.67e-05, 0.0001067, 3.61e-05, 3.58e-05, 3.78e-05, 3.75e-05, 0.0001511, 3.69e-05, 3.64e-05, 4.03e-05, 0.0001578, 3.81e-05, 3.81e-05, 3.81e-05, 0.0001158, 3.86e-05, 3.81e-05, 3.97e-05, 3.94e-05, 0.0001556, 3.92e-05, 3.92e-05, 3.97e-05, 0.0001183, 3.97e-05, 3.94e-05, 3.97e-05, 3.94e-05, 0.0001175, 3.89e-05, 3.86e-05, 3.97e-05, 3.94e-05, 0.00012, 4.06e-05, 4.06e-05, 4.14e-05, 4.17e-05, 0.0001275, 4.25e-05, 4.25e-05, 4.47e-05, 4.36e-05, 0.0001733, 4.33e-05, 4.42e-05, 4.56e-05, 0.000135, 4.47e-05, 4.47e-05, 4.58e-05, 4.56e-05, 0.0001358, 4.53e-05, 4.5e-05, 4.64e-05, 4.58e-05, 0.0001356, 4.56e-05, 4.56e-05, 4.67e-05, 4.72e-05, 0.0001442, 4.83e-05, 4.86e-05, 4.92e-05, 4.94e-05, 0.0001425, 4.69e-05, 4.75e-05, 4.89e-05, 0.0001933, 4.72e-05, 4.72e-05, 4.83e-05, 4.78e-05, 0.00014, 4.69e-05, 4.72e-05, 4.81e-05, 4.75e-05, 0.0001417, 4.78e-05, 4.81e-05, 4.89e-05, 4.92e-05, 0.0001483, 4.97e-05, 4.94e-05, 5.11e-05, 5.11e-05, 0.0001517, 4.97e-05, 4.94e-05, 5.11e-05, 5.06e-05, 0.0001508, 5e-05, 5e-05, 5.08e-05, 5.11e-05, 0.0001542, 5.17e-05, 5.22e-05, 5.28e-05, 5.25e-05, 0.0001567, 5.22e-05, 5.19e-05, 5.28e-05, 5.28e-05, 0.0002089, 5.19e-05, 5.17e-05, 5.28e-05, 0.0001583, 5.25e-05, 5.22e-05, 5.31e-05, 5.31e-05, 0.0001592, 5.28e-05, 5.25e-05, 5.31e-05, 5.25e-05, 0.0001583, 5.28e-05, 5.28e-05, 5.31e-05, 5.31e-05, 0.0001583, 5.28e-05, 5.25e-05, 5.28e-05, 5.28e-05, 0.0001575, 5.25e-05, 0.000105, 5.42e-05, 0.0001617, 5.33e-05, 5.36e-05, 5.42e-05, 5.42e-05, 0.0001608, 5.39e-05, 5.39e-05, 5.5e-05, 5.5e-05, 0.0001633, 5.44e-05, 5.42e-05, 5.44e-05, 5.5e-05, 0.0001642, 5.42e-05, 5.44e-05, 5.58e-05, 5.53e-05, 0.0001658, 5.5e-05, 5.47e-05, 5.61e-05, 5.61e-05, 0.0001683, 5.61e-05, 5.58e-05, 5.64e-05, 5.67e-05, 0.0001692, 5.64e-05, 5.58e-05, 5.64e-05, 5.67e-05, 0.0001708, 5.67e-05, 5.69e-05, 5.78e-05, 5.81e-05, 0.0002322, 5.75e-05, 5.75e-05, 5.81e-05, 0.000175, 5.81e-05, 5.83e-05, 5.86e-05, 5.86e-05, 0.0001767, 5.86e-05, 5.89e-05, 5.89e-05, 5.92e-05, 0.0001767, 5.92e-05, 5.94e-05, 6.06e-05, 6.03e-05, 0.00018, 5.94e-05, 5.97e-05, 6.08e-05, 6.08e-05, 0.0001825, 6.06e-05, 6.06e-05, 6.06e-05, 6.14e-05, 0.0001858, 6.17e-05, 6.19e-05, 6.31e-05, 6.28e-05, 0.0001892, 6.31e-05, 6.28e-05, 6.39e-05, 6.36e-05, 0.0001908, 6.36e-05, 6.33e-05, 6.39e-05, 6.36e-05, 0.0001935, 6.31e-05, 6.33e-05, 6.44e-05, 6.42e-05, 0.0001933, 6.39e-05, 6.39e-05, 6.42e-05, 6.5e-05, 0.0001942, 6.44e-05, 6.42e-05, 0.00013, 0.000195, 6.56e-05, 6.56e-05, 6.58e-05, 6.56e-05, 0.0001958, 6.44e-05, 0.0001289, 6.5e-05, 0.0001983, 6.56e-05, 6.53e-05, 6.58e-05, 6.58e-05, 0.0001992, 6.61e-05, 6.58e-05, 6.56e-05, 6.5e-05, 0.0001958, 0.00013, 6.5e-05, 6.69e-05, 0.0001992, 0.0001311, 6.53e-05, 6.67e-05, 0.0001975, 6.56e-05, 6.58e-05, 6.69e-05, 6.69e-05, 0.0002, 6.61e-05, 6.61e-05, 6.67e-05, 6.67e-05, 0.0002644, 6.58e-05, 6.56e-05, 6.61e-05, 0.0001967, 6.44e-05, 6.5e-05, 6.58e-05, 6.58e-05, 0.0001975, 6.56e-05, 6.53e-05, 6.58e-05, 6.58e-05, 0.0001975, 6.58e-05, 6.61e-05, 6.67e-05, 6.61e-05, 0.0002656, 6.61e-05, 6.61e-05, 6.61e-05, 0.0002, 6.67e-05, 6.69e-05, 6.72e-05, 6.67e-05, 0.0002, 6.67e-05, 6.64e-05, 6.69e-05, 6.69e-05, 0.000198, 6.67e-05, 6.69e-05, 6.69e-05, 6.69e-05, 0.0002, 6.67e-05, 6.67e-05, 6.64e-05, 6.69e-05, 0.0002017, 6.75e-05, 6.69e-05, 6.69e-05, 6.69e-05, 0.0001992, 6.61e-05, 6.53e-05, 6.61e-05, 6.58e-05, 0.0001992, 6.64e-05, 6.64e-05, 6.61e-05, 6.58e-05, 0.0001983, 6.61e-05, 6.64e-05, 6.61e-05, 0.0002644, 6.58e-05, 6.58e-05, 6.64e-05, 6.67e-05, 0.0001992, 6.61e-05, 6.58e-05, 6.64e-05, 6.61e-05, 0.0001983, 6.69e-05, 6.61e-05, 6.64e-05, 6.61e-05, 0.0001983, 6.61e-05, 6.61e-05, 6.56e-05, 6.56e-05, 0.0001975, 6.53e-05, 6.5e-05, 6.5e-05, 6.5e-05, 0.0002589, 6.44e-05, 6.39e-05, 6.44e-05, 0.0001933, 6.47e-05, 6.39e-05, 6.39e-05, 6.39e-05, 0.0001917, 6.33e-05, 6.19e-05, 6.22e-05, 6.17e-05, 0.0001825, 5.94e-05, 5.97e-05, 6.06e-05, 6.03e-05, 0.0001775, 5.81e-05, 5.75e-05, 5.78e-05, 5.75e-05, 0.000175, 5.81e-05, 5.78e-05, 0.00012, 0.0001792, 6e-05, 6.06e-05, 6.14e-05, 6.14e-05, 0.0001792, 5.89e-05, 5.83e-05, 5.86e-05, 5.83e-05, 0.0001742, 5.58e-05, 5.61e-05, 5.67e-05, 5.61e-05, 0.0001708, 5.72e-05, 5.78e-05, 5.75e-05, 5.67e-05, 0.00017, 5.64e-05, 5.61e-05, 5.56e-05, 5.58e-05, 0.000165, 5.5e-05, 5.44e-05, 5.44e-05, 5.44e-05, 0.00016, 5.19e-05, 5.08e-05, 5.28e-05, 5.28e-05, 0.0001608, 5.44e-05, 5.36e-05, 5.44e-05, 5.39e-05, 0.0002167, 5.42e-05, 5.42e-05, 5.39e-05, 0.0001608, 5.36e-05, 5.33e-05, 5.33e-05, 5.31e-05, 0.00016, 5.31e-05, 5.33e-05, 5.42e-05, 5.42e-05, 0.0001592, 5.25e-05, 5.19e-05, 5.28e-05, 5.22e-05, 0.0001542, 4.97e-05, 4.89e-05, 5.11e-05, 4.94e-05, 0.0001458, 4.64e-05, 4.67e-05, 4.75e-05, 4.67e-05, 0.0001383, 4.58e-05, 4.58e-05, 4.58e-05, 4.56e-05, 0.0001358, 4.53e-05, 4.53e-05, 4.56e-05, 4.5e-05, 0.000135, 4.56e-05, 4.53e-05, 4.5e-05, 4.44e-05, 0.0001343, 4.19e-05, 4.14e-05, 4.17e-05, 4.25e-05, 0.0001275, 4.25e-05, 4.25e-05, 4.22e-05, 4.33e-05, 0.0001283, 4.28e-05, 4.28e-05, 4.28e-05, 4.28e-05, 0.0001283, 4.31e-05, 4.31e-05, 8.78e-05, 0.0001308, 4.42e-05, 4.33e-05, 4.36e-05, 4.28e-05, 0.0001267, 4.19e-05, 4.17e-05, 4.19e-05, 4.25e-05, 0.0001283, 4.25e-05, 4.28e-05, 4.28e-05, 4.25e-05, 0.0001275, 4.28e-05, 8.61e-05, 4.31e-05, 0.0001292, 4.31e-05, 8.56e-05, 4.28e-05, 0.0001267, 4.19e-05, 4.14e-05, 4.25e-05, 4.19e-05, 0.0001258, 4.19e-05, 4.19e-05, 4.28e-05, 4.28e-05, 0.0001711, 4.22e-05, 4.25e-05, 4.25e-05, 0.0001267, 4.22e-05, 4.19e-05, 4.22e-05, 4.28e-05, 0.0001275, 4.28e-05, 4.22e-05, 4.28e-05, 4.28e-05, 0.0001283, 4.28e-05, 4.25e-05, 4.31e-05, 4.28e-05, 0.0001722, 4.33e-05, 4.31e-05, 4.31e-05, 0.0001292, 4.31e-05, 4.25e-05, 4.17e-05, 4.17e-05, 0.000125, 3.94e-05, 3.47e-05, 3.06e-05, 2.58e-05, 5.83e-05, 1.69e-05, 1.25e-05, 8.9e-06, 1.19e-05, 3.42e-05, 9.2e-06, 7.5e-06, 6.7e-06, 5.3e-06, 1.7e-06, 1.1e-06, 1.4e-06, 6e-07, 3e-07, -3.3e-06, -1.4e-06, 8e-07, 3.3e-06, 3.1e-06, 7.5e-06, 2.5e-06, 2.8e-06, 4.2e-06, 1.56e-05, 6.9e-06, 6.9e-06, 7.2e-06, 5.6e-06, 1.17e-05, 3.9e-06, 3.3e-06, 3.3e-06, 3.1e-06, 1e-05, 3.1e-06, 3.3e-06, 3.3e-06, 3.1e-06, 8.3e-06, 2.5e-06, 3.3e-06, 3.6e-06, 3.6e-06, 1e-05, 3.1e-06, 3.3e-06, 3.3e-06, 3.6e-06, 1.08e-05, 3.3e-06, 3.3e-06, 3.6e-06, 3.6e-06, 1.33e-05, 3.3e-06, 3.3e-06, 3.9e-06, 1.25e-05, 4.2e-06, 3.9e-06, 3.9e-06, 4.2e-06, 1.33e-05, 4.2e-06, 4.2e-06, 4.7e-06, 5.3e-06, 1.42e-05, 4.7e-06, 4.4e-06, 5e-06, 4.7e-06, 1.42e-05, 4.4e-06, 4.2e-06, 4.4e-06, 4.4e-06, 1.25e-05, 4.4e-06, 3.9e-06, 3.9e-06, 1.78e-05, 3.9e-06, 3.9e-06, 4.2e-06, 4.2e-06, 1.25e-05, 3.6e-06, 3.6e-06, 3.9e-06, 4.2e-06, 1.33e-05, 3.1e-06, 3.1e-06, 3.6e-06, 3.6e-06, 1.08e-05, 3.3e-06, 3.1e-06, 3.1e-06, 3.1e-06, 9.2e-06, 2.5e-06, 2.5e-06, 2.8e-06, 2.5e-06, 8.3e-06, 2.8e-06, 2.8e-06, 3.1e-06, 3.1e-06, 9.2e-06, 2.8e-06, 2.8e-06, 2.8e-06, 2.5e-06, 7.5e-06, 3.1e-06, 2.8e-06, 3.3e-06, 3.1e-06, 9.2e-06, 3.1e-06, 2.8e-06, 3.1e-06, 3.3e-06, 1.33e-05, 3.1e-06, 3.1e-06, 3.6e-06, 1e-05, 3.3e-06, 3.1e-06, 3.1e-06, 3.1e-06, 1e-05, 2.5e-06, 2.8e-06, 2.8e-06, 2.8e-06, 9.2e-06, 2.8e-06, 2.8e-06, 3.1e-06, 2.5e-06, 8.3e-06, 2.5e-06, 2.5e-06, 2.8e-06, 2.8e-06, 8.3e-06, 2.5e-06, 2.5e-06, 2.8e-06, 3.1e-06, 1e-05, 3.1e-06, 3.1e-06, 3.1e-06, 2.8e-06, 8.3e-06, 2.5e-06, 2.8e-06, 3.1e-06, 2.8e-06, 8.4e-06, 2.5e-06, 2.5e-06, 2.5e-06, 2.8e-06, 8.3e-06, 2.8e-06, 2.8e-06, 3.1e-06, 3.1e-06, 8.3e-06, 2.8e-06, 2.5e-06, 2.5e-06, 2.5e-06, 7.5e-06, 1.9e-06, 1.9e-06, 4.4e-06, 7.5e-06, 2.5e-06, 2.5e-06, 2.2e-06, 2.5e-06, 7.5e-06, 2.2e-06, 2.5e-06, 2.2e-06, 2.5e-06, 6.7e-06, 2.2e-06, 2.2e-06, 2.5e-06, 2.2e-06, 7.5e-06, 2.2e-06, 2.2e-06, 2.5e-06, 1e-05, 2.5e-06, 2.5e-06, 3.1e-06, 1.11e-05, 2.2e-06, 2.5e-06, 2.5e-06, 2.5e-06, 7.5e-06, 2.5e-06, 2.2e-06, 2.2e-06, 2.5e-06, 1e-05, 2.5e-06, 2.5e-06, 2.5e-06, 6.7e-06, 2.5e-06, 2.2e-06, 2.5e-06, 1.9e-06, 6.7e-06, 1.9e-06, 1.7e-06, 1.9e-06, 1.9e-06, 3.3e-06, 1.1e-06, 8e-07, 1.4e-06, 1.1e-06, 5.6e-06, 1.4e-06, 1.1e-06, 1.1e-06, 3.3e-06, 8e-07, 1.1e-06, 8e-07, 1.1e-06, 2.5e-06, 1.1e-06, 1.1e-06, 1.4e-06, 1.1e-06, 4.2e-06, 1.1e-06, 1.1e-06, 1.4e-06, 1.4e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.1e-06, 6e-07, 1.7e-06, 3e-07, 3e-07, 8e-07, 3e-07, 1.7e-06, 6e-07, 6e-07, 8e-07, 2.2e-06, 6e-07, 6e-07, 8e-07, 6e-07, 1.7e-06, 3e-07, 6e-07, 6e-07, 8e-07, 1.7e-06, 6e-07, 6e-07, 6e-07, 8e-07, 2.5e-06, 8e-07, 8e-07, 8e-07, 3e-07, 8e-07, 3e-07, 3e-07, 1.1e-06, 6e-07, 1.7e-06, 6e-07, 6e-07, 6e-07, 3e-07, 1.7e-06, 6e-07, 3e-07, 6e-07, 6e-07, 8e-07, 3e-07, 3e-07, 6e-07, 6e-07, 2.2e-06, 6e-07, 3e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 6e-07, 6e-07, 2.5e-06, 8e-07, 8e-07, 8e-07, 8e-07, 3.3e-06, 1.1e-06, 1.4e-06, 1.4e-06, 1.1e-06, 4.2e-06, 1.4e-06, 1.7e-06, 1.4e-06, 1.1e-06, 5.6e-06, 1.4e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.7e-06, 1.7e-06, 1.4e-06, 1.4e-06, 5e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.7e-06, 1.7e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.4e-06, 1.7e-06, 1.7e-06, 1.4e-06, 4.2e-06, 1.7e-06, 1.7e-06, 1.7e-06, 1.9e-06, 5.8e-06, 1.7e-06, 1.4e-06, 1.4e-06, 1.4e-06, 5e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.1e-06, 5.6e-06, 1.4e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.1e-06, 1.4e-06, 1.7e-06, 1.1e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.1e-06, 8e-07, 2.5e-06, 8e-07, 8e-07, 1.1e-06, 1.1e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.1e-06, 1.1e-06, 3.3e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.7e-06, 4.2e-06, 1.4e-06, 1.4e-06, 1.7e-06, 1.4e-06, 4.2e-06, 1.7e-06, 1.7e-06, 1.7e-06, 1.7e-06, 5e-06, 1.7e-06, 1.4e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.1e-06, 1.4e-06, 1.7e-06, 1.1e-06, 3.3e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.4e-06, 1.4e-06, 2.8e-06, 5e-06, 1.7e-06, 1.7e-06, 1.7e-06, 1.4e-06, 5e-06, 1.4e-06, 1.7e-06, 1.7e-06, 1.7e-06, 5.8e-06, 1.7e-06, 1.7e-06, 1.4e-06, 1.4e-06, 5e-06, 1.4e-06, 1.4e-06, 1.9e-06, 7.8e-06, 2.2e-06, 2.2e-06, 1.7e-06, 1.7e-06, 4.2e-06, 1.4e-06, 1.7e-06, 2.5e-06, 2.2e-06, 7.5e-06, 2.8e-06, 2.8e-06, 3.6e-06, 3.3e-06, 1.33e-05, 3.3e-06, 3.6e-06, 4.7e-06, 1.42e-05, 5e-06, 4.7e-06, 5.6e-06, 5.6e-06, 1.58e-05, 5.6e-06, 5.3e-06, 6.7e-06, 5.6e-06, 1.67e-05, 5.8e-06, 6.4e-06, 7.8e-06, 7.5e-06, 2.25e-05, 1.14e-05, 1.03e-05, 1.25e-05, 1.14e-05, 4.33e-05, 1.03e-05, 9.7e-06, 1.08e-05, 3e-05, 9.2e-06, 9.2e-06, 1.03e-05, 8.9e-06, 2.75e-05, 1.03e-05, 9.2e-06, 1.06e-05, 1e-05, 3.12e-05, 1.06e-05, 1.08e-05, 1.25e-05, 1.28e-05, 3.58e-05, 1.11e-05, 1.14e-05, 1.53e-05, 1.42e-05, 4.17e-05, 1.39e-05, 1.47e-05, 1.67e-05, 1.56e-05, 4.58e-05, 1.42e-05, 1.44e-05, 1.86e-05, 1.81e-05, 5.58e-05, 1.89e-05, 1.92e-05, 2.17e-05, 8.22e-05, 2.17e-05, 2.17e-05, 2.28e-05, 2.28e-05, 6.83e-05, 2.28e-05, 2.28e-05, 2.58e-05, 2.33e-05, 6.83e-05, 2.25e-05, 2.31e-05, 2.5e-05, 2.5e-05, 7.33e-05, 2.33e-05, 2.33e-05, 2.56e-05, 2.47e-05, 7.5e-05, 2.64e-05, 2.81e-05, 2.97e-05, 2.94e-05, 8.5e-05, 2.89e-05, 2.81e-05, 2.97e-05, 2.92e-05, 0.0001167, 2.94e-05, 2.94e-05, 3.14e-05, 9.33e-05, 3.14e-05, 3.25e-05, 3.42e-05, 3.44e-05, 0.0001042, 3.5e-05, 3.72e-05, 4.69e-05, 4.94e-05, 0.0001878, 4.28e-05, 4.39e-05, 4.61e-05, 0.0001308, 4.42e-05, 4.61e-05, 4.86e-05, 4.86e-05, 0.0001922, 4.61e-05, 4.61e-05, 5.17e-05, 0.0001542, 5.25e-05, 5.31e-05, 5.92e-05, 6e-05, 0.0001942, 6.47e-05, 6.36e-05, 6.78e-05, 6.83e-05, 0.0002033, 6.67e-05, 6.69e-05, 7.08e-05, 6.89e-05, 0.0001975, 6.53e-05, 6.5e-05, 6.89e-05, 6.89e-05, 0.0002033, 6.69e-05, 6.89e-05, 7.14e-05, 7.17e-05, 0.0002133, 7e-05, 7.03e-05, 7.31e-05, 7.25e-05, 0.0002158, 7.25e-05, 7.33e-05, 7.61e-05, 7.53e-05, 0.0002275, 7.72e-05, 7.72e-05, 8.03e-05, 8e-05, 0.0003189, 8e-05, 7.92e-05, 8.22e-05, 0.0002483, 8.25e-05, 8.28e-05, 8.58e-05, 8.86e-05, 0.0002617, 8.67e-05, 8.61e-05, 9.14e-05, 9.06e-05, 0.0002675, 8.86e-05, 8.67e-05, 9.17e-05, 9.06e-05, 0.0002742, 9.06e-05, 8.94e-05, 9.28e-05, 9.22e-05, 0.0002775, 9.22e-05, 9.22e-05, 9.19e-05, 9.81e-05, 0.0002967, 0.0001011, 0.0001014, 0.0001061, 0.0001081, 0.0003258, 0.0001086, 0.0001083, 0.0001111, 0.0001103, 0.0003283, 0.0001097, 0.0001108, 0.0001128, 0.0001128, 0.0003413, 0.0001128, 0.0001117, 0.0001144, 0.0001139, 0.0003425, 0.0001142, 0.0001136, 0.0001156, 0.000115, 0.000345, 0.0001147, 0.0001153, 0.000235, 0.0003508, 0.0001169, 0.0001172, 0.0001194, 0.0001186, 0.0003558, 0.0001172, 0.0001172, 0.0001186, 0.0001186, 0.00035, 0.0001158, 0.0001164, 0.0001192, 0.0001183, 0.0003525, 0.0001172, 0.0001167, 0.0001189, 0.0001181, 0.0004689, 0.0001178, 0.0001175, 0.0001208, 0.0004833, 0.0001206, 0.0001194, 0.0001222, 0.0003675, 0.0001253, 0.0001253, 0.0001264, 0.0001269, 0.0005078, 0.000125, 0.0001253, 0.0001267, 0.0003783, 0.0001264, 0.0001269, 0.0001272, 0.0001269, 0.00038, 0.0001264, 0.0001269, 0.0001275, 0.0001272, 0.0003783, 0.0001258, 0.0001269, 0.0001275, 0.0001275, 0.0003825, 0.0001289, 0.0001294, 0.00013, 0.0001297, 0.0005178, 0.0001306, 0.0001306, 0.0001311, 0.0003925, 0.0001308, 0.0001311, 0.0001317, 0.0001311, 0.0003942, 0.0001317, 0.0001317, 0.0001322, 0.0001353, 0.0004018, 0.0001353, 0.0001342, 0.0001306, 0.0001308, 0.0003825, 0.0001269, 0.0001211, 0.0001292, 0.0001283, 0.0003858, 0.0001269, 0.0001269, 0.0001319, 0.0001289, 0.0003867, 0.0001333, 0.00013, 0.0001325, 0.0005267, 0.0001325, 0.0001336, 0.0001372, 0.0001358, 0.0004058, 0.0001375, 0.0001383, 0.0001406, 0.00014, 0.0004175, 0.0001381, 0.0001383, 0.00014, 0.0001381, 0.0004167, 0.0001397, 0.0001375, 0.0001417, 0.0001411, 0.0004242, 0.0001417, 0.0001417, 0.0001431, 0.0001425, 0.0004233, 0.00014, 0.0001411, 0.0001406, 0.0001408, 0.000425, 0.0001428, 0.0001422, 0.0001456, 0.0001439, 0.0005789, 0.0001447, 0.0001433, 0.0001467, 0.0004383, 0.0001456, 0.0001453, 0.0001444, 0.0001439, 0.00043, 0.0001422, 0.0001419, 0.0001428, 0.0001419, 0.0005667, 0.0001408, 0.0001414, 0.0001428, 0.0004292, 0.0001431, 0.0001431, 0.0001456, 0.0001442, 0.0004317, 0.0002889, 0.0001436, 0.0001447, 0.0004342, 0.0001453, 0.000145, 0.0001458, 0.0001458, 0.0004367, 0.0001456, 0.0001458, 0.0001461, 0.0001458, 0.0004383, 0.0001461, 0.0001464, 0.0001467, 0.0001467, 0.00044, 0.0001467, 0.0001467, 0.0001467, 0.0001467, 0.0004392, 0.0001464, 0.0001467, 0.0001469, 0.0001472, 0.00044, 0.0001467, 0.0001467, 0.0001469, 0.0001469, 0.0004408, 0.0001469, 0.0001467, 0.0001472, 0.0001472, 0.0004417, 0.0001475, 0.0001483, 0.0001483, 0.0001481, 0.0005911, 0.0001478, 0.0001472, 0.0001478, 0.0004425, 0.0001472, 0.0001475, 0.0001478, 0.0001478, 0.0004425, 0.0001475, 0.0001478, 0.0001475, 0.0001475, 0.0004442, 0.0001481, 0.0001478, 0.0001486, 0.0001483, 0.000445, 0.0001478, 0.0001478, 0.0001486, 0.0001486, 0.000445, 0.0001483, 0.0001483, 0.0001489, 0.0001483, 0.000445, 0.0001486, 0.0001486, 0.0001483, 0.0001486, 0.000445, 0.0001481, 0.0001475, 0.0001478, 0.0001475, 0.0004433, 0.0001478, 0.0001478, 0.0001481, 0.0001481, 0.0004486, 0.0001467, 0.0001464, 0.0001469, 0.0001467, 0.00044, 0.0001467, 0.0001461, 0.0001467, 0.0001461, 0.0004383, 0.0001458, 0.0001458, 0.0002928, 0.0004383, 0.0001464, 0.0001467, 0.0001467, 0.0001464, 0.0004375, 0.0001458, 0.0001453, 0.0001461, 0.0001458, 0.0004375, 0.0001456, 0.0001456, 0.0001461, 0.0001461, 0.0004367, 0.0001453, 0.0001456, 0.0001461, 0.0001453, 0.0005822, 0.000145, 0.0001456, 0.0001458, 0.0005822, 0.0001458, 0.0001444, 0.000145, 0.0004367, 0.0001456, 0.0001456, 0.0001458, 0.0001456, 0.0005811, 0.0001453, 0.000145, 0.000145, 0.0004367, 0.000145, 0.000145, 0.000145, 0.0001447, 0.0004342, 0.0001447, 0.0001447, 0.000145, 0.0001447, 0.000435, 0.000145, 0.0001453, 0.000145, 0.0001453, 0.0004358, 0.0001453, 0.0001456, 0.0001453, 0.0001458, 0.0005811, 0.0001453, 0.0001456, 0.0001456, 0.0004367, 0.0001458, 0.0001461, 0.0001461, 0.0001458, 0.0004367, 0.0001458, 0.0001453, 0.0001456, 0.0001453, 0.0004306, 0.0001456, 0.0001456, 0.0001456, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.0001458, 0.0001456, 0.0004367, 0.0001458, 0.0001456, 0.0001453, 0.00058, 0.0001453, 0.0001453, 0.0001453, 0.000145, 0.000435, 0.0001447, 0.0001453, 0.0001453, 0.0001453, 0.0004375, 0.0001458, 0.0001458, 0.0001458, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.000145, 0.0001458, 0.0004383, 0.0001461, 0.0001458, 0.0001458, 0.0001458, 0.0004383, 0.0001458, 0.0001458, 0.0001458, 0.0001458, 0.0004375, 0.0001458, 0.0001461, 0.0001458, 0.0001456, 0.0004375, 0.0001458, 0.0001458, 0.0001458, 0.0001458, 0.0005833, 0.0001461, 0.0001461, 0.0001461, 0.0004383, 0.0001461, 0.0001458, 0.0001461, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.0001461, 0.0001458, 0.0004375, 0.0001458, 0.0002917, 0.0001458, 0.0004367, 0.0001456, 0.0001453, 0.0001456, 0.0001453, 0.0004367, 0.0001453, 0.000145, 0.0002911, 0.0004367, 0.0001456, 0.0001453, 0.0001453, 0.0001453, 0.0004358, 0.0001447, 0.0001447, 0.0001444, 0.0001444, 0.0004333, 0.0001447, 0.0001444, 0.0001442, 0.0001439, 0.0004317, 0.0001436, 0.0001433, 0.0001431, 0.0001428, 0.0004292, 0.0001422, 0.0001403, 0.0001414, 0.0001414, 0.0004242, 0.0001414, 0.0001414, 0.0001408, 0.0001406, 0.0004225, 0.0001414, 0.0001411, 0.0001406, 0.00014, 0.0004183, 0.00014, 0.0001392, 0.0001383, 0.0001383, 0.0005511, 0.0001383, 0.0001383, 0.0001381, 0.0004133, 0.0001372, 0.0001369, 0.0001358, 0.0001347, 0.0004075, 0.0001347, 0.0001328, 0.0001319, 0.0001319, 0.0003875, 0.0001281, 0.0001267, 0.0001258, 0.000125, 0.0003758, 0.000125, 0.000125, 0.0001256, 0.000125, 0.0003733, 0.0001244, 0.0001258, 0.0001264, 0.0001258, 0.0003783, 0.0001261, 0.0001261, 0.0001258, 0.0001256, 0.0003758, 0.0001261, 0.0001258, 0.0001253, 0.0001253, 0.0003767, 0.000125, 0.0001256, 0.0001247, 0.0001247, 0.0003777, 0.0001233, 0.0001225, 0.0001233, 0.0001231, 0.00037, 0.0001231, 0.0001231, 0.0001231, 0.0001231, 0.0003667, 0.0001225, 0.0001225, 0.0001228, 0.0001225, 0.0003683, 0.0001231, 0.0001231, 0.0002456, 0.0003667, 0.0001222, 0.0001219, 0.0001217, 0.0001211, 0.0003625, 0.0001206, 0.0001197, 0.0001194, 0.0001192, 0.000355, 0.0001175, 0.0001175, 0.0001181, 0.0001183, 0.0003542, 0.0001175, 0.000235, 0.0001175, 0.0003567, 0.0001178, 0.0002328, 0.0001175, 0.0003525, 0.0001172, 0.0001167, 0.0002339, 0.0003508, 0.0001169, 0.0001172, 0.0001175, 0.0001172, 0.0004678, 0.0001169, 0.0001167, 0.0001172, 0.0003517, 0.0001172, 0.0001169, 0.0001167, 0.0001167, 0.00035, 0.0001164, 0.0001167, 0.0001172, 0.0001172, 0.0003517, 0.0001172, 0.0001178, 0.0001175, 0.0001175, 0.00047, 0.0001172, 0.0001172, 0.0001175, 0.0003517, 0.0001169, 0.0001169, 0.0001164, 0.0001164, 0.00035, 0.0001167, 0.0001167, 0.0001169, 0.0001167, 0.000346, 0.0001167, 0.0001167, 0.0001164, 0.0001167, 0.0003508, 0.0001167, 0.0001167, 0.0001167, 0.0001167, 0.00035, 0.0001164, 0.0001164, 0.0001164, 0.0001164, 0.00035, 0.0001167, 0.0001167, 0.0001169, 0.0001167, 0.0003508, 0.0001167, 0.0001158, 0.0001158, 0.0001164, 0.0003533, 0.0001172, 0.0001175, 0.0001172, 0.0004689, 0.0001175, 0.0001175, 0.0001172, 0.0001172, 0.0003517, 0.0001169, 0.0001169, 0.0001167, 0.0001167, 0.00035, 0.0001167, 0.0001172, 0.0001172, 0.0001172, 0.0003517, 0.0001175, 0.0001172, 0.0001197, 0.0001192, 0.0003575, 0.0001186, 0.0001181, 0.0001189, 0.0001183, 0.0004711, 0.0001181, 0.0001178, 0.0001178, 0.0003533, 0.0001181, 0.0001181, 0.0001181, 0.0001178, 0.0003542, 0.0001181, 0.0001181, 0.0001181, 0.0001183, 0.000355, 0.0001186, 0.0001183, 0.0002356, 0.0003525, 0.0001175, 0.0001169, 0.0001164, 0.0001164, 0.0003492, 0.0001169, 0.0001167, 0.0001178, 0.0004711, 0.0001178, 0.0001183, 0.0001183, 0.0001183, 0.000355, 0.0001181, 0.0001181, 0.0001183, 0.0001181, 0.0003533, 0.0001178, 0.0001178, 0.0001178, 0.0001178, 0.0003542, 0.0001181, 0.0001181, 0.0001178, 0.0001178, 0.0003542, 0.0001178, 0.0001164, 0.0001156, 0.0001156, 0.000345, 0.000115, 0.000115, 0.0001153, 0.000115, 0.0003425, 0.0001144, 0.0001144, 0.000115, 0.0001144, 0.0003433, 0.000115, 0.0001139, 0.0001139, 0.0001139, 0.0004533, 0.0001133, 0.0001125, 0.0001125, 0.0003358, 0.0001114, 0.0001089, 0.0001097, 0.0001097, 0.0003283, 0.0001094, 0.0001094, 0.0001086, 0.0001083, 0.0003233, 0.0001081, 0.0001081, 0.0001072, 0.0001072, 0.0003225, 0.0001081, 0.0001075, 0.0001072, 0.0001072, 0.0003208, 0.0001072, 0.0001075, 0.0001072, 0.0001069, 0.0003208, 0.0001075, 0.0001075, 0.0001072, 0.0001069, 0.0003225, 0.0001072, 0.0001067, 0.0001058, 0.0001056, 0.0003167, 0.0001056, 0.0001047, 0.0001036, 0.0001036, 0.0003185, 0.0001044, 0.0001036, 0.0001061, 0.0001056, 0.0003167, 0.0001047, 0.0001047, 0.0001047, 0.0001053, 0.0003158, 0.0001056, 0.0001056, 0.0001056, 0.000105, 0.0003158, 0.000105, 0.0001042, 0.0002083, 0.0003117, 0.0001044, 0.0001036, 0.0001031, 0.0001022, 0.0003033, 0.0001008, 0.0001006, 0.0001011, 0.0001011, 0.0003, 9.94e-05, 9.83e-05, 9.89e-05, 9.89e-05, 0.0002958, 9.81e-05, 9.83e-05, 0.0001978, 0.0002967, 9.89e-05, 9.89e-05, 0.0001983, 0.0002958, 9.92e-05, 9.83e-05, 9.83e-05, 9.81e-05, 0.0002933, 9.78e-05, 9.78e-05, 9.89e-05, 9.92e-05, 0.0003967, 9.92e-05, 9.92e-05, 9.97e-05, 0.0002992, 0.0001, 9.97e-05, 9.97e-05, 9.94e-05, 0.0002992, 9.97e-05, 9.94e-05, 0.0001, 0.0001, 0.0003, 9.97e-05, 0.0001, 0.0001, 0.0001, 0.0004011, 0.0001003, 0.0001, 0.0001003, 0.0003008, 0.0001003, 0.0001, 0.0001, 0.0001, 0.0003, 0.0001, 9.97e-05, 0.0001003, 0.0001, 0.0002958, 9.97e-05, 9.94e-05, 0.0001003, 0.0001, 0.0003008, 0.0001003, 0.0001003, 0.0001003, 0.0001003, 0.0003017, 0.0001006, 0.0001008, 0.0001008, 0.0001008, 0.0003025, 0.0001008, 0.0001006, 0.0001006, 0.0004011, 0.0001003, 0.0001006, 0.0001011, 0.0001006, 0.0003008, 0.0001, 0.0001, 0.0001006, 0.0001006, 0.0003017, 0.0001006, 0.0001003, 0.0001006, 0.0001, 0.0003, 0.0001, 0.0001, 0.0001, 0.0001, 0.0003, 9.97e-05, 9.97e-05, 0.0001003, 0.0001003, 0.0003008, 0.0001003, 0.0001, 0.0001003, 0.0001003, 0.0003008, 0.0001, 0.0001, 0.0001, 9.97e-05, 0.0003967, 9.97e-05, 9.97e-05, 0.0001, 0.0002992, 0.0001, 0.0001, 0.0001008, 0.0001008, 0.0003025, 0.0001008, 0.0001008, 0.0001014, 0.0001011, 0.0003033, 0.0001008, 0.0001008, 0.0001011, 0.0004044, 0.0001022, 0.0001019, 0.0001028, 0.0001028, 0.0003083, 0.0001025, 0.0001019, 0.0001039, 0.0004156, 0.0001031, 0.0001022, 0.0001039, 0.0001036, 0.0003108, 0.0001025, 0.0001031, 0.0001044, 0.0001031, 0.0003083, 0.0001028, 0.0001031, 0.0001036, 0.0001039, 0.0003125, 0.0001058, 0.0001058, 0.0001061, 0.0001047, 0.0003083, 0.0001025, 0.0001025, 0.0001042, 0.0001039, 0.0003117, 0.0001039, 0.0001033, 0.0001039, 0.0001039, 0.00031, 0.0001031, 0.0001031, 0.0001033, 0.0001031, 0.0003092, 0.0001031, 0.0001033, 0.0001033, 0.0001031, 0.0003083, 0.0001025, 0.0001039, 0.000105, 0.000105, 0.00042, 0.0001042, 0.0001047, 0.0001056, 0.0003175, 0.0001072, 0.0001089, 0.0001103, 0.0001103, 0.0003325, 0.0001103, 0.0001108, 0.0001117, 0.0001114, 0.0003367, 0.0001133, 0.0001133, 0.0001139, 0.0001131, 0.0003358, 0.0001111, 0.0001114, 0.0001125, 0.0001122, 0.0003375, 0.0001125, 0.0001125, 0.0001128, 0.0001136, 0.0003417, 0.0001139, 0.0001133, 0.0001139, 0.0001133, 0.0003392, 0.0001122, 0.0001122, 0.0001125, 0.0001125, 0.0003388, 0.0001111, 0.0001108, 0.0001119, 0.0001119, 0.0003358, 0.0001111, 0.0001114, 0.0001128, 0.0001128, 0.0003433, 0.000115, 0.0001147, 0.0001156, 0.0001153, 0.0003467, 0.0001156, 0.0001147, 0.0002322, 0.0003483, 0.0001156, 0.0001158, 0.0001169, 0.0001172, 0.0003517, 0.0001172, 0.0001175, 0.0001183, 0.0001183, 0.000355],
+  "bills": [4.7e-06, 1.67e-05, 5e-06, 4.7e-06, 4.7e-06, 1.42e-05, 4.4e-06, 4.2e-06, 4.4e-06, 4.4e-06, 1.25e-05, 4.2e-06, 4.2e-06, 4.2e-06, 4.7e-06, 1.33e-05, 4.4e-06, 4.4e-06, 4.4e-06, 4.4e-06, 1.25e-05, 4.2e-06, 4.2e-06, 4.2e-06, 4.4e-06, 1.33e-05, 4.4e-06, 4.2e-06, 4.2e-06, 4.2e-06, 1.25e-05, 4.2e-06, 4.4e-06, 4.2e-06, 4.4e-06, 1.42e-05, 4.4e-06, 4.4e-06, 4.2e-06, 4.4e-06, 1.33e-05, 4.4e-06, 4.4e-06, 4.2e-06, 3.9e-06, 1.56e-05, 3.6e-06, 3.9e-06, 3.9e-06, 1.17e-05, 3.9e-06, 3.9e-06, 3.9e-06, 4.2e-06, 1.25e-05, 4.2e-06, 4.4e-06, 4.4e-06, 4.7e-06, 1.42e-05, 4.4e-06, 4.4e-06, 4.2e-06, 4.4e-06, 1.33e-05, 4.4e-06, 4.4e-06, 4.4e-06, 3.6e-06, 1e-05, 3.6e-06, 3.6e-06, 3.6e-06, 3.3e-06, 1.08e-05, 3.6e-06, 3.9e-06, 3.9e-06, 4.2e-06, 1.25e-05, 3.9e-06, 3.6e-06, 3.6e-06, 3.9e-06, 1.17e-05, 3.9e-06, 3.6e-06, 3.3e-06, 3.6e-06, 1.1e-05, 3.6e-06, 3.6e-06, 3.6e-06, 3.6e-06, 1.08e-05, 3.6e-06, 3.6e-06, 3.6e-06, 3.9e-06, 1.25e-05, 3.9e-06, 4.2e-06, 7.8e-06, 1.25e-05, 4.2e-06, 4.4e-06, 4.4e-06, 5e-06, 1.42e-05, 4.4e-06, 4.4e-06, 3.9e-06, 4.2e-06, 1.17e-05, 4.2e-06, 3.9e-06, 3.6e-06, 4.2e-06, 1.25e-05, 3.9e-06, 3.6e-06, 3.1e-06, 1.56e-05, 3.9e-06, 3.9e-06, 3.9e-06, 4.7e-06, 1.25e-05, 3.6e-06, 3.3e-06, 3.3e-06, 4.2e-06, 1.17e-05, 3.9e-06, 4.2e-06, 3.9e-06, 4.2e-06, 1.67e-05, 4.2e-06, 4.2e-06, 4.2e-06, 1.33e-05, 4.4e-06, 4.4e-06, 4.4e-06, 4.4e-06, 1.33e-05, 4.4e-06, 4.2e-06, 4.2e-06, 4.2e-06, 1.25e-05, 4.4e-06, 3.9e-06, 4.2e-06, 4.4e-06, 1.25e-05, 3.9e-06, 3.3e-06, 3.3e-06, 3.6e-06, 1.44e-05, 3.3e-06, 2.5e-06, 2.8e-06, 1e-05, 3.3e-06, 3.6e-06, 3.6e-06, 4.2e-06, 1.17e-05, 3.6e-06, 3.6e-06, 3.3e-06, 3.1e-06, 9e-06, 2.8e-06, 2.2e-06, 2.2e-06, 2.5e-06, 8.3e-06, 2.8e-06, 2.2e-06, 1.9e-06, 2.8e-06, 8.3e-06, 2.5e-06, 2.5e-06, 2.5e-06, 3.1e-06, 8.3e-06, 2.8e-06, 2.5e-06, 1.9e-06, 1.7e-06, 5.8e-06, 1.7e-06, 1.1e-06, 1.1e-06, 1.4e-06, 4.2e-06, 1.7e-06, 1.9e-06, 1.9e-06, 7.8e-06, 1.7e-06, 1.7e-06, 1.7e-06, 1.9e-06, 5.8e-06, 1.7e-06, 1.1e-06, 1.1e-06, 1.4e-06, 2.5e-06, 8e-07, 6e-07, 6e-07, 8e-07, 2.5e-06, 8e-07, 6e-07, 8e-07, 1.1e-06, 3.3e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.7e-06, 6.7e-06, 1.7e-06, 1.4e-06, 1.4e-06, 5e-06, 1.4e-06, 1.1e-06, 1.1e-06, 1.4e-06, 4.2e-06, 1.1e-06, 1.4e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.4e-06, 1.4e-06, 1.1e-06, 8e-07, 2.5e-06, 6e-07, 3e-07, 6e-07, 6e-07, 3.3e-06, 6e-07, 8e-07, 6e-07, 1.7e-06, 3e-07, 8e-07, 8e-07, 8e-07, 2.5e-06, 3e-07, 3e-07, 6e-07, 6e-07, 2.5e-06, 6e-07, 1.4e-06, 1.4e-06, 1.4e-06, 5.8e-06, 2.2e-06, 1.9e-06, 2.8e-06, 2.8e-06, 5e-06, 6e-07, 6e-07, 3e-07, 1.4e-06, 2.5e-06, 6e-07, 8e-07, 6e-07, 6e-07, 2.5e-06, 3e-07, 3e-07, 6e-07, 3e-07, 8e-07, 6e-07, 3e-07, 3e-07, 6e-07, 1.1e-06, 3e-07, 6e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 3e-07, 3e-07, 8e-07, 3e-07, 3e-07, 3e-07, 3e-07, 8e-07, 3e-07, 0.0, 3e-07, 6e-07, 8e-07, 6e-07, 6e-07, 6e-07, 6e-07, 8e-07, 0.0, 0.0, 3e-07, 3e-07, 1.7e-06, 6e-07, 6e-07, 6e-07, 1.1e-06, 3.3e-06, 8e-07, 8e-07, 6e-07, 6e-07, 8e-07, 6e-07, 6e-07, 3e-07, 3e-07, 8e-07, 3e-07, 3e-07, 3e-07, 3e-07, 8e-07, 3e-07, 3e-07, 3e-07, 3e-07, 8e-07, 3e-07, 6e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 6e-07, 8e-07, 1.7e-06, 3e-07, 3e-07, 6e-07, 3e-07, 8e-07, 6e-07, 3e-07, 3e-07, 3e-07, 8e-07, 3e-07, 0.0, 0.0, 3e-07, 1.1e-06, 3e-07, 3e-07, 3e-07, 2.2e-06, 3e-07, 6e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 6e-07, 3e-07, 2.2e-06, 6e-07, 8e-07, 8e-07, 2.5e-06, 8e-07, 1.4e-06, 1.4e-06, 1.1e-06, 3.3e-06, 1.1e-06, 1.4e-06, 1.7e-06, 1.4e-06, 5e-06, 1.7e-06, 2.2e-06, 2.2e-06, 2.2e-06, 6.7e-06, 2.5e-06, 2.5e-06, 2.5e-06, 3.1e-06, 1.33e-05, 3.1e-06, 2.8e-06, 2.5e-06, 6.7e-06, 2.5e-06, 2.5e-06, 2.8e-06, 3.3e-06, 8.3e-06, 2.2e-06, 2.2e-06, 1.9e-06, 2.2e-06, 6.6e-06, 2.2e-06, 2.5e-06, 2.5e-06, 2.2e-06, 7.5e-06, 2.2e-06, 2.5e-06, 2.8e-06, 2.8e-06, 8.3e-06, 2.2e-06, 2.2e-06, 2.5e-06, 2.5e-06, 7.5e-06, 1.9e-06, 1.9e-06, 2.2e-06, 8.9e-06, 2.2e-06, 1.9e-06, 2.5e-06, 2.5e-06, 7.5e-06, 2.5e-06, 2.5e-06, 2.2e-06, 2.2e-06, 5.8e-06, 1.9e-06, 2.2e-06, 2.2e-06, 2.5e-06, 7.5e-06, 2.5e-06, 2.5e-06, 2.8e-06, 2.5e-06, 6.7e-06, 2.5e-06, 1.9e-06, 2.8e-06, 2.5e-06, 7.5e-06, 2.8e-06, 2.8e-06, 2.8e-06, 2.5e-06, 8.3e-06, 2.8e-06, 2.2e-06, 2.5e-06, 2.5e-06, 1e-05, 2.8e-06, 2.5e-06, 2.5e-06, 5.8e-06, 1.9e-06, 1.9e-06, 2.2e-06, 2.2e-06, 7.5e-06, 2.5e-06, 2.5e-06, 2.5e-06, 2.8e-06, 8.3e-06, 3.1e-06, 2.5e-06, 2.8e-06, 2.5e-06, 7.5e-06, 2.5e-06, 2.5e-06, 2.8e-06, 2.8e-06, 7.5e-06, 2.5e-06, 5e-06, 2.8e-06, 7.5e-06, 2.2e-06, 2.2e-06, 2.5e-06, 2.5e-06, 8.3e-06, 2.8e-06, 2.8e-06, 2.8e-06, 2.8e-06, 7.5e-06, 2.5e-06, 2.5e-06, 2.8e-06, 2.8e-06, 8.3e-06, 3.1e-06, 3.1e-06, 3.1e-06, 3.1e-06, 8.3e-06, 2.5e-06, 2.5e-06, 2.8e-06, 3.1e-06, 9.2e-06, 3.1e-06, 2.8e-06, 3.1e-06, 3.1e-06, 7.5e-06, 2.5e-06, 2.5e-06, 3.1e-06, 3.1e-06, 9.2e-06, 3.1e-06, 2.8e-06, 3.1e-06, 2.8e-06, 1.33e-05, 2.8e-06, 2.5e-06, 2.8e-06, 9.2e-06, 3.1e-06, 3.1e-06, 2.8e-06, 2.8e-06, 8.3e-06, 2.8e-06, 3.1e-06, 3.1e-06, 2.8e-06, 9.2e-06, 3.1e-06, 3.1e-06, 3.1e-06, 3.1e-06, 9.2e-06, 3.1e-06, 2.8e-06, 2.5e-06, 2.5e-06, 7.5e-06, 2.8e-06, 2.8e-06, 3.1e-06, 2.8e-06, 8.3e-06, 2.8e-06, 3.1e-06, 3.1e-06, 2.5e-06, 9.2e-06, 2.8e-06, 2.8e-06, 2.8e-06, 3.1e-06, 1.53e-05, 3.1e-06, 3.3e-06, 9.3e-06, 2.5e-06, 2.5e-06, 3.1e-06, 2.8e-06, 8.3e-06, 2.8e-06, 2.8e-06, 2.5e-06, 3.1e-06, 8.3e-06, 2.2e-06, 1.7e-06, 5e-06, 6.7e-06, 2.8e-06, 2.8e-06, 2.8e-06, 2.8e-06, 8.3e-06, 2.5e-06, 2.2e-06, 2.8e-06, 2.8e-06, 8.3e-06, 2.8e-06, 2.5e-06, 2.5e-06, 2.2e-06, 5.8e-06, 1.7e-06, 1.1e-06, 1.4e-06, 1.7e-06, 4.2e-06, 3.3e-06, 1.7e-06, 1.7e-06, 7.5e-06, 4.4e-06, 3e-07, 1.4e-06, 6.7e-06, 2.2e-06, 1.9e-06, 1.9e-06, 1.9e-06, 5e-06, 1.7e-06, 1.9e-06, 2.2e-06, 2.5e-06, 8.9e-06, 1.9e-06, 2.2e-06, 2.2e-06, 6.7e-06, 2.2e-06, 2.2e-06, 1.9e-06, 1.9e-06, 5.8e-06, 1.9e-06, 1.7e-06, 1.9e-06, 1.9e-06, 5.8e-06, 1.9e-06, 1.9e-06, 2.5e-06, 2.5e-06, 1.11e-05, 3.1e-06, 2.8e-06, 3.3e-06, 1e-05, 3.6e-06, 3.6e-06, 3.3e-06, 3.9e-06, 9.2e-06, 3.1e-06, 3.1e-06, 3.1e-06, 3.1e-06, 8.2e-06, 2.8e-06, 2.8e-06, 2.8e-06, 2.8e-06, 7.5e-06, 2.8e-06, 2.5e-06, 1.9e-06, 1.9e-06, 5.8e-06, 1.9e-06, 1.9e-06, 2.2e-06, 7.8e-06, 1.9e-06, 1.9e-06, 2.2e-06, 1.9e-06, 5e-06, 1.9e-06, 1.9e-06, 1.9e-06, 1.7e-06, 5.8e-06, 1.9e-06, 1.7e-06, 1.7e-06, 1.7e-06, 5e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.4e-06, 5e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.4e-06, 5e-06, 1.4e-06, 1.4e-06, 1.1e-06, 1.1e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.4e-06, 1.4e-06, 3.3e-06, 8e-07, 1.1e-06, 1.4e-06, 1.1e-06, 4.4e-06, 1.4e-06, 1.1e-06, 1.4e-06, 4.2e-06, 1.1e-06, 1.1e-06, 1.4e-06, 1.1e-06, 4.2e-06, 1.4e-06, 1.1e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.4e-06, 1.4e-06, 1.7e-06, 1.7e-06, 5e-06, 1.7e-06, 1.1e-06, 2.2e-06, 2.5e-06, 1.4e-06, 1.1e-06, 1.4e-06, 1.1e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.1e-06, 8e-07, 2.5e-06, 8e-07, 8e-07, 1.1e-06, 6e-07, 2.5e-06, 6e-07, 8e-07, 8e-07, 1.1e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.4e-06, 1.1e-06, 4.2e-06, 1.4e-06, 1.4e-06, 1.7e-06, 1.7e-06, 4.2e-06, 1.4e-06, 1.4e-06, 1.7e-06, 1.1e-06, 3.3e-06, 8e-07, 8e-07, 1.1e-06, 1.4e-06, 3.3e-06, 6e-07, 8e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 6e-07, 6e-07, 1.7e-06, 3e-07, 3e-07, 6e-07, 3e-07, 8e-07, 3e-07, 3e-07, 6e-07, 6e-07, 1.7e-06, 0.0, 6e-07, 6e-07, 6e-07, 1.7e-06, 8e-07, 8e-07, 8e-07, 1.4e-06, 4.2e-06, 1.4e-06, 1.4e-06, 2.2e-06, 3.9e-06, 8.3e-06, 1.4e-06, 1.1e-06, 1.1e-06, 1.1e-06, 3.3e-06, 8e-07, 1.1e-06, 1.1e-06, 1.1e-06, 3.4e-06, 1.1e-06, 1.1e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.4e-06, 1.4e-06, 1.7e-06, 2.2e-06, 6.7e-06, 2.2e-06, 2.2e-06, 2.5e-06, 2.2e-06, 6.7e-06, 1.9e-06, 1.9e-06, 4.4e-06, 5.8e-06, 1.9e-06, 1.7e-06, 1.4e-06, 1.7e-06, 5e-06, 1.7e-06, 1.7e-06, 1.7e-06, 1.9e-06, 5.8e-06, 1.9e-06, 1.9e-06, 1.9e-06, 1.9e-06, 5.8e-06, 1.7e-06, 3.9e-06, 1.9e-06, 5.8e-06, 1.9e-06, 3.9e-06, 1.9e-06, 5.8e-06, 1.9e-06, 1.9e-06, 1.4e-06, 1.1e-06, 4.2e-06, 1.1e-06, 1.4e-06, 8e-07, 1.1e-06, 4.4e-06, 1.1e-06, 1.1e-06, 1.1e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.4e-06, 1.4e-06, 3.3e-06, 6e-07, 6e-07, 1.4e-06, 1.7e-06, 5.8e-06, 1.9e-06, 2.2e-06, 1.9e-06, 1.4e-06, 5.6e-06, 8e-07, 6e-07, 1.4e-06, 5e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.1e-06, 1.1e-06, 1.4e-06, 1.4e-06, 4.9e-06, 1.4e-06, 1.7e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.4e-06, 1.4e-06, 1.7e-06, 1.4e-06, 5e-06, 1.7e-06, 1.7e-06, 1.7e-06, 1.4e-06, 4.2e-06, 1.1e-06, 1.1e-06, 1.4e-06, 1.1e-06, 1.7e-06, 6e-07, 8e-07, 8e-07, 8e-07, 3.3e-06, 1.1e-06, 1.1e-06, 1.1e-06, 4.4e-06, 8e-07, 8e-07, 1.1e-06, 8e-07, 1.7e-06, 3e-07, 8e-07, 8e-07, 6e-07, 2.5e-06, 8e-07, 6e-07, 8e-07, 8e-07, 2.5e-06, 8e-07, 8e-07, 8e-07, 8e-07, 2.5e-06, 8e-07, 8e-07, 8e-07, 8e-07, 4.4e-06, 8e-07, 1.1e-06, 1.1e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.1e-06, 1.1e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.1e-06, 1.1e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.1e-06, 1.1e-06, 2.5e-06, 6e-07, 6e-07, 8e-07, 8e-07, 2.5e-06, 1.1e-06, 8e-07, 1.1e-06, 2.2e-06, 6e-07, 3e-07, 1.1e-06, 8e-07, 2.5e-06, 6e-07, 6e-07, 8e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 8e-07, 8e-07, 2.5e-06, 8e-07, 8e-07, 1.1e-06, 6e-07, 3.3e-06, 8e-07, 8e-07, 1.1e-06, 8e-07, 2.5e-06, 8e-07, 8e-07, 1.1e-06, 8e-07, 3.3e-06, 1.1e-06, 8e-07, 8e-07, 8e-07, 3.3e-06, 6e-07, 8e-07, 1.1e-06, 8e-07, 4.4e-06, 8e-07, 8e-07, 8e-07, 2.5e-06, 8e-07, 8e-07, 6e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 6e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 3e-07, 3e-07, 1.7e-06, 3e-07, 3e-07, 6e-07, 6e-07, 1.7e-06, 3e-07, 3e-07, 6e-07, 6e-07, 8e-07, 3e-07, 3e-07, 3e-07, 6e-07, 1.7e-06, 8e-07, 6e-07, 6e-07, 6e-07, 1.7e-06, 3e-07, 3e-07, 6e-07, 6e-07, 2.5e-06, 3e-07, 3e-07, 6e-07, 8e-07, 2.5e-06, 8e-07, 8e-07, 8e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 8e-07, 6e-07, 8e-07, 6e-07, 3e-07, 1.1e-06, 1.7e-06, 6e-07, 6e-07, 8e-07, 8e-07, 8e-07, 6e-07, 6e-07, 8e-07, 1.1e-06, 2.5e-06, 8e-07, 6e-07, 1.1e-06, 8e-07, 2.5e-06, 1.1e-06, 1.1e-06, 2.8e-06, 2.5e-06, 8e-07, 3e-07, 1.7e-06, 2.5e-06, 8e-07, 6e-07, 8e-07, 8e-07, 2.5e-06, 8e-07, 6e-07, 8e-07, 8e-07, 4.4e-06, 8e-07, 8e-07, 8e-07, 2.5e-06, 8e-07, 6e-07, 8e-07, 6e-07, 1.7e-06, 8e-07, 6e-07, 6e-07, 6e-07, 8e-07, 6e-07, 6e-07, 3e-07, 3e-07, 1.1e-06, 6e-07, 6e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 6e-07, 6e-07, 1.7e-06, 8e-07, 6e-07, 6e-07, 6e-07, 1.6e-06, 6e-07, 3e-07, 6e-07, 6e-07, 2.5e-06, 8e-07, 8e-07, 1.4e-06, 1.4e-06, 2.5e-06, 8e-07, 3e-07, 8e-07, 6e-07, 3.3e-06, 8e-07, 1.1e-06, 1.1e-06, 3.3e-06, 6e-07, 6e-07, 8e-07, 6e-07, 2.5e-06, 8e-07, 6e-07, 8e-07, 6e-07, 1.7e-06, 6e-07, 3e-07, 8e-07, 8e-07, 2.5e-06, 8e-07, 8e-07, 6e-07, 6e-07, 8e-07, 3e-07, 3e-07, 6e-07, 3e-07, 1.7e-06, 3e-07, 3e-07, 6e-07, 8e-07, 1.7e-06, 3e-07, 6e-07, 6e-07, 6e-07, 2.2e-06, 6e-07, 6e-07, 6e-07, 8e-07, 3e-07, 3e-07, 6e-07, 3e-07, 1.7e-06, 6e-07, 8e-07, 6e-07, 6e-07, 1.7e-06, 3e-07, 6e-07, 6e-07, 3e-07, 8e-07, 3e-07, 3e-07, 3e-07, 3e-07, 8e-07, 3e-07, 3e-07, 6e-07, 1.1e-06, 3e-07, 3e-07, 6e-07, 6e-07, 1.7e-06, 8e-07, 3e-07, 6e-07, 3e-07, 1.7e-06, 6e-07, 8e-07, 1.1e-06, 8e-07, 3.3e-06, 8e-07, 1.1e-06, 1.4e-06, 1.4e-06, 5e-06, 1.9e-06, 2.2e-06, 2.2e-06, 2.2e-06, 6.7e-06, 1.1e-06, 1.7e-06, 3.3e-06, 2.8e-06, 8.3e-06, 2.8e-06, 2.5e-06, 2.8e-06, 1.9e-06, 4.2e-06, 6e-07, 8e-07, 1.7e-06, 1.9e-06, 5e-06, 1.7e-06, 1.7e-06, 2.2e-06, 8e-07, 3.3e-06, 6e-07, 6e-07, 1.7e-06, 2.5e-06, 6e-07, 1.1e-06, 1.9e-06, 1.9e-06, 5e-06, 3e-07, -3e-07, 3e-07, -3e-07, 8e-07, 3e-07, -3e-07, 3e-07, 3e-07, -8e-07, -6e-07, 0.0, 3e-07, 0.0, 0.0, -3e-07, -3e-07, 3e-07, 3e-07, 0.0, 3e-07, 3e-07, 6e-07, 6e-07, 8e-07, 0.0, 3e-07, 6e-07, 8e-07, 3.4e-06, 1.9e-06, 2.2e-06, 2.2e-06, 1.7e-06, 4.2e-06, 1.4e-06, 2.2e-06, 3.9e-06, 3.9e-06, 1.08e-05, 3.9e-06, 3.6e-06, 4.2e-06, 3.9e-06, 1e-05, 3.1e-06, 3.1e-06, 7.8e-06, 1.33e-05, 5.3e-06, 4.7e-06, 6.1e-06, 5.8e-06, 1.75e-05, 5.8e-06, 6.1e-06, 8.1e-06, 7.5e-06, 2.17e-05, 6.7e-06, 6.1e-06, 7.2e-06, 6.9e-06, 2.25e-05, 6.4e-06, 5.3e-06, 6.7e-06, 2.33e-05, 5.6e-06, 5.6e-06, 6.4e-06, 2.56e-05, 5.8e-06, 4.4e-06, 6.1e-06, 5.6e-06, 1.75e-05, 5.6e-06, 5.6e-06, 5.8e-06, 5.8e-06, 2.44e-05, 6.9e-06, 6.4e-06, 7.2e-06, 2.17e-05, 7.2e-06, 7.2e-06, 7.2e-06, 8.6e-06, 2.67e-05, 9.4e-06, 8.9e-06, 9.7e-06, 9.4e-06, 2.75e-05, 8.1e-06, 8.1e-06, 8.9e-06, 8.3e-06, 3.44e-05, 7.8e-06, 8.1e-06, 8.3e-06, 2.5e-05, 8.3e-06, 8.3e-06, 9.2e-06, 8.9e-06, 2.75e-05, 8.9e-06, 8.9e-06, 9.2e-06, 9.2e-06, 2.92e-05, 7.5e-06, 7.8e-06, 8.9e-06, 8.1e-06, 2.47e-05, 8.6e-06, 8.9e-06, 9.4e-06, 9.4e-06, 2.58e-05, 8.1e-06, 8.1e-06, 8.6e-06, 3.33e-05, 8.1e-06, 8.1e-06, 8.1e-06, 6.4e-06, 1.67e-05, 5.8e-06, 6.4e-06, 6.4e-06, 6.4e-06, 1.92e-05, 6.4e-06, 6.4e-06, 6.4e-06, 6.1e-06, 1.92e-05, 6.1e-06, 6.1e-06, 6.1e-06, 5.8e-06, 1.92e-05, 6.4e-06, 6.4e-06, 6.9e-06, 6.7e-06, 2e-05, 6.1e-06, 6.1e-06, 6.1e-06, 5.8e-06, 1.58e-05, 5.6e-06, 5.3e-06, 6.7e-06, 6.7e-06, 2.17e-05, 7.5e-06, 7.8e-06, 7.8e-06, 7.8e-06, 2.5e-05, 8.3e-06, 8.9e-06, 9.7e-06, 9.7e-06, 3.67e-05, 8.3e-06, 8.6e-06, 9.4e-06, 2.5e-05, 7.8e-06, 8.1e-06, 7.8e-06, 7.8e-06, 2e-05, 6.9e-06, 6.9e-06, 7.5e-06, 7.5e-06, 2.17e-05, 7.5e-06, 7.2e-06, 7.8e-06, 7.5e-06, 2.25e-05, 8.3e-06, 7.2e-06, 7.5e-06, 7.2e-06, 2.89e-05, 7.2e-06, 7.5e-06, 7.8e-06, 2.25e-05, 8.1e-06, 7.5e-06, 8.6e-06, 8.1e-06, 2.58e-05, 8.6e-06, 8.6e-06, 8.9e-06, 8.6e-06, 2.67e-05, 8.6e-06, 8.9e-06, 8.9e-06, 8.6e-06, 2.58e-05, 6.9e-06, 7.5e-06, 8.1e-06, 8.1e-06, 2.33e-05, 7.2e-06, 7.5e-06, 8.6e-06, 8.1e-06, 2.33e-05, 7.8e-06, 7.8e-06, 8.6e-06, 7.5e-06, 2.5e-05, 8.1e-06, 8.1e-06, 8.1e-06, 8.3e-06, 2.58e-05, 9.2e-06, 9.2e-06, 9.2e-06, 9.2e-06, 3.67e-05, 9.2e-06, 8.9e-06, 8.9e-06, 2.83e-05, 9.4e-06, 9.4e-06, 1.03e-05, 1e-05, 2.75e-05, 8.1e-06, 8.1e-06, 8.3e-06, 8.3e-06, 1.83e-05, 5e-06, 5e-06, 6.9e-06, 7.2e-06, 2.25e-05, 7.2e-06, 7.8e-06, 8.9e-06, 9.2e-06, 2.67e-05, 8.9e-06, 8.9e-06, 8.9e-06, 9.7e-06, 3e-05, 8.1e-06, 8.6e-06, 9.4e-06, 9.4e-06, 2.83e-05, 9.4e-06, 9.2e-06, 9.2e-06, 9.4e-06, 2.75e-05, 8.1e-06, 8.1e-06, 9.4e-06, 9.7e-06, 3.04e-05, 1.03e-05, 1.03e-05, 1.14e-05, 1.19e-05, 3.67e-05, 1.22e-05, 1.31e-05, 1.5e-05, 1.39e-05, 3.83e-05, 1.19e-05, 1.19e-05, 2.56e-05, 4e-05, 1.39e-05, 1.33e-05, 1.33e-05, 1.33e-05, 4e-05, 1.31e-05, 1.33e-05, 1.36e-05, 1.36e-05, 4.25e-05, 1.39e-05, 1.47e-05, 1.42e-05, 1.5e-05, 4.5e-05, 1.39e-05, 1.39e-05, 1.44e-05, 1.44e-05, 5.67e-05, 1.39e-05, 1.42e-05, 1.42e-05, 5.78e-05, 1.28e-05, 1.39e-05, 1.47e-05, 4.33e-05, 1.42e-05, 1.44e-05, 1.39e-05, 1.42e-05, 5.67e-05, 1.42e-05, 1.44e-05, 1.5e-05, 4.33e-05, 1.44e-05, 1.36e-05, 1.42e-05, 1.39e-05, 4.08e-05, 1.39e-05, 1.42e-05, 1.42e-05, 1.44e-05, 4.17e-05, 1.42e-05, 1.39e-05, 1.47e-05, 1.47e-05, 4.42e-05, 1.47e-05, 1.5e-05, 1.44e-05, 1.5e-05, 5.89e-05, 1.44e-05, 1.44e-05, 1.47e-05, 4.33e-05, 1.42e-05, 1.42e-05, 1.39e-05, 1.47e-05, 5.17e-05, 1.83e-05, 1.94e-05, 2.03e-05, 2.08e-05, 5.92e-05, 2e-05, 2.03e-05, 2.17e-05, 2.14e-05, 6e-05, 2e-05, 2e-05, 2.08e-05, 2.11e-05, 6.33e-05, 2.08e-05, 2.14e-05, 2.14e-05, 2.14e-05, 6.42e-05, 2.14e-05, 2.08e-05, 2.08e-05, 2.17e-05, 6.58e-05, 2.17e-05, 2.25e-05, 2.25e-05, 9e-05, 2.22e-05, 2.22e-05, 2.28e-05, 2.25e-05, 6.67e-05, 2.22e-05, 2.22e-05, 2.22e-05, 2.25e-05, 6.83e-05, 2.22e-05, 2.19e-05, 2.28e-05, 2.25e-05, 7e-05, 2.33e-05, 2.44e-05, 2.5e-05, 2.5e-05, 7.42e-05, 2.42e-05, 2.39e-05, 2.47e-05, 2.47e-05, 7.42e-05, 2.53e-05, 2.5e-05, 2.56e-05, 2.53e-05, 0.0001022, 2.56e-05, 2.56e-05, 2.56e-05, 8e-05, 2.67e-05, 2.67e-05, 2.64e-05, 2.67e-05, 8.17e-05, 2.75e-05, 2.75e-05, 2.69e-05, 2.75e-05, 8.25e-05, 2.78e-05, 2.81e-05, 2.81e-05, 2.78e-05, 8.08e-05, 2.61e-05, 2.64e-05, 2.72e-05, 2.75e-05, 8.33e-05, 5.67e-05, 2.81e-05, 2.89e-05, 8.58e-05, 2.83e-05, 2.86e-05, 2.86e-05, 2.86e-05, 8.58e-05, 2.86e-05, 2.83e-05, 2.92e-05, 2.92e-05, 9.08e-05, 3.14e-05, 3.17e-05, 3.19e-05, 3.22e-05, 9.25e-05, 3.03e-05, 2.94e-05, 2.92e-05, 2.94e-05, 8.83e-05, 2.94e-05, 2.94e-05, 2.81e-05, 2.89e-05, 8.67e-05, 2.86e-05, 2.81e-05, 2.81e-05, 2.83e-05, 8.33e-05, 2.72e-05, 2.78e-05, 2.75e-05, 2.75e-05, 8.17e-05, 2.78e-05, 2.81e-05, 2.69e-05, 2.81e-05, 0.0001122, 2.75e-05, 2.78e-05, 2.81e-05, 8.75e-05, 2.86e-05, 2.83e-05, 2.89e-05, 2.83e-05, 8.5e-05, 2.86e-05, 2.86e-05, 2.89e-05, 2.86e-05, 8.5e-05, 2.83e-05, 2.81e-05, 2.89e-05, 2.92e-05, 8.75e-05, 2.89e-05, 2.89e-05, 2.78e-05, 2.92e-05, 8.83e-05, 2.92e-05, 2.92e-05, 2.92e-05, 2.94e-05, 9e-05, 2.97e-05, 2.97e-05, 3.03e-05, 2.97e-05, 8.92e-05, 3e-05, 3.03e-05, 3e-05, 3.06e-05, 9.17e-05, 3.03e-05, 3e-05, 3.06e-05, 3.14e-05, 9.8e-05, 3.19e-05, 3.22e-05, 3.25e-05, 3.33e-05, 0.0001008, 3.36e-05, 3.36e-05, 3.39e-05, 3.44e-05, 0.0001025, 3.47e-05, 3.5e-05, 7.11e-05, 0.0001067, 3.53e-05, 3.5e-05, 3.47e-05, 3.56e-05, 0.0001058, 3.47e-05, 3.47e-05, 3.56e-05, 3.56e-05, 0.0001067, 3.53e-05, 3.5e-05, 3.64e-05, 3.67e-05, 0.0001067, 3.61e-05, 3.58e-05, 3.78e-05, 3.75e-05, 0.0001511, 3.69e-05, 3.64e-05, 4.03e-05, 0.0001578, 3.81e-05, 3.81e-05, 3.81e-05, 0.0001158, 3.86e-05, 3.81e-05, 3.97e-05, 3.94e-05, 0.0001556, 3.92e-05, 3.92e-05, 3.97e-05, 0.0001183, 3.97e-05, 3.94e-05, 3.97e-05, 3.94e-05, 0.0001175, 3.89e-05, 3.86e-05, 3.97e-05, 3.94e-05, 0.00012, 4.06e-05, 4.06e-05, 4.14e-05, 4.17e-05, 0.0001275, 4.25e-05, 4.25e-05, 4.47e-05, 4.36e-05, 0.0001733, 4.33e-05, 4.42e-05, 4.56e-05, 0.000135, 4.47e-05, 4.47e-05, 4.58e-05, 4.56e-05, 0.0001358, 4.53e-05, 4.5e-05, 4.64e-05, 4.58e-05, 0.0001356, 4.56e-05, 4.56e-05, 4.67e-05, 4.72e-05, 0.0001442, 4.83e-05, 4.86e-05, 4.92e-05, 4.94e-05, 0.0001425, 4.69e-05, 4.75e-05, 4.89e-05, 0.0001933, 4.72e-05, 4.72e-05, 4.83e-05, 4.78e-05, 0.00014, 4.69e-05, 4.72e-05, 4.81e-05, 4.75e-05, 0.0001417, 4.78e-05, 4.81e-05, 4.89e-05, 4.92e-05, 0.0001483, 4.97e-05, 4.94e-05, 5.11e-05, 5.11e-05, 0.0001517, 4.97e-05, 4.94e-05, 5.11e-05, 5.06e-05, 0.0001508, 5e-05, 5e-05, 5.08e-05, 5.11e-05, 0.0001542, 5.17e-05, 5.22e-05, 5.28e-05, 5.25e-05, 0.0001567, 5.22e-05, 5.19e-05, 5.28e-05, 5.28e-05, 0.0002089, 5.19e-05, 5.17e-05, 5.28e-05, 0.0001583, 5.25e-05, 5.22e-05, 5.31e-05, 5.31e-05, 0.0001592, 5.28e-05, 5.25e-05, 5.31e-05, 5.25e-05, 0.0001583, 5.28e-05, 5.28e-05, 5.31e-05, 5.31e-05, 0.0001583, 5.28e-05, 5.25e-05, 5.28e-05, 5.28e-05, 0.0001575, 5.25e-05, 0.000105, 5.42e-05, 0.0001617, 5.33e-05, 5.36e-05, 5.42e-05, 5.42e-05, 0.0001608, 5.39e-05, 5.39e-05, 5.5e-05, 5.5e-05, 0.0001633, 5.44e-05, 5.42e-05, 5.44e-05, 5.5e-05, 0.0001642, 5.42e-05, 5.44e-05, 5.58e-05, 5.53e-05, 0.0001658, 5.5e-05, 5.47e-05, 5.61e-05, 5.61e-05, 0.0001683, 5.61e-05, 5.58e-05, 5.64e-05, 5.67e-05, 0.0001692, 5.64e-05, 5.58e-05, 5.64e-05, 5.67e-05, 0.0001708, 5.67e-05, 5.69e-05, 5.78e-05, 5.81e-05, 0.0002322, 5.75e-05, 5.75e-05, 5.81e-05, 0.000175, 5.81e-05, 5.83e-05, 5.86e-05, 5.86e-05, 0.0001767, 5.86e-05, 5.89e-05, 5.89e-05, 5.92e-05, 0.0001767, 5.92e-05, 5.94e-05, 6.06e-05, 6.03e-05, 0.00018, 5.94e-05, 5.97e-05, 6.08e-05, 6.08e-05, 0.0001825, 6.06e-05, 6.06e-05, 6.06e-05, 6.14e-05, 0.0001858, 6.17e-05, 6.19e-05, 6.31e-05, 6.28e-05, 0.0001892, 6.31e-05, 6.28e-05, 6.39e-05, 6.36e-05, 0.0001908, 6.36e-05, 6.33e-05, 6.39e-05, 6.36e-05, 0.0001935, 6.31e-05, 6.33e-05, 6.44e-05, 6.42e-05, 0.0001933, 6.39e-05, 6.39e-05, 6.42e-05, 6.5e-05, 0.0001942, 6.44e-05, 6.42e-05, 0.00013, 0.000195, 6.56e-05, 6.56e-05, 6.58e-05, 6.56e-05, 0.0001958, 6.44e-05, 0.0001289, 6.5e-05, 0.0001983, 6.56e-05, 6.53e-05, 6.58e-05, 6.58e-05, 0.0001992, 6.61e-05, 6.58e-05, 6.56e-05, 6.5e-05, 0.0001958, 0.00013, 6.5e-05, 6.69e-05, 0.0001992, 0.0001311, 6.53e-05, 6.67e-05, 0.0001975, 6.56e-05, 6.58e-05, 6.69e-05, 6.69e-05, 0.0002, 6.61e-05, 6.61e-05, 6.67e-05, 6.67e-05, 0.0002644, 6.58e-05, 6.56e-05, 6.61e-05, 0.0001967, 6.44e-05, 6.5e-05, 6.58e-05, 6.58e-05, 0.0001975, 6.56e-05, 6.53e-05, 6.58e-05, 6.58e-05, 0.0001975, 6.58e-05, 6.61e-05, 6.67e-05, 6.61e-05, 0.0002656, 6.61e-05, 6.61e-05, 6.61e-05, 0.0002, 6.67e-05, 6.69e-05, 6.72e-05, 6.67e-05, 0.0002, 6.67e-05, 6.64e-05, 6.69e-05, 6.69e-05, 0.000198, 6.67e-05, 6.69e-05, 6.69e-05, 6.69e-05, 0.0002, 6.67e-05, 6.67e-05, 6.64e-05, 6.69e-05, 0.0002017, 6.75e-05, 6.69e-05, 6.69e-05, 6.69e-05, 0.0001992, 6.61e-05, 6.53e-05, 6.61e-05, 6.58e-05, 0.0001992, 6.64e-05, 6.64e-05, 6.61e-05, 6.58e-05, 0.0001983, 6.61e-05, 6.64e-05, 6.61e-05, 0.0002644, 6.58e-05, 6.58e-05, 6.64e-05, 6.67e-05, 0.0001992, 6.61e-05, 6.58e-05, 6.64e-05, 6.61e-05, 0.0001983, 6.69e-05, 6.61e-05, 6.64e-05, 6.61e-05, 0.0001983, 6.61e-05, 6.61e-05, 6.56e-05, 6.56e-05, 0.0001975, 6.53e-05, 6.5e-05, 6.5e-05, 6.5e-05, 0.0002589, 6.44e-05, 6.39e-05, 6.44e-05, 0.0001933, 6.47e-05, 6.39e-05, 6.39e-05, 6.39e-05, 0.0001917, 6.33e-05, 6.19e-05, 6.22e-05, 6.17e-05, 0.0001825, 5.94e-05, 5.97e-05, 6.06e-05, 6.03e-05, 0.0001775, 5.81e-05, 5.75e-05, 5.78e-05, 5.75e-05, 0.000175, 5.81e-05, 5.78e-05, 0.00012, 0.0001792, 6e-05, 6.06e-05, 6.14e-05, 6.14e-05, 0.0001792, 5.89e-05, 5.83e-05, 5.86e-05, 5.83e-05, 0.0001742, 5.58e-05, 5.61e-05, 5.67e-05, 5.61e-05, 0.0001708, 5.72e-05, 5.78e-05, 5.75e-05, 5.67e-05, 0.00017, 5.64e-05, 5.61e-05, 5.56e-05, 5.58e-05, 0.000165, 5.5e-05, 5.44e-05, 5.44e-05, 5.44e-05, 0.00016, 5.19e-05, 5.08e-05, 5.28e-05, 5.28e-05, 0.0001608, 5.44e-05, 5.36e-05, 5.44e-05, 5.39e-05, 0.0002167, 5.42e-05, 5.42e-05, 5.39e-05, 0.0001608, 5.36e-05, 5.33e-05, 5.33e-05, 5.31e-05, 0.00016, 5.31e-05, 5.33e-05, 5.42e-05, 5.42e-05, 0.0001592, 5.25e-05, 5.19e-05, 5.28e-05, 5.22e-05, 0.0001542, 4.97e-05, 4.89e-05, 5.11e-05, 4.94e-05, 0.0001458, 4.64e-05, 4.67e-05, 4.75e-05, 4.67e-05, 0.0001383, 4.58e-05, 4.58e-05, 4.58e-05, 4.56e-05, 0.0001358, 4.53e-05, 4.53e-05, 4.56e-05, 4.5e-05, 0.000135, 4.56e-05, 4.53e-05, 4.5e-05, 4.44e-05, 0.0001343, 4.19e-05, 4.14e-05, 4.17e-05, 4.25e-05, 0.0001275, 4.25e-05, 4.25e-05, 4.22e-05, 4.33e-05, 0.0001283, 4.28e-05, 4.28e-05, 4.28e-05, 4.28e-05, 0.0001283, 4.31e-05, 4.31e-05, 8.78e-05, 0.0001308, 4.42e-05, 4.33e-05, 4.36e-05, 4.28e-05, 0.0001267, 4.19e-05, 4.17e-05, 4.19e-05, 4.25e-05, 0.0001283, 4.25e-05, 4.28e-05, 4.28e-05, 4.25e-05, 0.0001275, 4.28e-05, 8.61e-05, 4.31e-05, 0.0001292, 4.31e-05, 8.56e-05, 4.28e-05, 0.0001267, 4.19e-05, 4.14e-05, 4.25e-05, 4.19e-05, 0.0001258, 4.19e-05, 4.19e-05, 4.28e-05, 4.28e-05, 0.0001711, 4.22e-05, 4.25e-05, 4.25e-05, 0.0001267, 4.22e-05, 4.19e-05, 4.22e-05, 4.28e-05, 0.0001275, 4.28e-05, 4.22e-05, 4.28e-05, 4.28e-05, 0.0001283, 4.28e-05, 4.25e-05, 4.31e-05, 4.28e-05, 0.0001722, 4.33e-05, 4.31e-05, 4.31e-05, 0.0001292, 4.31e-05, 4.25e-05, 4.17e-05, 4.17e-05, 0.000125, 3.94e-05, 3.47e-05, 3.06e-05, 2.58e-05, 5.83e-05, 1.69e-05, 1.25e-05, 8.9e-06, 1.19e-05, 3.42e-05, 9.2e-06, 7.5e-06, 6.7e-06, 5.3e-06, 1.7e-06, 1.1e-06, 1.4e-06, 6e-07, 3e-07, -3.3e-06, -1.4e-06, 8e-07, 3.3e-06, 3.1e-06, 7.5e-06, 2.5e-06, 2.8e-06, 4.2e-06, 1.56e-05, 6.9e-06, 6.9e-06, 7.2e-06, 5.6e-06, 1.17e-05, 3.9e-06, 3.3e-06, 3.3e-06, 3.1e-06, 1e-05, 3.1e-06, 3.3e-06, 3.3e-06, 3.1e-06, 8.3e-06, 2.5e-06, 3.3e-06, 3.6e-06, 3.6e-06, 1e-05, 3.1e-06, 3.3e-06, 3.3e-06, 3.6e-06, 1.08e-05, 3.3e-06, 3.3e-06, 3.6e-06, 3.6e-06, 1.33e-05, 3.3e-06, 3.3e-06, 3.9e-06, 1.25e-05, 4.2e-06, 3.9e-06, 3.9e-06, 4.2e-06, 1.33e-05, 4.2e-06, 4.2e-06, 4.7e-06, 5.3e-06, 1.42e-05, 4.7e-06, 4.4e-06, 5e-06, 4.7e-06, 1.42e-05, 4.4e-06, 4.2e-06, 4.4e-06, 4.4e-06, 1.25e-05, 4.4e-06, 3.9e-06, 3.9e-06, 1.78e-05, 3.9e-06, 3.9e-06, 4.2e-06, 4.2e-06, 1.25e-05, 3.6e-06, 3.6e-06, 3.9e-06, 4.2e-06, 1.33e-05, 3.1e-06, 3.1e-06, 3.6e-06, 3.6e-06, 1.08e-05, 3.3e-06, 3.1e-06, 3.1e-06, 3.1e-06, 9.2e-06, 2.5e-06, 2.5e-06, 2.8e-06, 2.5e-06, 8.3e-06, 2.8e-06, 2.8e-06, 3.1e-06, 3.1e-06, 9.2e-06, 2.8e-06, 2.8e-06, 2.8e-06, 2.5e-06, 7.5e-06, 3.1e-06, 2.8e-06, 3.3e-06, 3.1e-06, 9.2e-06, 3.1e-06, 2.8e-06, 3.1e-06, 3.3e-06, 1.33e-05, 3.1e-06, 3.1e-06, 3.6e-06, 1e-05, 3.3e-06, 3.1e-06, 3.1e-06, 3.1e-06, 1e-05, 2.5e-06, 2.8e-06, 2.8e-06, 2.8e-06, 9.2e-06, 2.8e-06, 2.8e-06, 3.1e-06, 2.5e-06, 8.3e-06, 2.5e-06, 2.5e-06, 2.8e-06, 2.8e-06, 8.3e-06, 2.5e-06, 2.5e-06, 2.8e-06, 3.1e-06, 1e-05, 3.1e-06, 3.1e-06, 3.1e-06, 2.8e-06, 8.3e-06, 2.5e-06, 2.8e-06, 3.1e-06, 2.8e-06, 8.4e-06, 2.5e-06, 2.5e-06, 2.5e-06, 2.8e-06, 8.3e-06, 2.8e-06, 2.8e-06, 3.1e-06, 3.1e-06, 8.3e-06, 2.8e-06, 2.5e-06, 2.5e-06, 2.5e-06, 7.5e-06, 1.9e-06, 1.9e-06, 4.4e-06, 7.5e-06, 2.5e-06, 2.5e-06, 2.2e-06, 2.5e-06, 7.5e-06, 2.2e-06, 2.5e-06, 2.2e-06, 2.5e-06, 6.7e-06, 2.2e-06, 2.2e-06, 2.5e-06, 2.2e-06, 7.5e-06, 2.2e-06, 2.2e-06, 2.5e-06, 1e-05, 2.5e-06, 2.5e-06, 3.1e-06, 1.11e-05, 2.2e-06, 2.5e-06, 2.5e-06, 2.5e-06, 7.5e-06, 2.5e-06, 2.2e-06, 2.2e-06, 2.5e-06, 1e-05, 2.5e-06, 2.5e-06, 2.5e-06, 6.7e-06, 2.5e-06, 2.2e-06, 2.5e-06, 1.9e-06, 6.7e-06, 1.9e-06, 1.7e-06, 1.9e-06, 1.9e-06, 3.3e-06, 1.1e-06, 8e-07, 1.4e-06, 1.1e-06, 5.6e-06, 1.4e-06, 1.1e-06, 1.1e-06, 3.3e-06, 8e-07, 1.1e-06, 8e-07, 1.1e-06, 2.5e-06, 1.1e-06, 1.1e-06, 1.4e-06, 1.1e-06, 4.2e-06, 1.1e-06, 1.1e-06, 1.4e-06, 1.4e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.1e-06, 6e-07, 1.7e-06, 3e-07, 3e-07, 8e-07, 3e-07, 1.7e-06, 6e-07, 6e-07, 8e-07, 2.2e-06, 6e-07, 6e-07, 8e-07, 6e-07, 1.7e-06, 3e-07, 6e-07, 6e-07, 8e-07, 1.7e-06, 6e-07, 6e-07, 6e-07, 8e-07, 2.5e-06, 8e-07, 8e-07, 8e-07, 3e-07, 8e-07, 3e-07, 3e-07, 1.1e-06, 6e-07, 1.7e-06, 6e-07, 6e-07, 6e-07, 3e-07, 1.7e-06, 6e-07, 3e-07, 6e-07, 6e-07, 8e-07, 3e-07, 3e-07, 6e-07, 6e-07, 2.2e-06, 6e-07, 3e-07, 6e-07, 1.7e-06, 6e-07, 6e-07, 6e-07, 6e-07, 2.5e-06, 8e-07, 8e-07, 8e-07, 8e-07, 3.3e-06, 1.1e-06, 1.4e-06, 1.4e-06, 1.1e-06, 4.2e-06, 1.4e-06, 1.7e-06, 1.4e-06, 1.1e-06, 5.6e-06, 1.4e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.7e-06, 1.7e-06, 1.4e-06, 1.4e-06, 5e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.7e-06, 1.7e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.4e-06, 1.7e-06, 1.7e-06, 1.4e-06, 4.2e-06, 1.7e-06, 1.7e-06, 1.7e-06, 1.9e-06, 5.8e-06, 1.7e-06, 1.4e-06, 1.4e-06, 1.4e-06, 5e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.1e-06, 5.6e-06, 1.4e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.1e-06, 1.4e-06, 1.7e-06, 1.1e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.1e-06, 8e-07, 2.5e-06, 8e-07, 8e-07, 1.1e-06, 1.1e-06, 3.3e-06, 1.1e-06, 1.1e-06, 1.1e-06, 1.1e-06, 3.3e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.7e-06, 4.2e-06, 1.4e-06, 1.4e-06, 1.7e-06, 1.4e-06, 4.2e-06, 1.7e-06, 1.7e-06, 1.7e-06, 1.7e-06, 5e-06, 1.7e-06, 1.4e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.1e-06, 1.4e-06, 1.7e-06, 1.1e-06, 3.3e-06, 1.4e-06, 1.4e-06, 1.4e-06, 1.4e-06, 4.2e-06, 1.4e-06, 1.4e-06, 2.8e-06, 5e-06, 1.7e-06, 1.7e-06, 1.7e-06, 1.4e-06, 5e-06, 1.4e-06, 1.7e-06, 1.7e-06, 1.7e-06, 5.8e-06, 1.7e-06, 1.7e-06, 1.4e-06, 1.4e-06, 5e-06, 1.4e-06, 1.4e-06, 1.9e-06, 7.8e-06, 2.2e-06, 2.2e-06, 1.7e-06, 1.7e-06, 4.2e-06, 1.4e-06, 1.7e-06, 2.5e-06, 2.2e-06, 7.5e-06, 2.8e-06, 2.8e-06, 3.6e-06, 3.3e-06, 1.33e-05, 3.3e-06, 3.6e-06, 4.7e-06, 1.42e-05, 5e-06, 4.7e-06, 5.6e-06, 5.6e-06, 1.58e-05, 5.6e-06, 5.3e-06, 6.7e-06, 5.6e-06, 1.67e-05, 5.8e-06, 6.4e-06, 7.8e-06, 7.5e-06, 2.25e-05, 1.14e-05, 1.03e-05, 1.25e-05, 1.14e-05, 4.33e-05, 1.03e-05, 9.7e-06, 1.08e-05, 3e-05, 9.2e-06, 9.2e-06, 1.03e-05, 8.9e-06, 2.75e-05, 1.03e-05, 9.2e-06, 1.06e-05, 1e-05, 3.12e-05, 1.06e-05, 1.08e-05, 1.25e-05, 1.28e-05, 3.58e-05, 1.11e-05, 1.14e-05, 1.53e-05, 1.42e-05, 4.17e-05, 1.39e-05, 1.47e-05, 1.67e-05, 1.56e-05, 4.58e-05, 1.42e-05, 1.44e-05, 1.86e-05, 1.81e-05, 5.58e-05, 1.89e-05, 1.92e-05, 2.17e-05, 8.22e-05, 2.17e-05, 2.17e-05, 2.28e-05, 2.28e-05, 6.83e-05, 2.28e-05, 2.28e-05, 2.58e-05, 2.33e-05, 6.83e-05, 2.25e-05, 2.31e-05, 2.5e-05, 2.5e-05, 7.33e-05, 2.33e-05, 2.33e-05, 2.56e-05, 2.47e-05, 7.5e-05, 2.64e-05, 2.81e-05, 2.97e-05, 2.94e-05, 8.5e-05, 2.89e-05, 2.81e-05, 2.97e-05, 2.92e-05, 0.0001167, 2.94e-05, 2.94e-05, 3.14e-05, 9.33e-05, 3.14e-05, 3.25e-05, 3.42e-05, 3.44e-05, 0.0001042, 3.5e-05, 3.72e-05, 4.69e-05, 4.94e-05, 0.0001878, 4.28e-05, 4.39e-05, 4.61e-05, 0.0001308, 4.42e-05, 4.61e-05, 4.86e-05, 4.86e-05, 0.0001922, 4.61e-05, 4.61e-05, 5.17e-05, 0.0001542, 5.25e-05, 5.31e-05, 5.92e-05, 6e-05, 0.0001942, 6.47e-05, 6.36e-05, 6.78e-05, 6.83e-05, 0.0002033, 6.67e-05, 6.69e-05, 7.08e-05, 6.89e-05, 0.0001975, 6.53e-05, 6.5e-05, 6.89e-05, 6.89e-05, 0.0002033, 6.69e-05, 6.89e-05, 7.14e-05, 7.17e-05, 0.0002133, 7e-05, 7.03e-05, 7.31e-05, 7.25e-05, 0.0002158, 7.25e-05, 7.33e-05, 7.61e-05, 7.53e-05, 0.0002275, 7.72e-05, 7.72e-05, 8.03e-05, 8e-05, 0.0003189, 8e-05, 7.92e-05, 8.22e-05, 0.0002483, 8.25e-05, 8.28e-05, 8.58e-05, 8.86e-05, 0.0002617, 8.67e-05, 8.61e-05, 9.14e-05, 9.06e-05, 0.0002675, 8.86e-05, 8.67e-05, 9.17e-05, 9.06e-05, 0.0002742, 9.06e-05, 8.94e-05, 9.28e-05, 9.22e-05, 0.0002775, 9.22e-05, 9.22e-05, 9.19e-05, 9.81e-05, 0.0002967, 0.0001011, 0.0001014, 0.0001061, 0.0001081, 0.0003258, 0.0001086, 0.0001083, 0.0001111, 0.0001103, 0.0003283, 0.0001097, 0.0001108, 0.0001128, 0.0001128, 0.0003413, 0.0001128, 0.0001117, 0.0001144, 0.0001139, 0.0003425, 0.0001142, 0.0001136, 0.0001156, 0.000115, 0.000345, 0.0001147, 0.0001153, 0.000235, 0.0003508, 0.0001169, 0.0001172, 0.0001194, 0.0001186, 0.0003558, 0.0001172, 0.0001172, 0.0001186, 0.0001186, 0.00035, 0.0001158, 0.0001164, 0.0001192, 0.0001183, 0.0003525, 0.0001172, 0.0001167, 0.0001189, 0.0001181, 0.0004689, 0.0001178, 0.0001175, 0.0001208, 0.0004833, 0.0001206, 0.0001194, 0.0001222, 0.0003675, 0.0001253, 0.0001253, 0.0001264, 0.0001269, 0.0005078, 0.000125, 0.0001253, 0.0001267, 0.0003783, 0.0001264, 0.0001269, 0.0001272, 0.0001269, 0.00038, 0.0001264, 0.0001269, 0.0001275, 0.0001272, 0.0003783, 0.0001258, 0.0001269, 0.0001275, 0.0001275, 0.0003825, 0.0001289, 0.0001294, 0.00013, 0.0001297, 0.0005178, 0.0001306, 0.0001306, 0.0001311, 0.0003925, 0.0001308, 0.0001311, 0.0001317, 0.0001311, 0.0003942, 0.0001317, 0.0001317, 0.0001322, 0.0001353, 0.0004018, 0.0001353, 0.0001342, 0.0001306, 0.0001308, 0.0003825, 0.0001269, 0.0001211, 0.0001292, 0.0001283, 0.0003858, 0.0001269, 0.0001269, 0.0001319, 0.0001289, 0.0003867, 0.0001333, 0.00013, 0.0001325, 0.0005267, 0.0001325, 0.0001336, 0.0001372, 0.0001358, 0.0004058, 0.0001375, 0.0001383, 0.0001406, 0.00014, 0.0004175, 0.0001381, 0.0001383, 0.00014, 0.0001381, 0.0004167, 0.0001397, 0.0001375, 0.0001417, 0.0001411, 0.0004242, 0.0001417, 0.0001417, 0.0001431, 0.0001425, 0.0004233, 0.00014, 0.0001411, 0.0001406, 0.0001408, 0.000425, 0.0001428, 0.0001422, 0.0001456, 0.0001439, 0.0005789, 0.0001447, 0.0001433, 0.0001467, 0.0004383, 0.0001456, 0.0001453, 0.0001444, 0.0001439, 0.00043, 0.0001422, 0.0001419, 0.0001428, 0.0001419, 0.0005667, 0.0001408, 0.0001414, 0.0001428, 0.0004292, 0.0001431, 0.0001431, 0.0001456, 0.0001442, 0.0004317, 0.0002889, 0.0001436, 0.0001447, 0.0004342, 0.0001453, 0.000145, 0.0001458, 0.0001458, 0.0004367, 0.0001456, 0.0001458, 0.0001461, 0.0001458, 0.0004383, 0.0001461, 0.0001464, 0.0001467, 0.0001467, 0.00044, 0.0001467, 0.0001467, 0.0001467, 0.0001467, 0.0004392, 0.0001464, 0.0001467, 0.0001469, 0.0001472, 0.00044, 0.0001467, 0.0001467, 0.0001469, 0.0001469, 0.0004408, 0.0001469, 0.0001467, 0.0001472, 0.0001472, 0.0004417, 0.0001475, 0.0001483, 0.0001483, 0.0001481, 0.0005911, 0.0001478, 0.0001472, 0.0001478, 0.0004425, 0.0001472, 0.0001475, 0.0001478, 0.0001478, 0.0004425, 0.0001475, 0.0001478, 0.0001475, 0.0001475, 0.0004442, 0.0001481, 0.0001478, 0.0001486, 0.0001483, 0.000445, 0.0001478, 0.0001478, 0.0001486, 0.0001486, 0.000445, 0.0001483, 0.0001483, 0.0001489, 0.0001483, 0.000445, 0.0001486, 0.0001486, 0.0001483, 0.0001486, 0.000445, 0.0001481, 0.0001475, 0.0001478, 0.0001475, 0.0004433, 0.0001478, 0.0001478, 0.0001481, 0.0001481, 0.0004486, 0.0001467, 0.0001464, 0.0001469, 0.0001467, 0.00044, 0.0001467, 0.0001461, 0.0001467, 0.0001461, 0.0004383, 0.0001458, 0.0001458, 0.0002928, 0.0004383, 0.0001464, 0.0001467, 0.0001467, 0.0001464, 0.0004375, 0.0001458, 0.0001453, 0.0001461, 0.0001458, 0.0004375, 0.0001456, 0.0001456, 0.0001461, 0.0001461, 0.0004367, 0.0001453, 0.0001456, 0.0001461, 0.0001453, 0.0005822, 0.000145, 0.0001456, 0.0001458, 0.0005822, 0.0001458, 0.0001444, 0.000145, 0.0004367, 0.0001456, 0.0001456, 0.0001458, 0.0001456, 0.0005811, 0.0001453, 0.000145, 0.000145, 0.0004367, 0.000145, 0.000145, 0.000145, 0.0001447, 0.0004342, 0.0001447, 0.0001447, 0.000145, 0.0001447, 0.000435, 0.000145, 0.0001453, 0.000145, 0.0001453, 0.0004358, 0.0001453, 0.0001456, 0.0001453, 0.0001458, 0.0005811, 0.0001453, 0.0001456, 0.0001456, 0.0004367, 0.0001458, 0.0001461, 0.0001461, 0.0001458, 0.0004367, 0.0001458, 0.0001453, 0.0001456, 0.0001453, 0.0004306, 0.0001456, 0.0001456, 0.0001456, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.0001458, 0.0001456, 0.0004367, 0.0001458, 0.0001456, 0.0001453, 0.00058, 0.0001453, 0.0001453, 0.0001453, 0.000145, 0.000435, 0.0001447, 0.0001453, 0.0001453, 0.0001453, 0.0004375, 0.0001458, 0.0001458, 0.0001458, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.000145, 0.0001458, 0.0004383, 0.0001461, 0.0001458, 0.0001458, 0.0001458, 0.0004383, 0.0001458, 0.0001458, 0.0001458, 0.0001458, 0.0004375, 0.0001458, 0.0001461, 0.0001458, 0.0001456, 0.0004375, 0.0001458, 0.0001458, 0.0001458, 0.0001458, 0.0005833, 0.0001461, 0.0001461, 0.0001461, 0.0004383, 0.0001461, 0.0001458, 0.0001461, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.0001461, 0.0001458, 0.0004375, 0.0001458, 0.0002917, 0.0001458, 0.0004367, 0.0001456, 0.0001453, 0.0001456, 0.0001453, 0.0004367, 0.0001453, 0.000145, 0.0002911, 0.0004367, 0.0001456, 0.0001453, 0.0001453, 0.0001453, 0.0004358, 0.0001447, 0.0001447, 0.0001444, 0.0001444, 0.0004333, 0.0001447, 0.0001444, 0.0001442, 0.0001439, 0.0004317, 0.0001436, 0.0001433, 0.0001431, 0.0001428, 0.0004292, 0.0001422, 0.0001403, 0.0001414, 0.0001414, 0.0004242, 0.0001414, 0.0001414, 0.0001408, 0.0001406, 0.0004225, 0.0001414, 0.0001411, 0.0001406, 0.00014, 0.0004183, 0.00014, 0.0001392, 0.0001383, 0.0001383, 0.0005511, 0.0001383, 0.0001383, 0.0001381, 0.0004133, 0.0001372, 0.0001369, 0.0001358, 0.0001347, 0.0004075, 0.0001347, 0.0001328, 0.0001319, 0.0001319, 0.0003875, 0.0001281, 0.0001267, 0.0001258, 0.000125, 0.0003758, 0.000125, 0.000125, 0.0001256, 0.000125, 0.0003733, 0.0001244, 0.0001258, 0.0001264, 0.0001258, 0.0003783, 0.0001261, 0.0001261, 0.0001258, 0.0001256, 0.0003758, 0.0001261, 0.0001258, 0.0001253, 0.0001253, 0.0003767, 0.000125, 0.0001256, 0.0001247, 0.0001247, 0.0003777, 0.0001233, 0.0001225, 0.0001233, 0.0001231, 0.00037, 0.0001231, 0.0001231, 0.0001231, 0.0001231, 0.0003667, 0.0001225, 0.0001225, 0.0001228, 0.0001225, 0.0003683, 0.0001231, 0.0001231, 0.0002456, 0.0003667, 0.0001222, 0.0001219, 0.0001217, 0.0001211, 0.0003625, 0.0001206, 0.0001197, 0.0001194, 0.0001192, 0.000355, 0.0001175, 0.0001175, 0.0001181, 0.0001183, 0.0003542, 0.0001175, 0.000235, 0.0001175, 0.0003567, 0.0001178, 0.0002328, 0.0001175, 0.0003525, 0.0001172, 0.0001167, 0.0002339, 0.0003508, 0.0001169, 0.0001172, 0.0001175, 0.0001172, 0.0004678, 0.0001169, 0.0001167, 0.0001172, 0.0003517, 0.0001172, 0.0001169, 0.0001167, 0.0001167, 0.00035, 0.0001164, 0.0001167, 0.0001172, 0.0001172, 0.0003517, 0.0001172, 0.0001178, 0.0001175, 0.0001175, 0.00047, 0.0001172, 0.0001172, 0.0001175, 0.0003517, 0.0001169, 0.0001169, 0.0001164, 0.0001164, 0.00035, 0.0001167, 0.0001167, 0.0001169, 0.0001167, 0.000346, 0.0001167, 0.0001167, 0.0001164, 0.0001167, 0.0003508, 0.0001167, 0.0001167, 0.0001167, 0.0001167, 0.00035, 0.0001164, 0.0001164, 0.0001164, 0.0001164, 0.00035, 0.0001167, 0.0001167, 0.0001169, 0.0001167, 0.0003508, 0.0001167, 0.0001158, 0.0001158, 0.0001164, 0.0003533, 0.0001172, 0.0001175, 0.0001172, 0.0004689, 0.0001175, 0.0001175, 0.0001172, 0.0001172, 0.0003517, 0.0001169, 0.0001169, 0.0001167, 0.0001167, 0.00035, 0.0001167, 0.0001172, 0.0001172, 0.0001172, 0.0003517, 0.0001175, 0.0001172, 0.0001197, 0.0001192, 0.0003575, 0.0001186, 0.0001181, 0.0001189, 0.0001183, 0.0004711, 0.0001181, 0.0001178, 0.0001178, 0.0003533, 0.0001181, 0.0001181, 0.0001181, 0.0001178, 0.0003542, 0.0001181, 0.0001181, 0.0001181, 0.0001183, 0.000355, 0.0001186, 0.0001183, 0.0002356, 0.0003525, 0.0001175, 0.0001169, 0.0001164, 0.0001164, 0.0003492, 0.0001169, 0.0001167, 0.0001178, 0.0004711, 0.0001178, 0.0001183, 0.0001183, 0.0001183, 0.000355, 0.0001181, 0.0001181, 0.0001183, 0.0001181, 0.0003533, 0.0001178, 0.0001178, 0.0001178, 0.0001178, 0.0003542, 0.0001181, 0.0001181, 0.0001178, 0.0001178, 0.0003542, 0.0001178, 0.0001164, 0.0001156, 0.0001156, 0.000345, 0.000115, 0.000115, 0.0001153, 0.000115, 0.0003425, 0.0001144, 0.0001144, 0.000115, 0.0001144, 0.0003433, 0.000115, 0.0001139, 0.0001139, 0.0001139, 0.0004533, 0.0001133, 0.0001125, 0.0001125, 0.0003358, 0.0001114, 0.0001089, 0.0001097, 0.0001097, 0.0003283, 0.0001094, 0.0001094, 0.0001086, 0.0001083, 0.0003233, 0.0001081, 0.0001081, 0.0001072, 0.0001072, 0.0003225, 0.0001081, 0.0001075, 0.0001072, 0.0001072, 0.0003208, 0.0001072, 0.0001075, 0.0001072, 0.0001069, 0.0003208, 0.0001075, 0.0001075, 0.0001072, 0.0001069, 0.0003225, 0.0001072, 0.0001067, 0.0001058, 0.0001056, 0.0003167, 0.0001056, 0.0001047, 0.0001036, 0.0001036, 0.0003185, 0.0001044, 0.0001036, 0.0001061, 0.0001056, 0.0003167, 0.0001047, 0.0001047, 0.0001047, 0.0001053, 0.0003158, 0.0001056, 0.0001056, 0.0001056, 0.000105, 0.0003158, 0.000105, 0.0001042, 0.0002083, 0.0003117, 0.0001044, 0.0001036, 0.0001031, 0.0001022, 0.0003033, 0.0001008, 0.0001006, 0.0001011, 0.0001011, 0.0003, 9.94e-05, 9.83e-05, 9.89e-05, 9.89e-05, 0.0002958, 9.81e-05, 9.83e-05, 0.0001978, 0.0002967, 9.89e-05, 9.89e-05, 0.0001983, 0.0002958, 9.92e-05, 9.83e-05, 9.83e-05, 9.81e-05, 0.0002933, 9.78e-05, 9.78e-05, 9.89e-05, 9.92e-05, 0.0003967, 9.92e-05, 9.92e-05, 9.97e-05, 0.0002992, 0.0001, 9.97e-05, 9.97e-05, 9.94e-05, 0.0002992, 9.97e-05, 9.94e-05, 0.0001, 0.0001, 0.0003, 9.97e-05, 0.0001, 0.0001, 0.0001, 0.0004011, 0.0001003, 0.0001, 0.0001003, 0.0003008, 0.0001003, 0.0001, 0.0001, 0.0001, 0.0003, 0.0001, 9.97e-05, 0.0001003, 0.0001, 0.0002958, 9.97e-05, 9.94e-05, 0.0001003, 0.0001, 0.0003008, 0.0001003, 0.0001003, 0.0001003, 0.0001003, 0.0003017, 0.0001006, 0.0001008, 0.0001008, 0.0001008, 0.0003025, 0.0001008, 0.0001006, 0.0001006, 0.0004011, 0.0001003, 0.0001006, 0.0001011, 0.0001006, 0.0003008, 0.0001, 0.0001, 0.0001006, 0.0001006, 0.0003017, 0.0001006, 0.0001003, 0.0001006, 0.0001, 0.0003, 0.0001, 0.0001, 0.0001, 0.0001, 0.0003, 9.97e-05, 9.97e-05, 0.0001003, 0.0001003, 0.0003008, 0.0001003, 0.0001, 0.0001003, 0.0001003, 0.0003008, 0.0001, 0.0001, 0.0001, 9.97e-05, 0.0003967, 9.97e-05, 9.97e-05, 0.0001, 0.0002992, 0.0001, 0.0001, 0.0001008, 0.0001008, 0.0003025, 0.0001008, 0.0001008, 0.0001014, 0.0001011, 0.0003033, 0.0001008, 0.0001008, 0.0001011, 0.0004044, 0.0001022, 0.0001019, 0.0001028, 0.0001028, 0.0003083, 0.0001025, 0.0001019, 0.0001039, 0.0004156, 0.0001031, 0.0001022, 0.0001039, 0.0001036, 0.0003108, 0.0001025, 0.0001031, 0.0001044, 0.0001031, 0.0003083, 0.0001028, 0.0001031, 0.0001036, 0.0001039, 0.0003125, 0.0001058, 0.0001058, 0.0001061, 0.0001047, 0.0003083, 0.0001025, 0.0001025, 0.0001042, 0.0001039, 0.0003117, 0.0001039, 0.0001033, 0.0001039, 0.0001039, 0.00031, 0.0001031, 0.0001031, 0.0001033, 0.0001031, 0.0003092, 0.0001031, 0.0001033, 0.0001033, 0.0001031, 0.0003083, 0.0001025, 0.0001039, 0.000105, 0.000105, 0.00042, 0.0001042, 0.0001047, 0.0001056, 0.0003175, 0.0001072, 0.0001089, 0.0001103, 0.0001103, 0.0003325, 0.0001103, 0.0001108, 0.0001117, 0.0001114, 0.0003367, 0.0001133, 0.0001133, 0.0001139, 0.0001131, 0.0003358, 0.0001111, 0.0001114, 0.0001125, 0.0001122, 0.0003375, 0.0001125, 0.0001125, 0.0001128, 0.0001136, 0.0003417, 0.0001139, 0.0001133, 0.0001139, 0.0001133, 0.0003392, 0.0001122, 0.0001122, 0.0001125, 0.0001125, 0.0003388, 0.0001111, 0.0001108, 0.0001119, 0.0001119, 0.0003358, 0.0001111, 0.0001114, 0.0001128, 0.0001128, 0.0003433, 0.000115, 0.0001147, 0.0001156, 0.0001153, 0.0003467, 0.0001156, 0.0001147, 0.0002322, 0.0003483, 0.0001156, 0.0001158, 0.0001169, 0.0001172, 0.0003517, 0.0001172, 0.0001175, 0.0001183, 0.0001183, 0.000355, 0.0001181],
   "trades": [[317, 441], [2201, 2391], [3021, 3084]],
   "series": [
-    ["2010-07-02T04:00:00+00:00", 4.7e-06, -0.0113874],
+    ["2010-07-02T04:00:00+00:00", 4.7e-06, -0.0114042],
     ["2010-07-06T04:00:00+00:00", 1.67e-05, 0.0032596],
     ["2010-07-07T04:00:00+00:00", 5e-06, 0.031493],
     ["2010-07-08T04:00:00+00:00", 4.7e-06, 0.0093874],
@@ -41598,7 +41598,7 @@
     ["2010-11-16T05:00:00+00:00", 3.6e-06, -0.0158174],
     ["2010-11-17T05:00:00+00:00", 3.6e-06, 0.002094],
     ["2010-11-18T05:00:00+00:00", 3.6e-06, 0.0146121],
-    ["2010-11-19T05:00:00+00:00", 3.9e-06, 0.0024366],
+    ["2010-11-19T05:00:00+00:00", 3.9e-06, 0.0024358],
     ["2010-11-22T05:00:00+00:00", 1.25e-05, -0.0005164],
     ["2010-11-23T05:00:00+00:00", 3.9e-06, -0.0134449],
     ["2010-11-24T05:00:00+00:00", 4.2e-06, 0.0153147],
@@ -41656,7 +41656,7 @@
     ["2011-02-09T05:00:00+00:00", 3.9e-06, -0.0032051],
     ["2011-02-10T05:00:00+00:00", 4.2e-06, 0.0019523],
     ["2011-02-11T05:00:00+00:00", 4.4e-06, 0.0071533],
-    ["2011-02-14T05:00:00+00:00", 1.25e-05, 0.0008209],
+    ["2011-02-14T05:00:00+00:00", 1.25e-05, 0.0008203],
     ["2011-02-15T05:00:00+00:00", 3.9e-06, -0.0019635],
     ["2011-02-16T05:00:00+00:00", 3.3e-06, 0.0063105],
     ["2011-02-17T05:00:00+00:00", 3.3e-06, 0.0039959],
@@ -41817,7 +41817,7 @@
     ["2011-09-29T04:00:00+00:00", 3e-07, 0.0043903],
     ["2011-09-30T04:00:00+00:00", 6e-07, -0.0239504],
     ["2011-10-03T04:00:00+00:00", 8e-07, -0.0291846],
-    ["2011-10-04T04:00:00+00:00", 0.0330627, 0.0214244],
+    ["2011-10-04T04:00:00+00:00", 0.0328312, 0.0214244],
     ["2011-10-05T04:00:00+00:00", 0.0040692, 0.0188928],
     ["2011-10-06T04:00:00+00:00", 0.0253293, 0.0184926],
     ["2011-10-07T04:00:00+00:00", 0.0049407, -0.0069541],
@@ -41880,7 +41880,7 @@
     ["2011-12-29T05:00:00+00:00", 0.0247407, 0.0107598],
     ["2011-12-30T05:00:00+00:00", -0.0116823, -0.00379],
     ["2012-01-03T05:00:00+00:00", 0.0055162, 0.0132057],
-    ["2012-01-04T05:00:00+00:00", -0.0178897, -0.000792],
+    ["2012-01-04T05:00:00+00:00", -0.0184482, -0.000792],
     ["2012-01-05T05:00:00+00:00", -0.006135, 0.0022468],
     ["2012-01-06T05:00:00+00:00", 0.0, -0.00171],
     ["2012-01-09T05:00:00+00:00", -0.0012346, 0.0037353],
@@ -41942,7 +41942,7 @@
     ["2012-03-29T04:00:00+00:00", -0.0145454, -0.000934],
     ["2012-03-30T04:00:00+00:00", -0.00615, 0.0038923],
     ["2012-04-02T04:00:00+00:00", 0.0086633, 0.0074897],
-    ["2012-04-03T04:00:00+00:00", -0.0027943, -0.0031222],
+    ["2012-04-03T04:00:00+00:00", -0.0030693, -0.0031222],
     ["2012-04-04T04:00:00+00:00", 1.9e-06, -0.0097955],
     ["2012-04-05T04:00:00+00:00", 2.2e-06, 0.0008118],
     ["2012-04-09T04:00:00+00:00", 8.9e-06, -0.0122223],
@@ -41975,7 +41975,7 @@
     ["2012-05-16T04:00:00+00:00", 2.8e-06, -0.0046214],
     ["2012-05-17T04:00:00+00:00", 2.8e-06, -0.0162525],
     ["2012-05-18T04:00:00+00:00", 2.5e-06, -0.0081672],
-    ["2012-05-21T04:00:00+00:00", 8.3e-06, 0.0123846],
+    ["2012-05-21T04:00:00+00:00", 8.3e-06, 0.0123824],
     ["2012-05-22T04:00:00+00:00", 2.8e-06, -0.0001102],
     ["2012-05-23T04:00:00+00:00", 2.2e-06, 0.0032066],
     ["2012-05-24T04:00:00+00:00", 2.5e-06, 0.0004691],
@@ -42004,7 +42004,7 @@
     ["2012-06-27T04:00:00+00:00", 2.5e-06, 0.0095141],
     ["2012-06-28T04:00:00+00:00", 2.8e-06, -0.0021795],
     ["2012-06-29T04:00:00+00:00", 2.8e-06, 0.0258845],
-    ["2012-07-02T04:00:00+00:00", 7.5e-06, 0.0009369],
+    ["2012-07-02T04:00:00+00:00", 7.5e-06, 0.0009366],
     ["2012-07-03T04:00:00+00:00", 2.5e-06, 0.0087767],
     ["2012-07-05T04:00:00+00:00", 5e-06, -0.0039072],
     ["2012-07-06T04:00:00+00:00", 2.8e-06, -0.0097945],
@@ -42018,7 +42018,7 @@
     ["2012-07-18T04:00:00+00:00", 2.8e-06, 0.0066872],
     ["2012-07-19T04:00:00+00:00", 2.8e-06, 0.0042053],
     ["2012-07-20T04:00:00+00:00", 2.8e-06, -0.0111819],
-    ["2012-07-23T04:00:00+00:00", 7.5e-06, -0.0116357],
+    ["2012-07-23T04:00:00+00:00", 7.5e-06, -0.0116359],
     ["2012-07-24T04:00:00+00:00", 2.5e-06, -0.0078528],
     ["2012-07-25T04:00:00+00:00", 2.5e-06, 0.0004819],
     ["2012-07-26T04:00:00+00:00", 2.8e-06, 0.0183199],
@@ -42130,7 +42130,7 @@
     ["2012-12-28T05:00:00+00:00", 1.7e-06, -0.0104764],
     ["2012-12-31T05:00:00+00:00", 7.5e-06, 0.0161807],
     ["2013-01-02T05:00:00+00:00", 4.4e-06, 0.0266904],
-    ["2013-01-03T05:00:00+00:00", 3e-07, -0.0004366],
+    ["2013-01-03T05:00:00+00:00", 3e-07, -0.0004374],
     ["2013-01-04T05:00:00+00:00", 1.4e-06, 0.0064591],
     ["2013-01-07T05:00:00+00:00", 6.7e-06, -0.0018033],
     ["2013-01-08T05:00:00+00:00", 2.2e-06, -0.0040002],
@@ -42489,7 +42489,7 @@
     ["2014-06-04T04:00:00+00:00", 1.1e-06, 0.0033504],
     ["2014-06-05T04:00:00+00:00", 1.1e-06, 0.006919],
     ["2014-06-06T04:00:00+00:00", 1.1e-06, 0.0051902],
-    ["2014-06-09T04:00:00+00:00", 3.3e-06, -0.0003348],
+    ["2014-06-09T04:00:00+00:00", 3.3e-06, -0.0003369],
     ["2014-06-10T04:00:00+00:00", 1.1e-06, 0.0004027],
     ["2014-06-11T04:00:00+00:00", 1.1e-06, -0.0025287],
     ["2014-06-12T04:00:00+00:00", 1.1e-06, -0.0060686],
@@ -42632,7 +42632,7 @@
     ["2014-12-26T05:00:00+00:00", 2.8e-06, 0.0036168],
     ["2014-12-29T05:00:00+00:00", 2.5e-06, 0.0004939],
     ["2014-12-30T05:00:00+00:00", 8e-07, -0.0054366],
-    ["2014-12-31T05:00:00+00:00", 3e-07, -0.0093995],
+    ["2014-12-31T05:00:00+00:00", 3e-07, -0.0093996],
     ["2015-01-02T05:00:00+00:00", 1.7e-06, 0.0001037],
     ["2015-01-05T05:00:00+00:00", 2.5e-06, -0.0179817],
     ["2015-01-06T05:00:00+00:00", 8e-07, -0.0091002],
@@ -42655,7 +42655,7 @@
     ["2015-01-30T05:00:00+00:00", 6e-07, -0.0133252],
     ["2015-02-02T05:00:00+00:00", 1.7e-06, 0.0122991],
     ["2015-02-03T05:00:00+00:00", 8e-07, 0.0143454],
-    ["2015-02-04T05:00:00+00:00", 6e-07, -0.0026143],
+    ["2015-02-04T05:00:00+00:00", 6e-07, -0.0026145],
     ["2015-02-05T05:00:00+00:00", 6e-07, 0.0117599],
     ["2015-02-06T05:00:00+00:00", 6e-07, -0.0058592],
     ["2015-02-09T05:00:00+00:00", 8e-07, -0.0058908],
@@ -42760,7 +42760,7 @@
     ["2015-07-01T04:00:00+00:00", 3e-07, 0.0066466],
     ["2015-07-02T04:00:00+00:00", 6e-07, 0.0001674],
     ["2015-07-06T04:00:00+00:00", 1.1e-06, -0.004473],
-    ["2015-07-07T04:00:00+00:00", 3e-07, 0.0038125],
+    ["2015-07-07T04:00:00+00:00", 3e-07, 0.0038107],
     ["2015-07-08T04:00:00+00:00", 3e-07, -0.0172333],
     ["2015-07-09T04:00:00+00:00", 6e-07, 0.0028906],
     ["2015-07-10T04:00:00+00:00", 6e-07, 0.011327],
@@ -43043,7 +43043,7 @@
     ["2016-08-15T04:00:00+00:00", 2.33e-05, 0.0041745],
     ["2016-08-16T04:00:00+00:00", 7.8e-06, -0.0052944],
     ["2016-08-17T04:00:00+00:00", 7.8e-06, 0.0007496],
-    ["2016-08-18T04:00:00+00:00", 8.6e-06, 0.0040573],
+    ["2016-08-18T04:00:00+00:00", 8.6e-06, 0.004055],
     ["2016-08-19T04:00:00+00:00", 7.5e-06, 0.0007487],
     ["2016-08-22T04:00:00+00:00", 2.5e-05, -0.0012431],
     ["2016-08-23T04:00:00+00:00", 8.1e-06, 0.0032789],
@@ -43264,7 +43264,7 @@
     ["2017-06-30T04:00:00+00:00", 2.75e-05, 0.0013184],
     ["2017-07-03T04:00:00+00:00", 8.33e-05, 0.0030738],
     ["2017-07-05T04:00:00+00:00", 5.67e-05, 0.0044256],
-    ["2017-07-06T04:00:00+00:00", 2.81e-05, -0.0085452],
+    ["2017-07-06T04:00:00+00:00", 2.81e-05, -0.0085456],
     ["2017-07-07T04:00:00+00:00", 2.89e-05, 0.0068348],
     ["2017-07-10T04:00:00+00:00", 8.58e-05, 0.0039993],
     ["2017-07-11T04:00:00+00:00", 2.83e-05, 0.0014367],
@@ -43285,7 +43285,7 @@
     ["2017-08-01T04:00:00+00:00", 3.03e-05, 0.0024765],
     ["2017-08-02T04:00:00+00:00", 2.94e-05, -0.0011332],
     ["2017-08-03T04:00:00+00:00", 2.92e-05, -0.0016533],
-    ["2017-08-04T04:00:00+00:00", 2.94e-05, 0.0031031],
+    ["2017-08-04T04:00:00+00:00", 2.94e-05, 0.0031013],
     ["2017-08-07T04:00:00+00:00", 8.83e-05, 0.0019468],
     ["2017-08-08T04:00:00+00:00", 2.94e-05, -0.0023876],
     ["2017-08-09T04:00:00+00:00", 2.94e-05, -0.0009338],
@@ -43305,7 +43305,7 @@
     ["2017-08-29T04:00:00+00:00", 2.78e-05, 0.0011091],
     ["2017-08-30T04:00:00+00:00", 2.81e-05, 0.0052995],
     ["2017-08-31T04:00:00+00:00", 2.69e-05, 0.005195],
-    ["2017-09-01T04:00:00+00:00", 2.81e-05, 0.0035274],
+    ["2017-09-01T04:00:00+00:00", 2.81e-05, 0.0035273],
     ["2017-09-05T04:00:00+00:00", 0.0001122, -0.006035],
     ["2017-09-06T04:00:00+00:00", 2.75e-05, 0.0040356],
     ["2017-09-07T04:00:00+00:00", 2.78e-05, 0.0017074],
@@ -43503,7 +43503,7 @@
     ["2018-06-13T04:00:00+00:00", 5.25e-05, -0.0031062],
     ["2018-06-14T04:00:00+00:00", 5.31e-05, 0.0020199],
     ["2018-06-15T04:00:00+00:00", 5.25e-05, -0.0014056],
-    ["2018-06-18T04:00:00+00:00", 0.0001583, -0.0020653],
+    ["2018-06-18T04:00:00+00:00", 0.0001583, -0.0020654],
     ["2018-06-19T04:00:00+00:00", 5.28e-05, -0.0045339],
     ["2018-06-20T04:00:00+00:00", 5.28e-05, 0.0015003],
     ["2018-06-21T04:00:00+00:00", 5.31e-05, -0.0076979],
@@ -43693,7 +43693,7 @@
     ["2019-03-18T04:00:00+00:00", 0.0002, 0.0039566],
     ["2019-03-19T04:00:00+00:00", 6.67e-05, 0.0009086],
     ["2019-03-20T04:00:00+00:00", 6.67e-05, -0.0027504],
-    ["2019-03-21T04:00:00+00:00", 6.64e-05, 0.0092909],
+    ["2019-03-21T04:00:00+00:00", 6.64e-05, 0.0092882],
     ["2019-03-22T04:00:00+00:00", 6.69e-05, -0.0199297],
     ["2019-03-25T04:00:00+00:00", 0.0002017, -0.000877],
     ["2019-03-26T04:00:00+00:00", 6.75e-05, 0.0099877],
@@ -43701,7 +43701,7 @@
     ["2019-03-28T04:00:00+00:00", 6.69e-05, 0.0039732],
     ["2019-03-29T04:00:00+00:00", 6.69e-05, 0.0071659],
     ["2019-04-01T04:00:00+00:00", 0.0001992, 0.0120703],
-    ["2019-04-02T04:00:00+00:00", -0.0017063, -0.0018605],
+    ["2019-04-02T04:00:00+00:00", -0.0017699, -0.0018605],
     ["2019-04-03T04:00:00+00:00", 0.007767, 0.0020479],
     ["2019-04-04T04:00:00+00:00", 0.0065802, 0.0020964],
     ["2019-04-05T04:00:00+00:00", 0.0048195, 0.0057188],
@@ -43729,7 +43729,7 @@
     ["2019-05-08T04:00:00+00:00", -0.0037825, -0.0030008],
     ["2019-05-09T04:00:00+00:00", -0.0085414, -0.0022563],
     ["2019-05-10T04:00:00+00:00", 0.0064626, 0.005622],
-    ["2019-05-13T04:00:00+00:00", -0.0191265, -0.0260461],
+    ["2019-05-13T04:00:00+00:00", -0.0191265, -0.0260467],
     ["2019-05-14T04:00:00+00:00", 0.015029, 0.0104395],
     ["2019-05-15T04:00:00+00:00", -0.0040599, 0.0045902],
     ["2019-05-16T04:00:00+00:00", 0.0180955, 0.0079934],
@@ -43743,8 +43743,8 @@
     ["2019-05-29T04:00:00+00:00", 0.0055717, -0.0057744],
     ["2019-05-30T04:00:00+00:00", 0.0052562, -0.0002443],
     ["2019-05-31T04:00:00+00:00", -0.0125216, -0.0135648],
-    ["2019-06-03T04:00:00+00:00", 0.0050039, 0.0019792],
-    ["2019-06-04T04:00:00+00:00", 0.0054736, 0.023864],
+    ["2019-06-03T04:00:00+00:00", 0.0049418, 0.001979],
+    ["2019-06-04T04:00:00+00:00", 0.0054736, 0.0238636],
     ["2019-06-05T04:00:00+00:00", 0.0035483, 0.0051908],
     ["2019-06-06T04:00:00+00:00", 0.01055, 0.0063851],
     ["2019-06-07T04:00:00+00:00", 0.0072363, 0.0083593],
@@ -43764,7 +43764,7 @@
     ["2019-06-27T04:00:00+00:00", -0.0061473, 0.0051458],
     ["2019-06-28T04:00:00+00:00", 0.0127183, 0.0057455],
     ["2019-07-01T04:00:00+00:00", 7.76e-05, 0.0070747],
-    ["2019-07-02T04:00:00+00:00", -0.0050897, 0.0010052],
+    ["2019-07-02T04:00:00+00:00", -0.0051137, 0.0010052],
     ["2019-07-03T04:00:00+00:00", 0.0038567, 0.0075846],
     ["2019-07-05T04:00:00+00:00", 0.0014811, -0.0018648],
     ["2019-07-08T04:00:00+00:00", -0.0009568, -0.005524],
@@ -43828,7 +43828,7 @@
     ["2019-09-27T04:00:00+00:00", -0.0027231, -0.0061441],
     ["2019-09-30T04:00:00+00:00", -0.0014823, 0.0036368],
     ["2019-10-01T04:00:00+00:00", -0.0186195, -0.0149668],
-    ["2019-10-02T04:00:00+00:00", -0.0190082, -0.0186722],
+    ["2019-10-02T04:00:00+00:00", -0.0190084, -0.0186722],
     ["2019-10-03T04:00:00+00:00", 0.0090534, 0.0077119],
     ["2019-10-04T04:00:00+00:00", 0.006533, 0.0122728],
     ["2019-10-07T04:00:00+00:00", -0.0079934, -0.0039378],
@@ -43892,8 +43892,8 @@
     ["2019-12-30T05:00:00+00:00", -0.0030549, -0.0061924],
     ["2019-12-31T05:00:00+00:00", 0.0060836, 0.0029148],
     ["2020-01-02T05:00:00+00:00", 0.0007239, 0.0084543],
-    ["2020-01-03T05:00:00+00:00", -0.0001998, -0.0063635],
-    ["2020-01-06T05:00:00+00:00", 0.0001267, 0.0024578],
+    ["2020-01-03T05:00:00+00:00", -0.0002549, -0.0063635],
+    ["2020-01-06T05:00:00+00:00", 0.0001267, 0.0024568],
     ["2020-01-07T05:00:00+00:00", 4.19e-05, 0.0010401],
     ["2020-01-08T05:00:00+00:00", 4.14e-05, 0.0034332],
     ["2020-01-09T05:00:00+00:00", 4.25e-05, 0.0052546],
@@ -43956,7 +43956,7 @@
     ["2020-04-01T04:00:00+00:00", 8e-07, -0.0454821],
     ["2020-04-02T04:00:00+00:00", 3.3e-06, 0.0217957],
     ["2020-04-03T04:00:00+00:00", 3.1e-06, -0.0154362],
-    ["2020-04-06T04:00:00+00:00", 7.5e-06, 0.067285],
+    ["2020-04-06T04:00:00+00:00", 7.5e-06, 0.0672846],
     ["2020-04-07T04:00:00+00:00", 2.5e-06, 0.0006202],
     ["2020-04-08T04:00:00+00:00", 2.8e-06, 0.0364234],
     ["2020-04-09T04:00:00+00:00", 4.2e-06, 0.0137685],
@@ -43980,7 +43980,7 @@
     ["2020-05-06T04:00:00+00:00", 3.3e-06, -0.008339],
     ["2020-05-07T04:00:00+00:00", 3.6e-06, 0.0141294],
     ["2020-05-08T04:00:00+00:00", 3.6e-06, 0.0209067],
-    ["2020-05-11T04:00:00+00:00", 1e-05, -0.0016974],
+    ["2020-05-11T04:00:00+00:00", 1e-05, -0.0016975],
     ["2020-05-12T04:00:00+00:00", 3.1e-06, -0.0203055],
     ["2020-05-13T04:00:00+00:00", 3.3e-06, -0.020744],
     ["2020-05-14T04:00:00+00:00", 3.3e-06, 0.0141887],
@@ -44080,7 +44080,7 @@
     ["2020-09-28T04:00:00+00:00", 9.2e-06, 0.0179702],
     ["2020-09-29T04:00:00+00:00", 2.8e-06, -0.0043374],
     ["2020-09-30T04:00:00+00:00", 2.8e-06, 0.008375],
-    ["2020-10-01T04:00:00+00:00", 3.1e-06, 0.0013848],
+    ["2020-10-01T04:00:00+00:00", 3.1e-06, 0.0013758],
     ["2020-10-02T04:00:00+00:00", 2.5e-06, -0.0016622],
     ["2020-10-05T04:00:00+00:00", 8.3e-06, 0.0184871],
     ["2020-10-06T04:00:00+00:00", 2.5e-06, -0.0120099],
@@ -44521,7 +44521,7 @@
     ["2022-06-29T04:00:00+00:00", 4.61e-05, -0.0113037],
     ["2022-06-30T04:00:00+00:00", 4.86e-05, -0.0086188],
     ["2022-07-01T04:00:00+00:00", 4.86e-05, 0.0081029],
-    ["2022-07-05T04:00:00+00:00", -0.0108928, -0.0118965],
+    ["2022-07-05T04:00:00+00:00", -0.0112353, -0.0118965],
     ["2022-07-06T04:00:00+00:00", 0.0147656, -0.0011333],
     ["2022-07-07T04:00:00+00:00", 0.0251, 0.0201356],
     ["2022-07-08T04:00:00+00:00", -0.0163236, -0.000552],
@@ -44585,7 +44585,7 @@
     ["2022-09-29T04:00:00+00:00", -0.0117073, -0.0152327],
     ["2022-09-30T04:00:00+00:00", -0.0049358, -0.0136557],
     ["2022-10-03T04:00:00+00:00", 0.0402778, 0.0331044],
-    ["2022-10-04T04:00:00+00:00", -0.000398, 0.0355575],
+    ["2022-10-04T04:00:00+00:00", -0.0006983, 0.0355575],
     ["2022-10-05T04:00:00+00:00", 8.94e-05, 0.0026474],
     ["2022-10-06T04:00:00+00:00", 9.28e-05, -0.0051999],
     ["2022-10-07T04:00:00+00:00", 9.22e-05, -0.0209422],
@@ -44957,7 +44957,7 @@
     ["2024-03-25T04:00:00+00:00", 0.0004367, 0.0010299],
     ["2024-03-26T04:00:00+00:00", 0.0001458, -0.0036197],
     ["2024-03-27T04:00:00+00:00", 0.0001456, 0.0098584],
-    ["2024-03-28T04:00:00+00:00", 0.0001453, 0.0038873],
+    ["2024-03-28T04:00:00+00:00", 0.0001453, 0.0038792],
     ["2024-04-01T04:00:00+00:00", 0.00058, -0.0028563],
     ["2024-04-02T04:00:00+00:00", 0.0001453, -0.0068824],
     ["2024-04-03T04:00:00+00:00", 0.0001453, 0.0008396],
@@ -45178,7 +45178,7 @@
     ["2025-02-11T05:00:00+00:00", 0.0001172, 0.0012315],
     ["2025-02-12T05:00:00+00:00", 0.0001178, -0.0015751],
     ["2025-02-13T05:00:00+00:00", 0.0001175, 0.0082331],
-    ["2025-02-14T05:00:00+00:00", 0.0001175, -0.0017163],
+    ["2025-02-14T05:00:00+00:00", 0.0001175, -0.0017231],
     ["2025-02-18T05:00:00+00:00", 0.00047, 0.0115115],
     ["2025-02-19T05:00:00+00:00", 0.0001172, 0.0011309],
     ["2025-02-20T05:00:00+00:00", 0.0001172, -0.0008839],
@@ -45313,7 +45313,7 @@
     ["2025-08-26T04:00:00+00:00", 0.000115, 0.002419],
     ["2025-08-27T04:00:00+00:00", 0.0001139, 0.0022314],
     ["2025-08-28T04:00:00+00:00", 0.0001139, 0.002476],
-    ["2025-08-29T04:00:00+00:00", 0.0001139, -0.0024784],
+    ["2025-08-29T04:00:00+00:00", 0.0001139, -0.0024785],
     ["2025-09-02T04:00:00+00:00", 0.0004533, -0.0057552],
     ["2025-09-03T04:00:00+00:00", 0.0001133, -0.0017004],
     ["2025-09-04T04:00:00+00:00", 0.0001125, 0.0087682],
@@ -45637,6 +45637,7 @@
     ["2026-12-09T05:00:00+00:00", 0.0001175, 0.0091363],
     ["2026-12-10T05:00:00+00:00", 0.0001183, -0.0355875],
     ["2026-12-11T05:00:00+00:00", 0.0001183, -0.0024395],
-    ["2026-12-14T05:00:00+00:00", 0.000355, -0.0089087]
+    ["2026-12-14T05:00:00+00:00", 0.000355, -0.0089087],
+    ["2026-12-15T05:00:00+00:00", 0.0001181, -0.0168583]
   ]
 }

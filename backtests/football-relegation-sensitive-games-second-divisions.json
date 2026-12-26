@@ -2,7 +2,7 @@
   "strategy": "football-relegation-sensitive-games-second-divisions",
   "fingerprint": "d9753fdeb1c667527202ccc866fb553b1d654a78af2c42c74f4dec15231b1543",
   "family": "football-relegation-sensitive-games",
-  "context": "5218c18914d8413272ba689f268e8520256e9b14c84454d4cce53841d62370d6",
+  "context": "c504ad083cefb9c4de65639f58b3a15756b8381e5c00f841d70910f6f2cab521",
   "run": "2026-12-16T04:28:32.238478+00:00",
   "start": "2000-09-01T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",

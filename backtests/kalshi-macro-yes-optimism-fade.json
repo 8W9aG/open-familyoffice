@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-macro-yes-optimism-fade",
   "fingerprint": "129bb7b14605d393274b2cc0a9668784b11f56055cbe106892950fda9c59527d",
-  "context": "db788ab0967f5747d9d3e6af0df34002c254ff3a8e0de0de05bebd4172fd8135",
+  "context": "565b1cf26bec5485c696e63c8ccedb5511088f3815b35aad574581f9742ccedf",
   "run": "2026-12-16T03:53:28.173066+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -90,7 +90,7 @@
     "mean gross exposure": 0.0205729452943,
     "time in market": 0.981364350103,
     "capital efficiency": 1.49126181827,
-    "dsr": 0.745764551978,
+    "dsr": 0.745747251194,
     "sharpe": 0.0503317050399,
     "sharpe, excess": 0.0229287284745,
     "in-market periods": 1966.0,

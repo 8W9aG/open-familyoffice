@@ -1,7 +1,7 @@
 {
   "strategy": "polymarket-btc-monthly-favourites",
   "fingerprint": "3b92a7a2e19c6dbc5bbeb4cd7369c1613589e03d1e700a6b337b53c3326cd9d4",
-  "context": "9033e0f68f27584b9d4eee8c41155011ace0cbc94283673f38923e8bbf2a05b6",
+  "context": "4c12e08102da387e482d84b7252d4ba97e285ccba383b0c5acb7e7426e4cbcaa",
   "run": "2026-12-16T03:15:03.446120+00:00",
   "start": "2024-10-03T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -65,12 +65,12 @@
     }
   ],
   "strategy, net": {
-    "total": 0.0106553145315,
-    "a year": 0.00482661735335,
-    "volatility": 0.140263729259,
-    "sharpe": -0.16429863841,
-    "sortino": -0.206758226287,
-    "max drawdown": -0.199057498253
+    "total": 0.0106553148344,
+    "a year": 0.00482661749015,
+    "volatility": 0.140263729254,
+    "sharpe": -0.164298637549,
+    "sortino": -0.206758225212,
+    "max drawdown": -0.199057498013
   },
   "buy and hold": {
     "total": 0.0929371208932,
@@ -81,18 +81,18 @@
     "max drawdown": 0.0
   },
   "metrics": {
-    "costs": 0.0036375144,
-    "mean gross exposure": 0.161221305097,
+    "costs": 0.0036375141,
+    "mean gross exposure": 0.161221305089,
     "time in market": 0.931471057626,
-    "capital efficiency": -0.159264284977,
-    "dsr": 0.403794243828,
-    "sharpe": 0.00547606697009,
-    "sharpe, excess": -0.00956689397177,
+    "capital efficiency": -0.159264284146,
+    "dsr": 0.403794244322,
+    "sharpe": 0.00547606702073,
+    "sharpe, excess": -0.00956689392167,
     "in-market periods": 765.0,
-    "in-market return": -7.38831184193e-05,
-    "in-market excess over benchmark": -7.38831184193e-05,
-    "in-market sharpe": -0.0098135265414,
-    "in-market psr": 0.403796602918
+    "in-market return": -7.38831180297e-05,
+    "in-market excess over benchmark": -7.38831180297e-05,
+    "in-market sharpe": -0.00981352649001,
+    "in-market psr": 0.403796603412
   },
   "in_market": {
     "periods": 765,
