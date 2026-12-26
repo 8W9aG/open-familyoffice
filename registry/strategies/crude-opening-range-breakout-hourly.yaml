@@ -1,0 +1,45 @@
+name: Crude oil futures on the side of a breakout from the 09:00 price, until the settlement
+description: "Holmberg, Lönnbark and Lundström's opening range breakout (2013), on hourly NYMEX WTI crude futures (CL). The open is the price at 09:00 New York time. At 10:00, 11:00, 12:00 and 13:00 it reads the hourly closes since then. It is long when the highest is more than 2 standard deviations above the open, and short when the lowest is more than 2 below it. The standard deviation is that of one-hour returns over the 460 bars to 09:00, about 20 sessions. When neither side or both sides are broken, it holds bills. Each order fills an hour after its signal, and the book is flat from 15:00, the first close after the 14:30 settlement. The values were chosen before the test, not tuned. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted. Its hourly bars come from Yahoo, which keeps about 730 days of them, and the future's spread is range-estimated (#1360, #464, #1175)."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [CL]
+parameters:
+  window: 460
+  line: 2
+  one: 1
+  two: 2
+  three: 3
+  four: 4
+  ten: 10
+  eleven: 11
+  noon: 12
+  thirteen: 13
+  fourteen: 14
+rule:
+  score: >-
+    difference(
+    (clock(America/New_York) < $eleven and ratio(difference(ratio(max(price, one), lag(price, one)), $one), lag(volatility(price, window), one)) > $line)
+    or (clock(America/New_York) >= $eleven and clock(America/New_York) < $noon and ratio(difference(ratio(max(price, two), lag(price, two)), $one), lag(volatility(price, window), two)) > $line)
+    or (clock(America/New_York) >= $noon and clock(America/New_York) < $thirteen and ratio(difference(ratio(max(price, three), lag(price, three)), $one), lag(volatility(price, window), three)) > $line)
+    or (clock(America/New_York) >= $thirteen and ratio(difference(ratio(max(price, four), lag(price, four)), $one), lag(volatility(price, window), four)) > $line),
+    (clock(America/New_York) < $eleven and ratio(difference($one, ratio(min(price, one), lag(price, one))), lag(volatility(price, window), one)) > $line)
+    or (clock(America/New_York) >= $eleven and clock(America/New_York) < $noon and ratio(difference($one, ratio(min(price, two), lag(price, two))), lag(volatility(price, window), two)) > $line)
+    or (clock(America/New_York) >= $noon and clock(America/New_York) < $thirteen and ratio(difference($one, ratio(min(price, three), lag(price, three))), lag(volatility(price, window), three)) > $line)
+    or (clock(America/New_York) >= $thirteen and ratio(difference($one, ratio(min(price, four), lag(price, four))), lag(volatility(price, window), four)) > $line))
+  when: clock(America/New_York) >= $ten and clock(America/New_York) < $fourteen
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Holmberg, Lönnbark and Lundström (2013)
+  sample_end: 2011-01-26
+  published: 2013
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month (CME Standard)"
+    adds: "Minute bars and quotes of each CL contract from 2010, in place of Yahoo's 730 days of front-month hourly bars and a spread estimated from hourly ranges."
+    expected: "An entry at the breakout and not an hour or more after it, over about fifteen years, at the spread that a trade pays."
+    impact: medium
