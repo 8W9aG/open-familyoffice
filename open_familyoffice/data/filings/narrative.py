@@ -1,8 +1,8 @@
-"""Dated 10-K and 8-K Item 2.02 narrative-to-numbers readings through Claude Haiku (#800, #2872).
+"""Dated 10-K and 8-K Item 2.02 narrative-to-numbers readings through DeepSeek (#800, #4359).
 
 Reads each company's dated 10-K sections (Item 1A and Item 7, #568) and point-in-time
-``sec-xbrl`` base-year numbers (#589). Calls the language model with a frozen prompt and
-strict JSON Schema. Caches each immutable artifact under
+``sec-xbrl`` base-year numbers (#589). Calls the language model with a frozen prompt and asks
+for JSON in the shape of a fixed JSON Schema. Caches each immutable artifact under
 ``<root>/narratives/<model_id>/<prompt_version>/<CIK>/<accession>.json``.
 
 Inputs revise only on a new 10-K filing or an 8-K Item 2.02 earnings announcement (#567).
@@ -28,6 +28,9 @@ from labinacan.progress import Progress
 
 from open_familyoffice.data.filings import filings, xbrl
 from open_familyoffice.data.filings.narrative_prompt import (
+    FORMAT_INSTRUCTION as FORMAT_INSTRUCTION,
+)
+from open_familyoffice.data.filings.narrative_prompt import (
     PROMPTS as PROMPTS,
 )
 from open_familyoffice.data.filings.narrative_prompt import (
@@ -50,15 +53,21 @@ from open_familyoffice.store.store import Bar
 
 DATASET = dcf.DATASET
 FOLDER = "narratives"
-API_URL = "https://api.anthropic.com/v1/messages"
-API_VERSION = "2026-10-21"  # the anthropic-version header; it refuses sampling parameters
-API_KEY_ENV = "ANTHROPIC_API_KEY"
-DEFAULT_MODEL = "claude-haiku-5-5"
+# DeepSeek's OpenAI-format chat endpoint (api-docs.deepseek.com, #4359).
+API_URL = "https://api.deepseek.com/chat/completions"
+API_KEY_ENV = "DEEPSEEK_API_KEY"
+DEFAULT_MODEL = "deepseek-flash"
 DEFAULT_PROMPT = "v1"
-# The thinking effort, set because the default can change. Each artifact records it.
-EFFORT = "medium"
+# The thinking effort (``reasoning_effort``), set because the default can change. "high" is
+# DeepSeek's default on 2026-12-26. Each artifact records it.
+EFFORT = "high"
+# The one reason to stop that gives a complete reply. DeepSeek's others (length,
+# content_filter, tool_calls, insufficient_system_resource, aborted) leave no reading.
+COMPLETE = "stop"
 MIN_YEAR = 2020  # earliest 10-K acceptance year pulled for the initial historical sample
-MAX_TOKENS = 16_384  # generous ceiling so thinking tokens never truncate JSON output
+# The token limit for thinking and reply together. It is DeepSeek's default for thinking mode,
+# so that the thinking never cuts the JSON short.
+MAX_TOKENS = 65_536
 TIMEOUT_SECONDS = 120
 SAFE_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 XBRL_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
@@ -78,8 +87,8 @@ def symbol_for(cik: str | int, model_id: str, prompt_version: str) -> str:
         Formatted series symbol.
 
     Examples:
-        >>> symbol_for(320193, "claude-haiku-5-5", "v1")
-        '320193.claude-haiku-5-5.v1'
+        >>> symbol_for(320193, "deepseek-flash", "v1")
+        '320193.deepseek-flash.v1'
     """
     return f"{int(cik)}.{model_id}.{prompt_version}"
 
@@ -97,8 +106,8 @@ def parse_symbol(symbol: str) -> tuple[int, str, str]:
         ValueError: ``symbol`` does not match the required format or names an unknown prompt.
 
     Examples:
-        >>> parse_symbol("320193.claude-haiku-5-5.v1")
-        (320193, 'claude-haiku-5-5', 'v1')
+        >>> parse_symbol("320193.deepseek-flash.v1")
+        (320193, 'deepseek-flash', 'v1')
     """
     cik_text, sep1, rest = symbol.partition(".")
     model_id, sep2, prompt_version = rest.rpartition(".")
@@ -158,24 +167,27 @@ def call_llm(
     api_key: str | None = None,
     endpoint: str = API_URL,
 ) -> tuple[dict[str, Any], str]:
-    """Call the Claude Messages API with a strict JSON Schema for the reply (#2872).
+    """Call DeepSeek's chat completions API with JSON Output for the reply (#4359).
 
-    The API constrains the reply to :data:`RESPONSE_SCHEMA` as it decodes. The request sends
-    no temperature, because API version :data:`API_VERSION` refuses sampling parameters.
+    JSON Output makes the reply valid JSON, but the API does not enforce a schema. So the
+    request sends :data:`FORMAT_INSTRUCTION` after the frozen prompt, and
+    ``validate_stories`` checks each field. The request sends no temperature, because the
+    API ignores it in thinking mode.
 
     Args:
         system_prompt: Frozen instruction prompt.
         user_content: Dated filing text and base-year XBRL summary.
         model_id: Exact API model identifier.
-        api_key: API key; defaults to ``ANTHROPIC_API_KEY`` from the environment.
-        endpoint: HTTPS Messages API URL.
+        api_key: API key; defaults to ``DEEPSEEK_API_KEY`` from the environment.
+        endpoint: HTTPS chat completions URL.
 
     Returns:
         Tuple of ``(parsed_json_payload, returned_model_id)``.
 
     Raises:
-        FetchSkipped: ``ANTHROPIC_API_KEY`` is not configured.
-        ValueError: The model refused, stopped at the token limit, or gave no JSON text.
+        FetchSkipped: ``DEEPSEEK_API_KEY`` is not configured.
+        ValueError: The reply stopped for a reason other than ``"stop"``, or gave no JSON
+            text.
     """
     from open_familyoffice.data.markets.fetchers import FetchSkipped
 
@@ -185,31 +197,32 @@ def call_llm(
     body = {
         "model": model_id,
         "max_tokens": MAX_TOKENS,
-        "system": system_prompt,
-        "output_config": {
-            "effort": EFFORT,
-            "format": {"type": "json_schema", "schema": RESPONSE_SCHEMA["schema"]},
-        },
-        "messages": [{"role": "user", "content": user_content}],
+        "reasoning_effort": EFFORT,
+        "response_format": {"type": "json_object"},
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "system", "content": FORMAT_INSTRUCTION},
+            {"role": "user", "content": user_content},
+        ],
     }
     request = urllib.request.Request(  # noqa: S310 (fixed https endpoint)
         endpoint,
         data=json.dumps(body).encode("utf-8"),  # pragma: no mutate, codec names fold case
         headers={
-            "x-api-key": key,  # pragma: no mutate, urllib capitalizes header names
-            "anthropic-version": API_VERSION,
+            "authorization": f"Bearer {key}",  # pragma: no mutate, urllib capitalizes names
             "content-type": "application/json",  # pragma: no mutate, as above
         },
     )
     with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310
         raw = web.read(response, endpoint)
     reply = json.loads(raw)
-    stop = reply.get("stop_reason")
-    if stop in ("refusal", "max_tokens"):
+    choice = (reply.get("choices") or [{}])[0]
+    stop = choice.get("finish_reason")
+    if stop != COMPLETE:
         raise ValueError(f"LLM stopped with {stop!r}: no complete reading")
-    texts = [b.get("text") for b in reply.get("content") or [] if b.get("type") == "text"]
-    content = "".join(t for t in texts if isinstance(t, str))
-    if not content.strip():
+    content = (choice.get("message") or {}).get("content")
+    # JSON Output can give blank content also when it stops normally (DeepSeek's JSON Output docs).
+    if not isinstance(content, str) or not content.strip():
         raise ValueError("empty LLM completion content")
     return json.loads(content), str(reply.get("model", model_id))
 
@@ -352,6 +365,7 @@ def read_or_call(
         "prompt_version": prompt_version,
         "prompt_hash": _sha256(system_prompt),
         "prompt_text": system_prompt,
+        "format_hash": _sha256(FORMAT_INSTRUCTION),
         "filing_sha256": _sha256(user_content),
         "base_year": dict(snapshot),
         "stories": payload["stories"],

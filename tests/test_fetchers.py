@@ -758,12 +758,12 @@ def test_redact_hides_each_set_key(monkeypatch):
     monkeypatch.delenv("FRED_API_KEY")
     monkeypatch.setenv("ALPHA_VANTAGE_API_KEY", "zz9")
     assert web.redact("apikey=zz9") == "apikey=***"
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "mm7")
-    assert web.redact("x-api-key: mm7") == "x-api-key: ***"
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "mm7")
+    assert web.redact("Authorization: Bearer mm7") == "Authorization: Bearer ***"
     assert web.KEYS == (
         "FRED_API_KEY",
         "ALPHA_VANTAGE_API_KEY",
-        "ANTHROPIC_API_KEY",
+        "DEEPSEEK_API_KEY",
         "ODDS_API_KEY",
     )
 

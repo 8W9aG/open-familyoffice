@@ -1,0 +1,27 @@
+{
+  "id": "draw-1226205616",
+  "drawn_at": "2026-12-26T20:56:16.221205+00:00",
+  "seed": 221205,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "covered-call-lending-standards",
+      "covered-call-near-high",
+      "crypto-momentum-180d-correction-capped",
+      "ibkr-jpm-broker-vs-money-center-bank",
+      "ihe-post-drop-reversion"
+    ],
+    "weighting": [
+      "shrunk_min_variance"
+    ]
+  },
+  "branch": "experiment/draw-1226205616"
+}
