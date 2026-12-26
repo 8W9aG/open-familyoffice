@@ -58,7 +58,7 @@ def known_times(records: list[dict[str, Any]],
     if delay is None:
         return [(public(line), line) for line in records]
     first, out = set(), []
-    pull = None  # the seen_at of the current pull
+    pull = None  # pragma: no mutate, equivalent: the current pull's seen_at is never empty
     # The earliest and the latest bar so far, and the same before the current pull.
     span = held = (math.inf, -math.inf)
     for line in records:

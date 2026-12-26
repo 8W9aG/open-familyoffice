@@ -563,3 +563,13 @@ def test_a_run_pinned_before_a_late_bar_s_pull_does_not_read_it():
     pinned = datetime(2026, 2, 2, tzinfo=UTC)
     assert sorted(known_lines(lines, pinned, day)) == [JAN.format(10), JAN.format(20)]
     assert JAN.format(15) in known_lines(lines, datetime(2026, 2, 3, tzinfo=UTC), day)
+
+
+def test_a_late_bar_lies_strictly_between_the_first_and_the_last_bar_held():
+    first, day = [_line(10, 1), _line(15, 1), _line(20, 1)], timedelta(days=1)
+    # Between the first two of three held bars: the span starts at the earliest one.
+    assert _known([*first, _line(12, 2)], day)[-1] == FEB.format(2)
+    # The time of the first or the last bar, written in New York's zone, is not between them.
+    for end in (10, 20):
+        same = {**_line(end, 2), "time": f"2026-01-{end}T00:00:00-05:00"}
+        assert _known([*first, same], day)[-1] == JAN.format(end + 1)
