@@ -2,6 +2,12 @@
 
 Draw `draw-1215085723`: an explore draw for an hourly strategy in the futures market. Its suggestions put `MGC` first, and `MGC` is the only future in the registry with a quoted spread (`1 bp`). This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Micro gold futures' return from the prior settlement to 12:00 ET continues through the 13:30 ET COMEX settlement.
+- **Rule:** Hold MGC long or short by that 21-bar return from 13:00 to 14:00 ET each day, else three-month bills.
+- **Result:** Return -0.3% a year against bills' +4.2% from 2024 to 2026, Sharpe -1.15, with a drawdown of 6.7%; rejected.
+
 ## The claim
 
 The return of COMEX micro gold futures (`MGC`) from just after the previous day's 13:30 New York settlement (14:00 ET close) to 12:00 ET predicts the sign of `MGC`'s return in the hour from 13:00 to 14:00 ET, which holds the 13:30 ET COMEX settlement. Holding `MGC` long after a rise and short after a fall in that settlement hour only, and three-month Treasury bills (`DTB3`) otherwise, earns more than bills after realistic spread and futures commission costs.
@@ -46,3 +52,43 @@ This unit is an explore experiment on a new instrument and settlement window (`M
 Expected: a positive mean signed return in the 13:00–14:00 ET settlement hour before costs, with the settlement hour moving in the same direction as the preceding 21-bar return more often than not; trading costs staying modest thanks to `MGC`'s 1 bp quoted spread (~1 bp round trip plus USD 0.85/contract commission); and a positive net excess return over three-month bills (`cash`).
 
 Refuted if the mean excess return over `cash` after costs is at or below zero, if the deflated Sharpe ratio is below the harness's 0.95 threshold, or if StepM fails to reject zero alpha. Even if costs are realistic, Yahoo Finance provides only about 730 days of hourly bars (~600 settlement hours), so statistical power to detect a small intraday edge is low (#1360). If the gross signed settlement-hour return is at or below zero, that refutes the underlying intraday momentum mechanism on gold futures during 2024–2026; if gross return is positive but net return fails or DSR fails from low sample power, the write-up will separate those effects.
+
+## The result
+
+The test: `scripts/backtest.py gold-futures-intraday-momentum`, on Yahoo Finance's hourly `MGC=F` bars from 2024-07-16 to 2026-12-11 (13,853 periods), with idle cash earning FRED's three-month Treasury bill rate (`DTB3`, which is also the `cash` benchmark). Fills pay IBKR's USD 0.85 a contract commission and half of `MGC`'s 1 bp quoted spread. Because the strategy holds short positions, which the harness's tax rules do not cover, the result is before tax.
+
+**Verdict label: rejected.** Look-ahead oracle, position (4.41% mean gross exposure), risk-free rate, survivorship (not applicable for a fixed ticker), and regulated venues passed. These failed: **deflated Sharpe ratio** (DSR 0.037 against 0.95, over 1 trial), **StepM** (does not reject zero alpha at a 10% family-wise error rate), **excess after costs and tax** (mean excess −0.000008 a period; Sharpe ratio over bills −0.014720 a period below the benchmark), and **pool candidate** (616 in-market periods, null p = 0.965 vs 0.05, in-market return −0.011%, in-market PSR 0.099 vs 0.95).
+
+| Metric | Strategy, net | Bills (`DTB3`) |
+| --- | ---: | ---: |
+| Total | −0.7% | +10.4% |
+| A year | −0.3% | +4.2% |
+| Volatility | 3.9% | 0.2% |
+| Sharpe ratio | −1.15 | — |
+| Sortino ratio | −1.49 | — |
+| Max drawdown | −6.7% | 0.0% |
+
+The book held a position in 616 of 13,853 hours (4.45% time in market, 606 trades; 599 of the 616 held bars started at 13:00 ET, with a small number of holiday/irregular-session bars). Total costs came to **7.26% of capital** across 606 round trips—about 1.2 bp a round trip, confirming that `MGC`'s 1 bp quoted spread kept costs realistic compared with the 4 to 13 bp range estimates charged to earlier hourly futures units. The trading-speed check still warned because costs took 108% of the strategy's small pre-cost Sharpe ratio (which came mainly from bills earned during the 22 idle hours). Additional non-gating warnings: default 0.20%/yr borrow fee on shorts, no crisis window in 2024–2026, heavy lower tail (exponent 0.77 ± 0.03), and data-quality flags (9 suspect moves, 125 bad-tick warnings across 13,876 bars).
+
+**The thesis did not hold, including before costs.** An independent check on the same stored Yahoo `MGC=F` hourly bars (608 settlement hours from 2024-07-16 to 2026-12-11, signing the 13:00–14:00 ET return by the prior 21-bar return to 12:00 ET) shows that the intraday momentum signal failed before costs as well as after them:
+
+| Slice (13:00–14:00 ET bar, gross) | n | Mean (bp) | SD (bp) | t | Sum | Hit rate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| All signed settlement hours | 608 | −0.62 | 24.21 | −0.63 | −3.75% | 49.8% |
+| Long (after positive 21-bar move) | 342 | +0.15 | 21.87 | +0.13 | +0.52% | 49.4% |
+| Short (after negative 21-bar move) | 266 | −1.61 | 26.92 | −0.97 | −4.27% | 50.4% |
+| Unconditional long (`MGC` always long) | 608 | +0.79 | 24.20 | +0.80 | +4.80% | 49.0% |
+
+Both the net held-bar mean (−1.04 bp, t = −1.06, hit rate 48.5%) and the gross signed settlement-hour mean (−0.62 bp, t = −0.63, hit rate 49.8%) were negative. In particular, shorting `MGC` after negative 21-bar moves lost −1.61 bp per hour on average during gold's 2024–2026 bull run, while holding long after positive moves earned +0.15 bp—less than the unconditional +0.79 bp return of simply holding `MGC` long during the 13:00–14:00 ET bar. Unlike `energy-futures-intraday-momentum` and `treasury-futures-intraday-momentum`, range-estimated spread distortion cannot explain this failure: `MGC` paid a realistic ~1.2 bp round trip, yet the pre-cost continuation signal itself was negative.
+
+**After the source.** The `after the source` check splits at Gao, Han, Li and Zhou (2018)'s sample end (`2013-12-31`). All 13,853 hourly periods fall after that date, so the entire test is out of sample, and the edge did not hold (mean excess −0.001% a period against bills, Sharpe −0.06 vs benchmark +23.69 in the check's un-excessed reporting).
+
+## What it had to do without
+
+- **Long hourly history.** Yahoo Finance keeps only about 730 days of hourly futures bars (~608 settlement hours, all in a single 2024–2026 gold bull market with no crisis window), so statistical power to distinguish a small intraday effect from zero is low (#1360).
+- **Single-contract rolls and top-of-book quotes.** Yahoo's continuous front-month `MGC=F` series back-adjusts at an inferred month-end roll day (#2836) and `MGC`'s 1 bp spread is a tick-based bound rather than measured top-of-book quotes. Multi-year individual-contract hourly bars and quotes from Databento (`databento-cme`, paid, high impact) are recorded under `wanted` in `registry/strategies/gold-futures-intraday-momentum.yaml`.
+
+## Literature issues
+
+None opened. Gao, Han, Li and Zhou (2018) is already reviewed in `docs/literature/market-intraday-momentum.md`, and Baltussen, Da, Lammers and Martens (2021) is already tracked in open literature issue #1070.
+
