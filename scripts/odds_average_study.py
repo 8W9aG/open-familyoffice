@@ -195,7 +195,8 @@ def books(event: Mapping[str, Any]) -> dict[str, list[float | None]]:
     Returns:
         The prices by the bookmaker's key, for each one with all three.
     """
-    return {b["key"]: p for b in event.get("bookmakers", []) if (p := odds_api._prices(event, b))}
+    return {b["key"]: p for b in event.get("bookmakers", [])
+            if (p := odds_api._prices(event, b, two_way=False))}  # fmt: skip
 
 
 def sets(quoted: Mapping[str, list[float | None]]) -> dict[str, dict[str, list[float | None]]]:
