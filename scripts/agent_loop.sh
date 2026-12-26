@@ -14,8 +14,8 @@
 # never switches branches in a checkout that a person uses. The script makes the worktree
 # when it doesn't exist, and links the main checkout's .env into it. From .env, each run
 # gets only the keys in AGENT_KEYS (#1528). Before each run, it
-# moves the worktree to the newest origin/main. It refuses a worktree with uncommitted
-# changes, and stops when a run leaves some.
+# moves the worktree to the newest origin/main. Uncommitted changes, after a run or at the
+# start, go to a pushed wip/ branch, and the worktree is reset (salvage_worktree, #4361).
 #
 # A loop locks its worktree (logs/agent_loop.lock, a link to the loop's process ID) until
 # it exits. When another live loop holds ../<repo>-<skill>, or it has uncommitted changes,
@@ -37,6 +37,7 @@
 #                             ../<repo>-<skill>, ../<repo>-<skill>-2, ...). A named worktree
 #                             that another loop holds is refused.
 #   --here                    Work in the current folder, with no worktree of its own.
+#   --no-salvage              Refuse uncommitted changes; don't save them to a wip/ branch.
 #   --log PATH                JSONL output file (default: logs/<skill>.jsonl, in the
 #                             worktree).
 #   --cli NAME                The agent CLI: claude (default) or agy, the Antigravity CLI.
@@ -65,7 +66,7 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: scripts/agent_loop.sh <land-experiment|next-issue> [--runs N] [--keep-going] [--worktree PATH] [--here] [--log PATH] [--cli claude|agy] [--model NAME] [--permission-mode MODE] [--max-budget-usd AMT] [--provider NAME] [--quiet] [--stop-file PATH] [--dry-run] [-- <claude args>]" >&2
+  echo "Usage: scripts/agent_loop.sh <land-experiment|next-issue> [--runs N] [--keep-going] [--worktree PATH] [--here] [--no-salvage] [--log PATH] [--cli claude|agy] [--model NAME] [--permission-mode MODE] [--max-budget-usd AMT] [--provider NAME] [--quiet] [--stop-file PATH] [--dry-run] [-- <claude args>]" >&2
   exit 2
 }
 
@@ -91,6 +92,7 @@ log_file=""
 worktree=""
 named=false
 here=false
+salvage=true
 permission_mode=""  # empty: the CLI's default, below
 max_budget=""
 quiet=false
@@ -122,6 +124,7 @@ while [ "$#" -gt 0 ]; do
       here=true
       shift
       ;;
+    --no-salvage) salvage=false; shift ;;
     --log)
       [ "$#" -ge 2 ] || usage
       log_file="$2"
@@ -223,7 +226,7 @@ esac
 # The scripts next to this one: the worktree's copies may be older or missing.
 scripts=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # say, absolute, and the worktree's functions: claim_worktree, release_lock, choose_worktree,
-# fresh_worktree.
+# salvage_worktree, fresh_worktree.
 # shellcheck source=scripts/agent_loop_worktree.sh
 source "$scripts/agent_loop_worktree.sh"
 [ -z "$log_file" ] || log_file=$(absolute "$log_file")
@@ -476,6 +479,8 @@ while :; do
   done
   job=""
   announce_stop
+  # Save what the run left. Two Ctrl-Cs skip this (a push can be slow): the next start does it.
+  [ "$here" = true ] || salvage_after_run
 
   if [ "$status" -ne 0 ] && [ "$keep_going" != true ]; then
     exit "$status"
