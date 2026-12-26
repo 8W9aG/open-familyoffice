@@ -93,5 +93,5 @@ The spec's `wanted` gives these:
 
 ## Literature
 
-- #3376 already asks for a review of Giannone, Reichlin and Small (2008), on nowcasting GDP from monthly data releases.
+- Issue #3376 already asks for a review of Giannone, Reichlin and Small (2008), on nowcasting GDP from monthly data releases.
 - Wolfers and Zitzewitz (2004) is reviewed in `docs/literature/prediction-markets-survey.md`. So no new literature issue was opened.
