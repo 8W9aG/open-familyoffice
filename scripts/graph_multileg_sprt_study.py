@@ -99,7 +99,7 @@ def _pull_series(sources: Sequence[Source]) -> None:
     store = Store(STORE_DIR)
     plan = {(src, DAILY): DAILY for src in set(sources)}
     pullcache.pull_through(store, pullcache.shared_store(pullcache.CACHE), fetchers.FETCHERS, plan,
-                           datetime.now(UTC), seed=seed_cache)  # fmt: skip
+                           seed=seed_cache)  # fmt: skip
 
 
 def _build_market(
