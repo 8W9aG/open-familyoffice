@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 547" width="760" height="547" role="img">
+<title>Forty-five quarterly full-size returns from late 2015 to late 2026 on a log scale from −70% to +300%. The 21 filled circles held by the 63-day parent average +58%. The 6 diamonds added back by the 252-day window sit mostly below zero and average −10%. The 18 hollow rings in bills average +12%.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes qy0{0%{opacity:0}0.0%{opacity:1}100%{opacity:1}}.qy0{animation:qy0 10s step-end infinite;opacity:1}@keyframes qy1{0%{opacity:0}5.8%{opacity:1}100%{opacity:1}}.qy1{animation:qy1 10s step-end infinite;opacity:1}@keyframes qy2{0%{opacity:0}11.7%{opacity:1}100%{opacity:1}}.qy2{animation:qy2 10s step-end infinite;opacity:1}@keyframes qy3{0%{opacity:0}17.5%{opacity:1}100%{opacity:1}}.qy3{animation:qy3 10s step-end infinite;opacity:1}@keyframes qy4{0%{opacity:0}23.3%{opacity:1}100%{opacity:1}}.qy4{animation:qy4 10s step-end infinite;opacity:1}@keyframes qy5{0%{opacity:0}29.2%{opacity:1}100%{opacity:1}}.qy5{animation:qy5 10s step-end infinite;opacity:1}@keyframes qy6{0%{opacity:0}35.0%{opacity:1}100%{opacity:1}}.qy6{animation:qy6 10s step-end infinite;opacity:1}@keyframes qy7{0%{opacity:0}40.8%{opacity:1}100%{opacity:1}}.qy7{animation:qy7 10s step-end infinite;opacity:1}@keyframes qy8{0%{opacity:0}46.7%{opacity:1}100%{opacity:1}}.qy8{animation:qy8 10s step-end infinite;opacity:1}@keyframes qy9{0%{opacity:0}52.5%{opacity:1}100%{opacity:1}}.qy9{animation:qy9 10s step-end infinite;opacity:1}@keyframes qy10{0%{opacity:0}58.3%{opacity:1}100%{opacity:1}}.qy10{animation:qy10 10s step-end infinite;opacity:1}@keyframes qy11{0%{opacity:0}64.2%{opacity:1}100%{opacity:1}}.qy11{animation:qy11 10s step-end infinite;opacity:1}@keyframes qmean{0%{opacity:0}76.0%{opacity:1}100%{opacity:1}}.qmean{animation:qmean 10s step-end infinite;opacity:1}@keyframes qc0{0%{opacity:0}0.0%{opacity:1}5.8%{opacity:0}100%{opacity:0}}.qc0{animation:qc0 10s step-end infinite;opacity:0}@keyframes qc1{0%{opacity:0}5.8%{opacity:1}11.7%{opacity:0}100%{opacity:0}}.qc1{animation:qc1 10s step-end infinite;opacity:0}@keyframes qc2{0%{opacity:0}11.7%{opacity:1}17.5%{opacity:0}100%{opacity:0}}.qc2{animation:qc2 10s step-end infinite;opacity:0}@keyframes qc3{0%{opacity:0}17.5%{opacity:1}23.3%{opacity:0}100%{opacity:0}}.qc3{animation:qc3 10s step-end infinite;opacity:0}@keyframes qc4{0%{opacity:0}23.3%{opacity:1}29.2%{opacity:0}100%{opacity:0}}.qc4{animation:qc4 10s step-end infinite;opacity:0}@keyframes qc5{0%{opacity:0}29.2%{opacity:1}35.0%{opacity:0}100%{opacity:0}}.qc5{animation:qc5 10s step-end infinite;opacity:0}@keyframes qc6{0%{opacity:0}35.0%{opacity:1}40.8%{opacity:0}100%{opacity:0}}.qc6{animation:qc6 10s step-end infinite;opacity:0}@keyframes qc7{0%{opacity:0}40.8%{opacity:1}46.7%{opacity:0}100%{opacity:0}}.qc7{animation:qc7 10s step-end infinite;opacity:0}@keyframes qc8{0%{opacity:0}46.7%{opacity:1}52.5%{opacity:0}100%{opacity:0}}.qc8{animation:qc8 10s step-end infinite;opacity:0}@keyframes qc9{0%{opacity:0}52.5%{opacity:1}58.3%{opacity:0}100%{opacity:0}}.qc9{animation:qc9 10s step-end infinite;opacity:0}@keyframes qc10{0%{opacity:0}58.3%{opacity:1}64.2%{opacity:0}100%{opacity:0}}.qc10{animation:qc10 10s step-end infinite;opacity:0}@keyframes qc11{0%{opacity:0}64.2%{opacity:1}100%{opacity:1}}.qc11{animation:qc11 10s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="547" rx="10"/>
+<text x="20.0" y="30.0" class="title">The 6 quarters added back by the year window averaged −10%,</text>
+<text x="20.0" y="53.0" class="title">while the parent&#x27;s 21 averaged +58% and the 18 exited quarters +12%</text>
+<text x="20.0" y="73.0" class="sub">Full-size quarterly return on BTC and ETH, net of costs, log scale of growth.</text>
+<text x="20.0" y="91.0" class="sub">Circles: held by 63-day parent. Diamonds: added back by 252-day window. Rings: bills</text>
+<path class="grid" d="M60.0 406.3L632.0 406.3"/>
+<path class="grid" d="M60.0 360.2L632.0 360.2"/>
+<path class="grid" d="M60.0 302.1L632.0 302.1"/>
+<path class="grid" d="M60.0 256.0L632.0 256.0"/>
+<path class="grid" d="M60.0 223.3L632.0 223.3"/>
+<path class="grid" d="M60.0 177.2L632.0 177.2"/>
+<path class="grid" d="M60.0 144.5L632.0 144.5"/>
+<text x="53.0" y="410.3" class="small" text-anchor="end">−60%</text>
+<text x="53.0" y="364.2" class="small" text-anchor="end">−40%</text>
+<text x="53.0" y="306.1" class="small" text-anchor="end">0%</text>
+<text x="53.0" y="260.0" class="small" text-anchor="end">+50%</text>
+<text x="53.0" y="227.3" class="small" text-anchor="end">+100%</text>
+<text x="53.0" y="181.2" class="small" text-anchor="end">+200%</text>
+<text x="53.0" y="148.5" class="small" text-anchor="end">+300%</text>
+<path class="grid" d="M79.7 139.0L79.7 439.0"/>
+<text x="79.7" y="454.0" class="small" text-anchor="middle">2016</text>
+<path class="grid" d="M178.3 139.0L178.3 439.0"/>
+<text x="178.3" y="454.0" class="small" text-anchor="middle">2018</text>
+<path class="grid" d="M277.0 139.0L277.0 439.0"/>
+<text x="277.0" y="454.0" class="small" text-anchor="middle">2020</text>
+<path class="grid" d="M375.6 139.0L375.6 439.0"/>
+<text x="375.6" y="454.0" class="small" text-anchor="middle">2022</text>
+<path class="grid" d="M474.2 139.0L474.2 439.0"/>
+<text x="474.2" y="454.0" class="small" text-anchor="middle">2024</text>
+<path class="grid" d="M572.8 139.0L572.8 439.0"/>
+<text x="572.8" y="454.0" class="small" text-anchor="middle">2026</text>
+<text x="60.0" y="131.0" class="head">quarter&#x27;s return at full size, log scale of growth</text>
+<path class="dip" d="M60.0 302.1L632.0 302.1"/>
+<g class="qy0">
+<circle class="open sneutral" cx="73.5" cy="234.9" r="4.3"/>
+</g>
+<g class="qy1">
+<circle class="open sneutral" cx="86.0" cy="306.9" r="4.3"/>
+<circle class="fc1" cx="98.2" cy="247.0" r="4.0"/>
+<circle class="open sneutral" cx="110.5" cy="299.2" r="4.3"/>
+<circle class="fc1" cx="122.9" cy="289.9" r="4.0"/>
+</g>
+<g class="qy2">
+<circle class="open sneutral" cx="135.3" cy="156.1" r="4.3"/>
+<circle class="fc1" cx="147.4" cy="155.0" r="4.0"/>
+<circle class="fc1" cx="159.7" cy="258.7" r="4.0"/>
+<circle class="fc1" cx="172.1" cy="186.2" r="4.0"/>
+</g>
+<g class="qy3">
+<polygon points="184.6,375.5 189.8,380.7 184.6,385.9 179.4,380.7" class="fc2 ring"/>
+<circle class="fc1" cx="196.7" cy="295.2" r="4.0"/>
+<circle class="open sneutral" cx="209.0" cy="331.7" r="4.3"/>
+<circle class="open sneutral" cx="221.4" cy="361.9" r="4.3"/>
+</g>
+<g class="qy4">
+<circle class="open sneutral" cx="233.9" cy="297.2" r="4.3"/>
+<circle class="fc1" cx="246.0" cy="206.5" r="4.0"/>
+<circle class="open sneutral" cx="258.3" cy="344.0" r="4.3"/>
+<circle class="open sneutral" cx="270.7" cy="327.6" r="4.3"/>
+</g>
+<g class="qy5">
+<circle class="fc1" cx="283.2" cy="303.7" r="4.0"/>
+<circle class="open sneutral" cx="295.5" cy="253.1" r="4.3"/>
+<circle class="fc1" cx="307.8" cy="269.2" r="4.0"/>
+<circle class="fc1" cx="320.2" cy="202.0" r="4.0"/>
+</g>
+<g class="qy6">
+<circle class="fc1" cx="332.5" cy="205.5" r="4.0"/>
+<polygon points="344.7,319.7 349.9,324.9 344.7,330.1 339.5,324.9" class="fc2 ring"/>
+<circle class="fc1" cx="356.9" cy="256.3" r="4.0"/>
+<polygon points="369.4,290.0 374.6,295.2 369.4,300.4 364.2,295.2" class="fc2 ring"/>
+</g>
+<g class="qy7">
+<circle class="open sneutral" cx="381.8" cy="308.8" r="4.3"/>
+<circle class="open sneutral" cx="394.0" cy="418.0" r="4.3"/>
+<circle class="open sneutral" cx="406.3" cy="289.4" r="4.3"/>
+<circle class="open sneutral" cx="418.7" cy="315.9" r="4.3"/>
+</g>
+<g class="qy8">
+<circle class="fc1" cx="431.1" cy="247.6" r="4.0"/>
+<circle class="fc1" cx="443.3" cy="295.0" r="4.0"/>
+<circle class="fc1" cx="455.6" cy="313.1" r="4.0"/>
+<polygon points="468.0,253.3 473.2,258.5 468.0,263.7 462.8,258.5" class="fc2 ring"/>
+</g>
+<g class="qy9">
+<circle class="fc1" cx="480.4" cy="253.7" r="4.0"/>
+<circle class="open sneutral" cx="492.7" cy="309.1" r="4.3"/>
+<circle class="open sneutral" cx="505.0" cy="322.1" r="4.3"/>
+<circle class="fc1" cx="517.4" cy="259.3" r="4.0"/>
+</g>
+<g class="qy10">
+<circle class="open sneutral" cx="529.7" cy="337.2" r="4.3"/>
+<circle class="fc1" cx="541.9" cy="277.0" r="4.0"/>
+<circle class="fc1" cx="554.2" cy="258.7" r="4.0"/>
+<polygon points="566.6,334.8 571.8,340.0 566.6,345.2 561.4,340.0" class="fc2 ring"/>
+</g>
+<g class="qy11">
+<circle class="fc1" cx="579.1" cy="336.4" r="4.0"/>
+<polygon points="591.2,320.1 596.4,325.3 591.2,330.5 586.0,325.3" class="fc2 ring"/>
+<circle class="open sneutral" cx="603.5" cy="252.5" r="4.3"/>
+<circle class="fc1" cx="615.9" cy="370.2" r="4.0"/>
+</g>
+<g class="qmean">
+<line x1="60.0" y1="250.2" x2="632.0" y2="250.2" class="line sc1"/>
+<text x="638.0" y="254.2" class="small">parent held +58%</text>
+<line x1="60.0" y1="289.0" x2="632.0" y2="289.0" class="line sneutral" stroke-dasharray="3 3"/>
+<text x="638.0" y="293.0" class="small">bills +12%</text>
+<line x1="60.0" y1="314.5" x2="632.0" y2="314.5" class="line sc2" stroke-dasharray="6 3"/>
+<text x="638.0" y="318.5" class="small">added back −10%</text>
+</g>
+<g class="qc0">
+<text x="60.0" y="479.0" class="head">up to the end of 2015</text>
+</g>
+<g class="qc1">
+<text x="60.0" y="479.0" class="head">up to the end of 2016</text>
+</g>
+<g class="qc2">
+<text x="60.0" y="479.0" class="head">up to the end of 2017</text>
+</g>
+<g class="qc3">
+<text x="60.0" y="479.0" class="head">up to the end of 2018</text>
+</g>
+<g class="qc4">
+<text x="60.0" y="479.0" class="head">up to the end of 2019</text>
+</g>
+<g class="qc5">
+<text x="60.0" y="479.0" class="head">up to the end of 2020</text>
+</g>
+<g class="qc6">
+<text x="60.0" y="479.0" class="head">up to the end of 2021</text>
+</g>
+<g class="qc7">
+<text x="60.0" y="479.0" class="head">up to the end of 2022</text>
+</g>
+<g class="qc8">
+<text x="60.0" y="479.0" class="head">up to the end of 2023</text>
+</g>
+<g class="qc9">
+<text x="60.0" y="479.0" class="head">up to the end of 2024</text>
+</g>
+<g class="qc10">
+<text x="60.0" y="479.0" class="head">up to the end of 2025</text>
+</g>
+<g class="qc11">
+<text x="60.0" y="479.0" class="head">up to the end of 2026</text>
+</g>
+<circle class="fc1" cx="25.0" cy="501.0" r="5"/>
+<text x="35.0" y="505.0">held by 63-day parent (circle)</text>
+<circle class="fc2" cx="249.0" cy="501.0" r="5"/>
+<text x="259.0" y="505.0">added back by year window (diamond)</text>
+<circle class="fneutral" cx="506.0" cy="501.0" r="5"/>
+<text x="516.0" y="505.0">bills: both rose (ring)</text>
+</svg>

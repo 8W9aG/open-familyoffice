@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 477" width="760" height="477" role="img">
+<title>Histogram of 2,000 random-gate Sharpe ratios centred near 0.82. A solid vertical line marks the rule at 1.24, just above the dashed line for the exposure-matched control at 1.16. 1 of 44 shifted-gate ticks below the axis lies to the right of the rule.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="477" rx="10"/>
+<text x="20.0" y="30.0" class="title">Of 2,000 random gates with 18 bill quarters, 4.8% reach the rule&#x27;s</text>
+<text x="20.0" y="53.0" class="title">Sharpe ratio of 1.24; 1 of 44 shifted gates exceeds it (max 1.30)</text>
+<text x="20.0" y="73.0" class="sub">Bars: Sharpe ratio over bills of 2,000 random 18-exit gates on the same quarterly book.</text>
+<text x="20.0" y="91.0" class="sub">Ticks below: 44 circularly shifted gates. Solid line: the rule. Dashed line: exposure-matched control</text>
+<path class="grid" d="M60.0 139.0L60.0 379.0"/>
+<text x="60.0" y="394.0" class="small" text-anchor="middle">−0.2</text>
+<path class="grid" d="M129.1 139.0L129.1 379.0"/>
+<text x="129.1" y="394.0" class="small" text-anchor="middle">0.0</text>
+<path class="grid" d="M198.1 139.0L198.1 379.0"/>
+<text x="198.1" y="394.0" class="small" text-anchor="middle">0.2</text>
+<path class="grid" d="M267.2 139.0L267.2 379.0"/>
+<text x="267.2" y="394.0" class="small" text-anchor="middle">0.4</text>
+<path class="grid" d="M336.2 139.0L336.2 379.0"/>
+<text x="336.2" y="394.0" class="small" text-anchor="middle">0.6</text>
+<path class="grid" d="M405.3 139.0L405.3 379.0"/>
+<text x="405.3" y="394.0" class="small" text-anchor="middle">0.8</text>
+<path class="grid" d="M474.3 139.0L474.3 379.0"/>
+<text x="474.3" y="394.0" class="small" text-anchor="middle">1.0</text>
+<path class="grid" d="M543.4 139.0L543.4 379.0"/>
+<text x="543.4" y="394.0" class="small" text-anchor="middle">1.2</text>
+<path class="grid" d="M612.4 139.0L612.4 379.0"/>
+<text x="612.4" y="394.0" class="small" text-anchor="middle">1.4</text>
+<path class="grid" d="M681.5 139.0L681.5 379.0"/>
+<text x="681.5" y="394.0" class="small" text-anchor="middle">1.6</text>
+<path class="grid" d="M60.0 379.0L716.0 379.0"/>
+<text x="53.0" y="383.0" class="small" text-anchor="end">0</text>
+<path class="grid" d="M60.0 272.4L716.0 272.4"/>
+<text x="53.0" y="276.4" class="small" text-anchor="end">103</text>
+<path class="grid" d="M60.0 164.7L716.0 164.7"/>
+<text x="53.0" y="168.7" class="small" text-anchor="end">207</text>
+<text x="60.0" y="131.0" class="head">random gates in each bin</text>
+<rect class="fc2" x="82.4" y="378.0" width="20.9" height="1.0" rx="1.5"/>
+<rect class="fc2" x="104.2" y="378.0" width="20.9" height="1.0" rx="1.5"/>
+<rect class="fc2" x="126.1" y="375.9" width="20.9" height="3.1" rx="1.5"/>
+<rect class="fc2" x="148.0" y="373.8" width="20.9" height="5.2" rx="1.5"/>
+<rect class="fc2" x="169.8" y="369.7" width="20.9" height="9.3" rx="1.5"/>
+<rect class="fc2" x="191.7" y="364.5" width="20.9" height="14.5" rx="1.5"/>
+<rect class="fc2" x="213.6" y="357.3" width="20.9" height="21.7" rx="1.5"/>
+<rect class="fc2" x="235.4" y="329.3" width="20.9" height="49.7" rx="1.5"/>
+<rect class="fc2" x="257.3" y="315.9" width="20.9" height="63.1" rx="1.5"/>
+<rect class="fc2" x="279.2" y="295.1" width="20.9" height="83.9" rx="1.5"/>
+<rect class="fc2" x="301.0" y="265.1" width="20.9" height="113.9" rx="1.5"/>
+<rect class="fc2" x="322.9" y="244.4" width="20.9" height="134.6" rx="1.5"/>
+<rect class="fc2" x="344.8" y="214.4" width="20.9" height="164.6" rx="1.5"/>
+<rect class="fc2" x="366.6" y="217.5" width="20.9" height="161.5" rx="1.5"/>
+<rect class="fc2" x="388.5" y="177.1" width="20.9" height="201.9" rx="1.5"/>
+<rect class="fc2" x="410.4" y="164.7" width="20.9" height="214.3" rx="1.5"/>
+<rect class="fc2" x="432.2" y="179.2" width="20.9" height="199.8" rx="1.5"/>
+<rect class="fc2" x="454.1" y="206.1" width="20.9" height="172.9" rx="1.5"/>
+<rect class="fc2" x="476.0" y="240.3" width="20.9" height="138.7" rx="1.5"/>
+<rect class="fc2" x="497.8" y="269.3" width="20.9" height="109.7" rx="1.5"/>
+<rect class="fc2" x="519.7" y="308.6" width="20.9" height="70.4" rx="1.5"/>
+<rect class="fc2" x="541.6" y="327.2" width="20.9" height="51.8" rx="1.5"/>
+<rect class="fc2" x="563.4" y="333.5" width="20.9" height="45.5" rx="1.5"/>
+<rect class="fc2" x="585.3" y="356.2" width="20.9" height="22.8" rx="1.5"/>
+<rect class="fc2" x="607.2" y="374.9" width="20.9" height="4.1" rx="1.5"/>
+<rect class="fc2" x="629.0" y="369.7" width="20.9" height="9.3" rx="1.5"/>
+<rect class="fc2" x="650.9" y="378.0" width="20.9" height="1.0" rx="1.5"/>
+<rect class="fc2" x="694.6" y="378.0" width="20.9" height="1.0" rx="1.5"/>
+<path class="line sneutral" d="M459.5 401.0L459.5 413.0"/>
+<path class="line sneutral" d="M243.2 401.0L243.2 413.0"/>
+<path class="line sneutral" d="M319.2 401.0L319.2 413.0"/>
+<path class="line sneutral" d="M380.2 401.0L380.2 413.0"/>
+<path class="line sneutral" d="M184.3 401.0L184.3 413.0"/>
+<path class="line sneutral" d="M398.2 401.0L398.2 413.0"/>
+<path class="line sneutral" d="M361.9 401.0L361.9 413.0"/>
+<path class="line sneutral" d="M314.2 401.0L314.2 413.0"/>
+<path class="line sneutral" d="M480.9 401.0L480.9 413.0"/>
+<path class="line sneutral" d="M491.8 401.0L491.8 413.0"/>
+<path class="line sneutral" d="M541.5 401.0L541.5 413.0"/>
+<path class="line sneutral" d="M523.7 401.0L523.7 413.0"/>
+<path class="line sneutral" d="M441.2 401.0L441.2 413.0"/>
+<path class="line sneutral" d="M475.2 401.0L475.2 413.0"/>
+<path class="line sneutral" d="M458.9 401.0L458.9 413.0"/>
+<path class="line sneutral" d="M255.2 401.0L255.2 413.0"/>
+<path class="line sneutral" d="M383.3 401.0L383.3 413.0"/>
+<path class="line sneutral" d="M288.4 401.0L288.4 413.0"/>
+<path class="line sneutral" d="M467.6 401.0L467.6 413.0"/>
+<path class="line sneutral" d="M352.9 401.0L352.9 413.0"/>
+<path class="line sneutral" d="M451.6 401.0L451.6 413.0"/>
+<path class="line sneutral" d="M390.9 401.0L390.9 413.0"/>
+<path class="line sneutral" d="M412.1 401.0L412.1 413.0"/>
+<path class="line sneutral" d="M339.2 401.0L339.2 413.0"/>
+<path class="line sneutral" d="M342.2 401.0L342.2 413.0"/>
+<path class="line sneutral" d="M514.7 401.0L514.7 413.0"/>
+<path class="line sneutral" d="M419.8 401.0L419.8 413.0"/>
+<path class="line sneutral" d="M507.6 401.0L507.6 413.0"/>
+<path class="line sneutral" d="M496.1 401.0L496.1 413.0"/>
+<path class="line sneutral" d="M488.5 401.0L488.5 413.0"/>
+<path class="line sneutral" d="M357.4 401.0L357.4 413.0"/>
+<path class="line sneutral" d="M368.9 401.0L368.9 413.0"/>
+<path class="line sneutral" d="M397.8 401.0L397.8 413.0"/>
+<path class="line sneutral" d="M397.3 401.0L397.3 413.0"/>
+<path class="line sneutral" d="M299.1 401.0L299.1 413.0"/>
+<path class="line sneutral" d="M494.7 401.0L494.7 413.0"/>
+<path class="line sneutral" d="M370.9 401.0L370.9 413.0"/>
+<path class="line sneutral" d="M201.5 401.0L201.5 413.0"/>
+<path class="line sneutral" d="M401.6 401.0L401.6 413.0"/>
+<path class="line sneutral" d="M219.5 401.0L219.5 413.0"/>
+<path class="line sneutral" d="M472.7 401.0L472.7 413.0"/>
+<path class="line sneutral" d="M490.7 401.0L490.7 413.0"/>
+<path class="line sneutral" d="M577.8 401.0L577.8 413.0"/>
+<path class="line sneutral" d="M541.7 401.0L541.7 413.0"/>
+<text x="53.0" y="411.0" class="small" text-anchor="end">shifted</text>
+<line x1="530.2" y1="139.0" x2="530.2" y2="415.0" class="line sneutral" stroke-dasharray="4 3"/>
+<text x="525.2" y="167.0" class="small" text-anchor="end">control 1.16</text>
+<path class="line sc1" d="M556.5 139.0L556.5 415.0"/>
+<text x="561.5" y="153.0" class="small">rule 1.24</text>
+<text x="388.0" y="437.0" class="small" text-anchor="middle">Sharpe ratio over bills, net of costs</text>
+</svg>

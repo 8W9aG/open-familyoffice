@@ -34,6 +34,7 @@ import cryptovol_variance_figures as variance  # noqa: E402
 import cryptovol_window_figures as window30  # noqa: E402
 import curve_exit_figures as curve_exit  # noqa: E402
 import dollar_rising_half_figures as dhalf  # noqa: E402
+import dollar_rising_year_figures as dyear  # noqa: E402
 import edge_diversity_figures as edges  # noqa: E402
 import edge_strategy_figures as strategy_edges  # noqa: E402
 import emotion_volatility_figures as emotion_vol  # noqa: E402
@@ -466,6 +467,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **bonds_events.FIGURES,
     **crypto_two_votes.FIGURES,
     **crypto_macro_mix.FIGURES,
+    **dyear.FIGURES,
     **rp_commod.FIGURES,
 }
 
