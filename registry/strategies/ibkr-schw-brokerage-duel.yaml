@@ -1,0 +1,25 @@
+name: IBKR versus SCHW electronic-vs-incumbent brokerage switch
+description: "Monthly dual-momentum switch between Interactive Brokers Group (IBKR) and Charles Schwab Corporation (SCHW), grounded in Schwarz, Barber, Huang, Jorion and Odean (2025) and docs/tickers/IBKR.md. IBKR combines automated global execution, high pre-tax margins, and benchmark-linked client interest, whereas SCHW relies on retail cash-sweep deposits and wealth-management scale; switching tests whether relative strength captures shifts between active-trading growth and traditional retail brokerage cycles. Each month it holds the stronger of IBKR or SCHW by trailing 126-day return whenever its trailing 200-day return is positive, scaled to a 20% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of IBKR and SCHW bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [IBKR, SCHW]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.20
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Schwarz, Barber, Huang, Jorion and Odean (2025)
+  sample_end: 2022
+  published: 2025

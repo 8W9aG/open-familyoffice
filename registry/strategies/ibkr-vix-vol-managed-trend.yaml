@@ -1,0 +1,25 @@
+name: IBKR volatility-managed VIX regime trend
+description: "Weekly volatility-managed trend filter on Interactive Brokers Group (IBKR), grounded in Moreira and Muir (2017) and docs/tickers/IBKR.md. IBKR exhibits 35.33% annualized volatility, strong volatility clustering (0.258 lag-1 absolute autocorrelation), and a 63.66% crisis drawdown in 2008-2009; scaling by realized volatility when trend is positive and VIXCLS stays below 25 tests whether standalone risk management improves risk-adjusted compounding across rate and market cycles. Each week it holds IBKR scaled to a 20% annualized volatility target whenever IBKR's trailing 126-day return is positive and VIXCLS is below 25, holding three-month Treasury bills otherwise. The benchmark is IBKR bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [IBKR]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  trend_window: 126
+  vix_cap: 25.0
+  vol_window: 63
+  target_vol: 0.20
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero and series(fred.VIXCLS) < $vix_cap
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017
