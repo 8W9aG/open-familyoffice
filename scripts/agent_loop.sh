@@ -13,14 +13,14 @@
 # The loop works in its own worktree, ../<repo>-<skill> next to the main checkout, so it
 # never switches branches in a checkout that a person uses. The script makes the worktree
 # when it doesn't exist, and links the main checkout's .env into it. From .env, each run
-# gets only the keys in AGENT_KEYS (#1528). Before each run, it
-# moves the worktree to the newest origin/main. Uncommitted changes, after a run or at the
-# start, go to a pushed wip/ branch, and the worktree is reset (salvage_worktree, #4361).
+# gets only the keys in AGENT_KEYS (#1528). Before each run, it moves the worktree to the
+# newest origin/main. Uncommitted changes, after a run or at the start, go to a pushed wip/
+# branch, and the worktree is reset (salvage_worktree, #4361).
 #
 # A loop locks its worktree (logs/agent_loop.lock, a link to the loop's process ID) until
 # it exits. When another live loop holds ../<repo>-<skill>, or it has uncommitted changes,
-# the loop takes ../<repo>-<skill>-2, then -3, and so on. A lock whose process has ended is
-# taken over.
+# the loop takes ../<repo>-<skill>-2, then -3, and so on. It takes over a lock whose
+# process has ended.
 #
 # To stop after the current run, press Ctrl-C once, or create the stop file
 # (default logs/<skill>.stop in the worktree) from another terminal. Press Ctrl-C twice to
@@ -110,20 +110,14 @@ while [ "$#" -gt 0 ]; do
       max_runs="$2"
       shift 2
       ;;
-    --keep-going)
-      keep_going=true
-      shift
-      ;;
+    --keep-going) keep_going=true; shift ;;
     --worktree)
       [ "$#" -ge 2 ] || usage
       named=true
       worktree="$2"
       shift 2
       ;;
-    --here)
-      here=true
-      shift
-      ;;
+    --here) here=true; shift ;;
     --no-salvage) salvage=false; shift ;;
     --log)
       [ "$#" -ge 2 ] || usage
@@ -226,11 +220,10 @@ esac
 # The scripts next to this one: the worktree's copies may be older or missing.
 scripts=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # say, absolute, and the worktree's functions: claim_worktree, release_lock, choose_worktree,
-# salvage_worktree, fresh_worktree.
+# salvage_worktree, fresh_worktree. Then py, the project's Python, which runs the helper
+# scripts below (#4360).
 # shellcheck source=scripts/agent_loop_worktree.sh
 source "$scripts/agent_loop_worktree.sh"
-
-# py: the project's Python, which runs the helper scripts below (#4360).
 # shellcheck source=scripts/agent_loop_python.sh
 source "$scripts/agent_loop_python.sh"
 [ -z "$log_file" ] || log_file=$(absolute "$log_file")
