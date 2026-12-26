@@ -2,7 +2,7 @@
 
 **Citation.** Szu-Han Huang (Meridian Quantitative Research, [alphaprime.trading](https://alphaprime.trading)). "Putting 38 Classic Quantitative Performance Metrics on Trial: A Multi-Million Strategy Empirical Audit Across 55–112 Global Futures Markets (2008–2026)." Working paper, December 2026, [SSRN 7808961](https://ssrn.com/abstract=7808961). Preprint, no venue given. The paper links no code or data, and it has no funding or conflict statement. Crossref names the author as Soren Huang, and the PDF as Szu-Han Huang. On 2026-12-26, Crossref listed no retraction or update.
 
-**Status.** **Planned.** #4412 asks the same question of this repo's own records. No code or rule depends on the paper.
+**Status.** **Used.** [Which Backtest Metrics Outlive the Source's Date?](../../papers/metrics-after-publication/README.md) asks the same question of this repo's own records (#4412). `scripts/metric_trial_ranks.py` takes the paper's screen and the favourable side of each metric from here. No rule of the verdict depends on the paper.
 
 **Read.** Read on 2026-12-26 from the PDF that the maintainer attached to the issue, 7 pages, created on 10 December 2026. I extracted the text with `pdftotext -layout` and read all of it: the abstract, sections 1 to 4, Table 1 and the references. I also looked at Figures 1 to 4 as images. Values marked "about" are my readings of a chart. The text cites a Table 2, and the PDF has none. I couldn't recompute any result.
 
@@ -83,4 +83,4 @@
 
 **Our costs are already in the return.** Low cost drag has the largest lift of the four positive metrics on the unseen markets (+0.0380) and under doubled costs (+0.1224). The harness judges every unit after costs and tax, so a unit with a high drag already pays for it. A separate gate would count it twice.
 
-**The question is worth asking of our own records.** #4412 does that. It reports each metric's rank correlation before the screen and inside it, so that the effect of the screen is visible. It also reports the later drawdown as its own outcome.
+**On our own records, the drawdown result doesn't repeat.** #4412 tested seven metrics on 738 strategies, split at each source's date ([paper](../../papers/metrics-after-publication/README.md)). Inside the screen, a shallow drawdown had a rank correlation of +0.06 with the later Sharpe ratio, with a 95% interval of −0.25 to +0.31. So our records show no inversion, and they are too few to exclude one of Huang's size. The two studies agree on the signs of time in market, the holding period and low cost drag, but none of ours passes StepM inside the screen.

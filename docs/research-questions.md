@@ -24,6 +24,8 @@ Which evaluation protocol gives a low rate of false discoveries and still finds 
 
 *So far* (2026-12-24), on estimators: [Nine Tests on Betas, Hedges, Volatility and Football](../papers/causal-filters/README.md) compares three estimators with plain windows. They are a Kalman filter, empirical Bayes shrinkage and a HAR forecast. Nine tests were posted first. The HAR forecast lowers the variance loss by 10.6%, and shrinkage lowers the football goal-difference error by 5.6%. The filter's hedge ratio on prices is 8.1% better, but a plain window on returns beats it. Betas improve by 0.4% at most. None of four trading rules has a significantly higher Sharpe ratio after costs. So a better forecast of an input did not reliably give a better rule.
 
+*So far* (2026-12-27), on what a backtest's metrics foretell: [Which Backtest Metrics Outlive the Source's Date?](../papers/metrics-after-publication/README.md) tests seven metrics on 738 recorded strategies, split at each source's date (#4412). Six of them rank the later Sharpe ratio, with rank correlations of 0.27 to 0.46. Drawdown doesn't (0.10), and it ranks only the later drawdown (0.56). Among the 176 strategies with a Sharpe ratio of at least 0.5 before the date, no metric passes StepM. Before trading costs, the correlation of cost drag falls from 0.38 to 0.03. So these metrics help to discard poor strategies, not to choose among good ones.
+
 ## 2. Inference for the Sortino ratio
 
 Confidence intervals for the Sortino ratio, and a deflated Sortino ratio that corrects for the number of trials. Issue #29.
