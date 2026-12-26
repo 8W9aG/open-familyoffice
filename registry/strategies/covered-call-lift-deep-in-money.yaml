@@ -1,0 +1,57 @@
+name: Buy back the covered call once it is deep in the money
+description: "Always holds the S&P 500, with a one-month at-the-money call sold against it (CBOE-BXM) until the call is deep in the money. Each day, while SPY's last close is more than one standard deviation above its close on the last monthly expiry, it holds SPY with no call sold. The standard deviation comes from the VIX (FRED VIXCLS, as known then) and the weekdays to the next expiry. On each expiry it goes back to CBOE-BXM, because the index sells a new call that day. A call deep in the money cancels the stocks and has little time value left to earn. Israelov and Nielsen (2015) show the drift of the call's delta; they do not test buying the call back. CBOE-BXM is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is CBOE-BXM bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [CBOE-BXM, SPY]
+benchmark: CBOE-BXM
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+  - {dataset: macro-calendar, symbol: market.expiry}
+  - {dataset: macro-calendar, symbol: market.ahead}
+parameters:
+  day: 24
+  near: 17
+  far: 26
+  holdings: 1
+  percent: 100
+  year: 252
+  two: 2
+  one: 1
+  zero: 0
+rule:
+  # SPY scores 1 while the call is deep in the money, else 0. CBOE-BXM always scores 0.5, and the rule
+  # holds the best one. So only SPY's own bars decide the switch: Cboe's bars start some hours earlier.
+  # CBOE-BXM's level is above SPY's price, so the first comparison is 1 for SPY and 0 for CBOE-BXM.
+  # The strike is SPY's close on the latest monthly expiry. A sum of close times during() over the
+  # last 17 bars gives it, or over the last 26 when the first sum is 0. Two expiries are never
+  # fewer than 17 sessions apart, so neither sum holds two when the rule reads it.
+  # The standard deviation is VIX/100 over the square root of 252 / T. T is the weekdays to the next
+  # expiry. It is 0 on the day of an expiry, and the last comparison then holds CBOE-BXM.
+  score: >-
+    difference(
+    price < ticker(CBOE-BXM) and
+    log(ratio(ticker(SPY),
+    difference(sum(ratio(during(macro-calendar, market.expiry, day), ratio($one, ticker(SPY))), near),
+      difference($zero, ratio(sum(ratio(during(macro-calendar, market.expiry, day), ratio($one, ticker(SPY))), near) <= $zero,
+      ratio($one, sum(ratio(during(macro-calendar, market.expiry, day), ratio($one, ticker(SPY))), far))))))) >
+    ratio(ratio(series(fred.VIXCLS), $percent), exp(ratio(log(ratio($year,
+      difference(series(macro-calendar.market.ahead, expiry), difference($zero, series(macro-calendar.market.ahead, expiry) < $one)))), $two)))
+    and series(macro-calendar.market.ahead, expiry) >= $one,
+    difference($zero, ratio(price >= ticker(CBOE-BXM), $two)))
+  # No position before CBOE-BXM has the bars for its first strike.
+  when: lag(ticker(CBOE-BXM), far) > $zero
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
+source:
+  cite: Israelov and Nielsen (2015)
+  sample_end: 2014-12-31
+  published: 2015
+wanted:
+  - dataset: cboe-spx-option-chains-1990
+    provider: Cboe DataShop / OptionMetrics
+    access: paid
+    adds: "Historical S&P 500 option chains with bid and ask quotes and deltas at each daily close from 1990."
+    expected: "Prices the purchase of the deep call at its own quote, in place of the mean spread of the index, and reads its quoted delta in place of the VIX. A deep call has a wider spread, so the rule's costs would probably rise."
+    impact: medium
