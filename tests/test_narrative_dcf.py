@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import math
@@ -125,39 +126,39 @@ def test_model_spec_parse_validate_and_schema():
     parsed = model_spec.parse(
         p,
         {
-            "provider": "anthropic",
-            "id": "claude-haiku-5-5",
+            "provider": "deepseek",
+            "id": "deepseek-flash",
             "released": "2026-09-02",
             "prompt_version": "v1",
         },
     )
-    assert parsed == model_spec.ModelSpec("anthropic", "claude-haiku-5-5", date(2026, 9, 2), "v1")
+    assert parsed == model_spec.ModelSpec("deepseek", "deepseek-flash", date(2026, 9, 2), "v1")
     assert parsed.to_dict() == {
-        "provider": "anthropic",
-        "id": "claude-haiku-5-5",
+        "provider": "deepseek",
+        "id": "deepseek-flash",
         "released": "2026-09-02",
         "prompt_version": "v1",
     }
     # YAML date objects are accepted directly, while datetime is rejected.
     with_date = model_spec.parse(
         p,
-        {"provider": "anthropic", "id": "m1", "released": date(2026, 9, 2), "prompt_version": "v1"},
+        {"provider": "deepseek", "id": "m1", "released": date(2026, 9, 2), "prompt_version": "v1"},
     )
     assert with_date is not None and with_date.released == date(2026, 9, 2)
     with pytest.raises(RegistryError, match="not an ISO date"):
         model_spec.parse(
             p,
             {
-                "provider": "anthropic",
+                "provider": "deepseek",
                 "id": "m1",
                 "released": datetime(2026, 9, 2, tzinfo=UTC),
                 "prompt_version": "v1",
             },
         )
     for bad in ("not-a-date", 2026):
-        with pytest.raises(RegistryError, match="not an ISO date"):
+        with pytest.raises(RegistryError, match=re.escape(f"{p}: model.released {bad!r} is not")):
             model_spec.parse(
-                p, {"provider": "anthropic", "id": "m1", "released": bad, "prompt_version": "v1"}
+                p, {"provider": "deepseek", "id": "m1", "released": bad, "prompt_version": "v1"}
             )
     with pytest.raises(RegistryError, match=re.escape(f"{p}: model.provider must be")):
         model_spec.parse(
@@ -166,21 +167,26 @@ def test_model_spec_parse_validate_and_schema():
     with pytest.raises(RegistryError, match=re.escape(f"{p}: model.id must be a non-empty")):
         model_spec.parse(
             p,
-            {"provider": "anthropic", "id": 123, "released": "2026-09-02", "prompt_version": "v1"},
+            {"provider": "deepseek", "id": 123, "released": "2026-09-02", "prompt_version": "v1"},
         )
-    blank = {"provider": "anthropic", "id": "m1", "released": "2026-09-02", "prompt_version": " "}
+    blank = {"provider": "deepseek", "id": "m1", "released": "2026-09-02", "prompt_version": " "}
     with pytest.raises(RegistryError, match=re.escape(f"{p}: model.prompt_version must be a")):
         model_spec.parse(p, blank)
     with pytest.raises(RegistryError, match="prompt_version"):
         model_spec.parse(
             p,
             {
-                "provider": "anthropic",
+                "provider": "deepseek",
                 "id": "m1",
                 "released": "2026-09-02",
                 "prompt_version": "v1.0",
             },
         )
+    # An unknown or missing field names the strategy file.
+    with pytest.raises(RegistryError, match=re.escape(f"{p}: unknown x")):
+        model_spec.parse(p, {**blank, "prompt_version": "v1", "x": 1})
+    with pytest.raises(RegistryError, match=re.escape(f"{p}: missing prompt_version")):
+        model_spec.parse(p, {"provider": "deepseek", "id": "m1", "released": "2026-09-02"})
     sch = model_spec.schema({"type": "string", "minLength": 1})
     assert set(sch["properties"]) == {"provider", "id", "released", "prompt_version"}
     assert sch["additionalProperties"] is False
@@ -356,28 +362,26 @@ def test_score_stories_gives_each_mean_score_and_the_test_of_their_difference():
 
 
 def test_narrative_symbol_artifact_and_validation(tmp_path):
-    sym = narrative.symbol_for(320193, "claude-haiku-5-5", "v1")
-    assert sym == "320193.claude-haiku-5-5.v1"
-    assert narrative.parse_symbol(sym) == (320193, "claude-haiku-5-5", "v1")
+    sym = narrative.symbol_for(320193, "deepseek-flash", "v1")
+    assert sym == "320193.deepseek-flash.v1"
+    assert narrative.parse_symbol(sym) == (320193, "deepseek-flash", "v1")
     assert narrative.parse_symbol("320193.spark-1.3.v1") == (320193, "spark-1.3", "v1")
     for bad in ("abc.model.v1", "320193.model.unknown", "320193", "320193..v1"):
         with pytest.raises(ValueError, match="known prompt version"):
             narrative.parse_symbol(bad)
 
-    path = narrative.artifact_path(
-        tmp_path, "claude-haiku-5-5", "v1", 320193, "0000320193-25-000079"
-    )
+    path = narrative.artifact_path(tmp_path, "deepseek-flash", "v1", 320193, "0000320193-25-000079")
     assert (
         path
         == tmp_path
         / "narratives"
-        / "claude-haiku-5-5"
+        / "deepseek-flash"
         / "v1"
         / "320193"
         / "0000320193-25-000079.json"
     )
     with pytest.raises(ValueError, match="accession"):
-        narrative.artifact_path(tmp_path, "claude-haiku-5-5", "v1", 320193, "../evil")
+        narrative.artifact_path(tmp_path, "deepseek-flash", "v1", 320193, "../evil")
     with pytest.raises(ValueError, match="invalid model/prompt"):
         narrative.artifact_path(tmp_path, "../bad", "v1", 320193, "0000320193-25-000079")
 
@@ -436,11 +440,26 @@ def test_narrative_symbol_artifact_and_validation(tmp_path):
     with pytest.raises(ValueError, match="failure_prob"):
         narrative.validate_stories(bad_fail)
 
+    # The API does not enforce the schema, so a missing or non-numeric field is a ValueError.
+    for field in ("revenue_growth", "operating_margin", "sales_to_capital", "cost_of_capital",
+                  "failure_prob", "probability"):  # fmt: skip
+        for bad in (None, "0.1", True):
+            payload = _sample_payload()
+            payload["stories"][1][field] = bad
+            with pytest.raises(ValueError, match=f"^{field} in base is not a number: "):
+                narrative.validate_stories(payload)
+        missing = _sample_payload()
+        del missing["stories"][2][field]
+        with pytest.raises(ValueError, match=f"^{field} in bull is not a number: None$"):
+            narrative.validate_stories(missing)
+    integers = _sample_payload(probs=(0, 1, 0))
+    assert [s.probability for s in narrative.validate_stories(integers)] == [0.0, 1.0, 0.0]
+
 
 def test_narrative_call_llm_and_missing_key(monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    with pytest.raises(fetchers.FetchSkipped, match="ANTHROPIC_API_KEY"):
-        narrative.call_llm("sys", "user", "claude-haiku-5-5")
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    with pytest.raises(fetchers.FetchSkipped, match="DEEPSEEK_API_KEY"):
+        narrative.call_llm("sys", "user", "deepseek-flash")
 
     seen: dict[str, object] = {}
 
@@ -465,50 +484,61 @@ def test_narrative_call_llm_and_missing_key(monkeypatch):
         seen["timeout"] = timeout
         seen["headers"] = {k.lower(): v for k, v in req.header_items()}
         seen["body"] = json.loads(req.data.decode("utf-8"))
-        payload = json.dumps(_sample_payload())
         reply = {
-            "model": "claude-haiku-5-5-served",
-            "stop_reason": "end_turn",
-            "content": [
-                {"type": "thinking", "thinking": ""},
-                {"type": "text", "text": payload[:40]},
-                {"type": "text", "text": payload[40:]},
+            "model": "deepseek-flash-served",
+            "choices": [
+                {
+                    "finish_reason": "stop",
+                    "message": {
+                        "role": "assistant",
+                        "reasoning_content": "thinking that is not the reply",
+                        "content": json.dumps(_sample_payload()),
+                    },
+                }
             ],
         }
         return FakeResp(json.dumps(reply).encode("utf-8"))
 
     monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
-    parsed, returned = narrative.call_llm("sys", "user", "claude-haiku-5-5", api_key="k")
-    assert returned == "claude-haiku-5-5-served"
-    assert parsed == _sample_payload()  # the text blocks join; the thinking block is left out
-    assert seen["url"] == narrative.API_URL == "https://api.anthropic.com/v1/messages"
+    parsed, returned = narrative.call_llm("sys", "user", "deepseek-flash", api_key="k")
+    assert returned == "deepseek-flash-served"
+    assert parsed == _sample_payload()  # the content only; the thinking is left out
+    assert seen["url"] == narrative.API_URL == "https://api.deepseek.com/chat/completions"
     assert seen["timeout"] == narrative.TIMEOUT_SECONDS
-    assert seen["headers"] == {
-        "x-api-key": "k",
-        "anthropic-version": "2026-10-21",
-        "content-type": "application/json",
-    }
+    assert seen["headers"] == {"authorization": "Bearer k", "content-type": "application/json"}
     assert seen["body"] == {
-        "model": "claude-haiku-5-5",
-        "max_tokens": narrative.MAX_TOKENS,
-        "system": "sys",
-        "output_config": {
-            "effort": "medium",
-            "format": {"type": "json_schema", "schema": narrative.RESPONSE_SCHEMA["schema"]},
-        },
-        "messages": [{"role": "user", "content": "user"}],
+        "model": "deepseek-flash",
+        "max_tokens": 65_536,
+        "reasoning_effort": "high",
+        "response_format": {"type": "json_object"},
+        "messages": [
+            {"role": "system", "content": "sys"},
+            {"role": "system", "content": narrative.FORMAT_INSTRUCTION},
+            {"role": "user", "content": "user"},
+        ],
     }
-    assert "temperature" not in seen["body"]  # API version 2026-10-21 refuses it
+    assert "temperature" not in seen["body"]  # the API ignores it in thinking mode
+    # JSON Output needs the word "json" and the shape of the reply in the prompt.
+    assert "JSON" in narrative.FORMAT_INSTRUCTION
+    assert json.dumps(narrative.RESPONSE_SCHEMA["schema"], sort_keys=True) in (
+        narrative.FORMAT_INSTRUCTION
+    )
 
-    # Without api_key, the key comes from ANTHROPIC_API_KEY.
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "from-env")
-    narrative.call_llm("sys", "user", "claude-haiku-5-5")
-    assert seen["headers"]["x-api-key"] == "from-env"
+    # Without api_key, the key comes from DEEPSEEK_API_KEY.
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "from-env")
+    narrative.call_llm("sys", "user", "deepseek-flash")
+    assert seen["headers"]["authorization"] == "Bearer from-env"
 
     # A reply with no model id keeps the requested one.
     monkeypatch.setattr(
         "urllib.request.urlopen",
-        answer({"content": [{"type": "text", "text": json.dumps(_sample_payload())}]}),
+        answer(
+            {
+                "choices": [
+                    {"finish_reason": "stop", "message": {"content": json.dumps(_sample_payload())}}
+                ]
+            }
+        ),
     )
     assert narrative.call_llm("sys", "user", "m1", api_key="k")[1] == "m1"
 
@@ -516,25 +546,29 @@ def test_narrative_call_llm_and_missing_key(monkeypatch):
     cap = narrative.web.MAX_BYTES
     monkeypatch.setattr(narrative.web, "MAX_BYTES", 8)
     with pytest.raises(ValueError, match=re.escape(f"{narrative.API_URL}: the reply is over 8")):
-        narrative.call_llm("sys", "user", "claude-haiku-5-5", api_key="k")
+        narrative.call_llm("sys", "user", "deepseek-flash", api_key="k")
     monkeypatch.setattr(narrative.web, "MAX_BYTES", cap)
 
-    # A refusal or a reply cut at the token limit is no reading.
-    for stop in ("refusal", "max_tokens"):
+    # A reply that stops for any reason but "stop", or gives no reason, is no reading.
+    for stop in ("length", "content_filter", "tool_calls", "insufficient_system_resource",
+                 "aborted", None):  # fmt: skip
         monkeypatch.setattr(
             "urllib.request.urlopen",
-            answer({"stop_reason": stop, "content": [{"type": "text", "text": "{}"}]}),
+            answer({"choices": [{"finish_reason": stop, "message": {"content": "{}"}}]}),
         )
-        with pytest.raises(ValueError, match=f"stopped with '{stop}'"):
-            narrative.call_llm("sys", "user", "claude-haiku-5-5", api_key="k")
+        with pytest.raises(ValueError, match=re.escape(f"stopped with {stop!r}")):
+            narrative.call_llm("sys", "user", "deepseek-flash", api_key="k")
 
-    # No text, blank text, or no content at all raises ValueError.
-    for content in ([{"type": "thinking", "thinking": "x"}], [{"type": "text", "text": " "}], None):
-        monkeypatch.setattr(
-            "urllib.request.urlopen", answer({"stop_reason": "end_turn", "content": content})
-        )
+    # Blank content (JSON Output can give spaces with "stop"), no content, no message or no
+    # choices raises ValueError.
+    for choices in (
+        [{"finish_reason": "stop", "message": {"content": "   "}}],
+        [{"finish_reason": "stop", "message": {"content": None}}],
+        [{"finish_reason": "stop"}],
+    ):
+        monkeypatch.setattr("urllib.request.urlopen", answer({"choices": choices}))
         with pytest.raises(ValueError, match="^empty LLM completion content$"):
-            narrative.call_llm("sys", "user", "claude-haiku-5-5", api_key="k")
+            narrative.call_llm("sys", "user", "deepseek-flash", api_key="k")
 
 
 def test_narrative_select_filings_format_cache_and_fetch(tmp_path):
@@ -636,7 +670,7 @@ def test_narrative_select_filings_format_cache_and_fetch(tmp_path):
         calls.append(user_text)
         return _sample_payload(), f"{model_id}-returned"
 
-    sym = narrative.symbol_for(320193, "claude-haiku-5-5", "v1")
+    sym = narrative.symbol_for(320193, "deepseek-flash", "v1")
     with pytest.raises(ValueError, match="no store root"):
         narrative.fetch(sym, "quarterly", None, fake_get, root=None, caller=fake_caller)
 
@@ -696,20 +730,25 @@ def test_narrative_select_filings_format_cache_and_fetch(tmp_path):
 
     # Persisted artifact is sorted JSON containing exact provenance fields.
     raw_art = narrative.artifact_path(
-        tmp_path, "claude-haiku-5-5", "v1", 320193, "0000320193-25-000079"
+        tmp_path, "deepseek-flash", "v1", 320193, "0000320193-25-000079"
     ).read_text(encoding="utf-8")
     art = json.loads(raw_art)
     assert raw_art == json.dumps(art, indent=2, sort_keys=True)
-    assert art["model_returned"] == "claude-haiku-5-5-returned"
-    assert art["model_requested"] == "claude-haiku-5-5" and art["effort"] == "medium"
+    assert art["model_returned"] == "deepseek-flash-returned"
+    assert art["model_requested"] == "deepseek-flash" and art["effort"] == "high"
     assert art["accession"] == "0000320193-25-000079"
     assert art["prompt_text"] == narrative.PROMPTS["v1"]
     assert art["cik"] == 320193 and art["accepted"].startswith("20")
     assert len(art["filing_sha256"]) == 64
     assert set(art) == {
         "cik", "accession", "form", "accepted", "model_requested", "model_returned", "effort",
-        "prompt_version", "prompt_hash", "prompt_text", "filing_sha256", "base_year", "stories",
+        "prompt_version", "prompt_hash", "prompt_text", "format_hash", "filing_sha256",
+        "base_year", "stories",
     }  # fmt: skip
+    assert (
+        art["format_hash"]
+        == hashlib.sha256(narrative.FORMAT_INSTRUCTION.encode("utf-8")).hexdigest()
+    )
     assert art["base_year"]["revenue"] == 1000.0
     assert art["prompt_version"] == "v1" and len(art["prompt_hash"]) == 64
 
@@ -777,8 +816,8 @@ def test_narrative_rule_own_fingerprint_and_harness_leakage_warning():
         "status": "prelive",
         "tickers": ["AAPL"],
         "model": {
-            "provider": "anthropic",
-            "id": "claude-haiku-5-5",
+            "provider": "deepseek",
+            "id": "deepseek-flash",
             "released": "2026-09-02",
             "prompt_version": "v1",
         },
@@ -810,7 +849,7 @@ def test_narrative_rule_own_fingerprint_and_harness_leakage_warning():
 
     # strategies.filed automatically includes sec-narrative and all DCF XBRL fields.
     needed = strategies.filed(base_reg, strat)
-    assert Source("sec-narrative", "320193.claude-haiku-5-5.v1") in needed
+    assert Source("sec-narrative", "320193.deepseek-flash.v1") in needed
     for fld in dcf.XBRL_FIELDS:
         assert Source("sec-xbrl", f"320193.{fld}") in needed
 
@@ -875,7 +914,7 @@ def test_narrative_rule_own_fingerprint_and_harness_leakage_warning():
         ]
     records = {
         Source("prices", "AAPL"): price_lines,
-        Source("sec-narrative", "320193.claude-haiku-5-5.v1"): [narr_line],
+        Source("sec-narrative", "320193.deepseek-flash.v1"): [narr_line],
         **xbrl_records,
     }
     targets = strategies.targets_for(strat)
@@ -910,7 +949,7 @@ def test_narrative_rule_own_fingerprint_and_harness_leakage_warning():
     }
     assert dcf_reads.read(fake_ctx, node_args) == []
     # Ticker present in registry with XBRL + narrative, but no price bars -> upside returns [].
-    narr_src = Source("sec-narrative", "320193.claude-haiku-5-5.v1")
+    narr_src = Source("sec-narrative", "320193.deepseek-flash.v1")
     xbrl_map = _xbrl_bars()
     ctx_no_px = SimpleNamespace(
         data=SimpleNamespace(
@@ -941,11 +980,11 @@ def test_a_ticker_with_two_ciks_reads_the_newest_cik_s_story_and_both_ciks_filin
     ticker = units.Ticker("XOM", "X", "equities", "NYSE", True, "USD",
                           (Source("prices", "XOM"), *xbrl))  # fmt: skip
     reg = units.Registry(datasets={}, tickers={"XOM": ticker}, strategies={}, portfolios={})
-    model = ("claude-haiku-5-5", "v1")
+    model = ("deepseek-flash", "v1")
     s = units._strategy(Path("n.yaml"), {
         "name": "N", "description": "D.", "horizon": "weekly", "status": "prelive",
         "tickers": ["XOM"], "parameters": {"tg": 0.025, "years": 10},
-        "model": {"provider": "anthropic", "id": model[0], "released": "2026-09-02",
+        "model": {"provider": "deepseek", "id": model[0], "released": "2026-09-02",
                   "prompt_version": model[1]},
         "rule": {"score": "narrative(value, tg, years)",
                  "sizing": {"weights": "equal", "side": "long"}}})  # fmt: skip
