@@ -21,6 +21,7 @@ from open_familyoffice.backtests import Recorded, context_fingerprint
 from open_familyoffice.costs.contracts import reads_future
 from open_familyoffice.evaluation.evaluation import Evaluation
 from open_familyoffice.evaluation.verdict import PROTOCOL, PROTOCOL_VERSION, applies
+from open_familyoffice.units import HOURLY
 
 
 class StaleVerdictError(ValueError):
@@ -60,7 +61,12 @@ def applied(version: int, registry: Any, unit: Any) -> int:
         return applies(
             True, version, futures=True, chosen=getattr(unit, "chosen_by_results", None) is not None
         )
-    return applies(bool(unit.edges), version, futures=reads_future(registry, unit))
+    return applies(
+        bool(unit.edges),
+        version,
+        futures=reads_future(registry, unit),
+        hourly=unit.horizon == HOURLY,
+    )
 
 
 def repo_protocol(kept: Recorded | None, registry: Any, unit: Any) -> int | None:

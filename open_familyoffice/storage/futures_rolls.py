@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import bisect
 import calendar
+import math
 from collections.abc import Mapping, Sequence
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -29,6 +30,9 @@ from open_familyoffice.costs.contracts import MONTH_CODES, ORDINALS, WEEKDAYS, C
 # 05:00 UTC.
 SESSION = timedelta(hours=2)
 PRICES = ("Open", "High", "Low", "Close", "Adj Close")  # the fields that a roll scales
+OHLC = ("Open", "High", "Low", "Close")  # the fields checked against the session's daily bar
+HOURLY_RANGE_TOL = 0.03  # max log distance outside a session's daily [Low, High] (#4350)
+HOURLY_FLAT_TOL = 0.05  # max log distance from a flat (Low == High) daily bar (#4350)
 
 
 def session_date(time: datetime) -> date:
@@ -133,27 +137,122 @@ def roll_bars(times: Sequence[datetime], contract: Contract) -> list[int]:
     return out
 
 
-def adjusted(lines: Sequence[dict[str, Any]], contract: Contract) -> list[dict[str, Any]]:
+def _range_distance(value: float, low: float, high: float) -> float:
+    """The log distance of ``value`` outside ``[low, high]``, or 0 when inside (#4350).
+
+    Args:
+        value: A positive bar price.
+        low: The session's daily low.
+        high: The session's daily high.
+
+    Returns:
+        The non-negative log distance outside ``[low, high]``.
+    """
+    if value < low:  # pragma: no mutate, equivalent: log(low / low) == 0.0
+        return math.log(low / value)
+    if value > high:
+        return math.log(value / high)
+    return 0.0
+
+
+def hourly_on_contract(
+    lines: Sequence[dict[str, Any]], daily: Sequence[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Drop hourly bars that sit far from their session's daily contract (#4350).
+
+    Near a roll, Yahoo's hourly bars of some continuous futures jump between two contracts.
+    This keeps each bar whose positive OHLC prices stay within :data:`HOURLY_RANGE_TOL` of the
+    session's daily ``[Low, High]``. Flat daily bars (``Low == High``) use
+    :data:`HOURLY_FLAT_TOL`. Sessions with no positive daily range stay untouched.
+
+    Args:
+        lines: The hourly stored lines.
+        daily: The daily stored lines of the same future.
+
+    Returns:
+        The kept hourly lines, in their original order.
+    """
+    dnewest: dict[datetime, dict[str, Any]] = {}
+    for line in daily:
+        dnewest[datetime.fromisoformat(line["time"])] = line["values"]
+    bounds: dict[date, tuple[float, float]] = {}
+    for t in sorted(dnewest):
+        low, high = dnewest[t].get("Low"), dnewest[t].get("High")
+        if low is not None and high is not None and low > 0 and high > 0:
+            bounds[session_date(t)] = (low, high)
+    out: list[dict[str, Any]] = []
+    for line in lines:
+        bound = bounds.get(session_date(datetime.fromisoformat(line["time"])))
+        if bound is None:
+            out.append(line)
+            continue
+        low, high = bound
+        tol = HOURLY_RANGE_TOL if high > low else HOURLY_FLAT_TOL
+        prices = [v for k in OHLC if (v := line["values"].get(k)) is not None and v > 0]
+        # pragma: no mutate, equivalent: math.log on float never equals 0.03 or 0.05
+        if not prices or max(_range_distance(p, low, high) for p in prices) <= tol:
+            out.append(line)
+    return out
+
+
+def _roll_indices(
+    times: Sequence[datetime], contract: Contract, daily: Sequence[dict[str, Any]] | None
+) -> list[int]:
+    """The roll bar indices into ``times``, aligned to ``daily`` roll sessions when given (#4350).
+
+    Args:
+        times: The series' bar times, in order.
+        contract: The future's contract.
+        daily: Optional daily stored lines. When given, roll sessions come from the daily
+            series so dropped hourly sessions cannot shift or skip a roll.
+
+    Returns:
+        Sorted unique roll indices into ``times``.
+    """
+    if not daily:
+        return roll_bars(times, contract)
+    dtimes = sorted({datetime.fromisoformat(line["time"]) for line in daily})
+    roll_days = [session_date(dtimes[i]) for i in roll_bars(dtimes, contract)]
+    sessions = [session_date(t) for t in times]
+    out: list[int] = []
+    for day in roll_days:
+        i = bisect.bisect_left(sessions, day)
+        if 0 < i < len(times) and (not out or out[-1] != i):
+            out.append(i)
+    return out
+
+
+def adjusted(
+    lines: Sequence[dict[str, Any]],
+    contract: Contract,
+    *,
+    daily: Sequence[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
     """A provider's stored lines, back-adjusted by ratio at each roll of the contract's rule.
 
     Each bar before a roll is scaled by the roll bar's open over the last close, so the gap
     goes away. A later roll scales every bar before it too. A roll scales
     nothing when its open or its last close is missing or not above 0. Its ratio then has no
-    meaning. Every line of a bar, each revision included, is scaled alike.
+    meaning. Every line of a bar, each revision included, is scaled alike. When ``daily`` is
+    given for an hourly series, off-contract bars are dropped first and rolls align to the
+    daily series' roll sessions (#4350).
 
     Args:
         lines: The series' stored lines, as ``Store.records`` gives them.
         contract: The future's contract, with its ``last_trading_day``.
+        daily: Optional daily stored lines of the same future, for hourly series (#4350).
 
     Returns:
         New lines in the same order, with each price field scaled.
     """
+    if daily:
+        lines = hourly_on_contract(lines, daily)
     newest: dict[datetime, dict[str, Any]] = {}
     for line in lines:  # the last line written for a bar is its newest
         newest[datetime.fromisoformat(line["time"])] = line["values"]
     times = sorted(newest)
     gaps: list[tuple[datetime, float]] = []
-    for i in roll_bars(times, contract):
+    for i in _roll_indices(times, contract, daily):
         opened, closed = newest[times[i]].get("Open"), newest[times[i - 1]].get("Close")
         if opened and closed and opened > 0 and closed > 0:
             gaps.append((times[i], opened / closed))
@@ -197,30 +296,63 @@ def own_times(registry: Any, records: Mapping[Any, Sequence[dict[str, Any]]],
     return out
 
 
-def adjusted_records(registry: Any, records: Mapping[Any, Sequence[dict[str, Any]]]
-                     ) -> dict[Any, Any]:  # fmt: skip
+def adjusted_records(
+    registry: Any,
+    records: Mapping[Any, Sequence[dict[str, Any]]],
+    *,
+    daily: Mapping[Any, Sequence[dict[str, Any]]] | None = None,
+) -> dict[Any, Any]:
     """The records, with each future's provider series back-adjusted at its rolls.
 
     Only a future whose contract has a ``last_trading_day`` and the adjustment ``ratio`` is
     adjusted. Its daily and its hourly sources are adjusted alike. Adjusting twice changes
-    nothing: on adjusted lines, each roll's open already equals the last close.
+    nothing: on adjusted lines, each roll's open already equals the last close. When ``daily``
+    supplies a source's daily lines, off-contract hourly bars are dropped and rolls align to
+    the daily series (#4350).
 
     Args:
         registry: The registry (``units.Registry``).
         records: Each source's stored lines.
+        daily: Optional map from source to daily lines, for hourly futures (#4350).
 
     Returns:
         The records, with those series replaced.
     """
     out: dict[Any, Any] = dict(records)  # each source's lines, as given or adjusted
+    daily_map = daily or {}
     for ticker in registry.tickers.values():
         for source in (*ticker.sources, *([ticker.hourly] if ticker.hourly else [])):
             if source in out:
-                out[source] = ticker_lines(ticker, out[source])
+                out[source] = ticker_lines(ticker, out[source], daily=daily_map.get(source))
     return out
 
 
-def ticker_lines(ticker: Any, lines: Sequence[dict[str, Any]]) -> Sequence[dict[str, Any]]:
+def daily_sources(registry: Any, tickers: Sequence[str]) -> list[Any]:
+    """Each ratio-adjusted future's daily price source, for filtering hourly bars (#4350).
+
+    Args:
+        registry: The registry (``units.Registry``).
+        tickers: Ticker ids.
+
+    Returns:
+        The daily ``Source`` of each ticker whose contract has a ``last_trading_day`` and
+        ratio adjustment.
+    """
+    return [
+        t.price("daily")  # pragma: no mutate, equivalent: only HOURLY picks another source
+        for name in tickers
+        if (c := (t := registry.tickers[name]).contract) is not None
+        and c.last_trading_day is not None
+        and c.adjustment == "ratio"
+    ]
+
+
+def ticker_lines(
+    ticker: Any,
+    lines: Sequence[dict[str, Any]],
+    *,
+    daily: Sequence[dict[str, Any]] | None = None,
+) -> Sequence[dict[str, Any]]:
     """One ticker's stored lines, back-adjusted at its rolls when it is such a future.
 
     Only a future whose contract has a ``last_trading_day`` and the adjustment ``ratio`` is
@@ -230,6 +362,7 @@ def ticker_lines(ticker: Any, lines: Sequence[dict[str, Any]]) -> Sequence[dict[
     Args:
         ticker: The ticker (``units.Ticker``).
         lines: Its lines, from one of its sources.
+        daily: Optional daily stored lines of the same future, for hourly series (#4350).
 
     Returns:
         The adjusted lines, or ``lines`` itself for any other ticker.
@@ -237,4 +370,4 @@ def ticker_lines(ticker: Any, lines: Sequence[dict[str, Any]]) -> Sequence[dict[
     c = ticker.contract
     if c is None or c.last_trading_day is None or c.adjustment != "ratio":
         return lines
-    return adjusted(lines, c)
+    return adjusted(lines, c, daily=daily)

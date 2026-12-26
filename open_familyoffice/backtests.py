@@ -163,7 +163,10 @@ def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -
     futured = reads_future(registry, unit)
     what: dict[str, Any] = {
         "protocol": applies(
-            bool(unit.edges), PROTOCOL_VERSION if protocol is None else protocol, futures=futured
+            bool(unit.edges),
+            PROTOCOL_VERSION if protocol is None else protocol,
+            futures=futured,
+            hourly=unit.horizon == HOURLY,
         ),
         "tickers": tickers,
     }

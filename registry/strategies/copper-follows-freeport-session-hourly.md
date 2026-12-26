@@ -6,7 +6,7 @@ Draw `draw-1223032617`: an explore draw for an hourly strategy in the futures ma
 
 - **Claim:** After a large session in Freeport-McMoRan's shares, copper futures keep moving in the same direction for up to one session.
 - **Rule:** Hold HG on the side of an FCX session move beyond two standard deviations, until the move is undone or 23 bars pass, else bills.
-- **Result:** −8.5% a year against bills' +4.2% from 2024 to 2026, Sharpe −1.12, with a drawdown of 23.4%; rejected.
+- **Result:** −5.9% a year against bills' +4.2% from 2024 to 2026, Sharpe −0.94, with a drawdown of 18.6%; rejected.
 
 ## The claim
 

@@ -14,7 +14,10 @@ from open_familyoffice.evaluation.harness import Market
 from open_familyoffice.fees import rolls
 from open_familyoffice.storage import futures_rolls
 from open_familyoffice.storage.futures_rolls import (
+    HOURLY_FLAT_TOL,
+    HOURLY_RANGE_TOL,
     adjusted,
+    hourly_on_contract,
     last_trading_day,
     roll_bars,
     session_date,
@@ -263,3 +266,174 @@ def test_a_sunday_bar_in_the_store_does_not_move_a_roll(tmp_path):
                  datetime(2027, 2, 3, tzinfo=UTC))  # fmt: skip
     own = futures_rolls.own_times(reg, {source: store.records(source)}, ["CL"])
     assert rolls(own["CL"]) == [date(2027, 1, 21)]
+
+
+def _bar_line(
+    t: datetime, opened: float, high: float, low: float, close: float, seen: str | None = None
+) -> dict:
+    values = {"Open": opened, "High": high, "Low": low, "Close": close, "Adj Close": close}
+    return {"time": t.isoformat(), "values": values, "seen_at": seen or t.isoformat()}
+
+
+def test_hourly_on_contract_drops_off_contract_bars_and_keeps_clean_ones():
+    d1 = datetime(2026, 7, 13, 4, tzinfo=UTC)
+    d2 = datetime(2026, 7, 14, 4, tzinfo=UTC)  # flat daily bar (Low == High)
+    d3 = datetime(2026, 7, 15, 4, tzinfo=UTC)  # non-positive Low
+    d4 = datetime(2026, 7, 17, 4, tzinfo=UTC)  # sub-dollar daily bar
+    d5 = datetime(2026, 7, 18, 4, tzinfo=UTC)  # zero High
+    d6 = datetime(2026, 7, 19, 4, tzinfo=UTC)  # missing High
+    daily = [
+        _bar_line(d1, 100.0, 102.0, 98.0, 100.0),
+        # Older revision on d1 replaced by newer revision below (Low=99, High=101).
+        _bar_line(d1, 100.0, 101.0, 99.0, 100.0, seen="2026-07-13T12:00:00+00:00"),
+        _bar_line(d2, 100.0, 100.0, 100.0, 100.0),
+        _bar_line(d3, 0.0, 100.0, 0.0, 100.0),
+        _bar_line(d4, 0.5, 0.5, 0.5, 0.5),
+        _bar_line(d5, 100.0, 0.0, 100.0, 100.0),
+        {"time": d6.isoformat(), "values": {"Low": 100.0, "High": None}},
+    ]
+    h_in = _bar_line(datetime(2026, 7, 13, 14, tzinfo=UTC), 99.5, 100.5, 99.0, 100.0)
+    h_near_low = _bar_line(datetime(2026, 7, 13, 15, tzinfo=UTC), 97.0, 99.0, 97.0, 98.0)  # <3%
+    h_far_low = _bar_line(datetime(2026, 7, 13, 16, tzinfo=UTC), 99.5, 99.5, 85.0, 85.0)  # intrabar
+    h_far_high = _bar_line(datetime(2026, 7, 13, 17, tzinfo=UTC), 105.0, 106.0, 105.0, 105.5)  # >3%
+    h_flat_ok = _bar_line(datetime(2026, 7, 14, 14, tzinfo=UTC), 104.0, 104.0, 104.0, 104.0)  # 3.9%
+    h_flat_bad = _bar_line(datetime(2026, 7, 14, 15, tzinfo=UTC), 106.0, 106.0, 106.0, 106.0)  # >5%
+    h_bad_daily = _bar_line(datetime(2026, 7, 15, 14, tzinfo=UTC), 150.0, 150.0, 150.0, 150.0)
+    h_no_daily = _bar_line(datetime(2026, 7, 16, 14, tzinfo=UTC), 50.0, 50.0, 50.0, 50.0)
+    h_sub_bad = _bar_line(datetime(2026, 7, 17, 14, tzinfo=UTC), 0.8, 0.8, 0.8, 0.8)  # >5% from 0.5
+    h_zero_hi = _bar_line(datetime(2026, 7, 18, 14, tzinfo=UTC), 50.0, 50.0, 50.0, 50.0)
+    h_none_hi = _bar_line(datetime(2026, 7, 19, 14, tzinfo=UTC), 50.0, 50.0, 50.0, 50.0)
+    h_empty = {"time": datetime(2026, 7, 13, 18, tzinfo=UTC).isoformat(),
+               "values": {"Open": None, "High": 0.0, "Low": None, "Close": None}}  # fmt: skip
+
+    assert HOURLY_RANGE_TOL == 0.03 and HOURLY_FLAT_TOL == 0.05
+    kept = hourly_on_contract(
+        [
+            h_in,
+            h_near_low,
+            h_far_low,
+            h_far_high,
+            h_flat_ok,
+            h_flat_bad,
+            h_bad_daily,
+            h_no_daily,
+            h_sub_bad,
+            h_zero_hi,
+            h_none_hi,
+            h_empty,
+        ],
+        daily,
+    )
+    assert kept == [
+        h_in,
+        h_near_low,
+        h_flat_ok,
+        h_bad_daily,
+        h_no_daily,
+        h_zero_hi,
+        h_none_hi,
+        h_empty,
+    ]
+
+
+def test_adjusted_hourly_aligns_rolls_to_daily_even_when_pre_roll_sessions_drop():
+    # Daily bars span Jan 29 to Apr 10; HOGS rolls on Feb 6 and Apr 4 (3rd session of Feb/Apr).
+    dtimes = _weekdays(date(2024, 1, 29), date(2024, 4, 10))
+    daily = [_bar_line(t, 100.0, 101.0, 99.0, 100.0) for t in dtimes]
+    # Hourly bars span Jan 31 (clean), Feb 1-5 (off-contract), and the Feb 6 and Apr 4 rolls.
+    feb6_idx = [t.date() for t in dtimes].index(date(2024, 2, 6))
+    apr4_idx = [t.date() for t in dtimes].index(date(2024, 4, 4))
+    for i in range(feb6_idx, apr4_idx):
+        daily[i] = _bar_line(dtimes[i], 110.0, 111.0, 109.0, 110.0)
+    for i in range(apr4_idx, len(dtimes)):
+        daily[i] = _bar_line(dtimes[i], 80.0, 81.0, 79.0, 80.0)
+
+    hourly = [
+        _bar_line(datetime(2024, 1, 31, 14, tzinfo=UTC), 100.0, 100.5, 99.5, 100.0),
+        # All Feb 1-5 hourly bars sit on the wrong contract (120 vs daily 100), so all drop.
+        _bar_line(datetime(2024, 2, 1, 14, tzinfo=UTC), 120.0, 120.5, 119.5, 120.0),
+        _bar_line(datetime(2024, 2, 2, 14, tzinfo=UTC), 120.0, 120.5, 119.5, 120.0),
+        _bar_line(datetime(2024, 2, 5, 14, tzinfo=UTC), 120.0, 120.5, 119.5, 120.0),
+        _bar_line(datetime(2024, 2, 6, 14, tzinfo=UTC), 110.0, 110.5, 109.5, 110.0),
+        _bar_line(datetime(2024, 4, 4, 14, tzinfo=UTC), 80.0, 80.5, 79.5, 80.0),
+    ]
+    out = adjusted(hourly, HOGS, daily=daily)
+    assert len(out) == 3  # the three off-contract bars dropped
+    # Both rolls (110/100 and 80/110) fire through daily roll sessions -> Jan 31 scales to 80.
+    assert [line["values"]["Close"] for line in out] == pytest.approx([80.0, 80.0, 80.0])
+
+    # When two daily rolls land before the same hourly bar, deduplication scales once.
+    sparse = [
+        _bar_line(datetime(2024, 1, 31, 14, tzinfo=UTC), 100.0, 100.5, 99.5, 100.0),
+        _bar_line(datetime(2024, 4, 4, 14, tzinfo=UTC), 80.0, 80.5, 79.5, 80.0),
+    ]
+    dedup = adjusted(sparse, HOGS, daily=daily)
+    assert [line["values"]["Close"] for line in dedup] == pytest.approx([80.0, 80.0])
+
+    # A roll session on or before the first hourly bar (index 0) or past the last is skipped.
+    late_only = [
+        _bar_line(datetime(2024, 4, 4, 14, tzinfo=UTC), 79.5, 81.0, 79.5, 81.0),
+        _bar_line(datetime(2024, 4, 5, 14, tzinfo=UTC), 80.0, 81.0, 79.5, 80.5),
+    ]
+    assert (
+        futures_rolls._roll_indices(
+            [datetime.fromisoformat(line["time"]) for line in late_only], HOGS, daily
+        )
+        == []
+    )
+    assert adjusted(late_only, HOGS, daily=daily) == late_only
+    early_only = [_bar_line(datetime(2024, 1, 31, 14, tzinfo=UTC), 100.0, 100.5, 99.5, 100.0)]
+    assert adjusted(early_only, HOGS, daily=daily) == early_only
+
+
+def test_hourly_future_backtest_and_tick_reads_use_daily_series_to_filter_and_roll(tmp_path):
+    from open_familyoffice import strategies, tick_reads, units
+    from open_familyoffice.schedule import DAILY, HOURLY
+    from open_familyoffice.store.store import Bar, Store
+
+    reg = units.load()
+    unit = reg.strategies["softs-hogs-intraday-momentum"]
+    hogs = reg.tickers["HE"].sources[0]
+    # harness_series includes HE's daily source for an hourly futures strategy, not a daily one.
+    assert hogs in strategies.harness_series(reg, unit)
+    assert hogs not in strategies.harness_series(reg, reg.strategies["hog-corn-ratio-low"])
+
+    dtimes = _weekdays(date(2024, 1, 29), date(2024, 2, 16))
+    k = [t.date() for t in dtimes].index(date(2024, 2, 15))  # the bar after the 10th session
+    dbars = [Bar(t.isoformat(), {"Open": 100.0, "High": 101.0, "Low": 99.0, "Close": 100.0})
+             for t in dtimes]  # fmt: skip
+    for i in range(k, len(dtimes)):
+        dbars[i] = Bar(dtimes[i].isoformat(),
+                       {"Open": 90.0, "High": 91.0, "Low": 89.0, "Close": 90.0})  # fmt: skip
+    hbars = [
+        Bar(
+            datetime(2024, 2, 14, 14, tzinfo=UTC).isoformat(),
+            {"Open": 100.0, "High": 100.5, "Low": 99.5, "Close": 100.0},
+        ),
+        Bar(
+            datetime(2024, 2, 14, 15, tzinfo=UTC).isoformat(),
+            {"Open": 120.0, "High": 120.5, "Low": 119.5, "Close": 120.0},
+        ),  # off-contract
+        Bar(
+            datetime(2024, 2, 15, 14, tzinfo=UTC).isoformat(),
+            {"Open": 90.0, "High": 90.5, "Low": 89.5, "Close": 90.0},
+        ),
+        Bar(
+            datetime(2024, 2, 16, 14, tzinfo=UTC).isoformat(),
+            {"Open": 90.0, "High": 90.5, "Low": 89.5, "Close": 90.0},
+        ),
+    ]
+    store = Store(tmp_path)
+    seen = datetime(2024, 3, 1, tzinfo=UTC)
+    store.record(hogs, dbars, seen, DAILY)
+    store.record(hogs, hbars, seen, HOURLY)
+
+    found = strategies.records(reg, store, [unit])[hogs]
+    assert len(found) == 3  # off-contract 15:00 bar dropped
+    assert [line["values"]["Close"] for line in found] == pytest.approx([90.0, 90.0, 90.0])
+
+    read = tick_reads.data_at(reg, store, unit, seen).ticker("HE")
+    assert len(read) == 3 and [b.values["Close"] for b in read] == pytest.approx([90.0, 90.0, 90.0])
+
+    closes = tick_reads.portfolio_closes(reg, store, ["HE"], seen, HOURLY)["HE"]
+    assert closes == pytest.approx([90.0, 90.0, 90.0])

@@ -4,7 +4,7 @@
 
 - **Claim:** Energy futures earn more from Tuesday's close to Friday's close than over the weekend and Monday.
 - **Rule:** Hold CL, HO and NG long in equal weights from Tuesday's close to Friday's close, found from the EIA report's release, else bills.
-- **Result:** Sharpe -0.30 against buy and hold's +0.38 from 2024 to 2026, with a drawdown of 45% against 29%; rejected.
+- **Result:** Sharpe -0.30 against buy and hold's +0.33 from 2024 to 2026, with a drawdown of 40% against 32%; rejected.
 
 ## The claim
 

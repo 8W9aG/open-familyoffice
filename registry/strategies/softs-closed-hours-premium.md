@@ -6,7 +6,7 @@ Draw `draw-1217210222`: an explore draw (`strategies`, `futures`, `hourly`). The
 
 - **Claim:** Coffee and cocoa futures earn a premium while ICE is shut, so a long position over the daily closure beats bills.
 - **Rule:** Hold KC and CC long in equal shares from the 13:00 close to the close of the next session's first hourly bar, else bills.
-- **Result:** Return −99.3% a year against bills' +4.2% from 2024 to 2026, Sharpe −13.62, with a drawdown of 100%; rejected.
+- **Result:** Return −65.9% a year against bills' +4.2% from 2024 to 2026, Sharpe −6.14, with a drawdown of 93%; rejected.
 
 ## The claim
 

@@ -1,7 +1,7 @@
 {
   "strategy": "treasury-futures-intraday-momentum",
   "fingerprint": "95bd958b35c52958e3a2e19cc2ba1aaa663c71b924c32f7fc6f33e5e3434614a",
-  "context": "c79bbfd866560f958418ea32e845e308e51c4392e2a78be9e1df2341999d49e3",
+  "context": "0630067ae390dfb672dd150078030e5a8b3f335fc3b7a28520dddd0bb276a0d4",
   "run": "2026-12-16T01:54:29.063679+00:00",
   "start": "2024-07-15T22:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",

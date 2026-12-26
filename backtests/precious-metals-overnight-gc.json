@@ -2,7 +2,7 @@
   "strategy": "precious-metals-overnight-gc",
   "fingerprint": "64ac8a189b8e5ee311117dc40eb2c0db5916b86b336a68e51166b10bfae1b884",
   "family": "precious-metals-overnight",
-  "context": "b0212ca758e3519833b287b491df83606d8f3664d4a55a0b6beedf411b5f6927",
+  "context": "fe66496b789b4bee5a72d0e8eb84bf107b20c30e0303196c6dda5b71e53fd151",
   "run": "2026-12-17T07:17:47.705208+00:00",
   "start": "2024-07-11T06:00:00+00:00",
   "end": "2026-12-17T06:00:00+00:00",

@@ -48,7 +48,7 @@ from open_familyoffice.sizing.passive import Hold
 from open_familyoffice.storage import insider_days, suspect_bars
 from open_familyoffice.storage.bar_keys import DailyBars as DailyBars
 from open_familyoffice.storage.bar_keys import at_bars as at_bars
-from open_familyoffice.storage.futures_rolls import adjusted_records
+from open_familyoffice.storage.futures_rolls import adjusted_records, daily_sources
 from open_familyoffice.storage.insider_days import InsiderCache
 from open_familyoffice.storage.split_basis import SPLIT_FIELDS, Splits, on_basis
 from open_familyoffice.store.store import Bar, Store
@@ -454,11 +454,14 @@ def harness_series(registry: Registry, strategy: Strategy) -> list[Source]:
         The bill rate, the pairs' rates, the factors, then SPY's bars for a daily strategy.
     """
     tickers = [*strategy.tickers, *benchmark_tickers(registry, strategy)]
-    daily = bar_horizon(strategy.horizon) == DAILY and split.SPY in registry.tickers
-    spy = [registry.tickers[split.SPY].price(DAILY)] if daily else []
+    horizon = bar_horizon(strategy.horizon)
+    spy = [registry.tickers[split.SPY].price(DAILY)] if (
+        horizon == DAILY and split.SPY in registry.tickers) else []  # fmt: skip
+    futures_daily = daily_sources(registry, [*tickers, *strategy.reads]) if (
+        horizon == HOURLY) else []  # fmt: skip
     peers = suspect_bars.peer_sources(registry, tickers)
     return list(dict.fromkeys([RISK_FREE, *fxcarry.sources(registry, tickers), *peers,
-                               MARKET, *factors.SOURCES, *spy]))  # fmt: skip
+                               *futures_daily, MARKET, *factors.SOURCES, *spy]))  # fmt: skip
 
 
 def records(registry: Registry, store: Store,
@@ -486,7 +489,9 @@ def records(registry: Registry, store: Store,
             bars.setdefault(source, set()).add(bars_of(source, s.horizon))
     finest_bars = {s: HOURLY if HOURLY in b else DAILY for s, b in bars.items()}
     daily = [s for s, b in bars.items() if len(b) > 1]  # read at both bars
-    # A provider's continuous future, back-adjusted at each roll of its rule (#2836).
-    out = adjusted_records(registry, {s: store.records(s, b) for s, b in finest_bars.items()})
+    # A provider's continuous future, back-adjusted at each roll of its rule (#2836, #4350).
+    hourly_daily = {s: store.records(s) for s, b in finest_bars.items() if b == HOURLY}
+    out = adjusted_records(registry, {s: store.records(s, b) for s, b in finest_bars.items()},
+                           daily=hourly_daily)  # fmt: skip
     coarse = adjusted_records(registry, {s: store.records(s, DAILY) for s in daily})
     return {**out, **{DailyBars(s.dataset, s.symbol): lines for s, lines in coarse.items()}}

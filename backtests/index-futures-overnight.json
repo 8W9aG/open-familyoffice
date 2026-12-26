@@ -1,7 +1,7 @@
 {
   "strategy": "index-futures-overnight",
   "fingerprint": "5d22334f50345c767b8531a58a4419b25a9aa3000471b4c94f67501309504679",
-  "context": "2c25742a7a40c52832941d324cc92144d7d0c8f72aa60bba47f8c54b0a694afe",
+  "context": "8ec1d790fc4b7c025cc84ad219e78a72cdb0ecf9398f986f0b507d598d31d76e",
   "run": "2026-12-16T03:04:57.692077+00:00",
   "start": "2024-07-12T06:00:00+00:00",
   "end": "2026-12-16T02:00:00+00:00",

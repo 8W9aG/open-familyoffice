@@ -1,7 +1,7 @@
 {
   "strategy": "index-futures-vol-target-hourly",
   "fingerprint": "75b2f4356a5ebb39f735591cd90eb52fac409e9d1f92dec0b6d00831034777a9",
-  "context": "2c25742a7a40c52832941d324cc92144d7d0c8f72aa60bba47f8c54b0a694afe",
+  "context": "8ec1d790fc4b7c025cc84ad219e78a72cdb0ecf9398f986f0b507d598d31d76e",
   "run": "2026-12-25T07:20:41.289392+00:00",
   "start": "2024-07-19T05:00:00+00:00",
   "end": "2026-12-24T17:30:00+00:00",

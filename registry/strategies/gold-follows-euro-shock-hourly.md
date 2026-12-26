@@ -6,7 +6,7 @@ Draw `draw-1217221829`: an explore draw for an hourly strategy in the futures ma
 
 - **Claim:** In the hour after a large hourly move in euro futures, micro gold futures move in the euro's direction.
 - **Rule:** Hold MGC for one hour in the direction of a 6E hourly return beyond two standard deviations of its last 120 bars, else bills.
-- **Result:** +4.0% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.01, with a drawdown of 7.0%; rejected.
+- **Result:** +3.7% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.06, with a drawdown of 7.0%; rejected.
 
 ## The claim
 
