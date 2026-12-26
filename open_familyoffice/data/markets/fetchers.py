@@ -416,8 +416,8 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     """Pull one series of the macro calendar: the FOMC, a release, EIA, a bank or NYSE.
 
     An FOMC series reads each year's historical page from 1936 to 2020, then the calendar
-    page (:func:`fomc.fetch`). A release reads its days from FRED (:func:`releases.dates`),
-    with the key that :func:`fred` uses. The store keeps only what is new.
+    page (:func:`fomc.fetch`). A release reads its days from FRED (:func:`releases.listed`),
+    which skips the pull when FRED_API_KEY isn't set. The store keeps only what is new.
 
     Args:
         symbol: ``fomc.statement``, ``fomc.minutes``, ``fomc.ahead``, ``release.<id>`` such
@@ -436,7 +436,6 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     Raises:
         ValueError: The symbol is none of these, or an EIA report, a bank or the market has
             no such series.
-        FetchSkipped: The symbol is a release, and FRED_API_KEY isn't set.
     """
     del horizon, last  # an event has no horizon, and every pull reads every page
     # A symbol with a second dot is refused whichever dot splits it.
@@ -449,9 +448,7 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         pull = auctions.pull if source in (auctions.EVENT, auctions.RESULT) else eia.pull
         return pull(source, series)
     if source == "release" and series.isdigit() and int(series) in releases.RELEASES:
-        if not (key := os.environ.get("FRED_API_KEY")):
-            raise FetchSkipped("no key: set FRED_API_KEY")
-        return releases.bars(releases.dates(int(series), key), int(series))
+        return releases.bars(releases.listed(int(series)), int(series))
     if source != "fomc" or series not in calendar.SERIES:
         names = ", ".join(f"fomc.{s}" for s in calendar.SERIES)
         raise ValueError(f"{symbol!r} is not one of {names}, or release.<id> of releases.RELEASES")
