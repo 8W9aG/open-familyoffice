@@ -2,6 +2,12 @@
 
 Draw `draw-1226161824`: a revise draw for a weekly strategy in the equities market. It revises `fund-copy-hashed`, in the family of `fund-copy-skilled`. This thesis was written before any test of this rule or of its control.
 
+## In brief
+
+- **Claim:** a book of the S&P 100 does better when it leaves out the stocks that 13F filers are leaving.
+- **Rule:** Each week, hold S&P 100 members by traded value, without those that more filers closed than opened over the last 63 days.
+- **Result:** Sharpe +0.83 against the universe's +1.00 from 2008 to 2026, with a drawdown of 33% against 36%; candidate.
+
 ## The claim
 
 A follower of Form 13F should use the reports to leave stocks out, not to choose a few. A book of the S&P 100, weighted by traded value, earns a higher Sharpe ratio when it leaves out the stocks that more 13F filers closed than opened over the last quarter.
@@ -59,3 +65,43 @@ Expected: a Sharpe ratio well above the family's 0.53 to 0.67, almost all of it 
 
 - **The claim is refuted** if the Sharpe ratio after costs is not above the control's.
 - **The rule fails as a strategy** if its Sharpe ratio is not above the benchmark's.
+
+## The result
+
+The test: `scripts/backtest.py`, from 2008-12-09 to 2026-12-24 (4,539 periods), rebalanced weekly. Both units were run once, with the rules above and no other values. The nine earlier trials were rerun at their own recorded times, so that each one's deflated Sharpe ratio counts eleven trials. The returns, the Sharpe ratios and the drawdowns are net of costs and before UK tax.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.997 against the level 0.95, over the eleven trials of the family. The drawdown is under the cap of 50%. But StepM does not reject a zero alpha at a family-wise error of 10%. After costs and UK tax, the monthly Sharpe ratio is 0.07 below the benchmark's. The deflated Sharpe ratio measures the rule against bills, so its high value says only that the rule earned more than bills.
+
+| Metric | Strategy, net | Control, net | Universe bought and held | 1/N |
+| --- | --- | --- | --- | --- |
+| Total | +1,726.7% | +1,423.9% | +2,181.1% | |
+| A year | +17.5% | +16.3% | +18.9% | +14.9% |
+| Volatility | 22.8% | 21.7% | 19.4% | |
+| Sharpe ratio | 0.83 | 0.81 | 1.00 | 0.83 |
+| Max drawdown | −33.3% | −35.4% | −36.3% | −37.9% |
+
+**The claim passed its own test, but the data do not support it.** The line was a Sharpe ratio above the control's, and 0.83 is above 0.81. That line was too easy, because it asked for no margin. From the first report that mattered, on 2013-10-22, the rule earned 1.7 points a year more than the control (t = 0.85, Newey-West errors with 21 lags). Chance gives a gap of that size often.
+
+**The rule fails as a strategy.** Its Sharpe ratio is below the benchmark's. All of the backtest is after the source's year, 2002, so the check after the source gives the same answer: a mean excess of −0.002% a period.
+
+These readings were made after the test, from the recorded series and the cached simulation. None of them is a trial or changes the verdict:
+
+- **The weights did most of the work.** The control reads no 13F report, and it already has a higher Sharpe ratio than each of the nine earlier trials, whose best is 0.67. The thesis expected this, and said that it carries hindsight.
+- **The benchmark's lead comes from the early years.** Until 2013-10-21 there was no report to read, so the rule and the control were one book. That book grew 1 to 2.07, against 2.78 for the benchmark. From then on, the rule grew 1 to 8.82, against 8.22. But it took more risk: its Sharpe ratio over bills for those years was 0.76 against 0.84.
+- **The gate cuts far more than the thesis pictured.** It held 55 stocks on an average day, against the control's 96. It left out 39% of the control's weight on average, and 94% on the worst day. The net count of filers falls below 0 for many stocks at once.
+- **So the book can be very concentrated.** With no cap, Tesla was 43% of the book in July 2022. The five largest holdings were 44% of it on average. No one should trade the rule in this form.
+- **The gap over the control is not steady.** The rule was ahead by 15.5 points in 2020 and 5.7 points in 2022. It was behind by 8.5 points in 2016, 7.6 in 2019 and 7.2 in 2025.
+- **The factors leave nothing.** On the Fama-French five factors and momentum, the alpha is +2.4% a year, with a standard error of 2.0 points. The market loading is 1.12, and the profitability loading is −0.26. So the book leans to volatile stocks with low profits. It lost 25.6% in 2022, against 5.4% for the benchmark.
+
+So the family's rules trailed mostly because of how they set weights. What the 13F reports add to a better-weighted book is too small to tell from zero.
+
+## What it did without
+
+- **Reports before 2013.** The SEC's data sets start in the second quarter of 2013. The rule held every member until then, so the gate has 13 years of evidence and not 18.
+- **Market values.** Traded value stands in for them. It gives more weight to stocks that trade much for their size, such as Tesla.
+- **The former members that were delisted.** The universe is survivor-biased, as the harness warns. This flatters the benchmark too.
+- **The source's own text.** It was not read, so this test is of the idea and not a replication.
+
+## Literature issues opened
+
+None. The open issue #1008 covers Chen, Hong and Stein (2002). No web search was made in this unattended run.
