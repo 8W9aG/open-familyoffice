@@ -2,6 +2,12 @@
 
 Draw `draw-1226063240`: an explore draw (`strategies`, `crypto`, `quarterly`). I wrote this thesis before any test.
 
+## In brief
+
+- **Claim:** Bitcoin and ether earn higher risk-adjusted returns in quarters after the two-year Treasury yield falls, beating buy-and-hold after costs.
+- **Rule:** At each quarter start, hold BTC-USD and ETH-USD equally when FRED's two-year Treasury yield fell over 63 daily values, else bills.
+- **Result:** Sharpe +1.08 against +1.14 for BTC-USD and ETH-USD reset quarterly from 2015 to 2026, with a drawdown of 64.5% against 88.0%; candidate.
+
 ## The claim
 
 At the start of each quarter, hold `BTC-USD` and `ETH-USD` in equal shares when the two-year US Treasury yield (`fred` `DGS2`) fell over the last 63 daily values. Hold three-month Treasury bills otherwise. The claim is that bitcoin and ether earn higher risk-adjusted returns in quarters after near-term rate expectations fall than in quarters after they rise. The improvement must beat `1/N` buy-and-hold of the two coins after Coinbase fees, spreads and UK tax.
@@ -47,3 +53,48 @@ The 2020-01-01 build (`registry/graphs/suggested-edges.json`) suggests no edge t
 
 - **Expected:** The gate stays open in roughly 40% to 55% of quarters and closes during major tightening cycles, especially 2018 and 2022. Net Sharpe ratio beats `1/N` buy-and-hold of `BTC-USD` and `ETH-USD`, and maximum drawdown is materially smaller than buy-and-hold's. Quarterly turnover keeps transaction costs under a third of gross Sharpe ratio.
 - **Refuted:** A net Sharpe ratio at or below `1/N` buy-and-hold, a verdict of `rejected`, or mean quarterly returns in held quarters no higher than in bill quarters. Because the history spans about 45 quarters, a small sample is a known limit from the start.
+
+## The result
+
+The test ran `scripts/backtest.py crypto-two-year-yield-falling` on Coinbase Exchange daily bars and FRED's `DGS2` as known at each bar, from 2015-10-02 to 2026-12-25 (4,103 periods, 45 calendar quarters). `ETH-USD` lists in 2016, so `BTC-USD` trades alone before then. Idle cash earns three-month Treasury bills (`DTB3`), and fills pay Coinbase fees and estimated spreads. Returns are before UK tax.
+
+| Metric | Strategy, net | Both coins, reset quarterly | 1/N, reset daily |
+| --- | --- | --- | --- |
+| A year | +43.0% | +72.7% | +59.6% |
+| Volatility | 44.7% | 74.3% | |
+| Sharpe ratio | +1.08 | +1.14 | +1.04 |
+| Sortino ratio | +1.59 | +1.69 | |
+| Max drawdown | −64.5% | −88.0% | −88.7% |
+
+**Verdict label: candidate, with mixed evidence against the thesis.** The deflated Sharpe ratio passes (1.000 against 0.95 over 1 trial), and StepM rejects zero alpha at the 10% family-wise error rate. Quarterly switching keeps trading costs low. Costs take only 4% of gross Sharpe ratio, well below Carver's one-third cap and `crypto-real-yield-falling`'s 71%. Maximum drawdown drops by 23.5 percentage points, from 88.0% to 64.5%, though it still exceeds the harness's 50% cap.
+
+However, the primary refutation triggered against the quarterly-reset benchmark. Net Sharpe (+1.08) beat daily-reset 1/N (+1.04) but trailed quarterly-reset buy-and-hold (+1.14). After costs and UK tax, monthly Sharpe over bills trailed the benchmark by 0.0318 (one-sided p = 0.6522 over 135 months), with mean excess of −0.001016 per period.
+
+**Timing test and exposure.** The rule held the coins in 40.1% of periods (1,645 days, 18 of 45 quarters). Against random spells of the same total length, the gate sits at the 72.3rd percentile (p = 0.278), which does not clear the 5% pool threshold. In-market return averaged +0.298% per day over bills (in-market PSR 1.000).
+
+**Quarterly split and the pre-2020 regime shift.** Compounding the benchmark's daily returns by calendar quarter reveals a sharp split around 2020 that mirrors Karau (2023):
+
+| Period and state | Quarters | Mean | Median | Up |
+| --- | --- | --- | --- | --- |
+| Full sample, held (`DGS2` fell) | 18 | +33.7% | +32.7% | 12 |
+| Full sample, bills (`DGS2` rose) | 27 | +27.5% | −3.3% | 13 |
+| 2015Q4–2019Q4, held | 6 | +20.4% | +3.7% | 3 |
+| 2015Q4–2019Q4, bills | 11 | +67.3% | +10.3% | 7 |
+| 2020Q1–2026Q4, held | 12 | +40.3% | +37.2% | 9 |
+| 2020Q1–2026Q4, bills | 16 | +0.1% | −10.2% | 6 |
+
+- **Pre-2020 drag.** The gate sat in bills through all four quarters of 2017 (+263%, +284%, +38%, +181%) while the Federal Reserve raised rates. It then avoided all four quarters of the 2018 bear market (−49%, +4%, −23%, −44%).
+- **Post-2020 alignment.** From 2020 onward, held quarters averaged +40.3% (median +37.2%, 9 of 12 up) against +0.1% (median −10.2%, 6 of 16 up) in bill quarters. The gate held crypto through 2020Q2–2021Q1 (+56%, +39%, +136%, +132%), 2024Q1 (+64%), 2024Q4 (+38%), and 2025Q2–2025Q3 (+32%, +37%). It stayed in bills through all four quarters of 2022 (−6%, −62%, +10%, −13%), plus 2025Q1 (−29%), 2026Q2 (−20%), and 2026Q4 (−41%).
+
+This split is descriptive, not a tested rule. Fitting a start date after seeing the backtest would add hindsight, so only future quarters can tell whether the post-2020 monetary-policy link persists.
+
+## What it had to do without
+
+- **Sample length.** Forty-five quarterly decisions leave wide uncertainty around the timing p-value (0.278) and the small Sharpe gap against buy-and-hold (−0.0318 monthly).
+- **No fixed-income crypto proxy.** When the gate closes, capital sits in three-month bills (`DTB3`) rather than short-duration Treasuries, because the registry holds no two-year Treasury ETF.
+
+This spec lists no dataset in `wanted`. Trading costs take only 4% of gross Sharpe ratio, so historical Coinbase orderbook spreads would not change the verdict.
+
+## Literature issues
+
+Open issues already cover all three cited sources. Issue #1735 covers Karau (2021, *Journal of International Money and Finance* 2023), #1739 covers Jensen, Mercer and Johnson (1996), and #3773 covers Hanson and Stein (2015). This write-up opens no new literature issue.
