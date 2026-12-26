@@ -50,8 +50,8 @@ The checklist has six parts. The items in parts 1 to 3 hold in every market. Par
 - *Compute:* report it with the length of the record. Normalise the Calmar ratio to one year. Compare it with the expected drawdown of a Brownian motion with the same μ, σ and T: E(MDD) = 1.2533σ√T when μ = 0.
 - *Error:* none in the paper. Use a block bootstrap.
 - *Warning:* an observed drawdown far below its expected value suggests smoothed or stale returns. One fund showed 0.42% against 2.49% expected. The review gives no formal threshold.
-- *Note:* drawdown persists from backtest to forward period better than return metrics do (R² 0.34, and 0.67 for volatility, against 0.02 for Sharpe).
-- *Reviews:* [Magdon-Ismail & Atiya](literature/maximum-drawdown.md), [All That Glitters](literature/all-that-glitters.md).
+- *Note:* drawdown persists from backtest to forward period better than return metrics do (R² 0.34, and 0.67 for volatility, against 0.02 for Sharpe). That is drawdown as a forecast of drawdown. A low drawdown isn't a sign of a higher Sharpe ratio later: Huang's result on it changes sign with the screen.
+- *Reviews:* [Magdon-Ismail & Atiya](literature/maximum-drawdown.md), [All That Glitters](literature/all-that-glitters.md), [Huang](literature/38-performance-metrics-on-trial.md).
 
 **M6. Down-market and up-market beta, and returns in the worst months.**
 
