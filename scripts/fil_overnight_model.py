@@ -344,25 +344,6 @@ def signed_series(x: Mapping[date, float], y: Mapping[date, float], days: Sequen
     return [sign(x[d]) * y[d] if d in x and abs(x[d]) >= gate else 0.0 for d in days]
 
 
-def holm(p: Sequence[float]) -> list[float]:
-    """Holm's step-down adjusted p-values, which control the family-wise error rate.
-
-    Args:
-        p: The family's p-values.
-
-    Returns:
-        The adjusted p-values, in the order given.
-    """
-    m = len(p)
-    order = sorted(range(m), key=lambda i: p[i])
-    out = [0.0] * m
-    running = 0.0
-    for rank, i in enumerate(order):
-        running = max(running, min(1.0, (m - rank) * p[i]))
-        out[i] = running
-    return out
-
-
 def rank(values: Mapping[str, float], key: str) -> int:
     """A member's rank in a family, 1 for the largest value.
 

@@ -150,7 +150,7 @@ def family_line(moves: Mapping[str, Mapping[date, float]], y: Mapping[date, floa
 
     Returns:
         A row for each coin with enough nights, FIL's rank, the Benjamini–Hochberg q-values,
-        Holm's p-values, and the coins that StepM finds in either direction.
+        and the coins that StepM finds in either direction.
     """
     rows = []
     for coin, x in sorted(moves.items()):
@@ -166,8 +166,8 @@ def family_line(moves: Mapping[str, Mapping[date, float]], y: Mapping[date, floa
                      "vol_mean": v["signed"]["mean"] if v["signed"] else None,
                      "vol_t": v["signed"]["t"] if v["signed"] else None})  # fmt: skip
     ps = [r["p"] for r in rows]
-    for r, q, h in zip(rows, bh(ps), fm.holm(ps), strict=True):
-        r["q"], r["holm"] = q, h
+    for r, q in zip(rows, bh(ps), strict=True):
+        r["q"] = q
     series = [fm.signed_series(moves[r["coin"]], y, found, fm.GATE) for r in rows]
     both = [*series, *[[-v for v in s] for s in series]]
     found_rows = stepm(both, [0.0] * len(found), ALPHA, BLOCK, fm.LAGS, reps=REPS, seed=SEED)

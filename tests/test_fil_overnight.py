@@ -154,11 +154,6 @@ def test_signed_series_is_zero_off_the_gate():
     assert fm.signed_series(x, y, days, 0.05) == [0.01, 0.0, 0.0]
 
 
-def test_holm_steps_down_and_keeps_order():
-    assert fm.holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
-    assert fm.holm([0.5, 0.9]) == [1.0, 1.0]
-
-
 def test_rank_counts_larger_members():
     assert fm.rank({"a": 3.0, "b": 1.0, "c": 2.0}, "c") == 2
 
