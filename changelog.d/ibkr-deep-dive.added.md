@@ -1,0 +1,1 @@
+- Onboard `IBKR` (Interactive Brokers Group, Inc.), add three literature reviews, publish `docs/tickers/IBKR.md`, backtest ten `ibkr-*` strategies, and add a full deep-dive post.

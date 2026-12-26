@@ -1026,9 +1026,9 @@ def test_every_cik_sec_edgar_ticker_has_sec_insiders_pulled_daily():
         for s in t.sources
         if s.dataset == "sec-edgar" and window(s.symbol)[0].isdigit()
     ]
-    # 140 S&P 100, 17 departed (#1352), 12 extra CIKs (#2531, #2558, #4329), 4 biotechs
-    # (#3795), and STX + WDC + PBR + LNG + SHEL + ASML + PWR + TSM.
-    assert len(cik_tickers) == 181
+    # 140 S&P 100, 17 departed (#1352), 12 extra CIKs (#2531, #2558, #4329), and 4 biotechs
+    # (#3795). Also STX, WDC, PBR, LNG, SHEL, ASML, PWR, TSM, and IBKR.
+    assert len(cik_tickers) == 182
     for ticker, _cik in cik_tickers:
         sources = reg.tickers[ticker].sources
         edgar = {s.symbol for s in sources if s.dataset == "sec-edgar"}

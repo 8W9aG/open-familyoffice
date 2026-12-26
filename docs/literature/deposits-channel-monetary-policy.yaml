@@ -1,0 +1,4 @@
+credit: Drechsler, Savov & Schnabl, 2017
+section: Macro & rates
+status: used
+why: Explains how deposit and client-cash spreads expand with the federal funds rate; underpins docs/tickers/IBKR.md and rate-sensitive brokerage strategies.

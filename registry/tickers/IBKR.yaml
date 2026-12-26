@@ -1,0 +1,19 @@
+name: "Interactive Brokers Group, Inc."
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+# U.S. domestic S&P 500 issuer (CIK 1381197); global automated electronic broker
+# earning commissions, net interest income on margin loans and client cash, and
+# securities lending fees.
+sources:
+  - dataset: yahoo-finance
+    symbol: IBKR
+  - dataset: sec-edgar
+    symbol: "1381197"
+  - dataset: sec-xbrl
+    symbol: "1381197"
+  - dataset: sec-insiders
+    symbol: "1381197"
+wikipedia: "Interactive_Brokers"
+aliases: ["interactive brokers", "interactive brokers group"]
