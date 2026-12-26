@@ -88,7 +88,7 @@ def _by_filing(symbol: str) -> bool:
     Returns:
         True for ``SYMBOL@filed-DATE..``.
     """
-    return symbol.partition(WINDOW)[2].startswith(FILED)
+    return WINDOW + FILED in symbol
 
 
 def _dates(symbol: str) -> tuple[str, str, str]:
