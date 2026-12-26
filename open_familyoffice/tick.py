@@ -451,7 +451,7 @@ def run(
     fetchers = {dataset: limit.guard(dataset, fetch) for dataset, fetch in fetchers.items()}
     odds, books = limit.guard(odds_api.DATASET, odds), limit.guard(kalshi.DATASET, books)
     seasons = limit.guard(atp.DATASET, atp.fetch)  # for a bet at a match's start (#3982)
-    pages = limit.guard(afl.DATASET, afl.fetch)  # for the AFL's history (#3977)
+    pages = limit.guard(afl.DATASET, afl.season_rows)  # for the AFL's history (#3977)
     files = limit.guard(betting.DATASET, football.fetch)  # for a football one (#4334)
     first, rest = live_first(registry, needs(registry))
     with store.batch():  # one write of the state, not one for each series (#2229)

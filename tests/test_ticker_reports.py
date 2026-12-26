@@ -265,6 +265,14 @@ def test_render_gives_anchors_sources_summary_and_links():
     assert tr.render_markdown("a  \nb") == "<p>a<br />\nb</p>\n"
 
 
+def test_a_source_that_is_no_valid_address_is_shown_as_text():  # #4372
+    view = tr.render(_report(EVERY, "S", ("http://[", "https://a.org/x")), NOW)
+    assert view.sources == (
+        ("http://[", None, None),
+        ("https://a.org/x", "https://a.org/x", "a.org"),
+    )
+
+
 def test_parse_names_the_file_when_written_has_no_time_zone(tmp_path):
     head = "---\nticker: AAA\nwritten: 2026-12-01T00:00:00\nquarter: 2026Q4\n"
     path = _write(tmp_path, "AAA.md", head + "data_through: 2026-11-30\nsources: [s]\n---\nB\n")

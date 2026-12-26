@@ -32,6 +32,7 @@ from retirement_rules_core import wilson
 from scipy.stats import spearmanr
 
 from open_familyoffice import units
+from open_familyoffice.data.markets import web
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "analyses" / "ccfinance.jsonl"
@@ -41,6 +42,8 @@ REPO = "datasets/marcusinthesky/CCFinance"
 REVISION = "18e88ee23f05df2e10e076f78d1c8e2e4d0d0d7e"  # the release that the page describes.
 SHARD = re.compile(r"data/([\w.-]+\.parquet)")  # a shard's path in the listing, and its name.
 HUB = "https://huggingface.co"
+TIMEOUT = 60  # the seconds that a request may wait for the next bytes.
+MAX_BYTES = 16 * 1024 * 1024  # the most that the listing or an article's text may hold.
 WIKI = "https://en.wikipedia.org/w/index.php?action=raw&oldid={}"
 MEMBERS, CHANGES = 1392937500, 1391748949  # the revisions of the two S&P 500 articles.
 SCORE = 0.5  # the link score that the dataset's card accepts.
@@ -226,7 +229,7 @@ def storage_url(path: str) -> str:  # pragma: no cover (needs the network)
     """
     url = f"{HUB}/{REPO}/resolve/{REVISION}/{path}"
     try:
-        urllib.request.build_opener(NoRedirect).open(url).close()
+        urllib.request.build_opener(NoRedirect).open(url, timeout=TIMEOUT).close()
     except urllib.error.HTTPError as reply:
         if reply.code in {301, 302, 303, 307, 308}:
             return reply.headers["Location"]
@@ -267,8 +270,9 @@ def download(store: Path) -> None:  # pragma: no cover (needs the network)
         store: The folder for the extracts.
     """
     store.mkdir(parents=True, exist_ok=True)
-    with urllib.request.urlopen(f"{HUB}/api/{REPO}/tree/{REVISION}/data") as reply:  # noqa: S310
-        paths = [f["path"] for f in json.load(reply)]
+    listing = f"{HUB}/api/{REPO}/tree/{REVISION}/data"
+    with urllib.request.urlopen(listing, timeout=TIMEOUT) as reply:  # noqa: S310
+        paths = [f["path"] for f in json.loads(web.read(reply, listing, MAX_BYTES))]
     progress = Progress("CCFinance shards", len(paths))
     with ThreadPoolExecutor(8) as pool:
         for _ in pool.map(lambda p: extract(p, store), paths):
@@ -286,8 +290,8 @@ def article(revision: int) -> str:  # pragma: no cover (needs the network)
     """
     url, headers = WIKI.format(revision), {"User-Agent": "research/1.0"}
     ask = urllib.request.Request(url, headers=headers)  # noqa: S310
-    with urllib.request.urlopen(ask) as reply:  # noqa: S310
-        return str(reply.read(), "utf-8")
+    with urllib.request.urlopen(ask, timeout=TIMEOUT) as reply:  # noqa: S310
+        return str(web.read(reply, url, MAX_BYTES), "utf-8")
 
 
 def ask(db: Any, kind: str, sql: str) -> list[dict[str, Any]]:  # pragma: no cover (needs DuckDB)

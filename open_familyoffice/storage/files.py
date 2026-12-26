@@ -17,9 +17,10 @@ from __future__ import annotations
 import fcntl
 import hashlib
 import os
+import stat
 import tempfile
 from collections.abc import Iterable, Iterator
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, contextmanager, suppress
 from pathlib import Path
 from urllib.parse import quote
 
@@ -27,16 +28,16 @@ MACHINE = f"open-familyoffice-{os.getuid()}"  # this user's folder for locks of 
 LOCKS = "locks"  # the folder of a store's lock files
 
 
-def digest(text: str) -> str:
-    """The SHA-256 of a file's text, as a simulation's sidecar names a record (#3216).
+def digest(data: str | bytes) -> str:
+    """The SHA-256 of a file's contents, as a simulation's sidecar names a record (#3216).
 
     Args:
-        text: The text.
+        data: The contents. A string is hashed as UTF-8.
 
     Returns:
         The hash.
     """
-    return hashlib.sha256(text.encode()).hexdigest()
+    return hashlib.sha256(data.encode() if isinstance(data, str) else data).hexdigest()
 
 
 def write_atomic(path: Path, data: str | bytes) -> None:
@@ -84,6 +85,32 @@ def hold_locks(root: Path, names: Iterable[str]) -> Iterator[None]:
         yield
 
 
+def private_folder(path: Path) -> Path:
+    """Make a folder that only this user can open, or check the one that is there (#4372).
+
+    Any user can write to the machine's temporary folder. So another user can make a folder or
+    a link there first, under the name that this process will use.
+
+    Args:
+        path: The folder. An older one of this user, open to others, gets the mode 0700.
+
+    Returns:
+        The folder.
+
+    Raises:
+        PermissionError: Another user owns it, or it is a link or a file.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with suppress(FileExistsError):
+        path.mkdir(mode=0o700)
+    found = path.lstat()  # the link itself, not what it points to
+    if not stat.S_ISDIR(found.st_mode) or found.st_uid != os.getuid():
+        raise PermissionError(f"{path} is not a folder of this user")
+    if stat.S_IMODE(found.st_mode) != 0o700:
+        path.chmod(0o700)
+    return path
+
+
 @contextmanager
 def hold_file(path: Path) -> Iterator[None]:
     """Hold an exclusive lock on one file, for a block that reads it and writes it again (#4209).
@@ -98,5 +125,6 @@ def hold_file(path: Path) -> Iterator[None]:
     Yields:
         Nothing.
     """
-    with hold_locks(Path(tempfile.gettempdir()) / MACHINE, [digest(str(path.resolve()))]):
+    folder = private_folder(Path(tempfile.gettempdir()) / MACHINE)
+    with hold_locks(folder, [digest(str(path.resolve()))]):
         yield

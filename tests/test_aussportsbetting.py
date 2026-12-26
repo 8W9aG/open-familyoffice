@@ -212,7 +212,7 @@ def test_an_import_needs_the_afl_tables_rows(tmp_path):
         aussportsbetting.import_file(tmp_path, tmp_path / "afl.xlsx", IMPORTED)
 
 
-def test_a_later_afl_tables_pull_keeps_the_imported_prices(tmp_path, monkeypatch):
+def test_a_later_afl_tables_pull_keeps_the_imported_prices(tmp_path):
     aussportsbetting.import_file(tmp_path, _store(tmp_path), IMPORTED)
     later = datetime(2026, 12, 20, tzinfo=UTC)
     changed = {
@@ -220,11 +220,9 @@ def test_a_later_afl_tables_pull_keeps_the_imported_prices(tmp_path, monkeypatch
         "home_goals": 91,
     }  # a corrected result, so the pull keeps a new row
     same = _afl_row(date(2018, 4, 1), "Brisbane Lions", "Greater Western Sydney")
-    monkeypatch.setattr(afl, "rows", lambda text, season: [same])
-    unchanged = afl.pull(tmp_path, [2018], get=lambda year: "", clock=lambda: later)
+    unchanged = afl.pull(tmp_path, [2018], get=lambda year: [same], clock=lambda: later)
     assert unchanged == ["AFL 2018: 1 matches, 0 new or changed"]  # the kept prices are no change
-    monkeypatch.setattr(afl, "rows", lambda text, season: [changed])
-    lines = afl.pull(tmp_path, [2018], get=lambda year: "", clock=lambda: later)
+    lines = afl.pull(tmp_path, [2018], get=lambda year: [changed], clock=lambda: later)
     assert lines == ["AFL 2018: 1 matches, 1 new or changed"]
     row = football.read(tmp_path, afl.DIVISION, later)[0]
     assert row["home_goals"] == 91 and row["pulled"] == later.isoformat()

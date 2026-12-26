@@ -10,6 +10,7 @@ import json
 import pickle
 import subprocess
 import sys
+import zlib
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
@@ -223,10 +224,51 @@ def test_save_and_load_round_trip_and_load_gives_none_for_no_file_or_a_bad_one(t
     assert out.name == "2026-12-01T00-00-00+00-00.pkl.gz" and not list(tmp_path.rglob("*.part"))
     assert simulated.load("strategies", "s", AT, tmp_path) == cached
     assert simulated.load("strategies", "other", AT, tmp_path) is None
-    # The last one names a function that no bundle needs, so it is never called (#3846).
-    for bad in (b"not a pickle", pickle.dumps(print)):
+    # The second one names a function that no bundle needs, so it is never called (#3846).
+    # The last one is a class that a bundle needs, and no bundle.
+    for bad in (b"not a pickle", pickle.dumps(print), pickle.dumps(_sim())):
         out.write_bytes(gzip.compress(bad))
         assert simulated.load("strategies", "s", AT, tmp_path) is None
+
+
+def test_load_gives_none_for_a_damaged_file(tmp_path, monkeypatch):  # #4372
+    out = simulated.save(simulated.Cached(_sim(), "f", "c", Settings(FREE), {}), tmp_path)
+    data = out.read_bytes()
+    middle = len(data) // 2
+    flipped = data[:middle] + bytes(b ^ 0xFF for b in data[middle:middle + 8]) + data[middle + 8:]
+    wrong_sum = data[:-8] + bytes(4) + data[-4:]
+    for bad in (b"no gzip", data[:middle], flipped, wrong_sum, data[:10] + b"\xff" * 20):
+        out.write_bytes(bad)
+        assert simulated.load("strategies", "s", AT, tmp_path) is None
+    out.write_bytes(data)
+    for error in (OSError, zlib.error, ValueError, IndexError, KeyError):
+        def fail(_file, error=error):
+            raise error("damaged")
+
+        monkeypatch.setattr(simulated, "Unpickler", fail)
+        assert simulated.load("strategies", "s", AT, tmp_path) is None
+
+
+def test_a_saved_bundle_has_its_checksum_until_it_goes(tmp_path):  # #4372
+    where = ("strategies", "s", AT, tmp_path)
+    cached = simulated.Cached(_sim(), "f", "c", Settings(FREE), {})
+    out, total = simulated.save(cached, tmp_path), simulated.checksum(*where)
+    assert total.name == "2026-12-01T00-00-00+00-00.sha256" and total.parent == out.parent
+    assert total.read_text() == hashlib.sha256(out.read_bytes()).hexdigest()
+    assert simulated.keep(_sim(), None, Settings(FREE), tmp_path) is None
+    assert not total.exists() and not out.exists()
+
+
+def test_a_write_that_stops_leaves_no_wrong_checksum(tmp_path, monkeypatch):  # #4372
+    simulated.write_bundle("strategies", "s", AT, b"old", tmp_path)
+
+    def full(_path, _data):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(simulated, "write_atomic", full)
+    with pytest.raises(OSError, match="disk full"):
+        simulated.write_bundle("strategies", "s", AT, b"new", tmp_path)
+    assert not simulated.checksum("strategies", "s", AT, tmp_path).exists()
 
 
 def test_a_bundle_pickled_before_2151_loads_with_the_moved_module_s_names(tmp_path):
@@ -458,4 +500,6 @@ def test_a_sidecar_lists_each_record_once_in_the_cache_s_own_folder(tmp_path):
         assert simulated.bind("strategies", "s", AT, text, root)
     want = [hashlib.sha256(text.encode()).hexdigest() for text in ("one", "two")]
     assert side.read_text().split() == want
-    assert sorted(p.name for p in out.parent.iterdir()) == [out.name, side.name]  # no part left
+    total = simulated.checksum("strategies", "s", AT, root)
+    left = sorted(p.name for p in out.parent.iterdir())
+    assert left == [out.name, side.name, total.name]  # no part left

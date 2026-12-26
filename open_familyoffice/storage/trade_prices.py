@@ -173,7 +173,10 @@ def closes(root: Path | None, cik: str) -> Closes:
             The closes.
         """
         try:
-            first = (date.fromisoformat(day) - STALE).isoformat()
+            traded = date.fromisoformat(day)
+            if traded.isoformat() != day:  # such as "20230828", which sorts wrongly as text
+                return []
+            first = (traded - STALE).isoformat()
         except (ValueError, OverflowError):  # no date, or a typo such as the year 0
             return []
         found = []

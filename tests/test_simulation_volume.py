@@ -89,6 +89,33 @@ def test_a_shared_bundle_judges_its_record_on_another_machine(tmp_path, volume):
     assert _bound(two, "record") and not _bound(two, "other")
 
 
+def test_a_bundle_that_was_damaged_on_the_volume_is_refused(tmp_path, volume, capsys):  # #4372
+    one, two = tmp_path / "one", tmp_path / "two"
+    _bundle(one)
+    sv.share(volume, one, KIND, UNIT, AT, True, None)
+    remote = simulated.path(KIND, UNIT, AT, volume.root / "simulations")
+    remote.write_bytes(b"bundlf")  # as long as the one that was shared
+    with pytest.raises(ValueError, match="is damaged: its SHA-256 differs"):
+        sv.fetch(volume, two, KIND, (UNIT, AT, "record"))
+    assert not simulated.path(KIND, UNIT, AT, two).exists()
+    assert sv.fetch_all(volume, two, KIND, [(UNIT, AT, "record")]) == {}
+    assert "is damaged" in capsys.readouterr().err
+    remote.write_bytes(b"bundle")
+    assert sv.fetch(volume, two, KIND, (UNIT, AT, "record")) == AT
+    total = simulated.checksum(KIND, UNIT, AT, two)
+    assert total.read_text() == simulated.checksum(KIND, UNIT, AT, one).read_text()
+
+
+def test_a_share_keeps_the_checksum_that_the_simulation_wrote(tmp_path, volume):  # #4372
+    one = tmp_path / "one"
+    simulated.write_bundle(KIND, UNIT, AT, b"bundle", one)
+    simulated.path(KIND, UNIT, AT, one).write_bytes(b"bundlf")  # damaged before the upload
+    simulated.bind(KIND, UNIT, AT, "record", one)
+    sv.share(volume, one, KIND, UNIT, AT, True, None)
+    with pytest.raises(ValueError, match="is damaged"):
+        sv.fetch(volume, tmp_path / "two", KIND, (UNIT, AT, "record"))
+
+
 def test_a_bundle_bound_to_no_record_is_not_shared(tmp_path, volume):
     _bundle(tmp_path, record=None)
     assert sv.share(volume, tmp_path, KIND, UNIT, AT, True, AT) == []
@@ -114,10 +141,10 @@ def test_a_rejudge_adds_its_record_and_uploads_no_bundle_again(tmp_path, volume)
 def test_a_rejudge_of_a_bundle_that_the_volume_lacks_uploads_both(tmp_path, volume):
     _bundle(tmp_path)
     sv.share(volume, tmp_path, KIND, UNIT, AT, False, None)
-    assert len(volume.puts) == 2
+    assert len(volume.puts) == 3
     (volume.root / "simulations/strategies/s" / simulated.sidecar(KIND, UNIT, AT).name).unlink()
     sv.share(volume, tmp_path, KIND, UNIT, AT, False, None)  # only the sidecar went
-    assert len(volume.puts) == 3
+    assert len(volume.puts) == 4
 
 
 def test_a_new_simulation_replaces_the_copy_and_forgets_its_records(tmp_path, volume):
@@ -138,7 +165,7 @@ def test_the_volume_keeps_the_two_newest_and_main_s(tmp_path, volume):
     _bundle(tmp_path, times[4])
     gone = sv.share(volume, tmp_path, KIND, UNIT, times[4], True, times[1])
     assert gone == [times[0], times[2]]
-    assert len(volume.removed) == 4  # each with its sidecar
+    assert len(volume.removed) == 6  # each with its sidecar and its checksum
     left = {sv.at_of(n) for n in sv.held(volume, KIND, UNIT) if n.endswith(sv.BUNDLE)}
     assert left == {times[1], times[3], times[4]}
     # An older bundle that was just made stays too.
@@ -341,9 +368,9 @@ def test_with_credentials_the_work_runs_apart_on_the_cache(tmp_path, monkeypatch
     monkeypatch.setattr(sv, "_apart", lambda work, *args: sv._from_env(work, args))
     _bundle(simulated.default_root())
     sv.share_apart(KIND, [(UNIT, AT)])
-    assert len(volume.puts) == 2
-    sv.share_apart(KIND, [(UNIT, AT)], fresh=False)
     assert len(volume.puts) == 3
+    sv.share_apart(KIND, [(UNIT, AT)], fresh=False)
+    assert len(volume.puts) == 4
     assert sv.fetch_apart(KIND, [(UNIT, AT, "record")], tmp_path / "two") == {UNIT: AT}
     assert _bound(tmp_path / "two", "record")
     capsys.readouterr()

@@ -47,7 +47,7 @@ STALE = timedelta(days=7)  # a football history with no newer result is pulled b
 NO_FILE = 404  # the HTTP status of a season that football-data has no file of
 NEAR = timedelta(days=1)  # how far a row's date at the venue can be from the quote's UTC date
 
-Pages = Callable[[int], str]  # reads one season's page (afl.fetch)
+Pages = Callable[[int], list[dict[str, Any]]]  # one season's matches (afl.season_rows)
 Files = Callable[[str, str], str]  # reads one division's season file (football.fetch)
 Quoted = tuple[datetime, Match]  # a quoted match's kick-off, and the match
 Row = Mapping[str, Any]  # a match row (football.read)
@@ -170,7 +170,7 @@ def pull(store: Store, division: str, now: datetime, pages: Pages, files: Files)
         store: The store.
         division: The division's code.
         now: The tick's time.
-        pages: Reads one season's page of AFL Tables (:func:`afl.fetch`).
+        pages: Reads one season's matches from AFL Tables (:func:`afl.season_rows`).
         files: Reads one division's season file of football-data (:func:`football.fetch`).
 
     Returns:

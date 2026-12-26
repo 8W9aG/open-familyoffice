@@ -108,6 +108,14 @@ def test_a_row_without_a_team_or_a_date_is_skipped():
     assert [r["date"] for r in football.rows(text, "E0", "2324")] == ["2023-08-12"]
 
 
+@pytest.mark.parametrize("cell", ["inf", "nan", "1000.01", "1e9", "1"])
+def test_a_price_that_is_not_plausible_is_a_gap(cell):  # #4372
+    head = "Div,Date,HomeTeam,AwayTeam,FTHG,FTAG,B365H,B365D,B365A\n"
+    (row,) = football.rows(f"{head}E0,18/08/12,A,B,inf,nan,{cell},1000,1.01\n", "E0", "1213")
+    assert row["odds"] == {"B365.pre.D": football.MAX_PRICE, "B365.pre.A": 1.01}
+    assert (row["home_goals"], row["away_goals"]) == (None, None)  # no result, and no error
+
+
 def test_a_malformed_date_is_refused():
     with pytest.raises(ValueError, match="date '2023-08-11': dd/mm/yy or dd/mm/yyyy"):
         football.rows("Date,HomeTeam,AwayTeam\n2023-08-11,A,B\n", "E0", "2324")
