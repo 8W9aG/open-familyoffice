@@ -1,0 +1,4 @@
+credit: Abarbanell, Bushee & Raedy, 2003
+section: Asset pricing & factors
+status: used
+why: Tests whether institutional style-mandate rebalancing creates abnormal price pressure around corporate spin-offs; informs docs/tickers/GEV.md and the spin-offs strategy family (#2196).

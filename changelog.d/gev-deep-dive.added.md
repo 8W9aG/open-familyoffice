@@ -1,0 +1,1 @@
+- Added `GEV` deep dive: three literature reviews (resolving #2196), ticker report, ten `gev-*` strategies, and full post.

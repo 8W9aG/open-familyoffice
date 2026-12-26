@@ -1,0 +1,4 @@
+credit: Pastor, Stambaugh & Taylor, 2022
+section: Asset pricing & factors
+status: used
+why: Separates expected green returns from realized climate-concern shocks using German twin bonds and a US green factor; informs docs/tickers/GEV.md and energy-transition rotation strategies.

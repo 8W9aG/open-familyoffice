@@ -1,0 +1,25 @@
+name: GEV volatility-managed VIX regime trend
+description: "Weekly volatility-managed trend filter on GE Vernova (GEV), grounded in Moreira and Muir (2017) and docs/tickers/GEV.md. GEV displays 54.31% annualized volatility, volatility clustering (0.105 lag-1 absolute autocorrelation), and a 41.67% H2 2026 drawdown; scaling by realized volatility when trend is positive and VIXCLS stays calm tests whether standalone risk management tames single-stock spinco variance. Each week it holds GEV scaled to a 25% annualized volatility target whenever GEV's trailing 126-day return is positive and VIXCLS is below 25, holding three-month Treasury bills otherwise. The benchmark is GEV bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [GEV]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  trend_window: 126
+  vix_cap: 25.0
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero and series(fred.VIXCLS) < $vix_cap
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017
