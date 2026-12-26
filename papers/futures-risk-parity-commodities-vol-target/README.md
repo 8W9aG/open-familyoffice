@@ -221,17 +221,3 @@ The study reads the record of protocol version 10, on back-adjusted prices, and 
 ### Appendix B: Models
 
 Claude, a model by Anthropic, ran the study, drew the figures and wrote this paper. The maintainer set the rule that each unit with the verdict "paper trade" gets a paper.
-
-## Addenda
-
-### 15 December 2026: suspect bars
-
-We reran the rule without the 152 daily bars that the data checks flag across the six futures (#3051). The six `data quality` suspect moves (three in ES, two in GC, one in HG) are a subset of those 152 bars. We tested two replacements in `open_familyoffice/storage/suspect_bars.py`. Mode (a) replaces every flagged bar with the previous unflagged close. Mode (b) replaces a bar only when no registered peer series (`SPY`/`IVV`, `QQQ`, `IEF`, `TLT`, `GLD`/`MGC`, `DBB`) moved in the same direction by at least half the future's return on that date. That leaves 24 unconfirmed bars: none in ES or NQ, two in ZN, one in ZB, five in GC and 16 in HG.
-
-| Run | Bars replaced | Sharpe ratio | Deflated Sharpe ratio | Verdict |
-| --- | --- | --- | --- | --- |
-| As recorded | 0 | 0.70 | 0.998 | paper trade |
-| (a) All flagged flattened | 152 | 0.71 | 0.998 | paper trade |
-| (b) Unconfirmed only | 24 | 0.71 | 0.998 | paper trade |
-
-Both reruns lift the Sharpe ratio slightly and leave the deflated Sharpe ratio and the verdict unchanged. The unlevered twin (`futures-risk-parity-commodities`) behaves the same way: 0.70 under (a) and 0.69 under (b), with verdict "paper trade". The harness now runs this diagnostic for every paper-trade rule that reads futures.

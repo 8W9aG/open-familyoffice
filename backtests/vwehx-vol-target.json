@@ -2,7 +2,7 @@
   "strategy": "vwehx-vol-target",
   "fingerprint": "d3f9c5c1063951b9be43019bf5e0dd0032dae34af2644f951bd5b552bc9a82bf",
   "context": "758c33290e0a1be0fdbad257ae23866dc6e81855094438d51e43fcc80ad5a1e4",
-  "run": "2026-12-15T10:50:44.948164+00:00",
+  "run": "2026-12-13T13:24:05.778786+00:00",
   "start": "1980-05-02T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 11748,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 0.950 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.981 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -771,7 +771,7 @@
     "mean gross exposure": 0.9402292661679005,
     "time in market": 1.0,
     "capital efficiency": 0.01768895261171593,
-    "dsr": 0.950487615155504,
+    "dsr": 0.9813995201769699,
     "sharpe": 0.08154817296431098,
     "sharpe, excess": 0.023770629776192667,
     "autocorrelation": 0.20920578200044976,

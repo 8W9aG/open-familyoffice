@@ -7,7 +7,6 @@ worker processes with ``link_assumptions`` produces bit-for-bit identical result
 
 from __future__ import annotations
 
-import math
 import multiprocessing
 import os
 from collections.abc import Callable, Sequence
@@ -15,50 +14,16 @@ from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
 import numpy as np
-from scipy.stats import norm, rankdata
 from threadpoolctl import threadpool_limits
 from tigramite.data_processing import DataFrame
 from tigramite.independence_tests.parcorr import ParCorr
 from tigramite.pcmci import PCMCI
 
 PARALLEL_MIN = 8  # minimum series count before auto-spawning worker processes
-# How PCMCI transforms each series' changes before ParCorr (#2990).
-SCORES = ("none", "normal", "winsorized")
 # The variables that set the thread count of a BLAS or OpenMP library when it loads (#2720).
 THREAD_VARIABLES = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
                     "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS")  # fmt: skip
 Parents = dict[int, list[tuple[int, int]]]
-
-
-def normal_scores(
-    data: np.ndarray, missing: float = 1e30, *, winsorize: bool = False
-) -> np.ndarray:
-    """Map each column's observed values to standard normal quantiles (#2990).
-
-    Plain scores map rank ``r`` of ``n`` values to ``Phi^-1(r / (n + 1))`` (Liu et al., 2009).
-    With ``winsorize=True``, the probabilities clamp to ``[delta, 1 - delta]`` at equation 6's
-    threshold. Missing values stay missing.
-
-    Args:
-        data: The values, one column per series, with ``missing`` for a missing value.
-        missing: Sentinel value marking missing entries.
-        winsorize: When True, clamp the tail probabilities at the nonparanormal threshold.
-
-    Returns:
-        The normal scores, with ``missing`` where ``data`` has it.
-    """
-    out = data.copy()
-    for j in range(data.shape[1]):
-        have = data[:, j] != missing
-        n = int(have.sum())
-        if n < 2:
-            continue
-        probs = rankdata(data[have, j]) / (n + 1)
-        if winsorize:
-            delta = 1.0 / (4.0 * n**0.25 * math.sqrt(math.pi * math.log(n)))
-            probs = np.clip(probs, delta, 1.0 - delta)
-        out[have, j] = norm.ppf(probs)
-    return out
 
 
 def _one_thread(initializer: Callable[..., object] | None, initargs: tuple[Any, ...]) -> None:
@@ -315,7 +280,6 @@ def run_mci(
     jobs: int | None = None,
     val_only: bool = False,
     pool: ProcessPoolExecutor | None = None,
-    scores: str = "none",
 ) -> tuple[dict[str, np.ndarray], Parents]:
     """Run PCMCI (PC1 if needed, then MCI), split across targets when ``workers > 1`` (#971).
 
@@ -330,18 +294,10 @@ def run_mci(
         jobs: Worker count, or None for automatic selection (:func:`workers`).
         val_only: Skip p-values and confidence intervals (for sign-agreement stretches).
         pool: Optional reusable ``ProcessPoolExecutor``.
-        scores: How to transform each column before ParCorr, one of :data:`SCORES` (#2990).
 
     Returns:
         ``(mci_results, parents)`` identical to single-process Tigramite.
-
-    Raises:
-        ValueError: ``scores`` is not one of :data:`SCORES`.
     """
-    if scores not in SCORES:
-        raise ValueError(f"scores {scores!r} is not one of {', '.join(SCORES)}")
-    if scores != "none":
-        data = normal_scores(data, missing, winsorize=scores == "winsorized")
     n = len(names)
     count = workers(n, jobs)
     if count == 1:

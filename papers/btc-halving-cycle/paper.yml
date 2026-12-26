@@ -4,10 +4,6 @@ authors:
 - name: Will Sackfield
 - name: Open Family Office
 date-released: '2026-12-14'
-version: '1.0'
+version: preprint
 url: https://open-familyoffice.com/research/btc-halving-cycle/index.html
 repository-code: https://github.com/8W9aG/open-familyoffice
-identifiers:
-- type: other
-  value: sha256:280c9f1990324509c46c60c228fbac75fd5a8076c5c0521a583922f3e5818013
-  description: SHA-256 of the published text above its addenda, and of its results files

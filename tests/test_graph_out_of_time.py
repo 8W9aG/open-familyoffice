@@ -251,11 +251,3 @@ def test_main_refits_pcmci_edges_with_pcmci_and_marks_each_line(tmp_path, monkey
     oot.main(["--store", str(tmp_path / "store"), "--as-of", as_of.isoformat(),
               "--until", UNTIL.isoformat(), "--out", str(out)])  # fmt: skip
     assert {json.loads(x)["refit"] for x in out.read_text().splitlines()} == {"bivariate"}
-    oot.main(["--store", str(tmp_path / "store"), "--as-of", as_of.isoformat(),
-              "--until", UNTIL.isoformat(), "--out", str(out), "--refit", "pcmci",
-              "--pcmci-scores", "normal"])  # fmt: skip
-    scored = [json.loads(x) for x in out.read_text().splitlines()]
-    assert {x["scores"] for x in scored} == {"normal"}
-    use_scored = next(x for x in scored if x["experiment"] == "replication"
-                      and x["group"] == "usable")  # fmt: skip
-    assert use_scored["n"] == 1 and use_scored["replicated"] == 1

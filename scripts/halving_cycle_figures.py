@@ -200,11 +200,10 @@ def windows(lines: list[dict]) -> str:
         The SVG.
     """
     rows = sorted((x for x in lines if x["experiment"] == "window"), key=lambda x: x["months"])
-    beat = [r["months"] for r in rows if r["excess_sharpe"] > r["flat_sharpe"]]
+    best = max(r["excess_sharpe"] - r["flat_sharpe"] for r in rows)
     fig = Figure(
-        ["Of the windows from 6 to 36 months, only those of "
-         + " and ".join(str(b) for b in beat) + " months beat a flat",
-         "book of BTC at the same mean size, and 18 months, the rule's, is the peak"],
+        ["Of the windows from 6 to 36 months, only the rule's 18 months clearly beats a flat",
+         f"book of BTC at the same mean size, by {best:.2f} in the Sharpe ratio, and it is the peak"],
         ["The Sharpe ratio over bills, net of costs, of BTC-USD held for the given months "
          "after each halving,",
          "and of BTC-USD at that run's mean size each month, with no gate. The rule is 18 "

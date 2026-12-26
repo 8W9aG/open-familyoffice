@@ -2,7 +2,7 @@
   "strategy": "us-intl-dual-momentum-daily",
   "fingerprint": "a6c62e061c9b99132a7773d38ce36dea86104ac285078ca42e36e13a7493f848",
   "context": "84627e560866746971f223410f75458239cbe321a8da4ae744b44e87f063ecbe",
-  "run": "2026-12-14T16:35:43.620618+00:00",
+  "run": "2026-12-13T13:27:59.842400+00:00",
   "start": "2001-05-23T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 6427,
@@ -86,12 +86,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IVV, 6681 bars: 250 expected days missing in 245 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): IVV, 6681 bars: 250 expected days missing in 245 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EFA, 6361 bars: 239 expected days missing in 234 runs, the longest 4, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EFA, 6361 bars: 239 expected days missing in 234 runs, the longest 4, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "bad tick",

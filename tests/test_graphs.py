@@ -766,8 +766,8 @@ def test_graph_record_read_write_and_save_updates_per_method(tmp_path, monkeypat
     real_build = graphs.build
     clock_now = [0.0]
 
-    def timed_build(st, gr, at, method="granger", screen=None, scores="none"):
-        res = real_build(st, gr, at, method, screen, scores)
+    def timed_build(st, gr, at, method="granger", screen=None):
+        res = real_build(st, gr, at, method, screen)
         clock_now[0] += 1.24 if method == "granger" else 3.46
         return res
 
@@ -831,47 +831,3 @@ def test_graph_record_read_write_and_save_updates_per_method(tmp_path, monkeypat
     cli_data = graph_versions.read_record(cli_record)
     assert cli_data is not None and cli_data["as_of"] == AS_OF.isoformat()
     assert set(cli_data["methods"]) == {"granger", "pcmci"}
-
-
-def test_build_and_cli_accept_pcmci_scores_and_refuse_unknown(tmp_path, monkeypatch):
-    from click.testing import CliRunner
-
-    from open_familyoffice.cli import main
-
-    store = Store(tmp_path / "store")
-    s = _walks(store)
-    g = Graph("g", (Member(s["A"], "daily"), Member(s["B"], "daily")))
-    raw = build(store, g, AS_OF, "pcmci")
-    normal = build(store, g, AS_OF, "pcmci", scores="normal")
-    assert len(normal.edges) == len(raw.edges)
-    assert [e.size for e in normal.edges] != [e.size for e in raw.edges]
-    with pytest.raises(ValueError, match="^scores 'bad' is not one of none, normal, winsorized$"):
-        build(store, g, AS_OF, "pcmci", scores="bad")
-    days = grid("daily", date(2023, 1, 2), (AS_OF - timedelta(days=1)).date())
-    moved = {
-        (m.key, "daily"): changes(events(store, m, AS_OF), days, m.transform) for m in g.members
-    }
-    assert len(graphs._pcmci(g, {"daily": days}, moved)[0]) == len(raw.edges)
-
-    cli_store = Store(tmp_path / "cli")
-    s2 = _walks(cli_store)
-    g2 = Graph("g", (Member(s2["A"], "daily"), Member(s2["B"], "daily")))
-    monkeypatch.setattr(graphs, "graph", lambda _registry: g2)
-    monkeypatch.setattr(graphs, "NAME", "g")
-    res = CliRunner().invoke(
-        main,
-        [
-            "graph",
-            "--store",
-            str(cli_store.root),
-            "--as-of",
-            AS_OF.isoformat(),
-            "--pcmci-scores",
-            "winsorized",
-        ],  # fmt: skip
-    )
-    assert res.exit_code == 0, res.output
-    _, stored = cli_store.graph("g", AS_OF)
-    pcmci_stored = [e for e in stored if e.method == "pcmci"]
-    pcmci_raw = [e for e in raw.edges if e.method == "pcmci"]
-    assert [e.size for e in pcmci_stored] != [e.size for e in pcmci_raw]

@@ -1,4 +1,0 @@
-credit: Pitcan, 2026
-section: Forecasts, calibration and scoring
-status: planned
-why: 'Tests whether a football model adds incremental information to Shin de-margined closing odds via the fitted weight in a logarithmic opinion pool. Over 19 Serie A seasons, Dixon-Coles and a shots-on-target variant both earn weight 0.000 against Pinnacle closing odds. #3067 adds the pooling-weight diagnostic and RPS to betting checks.'

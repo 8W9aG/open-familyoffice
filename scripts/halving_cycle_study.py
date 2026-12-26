@@ -309,9 +309,10 @@ def placebo_line(lab_: Lab, runs: dict[str, Run], bills: list[float]) -> dict[st
         bills: The daily bill returns.
 
     Returns:
-        The ``placebo`` line with the rule's Sharpe ratio and log wealth over the control.
-        It ranks them among random month orders and circular shifts. A shift keeps the three
-        18-month spans, putting the window at another phase of the cycle.
+        The ``placebo`` line: where the rule's Sharpe ratio and its log wealth over the control
+        sit among random orders of its months in the market, and among every circular shift
+        of them. A shift keeps the three 18-month spans, so it puts the window at another
+        phase of the cycle.
     """
     control = list(runs["control"].returns)
     rule_sr = cm.risk(list(runs["rule"].returns), bills, dd_se=False)["excess_sharpe"]
@@ -374,7 +375,7 @@ def window_lines(lab_: Lab, bills: list[float]) -> list[dict[str, Any]]:  # prag
 
 
 def summary_lines(runs: dict[str, Run], bills: list[float]) -> list[dict[str, Any]]:
-    """Return cost shares, weekly curves, and paper-trade lengths.
+    """The costs' share of the results, the curves, and the paper trade's length.
 
     Args:
         runs: The runs (:func:`all_runs`).

@@ -1,9 +1,0 @@
-name: Fama–French size factor (SMB), US stocks, daily return
-market: economic
-venue: Kenneth R. French Data Library
-regulated: false
-currency: USD
-tradable: false
-sources:
-  - dataset: french-library
-    symbol: ff3.SMB

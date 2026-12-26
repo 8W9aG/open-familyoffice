@@ -1,4 +1,0 @@
-credit: Campbell, Sunderam and Viceira, 2017
-section: Bonds, FX and commodities
-status: planned
-why: 'Models the sign-switching US stock-bond covariance (1953Q1-2014Q4) in a quadratic term-structure model where positive covariance raises the 10-year term premium by about 2 percentage points from trough to peak. Predicts the opposite sign to ief-stock-bond-hedge but only 21 bps annualized variation in true quarterly expected excess returns. #3085 tracks the opposite-sign trial and #659 tracks the Cochrane-Piazzesi test.'

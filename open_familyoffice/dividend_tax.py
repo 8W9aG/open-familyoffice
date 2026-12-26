@@ -32,7 +32,7 @@ payments those are, so it withholds on every payment, which can overstate the ta
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 
@@ -133,10 +133,7 @@ def year_tax(regime: str, dividends: Sequence[Dividend], profile: Profile | None
 
 
 def yearly(
-    regime: str,
-    trades: Sequence[Trade],
-    dividends: Sequence[Dividend],
-    marks: Mapping[tuple[str, date], float] | None = None,
+    regime: str, trades: Sequence[Trade], dividends: Sequence[Dividend]
 ) -> dict[date, float]:
     """The tax on the trades (``tax.yearly_tax``) and on the dividends, by tax year.
 
@@ -144,8 +141,6 @@ def yearly(
         regime: The regime's code.
         trades: Every fill.
         dividends: The dividends received.
-        marks: The funds' prices for the UK's deemed-disposal election
-            (``offshore_funds.marks``, #2915), or None for no election.
 
     Returns:
         The first day of each tax year with a trade or a dividend, and the tax of that year,
@@ -155,7 +150,7 @@ def yearly(
     years: dict[date, list[Dividend]] = {}
     for d in dividends:
         years.setdefault(rules.year_of(d.day), []).append(d)
-    taxes = yearly_tax(regime, trades, marks)
+    taxes = yearly_tax(regime, trades)
     for start, found in years.items():
         taxes[start] = taxes.get(start, 0.0) + year_tax(regime, found)
     return taxes

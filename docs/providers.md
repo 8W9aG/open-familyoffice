@@ -53,8 +53,6 @@ scripts/agent_loop.sh land-experiment --cli agy --model gemini-4-neon-high
 - The script finds `agy` on `PATH`, then at `~/.gemini/bin/agy`. Set `AGY` to use another path.
 - With no `--model`, `scripts/agy_model.py` chooses the model before each run. It reads `agy usage` and `agy models`. It takes the first model whose quota group has quota left in each window. The order is `AGY_MODELS` (names separated by spaces), else `gemini-4-neon-high` and `claude-opus-5-5-high`, then the rest of `agy models`. So a run uses a Claude model while the Gemini quota is empty, and a Gemini model again after the quota resets. With no quota left, the loop stops with exit code 3 and says when each group resets.
 - It runs `agy -p "<prompt>" --output-format stream-json`. The prompt is the same as for Claude: follow the skill's file in this session.
-- When `.gemini/antigravity-cli/settings.json` exists in the repo, the loop passes it with `--settings` for that session only (#3092).
-- In worktree runs, the loop passes `--add-dir` for the shared `.git` folder so `git` works inside `agy`'s sandbox.
 - `token_usage.py` reads `agy`'s own events. It shows each tool step and each text step, and keeps the result in the same form as Claude's. The summary line gives `driver=agy/<model>` and `cost=unpriced`.
 - `OFO_DRIVER` is `agy/<model>`, as for another provider.
 
@@ -62,7 +60,7 @@ scripts/agent_loop.sh land-experiment --cli agy --model gemini-4-neon-high
 
 | `--permission-mode` | `agy` flag | What it does |
 | --- | --- | --- |
-| `auto` (the default for `agy`) | `--mode auto` | `agy`'s automatic review mode. Some accounts fall back to `request-review` and ask for reviews that an unattended run can't answer. `loop_stream.py` warns on `request-review` and fails any run with `denied_actions`, so the loop stops (#3084). |
+| `auto` (the default for `agy`) | `--mode auto` | `agy`'s automatic review mode. Some accounts lack it and ask for reviews that an unattended run can't answer. |
 | `default` | none | `agy`'s own review mode. |
 | any other, such as `plan` | `--mode <mode>` | |
 
