@@ -18,6 +18,7 @@ it.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 
@@ -89,6 +90,25 @@ def dates(release: int, key: str) -> list[str]:
         if len(page) < PAGE:
             return found
     raise ValueError(web.too_many_pages(f"release {release} dates"))
+
+
+def listed(release: int) -> list[str]:
+    """A release's days (:func:`dates`), read with the key in the environment.
+
+    Args:
+        release: FRED's id of the release.
+
+    Returns:
+        The days, as "YYYY-MM-DD", oldest first.
+
+    Raises:
+        FetchSkipped: FRED_API_KEY isn't set.
+    """
+    from open_familyoffice.data.markets.fetchers import FetchSkipped  # fetchers imports this module
+
+    if not (key := os.environ.get("FRED_API_KEY")):
+        raise FetchSkipped("no key: set FRED_API_KEY")
+    return dates(release, key)
 
 
 def known(day: date) -> float:

@@ -356,7 +356,14 @@ def test_fetch_forecast_surprise_and_incremental():
         KNOWN: c_late.timestamp(),
     }
 
-    surprises = rf.fetch("cpi.surprise", "daily", None, read=fake_read)
+    asked = []
+
+    def on_time(release: int) -> list[str]:
+        asked.append(release)
+        return ["2026-09-11", "2026-10-14"]
+
+    surprises = rf.fetch("cpi.surprise", "daily", None, read=fake_read, listed=on_time)
+    assert asked == [10]
     s_sep = datetime(2026, 10, 14, 13, 10, tzinfo=UTC)
     s_early = datetime(2026, 10, 14, 15, 0, tzinfo=UTC)
     assert [b.time for b in surprises] == [s_sep.isoformat(), s_early.isoformat()]
@@ -369,7 +376,13 @@ def test_fetch_forecast_surprise_and_incremental():
     }
 
     assert rf.fetch("cpi.forecast", "daily", c_late.isoformat(), read=fake_read) == []
-    assert rf.fetch("cpi.surprise", "daily", s_early.isoformat(), read=fake_read) == []
+    # With no new event, FRED isn't asked.
+    last = s_early.isoformat()
+    assert rf.fetch("cpi.surprise", "daily", last, read=fake_read, listed=on_time) == []
+    assert asked == [10]
+    # The day of the settlement has a release, and the day of its forecast has none (#4342).
+    late = rf.fetch("cpi.surprise", "daily", None, fake_read, listed=lambda _: ["2026-10-14"])
+    assert late == surprises[:1]
     with pytest.raises(ValueError, match="unknown release forecast series"):
         rf.fetch("bogus.forecast", "daily", None, read=fake_read)
     with pytest.raises(ValueError, match="unknown release forecast series"):
@@ -399,3 +412,83 @@ def test_a_settlement_in_the_future_is_left_out_and_the_other_events_stay(caplog
     assert caplog.messages == [f"Kalshi: LATE settled in the future, at {late.isoformat()}"]
     # A forecast is known at its cutoff, so a bad settlement time doesn't matter to it.
     assert len(rf._collect_candidates(markets, rf.FORECAST, 8, 30, True, None, now)) == 3
+
+
+def _settled_event(series: str, closed: str, settled: str) -> list[dict]:
+    """Two markets of one event, whose strikes 1 and 2 bracket the median, settled at 2."""
+    return [
+        {
+            "ticker": f"{series}-T{strike}",
+            "event_ticker": series,
+            "strike_type": "greater",
+            "floor_strike": strike,
+            "close_time": closed,
+            "settlement_ts": settled,
+            "expiration_value": "2",
+            "result": result,
+        }
+        for strike, result in ((1, "yes"), (2, "no"))
+    ]
+
+
+def _reader(markets: list[dict]):
+    """A fake Kalshi that lists ``markets``, each with one trade a day before its close."""
+
+    def read(url: str):
+        if "candlesticks" not in url:
+            return {"markets": [] if "/historical/" in url else markets, "cursor": ""}
+        rows = []
+        for market in markets:
+            ts = int(datetime.fromisoformat(market["close_time"]).timestamp()) - 86400
+            price = "0.70" if market["floor_strike"] == 1 else "0.30"
+            candle = {"end_period_ts": ts, "volume_fp": "1", "price": {"close_dollars": price}}
+            rows.append({"market_ticker": market["ticker"], "candlesticks": [candle]})
+        return {"markets": rows}
+
+    return read
+
+
+# The day in New York is the day before the UTC day at each close: 02:00 UTC is 22:00 there.
+@pytest.mark.parametrize(
+    ("family", "series", "release"),
+    [("cpi", "KXCPI", 10), ("payrolls", "KXPAYROLLS", 50), ("gdp", "KXGDP", 53)],
+)
+def test_a_surprise_needs_a_release_on_the_new_york_day_of_its_forecast(
+    caplog, family, series, release
+):  # #4342
+    read = _reader(_settled_event(series, "2025-10-04T02:00:00Z", "2025-11-20T14:48:11Z"))
+    asked = []
+
+    def listed(days: list[str]):
+        return lambda wanted: asked.append(wanted) or days
+
+    symbol = f"{family}.surprise"
+    assert len(rf.fetch(symbol, "daily", None, read, listed(["2025-10-03"]))) == 1
+    assert caplog.messages == []
+    for days in ([], ["2025-10-04", "2025-11-20"]):
+        assert rf.fetch(symbol, "daily", None, read, listed(days)) == []
+        assert caplog.messages == [
+            f"Kalshi: {series} has a forecast of 2025-10-03, a day with no release"
+        ]
+        caplog.clear()
+    assert asked == [release] * 3
+
+
+@pytest.mark.parametrize(
+    ("symbol", "series"), [("payrolls.forecast", "KXPAYROLLS"), ("fed.surprise", "KXFED")]
+)
+def test_a_forecast_and_a_fed_surprise_ask_for_no_calendar(symbol, series):  # #4342
+    def listed(release: int) -> list[str]:
+        raise AssertionError(f"asked FRED for release {release}")
+
+    read = _reader(_settled_event(series, "2025-10-03T12:25:00Z", "2025-11-20T14:48:11Z"))
+    assert len(rf.fetch(symbol, "daily", None, read, listed)) == 1
+
+
+def test_the_calendar_names_each_family_s_own_release():  # #4342
+    names = {family: rf.releases.RELEASES[i].name for family, i in rf.CALENDAR.items()}
+    assert names == {
+        "cpi": "Consumer Price Index",
+        "payrolls": "Employment Situation",
+        "gdp": "Gross Domestic Product",
+    }

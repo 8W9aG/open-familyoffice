@@ -8,7 +8,7 @@ This thesis was committed before any code was written or any test was run. Befor
 
 - **Claim:** Kalshi's CPI and payrolls prices take in too little of the last release's surprise, so the next print surprises in the same direction.
 - **Rule:** In a market's last 28 days, buy yes after a print that beat Kalshi's implied median or no after a miss, at 15c to 85c, with 5% of the bankroll, and hold it.
-- **Result:** Sharpe -0.90 and -2.2% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 21.2%; rejected.
+- **Result:** Sharpe -1.28 and -2.7% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 23.3%; rejected.
 
 ## The claim
 

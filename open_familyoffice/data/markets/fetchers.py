@@ -416,7 +416,7 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     """Pull one series of the macro calendar: the FOMC, a release, EIA, a bank or NYSE.
 
     An FOMC series reads each year's historical page from 1936 to 2020, then the calendar
-    page (:func:`fomc.fetch`). A release reads its days from FRED (:func:`releases.dates`),
+    page (:func:`fomc.fetch`). A release reads its days from FRED (:func:`releases.listed`),
     with the key that :func:`fred` uses. The store keeps only what is new.
 
     Args:
@@ -449,9 +449,7 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         pull = auctions.pull if source in (auctions.EVENT, auctions.RESULT) else eia.pull
         return pull(source, series)
     if source == "release" and series.isdigit() and int(series) in releases.RELEASES:
-        if not (key := os.environ.get("FRED_API_KEY")):
-            raise FetchSkipped("no key: set FRED_API_KEY")
-        return releases.bars(releases.dates(int(series), key), int(series))
+        return releases.bars(releases.listed(int(series)), int(series))
     if source != "fomc" or series not in calendar.SERIES:
         names = ", ".join(f"fomc.{s}" for s in calendar.SERIES)
         raise ValueError(f"{symbol!r} is not one of {names}, or release.<id> of releases.RELEASES")

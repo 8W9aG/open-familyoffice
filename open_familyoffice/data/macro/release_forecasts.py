@@ -5,6 +5,10 @@ A greater-than market at strike ``x`` prices ``P(X > x)``. The fetcher reads hou
 candles from the seven days ending at the pre-release cutoff, across both live and
 historical Kalshi tiers. It keeps an event only when two adjacent listed strikes
 bracket one half without inversion.
+
+A surprise also needs a release on the day of its forecast (#4342). When a release slips after
+its markets have closed, as in the shutdown of October 2025, the forecast is weeks old at the
+print. FRED's release calendar shows the days on which each release came out.
 """
 
 from __future__ import annotations
@@ -12,22 +16,28 @@ from __future__ import annotations
 import logging
 import math
 from collections import defaultdict
-from datetime import UTC, datetime, timedelta
+from collections.abc import Callable
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from urllib.error import HTTPError
 from urllib.parse import quote
-from zoneinfo import ZoneInfo
 
 from labinacan.progress import Progress
 
+from open_familyoffice.data.macro import releases
 from open_familyoffice.data.macro.gdelt import FUTURE_GRACE
+from open_familyoffice.data.macro.nyse_calendar import ET as NEW_YORK
 from open_familyoffice.data.markets import kalshi
+from open_familyoffice.storage.lapsed_forecasts import DATASET as DATASET
+from open_familyoffice.storage.lapsed_forecasts import (
+    FORECAST,
+    FORECAST_TIME,
+    SURPRISE,
+    forecast_day,
+)
 from open_familyoffice.store.store import KNOWN, Bar
 
-DATASET = "release-forecasts"
-FORECAST, SURPRISE = "forecast", "surprise"
 log = logging.getLogger(__name__)
-NEW_YORK = ZoneInfo("America/New_York")
 WINDOW = timedelta(days=7)
 LEAD = timedelta(minutes=30)  # pre-release buffer before scheduled publication
 # Each family maps to (Kalshi series, ET release hour, ET release minute, discrete grid).
@@ -37,6 +47,9 @@ FAMILIES: dict[str, tuple[str, int, int, bool]] = {
     "fed": ("KXFED", 14, 0, True),
     "gdp": ("KXGDP", 8, 30, False),
 }
+# FRED's id of each family's release (:data:`releases.RELEASES`). The Fed has none: its statements
+# come on days that are set a year ahead, and none has slipped since these markets began.
+CALENDAR = {"cpi": 10, "payrolls": 50, "gdp": 53}
 
 
 def median(listed: list[float], prices: dict[float, float], discrete: bool) -> float | None:
@@ -264,7 +277,39 @@ def _collect_candidates(
     return candidates
 
 
-def fetch(symbol: str, horizon: str, last: str | None, read: kalshi.Get = kalshi.get) -> list[Bar]:
+def _on_time(
+    candidates: list[_Candidate], release: int, listed: Callable[[int], list[str]]
+) -> list[_Candidate]:
+    """The events whose release came out on the day of the forecast (#4342).
+
+    A later pull reads the other events again, so a day that FRED lists late is not lost.
+
+    Args:
+        candidates: The events (:func:`_collect_candidates`). With none, FRED isn't asked.
+        release: FRED's id of the release.
+        listed: Reads the days on which a release came out (:func:`releases.listed`).
+    """
+    if not candidates:
+        return []
+    days = {date.fromisoformat(day) for day in listed(release)}
+    kept = []
+    for candidate in candidates:
+        day = forecast_day(candidate[1])
+        if day in days:
+            kept.append(candidate)
+        else:
+            event = candidate[3][0]["event_ticker"]
+            log.warning("Kalshi: %s has a forecast of %s, a day with no release", event, day)
+    return kept
+
+
+def fetch(
+    symbol: str,
+    horizon: str,
+    last: str | None,
+    read: kalshi.Get = kalshi.get,
+    listed: Callable[[int], list[str]] = releases.listed,
+) -> list[Bar]:
     """Read pre-release Kalshi forecasts or realised surprises for one economic release.
 
     Args:
@@ -272,6 +317,8 @@ def fetch(symbol: str, horizon: str, last: str | None, read: kalshi.Get = kalshi
         horizon: Unused bar horizon parameter.
         last: Last bar already stored, in ISO format.
         read: Reads one Kalshi JSON URL.
+        listed: Reads the days on which a release came out, by FRED's id. Only a surprise of a
+            family in :data:`CALENDAR` asks for them.
 
     Returns:
         Bars ordered by timestamp, each with ``known`` stamped in POSIX seconds.
@@ -282,6 +329,9 @@ def fetch(symbol: str, horizon: str, last: str | None, read: kalshi.Get = kalshi
     since = datetime.fromisoformat(last) if last else None
     markets_map = kalshi.series_markets(series, read)
     candidates = _collect_candidates(markets_map, kind, hour, minute, discrete, since, now)
+    release = CALENDAR.get(symbol.split(".")[0])
+    if kind == SURPRISE and release is not None:
+        candidates = _on_time(candidates, release, listed)
     progress = Progress(f"{DATASET} {symbol}", len(candidates))  # pragma: no mutate
     result: list[Bar] = []
     for when, cutoff, listed, markets, actual in candidates:
@@ -297,7 +347,7 @@ def fetch(symbol: str, horizon: str, last: str | None, read: kalshi.Get = kalshi
             continue
         values: dict[str, float] = {
             "forecast": forecast,
-            "forecast_time": cutoff.timestamp(),
+            FORECAST_TIME: cutoff.timestamp(),
             KNOWN: when.timestamp(),
         }
         if actual is not None:
