@@ -39,6 +39,7 @@ LABELS = ROOT / "docs" / "analyses" / "ccfinance-labels.jsonl"
 STORE = Path.home() / ".cache" / "open-familyoffice" / "ccfinance"
 REPO = "datasets/marcusinthesky/CCFinance"
 REVISION = "18e88ee23f05df2e10e076f78d1c8e2e4d0d0d7e"  # the release that the page describes.
+SHARD = re.compile(r"data/([\w.-]+\.parquet)")  # a shard's path in the listing, and its name.
 HUB = "https://huggingface.co"
 WIKI = "https://en.wikipedia.org/w/index.php?action=raw&oldid={}"
 MEMBERS, CHANGES = 1392937500, 1391748949  # the revisions of the two S&P 500 articles.
@@ -168,6 +169,35 @@ def gdelt_days(path: Path) -> dict[str, float]:
     return found
 
 
+def literal(text: str) -> str:
+    """A text as an SQL string literal, whatever characters it has.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The literal, in quotes, with each quote in the text doubled.
+    """
+    return "'" + text.replace("'", "''") + "'"
+
+
+def shard(path: str) -> str:
+    """A shard's file name, from its path in the dataset's listing.
+
+    Args:
+        path: The path.
+
+    Returns:
+        The file name.
+
+    Raises:
+        ValueError: The path isn't a Parquet file with a plain name.
+    """
+    if not (found := SHARD.fullmatch(path)):
+        raise ValueError(f"not a shard of the dataset: {path!r}")
+    return found[1]
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):  # pragma: no cover (needs the network)
     """Stop at a redirect, so that its target can be read."""
 
@@ -213,7 +243,7 @@ def extract(path: str, store: Path) -> None:  # pragma: no cover (needs DuckDB a
     """
     import duckdb
 
-    out = store / Path(path).name
+    out = store / shard(path)
     if out.exists():
         return
     db = duckdb.connect()
@@ -221,11 +251,12 @@ def extract(path: str, store: Path) -> None:  # pragma: no cover (needs DuckDB a
     db.execute("install httpfs; load httpfs; set threads=16; set memory_limit='4GB';"
                "set allow_asterisks_in_http_paths=true")  # fmt: skip
     part = out.with_suffix(".part")
+    source, target = literal(storage_url(path)), literal(str(part))
     db.execute(f"""copy (select id, host, captured, lag_days, date_status, usable,
         strptime(regexp_extract(warc_filename, 'CC-NEWS-(\\d{{14}})', 1), '%Y%m%d%H%M%S') warc,
         list_transform(issuer_links, lambda l: struct_pack(cik := l.cik, n := l.n_mentions,
                        score := l.link_score, ticker := l.ticker)) links
-        from read_parquet('{storage_url(path)}')) to '{part}' (format parquet)""")  # noqa: S608
+        from read_parquet({source})) to {target} (format parquet)""")  # noqa: S608
     part.rename(out)
 
 
