@@ -96,7 +96,7 @@ def _text_parts(registry: Registry, ticker: str) -> list[str]:
 
 
 def _series_of(series: Mapping[Source, list[Bar]], dataset: str, symbols: list[str]) -> list[Bar]:
-    """The bars of each symbol's series in a dataset, one series after the other (#2531).
+    """The bars of all the symbols' series in a dataset, joined in time order (#2531, #4333).
 
     Args:
         series: The series that a run has read.
