@@ -6,7 +6,7 @@ Pre-registered trial of the `#966` / `#1986` market-psychology family (`emotion-
 
 - **Claim:** A 2 SD jump in a stock's GDELT anger score predicts a long return over 5 trading days.
 - **Rule:** Each day, hold equal long weights in stocks with a anger jump above 2 SD in the past 5 trading days.
-- **Result:** Sharpe +0.45 against buy-and-hold's +0.98 from 2023 to 2026, with a drawdown of 18% against 19%; rejected.
+- **Result:** Sharpe +0.34 against buy-and-hold's +1.00 from 2023 to 2026, with a drawdown of 19% against 19%; rejected.
 
 ## The claim
 
@@ -37,6 +37,8 @@ Expected: a positive excess return over SPY after costs if news-driven anger spi
 Refuted if the strategy fails StepM on alpha at 10% family-wise error across the 14 trials, fails the 0.95 deflated Sharpe ratio bar, or trails SPY net of costs.
 
 ## The result
+
+**Note, 2026-12-26 (#4316): rerun with better news counts for five companies, still rejected.** The `gdelt` series of BAC, TMUS, CTSH, BKNG and SLB now have the names that GDELT gives these companies, from 2023 on. Before, they missed almost all of the articles (`docs/analyses/gdelt-company-names.md`). On the 951 days that both records share, the net return a year is +8.20%, against +10.47% before. The test now ends on 2026-12-24. Over the whole test, the return a year is +8.7% and the Sharpe ratio is +0.34, against +19.6% and +1.00 for buy-and-hold. The DSR is 0.001 over 15 trials. The numbers below are from the earlier runs.
 
 **Note, 2026-12-23 (#3811): rerun with page titles counted for six brands, still rejected.** The `gdelt` series of AMZN, AAPL, TSLA, UBER, NKE and CSCO now count an article when its page title names the brand, from 2023 on. Before, they missed most of those articles (`docs/analyses/gdelt-title-match.md`). On the 946 days that both records share, the net return a year is +9.21%, against +8.65% before. The test now ends on 2026-12-22. Over the whole test, the return a year is +10.7% and the Sharpe ratio is +0.46, against +19.2% and +0.98 for buy-and-hold. The DSR is 0.001 over 15 trials. The numbers below are from the earlier runs.
 

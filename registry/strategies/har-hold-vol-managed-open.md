@@ -6,7 +6,7 @@ The baseline of the second pair of pre-registered trials in the family `har-vol-
 
 - **Claim:** Sizing each large US stock by the inverse of its forecast open-to-open variance beats SPY after costs.
 - **Rule:** At each open, hold each S&P 100 member at 1.5/N times min(1, 0.000112 over its forecast open-to-open variance).
-- **Result:** Sharpe +0.40 against buy-and-hold's +0.93 from 2024 to 2026, with a drawdown of 11% against 20%; rejected.
+- **Result:** Sharpe +0.42 against buy-and-hold's +0.95 from 2024 to 2026, with a drawdown of 11% against 20%; rejected.
 
 ## The claim
 
@@ -37,6 +37,8 @@ A position that fills at the open is held to the next open. Its risk is the sess
 Expected: a higher net Sharpe ratio than SPY, or a smaller drawdown with a similar return. Refuted if it fails the verdict's tests against SPY.
 
 ## The result
+
+**Note, 2026-12-26 (#4316): rerun with its family, still rejected.** The news counts of five companies changed (`docs/analyses/gdelt-company-names.md`). This rule reads no news, so its rerun is the baseline for the rules that do. On the 746 days that both records share, the net return a year is +8.05%, against +8.05% before. The test now ends on 2026-12-24. Over the whole test, the return a year is +8.2% and the Sharpe ratio is +0.42, against +17.3% and +0.95 for buy-and-hold. The DSR is 0.637 over 5 trials. The numbers below are from the earlier runs.
 
 **Note, 2026-12-23 (#3811): rerun beside the strategies that read the news, still rejected.** This rule reads no news, so the new `gdelt` series of six brands don't change it. Its returns are the same on the 740 days that both records share. The test now ends on 2026-12-22. Over the whole test, the return a year is +8.0% and the Sharpe ratio is +0.40, against +16.9% and +0.93 for buy-and-hold. The DSR is 0.627 over 5 trials. The numbers below are from the earlier runs.
 

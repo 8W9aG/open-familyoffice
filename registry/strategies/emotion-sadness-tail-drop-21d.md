@@ -6,7 +6,7 @@ Revision of `emotion-sadness-jump-21d` (draw `draw-1215040202`) in the `#966` / 
 
 - **Claim:** Extreme 3 SD GDELT sadness jumps paired with a 5-day price drop predict 21-day overreaction rebounds.
 - **Rule:** Hold qualifying S&P 100 stocks equally for 21 trading days, capped at 10% each with a 25% trading buffer and idle cash in `DTB3` bills.
-- **Result:** Sharpe +0.99 against SPY's +0.91 from 2023 to 2026, with a drawdown of 18% against 19%; rejected.
+- **Result:** Sharpe +1.02 against SPY's +0.94 from 2023 to 2026, with a drawdown of 18% against 19%; rejected.
 
 ## The claim
 
@@ -60,6 +60,8 @@ Across all 17 equities in this 132-stock universe that have ticker research repo
 **Refuted if:** the strategy fails the 0.95 deflated Sharpe ratio bar over the 15-trial family, fails StepM on alpha at 10% family-wise error, trails SPY on excess Sharpe after IBKR fees, 2013 quoted spreads, and UK tax, or still shows negative excess return after Tetlock (2007)'s sample end (`1999-09-17`).
 
 ## The result
+
+**Note, 2026-12-26 (#4316): rerun with better news counts for five companies, still rejected.** The `gdelt` series of BAC, TMUS, CTSH, BKNG and SLB now have the names that GDELT gives these companies, from 2023 on. Before, they missed almost all of the articles (`docs/analyses/gdelt-company-names.md`). On the 935 days that both records share, the net return a year is +19.91%, against +20.03% before. The test now ends on 2026-12-24. Over the whole test, the return a year is +20.3% and the Sharpe ratio is +1.02, against +18.5% and +0.94 for buy-and-hold. The DSR is 0.023 over 15 trials. The numbers below are from the earlier runs.
 
 **Note, 2026-12-23 (#3811): rerun with page titles counted for six brands, still rejected.** The `gdelt` series of AMZN, AAPL, TSLA, UBER, NKE and CSCO now count an article when its page title names the brand, from 2023 on. Before, they missed most of those articles (`docs/analyses/gdelt-title-match.md`). On the 930 days that both records share, the net return a year is +18.09%, against +18.99% before. The test now ends on 2026-12-22. Over the whole test, the return a year is +20.3% and the Sharpe ratio is +1.01, against +18.0% and +0.91 for buy-and-hold. The DSR is 0.018 over 15 trials. The numbers below are from the earlier runs.
 

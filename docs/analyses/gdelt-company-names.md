@@ -53,6 +53,20 @@ With these names, the sample has this many articles for each ticker:
 - **Units with their own names are left out,** as in #3425: BofA Securities, BofA Global Research, AES Ohio and AES Indiana.
 - **`merrill lynch` is left out.** Half of the labelled articles are about a past job there, or about its history before Bank of America bought it in 2009.
 
+## The back-fill
+
+On 2026-12-26, a pass read GDELT's archive again from January 2023: 137,898 batches, with 1,857 that GDELT's archive does not have. The five series on the Modal Volume have the new counts as later lines, and every old line stays. In the 16 batches that both the pass and the hourly tick read with the new names, the bars are equal. This is a weak test, because the 16 batches hold only one bar. The table gives the mentions up to 2026-12-26 15:45 UTC.
+
+| ticker | mentions before | mentions after |
+|---|---:|---:|
+| BAC | 1,444 | 93,316 |
+| TMUS | 36 | 19,007 |
+| CTSH | 8 | 4,141 |
+| BKNG | 10 | 6,332 |
+| SLB | 47 | 11,712 |
+
+The 21 strategies on the basket `sp100-gdelt` ran again on the new series, and all of them stay rejected.
+
 ## Limits
 
 - One labeller, the AI agent that ran the study (Claude Opus 5.6), gave the labels. No person checked them.
