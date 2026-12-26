@@ -112,7 +112,7 @@ def check_fetchers(strategy: str, plan: Mapping[Any, str], fetchers: Mapping[str
 
 
 def pull_strategy(registry: Any, unit: Any, root: Path, fetchers: Mapping[str, Any],
-                  now: datetime) -> dict[str, str]:  # fmt: skip
+                  now: datetime | None = None) -> dict[str, str]:  # fmt: skip
     """Validate fetchers and pull every series ``unit`` reads through the shared cache (#1121).
 
     Args:
@@ -120,7 +120,8 @@ def pull_strategy(registry: Any, unit: Any, root: Path, fetchers: Mapping[str, A
         unit: The strategy (``units.Strategy``).
         root: Local store root containing ``<strategy>`` and ``shared``.
         fetchers: Fetchers keyed by dataset id.
-        now: The time at which the pull runs, not a pinned evaluation time (#2834).
+        now: The time at which the pull runs, not a pinned evaluation time (#2834), or None
+            for the time when the series' locks are held (#4390).
 
     Returns:
         Per-series pull statuses from :func:`pullcache.pull_through`.
@@ -319,7 +320,7 @@ def run(
         raise SystemExit(f"{strategy} has no rule, and no code in strategies/")
     store = Store(root / strategy)
     # The pull runs now, whatever ``at`` is, or its bars look known at ``at`` (#2834).
-    statuses = pull_strategy(registry, unit, root, FETCHERS, datetime.now(UTC))
+    statuses = pull_strategy(registry, unit, root, FETCHERS)
     if verbose:
         print(statuses)
     if failed := failed_reads(statuses, [*unit.datasets, *filed(registry, unit)]):

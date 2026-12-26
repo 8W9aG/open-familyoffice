@@ -404,6 +404,55 @@ def test_two_processes_that_pull_one_series_at_once_fetch_it_once(tmp_path):
     assert not list((tmp_path / pullcache.SHARED).glob("*.part"))
 
 
+def _pull_now_in_a_child(root, waiting):
+    """One process's pull of SPY at the current time, which says first that it is about to wait."""
+    waiting.set()
+    pullcache.pull_through(Store(root / "two"), pullcache.shared_store(root),
+                           {"prices": Prices()}, {(SPY, DAILY): DAILY})  # fmt: skip
+
+
+def test_a_pull_made_while_another_process_waits_for_the_lock_is_not_in_its_future(tmp_path):
+    # #4390: the second process read its time, waited, and then refused the first one's pull.
+    import multiprocessing
+
+    from open_familyoffice.storage.files import hold_locks
+
+    spawn = multiprocessing.get_context("spawn")
+    waiting, shared = spawn.Event(), pullcache.shared_store(tmp_path)
+    child = spawn.Process(target=_pull_now_in_a_child, args=(tmp_path, waiting), daemon=True)
+    with hold_locks(shared.root, ["prices/SPY"]):
+        child.start()
+        assert waiting.wait(3600)
+        child.join(0.5)  # time for the child to reach the lock
+        assert child.is_alive()  # it waits there
+        pulled = datetime.now(UTC)
+        shared.record(SPY, [Bar(DAY0.isoformat(), {"Close": 1.0})], pulled)
+        shared.pulled(SPY, pulled)
+    child.join()
+    assert child.exitcode == 0
+    assert shared.last_pull(SPY) == pulled  # not due, so the child fetched nothing
+    assert Store(tmp_path / "two").raw_records(SPY) == shared.raw_records(SPY) != []
+
+
+def test_the_pull_s_time_is_read_after_the_seed(tmp_path):
+    store, shared, prices = Store(tmp_path / "s1"), pullcache.shared_store(tmp_path), Prices()
+    plan, times = {(SPY, DAILY): DAILY, (TLT, DAILY): DAILY}, []
+
+    def seed(cache, needed):  # the Volume's tick pulled SPY after this run started
+        times.append(datetime.now(UTC))
+        cache.pulled(SPY, times[0])
+
+    assert pullcache.pull_through(store, shared, {"prices": prices}, plan, seed=seed) == {
+        "prices/SPY": "not due", "prices/TLT": "ok"}  # fmt: skip
+    assert times[0] <= shared.last_pull(TLT) <= datetime.now(UTC)
+    assert {line["seen_at"] for line in store.records(TLT)} == {
+        shared.last_pull(TLT).isoformat()}  # fmt: skip
+    # A time that the caller pins before the seed's pull is still refused (#2834).
+    with pytest.raises(ValueError, match="^prices/SPY: a pull at .* pull at the real time$"):
+        pullcache.pull_through(store, shared, {"prices": prices}, plan,
+                               times[0] - timedelta(seconds=1))  # fmt: skip
+
+
 def test_the_shared_store_locks_its_state_and_the_seed_runs_under_the_series_locks(tmp_path):
     import fcntl
 
