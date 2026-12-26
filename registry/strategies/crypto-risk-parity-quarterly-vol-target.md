@@ -2,6 +2,12 @@
 
 Draw `draw-1226103538`: a revise draw for a quarterly strategy in the crypto market, revising `crypto-risk-parity-quarterly`. This thesis precedes any test.
 
+## In brief
+
+- **Claim:** Scaling a quarterly inverse-volatility book of 14 Coinbase coins to 30% annual volatility beats 1/N and caps drawdown below 50%.
+- **Rule:** Each quarter, weight ready coins inversely by 90-day volatility and scale the book down to a 30% annual volatility target.
+- **Result:** Sharpe +0.96 against the benchmark's +0.75 from 2016 to 2026, with a drawdown of 51% against 93%; candidate.
+
 ## The claim
 
 This rule scales a quarterly inverse-volatility book of 14 Coinbase coins down to a 30% annual portfolio volatility target using a 90-day window. It should raise the net Sharpe ratio above quarterly 1/N and cut the maximum drawdown below 50%. It should also earn a positive mean excess over quarterly 1/N after costs.
@@ -45,3 +51,36 @@ The latest dependency graph (`registry/graphs/all.json`) includes `yahoo-finance
 
 - **Expected:** a net Sharpe ratio above quarterly 1/N's after costs and a maximum drawdown below 50%. Mean excess over quarterly 1/N should be positive over the full sample and after 2017 (the sample end of Harvey et al. 2018).
 - **Refuted:** a net Sharpe ratio at or below quarterly 1/N's, or a maximum drawdown above 50%. A mean excess over quarterly 1/N at or below zero also refutes the thesis.
+
+## The result
+
+The test ran `scripts/backtest.py crypto-risk-parity-quarterly-vol-target --family` on Coinbase Exchange daily bars of the 14 coins from 2016-01-02 to 2026-12-25 (4,011 periods). Each coin enters once it has 91 daily closes. Idle cash earns the three-month US Treasury bill rate (`DTB3`). Fills pay the harness's costs, and returns are after UK tax on closed positions.
+
+| | The strategy, net | 1/N, reset each quarter | 1/N, reset each day |
+| --- | --- | --- | --- |
+| A year | +36.0% | +31.3% | +17.8% |
+| Volatility | 38.1% | 81.6% | — |
+| Sharpe ratio | +0.96 | +0.75 | +0.62 |
+| Sortino ratio | +1.41 | +1.08 | — |
+| Largest drawdown | 51.3% | 92.7% | 93.6% |
+
+**The verdict is candidate, and the test partially refuted the thesis.** The rule met the Sharpe prediction (+0.96 vs +0.75) and cut maximum drawdown by 41.4 percentage points (51.3% vs 92.7%). However, it missed the 50% drawdown cap by 1.3 percentage points. Daily arithmetic mean excess over 100%-invested quarterly 1/N was also negative (−0.065% a day).
+
+- **Clear gain over the parent trial.** Compared with `crypto-risk-parity-quarterly` (+29.4% a year, Sharpe +0.74, drawdown 88.8%), portfolio volatility targeting raised compound return by 6.6 percentage points a year and raised Sharpe by 0.22. StepM now rejects zero alpha at a 10% family-wise error rate, whereas the parent failed StepM. The DSR is 0.998 over 2 family trials, well above 0.95.
+- **Why arithmetic mean excess stayed negative.** The strategy held an average gross exposure of 46.1%, parking 53.9% in bills. A lower-volatility book earns less daily return (+0.098% vs +0.160% a day) even while compounding faster (+36.0% vs +31.3% a year). Lower variance cuts volatility drag. Against exposure-matched buy and hold, daily mean excess was positive (+0.003% a day). The monthly Sharpe gap over quarterly 1/N was +0.0247, with a one-sided p-value of 0.1815 over 132 months (above the 10% gate).
+- **After the source.** Harvey et al. (2018)'s samples end on 2017-12-31, leaving 3,281 daily periods out of sample. After 2017, the strategy earned a Sharpe ratio of +0.47 against quarterly 1/N's +0.24, nearly doubling risk-adjusted return. Because of the 46% average exposure, raw daily mean excess after 2017 was −0.006%. The harness's `after the source` check therefore raised a warning.
+- **Exposure null and pool check.** Across 4,011 in-market periods, the exposure null ranked the strategy at the 89.9th percentile (`p = 0.102` vs 0.05). It narrowly missed the shared pool gate.
+- **Turnover, costs, and fills.** Daily turnover was 0.25%, and costs took only 5% of gross Sharpe, well within Carver's one-third limit. The volume cap cut 53 fills on illiquid `OXT-USD`.
+- **Factors and tails.** Against Fama and French's five factors plus momentum (2,723 days), market beta fell from 1.14 in the parent to 0.48 (±0.09). The RMW loading was −0.32 (±0.08), annualised alpha was +31.6% (±11.9%), and $R^2$ was 7.6%. The lower tail exponent was 2.57 ± 0.18, below 4, so kurtosis-based errors such as the DSR may understate tail risk.
+- **Family update.** Rerunning `crypto-risk-parity-quarterly` with 2 family trials left its verdict unchanged (`candidate`, Sharpe +0.74, drawdown 88.8%).
+
+## What it did without
+
+- **Full covariance ERC.** The grammar weights coins by $1/\sigma_i$ and only accounts for correlations at the portfolio scaling step.
+- **Market values.** Without historical daily market values (`wanted`), the test cannot compare against cap-weighted crypto or filter out illiquid altcoins such as `OXT-USD`.
+- **Quoted spreads.** Smaller altcoins rely on range-based spread estimates rather than historical exchange order-book spreads (`wanted`).
+- **XRP**, excluded for its 2021–2023 trading suspension and frozen prices.
+
+## Literature issues opened
+
+None. `docs/literature/` already reviews all cited sources: `impact-of-volatility-targeting.md` (Harvey et al. 2018), `equal-risk-contribution.md` (Maillard, Roncalli and Teïletche 2010), `leverage-aversion-risk-parity.md` (Asness, Frazzini and Pedersen 2012), and `volatility-managed-portfolios.md` (Moreira and Muir 2017).
