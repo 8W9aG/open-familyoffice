@@ -2,6 +2,12 @@
 
 Draw `draw-1226200738`: an explore draw for a weekly strategy in the futures market. Its suggestions name cotton (`CT`) among the tickers. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The prices of the crops that the United States exports follow the broad dollar with a lag.
+- **Rule:** Each week, hold corn, soybean, wheat and cotton futures long if the dollar fell over the last quarter, and short if it rose.
+- **Result:** Return -4.2% a year against bills' +1.7% from 2006 to 2026, Sharpe -0.19, with a drawdown of 87%; rejected.
+
 ## The claim
 
 The dollar prices of the crops that the United States exports follow the broad dollar with a lag. After a quarter in which the dollar fell, corn, soybeans, wheat and cotton futures rise. After a quarter in which it rose, they fall. A rule that holds the four long after a fall and short after a rise earns a net Sharpe ratio above zero.
@@ -38,3 +44,35 @@ The report on `ZC` says that the latest build has no usable edge for corn. `CT`,
 Expected: a small net Sharpe ratio above zero, over the whole sample and after 2008-08-21.
 
 Refuted if the net Sharpe ratio is not above zero over the whole sample, or not above zero after 2008-08-21. Also refuted if the harness rejects the rule, as when it fails the deflated Sharpe ratio.
+
+## The result
+
+`uv run python scripts/backtest.py export-crops-against-dollar-weekly`, one trial, from 2006-04-11 to 2026-12-23 (5,211 daily periods, rebalanced weekly). The figures are net of costs and before UK tax:
+
+| | The rule | Bills |
+| --- | ---: | ---: |
+| Return a year | -4.2% | +1.7% |
+| Sharpe ratio | -0.19 | n/a |
+| Volatility | 20.4% | 0.2% |
+| Largest drawdown | -86.7% | 0.0% |
+
+The verdict is **rejected**. The deflated Sharpe ratio is 0.192 against the level 0.95. StepM does not reject a zero alpha. The largest drawdown is over the cap of 50%. The rule held a position in every period.
+
+**The thesis did not hold.** The net Sharpe ratio is below zero over the whole sample, which is the first condition that refutes it.
+
+**After the source.** The harness splits at the paper's sample end, 2007-12-31. The Sharpe ratio was +1.24 in the 435 periods before it, and -0.22 in the 4,776 periods after it. The first part is under two years, so it says little.
+
+**Costs turn a small gain into a loss.** Costs took about 8.7% of capital a year. The rule traded about 13 times its capital a year, so it paid about 65 bp for each unit traded. None of the four tickers has a quoted `spread`, so each pays the harness's estimate from the daily range. That is probably far more than these contracts cost to trade. This run did not measure the real spread.
+
+A lower cost would not make this a finding. Add all the costs back, and the Sharpe ratio is about +0.23, about 1.1 standard errors from zero. That is worked out from the record, and it is not a second backtest. So the data do not show that the crops follow the dollar, and they do not rule out a small effect.
+
+## What it had to do without
+
+- **A quoted spread** for each contract, as above.
+- **Export sales.** The mechanism goes through foreign orders, and the rule does not read them.
+- **A longer dollar series.** `DTWEXBGS` starts in 2006, so the test misses the dollar's long fall before then.
+- **A tax figure.** The rule holds shorts, which the harness's tax rules don't cover, so its verdict is before tax.
+
+## Literature
+
+Akram (2008) already has an open literature issue, #2373, so this run opened none.
