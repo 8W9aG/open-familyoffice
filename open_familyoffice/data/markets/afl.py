@@ -48,7 +48,7 @@ FIRST = 1897  # the first season on AFL Tables
 URL = "https://afltables.com/afl/seas/{season}.html"
 AGENT = "Mozilla/5.0 (compatible; research)"  # a generic agent, as the issue asks
 PAUSE = 3.0  # the seconds between two pages of a pull, to fetch slowly
-MAX_BYTES = 2 * 1024 * 1024  # the most a season page may hold: the largest are about 250 KB
+MAX_BYTES = 512 * 1024  # the most a season page may hold: the largest are about 250 KB
 AEST = timezone(timedelta(hours=10))  # the zone of the page's bracketed times
 MELBOURNE, SYDNEY, BRISBANE = "Australia/Melbourne", "Australia/Sydney", "Australia/Brisbane"
 ADELAIDE, PERTH, HOBART = "Australia/Adelaide", "Australia/Perth", "Australia/Hobart"

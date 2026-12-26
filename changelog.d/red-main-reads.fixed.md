@@ -1,1 +1,0 @@
-- **The full test run passes again, on `main` and under `make test BASE=origin/main`** [[`tests/test_trade_prices.py`](../tests/test_trade_prices.py), [`tests/test_make_test_log.py`](../tests/test_make_test_log.py)] (#4196). The first file reads the registry, and now it says so. The second runs `make` itself, and no longer takes `BASE` from the outer `make`.
