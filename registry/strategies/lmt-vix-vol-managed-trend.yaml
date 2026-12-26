@@ -1,0 +1,25 @@
+name: LMT volatility-managed VIX regime trend
+description: "Weekly volatility-managed trend filter on Lockheed Martin (LMT), grounded in Moreira and Muir (2017) and docs/tickers/LMT.md. LMT shows strong volatility clustering (0.262 lag-1 absolute-return autocorrelation) yet maintains a positive daily mean return (+0.050%) in the most turbulent market condition, making a VIXCLS < 25 gate a sharp empirical test of whether volatility caps help or hurt a defensive contractor. Each week it holds LMT scaled to an 18% annualized volatility target whenever LMT's trailing 126-day return is positive and VIXCLS is below 25, holding three-month Treasury bills otherwise. The benchmark is LMT bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [LMT]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  trend_window: 126
+  vix_cap: 25.0
+  vol_window: 63
+  target_vol: 0.18
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero and series(fred.VIXCLS) < $vix_cap
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017
