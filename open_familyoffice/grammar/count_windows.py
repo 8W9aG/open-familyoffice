@@ -124,7 +124,9 @@ def newest(n: Node, count: int, ctx: Context, back: int) -> list[float]:
     if have <= 0:
         return []
     try:
-        out: list[float] = _window(n, int(have), ctx, back)[::-1].astype(float).tolist()
+        xs = _window(n, int(have), ctx, back)[::-1]
+        # numpy reads None as float too.
+        out: list[float] = xs.astype(float).tolist()  # pragma: no mutate, equivalent: as above
     except Short:
         return []
     return out
