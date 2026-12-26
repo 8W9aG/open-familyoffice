@@ -1,0 +1,21 @@
+name: LMT versus SPY economic policy uncertainty shield
+description: "Weekly policy-uncertainty regime switch between Lockheed Martin (LMT) and SPDR S&P 500 ETF Trust (SPY), grounded in Baker, Bloom, and Davis (2016) and docs/tickers/LMT.md. Lockheed Martin derives 72% of sales from the U.S. government and carries a 0.54 market beta, so shifting from SPY into LMT when newspaper economic policy uncertainty (FRED USEPUINDXD) rises above its trailing one-year median tests whether sovereign defense cash flows shelter equity capital during policy shocks. Each week it holds LMT while the 30-day mean of USEPUINDXD exceeds its 365-day median, and holds SPY otherwise. The benchmark is 1/N of LMT and SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [LMT, SPY]
+datasets:
+  - {dataset: fred, symbol: USEPUINDXD}
+parameters:
+  one: 1
+  month: 30
+  year: 365
+rule:
+  score: price
+  when: (ratio(price, ticker(LMT)) >= $one and ratio(price, ticker(LMT)) <= $one and mean(series(fred.USEPUINDXD), month) > median(series(fred.USEPUINDXD), year)) or (ratio(price, ticker(SPY)) >= $one and ratio(price, ticker(SPY)) <= $one and mean(series(fred.USEPUINDXD), month) <= median(series(fred.USEPUINDXD), year))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Baker, Bloom, and Davis (2016)
+  sample_end: 2015
+  published: 2016
