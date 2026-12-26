@@ -2,6 +2,12 @@
 
 Draw `draw-1226202721`: a revise draw for a weekly strategy in the commodities market. It revises `metals-etf-weekly-reversal`. This thesis was written before any test of this rule.
 
+## In brief
+
+- **Claim:** A metal ETF bought at a stretch below its mean in an uptrend, and held for a quarter, earns more after costs than one sold at the mean.
+- **Rule:** Each week, hold a third in each of GLD, SLV and DBB above its 200-day mean and stretched 1.5 standard deviations below its 20-day mean in the last 63 days, else bills.
+- **Result:** Sharpe +0.29 against buy and hold's +0.35 from 2005 to 2026, with a drawdown of 38% against 57%; rejected.
+
 ## The claim
 
 In an uptrend, a large fall below the 20-day mean is a good time to buy a metal ETF, but the return to that mean is a bad time to sell it. A metal bought at a stretch, and then held for a quarter while its uptrend lasts, earns more after costs than one sold as soon as it is back at its mean.
@@ -54,3 +60,48 @@ Refuted if any of these is true:
 - The Sharpe ratio after costs is at or below that of `metals-etf-stretch-band-slots` on the same data.
 - The costs for each unit of mean gross exposure are not at least halved.
 - The exposure null puts the unit at or below the 50th percentile of random holdings with the same exposure. Then the gain is from more exposure to rising metals, and not from the time of entry or the trend.
+
+## The result
+
+The test: `scripts/backtest.py metals-etf-stretch-entry-trend-hold`, on Yahoo's daily prices from 2005-09-07 to 2026-12-24 (5,359 periods), with idle cash at the three-month bill rate. GLD trades from 2004, SLV from 2006 and DBB from 2007. The returns, Sharpe ratios and drawdowns are net of costs and before UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.273 against the level 0.95, over the family's 7 trials. StepM does not reject a zero alpha. After costs and UK tax, the mean excess over the benchmark is −0.027% a period.
+
+| Metric | Strategy | `metals-etf-stretch-band-slots`, to 2026-12-17 | Buy and hold | 1/N |
+| --- | --- | --- | --- | --- |
+| Total | +159.2% | +79.1% | +331.2% | |
+| A year | +4.6% | +2.8% | +7.1% | +6.5% |
+| Volatility | 11.6% | 5.5% | 22.0% | |
+| Sharpe ratio | +0.29 | +0.19 | +0.35 | +0.33 |
+| Max drawdown | −37.8% | −14.9% | −56.9% | −55.9% |
+| Time in market | 76.7% | 22.2% | | |
+| Mean gross exposure | 45.9% | 10.3% | | |
+| Costs, of capital | 50.3% | 36.9% | | |
+| Costs ÷ mean gross exposure | 1.10 | 3.58 | | |
+| Exposure null, percentile | 46th | 64th | | |
+
+Bills returned 1.8% a year over the same span, so the strategy earned about 2.8% a year more than bills. Its Sharpe ratio is the family's best. The harness reports that its costs take 22% of its Sharpe ratio before costs, within Carver's limit of a third.
+
+**After the source.** The `after the source` check splits at Kang, Rouwenhorst and Tang's sample end, 1 November 2014. Before it, over 2,305 periods, the Sharpe ratio is +0.42 against the benchmark's +0.37. After it, over 3,054 periods, it is +0.48 against +0.49. The mean excess over the benchmark is below zero in both spans (−0.014% and −0.019% a period). So the rule showed no edge over the benchmark after the source's date.
+
+**The thesis is refuted.** Two of its three tests passed, and the third failed:
+
+- **Passed:** the Sharpe ratio after costs, +0.29, is above the slots unit's +0.19. The slots unit's record ends one week earlier.
+- **Passed:** the costs for each unit of mean gross exposure fell by 69%, from 3.58 to 1.10. The thesis needed a half.
+- **Failed:** the exposure null puts the unit at the 46th percentile of random holdings with the same exposure. The thesis needed more than the 50th.
+
+So the longer holding cured the cost fault, as the thesis said. But the unit's times in the market were no better than random times with the same exposure. The gain over the earlier units comes from more exposure to metals that rose, bought at a lower cost. The entry at a stretch and the trend filter added no timing that this test can see.
+
+The mean gross exposure, 45.9%, is also above the 25% to 40% expected. A metal in an uptrend falls 1.5 standard deviations below its 20-day mean often. So the stretch in the last 63 days is true for much of the uptrend, and the rule is close to a plain 200-day trend rule. No run here measured that plain rule.
+
+The family's other six records were rerun to count 7 trials, each as of its own record's time. Their verdicts stay rejected. Four of them, the shock unit and the three stretch-band units, also moved by a small amount, because they had not run since the harness limited purchases to the cash that a bar has (#4243). No Sharpe ratio moved by more than 0.01.
+
+## What it did without
+
+- **Copper.** DBB, a base metals fund, stands in for copper futures, as in the family.
+- **A quoted spread.** The ETFs' spreads are estimated from daily ranges for most of the sample (#1175). A history of quoted spreads is under `wanted` in the spec.
+- **A control without the stretch.** A 200-day trend rule in the same slots would show directly what the entry adds. It would be a further trial, and the exposure null already answers the thesis's question.
+
+## Literature issues opened
+
+None. Kang, Rouwenhorst and Tang (2020) is open as #1107, and Connors and Alvarez as #1772. Lehmann (1990) and Moskowitz, Ooi and Pedersen (2012) are reviewed in `docs/literature/`.
