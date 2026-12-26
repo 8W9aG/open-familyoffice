@@ -395,12 +395,11 @@ def _sources(sources: Sequence[str]) -> tuple[tuple[str, str | None, str | None]
     """
     found = []
     for s in sources:
-        url = s if _URL.match(s) else None
         try:
-            host = urlsplit(url or "").hostname
+            parts = (s, urlsplit(s).hostname) if _URL.match(s) else (None, None)
         except ValueError:
-            url = host = None
-        found.append((s, url, host))
+            parts = (None, None)
+        found.append((s, *parts))
     return tuple(found)
 
 

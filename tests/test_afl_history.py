@@ -199,6 +199,22 @@ def test_a_live_strategy_decides_on_the_refreshed_history(tmp_path, monkeypatch)
     assert action == "acted"
 
 
+def test_a_live_strategy_s_history_comes_from_a_downloaded_page(tmp_path, monkeypatch):  # #4372
+    def side(name, points, details):
+        return (f"<tr><td>{name}</td><td><tt>1.0 2.0 3.0 4.0</tt></td><td>{points}</td>"
+                f"<td>{details}</td></tr>")  # fmt: skip
+
+    when = f"{T0 - 5 * DAY:%a %d-%b-%Y} 7:30 PM <b>Venue:</b> S.C.G."
+    asked = []
+    page = f"<table border=1>{side('Sydney', 30, when)}{side('Geelong', 24, 'x')}</table>"
+    monkeypatch.setattr(afl, "fetch", lambda season: asked.append(season) or page)
+    _quote(tmp_path, "last", T0 - 5 * DAY)
+    pulls = paper.pull(_registry(), Store(tmp_path), T0, lambda _url, _query: [])
+    assert pulls[KEY] == "ok" and asked == [2027]
+    [row] = football.read(tmp_path, "AFL", T0)
+    assert (row["home"], row["away"], row["home_goals"]) == ("Sydney", "Geelong", 30)
+
+
 def test_the_status_says_that_a_decided_match_has_a_gap_before_it(tmp_path, monkeypatch):
     _keep(tmp_path, _row("2026-09-26"), _row("2026-08-01", "Greater Western Sydney", "Richmond"))
     _quote(tmp_path, "last", T0 - 5 * DAY)

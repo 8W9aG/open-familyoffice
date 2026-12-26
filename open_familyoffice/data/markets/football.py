@@ -112,8 +112,10 @@ def _number(text: str | None) -> float | None:
     Returns:
         The number, or None.
     """
+    if text is None:
+        return None
     try:
-        value = float(text or "")
+        value = float(text)
     except ValueError:
         return None
     return value if math.isfinite(value) else None

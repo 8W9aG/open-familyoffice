@@ -195,7 +195,7 @@ def _ask(division: str, endpoint: str, query: Mapping[str, str], get: Get,
 
 
 def _prices(event: Mapping[str, Any], book: Mapping[str, Any],
-            two_way: bool = False) -> list[float | None] | None:  # fmt: skip
+            two_way: bool) -> list[float | None] | None:  # fmt: skip
     """One bookmaker's home, draw and away prices on an event.
 
     Args:
