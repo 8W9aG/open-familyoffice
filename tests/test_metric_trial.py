@@ -286,3 +286,60 @@ def test_run_gives_json_lines_for_every_check():
     assert lines[0]["all"]["units"] == 240
     assert all(x["p_adjusted"] is None for x in lines
                if x["experiment"] == "correlation" and x["check"] == "within market")  # fmt: skip
+
+
+def test_the_catalogue_reads_each_strategy_that_is_not_passive(monkeypatch):
+    dated = SimpleNamespace(published=date(2020, 3, 1))
+    strategies = [SimpleNamespace(id="a", family=None, horizon="daily", source=dated),
+                  SimpleNamespace(id="b", family="a", horizon="weekly", source=None)]  # fmt: skip
+    monkeypatch.setattr(measures, "researched", lambda _: strategies)
+    monkeypatch.setattr(measures, "markets_of", lambda _, s: {"fx", "bonds"})
+    assert measures.catalogue(None) == [
+        {"id": "a", "family": "a", "market": "bonds+fx", "horizon": "daily",
+         "published": "2020-03-01"},
+        {"id": "b", "family": "a", "market": "bonds+fx", "horizon": "weekly",
+         "published": None}]  # fmt: skip
+
+
+class _Inline:
+    """A process pool that runs each task at once, in this process."""
+
+    def __init__(self, _jobs):
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def map(self, work, items, chunksize):
+        assert chunksize > 0
+        return map(work, items)
+
+    def submit(self, work, *args):
+        return SimpleNamespace(result=lambda: work(*args))
+
+
+def test_the_scripts_write_a_line_for_each_strategy_and_each_result(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["metric_trial_measures.py", "--jobs", "1"])
+    monkeypatch.setattr(measures, "PAPER", tmp_path / "paper")
+    monkeypatch.setattr(measures, "MEASURES", tmp_path / "paper" / "results-units.jsonl")
+    monkeypatch.setattr(measures.units, "load", lambda: None)
+    units = _units()
+    monkeypatch.setattr(measures, "catalogue", lambda _: [*units, None])
+    monkeypatch.setattr(measures, "measure", lambda u: u)  # None: no record that can be split
+    monkeypatch.setattr(measures, "ProcessPoolExecutor", _Inline)
+    measures.main()
+    assert "240 strategies, 240 with a simulation" in capsys.readouterr().out
+    monkeypatch.setattr(study, "PAPER", tmp_path / "paper")
+    monkeypatch.setattr(study, "UNITS", measures.MEASURES)
+    monkeypatch.setattr(study, "ProcessPoolExecutor", _Inline)
+    run = study.run
+    monkeypatch.setattr(study, "run", lambda found: run(found, reps=9, nulls=1))
+    study.main()
+    lines = [json.loads(x) for x in (tmp_path / "paper" / "results.jsonl").read_text().splitlines()]
+    assert lines[0]["all"]["units"] == 240
+    tested = [x for x in lines if x["experiment"] == "correlation" and x["pool"] == "difference"]
+    assert tested
+    assert {x["p_adjusted"] for x in tested} == {None}

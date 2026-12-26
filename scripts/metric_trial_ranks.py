@@ -217,6 +217,7 @@ def adjusted(rows: np.ndarray, reps: int = REPS) -> list[float]:
     Returns:
         One adjusted p-value a row, or 1.0 when StepM rejects at no level under 1.
     """
+    # A two-sided test: a metric counts when its row or its negative is above 0.
     both = np.vstack([rows, -rows]).tolist()
     zero = [0.0] * rows.shape[1]
     found = [1.0] * len(rows)

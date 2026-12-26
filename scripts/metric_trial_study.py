@@ -226,6 +226,7 @@ def run(units: Sequence[Line], jobs: int = 6, reps: int = REPS,
         (with_costs(units), "after costs", MAIN, False, "sharpe", reps),
         (before_costs(units), "before costs", MAIN, False, "sharpe", reps),
     ]
+    # The slow parts share no state, so each runs in its own process. The order of the lines stays.
     with ProcessPoolExecutor(jobs) as pool:
         null = [pool.submit(calibration, units, p, nulls) for p in ("all", "screen")]
         futures = [pool.submit(cell, *args) for args in todo]
