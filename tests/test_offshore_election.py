@@ -175,3 +175,25 @@ def test_the_harness_passes_the_runs_marks_to_the_tax():
     with_marks = harness_checks._tax_drag(replace(run, marks=MARK), settings, 0)
     assert without == pytest.approx(7000.0 * 0.40 / 10000.0)
     assert with_marks == pytest.approx(6000.0 * 0.40 / 10000.0)
+
+
+def test_a_fund_not_held_does_not_stop_the_search_for_later_elections():
+    trades = [trade("VNM", D(2009, 1, 5), 10.0, 1.0), trade("VNM", D(2009, 2, 2), -10.0, 1.0),
+              trade("VNQ", D(2009, 1, 5), 10.0, 1.0)]  # fmt: skip
+    found = {("VNM", D(2010, 12, 31)): 2.0, ("VNQ", D(2011, 1, 31)): 2.0}
+    assert elections(trades, found) == [("VNQ", D(2011, 1, 31))]
+
+
+def test_the_deemed_acquisition_is_on_the_first_reporting_day():
+    # The sell matches a buy of its own day: the deemed buy at 160, which comes first. A deemed
+    # buy on a later day would leave the sell to the real buy at 170, a loss of 200.
+    trades = [trade("GLD", D(2010, 1, 4), 100.0, 100.0), trade("GLD", D(2011, 10, 1), 40.0, 170.0),
+              trade("GLD", D(2011, 10, 1), -40.0, 165.0)]  # fmt: skip
+    gains = matched(trades, [("GLD", DAY)], MARK)
+    assert gains[-1].amount == pytest.approx(40 * (165.0 - 160.0))
+
+
+def test_an_election_that_leaves_the_total_tax_the_same_is_not_made():
+    # Sold at the mark: the same income gain either way, in another tax year.
+    trades = held_across(sold=160.0)
+    assert yearly_tax("uk", trades, MARK) == {D(2009, 4, 6): 0.0, D(2012, 4, 6): 2400.0}
