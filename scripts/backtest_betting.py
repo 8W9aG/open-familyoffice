@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sys
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -69,8 +69,7 @@ def run_betting(
         raise SystemExit(f"{unit.id} has no betting step() in strategies/")
     store = Store(root / unit.id)
     plan = {(RISK_FREE, DAILY): DAILY}
-    pull_through(store, shared_store(root), FETCHERS, plan, datetime.now(UTC),
-                 seed=seed_cache)  # the pull runs now (#2834)  # fmt: skip
+    pull_through(store, shared_store(root), FETCHERS, plan, seed=seed_cache)  # it runs now (#2834)
     divisions = [registry.tickers[t].sources[0].symbol for t in unit.tickers]
     match_root = match_tables(registry, unit, [store.root, root], STAGING)
     try:
