@@ -1,15 +1,19 @@
 """Point-in-time fundamentals from SEC EDGAR's XBRL company facts (#473)."""
 
+# Reads data: units
+
 import io
 import json
 from datetime import UTC, datetime
 
 import pytest
 
+from open_familyoffice import units
 from open_familyoffice.data.filings import xbrl
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.data.markets.fetchers import FetchSkipped, fred_known, sec_xbrl
 from open_familyoffice.store.store import KNOWN, Store
+from open_familyoffice.strategies import Data
 from open_familyoffice.units import Source
 
 
@@ -250,6 +254,38 @@ def test_a_windowed_cik_reads_no_filing_from_before_its_window(monkeypatch):
     assert late == []  # Q4 needs the nine months filed the day before
     late = fetch("1@2023-11-01...revenue_q", "quarterly", None)
     assert [(b.time[:10], b.values["value"]) for b in late] == [("2023-12-31", 13.0)]
+
+
+def test_mrk_reads_its_eps_of_2007_that_merck_filed_after_the_merger(monkeypatch):
+    # Merck filed it under Schering-Plough's CIK, and Old Merck's own file has none (#4333).
+    def fact(end, filed, value):
+        return {"start": f"{end[:4]}-01-01", "end": end, "filed": filed, "val": value}
+
+    merck = [fact("2007-12-31", "2010-03-01", 1.49), fact("2008-12-31", "2010-03-01", 3.63)]
+    schering = [fact("2007-12-31", "2009-10-29", -1.04), fact("2008-12-31", "2009-10-29", 1.07)]
+    documents = {
+        "0000310158": {"EarningsPerShareDiluted": {"units": {"USD/shares": schering + merck}}},
+        "0000064978": {},
+    }
+
+    def urlopen(request, timeout):
+        cik = request.full_url.rpartition("CIK")[2].removesuffix(".json")
+        return io.BytesIO(json.dumps({"facts": {"us-gaap": documents[cik]}}).encode())
+
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(fetchers, "_xbrl_cache", {})
+    monkeypatch.setenv("SEC_USER_AGENT", "A client contact@example.org")
+    registry = units.load()
+    series = {
+        source: fetchers.FETCHERS["sec-xbrl"](source.symbol, "quarterly", None)
+        for s in registry.tickers["MRK"].sources if s.dataset == "sec-xbrl"
+        for source in [Source("sec-xbrl", f"{s.symbol}.eps_diluted")]
+    }  # fmt: skip
+    known = datetime(2010, 3, 2, tzinfo=UTC).timestamp()
+    bars = Data(registry, series).filed("MRK", "eps_diluted")
+    assert [(b.time[:10], b.values) for b in bars] == [
+        ("2007-12-31", {"value": 1.49, KNOWN: known}),
+        ("2008-12-31", {"value": 3.63, KNOWN: known})]  # fmt: skip
 
 
 def test_diluted_eps_has_direct_quarters_only():
