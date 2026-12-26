@@ -89,14 +89,14 @@ def block(ticker: units.Ticker, benchmark: units.Ticker, store: Store, prices: S
 
 
 def pull(needed: list[tuple[Source, str]], root: Path, fetchers: Mapping[str, Any],
-         at: datetime) -> tuple[Store, Store]:  # fmt: skip
+         now: datetime | None = None) -> tuple[Store, Store]:  # fmt: skip
     """Seed the shared cache from the Volume, and pull the prices.
 
     Args:
         needed: The series (:func:`series`).
         root: The local cache root.
         fetchers: The fetcher of each dataset.
-        at: The time of the pull.
+        now: The time of the pull, or None for the time when the series' locks are held (#4390).
 
     Returns:
         The shared cache, which holds the ``gdelt`` series, and the store of the prices.
@@ -111,7 +111,7 @@ def pull(needed: list[tuple[Source, str]], root: Path, fetchers: Mapping[str, An
         print(volume_seed.report(seeded), file=sys.stderr)
     prices = Store(root / "news")
     fetchable = {(s, h): h for s, h in needed if s.dataset in fetchers}
-    pull_through(prices, shared, fetchers, fetchable, at)
+    pull_through(prices, shared, fetchers, fetchable, now)
     return shared, prices
 
 
@@ -143,12 +143,12 @@ def main(argv: Sequence[str] | None = None, now: datetime | None = None) -> int:
         if name not in registry.tickers:
             raise SystemExit(f"unknown ticker: {name}")
     ticker, benchmark = registry.tickers[args.ticker], registry.tickers[args.benchmark]
-    at = now if now is not None else datetime.now(UTC)
     root = args.store or CACHE
     if args.no_pull:
         store = prices = Store(root)
     else:
-        store, prices = pull(series(ticker, benchmark), root, FETCHERS, at)
+        store, prices = pull(series(ticker, benchmark), root, FETCHERS, now)
+    at = now if now is not None else datetime.now(UTC)  # after the pull, so its bars are known
     print(block(ticker, benchmark, store, prices, args.event, at), end="")
     return 0
 

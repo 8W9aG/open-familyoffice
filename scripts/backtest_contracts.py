@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Sequence
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -93,8 +93,7 @@ def run_contracts(
     signals = {s: bars_of(s, unit.horizon) for s in unit.datasets}
     events = {(s, DAILY): DAILY for s in events_of(registry, [unit]).values()}  # (#2852)
     plan = {(RISK_FREE, DAILY): DAILY, **{(s, b): b for s, b in signals.items()}, **events}
-    pull_through(store, shared_store(root), FETCHERS, plan, datetime.now(UTC),
-                 seed=seed_cache)  # the pull runs now (#2834)  # fmt: skip
+    pull_through(store, shared_store(root), FETCHERS, plan, seed=seed_cache)  # it runs now (#2834)
     sources = contracts.series_of(registry, unit)
     staging = Path.home() / ".cache/open-familyoffice/volume-staging/prediction-markets"
     found = next((Store(c) for c in (store.root, root, staging)

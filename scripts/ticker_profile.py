@@ -55,7 +55,7 @@ def pull_profile(
     ticker: units.Ticker,
     root: Path,
     fetchers: Mapping[str, Any],
-    now: datetime,
+    now: datetime | None = None,
 ) -> Store:
     """Seed the shared cache and pull all fetchable profile series into a local store.
 
@@ -64,7 +64,7 @@ def pull_profile(
         ticker: Target ticker.
         root: Local cache root containing ``shared`` and ``profiles``.
         fetchers: Registered fetchers keyed by dataset id.
-        now: Pull timestamp.
+        now: Pull timestamp, or None for the time when the series' locks are held (#4390).
 
     Returns:
         The local :class:`Store` populated for profiling.
@@ -116,7 +116,6 @@ def run(
     if ticker_id not in reg.tickers:
         raise SystemExit(f"unknown ticker: {ticker_id}")
     ticker = reg.tickers[ticker_id]
-    at = now if now is not None else datetime.now(UTC)
     if store is not None:
         target = store
     elif no_pull:
@@ -124,7 +123,8 @@ def run(
     else:
         if fresh:
             clear(root)
-        target = pull_profile(reg, ticker, root, fetchers, at)
+        target = pull_profile(reg, ticker, root, fetchers, now)
+    at = now if now is not None else datetime.now(UTC)  # after the pull, so its bars are known
     ctx = profile.context(reg, target, at)
     computed = profile.compute(ticker, ctx)
     if computed is None:
