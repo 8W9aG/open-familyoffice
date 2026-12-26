@@ -1,0 +1,25 @@
+name: GEV versus PWR grid-equipment and EPC switch
+description: "Monthly dual-momentum switch between GE Vernova (GEV) and Quanta Services (PWR), grounded in Antonacci (2014) and docs/tickers/GEV.md. GEV supplies turbines, transformers, and HVDC switchgear while PWR installs transmission lines and substations; switching tests whether grid-modernization leadership shifts between OEM hardware and field construction. Each month it holds the stronger of GEV or PWR by trailing 126-day return whenever its trailing 200-day return is positive, scaled to a 20% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of GEV and PWR bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [GEV, PWR]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.20
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Antonacci (2014)
+  sample_end: 2013
+  published: 2014

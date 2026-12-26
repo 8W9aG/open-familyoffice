@@ -1,0 +1,25 @@
+name: GEV versus NEE electrification and utility switch
+description: "Monthly dual-momentum switch between GE Vernova (GEV) and NextEra Energy (NEE), grounded in Pastor, Stambaugh and Taylor (2022) and docs/tickers/GEV.md. Pairing high-beta power and grid equipment (GEV) with the largest US regulated and renewable utility (NEE) tests whether momentum switching captures shifts between equipment-capex booms and regulated-yield defense. Each month it holds the stronger of GEV or NEE by trailing 126-day return whenever its trailing 200-day return is positive, scaled to a 20% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of GEV and NEE bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [GEV, NEE]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.20
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Pastor, Stambaugh and Taylor (2022)
+  sample_end: 2020
+  published: 2022

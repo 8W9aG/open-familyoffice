@@ -1,0 +1,25 @@
+name: GEV versus XOM transition and fossil-energy switch
+description: "Monthly dual-momentum switch between GE Vernova (GEV) and Exxon Mobil (XOM), grounded in Bolton and Kacperczyk (2023), Pastor, Stambaugh and Taylor (2022), and docs/tickers/GEV.md. Switching between electrification equipment (GEV) and integrated fossil energy (XOM) tests whether trend-following adapts when demand shocks alternate between grid-transition capex and hydrocarbon cash flows. Each month it holds the stronger of GEV or XOM by trailing 126-day return whenever its trailing 200-day return is positive, scaled to a 20% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of GEV and XOM bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [GEV, XOM]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.20
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Bolton and Kacperczyk (2023)
+  sample_end: 2018
+  published: 2023
