@@ -1,0 +1,21 @@
+name: SPYD versus SPY short-rate reaching-for-income switch
+description: "Weekly monetary-policy switch between SPDR Portfolio S&P 500 High Dividend ETF (SPYD) and SPDR S&P 500 ETF Trust (SPY), grounded in Daniel, Garlappi, and Xiao (2021) and docs/tickers/SPYD.md. When short-term policy rates fall, income-focused investors leave safe cash bills and bid up high-dividend equities, whereas rising short rates restore cash competition. Each week it holds SPYD when the 21-day mean of the 3-month Treasury bill rate (FRED DTB3) is at or below its 252-day median, and holds SPY when DTB3 rises above its trailing one-year median. The benchmark is 1/N of SPYD and SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [SPYD, SPY]
+datasets:
+  - {dataset: fred, symbol: DTB3}
+parameters:
+  one: 1
+  fast_window: 21
+  slow_window: 252
+rule:
+  score: price
+  when: (ratio(price, ticker(SPYD)) >= $one and ratio(price, ticker(SPYD)) <= $one and mean(series(fred.DTB3), fast_window) <= median(series(fred.DTB3), slow_window)) or (ratio(price, ticker(SPY)) >= $one and ratio(price, ticker(SPY)) <= $one and mean(series(fred.DTB3), fast_window) > median(series(fred.DTB3), slow_window))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Daniel, Garlappi, and Xiao (2021)
+  sample_end: 2016
+  published: 2021

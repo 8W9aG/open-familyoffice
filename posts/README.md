@@ -29,3 +29,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-26: [Seventy-Eight Percent Margins, Negative Bond Beta, and the VIX Trap: Inside Interactive Brokers (IBKR)](ibkr-negative-bond-beta-vix-trap/README.md)
 - 2026-12-26: [The \$292 Billion Backlog and the Correlation Trap: 64 Years of Lockheed Martin (LMT)](lmt-backlog-correlation-trap/README.md)
 - 2026-12-26: [Three Stocks, Eight Shares, and the Cost of Stepping Aside: 23 Years of VGT](vgt-the-45-percent-three-stock-etf/README.md)
+- 2026-12-27: [Eighty Equal Weights and No Safety Net: Why Ten-Year Yields and Gold Beat Short-Rate Timing on SPYD](spyd-eighty-equal-weights-and-no-safety-net/README.md)
