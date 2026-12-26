@@ -2,6 +2,12 @@
 
 Draw `draw-1226144504`: an explore draw for an hourly strategy in the FX market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The euro goes on moving against the dollar in the direction of its reaction to each ECB decision.
+- **Rule:** Hold EURUSD for five days after each decision, by the sign of its three-hour reaction, reset each hour, else bills.
+- **Result:** Sharpe -0.17 and +1.0% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 12.6%; rejected.
+
 ## The claim
 
 The euro goes on moving against the dollar in the direction of its own reaction to each scheduled ECB decision. So a rule that holds `EURUSD` long for five trading days after a rise in the decision's three hours, and short after a fall, earns more than three-month Treasury bills after costs.
@@ -48,3 +54,43 @@ Five days was chosen before the test: it gives slow flows time to arrive and sta
 **Expected:** a small positive mean return over bills for each decision, from both the long and the short side, with small costs. Five days of currency noise is large beside any such drift, so a pass of the deflated Sharpe ratio at 0.95 is unlikely.
 
 **Refuted if** the Sharpe ratio over bills after costs is at or below 0. A gain from one side alone would point to a trend of the euro in the sample, not to drift. A gain only before 2008-10-29 would mean that the edge ended with the source's sample.
+
+## The result
+
+The test: `scripts/backtest.py eurusd-post-ecb-drift`, on hourly bars from 2003-05-12 to 2026-12-25 (147,528 periods). The figures are net of costs and carry, and before UK tax.
+
+**Verdict: `rejected`.** The deflated Sharpe ratio is 0.042 over the family's 2 trials, against the level 0.95.
+
+| | The rule, net | Bills |
+| --- | --- | --- |
+| Total return | +26.5% | +52.5% |
+| Return a year | +1.0% | +1.8% |
+| Volatility | 4.2% | 0.1% |
+| Sharpe ratio over bills | −0.17 | |
+| Largest drawdown | 12.6% | 0.0% |
+
+**The unit as specified is refuted:** its Sharpe ratio over bills is below 0. The exposure null puts it at percentile 19 of random entries.
+
+**Hourly resets caused the loss.** Costs came to 59.8% of the starting capital over 236 positions, about 20 basis points for each. The spec had no trading buffer, so the harness reset the position to exactly the whole book each hour. Each small trade paid IBKR's minimum commission of USD 2. The thesis expected small costs, so the spec did not do what the thesis describes.
+
+**The positions.** This table was computed after the test. The first column is the pair's signed move, before costs and carry. The second is the record's return less bills.
+
+| Positions | Count | Move, bps (t) | Net excess, bps (t) |
+| --- | --- | --- | --- |
+| All | 236 | +17.3 (+2.16) | −6.3 (−0.79) |
+| Long, after a rise | 106 | +12.6 (+1.11) | −11.9 (−1.05) |
+| Short, after a fall | 130 | +21.1 (+1.88) | −1.8 (−0.16) |
+| To 2008-10-29 | 66 | +4.7 (+0.30) | −21.3 (−1.38) |
+| After it | 170 | +22.1 (+2.37) | −0.5 (−0.06) |
+
+**After the source.** The mean excess over bills is below zero both before and after 2008-10-29.
+
+**The revision.** [`eurusd-post-ecb-drift-buffered`](eurusd-post-ecb-drift-buffered.md) adds a buffer that stops the resets, and changes nothing else. It is a second trial of this family.
+
+## What it had to do without
+
+- **The policy surprise.** The rule reads the sign from the euro's own move, which also holds US news. US jobless claims often come out in the same three hours.
+
+## Literature
+
+#1139 already asks for a review of the paper, so no new literature issue was opened.

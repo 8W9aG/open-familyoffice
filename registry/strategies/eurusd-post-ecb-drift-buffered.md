@@ -2,6 +2,12 @@
 
 Draw `draw-1226144504`. This unit revises [`eurusd-post-ecb-drift`](eurusd-post-ecb-drift.md), the first trial of the same draw. This thesis was written after that trial's result and before any run of this unit.
 
+## In brief
+
+- **Claim:** The euro's drift after each ECB decision beats bills when each position is opened and closed once.
+- **Rule:** Hold EURUSD for five days after each decision, by the sign of its three-hour reaction, with a trading buffer, else bills.
+- **Result:** Sharpe +0.34 and +3.1% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 7.7%; rejected.
+
 ## The claim
 
 The claim is the first trial's: the euro goes on moving against the dollar in the direction of its own reaction to each scheduled ECB decision. This unit adds that the drift is large enough to beat three-month Treasury bills when each five-day position is opened once and closed once.
@@ -40,3 +46,54 @@ The latest build has no usable edge into `EURUSD` (section 4 of its [report](../
 **Expected:** costs of about 2 basis points for each position in place of 20, and so a positive Sharpe ratio over bills. A pass of the deflated Sharpe ratio at 0.95 is still unlikely, because five days of currency noise is large beside the drift.
 
 **Refuted if** the Sharpe ratio over bills after costs is at or below 0, or if the exposure null puts the rule no higher than random entries with the same exposure.
+
+## The result
+
+The test: `scripts/backtest.py eurusd-post-ecb-drift-buffered --family`, on hourly bars from 2003-05-12 to 2026-12-25 (147,528 periods). The figures are net of costs and carry, and before UK tax.
+
+**Verdict: `rejected`.** The deflated Sharpe ratio is 0.769 over 2 trials, against the level 0.95.
+
+| | The rule, net | First trial, net | Bills |
+| --- | --- | --- | --- |
+| Total return | +107.4% | +26.5% | +52.5% |
+| Return a year | +3.1% | +1.0% | +1.8% |
+| Volatility | 4.1% | 4.2% | 0.1% |
+| Sharpe ratio over bills | +0.34 | −0.17 | |
+| Largest drawdown | 7.7% | 12.6% | 0.0% |
+| Costs, share of starting capital | 10.7% | 59.8% | |
+
+- **Time in the market:** 19.2%, 28,286 bars.
+- **The exposure test:** the rule did better than 95.5% of random entries with the same exposure (null p 0.046).
+- **The excess check** passes: the monthly Sharpe ratio is 0.193 above that of bills (one-sided p = 0.053). The harness has no tax rules for short positions, so this figure is before tax.
+- **Factors:** the alpha on the five factors and momentum is +1.5% a year, with a standard error of 0.8%.
+
+**The positions.** Each figure is the record's return less bills over one position, net of costs and carry. The table was computed after the test.
+
+| Positions | Count | Mean (bps) | t-statistic | Positive |
+| --- | --- | --- | --- | --- |
+| All | 236 | +14.6 | +1.83 | 54% |
+| Long, after a rise | 106 | +8.5 | +0.75 | 55% |
+| Short, after a fall | 130 | +19.5 | +1.76 | 54% |
+| To 2008-10-29 | 66 | +3.1 | +0.20 | 47% |
+| After it | 170 | +19.0 | +2.05 | 57% |
+
+## Did the thesis hold?
+
+**It was not refuted, and it was not shown.** The Sharpe ratio over bills is above 0 and the rule beat most random entries, so neither refuting result came. But the verdict is rejected, and the t-statistic of the mean position is +1.83.
+
+Two things weaken the evidence further. The sign before costs was known before this run, because the first trial showed it. And similar bets on Treasuries, metals, the yen and the franc after other announcements all failed. They are in other families, so the deflated Sharpe ratio doesn't count them.
+
+**Both sides gained,** so a trend of the euro alone doesn't explain the result. The short side gained more, and the euro fell over most of the sample.
+
+**After the source.** The mean excess over bills is above zero before and after 2008-10-29, and larger after it. The paper is about US Treasuries, so this is not a replication of it.
+
+**One expectation was wrong.** Costs were about 4.5 basis points of the starting capital for each position, not 2. The book grew over the sample, so the later positions cost more in dollars, but that explains only part of the gap. I did not split the costs further.
+
+## What it had to do without
+
+- **The policy surprise.** The rule reads the sign from the euro's own move, which also holds US news. US jobless claims often come out in the same three hours. The move in euro short-rate futures around the decision and the press conference would be cleaner. It is recorded under `wanted`.
+- **More decisions.** The ECB makes 8 scheduled decisions a year since 2015, so new evidence comes slowly. The other central banks' decisions on their own currencies would be a separate test of the same claim.
+
+## Literature
+
+#1139 already asks for a review of the paper, so no new literature issue was opened.

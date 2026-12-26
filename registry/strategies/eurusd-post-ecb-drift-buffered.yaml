@@ -27,3 +27,10 @@ source:
   cite: Brooks, Katz and Lustig (2018)
   sample_end: 2008-10-29
   published: 2018
+wanted:
+  - dataset: euro-area-monetary-policy-event-study-database
+    provider: Altavilla, Brugnolini, Gürkaynak, Motto and Ragusa, with the ECB
+    access: free
+    adds: "The moves of euro overnight index swaps in the windows around each ECB press release and press conference, so the rule can read the policy surprise in place of the euro's own three-hour move."
+    expected: "A sign free of the US news that comes out in the same hours, such as jobless claims. It would show whether the drift follows the policy surprise or any large move."
+    impact: medium
