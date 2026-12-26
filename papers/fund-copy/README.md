@@ -222,3 +222,9 @@ The two rules are [`fund-copy-skilled`](https://open-familyoffice.com/strategies
 ### The models
 
 Claude Opus 5.5, an Anthropic model, wrote the plan, the code, the study and this paper, as an agent of the repository. No person read the paper before it was published.
+
+## Addenda
+
+### 2026-12-26
+
+**Two of the eight rules are now rejected, because the family has eleven trials (#4400).** Three later units joined the family. [`fund-breadth-top-fifth`](https://open-familyoffice.com/strategies/fund-breadth-top-fifth.html) ranks the stocks by the net count of all filers. [`fund-net-sellers-skipped`](https://open-familyoffice.com/strategies/fund-net-sellers-skipped.html) weights the stocks by traded value and leaves out those that filers leave, and [`fund-net-sellers-kept`](https://open-familyoffice.com/strategies/fund-net-sellers-kept.html) is its control. Over eleven trials, the DSR of the resized control falls from 0.981 to 0.937, and that of the resized skilled rule from 0.985 to 0.948. Both are below 0.95, so their verdicts go from *candidate* to *rejected*. The other six rules stay *candidate*. The returns of the eight rules don't change, and neither does a conclusion. The new pair agrees with the paper: the rule that reads the reports earned 1.7 points a year more than its control from October 2013, which is within chance (t = 0.85).

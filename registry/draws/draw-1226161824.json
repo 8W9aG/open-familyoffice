@@ -1,0 +1,16 @@
+{
+  "id": "draw-1226161824",
+  "drawn_at": "2026-12-26T16:18:24.844061+00:00",
+  "seed": 844061,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "equities",
+  "horizon": "weekly",
+  "unit": "fund-copy-hashed",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1226161824"
+}
