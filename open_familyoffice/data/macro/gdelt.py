@@ -2,10 +2,10 @@
 
 GDELT publishes a GKG batch every 15 minutes with organisations and GCAM word counts.
 The maintainer chose a fixed set of GCAM dimensions (#963), mapped in #965's definitions.
-An article counts when an organisation matches an equity's cleaned name or ``aliases``.
-It also counts when ``<PAGE_TITLE>`` holds a ``title_names`` entry as whole words (#3447).
-Each mentioned ticker gets a bar per batch, known at the batch's time.
-:data:`ALL` holds total articles and words. The tick fetches forward and retries missing
+An article counts when an organisation matches an equity's name or ``aliases``, both cleaned, or is
+one of its ``exact_aliases`` (#4316). It also counts when ``<PAGE_TITLE>`` holds a ``title_names``
+entry as whole words (#3447). Each mentioned ticker gets a bar per batch, known at the batch's
+time. :data:`ALL` holds total articles and words. The tick fetches forward and retries missing
 batches of the last day (#3935). :func:`backfill` reads archived batches locally (#966).
 """
 
@@ -106,15 +106,15 @@ def names(registry: Registry) -> dict[str, str]:
         registry: The registry.
 
     Returns:
-        The ticker's id by each cleaned name. An alias wins over another ticker's name. Where
-        two tickers share one, the first by id keeps it.
+        The ticker's id by each cleaned name and each exact alias. An alias wins over another
+        ticker's name. Where two tickers share one, the first by id keeps it.
     """
     found: dict[str, str] = {}
     equities = [t for t in sorted(registry.tickers.values(), key=lambda t: t.id)
                 if t.market == "equities" and t.tradable]  # fmt: skip
     for ticker in equities:  # an alias first, so it wins over another ticker's name
-        for alias in ticker.aliases:
-            found.setdefault(clean(alias), ticker.id)
+        for alias in (*map(clean, ticker.aliases), *ticker.exact_aliases):  # suffix kept (#4316)
+            found.setdefault(alias, ticker.id)
     for ticker in equities:
         found.setdefault(clean(ticker.name), ticker.id)
     return found
@@ -227,7 +227,8 @@ def bars(found: Iterable[list[str]], named: Mapping[str, str],
             continue  # a short row: no scores to read
         scores = gcam(row[GCAM])
         articles, words = articles + 1, words + scores.get("wc", 0.0)
-        tickers = {named[o] for o in map(clean, row[ORGANISATIONS].split(";")) if o in named}
+        given = row[ORGANISATIONS].lower().split(";")  # as written, then cleaned
+        tickers = {named[o] for o in (*given, *map(clean, given)) if o in named}
         if titled:
             tickers |= _matched_title(row, titled)
         for ticker in tickers:

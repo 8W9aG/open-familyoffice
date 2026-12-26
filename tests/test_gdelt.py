@@ -1,8 +1,9 @@
 """News emotion counts per ticker, from GDELT's GKG batches, fetched forward (#963)."""
 
-# Reads data: units
+# Reads data: units, docs/analyses/gdelt-company-names-labels.jsonl
 
 import io
+import json
 import urllib.error
 import zipfile
 from datetime import UTC, datetime, timedelta
@@ -19,11 +20,14 @@ from open_familyoffice.store.store import KNOWN, Store
 from open_familyoffice.units import Registry, Source, Ticker
 
 AT = datetime(2026, 12, 1, 22, 0, tzinfo=UTC)
+LABELS = (Path(__file__).resolve().parents[1] / "docs" / "analyses"
+          / "gdelt-company-names-labels.jsonl")  # fmt: skip
 
 
-def _ticker(i, name, market="equities", tradable=True, names=(), title_names=()):
+def _ticker(i, name, market="equities", tradable=True, names=(), title_names=(), exact=()):
     return Ticker(i, name, market, "X", True, "USD", (Source("p", i),), tradable=tradable,
-                  aliases=tuple(names), title_names=tuple(title_names))  # fmt: skip
+                  aliases=tuple(names), title_names=tuple(title_names),
+                  exact_aliases=tuple(exact))  # fmt: skip
 
 
 REGISTRY = Registry({}, {
@@ -123,6 +127,55 @@ def test_gdelt_s_spellings_of_the_companies_whose_name_keeps_a_word():  # #3425
     tickers, _ = g.bars(found, g.names(units.load()), AT)
     mentions = {t: bar.values["mentions"] for t, bar in tickers.items()}
     assert mentions == {"UBER": 1, "VZ": 2, "HON": 2}
+
+
+def test_gdelt_s_spellings_of_five_companies_that_it_cuts_or_renames():  # #4316
+    from open_familyoffice import units
+
+    found = [_row("america corp;AMERICA CORPORATION", "wc:10"), _row("america co", "wc:10"),
+             _row("america inc;america;america holdings", "wc:10"),  # Subaru of America, Inc.
+             _row("tmobile", "wc:10"), _row("t-mobile", "wc:10"), _row("us inc", "wc:10"),
+             _row("cognizant technology solutions corp", "wc:10"),
+             _row("cognizant technology", "wc:10"), _row("priceline group inc", "wc:10"),
+             _row("schlumberger limited", "wc:10"),
+             _row("", "wc:10", "BofA lifts its target"), _row("", "wc:10", "T-Mobile US gains"),
+             _row("", "wc:10", "Bank of America opens a branch"),
+             _row("", "wc:10", "Booking.com and Ryanair agree"), _row("", "wc:10", "SLB wins"),
+             _row("", "wc:10", "The Cognizant Classic"),
+             _row("", "wc:10", "AES conventions")]  # fmt: skip
+    registry = units.load()
+    tickers, _ = g.bars(found, g.names(registry), AT, g.title_names(registry))
+    mentions = {t: bar.values["mentions"] for t, bar in tickers.items()}
+    assert mentions == {"BAC": 4, "TMUS": 3, "CTSH": 2, "BKNG": 2, "SLB": 2}
+
+
+def test_each_name_of_4316_has_a_labelled_precision_of_0_9():
+    from open_familyoffice import units
+
+    labels = [json.loads(x) for x in LABELS.read_text().splitlines()]
+    about: dict[tuple[str, str, str], list[bool]] = {}
+    for x in labels:
+        for name in x["name"].split(", "):
+            about.setdefault((x["ticker"], x["field"], name), []).append(x["about"])
+        assert x["about"] or x["note"], x["url"]
+    precise = {key for key, found in about.items() if sum(found) >= 0.9 * len(found)}
+    registry = units.load()
+    used = {(t, field, name) for t in ("BAC", "TMUS", "CTSH", "BKNG", "SLB", "AES")
+            for field in ("aliases", "title_names", "exact_aliases")
+            for name in getattr(registry.tickers[t], field)}  # fmt: skip
+    assert used == precise
+
+
+def test_an_exact_alias_keeps_its_suffix_and_the_first_id_keeps_a_shared_one():  # #4316
+    extra = Registry({}, {
+        "B": _ticker("B", "Beta", exact=("shared corp", "beta co")),
+        "A": _ticker("A", "Alpha", exact=("shared corp",)),
+        "U": _ticker("U", "Untradable", tradable=False, exact=("untradable corp",)),
+    }, {}, {})  # fmt: skip
+    named = g.names(extra)
+    assert named == {"alpha": "A", "beta": "B", "shared corp": "A", "beta co": "B"}
+    tickers, _ = g.bars([_row("Shared Corp", "wc:10"), _row("shared inc", "wc:10")], named, AT)
+    assert {t: bar.values["mentions"] for t, bar in tickers.items()} == {"A": 1}
 
 
 def test_names_cover_tradable_equities_and_an_alias_wins():
@@ -486,6 +539,9 @@ def test_a_ticker_file_s_aliases_load():
     assert units._ticker(path, data).title_names == ()
     assert units._ticker(path, data | {"aliases": ["google"]}).aliases == ("google",)
     assert units._ticker(path, data | {"title_names": ["google"]}).title_names == ("google",)
+    assert units._ticker(path, data).exact_aliases == ()
+    exact = units._ticker(path, data | {"exact_aliases": ["google inc"]})
+    assert exact.exact_aliases == ("google inc",)
     reg = units.load()
     assert reg.tickers["GOOGL"].aliases == ("alphabet", "google")
     brands = ("AMZN", "AAPL", "TSLA", "UBER", "NKE", "CSCO")
@@ -499,6 +555,8 @@ def test_a_ticker_file_s_aliases_load():
     }
     with pytest.raises(RegistryError, match=r"^registry/tickers/GOOGL\.yaml: title_names is not"):
         units._ticker(path, data | {"title_names": ["Google"]})
+    with pytest.raises(RegistryError, match=r"^registry/tickers/GOOGL\.yaml: exact_aliases is not"):
+        units._ticker(path, data | {"exact_aliases": ["Google Inc"]})
     for bad in ({"aliases": ["Google"]}, {"tradable": "yes"}, {"spread": "wide"}):
         with pytest.raises(RegistryError, match="^registry/tickers/GOOGL.yaml: "):  # the file
             units._ticker(path, data | bad)

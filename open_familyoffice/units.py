@@ -133,6 +133,7 @@ class Ticker:
     wikipedia: str | None = None  # its article on English Wikipedia, for page views (#964)
     aliases: tuple[str, ...] = ()  # other names that news gives it, in lower case (#963)
     title_names: tuple[str, ...] = ()  # allowlisted page-title names for GDELT (#3447)
+    exact_aliases: tuple[str, ...] = ()  # GDELT's names for it, legal suffix kept (#4316)
     rates: Rates | None = None  # a tradable currency pair's, and only a pair's (#1081)
     fees: str | None = None  # the costs.VENUES key whose fee each fill pays, if not the run's
     events: str | None = None  # the ticker of the events that cancel a taker's order (#2852)
@@ -303,8 +304,8 @@ def _ticker(path: Path, data: Any) -> Ticker:
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
     optional = {
         "contract", "chain", "tradable", "spread", "wikipedia", "aliases", "title_names",
-        "rates", "fees", "hourly", "team", "dividend_source", "value_field", "events",
-        "replication"}  # fmt: skip
+        "exact_aliases", "rates", "fees", "hourly", "team", "dividend_source", "value_field",
+        "events", "replication"}  # fmt: skip
     f = read_fields(path, data, required, optional)
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
@@ -328,6 +329,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
                   fields.title(path, f["wikipedia"]) if "wikipedia" in f else None,
                   aliases=fields.aliases(path, f.get("aliases", [])),
                   title_names=fields.aliases(path, f.get("title_names", []), "title_names"),
+                  exact_aliases=fields.aliases(path, f.get("exact_aliases", []), "exact_aliases"),
                   rates=rates(path, f.get("rates"), market == FX and tradable),
                   fees=str(f["fees"]) if "fees" in f else None, events=f.get("events"),
                   team=fields.team(path, f["team"]) if "team" in f else None, hourly=hourly,

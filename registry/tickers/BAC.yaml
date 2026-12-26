@@ -21,6 +21,8 @@ sources:
   - dataset: sec-13f-filer-sizes
     symbol: "060505104"
 wikipedia: "Bank_of_America"
+title_names: ["bank of america", "bofa"]  # page-title match (#4316)
+exact_aliases: ["america corp", "america corporation", "america co"]  # GDELT cuts "Bank of" (#4316)
 spread:
   bps: 7.42
   since: 2013-01-01

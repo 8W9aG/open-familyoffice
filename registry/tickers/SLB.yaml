@@ -21,6 +21,8 @@ sources:
   - dataset: sec-13f-filer-sizes
     symbol: "806857108"
 wikipedia: "SLB"
+aliases: ["schlumberger"]  # its name to 2022, which news still gives (#4316)
+title_names: ["slb", "schlumberger"]  # page-title match (#4316)
 spread:
   bps: 9.13
   since: 2013-01-01

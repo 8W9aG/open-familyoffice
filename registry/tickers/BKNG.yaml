@@ -25,6 +25,8 @@ sources:
   - dataset: sec-13f-filer-sizes
     symbol: "09857L108"
 wikipedia: "Booking_Holdings"
+aliases: ["priceline"]  # its former name, which news still gives (#4316)
+title_names: ["booking com"]  # page-title match (#4316)
 spread:
   bps: 7.68
   since: 2013-01-01
