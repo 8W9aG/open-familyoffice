@@ -1,0 +1,26 @@
+name: Back a promoted club's opponent when the best price beats Pinnacle's fair odds
+description: "A revision of football-promoted-club-fade, which backed the opponent of every newly promoted club at any price and lost 3.7% per unit staked to the margin. It keeps the side and the twelve divisions, and adds a check on the price. A newly promoted club is a club in this season's division that played no match in the same division the season before, and no match in the division above it. Pinnacle's pre-closing home, draw and away odds, scaled to sum to 1, give the fair probabilities. In each league match between a newly promoted club and a club that is not, it bets one unit, 1% of the bankroll, on the other club to win, at home or away. The bet is at the best price among the other individual bookmakers in football-data's files, and only when that price is above the fair odds. A match between two promoted clubs, draws and other matches aren't bet. No bet without Pinnacle's prices, or from 23 July 2025, when football-data says Pinnacle's odds became out of date. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-promoted-away-start
+horizon: monthly
+status: prelive
+tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP1, SP2, G1, P1]
+benchmark: cash
+parameters:
+  min_edge: 0.0
+  unit_stake: 0.01
+source:
+  cite: the research report on D2, section 8, via docs/tickers/D2.md
+  sample_end: 2026-05-17
+wanted:
+  - dataset: betfair-exchange-historical-odds
+    provider: Betfair Historical Data
+    access: paid
+    adds: Exchange prices with matched volume and commission, at which a winning bettor is not limited
+    expected: Tests the rule at prices that a trader can keep getting, and after July 2025, when Pinnacle's prices stop
+    impact: high
+  - dataset: football-transfer-spend
+    provider: Transfermarkt
+    access: free
+    adds: Each club's squad market value and summer transfer spend before the season starts
+    expected: Tells weak promoted clubs from strong ones, so the rule bets only against the clubs whose price is most likely too short
+    impact: medium
