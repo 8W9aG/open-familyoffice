@@ -2,6 +2,12 @@
 
 A revision of `time-series-momentum-long-capped-risk-jump` in the `time-series-momentum` family, drawn as `draw-1226223633` (crypto, monthly, revise). This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Cutting a fixed trend slot when its asset's volatility jumps makes the worst loss shallower, at no cost to the Sharpe ratio.
+- **Rule:** Each month, hold each of five assets whose 252-day total return beats bills at 0.40 / σ / 5, capped at a fifth, times its 252-day over 63-day volatility, clipped at 1, else bills.
+- **Result:** Sharpe +0.73 against buy and hold's +0.57 from 1994 to 2026, with a drawdown of 15% against 79%; rejected.
+
 ## What failed in `time-series-momentum-long-capped-risk-jump`
 
 It is rejected. Its drawdown passed its own test, at −19.8%, but its Sharpe ratio of +0.596 was below the +0.61 that its thesis named. Its write-up gives two causes that a monthly rule can address:
@@ -58,3 +64,65 @@ Parameters: `lookback: 252`, `vol_window: 252`, `long: 252`, `short: 63`, `perce
 Expected: a drawdown of 14% to 17%, a net Sharpe ratio of +0.73 to +0.78, and a mean gross exposure near 40% against 43%. The likely verdict is rejected. The family has 38 trials before this one, and the excess check fails for the parent with a one-sided p of 0.50.
 
 Refuted if the drawdown is −18.2% or deeper, or the net Sharpe ratio is below +0.75. If only the second applies, the cut buys a shallower loss by holding less, which more bills would also do.
+
+## The result
+
+The test: `uv run python scripts/backtest.py time-series-momentum-long-slots-excess-jump`, on Yahoo's prices (Coinbase Exchange's for BTC-USD) from 1994-02-02 to 2026-12-25 (9,579 periods), with idle cash at the three-month bill rate. The spec was run once, as the thesis states it. The family now counts 40 trials: 39 came before this one, not the 38 that the thesis says. Every other member was rerun to count them. No member's verdict changed, and no member's returns did.
+
+**Verdict label: rejected.** Two gating checks fail:
+
+- **Deflated Sharpe ratio:** 0.887 against the level 0.95, over the family's 40 trials.
+- **Excess after costs and tax:** the monthly Sharpe ratio over the bills is below buy and hold's by 0.0041, with a one-sided p of 0.54, where the check needs at most 0.10. The mean excess over buy and hold is −0.000514 a period.
+
+StepM rejects a zero alpha at a family-wise error of 10%.
+
+The figures in this table are net of costs and before UK tax. The siblings' figures come from their own records, which end a day earlier.
+
+| Metric | This trial, net | `time-series-momentum-long-slots-excess`, net | `time-series-momentum-long-capped-risk-jump`, net | Buy and hold (each at its listing, an equal share, #1422) | 1/N |
+| --- | --- | --- | --- | --- | --- |
+| A year | +7.4% | +7.9% | +7.1% | +16.9% | +10.2% |
+| Volatility | 6.7% | 7.3% | 7.9% | 35.6% | |
+| Sharpe ratio | +0.730 | +0.747 | +0.596 | +0.57 | +0.55 |
+| Max drawdown | −14.8% | −18.2% | −19.8% | −79.2% | −46.7% |
+| Mean gross exposure | 40.2% | 43.1% | 64.3% | | |
+| Costs, of capital | 41.5% | 45.2% | 44.1% | | |
+
+Time in market was 90.5%. In the Carhart model the alpha was 3.2% a year, with a standard error of 1.1%, a market loading of 0.13 and a momentum loading of 0.10.
+
+**The thesis did not hold.** It named a drawdown of −18.2% or deeper, or a net Sharpe ratio below +0.75, as refutations. The drawdown passed, at −14.8%. The Sharpe ratio was +0.73, so the second refutation applies. The gap to `time-series-momentum-long-slots-excess` is small. On monthly returns over the bills to 2026-12-18 it is −0.013, with a standard error of 0.024 from a block bootstrap. So the test finds no gain in Sharpe ratio from the cut, and can't show a loss either. The thesis set the line, and the unit is below it.
+
+**Is it only a smaller book?** The thesis said that a shallower loss at a lower Sharpe ratio is what more bills would also give. The book is 7% smaller than its sibling's on average. A constant cut of that size would bring the sibling's −18.2% to about −17%. The rule reached −14.8%. So about two points of the 3.4 came from when it cut, not from how much. That rests on one crisis, which was known when the cut was chosen.
+
+**What the cut did.** Each line comes from the records' daily series, up to 2026-12-18. The Sharpe ratios are over the bills.
+
+| Span | This trial | `time-series-momentum-long-slots-excess` | `time-series-momentum-long-capped-risk-jump` |
+| --- | --- | --- | --- |
+| Return, 2008-07-14 to 2008-11-13 | −14.5% | −18.0% | −19.5% |
+| Mean gross exposure in that span | 49% | 55% | 83% |
+| Return, 2020-02-15 to 2020-04-30 | −4.1% | −3.4% | −4.2% |
+| Worst loss inside that span | −13.1% | −13.7% | −15.6% |
+| Return, 2020-05-01 to 2020-12-31 | +21.3% | +22.8% | +17.2% |
+| Sharpe ratio, 1994 to July 2002 | +0.49 | +0.56 | +0.45 |
+| Sharpe ratio, August 2002 to 2026 | +0.80 | +0.81 | +0.63 |
+| Sharpe ratio, 2005 to 2014 | +0.51 | +0.48 | +0.42 |
+| Sharpe ratio, 2015 to 2026 | +1.00 | +1.03 | +0.79 |
+
+- **The Sharpe ratio was lost while SPY was alone, again.** Until July 2002 the cut took 0.07 from it. After that the two books are level. The smaller slot did not remove the cost of timing one stock index, as cause 1 hoped. It only made it matter less to capital.
+- **In 2008 it worked.** It cut slots that sat at their cap, which nothing else in the rule does.
+- **In 2020 the shock was too fast.** The worst loss was half a point shallower, and the book then held less in the rebound. The mechanism named this cost.
+- **Almost all the gain over `time-series-momentum-long-capped-risk-jump` came from the slots and the hurdle,** not from the cut, because `time-series-momentum-long-slots-excess` has it too.
+
+The same cut has now been tried on two books of the family, with the same outcome: a shallower loss in 2008, and a Sharpe ratio no higher. That agrees with Cederburg, O'Doherty, Wang and Yan's result for most strategies, and not with their exception for momentum. Their momentum strategies are long-short books of stocks, so this is not a test of that exception.
+
+**After the source.** Moskowitz, Ooi and Pedersen's sample ends in 2009. The harness's split gives raw Sharpe ratios, not over the bills: +1.53 against the benchmark's +0.66 before 2010, and +1.01 against +0.70 after it, over 5,571 periods. So the edge in Sharpe ratio held after the source, and it was smaller. The mean excess over the benchmark after 2009 was −0.075% a period, so the edge in return did not hold. The book holds 40% of capital on average, and buy and hold holds all of it, with bitcoin in it.
+
+## What it did without
+
+- **A rebalance inside the month.** The shocks of late 2008 and March 2020 grew within weeks, and a monthly rule reads them late.
+- **A long sample for most of the assets.** SPY is the only asset until July 2002, so the book is at most a fifth invested for eight years. The spec's `wanted` names bond indices that would add a second asset.
+- **A cut that tells a rally from a fall.** The factor reads volatility in both directions. This test doesn't separate the cuts in rising markets from those in falling ones.
+- **A universe chosen without hindsight.** BTC-USD is here because it rose.
+
+## Literature issues opened
+
+None. Its sources are reviewed already in `docs/literature/`.
