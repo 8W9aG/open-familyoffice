@@ -2,6 +2,12 @@
 
 Draw `draw-1226113647`: an explore draw (`strategies`, `crypto`, `hourly`). This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** While more of a month's volume trades in rising hours, large buyers are at work, so holding bitcoin and ether only then beats holding both.
+- **Rule:** Each coin holds a half sleeve from when its 30-day signed volume balance is above 5% until it is at or below zero, else bills.
+- **Result:** Sharpe +0.94 against buy and hold's +0.96 from 2015 to 2026, with a drawdown of 58% against 91%; candidate.
+
 ## The claim
 
 When clearly more of a month's volume trades in rising hours than in falling hours, large buyers are still at work, and the coin goes on rising. So a rule that holds bitcoin or ether only from then until the balance turns beats holding both coins, after costs.
@@ -46,3 +52,84 @@ When clearly more of a month's volume trades in rising hours than in falling hou
 - The deflated Sharpe ratio is below the harness's level.
 
 **A check on the mechanism, fixed now.** The write-up runs the same band before costs with each hour counted once in place of its volume, on the same bars. If the volume-weighted Sharpe ratio is not above the unweighted one, volume adds nothing to the count of rising hours. The unweighted rule is a comparison and does not become a unit from this check.
+
+## The result
+
+The test: `scripts/backtest.py crypto-signed-volume-band-hourly`, on Coinbase Exchange's hourly bars from 2015-01-31 to 2026-12-26 (104,338 periods; ETH-USD from 2016-05-23). Fills pay Coinbase Advanced's fees and a spread estimated from each bar's range (#1175). Idle cash earns three-month bills. The returns are net of costs and before UK tax. Only the excess check is after UK tax.
+
+**Verdict label: candidate.** The label is not a sign that the rule beats its benchmark. It doesn't.
+
+| Check | Result |
+| --- | --- |
+| Deflated Sharpe ratio | passes: 0.999 against the level 0.95, over 1 trial |
+| StepM | passes: it rejects a zero alpha at a family-wise error of 10% |
+| Excess after costs and tax | fails: the monthly Sharpe ratio is 0.05 below the benchmark's (one-sided p 0.87), and the mean excess is −0.000044 a period |
+| Maximum drawdown | fails: 58.3%, over the cap of 50% |
+| Trading speed | passes: costs take 31% of the Sharpe ratio before costs, close to the limit of a third |
+
+| Metric | Strategy, net | Buy and hold | 1/N, reset hourly |
+| --- | --- | --- | --- |
+| Total | +3,974.2% | +18,783.4% | +4,358.6% |
+| A year | +36.5% | +55.3% | +37.6% |
+| Volatility | 41.7% | 77.7% | |
+| Sharpe ratio | +0.94 | +0.96 | +0.80 |
+| Max drawdown | −58.3% | −90.7% | −90.4% |
+
+The book held a coin in 46.7% of the hours, with a mean gross exposure of 32.4%.
+
+**The deflated Sharpe ratio flatters the rule.** It tests the Sharpe ratio against zero, and any long position in these coins did well from 2015. It also counts one trial, because the unit starts a family. The registry had already tested several slow long-only rules on the same two coins, and I had read their results.
+
+**After the source.** The source is from 2004, so every period comes after it, and there is no earlier side to compare. The mean excess over the benchmark is −0.004% a period.
+
+**In the market.** Over its 48,739 hours in the market, the rule earned +0.009% an hour over bills. A random exposure of the same size does as well 7% of the time (p 0.068), so the unit is not a candidate for the shared pool.
+
+**Thin hours.** The harness's volume cap cut bitcoin fills in 2,504 periods. Many bitcoin hours in early 2015 have no trades. Such an hour adds nothing to the balance.
+
+**By year.** The rule lost less than buy and hold in the falls of 2018 (−22% against −79%) and 2022 (−30% against −67%), and it gained in 2025 and 2026 while buy and hold lost. It gave up most of the large rallies, such as 2017 (+689% against +3,059%) and 2020 (+127% against +370%).
+
+### The trades, before costs
+
+This reads the same bars outside the harness. It is a check on the same rule, not a new trial.
+
+| Coin | Trades | Median hold | Mean gain | Median gain | Winners | Mean gain to 2019 | Mean gain from 2020 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| BTC-USD | 58 | 29 days | +10.8% | +5.7% | 66% | +12.0% (27) | +9.7% (31) |
+| ETH-USD | 45 | 25 days | +20.9% | −0.6% | 49% | +34.1% (15) | +14.3% (30) |
+
+### Does volume add anything?
+
+The thesis fixed this check before the test: the same band, before costs, with each hour counted once in place of its volume. The Sharpe ratios here come from daily returns.
+
+| Balance | 2015 to 2026 | To 2019 | From 2020 | From 2023 |
+| --- | --- | --- | --- | --- |
+| **Volume (the rule)** | 1.50 | 1.59 | 1.44 | 1.57 |
+| Count of hours | 1.28 | 1.59 | 1.03 | 0.55 |
+| Both coins held | 1.03 | 1.27 | 0.85 | 0.62 |
+
+The volume is ahead by 0.22, so it passes the check as I wrote it. A paired bootstrap in blocks of 30 days puts the 90% interval of that gap from −0.06 to +0.52. So the gap isn't clear of chance.
+
+The two balances are not the same signal. Their correlation is 0.23 for bitcoin and 0.76 for ether. The volume balance is also not only the past return: its correlation with the coin's 720-hour return is 0.36 for bitcoin and 0.69 for ether.
+
+But the balance's level says little about the next month. Over months that don't overlap, its correlation with the next 720 hours' return is 0.01 for bitcoin (144 months) and 0.12 for ether (128 months).
+
+## Did the thesis hold?
+
+**No.** The first refutation applies: the mean excess after costs is below zero. The second doesn't, because the deflated Sharpe ratio passes.
+
+Two of the three expectations held. Each coin made about four or five round trips a year, and costs stayed just under a third of the Sharpe ratio before costs. The third, a net Sharpe ratio above the benchmark's, failed by 0.02.
+
+The rule gave about the benchmark's Sharpe ratio with just over half of its volatility. Before costs, it beat holding both coins in each span of the table, and the costs took that lead. The volume check leans the right way, but it can't show that large buyers are the cause.
+
+## The change to the harness
+
+The harness could not finish this rule at first. `band` read a volume-weighted sum one bar at a time, and two early runs were stopped in the first stage with no result. #4383 lets `band` read such sums in blocks, with the same values. The first of those runs also used a form of the spec that divided by volume, which has no value in an hour with no trades. The spec was rewritten before any result, to give the balance that the thesis states.
+
+## What it did without
+
+- **Signed trades.** The sign of the hour's return gives all of an hour's volume to one side. `coinbase-signed-trades` is under `wanted` in the YAML.
+- **Quoted spreads (#1175).** The spread is estimated from each bar's range.
+- **A check of the main source.** Its account here comes from memory.
+
+## Literature issues opened
+
+Chordia and Subrahmanyam (2004) is #4377. The other sources are reviewed in `docs/literature/`.
