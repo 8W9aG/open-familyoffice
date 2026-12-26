@@ -474,6 +474,12 @@ def test_a_surprise_needs_a_release_on_the_new_york_day_of_its_forecast(
     assert asked == [release] * 3
 
 
+def test_a_lapsed_event_with_one_market_is_left_out_and_named(caplog):  # #4342
+    read = _reader(_settled_event("KXCPI", "2025-10-15T12:25:00Z", "2025-10-24T13:20:42Z")[:1])
+    assert rf.fetch("cpi.surprise", "daily", None, read, lambda _: ["2025-10-24"]) == []
+    assert caplog.messages == ["Kalshi: KXCPI has a forecast of 2025-10-15, a day with no release"]
+
+
 @pytest.mark.parametrize(
     ("symbol", "series"), [("payrolls.forecast", "KXPAYROLLS"), ("fed.surprise", "KXFED")]
 )

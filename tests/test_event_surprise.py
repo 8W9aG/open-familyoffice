@@ -152,9 +152,9 @@ def stored(tmp_path, monkeypatch):
     stamps = [f"{d}T21:00:00+00:00" for d in weekdays(5, date(2020, 2, 3))]
     _record(store, source, [(stamps[1], {"eps": 1.0, "surprise": 0.1})])
     for family in split.FAMILIES:
-        rows = [("2020-01-01T13:30:00+00:00", {"surprise": 0.0}),
-                ("2023-12-31T13:30:00+00:00", {"surprise": 0.2}),
-                ("2024-01-01T13:30:00+00:00", {"surprise": 0.2})]  # fmt: skip
+        rows = [("2020-01-01T13:30:00+00:00", {"surprise": 0.0, "forecast_time": 0.0}),
+                ("2023-12-31T13:30:00+00:00", {"surprise": 0.2, "forecast_time": 0.0}),
+                ("2024-01-01T13:30:00+00:00", {"surprise": 0.2, "forecast_time": 0.0})]  # fmt: skip
         _record(store, cat.Source(split.FORECASTS, f"{family}.surprise"), rows)
     monkeypatch.setattr(split.units, "load", lambda: registry)
     path = tmp_path / cat.OUT

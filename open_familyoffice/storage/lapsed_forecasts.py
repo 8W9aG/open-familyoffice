@@ -70,5 +70,10 @@ def without(source: Source, lines: list[dict[str, Any]]) -> list[dict[str, Any]]
     days = LAPSED.get(source.symbol) if source.dataset == DATASET else None
     if days is None:
         return lines
-    return [line for line in lines if forecast_day(
-        datetime.fromtimestamp(line["values"][FORECAST_TIME], UTC)) not in days]  # fmt: skip
+    kept = []
+    for line in lines:
+        seconds = line["values"][FORECAST_TIME]
+        cutoff = datetime.fromtimestamp(seconds, UTC)  # pragma: no mutate, equivalent: same instant
+        if forecast_day(cutoff) not in days:
+            kept.append(line)
+    return kept
