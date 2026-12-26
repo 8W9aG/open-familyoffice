@@ -169,10 +169,11 @@ def test_each_optional_field_of_a_ticker_reaches_the_unit():
     pair = units._ticker(Path("tickers/pair.yaml"), base | {
         "market": "fx", "spread": {"bps": 2, "since": date(2024, 1, 1)} | source,
         "wikipedia": "A pair", "aliases": ["the pair"], "title_names": ["pair title"],
+        "exact_aliases": ["pair co"],
         "rates": {"base": "R1", "quote": "R2"}, "fees": "ibkr-fx", "team": "Wales"})  # fmt: skip
     assert pair.spread is not None and pair.spread.bps == 2
-    assert (pair.wikipedia, pair.aliases, pair.title_names) == (
-        "A_pair", ("the pair",), ("pair title",))  # fmt: skip
+    assert (pair.wikipedia, pair.aliases, pair.title_names, pair.exact_aliases) == (
+        "A_pair", ("the pair",), ("pair title",), ("pair co",))  # fmt: skip
     assert pair.rates is not None and (pair.rates.base, pair.rates.quote) == ("R1", "R2")
     assert (pair.fees, pair.team, pair.replication) == ("ibkr-fx", "Wales", None)
     index = units._ticker(Path("tickers/index.yaml"), base | {

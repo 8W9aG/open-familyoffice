@@ -21,6 +21,7 @@ sources:
   - dataset: sec-13f-filer-sizes
     symbol: "192446102"
 wikipedia: "Cognizant"
+aliases: ["cognizant technology solutions", "cognizant technology"]  # news names it so (#4316)
 spread:
   bps: 2.68
   since: 2013-01-01

@@ -278,11 +278,11 @@ def ids(path: Path, name: str, value: Any) -> tuple[str, ...]:
 
 
 def aliases(path: Path, value: Any, name: str = "aliases") -> tuple[str, ...]:
-    """A ticker's news names, each in lower case (#963, #3447).
+    """A ticker's news names, each in lower case (#963, #3447, #4316).
 
     Args:
         path: The ticker's file.
-        value: The parsed ``aliases`` or ``title_names`` field.
+        value: The parsed ``aliases``, ``title_names`` or ``exact_aliases`` field.
         name: The field's name, for the error.
 
     Returns:
