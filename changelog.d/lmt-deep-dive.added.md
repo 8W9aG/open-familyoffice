@@ -1,0 +1,1 @@
+- Add LMT deep dive: 3 literature reviews (closing #4275), interactive quarterly report renewal (`docs/tickers/LMT.md`), 10 backtested `lmt-*` strategies, and full post-test deep-dive post (`posts/lmt-backlog-correlation-trap/README.md`).

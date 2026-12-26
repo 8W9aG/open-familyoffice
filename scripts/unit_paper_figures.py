@@ -20,6 +20,7 @@ import financial_slots_figures as financial_slots  # noqa: E402
 import flb_margin_free_equal_figures as flb_mix  # noqa: E402
 import flb_portugal_figures as flb_portugal  # noqa: E402
 import futures_three_sources_figures as three_sources  # noqa: E402
+import fx_positive_rules_figures as fx_positive_rules  # noqa: E402
 import half_put_write_figures as half_put_write  # noqa: E402
 import idle_capital_figures as idle_capital  # noqa: E402
 import kalshi_pool_figures as kalshi_pool  # noqa: E402
@@ -45,4 +46,5 @@ FIGURES = {
     **financial_slots.FIGURES,
     **half_put_write.FIGURES,
     **buy_write_fomc.FIGURES,
+    **fx_positive_rules.FIGURES,
 }
