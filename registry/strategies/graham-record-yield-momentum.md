@@ -6,7 +6,7 @@ Draw `draw-1208232331`: a revise draw for a quarterly strategy in the equities m
 
 - **Claim:** S&P 100 stocks with Graham's 10-year earnings and dividend record beat the universe when ranked by dividend yield and momentum.
 - **Rule:** Each quarter, hold in equal shares the 20 members with the record that have the highest sum of yield and momentum percentiles.
-- **Result:** Sharpe +0.58 against buy-and-hold's +0.91 from 2016 to 2026, with a drawdown of 38% against 36%; rejected.
+- **Result:** Sharpe +0.59 against buy-and-hold's +0.91 from 2016 to 2026, with a drawdown of 38% against 36%; rejected.
 
 ## What failed before
 
@@ -57,6 +57,8 @@ Refuted: a Sharpe ratio at or below 1/N's, a mean excess over the benchmark at o
 The first run finished on an incomplete dividend series. `sec-xbrl` read only the tag for dividends declared. KO, JNJ, IBM, HD, HON, EMR, NEE and SO tag only the dividends paid for a year, so they had no series and could not pass the record. I saw this in the log of the pulls, and deleted the run's record without reading its result. #2306 added the second tag and merged first. The rule and its parameters didn't change. The result below is the first one I read.
 
 ## The result
+
+**Note, 2026-12-26 (#4333): rerun after a data fix, still rejected.** `MRK` has its annual EPS of 2007 and 2008 again, which Merck filed in 2010 under its new CIK. So the rule can hold `MRK` from 2017-04. At the same date, the Sharpe ratio is +0.587, against +0.585. The return a year is 10.36%, against 10.32%. The DSR is 0.716, against 0.713.
 
 **Note, 2026-12-25 (#4329): rerun after a data fix, still rejected.** `MRK` read Schering-Plough's filings from before the merger of 2009-11-03, because the merged company kept that CIK. It now reads Old Merck's. At the same date, the Sharpe ratio is +0.585, against +0.587. The return a year is 10.32%, against 10.36%. The DSR is 0.713, against 0.716. The annual EPS of 2007 and 2008 drops out for now, so the rule can't hold `MRK` from 2017 to early 2019 (#4333).
 

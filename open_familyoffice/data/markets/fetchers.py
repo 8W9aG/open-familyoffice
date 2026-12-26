@@ -349,8 +349,8 @@ def sec_xbrl(symbol: str, horizon: str, last: str | None, since: str = "") -> li
         symbol: ``<CIK>.<field>``, such as "320193.revenue", with a field of ``xbrl.NAMES``.
         horizon: Unused: a filing has no horizon.
         last: Unused: every pull reads the whole file.
-        since: The first filing date to read, or "" for every filing. It is the first date of
-            a windowed CIK (:func:`symbol_windows.windowed`).
+        since: The first filing date to read, or "" for every filing. It is the first filing
+            date of a windowed CIK (:func:`symbol_windows.first_filing`).
 
     Returns:
         The bars, by period end and then filing (:func:`xbrl.series`).

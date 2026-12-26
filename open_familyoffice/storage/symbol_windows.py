@@ -6,6 +6,11 @@ DuPont's bars. A new holding company can take over a company. The new company th
 under its own CIK. So one ticker names a dataset twice, as ExxonMobil does with
 ``34088@..2026-06-30`` and ``2115436@2026-07-01..`` (#2531). Each fetcher keeps only the bars
 in its window, and a reader joins the parts in date order (:func:`symbols`, :func:`joined`).
+
+A window can also be by filing date, ``SYMBOL@filed-DATE..`` (#4333). It keeps every period,
+but reads no filing from before DATE. Merck took over Schering-Plough's CIK, and then filed its
+own earlier years under it. So ``310158@filed-2009-11-03..`` has Merck's 2007, and nothing of
+Schering-Plough's. Such a part can have the same period ends as the part before it.
 """
 
 from __future__ import annotations
@@ -14,7 +19,9 @@ import functools
 import re
 from collections.abc import Callable, Sequence
 from datetime import date
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any
+
+from open_familyoffice.store.records import KNOWN
 
 if TYPE_CHECKING:
     from open_familyoffice.store.store import Bar
@@ -23,23 +30,22 @@ if TYPE_CHECKING:
 WINDOW, SPAN = "@", ".."  # SYMBOL@FROM..TO: the bars from FROM to TO, both dates included
 LAST = "9999-12-31"  # the last date of a window with no end: after every YYYY-MM-DD date
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
-SPAN_TEXT = re.compile(r"[0-9-]*\.\.[0-9-]*")  # FROM..TO at the start of the text after "@"
-T = TypeVar("T")
+FILED = "filed-"  # before FROM, it makes FROM the first filing date, not the first bar's
+# FROM..TO or filed-FROM.. at the start of the text after "@"
+SPAN_TEXT = re.compile(rf"(?:{FILED})?[0-9-]*\.\.[0-9-]*")
 
 
 def window(symbol: str) -> tuple[str, str, str]:
-    """A symbol, and the first and last dates of its window.
+    """A symbol, and the first and last dates of its window. A bad window is a ``ValueError``.
 
     Args:
         symbol: ``SYMBOL``, or ``SYMBOL@FROM..TO``. FROM and TO are dates, YYYY-MM-DD, and
-            either can be empty for no limit on that side.
+            either can be empty for no limit on that side. Or ``SYMBOL@filed-DATE..``, which
+            limits the filings and not the bars (:func:`first_filing`).
 
     Returns:
         The symbol, the first date and the last date. With no limit, the first date is ""
         and the last is :data:`LAST`, so that every YYYY-MM-DD date is in between.
-
-    Raises:
-        ValueError: The window isn't FROM..TO, or a side isn't a date.
 
     Examples:
         >>> window("CELG")
@@ -48,16 +54,68 @@ def window(symbol: str) -> tuple[str, str, str]:
         ('DD', '2019-06-03', '9999-12-31')
         >>> window("HSH@..2012-06-27")
         ('HSH', '', '2012-06-27')
+        >>> window("310158@filed-2009-11-03..")
+        ('310158', '', '9999-12-31')
+    """
+    name, first, last = _dates(symbol)
+    return name, "" if _by_filing(symbol) else first, last
+
+
+def first_filing(symbol: str) -> str:
+    """The first filing date that a symbol's window reads. A bad window is a ``ValueError``.
+
+    Args:
+        symbol: The symbol, with or without a window (:func:`window`).
+
+    Returns:
+        The date of a window by filing date. Else the window's first date, or "" with none.
+
+    Examples:
+        >>> first_filing("310158@filed-2009-11-03..")
+        '2009-11-03'
+        >>> first_filing("2115436@2026-07-01..")
+        '2026-07-01'
+    """
+    return _dates(symbol)[1]
+
+
+def _by_filing(symbol: str) -> bool:
+    """Whether a symbol's window is by filing date (:data:`FILED`).
+
+    Args:
+        symbol: The symbol, with or without a window.
+
+    Returns:
+        True for ``SYMBOL@filed-DATE..``.
+    """
+    return WINDOW + FILED in symbol
+
+
+def _dates(symbol: str) -> tuple[str, str, str]:
+    """A symbol, and the two dates of its window, whether they limit the bars or the filings.
+
+    Args:
+        symbol: The symbol, with or without a window.
+
+    Returns:
+        The symbol, the first date or "", and the last date or :data:`LAST`.
+
+    Raises:
+        ValueError: The window isn't FROM..TO, or a side isn't a date. Or a window by filing
+            date has no first date, or has a last one.
     """
     name, at, span = symbol.partition(WINDOW)
     if not at:
         return name, "", LAST
-    first, dots, last = span.partition(SPAN)
+    filed = span.startswith(FILED)
+    first, dots, last = span.removeprefix(FILED).partition(SPAN)
     if not dots:
         raise ValueError(f"{symbol!r}: the window is not FROM..TO")
     for side in (first, last):
         if side and not _is_date(side):
             raise ValueError(f"{symbol!r}: {side!r} is not a date, YYYY-MM-DD")
+    if filed and (last or not first):
+        raise ValueError(f"{symbol!r}: a window by filing date is {FILED}DATE..")
     return name, first, last or LAST
 
 
@@ -118,11 +176,12 @@ def windowed(fetch: Callable[..., list[Bar]], since: bool = False) -> Callable[.
 
     A bar in the window can still use a filing from before it, such as a filing compared with
     the one a year before. Under CIK 310158, those are Schering-Plough's before Merck's (#4329).
-    So with ``since``, the fetcher also gets the window's first date, and reads no earlier filing.
+    So with ``since``, the fetcher also gets the window's first filing date
+    (:func:`first_filing`), and reads no earlier filing.
 
     Args:
         fetch: The fetcher, which takes the symbol, the horizon and the last bar's time.
-        since: Whether ``fetch`` takes the window's first date, as ``since``.
+        since: Whether ``fetch`` takes the window's first filing date, as ``since``.
 
     Returns:
         The fetcher of windowed symbols. Its ``__wrapped__`` is ``fetch``.
@@ -140,13 +199,19 @@ def windowed(fetch: Callable[..., list[Bar]], since: bool = False) -> Callable[.
 
         Returns:
             The bars in the window, in their order.
+
+        Raises:
+            ValueError: The window is a bad one, or it is by filing date and ``fetch`` can't
+                leave out the earlier filings.
         """
         bare, dated = split(symbol)
         if bare == symbol:
             return fetch(symbol, horizon, last, **kwargs)
-        first = window(dated)[1]  # a bad window is refused before any request
+        first = first_filing(dated)  # a bad window is refused before any request
         if since:
             kwargs["since"] = first
+        elif _by_filing(dated):
+            raise ValueError(f"{symbol!r}: this dataset has no window by filing date")
         return clip(fetch(bare, horizon, last, **kwargs), dated)
 
     return run
@@ -177,27 +242,52 @@ def symbols(ticker: Ticker, dataset: str) -> list[str]:
         dataset: The dataset, such as ``sec-xbrl``.
 
     Returns:
-        The symbols, as the registry gives them, in the order of their windows' first dates.
+        The symbols, as the registry gives them, in the order of their windows' first dates,
+        or first filing dates (:func:`first_filing`).
         An empty list when the ticker has no source in the dataset.
     """
     found = [s.symbol for s in ticker.sources if s.dataset == dataset]
-    return sorted(found, key=lambda s: window(s)[1])
+    return sorted(found, key=first_filing)
 
 
-def joined(parts: Sequence[list[T]]) -> list[T]:
-    """The bars of each part of a ticker's series, one part after the other.
+def joined(parts: Sequence[list[Bar]]) -> list[Bar]:
+    """The bars of a ticker's series, from all its parts, in time order.
 
-    The parts are the series of :func:`symbols`, each clipped to its window, so the bars stay
-    in time order.
+    The parts are the series of :func:`symbols`, each clipped to its window. A part by filing
+    date can have a time that an earlier part has too (#4333). Then the value known last is
+    kept, as in one series. But a value that only repeats the other isn't a restatement, so
+    the one known first is kept.
 
     Args:
-        parts: The series of each part, the earliest window first.
+        parts: The series of each part, the earliest window first. Each is in time order, with
+            one bar at a time.
 
     Returns:
         The one part itself when there is only one, so that a cache that compares lists by
-        identity still matches. An empty list when there is none. Otherwise a new list of
-        every part's bars.
+        identity still matches. An empty list when there is none. Otherwise a new list, with
+        one bar at each time.
     """
     if len(parts) == 1:
         return parts[0]
-    return [b for part in parts for b in part]
+    found: dict[str, Bar] = {}
+    for part in parts:
+        for bar in part:
+            other = found.get(bar.time)
+            found[bar.time] = bar if other is None else _current(other, bar)
+    return [found[time] for time in sorted(found)]
+
+
+def _current(a: Bar, b: Bar) -> Bar:
+    """The bar to keep of two at the same time, from two parts of a series.
+
+    Args:
+        a: The bar of the earlier part.
+        b: The bar of the later part.
+
+    Returns:
+        The one known first when their values are equal, else the one known last. A bar with no
+        :data:`KNOWN` counts as known first. In a tie, the later part's.
+    """
+    first, last = sorted((a, b), key=lambda bar: bar.values.get(KNOWN, 0.0))
+    same = {**first.values, KNOWN: 0.0} == {**last.values, KNOWN: 0.0}
+    return first if same else last
