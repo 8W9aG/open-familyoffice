@@ -13,14 +13,14 @@
 # The loop works in its own worktree, ../<repo>-<skill> next to the main checkout, so it
 # never switches branches in a checkout that a person uses. The script makes the worktree
 # when it doesn't exist, and links the main checkout's .env into it. From .env, each run
-# gets only the keys in AGENT_KEYS (#1528). Before each run, it
-# moves the worktree to the newest origin/main. It refuses a worktree with uncommitted
-# changes, and stops when a run leaves some.
+# gets only the keys in AGENT_KEYS (#1528). Before each run, it moves the worktree to the
+# newest origin/main. Uncommitted changes, after a run or at the start, go to a pushed wip/
+# branch, and the worktree is reset (salvage_worktree, #4361).
 #
 # A loop locks its worktree (logs/agent_loop.lock, a link to the loop's process ID) until
 # it exits. When another live loop holds ../<repo>-<skill>, or it has uncommitted changes,
-# the loop takes ../<repo>-<skill>-2, then -3, and so on. A lock whose process has ended is
-# taken over.
+# the loop takes ../<repo>-<skill>-2, then -3, and so on. It takes over a lock whose
+# process has ended.
 #
 # To stop after the current run, press Ctrl-C once, or create the stop file
 # (default logs/<skill>.stop in the worktree) from another terminal. Press Ctrl-C twice to
@@ -37,6 +37,7 @@
 #                             ../<repo>-<skill>, ../<repo>-<skill>-2, ...). A named worktree
 #                             that another loop holds is refused.
 #   --here                    Work in the current folder, with no worktree of its own.
+#   --no-salvage              Refuse uncommitted changes; don't save them to a wip/ branch.
 #   --log PATH                JSONL output file (default: logs/<skill>.jsonl, in the
 #                             worktree).
 #   --cli NAME                The agent CLI: claude (default) or agy, the Antigravity CLI.
@@ -65,7 +66,7 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: scripts/agent_loop.sh <land-experiment|next-issue> [--runs N] [--keep-going] [--worktree PATH] [--here] [--log PATH] [--cli claude|agy] [--model NAME] [--permission-mode MODE] [--max-budget-usd AMT] [--provider NAME] [--quiet] [--stop-file PATH] [--dry-run] [-- <claude args>]" >&2
+  echo "Usage: scripts/agent_loop.sh <land-experiment|next-issue> [--runs N] [--keep-going] [--worktree PATH] [--here] [--no-salvage] [--log PATH] [--cli claude|agy] [--model NAME] [--permission-mode MODE] [--max-budget-usd AMT] [--provider NAME] [--quiet] [--stop-file PATH] [--dry-run] [-- <claude args>]" >&2
   exit 2
 }
 
@@ -91,6 +92,7 @@ log_file=""
 worktree=""
 named=false
 here=false
+salvage=true
 permission_mode=""  # empty: the CLI's default, below
 max_budget=""
 quiet=false
@@ -108,20 +110,15 @@ while [ "$#" -gt 0 ]; do
       max_runs="$2"
       shift 2
       ;;
-    --keep-going)
-      keep_going=true
-      shift
-      ;;
+    --keep-going) keep_going=true; shift ;;
     --worktree)
       [ "$#" -ge 2 ] || usage
       named=true
       worktree="$2"
       shift 2
       ;;
-    --here)
-      here=true
-      shift
-      ;;
+    --here) here=true; shift ;;
+    --no-salvage) salvage=false; shift ;;
     --log)
       [ "$#" -ge 2 ] || usage
       log_file="$2"
@@ -223,9 +220,12 @@ esac
 # The scripts next to this one: the worktree's copies may be older or missing.
 scripts=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # say, absolute, and the worktree's functions: claim_worktree, release_lock, choose_worktree,
-# fresh_worktree.
+# salvage_worktree, fresh_worktree. Then py, the project's Python, which runs the helper
+# scripts below (#4360).
 # shellcheck source=scripts/agent_loop_worktree.sh
 source "$scripts/agent_loop_worktree.sh"
+# shellcheck source=scripts/agent_loop_python.sh
+source "$scripts/agent_loop_python.sh"
 [ -z "$log_file" ] || log_file=$(absolute "$log_file")
 [ -z "$stop_file" ] || stop_file=$(absolute "$stop_file")
 
@@ -333,8 +333,8 @@ fi
 
 # With a provider, provider.py sets the environment for its model, then runs claude.
 if [ -n "$provider" ] && [ "$provider" != anthropic ]; then
-  driver=$(python3 "$scripts/provider.py" driver "$provider")  # fails for an unknown name
-  cmd=(python3 "$scripts/provider.py" exec "$provider" -- "${cmd[@]}")
+  driver=$("$py" "$scripts/provider.py" driver "$provider")  # fails for an unknown name
+  cmd=("$py" "$scripts/provider.py" exec "$provider" -- "${cmd[@]}")
 fi
 
 if [ "$dry_run" = true ]; then
@@ -374,7 +374,7 @@ say "folder: $place | log: $log_file | stop file: $stop_file"
 
 mkdir -p "$(dirname "$log_file")" "$(dirname "$stop_file")"
 events_file="${log_file%.jsonl}.events.jsonl"
-filter=(python3 "$scripts/token_usage.py" --stream "$log_file" --events "$events_file")
+filter=("$py" "$scripts/token_usage.py" --stream "$log_file" --events "$events_file")
 if [ "$quiet" = true ]; then
   filter+=(--quiet)
 fi
@@ -443,7 +443,7 @@ while :; do
   fi
   # agy with no --model: the model with quota left, chosen again for each run.
   if [ "$cli" = agy ] && [ -z "$model" ]; then
-    if ! chosen=$(python3 "$scripts/agy_model.py" choose --agy "$agy"); then
+    if ! chosen=$("$py" "$scripts/agy_model.py" choose --agy "$agy"); then
       say "stopped before run ${run}: no agy model to use (see above)"
       exit 3
     fi
@@ -476,6 +476,8 @@ while :; do
   done
   job=""
   announce_stop
+  # Save what the run left. Two Ctrl-Cs skip this (a push can be slow): the next start does it.
+  [ "$here" = true ] || salvage_after_run
 
   if [ "$status" -ne 0 ] && [ "$keep_going" != true ]; then
     exit "$status"

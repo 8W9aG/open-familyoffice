@@ -148,6 +148,13 @@ So with no choice by result, about half of the Sharpe ratio is left. Even that m
 
 **Where it earned nothing, and lost.** Until 2002-03-26 no member held anything, so the portfolio is bills for the first five years. The benchmark earned a little less than bills over them, with more risk. The worst years are 2013 (−5.2%), 2021 (−3.1%) and 2015 (−0.8%). The longest time under water is from January 2013 to March 2016.
 
+### From the paper, 2026-12-25 (#4242)
+
+[The paper](../../papers/fx-weekly-positive-rules-gold-value-invvol/README.md) corrects two readings above. The recorded result does not change.
+
+- **The estimate of +0.25 for all ten families from 2005 does not reproduce.** The paper's estimate is −0.03, and the harness gives −0.39 (−0.35 on the full run, verdict rejected). So without a choice by result, none of the Sharpe ratio is left, not half.
+- **The drawdown of 24.0% with the fifth member is not a sign of more risk today.** It ran from August 1998 to May 1999, when `fx-majors-tsmom` was the only member with a position. From 2005-05-17 the drawdowns are 9.3% and 8.5%.
+
 ## What it had to do without
 
 - **Data that did not choose the members.** Only returns after 2026-12-24 can test this choice. A paper trade is the honest test.

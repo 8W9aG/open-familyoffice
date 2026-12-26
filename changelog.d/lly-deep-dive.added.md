@@ -1,1 +1,0 @@
-- Add LLY deep dive: 3 new biopharma literature reviews, updated LLY report through 2026-12-24, 10 new backtested strategies, and full deep-dive post.

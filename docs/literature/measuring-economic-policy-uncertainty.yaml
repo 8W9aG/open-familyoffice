@@ -1,0 +1,4 @@
+credit: Baker, Bloom & Davis, 2016
+section: Macro & regimes
+status: used
+why: Builds the daily U.S. Economic Policy Uncertainty index (USEPUINDXD) and links policy shocks to defense-sector volatility; closes #4275 and motivates lmt-epu-policy-uncertainty-shield.

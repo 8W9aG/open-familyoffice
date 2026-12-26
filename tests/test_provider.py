@@ -169,8 +169,10 @@ def test_agent_loop_runs_claude_through_the_provider():
         [str(LOOP), "next-issue", "--here", "--provider", "deepseek", "--dry-run"],
         cwd=ROOT, capture_output=True, text=True, check=True,
     )  # fmt: skip
-    wrapped = f"python3 {SCRIPT} exec deepseek -- claude -p Run\\ the\\ next-issue\\ skill."
-    assert dry.stdout.startswith(wrapped)
+    # The project's Python runs provider.py, not the system python3 (#4360).
+    python, wrapped = dry.stdout.split(" ", 1)
+    assert Path(python).name.startswith("python") and Path(python).is_absolute()
+    assert wrapped.startswith(f"{SCRIPT} exec deepseek -- claude -p Run\\ the\\ next-issue\\ ")
     plain = subprocess.run(
         [str(LOOP), "next-issue", "--here", "--provider", "anthropic", "--dry-run"],
         cwd=ROOT, capture_output=True, text=True, check=True,

@@ -70,6 +70,7 @@ URL = "https://api.the-odds-api.com/v4/sports/{sport}/{endpoint}"
 LIST = "https://api.the-odds-api.com/v4/sports/"  # the active sports, at no cost
 MAX_BYTES = 2 * 1024 * 1024  # the most one reply may hold: a league's odds are about 50 KB
 MAX_PRICE = 1000.0  # the highest plausible decimal price on a match outcome
+YEARS = range(2000, 2100)  # the plausible years of a kick-off
 ODDS, SCORES = "odds", "scores"  # the two tables, and the endpoints that fill them
 EVENTS = "events"  # the endpoint of a league's upcoming matches, with no price and at no cost
 DAYS_FROM = 3  # the days of completed matches that a scores request asks for: the API's most
@@ -250,7 +251,7 @@ def average(books: Mapping[str, Sequence[float | None]], minimum: int = MIN_AVER
 
 
 def _zoned(time: Any) -> bool:
-    """Whether a value from a reply is an ISO 8601 time with a time zone.
+    """Whether a value from a reply is an ISO 8601 time with a time zone, in :data:`YEARS`.
 
     Args:
         time: The value, which can be of any type.
@@ -259,9 +260,23 @@ def _zoned(time: Any) -> bool:
         True when the tick can compare it with its own time.
     """
     try:
-        return datetime.fromisoformat(time).tzinfo is not None
+        found = datetime.fromisoformat(time)
     except (TypeError, ValueError):
         return False
+    return found.tzinfo is not None and found.year in YEARS
+
+
+def _readable(event: Mapping[str, Any]) -> bool:
+    """Whether an event of an odds reply can be kept: every later tick reads its row again.
+
+    Args:
+        event: The event.
+
+    Returns:
+        True when its id and its two teams are text, and its kick-off passes :func:`_zoned`.
+    """
+    names = (event.get(k) for k in ("id", "home_team", "away_team"))
+    return all(isinstance(n, str) for n in names) and _zoned(event.get("commence_time"))
 
 
 def events(division: str, get: Get = request) -> list[dict[str, str]]:
@@ -295,11 +310,11 @@ def quotes(division: str, get: Get = request,
         One row per match: ``id``, ``kickoff`` (ISO 8601, UTC), ``home``, ``away``, and
         ``books``, each bookmaker's ``[home, draw, away]`` by its Odds API key. A bookmaker
         without the three prices is left out. In a :data:`TWO_WAY` division the draw can be
-        None, and the teams keep The Odds API's names. An event whose id is not text,
-        or whose kick-off is not a time with a zone, is left out.
+        None, and the teams keep The Odds API's names. An event that isn't
+        :func:`_readable` is left out.
 
     Raises:
-        ValueError: The reply has events, and none has a text id and a kick-off with a zone.
+        ValueError: The reply has events, and none is :func:`_readable`.
     """
     two_way = division in TWO_WAY
     query = {"markets": "h2h", "oddsFormat": "decimal", "dateFormat": "iso",
@@ -307,7 +322,7 @@ def quotes(division: str, get: Get = request,
     rows = []
     events = _ask(division, ODDS, query, get, sports)
     for event in events:
-        if not isinstance(event.get("id"), str) or not _zoned(event.get("commence_time")):
+        if not _readable(event):
             continue
         books = {b["key"]: p for b in event.get("bookmakers", [])
                  if (p := _prices(event, b, two_way))}  # fmt: skip
@@ -315,8 +330,8 @@ def quotes(division: str, get: Get = request,
                      "home": event["home_team"], "away": event["away_team"],
                      "books": books})  # fmt: skip
     if events and not rows:
-        raise ValueError(f"{DATASET}: no event of {division} has a text id and a "
-                         "kick-off with a time zone")  # fmt: skip
+        raise ValueError(f"{DATASET}: no event of {division} has a text id, two "
+                         "text teams and a kick-off with a time zone")  # fmt: skip
     return rows
 
 

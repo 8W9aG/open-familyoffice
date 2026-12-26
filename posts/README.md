@@ -27,3 +27,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-26: [Four Hundred Stocks and an HMRC Certificate: Why Vanguard Health Care Resists Tactical Timing](vht-reporting-status-four-hundred-stocks/README.md)
 - 2026-12-26: [A $197 Billion Backlog, 690 Trading Days, and a +29% Rejection: Inside GE Vernova's Post-Spin Reality](gev-backlog-short-sample-rejection/README.md)
 - 2026-12-26: [Seventy-Eight Percent Margins, Negative Bond Beta, and the VIX Trap: Inside Interactive Brokers (IBKR)](ibkr-negative-bond-beta-vix-trap/README.md)
+- 2026-12-26: [The \$292 Billion Backlog and the Correlation Trap: 64 Years of Lockheed Martin (LMT)](lmt-backlog-correlation-trap/README.md)

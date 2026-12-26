@@ -92,10 +92,10 @@ def test_the_loop_makes_its_worktree_and_runs_each_time_from_origin_main(tmp_pat
     assert seen.read_text().splitlines()[1].split()[3] == _git(main, "rev-parse", "origin/main")
 
 
-def test_the_loop_refuses_uncommitted_changes_and_stops_when_a_run_leaves_some(tmp_path):
+def test_with_no_salvage_the_loop_refuses_uncommitted_changes_and_stops_on_them(tmp_path):
     main = _repo(tmp_path)
     env = _env(tmp_path, "echo x > left-behind.txt")
-    done = _loop(main, env, "--runs", "3")
+    done = _loop(main, env, "--runs", "3", "--no-salvage")
     assert done.returncode == 2
     assert "has uncommitted changes" in done.stderr and "left-behind.txt" in done.stderr
     worktree = tmp_path / "repo-next-issue"
@@ -105,14 +105,206 @@ def test_the_loop_refuses_uncommitted_changes_and_stops_when_a_run_leaves_some(t
 
     # The next loop leaves that worktree for a person to look at, and takes the next one.
     quiet = _env(tmp_path, "true")
-    again = _loop(main, quiet, "--runs", "1")
+    again = _loop(main, quiet, "--runs", "1", "--no-salvage")
     assert again.returncode == 0, again.stderr
     assert f"{worktree} has uncommitted changes: trying the next" in again.stderr
     assert f"created the worktree {worktree}-2" in again.stderr
     # A named worktree with uncommitted changes is refused.
-    named = _loop(main, quiet, "--runs", "1", "--worktree", str(worktree))
+    named = _loop(main, quiet, "--runs", "1", "--worktree", str(worktree), "--no-salvage")
     assert named.returncode == 2 and "has uncommitted changes" in named.stderr
     assert "left-behind.txt" in named.stderr
+    assert not _git(main, "branch", "--list", "wip/*")  # nothing was salvaged
+
+
+def _wip(main: Path) -> str:
+    """The one wip/ branch on origin."""
+    _git(main, "fetch", "-q", "origin")
+    branches = _git(main, "branch", "-r", "--list", "origin/wip/*").split()
+    assert len(branches) == 1, branches
+    return branches[0]
+
+
+def test_a_run_that_leaves_changes_is_saved_to_a_pushed_branch_and_the_folder_reused(tmp_path):
+    main = _repo(tmp_path)
+    (main / "tracked.txt").write_text("old\n")
+    _git(main, "add", "tracked.txt")
+    _git(main, "commit", "-q", "-m", "tracked")
+    _git(main, "push", "-q", "origin", "HEAD:main")
+    # The run changes a tracked file, adds a new one and an ignored one, and fails.
+    script = "echo new > tracked.txt; mkdir -p d; echo x > d/new.txt; echo l > logs/x.log; exit 1"
+    done = _loop(main, _env(tmp_path, script), "--runs", "2", "--keep-going")
+    assert done.returncode == 0, done.stderr
+    worktree = tmp_path / "repo-next-issue"
+    assert done.stderr.count(f"saved the uncommitted changes of {worktree} to wip/next-issue-") == 2
+    assert "created the worktree" in done.stderr and f"{worktree}-2" not in done.stderr
+    assert not _git(worktree, "status", "--porcelain")  # clean, at origin/main
+    assert _git(worktree, "rev-parse", "HEAD") == _git(main, "rev-parse", "origin/main")
+    assert (worktree / "logs" / "x.log").exists()  # git-ignored files stay
+    _git(main, "fetch", "-q", "origin")
+    branches = _git(main, "branch", "-r", "--list", "origin/wip/*").split()
+    assert len(branches) == 2
+    for branch in branches:
+        assert _git(main, "show", f"{branch}:tracked.txt") == "new"
+        assert _git(main, "show", f"{branch}:d/new.txt") == "x"
+        files = _git(main, "ls-tree", "-r", "--name-only", branch).split()
+        assert "logs/x.log" not in files and ".env" not in files
+        message = _git(main, "log", "-1", "--format=%B", branch)
+        assert "with status 1" in message and "Unfinished operation: none" in message
+        assert _git(main, "rev-parse", f"{branch}^") == _git(main, "rev-parse", "origin/main")
+
+
+def test_a_dirty_folder_at_start_is_saved_and_used(tmp_path):
+    main = _repo(tmp_path)
+    env = _env(tmp_path, "true")
+    assert _loop(main, env, "--runs", "1").returncode == 0  # makes the worktree
+    worktree = tmp_path / "repo-next-issue"
+    # A branch with a commit that isn't pushed, and a file that isn't committed.
+    _git(worktree, "switch", "-q", "-c", "feature")
+    (worktree / "c.txt").write_text("c")
+    _git(worktree, "add", "c.txt")
+    _git(worktree, "commit", "-q", "-m", "not pushed")
+    feature = _git(worktree, "rev-parse", "HEAD")
+    (worktree / "u.txt").write_text("u")
+    done = _loop(main, env, "--runs", "1")
+    assert done.returncode == 0, done.stderr
+    assert "when the loop started" in _git(main, "log", "-1", "--format=%B", _wip(main))
+    assert "created the worktree" not in done.stderr
+    branch = _wip(main)
+    assert _git(main, "show", f"{branch}:u.txt") == "u"
+    assert _git(main, "rev-parse", f"{branch}^") == feature  # the commit is pushed with it
+    assert _git(main, "rev-parse", "feature") == feature  # the branch didn't move
+    assert "Checked out: feature" in _git(main, "log", "-1", "--format=%B", branch)
+
+
+def test_an_unfinished_merge_is_saved_with_both_parents_and_recorded(tmp_path):
+    main = _repo(tmp_path)
+    env = _env(tmp_path, "true")
+    assert _loop(main, env, "--runs", "1").returncode == 0
+    worktree = tmp_path / "repo-next-issue"
+    base = _git(worktree, "rev-parse", "HEAD")
+    _git(worktree, "switch", "-q", "-c", "theirs")
+    (worktree / "f.txt").write_text("theirs\n")
+    _git(worktree, "add", "f.txt")
+    _git(worktree, "commit", "-q", "-m", "theirs")
+    theirs = _git(worktree, "rev-parse", "HEAD")
+    _git(worktree, "switch", "-q", "--detach", base)
+    (worktree / "f.txt").write_text("ours\n")
+    _git(worktree, "add", "f.txt")
+    _git(worktree, "commit", "-q", "-m", "ours")
+    ours = _git(worktree, "rev-parse", "HEAD")
+    with pytest.raises(subprocess.CalledProcessError):
+        _git(worktree, "merge", "-q", "theirs")  # a conflict leaves the merge unfinished
+    done = _loop(main, env, "--runs", "1")
+    assert done.returncode == 0, done.stderr
+    assert f"unfinished operation: a merge of {theirs}" in done.stderr
+    branch = _wip(main)
+    assert _git(main, "log", "-1", "--format=%P", branch).split() == [ours, theirs]
+    assert "<<<<<<<" in _git(main, "show", f"{branch}:f.txt")  # kept as it was
+    assert f"Unfinished operation: a merge of {theirs}" in _git(
+        main, "log", "-1", "--format=%B", branch
+    )
+    with pytest.raises(subprocess.CalledProcessError):
+        _git(worktree, "rev-parse", "-q", "--verify", "MERGE_HEAD")  # the merge is gone
+
+
+def test_an_unfinished_rebase_is_saved_and_its_state_removed(tmp_path):
+    main = _repo(tmp_path)
+    env = _env(tmp_path, "true")
+    assert _loop(main, env, "--runs", "1").returncode == 0
+    worktree = tmp_path / "repo-next-issue"
+    base = _git(worktree, "rev-parse", "HEAD")
+    _git(worktree, "switch", "-q", "-c", "topic")
+    (worktree / "f.txt").write_text("topic\n")
+    _git(worktree, "add", "f.txt")
+    _git(worktree, "commit", "-q", "-m", "topic")
+    _git(worktree, "switch", "-q", "--detach", base)
+    (worktree / "f.txt").write_text("other\n")
+    _git(worktree, "add", "f.txt")
+    _git(worktree, "commit", "-q", "-m", "other")
+    onto = _git(worktree, "rev-parse", "HEAD")
+    with pytest.raises(subprocess.CalledProcessError):
+        _git(worktree, "rebase", "-q", onto, "topic")
+    done = _loop(main, env, "--runs", "1")
+    assert done.returncode == 0, done.stderr
+    assert "unfinished operation: a rebase of refs/heads/topic" in done.stderr
+    assert "<<<<<<<" in _git(main, "show", f"{_wip(main)}:f.txt")
+    assert not _git(worktree, "status", "--porcelain")
+    status = subprocess.run(["git", "status"], cwd=worktree, capture_output=True, text=True)
+    assert "rebase" not in status.stdout
+
+
+def test_an_unfinished_cherry_pick_is_saved_by_a_git_with_no_name(tmp_path):
+    main = _repo(tmp_path)
+    env = _env(tmp_path, "true")
+    assert _loop(main, env, "--runs", "1").returncode == 0
+    worktree = tmp_path / "repo-next-issue"
+    base = _git(worktree, "rev-parse", "HEAD")
+    (worktree / "f.txt").write_text("picked\n")
+    _git(worktree, "add", "f.txt")
+    _git(worktree, "commit", "-q", "-m", "picked")
+    picked = _git(worktree, "rev-parse", "HEAD")
+    _git(worktree, "switch", "-q", "--detach", base)
+    (worktree / "f.txt").write_text("here\n")
+    _git(worktree, "add", "f.txt")
+    _git(worktree, "commit", "-q", "-m", "here")
+    with pytest.raises(subprocess.CalledProcessError):
+        _git(worktree, "cherry-pick", picked)
+    # No global or system config, so git has no name: the salvage gives it one.
+    bare = {**env, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
+    done = _loop(main, bare, "--runs", "1")
+    assert done.returncode == 0, done.stderr
+    assert f"unfinished operation: a CHERRY_PICK of {picked}" in done.stderr
+    assert _git(main, "log", "-1", "--format=%an <%ae>", _wip(main)) == (
+        "agent_loop <agent_loop@localhost>"
+    )
+    status = subprocess.run(["git", "status"], cwd=worktree, capture_output=True, text=True)
+    assert "cherry-pick" not in status.stdout
+
+
+def test_a_refused_push_keeps_the_local_branch_and_says_so(tmp_path):
+    main = _repo(tmp_path)
+    hook = tmp_path / "origin.git" / "hooks" / "pre-receive"
+    hook.write_text("#!/usr/bin/env bash\ngrep -q refs/heads/wip/ && exit 1\nexit 0\n")
+    hook.chmod(0o755)
+    done = _loop(main, _env(tmp_path, "echo x > kept.txt"), "--runs", "1")
+    assert done.returncode == 0, done.stderr
+    assert "WORK NOT PUSHED: the push of wip/next-issue-" in done.stderr
+    local = _git(main, "branch", "--list", "--format=%(refname:short)", "wip/*").split()
+    assert len(local) == 1
+    assert _git(main, "show", f"{local[0]}:kept.txt") == "x"
+    assert not _git(tmp_path / "repo-next-issue", "status", "--porcelain")
+
+
+def test_a_failed_salvage_resets_nothing_and_the_folder_counts_as_dirty(tmp_path):
+    main = _repo(tmp_path)
+    env = _env(tmp_path, "true")
+    assert _loop(main, env, "--runs", "1").returncode == 0
+    worktree = tmp_path / "repo-next-issue"
+    (worktree / "w.txt").write_text("w")
+    # A lock on the index makes "git add" fail, so the changes can't be put on a branch.
+    index = _git(worktree, "rev-parse", "--path-format=absolute", "--git-path", "index.lock")
+    Path(index).touch()
+    done = _loop(main, env, "--runs", "1")
+    assert done.returncode == 0, done.stderr
+    assert f"SALVAGE FAILED in {worktree}" in done.stderr
+    assert f"{worktree} has uncommitted changes: trying the next" in done.stderr
+    assert (worktree / "w.txt").read_text() == "w"  # nothing reset
+    named = _loop(main, env, "--runs", "1", "--worktree", str(worktree))
+    assert named.returncode == 2 and "has uncommitted changes" in named.stderr
+
+
+def test_the_loop_stops_when_more_than_max_dirty_folders_have_changes(tmp_path):
+    main = _repo(tmp_path)
+    env = _env(tmp_path, "true")
+    for n in (1, 2, 3):
+        name = "repo-next-issue" if n == 1 else f"repo-next-issue-{n}"
+        _git(main, "worktree", "add", "-q", "--detach", str(tmp_path / name), "origin/main")
+        (tmp_path / name / "x.txt").write_text("x")
+    done = _loop(main, env, "--runs", "1", "--no-salvage")
+    assert done.returncode == 2
+    assert "3 worktrees have uncommitted changes that the loop did not save" in done.stderr
+    assert "no free worktree" not in done.stderr
+    assert not (tmp_path / "repo-next-issue-4").exists()  # it didn't move on
 
 
 def test_the_loop_refuses_a_folder_that_isnt_its_worktree(tmp_path):
