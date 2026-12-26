@@ -1,0 +1,13 @@
+type: article
+title: Which Backtest Metrics Outlive the Source's Date? Seven Metrics on 738 Recorded Strategies
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-26'
+version: '1.0'
+url: https://open-familyoffice.com/research/metrics-after-publication/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:6ae2713ece459972d3b15c19cc20aca9ff8f0ff6b81d6b5fc38932cac09d0f01
+  description: SHA-256 of the published text above its addenda, and of its results files
