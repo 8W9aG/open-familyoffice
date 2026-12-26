@@ -291,7 +291,7 @@ def test_prices_refuse_non_finite_or_out_of_range_values(bad):
 def test_a_malformed_price_leaves_the_market_s_other_outcomes():
     book = _book("pinnacle", 1.5, 4.2, 6.5)
     other = {"name": "Another outcome", "price": "bad"}  # not one of the match's three
-    book["markets"][0]["outcomes"].insert(0, other)
+    book["markets"][1]["outcomes"].insert(0, other)  # the match's own market
     [row] = odds_api.quotes("P1", lambda *_: [{**EVENT, "bookmakers": [book]}])
     assert row["books"] == {"pinnacle": [1.5, 4.2, 6.5]}
 
