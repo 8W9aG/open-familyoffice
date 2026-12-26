@@ -9,6 +9,7 @@ These helpers decide when each line became public (:func:`public`, :func:`known_
 from __future__ import annotations
 
 import json
+import math
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -41,6 +42,12 @@ def known_times(records: list[dict[str, Any]],
     series' history from its first pull is visible to a backtest before that pull (#302). A
     later line, a revision, still counts from when it was seen.
 
+    A late bar gets no delay, so it counts from when it was seen (#4181). It is a bar that a
+    later pull adds between bars that the series held before that pull: the source had left it
+    out. Two kinds of added bar keep the delay. A bar before the first one held extends the
+    history to older years. And with a ``delay`` of 0, a bar's own time is when its source
+    published it, such as an SEC filing's. A late pull doesn't make that value late.
+
     Args:
         records: A series' lines, in the order written (``Store.records``).
         delay: How long after its own time a back-filled value was public, or None.
@@ -51,12 +58,21 @@ def known_times(records: list[dict[str, Any]],
     if delay is None:
         return [(public(line), line) for line in records]
     first, out = set(), []
+    pull = None  # the seen_at of the current pull
+    # The earliest and the latest bar so far, and the same before the current pull.
+    span = held = (math.inf, -math.inf)
     for line in records:
+        if line["seen_at"] != pull:
+            pull, held = line["seen_at"], span
         time = line["time"]
         at = public(line)
-        if time not in first and KNOWN not in line["values"]:
-            at = min(at, (datetime.fromisoformat(time) + delay).timestamp())
-        first.add(time)
+        if time not in first:
+            first.add(time)
+            own = datetime.fromisoformat(time).timestamp()
+            late = bool(delay) and held[0] < own < held[1]
+            if not late and KNOWN not in line["values"]:
+                at = min(at, own + delay.total_seconds())
+            span = min(span[0], own), max(span[1], own)
         out.append((at, line))
     return out
 

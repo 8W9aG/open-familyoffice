@@ -1,12 +1,12 @@
 """The store: observations with the time first seen, pulls, ledgers and state."""
 
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
 from open_familyoffice.storage import files as files_module
-from open_familyoffice.store.store import Bar, Store
+from open_familyoffice.store.store import Bar, Store, known_lines, known_times
 from open_familyoffice.units import Source
 
 SPY = Source("yahoo-finance", "SPY")
@@ -248,10 +248,6 @@ def test_a_known_vintage_doesnt_stop_the_new_ones_after_it(tmp_path):
 
 
 def test_a_back_fill_delay_dates_only_the_first_line_of_each_time():
-    from datetime import timedelta
-
-    from open_familyoffice.store.store import known_lines
-
     t = "2026-01-02T05:00:00+00:00"
     lines = [
         {"time": t, "values": {"Close": 1.0}, "seen_at": "2026-03-01T00:00:00+00:00"},
@@ -512,3 +508,58 @@ def test_the_records_of_a_file_share_their_keys(tmp_path):
 def test_an_empty_file_has_no_records(tmp_path):
     (tmp_path / "pulls.jsonl").write_text("")
     assert Store(tmp_path).pulls() == []
+
+
+JAN, FEB = "2026-01-{:02d}T05:00:00+00:00", "2026-02-{:02d}T00:00:00+00:00"
+
+
+def _line(day, pull, **values):
+    """A bar of 5 to 25 January, as a pull of February saw it."""
+    return {
+        "time": JAN.format(day),
+        "values": {"Close": 1.0, **values},
+        "seen_at": FEB.format(pull),
+    }
+
+
+def _known(lines, delay):
+    """The time at which each line became public, in ISO 8601."""
+    return [datetime.fromtimestamp(at, UTC).isoformat() for at, _ in known_times(lines, delay)]
+
+
+def test_a_bar_that_a_later_pull_adds_between_held_bars_is_known_from_that_pull():
+    day = timedelta(days=1)
+    first = [_line(10, 1), _line(20, 1)]
+    held = [JAN.format(11), JAN.format(21)]  # a day after each bar's own time
+    # Two late bars of one pull, and then a revision of one of them (#4181).
+    late = [_line(12, 2), _line(13, 2), _line(12, 3, Close=2.0)]
+    assert _known(first + late, day) == [*held, FEB.format(2), FEB.format(2), FEB.format(3)]
+    # A bar before the first one held, or after the last one, keeps the delay.
+    outside = [_line(5, 2), _line(25, 2)]
+    assert _known(first + outside, day) == [*held, JAN.format(6), JAN.format(26)]
+    # A pull that extends both ends has late bars only between the bars held before it.
+    both = [_line(5, 2), _line(7, 2), _line(15, 2), _line(25, 2)]
+    assert _known(first + both, day) == [*held, JAN.format(6), JAN.format(8), FEB.format(2),
+                                         JAN.format(26)]  # fmt: skip
+    # The next pull's bars count from the longer span: 7 January is now between held bars.
+    assert _known([*first, _line(5, 2), _line(7, 3)], day)[-2:] == [JAN.format(6), FEB.format(3)]
+
+
+def test_one_pull_has_no_late_bar_whatever_the_order_of_its_lines():
+    lines = [_line(10, 1), _line(20, 1), _line(15, 1)]
+    assert _known(lines, timedelta(days=1))[-1] == JAN.format(16)
+
+
+def test_a_late_bar_of_a_delay_of_0_or_with_known_keeps_its_own_time():
+    first = [_line(10, 1), _line(20, 1)]
+    # A delay of 0: the bar's time is when its source published it, such as an SEC filing's.
+    assert _known([*first, _line(15, 2)], timedelta(0))[-1] == JAN.format(15)
+    released = datetime.fromisoformat(JAN.format(17)).timestamp()
+    assert _known([*first, _line(15, 2, known=released)], timedelta(days=1))[-1] == JAN.format(17)
+
+
+def test_a_run_pinned_before_a_late_bar_s_pull_does_not_read_it():
+    lines, day = [_line(10, 1), _line(20, 1), _line(15, 3)], timedelta(days=1)
+    pinned = datetime(2026, 2, 2, tzinfo=UTC)
+    assert sorted(known_lines(lines, pinned, day)) == [JAN.format(10), JAN.format(20)]
+    assert JAN.format(15) in known_lines(lines, datetime(2026, 2, 3, tzinfo=UTC), day)
