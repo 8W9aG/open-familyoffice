@@ -1,0 +1,16 @@
+{
+  "id": "draw-1226223633",
+  "drawn_at": "2026-12-26T22:36:33.009558+00:00",
+  "seed": 9558,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "monthly",
+  "unit": "time-series-momentum-long-capped-risk-jump",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1226223633"
+}
