@@ -50,6 +50,18 @@ def test_plain_drops_references_and_link_marks() -> None:
     assert c.plain(' [[A Co|A]] and [[B]]<ref name="x"/> <ref>\n[[C]]</ref>') == "A and B"
 
 
+def test_a_literal_keeps_its_quotes_inside() -> None:
+    assert c.literal("https://a/b?c=*") == "'https://a/b?c=*'"
+    assert c.literal("a') --") == "'a'') --'"
+
+
+def test_a_shard_has_a_plain_file_name() -> None:
+    assert c.shard("data/part-00001.parquet") == "part-00001.parquet"
+    for bad in ("data/a'b.parquet", "data/..", "data/a.csv", "data/a.parquet\n"):
+        with pytest.raises(ValueError, match="not a shard"):
+            c.shard(bad)
+
+
 def test_removals_keep_the_span_and_skip_additions_and_other_tables() -> None:
     found = c.removals(CHANGES)
     assert [r["ticker"] for r in found] == ["CELG", "LAST", "FIRST"]
