@@ -68,7 +68,7 @@ Expected: a Sharpe ratio well above the family's 0.53 to 0.67, almost all of it 
 
 ## The result
 
-The test: `scripts/backtest.py`, from 2008-12-09 to 2026-12-24 (4,539 periods), rebalanced weekly. Both units were run once, with the rules above and no other values. The nine earlier trials were rerun at their own recorded times, so that each one's deflated Sharpe ratio counts eleven trials. The returns, the Sharpe ratios and the drawdowns are net of costs and before UK tax.
+The test: `scripts/backtest.py`, from 2008-12-09 to 2026-12-24 (4,539 periods), rebalanced weekly. Both units were run once, with the rules above and no other values. The nine earlier trials were rerun at their own recorded times, so that each one's deflated Sharpe ratio counts eleven trials. That changed two of their verdicts from candidate to rejected: `fund-copy-resized-hashed`, now at 0.937, and `fund-copy-resized-skilled`, now at 0.948. [The family's paper](../../papers/fund-copy/README.md) has a dated note on it. The returns, the Sharpe ratios and the drawdowns are net of costs and before UK tax.
 
 **Verdict label: candidate.** The deflated Sharpe ratio is 0.997 against the level 0.95, over the eleven trials of the family. The drawdown is under the cap of 50%. But StepM does not reject a zero alpha at a family-wise error of 10%. After costs and UK tax, the monthly Sharpe ratio is 0.07 below the benchmark's. The deflated Sharpe ratio measures the rule against bills, so its high value says only that the rule earned more than bills.
 

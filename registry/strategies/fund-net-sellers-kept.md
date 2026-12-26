@@ -22,7 +22,7 @@ Draw `draw-1226161824`: the control of [`fund-net-sellers-skipped`](fund-net-sel
 
 The test: `scripts/backtest.py`, from 2008-12-09 to 2026-12-24 (4,539 periods). The returns are net of costs and before UK tax.
 
-**Verdict label: candidate.** The deflated Sharpe ratio is 0.998 over the eleven trials of the family, and the drawdown is under the cap of 50%. But StepM does not reject a zero alpha, and the Sharpe ratio after costs and UK tax is below the benchmark's. The rule earned 16.3% a year, against 18.9% for the benchmark.
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.996 over the eleven trials of the family, and the drawdown is under the cap of 50%. But StepM does not reject a zero alpha, and the Sharpe ratio after costs and UK tax is below the benchmark's. The rule earned 16.3% a year, against 18.9% for the benchmark.
 
 The book is close to a growth-heavy market index. On the Fama-French five factors and momentum, its market loading is 1.10 and its alpha is +1.0% a year, with a standard error of 1.3 points. [The write-up of the rule](fund-net-sellers-skipped.md) compares the two.
 
