@@ -1,0 +1,1 @@
+- Onboard `VGT` (Vanguard Information Technology ETF) with HMRC reporting-fund status from 2010-09-01, three literature reviews, `docs/tickers/VGT.md`, ten `vgt-*` strategies, and a deep-dive post.
