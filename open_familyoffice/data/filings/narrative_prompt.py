@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 from collections.abc import Mapping, Sequence
 from typing import Any
@@ -35,7 +36,8 @@ PROMPTS: dict[str, str] = {
     ),
 }
 
-# Strict JSON Schema for the reply. The Messages API enforces its "schema" as it decodes (#2872).
+# JSON Schema for the reply (#2872). DeepSeek's JSON Output gives valid JSON but does not enforce
+# a schema (#4359), so FORMAT_INSTRUCTION sends it as text and validate_stories checks each field.
 RESPONSE_SCHEMA: dict[str, Any] = {
     "name": "damodaran_narrative_dcf",
     "strict": True,
@@ -76,6 +78,38 @@ RESPONSE_SCHEMA: dict[str, Any] = {
 }
 
 
+# The fixed instruction that asks for JSON in the shape of RESPONSE_SCHEMA. DeepSeek's JSON
+# Output needs the word "json" and the shape in the prompt (#4359). It is sent after the frozen
+# prompt, so PROMPTS["v1"] stays as it was, and each artifact records its hash.
+FORMAT_INSTRUCTION = (
+    "Reply with one JSON object only, with no other text. It must match this JSON Schema:\n"
+    + json.dumps(RESPONSE_SCHEMA["schema"], sort_keys=True)
+)
+
+DRIVERS = ("revenue_growth", "operating_margin", "sales_to_capital", "cost_of_capital",
+           "failure_prob")  # fmt: skip
+
+
+def _number(name: str, entry: Mapping[str, Any], field: str) -> float:
+    """Read one numeric field of a scenario, because the API does not enforce the schema (#4359).
+
+    Args:
+        name: Scenario name, for the error message.
+        entry: Raw scenario mapping from the LLM JSON.
+        field: Field name.
+
+    Returns:
+        The field as a float.
+
+    Raises:
+        ValueError: The field is missing or is not a number.
+    """
+    value = entry.get(field)
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise ValueError(f"{field} in {name} is not a number: {value!r}")
+    return float(value)
+
+
 def _check_story(name: str, entry: Mapping[str, Any], norm_prob: float) -> dcf.StoryInputs:
     """Validate one scenario's numeric DCF bounds and build :class:`dcf.StoryInputs`.
 
@@ -90,11 +124,7 @@ def _check_story(name: str, entry: Mapping[str, Any], norm_prob: float) -> dcf.S
     Raises:
         ValueError: Any driver is non-finite or outside economic bounds.
     """
-    growth = float(entry["revenue_growth"])
-    margin = float(entry["operating_margin"])
-    stc = float(entry["sales_to_capital"])
-    wacc = float(entry["cost_of_capital"])
-    fail = float(entry["failure_prob"])
+    growth, margin, stc, wacc, fail = (_number(name, entry, field) for field in DRIVERS)
     if any(not math.isfinite(v) for v in (growth, margin, stc, wacc, fail)):
         raise ValueError(f"non-finite DCF input in {name}")
     if not -0.50 <= growth <= 1.00 or not -1.00 <= margin <= 0.90:
@@ -132,7 +162,7 @@ def validate_stories(payload: Mapping[str, Any]) -> tuple[dcf.StoryInputs, ...]:
         by_name[name] = dict(item)
     if set(by_name) != set(dcf.SCENARIOS):
         raise ValueError(f"stories must contain bear, base, bull; got {sorted(by_name)}")
-    probs = [float(by_name[n]["probability"]) for n in dcf.SCENARIOS]
+    probs = [_number(n, by_name[n], "probability") for n in dcf.SCENARIOS]
     if any(not math.isfinite(p) or not 0.0 <= p <= 1.0 for p in probs):
         raise ValueError(f"invalid story probabilities: {probs}")
     total = sum(probs)

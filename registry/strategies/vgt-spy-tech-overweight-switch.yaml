@@ -1,0 +1,25 @@
+name: VGT versus SPY technology overweight switch
+description: "Monthly dual-momentum switch between Vanguard Information Technology ETF (VGT) and SPDR S&P 500 ETF Trust (SPY), grounded in Moskowitz and Grinblatt (1999), Antonacci (2014), and docs/tickers/VGT.md. VGT carries a 0.899 daily correlation and 1.11 beta to SPY, making monthly rotation a direct test of whether tilting into technology during relative outperformance and stepping back to the broad market or bills improves net risk-adjusted returns. Each month it holds the stronger of VGT or SPY by trailing 126-day return whenever its trailing 200-day return is positive, scaled to a 15% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of VGT and SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [VGT, SPY]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Antonacci (2014)
+  sample_end: 2013
+  published: 2014
