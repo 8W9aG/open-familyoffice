@@ -2,8 +2,8 @@
 
 A pairs rule opens at a large stretch and keeps the position until the stretch is gone. A rule
 has no memory, so :func:`state` finds the state from past bars. It starts at the newest bar
-and reads back until one bar decides. :func:`count_windows.newest` reads the window at once
-when it can (#3923).
+and reads back until one bar decides. :func:`count_windows.newest` reads many bars at once
+when it can (#3923). It reads them in blocks that double, because the newest bars often decide.
 """
 
 from __future__ import annotations
@@ -14,6 +14,8 @@ from typing import Any
 
 from open_familyoffice.grammar.count_windows import newest
 from open_familyoffice.rules.interpreter_context import Context, Node
+
+BLOCK = 16  # the bars that the first block reads
 
 
 def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: str) -> None:
@@ -60,8 +62,13 @@ def state(
     start, end = ctx.number(args["open"]), ctx.number(args["close"])
     side = 0.0  # pragma: no mutate, equivalent: any false value is replaced at the first bar
     window = int(ctx.number(args["window"]))
-    ready = newest(args["of"], window, ctx, back)
+    ready: list[float] = []
+    asked = 0
     for k in range(window):
+        # A block that came back short means that arrays can't read the bars after it.
+        if k == asked == len(ready):
+            asked = min(window, max(BLOCK, 2 * k))
+            ready += newest(args["of"], asked - k, ctx, back + k)
         signal = ready[k] if k < len(ready) else read(args["of"], ctx, back + k)
         side = side or math.copysign(1.0, signal)  # the newest value's sign, kept from then on
         level = side * signal
