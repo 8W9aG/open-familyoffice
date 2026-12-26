@@ -1,0 +1,19 @@
+name: Four commodity rules on labour, credit, gold and positioning, under shrunk minimum variance, monthly
+description: "Four rules that hold commodity funds or bills, each on a different kind of information: commodities-unless-unemployment-jumps (labour), industrial-commodities-lending-standards (bank credit), silver-cheap-against-gold (relative price) and commodity-open-interest-growth (futures positioning). Long-only minimum-variance weights on the Ledoit and Wolf (2004) constant-correlation shrunk covariance of each rule's last 252 daily book returns set the weights. A rule that holds bills gets weight 0, and the others share its capital. The claim is that the book's Sharpe ratio over cash is above its best member's, with a smaller drawdown than each member's. Three members were chosen with their results known. It is prelive: it trades nothing until promoted."
+status: prelive
+weighting: shrunk_min_variance
+window: 252
+chosen_by_results: 2026-12-26
+strategies:
+  - strategy: commodities-unless-unemployment-jumps
+  - strategy: commodity-open-interest-growth
+  - strategy: industrial-commodities-lending-standards
+  - strategy: silver-cheap-against-gold
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: "Back-adjusted futures for energy, base metals, silver and grains from the 1980s, in place of funds that start in 2006 and 2007."
+    expected: "Two to three more commodity cycles, so a test could tell whether the book's lead over its best member, now 0.09 with an interval of -0.26 to +0.42, is real."
+    impact: medium
