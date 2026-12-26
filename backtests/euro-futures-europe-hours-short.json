@@ -2,7 +2,7 @@
   "strategy": "euro-futures-europe-hours-short",
   "fingerprint": "8445bfadf833f1a68a88f398f079135346a6899730a43a810ceb0afd0c2db657",
   "family": "euro-futures-us-hours",
-  "context": "e17a444b47fe94dd76073ff0082f3d56f49aec3771a971231d2a68858f118109",
+  "context": "1d96c933805dbea609bcf54222fc2ef874c282fdd2a528b03e04545961c358a4",
   "run": "2026-12-16T04:55:18.896644+00:00",
   "start": "2024-07-12T06:00:00+00:00",
   "end": "2026-12-16T03:00:00+00:00",

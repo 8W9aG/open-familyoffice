@@ -1,7 +1,7 @@
 {
   "strategy": "euro-futures-us-hours",
   "fingerprint": "8fb07451d54033315453d32f7751ac1988e7c681e3e44b0b1efb4fd5a6583938",
-  "context": "e17a444b47fe94dd76073ff0082f3d56f49aec3771a971231d2a68858f118109",
+  "context": "1d96c933805dbea609bcf54222fc2ef874c282fdd2a528b03e04545961c358a4",
   "run": "2026-12-16T04:30:37.013011+00:00",
   "start": "2024-07-12T06:00:00+00:00",
   "end": "2026-12-16T03:00:00+00:00",
@@ -751,7 +751,7 @@
     "mean gross exposure": 0.349706008891,
     "time in market": 0.349706008891,
     "capital efficiency": -0.320125826931,
-    "dsr": 6.79536921438e-05,
+    "dsr": 6.79536921437e-05,
     "sharpe": -0.0184923236117,
     "sharpe, excess": -0.029298852119,
     "autocorrelation": -0.0588413415659,

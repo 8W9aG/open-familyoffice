@@ -22,9 +22,10 @@ from tests.test_autoeval import NOW, _fake, _prices, _world
 
 LATER = NOW + timedelta(hours=1)
 SETTINGS = Settings(VENUES[autoeval.VENUE], autoeval.REGIME)
+OLD_PROTOCOL = verdict.applies(False) - 1
 
 
-def _old(store, unit, verdict="candidate", protocol=PROTOCOL_VERSION - 2, at=NOW):
+def _old(store, unit, verdict="candidate", protocol=OLD_PROTOCOL, at=NOW):
     """Keep an evaluation of the unit's current version from an older rule, or an unnamed one."""
     e = _fake(verdict)(Registry({}, {}, {unit.id: unit}, {}), store, unit, at)
     path = store.root / "evaluations" / "strategies" / f"{unit.id}.jsonl"
@@ -55,7 +56,7 @@ def held(tmp_path, monkeypatch):
     return registry, s, store, autoeval.evaluate_one(registry, store, s, NOW)
 
 
-@pytest.mark.parametrize(("protocol", "due"), [(None, True), (PROTOCOL_VERSION - 2, True),
+@pytest.mark.parametrize(("protocol", "due"), [(None, True), (OLD_PROTOCOL, True),
                                                (PROTOCOL_VERSION, False)])  # fmt: skip
 def test_only_an_out_of_date_evaluation_is_due(tmp_path, protocol, due):
     registry, s, store = _world(tmp_path)
@@ -146,7 +147,7 @@ def test_a_failed_judgment_is_tried_again_only_under_a_newer_rule(tmp_path, monk
     assert store.latest("s", fingerprint(s)) == (record, failure)
     del failure["protocol"]  # one from before #3954 doesn't tell its rule
     assert out_of_date.out_of_date(registry, s, record, failure)
-    failure["protocol"] = PROTOCOL_VERSION - 2
+    failure["protocol"] = OLD_PROTOCOL
     assert out_of_date.out_of_date(registry, s, record, failure)
 
 

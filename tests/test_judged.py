@@ -270,3 +270,15 @@ def test_a_warning_loses_only_its_own_words():
     reason = f"{WARNING} (#231): X-rays of the list"
     _, [shown] = checks([{"name": "list", "passed": False, "reason": reason}])
     assert (shown.reason, shown.issue) == ("X-rays of the list", "#231")
+
+
+def test_applied_applies_protocol_17_only_to_hourly_futures_strategies(root):  # noqa: F811
+    from open_familyoffice.costs.contracts import Contract
+
+    reg = units.load(root)
+    fut = replace(reg.tickers["AAA"], contract=Contract(100, ("H",), "roll", "provider", "ratio"))
+    reg = replace(reg, tickers={**reg.tickers, "AAA": fut})
+    daily_s = replace(reg.strategies["pair"], horizon="daily")
+    hourly_s = replace(reg.strategies["pair"], horizon="hourly")
+    assert judged.applied(17, reg, hourly_s) == 17
+    assert judged.applied(17, reg, daily_s) == 15

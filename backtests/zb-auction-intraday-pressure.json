@@ -1,7 +1,7 @@
 {
   "strategy": "zb-auction-intraday-pressure",
   "fingerprint": "ebace3fe0bfc802c02536306bd1f412d616b072ce85468e97405a589bac01d4b",
-  "context": "7d21fb7c822777527c02377ef3c995fe12d24913fbf5bc5ac96a87879f71ebaa",
+  "context": "750a2df9c831cde436d276da821f1d86f0282d938860ed6688b634f43d33c9a1",
   "run": "2026-12-22T00:29:01.387340+00:00",
   "start": "2024-07-14T23:00:00+00:00",
   "end": "2026-12-21T23:00:00+00:00",
@@ -695,7 +695,7 @@
     "beta, market": 5.04668702024e-16,
     "beta, market down": -5.62803543289e-16,
     "beta, market up": 1.54154424293e-15,
-    "excess over exposure-matched buy and hold": -5.77441557517e-06,
+    "excess over exposure-matched buy and hold": -5.77442166996e-06,
     "exposure null percentile": 0.006,
     "exposure null p-value": 0.994005994006,
     "in-market periods": 522.0,

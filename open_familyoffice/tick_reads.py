@@ -353,9 +353,29 @@ def portfolio_closes(
             source, bars = registry.tickers[ticker].price(other), other
             records = store.records(source, other)
         delay = fetchers.backfill(bars).get(source.dataset)
-        records = adjusted_records(registry, {source: records})[source]  # a future's (#2836)
+        daily_map = (
+            {source: store.records(source)} if bars == HOURLY else None
+        )  # pragma: no mutate, equivalent: daily bars match their own range and rolls
+        records = adjusted_records(registry, {source: records}, daily=daily_map)[source]  # (#2836)
         out[ticker] = close_values(basis(records, at, delay))
     return out
+
+
+def _adjusted_reads(registry: Registry, store: Store, s: Strategy) -> dict[Source, Any]:
+    """Each series ``s`` reads, back-adjusted at futures rolls (#2836, #4350).
+
+    Args:
+        registry: The registry.
+        store: The store.
+        s: The strategy.
+
+    Returns:
+        Each series' adjusted stored lines, keyed by source.
+    """
+    raw = {src: (b := code.bars_of(src, s.horizon), store.records(src, b))
+           for src in code.reads(registry, s)}  # fmt: skip
+    daily_map = {src: store.records(src) for src, (b, _) in raw.items() if b == HOURLY}
+    return adjusted_records(registry, {src: ls for src, (_, ls) in raw.items()}, daily=daily_map)
 
 
 def data_at(registry: Registry, store: Store, s: Strategy, at: datetime) -> code.Data:
@@ -376,10 +396,7 @@ def data_at(registry: Registry, store: Store, s: Strategy, at: datetime) -> code
     bars = bar_horizon(s.horizon)
     # The delays of the strategy's bars, as the harness reads them (#1229).
     delays = fetchers.backfill(bars)
-    # Each series' lines, which the rule reads and which give the closes' splits (#2311).
-    # A future's provider series is back-adjusted at each roll, as in a backtest (#2836).
-    stored = adjusted_records(registry, {src: store.records(src, code.bars_of(src, s.horizon))
-                                         for src in code.reads(registry, s)})  # fmt: skip
+    stored = _adjusted_reads(registry, store, s)
 
     def read(src: Source) -> list[Bar]:
         """A series' bars as the rule reads them at ``at``.

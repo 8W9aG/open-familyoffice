@@ -1,7 +1,7 @@
 """The verdict on a strategy or a portfolio: rejected, candidate or paper trade (#12).
 
 The maintainer set the rule on 2026-11-28 (#12). ``docs/soundness.md`` dates each version
-since. This is version 16, from 2026-12-25 (#4253), :data:`PROTOCOL_VERSION`. Any change to
+since. This is version 17, from 2026-12-26 (#4350), :data:`PROTOCOL_VERSION`. Any change to
 it bumps that number, which ``scripts/changelog.py`` counts as breaking.
 
 - **Rejected** when the deflated Sharpe ratio is under :data:`DSR_LEVEL`, or the oracle
@@ -19,7 +19,9 @@ it bumps that number, which ``scripts/changelog.py`` counts as breaking.
   1/N for 2+ assets; ``cash`` stays single). v8 (#2744) judges graph-edge strategies after
   the build date (:data:`EDGES_ONLY`). v9 (#2745) uses lag-1 autocorrelation in PSR/DSR
   variance. v10 (#2836) back-adjusts continuous futures by ratio (:data:`FUTURES_ONLY`). v15
-  (#3492) charges square-root price impact on each fill. PBO is reported, not gated (#5).
+  (#3492) charges square-root price impact on each fill. v17 (#4350) drops off-contract hourly
+  futures bars and aligns hourly rolls to the daily series (:data:`HOURLY_FUTURES_ONLY`). PBO
+  is reported, not gated (#5).
   Sharpe is not halved. Betting and prediction markets are judged on returns. LLM strategies
   carry a leakage warning.
 """
@@ -42,7 +44,7 @@ from open_familyoffice.evaluation.stats.metrics import (
 from open_familyoffice.evaluation.stats.overfitting import pbo
 from open_familyoffice.evaluation.stats.selection import stepm
 
-PROTOCOL_VERSION = 16  # the decision rule's version: a change to the rule bumps it
+PROTOCOL_VERSION = 17  # the decision rule's version: a change to the rule bumps it
 # The metric that keeps the version in an evaluation, so a reader can tell an out-of-date
 # verdict (#3942). It isn't a field, because each cached simulation hashes ``evaluation.py``.
 # A new field there would make every one of them stale.
@@ -54,6 +56,9 @@ EDGES_ONLY = frozenset({8})
 FUTURES_ONLY = frozenset({10})
 # The versions that changed the rule only for portfolios whose members were chosen by results.
 CHOSEN_ONLY = frozenset({16})
+# The versions that changed the rule only for an hourly strategy that trades or reads a future.
+# Version 17 drops off-contract hourly bars and aligns hourly rolls to daily (#4350).
+HOURLY_FUTURES_ONLY = frozenset({17})
 DSR_LEVEL = 0.95  # the least deflated Sharpe ratio for "candidate"
 FWER = 0.10  # StepM's family-wise error rate across the ledger's trials
 MIN_EXPOSURE = 0.01  # the least mean gross exposure, Σ|w|, of a run that is judged (#861)
@@ -67,17 +72,19 @@ LEAKAGE = (
 
 
 def applies(edged: bool, version: int = PROTOCOL_VERSION, *,
-            futures: bool = False, chosen: bool = False) -> int:  # fmt: skip
+            futures: bool = False, chosen: bool = False, hourly: bool = False) -> int:  # fmt: skip
     """The newest version, up to ``version``, that changed the rule for a unit (#2744).
 
     A record made under an older version is still current when no later version changed its
-    rule. A bump can target graph edges, futures (#2836), or result-selected portfolios (#4253).
+    rule. A bump can target graph edges, futures (#2836), result-selected portfolios (#4253),
+    or hourly futures (#4350).
 
     Args:
         edged: Whether the unit is a strategy that names graph edges.
         version: The newest version to consider.
         futures: Whether the unit trades or reads a future.
         chosen: Whether the unit is a portfolio whose members were chosen by their results.
+        hourly: Whether the unit runs on hourly bars.
 
     Returns:
         The version.
@@ -89,6 +96,8 @@ def applies(edged: bool, version: int = PROTOCOL_VERSION, *,
         (9, 10, 9)
         >>> applies(False, 16), applies(False, 16, chosen=True)
         (15, 16)
+        >>> applies(False, 17, futures=True), applies(False, 17, futures=True, hourly=True)
+        (15, 17)
     """
     return max(
         v
@@ -96,6 +105,7 @@ def applies(edged: bool, version: int = PROTOCOL_VERSION, *,
         if (edged or v not in EDGES_ONLY)
         and (futures or v not in FUTURES_ONLY)
         and (chosen or v not in CHOSEN_ONLY)
+        and ((futures and hourly) or v not in HOURLY_FUTURES_ONLY)
     )
 
 
