@@ -1,0 +1,15 @@
+name: A covered call while banks ease, with gold trend, shrunk minimum variance
+description: "Two rules that are paid for different risks. The first, covered-call-lending-standards, holds the S&P 500 with a one-month 30-delta call sold each month (CBOE-BXMD) while fewer US banks tighten their business-loan standards than in the survey before, quarterly. The second, gold-dollar-trend-dxy, holds GLD unless the dollar index is above its 126-day mean and gold is at or below its own, weekly. Long-only Ledoit and Wolf (2004) shrunk minimum variance over each member's last 252 daily book returns sets the weights. A member in bills has weight 0. The claim is a higher Sharpe ratio than the better member alone, and a smaller drawdown than the covered call's, from the start of the gold rule's record. Orders are netted across members before costs."
+status: prelive
+weighting: shrunk_min_variance
+window: 252
+strategies:
+  - strategy: covered-call-lending-standards
+  - strategy: gold-dollar-trend-dxy
+wanted:
+  - dataset: lbma-gold-price
+    provider: "ICE Benchmark Administration, for the London Bullion Market Association"
+    access: paid
+    adds: "The daily London gold price in US dollars since 1968, where GLD starts in November 2004."
+    expected: "Lets the gold rule run beside the covered call from 1990, through the falls of 2000 to 2002, so the shared span has more than three gold regimes. It is unlikely to change the conclusion about idle capital."
+    impact: medium
