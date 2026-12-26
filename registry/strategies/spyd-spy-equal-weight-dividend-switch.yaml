@@ -1,0 +1,25 @@
+name: SPYD versus SPY equal-weight dividend and market switch
+description: "Monthly dual-momentum switch between SPDR Portfolio S&P 500 High Dividend ETF (SPYD) and SPDR S&P 500 ETF Trust (SPY), grounded in Plyakha, Uppal, and Vilkov (2021), Antonacci (2014), and docs/tickers/SPYD.md. SPYD equal-weights 80 high-yielding S&P 500 stocks (+0.758 daily correlation to SPY), producing multi-year leadership swings between mega-cap growth and equal-weight dividend value. Each month it holds the stronger of SPYD or SPY by trailing 126-day return whenever its trailing 200-day return is positive, scaled to a 15% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of SPYD and SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [SPYD, SPY]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Plyakha, Uppal, and Vilkov (2021)
+  sample_end: 2012
+  published: 2021
