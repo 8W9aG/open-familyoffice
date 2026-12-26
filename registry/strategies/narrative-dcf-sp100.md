@@ -8,6 +8,16 @@ A pre-registered single trial for `#800`, from `docs/literature/narrative-and-nu
 - **Rule:** Each week hold up to 5 of 20 S&P 100 stocks with at least 15% upside to a fixed DCF, revising inputs only on 10-Ks and 8-K earnings dates.
 - **Result:** with `claude-haiku-5-5` readings (#2872), Sharpe +0.60 against buy-and-hold's +0.94 from 2020 to 2026, with a drawdown of 52.5% against 27.4%; rejected.
 
+## Change of model to DeepSeek (#4359)
+
+The maintainer asked to remove the direct Anthropic API calls (#4359). The unit now reads filings with `deepseek-flash` (`provider: deepseek`) through DeepSeek's chat completions API, with the same prompt (`v1`). As in #2872, the unit keeps its name and states the change of model.
+
+- **The model:** on 2026-12-26, DeepSeek's docs say that `deepseek-flash` is served by DeepSeek-V4.1-Flash-1214, released on `2026-12-14` (api-docs.deepseek.com, *Models & Pricing* and *Change Log*). DeepSeek gives no dated snapshot id: the alias moved to a new version in place on 2026-10-17 and on 2026-12-14. Each artifact records the model id that the API returns. If DeepSeek moves the alias again, the readings after the move come from another model, and the spec needs a new `released` date and a new trial.
+- **The readings:** DeepSeek's readings are new series (`<CIK>.deepseek-flash.v1`) and a new folder on the Volume (`narratives/deepseek-flash/v1/`). The Haiku and Muse readings stay where they are, and nothing overwrites them.
+- **The request:** DeepSeek's JSON Output gives valid JSON but does not enforce a schema. So the request sends a fixed format instruction with the JSON Schema after the frozen prompt, and the pipeline checks each field of the reply. Each artifact records the hash of that instruction. The thinking effort is pinned at `high`.
+- **O10:** clean evidence for the DeepSeek readings starts at `2026-12-14`.
+- **Not yet done:** the readings for the 20 companies must be filled again with `deepseek-flash`, and the unit rerun. The backtest result below is from the Haiku readings.
+
 ## Change of model at the deadline (#2872)
 
 The unit first read filings with `muse-spark-1.3-contributor` (`provider: muse`, released `2026-09-02`). That model was deprecated on `2026-12-16`, so the unit changed to `claude-haiku-5-5` before that date. The maintainer chose to keep one strategy with a stated change of model, not a new revision (#2872, option b).
@@ -20,7 +30,7 @@ The unit first read filings with `muse-spark-1.3-contributor` (`provider: muse`,
 ## The rule and pre-registered trial choices
 
 - **Universe:** 20 non-financial S&P 100 stocks across six sectors (`AAPL`, `MSFT`, `AMZN`, `GOOGL`, `META`, `NVDA`, `ORCL`, `CRM`, `JNJ`, `LLY`, `UNH`, `PG`, `KO`, `PEP`, `WMT`, `COST`, `HD`, `CAT`, `CVX`, `NKE`). Banks and insurers are excluded because standard FCFF reinvestment is ill-defined for financial firms.
-- **Language model and provenance (`#800`, `#2872`, `arXiv:2606.08285`):** `claude-haiku-5-5` (`provider: anthropic`, released `2026-10-07`, effort `medium`, strict JSON Schema). The API refuses a temperature, so a new call can differ from an earlier one, and the cached artifact is the record. Every immutable reading artifact on the Modal Volume records the exact prompt text, prompt SHA-256, requested and returned model id, filing SHA-256, base-year XBRL snapshot and all three stories.
+- **Language model and provenance (`#800`, `#2872`, `#4359`, `arXiv:2606.08285`):** `deepseek-flash` (`provider: deepseek`, DeepSeek-V4.1-Flash-1214, released `2026-12-14`, thinking effort `high`, JSON Output with the JSON Schema in the prompt). The API ignores a temperature in thinking mode, so a new call can differ from an earlier one, and the cached artifact is the record. Before #4359 the unit read with `claude-haiku-5-5` (`provider: anthropic`, released `2026-10-07`). Every immutable reading artifact on the Modal Volume records the exact prompt text, prompt SHA-256, requested and returned model id, filing SHA-256, base-year XBRL snapshot and all three stories.
 - **Inputs revised only on filings (`#567`, `#568`, `#589`):** Each reading uses Item 1A (Risk Factors) and Item 7 (MD&A) of each 10-K from 2020 onward plus point-in-time `sec-xbrl` base-year numbers. Between 10-Ks, inputs stay fixed and revise only on 8-K Item 2.02 earnings announcements.
 - **Fixed two-stage FCFF DCF (`open_familyoffice/rules/dcf.py`):** 10-year explicit horizon (`forecast_years = 10`, 5 high-growth years then linear fade to `terminal_growth = 0.025`), linear margin convergence from base-year operating margin to target `operating_margin`, reinvestment `max(0, ΔRevenue) / sales_to_capital`, mature terminal reinvestment `terminal_growth / cost_of_capital`, equity bridge (`+ cash + short_term_investments − debt − preferred − minority`) scaled by `1 − failure_prob` and divided by diluted shares.
 - **Three stories:** Each reading states `bear`, `base` and `bull` narratives with probabilities summing to 1. The intrinsic value per share is the probability-weighted expected DCF value across all three stories.

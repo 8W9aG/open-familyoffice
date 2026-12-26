@@ -96,16 +96,18 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           SQUIGGLE_USER_AGENT: ${{ secrets.SQUIGGLE_USER_AGENT }}
         # The Odds API's key is written only when the repository has it (#3252). Without it,
         # the tick logs each pull of the-odds-api as "no key", and its run fails (#3596).
         # Squiggle's contact is also written only when the repository has it (#3509).
+        # DeepSeek's key also (#4359): without it, the narrative readings log "no key".
         run: |
           uv run --frozen --no-sync modal secret create open-familyoffice \
             "FRED_API_KEY=$FRED_API_KEY" "SEC_USER_AGENT=$SEC_USER_AGENT" \
-            "ALPHA_VANTAGE_API_KEY=$ALPHA_VANTAGE_API_KEY" "ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY" \
+            "ALPHA_VANTAGE_API_KEY=$ALPHA_VANTAGE_API_KEY" \
+            ${DEEPSEEK_API_KEY:+"DEEPSEEK_API_KEY=$DEEPSEEK_API_KEY"} \
             ${ODDS_API_KEY:+"ODDS_API_KEY=$ODDS_API_KEY"} \
             ${SQUIGGLE_USER_AGENT:+"SQUIGGLE_USER_AGENT=$SQUIGGLE_USER_AGENT"} \
             --force > /dev/null
