@@ -58,7 +58,8 @@ def test_an_event_whose_kickoff_has_no_zoned_time_is_left_out(bad):
     assert [r["id"] for r in odds_api.quotes("P1", lambda *_: [wrong, EVENT])] == ["ev1"]
     with pytest.raises(
         ValueError,
-        match="^the-odds-api: no event of P1 has a text id, two text teams and a kick-off with a time zone$",
+        match="^the-odds-api: no event of P1 has a text id, two text teams and a kick-off "
+        "with a time zone$",
     ):
         odds_api.quotes("P1", lambda *_: [wrong])
 
