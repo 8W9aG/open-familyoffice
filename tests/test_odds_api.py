@@ -288,6 +288,14 @@ def test_prices_refuse_non_finite_or_out_of_range_values(bad):
     assert odds_api.quotes("P1", lambda *_: [event])[0]["books"] == {}
 
 
+def test_a_malformed_price_leaves_the_market_s_other_outcomes():
+    book = _book("pinnacle", 1.5, 4.2, 6.5)
+    other = {"name": "Another outcome", "price": "bad"}  # not one of the match's three
+    book["markets"][0]["outcomes"].insert(0, other)
+    [row] = odds_api.quotes("P1", lambda *_: [{**EVENT, "bookmakers": [book]}])
+    assert row["books"] == {"pinnacle": [1.5, 4.2, 6.5]}
+
+
 def test_prices_accept_boundary_values_and_save_writes_atomically(tmp_path, monkeypatch):
     event = {**EVENT, "bookmakers": [_book("pinnacle", 1.01, 2.0, odds_api.MAX_PRICE)]}
     assert odds_api.quotes("P1", lambda *_: [event])[0]["books"] == {
