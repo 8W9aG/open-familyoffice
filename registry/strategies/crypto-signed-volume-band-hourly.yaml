@@ -1,0 +1,31 @@
+name: Bitcoin and ether while a month's volume trades in rising hours
+description: "Holds a coin only while more of its volume trades in rising hours than in falling ones. Each hour's volume on Coinbase Exchange counts as bought when the hour's return is above 0, and as sold when it is below 0. The balance is bought less sold volume over the last 720 hours, over all their volume. Each of spot BTC-USD and ETH-USD opens a half sleeve long when its balance is above 0.05. It stays long until the balance is at or below 0, or until no hour of the last 720 was above 0.05. Otherwise that half earns three-month US Treasury bills. Chordia and Subrahmanyam (2004) link persistent order imbalances to later stock returns. Both coins are regulated Coinbase Exchange pairs with coinbase-advanced-us fees and range-estimated spreads (#1175). The benchmark is the two coins held long. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  one: 1
+  zero: 0
+  hour: 1
+  month: 720
+  open: 0.05
+  close: 0
+  hold: 720
+  half: 0.5
+rule:
+  score: price
+  when: band(ratio(difference(sum(ratio(volume, difference($one, ratio(lt(return(price, hour), $zero), $half))), month), sum(ratio(volume, difference($one, ratio(gt(return(price, hour), $zero), $half))), month)), ratio(sum(volume, month), $half)), open, close, hold) > $zero
+  sizing:
+    weights: equal
+    side: long
+    cap: half
+source:
+  cite: Chordia and Subrahmanyam (2004)
+  published: 2004
+wanted:
+  - dataset: coinbase-signed-trades
+    provider: "Kaiko / Tardis"
+    access: paid
+    adds: "Each trade on Coinbase Exchange for BTC-USD and ETH-USD with its aggressor side, so the volume that buyers and sellers started in each hour."
+    expected: "Measures the order imbalance directly. The sign of the hour's return gives all of an hour's volume to one side, though most hours hold both."
+    impact: medium

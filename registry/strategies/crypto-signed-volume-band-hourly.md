@@ -30,6 +30,7 @@ When clearly more of a month's volume trades in rising hours than in falling hou
 
 - **Tickers:** BTC-USD and ETH-USD, Coinbase Exchange's hourly bars. Horizon: hourly. The draw's suggested coins are left out: a list of coins chosen today beyond these two favours survivors (#3684).
 - **The signal:** over the last `month: 720` hours, the volume of the hours with a return above zero, less the volume of the hours with a return below zero, over the volume of all the hours.
+- **How the spec writes it:** the grammar has no product, so the spec divides each hour's volume by 1 or −1. The sum of volume with falling hours made negative, less the sum with rising hours made negative, is twice the balance above. An hour with no trades or no change counts as neither bought nor sold.
 - **Band:** a coin opens long when the signal is above `open: 0.05`, and closes when it is at or below `close: 0`. It also closes when no hour of the last `hold: 720` was above the opening line.
 - **Sizing:** each coin has its own half of the book, long only. The rest earns three-month Treasury bills.
 - **Benchmark:** the default, the two coins held long.
