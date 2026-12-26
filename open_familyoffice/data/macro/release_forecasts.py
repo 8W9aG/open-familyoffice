@@ -29,12 +29,9 @@ from open_familyoffice.data.macro.gdelt import FUTURE_GRACE
 from open_familyoffice.data.macro.nyse_calendar import ET as NEW_YORK
 from open_familyoffice.data.markets import kalshi
 from open_familyoffice.storage.lapsed_forecasts import DATASET as DATASET
-from open_familyoffice.storage.lapsed_forecasts import (
-    FORECAST,
-    FORECAST_TIME,
-    SURPRISE,
-    forecast_day,
-)
+from open_familyoffice.storage.lapsed_forecasts import FORECAST as FORECAST
+from open_familyoffice.storage.lapsed_forecasts import FORECAST_TIME, forecast_day
+from open_familyoffice.storage.lapsed_forecasts import SURPRISE as SURPRISE
 from open_familyoffice.store.store import KNOWN, Bar
 
 log = logging.getLogger(__name__)
@@ -334,7 +331,7 @@ def fetch(
         candidates = _on_time(candidates, release, listed)
     progress = Progress(f"{DATASET} {symbol}", len(candidates))  # pragma: no mutate
     result: list[Bar] = []
-    for when, cutoff, listed, markets, actual in candidates:
+    for when, cutoff, strikes, markets, actual in candidates:
         progress.step()
         raw_prices = event_prices([m["ticker"] for m in markets], cutoff, read)
         strike_prices = {
@@ -342,7 +339,7 @@ def fetch(
             for m in markets
             if m["ticker"] in raw_prices
         }
-        forecast = median(listed, strike_prices, discrete)
+        forecast = median(strikes, strike_prices, discrete)
         if forecast is None:
             continue
         values: dict[str, float] = {

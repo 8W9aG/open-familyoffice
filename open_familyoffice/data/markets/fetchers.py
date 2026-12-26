@@ -417,7 +417,7 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
 
     An FOMC series reads each year's historical page from 1936 to 2020, then the calendar
     page (:func:`fomc.fetch`). A release reads its days from FRED (:func:`releases.listed`),
-    with the key that :func:`fred` uses. The store keeps only what is new.
+    which skips the pull when FRED_API_KEY isn't set. The store keeps only what is new.
 
     Args:
         symbol: ``fomc.statement``, ``fomc.minutes``, ``fomc.ahead``, ``release.<id>`` such
@@ -436,7 +436,6 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     Raises:
         ValueError: The symbol is none of these, or an EIA report, a bank or the market has
             no such series.
-        FetchSkipped: The symbol is a release, and FRED_API_KEY isn't set.
     """
     del horizon, last  # an event has no horizon, and every pull reads every page
     # A symbol with a second dot is refused whichever dot splits it.
