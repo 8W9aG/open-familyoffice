@@ -235,13 +235,16 @@ def test_load_gives_none_for_a_damaged_file(tmp_path, monkeypatch):  # #4372
     out = simulated.save(simulated.Cached(_sim(), "f", "c", Settings(FREE), {}), tmp_path)
     data = out.read_bytes()
     middle = len(data) // 2
-    flipped = data[:middle] + bytes(b ^ 0xFF for b in data[middle:middle + 8]) + data[middle + 8:]
+    flipped = (
+        data[:middle] + bytes(b ^ 0xFF for b in data[middle : middle + 8]) + data[middle + 8 :]
+    )
     wrong_sum = data[:-8] + bytes(4) + data[-4:]
     for bad in (b"no gzip", data[:middle], flipped, wrong_sum, data[:10] + b"\xff" * 20):
         out.write_bytes(bad)
         assert simulated.load("strategies", "s", AT, tmp_path) is None
     out.write_bytes(data)
     for error in (OSError, zlib.error, ValueError, IndexError, KeyError):
+
         def fail(_file, error=error):
             raise error("damaged")
 

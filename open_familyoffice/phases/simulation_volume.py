@@ -1,9 +1,9 @@
 """Share the cached simulations through the Modal Volume, so any machine can rejudge (#3216).
 
 ``phases.simulated`` keeps each backtest's simulate phase on the machine that ran it. This
-module copies a bundle, its sidecar and its checksum to ``simulations/`` on the Volume after a backtest
-writes its record. ``scripts/rejudge.py`` copies them back when its machine lacks them. A
-backtest on Modal writes its bundle there itself (``autoeval.evaluate_one``).
+module copies a bundle, its sidecar and its checksum to ``simulations/`` on the Volume after
+a backtest writes its record. ``scripts/rejudge.py`` copies them back when its machine lacks
+them. A backtest on Modal writes its bundle there itself (``autoeval.evaluate_one``).
 
 The Volume keeps each unit's newest bundles (:data:`NEWEST`) and the one that the record on
 ``origin/main`` names. An upload removes the unit's others. Where that record can't be read,

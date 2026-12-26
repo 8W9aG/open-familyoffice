@@ -447,11 +447,10 @@ def _held(kind, seen):
         return
     for part in typing.get_args(kind):
         _held(part, seen)
-    if dataclasses.is_dataclass(kind) or getattr(kind, "_fields", None):
-        if kind not in seen:
-            seen.add(kind)
-            for hint in typing.get_type_hints(kind).values():
-                _held(hint, seen)
+    if (dataclasses.is_dataclass(kind) or getattr(kind, "_fields", None)) and kind not in seen:
+        seen.add(kind)
+        for hint in typing.get_type_hints(kind).values():
+            _held(hint, seen)
 
 
 def test_the_unpickler_allows_each_class_that_a_bundle_s_fields_can_hold():  # #4372
