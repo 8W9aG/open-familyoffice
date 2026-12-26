@@ -39,7 +39,7 @@ sources:
 
 **It is close to the future, but not the same.** From 2000 to 2023 the median distance between the two was a few cents in most years. Since 2024 the spot price has stood above the future, by a median of $0.88 in 2024, $0.69 in 2025 and $1.56 in 2026. Section 3 shows why some of that distance looks like error.
 
-**No rolls.** The series has no contract that expires, so it has none of the jumps that `CL` has when Yahoo moves to the next contract ([CL](CL.md), section 3). But nobody earns its changes. A holder of futures also pays or earns the gap at each roll.
+**No rolls.** The series has no contract that expires. So it has none of the jumps of `CL` when Yahoo moves to the next contract ([CL](CL.md), section 3). But nobody earns its changes. A holder of futures also pays or earns the gap at each roll.
 
 **No venue, cost or tax.** The registry marks the series `tradable: false`. The nearest registered holdings are the future `CL` and the fund `USO`, which holds front-month futures.
 
@@ -71,14 +71,14 @@ The one registered source is `fred`, symbol `DCOILWTICO`: 10,340 daily values fr
 | 2026-10-13 | 95.39 | 94.14 | +1.25 | the first value, 100.86, gave +6.72 |
 | 2026-10-14 | 96.34 | 95.09 | +1.25 | +6.74 on 2026-10-15 |
 
-  This is an inference from the gaps. No source here confirms an error. If it is right, three of the largest moves in section 4 and the quarter's largest rise are partly errors.
+  This is an inference from the gaps. No source here says that they are errors. If it is right, three of the largest moves in section 4 and the quarter's largest rise are partly errors.
 
 - **The negative value.** The value of 2020-04-20 is −36.98, the only one at or below zero. A percentage change that starts or ends there means nothing. The rule grammar's `return` refuses a start of zero, but not one below zero (#1090). So a 63-value return read at 2020-07-20 is −210%, although the price rose. The same fault falls on 2020-05-19 for 21 values and on 2020-10-16 for 126.
 - **The harness uses it to check `CL`.** `open_familyoffice/storage/suspect_data.py` lists it as a peer of the future, so an error in either can raise a question about the other.
 
 **What our copy cannot show, and better sources:**
 
-- **A price known the same day** (`CL`, already registered, free, high): its daily return has a correlation of 0.92 with that of the spot price, and 0.99 over 21 values. It needs no wait of a week. Its roll is adjusted in the harness.
+- **A price known the same day** (`CL`, already registered, free, high): its return moves with that of the spot price. The correlation is 0.92 over one day and 0.99 over 21 values. It needs no wait of a week. Its roll is adjusted in the harness.
 - **Brent spot** (FRED, free, medium): it would show whether a move is about world oil or about Cushing (#3337).
 - **The curve** (`norgate-futures`, paid, high): single contracts would show whether the spot price's premium is real, because the nearest contracts would show it too.
 
@@ -108,7 +108,7 @@ These numbers come from `scripts/ticker_profile.py DCOILWTICO` through 2026-12-2
 
 `CADUSD` starts in September 2003 and `T10YIE` in January 2003. The series here are the raw closes, with no adjustment for `CL`'s rolls.
 
-- **Oil and stocks have no fixed link.** The correlation with `SPY` was 0.40 from 2008 to 2013, and is about zero since 2023.
+- **Oil and stocks have no stable link.** The correlation with `SPY` was 0.40 from 2008 to 2013, and is about zero since 2023.
 - **Oil shares now follow oil more than before.** `XOM` went from 0.21 to 0.57.
 - **Natural gas went its own way.** The link with `NG` fell from 0.32 to 0.08.
 
@@ -214,7 +214,7 @@ From 2026-12-22 to the end of 2027Q1 (2027-03-31):
 - **The EIA's monthly outlook:** 2027-01-12, 2027-02-09 and 2027-03-09 (`HO.md`).
 - **OPEC+:** talks with its consultants should end by the end of March 2027, before the decision of 2027-06-06 (`HO.md`).
 - **The rules, on the value of 2026-12-22:** the price is 1.1% below its value 21 values before and 7.2% below that of 63 values before. It is 21.3% above that of 126 values before. So `xom-oil-demand-shock-regime`, `xom-oil-equity-lead-lag`, `pbr-wti-oil-lead-lag`, `pbr-wti-crude-trend` and `cotton-follows-crude-quarter` would all hold bills.
-- **Corrections:** a fix to the values of 2026-09-25 and 2026-10-12 to 2026-10-14 would change the 63-value return in the weeks when one of them is its start. This report knows of no planned change to the series.
+- **Corrections:** FRED could still correct the values of 2026-09-25 and 2026-10-12 to 2026-10-14. That would change the 63-value return in the weeks when one of them is its start. This report knows of no planned change to the series.
 
 ## 8. Ideas
 
