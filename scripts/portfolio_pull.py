@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Iterable, Sequence
-from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -74,4 +73,4 @@ def pull_held(store_root: Path, extra: Sequence[str] = (),
     folios = [reg.portfolios[p] for p in only] if only else reg.portfolios.values()
     # The seed from the Modal Volume, when it can be read, runs under the pull's locks (#1108).
     print(pull_through(Store(store_root), shared_store(CACHE), FETCHERS, plan(reg, folios, extra),
-                       datetime.now(UTC), seed=bt.seed_cache))  # fmt: skip
+                       seed=bt.seed_cache))  # fmt: skip

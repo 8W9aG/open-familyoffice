@@ -1,0 +1,4 @@
+credit: Liew & Liew, 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'A committee of trend and transformer-weighted covariance-direction premia beats market, risk parity, and 1/N on seven French equity sets, but only with leverage (long-only collapses to the market) and a distilled 3-feature rule matches the network. #4408 tests the non-neural KNS and 3-feature rules on tradable sector ETFs; supports #3640.'

@@ -1,0 +1,16 @@
+{
+  "id": "draw-1226183825",
+  "drawn_at": "2026-12-26T18:38:25.575505+00:00",
+  "seed": 575505,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "options",
+  "horizon": "monthly",
+  "unit": "iron-condor-dear-in-contango",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1226183825"
+}

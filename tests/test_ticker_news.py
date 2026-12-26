@@ -193,3 +193,19 @@ def test_main_pulls_the_prices_and_seeds_from_the_volume(tmp_path, monkeypatch, 
     monkeypatch.setattr(volume_seed, "from_env", lambda: None)
     assert cli.main(["AAA"], now=AT) == 0
     assert "seeded" not in capsys.readouterr().err
+
+
+def test_main_reads_its_time_after_the_pull(tmp_path, monkeypatch, capsys):
+    from open_familyoffice.store import volume_seed
+
+    _seed(tmp_path / "shared")
+    monkeypatch.setattr(cli.units, "load", _registry)
+    monkeypatch.setattr(cli, "CACHE", tmp_path)
+    monkeypatch.setattr(cli, "FETCHERS", {"yahoo-finance": lambda *_: _closes(100.0, 1.0)})
+    monkeypatch.setattr(volume_seed, "from_env", lambda: None)
+    monkeypatch.setattr(cli, "block", lambda *args: f"{args[-1].isoformat()}\n")
+    start = datetime.now(UTC)
+    assert cli.main(["AAA"]) == 0  # no pinned time (#4390)
+    at = datetime.fromisoformat(capsys.readouterr().out.strip())
+    pulls = Store(tmp_path / "shared").pulls()
+    assert pulls and all(start <= datetime.fromisoformat(p["at"]) <= at for p in pulls)
