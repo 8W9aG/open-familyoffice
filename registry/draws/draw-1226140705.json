@@ -1,0 +1,24 @@
+{
+  "id": "draw-1226140705",
+  "drawn_at": "2026-12-26T14:07:05.517679+00:00",
+  "seed": 517679,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "commodities-unless-unemployment-jumps",
+      "polymarket-btc-weekly-momentum"
+    ],
+    "weighting": [
+      "shrunk_min_variance"
+    ]
+  },
+  "branch": "experiment/draw-1226140705"
+}
