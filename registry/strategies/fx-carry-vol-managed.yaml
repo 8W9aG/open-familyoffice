@@ -1,0 +1,37 @@
+name: Volatility-managed dollar-neutral G10 currency carry, daily
+description: "Each day, ranks seven G10 currencies quoted uniformly in US dollars (AUDUSD, CADUSD, CHFUSD, EURUSD, GBPUSD, JPYUSD, NZDUSD) by their carry — each foreign currency's OECD three-month interbank rate minus the US rate as known at the bar (#1415) — and holds the two highest long and the two lowest short in equal shares, so the US dollar leg cancels. Following Moreira and Muir (2017), the book is scaled by min(1, 0.0064 / σ²), where σ is the book's annualised volatility over the last 22 daily bars and 0.0064 is an 8% annual volatility target squared (fixed a priori from Koijen et al. 2018 and Menkhoff et al. 2012), with no leverage above unit gross and a 10% no-trade buffer (Carver 2015) to avoid daily churn. Each held pair earns or pays its point-in-time short-rate carry (#1081) and pays its spread and IBKR's FX commission; cash earns three-month Treasury bills (DTB3). The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+benchmark: cash
+tickers: [AUDUSD, CADUSD, CHFUSD, EURUSD, GBPUSD, JPYUSD, NZDUSD]
+parameters:
+  holdings: 2
+  window: 22
+  target_var: 0.0064
+  buffer: 0.10
+rule:
+  score: carry
+  sizing:
+    weights: equal
+    side: long_short
+    top: holdings
+    window: window
+    target_variance: target_var
+    buffer: buffer
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017
+wanted:
+  - dataset: wm-reuters-fx-forwards
+    provider: LSEG (Refinitiv)
+    access: paid
+    adds: "Daily spot and 1-month FX forward rates with bid-ask quotes for G10 and developed currencies from 1983, giving true forward-implied carry and crisis spreads."
+    expected: "Replaces monthly OECD interbank rates (which lag policy moves and miss post-2008 covered-interest-parity deviations) and static post-2024 spreads (which understate crisis unwind costs documented by Mancini et al. 2013)."
+    impact: high
+  - dataset: daily spot rates and short rates for SEKUSD, NOKUSD and DKKUSD
+    provider: Yahoo Finance and FRED (OECD)
+    access: free
+    adds: "The three Scandinavian G10 currencies quoted in US dollars with their OECD three-month interbank rates, widening the cross-section from seven to ten currencies."
+    expected: "Increases cross-sectional rate dispersion and diversification in the top-two and bottom-two legs."
+    impact: low

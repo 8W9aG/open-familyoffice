@@ -2,6 +2,12 @@
 
 Draw `draw-1214210914`: an explore draw for a daily strategy in the FX market.
 
+## In brief
+
+- **Claim:** Scaling dollar-neutral G10 currency carry down when trailing 22-day variance rises earns positive excess returns over bills while curbing crash losses.
+- **Rule:** Each day, hold the two highest-carry USD-quoted G10 currencies long and the two lowest short, variance-scaled to 8% annual volatility with a 10% buffer.
+- **Result:** Earned +2.4% a year against bills' +1.8% from 2003 to 2026 (Sharpe +0.16, drawdown −15.7%, DSR 0.78); rejected.
+
 ## Claim
 
 A daily, dollar-neutral G10 currency carry portfolio — long the two highest-yielding foreign currencies and short the two lowest-yielding foreign currencies against the US dollar, all seven quoted uniformly in US dollars — whose gross exposure is scaled down inversely with its trailing 22-day realised variance earns a positive Sharpe ratio over three-month US Treasury bills after spreads, commissions, and carry, and reduces left-tail crash risk relative to an unscaled carry book.
@@ -50,3 +56,49 @@ No parameters are searched or tuned.
 
 - **Expected result:** Modest positive net excess return over three-month Treasury bills (after realistic decay from Menkhoff et al.'s 0.56 developed-currency Sharpe, roughly a net Sharpe ratio of +0.25 to +0.50), with materially smaller left-tail skewness and drawdown than an unscaled carry trade because daily inverse-variance scaling de-risks quickly during episodes such as 2008 and 2020. Because the 2003–2026 sample contains an extended low-rate and post-publication period (2016–2026, after Moreira and Muir's 2015 sample end) and only seven developed currencies, the honest prior is cautious — consistent with Cederburg et al. (2020) and Harvey et al. (2018), the edge may prove too small after spreads and commissions to pass the verdict.
 - **Refutation:** The thesis is refuted if, after spreads, commissions, and carry, the strategy fails to earn a positive excess return over `DTB3` (Sharpe ratio $\le 0$), fails the harness's statistical significance checks (block bootstrap / DSR / minimum track record), or shows negative excess return over bills in the post-2015 out-of-sample span (`after the source` check).
+
+## Result
+
+Tested via `uv run python scripts/backtest.py fx-carry-vol-managed` over 6,025 daily bars from **2003-10-21 to 2026-12-13** (`backtests/fx-carry-vol-managed.json`).
+
+**Verdict: `rejected`.**
+
+| Metric | Strategy (net) | Benchmark (`cash`, `DTB3`) |
+| --- | --- | --- |
+| Total return | +73.9% | +51.7% |
+| Return a year | +2.4% | +1.8% |
+| Annualised volatility | 4.5% | 0.1% |
+| Sharpe ratio (excess over bills) | +0.16 | — |
+| Sortino ratio | +0.21 | — |
+| Maximum drawdown | −15.7% | −0.0% |
+| Mean gross exposure / time in market | 92.2% / 99.2% | — |
+| Daily turnover / cost share of Sharpe | 0.61% / 10% | — |
+
+### Did the thesis hold?
+
+**No — the strategy is rejected.** While dollar-neutral carry with daily inverse-variance scaling earned a positive net excess return over bills (+0.6 percentage points a year, Sharpe +0.16) and beat its exposure-matched random null (99.7th percentile, $p = 0.004$), the signal-to-noise ratio is far too weak to pass the harness's statistical hurdles:
+
+- **Deflated Sharpe ratio:** `0.780` over 1 trial against the `0.95` gate (in-market PSR `0.784`, failing pool candidacy).
+- **StepM:** fails to reject zero alpha at the 10% family-wise error level.
+- **Factor exposure:** against FF5 + Momentum, alpha is `−0.45% ± 0.82%` a year ($R^2 = 21.3\%$) with a strong equity loading (`Mkt-RF` beta `+0.108 ± 0.008`, down-market beta `+0.127` against up-market beta `+0.087`). Even dollar-neutral, variance-managed FX carry remains pro-cyclical and loses with stocks during sell-offs, matching Menkhoff et al. (2012).
+- **Crash risk was reduced, not eliminated:** maximum drawdown was −15.7% at 4.5% volatility (compared with −31.0% at 7.8% volatility in `g10-fx-carry`'s unscaled quarterly mixed-quote test), but daily excess returns still showed skewness of `−1.35`, kurtosis of `18.68`, and a lower tail exponent of `2.49 ± 0.14` (more than 2 SE below 4). Abrupt single-day jumps — such as the Swiss franc unpegging on 2015-01-15, Brexit on 2016-06-26, and April 2025 tariff shocks — hit before a 22-day trailing variance window can cut exposure.
+- **After the source (`Moreira and Muir 2017`, `sample_end: 2015-12-31`):** passed. Over the 2,851 daily bars after 2015-12-31, mean excess return over bills was `+0.0037%` a bar (roughly +0.9% a year, split total Sharpe `+0.95` vs bills' `+9.35`), higher than the `+0.0018%` a bar recorded over the 3,174 bars through 2015-12-31. Post-2015 carry held up rather than decaying, but the full-sample Sharpe of +0.16 still leaves the strategy well short of statistical significance.
+- **Turnover and costs:** the 10% no-trade buffer kept daily turnover to 0.61%, so transaction costs consumed only 10% of pre-cost Sharpe (well inside Carver's one-third limit). The look-ahead oracle check passed.
+
+## What the unit had to do without
+
+- **Monthly OECD interbank rates instead of daily FX forwards:** carry is read from monthly OECD three-month interbank rates on FRED (`IR3TIB01*M156N`), which lag central-bank moves and miss post-2008 covered-interest-parity deviations. ALFRED vintages begin in June 2013, so earlier releases rely on estimated publication lags.
+- **Static post-2024 spreads and missing bar ranges:** the quoted spreads of 1–3 bp apply from 2024-01-01 onward and Yahoo FX bars have no high/low range after 2010-08-04, so the backtest cannot reflect the twentyfold spread widening in crises documented by Mancini, Ranaldo and Wrampelmeyer (2013).
+- **Seven-currency cross-section:** only seven G10 currencies are registered in USD (`SEKUSD`, `NOKUSD`, `DKKUSD`, and higher-yielding developed/emerging pairs are absent), narrowing rate dispersion across the top-two and bottom-two legs.
+- **Short tax and borrow model:** the harness evaluates short positions before tax and applies a default 0.20%/yr borrow fee rather than FX-specific financing.
+
+## Wanted datasets
+
+Recorded under `wanted` in `registry/strategies/fx-carry-vol-managed.yaml`:
+
+- **`wm-reuters-fx-forwards`** (LSEG / Refinitiv, paid, high impact): daily spot and 1-month FX forward rates with bid-ask quotes from 1983, providing true forward-implied carry and time-varying crisis spreads.
+- **Daily spot rates and short rates for `SEKUSD`, `NOKUSD`, and `DKKUSD`** (Yahoo Finance and FRED OECD, free, low impact): widens the USD-quoted G10 cross-section from seven to ten currencies.
+
+## Literature issues
+
+None opened. All seven sources cited in this thesis are already reviewed under `docs/literature/`: `volatility-managed-portfolios.md`, `carry-fx-volatility.md`, `carry.md`, `volatility-managed-portfolios-reply.md`, `impact-of-volatility-targeting.md`, `fx-liquidity.md`, and `systematic-trading-carver.md`.
