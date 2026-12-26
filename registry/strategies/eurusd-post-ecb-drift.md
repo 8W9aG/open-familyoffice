@@ -93,4 +93,4 @@ The test: `scripts/backtest.py eurusd-post-ecb-drift`, on hourly bars from 2003-
 
 ## Literature
 
-#1139 already asks for a review of the paper, so no new literature issue was opened.
+Issue #1139 already asks for a review of the paper, so no new literature issue was opened.

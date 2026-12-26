@@ -96,4 +96,4 @@ Two things weaken the evidence further. The sign before costs was known before t
 
 ## Literature
 
-#1139 already asks for a review of the paper, so no new literature issue was opened.
+Issue #1139 already asks for a review of the paper, so no new literature issue was opened.
