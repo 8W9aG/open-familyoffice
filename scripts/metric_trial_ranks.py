@@ -1,9 +1,9 @@
 """Rank correlations of strategies' metrics with their later results, by resampling (#4412).
 
 ``scripts/metric_trial_study.py`` runs these over the checks of the paper
-``papers/metrics-after-publication``. Each metric is turned so that Huang's (2026) favourable
-side is high. Whole groups of strategies are resampled, because strategies on one market
-aren't independent. StepM controls the family-wise error over the seven metrics.
+``papers/metrics-after-publication``. Each metric is turned so that the side that investors
+usually prefer is high. Whole groups of strategies are resampled, because strategies on one
+market aren't independent. StepM controls the family-wise error over the seven metrics.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ REPS = 4999  # bootstrap samples for each interval and each StepM
 ALPHA = 0.05  # the family-wise error, and one less the intervals' coverage
 SCREEN = 0.5  # Huang's screen: the least Sharpe ratio before the date
 LEAST = 5  # the fewest strategies of a market that a rank inside it is taken from
-# Each metric, with +1 when Huang's favourable side is high and −1 when it is low.
+# Each metric, with +1 when its usually preferred side is high and −1 when it is low.
 METRICS = {"sharpe": 1, "sortino": 1, "drawdown": -1, "time_in_market": 1,
            "holding_days": 1, "turnover": -1, "cost_drag": -1}  # fmt: skip
 OUTCOMES = {"sharpe": 1, "drawdown": -1}  # after the date, turned so that high is good
@@ -42,7 +42,7 @@ class Table:
     """The strategies as arrays, one row a strategy.
 
     Attributes:
-        x: Each metric, turned so that Huang's favourable side is high. NaN where missing.
+        x: Each metric, turned so that the preferred side is high. NaN where missing.
         y: Each outcome, turned so that high is good.
         passed: Whether the strategy passes the screen.
         market: Each strategy's market, as a number.
@@ -217,8 +217,8 @@ def adjusted(rows: np.ndarray, reps: int = REPS) -> list[float]:
     Returns:
         One adjusted p-value a row, or 1.0 when StepM rejects at no level under 1.
     """
-    # A two-sided test: a metric counts when its row or its negative is above 0.
     both = np.vstack([rows, -rows]).tolist()
+    # A two-sided test: a metric counts when its row or its negative beats a benchmark of 0.
     zero = [0.0] * rows.shape[1]
     found = [1.0] * len(rows)
 

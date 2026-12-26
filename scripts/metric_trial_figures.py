@@ -21,7 +21,7 @@ CYCLE = "8s"  # the animated figure's loop
 ROW = 34  # the height of one metric's row
 LABEL = 190  # the left edge of the panel, after the metrics' names
 MAIN = "market and horizon"
-# Each metric's name in the figures, on the side that Huang (2026) finds favourable.
+# Each metric's name in the figures, on the side that investors usually prefer.
 NAMES = {"sharpe": "Higher Sharpe ratio", "sortino": "Higher Sortino ratio",
          "drawdown": "Shallower drawdown", "time_in_market": "More time in market",
          "holding_days": "Longer holding period", "turnover": "Lower turnover",

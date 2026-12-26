@@ -239,6 +239,18 @@ def test_fifths_rise_with_a_planted_link():
     assert first["median_after"] == sorted(first["median_after"])
 
 
+def test_cuts_leave_out_the_weakest_strategies():
+    units = _units(60)
+    every, some, fewer = study.cuts(units)
+    assert every["units"] == 60
+    assert fewer["units"] == sum(u["metrics"]["sharpe"] >= 0 for u in units) < some["units"]
+    before, after = ([u[side]["sharpe"] for u in units] for side in ("metrics", "after"))
+    assert every["sharpe_r2"] == pytest.approx(np.corrcoef(before, after)[0, 1] ** 2)
+    assert every["sharpe_rho"] == pytest.approx(spearmanr(before, after)[0])
+    want = spearmanr([u["metrics"]["drawdown"] for u in units], after)[0]
+    assert every["drawdown_rho"] == pytest.approx(-want)
+
+
 def test_calibration_counts_the_nulls_that_stepm_rejects(monkeypatch):
     answers = iter([[], [1], [], [2, 3]])
     monkeypatch.setattr(study, "stepm", lambda *_a, **_k: next(answers))

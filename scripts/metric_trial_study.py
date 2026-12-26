@@ -17,7 +17,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from scipy.stats import rankdata
+from scipy.stats import pearsonr, rankdata, spearmanr
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -42,6 +42,7 @@ from open_familyoffice.evaluation.stats.selection import stepm  # noqa: E402
 
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "metrics-after-publication"
 UNITS = PAPER / "results-units.jsonl"
+CUTS = (None, -1.0, 0.0)  # the least Sharpe ratios before the date of the check on weak ones
 LONG = 3.0  # years on each side, for the check on long splits
 FEWER = 999  # samples for the ranks inside markets, which are slow, and for each null
 NULLS = 1000  # simulated outcomes with no link to any metric, for the calibration
@@ -154,6 +155,30 @@ def sample(units: Sequence[Line]) -> Line:
     return line
 
 
+def cuts(units: Sequence[Line]) -> list[Line]:
+    """How the links change as the weakest strategies leave (exploratory, #4412).
+
+    Wiecki et al. (2016) leave out a Sharpe ratio below −1 and report Pearson's R². So this
+    gives that measure beside the rank correlation.
+
+    Args:
+        units: The strategies' lines.
+
+    Returns:
+        One line for each least Sharpe ratio before the date in ``CUTS``.
+    """
+    lines = []
+    for least in CUTS:
+        mine = [u for u in units if least is None or u["metrics"]["sharpe"] >= least]
+        before, after = ([u[side]["sharpe"] for u in mine] for side in ("metrics", "after"))
+        shallow = [-u["metrics"]["drawdown"] for u in mine]
+        lines.append({"experiment": "cuts", "least": least, "units": len(mine),
+                      "sharpe_r2": float(pearsonr(before, after)[0]) ** 2,
+                      "sharpe_rho": float(spearmanr(before, after)[0]),
+                      "drawdown_rho": float(spearmanr(shallow, after)[0])})  # fmt: skip
+    return lines
+
+
 def fifths(units: Sequence[Line]) -> list[Line]:
     """The median Sharpe ratio after the date in each fifth of each metric.
 
@@ -161,7 +186,7 @@ def fifths(units: Sequence[Line]) -> list[Line]:
         units: The strategies' lines.
 
     Returns:
-        One line for each pool and metric, from Huang's unfavourable fifth to the best one.
+        One line for each pool and metric, from the least preferred fifth to the most.
     """
     t = table(units)
     lines = []
@@ -237,6 +262,7 @@ def run(units: Sequence[Line], jobs: int = 6, reps: int = REPS,
         return [
             sample(units),
             *(n.result() for n in null),
+            *cuts(units),
             *fifths(units),
             *lines,
             *verdicts(lines),
