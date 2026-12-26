@@ -8,7 +8,7 @@ This thesis was committed before any code was written or any test was run. Befor
 
 - **Claim:** Kalshi's CPI and payrolls prices take in too little of the last release's surprise, so the next print surprises in the same direction.
 - **Rule:** In a market's last 28 days, buy yes after a print that beat Kalshi's implied median or no after a miss, at 15c to 85c, with 5% of the bankroll, and hold it.
-- **Result:** Sharpe -0.90 and -2.2% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 21.2%; rejected.
+- **Result:** Sharpe -1.28 and -2.7% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 23.3%; rejected.
 
 ## The claim
 
@@ -66,33 +66,35 @@ Refuted if the mean excess over bills is at or below 0 after fees, or if the har
 
 `uv run python scripts/backtest.py kalshi-macro-surprise-drift`, one trial, from 2021-07-02 to 2026-12-24 (2,002 daily periods). The rule is `open_familyoffice/strategies/kalshi/macro/kalshi_macro_surprise_drift.py`, with its tests in `tests/test_kalshi_macro_surprise_drift.py`. It used the parameters above, and none was changed after the run. The splits below come from replays of the same rule on one series or one side. They were read after the verdict, to describe the loss.
 
-The surprises start late: 48 for CPI, from January 2023, and 43 for payrolls, from April 2023. So the rule held only bills until April 2023.
+The surprises start late: 46 for CPI, from January 2023, and 42 for payrolls, from April 2023. So the rule held only bills until April 2023.
+
+**Corrected on 2026-12-27 (#4342).** The first run read three surprises that weren't news. In the shutdown of October and November 2025, two CPI releases and one payrolls release didn't come out on the day of their forecast. So each print was set against a forecast that was 8 to 48 days old. `release-forecasts` now leaves them out. The same rule ran again to the same end time, with no parameter changed. The first run had a Sharpe ratio of -0.90 and lost 2.2% a year, and its verdict was the same. The figures below are from the corrected run.
 
 ## The result
 
-**Rejected.** The net return was -2.2% a year (-11.7% in total), with a Sharpe ratio of -0.90 and a drawdown of 21.2%, against bills' +3.7% a year (`backtests/kalshi-macro-surprise-drift.json`).
+**Rejected.** The net return was -2.7% a year (-14.1% in total), with a Sharpe ratio of -1.28 and a drawdown of 23.3%, against bills' +3.7% a year (`backtests/kalshi-macro-surprise-drift.json`).
 
-- **It failed the tests of skill.** The deflated Sharpe ratio is 0.018 against the level 0.95, over one trial. StepM doesn't reject a zero alpha at a family-wise error of 10%. The mean excess over bills after costs and tax is -0.016% a day. The monthly test of the excess gives a one-sided p of 0.996 over 66 months.
+- **It failed the tests of skill.** The deflated Sharpe ratio is 0.001 against the level 0.95, over one trial. StepM doesn't reject a zero alpha at a family-wise error of 10%. The mean excess over bills after costs and tax is -0.017% a day. The monthly test of the excess gives a one-sided p of 0.999 over 66 months.
 - **Surprises reversed more often than they repeated.** This is the claim's own premise, and the data don't support it. The table counts pairs of one surprise and the next where both reach the least size. The autocorrelation of each series from one surprise to the next is below 0, but with fewer than 50 surprises its standard error is about 0.15.
 
   | Release | Surprises | Same sign | Opposite sign | Autocorrelation |
   | --- | --- | --- | --- | --- |
-  | CPI | 48 | 6 | 10 | -0.19 |
-  | Payrolls | 43 | 11 | 16 | -0.27 |
+  | CPI | 46 | 6 | 9 | -0.16 |
+  | Payrolls | 42 | 11 | 15 | -0.24 |
 
-- **Both series lost, and mostly on yes.** The daily excess over bills sums to -31.3 points. Run alone, each part gives:
+- **Both series lost, on both sides.** The daily excess over bills sums to -34.5 points. Run alone, each part gives:
 
   | Series | Side | Orders filled | Settled positions won | Mean return of a position | Summed excess, points |
   | --- | --- | --- | --- | --- | --- |
   | CPI | yes | 25 | 8 of 25 | -54% | -12.6 |
-  | CPI | no | 52 | 32 of 52 | +10% | +0.5 |
-  | Payrolls | yes | 144 | 67 of 144 | -14% | -10.2 |
+  | CPI | no | 48 | 29 of 48 | +9% | -7.6 |
+  | Payrolls | yes | 139 | 64 of 139 | -14% | -5.4 |
   | Payrolls | no | 102 | 28 of 94 | -29% | -5.2 |
 
   The parts don't add up to the whole exactly, because each runs on its own bankroll.
-- **Fills and costs.** 321 of 6,722 orders filled, each at later trades. The rule asks again each day for a market that has no fill, so the count of orders is high. The fees came to 3.15% of the starting capital, so they explain about a tenth of the loss. The mean gross exposure was 1.4%, and the rule held a contract on 58% of its days.
-- **The later years lost.** By year the excess sums to -1.5 points in 2023, -1.2 in 2024, -18.9 in 2025 and -9.7 in 2026. The four worst days lost 4.5 to 5.7 points each, all from August to December 2025.
-- **After the source.** The whole sample is after Bernard and Thomas's sample end (1986), so the check has no before side. The mean excess after it is -0.016% a day.
+- **Fills and costs.** 314 of 6,542 orders filled, each at later trades. The rule asks again each day for a market that has no fill, so the count of orders is high. The fees came to 2.60% of the starting capital, so they explain less than a tenth of the loss. The mean gross exposure was 1.1%, and the rule held a contract on 58% of its days.
+- **The later years lost.** By year the excess sums to -1.5 points in 2023, -1.2 in 2024, -21.9 in 2025 and -9.9 in 2026. The three worst days lost 4.5 to 5.0 points each, all in August and September 2025.
+- **After the source.** The whole sample is after Bernard and Thomas's sample end (1986), so the check has no before side. The mean excess after it is -0.017% a day.
 
 **Did the thesis hold?** No. The mean excess is below 0 and the verdict is `rejected`, and each of these refutes it. The drift that Bernard and Thomas found after earnings has no counterpart here. The thesis named the likely reason: monthly CPI and payrolls noise reverses, and a trader who follows a surprise pays for it.
 

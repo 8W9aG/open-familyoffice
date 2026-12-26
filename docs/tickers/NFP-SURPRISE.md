@@ -62,7 +62,7 @@ The one source is `release-forecasts`, from Kalshi's public API: 43 bars from 20
 
 **The prints are right.** Each of the 43 `actual` values equals the change in `PAYEMS` in ALFRED's first vintage for that month.
 
-> **One forecast is seven weeks old.** The report on September 2025 came out on 2025-11-20, but its markets closed for the first date, 2025-10-03. So that bar compares the print of 119,000 with a forecast from 48 days earlier. Its value of +84,909 doesn't measure news on the day. In the other 42 bars, the forecast is from the day of the report. #4342 asks for a fix.
+> **One forecast is seven weeks old.** The report on September 2025 came out on 2025-11-20, but its markets closed for the first date, 2025-10-03. So that bar compares the print of 119,000 with a forecast from 48 days earlier. Its value of +84,909 doesn't measure news on the day. In the other 42 bars, the forecast is from the day of the report. Since this report was written, #4342 leaves that bar out of each read, so the series now has 42 bars to 2026-12-04. The figures in this report still count it.
 
 **Late stamps.** A rule can't read the surprise at 08:30 ET. It must wait for Kalshi to settle:
 
@@ -158,7 +158,7 @@ Each of these papers has a review or an open issue, so this report opened no new
 
 ## 6. What the project knows
 
-**One strategy reads this series.** `kalshi-macro-surprise-drift` bought the side of the next CPI and payrolls markets that the last surprise favoured. It was **rejected**: −2.2% a year against bills' +3.7%, with a Sharpe ratio of −0.90. Among large payrolls surprises, 11 were followed by one of the same sign and 16 by one of the opposite sign. One of its inputs is the stale bar of 2025-11-20 (section 3). No portfolio holds the strategy or reads the series.
+**One strategy reads this series.** `kalshi-macro-surprise-drift` bought the side of the next CPI and payrolls markets that the last surprise favoured. It was **rejected**: −2.7% a year against bills' +3.7%, with a Sharpe ratio of −1.28. Among large payrolls surprises, 11 were followed by one of the same sign and 15 by one of the opposite sign. These figures are from its rerun without the stale bar of 2025-11-20 (section 3). No portfolio holds the strategy or reads the series.
 
 **Event study.** `docs/analyses/event-surprise.md` counted these surprises and didn't test them. Its rules need 60 events, and payrolls had 43.
 
@@ -203,7 +203,7 @@ Sentiment: not applicable. `gdelt` has no series for this ticker.
 - **Reports.** The BLS schedule, as `DGS10.md` read it, has the next three on 2027-01-08, 2027-02-05 and 2027-03-05, each at 08:30 ET.
 - **The Fed.** FOMC statements are due on 2027-01-27 and 2027-03-17 (`DGS2.md`). The report of 8 January is the last before the first of these. Those of 5 February and 5 March come between the two.
 - **Revisions.** The BLS revises payrolls each month and at the annual benchmark (`../literature/bls.md`). This report has no source for the next benchmark's date. A revision doesn't change a stored surprise.
-- **A delayed report.** If a report slips after its markets close, its bar will carry an old forecast until #4342 is fixed.
+- **A delayed report.** If a report slips after its markets close, it gets no bar here, because its forecast is old by then (#4342). `NFP-FORECAST` keeps the forecast.
 
 ## 8. Ideas
 
