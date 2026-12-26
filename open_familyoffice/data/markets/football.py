@@ -28,6 +28,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import math
 import re
 import urllib.request
 from collections.abc import Iterable
@@ -43,6 +44,7 @@ from open_familyoffice.storage.files import hold_file, write_atomic
 # The site redirects www. to this host, and web.SameHostRedirects refuses to follow that (#4334).
 URL = "https://football-data.co.uk/mmz4281/{season}/{division}.csv"
 MAX_BYTES = 5 * 1024 * 1024  # the most a season's file may hold: the largest are about 400 KB
+MAX_PRICE = 1000.0  # the highest plausible decimal price on a match outcome
 UK = ZoneInfo("Europe/London")  # the zone of the files' kickoff times
 PRE, CLOSING = "pre", "closing"  # an odds column's stage
 # A bookmaker's odds column: its code, an optional C for the closing odds, and the outcome.
@@ -102,7 +104,7 @@ def _day(text: str) -> date:
 
 
 def _number(text: str | None) -> float | None:
-    """A number from a cell, or None for an empty or malformed one.
+    """A number from a cell, or None for one that is empty, malformed or not finite.
 
     Args:
         text: The cell.
@@ -110,10 +112,13 @@ def _number(text: str | None) -> float | None:
     Returns:
         The number, or None.
     """
+    if text is None:
+        return None
     try:
-        return float(text) if text and text.strip() else None
+        value = float(text)
     except ValueError:
         return None
+    return value if math.isfinite(value) else None
 
 
 def _odds_key(column: str) -> str | None:
@@ -171,7 +176,7 @@ def rows(text: str, division: str, season: str) -> list[dict[str, Any]]:
         prices = {}
         for column, key in odds.items():
             price = _number(line.get(column))
-            if price is not None and price > 1:  # a decimal price is above 1, else a gap
+            if price is not None and 1 < price <= MAX_PRICE:  # any other number is a gap
                 prices[key] = price
         goals = [_number(line.get(c)) for c in ("FTHG", "FTAG")]
         out.append({

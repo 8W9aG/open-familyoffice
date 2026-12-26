@@ -235,3 +235,13 @@ def test_a_live_rule_finds_the_earlier_match_of_a_team_in_the_refreshed_history(
     assert pulls[KEY] == "ok" and files.asked == [("SP1", "2627")]
     assert paper.act(registry, store, s, T0, lambda _s: step) == "acted"
     assert seen == [(T0 - 2 * DAY).date()]
+
+
+def test_a_pull_leaves_out_a_price_that_is_not_plausible(tmp_path):  # #4372
+    _quote(tmp_path, "a", T0 - 2 * DAY)
+    files = Files()
+    files.text = (f"{HEADER.strip()},B365H,B365D,B365A\n"
+                  f"SP1,{T0 - 2 * DAY:%d/%m/%Y},Ath Madrid,Betis,1,0,inf,3.5,5000\n")  # fmt: skip
+    assert _pull(tmp_path, files) == "ok"
+    [row] = football.read(tmp_path, "SP1", T0)
+    assert row["odds"] == {"B365.pre.D": 3.5}

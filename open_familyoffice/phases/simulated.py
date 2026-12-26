@@ -23,6 +23,7 @@ import gzip
 import io
 import pickle
 import sys
+import zlib
 from collections.abc import Iterator, Mapping, Sequence
 from collections.abc import Set as AbstractSet
 from contextlib import contextmanager
@@ -264,6 +265,44 @@ def sidecar(kind: str, unit: str, at: datetime, root: Path | None = None) -> Pat
     return found.with_name(found.name.removesuffix(".pkl.gz") + ".record")
 
 
+def checksum(kind: str, unit: str, at: datetime, root: Path | None = None) -> Path:
+    """The file beside a cache file with the SHA-256 of its bytes, to find damage (#4372).
+
+    Args:
+        kind: "strategies" or "portfolios".
+        unit: The unit's id.
+        at: The as-of time.
+        root: The cache's root, or None for :func:`default_root`.
+
+    Returns:
+        ``<at>.sha256``. A bundle from before #4372 has none.
+    """
+    return sidecar(kind, unit, at, root).with_suffix(".sha256")
+
+
+def write_bundle(kind: str, unit: str, at: datetime, data: bytes, root: Path | None = None) -> Path:
+    """Write a cache file and its checksum, bound to no record yet.
+
+    The old checksum goes first, so a write that stops half way never leaves a wrong one.
+
+    Args:
+        kind: "strategies" or "portfolios".
+        unit: The unit's id.
+        at: The as-of time.
+        data: The file's bytes.
+        root: The cache's root, or None for :func:`default_root`.
+
+    Returns:
+        The cache file.
+    """
+    out, total = path(kind, unit, at, root), checksum(kind, unit, at, root)
+    total.unlink(missing_ok=True)
+    sidecar(kind, unit, at, root).unlink(missing_ok=True)  # it named the old bundle's records
+    write_atomic(out, data)
+    write_atomic(total, digest(data))
+    return out
+
+
 def bind(kind: str, unit: str, at: datetime, text: str, root: Path | None = None) -> bool:
     """Add a record to those that a cached bundle made, so that a rejudge can read it.
 
@@ -312,10 +351,8 @@ def save(cached: Cached, root: Path | None = None) -> Path:
         The file.
     """
     sim = cached.simulated
-    out = path(sim.kind, sim.unit, sim.at, root)
-    write_atomic(out, gzip.compress(pickle.dumps(cached, protocol=pickle.HIGHEST_PROTOCOL)))
-    sidecar(sim.kind, sim.unit, sim.at, root).unlink(missing_ok=True)  # no record made it yet
-    return out
+    data = gzip.compress(pickle.dumps(cached, protocol=pickle.HIGHEST_PROTOCOL))
+    return write_bundle(sim.kind, sim.unit, sim.at, data, root)
 
 
 def load(kind: str, unit: str, at: datetime, root: Path | None = None) -> Cached | None:
@@ -328,17 +365,18 @@ def load(kind: str, unit: str, at: datetime, root: Path | None = None) -> Cached
         root: The cache's root, or None for :func:`default_root`.
 
     Returns:
-        The bundle and its key, or None when no file exists or it no longer unpickles,
-        such as after a class it holds moved, or names what no bundle needs.
+        The bundle and its key, or None when no file exists, or it is damaged, names what
+        no bundle needs, holds another object, or no longer unpickles after a class moved.
     """
     found = path(kind, unit, at, root)
     if not found.is_file():
         return None
     try:  # the unpickler refuses a name that no bundle needs (#3846)
-        cached: Cached = Unpickler(io.BytesIO(gzip.decompress(found.read_bytes()))).load()
-    except (AttributeError, ImportError, EOFError, pickle.UnpicklingError, TypeError):
+        cached = Unpickler(io.BytesIO(gzip.decompress(found.read_bytes()))).load()
+    except (AttributeError, ImportError, EOFError, pickle.UnpicklingError, TypeError,
+            OSError, zlib.error, ValueError, LookupError):  # fmt: skip
         return None
-    return cached
+    return cached if isinstance(cached, Cached) else None
 
 
 def watched(used: AbstractSet[str] | None,
@@ -457,4 +495,5 @@ def keep(simulated: Simulated, registry: Any, settings: Any,
     # An older bundle at this time didn't make the record that comes next, so it goes.
     path(*where).unlink(missing_ok=True)
     sidecar(*where).unlink(missing_ok=True)
+    checksum(*where).unlink(missing_ok=True)
     return None

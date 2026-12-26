@@ -297,6 +297,25 @@ def legacy_source(text: str) -> str:
 
 #: The standard library's names that a cached simulation needs.
 _TIMES = frozenset(("datetime", n) for n in ("date", "datetime", "timedelta", "timezone"))
+#: The package's classes that it needs: each one that a field of ``simulated.Cached`` can hold.
+#: ``tests/test_data_moved.py`` reads those fields, and fails when a class is missing here.
+_CLASSES = frozenset({
+    ("open_familyoffice.costs.costs", "CostModel"),
+    ("open_familyoffice.costs.costs", "Rate"),
+    ("open_familyoffice.costs.dividend_tax", "Dividend"),
+    ("open_familyoffice.costs.matching", "Trade"),
+    ("open_familyoffice.evaluation.evaluation", "Check"),
+    ("open_familyoffice.evaluation.evaluation", "Estimate"),
+    ("open_familyoffice.evaluation.harness", "Settings"),
+    ("open_familyoffice.evaluation.one_over_n", "BenchmarkRuns"),
+    ("open_familyoffice.evaluation.runs", "Run"),
+    ("open_familyoffice.phases.simulated", "Cached"),
+    ("open_familyoffice.phases.simulated", "Rerun"),
+    ("open_familyoffice.phases.simulated", "Simulated"),
+    ("open_familyoffice.phases.simulated", "Suspect"),
+    ("open_familyoffice.store.pointintime", "Feature"),
+    ("open_familyoffice.units", "Source"),
+})  # fmt: skip
 #: The package's functions that it needs: how it reads bars, and the venues' fee rules.
 _FEED = ("open_familyoffice.data.markets.actions", "basis")
 _FEES = "open_familyoffice.fees.rules"
@@ -321,16 +340,18 @@ class Unpickler(pickle.Unpickler):  # noqa: S301  (find_class allows only the na
             The class or the function.
 
         Raises:
-            pickle.UnpicklingError: The name is not a class that its module of this package
-                defines, a fee rule, ``actions.basis`` or a type of ``datetime``.
+            pickle.UnpicklingError: The name is not one of :data:`_CLASSES`, a fee rule,
+                ``actions.basis`` or a type of ``datetime``.
         """
         now = moved_module(module)
         if (now, name) in _TIMES:
             return super().find_class(now, name)
         # A dotted name can reach through a module to what it imports, such as "subprocess.run".
         if now.startswith("open_familyoffice.") and "." not in name:
-            found = super().find_class(now, name)
-            allowed = isinstance(found, type) or now == _FEES or (now, name) == _FEED
-            if allowed and getattr(found, "__module__", None) == now:
-                return found
+            if (now, name) in _CLASSES or (now, name) == _FEED:
+                return super().find_class(now, name)
+            if now == _FEES:
+                found = super().find_class(now, name)
+                if getattr(found, "__module__", None) == now:  # not what the module imports
+                    return found
         raise pickle.UnpicklingError(f"a cached simulation can't name {module}.{name}")

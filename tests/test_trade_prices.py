@@ -130,6 +130,7 @@ def test_a_close_from_the_store_is_the_last_one_in_the_week_before_the_trade(tmp
     assert on("2024-03-12") == []  # over a week
     assert on("2024-02-29") == []  # before the first close
     assert on("") == on("0025-07-25") == on("0001-01-01") == []  # typos
+    assert on("20240304") == on("2024-W10-1") == []  # other forms of a day with a close (#4372)
     assert tp.closes(tmp_path, "8")("2024-03-04") == []  # not in the registry
     assert tp.closes(None, "9") is tp.unknown
 

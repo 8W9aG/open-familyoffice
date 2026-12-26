@@ -219,7 +219,7 @@ def _due(store: Store, series: Source, every: timedelta, now: datetime) -> bool:
 
 def pull(registry: Registry, store: Store, now: datetime, get: odds_api.Get = odds_api.request,
          seasons: at_start.Seasons = atp.fetch,
-         pages: history.Pages = afl.fetch,
+         pages: history.Pages = afl.season_rows,
          files: history.Files = football.fetch) -> dict[str, str]:  # fmt: skip
     """Pull each due table of the live betting strategies' divisions, and of each STANDING one.
 
@@ -229,7 +229,7 @@ def pull(registry: Registry, store: Store, now: datetime, get: odds_api.Get = od
         now: The tick's time.
         get: Makes a request (:func:`odds_api.request`).
         seasons: Reads one ESPN season, for a division that decides at the start of a match.
-        pages: Reads one season's page of AFL Tables, for the AFL's history.
+        pages: Reads one season's matches from AFL Tables, for the AFL's history.
         files: Reads one season's file of football-data, for a football division's history.
 
     Returns:

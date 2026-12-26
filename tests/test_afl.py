@@ -203,7 +203,7 @@ def test_pull_keeps_each_season_and_waits_between_pages(tmp_path, monkeypatch):
 
     def get(year):
         pages.append(year)
-        return PAGE if year == 2024 else ""
+        return afl.rows(PAGE if year == 2024 else "", year)
 
     lines = afl.pull(tmp_path, [2024, 2025], get=get, pause=2.5, sleep=waits.append,
                      clock=lambda: PULLED)  # fmt: skip
@@ -216,6 +216,13 @@ def test_pull_keeps_each_season_and_waits_between_pages(tmp_path, monkeypatch):
     assert {(r["pulled"], r["season"]) for r in kept} == {(PULLED.isoformat(), "2024")}
     assert bars == [("AFL Tables seasons", 2), "step", "step"]
     assert afl.PAUSE >= 1  # fetch slowly, as the issue asks
+
+
+def test_a_season_s_rows_are_its_page_downloaded_and_read(monkeypatch):
+    asked = []
+    monkeypatch.setattr(afl, "fetch", lambda season: asked.append(season) or PAGE)
+    assert afl.season_rows(2024) == afl.rows(PAGE, 2024)
+    assert asked == [2024]
 
 
 def test_the_command_pulls_into_the_store(tmp_path, monkeypatch):

@@ -129,3 +129,25 @@ def test_a_file_s_lock_is_outside_its_folder_and_is_one_for_each_file(tmp_path, 
     assert list(store.iterdir()) == []
     locks = tmp_path / "tmp" / files.MACHINE / files.LOCKS
     assert len(list(locks.iterdir())) == 2
+
+
+def test_a_file_s_lock_folder_is_open_to_this_user_only(tmp_path, monkeypatch):  # #4372
+    monkeypatch.setattr(files.tempfile, "gettempdir", lambda: str(tmp_path / "tmp"))
+    folder = tmp_path / "tmp" / files.MACHINE
+    for _ in range(2):  # a new folder, and then one that an older version made
+        with files.hold_file(tmp_path / "E0.jsonl"):
+            assert folder.stat().st_mode & 0o777 == 0o700
+        folder.chmod(0o755)
+
+
+def test_a_lock_folder_that_another_user_can_control_is_refused(tmp_path, monkeypatch):  # #4372
+    (tmp_path / "real").mkdir()
+    (tmp_path / "link").symlink_to(tmp_path / "real")
+    (tmp_path / "file").touch()
+    for name in ("link", "file"):
+        with pytest.raises(PermissionError, match=f"{name} is not a folder of this user"):
+            files.private_folder(tmp_path / name)
+    owner = files.os.getuid()
+    monkeypatch.setattr(files.os, "getuid", lambda: owner + 1)
+    with pytest.raises(PermissionError, match="real is not a folder of this user"):
+        files.private_folder(tmp_path / "real")

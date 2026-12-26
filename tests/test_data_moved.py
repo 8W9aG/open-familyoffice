@@ -1,15 +1,20 @@
 """The names of the modules from before they moved (``open_familyoffice.data.moved``)."""
 
+import dataclasses
 import importlib
 import io
 import pickle
 import re
+import typing
+from collections.abc import Callable
 
 import pytest
 
 from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.data import moved
+from open_familyoffice.evaluation import harness, one_over_n
 from open_familyoffice.evaluation.evaluation import Check
+from open_familyoffice.phases import simulated
 
 
 @pytest.mark.parametrize(("old", "now"), [
@@ -424,6 +429,8 @@ def test_the_unpickler_finds_each_kind_of_name_that_a_simulation_needs(module, n
         ("open_familyoffice.phases.simulation_volume", "Path"),  # a class from elsewhere
         ("open_familyoffice.phases.simulation_volume", "share"),  # the package's function
         ("open_familyoffice.data.markets.actions", "scaled"),
+        ("open_familyoffice.phases.simulation_volume", "Volume"),  # a class no bundle holds
+        ("open_familyoffice.store.store", "Store"),
         ("open_familyoffice.fees.rules", "math"),
         ("open_familyoffice.fees.rules", "Callable"),
     ],
@@ -432,6 +439,25 @@ def test_the_unpickler_refuses_every_other_name(module, name):  # #3846
     message = f"^a cached simulation can't name {re.escape(module)}.{re.escape(name)}$"
     with pytest.raises(pickle.UnpicklingError, match=message):
         _named(module, name)
+
+
+def _held(kind, seen):
+    """Add each of the package's classes that a value of a type can hold to ``seen``."""
+    if typing.get_origin(kind) is Callable:  # a pickle names a function, and holds no argument
+        return
+    for part in typing.get_args(kind):
+        _held(part, seen)
+    if (dataclasses.is_dataclass(kind) or getattr(kind, "_fields", None)) and kind not in seen:
+        seen.add(kind)
+        for hint in typing.get_type_hints(kind).values():
+            _held(hint, seen)
+
+
+def test_the_unpickler_allows_each_class_that_a_bundle_s_fields_can_hold():  # #4372
+    seen = {one_over_n.BenchmarkRuns}  # a list of runs, in the field ``benchmarks``
+    _held(simulated.Cached, seen)
+    _held(harness.Settings, seen)  # the field ``settings`` is Any
+    assert {(c.__module__, c.__qualname__) for c in seen} == moved._CLASSES
 
 
 def test_the_unpickler_loads_each_venue_s_costs_that_can_be_kept():  # #3846

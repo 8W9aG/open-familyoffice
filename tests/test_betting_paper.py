@@ -9,7 +9,7 @@ import pytest
 from open_familyoffice import tick
 from open_familyoffice.betting import betting, contract_paper
 from open_familyoffice.data import odds_api
-from open_familyoffice.data.markets import football
+from open_familyoffice.data.markets import afl, football
 from open_familyoffice.paper_trading import betting as betting_paper
 from open_familyoffice.paper_trading import closing, fixtures, history, odds_schedule
 from open_familyoffice.sports import matches
@@ -843,3 +843,14 @@ def test_at_start_division_pulls_and_continues_to_next_division(tmp_path, monkey
     assert statuses["espn-tennis/ATP"] == "ok"
     assert statuses["the-odds-api/AFL/odds"] == "ok"
     assert seasons_called == [T0.year]
+
+
+def test_the_history_of_a_held_division_is_read_with_each_source_s_reader(
+    tmp_path, monkeypatch
+):  # #4372
+    seen = []
+    monkeypatch.setattr(history, "pull", lambda _s, *args: seen.append(args) or "ok")
+    registry = _registry(_strategy())
+    statuses = betting_paper.pull(registry, Store(tmp_path), T0, lambda _url, _query: [])
+    assert seen == [("P1", T0, afl.season_rows, football.fetch)]
+    assert statuses["football-data/P1"] == "ok"

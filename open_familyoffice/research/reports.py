@@ -386,7 +386,8 @@ def _sources(sources: Sequence[str]) -> tuple[tuple[str, str | None, str | None]
         sources: The front matter's sources.
 
     Returns:
-        (text, URL or None, host or None) for each source, in order.
+        (text, URL or None, host or None) for each source, in order. Text such as
+        "http://[" looks like a URL and is no address, so it has neither.
 
     Examples:
         >>> _sources(["https://www.sec.gov/a", "A book"])
@@ -394,8 +395,11 @@ def _sources(sources: Sequence[str]) -> tuple[tuple[str, str | None, str | None]
     """
     found = []
     for s in sources:
-        url = s if _URL.match(s) else None
-        found.append((s, url, urlsplit(url or "").hostname))
+        try:
+            parts = (s, urlsplit(s).hostname) if _URL.match(s) else (None, None)
+        except ValueError:
+            parts = (None, None)
+        found.append((s, *parts))
     return tuple(found)
 
 

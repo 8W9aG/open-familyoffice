@@ -1,9 +1,9 @@
 """Share the cached simulations through the Modal Volume, so any machine can rejudge (#3216).
 
 ``phases.simulated`` keeps each backtest's simulate phase on the machine that ran it. This
-module copies a bundle and its sidecar to ``simulations/`` on the Volume after a backtest
-writes its record. ``scripts/rejudge.py`` copies them back when its machine lacks them. A
-backtest on Modal writes its bundle there itself (``autoeval.evaluate_one``).
+module copies a bundle, its sidecar and its checksum to ``simulations/`` on the Volume after
+a backtest writes its record. ``scripts/rejudge.py`` copies them back when its machine lacks
+them. A backtest on Modal writes its bundle there itself (``autoeval.evaluate_one``).
 
 The Volume keeps each unit's newest bundles (:data:`NEWEST`) and the one that the record on
 ``origin/main`` names. An upload removes the unit's others. Where that record can't be read,
@@ -159,7 +159,7 @@ def _read(volume: Volume, path: str) -> bytes:
 
 def share(volume: Volume, root: Path, kind: str, unit: str, at: datetime, fresh: bool,
           keep: datetime | None) -> list[datetime]:  # fmt: skip
-    """Upload one bound bundle and its sidecar, then remove the unit's old bundles.
+    """Upload one bound bundle, its sidecar and its checksum, then remove the unit's old bundles.
 
     Args:
         volume: The Volume.
@@ -181,16 +181,21 @@ def share(volume: Volume, root: Path, kind: str, unit: str, at: datetime, fresh:
     same = not fresh and files.get(bundle.name) == bundle.stat().st_size
     if same and side.name in files:
         _add_lines(side, _read(volume, _remote(side, root)).decode())
-    with volume.batch_upload(force=True) as batch:  # the two files arrive together
+    total = simulated.checksum(kind, unit, at, root)
+    if not same and not total.is_file():  # a bundle from before #4372
+        write_atomic(total, digest(bundle.read_bytes()))
+    with volume.batch_upload(force=True) as batch:  # the files arrive together
         if not same:
             batch.put_file(bundle, f"/{_remote(bundle, root)}")
+            batch.put_file(total, f"/{_remote(total, root)}")
         batch.put_file(side, f"/{_remote(side, root)}")
     if keep is None:
         return []
     times = sorted({at, *(at_of(n) for n in files if n.endswith(BUNDLE))})
     gone = [t for t in times[:-NEWEST] if t not in (at, keep)]
     for t in gone:
-        for path in (simulated.path(kind, unit, t, root), simulated.sidecar(kind, unit, t, root)):
+        for named in (simulated.path, simulated.sidecar, simulated.checksum):
+            path = named(kind, unit, t, root)
             if path.name in files:
                 volume.remove_file(_remote(path, root))
     return gone
@@ -198,6 +203,8 @@ def share(volume: Volume, root: Path, kind: str, unit: str, at: datetime, fresh:
 
 def fetch(volume: Volume, root: Path, kind: str, want: Want) -> datetime | None:
     """Copy one bundle and its sidecar from the Volume, when they can judge the record.
+
+    A bundle whose bytes don't match its checksum is damaged, and is not kept (#4372).
 
     Args:
         volume: The Volume.
@@ -208,6 +215,9 @@ def fetch(volume: Volume, root: Path, kind: str, want: Want) -> datetime | None:
 
     Returns:
         The bundle's as-of time, or None when the Volume has no such bundle.
+
+    Raises:
+        ValueError: The bundle on the Volume is damaged.
     """
     unit, at, text = want
     files = held(volume, kind, unit)
@@ -220,9 +230,12 @@ def fetch(volume: Volume, root: Path, kind: str, want: Want) -> datetime | None:
     if text is not None and digest(text) not in made.split():
         return None
     if not bundle.is_file() or bundle.stat().st_size != files[bundle.name]:
+        total = simulated.checksum(kind, unit, at, root)
+        want_sum = _read(volume, _remote(total, root)).decode() if total.name in files else None
         found = _read(volume, _remote(bundle, root))
-        side.unlink(missing_ok=True)  # it named the records of the bundle that goes
-        write_atomic(bundle, found)
+        if want_sum is not None and digest(found) != want_sum.strip():
+            raise ValueError(f"{bundle.name} on the Volume is damaged: its SHA-256 differs")
+        simulated.write_bundle(kind, unit, at, found, root)
     _add_lines(side, made)
     return at
 

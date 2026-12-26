@@ -264,7 +264,23 @@ def seasons(spec: str) -> range:
     return found
 
 
-def pull(root: Path, years: Iterable[int], *, get: Callable[[int], str] = fetch,
+def season_rows(season: int) -> list[dict[str, Any]]:
+    """Download one season's page and read its matches.
+
+    The tick puts this whole function under the source's time limit (``tick.run``). So a page
+    that takes too long to parse can't stop the tick either (#4372).
+
+    Args:
+        season: The season's year.
+
+    Returns:
+        The match rows (:func:`rows`).
+    """
+    return rows(fetch(season), season)
+
+
+def pull(root: Path, years: Iterable[int], *,
+         get: Callable[[int], list[dict[str, Any]]] = season_rows,
          pause: float = PAUSE, sleep: Callable[[float], None] = time.sleep,
          clock: Callable[[], datetime] = lambda: datetime.now(UTC)) -> list[str]:  # fmt: skip
     """Pull each season's page and keep its rows in a store's AFL file, slowly.
@@ -272,7 +288,7 @@ def pull(root: Path, years: Iterable[int], *, get: Callable[[int], str] = fetch,
     Args:
         root: The store's root: the Volume's mount, or a local folder.
         years: The seasons.
-        get: Reads one season's page (:func:`fetch`).
+        get: Reads one season's matches (:func:`season_rows`).
         pause: The seconds to wait before each page after the first.
         sleep: Waits (``time.sleep``).
         clock: The time now, which stamps each season's rows as pulled.
@@ -287,7 +303,7 @@ def pull(root: Path, years: Iterable[int], *, get: Callable[[int], str] = fetch,
     for i, year in enumerate(years):
         if i:
             sleep(pause)
-        found = [football.carry(r, kept_before.get(football.key(r))) for r in rows(get(year), year)]
+        found = [football.carry(r, kept_before.get(football.key(r))) for r in get(year)]
         kept = football.save(root, DIVISION, found, clock())
         lines.append(f"{DIVISION} {year}: {len(found)} matches, {kept} new or changed")
         progress.step()

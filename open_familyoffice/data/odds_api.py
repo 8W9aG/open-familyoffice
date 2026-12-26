@@ -62,6 +62,7 @@ from urllib.parse import quote
 
 from open_familyoffice.data.markets import web  # also installs the redirect rules for every request
 from open_familyoffice.data.markets.fetchers import FetchSkipped
+from open_familyoffice.data.markets.football import MAX_PRICE
 from open_familyoffice.storage.files import hold_file, write_atomic
 
 DATASET = "the-odds-api"  # the dataset's id in registry/datasets/
@@ -69,7 +70,6 @@ KEY = "ODDS_API_KEY"  # the environment variable of the API key
 URL = "https://api.the-odds-api.com/v4/sports/{sport}/{endpoint}"
 LIST = "https://api.the-odds-api.com/v4/sports/"  # the active sports, at no cost
 MAX_BYTES = 2 * 1024 * 1024  # the most one reply may hold: a league's odds are about 50 KB
-MAX_PRICE = 1000.0  # the highest plausible decimal price on a match outcome
 YEARS = range(2000, 2100)  # the plausible years of a kick-off
 ODDS, SCORES = "odds", "scores"  # the two tables, and the endpoints that fill them
 EVENTS = "events"  # the endpoint of a league's upcoming matches, with no price and at no cost
@@ -195,7 +195,7 @@ def _ask(division: str, endpoint: str, query: Mapping[str, str], get: Get,
 
 
 def _prices(event: Mapping[str, Any], book: Mapping[str, Any],
-            two_way: bool = False) -> list[float | None] | None:  # fmt: skip
+            two_way: bool) -> list[float | None] | None:  # fmt: skip
     """One bookmaker's home, draw and away prices on an event.
 
     Args:
@@ -205,7 +205,7 @@ def _prices(event: Mapping[str, Any], book: Mapping[str, Any],
 
     Returns:
         ``[home, draw, away]``, or None when the head-to-head market lacks one of them or gives
-        a price that isn't finite, is at most 1, or is above :data:`MAX_PRICE`. In a two-way
+        a price that isn't finite, is at most 1, or is above ``football.MAX_PRICE``. In a two-way
         market, a missing draw is None in the list.
     """
     names = (event["home_team"], DRAW, event["away_team"])
