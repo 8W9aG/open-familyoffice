@@ -2,6 +2,12 @@
 
 Draw `draw-1226132358`: an explore draw for a monthly strategy in the options market. I commit this thesis before any test.
 
+## In brief
+
+- **Claim:** VIX calls on stocks are worth their price only while the VIX curve is flat.
+- **Rule:** Each month, hold `CBOE-VXTH` while the VIX's share of the three-month index is above its one-year median, else `SPY`.
+- **Result:** Sharpe +0.75 against SPY's +0.82 from 2009 to 2026, with a drawdown of 33% against 34%; candidate.
+
 ## The claim
 
 Always hold the S&P 500, and add VIX calls only while they are cheap for what they cover. At the start of each month, read the VIX as a share of the three-month index. While that share is above its own one-year median, the curve is flat or inverted, and the rule holds `CBOE-VXTH`: the S&P 500 with 0% to 1% of its value spent each month on VIX calls. Otherwise the curve is steep, and the rule holds `SPY` with no calls. This earns a higher net Sharpe ratio than `SPY`, and than `CBOE-VXTH` held all the time.
@@ -60,3 +66,78 @@ Refuted if any of these is true:
 - The net Sharpe ratio is at or below that of `CBOE-VXTH` held all the time over the same days.
 - The mean daily return of `CBOE-VXTH` less that of `SPY` is no higher on the days that the rule holds the calls than on the other days.
 - That last gap is no longer above zero when March 2020 is left out. Then one month, and not the curve, makes the result.
+
+## The test
+
+`uv run python scripts/backtest.py vix-calls-when-curve-flat`, once, on 2026-12-26 UTC. It ran on daily values from 2009-01-05 to 2026-12-24 (4,522 periods), with quoted spreads and the monthly option rolls. It is one trial, in a family of its own. I changed nothing in the rule after the thesis.
+
+## The result
+
+**Verdict: `candidate`, and the thesis is refuted.** The label rests on the deflated Sharpe ratio, 0.999 against the level 0.95 over one trial. That check compares the rule with bills, and the rule holds stocks all the time in a long rise. The checks on what the rule adds fail:
+
+- **Excess after costs and tax:** the rule's monthly Sharpe ratio over the bills is 0.107 below that of `SPY` (one-sided p 0.96).
+- **StepM** does not reject zero alpha at a family-wise error rate of 10%.
+- **Shared pool:** it does not qualify. The null test gives p 0.50.
+
+The first and third columns are the harness's record. The other two are fixed books in the harness's own simulator, with the same costs. The equal shares are reset each month. All returns are net of costs and before UK tax.
+
+| 2009 to 2026 | The rule | `CBOE-VXTH` alone | `SPY` | Equal shares |
+| --- | --- | --- | --- | --- |
+| Total | +747% | +563% | +945% | +775% |
+| Return a year | +12.6% | +11.1% | +14.0% | +12.8% |
+| Volatility | 16.0% | 15.1% | 17.8% | 15.4% |
+| Max drawdown | −33.2% | −29.9% | −33.8% | −27.2% |
+| Sharpe ratio over the bills, my computation | +0.73 | +0.67 | +0.74 | +0.77 |
+
+The last row uses one formula for all four columns: the mean over the standard deviation of daily returns over bills, times √252. The record's own figures are +0.75 for the rule and +0.82 for `SPY`. They also adjust for autocorrelation, and daily returns of `SPY` tend to reverse, which raises its figure more.
+
+**Did the thesis hold? No.** Two of the four refutations came true:
+
+| Test fixed in the thesis | Result |
+| --- | --- |
+| Sharpe ratio above that of `SPY` | **No**, +0.75 against +0.82 in the record. By my formula the gap is −0.01 (95% interval −0.35 to +0.46) |
+| Sharpe ratio above that of `CBOE-VXTH` alone | Yes, a gap of +0.06 by my formula (−0.10 to +0.20) |
+| `CBOE-VXTH` less `SPY` is higher on the days that the rule held the calls | Yes, by 0.25 bp a day (−4.8 to +7.2) |
+| That gap stays above zero without March 2020 | **No**, −2.2 bp a day (−5.2 to +0.5) |
+
+The intervals come from a circular block bootstrap of the paired daily returns, in blocks of 63 days, with 4,000 draws. They are not adjusted for the number of comparisons. Each one holds 0. So the data do not show that the signal helps, nor that it harms.
+
+**Outside March 2020, the calls cost more while the curve was flat, not less.** This table gives the mean daily return of `CBOE-VXTH` less that of `SPY`:
+
+| Days | Curve flat, the rule holds the calls | Curve steep, the rule holds `SPY` |
+| --- | --- | --- |
+| All | −1.1 bp (2,253 days) | −1.3 bp (2,269 days) |
+| Without March 2020 | −3.5 bp (2,231 days) | −1.3 bp (2,269 days) |
+
+This fits the first two risks in the case against the rule better than it fits the thesis:
+
+- **The index already times its own calls.** It buys none when the VIX future is at or below 15. I expect many steep months to be such months, so there was less cost for the rule to avoid. I did not measure how often the index held calls.
+- **A flat curve often follows a rise in the VIX.** A later fall in the VIX leaves the calls with no value. I did not test this step on its own.
+
+**The calls paid in fast falls and not in a slow one.** Each row gives the return over the span.
+
+| Span | The rule | `CBOE-VXTH` | `SPY` | Days with calls |
+| --- | --- | --- | --- | --- |
+| 19 February to 23 March 2020 | +27.6% | +27.6% | −33.8% | 100% |
+| 19 February to 8 April 2025 | −10.7% | −9.5% | −18.8% | 76% |
+| 22 July to 3 October 2011 | −10.1% | −10.1% | −17.9% | 100% |
+| 3 January to 12 October 2022 | −30.8% | −29.3% | −24.6% | 79% |
+
+I chose these spans after the test, from the known falls of the sample. In 2020 the rule moved to the calls at the start of February, as I had thought it might. In 2022 it held them for most of a slow fall, and lost more than `SPY`.
+
+**One month carries the rule.** Without March 2020, the Sharpe ratio by my formula is +0.62 for the rule, +0.55 for `CBOE-VXTH` and +0.83 for `SPY`.
+
+**After the source.** The harness splits at the end of 2019, because Cheng (2019) was published in that year. Before the split, the Sharpe ratio was +0.69 against `SPY`'s +0.94. After it, the figures are +1.05 and +0.87, with a mean excess of +0.012% a day. So the `after the source` check passes. The crash of 2020 falls just after the split, so this is the same one month again. These split figures do not subtract the bill rate.
+
+**What I expected and what came.** The rule held the calls in 108 of 216 months, inside the 40% to 55% that I expected. It switched 91 times, about five times a year, also as expected. The Sharpe ratio came in below the range of 0 to 0.15 above `SPY`.
+
+## What it did without
+
+- **October 2008.** `VXVCLS` starts in December 2007, and the median needs a year of it. So the sample has one crash in which the calls paid many times their cost.
+- **Measured costs of the VIX calls.** The repo holds no VIX option chain, so the roll cost and the spread of `CBOE-VXTH` are estimates (`vix-option-quotes` under `wanted`).
+- **The price of the calls.** The curve stands in for how dear a call is. With option quotes, the rule could read the price itself.
+- **Live history before 2011.** Cboe launched the index in 2011, and back-tested its earlier values.
+
+## Literature issues opened
+
+#4395, a review of Cheng (2019). Carr and Wu (2009) has its review in `docs/literature/`.
