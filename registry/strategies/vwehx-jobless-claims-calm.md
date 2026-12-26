@@ -2,6 +2,12 @@
 
 Draw `draw-1217071539` (strategies, explore, bonds, quarterly).
 
+## In brief
+
+- **Claim:** high-yield bonds pay more for each unit of risk when held only while weekly jobless claims are not rising.
+- **Rule:** each quarter, hold VWEHX when the 13-week mean of initial claims is at or below the 52-week mean, else bills.
+- **Result:** Sharpe +0.29 against VWEHX's +0.36 from 1980 to 2026, with a drawdown of 14% against 31%; candidate.
+
 ## Thesis
 
 **Claim.** A high-yield bond fund earns more for each unit of risk when it is held only while weekly initial claims for unemployment insurance are not rising. Out of the fund in the quarters after claims turn up, the rule misses most of the default cycle's losses and keeps most of the coupon.
@@ -17,3 +23,35 @@ Draw `draw-1217071539` (strategies, explore, bonds, quarterly).
 **Result expected.** A net Sharpe ratio above VWEHX's own, with a smaller largest loss, because the rule should be out of the fund in late 2000 to 2002 and in 2008.
 
 **What refutes it.** A net Sharpe ratio not above VWEHX's over the same span, or a deflated Sharpe ratio that fails. Claims also rise in short scares that do not end in defaults. If the rule spends many quarters in bills while the fund earns its coupon, it does not hold.
+
+## The result
+
+`scripts/backtest.py vwehx-jobless-claims-calm` ran from 1980-04-02 to 2026-12-15 (11,771 daily bars). The harness labels the unit **candidate**, but the thesis does not hold.
+
+| | Rule, net | VWEHX bought and held |
+| --- | --- | --- |
+| Return a year | +5.3% | +6.4% |
+| Volatility | 3.3% | 5.4% |
+| Sharpe ratio | +0.29 | +0.36 |
+| Largest loss | -14.4% | -31.4% |
+
+- The deflated Sharpe ratio is 0.976 over one trial, so the rule earns more than bills. That is the coupon of the fund, not the timing.
+- The rule holds the fund 64% of the time. In the market, its mean return is below the fund's by 0.0002% a day. Against random timing with the same exposure, it is at the 29th percentile (p = 0.71). The timing adds nothing.
+- Its excess over the benchmark after costs and tax is negative, and StepM does not reject a zero alpha. Its mean excess over AGG, the competitor, is also negative.
+- The smaller loss comes from fewer days in the fund. The rule was out from October 2000 to April 2002 and from October 2007 to October 2009, as the thesis expected. But it was also out from October 1981 to April 1983, when the fund rallied, and through most of 2009, when high yield recovered fastest. Claims peak near the end of a recession, so the mean of 13 weeks stays above the mean of 52 into the recovery, which is when spreads tighten most.
+- The rule held the fund in 24 spells over 46 years, so its turnover is low.
+
+**Did the thesis hold?** No. The net Sharpe ratio (+0.29) is not above VWEHX's (+0.36), which the thesis set as its refutation. The largest loss is smaller, but only because the rule holds less of the fund. The spec has no `source`, so there is no after-source check.
+
+## What the unit had to do without
+
+- **A fund, not the index.** VWEHX's net asset value is smoothed, with 363 runs of five or more equal closes, and the harness flags many large daily moves before 1990. The fund's smoothing raises the benchmark's Sharpe ratio, which makes the bar higher for any rule that leaves it.
+- **No vintages of the seasonal factors.** ICSA is read as known then, but seasonal adjustment of weekly claims is revised each spring. A 13-week mean should damp them, but this run did not measure them.
+
+## Datasets that would make it better
+
+The YAML records the ICE BofA US High Yield Index total return under `wanted`. It would test the rule on the index, without the fund's fees and smoothing.
+
+## Literature issues
+
+None opened. The thesis cites no external source, and this run did not search the web.

@@ -1,0 +1,25 @@
+name: High-yield bonds while jobless claims are not rising
+description: "At the start of each quarter it holds VWEHX (Vanguard High-Yield Corporate Fund), with its distributions reinvested, when the mean of the last 13 weekly initial claims for unemployment insurance (FRED's ICSA, as known then) is at or below the mean of the last 52, and three-month Treasury bills otherwise. Rising claims are the earliest weekly sign that firms lay off staff, and the weakest issuers, which high-yield funds hold, default first, so the rule steps out before the default cycle widens the spread. No reviewed source tests this rule on high-yield bonds. The benchmark is VWEHX bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [VWEHX]
+benchmark: VWEHX
+datasets:
+  - {dataset: fred, symbol: ICSA}
+parameters:
+  short: 13
+  long: 52
+rule:
+  score:
+    price: {dividends: reinvested}
+  when: mean(series(fred.ICSA), short) <= mean(series(fred.ICSA), long)
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: ice-bofa-high-yield-total-return
+    provider: ICE Data Indices, via FRED (BAMLHYH0A0HYM2TRIV)
+    access: free
+    adds: "The daily total return of the ICE BofA US High Yield Index, with no fund fees, from 1986."
+    expected: "Tests the claims gate on the index, not on one fund's net asset value, whose smoothing raises the benchmark's Sharpe ratio."
+    impact: medium
