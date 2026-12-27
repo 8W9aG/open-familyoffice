@@ -29,7 +29,6 @@ from open_familyoffice.data.filings import (
 from open_familyoffice.data.filings import holdings as sec13f
 from open_familyoffice.data.macro import (
     auctions,
-    central_bank_pages,
     central_banks,
     cleveland_nowcast,
     cot,
@@ -453,10 +452,8 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         return market_events.pull(series)  # with #1685's index reviews, VIX and crypto
     if source in READ_ON:
         return READ_ON[source](series, last)
-    if source in central_banks.BANKS and series == central_banks.RATE:  # what they set (#1624)
-        return bank_rates.pull(source)
-    if source in central_banks.BANKS:  # the other central banks' decisions (#1399)
-        return central_banks.pull(source, series, central_bank_pages.read)
+    if source in central_banks.BANKS:  # the other central banks' decisions (#1399, #1624)
+        return bank_rates.series(source, series)
     if source in (auctions.EVENT, auctions.RESULT, eia.WPSR, eia.NGS):  # #1395, EIA's #1397
         pull = auctions.pull if source in (auctions.EVENT, auctions.RESULT) else eia.pull
         return pull(source, series)

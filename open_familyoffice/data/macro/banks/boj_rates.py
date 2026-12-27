@@ -4,13 +4,14 @@ The Bank publishes no table of its target. So each change to :data:`READ_TO` is 
 (:data:`GUIDELINES`), read once from the statement of every meeting since 1998. A later
 meeting's rate is read from its own statement, a web page or a PDF.
 
-A range is its midpoint, so 0 to 0.1 percent is 0.05. Three choices of the list:
+A range is its midpoint, so 0 to 0.1% is 0.05. Three choices of the list:
 
 - Until 9 September 1998 the guideline named no number, only a rate below the discount rate.
 - From 12 February 1999 to August 2000 the rate is 0. The Bank's guideline was "as low as
-  possible", from about 0.15 percent at first. It called this its zero interest rate policy.
-- There is no rate from 19 March 2001 to March 2006, when the target was the banks' current
-  account balances, nor from 4 April 2013 to January 2016, when it was the monetary base.
+  possible", from about 0.15% at first. It called this its zero interest rate policy.
+- There is no rate from 19 March 2001 to March 2006. The target was then the banks' current
+  account balances. Nor is there one from 4 April 2013 to January 2016, with the monetary
+  base as the target.
 
 From 29 January 2016 to March 2024 the rate is the one on the Policy-Rate Balances.
 """

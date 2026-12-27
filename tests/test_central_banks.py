@@ -237,10 +237,12 @@ def test_the_boe_s_votes_give_the_days_of_its_announcements():
         ["35587", "6.5000000000000002E-2"],  # 6 June 1997
         ["41556", "5.0000000000000001E-3"],  # 9 October 2013: announced on the 10th
         ["46331", "0.04"],  # 5 November 2026
+        ["46330", "1.23456E-2"],  # rounded to four places
         ["46332", "Increase"],  # not a rate
     ])  # fmt: skip
     assert pages.boe_rates(data) == {
         date(1997, 6, 6): 6.5, date(2013, 10, 10): 0.5, date(2026, 11, 5): 4.0,
+        date(2026, 11, 4): 1.2346,
     }  # fmt: skip
 
 
@@ -316,11 +318,13 @@ def test_the_boj_s_statements_give_a_time_where_they_have_one():
         ["Sept. 17, 2008", "Statement on Monetary Policy (Announced at 12:47 pm)"],
         ["Nov. 21, 2008", "Statement on Monetary Policy (Announced at 11:34 am)"],
         ["Jan. 22, 2016", "Statement on Monetary Policy [PDF 20KB]"],  # no time
+        ["Dec. 1, 2009", "Statement (Announced at", "3:38 p.m.)"],  # split between cells
         ["No date", "Announced at 1:00 p.m."],
     ])  # fmt: skip
     assert boj_pages.boj_times(page) == {
         date(2008, 12, 19): time(14, 5), date(2008, 10, 14): time(21, 38),
         date(2008, 9, 17): time(12, 47), date(2008, 11, 21): time(11, 34),
+        date(2009, 12, 1): time(15, 38),
     }  # fmt: skip
     noon = _table([["Jan. 4, 2010", "Statement (Announced at 12:05 p.m.)"]])
     assert boj_pages.boj_times(noon) == {date(2010, 1, 4): time(12, 5)}

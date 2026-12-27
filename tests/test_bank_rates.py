@@ -95,6 +95,8 @@ def test_the_ecb_s_changes_merge_its_two_kinds_of_tender():
          "the main refinancing operations and the marginal lending facility will be decreased to "
          "3.65% and 3.90% respectively. The deposit facility was at 9.00%.",
          {"rate": 3.5, "main": 3.65}),
+        ("The deposit facility and the main refinancing operations will be at 2.00% and 2.15%.",
+         {"rate": 2.0, "main": 2.15}),
         ("The deposit facility rate will be -0.40%.", {}),  # not both rates
         ("The deposit facility and the main refinancing operations are at 2.00%.", {}),
     ],
@@ -148,18 +150,24 @@ def _workbook(rows: list[tuple[str, str]]) -> bytes:
                    f'name="{pages.BOE_SHEET}" r:id="rId1"/></sheets></workbook>')  # fmt: skip
         z.writestr("xl/_rels/workbook.xml.rels", '<Relationships><Relationship Id="rId1" '
                    'Target="worksheets/sheet1.xml"/></Relationships>')  # fmt: skip
-        z.writestr("xl/worksheets/sheet1.xml",
-                   f'<worksheet xmlns="{main}"><sheetData>{body}</sheetData></worksheet>')  # fmt: skip
+        z.writestr(
+            "xl/worksheets/sheet1.xml",
+            f'<worksheet xmlns="{main}"><sheetData>{body}</sheetData></worksheet>',
+        )
     return out.getvalue()
 
 
 def test_the_boe_s_rates_are_its_workbook_s_and_then_its_news():
-    news = ('<time datetime="2026-12-17">x</time><h3>Bank Rate maintained at 4% - December</h3>'
-            '<time datetime="2026-12-01">y</time><h3>MPC dates for 2028</h3>'
-            '<time datetime="2026-11-05">z</time><h3>Bank rate increased to 4.25%</h3>')  # fmt: skip
+    news = (
+        '<time datetime="2026-12-17">x</time><h3>Bank Rate maintained at 4% - December</h3>'
+        '<time datetime="2026-12-01">y</time><h3>MPC dates for 2028</h3>'
+        '<time datetime="2026-11-05">z</time><h3>Bank rate increased to 4.25%</h3>'
+    )
     # 5 November 2026, and 9 October 2013, a vote announced the day after.
-    site = {rates.BOE_NEWS: news.encode(),
-            pages.BOE_VOTES: _workbook([("46331", "3.7499999999999999E-2"), ("41556", "5E-3")])}  # fmt: skip
+    site = {
+        rates.BOE_NEWS: news.encode(),
+        pages.BOE_VOTES: _workbook([("46331", "3.7499999999999999E-2"), ("41556", "5E-3")]),
+    }
     assert rates.boe(site.__getitem__) == {
         date(2026, 12, 17): {"rate": 4.0}, date(2026, 11, 5): {"rate": 3.75},
         date(2013, 10, 10): {"rate": 0.5},
@@ -189,8 +197,10 @@ def test_a_boc_text_gives_its_target(text, want):
 
 
 def _boc_item(day: str, title: str, text: str = "", url: str = "x") -> str:
-    return (f'<item rdf:about="{url}"><title>{title}</title>\n<link>{url}</link>'
-            f"<description>{text}</description><dc:date>{day}T09:45:00+00:00</dc:date></item>")  # fmt: skip
+    return (
+        f'<item rdf:about="{url}"><title>{title}</title>\n<link>{url}</link>'
+        f"<description>{text}</description><dc:date>{day}T09:45:00+00:00</dc:date></item>"
+    )
 
 
 def _missing(url: str) -> urllib.error.HTTPError:

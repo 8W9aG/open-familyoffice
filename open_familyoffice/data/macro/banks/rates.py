@@ -3,8 +3,8 @@
 Each bar is at the time of one decision of ``<bank>.decision`` (:mod:`central_banks`):
 
 - ``rate`` is the policy rate that the decision set, in percent.
-- ``change`` is ``rate`` less the rate of the decision before: above 0 for a rise, below 0 for
-  a cut and 0 for a hold. The first bar has none, nor has the first after a gap.
+- ``change`` is ``rate`` less the rate of the decision before. It is above 0 for a rise, below
+  0 for a cut and 0 for a hold. The first bar has none, nor has the first after a gap.
 
 It is a series apart from ``<bank>.decision``, because a scheduled decision's day is known
 from January and its rate only when it is announced. An unscheduled decision with no recorded
@@ -14,15 +14,15 @@ The banks' rates, each from the bank's own record:
 
 - **ECB.** ``rate`` is the deposit facility rate. ``main`` and ``main_change`` are the main
   refinancing rate, which moved alone in some decisions, such as the cuts of May and November
-  2013. The ECB's data API gives both by the day they took effect (:data:`ECB_CHANGES`), days
-  after the decision. So the newest decision's rates come from its press release.
-- **Bank of England.** Bank Rate, from the MPC's voting history, and from the news on its
-  monetary policy page (:data:`BOE_NEWS`) for a decision that the workbook doesn't have yet.
+  2013. The ECB's data API (:data:`ECB_CHANGES`) gives both by the day they took effect. That
+  is days after the decision, so the newest decision's rates come from its press release.
+- **Bank of England.** Bank Rate, from the MPC's voting history. A decision that the workbook
+  doesn't have yet comes from the news on its monetary policy page (:data:`BOE_NEWS`).
 - **Bank of Japan.** The target for the overnight call rate (:mod:`boj_rates`).
 - **Bank of Canada.** The target for the overnight rate, from each release's title, or its
   description when the title gives none.
-- **Reserve Bank of Australia.** The cash rate target, from the table of its cash rate page
-  (:data:`RBA_CASH`), which has a row for each meeting, by the day after it.
+- **Reserve Bank of Australia.** The cash rate target, from its cash rate page
+  (:data:`RBA_CASH`). The page has a row for each meeting, by the day after it.
 """
 
 from __future__ import annotations
@@ -242,7 +242,8 @@ def bars(bank: str, found: Iterable[Decision], rates: Rates) -> list[Bar]:
     Returns:
         The bars, in time order. A decision with no rate has none.
     """
-    out, before = [], {}
+    out: list[Bar] = []
+    before: dict[str, float] = {}
     for decision in sorted(found, key=lambda d: d.day):
         fields = rates.get(decision.day, {})
         changes = {CHANGES[name]: round(value - before[name], 4)
@@ -279,3 +280,16 @@ def pull(bank: str, get: Get = fetch, now: datetime | None = None) -> list[Bar]:
     if days and not rates.get(days[-1]) and now - cb.at(bank, past[days[-1]]) > LATE:
         raise ValueError(f"no rate for the {bank} decision of {days[-1]}: did its page change?")
     return bars(bank, past.values(), rates)
+
+
+def series(bank: str, name: str) -> list[Bar]:
+    """One series of a bank now: this module's ``rate``, or one of :mod:`central_banks`.
+
+    Args:
+        bank: The bank, one of :data:`central_banks.BANKS`.
+        name: ``rate``, ``decision`` or ``ahead``.
+
+    Returns:
+        The bars. :func:`central_banks.check` refuses a name that is unknown.
+    """
+    return pull(bank) if name == cb.RATE else cb.pull(bank, name, pages.read)
