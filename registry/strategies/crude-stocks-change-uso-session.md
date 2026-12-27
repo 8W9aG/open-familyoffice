@@ -99,3 +99,17 @@ The series of EIA's petroleum report in `macro-calendar` now start in July 1998,
 | Deflated Sharpe ratio | 0.000 | 0.000 |
 
 The verdict does not change.
+
+## Rerun with the values as first published (2026-12-27, #1502)
+
+EIA's crude stocks counted the oil on producers' leases until October 2016, and then EIA took it out of the whole history. The first tests read the lower, restated values from the start. `wpsr.crude` now holds each week as its report printed it, and the restated value from the report of 13 October 2016. The rule and its parameters are the same. The figures above, except *In brief*, are of the earlier runs.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -17.97% | -17.97% |
+| Sharpe ratio, net | -1.909 | -1.909 |
+| Maximum drawdown | -98.4% | -98.4% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+Neither the returns nor the verdict change. The rule reads the weekly change only, and the restatement didn't change its side on any report day of the test.

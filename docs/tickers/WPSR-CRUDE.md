@@ -8,7 +8,7 @@ summary: >-
   The EIA's weekly count of US commercial crude oil stocks, excluding the Strategic Petroleum
   Reserve, in thousand barrels, at the time of each Weekly Petroleum Status Report. Nobody can
   trade it. A rule reads it to judge whether crude is scarce or plentiful. Our copy has every
-  report from August 2011, as EIA's latest values, with no consensus forecast, so it shows the
+  report from August 2011, with no consensus forecast, so it shows the
   change but not the surprise. Every strategy that has read it, by its weekly change, its level
   against a year before, or its level against five years, has been rejected.
 sources:
@@ -56,7 +56,7 @@ The release calendar (`open_familyoffice/data/macro/eia.py`, `registry/datasets/
   each release with its holiday moves and outages.
 
 The dataset describes no seasonal adjustment, and the series shows a yearly cycle (section 4).
-Our copy holds EIA's latest values, not the values as first published (section 3).
+Our copy holds the values as first published, and EIA's restatement of 2016 (section 3).
 
 The series is untradable. It has no venue, no trading costs and no tax treatment. A rule
 uses it to time a position in a tradable ticker. Examples are `CL`, the NYMEX WTI crude
@@ -74,9 +74,11 @@ Not applicable. The publisher is the US Energy Information Administration (secti
 
 Faults and limits:
 
-- **Latest values, not first published.** The numbers are EIA's latest values, not the values
-  as the report first gave them. A revised week shows its revision from the day of its first
-  report.
+- **First values and the restatement of 2016.** Until October 2016 the report counted the oil
+  on producers' leases, 22 to 34 million barrels from 2011 on. EIA then took it out of the
+  whole history. When this report was written, our copy held the restated values only. Since
+  27 December 2026 it holds each week as its report printed it, and the restated value from
+  the report of 13 October 2016 (#1502). The figures below are of the restated values.
 - **When it is known.** Each bar is known only at its release time: in all 801 bars the
   `known` time equals the bar's time. So a rule can't act on a number before the report.
 - **Assumed times.** The 12 reports at 17:00 ET have an assumed time. If such a report came

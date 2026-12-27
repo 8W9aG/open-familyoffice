@@ -1,0 +1,1 @@
+- Add the `MSFT` deep dive: renew `docs/tickers/MSFT.md`, add three literature reviews (closing #1653), backtest ten `msft-*` strategies, and publish the post.
