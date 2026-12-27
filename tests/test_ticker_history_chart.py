@@ -122,7 +122,7 @@ def test_history_compounds_the_returns_and_a_drawdown_is_a_fraction(tmp_path):
 def test_a_level_shows_only_when_its_dataset_publishes_raw_values():
     raw = NS(datasets={"fred": NS(publish="raw")})
     kept = NS(datasets={"fred": NS(publish="derived")})
-    unit = NS(price=lambda horizon: Source("fred", "X"))
+    unit = NS(price={"daily": Source("fred", "X")}.__getitem__)
     assert pf.shows_history(None, unit, "returns") is True
     assert pf.shows_history(None, unit, "changes") is False
     assert pf.shows_history((raw, Path()), unit, "changes") is True

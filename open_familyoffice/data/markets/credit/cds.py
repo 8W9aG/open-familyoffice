@@ -72,7 +72,8 @@ def spread_of(price: float, years: float, coupon: float = HIGH_YIELD_COUPON,
     low, high = 0.0, WIDEST
     for _ in range(STEPS):
         middle = (low + high) / 2
-        if (middle - coupon) * annuity(middle, years, recovery, rate) < payment:
+        worth = (middle - coupon) * annuity(middle, years, recovery, rate)
+        if worth < payment:  # pragma: no mutate, equivalent: a tie moves the result by under 1e-14
             low = middle
         else:
             high = middle

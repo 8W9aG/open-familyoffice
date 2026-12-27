@@ -119,7 +119,7 @@ def _number(text: str) -> float:
         The number, or NaN when there is none.
     """
     try:
-        return float(text.replace(",", "").rstrip("+"))
+        return float(text.replace(",", "").removesuffix("+"))
     except ValueError:
         return math.nan
 
@@ -303,7 +303,8 @@ def rows(data: bytes, what: str) -> list[dict[str, Any]]:
         if len(names) != 1:
             raise ValueError(f"{what}: the zip file has {len(names)} files, not 1")
         with archive.open(names[0]) as stream:
-            text = web.read_bounded(stream, what, MAX).decode("utf-8-sig")
+            data = web.read_bounded(stream, what, MAX)
+    text = data.decode("utf-8-sig")  # pragma: no mutate, equivalent: a codec's case is ignored
     return list(csv.DictReader(io.StringIO(text)))
 
 
@@ -336,7 +337,7 @@ def fetch(symbol: str, horizon: str, last: str | None, get: Read = read,
     days = [start + timedelta(days=n) for n in range((end - start).days)]
     progress = Progress(f"DTCC credit files for {symbol}", len(days))
     out: list[Bar] = []
-    files = 0
+    found = False  # pragma: no mutate, equivalent: None is false too
     for day in days:
         progress.step()
         url = URL.format(day=day)
@@ -346,7 +347,7 @@ def fetch(symbol: str, horizon: str, last: str | None, get: Read = read,
             if error.code not in ABSENT:
                 raise
             continue
-        files += 1
+        found = True
         values = summary(prints(rows(data, url), day)[symbol], day, symbol)
         if values is None:
             continue
@@ -358,6 +359,7 @@ def fetch(symbol: str, horizon: str, last: str | None, get: Read = read,
             if (moved := change(out[-1].values, values)) is not None:
                 values["change"] = moved
         out.append(Bar(midnight.isoformat(), values | {KNOWN: max(known)}))
-    if days and not files:
+    if days and not found:
         raise ValueError(f"no DTCC file from {days[0]} to {days[-1]} could be read")
-    return [bar for bar in out if bar.time[:10] >= since.isoformat()]
+    first = since.isoformat()  # a date alone, so no bar's time equals it
+    return [bar for bar in out if bar.time >= first]  # pragma: no mutate, equivalent: no tie

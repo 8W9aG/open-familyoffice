@@ -163,6 +163,11 @@ def test_a_high_yield_bar_has_the_price_and_its_spread():
     assert 360 < got["spread"] < 365
 
 
+def test_the_price_is_the_median_of_the_last_ten_trades():
+    got = dtcc.summary(_trades([105.0] * 6 + [104.0] * 5 + [106.0] * 5), DAY, HY)
+    assert got["price"] == 105
+
+
 def test_a_bar_needs_five_trades_of_the_newest_series():
     assert dtcc.summary(_trades([50.0] * 4), DAY, IG) is None
     assert dtcc.summary(_trades([50.0] * 5), DAY, IG)["prints"] == 5
@@ -176,6 +181,14 @@ def test_a_bar_has_the_old_series_when_it_trades_enough():
     assert "old_spread" not in dtcc.summary(new + _trades([44.0] * 4, OLD), DAY, IG)
     got = dtcc.summary(new + _trades([40.0] * 5 + [44.0] * 10, OLD, 0.98), DAY, IG)
     assert (got["old_spread"], got["old_factor"], got["factor"]) == (44.0, 0.98, 1.0)
+
+
+def test_the_old_high_yield_series_has_its_own_term():
+    trades = _trades([105.0] * 5) + _trades([105.0] * 5, OLD)  # five trades are enough
+    got = dtcc.summary(trades, DAY, HY)
+    years = (date(2031, 6, 20) - DAY).days / 365.25
+    assert got["old_spread"] == round(cds.spread_of(105.0, years) * 10_000, 2)
+    assert got["old_spread"] < got["spread"]
 
 
 def test_a_size_that_cannot_be_read_does_not_count():
@@ -268,6 +281,37 @@ def test_a_pull_that_finds_no_file_fails_and_so_does_another_error():
 def test_an_index_that_is_not_known_is_refused():
     with pytest.raises(ValueError, match=r"'CDX.EM' is not one of CDX.NA.IG, CDX.NA.HY"):
         dtcc.fetch("CDX.EM", "daily", None, get=Site({}))
+
+
+def test_a_pull_reports_its_progress_and_names_a_bad_file(monkeypatch):
+    seen = []
+
+    class Bar:
+        def __init__(self, label, total):
+            seen.append((label, total))
+
+        def step(self):
+            seen.append("step")
+
+    monkeypatch.setattr(dtcc, "Progress", Bar)
+    last = "2026-12-22T00:00:00+00:00"
+    dtcc.fetch(IG, "daily", last, get=Site({DAY: []}), today=date(2026, 12, 23))
+    assert seen == [("DTCC credit files for CDX.NA.IG", 15), *["step"] * 15]
+    empty = _zip([], ())
+    with pytest.raises(ValueError, match=r"^https://.*2026_12_08.zip: the zip file has 0 files"):
+        dtcc.fetch(IG, "daily", last, get=lambda url: (empty, 0.0), today=date(2026, 12, 23))
+
+
+def test_the_day_of_a_pull_is_the_utc_day(monkeypatch):
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 23, 1, tzinfo=UTC) if tz is UTC else datetime(2026, 12, 22)
+
+    monkeypatch.setattr(dtcc, "datetime", Clock)
+    site = Site({DAY: []})
+    dtcc.fetch(IG, "daily", "2026-12-22T00:00:00+00:00", get=site)
+    assert site.asked[-1] == DAY
 
 
 def test_a_pull_without_a_day_ends_yesterday():
