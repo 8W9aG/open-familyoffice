@@ -45,6 +45,7 @@ from open_familyoffice.data.macro import (
 from open_familyoffice.data.macro import fomc as calendar
 from open_familyoffice.data.macro import fred as api
 from open_familyoffice.data.macro.fed import events as fed_events
+from open_familyoffice.data.macro.usda import reports as usda
 from open_familyoffice.data.markets import (
     alpha_vantage_earnings,
     alpha_vantage_intraday,
@@ -71,6 +72,7 @@ from open_familyoffice.data.markets.alpha_vantage_dividends import (
 from open_familyoffice.data.markets.alpha_vantage_prices import (
     alpha_vantage_prices as alpha_vantage_prices,
 )
+from open_familyoffice.data.markets.calendars import alpha_vantage as calendars
 from open_familyoffice.data.markets.filers import holdings as filer_holdings
 from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.french_library import french
@@ -107,7 +109,7 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             cboe_indices.DATASET: timedelta(days=1),  # out at 22:30 UTC that day (#3925)
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),  # with release times
             release_forecasts.DATASET: timedelta(0),  # stamped at cutoff or settlement (#1405)
-            cot.DATASET: timedelta(0),  # each bar stores its release (#1398)
+            cot.DATASET: timedelta(0), calendars.DATASET: timedelta(0),  # release or pull time
             alpha_vantage_earnings.DATASET: timedelta(0),  # at the reacting close (#3333)
             wikipedia.DATASET: timedelta(days=1),  # views come out hours after the day (#964)
             cleveland_nowcast.DATASET: cleveland_nowcast.DELAY,
@@ -414,6 +416,11 @@ def _utc_text(stamp: str) -> str:
     return datetime.fromisoformat(stamp).astimezone(UTC).isoformat()
 
 
+# The macro calendar's families that read on from the newest bar: #1396, #1400 and #1402.
+READ_ON = {refunding.FAMILY: refunding.pull, fed_events.FAMILY: fed_events.pull,
+           usda.FAMILY: usda.pull}  # fmt: skip
+
+
 def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     """Pull one series of the macro calendar: the FOMC, a release, EIA, a bank or NYSE.
 
@@ -427,16 +434,12 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
             ``result.<key>``, an EIA report's ``wpsr.<series>`` or ``ngs.<series>``, or a
             central bank's ``<bank>.decision`` or ``<bank>.ahead``, such as ``ecb.ahead``, or a
             series of NYSE's calendar, ``market.<series>`` (:func:`market_events.pull`), or of
-            the Treasury's refunding, ``refunding.<series>`` (:data:`refunding.SERIES`), or of
-            the Fed's other events, ``fed.<series>`` (:data:`fed_events.SERIES`).
+            a family of :data:`READ_ON`, such as ``refunding.sizes`` or ``usda.wasde``.
         horizon: Unused: an event has no horizon.
-        last: The newest bar's time. The refunding and the Fed's events read on from it.
+        last: The newest bar's time. The families of :data:`READ_ON` read on from it.
 
     Returns:
-        The series' events (:func:`fomc.bars`, :func:`releases.bars`, :func:`auctions.bars`,
-        :func:`eia.bars`, :func:`central_banks.bars`, :func:`market_events.pull`,
-        :func:`refunding.bars` or :func:`fed_events.bars`). An auction key that no auction has
-        gives none.
+        The series' events. An auction key that no auction has gives none.
 
     Raises:
         ValueError: The symbol is none of these, or an EIA report, a bank, the market or the
@@ -447,10 +450,8 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     source, _, series = symbol.partition(".")  # pragma: no mutate, equivalent
     if source == market_events.FAMILY:  # NYSE's calendar and its rules' events (#1394)
         return market_events.pull(series)  # with #1685's index reviews, VIX and crypto
-    if source == refunding.FAMILY:  # the Treasury's quarterly refunding (#1396)
-        return refunding.pull(series, last)
-    if source == fed_events.FAMILY:  # the Fed's events other than FOMC meetings (#1400)
-        return fed_events.pull(series, last)
+    if source in READ_ON:
+        return READ_ON[source](series, last)
     if source in central_banks.BANKS:  # the other central banks' decisions (#1399)
         return central_banks.pull(source, series, central_bank_pages.read)
     if source in (auctions.EVENT, auctions.RESULT, eia.WPSR, eia.NGS):  # #1395, EIA's #1397
@@ -466,12 +467,11 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
 
 _sec_paced = spinoffs.paced(_sec)  # shared SEC rate limiter for Form 4 and Form 13F (#566, #909)
 Fetcher = Callable[[str, str, str | None], list[Bar]]
-# Datasets keeping side files beside their series; the tick passes store.root as ``root``.
-# Each records its markets.
+# Datasets with files beside their series: the tick passes store.root. _MARKETS keep markets.
 _MARKETS = (kalshi, polymarket, polymarket_prices, polymarket_wallets, polymarket_wallet_makers)
 # The Form 4 datasets read the closes beside their series (#4145).
 ROOTED = frozenset({filings.DATASET, narrative.DATASET, "sec-insiders", insider_owners.DATASET,
-                    *(m.DATASET for m in _MARKETS)})  # fmt: skip
+                    calendars.DATASET, *(m.DATASET for m in _MARKETS)})  # fmt: skip
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "sec-edgar": windowed(sec_edgar),
     "sec-xbrl": windowed(sec_xbrl, since=True),  # with no filing from before its window (#4329)
@@ -496,5 +496,5 @@ FETCHERS: dict[str, Fetcher] = {
     cleveland_nowcast.DATASET: cleveland_nowcast.fetch, **{m.DATASET: m.fetch for m in _MARKETS},
     dukascopy.DATASET: dukascopy.fetch, wallet_positions.DATASET: wallet_positions.fetch,
     alpha_vantage_options.DATASET: alpha_vantage_options.fetch,
-    cboe_indices.DATASET: cboe_indices.fetch,  # #3925
+    cboe_indices.DATASET: cboe_indices.fetch, calendars.DATASET: calendars.fetch,
 }  # fmt: skip

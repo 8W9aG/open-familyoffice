@@ -1,0 +1,9 @@
+name: USDA World Agricultural Supply and Demand Estimates release times
+market: economic
+venue: US Department of Agriculture
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: usda.wasde
