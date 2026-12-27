@@ -1,0 +1,13 @@
+name: iShares 0-5 Year High Yield Corporate Bond ETF
+market: bonds
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: SHYG
+spread:
+  bps: 2
+  since: 2024-01-01
+  source: https://www.ishares.com/us/products/258100/ishares-05-year-high-yield-corporate-bond-etf
+  checked: 2026-12-27

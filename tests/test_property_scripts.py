@@ -358,3 +358,24 @@ def test_a_listed_fund_counts_from_its_first_dividend(study):
 def test_the_months_are_those_of_the_taxes():
     assert pull.first_of(0) == date(1995, 1, 1) and pull.first_of(243) == date(2015, 4, 1)
     assert taxes.number(LAST) + 1 == MONTHS
+
+
+def test_the_buying_rules_script_runs_and_caches_vintages(root, patched, tmp_path):
+    spec = importlib.util.spec_from_file_location("property_rules", SCRIPTS / "property_rules.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    patched.setattr(module, "HOLDS", (1,))
+    patched.setattr(module, "ERAS", {"all": slice(None)})
+    out = tmp_path / "rules.jsonl"
+    module.main(["--root", str(root), "--out", str(out), "--workers", "1"])
+    assert (root / "vintages.npz").exists()
+    module.main(["--root", str(root), "--out", str(out), "--workers", "1"])
+    rows = [json.loads(line) for line in out.read_text().splitlines()]
+    assert {r["rule"] for r in rows if r["kind"] == "trial"} == {
+        "yield-spread",
+        "regional-fall",
+        "reits-up",
+    }
+    assert any(r["kind"] == "revision_summary" for r in rows)
+    assert any(r["kind"] == "diagnostic" for r in rows)

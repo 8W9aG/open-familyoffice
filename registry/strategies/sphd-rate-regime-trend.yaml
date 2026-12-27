@@ -1,0 +1,25 @@
+name: SPHD ten-year yield regime trend
+description: "Weekly 10-year Treasury yield regime filter on Invesco S&P 500 High Dividend Low Volatility ETF (SPHD), grounded in Hartzmark and Solomon (2019) and docs/tickers/SPHD.md. SPHD carries a 0.46 beta to AGG alongside defensive utility, staples, and financial holdings that compete with risk-free Treasury yields when rates climb. Each week it holds SPHD scaled to a 12% annualized volatility target whenever FRED 10-year constant-maturity Treasury yield (DGS10) is below 4.5% and trailing 126-day return is positive, holding three-month Treasury bills otherwise. The benchmark is SPHD bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [SPHD]
+datasets:
+  - {dataset: fred, symbol: DGS10}
+parameters:
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.12
+  rate_cap: 4.5
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: series(fred.DGS10) < $rate_cap and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Hartzmark and Solomon (2019)
+  sample_end: 2016
+  published: 2019

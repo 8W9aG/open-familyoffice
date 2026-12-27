@@ -1,0 +1,35 @@
+{
+  "id": "draw-1227221544",
+  "drawn_at": "2026-12-27T22:15:44.954638+00:00",
+  "seed": 954638,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "real estate",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "SCHH",
+      "REET",
+      "XLRE",
+      "IYR",
+      "REM"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "polymarket-wallet-makers",
+      "squiggle",
+      "databento-cme",
+      "spinco-prices",
+      "ethereum-nft-sales"
+    ]
+  },
+  "need": 1.0,
+  "branch": "experiment/draw-1227221544"
+}

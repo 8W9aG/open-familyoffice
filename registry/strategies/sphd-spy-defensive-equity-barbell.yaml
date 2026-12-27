@@ -1,0 +1,25 @@
+name: SPHD versus SPY defensive equity barbell
+description: "Monthly dual-momentum switch between Invesco S&P 500 High Dividend Low Volatility ETF (SPHD) and SPDR S&P 500 ETF Trust (SPY), grounded in Novy-Marx (2014) and docs/tickers/SPHD.md. Tests whether rotating between a 50-stock low-volatility high-dividend S&P 500 subset and the broad cap-weighted S&P 500 captures defensive regime shifts. Each month it selects the stronger of SPHD or SPY by trailing 126-day return whenever trailing 200-day return is positive, scaled to a 12% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of SPHD and SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [SPHD, SPY]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.12
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Novy-Marx (2014)
+  sample_end: 2012
+  published: 2014

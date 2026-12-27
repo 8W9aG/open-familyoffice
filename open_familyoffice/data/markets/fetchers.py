@@ -46,6 +46,7 @@ from open_familyoffice.data.macro import (
 from open_familyoffice.data.macro import fomc as calendar
 from open_familyoffice.data.macro import fred as api
 from open_familyoffice.data.macro.banks import rates as bank_rates
+from open_familyoffice.data.macro.energy import opec
 from open_familyoffice.data.macro.fed import events as fed_events
 from open_familyoffice.data.macro.usda import reports as usda
 from open_familyoffice.data.markets import (
@@ -75,6 +76,7 @@ from open_familyoffice.data.markets.alpha_vantage_prices import (
     alpha_vantage_prices as alpha_vantage_prices,
 )
 from open_familyoffice.data.markets.calendars import alpha_vantage as calendars
+from open_familyoffice.data.markets.credit import dtcc
 from open_familyoffice.data.markets.filers import holdings as filer_holdings
 from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.french_library import french
@@ -111,6 +113,7 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
             cboe_indices.DATASET: timedelta(days=1),  # out at 22:30 UTC that day (#3925)
             masterworks.DATASET: timedelta(0),  # stamped at acceptance (#1710)
+            dtcc.DATASET: timedelta(0),  # stamped when DTCC published the file (#1716)
             nft.DATASET: timedelta(days=1),  # a day's sales are all on the chain at its end (#1711)
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),  # with release times
             release_forecasts.DATASET: timedelta(0),  # stamped at cutoff or settlement (#1405)
@@ -409,9 +412,9 @@ def edgar_events(submissions: dict[str, Any]) -> list[Bar]:
     return [Bar(time, events[time]) for time in sorted(events)]
 
 
-# The macro calendar's families that read on from the newest bar: #1396, #1400 and #1402.
+# The macro calendar's families that take the newest bar: #1396, #1400, #1402 and #1403.
 READ_ON = {refunding.FAMILY: refunding.pull, fed_events.FAMILY: fed_events.pull,
-           usda.FAMILY: usda.pull}  # fmt: skip
+           usda.FAMILY: usda.pull, opec.FAMILY: opec.pull}  # fmt: skip
 
 
 def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
@@ -492,5 +495,5 @@ FETCHERS: dict[str, Fetcher] = {
     masterworks.DATASET: functools.partial(masterworks.READER.fetch,
                                            get=spinoffs.retried(_sec_paced)),  # fmt: skip
     cboe_indices.DATASET: cboe_indices.fetch, calendars.DATASET: calendars.fetch,
-    nft.DATASET: nft.fetch,
+    nft.DATASET: nft.fetch, dtcc.DATASET: dtcc.fetch,
 }  # fmt: skip
