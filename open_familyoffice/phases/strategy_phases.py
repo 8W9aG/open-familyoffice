@@ -15,7 +15,7 @@ from datetime import datetime
 from labinacan.progress import Stages
 
 from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
-from open_familyoffice.costs import fxcarry
+from open_familyoffice.costs import a_shares, fxcarry
 from open_familyoffice.evaluation import (
     betas,
     factors,
@@ -98,7 +98,8 @@ def simulated_strategy(  # long-function: the run, then each probe and report, i
     over |= {COMPETITOR: comp[1]} if comp else {}
     checks = (tail + pc + quality.checks(registry, records, firsts, at, strategy.horizon,
               settings.bad_tick_sigmas) + bad_prints.checks(dropped)
-              + pointintime.checks(settings.features, m) + fxcarry.check(m, run))  # fmt: skip
+              + pointintime.checks(settings.features, m) + fxcarry.check(m, run)
+              + a_shares.access(m))  # fmt: skip
     survivor = survivorship.of(registry, records, tickers, [strategy], run.times, at)
     return Simulated(
         "strategies", strategy.id, at, run, runs, not oracle.saw_future, survivor, reports, over,

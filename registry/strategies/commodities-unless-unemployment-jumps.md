@@ -111,3 +111,18 @@ Recorded under `wanted` in the YAML: continuous commodity futures with stated ro
 ## Literature
 
 The thesis cites Gorton and Rouwenhorst (2006), which `docs/literature/commodity-futures-facts.md` covers. The Sahm rule (Sahm, 2019, *Direct Stimulus Payments to Individuals*, The Hamilton Project) has no page in `docs/literature/`; #2972 asks for its review.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB`, `DBE` and `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`), 9.13 bp (`USO`). The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +3.90% | +3.93% |
+| Sharpe ratio, net | +0.206 | +0.208 |
+| Maximum drawdown | -71.6% | -71.6% |
+| Costs, of capital | 6.6% | 5.5% |
+| Deflated Sharpe ratio | 0.569 | 0.572 |
+
+The verdict does not change.

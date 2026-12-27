@@ -6,6 +6,11 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: USO
+spread:
+  bps: 9.13
+  since: 2024-01-01
+  source: https://www.hec.edu/sites/default/files/documents/overestEspr-v12.pdf
+  checked: 2026-12-08
 hourly:
   dataset: alpha-vantage-intraday
   symbol: USO

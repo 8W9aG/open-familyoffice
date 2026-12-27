@@ -6,7 +6,7 @@ Draw `draw-1223151545`: an explore draw for a daily strategy in the commodities 
 
 - **Claim:** agriculture, base metals and energy earn more for their risk while the VIX is calm than while it is high.
 - **Rule:** each day, hold DBA, DBB and DBE in thirds while the 20-day mean VIX is below its 252-day median, else bills.
-- **Result:** Sharpe +0.09 against the three funds' +0.08 from 2007 to 2026, with a drawdown of 41% against 72%; rejected.
+- **Result:** Sharpe +0.11 against the three funds' +0.08 from 2007 to 2026, with a drawdown of 41% against 72%; rejected.
 
 ## The claim
 
@@ -91,3 +91,18 @@ No other dataset is recorded as wanted. A longer history would not mend a rule t
 ## Literature
 
 The issue #3960 asks for a review of Cheng, Kirilenko and Xiong.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-23, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.05% | +2.20% |
+| Sharpe ratio, net | +0.094 | +0.108 |
+| Maximum drawdown | -40.5% | -40.5% |
+| Costs, of capital | 43.0% | 38.8% |
+| Deflated Sharpe ratio | 0.663 | 0.686 |
+
+The verdict does not change.

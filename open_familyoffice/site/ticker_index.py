@@ -23,7 +23,7 @@ from open_familyoffice.research.reports import FRESH, MISSING, STALE, Coverage, 
 from open_familyoffice.research.ticker_units import by_sharpe, touches
 from open_familyoffice.site import labels
 from open_familyoffice.site.unit_index import INDEX, SHOWN, Row, added, metric_text, newest, shown
-from open_familyoffice.units import ECONOMIC, FUTURES, FUTURES_OPTIONS, OPTIONS
+from open_familyoffice.units import ART, ECONOMIC, FUTURES, FUTURES_OPTIONS, OPTIONS, UNTRADED
 
 KIND = "tickers"  # the kind whose index this module writes
 # How the tickers index shows each market of units.MARKETS (#1364). Each market has the name
@@ -44,6 +44,8 @@ MARKET_PAGES = {
                        "Leagues whose matches' outcomes the bookmakers' odds price."),
     "prediction markets": ("prediction-markets", "Prediction markets",
                            "The outcomes of events, priced by a market's contracts."),
+    ART: ("art", "Art", "Shares in one painting each, from their offering to its sale. No strategy "
+                        "can hold them."),
     ECONOMIC: ("economic", "Economic series",
                "Series that describe the economy, such as prices, rates and output. No one can "
                "trade them."),
@@ -89,8 +91,13 @@ class Market:
 
     @property
     def tradable(self) -> bool:
-        """Whether strategies can hold its tickers. They can only read an economic series."""
-        return self.market != ECONOMIC
+        """Whether strategies can hold its tickers. They can only read the others."""
+        return self.market not in UNTRADED
+
+    @property
+    def reported(self) -> bool:
+        """Whether its tickers get research reports. A painting has too few values for one."""
+        return self.market != ART
 
     @property
     def noun(self) -> str:
@@ -154,10 +161,10 @@ def strategies_on(market: str, tickers: list[Any], strategies: list[Row]) -> tup
 
     Returns:
         The rows of the strategies that hold at least one of the tickers, in the order of
-        :func:`~research.ticker_units.by_sharpe`. For the economic series, the rows of the
-        strategies that read at least one of them.
+        :func:`~research.ticker_units.by_sharpe`. For a market in ``units.UNTRADED``, the rows of
+        the strategies that read at least one of them.
     """
-    if market == ECONOMIC:
+    if market in UNTRADED:
         on = [r for r in strategies if any(touches(r.unit, t) for t in tickers)]
     else:
         ids = {t.id for t in tickers}
@@ -199,7 +206,8 @@ def pages(
         if own:
             on = strategies_on(market, [r.unit for r in own], strategies)
             markets.append(Market(market, slug, heading, about, tuple(own), on))
-    states = [r.report_state for r in rows]
+    # No research draw picks a painting, so a painting with no report isn't missing one (#1710).
+    states = [r.report_state for r in rows if r.unit.market != ART]
     report_coverage = Coverage(states.count(FRESH), states.count(STALE), states.count(MISSING))
     common = {"markets": markets, "report_coverage": report_coverage, "best": SHOWN,
               "shown": shown, "metric_label": labels.label, "metric_text": metric_text}  # fmt: skip

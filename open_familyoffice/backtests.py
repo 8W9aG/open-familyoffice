@@ -123,6 +123,27 @@ def fingerprint(unit: Any, code: Path = STRATEGIES) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def _own_terms(ticker: Any) -> dict[str, Any]:
+    """The cost metadata that few tickers have, for :func:`context_fingerprint`.
+
+    Only a ticker that has a term hashes it, so the other records keep their hash (#2852).
+
+    Args:
+        ticker: The ticker (``units.Ticker``).
+
+    Returns:
+        Each term that the ticker has, by its name in the hash.
+    """
+    terms: dict[str, Any] = {}
+    if ticker.events is not None:  # they cancel a taker's contract order (#2852)
+        terms["events"] = ticker.events
+    if ticker.a_share is not None:  # its limits, its fees and its currency (#1547)
+        terms["a_share"] = [ticker.a_share, ticker.fees, ticker.currency]
+    if ticker.replication is not None:  # an options index's roll cost (#3925)
+        terms["roll_bps"] = ticker.replication.roll_bps
+    return terms
+
+
 def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -> str:
     """The SHA-256 of the evaluation context: protocol and tickers' cost metadata (#988).
 
@@ -150,12 +171,7 @@ def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -
         tickers[name] = {"spread": None, "contract": hashed(contract) if contract else None}
         if spread is not None:
             tickers[name]["spread"] = {"bps": spread.bps, "since": spread.since.isoformat()}
-        # The events that cancel a taker's contract order change the fills. Only a ticker that
-        # names them hashes them, so the other records keep their hash (#2852).
-        if ticker.events is not None:
-            tickers[name]["events"] = ticker.events
-        if ticker.replication is not None:  # an options index's roll cost (#3925)
-            tickers[name]["roll_bps"] = ticker.replication.roll_bps
+        tickers[name] |= _own_terms(ticker)
         # Only an hourly strategy with an hourly source hashes it, so others keep theirs (#1360).
         if unit.horizon == HOURLY and ticker.hourly is not None:
             tickers[name]["hourly"] = hourly_key(ticker.hourly, spread)

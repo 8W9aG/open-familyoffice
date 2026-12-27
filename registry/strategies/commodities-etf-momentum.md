@@ -86,3 +86,18 @@ Selection skewed toward precious metals (`GLD` 99, `SLV` 97, `DBE` 75, `DBB` 46,
 ## Literature issues opened
 
 - #1161: Bakshi, Gao and Rossi (2019), *Understanding the sources of risk underlying the cross section of commodity returns* (*Management Science*). Miffre and Rallis (2007) (#1071) and Shen, Szakmary and Sharma (2007) (#1148) already have open literature issues.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +4.95% | +5.00% |
+| Sharpe ratio, net | +0.256 | +0.259 |
+| Maximum drawdown | -54.3% | -54.3% |
+| Costs, of capital | 27.5% | 25.0% |
+| Deflated Sharpe ratio | 0.880 | 0.882 |
+
+The verdict does not change.

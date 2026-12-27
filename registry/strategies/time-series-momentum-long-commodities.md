@@ -6,7 +6,7 @@ A revision of `time-series-momentum-long-nofut` (draw-1204092248), a new trial i
 
 - **Claim:** Long-only 12-month trend earns an excess over bills in commodities, where it can't ride an asset's drift.
 - **Rule:** Each month, hold each of GLD, SLV, DBA, DBB and DBE long if its 252-day return is positive, weighted by inverse volatility with a 25% cap, else bills.
-- **Result:** Sharpe +0.24 and +4.1% a year, against bills' +1.8% a year, from 2005 to 2026, with a drawdown of 38%; rejected.
+- **Result:** Sharpe +0.25 and +4.2% a year, against bills' +1.8% a year, from 2005 to 2026, with a drawdown of 38%; rejected.
 
 ## What failed in `time-series-momentum-long-nofut`
 
@@ -81,3 +81,18 @@ The mean gross exposure was 55.8%, and the book held something 88.6% of the time
 ## Literature issues opened
 
 - None: Moskowitz, Ooi and Pedersen (2012), Hurst, Ooi and Pedersen (2017), Huang et al. (2020) and Gorton and Rouwenhorst (2006) are already reviewed in `docs/literature/`.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-19, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +4.11% | +4.15% |
+| Sharpe ratio, net | +0.245 | +0.248 |
+| Maximum drawdown | -38.5% | -38.5% |
+| Costs, of capital | 17.1% | 15.4% |
+| Deflated Sharpe ratio | 0.081 | 0.083 |
+
+The verdict does not change.

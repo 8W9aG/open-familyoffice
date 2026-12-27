@@ -269,3 +269,9 @@ The study writes `papers/commodities-weekly-three-sleeves-equal/results.jsonl`. 
 | Broad sleeve | 44.9% | 2012-09-14 | 2020-03-10 | 2025-12-11 |
 | Base-metals sleeve | 31.6% | 2012-03-01 | 2016-01-12 | 2018-10-02 |
 | Buy and hold | 55.7% | 2011-04-29 | 2020-03-18 | 2024-10-22 |
+
+## Addenda
+
+### 2026-12-27
+
+**The three Invesco funds now pay a quoted spread from 2024 (#4485).** The backtest charged DBA, DBB and DBE a spread estimated from their daily ranges, which is mostly volatility. From 2024-01-01 they now pay 4, 5 and 24 basis points, Invesco's 30-day medians on 2026-12-24. Before 2024 the estimate stays. In the portfolio's rerun as of the same time, the net Sharpe ratio is 0.617, not 0.613, the deflated Sharpe ratio stays 0.998, and the verdict is still "candidate". The run behind this paper is older than the harness's price impact (#3492), so the rerun also holds that and other later changes. The other figures in this paper keep the runs that they came from.

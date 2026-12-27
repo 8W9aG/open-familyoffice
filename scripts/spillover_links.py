@@ -47,6 +47,7 @@ from event_filings_pull import TEXT_URL, ciks, limited  # noqa: E402
 from spillover_names import NAMES, NOT_CUSTOMERS  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
+from open_familyoffice.data.filings.filing_times import utc_text  # noqa: E402
 from open_familyoffice.data.filings.filings import _submissions  # noqa: E402
 from open_familyoffice.data.filings.spinoffs import Get, retried  # noqa: E402
 from open_familyoffice.data.markets import fetchers, web  # noqa: E402
@@ -101,7 +102,7 @@ def annual(pages: Sequence[Mapping[str, Sequence[str]]], cik: int) -> Iterator[R
         for n, form in enumerate(page["form"]):
             when = page["acceptanceDateTime"][n]
             if form in FORMS and when >= START:
-                yield Report(cik, fetchers._utc_text(when), page["accessionNumber"][n])
+                yield Report(cik, utc_text(when), page["accessionNumber"][n])
 
 
 def trimmed(raw: bytes) -> bytes:

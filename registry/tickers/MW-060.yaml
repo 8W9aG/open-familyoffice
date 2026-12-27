@@ -1,0 +1,11 @@
+name: "Masterworks 060 (Chu Teh-Chun)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1860456"
+  - dataset: masterworks-edgar
+    symbol: "2046167.60"

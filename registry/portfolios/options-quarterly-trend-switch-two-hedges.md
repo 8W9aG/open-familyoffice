@@ -152,3 +152,18 @@ The portfolio adds no `wanted` entry of its own.
 ## Literature
 
 Reviews in `docs/literature/` cover all three sources that the thesis cites. So I opened no literature issue. This was an unattended run, and no new source was read.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This portfolio holds, through its members, `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +6.55% | +6.55% |
+| Sharpe ratio, net | +0.519 | +0.520 |
+| Maximum drawdown | -24.0% | -24.0% |
+| Costs, of capital | 24.5% | 22.4% |
+| Deflated Sharpe ratio | 1.000 | 1.000 |
+
+The verdict does not change.

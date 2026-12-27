@@ -8,7 +8,7 @@ The draw suggested `commodity-momentum`, `commodity-open-interest-growth`, `cryp
 
 - **Claim:** Inverse-volatility weights give the three drawn commodity rules a higher Sharpe ratio over cash than each rule alone.
 - **Rule:** Each week, hold `gold-dollar-trend`, `commodity-momentum` and `commodity-open-interest-growth` in inverse proportion to the volatility of their positions over 252 days, with no capital for a rule in bills.
-- **Result:** Sharpe -0.18 against the equal-weight book's +0.34 from 2000 to 2026, with a drawdown of 76% against 64%; rejected.
+- **Result:** Sharpe -0.17 against the equal-weight book's +0.34 from 2000 to 2026, with a drawdown of 76% against 64%; rejected.
 
 ## The members
 
@@ -119,3 +119,18 @@ Reviews in `docs/literature/` cover Maillard, Roncalli and Teïletche (2010) and
 ## Note, 2026-12-25: a purchase spends only the cash that the bar has
 
 When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −0.17 to −0.18, and the largest drawdown stays at 76.2%. The verdict stays *rejected*. The rerun has 4 fewer days than the first record, because the local store lacks them. The text above keeps the figures of the earlier run.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This portfolio holds, through its members, `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). The new run ends on 2026-12-22, not 2026-12-16: both are as of the same time, but the earlier run's local prices lacked the last days. The earlier run is of 2026-12-23, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -2.50% | -2.30% |
+| Sharpe ratio, net | -0.178 | -0.166 |
+| Maximum drawdown | -76.2% | -76.2% |
+| Costs, of capital | 146.6% | 146.3% |
+| Deflated Sharpe ratio | 0.181 | 0.197 |
+
+The verdict does not change.

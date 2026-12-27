@@ -1,0 +1,9 @@
+name: "Masterworks 345 (Barkley L. Hendricks)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1956601.345"

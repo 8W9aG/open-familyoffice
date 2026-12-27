@@ -6,7 +6,7 @@ Draw `draw-1221065558`: a revise draw for a daily portfolio in the futures marke
 
 - **Claim:** Replacing shrunk minimum variance with a 0.25-capped shared pool on the same four sleeves raises the Sharpe ratio over bills above +0.60.
 - **Rule:** Hold the four drawn sleeves in one shared pool capped at 0.25 per sleeve, with idle capital in bills.
-- **Result:** Sharpe +0.83 and +9.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 18%; paper trade.
+- **Result:** Sharpe +0.84 and +9.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 18%; paper trade.
 
 ## What failed in the parent
 
@@ -107,3 +107,17 @@ Each member's capital usage, return contribution and risk share in the shared po
 All cited sources are already covered in `docs/literature/` or open issues: DeMiguel, Garlappi and Uppal (2009) in `docs/literature/optimal-versus-naive-diversification.md`, Jensen, Johnson and Mercer (2000) #1957, Kang, Rouwenhorst and Tang (2020) #1107, Kwan (1996) #1483 and Kaunitz, Zhong and Kreiner (2017) #67. No new literature issue was opened.
 
 **Note, 2026-12-23 (#3970): the check "excess after costs and tax" is now after tax.** Before, the harness took no tax off a pool of mixed kinds of strategy, although the check's name said so. The monthly gap over bills falls from 0.2316 to 0.2159, with a one-sided p-value of 0.0002. The cost is small because most of the return comes from bets, which are exempt. The verdict is still "paper trade". The returns in the record and in the text above stay before tax.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This portfolio holds, through its members, `DBB`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 5 bp. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-21, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | paper trade | paper trade |
+| Return a year, net | +9.49% | +9.51% |
+| Sharpe ratio, net | +0.834 | +0.836 |
+| Maximum drawdown | -17.8% | -17.8% |
+| Deflated Sharpe ratio | 1.000 | 1.000 |
+
+The verdict does not change.

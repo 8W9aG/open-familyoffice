@@ -1,0 +1,11 @@
+name: "Masterworks 059 (Keith Haring)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1860455"
+  - dataset: masterworks-edgar
+    symbol: "1989528.59"

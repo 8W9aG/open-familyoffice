@@ -1,0 +1,11 @@
+name: "Masterworks 019 (Zao Wou-Ki)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1816907"
+  - dataset: masterworks-edgar
+    symbol: "2046168.19"

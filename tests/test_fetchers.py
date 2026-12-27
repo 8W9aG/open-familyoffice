@@ -397,6 +397,7 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "release-forecasts": release_forecasts.fetch,
                 "cboe-indices": fetchers.cboe_indices.fetch,
             "alpha-vantage-options": fetchers.alpha_vantage_options.fetch,
+            "masterworks-edgar": FETCHERS["masterworks-edgar"],  # tests/test_masterworks.py
             } == {k: f.__wrapped__ if k in WINDOWED else f for k, f in FETCHERS.items()} | {
                 "sec-insiders": None, "sec-insider-owners": None, "sec-13f": None,
                 "sec-13f-filers": None, "sec-13f-filer-sizes": None, "spinco-prices": None,

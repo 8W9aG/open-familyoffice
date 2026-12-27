@@ -1,0 +1,11 @@
+name: "Masterworks 146 (Ed Ruscha)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1925329"
+  - dataset: masterworks-edgar
+    symbol: "2046460.146"

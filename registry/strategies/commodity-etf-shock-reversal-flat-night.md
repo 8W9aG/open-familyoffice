@@ -6,7 +6,7 @@ Draw `draw-1213031033`: a revise draw for an hourly strategy in the commodities 
 
 - **Claim:** GLD, SLV and USO give back part of a large move in an hour of trading, in the hours of trading after it.
 - **Rule:** After a bar past two standard deviations, not the session's first, hold the ETF against it for 7 bars, never over the night, at most a third of the book each, else bills.
-- **Result:** Sharpe -1.42 and -4.3% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 64%; rejected.
+- **Result:** Sharpe -1.38 and -4.2% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 63%; rejected.
 
 ## The claim
 
@@ -93,3 +93,18 @@ So the family now has three trials and three rejections. Each change took away a
 ## Literature
 
 - Issue #2061: a review of Borgards, Czudaj and Hoang (2021). This revision cites no new source, so it opens no literature issue.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 9.13 bp. The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -4.31% | -4.17% |
+| Sharpe ratio, net | -1.418 | -1.385 |
+| Maximum drawdown | -64.1% | -63.0% |
+| Costs, of capital | 123.1% | 121.8% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

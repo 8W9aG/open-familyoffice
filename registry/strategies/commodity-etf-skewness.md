@@ -62,3 +62,18 @@ The `wanted` entry in the spec asks for back-adjusted futures from Norgate Data,
 - Issue #2030 reviews Fernandez-Perez, Frijns, Fuertes and Miffre (2018), the source of this rule.
 
 **Note, 2026-12-18.** draw-1218204554 added a revision in this family, `commodity-futures-skewness-quarterly`, on sixteen commodity futures held a quarter. The family rerun counts 2 trials, and this unit's record now runs to 2026-12-17. The summary above gives the rerun's numbers. The verdict stays rejected.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB`, `DBE` and `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`), 9.13 bp (`USO`). The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-18, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -2.45% | -2.33% |
+| Sharpe ratio, net | -0.214 | -0.205 |
+| Maximum drawdown | -49.5% | -49.5% |
+| Costs, of capital | 23.2% | 21.1% |
+| Deflated Sharpe ratio | 0.103 | 0.113 |
+
+The verdict does not change.

@@ -44,6 +44,13 @@ IRS_TREATY_TABLE = "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
 FEDLEX = "https://www.fedlex.admin.ch/eli/cc/"
 US = "US"
 SWITZERLAND = "CH"
+CHINA = "CN"
+# A firm's note on Caishui [2014] No. 81: 10% on dividends paid through Stock Connect, and a
+# resident of a country with a lower treaty rate can claim a refund.
+STOCK_CONNECT = (
+    "https://www.forvismazars.com/hk/en/insights/our-publications/tax-publications/"
+    "hong-kong-tax-newsletters/shanghai-hong-kong-stock-connect-programme"
+)
 
 WITHHOLDING: dict[str, Withholding] = {
     w.country: w
@@ -78,11 +85,26 @@ WITHHOLDING: dict[str, Withholding] = {
                 "ae": f"{FEDLEX}2012/736/de",
             },
         ),  # fmt: skip
+        # China withholds 10% from each holder through Stock Connect, at source, whatever the
+        # holder's country (#1547). PwC's table of treaties has 10% for the UK and the US, and
+        # 15% for Australia and New Zealand, so no treaty lowers those. It has 7% for the UAE.
+        # That refund needs a claim in China, so it isn't counted.
+        Withholding(
+            CHINA,
+            0.10,
+            dict.fromkeys(REGIME_CODES, 0.10),
+            False,
+            STOCK_CONNECT,
+            dict.fromkeys(
+                REGIME_CODES,
+                "https://taxsummaries.pwc.com/peoples-republic-of-china/corporate/withholding-taxes",
+            ),
+        ),  # fmt: skip
     )
 }
 # The country a ticker's dividends come from when its registry entry names none, by the
 # ticker's currency. A ticker in another currency has no source, and its dividends stay gross.
-DEFAULT_SOURCES = {"USD": US}
+DEFAULT_SOURCES = {"USD": US, "CNY": CHINA}
 
 
 def sources(code: str) -> tuple[str, ...]:

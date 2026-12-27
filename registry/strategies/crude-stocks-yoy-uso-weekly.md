@@ -6,7 +6,7 @@ Draw `draw-1203084300`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** USO earns more while US commercial crude stocks are below their level of a year before.
 - **Rule:** Each week, hold USO while EIA's crude stocks are below their level 52 reports before, else bills.
-- **Result:** Sharpe -0.28 against USO's -0.04 from 2006 to 2026, with a drawdown of 90% against 98%; rejected.
+- **Result:** Sharpe -0.26 against USO's -0.04 from 2006 to 2026, with a drawdown of 90% against 98%; rejected.
 
 ## What failed in the unit it revises
 
@@ -114,5 +114,20 @@ EIA's crude stocks counted the oil on producers' leases until October 2016, and 
 | Sharpe ratio, net | -0.297 | -0.275 |
 | Maximum drawdown | -92.2% | -90.3% |
 | Deflated Sharpe ratio | 0.030 | 0.037 |
+
+The verdict does not change.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 9.13 bp. The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -7.07% | -6.72% |
+| Sharpe ratio, net | -0.275 | -0.259 |
+| Maximum drawdown | -90.3% | -90.3% |
+| Costs, of capital | 14.5% | 12.3% |
+| Deflated Sharpe ratio | 0.037 | 0.048 |
 
 The verdict does not change.

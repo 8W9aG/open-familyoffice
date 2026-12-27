@@ -6,7 +6,7 @@ Draw `draw-1207082311`: an explore draw for a daily strategy in the commodities 
 
 - **Claim:** Commodity time-series momentum concentrates in the three-day turn-of-the-month window (`t = −2, −1, +1`) due to CTA month-end flows, earning positive net excess return over bills.
 - **Rule:** Hold DBA, DBB, DBE, USO, and SLV long or short by 252-day return sign, inverse-volatility weighted, during `t = −2, −1, +1`, else bills.
-- **Result:** Return −7.4% a year against bills' +1.6% from 2007 to 2026 (Sharpe −1.32, drawdown 79%); rejected.
+- **Result:** Return −6.7% a year against bills' +1.6% from 2007 to 2026 (Sharpe −1.23, drawdown 77%); rejected.
 
 ## The claim
 
@@ -107,3 +107,18 @@ Two findings explain the failure completely:
 
 - Opened #2137: Otto Van Hemert (2014), *The MOM-TOM Effect: Detecting the Market Impact of CTA Trading* (SSRN #2515900, October 2014).
 - Already covered: Moskowitz, Ooi and Pedersen (2012) in `docs/literature/time-series-momentum.md`; McLean and Pontiff (2016) in `docs/literature/post-publication-decay.md`; Carver (2023) in `docs/literature/advanced-futures-trading-strategies.md`.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB`, `DBE` and `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`), 9.13 bp (`USO`). The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -7.36% | -6.75% |
+| Sharpe ratio, net | -1.321 | -1.232 |
+| Maximum drawdown | -79.0% | -77.0% |
+| Costs, of capital | 84.6% | 81.5% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

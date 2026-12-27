@@ -36,6 +36,7 @@ from open_familyoffice.costs.tax import (
 from open_familyoffice.fees.rules import up_to
 from open_familyoffice.units import Ticker
 from open_familyoffice.withholding import (
+    CHINA,
     DEFAULT_SOURCES,
     IRS_TREATY_TABLE,
     REGIME_CODES,
@@ -521,7 +522,7 @@ def test_the_withholding_rates_are_each_country_s_law_and_treaties():
     assert all(w.country == c for c, w in WITHHOLDING.items())
     assert all(set(w.borne) == set(w.treaties) == set(REGIMES) for w in WITHHOLDING.values())
     assert IRS_TREATY_TABLE == "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
-    assert DEFAULT_SOURCES == {"USD": US}
+    assert DEFAULT_SOURCES == {"USD": US, "CNY": CHINA}
     assert tuple(REGIMES) == REGIME_CODES  # the same codes, in the same order
 
 
@@ -534,7 +535,7 @@ def test_a_country_with_no_rates_is_refused_and_no_country_is_gross():
     with pytest.raises(
         ValueError,
         match=r"^no withholding rates for dividends from 'JP': "
-        r"one of \['CH', 'US'\]$",
+        r"one of \['CH', 'CN', 'US'\]$",
     ):
         withheld("JP", "uk")
     assert withheld("", "uk") == 0.0
@@ -549,8 +550,9 @@ def test_a_ticker_s_source_is_its_own_else_its_currency_s_default():
 
 def test_each_regime_cites_the_withholding_table():
     for code, r in REGIMES.items():
-        assert r.sources[-3:] == (IRS_TREATY_TABLE, WITHHOLDING[SWITZERLAND].law,
-                                  WITHHOLDING[SWITZERLAND].treaties[code])  # fmt: skip
+        assert r.sources[-5:] == (IRS_TREATY_TABLE, WITHHOLDING[SWITZERLAND].law,
+                                  WITHHOLDING[SWITZERLAND].treaties[code], WITHHOLDING[CHINA].law,
+                                  WITHHOLDING[CHINA].treaties[code])  # fmt: skip
 
 
 def test_yearly_tax_taxes_payoffs_across_years_with_carry_forward_and_validates():

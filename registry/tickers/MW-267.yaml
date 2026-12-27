@@ -1,0 +1,11 @@
+name: "Masterworks 267 (Ayako Rokkaku)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1972178"
+  - dataset: masterworks-edgar
+    symbol: "2046464.267"

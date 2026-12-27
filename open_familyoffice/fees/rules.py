@@ -175,6 +175,30 @@ def at_least(rate: float, minimum: float) -> Fee:
     return fee
 
 
+def with_levies(fee: Fee, levies: float) -> Fee:
+    """A broker's fee, and the exchange's levies that it passes on.
+
+    Args:
+        fee: The broker's fee rule.
+        levies: The levies' total share of the fill's value, as a fraction. They have no minimum.
+
+    Returns:
+        The fee rule.
+    """
+
+    def total(price: float, quantity: float, maker: bool) -> float:
+        """The fee of one fill: the broker's, then the levies.
+
+        Args:
+            price: The price of one unit.
+            quantity: The units filled.
+            maker: Whether the fill rested on the book.
+        """
+        return fee(price, quantity, maker) + levies * price * quantity
+
+    return total
+
+
 def no_fee(_price: float, _quantity: float, _maker: bool) -> float:
     """No fee for the fill.
 

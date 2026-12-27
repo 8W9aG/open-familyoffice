@@ -1,0 +1,11 @@
+name: "Masterworks 245 (Christine Ay Tjoe)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1968415"
+  - dataset: masterworks-edgar
+    symbol: "2046464.245"

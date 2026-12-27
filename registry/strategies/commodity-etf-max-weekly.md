@@ -2,7 +2,7 @@
 
 - **Claim:** Commodity funds with the smallest one-day jump last month beat those with the biggest over the next week.
 - **Rule:** Each week, hold the two of DBA, DBB, DBE, USO, SLV and GLD with the smallest 21-day maximum daily gain long and the two with the largest short.
-- **Result:** Sharpe −0.35 against the six funds' +0.16 from 2006 to 2026, with a drawdown of 65% against 58%; rejected.
+- **Result:** Sharpe −0.33 against the six funds' +0.16 from 2006 to 2026, with a drawdown of 64% against 58%; rejected.
 
 ## Thesis
 
@@ -62,3 +62,18 @@ The `wanted` entry in the spec asks for back-adjusted futures from Norgate Data.
 ## Literature
 
 - Issue #2451 already asks for a review of Bali, Cakici and Whitelaw (2011), the source of this rule, so no new issue was opened.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB`, `DBE` and `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`), 9.13 bp (`USO`). The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -3.73% | -3.38% |
+| Sharpe ratio, net | -0.355 | -0.327 |
+| Maximum drawdown | -65.4% | -63.5% |
+| Costs, of capital | 95.7% | 92.3% |
+| Deflated Sharpe ratio | 0.054 | 0.069 |
+
+The verdict does not change.

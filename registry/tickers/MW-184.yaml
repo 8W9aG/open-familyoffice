@@ -1,0 +1,9 @@
+name: "Masterworks 184 (Jonas Wood)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1951649"

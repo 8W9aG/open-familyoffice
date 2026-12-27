@@ -6,7 +6,7 @@ Draw `draw-1212022545`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** A metal ETF in an uptrend, stretched far below its 20-day mean, returns to that mean by enough to pay for the trade.
 - **Rule:** Each week, hold equally each of GLD, SLV and DBB above its 200-day mean from a stretch 1.5 standard deviations below its 20-day mean until it is back at the mean, else bills.
-- **Result:** Sharpe +0.03 against buy and hold's +0.35 from 2005 to 2026, with a drawdown of 33% against 57%; rejected.
+- **Result:** Sharpe +0.04 against buy and hold's +0.35 from 2005 to 2026, with a drawdown of 33% against 57%; rejected.
 
 ## The claim
 
@@ -84,3 +84,18 @@ The rerun of the family updated the records of `metals-etf-weekly-reversal`, `me
 ## Literature issues opened
 
 None. Kang, Rouwenhorst and Tang (2020) is open as #1107, and Connors and Alvarez as #1772. Lehmann (1990) is reviewed in `docs/literature/weekly-reversal-lehmann.md`.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBB`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 5 bp. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-18, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.48% | +1.65% |
+| Sharpe ratio, net | +0.025 | +0.038 |
+| Maximum drawdown | -33.4% | -33.4% |
+| Costs, of capital | 76.6% | 72.1% |
+| Deflated Sharpe ratio | 0.064 | 0.073 |
+
+The verdict does not change.

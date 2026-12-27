@@ -27,8 +27,9 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
+from open_familyoffice.fees.duty import Duty
 from open_familyoffice.fees.rules import (
     Fee,
     at_least,
@@ -39,6 +40,7 @@ from open_familyoffice.fees.rules import (
     percent,
     polymarket,
     polymarket_us,
+    with_levies,
 )
 
 CHECKED = "checked"  # read on the venue's own page
@@ -98,6 +100,7 @@ class CostModel:
         schedule: The periods of the venue's fee, oldest first, or empty when the venue
             charged ``fee`` over every replay's span. Before the first period, a fill paid no
             fee. The last period's fee is ``fee``.
+        duties: The periods of the stamp duty on a share trade, oldest first (``fees.duty``).
     """
 
     venue: str
@@ -111,6 +114,7 @@ class CostModel:
     borrow_fee: float = 0.0
     notes: str = ""
     schedule: tuple[Rate, ...] = ()
+    duties: tuple[Duty, ...] = ()
 
     def fee_at(self, opened: datetime) -> FeeAt:
         """The fee of each fill of one market, by the time of the fill.
@@ -221,6 +225,14 @@ IBKR_FX_MINIMUM = 2.00
 FX_VENUE = "ibkr-fx"  # the venue of every fill of a currency pair, whatever the run's venue
 
 
+# IBKR's Stock Connect commission: 0.08% of the value, and CNH 15 at least for each order. The
+# minimum is in US dollars here: CNH 15 at 6 to the dollar, its lowest since 2014, is USD 2.50.
+CONNECT_RATE, CONNECT_MINIMUM = 0.08e-2, 2.50
+# HKEX's page: the handling fee, the securities management fee and ChinaClear's transfer fee.
+CONNECT_LEVIES = 0.00341e-2 + 0.002e-2 + 0.001e-2
+# The history of China's stamp duty on A shares, in a news article of 2023-08-28.
+DUTIES = "https://finance.sina.com.cn/roll/2023-08-28/doc-imzitecq2810950.shtml"
+
 READ = "2026-11-27"  # when the sources below were read
 POLYMARKET_CHANGELOG = "https://docs.polymarket.com/changelog"  # read 2026-12-17, checked
 # Each market's feeSchedule and feeType, read 2026-12-17. A closed market keeps the schedule
@@ -272,6 +284,28 @@ VENUES: dict[str, CostModel] = {
             "1.00 an order. The harness charges every fill of a currency pair with this model, "
             "whatever the run's venue (#1189). A pair takes no capital, so there is no margin "
             "spread.",
+        ),
+        CostModel(
+            "ibkr-stock-connect",
+            with_levies(at_least(CONNECT_RATE, CONNECT_MINIMUM), CONNECT_LEVIES),
+            "https://www.hkex.com.hk/Services/Rules-and-Forms-and-Fees/Fees/"
+            "Securities-(Stock-Connect)/Trading/Transactions?sc_lang=en",
+            "2026-12-27",
+            EXTRACT,
+            notes="Shanghai A shares, bought through Stock Connect (#1547). The levies are from "
+            "HKEX's page (checked). IBKR's pages refuse automated requests, so its commission is "
+            "an extract of ibkb.interactivebrokers.com/node/2267. Today's levies hold at every "
+            "date: they were higher before 2023, by under 0.01% of the value. HKSCC's own "
+            "transfer fee is left out, because no page that could be read states it.",
+            duties=(
+                Duty(date.min, 0.004, 0.004, DUTIES),
+                Duty(date(2001, 11, 16), 0.002, 0.002, DUTIES),
+                Duty(date(2005, 1, 24), 0.001, 0.001, DUTIES),
+                Duty(date(2007, 5, 30), 0.003, 0.003, DUTIES),
+                Duty(date(2008, 4, 24), 0.001, 0.001, DUTIES),
+                Duty(date(2008, 9, 19), 0.0, 0.001, DUTIES),
+                Duty(date(2023, 8, 28), 0.0, 0.0005, DUTIES),
+            ),
         ),
         CostModel(
             "kalshi",

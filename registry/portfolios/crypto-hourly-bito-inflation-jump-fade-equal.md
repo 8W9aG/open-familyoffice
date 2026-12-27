@@ -10,7 +10,7 @@ The draw suggested `bito-vol-managed-monthly`, `commodities-in-inflation-acceler
 
 - **Claim:** BITO under a volatility target, commodities while inflation speeds up and a Polymarket Bitcoin jump fade, in equal thirds, beat the best of the three alone.
 - **Rule:** Hold the three drawn strategies as sleeves of one bankroll, a third each, set again at each bar.
-- **Result:** Sharpe −0.00 and +1.5% a year, against bills' +1.8% a year, from 2005 to 2026, with a drawdown of 32%; rejected.
+- **Result:** Sharpe −0.00 and +1.6% a year, against bills' +1.8% a year, from 2005 to 2026, with a drawdown of 32%; rejected.
 
 ## The members
 
@@ -93,3 +93,17 @@ No dataset would change the verdict of this combination, so the spec lists none 
 The thesis cites DeMiguel, Garlappi and Uppal (2009), which `docs/literature/optimal-versus-naive-diversification.md` covers, and the members' sources, which their own write-ups cover. No literature issue was opened.
 
 **Note, 2026-12-23 (#3970): the check "excess after costs and tax" is now after tax.** Before, the harness took no tax off a pool of mixed kinds of strategy, although the check's name said so. The monthly gap over bills is −0.0391, so the check still fails. The run is also the first with price impact (#3492). The verdict is still "rejected". The returns in the record and in the text above stay before tax.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This portfolio holds, through its members, `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-19, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.55% | +1.56% |
+| Sharpe ratio, net | -0.003 | -0.000 |
+| Maximum drawdown | -31.7% | -31.7% |
+| Deflated Sharpe ratio | 0.495 | 0.499 |
+
+The verdict does not change.

@@ -6,7 +6,7 @@ Draw `draw-1202102132`: an explore draw for a quarterly strategy in the commodit
 
 - **Claim:** Commodities do well when inflation is high, and inflation regimes last for years.
 - **Rule:** At the start of each quarter, hold DBA, DBB, DBE, GLD and SLV in equal shares while US CPI has risen more than 3% over the past year, else bills.
-- **Result:** Sharpe +0.12 against the benchmark's +0.33 from 2005 to 2026, with a drawdown of 47% against 55%; rejected.
+- **Result:** Sharpe +0.13 against the benchmark's +0.34 from 2005 to 2026, with a drawdown of 47% against 55%; rejected.
 
 ## The claim
 
@@ -63,3 +63,18 @@ The book held commodities 32.5% of the time. Costs came to 5.8% of capital.
 ## Literature issues opened
 
 None. Its source is reviewed already.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.64% | +2.67% |
+| Sharpe ratio, net | +0.124 | +0.126 |
+| Maximum drawdown | -47.5% | -47.5% |
+| Costs, of capital | 6.6% | 5.5% |
+| Deflated Sharpe ratio | 0.570 | 0.576 |
+
+The verdict does not change.

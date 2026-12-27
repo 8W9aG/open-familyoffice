@@ -6,7 +6,7 @@ Draw `draw-1209091107`: an explore draw (`strategies`, `commodities`, `hourly`).
 
 - **Claim:** Crude oil earns its return outside US trading hours, so USO held from the close to the next open beats bills.
 - **Rule:** Hold USO from the 16:00 ET close to the 10:30 ET close of the next day, else bills.
-- **Result:** Sharpe -11.56 and -98.8% a year, against bills' +1.7% a year, from 2006 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -11.46 and -98.7% a year, against bills' +1.7% a year, from 2006 to 2026, with a drawdown of 100%; rejected.
 
 ## The claim
 
@@ -88,3 +88,18 @@ Costs then took the rest. The range estimate charges half of a spread that scale
 
 - Issue #2360: Boyarchenko, Larsen and Whelan (2023), The overnight drift.
 - Blose, Gondhalekar and Kort (2018) is already open as #1165, and Lou, Polk and Skouras (2019) is reviewed in `docs/literature/overnight-intraday-tug-of-war.md`.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 9.13 bp. The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -98.76% | -98.67% |
+| Sharpe ratio, net | -11.557 | -11.464 |
+| Maximum drawdown | -100.0% | -100.0% |
+| Costs, of capital | 81.3% | 81.3% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

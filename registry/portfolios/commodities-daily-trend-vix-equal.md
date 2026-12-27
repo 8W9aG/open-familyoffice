@@ -6,7 +6,7 @@ Draw `draw-1203051104`: an explore draw for a daily portfolio in the commodities
 
 - **Claim:** The commodity trend filter and the gold VIX rule lose at different times, so an equal-weight mix beats each alone.
 - **Rule:** Hold `commodity-etf-trend-filter` and `gold-vix-safe-haven` at half of the capital each, with daily rebalancing; idle cash earns bills.
-- **Result:** Sharpe +0.07 against buy and hold's +0.29 from 2004 to 2026, with a drawdown of 33% against 56%; rejected.
+- **Result:** Sharpe +0.08 against buy and hold's +0.29 from 2004 to 2026, with a drawdown of 33% against 56%; rejected.
 
 ## The claim
 
@@ -111,3 +111,18 @@ The mechanism held in part. In the stress years, the VIX sleeve did earn when th
 ## Literature issues opened
 
 None. DeMiguel, Garlappi and Uppal (2009) is in `docs/literature/optimal-versus-naive-diversification.md`. Faber (2007) is #1185 and Baur and Lucey (2010) is #1079, both open.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This portfolio holds, through its members, `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.08% | +2.16% |
+| Sharpe ratio, net | +0.068 | +0.077 |
+| Maximum drawdown | -32.8% | -32.8% |
+| Costs, of capital | 62.2% | 59.8% |
+| Deflated Sharpe ratio | 0.624 | 0.641 |
+
+The verdict does not change.

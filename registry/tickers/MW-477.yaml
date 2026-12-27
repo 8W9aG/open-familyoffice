@@ -1,0 +1,9 @@
+name: "Masterworks 477 (Jacqueline Humphries)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1989522.477"

@@ -60,6 +60,8 @@ BIG = ("FOMC statement", "CPI", "Employment Situation")  # never a control day
 RATE = 0.10  # the false discovery rate
 BP = 1e4
 FUND_SPREAD, COMMISSION = 2.0, 1.0  # basis points a round trip: assumed (#3729, rule 8)
+# The study was fixed before these had a registered spread (#4485), so they keep FUND_SPREAD.
+ASSUMED_SPREAD = frozenset({"USO"})
 DOWN = {f"8-K {i}" for i in ("1.02", "1.03", "1.05", "2.04", "2.05", "2.06", "3.01", "4.02")} | {
     catalogue.LATE_FILING,
     catalogue.OFFERING,
@@ -329,6 +331,20 @@ def spread_of(registry: units.Registry, names: Iterable[str]) -> dict[str, float
     return {n: s.bps if s else typical for n, s in given.items()}
 
 
+def macro_cost(ticker: units.Ticker) -> float:
+    """The spread that a macro trade pays, in basis points.
+
+    Args:
+        ticker: The instrument.
+
+    Returns:
+        Its registered spread, or :data:`FUND_SPREAD` when it has none or the study assumed one.
+    """
+    if ticker.spread is None or ticker.id in ASSUMED_SPREAD:
+        return FUND_SPREAD
+    return ticker.spread.bps
+
+
 def run(registry: units.Registry, reader: Reader, events: Sequence[Event], first: str,
         last: str) -> list[dict[str, Any]]:  # fmt: skip
     """The rows of one sample, from prices that end at its last day.
@@ -360,7 +376,7 @@ def run(registry: units.Registry, reader: Reader, events: Sequence[Event], first
         source = unit.price(HOURLY)
         currency = source.dataset == dukascopy.DATASET
         series[ticker] = Intraday.of(reader.lines(source, HOURLY), currency, last)
-        costs[ticker] = unit.spread.bps if unit.spread else FUND_SPREAD  # USO has none
+        costs[ticker] = macro_cost(unit)
     macro = [e for e in events if e.type in MACRO]
     return rows + macro_rows(macro, series, costs, first) + baseline(panel, inside, first)
 

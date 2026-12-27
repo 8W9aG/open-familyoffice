@@ -270,6 +270,7 @@ def test_the_new_markets_are_in_markets():
     assert units.MARKETS[-4:] == ("futures", "options", "futures options", "economic")
     assert units.MARKETS[-4:] == (units.FUTURES, units.OPTIONS, units.FUTURES_OPTIONS,
                                   units.ECONOMIC)  # fmt: skip
+    assert units.ART in units.MARKETS and units.UNTRADED == ("art", "economic")
 
 
 @pytest.mark.parametrize(
@@ -391,7 +392,7 @@ def test_the_projects_own_registry_loads():
             "frequencies names an id twice",
         ),
         ("datasets", "bad id", DATASET, "'bad id' is not a valid id"),
-        ("tickers", "CCC", TICKER.format(symbol="C").replace("equities", "art"), "market 'art'"),
+        ("tickers", "CCC", TICKER.format(symbol="C").replace("equities", "wine"), "market 'wine'"),
         (
             "tickers",
             "CCC",
@@ -848,6 +849,16 @@ def test_an_economic_series_must_be_untradable(root, tradable):
         RegistryError, match="a ticker in economic doesn't trade: set tradable: false$"
     ):
         load(root)
+
+
+@pytest.mark.parametrize("tradable", ["", "tradable: true"])
+def test_a_painting_must_be_untradable(root, tradable):
+    _write(root, "tickers", "MW-001", ECONOMIC_SERIES.format(market="art", tradable=tradable))
+    with pytest.raises(RegistryError, match="a ticker in art doesn't trade: set tradable: false$"):
+        load(root)
+    fixed = ECONOMIC_SERIES.format(market="art", tradable="tradable: false")
+    _write(root, "tickers", "MW-001", fixed)
+    assert load(root).tickers["MW-001"].market == "art"
 
 
 def test_an_untradable_ticker_may_be_in_another_market(root):

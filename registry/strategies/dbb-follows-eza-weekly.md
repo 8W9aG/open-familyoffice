@@ -4,7 +4,7 @@
 
 - **Claim:** DBB earns more for its risk in the weeks after South African stocks (EZA) rose.
 - **Rule:** Each week, hold DBB when EZA's return over the last five bars is above zero, else bills.
-- **Result:** Sharpe -0.57 against DBB's +0.08 from 2007 to 2026, with a drawdown of 83% against 61%; rejected.
+- **Result:** Sharpe -0.52 against DBB's +0.08 from 2007 to 2026, with a drawdown of 83% against 61%; rejected.
 
 ## The claim
 
@@ -69,3 +69,18 @@ No dataset is wanted: the data were enough to refute the rule.
 ## Literature issues opened
 
 None. The source is the dependency graph, not a paper, and this unattended run did not search for one.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBB`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 5 bp. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -7.77% | -7.15% |
+| Sharpe ratio, net | -0.567 | -0.522 |
+| Maximum drawdown | -82.8% | -82.7% |
+| Costs, of capital | 78.6% | 75.8% |
+| Deflated Sharpe ratio | 0.247 | 0.374 |
+
+The verdict does not change.

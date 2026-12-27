@@ -94,3 +94,18 @@ This split is hindsight, not a test. A rule built on it, such as one that sells 
 ## Literature issues opened
 
 None. Both sources have pages in `docs/literature/`. Issue #1079 already asks for a review of Baur and Lucey (2010), on gold as a safe haven.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 9.13 bp. The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). The new run ends on 2026-12-23, not 2026-12-22: both are as of the same time, but the earlier run's local prices lacked the last days.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +7.06% | +7.17% |
+| Sharpe ratio, net | +0.328 | +0.333 |
+| Maximum drawdown | -71.8% | -71.8% |
+| Costs, of capital | 96.7% | 90.0% |
+| Deflated Sharpe ratio | 0.934 | 0.937 |
+
+The verdict does not change.

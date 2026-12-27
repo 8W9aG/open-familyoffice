@@ -6,7 +6,7 @@ Draw `draw-1226202721`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** A metal ETF bought at a stretch below its mean in an uptrend, and held for a quarter, earns more after costs than one sold at the mean.
 - **Rule:** Each week, hold a third in each of GLD, SLV and DBB above its 200-day mean and stretched 1.5 standard deviations below its 20-day mean in the last 63 days, else bills.
-- **Result:** Sharpe +0.29 against buy and hold's +0.35 from 2005 to 2026, with a drawdown of 38% against 57%; rejected.
+- **Result:** Sharpe +0.30 against buy and hold's +0.35 from 2005 to 2026, with a drawdown of 38% against 57%; rejected.
 
 ## The claim
 
@@ -105,3 +105,18 @@ The family's other six records were rerun to count 7 trials, each as of its own 
 ## Literature issues opened
 
 None. Kang, Rouwenhorst and Tang (2020) is open as #1107, and Connors and Alvarez as #1772. Lehmann (1990) and Moskowitz, Ooi and Pedersen (2012) are reviewed in `docs/literature/`.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBB`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 5 bp. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +4.57% | +4.63% |
+| Sharpe ratio, net | +0.291 | +0.296 |
+| Maximum drawdown | -37.8% | -37.8% |
+| Costs, of capital | 50.3% | 47.6% |
+| Deflated Sharpe ratio | 0.273 | 0.287 |
+
+The verdict does not change.

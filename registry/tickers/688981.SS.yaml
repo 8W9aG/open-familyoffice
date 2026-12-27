@@ -1,0 +1,10 @@
+name: "Semiconductor Manufacturing International (SMIC), Shanghai A share"
+market: equities
+venue: Shanghai Stock Exchange
+regulated: false
+currency: CNY
+tradable: false
+a_share: star
+sources:
+  - dataset: yahoo-finance
+    symbol: 688981.SS

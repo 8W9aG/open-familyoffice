@@ -1,0 +1,11 @@
+name: "Masterworks 244 (Nina Chanel Abney)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1968441"
+  - dataset: masterworks-edgar
+    symbol: "2046463.244"

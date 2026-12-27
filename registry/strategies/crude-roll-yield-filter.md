@@ -72,3 +72,18 @@ It was in the market 34.6% of the time over the whole span. Costs came to 18.5% 
 ## Literature issues opened
 
 - Issue #1486: Gorton, Hayashi and Rouwenhorst (2013), the fundamentals of commodity futures returns.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 9.13 bp. The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -8.11% | -7.96% |
+| Sharpe ratio, net | -0.305 | -0.298 |
+| Maximum drawdown | -97.1% | -97.1% |
+| Costs, of capital | 32.3% | 32.0% |
+| Deflated Sharpe ratio | 0.060 | 0.064 |
+
+The verdict does not change.

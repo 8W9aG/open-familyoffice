@@ -1,0 +1,8 @@
+name: Masterworks paintings on SEC EDGAR
+description: "Each painting that Masterworks has offered to the public under Regulation A, from its issuers' filings on SEC EDGAR (#1710). A symbol names one issuer: the central index key (CIK) of a company that holds one painting, such as 1811847, or a Vault company's CIK and a series number, such as 1956601.300. A bar is one filing at its SEC acceptance time. Four kinds of filing give fields. An offering circular gives `offer_price`, `raised` (the most that the offering can raise) and `artwork_cost`, in US dollars. A quarterly report gives `nav`, the company's own estimate of a share's value. A report of a sale gives `sale_price`, `distribution` (what each share receives, after the fees) and `net_return` (the yearly return that the company states, as a fraction). The report that a painting moves to a Vault series gives `rolled_up`. The limits: `nav` is an appraisal by the seller, not a price at which anyone can sell. The circular's date is the date of the offer, not the date on which the offering closed. A Vault states every series' terms again in each amendment, so the same terms can come more than once. The first two paintings of the Masterworks Collection companies were never offered to the public, so they aren't here. Prices on the secondary market aren't here: Masterworks shows them only to its members. The set keeps unsold paintings, which a list of the sales leaves out. `scripts/masterworks_tickers.py` finds the paintings of new offerings."
+provider: U.S. Securities and Exchange Commission
+url: https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=masterworks
+access: free
+survivorship: free
+publish: raw
+frequencies: [daily]

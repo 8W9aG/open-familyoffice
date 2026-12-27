@@ -6,7 +6,7 @@ Draw `draw-1202032647`: an explore draw for a weekly strategy in the commodities
 
 - **Claim:** The metal that fell most last week recovers, and the loss on futures came from the data.
 - **Rule:** Each week, hold the metal ETF that fell most over the last week, as in metals-weekly-reversal.
-- **Result:** Sharpe -0.62 against buy and hold's +0.34 from 2004 to 2026, with a drawdown of 97% against 57%; rejected.
+- **Result:** Sharpe -0.61 against buy and hold's +0.34 from 2004 to 2026, with a drawdown of 97% against 57%; rejected.
 
 ## The claim
 
@@ -63,3 +63,18 @@ The costs are still overstated, since the ETFs' spreads are estimated from range
 ## Literature issues opened
 
 None. Lehmann (1990) is reviewed in `docs/literature/weekly-reversal-lehmann.md`. Issue #1188, not literature: an operator to read another ticker's price.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBB`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 5 bp. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-18, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -13.66% | -13.35% |
+| Sharpe ratio, net | -0.624 | -0.608 |
+| Maximum drawdown | -96.6% | -96.6% |
+| Costs, of capital | 91.7% | 91.4% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

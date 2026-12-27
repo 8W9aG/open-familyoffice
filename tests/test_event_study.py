@@ -176,6 +176,15 @@ def test_each_direction_was_fixed_and_a_spread_falls_back_to_the_median():
     assert got["DTB3"] == pytest.approx((got["AAPL"] + got["SPY"]) / 2)
 
 
+def test_uso_keeps_the_spread_that_the_study_assumed():
+    # The registry gave USO a spread after the study ran (#4485).
+    registry = study.units.load()
+    assert registry.tickers["USO"].spread is not None
+    assert study.macro_cost(registry.tickers["USO"]) == study.FUND_SPREAD
+    assert study.macro_cost(registry.tickers["GLD"]) == registry.tickers["GLD"].spread.bps
+    assert study.macro_cost(registry.tickers["QQQ"]) == study.FUND_SPREAD
+
+
 def _hourly(store, registry):
     for ticker in {t for kind in cat.MACRO.values() for t in kind.instruments}:
         source = registry.tickers[ticker].hourly

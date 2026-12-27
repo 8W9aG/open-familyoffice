@@ -4,13 +4,12 @@ Each unit is one YAML file, ``registry/<kind>/<id>.yaml``, and the file's name i
 unit's id. :func:`load` reads every file, checks each field and each reference between
 units, and works out the links back:
 
-- a dataset lists the tickers that come from it, and the strategies that read it;
-- a ticker lists the strategies that trade it, and the portfolios that hold them;
+- a dataset lists its tickers and the strategies that read it, and a ticker its strategies and
+  their portfolios;
 - a strategy lists the portfolios that hold it, and a basket the strategies on it.
 
-It also checks the lifecycle. A live portfolio holds only live strategies, so a strategy that a
-live portfolio relies on can't be retired, or go back to prelive. A prelive portfolio holds no
-retired strategy. ``registry/README.md`` describes the fields of each kind.
+It also checks the lifecycle: a live portfolio holds only live strategies, and a prelive one holds
+no retired strategy. ``registry/README.md`` describes the fields of each kind.
 """
 
 from __future__ import annotations
@@ -24,7 +23,7 @@ from typing import Any
 
 from open_familyoffice import baskets, families, fields, model_spec
 from open_familyoffice.baskets import Basket
-from open_familyoffice.costs import contracts
+from open_familyoffice.costs import a_shares, contracts
 from open_familyoffice.costs.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
 from open_familyoffice.costs.pairs import FX, Rates, rates
 from open_familyoffice.costs.quotes import Spread, spread
@@ -69,14 +68,15 @@ KINDS = ("datasets", "tickers", "strategies", "portfolios")
 # A listed future is in FUTURES, whatever its underlying. An option on a future is in
 # FUTURES_OPTIONS, and an option on any other ticker is in OPTIONS. So a ticker is in one market.
 FUTURES, OPTIONS, FUTURES_OPTIONS = "futures", "options", "futures options"
-# A series that describes the economy, such as CPI or GDP. It doesn't trade (#560).
-ECONOMIC = "economic"
+ECONOMIC = "economic"  # a series such as CPI or GDP, which doesn't trade (#560)
 PREDICTION = "prediction markets"  # a series of event contracts, such as Kalshi's Fed markets
 CRYPTO = "crypto"  # a coin; a tradable one must trade on a regulated venue (#1701)
 SPORTS_BETTING = "sports betting"  # odds on matches, which a betting strategy replays
+ART = "art"  # shares in one painting, which a UK investor can't sell on (#1710)
 MARKETS = (
-    "equities", "bonds", FX, "commodities", CRYPTO, SPORTS_BETTING, PREDICTION,
+    "equities", "bonds", FX, "commodities", CRYPTO, SPORTS_BETTING, PREDICTION, ART,
     FUTURES, OPTIONS, FUTURES_OPTIONS, ECONOMIC)  # fmt: skip
+UNTRADED = (ART, ECONOMIC)  # the markets whose every ticker has tradable: false
 DAILY = "daily"  # the bars of every series, except an hourly unit's
 HOURLY = "hourly"  # the bars of an hourly unit's series, which the store keeps apart (#840)
 HORIZONS = ("quarterly", "monthly", "weekly", DAILY, HOURLY)
@@ -142,6 +142,7 @@ class Ticker:
     dividend_source: str | None = None  # its dividends' country, if not its currency's (#2475)
     value_field: str | None = None  # the field its research profile reads, if not "value"
     replication: contracts.Replication | None = None  # an options index's cost to copy (#3925)
+    a_share: str | None = None  # an A share's board, one of a_shares.BOARDS (#1547)
     strategies: list[str] = field(default_factory=list)  # the strategies that trade it
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold them
 
@@ -297,20 +298,20 @@ def _ticker(path: Path, data: Any) -> Ticker:
 
     Raises:
         RegistryError: A future has no contract, an option no chain, or a ticker has the
-            block of another market. Or a ticker in the economic market is tradable. Or a
-            tradable ticker in the crypto market trades on a venue that is not regulated. Or
+            block of another market. Or a ticker in a market of :data:`UNTRADED` is tradable.
+            Or a tradable crypto ticker trades on a venue that is not regulated. Or
             the venue or the currency is too long for a tag (:func:`fields.tag`).
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
     optional = {
         "contract", "chain", "tradable", "spread", "wikipedia", "aliases", "title_names",
         "exact_aliases", "rates", "fees", "hourly", "team", "dividend_source", "value_field",
-        "events", "replication"}  # fmt: skip
+        "events", "replication", "a_share"}  # fmt: skip
     f = read_fields(path, data, required, optional)
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
-    if market == ECONOMIC and tradable:
-        raise RegistryError(f"{path}: a ticker in {ECONOMIC} doesn't trade: set tradable: false")
+    if market in UNTRADED and tradable:
+        raise RegistryError(f"{path}: a ticker in {market} doesn't trade: set tradable: false")
     regulated = flag(path, "regulated", f["regulated"])
     # Tradable crypto needs a regulated venue; signal-only coins set tradable: false (#1701).
     if market == CRYPTO and tradable and not regulated:
@@ -331,7 +332,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
                   title_names=fields.aliases(path, f.get("title_names", []), "title_names"),
                   exact_aliases=fields.aliases(path, f.get("exact_aliases", []), "exact_aliases"),
                   rates=rates(path, f.get("rates"), market == FX and tradable),
-                  fees=str(f["fees"]) if "fees" in f else None, events=f.get("events"),
+                  a_share=a_shares.parse(path, f), fees=a_shares.fees(f), events=f.get("events"),
                   team=fields.team(path, f["team"]) if "team" in f else None, hourly=hourly,
                   dividend_source=fields.country(path, "dividend_source", f),
                   value_field=fields.key(path, "value_field", f),
@@ -490,6 +491,7 @@ def load(root: Path = REGISTRY) -> Registry:
         passive.check(reg, s)
         check_margin(s, reg.tickers)
         opens.check(reg, s)
+        unit_links.abroad(reg, s)
         unit_links.rule_series(reg, s, f"strategies/{s.id}")
         for ticker in s.tickers:
             reg.tickers[ticker].strategies.append(s.id)

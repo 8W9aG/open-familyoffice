@@ -242,3 +242,9 @@ uv run pytest tests/test_papers.py tests/test_unit_papers.py tests/test_paper_fi
 ```
 
 The study writes `papers/commodities-daily-four-drawn-rules-shared-pool/results.jsonl` in about a minute, with seed 0 for each bootstrap. The other rules of capital and the repriced bets are in `scripts/idle_capital_pool.py`. The rows with `kind` set to `split`, `swap`, `scale`, `cap` and `price` hold the diagnostics, and the `year` rows each member's part by calendar year. Claude (Anthropic) wrote the portfolio's thesis, ran its backtest, and wrote this paper and its study.
+
+## Addenda
+
+### 2026-12-27
+
+**DBB now pays its quoted spread from 2024 (#4485).** The backtest charged DBB, which the metals rule holds, a spread estimated from its daily ranges, which is mostly volatility. From 2024-01-01 it now pays 5 basis points, Invesco's 30-day median on 2026-12-24. Before 2024 the estimate stays. In the pool's rerun as of the same time, the net Sharpe ratio is 0.836, not 0.834, and the verdict is still "paper trade". The run behind this paper is older than the harness's price impact (#3492), so the rerun also holds that and other later changes. The other figures in this paper keep the runs that they came from.

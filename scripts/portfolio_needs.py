@@ -52,7 +52,7 @@ def count(registry: units.Registry, folder: Path, now: datetime) -> needs.Needs:
     base = portfolio_fit.Base(portfolio_fit.daily_excess(kept.series, kept.bills))
     held = {h.strategy for h in live.holdings}
     low = Counter({t.market: 0 for t in registry.tickers.values()
-                   if t.tradable and t.market != units.ECONOMIC})  # fmt: skip
+                   if t.tradable and t.market not in units.UNTRADED})  # fmt: skip
     for unit in researched(registry):
         found = None if unit.id in held else load(unit, folder)
         if found is None or found.record["verdict"] not in portfolio_fit.KEPT:

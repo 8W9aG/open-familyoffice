@@ -1,0 +1,9 @@
+name: "Masterworks 543 (Ernie Barnes)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1983146.543"

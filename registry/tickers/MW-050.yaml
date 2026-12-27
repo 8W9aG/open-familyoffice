@@ -1,0 +1,11 @@
+name: "Masterworks 050 (Kazuo Shiraga)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1845425"
+  - dataset: masterworks-edgar
+    symbol: "1989528.50"

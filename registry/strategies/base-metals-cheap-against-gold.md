@@ -84,3 +84,18 @@ Platinum and silver gave a larger lead with the same signal. The thesis expected
 ## Literature issues opened
 
 None. The only source is covered by the open issue #2216 (Huang and Kilic 2019). No web search was made in this unattended run.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBB`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 5 bp. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-19, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.75% | +2.75% |
+| Sharpe ratio, net | +0.161 | +0.161 |
+| Maximum drawdown | -51.5% | -51.5% |
+| Costs, of capital | 4.5% | 4.5% |
+| Deflated Sharpe ratio | 0.746 | 0.746 |
+
+The verdict does not change.

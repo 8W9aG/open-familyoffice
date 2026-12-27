@@ -6,7 +6,7 @@ Draw `draw-1211145747`: a revise draw for a quarterly strategy in the commoditie
 
 - **Claim:** High inflation favours commodities only while inflation is still speeding up, as CPI's 3-month pace shows.
 - **Rule:** At the start of each quarter, hold DBA, DBB, DBE, GLD and SLV, a fifth each, while CPI rose over 3% in a year and its 3-month rise beats a quarter of that, else bills.
-- **Result:** Sharpe -0.05 against the equal-weight book's +0.28 from 2005 to 2026, with a drawdown of 53% against 59%; rejected.
+- **Result:** Sharpe -0.04 against the equal-weight book's +0.28 from 2005 to 2026, with a drawdown of 53% against 59%; rejected.
 
 ## The claim
 
@@ -84,3 +84,18 @@ The test: `scripts/backtest.py commodities-in-inflation-accelerating --family`, 
 ## Literature issues opened
 
 - #2704: Neville, Draaisma, Funnell, Harvey and Van Hemert (2021), "The Best Strategies for Inflationary Times". Gorton and Rouwenhorst (2006) is reviewed already in `docs/literature/`.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.91% | +0.95% |
+| Sharpe ratio, net | -0.049 | -0.044 |
+| Maximum drawdown | -52.9% | -52.9% |
+| Costs, of capital | 5.5% | 4.5% |
+| Deflated Sharpe ratio | 0.267 | 0.276 |
+
+The verdict does not change.

@@ -6,7 +6,7 @@ Draw `draw-1213142142`: revise, commodities, quarterly. A revision of [`commodit
 
 - **Claim:** Commodity funds that are calm against their own past earn more than those that are turbulent against it.
 - **Rule:** At the start of each quarter, hold long the two of DBA, DBB, DBE, USO, SLV and GLD with the highest 504-day over 63-day volatility, and hold short the two with the lowest.
-- **Result:** Sharpe −0.26 against the six funds' +0.11 from 2008 to 2026, with a drawdown of 59.4% against 57.0%; rejected.
+- **Result:** Sharpe −0.26 against the six funds' +0.11 from 2008 to 2026, with a drawdown of 58.9% against 57.0%; rejected.
 
 ## Thesis
 
@@ -73,3 +73,18 @@ The unit revised already records the one dataset that would help most: continuou
 ## Literature issues opened
 
 None. Fuertes, Miffre and Fernandez-Perez (2015) has [issue 1544](https://github.com/8W9aG/open-familyoffice/issues/1544). Moreira and Muir (2017) and the reply of Cederburg et al. (2020) already have pages in `docs/literature/`.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB`, `DBE` and `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`), 9.13 bp (`USO`). The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-19, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -3.54% | -3.43% |
+| Sharpe ratio, net | -0.264 | -0.256 |
+| Maximum drawdown | -59.4% | -58.9% |
+| Costs, of capital | 17.0% | 15.8% |
+| Deflated Sharpe ratio | 0.026 | 0.029 |
+
+The verdict does not change.

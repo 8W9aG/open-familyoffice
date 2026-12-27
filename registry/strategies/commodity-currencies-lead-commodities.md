@@ -6,7 +6,7 @@ Draw `draw-1203054517`: an explore draw for a daily strategy in the commodities 
 
 - **Claim:** The exchange rates of commodity exporters forecast commodity prices.
 - **Rule:** Each day, hold DBA, DBB, DBE, USO and SLV in equal shares while the Australian, New Zealand and Canadian dollar basket has risen over 63 days, else bills.
-- **Result:** Sharpe +0.01 against the benchmark's +0.08 from 2006 to 2026, with a drawdown of 41% against 72%; rejected.
+- **Result:** Sharpe +0.05 against the benchmark's +0.08 from 2006 to 2026, with a drawdown of 41% against 72%; rejected.
 
 ## The claim
 
@@ -69,3 +69,18 @@ No dataset is recorded: the free daily exchange rates are already registered, an
 ## Literature
 
 - Issue #1587: review Chen, Rogoff and Rossi (2010).
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB`, `DBE` and `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`), 9.13 bp (`USO`). The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.86% | +1.43% |
+| Sharpe ratio, net | +0.005 | +0.048 |
+| Maximum drawdown | -41.3% | -41.2% |
+| Costs, of capital | 128.1% | 116.5% |
+| Deflated Sharpe ratio | 0.510 | 0.586 |
+
+The verdict does not change.

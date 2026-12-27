@@ -1,0 +1,9 @@
+name: "Masterworks 518 (Yayoi Kusama)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1983146.518"

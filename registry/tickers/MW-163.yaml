@@ -1,0 +1,11 @@
+name: "Masterworks 163 (Alex Katz)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1942392"
+  - dataset: masterworks-edgar
+    symbol: "2046460.163"

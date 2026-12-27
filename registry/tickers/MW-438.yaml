@@ -1,0 +1,11 @@
+name: "Masterworks 438 (Matthew Wong)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1983146.438"
+  - dataset: masterworks-edgar
+    symbol: "1999710.438"

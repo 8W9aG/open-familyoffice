@@ -100,3 +100,18 @@ What to take from this: this form of minimum variance does not suit rules whose 
 ## Literature
 
 No new issue was opened. Each source has a page in `docs/literature/` or an open issue: #1628, #1792 and #2216. No web search was made in this unattended run.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This portfolio holds, through its members, `DBA`, `DBB`, `DBE` and `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`), 9.13 bp (`USO`). The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +9.19% | +9.24% |
+| Sharpe ratio, net | +0.478 | +0.481 |
+| Maximum drawdown | -67.1% | -67.1% |
+| Costs, of capital | 33.7% | 27.5% |
+| Deflated Sharpe ratio | 0.985 | 0.986 |
+
+The verdict does not change.

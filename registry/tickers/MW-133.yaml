@@ -1,0 +1,11 @@
+name: "Masterworks 133 (Gerhard Richter)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1918628"
+  - dataset: masterworks-edgar
+    symbol: "2046162.133"

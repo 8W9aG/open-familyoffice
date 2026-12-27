@@ -2,7 +2,7 @@
 
 - **Claim:** Energy futures earn more for their risk unless euro-area inflation sped up five months before.
 - **Rule:** Each month, hold DBE unless the euro HICP's 12-month rate rose in the month five months back, else bills.
-- **Result:** Sharpe −0.33 against DBE's +0.16 from 2007 to 2026, with a drawdown of 84% against 87%; rejected.
+- **Result:** Sharpe −0.32 against DBE's +0.16 from 2007 to 2026, with a drawdown of 84% against 87%; rejected.
 
 ## The claim
 
@@ -86,3 +86,18 @@ Refuted if the net Sharpe ratio is not above DBE's, or if the mean excess over D
 ## Literature issues
 
 None. The thesis cites no paper, and `docs/literature/` already covers the graph's Granger method.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 24 bp. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -5.79% | -5.65% |
+| Sharpe ratio, net | -0.329 | -0.321 |
+| Maximum drawdown | -84.5% | -84.1% |
+| Costs, of capital | 47.2% | 46.0% |
+| Deflated Sharpe ratio | 0.013 | 0.015 |
+
+The verdict does not change.

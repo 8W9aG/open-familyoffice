@@ -73,3 +73,18 @@ More of the CFTC's commodity futures in `cftc-cot`, which is free, and back-adju
 ## Literature
 
 - Hong and Yogo (2012), in issue #1792.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +5.34% | +5.36% |
+| Sharpe ratio, net | +0.350 | +0.351 |
+| Maximum drawdown | -31.9% | -31.9% |
+| Costs, of capital | 9.7% | 8.8% |
+| Deflated Sharpe ratio | 0.936 | 0.937 |
+
+The verdict does not change.
