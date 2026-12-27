@@ -1,0 +1,1 @@
+- Onboard Global X SuperDividend U.S. ETF (`DIV`) with HMRC reporting-fund status, 3 literature reviews (closing `#2875`), quarterly research report (`docs/tickers/DIV.md`), 10 backtested `div-*` strategies, and deep-dive post.

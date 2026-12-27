@@ -36,3 +36,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-27: [Forty-Five Billion a Quarter: Fourteen Years Underwater, Four StepM Survivors, and Why Gold Beat Treasuries on Microsoft (MSFT)](msft-forty-five-billion-a-quarter/README.md)
 - 2026-12-27: [Nine Rejections and a 90 Percent Hole: Why Volatility Targeting Breaks on AngloGold Ashanti (AU)](au-nine-rejections-and-a-90-percent-hole/README.md)
 - 2026-12-27: [The Falsification That Passed: Three StepM Survivors, a 73 Percent Hole, and Ten Systematic Tests on Kinder Morgan (KMI)](kmi-the-falsification-that-passed/README.md)
+- 2026-12-27: [Kurtosis 55 and the Low-Volatility Illusion: Why Gold Beat VIX Timing Across Ten Tests on Global X SuperDividend U.S. (DIV)](div-kurtosis-55-and-the-low-volatility-illusion/README.md)
