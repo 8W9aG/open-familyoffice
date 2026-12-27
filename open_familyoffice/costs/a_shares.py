@@ -132,12 +132,10 @@ def halted(bars: Sequence[Bar], limit: float) -> dict[date, frozenset[int]]:
     for before, bar in pairwise(b for b in bars if b.values.get("Close", 0.0) > 0):
         close = bar.values["Close"]
         move = close / (before.values["Close"] - bar.values.get("Dividends", 0.0)) - 1
-        if abs(abs(move) - limit) > NEAR:
-            continue
-        extreme = bar.values.get("High" if move > 0 else "Low", close)
-        if abs(extreme / close - 1) <= SAME:
-            day = trading_date(datetime.fromisoformat(bar.time))
-            found[day] = frozenset({BUY if move > 0 else SELL})
+        for side, end, sign in ((BUY, "High", 1), (SELL, "Low", -1)):
+            at_limit = abs(sign * move - limit) <= NEAR
+            if at_limit and abs(bar.values.get(end, close) / close - 1) <= SAME:
+                found[trading_date(datetime.fromisoformat(bar.time))] = frozenset({side})
     return found
 
 

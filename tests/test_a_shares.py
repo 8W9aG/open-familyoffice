@@ -13,12 +13,20 @@ from open_familyoffice.backtests import context_fingerprint
 from open_familyoffice.costs import a_shares, currency, fills
 from open_familyoffice.costs.a_shares import BOTH, BUY, CONNECT, SELL, VENUE
 from open_familyoffice.costs.costs import VENUES
-from open_familyoffice.evaluation.harness import Market, buy_and_hold, simulate
+from open_familyoffice.evaluation.harness import (
+    Market,
+    Settings,
+    buy_and_hold,
+    simulate,
+    strategy_market,
+)
 from open_familyoffice.evaluation.survivorship import picked, stock
 from open_familyoffice.fees import duty
+from open_familyoffice.fees.rules import with_levies
 from open_familyoffice.fields import RegistryError
+from open_familyoffice.portfolios import portfolio_market, simulated_portfolio
 from open_familyoffice.store.store import Bar
-from open_familyoffice.units import Source
+from open_familyoffice.units import Holding, Portfolio, Source
 from open_familyoffice.withholding import CHINA, WITHHOLDING, source_of, withheld
 
 CONNECT_VENUE, STOCKS = VENUES[VENUE], VENUES["ibkr-us-stocks"]
@@ -187,7 +195,7 @@ def test_a_short_stops_the_run(registry):
 
 
 @pytest.mark.parametrize(("change", "why"), [
-    ({"horizon": "hourly"}, "can't be hourly: 600519.SS bought today"),
+    ({"horizon": "hourly"}, "can't be hourly: 600519.SS bought today can't be sold today .T.1.$"),
     ({"status": "live"}, "can't be live: the paper ledger doesn't convert the currency of 600519"),
 ])  # fmt: skip
 def test_the_registry_refuses_an_hourly_or_a_live_strategy(registry, change, why):
@@ -250,6 +258,16 @@ def test_a_run_from_before_stock_connect_warns(registry):
 def test_the_stamp_duty_goes_by_the_day_and_the_side(day, buy, sell):
     paid = [duty.charge(CONNECT_VENUE.duties, day, v) for v in (1000.0, -1000.0)]
     assert paid == pytest.approx([buy, sell])
+
+
+def test_the_stamp_duty_of_a_fill_below_one_dollar_keeps_its_side():
+    assert duty.charge(CONNECT_VENUE.duties, date(2024, 1, 2), 0.5) == 0.0
+    assert duty.charge(CONNECT_VENUE.duties, date(2024, 1, 2), -0.5) == pytest.approx(0.00025)
+
+
+def test_the_levies_come_on_top_of_the_broker_s_own_maker_or_taker_fee():
+    fee = with_levies(lambda _p, _q, maker: 1.0 if maker else 2.0, 0.01)
+    assert (fee(10.0, 5.0, True), fee(10.0, 5.0, False)) == pytest.approx((1.5, 2.5))
 
 
 def test_stock_connect_charges_a_commission_with_a_minimum_and_the_levies():
@@ -316,6 +334,50 @@ def test_a_run_s_return_holds_the_stock_s_move_and_the_rate_s(registry):
     m = a_shares.abroad(_market(bars), registry, records, AT)
     run = simulate(m, buy_and_hold([MOUTAI], m), FREE, 1000.0)
     assert run.returns == pytest.approx((0.05, 7.0 / 7.7 - 1))
+
+
+def _world(registry, currency_of_run):
+    """A portfolio of half SPY and half Moutai, whose price at the third bar is a limit up."""
+    d = _days(30, date(2024, 1, 2))
+    moutai = [_bar(x, 100.0 if k < 2 else 110.0) for k, x in enumerate(d)]
+    records = _records(moutai, [(d[0], 8.0)])
+    # A second vintage of the rate that nobody knows at ``AT``.
+    later = {"value": 4.0, "known": datetime(2025, 6, 1, tzinfo=UTC).timestamp()}
+    records[RATE].append({**records[RATE][0], "values": later})
+    spy = Source("yahoo-finance", "SPY")
+    records[spy] = [{"time": f"{x}T05:00:00+00:00", "seen_at": f"{x}T21:00:00+00:00",
+                     "values": {"Open": 50.0, "High": 50.0, "Low": 50.0, "Close": 50.0,
+                                "Volume": 1e9}} for x in d]  # fmt: skip
+    ids = ("passive-moutai", "passive-spy")
+    both = Portfolio("both", "B", "D", "prelive", tuple(Holding(i, 0.5) for i in ids), ["SPY"])
+    return records, both, Settings(FREE, currency=currency_of_run)
+
+
+@pytest.mark.parametrize(("base", "moutai", "spy"), [("USD", 12.5, 50.0), ("CNY", 100.0, 400.0)])
+def test_a_portfolio_s_market_is_in_the_run_s_currency_with_the_limits(registry, base, moutai, spy):
+    records, both, settings = _world(registry, base)
+    m, _, _ = portfolio_market(registry, records, both, AT, settings)
+    assert m.closes[MOUTAI][m.times[0]] == pytest.approx(moutai)
+    assert m.closes["SPY"][m.times[0]] == pytest.approx(spy)
+    assert list(m.halts[MOUTAI].values()) == [{BUY}]
+
+
+@pytest.mark.parametrize(("base", "first"), [("USD", 12.5), ("CNY", 100.0)])
+def test_a_strategy_s_market_is_in_the_run_s_currency_with_the_limits(registry, base, first):
+    records, _, settings = _world(registry, base)
+    held = registry.strategies["passive-moutai"]
+    m = strategy_market(registry, records, held, AT, settings)
+    assert m.closes[MOUTAI][m.times[0]] == pytest.approx(first)
+    assert list(m.halts[MOUTAI].values()) == [{BUY}]
+
+
+def test_a_portfolio_s_simulation_names_itself_and_warns_of_stock_connect(registry):
+    records, both, settings = _world(registry, "USD")
+    targets = {h.strategy: lambda _d, _n: {} for h in both.holdings}
+    sim = simulated_portfolio(registry, records, both, targets, AT, settings)
+    assert (sim.kind, sim.unit, sim.at) == ("portfolios", "both", AT)
+    assert "excess over exposure-matched buy and hold" in sim.excess_over
+    assert [c.passed for c in sim.checks if c.name == "stock connect"] == [True]
 
 
 def test_the_harness_reads_the_rate_only_for_a_foreign_ticker(registry):
