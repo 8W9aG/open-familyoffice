@@ -1,6 +1,7 @@
 """A window of sums and counts has the values of one read a bar (#3923)."""
 
 import random
+from dataclasses import replace
 from datetime import timedelta
 
 import pytest
@@ -10,6 +11,7 @@ from open_familyoffice.grammar import count_windows
 from open_familyoffice.rules import expr
 from open_familyoffice.rules.feed import Bar
 from open_familyoffice.rules.interpreter import Context, Short, value
+from open_familyoffice.sizing import band
 
 P = {"one": 1, "three": 3, "zero": 0, "low": 9, "high": 15, "month": 8, "open": 1,
      "close": 0, "hold": 12, "half": 0.5, "lead": 0.2,
@@ -116,10 +118,10 @@ def _state(text, ctx):
 @pytest.mark.parametrize("seed", range(12))
 def test_a_band_over_windows_is_unchanged(seed, child, monkeypatch):
     text = f"band({child})"
-    contexts = [_ctx(_closes(n, seed)) for n in (5, 12, 40, 47, 90)]
-    fast = [_state(text, ctx) for ctx in contexts]
+    closes = [_closes(n, seed) for n in (5, 12, 40, 47, 90)]
+    fast = [_state(text, _ctx(xs)) for xs in closes]
     monkeypatch.setattr("open_familyoffice.sizing.band.newest", lambda *_: [])
-    assert fast == [_state(text, ctx) for ctx in contexts]
+    assert fast == [_state(text, _ctx(xs)) for xs in closes]
 
 
 def test_a_band_reads_the_bars_once(monkeypatch):
@@ -162,3 +164,65 @@ def test_a_band_asks_no_more_after_a_short_block(monkeypatch):
     asked, state = _asked(monkeypatch, [10.0] * 90, lambda *_: [])
     assert asked == [(16, 0)]
     assert state == 0.0
+
+
+@pytest.mark.parametrize("child", [f"{LEAN}, open, close, hold", f"{SIGNED}, lead, close, hold",
+                                   "difference(price, $low), three, open, long",
+                                   "difference(price, lag(price, one)), one, close, hold"])  # fmt: skip
+@pytest.mark.parametrize("seed", range(6))
+def test_one_reading_gives_a_band_the_same_state_at_each_offset_as_its_own_reading(child, seed):
+    closes, node = _closes(140, seed), expr.parse(f"band({child})")
+    ctx = _ctx(closes)  # one reading, whose offsets share the signal's values
+    offsets = [*range(70, -1, -1), 40, 30, 7]
+    states = [value(node, ctx, back) for back in offsets]
+    assert states == [value(node, _ctx(closes), back) for back in offsets]
+    assert len(set(states)) > 1
+
+
+def test_a_window_over_a_band_asks_for_each_value_once(monkeypatch):
+    asked = []
+
+    def newest(node, count, ctx, back):
+        asked.append((count, back))
+        return count_windows.newest(node, count, ctx, back)
+
+    monkeypatch.setattr("open_familyoffice.sizing.band.newest", newest)
+    text = "sum(band(difference(price, $low), high, close, long), three)"
+    # The oldest offset closes at its first bar, so its block is the only one of 16 bars.
+    assert _state(text, _ctx([10.0] * 80 + [9.0, 9.0, 9.0])) == 0.0
+    assert asked == [(16, 2), (1, 1), (1, 0)]
+
+
+def test_a_band_reads_a_value_once_when_arrays_cannot_read_it(monkeypatch):
+    reads = []
+
+    def read(node, ctx, back):
+        reads.append(back)
+        return value(node, ctx, back)
+
+    [(_, args)] = expr.parse("band(difference(price, lag(price, one)), high, close, long)").items()
+    ctx = _ctx([float(i) for i in range(90)])
+    assert [band.state(args, ctx, back, read) for back in (1, 0)] == [0.0, 0.0]
+    assert reads == [*range(1, 71), 0]
+
+
+def test_two_tickers_and_two_bands_do_not_share_a_signal():
+    ctx = Context(Traded({"A": [20.0] * 5, "B": [1.0] * 5}, step=timedelta(hours=1)), ("A", "B"), P,
+                  "A", on_bars=True)  # fmt: skip
+    up, down = (expr.parse(f"band(difference({x}), one, close, three)")
+                for x in ("price, $low", "$low, price"))  # fmt: skip
+    other = replace(ctx, ticker="B")
+    assert other.arrays is ctx.arrays
+    assert [value(n, c) for n in (up, down) for c in (ctx, other)] == [1.0, -1.0, -1.0, 1.0]
+
+
+def test_a_band_on_its_own_clock_does_not_share_a_signal_with_one_on_the_bars():
+    ctx = _ctx([20.0] * 5)
+    [(_, args)] = expr.parse("band(price, one, close, three)").items()
+    own = replace(ctx, on_bars=False)
+    earlier = replace(ctx, asof=0.0)
+    signals = {id(ctx): 5.0, id(own): -5.0, id(earlier): 0.0}
+    read = lambda node, c, back: signals[id(c)]  # noqa: E731
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr("open_familyoffice.sizing.band.newest", lambda *_: [])
+        assert [band.state(args, c, 0, read) for c in (ctx, own, earlier)] == [1.0, -1.0, 0.0]

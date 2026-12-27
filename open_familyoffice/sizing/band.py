@@ -4,6 +4,9 @@ A pairs rule opens at a large stretch and keeps the position until the stretch i
 has no memory, so :func:`state` finds the state from past bars. It starts at the newest bar
 and reads back until one bar decides. :func:`count_windows.newest` reads many bars at once
 when it can (#3923). It reads them in blocks that double, because the newest bars often decide.
+
+A window can read a band at many offsets, whose blocks overlap. So each value of the signal is
+kept for the rest of the reading, and read once (#4549).
 """
 
 from __future__ import annotations
@@ -62,14 +65,25 @@ def state(
     start, end = ctx.number(args["open"]), ctx.number(args["close"])
     side = 0.0  # pragma: no mutate, equivalent: any false value is replaced at the first bar
     window = int(ctx.number(args["window"]))
-    ready: list[float] = []
+    # The signal by offset, kept in this reading only. A node has one signal for each ticker,
+    # clock and time of reading. The entry keeps its node, so no other node gets the node's id.
+    key: Any = ("band", id(args["of"]), ctx.ticker, ctx.on_bars, ctx.asof)
+    known: dict[int, float] = ctx.arrays.setdefault(key, (args["of"], {}))[1]
     asked = 0
     for k in range(window):
+        at = back + k
         # A block that came back short means that arrays can't read the bars after it.
-        if k == asked == len(ready):
+        if k == asked:
             asked = min(window, max(BLOCK, 2 * k))
-            ready += newest(args["of"], asked - k, ctx, back + k)
-        signal = ready[k] if k < len(ready) else read(args["of"], ctx, back + k)
+            wanted = range(at, back + asked)
+            fresh = next((j for j, o in enumerate(wanted) if o in known), len(wanted))
+            got = newest(args["of"], fresh, ctx, at) if fresh else []
+            known.update(zip(wanted, got, strict=False))
+            if len(got) < fresh:
+                asked = 0
+        if at not in known:
+            known[at] = read(args["of"], ctx, at)
+        signal = known[at]
         side = side or math.copysign(1.0, signal)  # the newest value's sign, kept from then on
         level = side * signal
         if level > start:
