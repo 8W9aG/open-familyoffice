@@ -48,7 +48,7 @@ def case(rows, bench, selected, **kw):
     return v.Case(**(base | kw))
 
 
-def test_the_rule_is_version_17_with_the_maintainers_levels():
+def test_the_rule_is_version_18_with_the_maintainers_levels():
     # StepM on alpha (#324), flat runs (#882), no-position runs (#861), and named benchmarks (#961).
     # Statistics over bills (#1562) and the harder of buy-and-hold and reset (#1903). The
     # window after the graph build for a strategy on edges (#2744). Futures without roll gaps
@@ -56,14 +56,16 @@ def test_the_rule_is_version_17_with_the_maintainers_levels():
     # excess check (#2948). Bets, not exposure, for a discrete event run (#3123). A 50% cap on
     # the drawdown of a paper trade (#3118). A tested monthly Sharpe gap at 10% (#3583). Price
     # impact on each fill (#3492). Result-selected portfolio cap (#4253). Hourly futures
-    # off-contract filtering and daily-aligned rolls (#4350).
-    assert v.PROTOCOL_VERSION == 17 and v.MAX_DRAWDOWN == 0.50 and v.GAP_LEVEL == 0.10
+    # off-contract filtering and daily-aligned rolls (#4350). Daily rolls that move to a near
+    # jump (#4029).
+    assert v.PROTOCOL_VERSION == 18 and v.MAX_DRAWDOWN == 0.50 and v.GAP_LEVEL == 0.10
     assert {8} == v.EDGES_ONLY and {10} == v.FUTURES_ONLY and {16} == v.CHOSEN_ONLY
-    assert {17} == v.HOURLY_FUTURES_ONLY
+    assert {17} == v.HOURLY_FUTURES_ONLY and {18} == v.MOVING_ONLY
     assert v.applies(False, 10) == 9 and v.applies(False, 10, futures=True) == 10
     assert v.applies(False, 16) == 15 and v.applies(False, 16, chosen=True) == 16
     assert v.applies(False, 17, futures=True) == 15 and v.applies(False, 17, hourly=True) == 15
     assert v.applies(False, 17, futures=True, hourly=True) == 17
+    assert v.applies(False, 18) == 15 and v.applies(False, 18, moving=True) == 18
     assert (v.DSR_LEVEL, v.FWER, v.MIN_EXPOSURE, v.MIN_BETS) == (0.95, 0.10, 0.01, 1)
     default = v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0, True)
     assert (default.uses_model, default.block, default.lags, default.seed) == (False, 5, 5, 0)

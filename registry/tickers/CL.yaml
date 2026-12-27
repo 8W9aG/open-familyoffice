@@ -17,3 +17,6 @@ contract:
     month: -1
     from: 25
     bars: 3
+    # The rule is NYMEX's own. The two near sessions with a far larger jump are real moves of one
+    # contract: 2001-09-24, after the attacks of 11 September, and 2020-03-19 (#4029).
+    moves: false

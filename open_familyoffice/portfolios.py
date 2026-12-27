@@ -56,7 +56,7 @@ from open_familyoffice.schedule import due, finest
 from open_familyoffice.sizing.book import reads_book
 from open_familyoffice.sizing.weights import drift, net_buffer, prices_at
 from open_familyoffice.storage import bad_prints
-from open_familyoffice.storage.futures_rolls import own_times
+from open_familyoffice.storage.futures_rolls import own_rolls
 from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies import DailyBars, Targets, _ticker_delays, at_bars, targets_for
 from open_familyoffice.switching import regime as regime_switch
@@ -341,7 +341,7 @@ def portfolio_market(registry: Registry, records: Records, portfolio: Portfolio,
     )
     # A future's fill is charged in contracts, and it pays its rolls, as in the harness (#391).
     m = futures.priced(
-        m, {t: registry.tickers[t].contract for t in tickers}, own_times(registry, records, tickers)
+        m, {t: registry.tickers[t].contract for t in tickers}, own_rolls(registry, records, tickers)
     )  # a stated rule's rolls (#2836)
     m = a_shares.abroad(m, registry, records, at, settings.currency)  # its currency too (#1547)
     m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)

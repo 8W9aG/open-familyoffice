@@ -2,7 +2,7 @@
   "strategy": "zn-payroll-week-trend",
   "fingerprint": "c8400b30885d14a16841e18155e4653fe9f0331a1c0685bd35859613539f8247",
   "family": "ief-announcement-day",
-  "context": "dfbe7a8f8b5c0956d20a8754d73e14ff01d6117def5b5e15d75b365b7e861f13",
+  "context": "8a1447e06a41d3b2174733c16ff39856d1958058f105e2f12edc4a54e6937a4f",
   "run": "2026-12-19T20:32:57.183579+00:00",
   "start": "2000-11-20T05:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",

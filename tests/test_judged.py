@@ -246,6 +246,13 @@ def test_a_version_for_futures_or_from_the_first_rule_is_read(root, tmp_path, mo
     assert judged.choose(found, None, registry, unit).protocol == 9
     monkeypatch.setattr(judged, "reads_future", lambda reg, u: (reg, u) == (registry, unit))
     assert judged.choose(found, None, registry, unit).protocol == 10
+    # Protocol 18 changed it only for futures whose rolls can move, and for each portfolio (#4029).
+    assert judged.applied(18, registry, unit) == 15
+    monkeypatch.setattr(
+        judged, "moving_rolls", lambda reg, u: ("HE",) if (reg, u) == (registry, unit) else ()
+    )
+    assert judged.applied(18, registry, unit) == 18
+    assert judged.applied(18, None, registry.portfolios["mix"]) == 18
 
 
 def test_each_page_gets_its_own_climb_links_and_news(root, tmp_path, monkeypatch):  # noqa: F811
