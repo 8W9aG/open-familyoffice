@@ -49,3 +49,28 @@ R1's failure rests on missing data. Yahoo lists no distribution of SHRIX before 
 - **November and December 2018:** the drop of 7 December 2018 is a payment.
 - **The check:** the corrected series must match the filed total returns for 2016, 2017 and 2018 within 0.5 points each. It must also match the filed 3.97% a year over the five years to 2018, and 4.49% a year since February 2013, within 0.2 points each. If one check fails, the correction is not used and R1 stays failed.
 - **The rule itself, its members and its pass mark stay the same.** This is a second run of R1, made after its first result was seen.
+
+## R1 on the corrected prices
+
+All five checks pass. The corrected series gives 4.01% a year over the five years to 2018, against the filed 3.97%, and 4.54% a year from the start, against 4.49%.
+
+| | Monthly Sharpe ratio | t | Quarterly Sharpe ratio | Years needed |
+| --- | --- | --- | --- | --- |
+| R1, all years from 2013 | +0.90 | 3.4 | +0.84 | 7.7 of 13.9 |
+| From 2018 | +0.89 | 2.7 | +0.83 | 7.8 of 9.0 |
+| From July 2021 | +0.90 | 2.1 | | 7.7 of 5.5 |
+
+R1 passes. Its monthly returns show no smoothing: their first autocorrelation is -0.08. Its correlation with P8 is +0.11.
+
+| Portfolio, monthly | From 2018 | From July 2021 | From 2023 | Quarterly, from 2018 |
+| --- | --- | --- | --- | --- |
+| P8 | +1.87 | +1.62 | +1.22 | +1.53 |
+| P12, P8 with R1 | +1.88 | +1.61 | +1.83 | +1.58 |
+
+## Why R1 adds so little, and P13, fixed before it runs
+
+Each member aims for 2% volatility, a figure chosen for no strong reason early in this search. At that size the members of P12 ask for 1.61 times the capital on average, and for more than the capital on every day. The model then scales all members down by an amount that changes each day. So the members no longer hold equal risk.
+
+**P13** is P12 with a target of 1% for each member in place of 2%. Nothing else changes. At 1%, the members ask for about 0.8 of the capital. The target is the only value tried, and it is about half because the demand is 1.61. P8 is also run at 1%, to show what the target does without R1.
+
+P13 is one more look at the same years, and it was chosen after P12's result was seen. It also earns less, because it holds less of everything.
