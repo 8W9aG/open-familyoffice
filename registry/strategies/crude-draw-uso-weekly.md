@@ -6,7 +6,7 @@ Draw `draw-1203011023`: an explore draw for a weekly strategy in the commodities
 
 - **Claim:** USO earns more in the week after a fall in US crude stocks than after a rise.
 - **Rule:** Each week, hold USO after a draw in US commercial crude stocks in the last EIA report, else bills.
-- **Result:** Sharpe -0.38 against USO's +0.02 from 2011 to 2026, with a drawdown of 81% against 95%; rejected.
+- **Result:** Sharpe -0.41 against USO's -0.04 from 2006 to 2026, with a drawdown of 91% against 98%; rejected.
 
 ## The claim
 
@@ -70,3 +70,35 @@ It was in USO 49.5% of the time, so about half the reports showed a draw. Its be
 ## Literature issues opened
 
 - Issue #1517: Ye and Karali (2016), the informational content of inventory announcements.
+
+## Rerun with the reports from before August 2011 (2026-12-27, #1501)
+
+The series of EIA's petroleum report in `macro-calendar` now start in July 1998, not on 3 August 2011. So this test covers more years. The rule and its parameters are the same. The remarks above on where the archive starts, and the figures above, except *In brief*, are of the earlier run.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Test's span | 2011-08-09 to 2026-12-15 | 2006-04-18 to 2026-12-24 |
+| Return a year, net | -9.06% | -10.15% |
+| Sharpe ratio, net | -0.381 | -0.420 |
+| Maximum drawdown | -81.3% | -91.2% |
+| Benchmark's return a year | -4.36% | -6.60% |
+| Benchmark's Sharpe ratio | +0.022 | -0.041 |
+| Time in market | 49.3% | 48.7% |
+| Deflated Sharpe ratio | 0.022 | 0.005 |
+
+The verdict does not change.
+
+## Rerun with the values as first published (2026-12-27, #1502)
+
+EIA's crude stocks counted the oil on producers' leases until October 2016, and then EIA took it out of the whole history. The first tests read the lower, restated values from the start. `wpsr.crude` now holds each week as its report printed it, and the restated value from the report of 13 October 2016. The rule and its parameters are the same. The figures above, except *In brief*, are of the earlier runs.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -10.15% | -9.83% |
+| Sharpe ratio, net | -0.420 | -0.411 |
+| Maximum drawdown | -91.2% | -90.5% |
+| Deflated Sharpe ratio | 0.005 | 0.008 |
+
+The verdict does not change.

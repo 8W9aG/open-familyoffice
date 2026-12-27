@@ -1,0 +1,8 @@
+name: Alpha Vantage earnings and IPO calendars, one copy a day
+description: "The companies whose earnings reports and IPOs are expected, from Alpha Vantage's EARNINGS_CALENDAR and IPO_CALENDAR endpoints (#1406). Both give only the events still to come, with no history. So the hourly tick saves a copy of each whole calendar once a day, from 2026-12-27, on the private Volume under calendars/alpha-vantage/, with the time of the pull. The copies show what was expected on each day, and each change of a date. A missed day can't be read later. The symbol earnings covers the next 12 months, with a company's next report date, its fiscal period, the consensus estimate and the time of day. On 2026-12-27 it had 2,494 companies. 485 had no estimate, and only 46 had a time of day. The symbol ipo covers the next 3 months, with the expected date, the price range and the exchange. It had no IPO on 2026-12-27. Alpha Vantage doesn't say whether a company confirmed its date. Each pull gives one bar at its own time, with companies (the events in the calendar), week (the events expected in the 7 days from that day in New York) and moved (the events whose date differs from the copy before). Alpha Vantage sometimes gives an empty reply to a good request, so a pull asks up to three times. An empty earnings calendar then fails the pull, and an empty IPO calendar is saved. The terms grant personal, non-commercial use (docs/literature/alpha-vantage.md), so nothing from it reaches the public site. A premium key is set as ALPHA_VANTAGE_API_KEY."
+provider: Alpha Vantage Inc.
+url: https://www.alphavantage.co/documentation/#earnings-calendar
+access: key
+survivorship: unknown
+publish: none
+frequencies: [daily]

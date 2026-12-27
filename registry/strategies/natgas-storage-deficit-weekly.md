@@ -6,7 +6,7 @@ Draw `draw-1225163600`: an explore draw for a weekly strategy in the futures mar
 
 - **Claim:** Natural gas futures earn more in the weeks when US gas storage is below its five-year mean for the week than in the other weeks.
 - **Rule:** Each week, hold NG long while storage is below the mean of the same week in the five years before, else three-month bills.
-- **Result:** Return -5.4% a year against bills' +2.2% from 2015 to 2026, Sharpe -0.04, with a drawdown of 73%; rejected.
+- **Result:** Return -10.1% a year against bills' +1.6% from 2007 to 2026, Sharpe -0.24, with a drawdown of 92%; rejected.
 
 ## The claim
 
@@ -90,7 +90,7 @@ This agrees with `crude-stocks-low-cl-weekly` and `distillate-stocks-low-ho-cl-w
 
 - **Single contracts and the curve.** The theory works through the slope of the curve, and Yahoo's series gives only the front month. The series also holds each contract to its last day, so the held weeks book jumps that a trader who rolled earlier would not get.
 - **A quoted spread.** The costs rest on an estimate from daily ranges.
-- **Storage as first published.** `ngs.storage` holds EIA's latest values, so a past gate can read a number revised later. The revisions are small against most deficits, but they can move the days near the line at 0.
+- **Storage as first published.** In the first runs, `ngs.storage` held EIA's latest values (#1502 changed that), so a past gate can read a number revised later. The revisions are small against most deficits, but they can move the days near the line at 0.
 - **More history.** The reports start in 2010, so the five-year mean starts in 2015.
 
 The datasets that would help are under `wanted` in the spec.
@@ -98,3 +98,34 @@ The datasets that would help are under `wanted` in the spec.
 ## Literature issues opened
 
 None. `docs/literature/commodity-futures-fundamentals.md` already reviews the one paper that the thesis cites.
+
+## Rerun with the reports from before January 2010 (2026-12-27, #1501)
+
+The series of EIA's gas storage report in `macro-calendar` now start in May 2002, not in January 2010. So this test covers more years. The rule and its parameters are the same. The remarks above on where the archive starts, and the figures above, except *In brief*, are of the earlier run.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Test's span | 2015-01-06 to 2026-12-23 | 2007-05-08 to 2026-12-23 |
+| Return a year, net | -5.36% | -10.30% |
+| Sharpe ratio, net | -0.039 | -0.251 |
+| Maximum drawdown | -72.7% | -92.2% |
+| Benchmark's return a year | +2.19% | +1.57% |
+| Time in market | 38.8% | 35.7% |
+| Deflated Sharpe ratio | 0.093 | 0.021 |
+
+The verdict does not change.
+
+## Rerun with the values as first published (2026-12-27, #1502)
+
+`ngs.storage` now holds each week as its report printed it, and each revision from the report that it came out with. The earlier runs read EIA's latest values from the start. The rule and its parameters are the same. The figures above, except *In brief*, are of the earlier runs.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -10.30% | -10.10% |
+| Sharpe ratio, net | -0.251 | -0.245 |
+| Maximum drawdown | -92.2% | -91.8% |
+| Deflated Sharpe ratio | 0.021 | 0.022 |
+
+The verdict does not change.

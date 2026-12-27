@@ -75,7 +75,7 @@ So the test says that a storage surplus did not mark a fall in NG front-month fu
 
 - **Clean futures.** Yahoo's continuous series has unadjusted rolls and some corrupt bars. The rolls alone decided much of the loss. A test of the thesis needs each contract's bars with a stated roll.
 - **A long sample.** Yahoo keeps about 730 days of hourly bars, so the test held about 100 reports and 10 changes of side. The theory of storage is about months and years, and daily bars of each contract would test it better than hourly bars.
-- **The storage as first published.** `ngs.storage` holds EIA's latest values, so a revised week shows its revision from the first report. The revisions are small against the deficit.
+- **The storage as first published.** In the first runs, `ngs.storage` held EIA's latest values (#1502 changed that), so a revised week showed its revision from the first report. The revisions are small against the deficit.
 - **The market's own measure of scarcity.** The theory reads the futures curve's slope as well as the stock. A rule on NG's calendar spread would need a second contract's prices, which no registered dataset has.
 
 The datasets that would help are under `wanted` in the spec.
@@ -83,3 +83,17 @@ The datasets that would help are under `wanted` in the spec.
 ## Literature issues opened
 
 None. Issue #1486 already asks for a review of Gorton, Hayashi and Rouwenhorst.
+
+## Rerun with the values as first published (2026-12-27, #1502)
+
+`ngs.storage` now holds each week as its report printed it, and each revision from the report that it came out with. The earlier runs read EIA's latest values from the start. The rule and its parameters are the same. The figures above, except *In brief*, are of the earlier runs.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -44.51% | -44.51% |
+| Sharpe ratio, net | -0.723 | -0.723 |
+| Maximum drawdown | -84.3% | -84.3% |
+| Deflated Sharpe ratio | 0.110 | 0.104 |
+
+The verdict does not change.
