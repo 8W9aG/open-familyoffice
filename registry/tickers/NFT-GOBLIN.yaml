@@ -1,0 +1,9 @@
+name: "goblintown"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xbce3781ae7ca1a5e050bd9c4c77369867ebc307e"

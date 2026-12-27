@@ -1,0 +1,9 @@
+name: "projectPXN"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x160c404b2b49cbc3240055ceaee026df1e8497a0"

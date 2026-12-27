@@ -1,0 +1,9 @@
+name: "Sappy Seals"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x364c828ee171616a39897688a831c2499ad972ec"

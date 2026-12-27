@@ -2,13 +2,15 @@
 
 import json
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 import yaml
 
 from open_familyoffice.nft import collections
 from open_familyoffice.nft.chain import DayMissing, Sale
+from open_familyoffice.store.store import Bar, Store
+from open_familyoffice.units import Source
 from scripts import nft_collections as script
 from tests.nft_chain import ANN, APES, BOB, CAT, CATS, DAN, stamp
 
@@ -149,3 +151,24 @@ def test_tickers_are_written_only_when_asked(monkeypatch, tmp_path, capsys):
     assert not (tmp_path / "NFT-APES.yaml").exists()
     script.main(["tickers", "--store", "x", "--write"])
     assert (tmp_path / "NFT-APES.yaml").read_text() == script.ticker("Apes", APES)
+
+
+def test_the_fates_compare_a_top_year_with_the_last_days(monkeypatch, tmp_path):
+    store, now = Store(tmp_path), datetime(2022, 1, 2, tzinfo=UTC)
+    days = [("2021-12-30", 9.0, 1), ("2021-12-31", 7.0, 1), ("2022-01-01", 2.0, 3)]
+    bars = [Bar(f"{d}T00:00:00+00:00", {"median_eth": p, "sales": float(n)}) for d, p, n in days]
+    store.record(Source("ethereum-nft-sales", APES), bars, now)
+    quiet = [bars[0], *(Bar(b.time, {"sales": 0.0}) for b in bars[1:])]
+    store.record(Source("ethereum-nft-sales", CATS), quiet, now)
+    rows = [{"year": 2021, "venue": "blur"}, {"year": 2021, "rank": 1, "collection": APES},
+            {"year": 2021, "rank": 2, "collection": CATS}]  # fmt: skip
+    (tmp_path / "out.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    monkeypatch.setattr(script, "OUT", tmp_path / "out.jsonl")
+    monkeypatch.setattr(script, "FATES", tmp_path / "fates.jsonl")
+    monkeypatch.setattr(script, "RECENT", timedelta(2))
+    script.main(["fates", "--store", str(tmp_path)])
+    found = [json.loads(x) for x in (tmp_path / "fates.jsonl").read_text().splitlines()]
+    assert found == [
+        {"year": 2021, "collection": APES, "then_eth": 8.0, "now_eth": 4.5, "now_sales": 4.0},
+        {"year": 2021, "collection": CATS, "then_eth": 9.0, "now_eth": None, "now_sales": 0.0},
+    ]

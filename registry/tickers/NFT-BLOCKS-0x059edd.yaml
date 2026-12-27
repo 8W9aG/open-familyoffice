@@ -1,0 +1,9 @@
+name: "Art Blocks"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x059edd72cd353df5106d2b9cc5ab83a52287ac3a"

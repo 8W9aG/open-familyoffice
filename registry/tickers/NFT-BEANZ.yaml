@@ -1,0 +1,9 @@
+name: "Beanz"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x306b1ea3ecdf94ab739f1910bbda052ed4a9f949"

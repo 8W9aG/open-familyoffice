@@ -1,0 +1,9 @@
+name: "Creature World"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xc92ceddfb8dd984a89fb494c376f9a48b999aafc"

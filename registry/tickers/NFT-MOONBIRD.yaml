@@ -1,0 +1,9 @@
+name: "Moonbirds"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x23581767a106ae21c074b2276d25e5c3e136a68b"

@@ -3,12 +3,14 @@
     uv run python scripts/nft_collections.py pull --store <folder>
     uv run python scripts/nft_collections.py measure --store <folder>
     uv run python scripts/nft_collections.py tickers --store <folder> [--write]
+    uv run python scripts/nft_collections.py fates --store <folder>
 
 ``pull`` reads each day from 2021-01-01 that the folder doesn't have. That is about 530 GB of
 downloads for the whole history, so it takes hours. It goes on from where it stopped. ``measure``
 checks every sale of every collection against the wash-trade rules, and writes :data:`OUT`. Its
 lines give each year's sales by venue and by reason, and each year's top collections. ``tickers``
-registers those collections.
+registers those collections. ``fates`` reads their bars, and writes to :data:`FATES` how the usual
+price of the last days compares with that of each top year.
 
 The rule for the tickers was fixed before any volume was read. It takes the :data:`TOP`
 contracts with the most ETH volume in each year since 2021. Only ERC-721 contracts count, and
@@ -21,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import statistics
 import urllib.request
 from collections import defaultdict
 from collections.abc import Callable, Iterable
@@ -39,9 +42,12 @@ from labinacan.progress import Progress
 from open_familyoffice.data.markets import web
 from open_familyoffice.nft import chain, collections, wash
 from open_familyoffice.nft.chain import Sale
+from open_familyoffice.store.store import Bar, Store
+from open_familyoffice.units import Source
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "analyses" / "nft-collections.jsonl"
+FATES = OUT.with_name("nft-collection-fates.jsonl")
 TICKERS = ROOT / "registry" / "tickers"
 TOP = 20  # the collections of each year
 RECENT = timedelta(days=90)  # the last days, which show what became of a collection
@@ -235,6 +241,41 @@ def records(whole: Part) -> list[dict[str, Any]]:
     return out
 
 
+def usual(bars: Iterable[Bar]) -> float | None:
+    """The usual price over some days: the median of the daily median prices.
+
+    Args:
+        bars: The days' bars.
+
+    Returns:
+        The price in ETH, or None when no day has one.
+    """
+    prices = [b.values["median_eth"] for b in bars if "median_eth" in b.values]
+    return statistics.median(prices) if prices else None
+
+
+def fates(tops: Iterable[dict[str, Any]], store: Store) -> list[dict[str, Any]]:
+    """What became of each year's top collections.
+
+    Args:
+        tops: The lines of :data:`OUT` with a rank.
+        store: The store, with each collection's bars.
+
+    Returns:
+        For each line, the usual price in its year and over the last :data:`RECENT`, and the
+        sales that count in those days. The price is None when they have none.
+    """
+    out = []
+    for row in tops:
+        bars = store.bars(Source(collections.DATASET, row["collection"]))
+        last = bars[-RECENT.days :]
+        out.append({"year": row["year"], "collection": row["collection"],
+                    "then_eth": usual(b for b in bars if b.time[:4] == str(row["year"])),
+                    "now_eth": usual(last),
+                    "now_sales": sum(b.values["sales"] for b in last)})  # fmt: skip
+    return out
+
+
 def call(contract: str, method: str) -> str:
     """A contract's reply to a call that returns text, from a public node.
 
@@ -319,7 +360,7 @@ def main(argv: list[str] | None = None) -> None:
         argv: The arguments, or None for the process's.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("task", choices=("pull", "measure", "tickers"))
+    parser.add_argument("task", choices=("pull", "measure", "tickers", "fates"))
     parser.add_argument("--store", type=Path, required=True, help="the store's folder")
     parser.add_argument("--until", type=date.fromisoformat, help="the last day; yesterday if none")
     parser.add_argument("--workers", type=int, default=8)
@@ -336,7 +377,11 @@ def main(argv: list[str] | None = None) -> None:
         print(f"{len(lines)} lines in {OUT}")
     else:
         lines = [json.loads(line) for line in OUT.read_text().splitlines()]
-        found = files([r["collection"] for r in lines if "collection" in r], call)
+        tops = [r for r in lines if "collection" in r]
+        if args.task == "fates":
+            FATES.write_text("".join(json.dumps(r) + "\n" for r in fates(tops, Store(args.store))))
+            return
+        found = files([r["collection"] for r in tops], call)
         for unit, body in found.items():
             if args.write:
                 (TICKERS / f"{unit}.yaml").write_text(body)

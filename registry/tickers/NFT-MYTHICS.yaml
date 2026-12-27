@@ -1,0 +1,9 @@
+name: "Moonbirds: Mythics"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xc0ffee8ff7e5497c2d6f7684859709225fcc5be8"
