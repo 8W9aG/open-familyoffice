@@ -1,0 +1,9 @@
+name: US trade balance release dates
+market: economic
+venue: Bureau of Economic Analysis, via FRED
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: release.trade_balance

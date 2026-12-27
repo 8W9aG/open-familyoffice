@@ -1,0 +1,9 @@
+name: Empire State manufacturing survey release dates
+market: economic
+venue: Federal Reserve Bank of New York, via FRED
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: release.empire_state
