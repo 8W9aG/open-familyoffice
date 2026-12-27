@@ -10,7 +10,8 @@ tick does this, in order:
    pulled at the finest of their horizons. While any strategy is active, and the registry has
    FRED, the bill rate that idle cash earns (:data:`cash.RISK_FREE`) is pulled daily (#461).
    The short rates of each currency pair that it holds are pulled daily too (#1081). Each
-   registered prediction-market series is pulled daily, for paper trading (#1495).
+   registered prediction-market series is pulled daily, for paper trading (#1495). So is each
+   calendar that has no history (:mod:`calendars.alpha_vantage`, #1406).
 2. **Pull.** A series is due once in each period of its horizon (:mod:`schedule`). The tick
    first pulls each due series that a live strategy or an active pool's gate reads
    (:func:`live_first`, #3616). It pulls the other series after step 4, when the live units
@@ -57,6 +58,7 @@ from open_familyoffice.data import atp, odds_api
 from open_familyoffice.data.filings import holdings, insiders
 from open_familyoffice.data.macro import wikipedia
 from open_familyoffice.data.markets import afl, football, kalshi
+from open_familyoffice.data.markets.calendars import alpha_vantage as calendars
 from open_familyoffice.data.markets.fetchers import (
     FETCHERS,
     ROOTED,
@@ -187,17 +189,17 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Ser
 
     Returns:
         The horizon to pull each series and bars at: the strategies' series in the order
-        they name them, then the graphs' members, then each prediction-market series, then
-        each ticker's Wikipedia article. A series that hourly and daily strategies both read
-        is two entries, one for each bars' horizon (#840).
+        they name them, then the graphs' members, then each prediction-market series and
+        calendar, then each ticker's Wikipedia article. A series that hourly and daily
+        strategies both read is two entries, one for each bars' horizon (#840).
     """
     wanted = _active_needs(registry)
     for g in [graph(registry)] if graphs is None else graphs:
         for member in g.members:
             wanted.setdefault((member.source, DAILY), []).append(HORIZON)
-    for t in registry.tickers.values():  # each prediction-market series, once a day (#1495)
-        if t.market == PREDICTION:
-            for source in t.sources:
+    for t in registry.tickers.values():  # each prediction market (#1495) and calendar (#1406)
+        for source in t.sources:
+            if t.market == PREDICTION or source.dataset == calendars.DATASET:
                 wanted.setdefault((source, DAILY), []).append(DAILY)
     for t in registry.tickers.values():  # each named article's page views, once a day (#964)
         if t.wikipedia is not None:

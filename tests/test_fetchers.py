@@ -391,6 +391,7 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "alpha-vantage-prices": fetchers.alpha_vantage_prices,
             "cftc-cot": cot.pull, "alpha-vantage-intraday": alpha_vantage_intraday.fetch,
             "alpha-vantage-earnings": alpha_vantage_earnings.fetch,
+            "alpha-vantage-calendars": fetchers.calendars.fetch,
             "gdelt": gdelt.kept, "international-results": cups.fetch,
             "cleveland-fed-nowcast": cleveland_nowcast.fetch, "dukascopy": dukascopy.fetch,
             "release-forecasts": release_forecasts.fetch,

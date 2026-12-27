@@ -1,0 +1,9 @@
+name: Expected US earnings reports (Alpha Vantage's calendar)
+market: economic
+venue: Alpha Vantage
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: alpha-vantage-calendars
+    symbol: earnings
