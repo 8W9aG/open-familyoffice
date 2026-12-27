@@ -96,7 +96,7 @@ These splits were made after the test, on the same data. They explain the result
 - **One quarter made much of it.** In the last quarter of 2008, only three currencies had five years of prices. The book was long the yen (28%) and the franc (22%), and short the Canadian dollar (50%). It earned 12 points over bills in those three months, of 28 points in the whole run. Without that quarter, the Sharpe ratio is 0.21. All seven currencies were in the book only from April 2011.
 - **Momentum earned nothing again,** in the paper's form and with one quote for all currencies. So the parent's mixed quotes did not cause its momentum loss.
 - **The ranks diversify a little.** The daily correlations of the three books are −0.12 (value and momentum), −0.08 (value and carry) and −0.22 (momentum and carry). But the combination did not beat its best part: from 2009 its Sharpe ratio is below that of carry alone.
-- **The last period is incomplete.** On 2026-12-25, the store had no close yet for EURUSD, JPYUSD and CHFUSD, so the harness left those three shorts out of that one period. It added 0.2% to the total and changes no conclusion.
+- **The last period is incomplete.** On 2026-12-25, the store had no close yet for EURUSD, JPYUSD and CHFUSD, so the harness left those three shorts out of that one period (#4547). It added 0.2% to the total and changes no conclusion.
 
 The family rerun gave the parent's record 2 trials. Its verdict did not change.
 
