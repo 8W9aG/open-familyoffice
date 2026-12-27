@@ -34,7 +34,7 @@ DELAYS: Mapping[str, float] = {
     "IR3TIB01JPM156N": 41.0, "IR3TIB01NOM156N": 13.0, "IR3TIB01NZM156N": 11.0,
     "IR3TIB01SEM156N": 13.0, "IR3TIB01USM156N": 13.0,
     # Quarterly. The survey of bank lending and the first GDP nowcast come out in the quarter.
-    "DRTSCILM": -56.0, "GDP": 28.0, "GDPNOW": -61.0,
+    "DRTSCILM": -56.0, "GDP": 28.0, "GDPC1": 28.0, "GDPNOW": -61.0,
 }  # fmt: skip
 # The days of the shortest period of each slower frequency: February, and a first quarter.
 DAYS: Mapping[str, int] = {"weekly": 7, "monthly": 28, "quarterly": 90}
