@@ -26,7 +26,7 @@ BOJ_NOTICES = "https://www.boj.or.jp/en/mopo/mpmsche_minu/m_ref/index.htm"
 BOJ_FIRST = 1998  # the first year of the BoJ's lists
 BOJ_ASSUMED = time(16, 0)  # the time assumed when no page gives one, in JST
 BOJ_CALLED = timedelta(days=7)  # the most days from a called meeting's notice to its end
-_DAY = re.compile(r"([A-Z][a-z]+)\.? (\d{1,2}), (\d{4})")  # such as "Sept. 18, 2008"
+DAY = re.compile(r"([A-Z][a-z]+)\.? (\d{1,2}), (\d{4})")  # such as "Sept. 18, 2008"
 _ANNOUNCED = re.compile(r"Announced at (\d{1,2}):(\d{2}) ?([ap])\.? ?m", re.I)
 
 
@@ -73,7 +73,7 @@ def boj_times(page: str) -> dict[date, time]:
     """
     out: dict[date, time] = {}
     for row in cells(page[page.find("<table") : page.find("</table>")]):
-        day, at = _DAY.match(row[0]), _ANNOUNCED.search(" ".join(row[1:]))
+        day, at = DAY.match(row[0]), _ANNOUNCED.search(" ".join(row[1:]))
         if day is None or at is None:
             continue
         when = date(int(day.group(3)), month(day.group(1)), int(day.group(2)))
@@ -95,7 +95,7 @@ def boj_notices(page: str) -> tuple[list[date], list[date]]:
     """
     called, changed = [], []
     for row in cells(page):
-        day = _DAY.match(row[0])
+        day = DAY.match(row[0])
         if day is None or len(row) < 2:
             continue
         when = date(int(day.group(3)), month(day.group(1)), int(day.group(2)))

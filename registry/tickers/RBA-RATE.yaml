@@ -1,0 +1,9 @@
+name: The RBA's cash rate target, as each decision set it (percent)
+market: economic
+venue: Reserve Bank of Australia
+regulated: false
+currency: AUD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: rba.rate

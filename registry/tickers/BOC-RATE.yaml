@@ -1,0 +1,9 @@
+name: The Bank of Canada's overnight rate target, as each decision set it (percent)
+market: economic
+venue: Bank of Canada, fixed announcement dates
+regulated: false
+currency: CAD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: boc.rate

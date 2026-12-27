@@ -1,0 +1,25 @@
+name: AU versus SPY gold and equity barbell
+description: "Monthly dual-momentum switch between AngloGold Ashanti plc (AU) and SPDR S&P 500 ETF Trust (SPY), grounded in Neville et al. (2021) and docs/tickers/AU.md. AU and SPY exhibit only +0.195 daily return correlation across 7,141 sessions, pairing a leveraged gold producer with broad U.S. equities. Each month it selects the stronger of AU or SPY by trailing 126-day return whenever trailing 200-day return is positive, scaled to a 15% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of AU and SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [AU, SPY]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Neville, Draaisma, Funnell, Harvey and Van Hemert (2021)
+  sample_end: 2020
+  published: 2021

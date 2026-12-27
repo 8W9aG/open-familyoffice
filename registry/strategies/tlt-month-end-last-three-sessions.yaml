@@ -1,0 +1,21 @@
+name: Long-term Treasuries over the month's last three sessions
+description: "A revision of treasury-month-end in its family (Hartley and Schwarz, 2019): bond index funds buy duration before the index's month-end rebalance. The family's two daily units say that they hold the month's last three sessions, but by the harness's timing they held the last session and the first two of the next month. This trial holds the days that the thesis names. It holds TLT (iShares 20+ Year Treasury Bond ETF) from the close three weekdays before the month's last session to the last session's close, and three-month Treasury bills otherwise. It finds the days from macro-calendar's market.ahead month_end field (1 to 3 on the days that it acts), so a holiday at the month's end does not move the window. The benchmark is TLT bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: treasury-month-end
+tickers: [TLT]
+benchmark: TLT
+datasets:
+  - {dataset: macro-calendar, symbol: market.ahead}
+parameters:
+  near: 1
+  far: 3
+rule:
+  score: price
+  when: series(macro-calendar.market.ahead, month_end) >= $near and series(macro-calendar.market.ahead, month_end) <= $far
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Hartley and Schwarz (2019)
+  published: 2019

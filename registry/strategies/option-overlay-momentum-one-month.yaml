@@ -1,0 +1,26 @@
+name: One-month momentum between sellers and buyers of S&P 500 options
+description: "Each month it ranks four Cboe indices by their return over the last 21 trading days, and holds the top two in equal shares. Each index holds the S&P 500 and adds one monthly option trade. CBOE-BXM and CBOE-BXMD sell calls. CBOE-PPUT buys puts, and CBOE-VXTH buys VIX calls. All four hold the same stocks, so the rank is mostly a rank of the option trades. It revises option-overlay-momentum, which ranked them on 12 months without the last one and moved too late in 2008. Moreira and Muir (2017) find that last month's volatility predicts this month's; they do not test option strategies. The tickers are Cboe indices copied with listed options, and the harness charges their rolls. The benchmark is the four indices held in equal shares. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: option-overlay-momentum
+tickers: [CBOE-BXM, CBOE-BXMD, CBOE-PPUT, CBOE-VXTH]
+parameters:
+  lookback: 21
+  holdings: 2
+rule:
+  score: return(price, lookback)
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017
+wanted:
+  - dataset: vix-option-quotes
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of VIX options from 2006, at each monthly roll of CBOE-VXTH."
+    expected: "Replaces the estimated roll cost and spread of CBOE-VXTH with measured ones. This rule trades that index often, so its costs matter more here than in the first rule."
+    impact: low

@@ -1,0 +1,9 @@
+name: Bank Rate, as each Bank of England decision set it (percent)
+market: economic
+venue: Bank of England
+regulated: false
+currency: GBP
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: boe.rate

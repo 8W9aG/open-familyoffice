@@ -1,0 +1,23 @@
+name: AU short-term pullback trend
+description: "Daily short-term pullback entry test on AngloGold Ashanti plc (AU), grounded in docs/tickers/AU.md. AU shows slightly negative lag-1 (-0.018) and lag-5 (-0.024) daily autocorrelation, motivating a pre-registered falsification test of dip-buying in an uptrend. Each day it holds AU scaled to a 15% annualized volatility target whenever trailing 5-day return is negative and trailing 200-day return is positive, holding three-month Treasury bills otherwise. The benchmark is AU bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [AU]
+parameters:
+  pullback_window: 5
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, pullback_window) < $zero and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Tufano (1998)
+  sample_end: 1994
+  published: 1998
