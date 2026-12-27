@@ -1,0 +1,9 @@
+name: The ECB's deposit facility and main refinancing rates, as each decision set them (percent)
+market: economic
+venue: European Central Bank, Governing Council
+regulated: false
+currency: EUR
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: ecb.rate

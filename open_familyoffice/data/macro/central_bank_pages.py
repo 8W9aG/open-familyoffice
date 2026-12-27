@@ -89,10 +89,10 @@ UNSCHEDULED = {
     BOC: (date(2001, 9, 17), date(2008, 10, 8), date(2020, 3, 13), date(2020, 3, 27)),
     RBA: (date(2020, 3, 19),),
 }  # fmt: skip
-_ECB_ITEM = re.compile(r'<dt[^>]*isoDate="(\d{4})-(\d{2})-(\d{2})"[^>]*>.*?</dt>\s*<dd>(.*?)</dd>',
+ECB_ITEM = re.compile(r'<dt[^>]*isoDate="(\d{4})-(\d{2})-(\d{2})"[^>]*>.*?</dt>\s*<dd>(.*?)</dd>',
                        re.S | re.I)  # fmt: skip
-_ECB_DECISION = re.compile(
-    r'href="/press/pr/date/[^"]+"[^>]*>\s*Monetary policy decisions\s*<', re.I
+ECB_DECISION = re.compile(
+    r'href="(/press/pr/date/[^"]+)"[^>]*>\s*Monetary policy decisions\s*<', re.I
 )  # 2016's December item says "Monetary Policy Decisions"
 _ECB_MEETING = re.compile(r"(\d{2})/(\d{2})/(\d{4}) Governing Council of the ECB: monetary "
                           r"policy meeting[^/]*?followed by press conference")  # fmt: skip
@@ -119,8 +119,8 @@ def ecb_decisions(page: str) -> list[date]:
         The days of the items with a press release called "Monetary policy decisions", in
         any case.
     """
-    return sorted({date(int(y), int(m), int(d)) for y, m, d, item in _ECB_ITEM.findall(page)
-                   if _ECB_DECISION.search(item)})  # fmt: skip
+    return sorted({date(int(y), int(m), int(d)) for y, m, d, item in ECB_ITEM.findall(page)
+                   if ECB_DECISION.search(item)})  # fmt: skip
 
 
 def ecb_meetings(page: str) -> list[date]:
@@ -147,25 +147,25 @@ def ecb_time(day: date) -> time:
     return ECB_EARLY if day < ECB_LATER else ECB_LATE
 
 
-def boe_votes(data: bytes) -> list[date]:
-    """The days of the MPC's announcements, from its voting history.
+def boe_rates(data: bytes) -> dict[date, float]:
+    """Bank Rate after each of the MPC's announcements, from its voting history.
 
     Args:
         data: The workbook (:data:`BOE_VOTES`).
 
     Returns:
-        The days. A row's date is an Excel serial number in column B, with the rate decided
-        in column C. A vote that came before its announcement takes the announcement's day
-        (:data:`BOE_ANNOUNCED`).
+        The rate in percent by the day it was announced. A row's date is an Excel serial
+        number in column B, with the rate decided in column C as a fraction. A vote that came
+        before its announcement takes the announcement's day (:data:`BOE_ANNOUNCED`).
     """
-    out = set()
+    out = {}
     for row in aqr.cells(data, BOE_SHEET):
         serial, rate = row.get("B", ""), row.get("C", "")
         if not serial.isdigit() or not re.fullmatch(r"[\d.Ee-]+", rate):
             continue
         day = date(1899, 12, 30) + timedelta(days=int(serial))
-        out.add(BOE_ANNOUNCED.get(day, day))
-    return sorted(out)
+        out[BOE_ANNOUNCED.get(day, day)] = round(float(rate) * 100, 4)
+    return out
 
 
 def boe_dates(page: str) -> list[date]:
@@ -199,6 +199,19 @@ def boc_items(page: str) -> list[tuple[str, str, date]]:
             for title, url, day in _BOC_ITEM.findall(page)]  # fmt: skip
 
 
+def boc_decides(title: str, url: str) -> bool:
+    """Whether a Bank of Canada release announces a decision on its rate.
+
+    Args:
+        title: The release's title.
+        url: Its link.
+
+    Returns:
+        True for a fixed announcement day's release, or a title that gives a decision.
+    """
+    return "fad-press-release" in url or bool(_BOC_DECISION.search(title))
+
+
 def boc_releases(page: str) -> tuple[list[date], bool]:
     """The days of the Bank of Canada's rate announcements on one page of its releases.
 
@@ -214,7 +227,7 @@ def boc_releases(page: str) -> tuple[list[date], bool]:
     for title, url, day in items:
         if day < BOC_FIRST:
             older = True
-        elif "fad-press-release" in url or _BOC_DECISION.search(title):
+        elif boc_decides(title, url):
             out.add(day)
     return sorted(out), older
 
@@ -333,7 +346,7 @@ def read(bank: str, get: Get = fetch, today: date | None = None) -> list[Decisio
         ecb |= set(ecb_meetings(page_text(get, ECB_CALENDAR)))
         return _fixed(ECB, sorted(ecb), ecb_time)
     if bank == BOE:
-        boe = set(boe_votes(get(BOE_VOTES))) | set(boe_dates(page_text(get, BOE_DATES)))
+        boe = set(boe_rates(get(BOE_VOTES))) | set(boe_dates(page_text(get, BOE_DATES)))
         return _fixed(BOE, sorted(boe), lambda _: BOE_TIME)
     if bank == BOJ:
         return boj_pages.read(get, year, UNSCHEDULED[BOJ])

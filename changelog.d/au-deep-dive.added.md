@@ -1,0 +1,1 @@
+- Onboard AngloGold Ashanti (`AU`) with three literature reviews, a quarterly report, ten backtested strategies, and a deep-dive post.

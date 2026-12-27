@@ -136,6 +136,13 @@ def test_a_gas_report_before_2010_is_at_the_end_of_its_ten_minutes():
     ]
 
 
+def test_a_snowstorm_moved_the_gas_report_of_february_2010_to_friday():
+    weeks = [date(2010, 1, 29), date(2010, 2, 5), date(2010, 2, 12)]
+    assert [at.isoformat() for _, at in eia.ngs_releases(weeks, eia.PAST_ALTERNATES)] == [
+        "2010-02-04T15:30:00+00:00", "2010-02-12T15:30:00+00:00", "2010-02-18T15:30:00+00:00",
+    ]  # fmt: skip
+
+
 def test_every_past_alternate_moves_a_thursday_by_at_most_four_days():
     on_the_day = date(2003, 9, 11)  # only its time moved
     for day in eia.PAST_ALTERNATES.keys() - {on_the_day}:

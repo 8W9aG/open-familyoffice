@@ -70,3 +70,9 @@ None new. #1207 holds the review of Hartley & Schwarz (2019). Issue #1217, not l
 ## Update, 2026-12-02: the family's trials
 
 The backtest now counts the trials of the whole family, `treasury-month-end` and this revision (#1217). The DSR fell from 0.963 over 1 trial to 0.906 over 2, under the level 0.95. StepM on alpha now tests both trials, and it does not reject this one against zero. **The verdict changed from candidate to rejected.** The returns did not change: the Sharpe ratio is 0.0227 a period, as before. The month-end pattern is still there, but the evidence is not strong enough once the first test, on IEF, counts.
+
+## Note, 2026-12-27: the rule held other days than the thesis names
+
+The thesis is to hold the last three trading days through the month's last close. The rule did not do that. A daily rule reads the bars closed by the start of day d, fills at d's close, and earns the return of day d + 1. So `month_end(weekdays) <= 3` earned the return of the month's last session and of the first two sessions of the next month. In the record, the 851 held sessions are 266 last sessions, 292 first sessions and 293 second sessions. So this result does not test the thesis, for or against. The text above describes the days wrongly, and the verdict stays *rejected*.
+
+`tlt-month-end-last-three-sessions` tests the thesis on the right days, on TLT. It is rejected too, with a deflated Sharpe ratio of 0.680 over the family's seven trials.
