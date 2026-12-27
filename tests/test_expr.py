@@ -24,6 +24,10 @@ PARAMS = {
     "cost": 0.08,
     "tg": 0.025,
     "bm_q": 0.8,
+    "fifth": 0.2,
+    "middle": 0.5,
+    "many": 50,
+    "few": 40,
 }
 
 # Every operator in spec.GRAMMAR tested in both expression form and canonical tree form.
@@ -134,26 +138,26 @@ OPERATOR_CASES = [
         {"nav": {"field": "gap"}},
     ),
     (
-        "kin(price, [ticker(SPY)], n, w, calm)",
+        "kin(price, [ticker(SPY)], many, few, n)",
         {
             "kin": {
                 "of": {"price": {}},
                 "to": [{"ticker": {"id": "SPY"}}],
-                "samples": "n",
-                "least": "w",
-                "span": "calm",
+                "samples": "many",
+                "least": "few",
+                "span": "n",
             }
         },
     ),
     (
-        "within(price, price, n, low, high, w)",
+        "within(price, price, n, fifth, middle, w)",
         {
             "within": {
                 "of": {"price": {}},
                 "by": {"price": {}},
                 "least": "n",
-                "open": "low",
-                "close": "high",
+                "open": "fifth",
+                "close": "middle",
                 "weeks": "w",
             }
         },
