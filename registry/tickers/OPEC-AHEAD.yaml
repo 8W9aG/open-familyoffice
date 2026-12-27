@@ -1,0 +1,9 @@
+name: Weekdays to the next OPEC or OPEC+ ministerial meeting
+market: economic
+venue: OPEC
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: opec.ahead

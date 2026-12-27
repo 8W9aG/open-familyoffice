@@ -1,0 +1,40 @@
+name: Mortgage REITs while the yield curve pays their carry, at a volatility target
+description: "A mortgage REIT borrows short and lends long, so it is a leveraged carry trade on the slope of the yield curve, after Koijen, Moskowitz, Pedersen and Vrugt (2018). Each day it holds REM (iShares Mortgage Real Estate ETF) while the mean of the last 21 daily values of FRED's 10-year minus three-month Treasury spread (T10Y3M, as known then) is above zero, and three-month Treasury bills otherwise. It scales the holding down to a volatility of 15% a year on REM's last 21 daily changes, never up, and keeps a held position while its target is within 25% of it. The benchmark is REM bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [REM]
+benchmark: REM
+datasets:
+  - {dataset: fred, symbol: T10Y3M}
+parameters:
+  slope_window: 21
+  zero: 0
+  vol_window: 21
+  target_vol: 0.15
+  buffer: 0.25
+rule:
+  score: price
+  when: mean(series(fred.T10Y3M), slope_window) > $zero
+  sizing:
+    weights: equal
+    side: long
+    window: vol_window
+    target_volatility: target_vol
+    buffer: buffer
+source:
+  cite: Koijen, Moskowitz, Pedersen and Vrugt (2018)
+  sample_end: 2012-09-30
+  published: 2018
+wanted:
+  - dataset: agency-mbs-current-coupon
+    provider: ICE Data Indices or Bloomberg
+    access: paid
+    adds: "The daily yield of a new agency mortgage bond, which is what a mortgage REIT buys."
+    expected: "A gate on the mortgage yield over the funding rate, the REIT's own margin, in place of the Treasury slope, which leaves out the mortgage spread."
+    impact: medium
+  - dataset: REM quoted bid/ask spreads
+    provider: Polygon.io
+    access: paid
+    adds: "REM's daily quoted bid/ask spread, in place of the harness's estimate from daily ranges, which is mostly the bar's volatility."
+    expected: "A truer cost for a rule that changes its size often. Costs summed to 10.7% of capital on the estimate."
+    impact: low
