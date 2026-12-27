@@ -131,7 +131,7 @@ P18 is P15 of `fund-risk-premiums.md` with C5 in place of C4. It holds every sou
 | P18, C5's costs half as high again | +1.78 | 5.3 | +1.54 | +1.69 | +1.57 | +1.56 |
 | P18, C5's costs doubled | +1.54 | 4.6 | +1.30 | +1.42 | +1.31 | +1.34 |
 
-**P18 meets the goal of 2.0 in this model.** It earns 6.8% a year over bills, at 3.5% volatility and a drawdown of 4.1%. At its ratio, 1.5 years prove it above 0, and it has 9.0 years.
+**P18 met the goal of 2.0 at these costs, but not at measured ones (see below).** It earns 6.8% a year over bills, at 3.5% volatility and a drawdown of 4.1%. At its ratio, 1.5 years prove it above 0, and it has 9.0 years.
 
 **The margin is thin, and this is not proof of a true ratio of 2.0:**
 
@@ -140,3 +140,27 @@ P18 is P15 of `fund-risk-premiums.md` with C5 in place of C4. It holds every sou
 - **It is below 2.0 from July 2021, from 2023, and without 2020.** That one year gives 16.3 of the 63.1 points of excess return, before compounding.
 - **The search inflates it.** About 30 rules and 16 portfolios were tried on mostly the same years. The live eight were chosen with those years known.
 - **Nothing here comes from the project's harness.** C5, the bets above Pinnacle's price and the catastrophe-bond funds have no unit in the registry yet.
+
+## C5 and P18 at measured costs (2026-12-28)
+
+This section replaces the flat 15 bp with measured costs. It changes no part of the rule, so it is a correction and not a new trial. **With all the order costs, P18 no longer meets the goal of 2.0.**
+
+- **Spreads:** half of each fund's average effective spread, from the execution reports that exchanges file under SEC Rule 605. They cover one month in December 2011, and ten months from October 2018 to June 2026. Months between them are interpolated, and years before 2011 use December 2011's spread in cents. March to May 2020 use March 2020's.
+- **Commission:** the harness's broker fee, USD 0.005 a share with a minimum of USD 1 an order, and at most 1% of the order.
+- **Price impact:** the harness's square-root law, on each fund's volume over the last 20 days.
+
+The minimum was the cost that C5 left out. The book has many small orders, so the result depends on its size.
+
+| Size of the fund book | Spread, bp a trade | Commission | Impact | C5 since 2004 | C5 from 2018 | C5 from 2023 | P18 from 2018 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Flat 15 bp, as first run | | | | +1.47 | +1.74 | +0.85 | +2.02 |
+| USD 100,000 | 11.3 | 13.9 | 1.9 | +1.02 | +1.09 | +0.06 | +1.82 |
+| USD 300,000 | 11.3 | 5.9 | 3.4 | +1.32 | +1.50 | +0.50 | +1.94 |
+| USD 1,000,000 | 11.3 | 4.7 | 6.1 | +1.29 | +1.47 | +0.46 | +1.93 |
+| USD 3,000,000 | 11.3 | 4.6 | 10.6 | +1.15 | +1.31 | +0.28 | +1.88 |
+| USD 10,000,000 | 11.3 | 4.6 | 19.3 | +0.80 | +0.93 | -0.09 | not run |
+
+- **The size is that of the fund book, not of the portfolio.** P18 gives this book only part of its capital, so a portfolio of USD 100,000 does worse than the USD 100,000 row.
+- **The harness starts with USD 100,000,** so C5's record there should be near the first of these sizes.
+- **Only the fund book was priced again.** P18's other members keep their earlier cost models.
+- **Borrow fees matter as much.** With measured spreads but no minimum or impact, C5 gives +1.47. Twice the borrow fees cut that to +0.66. The fees are still those of one day in 2026.
