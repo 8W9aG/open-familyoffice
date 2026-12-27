@@ -139,6 +139,7 @@ FUNDS: dict[str, Fund] = {
     "SCHD": Fund(),
     "SLV": Fund(),
     "SOXX": Fund(),
+    "SPHD": Fund(),
     "SPY": Fund(),
     "SPYD": Fund(),
     "THD": Fund(),
