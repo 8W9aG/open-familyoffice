@@ -111,9 +111,9 @@ def shortening_side(match: betting.Match, kept: Mapping[str, float], min_gap: fl
     if match.home not in kept or match.away not in kept:
         return None
     gap = kept[match.home] - kept[match.away]
-    if abs(gap) < min_gap:
-        return None
-    return HOME if gap > 0 else AWAY
+    if gap >= min_gap:
+        return HOME
+    return AWAY if gap <= -min_gap else None
 
 
 def step(
