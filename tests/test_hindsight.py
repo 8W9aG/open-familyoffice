@@ -3,6 +3,7 @@
 # Reads data: site, units
 
 import re
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -92,6 +93,21 @@ def test_the_live_portfolio_s_revision_is_the_one_with_past_risk():
     rows = [SimpleNamespace(unit=p, sharpe=1.0) for p in registry.portfolios.values()]
     found = hindsight.past_only(rows)
     assert found["eight-sources-equal-risk"].unit.id == "eight-sources-past-risk"
+
+
+def test_a_unit_with_no_pool_field_is_no_revision():
+    mine = _row("mine", 1.6, SIZES)
+    bare = SimpleNamespace(unit=SimpleNamespace(id="bare"), sharpe=1.0)
+    assert hindsight.past_only([mine, bare]) == {"mine": None}
+
+
+def test_the_home_page_s_context_has_the_revisions(monkeypatch, tmp_path):
+    nothing = home.PaperTrade(None, None, None, None, False)
+    monkeypatch.setattr(home, "judge", lambda *args: nothing)
+    rows = {"strategies": [], "portfolios": [_row("mine", 1.6, SIZES), _row("past", 1.4, RISKS)]}
+    now = datetime(2026, 12, 27, tzinfo=UTC)
+    found = home.page(SimpleNamespace(), rows, tmp_path, None, tmp_path, now, lambda *args: {})
+    assert found["past_only"]["mine"].unit.id == "past"
 
 
 def _text(page):
