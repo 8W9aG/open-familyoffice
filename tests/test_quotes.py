@@ -5,6 +5,7 @@
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -69,7 +70,9 @@ def test_the_commodity_funds_of_4485_have_a_spread_from_2024():
     assert {q.since for q in quotes.values()} == {date(2024, 1, 1)}
     # USO's is the stand-in of a stock with no quote (#2302), and the others are the issuer's.
     assert quotes["USO"].source == reg.tickers["AVGO"].spread.source
-    assert all("invesco.com" in quotes[t].source for t in ("DBA", "DBB", "DBE"))
+    assert {urlsplit(quotes[t].source).hostname for t in ("DBA", "DBB", "DBE")} == {
+        "www.invesco.com"
+    }
 
 
 def test_every_held_tradable_currency_pair_has_a_quoted_spread():

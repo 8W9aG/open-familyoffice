@@ -156,3 +156,11 @@ def test_the_fetcher_is_registered_and_the_tick_clears_it(monkeypatch):
 
 def test_a_filing_time_is_utc():
     assert utc_text("2024-01-01T10:00:00.000Z") == "2024-01-01T10:00:00+00:00"
+
+
+def test_an_amount_too_large_for_a_float_gives_no_bar():
+    huge = b"<p>Item 9.1. Estimated NAV Per Share was $" + b"9" * 400 + b"</p>"
+    sec = Sec([(2, "2024-03-01T10:00:00.000Z", "1-U", VALUE),
+               (1, "2024-02-01T10:00:00.000Z", "1-U", huge)])  # fmt: skip
+    bars = mw.Reader().fetch("77", "daily", None, sec)
+    assert [b.time for b in bars] == ["2024-03-01T10:00:00+00:00"]

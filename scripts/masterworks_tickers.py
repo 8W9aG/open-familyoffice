@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import re
 from collections.abc import Callable, Mapping
 from pathlib import Path
@@ -158,8 +159,9 @@ def ticker(title: str, symbols: list[str]) -> str:
     Returns:
         The YAML.
     """
+    name = json.dumps(title, ensure_ascii=False)  # a JSON string is valid YAML
     sources = "".join(f'  - dataset: {masterworks.DATASET}\n    symbol: "{s}"\n' for s in symbols)
-    return (f'name: "{title}"\nmarket: art\nvenue: Masterworks\nregulated: false\ncurrency: USD\n'
+    return (f"name: {name}\nmarket: art\nvenue: Masterworks\nregulated: false\ncurrency: USD\n"
             f"tradable: false\nsources:\n{sources}")  # fmt: skip
 
 

@@ -6,6 +6,7 @@ import importlib.util
 from pathlib import Path
 
 import pytest
+import yaml
 
 from open_familyoffice import units
 from open_familyoffice.art import masterworks
@@ -151,3 +152,9 @@ def test_the_registry_has_every_painting_as_an_untradable_ticker():
     assert len(set(symbols)) == len(symbols)
     assert all(masterworks.split(s) for s in symbols)
     assert [s.symbol for s in held["MW-075"].sources][0].isdecimal()
+
+
+def test_a_name_with_a_quote_or_a_backslash_is_still_yaml():
+    text = mt.ticker('Foo "Bar" \\q Édouard', ["77"])
+    assert yaml.safe_load(text)["name"] == 'Foo "Bar" \\q Édouard'
+    assert "Édouard" in text
