@@ -59,11 +59,13 @@ def _market(ticker, prices, times=None):
 @pytest.mark.parametrize(("base", "first", "last"), [("USD", 7.5, 6.0), ("GBP", 6.0, 6.0)])
 def test_pence_become_dollars_or_pounds_at_each_date_s_rate(registry, base, first, last):
     m = _market(LAND, [600.0, 600.0])
-    m = replace(m, dividends={LAND: {m.times[1]: 10.0}})
+    m = replace(m, dividends={LAND: {m.times[1]: 10.0}}, highs={LAND: {m.times[1]: 700.0}},
+                lows={LAND: {m.times[1]: 500.0}})  # fmt: skip
     records = {POUND: _rates((date(2024, 7, 1), 1.25), (date(2024, 7, 2), 1.0))}
     out = currency.converted(m, registry, records, AT, base)
     assert list(out.closes[LAND].values()) == pytest.approx([first, last])
     assert out.dividends[LAND][m.times[1]] == pytest.approx(0.1)
+    assert (out.highs[LAND][m.times[1]], out.lows[LAND][m.times[1]]) == pytest.approx((7.0, 5.0))
 
 
 def test_a_run_s_capital_is_not_in_pence():
@@ -192,7 +194,7 @@ FIELDS = {"market": "real estate", "currency": "GBX", "uk_reit": True}
 
 
 @pytest.mark.parametrize(("change", "why"), [
-    ({"uk_reit": "yes"}, "uk_reit"),
+    ({"uk_reit": "yes"}, "X.yaml: uk_reit "),
     ({"market": "equities"}, "a uk_reit is in real estate, in GBX"),
     ({"currency": "GBP"}, "a uk_reit is in real estate, in GBX"),
     ({"fees": "kalshi"}, "uk_reit sets fees: remove it"),
@@ -201,6 +203,14 @@ FIELDS = {"market": "real estate", "currency": "GBX", "uk_reit": True}
 def test_a_wrong_uk_reit_field_is_refused(tmp_path, change, why):
     with pytest.raises(RegistryError, match=why):
         uk_reits.parse(tmp_path / "X.yaml", FIELDS | change)
+
+
+@pytest.mark.parametrize("change", [{"uk_reit": True}, {"a_share": "main"}])
+def test_the_registry_names_the_file_of_a_wrong_field(tmp_path, change):
+    data = {"name": "X", "market": "bonds", "venue": "V", "regulated": True, "currency": "USD",
+            "sources": [{"dataset": "yahoo-finance", "symbol": "X"}], **change}  # fmt: skip
+    with pytest.raises(RegistryError, match="X.yaml: an? (uk_reit|a_share) is in"):
+        units._ticker(tmp_path / "X.yaml", data)
 
 
 def test_a_right_uk_reit_field_gives_its_venue(tmp_path):
