@@ -17,8 +17,8 @@ it.
 
 FRED's list doesn't fit every release (#1401). Some of its days hold two reports, such as
 durable goods and factory orders, and others hold only a revision. So each release of
-:data:`HEADLINES` takes its days from one series that the report leads with: the days on
-which the series first had a new month (:func:`first_days`).
+:data:`HEADLINES` reads the series that the report leads with. Its days are those on which
+that series first had a new month (:func:`first_days`).
 """
 
 from __future__ import annotations
@@ -99,8 +99,8 @@ class Headline:
 CENSUS = "Census Bureau"
 TEN = time(10, 0)
 # The releases beyond FRED's own lists, by the name in their symbol (#1401). Each moved the
-# 10-year Treasury in Gilbert, Scotti, Strasser and Vega (2015) or Kurov, Sancetta, Strasser
-# and Wolfe (2016), except the Empire State survey, which neither study has.
+# 10-year Treasury in one of two studies: Gilbert, Scotti, Strasser and Vega (2015), or
+# Kurov, Sancetta, Strasser and Wolfe (2016). Neither has the Empire State survey.
 HEADLINES = {
     "housing_starts": Headline(Release("New Residential Construction", CENSUS, EARLY), ("HOUST",)),
     "new_home_sales": Headline(Release("New Residential Sales", CENSUS, TEN), ("HSN1F",)),
