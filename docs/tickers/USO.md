@@ -54,7 +54,7 @@ sources:
 
 **Tax (`open_familyoffice/costs/tax.py`).** The store holds no distribution from the fund, so all of its return is a gain.
 
-- **US (2026):** the model taxes the fund like a share, with income rates on gains held a year or less and the long-term rate after that. The project's notes say that a commodity pool such as `USO` is a partnership for US tax (`open_familyoffice/offshore_funds/__init__.py`). The model has no rule for that, so its US figure may be wrong.
+- **US (2026):** the model taxes the fund like a share. It uses income rates on gains held a year or less, and the long-term rate after that. The project's notes say that a commodity pool such as `USO` is a partnership for US tax (`open_familyoffice/offshore_funds/__init__.py`). The model has no rule for that, so its US figure may be wrong.
 - **UK (2026/27):** the fund is not on HMRC's list of reporting funds. So the model treats it as an offshore fund, and taxes a gain as income at the holder's marginal rate. The yearly exemption does not apply. A loss is still a capital loss.
 - **Australia (2026-27):** first in, first out, with the 50% discount after 12 months.
 - **New Zealand (2026-27):** trading gains are income. A book of foreign shares over NZD 50,000 at cost is under the FIF rules (`open_familyoffice/costs/nz_fif.py`).
@@ -95,7 +95,7 @@ sources:
 **What our copy can't show, and better sources:**
 
 - **A quoted spread** (the issuer's page, free, high): see section 1 and #4485.
-- **The fund's daily holdings and shares outstanding** (the issuer's site, free, high): they would show which contracts it holds, when it rolls, and the flow of money in and out.
+- **The fund's daily holdings and shares outstanding** (the issuer's site, free, high): they would show which contracts it holds and when it rolls. They would also show the flow of money in and out.
 - **Single contracts** (`norgate-futures`, paid, high): they would split the fund's return into the move of crude and the roll.
 - **The net asset value** (the issuer's site, free, medium): it would show when the shares trade above or below the value of the futures.
 
@@ -130,7 +130,7 @@ These numbers come from `scripts/ticker_profile.py USO` through 2026-12-24. The 
 - **In a shortage, it gained more.** In 2022 and 2026 the fund beat the price of crude by a wide margin.
 - **So the fund is a bet on the price and on the shape of the curve.** Over its whole life the price of crude rose and the fund lost three quarters of its value.
 
-**The link with shares changes.** The correlation of daily returns with `SPY` was 0.46 from 2006 to 2013, 0.33 from 2014 to 2019, 0.18 in 2021 and 2022, and −0.01 since 2023. The one figure of 0.320 hides that.
+**The link with shares changes.** The correlation of daily returns with `SPY` was 0.46 from 2006 to 2013 and 0.33 from 2014 to 2019. It was 0.18 in 2021 and 2022, and −0.01 since 2023. The one figure of 0.320 hides that.
 
 **Some of the largest moves.** This run read no outside source. So it names a cause only where `HO.md` gives one, and `HO.md` read no source for the events of 2020 and 2022.
 
@@ -168,7 +168,12 @@ These numbers come from `scripts/ticker_profile.py USO` through 2026-12-24. The 
 - **Flows into the fund.** Creations and redemptions of a fund can carry demand that is not news ([review](../literature/etf-arbitrage-non-fundamental-demand.md)). The store has no flow data for `USO`.
 - **Trend.** Moskowitz, Ooi and Pedersen find trends across futures ([review](../literature/time-series-momentum.md)). The project's time-series momentum family holds `USO` as one leg of such rules (section 6).
 
-**Other open reviews that bear on it:** #1517 and #1377 (what the stock reports tell oil prices), #4344 (product spreads and oil prices), #4319 (commodity futures ten years later) and #2394 (index money and daily reversals).
+**Other open reviews that bear on it:**
+
+- #1517 and #1377: what the EIA's stock reports tell oil prices.
+- #4344: product spreads and oil prices.
+- #4319: commodity futures ten years later.
+- #2394: index money and daily reversals.
 
 ## 6. What the project knows
 
