@@ -253,10 +253,12 @@ def homes(root: Path, get: Get) -> list[Bar]:
     fit = _fit(root, end + 1)
     names = (*NAMES, "value")
     levels = np.array([last.values[name] for name in names])
-    return [files.month_bar(month, _known(newest),
-                            dict(zip(names, (levels * fit[:, month] / fit[:, first]).tolist(),
-                                     strict=True)))
-            for month in range(first + 1, end + 1)]  # fmt: skip
+    out = []
+    for month in range(first + 1, end + 1):
+        grown = (levels * fit[:, month] / fit[:, first]).tolist()
+        values = dict(zip(names, grown, strict=True))  # pragma: no mutate, equivalent: one length
+        out.append(files.month_bar(month, _known(newest), values))
+    return out
 
 
 def _editions(get: Get) -> dict[date, str]:

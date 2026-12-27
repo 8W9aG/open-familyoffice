@@ -111,7 +111,9 @@ def test_a_new_release_is_kept_and_adds_one_month_of_prices(root, web):
     (bar,) = releases.homes(root, web)
     folder = root / "property/releases/land-registry/2016-02-26"
     assert (folder / "changes.csv").read_bytes() == web.changes.encode()
-    note = json.loads((folder / "note.json").read_text())
+    text = (folder / "note.json").read_text()
+    note = json.loads(text)
+    assert text == json.dumps(note, indent=1)  # one field on a line, to read by eye
     assert note["last"] == "2016-02-01" and note["file"] == "changes.csv"
     assert note["url"] == releases.CHANGES and note["bytes"] == len(web.changes)
     assert sorted(p.name for p in folder.iterdir()) == ["changes.csv", "note.json"]
@@ -306,6 +308,13 @@ def test_the_command_prints_the_statuses(root, monkeypatch, capsys):
     monkeypatch.setattr(releases, "pull", pull)
     assert releases.main(root) == ["hole"] and seen == [(root, UTC)]
     assert capsys.readouterr().out == '{"a": "ok", "b": "ok"}\n'
+
+
+def test_the_fit_says_how_far_it_is(root, capsys):
+    releases._fit(root, MONTHS)
+    lines = capsys.readouterr().err.splitlines()
+    assert [n for n in lines if n[:3] in ("[1/", "[2/", "[3/")] == [
+        "[1/3] sales", "[2/3] pairs", "[3/3] index"]  # fmt: skip
 
 
 def test_the_last_day_of_a_month():

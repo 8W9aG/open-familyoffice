@@ -174,11 +174,12 @@ def test_a_file_that_came_in_part_is_not_kept(tmp_path):
     path = tmp_path / "a.csv"
     note = pull.download("https://x", path, lambda url: _Reply(b"abc", 3))
     assert path.read_bytes() == b"abc" and (note["url"], note["bytes"]) == ("https://x", 3)
+    assert datetime.fromisoformat(note["pulled"]).tzinfo == UTC
     assert pull.download("https://x", path, lambda url: _Reply(b"abcd"))["bytes"] == 4
     other = tmp_path / "b.csv"
     with pytest.raises(ValueError, match=r"b.csv: 3 bytes came of 5"):
         pull.download("https://x", other, lambda url: _Reply(b"abc", 5))
-    assert not other.exists()
+    assert not other.exists() and (tmp_path / "b.part").exists()
 
 
 def test_a_page_is_opened_with_a_browser_s_name(monkeypatch):

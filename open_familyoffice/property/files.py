@@ -89,7 +89,8 @@ def opened(url: str) -> Any:
     Returns:
         The response.
     """
-    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})  # noqa: S310
+    headers = {"User-Agent": "Mozilla/5.0"}  # pragma: no mutate, equivalent: urllib fixes case
+    request = urllib.request.Request(url, headers=headers)  # noqa: S310 (this file's own URLs)
     return urllib.request.urlopen(request, timeout=PAUSE)  # noqa: S310 (this file's own URLs)
 
 
@@ -109,7 +110,7 @@ def download(url: str, path: Path, get: Callable[[str], Any] = opened) -> dict[s
     """
     part = path.with_suffix(".part")
     with get(url) as response, part.open("wb") as file:
-        while piece := response.read(1 << 20):
+        while piece := response.read(1 << 20):  # pragma: no mutate, equivalent: any size
             file.write(piece)
         said = response.headers.get("Content-Length")
     size = part.stat().st_size
@@ -141,11 +142,12 @@ def tables(db: duckdb.DuckDBPyConnection, sales: str) -> None:
         db: The database.
         sales: The query that gives the sales, with the columns of :data:`COLUMNS`.
     """
-    db.execute("CREATE TEMP TABLE counties (county VARCHAR, region INTEGER)")
+    db.execute("CREATE TEMP TABLE counties (county VARCHAR, region INTEGER)")  # pragma: no mutate
     places = [(county, n) for n, names in enumerate(COUNTIES.values())
               for county in names.split("|")]  # fmt: skip
     db.executemany("INSERT INTO counties VALUES (?, ?)", places)
-    db.execute("CREATE TEMP TABLE types (type VARCHAR, place INTEGER)")
+    # SQL ignores the case of a name.
+    db.execute("CREATE TEMP TABLE types (type VARCHAR, place INTEGER)")  # pragma: no mutate
     db.executemany("INSERT INTO types VALUES (?, ?)",
                    [(letter, n) for n, (letter, _, _) in enumerate(TYPES.values())])  # fmt: skip
     db.execute(f"""
@@ -212,7 +214,7 @@ def indices(
         f"SELECT cell, bought, sold, ln(sale / price) AS gain FROM '{path}' WHERE NOT new"
     ).fetchnumpy()
     cell, bought, sold = (np.asarray(found[k], dtype=np.int64) for k in ("cell", "bought", "sold"))
-    gain = np.asarray(found["gain"], dtype=np.float64)
+    gain = np.asarray(found["gain"], np.float64)  # pragma: no mutate, equivalent: it is a DOUBLE
     fits = [repeat_sales.build(bought[own], sold[own], gain[own], months)
             for n in range(len(CELLS)) for own in (cell == n,)]  # fmt: skip
     return fits, repeat_sales.build(bought, sold, gain, months)
@@ -248,8 +250,8 @@ def sheet(data: bytes, code: str) -> list[dict[str, str]]:
     Returns:
         The rows whose first cell is a date, which a workbook keeps as a number.
     """
-    return [row for row in aqr.cells(data, "Table 1", BOOK)
-            if row.get("A", "").isdigit() and code in row]  # fmt: skip
+    rows = aqr.cells(data, "Table 1", BOOK)
+    return [row for row in rows if "A" in row and row["A"].isdigit() and code in row]
 
 
 def rent_levels(data: bytes, months: int) -> Floats:
