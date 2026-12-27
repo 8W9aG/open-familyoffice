@@ -2,6 +2,12 @@
 
 Draw `draw-1227182206` (revise, prediction markets, daily, revising `kalshi-fed-doubt-bill-spread`). This unit is a new trial in the `kalshi-fed-bill-lead` family, so its spec names `family: kalshi-fed-bill-lead`. The choice of the threshold in doubt comes from section 8 of the research report on `KALSHI-FED` (`docs/tickers/KALSHI-FED.md`, `data_through: 2026-12-14`). I also read the results of all five earlier members before I wrote this. So this revision carries hindsight, as they did. This thesis was committed before any code was written or any backtest was run.
 
+## In brief
+
+- **Claim:** The equal move at each Fed meeting that `T3MFF` prices picks the side of the threshold in doubt that beats bills after fees.
+- **Rule:** For each meeting within 60 days, buy that side of the threshold nearest 50c at 15c to 85c, with 5% of the bankroll, and hold it to its payout.
+- **Result:** Sharpe +0.45 and +5.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 8.9%; rejected.
+
 ## The claim
 
 The three-month Treasury yield less the federal funds rate (`T3MFF`) gives the pace of policy that bills price, as an equal move at each FOMC meeting in the next 90 days. That pace gives an implied rate after each meeting. For each meeting that closes within 60 days, take the Kalshi threshold whose last price is nearest 50c. The side of it on which the implied rate falls earns more than bills after Kalshi's fee.
@@ -49,3 +55,55 @@ All parameters were chosen before the test and are not searched. The 60 days com
 Expected, if the claim holds: a return above bills after fees, with gains from several meetings in more than one year, and at least 40 settled positions.
 
 Refuted by a mean excess over bills at or below 0, by fewer than 40 settled positions (the report's floor), or by a `rejected` verdict. The window holds that of `kalshi-fed-doubt-bill-forward`, whose Sharpe ratio was the family's best. So a gain here is not independent evidence. The write-up must give the positions at the second meeting ahead on their own, because no earlier rule of this form took them.
+
+## The test
+
+`uv run python scripts/backtest.py kalshi-fed-doubt-bill-pace` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's Fed decision markets (`KXFED` and `FED`), from 4 July 2021 to 27 December 2026 (2,003 daily periods). It read each FRED series as known at each decision. It is one trial, the sixth of the family. Nothing in the rule changed after the run. The rule is `open_familyoffice/strategies/kalshi/fed/kalshi_fed_doubt_bill_pace.py`, and its tests are in `tests/test_kalshi_fed_doubt_bill_pace.py`.
+
+The five earlier members were rerun as of their own records' times. They now count 6 trials, and all five stay `rejected`.
+
+## The result
+
+**Rejected.** The bankroll earned +5.6% a year (+34.7% in total) against bills' +3.7% a year (+22.3%), with 4.9% volatility (`backtests/kalshi-fed-doubt-bill-pace.json`). Its Sharpe ratio was +0.45, its Sortino ratio +0.61 and its drawdown 8.9%. These returns are net of costs and before UK tax. The deflated Sharpe ratio is 0.421 against the level of 0.95, over 6 trials, and StepM doesn't reject. The monthly Sharpe gap over bills, after UK tax, is +0.087, with a one-sided p of 0.25 over 66 months.
+
+**The thesis is refuted by its own test.** One of its three tests failed: the verdict is `rejected`. The other two passed. The mean excess over bills is above 0, and 53 positions settled, over the floor of 40. `kalshi-fed-bill-lead` settled 61, and the four members after it fell short of that floor.
+
+**The change did what it was made to do, but the added positions are small.** Of 1,296 orders in 68 markets, 54 filled, at 36 settled meetings and one open one. The table splits the settled positions by the meeting ahead at the first fill. "Expected wins" is the sum of the mean costs with fees, which is what the prices implied.
+
+| Meeting ahead | Settled positions | Won | Expected wins | Staked | Net after fees |
+|---|---|---|---|---|---|
+| The next | 12 | 10 | 8.9 | $40,701 | +$9,086 |
+| The one after | 41 | 21 | 22.9 | $24,928 | +$1,131 |
+| Both | 53 | 31 | 31.8 | $65,629 | +$10,218 |
+
+- **The second meeting shows no edge.** This is the split that the thesis asked for. The rule won 21 of 41 there, below what the prices implied. Its small gain comes from the sizes of the fills, not from the choice of side.
+- **One position is most of the gain.** July 2022, "no" above 2.50%, gave +$8,374, which is 82% of the net gain. `kalshi-fed-doubt-bill-path` won on the same threshold and side, from the same day.
+- **Over all positions, the side is no better than the price.** 31 of 53 won, against 31.8 expected.
+- **The gain came early.**
+
+| Closed in | Settled positions | Won | Net after fees |
+|---|---|---|---|
+| 2022 | 14 | 6 | +$9,600 |
+| 2023 | 10 | 7 | +$3,262 |
+| 2024 | 9 | 5 | −$2,723 |
+| 2025 | 10 | 6 | −$914 |
+| 2026 | 10 | 7 | +$993 |
+
+- **The equal pace failed where the Fed moved in one large step or changed course.** September 2024, "yes" above 5.00%, lost $6,522. The Fed cut by 50 basis points there, and the rule's implied cut was under 37.5. September 2025, "yes" above 4.25%, lost $2,511: the implied cut was under 12.5 over two meetings, and the Fed cut by 25.
+- **The fills are uneven.** 23 of the 54 positions cost less than $150 each, and only 7 cost more than $5,000. So 53 settled positions hold far less evidence than their number suggests.
+
+The splits by year and by size were made after the test, so they describe the result and are not evidence.
+
+**After the source.** The report's `data_through` is 14 December 2026, so 13 periods are after it, under the 36 needed to judge.
+
+## What it had to do without
+
+- **A price of each meeting.** One spread can't say which meeting a move belongs to, so the rule had to assume an equal pace. Fed funds futures (`ZQ`) price each meeting itself, and are under `wanted`.
+- **Trades in the later meeting.** From 43 to 60 days before the close, few takers trade the threshold in doubt. The 41 settled positions there cost $608 on average, against a stake of about $5,000 to $6,500.
+- **No order book.** An order fills only at later taker trades on its side, so the fills say nothing about the spread.
+
+A further revision of this family that reads bills has little left to test. All six members read a direction or a level from a bill yield, in different windows. None beats Kalshi's price by more than luck allows. `ZQ` is the input that would change the question.
+
+## Literature
+
+Each source that the thesis cites is covered: the research report is `docs/tickers/KALSHI-FED.md`, Diercks, Katz and Wright (2026) is #1321, and Page and Clemen (2013) is `docs/literature/prediction-market-calibration.md`. No new literature issue was opened.
