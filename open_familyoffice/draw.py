@@ -11,8 +11,7 @@ A draw has four stages, in the order the maintainer set on 2026-11-29:
    units of the kind grow, up to :data:`REVISE_CAP`. With nothing to revise in the drawn
    market and horizon, the draw explores, with a note.
 3. **Market:** a market that trades (not ``economic``), weighted towards markets with few units.
-   For a strategy, the weight is also multiplied by the market's need: a market with few
-   strategies that can add a new source to the live portfolio needs more (``research/needs.py``,
+   For a strategy, the live portfolio's need of the market multiplies it (``research/needs.py``,
    #4438). A portfolio adds no new source, so no need weighs its market.
 4. **Horizon:** weighted the same way.
 
@@ -87,8 +86,7 @@ class Draw:
         redraws: Each stage drawn again, and why.
         suggestions: What an explore draw may use: datasets, tickers and graph edges, or
             strategies and a weighting for a portfolio.
-        need: The live portfolio's need of the market, which weighed it (#4438), or None when
-            no need did.
+        need: The live portfolio's need of the market, which weighed it (#4438), or None.
     """
 
     id: str
@@ -425,8 +423,7 @@ def draw(registry: Registry, seed: int, now: datetime,
         reports: The tickers' research reports (:func:`research.reports.load`).
         taken: The tickers that recent research draws hold (:func:`held_tickers`).
         edges: The candidate graph edges (:func:`research.suggested_edges.load`), or None.
-        needs: What the live portfolio needs from each market (:func:`research.needs.read`),
-            or None.
+        needs: What the live portfolio needs (:func:`research.needs.read`), or None.
 
     Returns:
         The draw.
@@ -445,11 +442,10 @@ def draw(registry: Registry, seed: int, now: datetime,
                        "is a strategy")  # fmt: skip
     built = _built(registry, d.kind)
     _mode(rng, built, d)
-    needed, note = (research_needs.usable(needs, registry, now) if d.kind == "strategies"
-                    else (None, ""))  # fmt: skip
-    if note:
-        d.notes.append(note)
-    _market(rng, registry, d, built, recent or set(), needed)
+    needs = needs if d.kind == "strategies" else None  # a portfolio adds no new source
+    needs, notes = research_needs.usable(needs, registry, now)
+    d.notes.extend(notes)
+    _market(rng, registry, d, built, recent or set(), needs)
     _horizon(rng, registry, d, built, recent or set())
     _suggest(rng, registry, d, built, reports, edges)
     return d

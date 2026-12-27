@@ -75,15 +75,15 @@ def test_the_file_holds_the_needs_with_its_markets_in_order(tmp_path):
 
 def test_a_draw_reads_only_the_live_portfolio_s_needs_and_notes_an_old_file():
     found = _needs({})
-    assert needs.usable(None, _registry(), NOW) == (None, "")
-    assert needs.usable(found, _registry(), NOW + needs.OLD) == (found, "")
-    kept, note = needs.usable(found, _registry(), NOW + needs.OLD + timedelta(seconds=1))
+    assert needs.usable(None, _registry(), NOW) == (None, [])
+    assert needs.usable(found, _registry(), NOW + needs.OLD) == (found, [])
+    kept, notes = needs.usable(found, _registry(), NOW + needs.OLD + timedelta(seconds=1))
     assert kept == found
-    assert note == ("market: draws/needs.json is more than 30 days old. "
-                    "Run scripts/portfolio_needs.py")  # fmt: skip
+    assert notes == ["market: draws/needs.json is more than 30 days old. "
+                     "Run scripts/portfolio_needs.py"]  # fmt: skip
     assert needs.usable(found, _registry("prelive"), NOW) == (
-        None, "market: draws/needs.json is for live-one, which is not live, so no need weighs "
-        "the market. Run scripts/portfolio_needs.py")  # fmt: skip
+        None, ["market: draws/needs.json is for live-one, which is not live, so no need weighs "
+               "the market. Run scripts/portfolio_needs.py"])  # fmt: skip
 
 
 def test_the_committed_file_names_a_portfolio_and_the_markets_that_a_draw_can_reach():

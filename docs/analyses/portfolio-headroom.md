@@ -2,7 +2,7 @@
 
 The maintainer asked for a portfolio of the registered strategies with a higher Sharpe ratio than the live one, `eight-sources-equal-risk` (+1.59, paper trade). This page gives the screen and its result. The result is negative. It also gives the three issues that the result opened: #4437, #4438 and #4439.
 
-The page was corrected later the same day. [*Corrections*](#corrections) lists what changed.
+A correction followed later the same day. [*Corrections*](#corrections) lists what changed.
 
 ## In brief
 
@@ -31,7 +31,7 @@ Each rule below chose its members or sizes from data up to a cutoff. The screen 
 
 The first row is not a fair baseline, because its sizes read the future. The second row is the fair baseline: the same members, with sizes from the past. One size in it still reads the future. The Kalshi sleeve starts in 2021, so its volatility comes from its whole record. The choice of the eight members also used their known results, in every row but the last two. The greedy rule and the cluster rule lose to the baseline after both cutoffs.
 
-**Sizes by the Sharpe ratio.** The third row beats the first two, but the gain doesn't hold. The Kalshi sleeve had no record at either cutoff, so the screen had to assume its Sharpe ratio, at 0.8. With 0.4 in its place, the gain over the baseline is +0.04 after 2018 and −0.02 after 2020. A second test needs no such assumption. It sets the sizes again each January from the past only, and a sleeve joins one year after its first position. From 1994, sizes by the Sharpe ratio then change the portfolio's Sharpe ratio by −0.01 (95% interval −0.12 to +0.10, from a bootstrap in blocks of 60 days).
+**Sizes by the Sharpe ratio.** The third row beats the first two, but the gain doesn't hold. The Kalshi sleeve had no record at either cutoff, so the screen had to assume its Sharpe ratio, at 0.8. With 0.4 in its place, the gain over the baseline is +0.04 after 2018 and −0.02 after 2020. A second test needs no such assumption. It sets the sizes again each January from the past only, and a sleeve joins one year after its first position. From 1994, sizes by the Sharpe ratio then change the portfolio's Sharpe ratio by −0.01. A bootstrap in blocks of 60 days gives a 95% interval of −0.12 to +0.10.
 
 **One strategy at a time.** The screen added each strategy alone, at equal risk, to the eight over the portfolio's whole span. The best one raised the model's Sharpe ratio from +1.64 by +0.10 (`aapl-megacap-tech-winner-take-all`). The next were `aapl-msft-platform-duopoly-switch` (+0.05), `vgt-mega-cap-core-rotation` (+0.05), `mu-vix-curve-regime` (+0.05) and `crypto-attention-uptrend-weekly` (+0.05). These gains are in sample, and the best one of 296 is high by luck. `aapl-megacap-tech-winner-take-all` was the greedy rule's first pick at both cutoffs. It added +0.13 and +0.12 in sample, and nothing after.
 

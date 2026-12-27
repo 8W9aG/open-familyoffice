@@ -85,7 +85,8 @@ def read(path: Path) -> Needs | None:
     return Needs(**json.loads(path.read_text(encoding="utf-8")))
 
 
-def usable(needs: Needs | None, registry: Registry, now: datetime) -> tuple[Needs | None, str]:
+def usable(needs: Needs | None, registry: Registry,
+           now: datetime) -> tuple[Needs | None, list[str]]:  # fmt: skip
     """The needs that a draw may read, and what it notes about them.
 
     Args:
@@ -94,15 +95,14 @@ def usable(needs: Needs | None, registry: Registry, now: datetime) -> tuple[Need
         now: The time of the draw.
 
     Returns:
-        The needs, or None when they are for a portfolio that is not live. Then the note, empty
+        The needs, or None when they are for a portfolio that is not live. Then the notes, none
         when there is nothing to say.
     """
     if needs is None:
-        return None, ""
+        return None, []
     if needs.portfolio not in {p.id for p in registry.portfolios.values() if p.status == LIVE}:
-        return None, (f"market: {IN_REGISTRY} is for {needs.portfolio}, which is not live, so no "
-                      f"need weighs the market. Run {SCRIPT}")  # fmt: skip
+        return None, [f"market: {IN_REGISTRY} is for {needs.portfolio}, which is not live, so no "
+                      f"need weighs the market. Run {SCRIPT}"]  # fmt: skip
     if now - datetime.fromisoformat(needs.as_of) > OLD:
-        return needs, (f"market: {IN_REGISTRY} is more than {OLD.days} days old. "
-                       f"Run {SCRIPT}")  # fmt: skip
-    return needs, ""
+        return needs, [f"market: {IN_REGISTRY} is more than {OLD.days} days old. Run {SCRIPT}"]
+    return needs, []
