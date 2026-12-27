@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
+from open_familyoffice.data.macro.energy import early_gas
 from open_familyoffice.evaluation.evaluation import KINDS, Evaluation
 from open_familyoffice.graph.graph_versions import GRAPHS as GRAPHS
 from open_familyoffice.graph.graph_versions import GraphVersions
@@ -228,7 +229,9 @@ class Store(GraphVersions, TickState):
         filer tagged in thousands or millions (:mod:`storage.share_counts`, #2532). It leaves out
         a net income that a proxy statement gave (:mod:`storage.proxy_facts`, #2695). It keeps
         one Commitments of Traders report a week (:mod:`storage.cot_weeks`, #3979). It leaves
-        out a surprise against a lapsed forecast (:mod:`storage.lapsed_forecasts`, #4342).
+        out a surprise against a lapsed forecast (:mod:`storage.lapsed_forecasts`, #4342). It
+        leaves out the lines of EIA's gas report that count too early (:mod:`energy.early_gas`,
+        #4478).
 
         Args:
             source: The series.
@@ -240,6 +243,7 @@ class Store(GraphVersions, TickState):
         lines = late_posts.corrected(source, self.raw_records(source, horizon))
         lines = lapsed_forecasts.without(source, share_counts.without(source, lines))
         lines = cot_weeks.weekly(source, proxy_facts.without(source, lines))
+        lines = early_gas.without(source, lines)
         if horizon != DAILY:
             return lines
         return settled_bars.settled(source, false_bars.without(source, lines))
