@@ -1,1 +1,0 @@
-- Add Kinder Morgan (`KMI`) deep dive: 3 literature reviews (closing `#2926`), quarterly research report (`docs/tickers/KMI.md`), 10 backtested `kmi-*` strategies (5 candidates, 3 StepM passes), and deep-dive post.
