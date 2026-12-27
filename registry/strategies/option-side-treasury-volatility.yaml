@@ -1,0 +1,31 @@
+name: Buy puts while stock options are cheap against Treasury volatility, else sell calls
+description: "Always holds the S&P 500 with one option trade, and lets the Treasury market say whether options are cheap. At the start of each month, divides the VIX (FRED VIXCLS, as known then) by the standard deviation of the last 21 daily returns of IEF, a fund of 7-10 year Treasuries. While that ratio is at or below its median of the last 252 trading days, it holds CBOE-PPUT, the S&P 500 with a one-month 95% put bought each month. Otherwise it holds CBOE-BXMD, the S&P 500 with a one-month 30-delta call sold each month. Carr and Wu (2009) report that sellers of S&P 500 variance earn a premium on average; no source tests this rule. Both tickers are Cboe indices copied with listed options, and the harness charges their rolls. IEF is read and never held. The benchmark is the two held in equal shares. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [CBOE-BXMD, CBOE-PPUT]
+reads: [IEF]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  one: 1
+  month: 21
+  year: 252
+rule:
+  score: price
+  when: (ratio(price, ticker(CBOE-BXMD)) >= $one and ratio(price, ticker(CBOE-BXMD)) <= $one and ratio(series(fred.VIXCLS), volatility(ticker(IEF), month)) > median(ratio(series(fred.VIXCLS), volatility(ticker(IEF), month)), year)) or (ratio(price, ticker(CBOE-PPUT)) >= $one and ratio(price, ticker(CBOE-PPUT)) <= $one and ratio(series(fred.VIXCLS), volatility(ticker(IEF), month)) <= median(ratio(series(fred.VIXCLS), volatility(ticker(IEF), month)), year))
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: move-index
+    provider: "ICE BofA MOVE index, via Yahoo Finance (^MOVE)"
+    access: free
+    adds: "The implied volatility of one-month Treasury options each day, in place of IEF's own past volatility."
+    expected: "Compares two option prices, not an option price with past returns. The ratio would then move less with last month's moves in one market, but the calm-market problem of this rule would stay."
+    impact: low
+  - dataset: spx-option-quotes-before-2008
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of S&P 500 index options from before 2008, at each monthly roll of the two indices."
+    expected: "Gives the cost of the rolls and the switches in 2003 to 2007, where the registry's cost from later quotes is probably too low. The switches cost 0.2% a year here, so the result would hardly change."
+    impact: low
