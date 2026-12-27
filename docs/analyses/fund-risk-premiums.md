@@ -98,3 +98,24 @@ The method, the pass mark and the data source are those of R1 and R2. All three 
 - **Missing distributions:** a year in which a fund lists none is reported. No correction is made unless it raises a fund's filed return, with the same checks as for SHRIX.
 - **Known before the test:** trend funds did well in 2022, and AQR's funds did well from 2021 after poor years from 2018 to 2020. So this is not a blind test.
 - **Trials so far:** this search has now tested more than 25 rules and 14 portfolios on mostly the same years. A result just above 2.0 would be partly luck.
+
+## Result of R3, R4, R5 and P14
+
+| Trial | Monthly Sharpe ratio, all years | t | From 2018 | From July 2021 | Correlation with P13 | Outcome |
+| --- | --- | --- | --- | --- | --- | --- |
+| R3, trend | +0.21 from 2007 | 0.9 | +0.21 | +0.20 | -0.06 | Fails |
+| R4, market-neutral styles | +0.30 from 1998 | 1.6 | +0.45 | +1.26 | -0.09 | Fails, because t is under 2 |
+| R5, convertible arbitrage | +0.63 from 2000 | 3.2 | +0.77 | +0.37 | +0.59 | Passes |
+
+P14, which adds R5, gives +1.88. R5 moves with the members already held, so it lowers the ratio. R4 would have helped, but it missed the mark set before the test, so it stays out.
+
+Several trend funds list no distribution in some years. Their returns may be understated, and no correction was made.
+
+## P15, fixed before it runs
+
+`pinnacle-value-all-outcomes.md` says that W1 can't trade today, because football-data's Pinnacle prices ended in July 2025. That is wrong. The Odds API lists Pinnacle among its European bookmakers, with history from June 2020, and this project already reads that source. Its page warns that the prices may be delayed.
+
+- **P15, the headline:** every source that passed its own test, at the 1% target. It is P13 with W1 and R5. R5 is in, although P14 shows that it lowers the ratio, because leaving it out would be a choice made after its result.
+- **P15 without R5** is also reported, as a second figure and not as the headline.
+- **W1 after May 2025:** it earns nothing in the model, because its prices for those months were not bought. Those months count.
+- **Stress:** P15 with W1's 2% price cut, and P15 with C4's double costs.
