@@ -9,7 +9,12 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import units
+from open_familyoffice import draw, units
+from open_familyoffice.costs import currency
+from open_familyoffice.overnight import opens
+from open_familyoffice.research.markets import priced
+from open_familyoffice.sizing import passive
+from open_familyoffice.sizing.rules import MARKET_MARGIN
 from open_familyoffice.storage.symbol_windows import symbols, window
 from open_familyoffice.units import REGISTRY, RegistryError, Source, load
 
@@ -288,6 +293,18 @@ def test_the_new_markets_are_in_markets():
     assert units.UNTRADED == ("art", "nft", "memecoins", "economic")
     assert units.UNREPORTED == ("art", "nft", "memecoins")
     assert {units.ART, units.NFT, units.MEMECOINS} <= set(units.MARKETS)
+
+
+def test_a_listed_property_fund_is_treated_as_an_equity_fund_is():
+    assert units.REAL_ESTATE in units.MARKETS and units.REAL_ESTATE not in units.UNTRADED
+    assert units.LISTED == ("equities", "real estate")
+    for markets in (passive.MARKETS, currency.FUNDED, opens.MARKETS):
+        assert {"equities", "real estate"} <= set(markets)
+    assert MARKET_MARGIN["real estate"] == MARKET_MARGIN["equities"]
+    reg = units.load()
+    assert "real estate" in draw.TRADED
+    assert reg.tickers["VNQ"].market == "real estate" and not reg.tickers["UK-HOMES"].tradable
+    assert set(priced(reg)["real estate"]) == set(units.HORIZONS)
 
 
 @pytest.mark.parametrize(

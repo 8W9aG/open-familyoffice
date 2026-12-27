@@ -1,0 +1,8 @@
+name: ONS Price Index of Private Rents
+description: "The average private rent in pounds a month, for each region of England and for Wales, by type of home, from January 2015 (#1714). The symbol UK-RENTS has a field for each region and type, such as `london_flat`. `value` is their mean, weighted by the homes that sold more than once in Land Registry's data. The ONS first published these rents on 20 March 2024, so `known` is that date for each month before February 2024. For a later month it is the 25th of the next month. The limits: the rents are those of all lets, not only of new ones, so they move later than the market. All bars come from the release of 16 December 2026. The study in `docs/analyses/property.md` moves the rents back before 2015 with the ONS's older regional index (from 2005) and the rents of the consumer prices index (from 1988). Those have no level in pounds, so they aren't bars here. Source: Office for National Statistics, licensed under the Open Government Licence v3.0. `scripts/property_pull.py` pulls it, and the tick doesn't."
+provider: Office for National Statistics
+url: https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics
+access: free
+survivorship: free
+publish: raw
+frequencies: [monthly]

@@ -1,0 +1,10 @@
+name: Hedged put-writing with gold and a credit switch, under shrunk minimum variance
+description: "Three monthly rules that are almost always invested, under long-only minimum-variance weights on the Ledoit and Wolf (2004) shrunk covariance of their last 252 daily returns. put-write-with-vix-calls holds half CBOE-PUT and half CBOE-VXTH. gold-two-year-yield-shock-exit holds GLD, except after a jump in the 2-year Treasury yield. hyg-ief-relative-momentum holds HYG or IEF, whichever had the better six months. An earlier portfolio with this weighting failed because its members were often out of the market, which left all of the capital in one asset. The claim is that the weighting beats equal shares of the same rules, and the best rule alone, when no member sits idle. The members were chosen after their own results were known. It is prelive: it trades nothing until promoted."
+status: prelive
+weighting: shrunk_min_variance
+window: 252
+chosen_by_results: 2026-12-27
+strategies:
+  - strategy: put-write-with-vix-calls
+  - strategy: gold-two-year-yield-shock-exit
+  - strategy: hyg-ief-relative-momentum

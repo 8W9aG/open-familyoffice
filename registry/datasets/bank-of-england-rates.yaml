@@ -1,0 +1,8 @@
+name: Bank of England statistical database
+description: "Monthly interest rates from the Bank of England's database (#1714). A symbol is the Bank's own series code. IUMBV34 is the rate that UK banks and building societies quote for a mortgage to a household, fixed for two years, at 75% of the home's price, in percent, from January 1995. `known` is the 10th of the next month, which is an estimate of the release. The limits: it is a rate for an owner who lives in the home. A loan to a landlord costs more. The database gives only the latest values, so a value that was revised is not the first one. `scripts/property_pull.py` pulls it, and the tick doesn't."
+provider: Bank of England
+url: https://www.bankofengland.co.uk/boeapps/database/
+access: free
+survivorship: free
+publish: raw
+frequencies: [monthly]

@@ -60,6 +60,7 @@ CASH = "cash"  # the bill-rate benchmark and main competitor for cash-based mark
 # Automatic main competitor by market, reported beside the named benchmark (#961).
 COMPETITORS: dict[str, str] = {
     "equities": "SPY",
+    "real estate": "SPY",  # the funds of listed property firms, not homes (#1714)
     "crypto": "BTC-USD",
     "commodities": "GLD",
     "bonds": "AGG",

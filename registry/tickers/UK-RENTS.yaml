@@ -1,0 +1,9 @@
+name: Private rents in England and Wales
+market: economic
+venue: Office for National Statistics
+regulated: false
+currency: GBP
+tradable: false
+sources:
+  - dataset: ons-private-rents
+    symbol: UK-RENTS
