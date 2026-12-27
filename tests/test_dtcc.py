@@ -240,6 +240,14 @@ def test_a_pull_gives_each_days_bar_with_its_change_and_when_it_was_known():
     assert (site.asked[0], site.asked[-1]) == (date(2026, 12, 7), date(2026, 12, 24))
 
 
+def test_a_pull_gives_no_change_on_the_day_of_a_new_version():
+    monday = date(2026, 12, 21)
+    site = Site({monday: _day(monday, 58), DAY: _day(DAY, 57, factor="0.99")})
+    got = dtcc.fetch(IG, "daily", "2026-12-22T00:00:00+00:00", get=site, today=date(2026, 12, 23))
+    assert [b.values["factor"] for b in got] == [1.0, 0.99]
+    assert not any("change" in b.values for b in got)
+
+
 def test_a_later_pull_gives_the_same_bars_as_the_first():
     days = [date(2026, 12, 1) + timedelta(days=n) for n in range(20)]
     site = Site({d: _day(d, 50 + d.day) for d in days})
