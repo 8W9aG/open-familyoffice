@@ -76,6 +76,7 @@ class Fund:
 FUNDS: dict[str, Fund] = {
     # Reporting funds, with HMRC's "with effect from" date.
     "AGG": Fund(((date(2021, 3, 1), None),), "US4642872265"),
+    "DIV": Fund(((date(2013, 11, 1), None),), "US37950E2919"),
     "EEM": Fund(((date(2024, 9, 1), None),), "US4642872349"),
     "EWG": Fund(((date(2026, 9, 1), None),), "US4642868065"),
     "EWJ": Fund(((date(2024, 9, 1), None),), "US46434G8226"),
