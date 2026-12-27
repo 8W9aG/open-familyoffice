@@ -1,0 +1,32 @@
+name: VIX calls on stocks only while financial conditions are tight
+description: "Always holds the S&P 500, and adds VIX calls only while financial conditions are tight for their recent past. At the start of each week, reads the Chicago Fed's National Financial Conditions Index (FRED NFCI, as known then). While its newest value is above the mean of its last 52 weekly values, it holds CBOE-VXTH, the S&P 500 with 0% to 1% of its value spent each month on VIX calls. Otherwise it holds SPY, with no calls. Adrian, Boyarchenko and Giannone (2019) find that tight conditions lengthen the lower tail of growth in GDP; the step to VIX calls is this unit's own. CBOE-VXTH is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [CBOE-VXTH, SPY]
+benchmark: SPY
+datasets:
+  - {dataset: fred, symbol: NFCI}
+parameters:
+  weeks: 52
+  one: 1
+rule:
+  score: price
+  # ratio(price, ticker(X)) is 1 on X's own bars, so each clause picks one ticker.
+  when: >-
+    (ratio(price, ticker(CBOE-VXTH)) >= $one and ratio(price, ticker(CBOE-VXTH)) <= $one
+    and series(fred.NFCI) > mean(series(fred.NFCI), weeks))
+    or (ratio(price, ticker(SPY)) >= $one and ratio(price, ticker(SPY)) <= $one
+    and series(fred.NFCI) <= mean(series(fred.NFCI), weeks))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Adrian, Boyarchenko and Giannone (2019)
+  published: 2019
+wanted:
+  - dataset: vix-option-quotes
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of VIX options from 2006, at each monthly roll of CBOE-VXTH."
+    expected: "Replaces the estimated roll cost and spread of CBOE-VXTH with measured ones, and shows whether VIX calls cost more while financial conditions are tight."
+    impact: medium
