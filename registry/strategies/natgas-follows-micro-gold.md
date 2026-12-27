@@ -2,7 +2,7 @@
 
 - **Claim:** A graph edge says natural gas futures follow micro gold's two-day return with a positive sign.
 - **Rule:** Each day, hold NG long when MGC rose over the past two daily bars, and short when it fell.
-- **Result:** Return −92.5% a year against bills' +1.8% from 2012 to 2026, with a drawdown of 100%, as range-estimated costs swamp a gross edge near zero; rejected.
+- **Result:** Return −92.7% a year against bills' +1.8% from 2012 to 2026, with a drawdown of 100%, as range-estimated costs swamp a gross edge near zero; rejected.
 
 ## The claim
 

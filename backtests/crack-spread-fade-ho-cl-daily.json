@@ -1,7 +1,7 @@
 {
   "strategy": "crack-spread-fade-ho-cl-daily",
   "fingerprint": "b24f09958bf61cba2f1998b8f3ad6aa29907ea9969b32d81db386cd0cf0b3061",
-  "context": "0051f2af97ab880bbdb95438fcf0b63622f872c1348e84cd0b57341bc3428331",
+  "context": "a5c497a94fb45216d68567633ab76da9cea4b6faf85392b37a9e5143cd9bacfe",
   "run": "2026-12-16T02:45:06.821920+00:00",
   "start": "2001-10-05T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",

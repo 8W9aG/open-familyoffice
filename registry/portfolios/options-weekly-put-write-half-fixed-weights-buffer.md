@@ -6,7 +6,7 @@ Draw `draw-1225001704`: a revise draw for a weekly portfolio in the options mark
 
 - **Claim:** Fixed weights and a trading buffer halve the costs of the put-writing mix, and lift its Sharpe ratio above put-writing alone.
 - **Rule:** Each week, hold half in put-writing, a quarter in commodity futures and a quarter in rising bonds, and skip small trades.
-- **Result:** Sharpe +0.42 against buy and hold's +0.14 from 1997 to 2026, with a drawdown of 23% against 48%; paper trade.
+- **Result:** Sharpe +0.41 against buy and hold's +0.13 from 1997 to 2026, with a drawdown of 23% against 48%; paper trade.
 
 ## What failed, and what this revision changes
 

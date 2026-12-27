@@ -2,7 +2,7 @@
 
 - **Claim:** Wide WTI crude versus Henry Hub spreads drive U.S. LNG export margins and equity returns (Ramberg and Parsons, 2012).
 - **Rule:** Weekly, hold `LNG` at 25% target vol when 126-day `DCOILWTICO` return beats `NG=F` and `LNG` return is positive; else bills.
-- **Result:** +3.89%/yr, Sharpe +0.200, DD −54.0%, DSR 0.845 over 6,484 days; rejected.
+- **Result:** +4.31%/yr, Sharpe +0.223, DD −52.8%, DSR 0.871 over 6,485 days; rejected.
 
 ## Thesis
 

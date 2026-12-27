@@ -1,7 +1,7 @@
 {
   "strategy": "slv-follows-nasdaq-futures-weekly",
   "fingerprint": "162baa05d0e1a857a8e43d274f959c79c7b9daad144897c16edcdf7f2ef7f81f",
-  "context": "79d9916a87dc2410421b283001e1979911debeae3d6ccb93f1914f68d4867304",
+  "context": "a716fc286ba6bf63f5fba86089bcc07cbaaaef26fa9be79926709300390e0e5f",
   "run": "2026-12-25T02:48:36.762008+00:00",
   "start": "2006-05-09T04:00:00+00:00",
   "end": "2026-12-24T05:00:00+00:00",

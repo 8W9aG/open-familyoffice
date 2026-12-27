@@ -19,7 +19,7 @@ from open_familyoffice.fees import venues as fee_venues
 from open_familyoffice.overnight import opens
 from open_familyoffice.rules.feed import Feed
 from open_familyoffice.rules.ready import first_ready
-from open_familyoffice.storage.futures_rolls import own_times
+from open_familyoffice.storage.futures_rolls import own_rolls
 from open_familyoffice.units import Registry, Strategy
 from open_familyoffice.withholding import source_of
 
@@ -44,7 +44,7 @@ class Market:
         rolls: Each futures ticker's estimated roll days, each charged as two fills.
         roll_events: Each futures ticker's contract-level roll events, by bar time (#898).
         roll_bars: Each futures ticker's roll bars from its stated rule, in order, each
-            charged as two fills in the period that holds it (``futures_rolls.roll_bars``,
+            charged as two fills in the period that holds it (``futures_rolls.own_rolls``,
             #2836).
         highs: Each ticker's bar high at each time it has one (#439).
         lows: Each ticker's bar low at each time it has one (#439).
@@ -138,7 +138,7 @@ def prepared(m: Market, registry: Registry, records: Records, strategy: Strategy
                 pay_lags={t: paydates.lags(records.get(s, ()), at) for t, s in pays.items()},
                 dividend_sources=sources)  # fmt: skip
     m = futures.priced(
-        m, {t: registry.tickers[t].contract for t in tickers}, own_times(registry, records, tickers)
+        m, {t: registry.tickers[t].contract for t in tickers}, own_rolls(registry, records, tickers)
     )  # a stated rule's rolls (#2836)
     m = a_shares.abroad(m, registry, records, at, base)  # its currency too (#1547)
     m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)

@@ -2,7 +2,7 @@
   "strategy": "slv-nasdaq-silver-year-trend",
   "fingerprint": "ba5f9c891533e37dc04a3f0a55cd91e17e6815f67c8fafa6c9792f8772b0d691",
   "family": "slv-follows-nasdaq-futures-weekly",
-  "context": "79d9916a87dc2410421b283001e1979911debeae3d6ccb93f1914f68d4867304",
+  "context": "a716fc286ba6bf63f5fba86089bcc07cbaaaef26fa9be79926709300390e0e5f",
   "run": "2026-12-25T02:47:52.970979+00:00",
   "start": "2007-05-08T04:00:00+00:00",
   "end": "2026-12-24T05:00:00+00:00",

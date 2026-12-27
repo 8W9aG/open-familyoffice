@@ -2,7 +2,7 @@
   "strategy": "aud-copper-trend",
   "fingerprint": "ed17804f5997d08f8133531899ce62ac357b47d202e6cd166468efdc6cada996",
   "family": "aud-calm-filter",
-  "context": "fa432ed5fb8b71ae0cfbd33a0526f8463a11f0eddc7d46f6ccb5eed65be1e91c",
+  "context": "374a19a2efc328f34ad529a1b2eeae33d9e6a5e52638c61e2e51888222530632",
   "run": "2026-12-16T01:59:07.416197+00:00",
   "start": "2006-05-18T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",

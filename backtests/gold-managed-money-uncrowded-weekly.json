@@ -1,7 +1,7 @@
 {
   "strategy": "gold-managed-money-uncrowded-weekly",
   "fingerprint": "758c6e8618e5be484c1386944f5f6915791ec23d53cb4211b8709e11a31f1181",
-  "context": "740bf7b19a3acc1f1a2cdeb66b335dfb695b0a062136b023ee01013328a6664b",
+  "context": "ab7a32c3d25a937614b10f944b6aeda46c82bfbaccb0364412aa9726ff084ce9",
   "run": "2026-12-22T14:00:32.528082+00:00",
   "start": "2012-05-01T04:00:00+00:00",
   "end": "2026-12-21T05:00:00+00:00",

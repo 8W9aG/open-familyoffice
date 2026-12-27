@@ -1,7 +1,7 @@
 {
   "strategy": "soybean-hedging-pressure",
   "fingerprint": "2b632337054833327e7369c734ee29b9c6ce7d177aa428699ef9feda5d4a75e0",
-  "context": "984169e033f8d8a59bac1fd24373a09eebafd48ba88159b1461fc9cd026b9270",
+  "context": "d7f233a7bb704d83881c29bfe8fe5b1934d41a164544a8201cebcc491b0e7432",
   "run": "2026-12-16T02:57:30.632139+00:00",
   "start": "2000-09-18T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
@@ -216,7 +216,7 @@
     "mean gross exposure": 0.996548105355,
     "time in market": 0.999848484848,
     "capital efficiency": -0.0316509274061,
-    "dsr": 0.160321308675,
+    "dsr": 0.160310352521,
     "sharpe": -0.00343637263476,
     "sharpe, excess": -0.00853063997841,
     "autocorrelation": 0.000131224431709,

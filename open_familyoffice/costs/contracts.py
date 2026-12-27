@@ -45,6 +45,8 @@ class LastDay:
     # the day comes before the anchor's bar. That bar is the month's last bar, or its last
     # bar on or before the day or the weekday.
     bars: int
+    # Whether a daily roll may move to a near session that has the jump (#4029).
+    moves: bool = True
 
 
 @dataclass(frozen=True)
@@ -169,11 +171,11 @@ def contract(path: Path, data: Any) -> Contract:
 
 
 def last_day(path: Path, data: Any) -> LastDay:
-    """Read a future's ``last_trading_day`` block (#2836).
+    """Read a future's ``last_trading_day`` block (#2836, #4029).
 
     Args:
         path: The ticker's file, for the error.
-        data: The block, with ``month``, ``from`` and ``bars``.
+        data: The block, with ``month``, ``from`` and ``bars``, and ``moves`` when it isn't True.
 
     Returns:
         The rule.
@@ -181,10 +183,10 @@ def last_day(path: Path, data: Any) -> LastDay:
     Raises:
         RegistryError: The month isn't 0 or -1, the anchor isn't "start", "end", a day of
             the month or a weekday such as "third friday", or the count of bars is negative,
-            or 0 from the start.
+            or 0 from the start. Or ``moves`` isn't true or false.
     """
-    d = read_fields(path, data, {"month", "from", "bars"}, set())
-    month, anchor, bars = d["month"], d["from"], d["bars"]
+    d = read_fields(path, data, {"month", "from", "bars"}, {"moves"})
+    month, anchor, bars, moves = d["month"], d["from"], d["bars"], d.get("moves", True)
     if month not in (0, -1) or isinstance(month, bool):
         raise RegistryError(f"{path}: last_trading_day month {month!r} is not 0 or -1")
     if not isinstance(bars, int) or isinstance(bars, bool) or bars < (anchor == "start"):
@@ -195,7 +197,9 @@ def last_day(path: Path, data: Any) -> LastDay:
     if not (day or weekday or anchor in ("start", "end")):
         raise RegistryError(f"{path}: last_trading_day from {anchor!r} is not start, end, a "
                             "day of the month or a weekday such as 'third friday'")  # fmt: skip
-    return LastDay(month, anchor, bars)
+    if not isinstance(moves, bool):
+        raise RegistryError(f"{path}: last_trading_day moves {moves!r} is not true or false")
+    return LastDay(month, anchor, bars, moves)
 
 
 def hashed(c: Contract) -> dict[str, Any]:
@@ -206,7 +210,8 @@ def hashed(c: Contract) -> dict[str, Any]:
 
     Returns:
         Its multiplier, months, trigger and adjustment, and its ``last_trading_day`` only
-        when it has one, so a contract without one keeps its hash (#2836).
+        when it has one, so a contract without one keeps its hash (#2836). ``moves`` isn't
+        here: :func:`moving_rolls` puts it in the context of the units that it can change.
     """
     out: dict[str, Any] = {"multiplier": c.multiplier, "months": list(c.months),
                            "trigger": c.trigger, "adjustment": c.adjustment}  # fmt: skip
@@ -215,8 +220,8 @@ def hashed(c: Contract) -> dict[str, Any]:
     return out
 
 
-def reads_future(registry: Registry, strategy: Strategy) -> bool:
-    """Return whether a strategy trades or reads a future (#2836, #3176).
+def _futures(registry: Registry, strategy: Strategy) -> list[Any]:
+    """The futures that a strategy trades or reads (#2836, #3176).
 
     A strategy reads a future when a ticker with a contract is one of its tickers or its
     ``reads``. It also reads one when a series in its ``datasets`` is a source of such a
@@ -228,12 +233,55 @@ def reads_future(registry: Registry, strategy: Strategy) -> bool:
         strategy: The strategy.
 
     Returns:
-        True when the strategy trades or reads a future.
+        The futures' tickers (``units.Ticker``).
     """
     named = {*strategy.tickers, *strategy.reads}
     read = set(strategy.datasets)
-    return any(t.contract is not None and (t.id in named or not read.isdisjoint(t.sources))
-               for t in registry.tickers.values())  # fmt: skip
+    return [
+        t
+        for t in registry.tickers.values()
+        if t.contract is not None and (t.id in named or not read.isdisjoint(t.sources))
+    ]
+
+
+def reads_future(registry: Registry, strategy: Strategy) -> bool:
+    """Return whether a strategy trades or reads a future, as :func:`_futures` finds them.
+
+    Args:
+        registry: The registry, whose tickers give each contract.
+        strategy: The strategy.
+
+    Returns:
+        True when the strategy trades or reads a future.
+    """
+    return bool(_futures(registry, strategy))
+
+
+def moving_rolls(registry: Registry, strategy: Strategy) -> tuple[str, ...]:
+    """The futures in a strategy's daily bars whose rolls can move to a near session (#4029).
+
+    Protocol 17 changed the prices of these futures only. An hourly strategy reads hourly bars,
+    whose rolls stay on their stated bars.
+
+    Args:
+        registry: The registry, whose tickers give each contract.
+        strategy: The strategy.
+
+    Returns:
+        The ids of those futures that it trades or reads (:func:`_futures`), sorted. None for
+        an hourly strategy.
+    """
+    from open_familyoffice.units import HOURLY  # units imports this module
+
+    if strategy.horizon == HOURLY:
+        return ()
+    return tuple(
+        sorted(
+            t.id
+            for t in _futures(registry, strategy)
+            if (rule := t.contract.last_trading_day) is not None and rule.moves
+        )
+    )
 
 
 def chain(path: Path, data: Any) -> Chain:
