@@ -1,0 +1,13 @@
+name: Global X SuperDividend U.S. ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: DIV
+spread:
+  bps: 5
+  since: 2024-01-01
+  source: https://www.globalxetfs.com/funds/div/
+  checked: 2026-12-27

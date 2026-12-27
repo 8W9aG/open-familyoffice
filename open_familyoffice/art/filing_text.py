@@ -22,7 +22,7 @@ PAID = "distribution"  # what each share receives after the sale
 RETURN = "net_return"  # the yearly return that the company reports for the sale, as a fraction
 ROLLED = "rolled_up"  # 1 when the company says that the painting moves into a Vault series
 
-MONEY = r"\$ ?([\d,]+(?:\.\d+)?)"
+MONEY = r"\$ ?(\d[\d,]*(?:\.\d+)?)"
 PRICED = re.compile(MONEY + r" per Class A (?:ordinary )?share", re.I)
 MAXIMUM = re.compile(MONEY + r" Maximu ?m Offering Amount", re.I)
 BOUGHT = (
@@ -37,16 +37,16 @@ SHARE = (0.7, 1.0)
 # A Vault's circular has one table of uses for each series. Some tables have a second dollar sign,
 # or a space in an amount, such as "$ $ 286 ,000".
 USED = r"\$[ $]*(\d[\d,]*(?:\.\d+)?(?: ,\d{3})*)"
-USES = re.compile(r"Series (\d+) Uses Amount [^$]{0,80}?Acquisition of (?:the )?Artwork "
+USES = re.compile(r"Series (\d{1,6}) Uses Amount [^$]{0,80}?Acquisition of (?:the )?Artwork "
                   r"(?:\(\d\) )?" + USED + r"[^$]{0,80}?" + USED + r"[^$]{0,40}?Total Proceeds "
                   + USED)  # fmt: skip
 VALUED = re.compile(r"Estimated NAV Per Share[^$]{0,160}? (?:was|is) " + MONEY)
-LISTED = re.compile(r"\bSeries (\d+) " + MONEY)
+LISTED = re.compile(r"\bSeries (\d{1,6}) " + MONEY)
 DISTRIBUTED = re.compile(r"distribution in the amount of (?:approximately )?" + MONEY, re.I)
-ANNUAL = re.compile(r"net annualized return of (?:approximately )?(-?[\d.]+) ?%", re.I)
+ANNUAL = re.compile(r"net annualized return of (?:approximately )?(-?\d+(?:\.\d+)?) ?%", re.I)
 SALE = re.compile(r"\b(?:sell|sold|purchase)\b[^$]{0,600}?for " + MONEY)
 BODY = re.compile(r"\bItem \d+\.")  # the first heading after a report's cover
-SERIES = re.compile(r"\bSeries (\d+)\b")
+SERIES = re.compile(r"\bSeries (\d{1,6})\b")
 ROLL = re.compile(r"[“\"]roll up[”\"]", re.I)
 HEAD = 6_000  # the characters of a circular that hold its cover
 
@@ -111,7 +111,8 @@ def series_terms(words: str) -> dict[int, dict[str, float]]:
         words: The circular's text.
 
     Returns:
-        The price, the amount raised and the painting's cost, by the series' number.
+        The price, the amount raised and the painting's cost, by the series' number. A series
+        with an amount of zero is left out, because its table states no offering.
     """
     price = _first(PRICED, words)
     if price is None:
@@ -119,6 +120,8 @@ def series_terms(words: str) -> dict[int, dict[str, float]]:
     found = {}
     for m in USES.finditer(words):
         cost, expense, raised = (number(m.group(n)) for n in (2, 3, 4))
+        if cost <= 0 or raised <= 0:  # one bad table must not hide the other series
+            continue
         if not SHARE[0] <= cost / raised <= SHARE[1]:  # a typo in one amount: the sum tells which
             total = cost + expense
             if SHARE[0] <= cost / total:

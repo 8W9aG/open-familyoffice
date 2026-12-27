@@ -20,7 +20,7 @@ import re
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -69,6 +69,7 @@ MIN_YEAR = 2020  # earliest 10-K acceptance year pulled for the initial historic
 # so that the thinking never cuts the JSON short.
 MAX_TOKENS = 65_536
 TIMEOUT_SECONDS = 120
+RETRY_AFTER = timedelta(days=1)  # the wait after a reply that gave no reading: each call is paid
 SAFE_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 XBRL_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
 
@@ -191,7 +192,7 @@ def call_llm(
     """
     from open_familyoffice.data.markets.fetchers import FetchSkipped
 
-    key = api_key if api_key is not None else os.environ.get(API_KEY_ENV)
+    key = (api_key if api_key is not None else os.environ.get(API_KEY_ENV, "")).strip()
     if not key:
         raise FetchSkipped(f"no key: set {API_KEY_ENV}")
     body = {
@@ -318,6 +319,34 @@ def _filing_parts(root: Path, cik: int, filing: filings.Filing, get: Get) -> dic
     return {"full": filings.clean(raw)}
 
 
+def _reply(
+    failed: Path, accession: str, ask: Callable[[], tuple[dict[str, Any], str]]
+) -> tuple[dict[str, Any], str, tuple[dcf.StoryInputs, ...]]:
+    """Ask the model about one filing, at most once in :data:`RETRY_AFTER` while it fails (#4520).
+
+    Args:
+        failed: The file that holds the time of the last reply that gave no reading.
+        accession: The filing's accession number, for the error.
+        ask: Calls the model.
+
+    Returns:
+        The payload, the model that replied and the validated stories.
+
+    Raises:
+        ValueError: The reply gave no reading, now or less than :data:`RETRY_AFTER` ago.
+    """
+    if failed.is_file():
+        again = datetime.fromisoformat(failed.read_text()) + RETRY_AFTER
+        if datetime.now(UTC) < again:  # pragma: no mutate, equal only to the microsecond
+            raise ValueError(f"{accession}: no reading, asked again from {again.isoformat()}")
+    try:
+        payload, returned_model = ask()
+        return payload, returned_model, validate_stories(payload)
+    except (ValueError, TypeError, AttributeError, KeyError) as error:  # a reply of a wrong shape
+        write_atomic(failed, datetime.now(UTC).isoformat())
+        raise ValueError(f"{accession}: {type(error).__name__}: {error}") from error
+
+
 def read_or_call(
     root: Path,
     cik: int,
@@ -351,8 +380,11 @@ def read_or_call(
         return validate_stories(cached)
     system_prompt = PROMPTS[prompt_version]
     user_content = format_input(cik, filing, parts, snapshot)
-    payload, returned_model = caller(system_prompt, user_content, model_id)
-    stories = validate_stories(payload)
+    payload, returned_model, stories = _reply(
+        target.with_suffix(".failed"),
+        filing.accession,
+        lambda: caller(system_prompt, user_content, model_id),
+    )
     # Persist full provenance (prompt text, hashes, model version, filing snapshot, stories).
     artifact = {
         "cik": cik,
@@ -424,8 +456,13 @@ def fetch(
         Numeric ``sec-narrative`` bars stamped at each filing's acceptance time.
 
     Raises:
-        ValueError: ``root`` is None or ``symbol`` is invalid.
+        ValueError: ``root`` is None or ``symbol`` is invalid, or the first filing to read gave
+            no reading.
+        FetchSkipped: A later filing gave no reading. It holds the bars before that filing, so
+            the next pull starts there.
     """
+    from open_familyoffice.data.markets.fetchers import PARTIAL, FetchSkipped
+
     del horizon
     if root is None:
         raise ValueError("no store root: sec-narrative caches reading artifacts in the store")
@@ -447,6 +484,13 @@ def fetch(
                 raise
             continue
         snapshot = _xbrl_snapshot(facts, filing.accepted[:10])
-        stories = read_or_call(root, cik, filing, model_id, prompt_version, parts, snapshot, invoke)
+        try:
+            stories = read_or_call(
+                root, cik, filing, model_id, prompt_version, parts, snapshot, invoke
+            )
+        except (ValueError, OSError, FetchSkipped) as error:
+            if not bars:
+                raise
+            raise FetchSkipped(f"{PARTIAL}{type(error).__name__}: {error}", bars) from error
         bars.append(Bar(filing.accepted, bar_values(stories, is_8k=filing.form == "8-K")))
     return bars
