@@ -170,10 +170,10 @@ These numbers come from `scripts/ticker_profile.py USO` through 2026-12-24. The 
 
 **Other open reviews that bear on it:**
 
-- #1517 and #1377: what the EIA's stock reports tell oil prices.
-- #4344: product spreads and oil prices.
-- #4319: commodity futures ten years later.
-- #2394: index money and daily reversals.
+- Issues #1517 and #1377: what the EIA's stock reports tell oil prices.
+- Issue #4344: product spreads and oil prices.
+- Issue #4319: commodity futures ten years later.
+- Issue #2394: index money and daily reversals.
 
 ## 6. What the project knows
 
