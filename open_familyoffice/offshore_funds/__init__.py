@@ -53,6 +53,7 @@ class Fund:
         reporting: Each period as a reporting fund: the first day, and the last day or None
             when it has not ceased. Empty when the fund is not on HMRC's list.
         isin: The ISIN that HMRC's list gives for the fund, or None when it isn't listed.
+            :data:`UNLISTED` has the ISIN of a fund that isn't listed.
     """
 
     reporting: tuple[tuple[date, date | None], ...] = ()
@@ -72,7 +73,7 @@ class Fund:
 
 
 # Each US-listed fund that the registry trades. A fund with no periods is not on HMRC's list
-# of 2026-12-04 (HMRC_LIST), searched by ISIN and by name.
+# of 2026-12-04 (HMRC_LIST), searched by ISIN and by name. Its ISIN is in UNLISTED.
 FUNDS: dict[str, Fund] = {
     # Reporting funds, with HMRC's "with effect from" date.
     "AGG": Fund(((date(2021, 3, 1), None),), "US4642872265"),
@@ -90,12 +91,13 @@ FUNDS: dict[str, Fund] = {
     "IYR": Fund(((date(2024, 4, 1), None),), "US4642877397"),
     "QQQ": Fund(((date(2024, 10, 1), None),), "US46090E1038"),
     "SMH": Fund(((date(2011, 12, 20), None),), "US92189F6768"),
+    "SOXX": Fund(((date(2023, 4, 1), None),), "US4642875235"),
     "VGT": Fund(((date(2010, 9, 1), None),), "US92204A7028"),
     "VHT": Fund(((date(2010, 9, 1), None),), "US92204A5048"),
     "VIG": Fund(((date(2011, 2, 1), None),), "US9219088443"),
     "VNM": Fund(((date(2011, 1, 1), None),), "US92189F8178"),
     "VNQ": Fund(((date(2011, 2, 1), None),), "US9229085538"),
-    # Not reporting funds: on 2026-12-04 HMRC's list had no entry under the fund's name.
+    # Not reporting funds: on 2026-12-04 HMRC's list had neither the ISIN nor the name.
     "ARGT": Fund(),
     "ASHR": Fund(),
     "BITO": Fund(),
@@ -142,7 +144,7 @@ FUNDS: dict[str, Fund] = {
     "SCHD": Fund(),
     "SCHH": Fund(),
     "SLV": Fund(),
-    "SOXX": Fund(),
+    "SPHD": Fund(),
     "SPY": Fund(),
     "SPYD": Fund(),
     "THD": Fund(),
@@ -153,6 +155,69 @@ FUNDS: dict[str, Fund] = {
     "VWEHX": Fund(),
     "XBI": Fund(),
     "XLRE": Fund(),
+}
+
+# The ISIN of each fund in FUNDS that is not on HMRC's list, to search the next list by (#4574).
+# They are not in FUNDS, because a cached simulation hashes its funds' entries there
+# (phases/source_keys.py). An ISIN changes no tax, so it must not make a simulation stale.
+UNLISTED: dict[str, str] = {
+    "ARGT": "US37950E2596",
+    "ASHR": "US2330518794",
+    "BITO": "US74347G4405",
+    "CNYA": "US46434V5140",
+    "DBA": "US46140H1068",
+    "DBB": "US46140H7008",
+    "DBE": "US46140H3049",
+    "ECH": "US4642866408",
+    "EDEN": "US46429B5232",
+    "EFA": "US4642874659",
+    "EFNL": "US46429B5158",
+    "EIDO": "US46429B3096",
+    "EIRL": "US46429B5075",
+    "ENOR": "US46429B4995",
+    "ENZL": "US4642891232",
+    "EPHE": "US46429B4086",
+    "EPOL": "US46429B6065",
+    "EPU": "US4642898427",
+    "EWA": "US4642861037",
+    "EWD": "US4642867562",
+    "EWH": "US4642868719",
+    "EWI": "US46434G8309",
+    "EWK": "US4642863017",
+    "EWL": "US4642867497",
+    "EWM": "US46434G8143",
+    "EWN": "US4642868149",
+    "EWO": "US4642862027",
+    "EWP": "US4642867646",
+    "EWQ": "US4642867075",
+    "EWW": "US4642868222",
+    "EWY": "US4642867729",
+    "EZA": "US4642867802",
+    "HYG": "US4642885135",
+    "IBB": "US4642875565",
+    "IHE": "US4642888360",
+    "INDA": "US46429B5984",
+    "IYW": "US4642877215",
+    "KSA": "US46434V4234",
+    "KWT": "US46436E8176",
+    "MCHI": "US46429B6719",
+    "QAT": "US46434V7799",
+    "REET": "US46434V6478",
+    "REM": "US46435G3424",
+    "SCHD": "US8085247976",
+    "SCHH": "US8085248479",
+    "SLV": "US46428Q1094",
+    "SPHD": "US46138E3624",
+    "SPY": "US78462F1030",
+    "SPYD": "US78468R7888",
+    "THD": "US4642866242",
+    "TLT": "US4642874329",
+    "TUR": "US4642867158",
+    "UAE": "US46434V7617",
+    "USO": "US91232N2071",
+    "VWEHX": "US9220312089",
+    "XBI": "US78464A8707",
+    "XLRE": "US81369Y8600",
 }
 
 
