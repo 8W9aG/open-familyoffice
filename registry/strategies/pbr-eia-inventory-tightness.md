@@ -4,7 +4,7 @@
 
 - **Claim:** Falling U.S. crude inventories signal tight supply and higher convenience yield for `PBR` (Gorton, Hayashi, and Rouwenhorst, 2013).
 - **Rule:** Weekly hold `PBR` (25% vol target) when EIA `wpsr.crude` stocks fell over 13 releases and `PBR` 126d return > 0; else T-bills.
-- **Result:** 2001–2026 (6,505d): +4.60%/yr, Sharpe +0.256, DSR 0.904, max DD -51.9% vs. B&H +9.55%/yr, Sharpe +0.394; rejected.
+- **Result:** 2001–2026 (6,505d): +4.43%/yr, Sharpe +0.246, DSR 0.894, max DD -52.0% vs. B&H +9.55%/yr, Sharpe +0.394; rejected.
 
 ## Thesis
 
@@ -35,3 +35,17 @@ The series of EIA's petroleum report in `macro-calendar` now start in July 1998,
 | Deflated Sharpe ratio | 0.718 | 0.904 |
 
 The verdict does not change. The checks whose result changed: maximum drawdown (passed before, fails now).
+
+## Rerun with the values as first published (2026-12-27, #1502)
+
+EIA's crude stocks counted the oil on producers' leases until October 2016, and then EIA took it out of the whole history. The first tests read the lower, restated values from the start. `wpsr.crude` now holds each week as its report printed it, and the restated value from the report of 13 October 2016. The rule and its parameters are the same. The figures above, except *In brief*, are of the earlier runs.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +4.60% | +4.43% |
+| Sharpe ratio, net | +0.256 | +0.246 |
+| Maximum drawdown | -51.9% | -52.0% |
+| Deflated Sharpe ratio | 0.904 | 0.894 |
+
+The verdict does not change.

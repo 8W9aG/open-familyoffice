@@ -8,6 +8,7 @@ from datetime import UTC, date, datetime, time
 import pytest
 
 from open_familyoffice.data.macro import eia
+from open_familyoffice.data.macro.energy import revisions
 from open_familyoffice.data.macro.fomc import ET
 from open_familyoffice.data.markets import web
 from open_familyoffice.store.store import KNOWN
@@ -161,8 +162,10 @@ def _pages() -> eia.Pages:
         (date(2023, 11, 24), _at(date(2023, 11, 29), time(10, 30))),
         (date(2026, 12, 4), _at(date(2026, 12, 9), time(10, 30))),  # still to come
     ]
-    values = {"wpsr.crude": list(zip(weeks, [100.0, 103.0, 101.0, 90.0], strict=True)),
-              "ngs.storage": [(date(2023, 10, 20), 5.0), (date(2023, 10, 27), 7.0)]}  # fmt: skip
+    crude = dict(zip(weeks, [100.0, 103.0, 101.0, 90.0], strict=True))
+    storage = {date(2023, 10, 20): 5.0, date(2023, 10, 27): 7.0}
+    values = {symbol: {week: [(week, value)] for week, value in series.items()}
+              for symbol, series in (("wpsr.crude", crude), ("ngs.storage", storage))}  # fmt: skip
     gas = [(date(2023, 10, 27), _at(date(2023, 11, 2), time(10, 30)))]
     return eia.Pages({eia.WPSR: released, eia.NGS: gas}, values)
 
@@ -190,18 +193,6 @@ def test_a_number_is_known_at_its_release_with_its_change():
 def test_a_number_with_no_release_is_left_out():
     out = eia.bars(_pages(), eia.NGS, "storage", NOW)
     assert len(out) == 1 and out[0].values["stocks"] == 7.0 and out[0].values["change"] == 2.0
-
-
-def test_no_change_is_taken_across_the_two_gas_tables():
-    weeks = [date(2009, 12, 18), date(2009, 12, 25), date(2010, 1, 1), date(2010, 1, 8)]
-    released = [(week, _at(week, time(17, 0))) for week in weeks]
-    values = list(zip(weeks, [9.0, 7.0, 6.0, 2.0], strict=True))
-    pages = eia.Pages({eia.NGS: released, eia.WPSR: released},
-                      {"ngs.storage": values, "wpsr.crude": values})  # fmt: skip
-    gas = [b.values.get("change") for b in eia.bars(pages, eia.NGS, "storage", NOW)]
-    assert gas == [None, -2.0, None, -4.0]
-    oil = [b.values.get("change") for b in eia.bars(pages, eia.WPSR, "crude", NOW)]
-    assert oil == [None, -2.0, -1.0, -4.0]  # one table holds the WPSR's
 
 
 def test_a_release_still_to_come_is_not_kept():
@@ -232,36 +223,49 @@ def utc_zone(monkeypatch):
 
 
 @pytest.mark.usefixtures("utc_zone")
-def test_read_joins_the_pages():
+def test_read_joins_the_pages(monkeypatch):
     pages = {
         eia.ARCHIVE: _entry("2026_11_25", 25, "20"),
         eia.SCHEDULE: "<td>November 25, 2026</td> <td>Wednesday</td> <td>12:00 p.m.</td>",
         eia.NGS_BEFORE: _table({
             "2002-Apr": [("04/26", "4")],
             "2002-May": [("05/03", "5")],
-            "2009-Dec": [("12/25", "6"), ("01/01", "7")],  # the current table has 1 January
+            "2009-Dec": [("01/01", "7")],
         }),
     }  # fmt: skip
     for symbol, s in eia.SERIES.items():
-        pages[s.url] = _table({"2026-Nov": [("11/20", "1")] if symbol != "ngs.storage" else
-                               [("11/13", "2"), ("11/20", "3")]})  # fmt: skip
+        pages[s.url] = _table({"2026-Nov": [("11/20", "1")]})
+        if symbol == "wpsr.crude":
+            pages[s.url] = _table({"2016-Sep": [("09/30", "2")]})
+        if symbol == "ngs.storage":
+            pages[s.url] = _table({"2009-Dec": [("01/01", "6")],
+                                   "2026-Nov": [("11/13", "2"), ("11/20", "3")]})  # fmt: skip
+    noted = {date(2026, 11, 13): (9.0, "The reported revision caused the stocks to change.")}
+    monkeypatch.setattr(revisions, "first_values", lambda book: noted if book == b"book" else {})
+    pages = {url: text.encode() for url, text in pages.items()} | {revisions.WORKBOOK: b"book"}
     got = eia.read(pages.__getitem__)
     assert got.released[eia.WPSR][-1][1].isoformat() == "2026-11-25T15:30:00+00:00"
     assert got.released[eia.WPSR][0] == (date(1998, 7, 10), _at(date(1998, 7, 15), time(10, 30)))
     assert [week for week, _ in got.released[eia.WPSR]] == [
         *(week for week, _ in eia.past_wpsr_releases()), date(2026, 11, 20)]  # fmt: skip
-    assert got.values["ngs.storage"] == [
-        (date(2002, 4, 26), 4.0), (date(2002, 5, 3), 5.0), (date(2009, 12, 25), 6.0),
-        (date(2026, 11, 13), 2.0), (date(2026, 11, 20), 3.0),
-    ]  # fmt: skip
+    assert got.editions["ngs.storage"] == {
+        date(2002, 4, 26): [(date(2002, 4, 26), 4.0)],
+        date(2002, 5, 3): [(date(2002, 5, 3), 5.0)],
+        date(2010, 1, 1): [(date(2010, 1, 1), 7.0), (revisions.REGIONS, 6.0)],
+        date(2026, 11, 13): [(date(2026, 11, 13), 9.0), (date(2026, 11, 20), 2.0)],
+        date(2026, 11, 20): [(date(2026, 11, 20), 3.0)],
+    }
     # The week before EIA's first report gives that report's change, but has no report itself.
     assert got.released[eia.NGS] == [
         (date(2002, 5, 3), _at(date(2002, 5, 9), time(10, 40))),
-        (date(2009, 12, 25), _at(date(2009, 12, 31), time(10, 40))),
+        (date(2010, 1, 1), _at(date(2010, 1, 7), time(10, 30))),
         (date(2026, 11, 13), _at(date(2026, 11, 19), time(10, 30))),
         (date(2026, 11, 20), _at(date(2026, 11, 25), time(12, 0))),
     ]
-    assert got.values["wpsr.cushing"] == [(date(2026, 11, 20), 1.0)]
+    assert got.editions["wpsr.cushing"] == {date(2026, 11, 20): [(date(2026, 11, 20), 1.0)]}
+    assert got.editions["wpsr.crude"] == {
+        date(2016, 9, 30): [(date(2016, 9, 30), 30634.0), (date(2016, 10, 7), 2.0)]
+    }
 
 
 def test_read_keeps_the_past_alternates_beside_the_live_page(monkeypatch):
@@ -269,9 +273,12 @@ def test_read_keeps_the_past_alternates_beside_the_live_page(monkeypatch):
         eia, "PAST_ALTERNATES", {date(2002, 7, 3): time(16, 30), date(2026, 11, 13): time(10, 30)}
     )
     old = _table({"2002-Jun": [("06/28", "1")]})
-    pages = {eia.ARCHIVE: "", eia.SCHEDULE: "", eia.NGS_BEFORE: old}
+    monkeypatch.setattr(revisions, "first_values", lambda book: {})
+    # A byte that is not UTF-8 is replaced, and the page is still read.
+    pages = {eia.ARCHIVE: b"", eia.SCHEDULE: b"\xff", eia.NGS_BEFORE: old.encode(),
+             revisions.WORKBOOK: b""}  # fmt: skip
     for s in eia.SERIES.values():
-        pages[s.url] = _table({"2026-Nov": [("11/06", "1")]})
+        pages[s.url] = _table({"2026-Nov": [("11/06", "1")]}).encode()
     got = eia.read(pages.__getitem__)
     assert got.released[eia.NGS] == [
         (date(2002, 6, 28), _at(date(2002, 7, 3), time(16, 30))),
@@ -286,7 +293,7 @@ def test_load_reads_the_pages_once_an_hour(monkeypatch):
     first = eia.load(str, NOW)
     assert eia.load(str, NOW.replace(minute=59)) is first and len(calls) == 1
     eia.load(str, NOW.replace(hour=21))
-    assert len(calls) == 2 and list(eia._CACHE) == ["2026-12-02T21"]
+    assert calls == [str, str] and list(eia._CACHE) == ["2026-12-02T21"]
 
 
 def test_fetch_asks_with_the_project_s_agent(monkeypatch):
@@ -306,7 +313,7 @@ def test_fetch_asks_with_the_project_s_agent(monkeypatch):
     monkeypatch.setattr(eia.urllib.request, "urlopen", urlopen)
     read = []
     monkeypatch.setattr(eia.web, "read", lambda r, what: read.append((r, what)) or b"\xc3\xa9\xff")
-    assert eia.fetch("https://example.test/x") == "é\ufffd"  # a bad byte is replaced
+    assert eia.fetch("https://example.test/x") == b"\xc3\xa9\xff"
     assert isinstance(read[0][0], Response) and read[0][1] == "eia"
     assert seen == [("https://example.test/x", web.AGENT, 120)]
 
