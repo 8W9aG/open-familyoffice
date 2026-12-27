@@ -74,3 +74,27 @@ Each member aims for 2% volatility, a figure chosen for no strong reason early i
 **P13** is P12 with a target of 1% for each member in place of 2%. Nothing else changes. At 1%, the members ask for about 0.8 of the capital. The target is the only value tried, and it is about half because the demand is 1.61. P8 is also run at 1%, to show what the target does without R1.
 
 P13 is one more look at the same years, and it was chosen after P12's result was seen. It also earns less, because it holds less of everything.
+
+## Result of P13
+
+| Portfolio, monthly | From 2018 | t | From July 2021 | From 2023 | Quarterly | Excess a year | Volatility | Drawdown |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| P8 at 1% | +1.82 | 5.5 | +1.64 | +1.17 | +1.50 | 5.1% | 2.9% | 3.8% |
+| P13 | +1.97 | 5.9 | +1.78 | +1.79 | +1.63 | 6.0% | 3.1% | 3.2% |
+
+**The goal is not met: +1.97 is under 2.0.** Every member of P13 can trade today. It is proven above 0 from 2018, from July 2021 and from 2023. R1 brings the gain, because the smaller target alone lowers P8's ratio.
+
+## Three more premiums held through funds, fixed before they run
+
+The method, the pass mark and the data source are those of R1 and R2. All three results are reported.
+
+| Trial | Members, in equal weights | Source |
+| --- | --- | --- |
+| R3, trend following | AQMIX, PQTIX, AMFAX, ABYIX and RYMFX | Moskowitz, Ooi and Pedersen (2012) |
+| R4, market-neutral style premiums | QMNIX, QSPIX and VMNFX | Asness, Moskowitz and Pedersen (2013) |
+| R5, convertible arbitrage | CMNIX and ARBIX | Mitchell, Pedersen and Pulvino (2007) |
+
+- **P14:** P13 with each of the three that passes, at the same 1% target. If none passes, P13 stands.
+- **Missing distributions:** a year in which a fund lists none is reported. No correction is made unless it raises a fund's filed return, with the same checks as for SHRIX.
+- **Known before the test:** trend funds did well in 2022, and AQR's funds did well from 2021 after poor years from 2018 to 2020. So this is not a blind test.
+- **Trials so far:** this search has now tested more than 25 rules and 14 portfolios on mostly the same years. A result just above 2.0 would be partly luck.
