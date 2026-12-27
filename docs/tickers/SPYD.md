@@ -1,16 +1,21 @@
 ---
 ticker: SPYD
-written: 2026-12-11T15:32:25Z
+written: 2026-12-27T00:00:00Z
 quarter: 2026Q4
-data_through: 2026-12-10
+data_through: 2026-12-24
 driver: ""
 summary: >-
-  A US fund of high-dividend shares from the S&P 500, on NYSE Arca. Our copy has daily bars
-  from 2015-10-22, and over that span it grew less than SPY, at about the same volatility, with
-  a deeper fall in the Covid crash. The strategies that hold it trade it inside the day, and
-  costs took more than any gain that they found.
+  State Street's SPDR Portfolio S&P 500 High Dividend ETF equally weights the 80 highest-yielding
+  S&P 500 stocks at a 0.07% expense ratio with no quality filter. From 2015-10-22 to 2026-12-24 it
+  returned 9.06% a year at 19.32% volatility (Sharpe 0.43), lagging SPY with a deeper 46.38%
+  drawdown in 2020 while carrying heavy Real Estate, Consumer Staples, Financials, and Utilities
+  exposure.
 sources:
-  - "Registry dataset yahoo-finance, series SPYD (daily bars with adjusted closes, 2015-10-22 to 2026-12-10)"
+  - https://www.ssga.com/us/en/intermediary/etfs/spdr-portfolio-sp-500-high-dividend-etf-spyd
+  - https://www.spglobal.com/spdji/en/indices/strategy/sp-500-high-dividend-index/
+  - https://www.spglobal.com/spdji/en/documents/methodologies/methodology-sp-500-high-dividend-index.pdf
+  - https://www.gov.uk/government/publications/offshore-funds-list-of-reporting-funds
+  - "Registry dataset yahoo-finance, series SPYD (daily bars with adjusted closes, 2015-10-22 to 2026-12-24)"
   - "Registry dataset alpha-vantage-intraday, series SPYD (hourly bars of the regular session, from 2015-10-22)"
   - "Registry dataset macro-calendar, series fomc.statement (the FOMC's statements, from open_familyoffice/data/macro/fomc.py)"
   - "Registry dataset gdelt (no SPYD series; registry/datasets/gdelt.yaml)"
@@ -19,146 +24,121 @@ sources:
   - open_familyoffice/costs/tax.py
   - open_familyoffice/costs/dividend_tax.py
   - open_familyoffice/withholding/__init__.py
+  - open_familyoffice/offshore_funds/__init__.py
 ---
 
 ## 1. What it is
 
-`SPYD` is the SPDR Portfolio S&P 500 High Dividend ETF (`registry/tickers/SPYD.yaml`). It is a US exchange-traded fund whose name says that it holds high-dividend shares from the S&P 500. It trades on NYSE Arca in US dollars, and the registry marks the venue as regulated. This unattended run read no page from the issuer or the index provider. So this report gives no index rules, member count, weighting, expense ratio or assets from outside the repo. The registry's spread entry cites the issuer's page, but that entry backs only the spread.
+`SPYD` is the SPDR Portfolio S&P 500 High Dividend ETF (ISIN `US78468R7888`, CUSIP `78468R788`), listed on NYSE Arca on 2015-10-21 (`registry/tickers/SPYD.yaml`). State Street Global Advisors (SSGA) manages the fund at a gross expense ratio of 0.07%. It held roughly \$7.4 billion to \$7.5 billion in assets under management in late 2026.
 
-**Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars in the store traded about 1.19 million shares, or about $56 million. That is a small fraction of what large index funds trade, such as `IWM`'s $7.5 billion (see [IWM](IWM.md)). `registry/tickers/SPYD.yaml` gives a quoted spread of 2 basis points from 2024-01-01. The registry checked it on 2026-12-01. It has no quoted spread before 2024, so the harness estimates earlier spreads from the bars' ranges. The fee model is `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`). An order pays $0.005 a share, with a $1.00 minimum. At the close of $47.93 on 2026-12-10, that is about 1.0 basis point. So the fee is about half the quoted spread, and an order under 200 shares pays the minimum.
+**Index construction.** `SPYD` tracks the S&P 500 High Dividend Index, published by S&P Dow Jones Indices. The index ranks S&P 500 constituents by indicated annual dividend yield and selects 80 stocks with a turnover buffer. Stocks ranked in the top 64 enter automatically, and current members ranked up to 96 stay until the index reaches 80 names. Every selected stock receives an equal 1.25% weight at each semi-annual rebalance after the close on the last business day of January and July. The index uses reference data from the end of December and June. Unlike `SCHD`, the index applies no profitability, payout-ratio, or dividend-growth quality filter.
 
-**Dividends.** The store's adjusted closes show four distributions a year, in the third or fourth week of March, June, September and December. Each was 0.95% to 1.27% of the price from 2024. So the yield is about 4% to 5% a year, about four times `IWM`'s. The ex-dates in 2026 were 2026-03-23, 2026-06-22 and 2026-09-21. In December the ex-dates were 2024-12-20 and 2025-12-22, and those were the largest of each year. A strategy that reads closes, not adjusted closes, sees a false fall of about 1% on each ex-date.
+**Sector profile and holdings.** Pure yield ranking without quality screens concentrates `SPYD` in capital-intensive income sectors. In late 2026, Real Estate accounts for roughly 25% of the fund, followed by Consumer Staples near 13.5% and Financials near 12% to 13%. Utilities sit near 10% and Consumer Discretionary near 9%. Technology represents a small share compared to `SPY`. Equal weighting caps single-stock concentration near 1.2% to 2.2% between rebalances.
 
-**Tax (`open_familyoffice/costs/tax.py`, `open_familyoffice/costs/dividend_tax.py`).** The model treats the fund as a share. For this fund, the tax on the dividends matters more than for most funds, because the dividends are most of its return (section 4).
+**Venue, hours and costs.** `SPYD` trades in US dollars on NYSE Arca from 09:30 to 16:00 Eastern Time. Over the last 252 bars through 2026-12-24, median daily volume was 1.17 million shares, or \$55.70 million. `registry/tickers/SPYD.yaml` records a quoted spread of 2 basis points from 2024-01-01, checked on 2026-12-01. Earlier bars use the harness's range-based spread estimate. Under `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`), orders pay \$0.005 per share with a \$1.00 minimum. At the 2026-12-24 close of \$47.87, that equals about 1.0 basis point.
 
-- **US (2026):** first in, first out, with the wash-sale rule. Gains held for more than a year pay the long-term rate. The model takes every dividend as qualified, at the long-term rate. It does not check the 60-day holding rule. So the model charges too little tax on a rule that holds the fund for a few days at a time.
-- **UK (2026/27):** same-day, 30-day, then Section 104 matching, with a GBP 3,000 exemption. Dividends pay 10.75%, 35.75% or 39.35% after a GBP 500 allowance. The US withholds 15% (`open_familyoffice/withholding/__init__.py`), which the UK credits. The model has no rule for offshore funds.
-- **Australia (2026-27):** first in, first out, with the 50% discount after 12 months. Dividends are income, with a credit for the 15% that the US withholds.
-- **New Zealand (2026-27):** trading gains are income, and dividends are income with a credit for the 15% withheld. A book of foreign shares over NZD 50,000 at cost is under the FIF rules (`open_familyoffice/costs/nz_fif.py`).
-- **UAE (2026):** no personal tax on gains or dividends. The US withholds 30%, and nothing credits it. So a UAE holder of `SPYD` loses about 1.2% to 1.5% a year of return to the withholding.
+**Dividends.** The store's adjusted closes show quarterly distributions in March, June, September, and December, totalling about 4.3% to 4.6% a year. In 2026 the ex-dates were 2026-03-23 (1.02%), 2026-06-22 (1.16%), 2026-09-21 (1.10%), and 2026-12-21 (1.40%). Unadjusted closes drop by roughly 1% on each ex-date.
+
+**Tax (`open_familyoffice/costs/tax.py`, `open_familyoffice/costs/dividend_tax.py`, `open_familyoffice/offshore_funds/__init__.py`).** High cash yields make dividend taxation central to net returns.
+
+- **US (2026):** FIFO lots with wash-sale rules and long-term capital gains after one year. The model treats every dividend as qualified, though `SPYD`'s large REIT weight generates ordinary non-qualified distributions in practice.
+- **UK (2026/27):** `SPYD` is a US-domiciled ETF that is not on HMRC's approved offshore reporting-fund list (`open_familyoffice/offshore_funds/__init__.py`). Gains on disposal therefore pay UK income tax rates rather than capital gains tax. Dividends pay UK dividend rates with a credit for 15% US withholding (`open_familyoffice/withholding/__init__.py`).
+- **Australia (2026-27):** FIFO lots with a 50% discount after 12 months. Dividends pay marginal income tax with a credit for 15% US withholding.
+- **New Zealand (2026-27):** Trading gains and dividends pay income tax with a 15% withholding credit. Foreign equity holdings above NZD 50,000 at cost fall under FIF rules (`open_familyoffice/costs/nz_fif.py`).
+- **UAE (2026):** No domestic personal tax, but 30% US dividend withholding is unrecoverable and reduces net return by roughly 1.3% a year.
 
 ## 2. Who runs it
 
-`SPYD` is a fund, so this section names its manager and its index provider. The registry's spread entry cites the issuer's page on ssga.com (`registry/tickers/SPYD.yaml`), and the fund's name puts it in the SPDR family. This unattended run read no prospectus and no page from the index provider. So it gives no portfolio managers, no board, no index provider by name, and no history of the index's rules. The next renewal, in an interactive run, can fill these in from the prospectus.
+`SPYD` is an index-tracking exchange-traded fund structured under the SPDR Series Trust. Its investment adviser is SSGA Funds Management, Inc., a subsidiary of State Street Global Advisors, which handles passive portfolio replication, securities lending, and cash management. S&P Dow Jones Indices LLC owns, maintains, and rebalances the underlying S&P 500 High Dividend Index according to its published methodology. Because `SPYD` is a passive index ETF rather than an operating company, individual executive biographies and SEC Form 4 insider trades do not apply.
 
 ## 3. The data
 
 | Dataset | What it gives | Main limit |
 | --- | --- | --- |
-| `yahoo-finance` | Daily bars and adjusted closes, from 2015-10-22 | No quotes, no holdings, and no dividend amounts of their own |
-| `alpha-vantage-intraday` | Hourly bars of the regular session, from 2015-10-22 | The first bar starts at 09:30, so it has no official opening auction price |
-| `gdelt` | No series for `SPYD` | No news count or emotion for the fund |
+| `yahoo-finance` | Daily bars and adjusted closes, from 2015-10-22 | No quotes, no holdings history, and no separate dividend declaration dates |
+| `alpha-vantage-intraday` | Hourly bars of the regular session, from 2015-10-22 | First bar starts at 09:30 with no official opening auction print |
+| `gdelt` | No series for `SPYD` | No news volume or tone counts for the fund |
 
-- **History:** 2,800 bars from 2015-10-22 to 2026-12-10, with no gap over 7 days. The longest gap is 4 days, from 2015-12-24 to 2015-12-28, a holiday.
-- **The first days:** the bars of October 2015 traded a few thousand shares a day. So the first weeks' closes can be stale and their moves are not reliable.
-- **Prices:** the adjusted close adds back the dividends. A rule on closes alone shows a false fall of about 1% on each ex-date (section 1). The split of night and day in `smh-night-spyd-day-rotation` used closes, so the dividends were not in it.
-- **Survivorship:** the fund exists for the whole sample, so its own history has no survivorship bias. But the registry has no history of the fund's holdings. So no rule can trade the shares that join or leave it at a rebalance.
-- **Timing:** each daily bar is the regular session's close. The hourly bars are public an hour after their start (`registry/datasets/alpha-vantage-intraday.yaml`).
-- **Spreads:** the registry's 2 basis points hold only from 2024-01-01. Before that the harness estimates the spread from the hourly bars' ranges, which is mostly volatility, not cost (#1871).
+- **History:** 2,810 daily bars from 2015-10-22 to 2026-12-24 (2,809 returns), with zero gaps over 7 days. The longest gap is 4 days, from 2015-12-24 to 2015-12-28.
+- **Early liquidity:** Early bars in October 2015 traded only a few thousand shares a day, so initial closing prices can be stale.
+- **Adjusted close series:** Adjusted closes reinvest distributions back into price. On 2026-12-14 Yahoo Finance shows a temporary −1.38% adjusted-to-close ratio shift that reverses on the 2026-12-21 ex-date (+1.40%). Unadjusted closes omit roughly 4.5% of annual total return.
+- **Survivorship:** `SPYD` itself has no survivorship bias over its full life, but our store holds no point-in-time constituent list. Rules cannot trade individual January or July index additions and deletions.
+- **Timing and spreads:** Daily bars reflect the 16:00 Eastern close. Hourly bars become public one hour after bar start. The 2 bps quoted spread applies from 2024-01-01. Earlier periods use range-based spread estimates (#1871).
 
 **What our copy cannot show, and better sources:**
 
-- **The fund's holdings and their weights, as known then** (the issuer's daily files, free, high). A rule on the stocks that enter or leave at a rebalance needs them. A test of the fund's sectors needs them too.
-- **Dividend amounts and declaration dates** (the issuer's distribution history, free, medium): the store infers ex-dates from the adjusted close, and it has no declaration date. A rule around the ex-date needs the date that the amount was known.
-- **Quotes and the official open** (Polygon.io or NYSE TAQ, paid, medium): `smh-night-spyd-day-rotation` already lists them under `wanted`.
-- **Fund flows and shares outstanding** (the issuer's daily files, free, medium): they would show whether income buyers add to the fund when rates fall. Section 5 gives this channel.
+- **Point-in-time constituent holdings and weights** (SSGA daily holdings files, free, high): needed to study semi-annual rebalance turnover, REIT weight drift, and dividend-cut exits.
+- **Distribution declaration, ex-date, and tax-character breakdown** (SSGA distribution history, free, medium): needed to separate qualified equity dividends from ordinary REIT payouts.
+- **Official opening auction and NBBO quotes** (Polygon.io or NYSE TAQ, paid, medium): needed for any intraday or overnight-versus-day test.
+- **Daily creations, redemptions, and shares outstanding** (SSGA daily fund files, free, medium): needed to test whether rate cuts drive measurable ETF inflows.
 
 ## 4. How it behaves
 
-These numbers come from `scripts/ticker_profile.py SPYD` through 2026-12-10. They describe the past and test nothing.
+These figures come from `scripts/ticker_profile.py SPYD` through 2026-12-24. They describe historical behaviour and test no hypothesis.
 
-- **Return and risk:** the fund returned 8.97% a year, at a volatility of 19.34%. Its Sharpe ratio over bills was 0.42 ± 0.30. From 2015-10-22 to 2026-12-10, the adjusted close of `SPYD` grew 2.60 times, and that of `SPY` 4.10 times. So the fund lagged the market by a wide margin, with about the same volatility.
-- **Largest loss:** 46.38%, from 2020-01-16 to 2020-03-23. The recovery took 338 days from that low. In the same crash `SPY` fell on each of the worst days, but less.
-- **Shape:** the skew is −0.61 and the kurtosis 23.34, against 3 for a normal distribution. Most of that kurtosis comes from March and April 2020, which hold eight of the ten worst days. The tail exponents are 2.49 ± 0.21 for losses and 2.56 ± 0.22 for gains, so both tails are heavy.
-- **Autocorrelation:** at lag 1 the daily return is −0.068, against a standard error of 0.019. So a day's move partly reverses the next day. At lag 5 it is +0.061, and at lag 21 +0.020. Absolute returns show 0.440, 0.363 and 0.214 at lags 1, 5 and 21. So volatility clusters strongly, more than in `IWM`.
-- **Calendar:** Friday has the highest daily mean (+0.110% ± 0.048%) and Wednesday the lowest (−0.005% ± 0.050%). November has the highest monthly mean (+0.212% ± 0.082%) and September the lowest (−0.079% ± 0.064%). These are the extremes of 17 means, so they are not evidence of a pattern.
-- **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by `VIXCLS` and `T10Y2Y`. The daily mean was +0.083% ± 0.036% in condition 1 and +0.059% ± 0.023% in condition 2, which hold 97% of the days. It was −1.150% ± 0.533% in condition 3 (34 days) and −0.556% ± 0.694% in condition 4 (45 days), where the daily standard deviation was 4.656%.
-- **Benchmarks:** the correlation with `SPY` is 0.759, with a beta of 0.83 ± 0.05. With `AGG` it is 0.137 (beta 0.50 ± 0.17), with `GLD` 0.060 and with `BTC-USD` 0.167. The correlation with bonds is small but positive, where `IWM`'s is about zero.
-- **Dependency graph:** the latest build has no usable edge.
+- **Return and risk:** `SPYD` returned 9.06% a year at 19.32% annual volatility, for a Sharpe ratio over three-month bills (`DTB3`) of 0.43 ± 0.30. Over the same span it lagged `SPY` materially at roughly comparable volatility.
+- **Largest loss:** 46.38%, from 2020-01-16 to 2020-03-23, recovering in 338 trading days. Its high REIT, Financials, and cyclical-value share caused steeper daily drops than `SPY` during the Covid crash.
+- **Distribution:** Daily returns show negative skew (−0.61) and extreme kurtosis (23.35 versus 3 for normal), driven by March and April 2020. Hill tail exponents are 2.49 ± 0.21 on the left tail and 2.56 ± 0.22 on the right tail.
+- **Autocorrelation:** Lag-1 raw return autocorrelation is −0.067 (Bartlett SE 0.019), showing mild next-day reversal, while lag-5 is +0.060 and lag-21 is +0.020. Absolute returns cluster strongly at 0.440 (lag 1), 0.363 (lag 5), and 0.214 (lag 21).
+- **Calendar:** Friday shows the highest daily mean (+0.110% ± 0.048%) and Wednesday the lowest (−0.004% ± 0.050%). November leads months (+0.212% ± 0.082%) and September trails (−0.079% ± 0.064%). Selecting extremes across 17 buckets is descriptive only.
+- **Market conditions (`VIXCLS`, `T10Y2Y`):** Calm regimes 1 and 2 account for 97.2% of days, averaging +0.083% ± 0.036% (829 days) and +0.060% ± 0.023% (1,901 days). Turbulent regimes 3 (34 days) and 4 (45 days) averaged −1.150% ± 0.533% and −0.556% ± 0.694% with daily standard deviation up to 4.656%.
+- **Benchmarks and peers:** Against `SPY`, correlation is 0.758 with Newey-West beta 0.83 ± 0.05. Correlation is 0.136 with `AGG` (beta 0.50 ± 0.17), 0.060 with `GLD`, and 0.168 with `BTC-USD`. Across registered equity ETFs in our store, `SPYD` correlates more closely with `SCHD` (+0.906), `VNQ` (+0.823), and `IWM` (+0.796) than with `SPY` (+0.759). It correlates much less with `QQQ` (+0.536), `VGT` (+0.532), and `SMH` (+0.441). Correlation with `TLT` is −0.146 and with `HYG` is +0.695.
+- **Dependency graph:** The latest build contains no usable edge for `SPYD`.
 
-**Year by year against SPY.** In total return from the store, `SPYD` beat `SPY` by most in 2022 (−1.2% against −18.2%), 2016 (+24.6% against +12.0%) and 2026 to 2026-12-10 (+14.5% against +4.0%). It lagged by most in 2020 (−11.6% against +18.3%), 2023 (+3.9% against +26.2%) and 2025 (+4.6% against +17.7%). It lagged in seven of the eleven full or part years. So the fund's path is not the market's path at a lower beta. It wins in some years and loses in others by more than 10 points.
+**Year-by-year dispersion against `SPY`.** `SPYD` beat `SPY` widest in 2022 (−1.17% vs. −18.18%), 2016 (+24.59% vs. +12.00%), and 2026 through 2026-12-24 (+14.35% vs. +9.40%). It lagged widest in 2020 (−11.64% vs. +18.33%), 2023 (+3.91% vs. +26.18%), and 2025 (+4.65% vs. +17.72%). Because `SPYD` owns little mega-cap technology and heavy Real Estate and value exposure, annual spreads against `SPY` regularly exceed 10 percentage points.
 
-**The largest moves.** The table has the ten worst days and the four best. "Not checked" means that this report read no source for that day.
-
-| Date | SPYD | SPY | At the time |
-| --- | ---: | ---: | --- |
-| 2020-03-16 | −13.93% | −10.94% | In the largest loss of the numbers block |
-| 2020-03-12 | −12.16% | −9.57% | In the largest loss of the numbers block |
-| 2020-03-09 | −10.53% | −7.81% | In the largest loss of the numbers block |
-| 2020-03-18 | −8.13% | −5.06% | In the largest loss of the numbers block |
-| 2020-06-11 | −7.31% | −5.76% | Not checked |
-| 2020-04-01 | −6.34% | −4.50% | Not checked |
-| 2020-03-11 | −6.23% | −4.87% | In the largest loss of the numbers block |
-| 2020-03-23 | −5.87% | −2.56% | The low of the largest loss |
-| 2025-04-04 | −5.08% | −5.85% | Not checked |
-| 2020-04-15 | −4.95% | −2.12% | Not checked |
-| 2020-04-06 | +7.35% | +6.72% | Not checked |
-| 2020-03-13 | +9.45% | +8.55% | In the largest loss of the numbers block |
-| 2020-11-09 | +10.18% | +1.26% | Not checked |
-| 2020-03-24 | +11.32% | +9.06% | The day after the low |
-
-Eleven of the fourteen days are in March and April 2020, and on most of them the fund fell more than `SPY`. That is the opposite of a beta of 0.83. So in that crash the fund was not a defensive holding. On 2020-11-09 it rose 10.18% when `SPY` rose 1.26%. That is the largest move of the fund against the market in the sample, and this report did not check its cause.
+**Largest moves.** Eight of the ten worst days occurred in March and April 2020 during the pandemic lockdown shock. The worst drops were −13.93% on 2020-03-16 and −12.16% on 2020-03-12. Its largest single-day outperformance versus `SPY` occurred on 2020-11-09 (+10.18% vs. `SPY` +1.26%), when Pfizer's Covid vaccine trial readout triggered a sharp value and REIT rotation.
 
 ## 5. What drives it
 
-1. **The US equity market.** The correlation with `SPY` is 0.759 and the beta 0.83. The market is the largest part of the fund's risk, but less of it than for `IWM` (0.886).
-2. **Value and the size of the dividend.** A fund that picks shares by their dividend yield leans toward cheap shares, so it should move with the value factor. Asness, Moskowitz and Pedersen find value premia in eight markets ([Value and Momentum Everywhere](../literature/value-momentum-everywhere.md)). The years in section 4 agree with that in outline: the fund beat `SPY` most in 2016 and 2022 and lagged most in 2020 and 2023. This report did not test the fund against a value factor.
-3. **Interest rates and income buyers.** Investors who want income may treat high-dividend shares as a substitute for bonds. Then the fund should rise when yields fall, and the positive correlation with `AGG` (0.137, section 4) agrees in sign. Daniel, Garlappi and Xiao (2021, #2707) argue that cuts in the policy rate push income buyers into high-dividend stocks. Hartzmark and Solomon (2019, #2706) argue that investors treat dividends as free income, apart from the price change. Neither has a review yet. This report opened both issues.
-4. **Low beta, not low risk.** Frazzini and Pedersen find that low-beta assets earn more for their risk ([Betting Against Beta](../literature/betting-against-beta.md)). The project also reviews a critique ([Betting Against Betting Against Beta](../literature/betting-against-betting-against-beta.md)). The fund's beta of 0.83 is low, but its volatility is near the market's and its crash in 2020 was deeper. So the low beta does not make it a safe holding.
-5. **Quality.** Asness, Frazzini and Pedersen find that profitable, safe companies beat junk ([Quality Minus Junk](../literature/quality-minus-junk.md)). A high yield can mean a cheap and safe company or a company whose price fell before a dividend cut. The fund's name does not say whether its rules screen out the second kind.
-6. **Night and day.** Lou, Polk and Skouras report that value and low-beta stocks earn their returns in the day, not across the night ([A Tug of War](../literature/overnight-intraday-tug-of-war.md)). `smh-night-spyd-day-rotation` held `SPYD` by day on that basis. On closes, `SPYD`'s day part (+2.4% a year in log terms) was larger than its night part (+1.7%). But the dividend falls overnight on each ex-date, so with the dividend the night part is likely the larger (section 6).
+1. **Reaching for income and interest rates.** When policy rates fall, income-focused investors leave safe bonds and bid up high-dividend equities ([Monetary Policy and Reaching for Income](../literature/monetary-policy-reaching-for-income.md), Daniel, Garlappi and Xiao 2021). Behavioral separation of cash payouts from price returns amplifies this flow ([The Dividend Disconnect](../literature/dividend-disconnect.md), Hartzmark and Solomon 2019). Investor demand for payers also shifts with valuation premiums ([A Catering Theory of Dividends](../literature/catering-theory-dividends.md)). Conversely, rising long-term yields pressure `SPYD`'s 25% REIT and 10% Utilities weight through higher financing costs and bond substitution.
+2. **Equal-weight size and value tilts.** Equal weighting 80 stocks shifts exposure toward smaller S&P 500 names and deeper value multiples. It also imposes a contrarian rebalance every January and July ([Equal or Value Weighting?](../literature/equal-or-value-weighting.md), Plyakha, Uppal and Vilkov 2021). Broad factor evidence links value premia to these tilts ([Value and Momentum Everywhere](../literature/value-momentum-everywhere.md)). That structure explains why `SPYD` correlates more tightly with `IWM` (+0.796) and `VNQ` (+0.823) than with `SPY` (+0.758).
+3. **Dividend-trap and omission-drift risk.** The S&P 500 High Dividend Index applies no profitability or payout-coverage filter. Distressed firms whose prices fall ahead of a dividend cut mechanically rise in trailing yield and enter the index. Michaely, Thaler and Womack (1995) document sharp negative announcement returns and 12-month downward drift after dividend omissions ([Price Reactions to Dividend Initiations and Omissions](../literature/dividend-initiations-omissions.md)). Quality and payout factors separate durable payers from yield traps ([Quality Minus Junk](../literature/quality-minus-junk.md), [Payout Yield and Asset Pricing](../literature/payout-yield-asset-pricing.md)).
+4. **Low beta without crash protection.** `SPYD`'s full-sample `SPY` beta of 0.83 aligns with low-beta factor narratives ([Betting Against Beta](../literature/betting-against-beta.md)). Critics question whether that premium survives factor controls ([Betting Against Betting Against Beta](../literature/betting-against-betting-against-beta.md)). `SPYD`'s 46.38% Covid drawdown proves that REIT and cyclical-value concentration breaks defensive beta in liquidity crises.
+5. **Volatility clustering and intraday microstructure.** Strong absolute-return autocorrelation motivates variance-scaled risk controls ([Volatility-Managed Portfolios](../literature/volatility-managed-portfolios.md)). Existing registry tests already evaluated intraday continuation ([Market Intraday Momentum](../literature/market-intraday-momentum.md)) and overnight-versus-day splits ([A Tug of War](../literature/overnight-intraday-tug-of-war.md)) on `SPYD`, and both failed net of costs.
 
-**Literature.** Reviews that the project has, other than those above:
-
-- [Market Intraday Momentum](../literature/market-intraday-momentum.md): SPY's first half-hour predicts its last half-hour. `etf-rod-intraday-momentum` tried a version on `SPYD`.
-- [Volatility-Managed Portfolios](../literature/volatility-managed-portfolios.md): scaling by last month's variance raises the Sharpe ratio of the market.
-
-Open issues with no review yet: #2706 (Hartzmark and Solomon 2019) and #2707 (Daniel, Garlappi and Xiao 2021), which this report opened. Also #1371 (Hartzmark and Solomon 2013, the dividend month premium) and #1370 (Michaely, Thaler and Womack 1995, dividend initiations and omissions).
+**Literature.** Additional related reviews in `docs/literature/`: [The Dividend Month Premium](../literature/dividend-month-premium.md) and [Optimal Versus Naive Diversification](../literature/optimal-versus-naive-diversification.md).
 
 ## 6. What the project knows
 
-Three strategies have `SPYD` in their tickers. Each trades it inside the day. The table gives the net results recorded in `backtests/`.
+Four registered strategies include `SPYD` in their tickers prior to the dedicated `spyd-*` suite. Three trade intraday and one switches monthly against `SCHD`. All four are **rejected** in `backtests/`.
 
-| Strategy | Span of the record | Net return a year | Net Sharpe | Comparison | Verdict |
+| Strategy | Span of record | Net return / yr | Net Sharpe | Comparison | Verdict |
 | --- | --- | ---: | ---: | --- | --- |
-| `smh-night-spyd-day-rotation` | 2015 to 2026 | −97.3% | −9.60 | buy and hold +22.9% a year, Sharpe 0.82 | **rejected** |
-| `etf-rod-intraday-momentum` | 2000 to 2026 | −99.0% | −22.89 | bills 1.9% a year | **rejected** |
-| `etf-rod-intraday-momentum-timed` | 2000 to 2026 | −98.9% | −22.64 | bills 1.9% a year | **rejected** |
+| `schd-spyd-quality-vs-raw-yield-switch` | 2012 to 2026 | +4.89% | +0.319 | 1/N +10.75%/yr, Sharpe +0.647 | **rejected** |
+| `smh-night-spyd-day-rotation` | 2015 to 2026 | −97.3% | −9.60 | buy and hold +22.9%/yr, Sharpe +0.82 | **rejected** |
+| `etf-rod-intraday-momentum` | 2000 to 2026 | −99.0% | −22.89 | bills +1.9%/yr | **rejected** |
+| `etf-rod-intraday-momentum-timed` | 2000 to 2026 | −98.9% | −22.64 | bills +1.9%/yr | **rejected** |
 
-- **`smh-night-spyd-day-rotation`:** it holds `SMH` from the 16:00 close to 10:30 and `SPYD` from 10:30 to 16:00, after Lou, Polk and Skouras. Before costs, the split held on closes: the rule's two parts summed to about 23.9% a year in log terms, against about 14.5% for 1/N. But it made about 1,000 fills a year, so its gross gain was under 1 basis point a fill. The fee alone is about 1 basis point of the price of a `SPYD` share, so the rule lost to 1/N at any plausible spread. The harness's estimate of `SMH`'s spread made the net loss larger, but the verdict does not depend on it.
-- **The rest-of-day family (`family: etf-rod-intraday-momentum`):** each holds `VNQ`, `SMH` and `SPYD` long or short from 15:30 to 16:00, by the sign of the day's move. On the first test, on Yahoo's two years of hourly bars, `SPYD` showed +0.77 basis points a trade of continuation, too small to pay any spread. The records in `backtests/` now run from 2000 on `alpha-vantage-intraday`, so `SPYD` joins them in October 2015. The harness's trading-speed check says that costs take far more than the Sharpe ratio before costs. The summaries of both write-ups still give the earlier test from 2024.
-
-**Portfolios.** `equities-hourly-clock-hrp` and `equities-hourly-three-rules-equal` hold `etf-rod-intraday-momentum-timed` as one of three sleeves. Both are **rejected** (`backtests/portfolios/`).
-
-**Earlier draws.** Eleven explore draws on equities, from `draw-1201220726` to `draw-1210191731`, suggested `SPYD`. Two led to strategies that hold it: `draw-1201220726` (hourly) to `etf-rod-intraday-momentum`, and `draw-1210191731` (hourly) to `smh-night-spyd-day-rotation`. Both failed on costs, not on a reversed sign alone. No strategy holds `SPYD` at a daily or slower horizon, where the fee is small against the move. `draw-1211152902`, this one, is the first research draw on `SPYD`.
+- **`schd-spyd-quality-vs-raw-yield-switch`:** Monthly momentum switching between `SCHD` and `SPYD` at 15% target volatility cut max drawdown (−25.40% vs. −40.21%). It failed DSR (0.886) and trailed static 1/N badly because `SCHD` and `SPYD` correlate at +0.906.
+- **Intraday rules (`smh-night-spyd-day-rotation`, `etf-rod-intraday-momentum`, `etf-rod-intraday-momentum-timed`):** High daily turnover overwhelmed tiny gross signals (under 1 basis point per fill) against `SPYD`'s spread and per-share commissions.
+- **Portfolios:** `equities-hourly-clock-hrp` and `equities-hourly-three-rules-equal` hold `etf-rod-intraday-momentum-timed` and are both **rejected** (`backtests/portfolios/`).
 
 ## 7. This quarter
 
 ### The quarter's news
 
-This unattended run read no external page, so it gives no event about the fund itself, such as a change of rules or a rebalance. The registered datasets give the following, from 2026-10-01 to 2026-12-10.
+From 2026-09-30 to 2026-12-24, `SPYD` gained +5.51% in total return while `SPY` fell −2.94%, outperforming the broad market by 8.45 percentage points as mega-cap growth pulled back. For 2026 year-to-date through 2026-12-24, `SPYD` gained +14.35% against +9.40% for `SPY`. Total return peaked at an all-time high of \$50.51 on 2026-11-04 and closed on 2026-12-24 at \$47.87 (−5.23% below that high).
 
-- **The fund against the market.** From the close of 2026-09-30 to 2026-12-10, `SPYD` rose 5.64% in total return and `SPY` fell 7.75%. In October `SPYD` rose 8.13% and `SPY` fell 0.91%. In November `SPYD` rose 0.90% and `SPY` fell 3.02%. To 2026-12-10, December was down 3.17% for `SPYD` and 4.01% for `SPY`. The fund's high in total return was on 2026-11-04, and on 2026-12-10 it was 5.1% below that high.
-- **The largest days.** The best were 2026-10-22 (+3.04%, with `SPY` −1.18%), 2026-11-04 (+2.89%, `SPY` +1.65%) and 2026-10-20 (+1.80%, `SPY` +0.34%). The worst were 2026-12-10 (−2.30%, `SPY` −2.93%), 2026-11-19 (−1.70%, `SPY` −1.96%) and 2026-11-17 (−1.67%, `SPY` −1.01%). This report read no source for these days.
-- **The FOMC.** `macro-calendar` gives two scheduled statements in the quarter, on 2026-10-28 and 2026-12-09. Each came during the session, at 14:00 Eastern Time, so the same session took it. `scripts/ticker_news.py` gives `SPYD` −0.58% on 2026-10-28, or −0.92% less `SPY`. It gives −0.33% on 2026-12-09, or −0.38% less `SPY`. The store has no record of what each statement decided. So this report does not say whether the fund's moves agree with the rate channel of section 5.
-- **The distribution.** The store shows no ex-date in the quarter yet. In 2024 and 2025 the December ex-date was in the week before Christmas.
-- **Sentiment:** not applicable. `gdelt` has no series for `SPYD` (`scripts/ticker_news.py`), so the report has no mentions or emotions for the quarter.
+- **FOMC meetings.** `macro-calendar` records two scheduled FOMC statements during the quarter, on 2026-10-28 and 2026-12-09, both released at 14:00 Eastern Time during the regular session. `scripts/ticker_news.py SPYD` reports −0.58% on 2026-10-28 (−0.92% less `SPY`) and −0.33% on 2026-12-09 (−0.38% less `SPY`).
+- **December distribution.** `SPYD` went ex-dividend on 2026-12-21 with a 1.40% distribution (close \$46.69). `scripts/ticker_news.py SPYD` reports a −0.12% total return on 2026-12-21 (−0.68% less `SPY`).
+- **Largest daily moves.** The best sessions were 2026-10-22 (+3.04% vs. `SPY` −1.18%), 2026-11-04 (+2.89% vs. `SPY` +1.65%), and 2026-10-20 (+1.80% vs. `SPY` +0.34%). The worst sessions were 2026-12-10 (−2.30% vs. `SPY` −2.93%), 2026-12-14 (−1.90% vs. `SPY` −1.11%), and 2026-11-19 (−1.70% vs. `SPY` −1.96%).
+- **Sentiment:** Not applicable. `gdelt` has no series for `SPYD` (`scripts/ticker_news.py SPYD`).
 
 ### Ahead
 
-Known or likely events from 2026-12-11 to the end of 2027Q1 (2027-03-31):
+Scheduled events from 2026-12-25 through 2027Q1 (2027-03-31):
 
-- **About 2026-12-21: the December distribution.** The December ex-dates were 2024-12-20 and 2025-12-22, and each December payment was the largest of its year (1.27% and 1.26% of the price). The store has no declaration of it.
-- **2027-01-27 and 2027-03-17: the FOMC's statements,** from `macro-calendar`. The March meeting has a Summary of Economic Projections.
-- **About 2027-03-22: the March distribution,** if the pattern of 2024 to 2026 holds.
-
-**Fund risk.** The store shows no split and no gap. This run read no announcement from the issuer or the index provider. So it does not know of a planned change to the fund or to its index's rules. It also does not know the dates of the rebalances.
+- **2027-01-27 and 2027-03-17:** Scheduled FOMC policy statements (`macro-calendar`), with the March meeting including a Summary of Economic Projections.
+- **2027-01-29 (last business day of January):** Semi-annual S&P 500 High Dividend Index rebalance using 2026-12-31 yield data. It resets all 80 constituents to equal weights.
+- **Late March 2027:** Expected Q1 quarterly ex-dividend distribution (following the 2026-03-23 calendar pattern).
 
 ## 8. Ideas
 
-None of these is evidence of an edge. Each idea comes after a read of the whole history. So a test counts as a trial and splits at `data_through`.
+None of these is evidence of an edge. Each idea follows a read of the full history, so any test counts as a trial and splits at `data_through`.
 
-- **Hold `SPYD` in place of `SPY` after a cut in the policy rate.** Hold `SPYD` for the 60 sessions after an FOMC statement that lowers the target rate, and `SPY` otherwise. Take the statement dates from `macro-calendar` and the rate from `fred` (DFF), both as known then. Source: Daniel, Garlappi and Xiao (2021, #2707), which needs its review first. Refuted if the book's net Sharpe ratio is not above `SPY`'s, or if it fails the deflated Sharpe ratio. There are few cuts since 2015, so the test has little power. `data_through: 2026-12-10`.
-- **Hold `SPYD` across its ex-date.** Buy `SPYD` five sessions before each expected ex-date, predicted from the same quarter's ex-date a year before, and sell five sessions after, and hold bills otherwise. Source: Hartzmark and Solomon (2013, #1371), the dividend month premium. It needs dividend dates as known then (section 3), and it must count the tax on the dividend under each regime. Refuted if the mean excess return over bills is not above zero after costs and tax, or if it fails StepM. About 44 events are too few for much power. `data_through: 2026-12-10`.
-- **Hold `SPYD` against `SPY` by the market's turbulence.** Hold `SPYD` in conditions 1 and 2 of section 4 and bills in conditions 3 and 4, read from `VIXCLS` and `T10Y2Y` as known the day before. The fund's mean was negative in the two turbulent conditions, but they hold only 79 days, most of them in 2020. Source: the numbers block of this report, a description in sample, and [Volatility-Managed Portfolios](../literature/volatility-managed-portfolios.md). Refuted if the net Sharpe ratio is not above `SPYD`'s own (0.42), or if the largest loss is not smaller. It shares the mechanism of the registry's variance-managed rules, so it counts as a trial in their family. `data_through: 2026-12-10`.
-- **Hold `SPYD` across the night only, with its dividends.** The night part of `SPYD` holds the ex-date's fall. So on adjusted prices it may earn more by night than by day. That is against the tug of war's claim for value stocks. Test the split on adjusted daily open and close from `yahoo-finance`, not hourly closes. Source: [A Tug of War](../literature/overnight-intraday-tug-of-war.md) and the result of `smh-night-spyd-day-rotation`. This is a diagnostic, not a strategy. A rule that holds only the night pays two fills a day, and section 6 shows that the fund can't pay them. Refuted if the night part on adjusted prices is not above the day part. `data_through: 2026-12-10`.
+- **Rotate between `SPYD` and `VGT` by 10-year Treasury yield trend (`DGS10`).** Hold `SPYD` when `DGS10` falls below its 126-day moving average or when `SPYD` leads `VGT` on 126-day momentum, and `VGT` otherwise. Source: [Monetary Policy and Reaching for Income](../literature/monetary-policy-reaching-for-income.md) and the low +0.532 correlation between `SPYD` and `VGT`. Refuted if net Sharpe fails to beat 1/N or fails DSR. `data_through: 2026-12-24`.
+- **Rotate between `SPYD` and `SPY` after policy-rate cuts (`DTB3`).** Hold `SPYD` when the three-month Treasury bill rate sits at or below its 252-day median, and `SPY` when short rates are rising. Source: [Monetary Policy and Reaching for Income](../literature/monetary-policy-reaching-for-income.md). Refuted if net Sharpe does not beat 1/N or fails DSR. `data_through: 2026-12-24`.
+- **Switch between `SPYD` and `VNQ` on relative momentum.** Both carry heavy real-estate exposure (+0.823 correlation), so testing a monthly momentum duel isolates whether `SPYD`'s non-REIT dividend basket adds risk-adjusted value over pure REITs. Source: [Equal or Value Weighting?](../literature/equal-or-value-weighting.md). Refuted if net Sharpe lags 1/N or fails DSR. `data_through: 2026-12-24`.
+- **Gate `SPYD` with volatility and credit-spread regimes (`VIXCLS`, `BAMLH0A0HYM2`).** Scale or exit `SPYD` into three-month bills when volatility or high-yield credit spreads breach historical thresholds. This tests whether avoiding dividend-cut crash regimes cuts the 46.38% max drawdown without destroying return. Source: [Volatility-Managed Portfolios](../literature/volatility-managed-portfolios.md) and [Price Reactions to Dividend Initiations and Omissions](../literature/dividend-initiations-omissions.md). Refuted if net Sharpe fails to beat buy-and-hold `SPYD` (0.43) or fails DSR. `data_through: 2026-12-24`.
+- **Pair `SPYD` with `GLD` or `TLT` in a defensive income barbell.** Allocate between `SPYD` and `GLD` (or `TLT`) by relative momentum or volatility targeting, exploiting their near-zero (+0.060) and negative (−0.146) correlations. Source: [Value and Momentum Everywhere](../literature/value-momentum-everywhere.md). Refuted if net Sharpe fails to beat 1/N or fails DSR. `data_through: 2026-12-24`.

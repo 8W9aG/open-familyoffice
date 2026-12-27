@@ -1,4 +1,4 @@
 credit: Huang, 2026
 section: 'Evaluation: Sharpe inference and overfitting'
-status: planned
-why: 'On 2.2 million futures rules, a low in-sample drawdown predicts a worse later Sharpe ratio after a screen, but not before it or on unseen markets. #4412 asks the same of our own records.'
+status: used
+why: 'On 2.2 million futures rules, a low in-sample drawdown predicts a worse later Sharpe ratio after a screen, but not before it or on unseen markets. On our own 738 records, drawdown predicts only drawdown (#4412).'
