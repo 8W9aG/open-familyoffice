@@ -1,4 +1,4 @@
-"""Tests for the ATP strategy that backs the fresher opponent of a player after three sets."""
+"""Tests for the ATP strategy that backs the fresher opponent after three sets."""
 
 from __future__ import annotations
 
@@ -18,9 +18,7 @@ PARAMS = {"tired_min": 3, "fresh_max": 2}
 def _played(
     winner: str, sets: int, loser: str = "Z", day: date = YESTERDAY, ended: str = atp.COMPLETED
 ) -> betting.Match:
-    return betting.Match(
-        "ATP", "2024", day, winner, loser, 1, 0, {}, ended=ended, full_sets=sets
-    )  # fmt: skip
+    return betting.Match("ATP", "2024", day, winner, loser, 1, 0, {}, ended=ended, full_sets=sets)
 
 
 def _fixture(home: str = "Home", away: str = "Away", day: date = TODAY) -> betting.Match:
