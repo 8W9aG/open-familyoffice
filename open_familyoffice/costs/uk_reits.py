@@ -3,8 +3,8 @@
 A ticker's ``uk_reit`` field marks one. Two rules follow from it:
 
 - **Stamp duty.** A buyer pays 0.5% of the value, and a seller pays nothing. So its fills pay
-  the fees of :data:`VENUE`. An Irish fund of UK property companies, such as IUKP.L, isn't a
-  UK company and has no UK register, so it pays no duty. It names ``ibkr-lse-funds``.
+  the fees of :data:`VENUE`. A buyer of an Irish fund, such as IUKP.L, pays no duty. The fund
+  isn't a UK company, and it has no UK register. It names ``ibkr-lse-funds``.
 - **Property income.** Its payouts are the profits of a rental business, and not dividends. Their
   source is ``withholding.UK_PROPERTY``, which ``costs.dividend_tax`` taxes as income.
 

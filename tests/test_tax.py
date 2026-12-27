@@ -556,7 +556,7 @@ def test_each_regime_cites_the_withholding_table():
                  WITHHOLDING[SWITZERLAND].treaties[code], WITHHOLDING[CHINA].law,
                  WITHHOLDING[CHINA].treaties[code], reit.law,
                  *([] if code == "uk" else [reit.treaties[code]]))  # fmt: skip
-        assert r.sources[-len(cited):] == cited
+        assert r.sources[-len(cited) :] == cited
 
 
 def test_yearly_tax_taxes_payoffs_across_years_with_carry_forward_and_validates():

@@ -1,9 +1,9 @@
 """HMRC's reporting-fund status of each foreign fund that the registry trades (#2746).
 
 Part 8 of TIOPA 2010 treats a fund formed outside the UK as an offshore fund. The ETFs, the
-trusts and the commodity pools listed in the US are offshore funds, and so is an Irish fund
-listed in London, such as IUKP.L (#4569). The rules are in The
-Offshore Funds (Tax) Regulations 2009, SI 2009/3001. A gain on a disposal of an offshore fund
+trusts and the commodity pools listed in the US are offshore funds. So is an Irish fund that is
+listed in London, such as IUKP.L (#4569). The rules are in The Offshore Funds (Tax) Regulations
+2009, SI 2009/3001. A gain on a disposal of an offshore fund
 is an offshore income gain unless the fund was a reporting fund for the whole holding. An
 offshore income gain is taxed as income at the holder's marginal rate. It
 gets no annual exempt amount, and capital losses don't offset it. A loss on a non-reporting

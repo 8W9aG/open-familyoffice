@@ -20,8 +20,8 @@ There are two kinds in the currency pairs:
 The evidence is FRED's H.10 rate, the noon buying rate in New York, read on 2026-12-09. The list
 holds no price from Yahoo, because Yahoo's values stay out of the repository (#340).
 
-A share can have a false close too. The close of BBOX.L on 2026-12-21 is above the high of its own
-bar, and Alpha Vantage has a close inside the bar (#4569).
+A share can have a false close too (#4569). The close of BBOX.L on 2026-12-21 is above the high of
+its own bar. Alpha Vantage has a close inside the bar.
 
 A series can also have a first true day (:data:`FIRST_DAYS`, #2625). Each daily bar before it is
 false, or has no dividends. Yahoo quotes MGC=F (micro gold futures) at a tenth of its scale up to
@@ -124,14 +124,15 @@ FALSE_BARS: Mapping[str, tuple[FalseBar, ...]] = {
     ),
 }
 _DAYS = {symbol: frozenset(b.day for b in bars) for symbol, bars in FALSE_BARS.items()}
-# The first daily bar to read of a series whose earlier bars are false or have no dividends, by
-# Yahoo symbol.
+# The first daily bar to read, by Yahoo symbol. The earlier bars are false or have no dividends.
+# Yahoo's first dividend of IUKP.L is on 2013-01-23. Those of the other London shares are from
+# November 1992 to April 1993. The bars of SGRO.L before 1990 are also on a false scale.
 FIRST_DAYS: Mapping[str, date] = {
     "MGC=F": date(2012, 4, 27),  # a tenth of the scale before
-    "IUKP.L": date(2013, 1, 1),  # Yahoo's first dividend is on 2013-01-23, and it lists in 2009
-    "LAND.L": date(1993, 1, 1),  # the first dividends of these three are from 1992-11 to 1993-04
+    "IUKP.L": date(2013, 1, 1),
+    "LAND.L": date(1993, 1, 1),
     "BLND.L": date(1993, 1, 1),
-    "SGRO.L": date(1993, 1, 1),  # its bars of 1988 and 1989 are also on a false scale
+    "SGRO.L": date(1993, 1, 1),
 }
 FUTURE = "=F"  # the end of the Yahoo symbol of each continuous future
 SATURDAY = 5  # date.weekday() of a Saturday. Sunday is 6.

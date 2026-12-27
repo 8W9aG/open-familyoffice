@@ -162,8 +162,8 @@ def converted(m: Market, registry: Registry, records: Mapping[Source, Sequence[d
     """The market with each funded ticker's prices and dividends in one currency.
 
     It also puts the volume of each ticker that it converts on the run's times. Beside a US
-    ticker, a date's time is New York's stamp (``align.by_day``), and the ticker's own volume is
-    at its exchange's stamp. The cap on a fill's share of the volume reads the run's time.
+    ticker, a date's time is New York's stamp (``align.by_day``). The ticker's own volume is at
+    its exchange's stamp. The cap on a fill's share of the volume reads the run's time.
 
     Args:
         m: The market, with each ticker's prices in its own currency.
