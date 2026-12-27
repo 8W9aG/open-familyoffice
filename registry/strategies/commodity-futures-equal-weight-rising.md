@@ -88,6 +88,8 @@ The verdict is **rejected**. The deflated Sharpe ratio (0.85 against 0.95), Step
 
 **After the source.** After the paper's publication, over 3,265 bars, the mean excess over bills was +0.006% a bar, against +0.008% before. It stayed above zero.
 
+**The paper that counts this trial.** `options-weekly-put-write-half-fixed-weights-buffer` holds the first unit, and its paper counts every trial of its members' families. That count goes from 16 to 17. The portfolio's deflated Sharpe ratio under it is now 0.52 at the recorded costs and 0.79 at three price steps. Both still fail the level of 0.95, so the paper's conclusion stays.
+
 ## Did the thesis hold?
 
 None of the three results that I named as a refutation happened. The Sharpe ratio is above +0.14, the drawdown is below 50%, and the excess after publication is above zero. But those tests were too easy, and the thesis is not supported:
