@@ -6,7 +6,7 @@ Draw `draw-1210011601`: explore, commodities, weekly. The draw suggested DBA, DB
 
 - **Claim:** commodity ETFs earn more per unit of risk when held only while the Chicago Fed's financial conditions index is falling.
 - **Rule:** each week, hold DBA, DBB, DBE, GLD and SLV in equal fifths when the NFCI fell over its last 4 weekly values, else bills.
-- **Result:** Sharpe +0.33 against buy and hold's +0.31 from 2004 to 2026, with a drawdown of 46% against 56%, and a DSR of 0.939 with price impact (#3492); rejected.
+- **Result:** Sharpe +0.34 against buy and hold's +0.31 from 2004 to 2026, with a drawdown of 46% against 56%, and a DSR of 0.945 with price impact (#3492); rejected.
 
 ## Thesis
 
@@ -73,3 +73,18 @@ None opened. The thesis cites only pages already in `docs/literature/`, and this
 From 2026-12-12 (#2745), the PSR and the DSR allow for the lag-1 autocorrelation of the excess over bills (the 2026 form of López de Prado, Lipton and Zoonekynd). This strategy's $\hat\rho_1$ is −0.035. A negative $\hat\rho_1$ makes the Sharpe ratio more certain. The rerun's DSR is 0.956, against 0.949 before, and the level is 0.95. The old formula on the same returns stays below 0.95, so the formula moves the verdict. The other gating checks don't all pass, so the verdict is candidate, not paper trade.
 
 **Note, 2026-12-23 (#3492): the verdict is now "rejected", not "candidate".** Protocol version 15 charges square-root price impact on each price fill, with `Y = 0.5`. The Sharpe ratio over the bills goes from +0.36 to +0.33, and the deflated Sharpe ratio goes from 0.956 to 0.939, under the level of 0.95. The text above gives the record before price impact.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +5.22% | +5.37% |
+| Sharpe ratio, net | +0.329 | +0.341 |
+| Maximum drawdown | -46.4% | -46.4% |
+| Costs, of capital | 118.3% | 110.9% |
+| Deflated Sharpe ratio | 0.939 | 0.945 |
+
+The verdict does not change.

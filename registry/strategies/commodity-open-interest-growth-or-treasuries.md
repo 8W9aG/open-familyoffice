@@ -125,3 +125,18 @@ The candidate label rests on a deflated Sharpe ratio that is 0.009 above its lev
 ## Literature
 
 Hong and Yogo (2012) is in issue #1792. This unattended run read no outside source, and no new literature issue was opened.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +5.79% | +5.80% |
+| Sharpe ratio, net | +0.368 | +0.370 |
+| Maximum drawdown | -41.9% | -41.9% |
+| Costs, of capital | 16.9% | 15.7% |
+| Deflated Sharpe ratio | 0.959 | 0.959 |
+
+The verdict does not change.

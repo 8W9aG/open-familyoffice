@@ -106,3 +106,18 @@ Recorded under `wanted` in `registry/strategies/commodity-etf-risk-parity-quarte
 ## Literature issues
 
 None opened. All three cited sources are already reviewed in `docs/literature/`: Maillard, Roncalli and Teïletche (2010) in `docs/literature/equal-risk-contribution.md`, Asness, Frazzini and Pedersen (2012) in `docs/literature/leverage-aversion-risk-parity.md`, and Gorton and Rouwenhorst (2006) in `docs/literature/commodity-futures-facts.md`.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB`, `DBE` and `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`), 9.13 bp (`USO`). The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +5.45% | +5.46% |
+| Sharpe ratio, net | +0.298 | +0.299 |
+| Maximum drawdown | -54.8% | -54.8% |
+| Costs, of capital | 5.2% | 4.5% |
+| Deflated Sharpe ratio | 0.914 | 0.914 |
+
+The verdict does not change.

@@ -6,7 +6,7 @@ A revision of `time-series-momentum-etf` in the `time-series-momentum` family, d
 
 - **Claim:** Trend in commodity funds earns more when it is held long and short, because a short collects the roll cost that the fund's holder pays.
 - **Rule:** Each month, hold each of GLD, SLV, USO, DBA, DBB and DBE long if its 252-day total return beats bills, else short, at 0.15 / σ / 6, capped at a sixth.
-- **Result:** Sharpe +0.16 against buy and hold's +0.21 from 2005 to 2026, with a drawdown of 24% against 65%; rejected.
+- **Result:** Sharpe +0.17 against buy and hold's +0.21 from 2005 to 2026, with a drawdown of 24% against 65%; rejected.
 
 ## What failed in `time-series-momentum-etf`
 
@@ -114,3 +114,18 @@ The mean gross exposure was 64.4%. Costs came to 17.7% of capital and took 18% o
 ## Literature issues opened
 
 #4319 asks for a full review of Bhardwaj, Gorton and Rouwenhorst (2015), which `docs/literature/commodity-futures-facts.md` reads only in part. The other sources are reviewed already.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB`, `DBE` and `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`), 9.13 bp (`USO`). The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.79% | +2.84% |
+| Sharpe ratio, net | +0.159 | +0.166 |
+| Maximum drawdown | -24.5% | -24.5% |
+| Costs, of capital | 17.7% | 16.0% |
+| Deflated Sharpe ratio | 0.030 | 0.032 |
+
+The verdict does not change.

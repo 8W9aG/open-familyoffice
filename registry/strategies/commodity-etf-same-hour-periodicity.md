@@ -6,7 +6,7 @@ Draw `draw-1204015828`: an explore draw for an hourly strategy in the commoditie
 
 - **Claim:** A commodity ETF's return over one hour of the day repeats at that hour on later days.
 - **Rule:** Each hour, hold GLD, SLV and USO long or short by the sign of their compounded return over the same hour on each of the last 20 days.
-- **Result:** Sharpe −41.64 against 1/N's +0.15 from 2004 to 2026, with a drawdown of 100% against 78%; rejected.
+- **Result:** Sharpe −41.61 against 1/N's +0.15 from 2004 to 2026, with a drawdown of 100% against 78%; rejected.
 
 ## The claim
 
@@ -71,3 +71,18 @@ The sign flips on half the bars, as a coin would, so the book trades on half the
 **What the unit had to do without.** Real spreads for GLD and SLV before 2024 and for USO at any time: the harness takes a range estimate there, which `spreads.py`'s docstring says can't see a spread that is small next to a bar's volatility. The gross table above doesn't depend on any spread, and its returns are too small for a better spread to save the rule. Early closes put the 7-bar count out of step for 20 days after each one, as the thesis said.
 
 **Literature issues.** None opened. The one source, Heston, Korajczyk and Sadka (2010), is reviewed in `docs/literature/intraday-periodicity.md` (#405). That review's verdict, that the pattern is for timing trades and not a standalone strategy, held here too.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 9.13 bp. The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -100.00% | -100.00% |
+| Sharpe ratio, net | -41.636 | -41.608 |
+| Maximum drawdown | -100.0% | -100.0% |
+| Costs, of capital | 125.3% | 125.3% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

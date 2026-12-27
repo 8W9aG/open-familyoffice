@@ -124,3 +124,18 @@ Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so t
 | Deflated Sharpe ratio | 0.669 | 0.667 |
 
 The verdict does not change.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 9.13 bp. The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +7.12% | +7.15% |
+| Sharpe ratio, net | +0.595 | +0.598 |
+| Maximum drawdown | -19.8% | -19.8% |
+| Costs, of capital | 44.2% | 38.0% |
+| Deflated Sharpe ratio | 0.667 | 0.673 |
+
+The verdict does not change.

@@ -78,3 +78,18 @@ The test: `scripts/backtest.py commodities-in-inflation-trend --family`, on Yaho
 ## Literature issues opened
 
 None. Both sources, Gorton and Rouwenhorst (2006) and Moskowitz, Ooi and Pedersen (2012), are reviewed already in `docs/literature/`.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.13% | +1.17% |
+| Sharpe ratio, net | -0.052 | -0.048 |
+| Maximum drawdown | -25.1% | -24.9% |
+| Costs, of capital | 6.0% | 5.1% |
+| Deflated Sharpe ratio | 0.258 | 0.266 |
+
+The verdict does not change.

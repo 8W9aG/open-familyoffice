@@ -6,7 +6,7 @@ Draw `draw-1203022009`: explore, commodities, quarterly.
 
 - **Claim:** Calm commodity funds earn more than volatile ones.
 - **Rule:** At the start of each quarter, hold the two least volatile of DBA, DBB, DBE, USO, SLV and GLD long and the two most volatile short, over 252 days.
-- **Result:** Sharpe +0.03 against the benchmark's +0.22 from 2007 to 2026, with a drawdown of 36% against 63%; rejected.
+- **Result:** Sharpe +0.04 against the benchmark's +0.22 from 2007 to 2026, with a drawdown of 36% against 63%; rejected.
 
 ## Thesis
 
@@ -68,3 +68,18 @@ Recorded under `wanted` in the YAML: continuous commodity futures with stated ro
 ## Literature issues opened
 
 - [Issue 1544](https://github.com/8W9aG/open-familyoffice/issues/1544): Fuertes, Miffre and Fernandez-Perez (2015).
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB`, `DBE` and `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`), 9.13 bp (`USO`). The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-19, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.07% | +1.10% |
+| Sharpe ratio, net | +0.033 | +0.035 |
+| Maximum drawdown | -35.8% | -35.5% |
+| Costs, of capital | 11.4% | 10.7% |
+| Deflated Sharpe ratio | 0.190 | 0.197 |
+
+The verdict does not change.

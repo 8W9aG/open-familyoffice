@@ -4,7 +4,7 @@
 
 - **Claim:** In commodity ETFs, a long position that needs both the 12-month and 3-month trends up beats the 2-of-3 trend vote, the 12-month rule and holding the funds.
 - **Rule:** Each month, hold each of GLD, SLV, DBA, DBB and DBE long when its 63- and 252-day returns are both positive, weighted by inverse volatility with a 25% cap, else bills.
-- **Result:** Sharpe +0.21 against buy and hold's +0.30 from 2005 to 2026, with a drawdown of 34% against 55%; rejected.
+- **Result:** Sharpe +0.22 against buy and hold's +0.30 from 2005 to 2026, with a drawdown of 34% against 55%; rejected.
 
 ## What failed in `time-series-momentum-commodities-vote`
 
@@ -90,3 +90,18 @@ The gate did part of what the thesis said. It repaired most of the vote's loss: 
 ## Literature issues opened
 
 None. Its sources are reviewed already in `docs/literature/`.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-19, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +3.51% | +3.60% |
+| Sharpe ratio, net | +0.215 | +0.223 |
+| Maximum drawdown | -33.8% | -33.8% |
+| Costs, of capital | 23.3% | 20.1% |
+| Deflated Sharpe ratio | 0.061 | 0.065 |
+
+The verdict does not change.

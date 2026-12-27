@@ -6,7 +6,7 @@ Draw `draw-1203183706`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** The metal ETF that fell most last week recovers when it is in an uptrend.
 - **Rule:** Each week, hold the worst of GLD, SLV and DBB over 5 days if it fell and is above its 200-day mean, else bills.
-- **Result:** Sharpe -0.22 against buy and hold's +0.35 from 2005 to 2026, with a drawdown of 69% against 57%; rejected.
+- **Result:** Sharpe -0.21 against buy and hold's +0.35 from 2005 to 2026, with a drawdown of 69% against 57%; rejected.
 
 ## The claim
 
@@ -73,3 +73,18 @@ The rerun of the family also updated `metals-etf-weekly-reversal`'s record to co
 ## Literature issues opened
 
 - #1772: Connors and Alvarez, *Short Term Trading Strategies That Work*.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBB`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 5 bp. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-18, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -3.21% | -2.98% |
+| Sharpe ratio, net | -0.223 | -0.208 |
+| Maximum drawdown | -68.6% | -68.6% |
+| Costs, of capital | 114.1% | 111.3% |
+| Deflated Sharpe ratio | 0.002 | 0.002 |
+
+The verdict does not change.

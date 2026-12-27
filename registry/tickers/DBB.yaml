@@ -6,3 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: DBB
+spread:
+  bps: 5
+  since: 2024-01-01
+  source: https://www.invesco.com/us/en/financial-products/etfs/invesco-db-base-metals-fund.html
+  checked: 2026-12-27

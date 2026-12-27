@@ -6,3 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: DBE
+spread:
+  bps: 24
+  since: 2024-01-01
+  source: https://www.invesco.com/us/en/financial-products/etfs/invesco-db-energy-fund.html
+  checked: 2026-12-27

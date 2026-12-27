@@ -6,7 +6,7 @@ Draw `draw-1203085302`: an explore draw for a daily strategy in the commodities 
 
 - **Claim:** A commodity near its 52-week high keeps beating one far below its own 52-week high.
 - **Rule:** Each day, hold long the one of DBA, DBB, DBE, GLD and SLV nearest its 52-week high and short the one furthest from it, half the book each.
-- **Result:** Sharpe -0.28 and -3.9% a year, against bills' +1.6% a year, from 2007 to 2026, with a drawdown of 76%; rejected.
+- **Result:** Sharpe -0.21 and -2.8% a year, against bills' +1.6% a year, from 2007 to 2026, with a drawdown of 72%; rejected.
 
 ## The claim
 
@@ -63,3 +63,18 @@ Under `wanted`: back-adjusted continuous futures with expired contracts from Nor
 
 - Issue #1620: Zhang and Urquhart (2020), the main source.
 - Issue #1621: Bianchi, Drew and Fan (2016), of which only the abstract was read.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -3.91% | -2.82% |
+| Sharpe ratio, net | -0.280 | -0.206 |
+| Maximum drawdown | -75.9% | -72.3% |
+| Costs, of capital | 144.9% | 137.3% |
+| Deflated Sharpe ratio | 0.107 | 0.180 |
+
+The verdict does not change.

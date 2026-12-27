@@ -4,7 +4,7 @@
 
 - **Claim:** Holding five cyclical commodity ETFs only while US industrial production expands year over year should beat buying and holding them.
 - **Rule:** Each month, hold DBA, DBB, DBE, USO, and SLV in equal shares while 12-month INDPRO growth is positive, else three-month Treasury bills.
-- **Result:** Sharpe +0.03 against the benchmark's +0.09 from 2006 to 2026, with a drawdown of 66.3% against 75.0%; rejected.
+- **Result:** Sharpe +0.04 against the benchmark's +0.09 from 2006 to 2026, with a drawdown of 66.3% against 75.0%; rejected.
 
 ## Thesis
 
@@ -62,3 +62,18 @@ The strategy passed the look-ahead oracle and position checks. It failed deflate
 
 - Opened `#3802` to review Gargano and Timmermann (2014), "Forecasting commodity price indexes using macroeconomic and financial predictors".
 - Gorton and Rouwenhorst (2006) is already reviewed in `docs/literature/commodity-futures-facts.md`.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB`, `DBE` and `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`), 9.13 bp (`USO`). The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-21, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.86% | +0.94% |
+| Sharpe ratio, net | +0.031 | +0.035 |
+| Maximum drawdown | -66.3% | -66.3% |
+| Costs, of capital | 10.5% | 9.2% |
+| Deflated Sharpe ratio | 0.556 | 0.564 |
+
+The verdict does not change.

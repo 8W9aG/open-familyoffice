@@ -8,8 +8,8 @@ summary: >-
   The United States Oil Fund, a US-listed fund that holds front-month WTI crude oil futures. It
   gives a stock account the return of crude futures, with the cost or gain of each roll inside its
   price. That price has lost three quarters of its value since 2006, although crude itself is
-  higher, and it almost doubled in 2026. No rule that trades it alone has worked here, and the
-  harness charges it a spread that looks far too wide.
+  higher, and it almost doubled in 2026. No rule that trades it alone has worked here, and before
+  2024 the harness charges it a spread that looks far too wide.
 sources:
   - registry/tickers/USO.yaml
   - registry/datasets/yahoo-finance.yaml
@@ -49,8 +49,9 @@ sources:
 
 **Costs.** The fee model is `ibkr-us-stocks` (`open_familyoffice/costs/costs.py`): $0.005 a share with a $1.00 minimum. At $136.02 that is about 0.4 basis point. The spread is the problem:
 
-- **No quoted spread is registered.** So the harness uses an estimate from the daily high, low and close (`open_familyoffice/costs/spreads.py`). For `USO` its median is 76 basis points since 2024, and 154 for November 2026.
-- **That is mostly volatility.** The module's own notes say that the estimate can't find a spread that is small next to the bar's volatility. A fund that trades $765 million a day should cost far less. #4485 asks for a quoted spread, and lists the units to rerun.
+- **From 2024-01-01, a stand-in of 9.13 basis points is registered** (#4485, 2026-12-27). No page that we could read states the fund's own spread, so this is the 95th percentile of S&P 500 stocks' quoted spreads. It is probably too high. #4506 asks for a measured one.
+- **Before 2024, the harness uses an estimate** from the daily high, low and close (`open_familyoffice/costs/spreads.py`). Over the fund's life its median is 68 basis points. For 2024 to 2026 it was 76, and 154 for November 2026.
+- **That is mostly volatility.** The module's own notes say that the estimate can't find a spread that is small next to the bar's volatility. A fund that trades $765 million a day should cost far less.
 
 **Tax (`open_familyoffice/costs/tax.py`).** The store holds no distribution from the fund, so all of its return is a gain.
 
@@ -94,7 +95,7 @@ sources:
 
 **What our copy can't show, and better sources:**
 
-- **A quoted spread** (the issuer's page, free, high): see section 1 and #4485.
+- **A quoted spread** (the issuer's page, free, high): see section 1 and #4506.
 - **The fund's daily holdings and shares outstanding** (the issuer's site, free, high): they would show which contracts it holds and when it rolls. They would also show the flow of money in and out.
 - **Single contracts** (`norgate-futures`, paid, high): they would split the fund's return into the move of crude and the roll.
 - **The net asset value** (the issuer's site, free, medium): it would show when the shares trade above or below the value of the futures.
@@ -177,7 +178,7 @@ These numbers come from `scripts/ticker_profile.py USO` through 2026-12-24. The 
 
 ## 6. What the project knows
 
-Many strategies hold `USO`, and all but one are **rejected**. The numbers come from `backtests/` on 2026-12-27. Returns are net of costs and before UK tax.
+Many strategies hold `USO`, and all but one are **rejected**. The numbers come from `backtests/` on 2026-12-27, before the rerun at the registered spread (#4485). It moved each Sharpe ratio by less than 0.1, and no verdict. Returns are net of costs and before UK tax.
 
 **`USO` alone.** Each rule holds bills when it is out. The benchmark is `USO` bought and held, or bills for the two rules that hold for less than a day.
 
@@ -209,7 +210,7 @@ What the records say together:
 
 - **The level or change of US crude stocks did not say when to hold the fund.** Four rules tried it, at a year, a week and a few hours. Their null p-values run from 0.71 to 1.00. The EIA's reports in the store go back to 1998, so each rule covers almost all of the fund's life.
 - **The curve did not either, at the window tried.** `crude-roll-yield-filter` stayed in through falls, because the curve changed only after the price had dropped.
-- **Costs count, and they are probably too high here.** `crude-overnight-uso` trades twice a day, so the spread decides its result. #4485 would show what is left of each rule at a true spread.
+- **Costs count, and they are probably too high here.** `crude-overnight-uso` trades twice a day, so the spread decides its result. With the stand-in of 9.13 basis points from 2024 (#4485), no verdict changed: this rule's Sharpe ratio went from −11.56 to −11.46. Most of the cost falls before 2024, where the estimate stays (#4506).
 
 **Earlier draws.** This is the first research draw on `USO`. Many explore draws in commodities and futures suggested it. Among those that built a rule on the fund alone are `draw-1203000053`, `draw-1203011023`, `draw-1203084300`, `draw-1209013018`, `draw-1209091107`, `draw-1212071814` and `draw-1218201413`. All of them were rejected. An open one, `draw-1225213454` (#4343), holds crude after heating oil outruns it, and it has no result on main yet.
 
@@ -256,7 +257,7 @@ From 2026-12-24 to the end of 2027Q1 (2027-03-31):
 
 These are ideas to test, not edges. Each comes after a read of the whole history, so it counts as a trial. Simple rules on crude stocks, the curve and the hour have already failed (section 6).
 
-- **Rerun the rules on `USO` at a quoted spread.** This is a fix, not a new rule. Register the spread (#4485), then rerun the units of section 6. Source: section 1. Refuted, as a concern, if no verdict changes. `data_through: 2026-12-24`.
+- **Rerun the rules on `USO` at a measured spread before 2024 too.** This is a fix, not a new rule. #4485 did it from 2024 with a stand-in, and no verdict changed. #4506 asks for a measured spread and an earlier start. Source: section 1. Refuted, as a concern, if no verdict changes. `data_through: 2026-12-24`.
 - **Use the fund as the crude leg of a trend rule, in place of `CL`.** `time-series-momentum` holds `CL`, whose series has a hole at the negative close of 2020 and a roll adjustment that also removes a night's move. Run it from 2006 with `USO` in that one slot, and nothing else changed. It joins that family. Source: `CL.md`, section 3, and [Time Series Momentum](../literature/time-series-momentum.md). Refuted if the net Sharpe ratio is not above that of the rule with `CL` over the same dates. `data_through: 2026-12-24`.
 - **Follow the curve, but leave when the price falls.** Each week, hold `USO` while its 63-day return beats the change in the quoted price of `CL` and its own 252-day return is positive, else bills. `crude-roll-yield-filter` failed because it stayed in through falls, and the second condition addresses that. It joins that rule's family. Source: [Carry](../literature/carry.md), and the write-up of `crude-roll-yield-filter`. Refuted if, after `data_through`, its Sharpe ratio is not above that of the fund. Also refuted if the 252-day condition alone does as well, because then the curve adds nothing. `data_through: 2026-12-24`.
 - **Trade ahead of the fund's own roll.** Hold the second contract long and the front contract short in the days before the fund rolls, and close the trade while it rolls. It needs the fund's roll days and single contracts (`norgate-futures`). Source: [The Goldman roll](../literature/goldman-roll.md), and the paper in #4484 once reviewed. Refuted if the spread's return on those days, net of four legs of costs, is not above zero after that paper's sample ends. `data_through: 2026-12-24`.

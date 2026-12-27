@@ -62,3 +62,18 @@ A six-month change in the 2-year yield, read once a quarter, lags the turns in d
 **What the unit had to do without.** The DB funds start in 2007, so the test sees only two tightening cycles that ran their full course (2015 to 2018 and 2022 to 2023). The rule reads the market's yield, not the Fed's announced rate path. No `source` was set: the rule was written in 2026, with the history known, so the whole span carries hindsight.
 
 **Literature.** The thesis cites only `docs/literature/commodity-futures-facts.md`, which the repo has. No literature issue was opened.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -0.75% | -0.68% |
+| Sharpe ratio, net | -0.123 | -0.118 |
+| Maximum drawdown | -52.7% | -52.7% |
+| Costs, of capital | 8.8% | 7.7% |
+| Deflated Sharpe ratio | 0.293 | 0.301 |
+
+The verdict does not change.

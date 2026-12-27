@@ -2,7 +2,7 @@
 
 - **Claim:** Commodity funds whose 12-1 month gain came in many small daily steps keep rising.
 - **Rule:** Each day, hold the two of GLD, SLV, DBA, DBB and DBE with a positive 12-1 month return and the highest share of up days less down days.
-- **Result:** Sharpe +0.17 against buy and hold's +0.28 from 2005 to 2026, with a drawdown of 59% against 56%; rejected.
+- **Result:** Sharpe +0.18 against buy and hold's +0.28 from 2005 to 2026, with a drawdown of 59% against 56%; rejected.
 
 ## Thesis
 
@@ -54,3 +54,18 @@ Buy and hold holds GLD only until SLV, DBA, DBB and DBE list (the `benchmark tic
 **What it had to do without.** Five funds in place of a cross-section of individual futures, and a sample that starts when the funds listed, from 2004 to 2007. Yahoo's closes, with no fund-level quoted spreads for DBA, DBB and DBE, so they pay the range estimate. Daily decisions, where the paper forms portfolios each month and holds them for six months.
 
 **Literature.** Da, Gurun and Warachka (2014) has no page in `docs/literature/`. Gray and Vogel (2016), which uses its measure, has one. Issue #2567 asks for a review of the paper.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +3.21% | +3.35% |
+| Sharpe ratio, net | +0.168 | +0.175 |
+| Maximum drawdown | -59.2% | -59.1% |
+| Costs, of capital | 122.9% | 116.7% |
+| Deflated Sharpe ratio | 0.780 | 0.789 |
+
+The verdict does not change.

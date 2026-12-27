@@ -91,3 +91,18 @@ The gate at 14:30 now enters at 15:30 and holds to 16:00, the last bar of the da
 | The start of the bar the rule acts on (now) | `rejected`, net Sharpe ratio -7.26, net total -41.0%, before costs +12.6%, DSR 0.00 |
 
 Both runs used one store and the same bars. The only change between them is #1235. Before costs is the net total plus the costs, as shares of capital.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 9.13 bp. The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -97.98% | -97.95% |
+| Sharpe ratio, net | -15.270 | -15.272 |
+| Maximum drawdown | -100.0% | -100.0% |
+| Costs, of capital | 109.1% | 109.1% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

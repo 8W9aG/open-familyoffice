@@ -6,7 +6,7 @@ Draw `draw-1205002353`: an explore draw for an hourly strategy in the commoditie
 
 - **Claim:** GLD, SLV and USO give back part of a large hourly move over the next session.
 - **Rule:** After an hourly return beyond two standard deviations of the last 140 bars, hold the ETF against the move for 7 bars, at most a third of the book each, else bills.
-- **Result:** Sharpe -2.04 and -21.2% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -1.98 and -20.6% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 99%; rejected.
 
 ## The claim
 
@@ -79,3 +79,18 @@ The same check shows why. Of each ETF's shocks, 81% (GLD), 81% (SLV) and 68% (US
 ## Literature
 
 - Issue #2061: a review of Borgards, Czudaj and Hoang (2021).
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 9.13 bp. The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -21.19% | -20.58% |
+| Sharpe ratio, net | -2.037 | -1.975 |
+| Maximum drawdown | -99.5% | -99.4% |
+| Costs, of capital | 110.5% | 110.4% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

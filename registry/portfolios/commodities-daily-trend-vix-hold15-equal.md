@@ -122,3 +122,18 @@ The hedge still earned when the trend filter lost, in 2008 (+12.0% against −2.
 ## Literature issues opened
 
 None. DeMiguel, Garlappi and Uppal (2009) is in `docs/literature/optimal-versus-naive-diversification.md`. Baur and Lucey (2010) is #1079 and Faber (2007) is #1185.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This portfolio holds, through its members, `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.81% | +2.88% |
+| Sharpe ratio, net | +0.145 | +0.153 |
+| Maximum drawdown | -35.7% | -35.7% |
+| Costs, of capital | 48.9% | 46.0% |
+| Deflated Sharpe ratio | 0.752 | 0.764 |
+
+The verdict does not change.

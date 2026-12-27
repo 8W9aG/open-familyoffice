@@ -6,7 +6,7 @@ A new trial in the `time-series-momentum` family, from `draw-1211210751`, a revi
 
 - **Claim:** On six commodity funds, a 10-month moving-average filter with capped inverse-volatility weights beats 1/N and the family's 252-day-return commodity rule.
 - **Rule:** Each month, hold each of GLD, SLV, USO, DBA, DBB and DBE above its 210-day mean, weighted by inverse volatility, capped at a third, else bills.
-- **Result:** Sharpe +0.26 against buy and hold's +0.21 from 2005 to 2026, with a drawdown of 53% against 65%; rejected.
+- **Result:** Sharpe +0.27 against buy and hold's +0.21 from 2005 to 2026, with a drawdown of 53% against 65%; rejected.
 
 ## What failed in `time-series-momentum-long-capped-trend`
 
@@ -82,3 +82,18 @@ The family's records were rerun with this trial, so each counts 24 trials. No me
 ## Literature issues opened
 
 None. #1185 already asks for the review of Faber (2007), and the other sources are reviewed.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB`, `DBE` and `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`), 9.13 bp (`USO`). The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-19, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +4.67% | +4.77% |
+| Sharpe ratio, net | +0.263 | +0.270 |
+| Maximum drawdown | -53.5% | -53.5% |
+| Costs, of capital | 29.5% | 25.3% |
+| Deflated Sharpe ratio | 0.089 | 0.094 |
+
+The verdict does not change.

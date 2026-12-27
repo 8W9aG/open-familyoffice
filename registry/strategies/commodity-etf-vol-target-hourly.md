@@ -81,3 +81,18 @@ Two results are worth keeping. First, scaling beats 1/N reset each hour, with a 
 - Issue #3343, a review of Baur (2012), "Asymmetric volatility in the gold market", for the thesis's claim about gold.
 
 Harvey et al. (2018), Moreira and Muir (2017) and the reply to Moreira and Muir already have pages in `docs/literature/`.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 9.13 bp. The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +4.41% | +4.44% |
+| Sharpe ratio, net | +0.250 | +0.252 |
+| Maximum drawdown | -56.0% | -56.0% |
+| Costs, of capital | 24.7% | 23.4% |
+| Deflated Sharpe ratio | 0.807 | 0.810 |
+
+The verdict does not change.
