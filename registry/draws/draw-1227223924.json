@@ -1,0 +1,17 @@
+{
+  "id": "draw-1227223924",
+  "drawn_at": "2026-12-27T22:39:24.875618+00:00",
+  "seed": 875618,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "real estate",
+  "horizon": "daily",
+  "unit": "vnq-real-yield",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-1227223924"
+}
