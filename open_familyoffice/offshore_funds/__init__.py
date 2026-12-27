@@ -95,7 +95,9 @@ FUNDS: dict[str, Fund] = {
     "VNQ": Fund(((date(2011, 2, 1), None),), "US9229085538"),
     # Not reporting funds: on 2026-12-04 HMRC's list had no entry under the fund's name.
     "ARGT": Fund(),
+    "ASHR": Fund(),
     "BITO": Fund(),
+    "CNYA": Fund(),
     "DBA": Fund(),
     "DBB": Fund(),
     "DBE": Fund(),

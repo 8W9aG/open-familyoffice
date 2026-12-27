@@ -226,7 +226,7 @@ def test_a_capped_exit_after_costs_leaves_a_long_only_run_long(monkeypatch):
     sized by the units could move more than the weight.
     """
     real = fills.capped
-    monkeypatch.setattr(fills, "capped", lambda m, t, s, q: (real(m, t, s, q)[0] * 0.9999, 0.5))
+    monkeypatch.setattr(fills, "capped", lambda m, t, s, q, _side: (real(m, t, s, q)[0] * 0.9999, 0.5))
     m = _market({"A": [100.0] * 40}, {"A": [1e6] * 40})
     fee = replace(FREE, fee=lambda price, quantity, maker=False: 0.001 * price * quantity)
     run = simulate(m, lambda n, _w: {"A": 1.0} if n.month == 9 else {}, fee, CAPITAL, "monthly")
