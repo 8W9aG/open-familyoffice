@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.012 against the level 0.95, over 5 trial(s)"
+      "reason": "DSR 0.012 against the level 0.95, over 6 trial(s)"
     },
     {
       "name": "StepM",
@@ -91,7 +91,7 @@
     "mean gross exposure": 0.00418427054394,
     "time in market": 0.233109303659,
     "capital efficiency": -3.8437113009,
-    "dsr": 0.0122201120379,
+    "dsr": 0.0119877326719,
     "sharpe": 0.0307607484249,
     "sharpe, excess": -0.0239800597371,
     "in-market periods": 477.0,
