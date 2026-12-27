@@ -2,6 +2,12 @@
 
 Draw `draw-1227015046`: a revise draw for a weekly strategy in the currency market, revising `gold-dollar-trend-long-dollar`. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** A rising dollar and falling gold are worth trading only when the US two-year yield also rises.
+- **Rule:** Each week, hold GLD, but short EURUSD when the dollar index and the two-year yield are above their 126-day means and GLD is not.
+- **Result:** Sharpe +0.60 against GLD's +0.53 from 2005 to 2026, with a drawdown of 53% against 46%; candidate.
+
 ## What failed in `gold-dollar-trend-long-dollar`
 
 `gold-dollar-trend-long-dollar` holds `GLD` each week, unless the ICE US Dollar Index is at or above its 126-bar mean and `GLD` is at or below its own. Then it is short `EURUSD`. Its record (2005 to 2026) is a candidate with a Sharpe ratio of +0.58, against +0.53 for `GLD`. Its thesis was refuted, and its write-up found these faults:
@@ -59,3 +65,59 @@ The thesis is refuted if any of these is true:
 - The net Sharpe ratio isn't above that of `gold-dollar-trend-long-dollar`. Then the yield condition didn't help.
 - The mean excess over `GLD` is 0 or less.
 - In the periods when this rule holds gold and the parent is short the euro, `GLD` earns no more than the parent does.
+
+## The result
+
+The test: `scripts/backtest.py gold-dollar-trend-rising-yield --family`, on Yahoo Finance's daily closes and FRED's yield from 2005-05-17 to 2026-12-24 (6,464 periods), rebalanced weekly. The spec ran as the thesis states it, with no change.
+
+**Verdict label: candidate.** The DSR is 0.984 against the level of 0.95, over seven trials. Gold's own return earns most of that ratio. Three checks on the edge or the risk fail:
+
+- **StepM** doesn't reject zero alpha.
+- **Excess after costs and tax:** the monthly Sharpe ratio is above that of `GLD` by 0.024, with a one-sided p of 0.26.
+- **Maximum drawdown:** 52.7%, over the cap of 50%.
+
+| Metric | This strategy | `gold-dollar-trend-long-dollar` | `GLD` bought and held |
+| --- | --- | --- | --- |
+| A year | +10.9% | +10.2% | +10.1% |
+| Volatility | 17.4% | 16.3% | 18.5% |
+| Sharpe ratio | +0.598 | +0.585 | +0.529 |
+| Max drawdown | −52.7% | −43.5% | −45.6% |
+| Costs, summed, of capital | 53.2% | 45.6% | none |
+| DSR, over seven trials | 0.984 | 0.982 | none |
+
+The harness has no tax rules for short positions, so both strategies are before tax. All the columns come from the same family run.
+
+**The periods that the condition changed.** This is a separate calculation on the two records' daily series, after costs. It uses the 413 periods in which the two strategies differ by more than 1 bp. In them, this strategy holds gold and the parent is short the euro, or one of the two is switching. The returns are in bps a period.
+
+| Span | Periods | `GLD` | The parent | `GLD` less the parent |
+| --- | --- | --- | --- | --- |
+| 2005 to 2009 | 113 | +12.57 | +3.74 | +8.83 (t = +0.29) |
+| 2010 to 2015 | 241 | −2.06 | 0.00 | −2.06 (t = −0.26) |
+| 2016 to 2021 | 59 | +25.59 | −7.33 | +32.92 (t = +1.83) |
+| 2022 to 2026 | 0 | none | none | none |
+| 2005 to 2026 | 413 | +5.89 | −0.02 | +5.92 (t = +0.59) |
+
+- **One day makes the gain.** On 2008-09-17, two days after Lehman Brothers failed, this strategy beat the parent by 1,264 bps. Without that day, the ratio of its mean daily return to its standard deviation is 0.0382, below the parent's 0.0393. With it, the ratios are 0.0395 and 0.0391.
+- **The whole gain over the parent is noise.** It is +0.30 bps a period, with a t-statistic of +0.47.
+- **The condition did nothing after 2021.** The two strategies held the same position in every period from 2022 to 2026.
+- **It made the largest loss worse.** From 2010 to 2015, it kept gold in many weeks of gold's long fall. The drawdown ran from October 2012 to September 2015, and is 9 points deeper than the parent's.
+
+**In the tightening regime,** both strategies are short the euro for 1,374 periods. This strategy earned +2.33 bps a period there, against +1.02 for `GLD`. The gap has a t-statistic of +0.42, so the first half of the claim isn't shown either.
+
+**After the source.** After the end of the sample of Moskowitz, Ooi and Pedersen (2009-12-31), the Sharpe ratio is +0.554 against +0.488 for `GLD`, and the mean excess is +0.000011 a period. So the edge has the expected sign after that date, but it is very small.
+
+**The thesis isn't refuted by its four conditions, and it isn't supported.** The Sharpe ratio is above those of `GLD` and the parent, the mean excess over `GLD` is +0.000020 a period, and `GLD` beat the parent in the periods that changed. Each margin is within the error, and the margin over the parent rests on one day. The conditions were too weak: they asked only for the sign of each gap, not for its size against the error.
+
+## The family
+
+The family was rerun, because this run is its seventh trial. No verdict changed. `gold-dollar-trend` (DSR 0.858) and `gold-dollar-trend-12m` (DSR 0.886) stay rejected. `gold-dollar-trend-dxy` (0.961), `gold-dollar-trend-long-dollar` (0.982), `gold-dollar-trend-dollar-basket` (0.972) and `gold-dollar-trend-falling-currencies` (0.973) stay candidates.
+
+## What it did without
+
+- **Tax on the short position.**
+- **The euro's side of the rate gap.** The rule reads only the US yield. A daily two-year euro yield would show whether US money tightens relative to the euro area, which is what the mechanism needs.
+- **A long sample.** `GLD` starts in November 2004, so the condition changed only 413 periods, in a few episodes.
+
+## Literature issues opened
+
+None. Moskowitz, Ooi and Pedersen (2012) is reviewed in `docs/literature/`, and the yield condition cites no paper.
