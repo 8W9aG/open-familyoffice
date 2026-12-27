@@ -24,8 +24,8 @@ from labinacan.progress import Stages
 
 from open_familyoffice import portfolio_weights
 from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
+from open_familyoffice.costs import a_shares, cash, futures, fxcarry
 from open_familyoffice.costs import capital as use
-from open_familyoffice.costs import cash, futures, fxcarry
 from open_familyoffice.costs.dividend_tax import net_dividends
 from open_familyoffice.data.markets.actions import CLOSE, basis
 from open_familyoffice.evaluation import betas, factors, in_market, survivorship
@@ -343,6 +343,7 @@ def portfolio_market(registry: Registry, records: Records, portfolio: Portfolio,
     m = futures.priced(
         m, {t: registry.tickers[t].contract for t in tickers}, own_times(registry, records, tickers)
     )  # a stated rule's rolls (#2836)
+    m = a_shares.abroad(m, registry, records, at, settings.currency)  # its currency too (#1547)
     m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
     return fee_venues.venued(m, registry), records, dropped  # a crypto pair pays fees (#1347)
 
@@ -407,7 +408,8 @@ def simulated_portfolio(  # long-function: one run, then its members, benchmarks
     return Simulated(
         "portfolios", portfolio.id, at, run, benchmarks, not oracle.saw_future, survivor, reports,
         excess_runs(run, m, settings, horizon),
-        checks=(benchmarks.check,) + fxcarry.check(m, run) + bad_prints.checks(dropped),
+        checks=(benchmarks.check,) + fxcarry.check(m, run) + bad_prints.checks(dropped)
+        + a_shares.access(m),
         members={sid: tuple(r.returns) for sid, r in alone.items()},  # on the same m.times
         exposure={sid: tuple(use.gross(r)) for sid, r in alone.items()},  # for the climb (#3199)
         weights=means,

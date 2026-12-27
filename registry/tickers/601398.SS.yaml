@@ -1,0 +1,9 @@
+name: "Industrial and Commercial Bank of China (ICBC), Shanghai A share"
+market: equities
+venue: Shanghai Stock Exchange
+regulated: true
+currency: CNY
+a_share: main
+sources:
+  - dataset: yahoo-finance
+    symbol: 601398.SS

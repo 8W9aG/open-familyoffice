@@ -1,0 +1,9 @@
+name: Kweichow Moutai, bought and held
+description: "A passive reference (#1547), and the first unit priced in another currency. It buys Kweichow Moutai's Shanghai A share (600519.SS) once and holds it, as a foreign investor does through Stock Connect. Its prices and dividends are converted from yuan to US dollars. The stock was chosen with hindsight, as China's largest consumer stock today, so its return says nothing on what a rule would have picked. It has no signal and claims no edge, so it is no trial. Its benchmark is SPY bought and held on the same dates. It is prelive: it trades nothing until a live portfolio holds it."
+horizon: monthly
+status: prelive
+tickers: [600519.SS]
+benchmark: SPY
+passive:
+  weights: {600519.SS: 1}
+  rebalance: none

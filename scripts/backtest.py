@@ -13,6 +13,7 @@ Usage::
 ``--as-of record`` reruns each strategy at its record's ``run`` time. So the record of a
 strategy that a change doesn't touch stays the same (``backtest_as_of``, #3197). ``--jobs N``
 runs the strategies in ``N`` processes, with each family in one of them (``backtest_jobs``, #3198).
+``--currency CNY`` converts each price to yuan, prints the table and writes no record (#1547).
 """
 
 from __future__ import annotations
@@ -43,6 +44,7 @@ from open_familyoffice.backtests import (
     recorded_family,
     with_split,
 )
+from open_familyoffice.costs.currency import RATES
 from open_familyoffice.data.markets.fetchers import PARTIAL
 from open_familyoffice.evaluation.evaluation import EXPOSURES
 from open_familyoffice.evaluation.factors import kept as factor_fits
@@ -266,6 +268,22 @@ def split_only(unit: Any, folder: Path = BACKTESTS) -> dict[str, Any]:
     return kept
 
 
+def _keep(
+    store: Any, sim: Any, result: Any, registry: Any, settings: Any
+) -> None:  # pragma: no cover (network and harness)
+    """Keep a run's simulation and its evaluation.
+
+    Args:
+        store: The strategy's local store (``store.Store``).
+        sim: The simulation, kept so a change to the judging rejudges it (#3196).
+        result: The evaluation.
+        registry: The registry.
+        settings: The run's settings (``harness.Settings``).
+    """
+    simulated.keep(sim, registry, settings)
+    store.evaluate(result)
+
+
 def run(
     strategy: str,
     root: Path,
@@ -276,6 +294,7 @@ def run(
     registry: Any = None,
     lone: bool = False,
     at: datetime | None = None,
+    currency: str | None = None,
 ) -> tuple[Any, Any, Any]:  # pragma: no cover (network and harness)
     """Pull a strategy's series into its own store, and run the harness on them.
 
@@ -290,6 +309,8 @@ def run(
             members all changed can record each member's returns first (#1352).
         at: When the evaluation is made, or None for now. The record keeps it as its
             ``run``, and the rerun on other hardware evaluates at it (#2003).
+        currency: Another currency for the capital (``costs.currency``), or None for US
+            dollars. A run in another one keeps no simulation and no evaluation (#1547).
 
     Returns:
         The strategy (``units.Strategy``), its evaluation, and the rows that the harness
@@ -331,11 +352,11 @@ def run(
         raise SystemExit(f"{strategy}: no bars pulled for {', '.join(missing)}; rerun to retry")
     print(f"running the harness on {strategy}", file=sys.stderr, flush=True)  # (#1120)
     # A revision's DSR counts every trial of its family (#1217).
-    settings = Settings(VENUES[venue], regime)
+    settings = Settings(VENUES[venue], regime, **({"currency": currency} if currency else {}))
     sim, result = evaluated(registry, data, unit, code, now, settings,
                             family=None if lone else recorded_family(registry, unit))  # fmt: skip
-    simulated.keep(sim, registry, settings)  # so a change to the judging rejudges it (#3196)
-    store.evaluate(result)
+    if not currency:  # a run in another currency is a comparison, not the record (#1547)
+        _keep(store, sim, result, registry, settings)
     return unit, result, data
 
 
@@ -415,6 +436,8 @@ def main() -> None:  # pragma: no cover  # long-function: its CLI options, then 
                         help="print full checks, tables, and pull statuses")  # fmt: skip
     parser.add_argument("--jobs", type=int, default=1,
                         help="run the strategies in N processes (#3198)")  # fmt: skip
+    parser.add_argument("--currency", choices=sorted(RATES),
+                        help="run in this currency, and write no record (#1547)")  # fmt: skip
     backtest_as_of.add_option(parser)
     args = parser.parse_args()
     if args.split_only:  # a source's date needs no new run (#1342)
@@ -428,6 +451,12 @@ def main() -> None:  # pragma: no cover  # long-function: its CLI options, then 
     if args.fresh:
         clear(root)
     registry = units.load()
+    if args.currency:
+        for strategy in args.strategies:
+            _, found, _ = run(strategy, root, args.venue, args.regime, registry=registry,
+                              currency=args.currency)  # fmt: skip
+            print(f"{strategy} in {args.currency}\n\n{table((e := found.to_dict())['series'], e)}")
+        return
     targets = family_members(registry, args.strategies) if args.family else args.strategies
     BACKTESTS.mkdir(exist_ok=True)
     options = {"root": root, "venue": args.venue, "regime": args.regime, "verbose": args.verbose,

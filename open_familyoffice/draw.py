@@ -304,7 +304,7 @@ def _ingredients(rng: random.Random, registry: Registry, d: Draw,
             for s in t.sources
             if max(map(HORIZONS.index, registry.datasets[s.dataset].frequencies)) >= level
         ]
-        if t.market == d.market and t.tradable and fine:
+        if t.market == d.market and t.tradable and fine and not (t.a_share and d.horizon == HOURLY):
             tickers.append(t.id)
             datasets.update(fine)
             keys |= {f"{s.dataset}/{s.symbol}": t.id for s in t.sources}

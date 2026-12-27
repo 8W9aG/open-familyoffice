@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from click.testing import CliRunner
@@ -26,6 +26,7 @@ from open_familyoffice.evaluation.harness import (
 )
 from open_familyoffice.evaluation.runs import Run
 from open_familyoffice.fees import impact
+from open_familyoffice.fees.duty import Duty
 from open_familyoffice.price_sleeves import PriceSleeve, moving_cost
 from open_familyoffice.storage.bar_keys import DailyBars
 from open_familyoffice.store.store import Bar, Store
@@ -80,6 +81,14 @@ def test_a_move_pays_one_fill_of_each_held_ticker_at_its_period_s_start():
     # A short weight trades its size: 0.2 × 100,000 × 0.5 / 50 units.
     assert moving_cost(s, _at(2, 3).isoformat(), 0.2) == pytest.approx(200 / CAPITAL)
     assert moving_cost(s, _at(3, 21).isoformat(), 0.5) == 0.0  # it holds nothing then
+
+
+def test_a_move_pays_the_stamp_duty_of_a_sale_on_its_day():
+    duties = (Duty(date(2020, 1, 1), 0.0, 0.002, ""), Duty(date(2025, 1, 8), 0.0, 0.001, ""))
+    s = _sleeve([100.0, 50.0, 25.0], [{"SPY": 1.0}, {"SPY": 0.5}],
+                model=replace(FREE, duties=duties))  # fmt: skip
+    assert moving_cost(s, _at(1, 21).isoformat(), 0.5) == pytest.approx(0.5 * 0.002)
+    assert moving_cost(s, _at(2, 21).isoformat(), 0.5) == pytest.approx(0.5 * 0.5 * 0.001)
 
 
 def test_a_move_costs_nothing_while_the_sleeve_is_cash_or_when_nothing_moves():

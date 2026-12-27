@@ -1,0 +1,9 @@
+name: SSE Composite Index
+market: equities
+venue: Shanghai Stock Exchange
+regulated: false
+currency: CNY
+tradable: false
+sources:
+  - dataset: yahoo-finance
+    symbol: 000001.SS

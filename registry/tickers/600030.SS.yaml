@@ -1,0 +1,9 @@
+name: "CITIC Securities, Shanghai A share"
+market: equities
+venue: Shanghai Stock Exchange
+regulated: true
+currency: CNY
+a_share: main
+sources:
+  - dataset: yahoo-finance
+    symbol: 600030.SS

@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from open_familyoffice.costs import futures, fxcarry
+from open_familyoffice.costs import a_shares, futures, fxcarry
 from open_familyoffice.costs.dividend_tax import net_dividends
 from open_familyoffice.costs.quotes import own_spreads, quoted, traded
 from open_familyoffice.costs.spreads import lagged, monthly
@@ -309,9 +309,10 @@ def aligned_market(registry: Registry, records: Records, ticker: str, m: Market,
         m, closes={ticker: closes},
         dividends=net_dividends({ticker: divs}, sources, settings.regime), spreads=spreads,
         volumes={ticker: vols}, pay_lags=pay_lags, dividend_sources=sources,
-        highs={}, lows={},
+        highs={}, lows={}, halts={},
         bar_spreads={ticker: {stamp(t): s for t, s in own_spreads(parsed, tk.spread).items()}},
     )  # fmt: skip
+    aligned = a_shares.abroad(aligned, registry, records, at, settings.currency)  # (#1547)
     priced = futures.priced(
         aligned, {ticker: tk.contract}, own_times(registry, records, [ticker])
     )  # (#2836)
