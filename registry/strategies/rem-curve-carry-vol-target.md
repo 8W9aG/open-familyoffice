@@ -2,6 +2,12 @@
 
 Draw `draw-1227221544`: an explore draw for a daily strategy in the real estate market. This thesis was written before any test. No strategy held `REM` before this one.
 
+## In brief
+
+- **Claim:** A mortgage REIT is a leveraged carry trade, so it pays only while the yield curve slopes up and volatility is low.
+- **Rule:** Each day, hold REM while the 10-year minus three-month spread averaged above zero over 21 days, scaled to 15% volatility, else bills.
+- **Result:** Sharpe −0.10 against REM's −0.04 from 2007 to 2026, with a drawdown of 49% against 75%; rejected.
+
 ## The claim
 
 A mortgage REIT borrows at short rates and buys long mortgages, so it is a leveraged carry trade on the slope of the yield curve. It earns a premium only while the slope is positive, and it loses most when volatility forces it to sell assets. So hold `REM`, the iShares Mortgage Real Estate ETF, only while the 10-year Treasury yield is above the three-month yield, and hold less of it when its own volatility is high. The rule earns more per unit of risk than `REM` bought and held.
@@ -42,3 +48,51 @@ The values are round ones, set before the test and not searched. 21 bars is one 
 Expected: a net Sharpe ratio above `REM`'s and a drawdown less than half of its. `REM` starts in May 2007, in the inversion of that year, so the rule starts in bills. It then holds little in late 2008 and after the first days of March 2020.
 
 Refuted if the net Sharpe ratio is at or below `REM`'s, or if the harness rejects the unit. The gate alone is refuted if `REM` earned more than bills over the inverted spans. The hard cases are 2023 and 2024, when the slope was negative and mortgage REITs could still gain, and the rebounds of 2009 and late 2020, when volatility was high and the rule held little.
+
+## The result
+
+The harness ran the spec once (one trial) on `REM`'s daily bars from 2007-06-07 to 2026-12-24. The figures are net of costs and before UK tax, with dividends net of the tax withheld at source and idle cash in three-month bills.
+
+| | Rule, net | REM bought and held |
+|---|---|---|
+| Return a year | −0.6% | −3.7% |
+| Volatility | 13.1% | 28.4% |
+| Sharpe ratio | −0.10 | −0.04 |
+| Largest drawdown | 49% | 75% |
+
+The verdict is **rejected**, and the thesis didn't hold. The deflated Sharpe ratio is 0.33 against the level 0.95. The rule lost less than `REM`, but only because it held less of it: its mean gross exposure is 65%. Against `REM` held at the same exposure, its mean excess is −0.002% a day. The alpha on the Carhart factors is −4.4% a year (standard error 2.4%).
+
+**After the source.** The split is at the end of the source's sample, 2012-09-30. The rule's Sharpe ratio is −0.20 before it and +0.11 after it, against −0.18 and +0.09 for `REM`. The mean excess over `REM` after the date is −0.005% a day, so the check fails.
+
+**The carry didn't pay while the curve sloped up.** These figures come from the record's daily series, after the test. They are a diagnosis and not a new rule. On the days that the rule held `REM`, `REM` itself earned about 0.7% a year less than bills. On the other days it earned about 4.6% a year less than bills. So the gate has the sign that the thesis gives, but the premium that the rule needs isn't there. The gate with no size rule and no cost would have a Sharpe ratio of about −0.02.
+
+| Span in bills | Trading days | REM | Bills |
+|---|---|---|---|
+| 2019-06-05 to 2019-10-30 | 104 | +5.5% | +0.8% |
+| 2020-02-27 to 2020-03-09 | 8 | −14.0% | +0.0% |
+| 2022-11-11 to 2025-01-02 | 537 | +4.0% | +11.4% |
+| 2025-03-19 to 2025-05-12 | 38 | −7.1% | +0.6% |
+| 2025-06-27 to 2025-09-22 | 60 | +4.3% | +1.0% |
+
+Three shorter spans, of 3 to 8 days, are left out of the table.
+
+- **The largest losses came with a positive slope.** The rule lost 25.8% in 2007, 23.6% in 2008 and 27.2% in 2022. The curve sloped up in most of those days. In 2022 the 21-day mean stayed above zero until November, while rates rose fast and mortgage prices fell. The slope measures the income of the trade, and not the risk to its capital.
+- **The size rule helped in one crash.** In 2020 the rule made 6.5% and `REM` lost 21.9%. In 2007 the size rule didn't help: the fall was slow at first, and the rule held up to 84% in `REM` into it.
+- **The cost.** Costs summed to 10.7% of capital, and took 70% of the Sharpe ratio before costs, measured with no bill rate taken off.
+
+## What the unit had to do without
+
+- **A quoted spread.** `REM` has no quoted spread in the registry, so the harness charged its estimate from daily ranges, which is mostly the bar's volatility. A lower cost wouldn't change the verdict, because with no cost at all the rule still earned less than bills on its holdings.
+- **The mortgage spread.** A mortgage REIT earns the mortgage yield over its funding cost. The Treasury slope leaves out the mortgage spread, and the hedges that these firms hold.
+- **Few inversions.** `REM` starts in 2007, so the gate closed for more than 100 days only twice.
+- **Dividends in the volatility.** The size rule reads the changes of the close, which falls on each ex-date. `REM` pays about 2% to 5% of its price each quarter, so the rule holds a little less for a month after each payment.
+
+`REM`'s stored dividends have no missing quarter from 2008 to 2026, so its low return isn't an error in the data.
+
+## Datasets that would help
+
+`wanted` in the spec names the rate on agency mortgage bonds and `REM`'s quoted spread.
+
+## Literature
+
+The three papers cited have pages in `docs/literature/` already, so no issue was opened.
