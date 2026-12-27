@@ -1,0 +1,28 @@
+{
+  "id": "draw-1227051622",
+  "drawn_at": "2026-12-27T05:16:22.445261+00:00",
+  "seed": 445261,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: a portfolio needs a strategy in sports betting at it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "football-cod-overreaction-deciles",
+      "football-draw-prone-teams-market-blend",
+      "usdjpy-gotobi-tokyo-fix",
+      "wdc-hyperscaler-capex-lead",
+      "wdc-pc-decoupling-spread"
+    ],
+    "weighting": [
+      "equal"
+    ]
+  },
+  "branch": "experiment/draw-1227051622"
+}
