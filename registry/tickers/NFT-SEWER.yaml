@@ -1,0 +1,9 @@
+name: "SewerPass"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x764aeebcf425d56800ef2c84f2578689415a2daa"

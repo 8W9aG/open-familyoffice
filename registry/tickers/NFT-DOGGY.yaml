@@ -1,0 +1,9 @@
+name: "The Doge Pound"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xf4ee95274741437636e748ddac70818b4ed7d043"

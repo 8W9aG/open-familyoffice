@@ -290,8 +290,9 @@ def test_the_new_markets_are_in_markets():
     assert units.MARKETS[-4:] == ("futures", "options", "futures options", "economic")
     assert units.MARKETS[-4:] == (units.FUTURES, units.OPTIONS, units.FUTURES_OPTIONS,
                                   units.ECONOMIC)  # fmt: skip
-    assert units.ART in units.MARKETS and units.UNTRADED == ("art", "memecoins", "economic")
-    assert units.MEMECOINS in units.MARKETS and units.UNREPORTED == ("art", "memecoins")
+    assert units.UNTRADED == ("art", "nft", "memecoins", "economic")
+    assert units.UNREPORTED == ("art", "nft", "memecoins")
+    assert {units.ART, units.NFT, units.MEMECOINS} <= set(units.MARKETS)
 
 
 def test_a_listed_property_fund_is_treated_as_an_equity_fund_is():

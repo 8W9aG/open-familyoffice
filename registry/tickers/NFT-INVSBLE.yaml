@@ -1,0 +1,9 @@
+name: "Invisible Friends"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x59468516a8259058bad1ca5f8f4bff190d30e066"

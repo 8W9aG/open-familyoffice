@@ -1,0 +1,9 @@
+name: "Doodles"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x8a90cab2b38dba80c64b7734e58ee1db38b8992e"

@@ -1,0 +1,9 @@
+name: "TEST NFT"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xd3d9ddd0cf0a5f0bfb8f7fceae075df687eaebab"

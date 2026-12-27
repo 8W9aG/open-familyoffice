@@ -1,0 +1,9 @@
+name: "Elemental"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xb6a37b5d14d502c3ab0ae6f3a0e058bc9517786e"

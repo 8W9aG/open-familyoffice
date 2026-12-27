@@ -29,6 +29,7 @@ from open_familyoffice.units import (
     FUTURES,
     FUTURES_OPTIONS,
     MEMECOINS,
+    NFT,
     OPTIONS,
     REAL_ESTATE,
     UNREPORTED,
@@ -59,6 +60,8 @@ MARKET_PAGES = {
                            "The outcomes of events, priced by a market's contracts."),
     ART: ("art", "Art", "Shares in one painting each, from their offering to its sale. No strategy "
                         "can hold them."),
+    NFT: ("nft", "NFT collections", "Collections of tokens on Ethereum, from their sales on its "
+                                    "marketplaces. No strategy can hold them."),
     MEMECOINS: ("memecoins", "Memecoins", "Launchpads where anyone can make a token, and what "
                                           "became of the tokens. No strategy can hold them."),
     ECONOMIC: ("economic", "Economic series",
@@ -116,8 +119,8 @@ class Market:
 
     @property
     def noun(self) -> str:
-        """The heading as the counts line writes it: in lower case, unless it is an acronym."""
-        return self.heading if self.heading.isupper() else self.heading.lower()
+        """The heading as the counts line writes it: in lower case, but for an acronym."""
+        return " ".join(w if w.isupper() else w.lower() for w in self.heading.split())
 
     @property
     def recent(self) -> tuple[TickerRow, ...]:

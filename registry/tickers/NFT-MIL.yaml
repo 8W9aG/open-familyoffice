@@ -1,0 +1,9 @@
+name: "Milady"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x5af0d9827e0c53e4799bb226655a1de152a425a5"

@@ -1,0 +1,9 @@
+name: "PudgyPenguins"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xbd3531da5cf5857e7cfaa92426877b022e612cf8"

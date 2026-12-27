@@ -1,0 +1,9 @@
+name: "Wrapped Cryptopunks"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xb7f7f6c52f2e2fdb1963eab30438024864c313f6"

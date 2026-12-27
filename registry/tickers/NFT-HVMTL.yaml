@@ -1,0 +1,9 @@
+name: "HV-MTL"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x4b15a9c28034dc83db40cd810001427d3bd7163d"

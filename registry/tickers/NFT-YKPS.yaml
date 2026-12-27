@@ -1,0 +1,9 @@
+name: "Kanpai Pandas"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xacf63e56fd08970b43401492a02f6f38b6635c91"

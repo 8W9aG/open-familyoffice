@@ -1,0 +1,9 @@
+name: "Normies"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x9eb6e2025b64f340691e424b7fe7022ffde12438"

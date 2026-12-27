@@ -1,0 +1,9 @@
+name: "Cool Cats"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x1a92f7381b9f03921564a437210bb9396471050c"
