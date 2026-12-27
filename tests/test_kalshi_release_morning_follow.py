@@ -119,6 +119,9 @@ def test_step_buys_only_a_side_in_the_band():
     assert _step(_c(0.20, 0.09)) == []
     assert _step(_c(0.80, 0.904)) != []  # the price is read to the cent
     assert _step(_c(0.40, 0.50), high=0.49) == []
+    # The band reads the price of the side bought: yes at 60c, and no at 40c.
+    assert _step(_c(0.50, 0.60), high=0.55) == []
+    assert _step(_c(0.70, 0.60), high=0.55) == [Order("M", NO, k.STAKE)]
     assert _step(_c(0.40, 0.50), low=0.51) == []
 
 
