@@ -61,3 +61,4 @@ The gate fails, so the switch has no support and W2 is not used. The portfolio w
 
 - **The edge needs Pinnacle's prices.** The bookmakers' average is not a fair price that this rule can use.
 - **P9 can't run today.** One of its members has had no input since July 2025. The best portfolio whose members can all trade is P8, at +1.87.
+- **Correction, 28 December 2026:** the point above is wrong. The Odds API still lists Pinnacle's prices, so W1 has an input today. `fund-risk-premiums.md` gives the portfolio that uses it.

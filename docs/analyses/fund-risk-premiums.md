@@ -119,3 +119,23 @@ Several trend funds list no distribution in some years. Their returns may be und
 - **P15 without R5** is also reported, as a second figure and not as the headline.
 - **W1 after May 2025:** it earns nothing in the model, because its prices for those months were not bought. Those months count.
 - **Stress:** P15 with W1's 2% price cut, and P15 with C4's double costs.
+
+## Result of P15
+
+| Portfolio, monthly | From 2018 | t | From July 2021 | From 2023 | Without 2020 | Quarterly |
+| --- | --- | --- | --- | --- | --- | --- |
+| P15, the headline: every source that passed | +1.985 | 6.0 | +1.73 | +1.87 | +1.76 | +1.74 |
+| P15 without R5 | +2.07 | 6.2 | +1.86 | +1.85 | +1.86 | +1.81 |
+
+**The headline misses the goal of 2.0.** The second figure is above it, at 6.8% a year over bills, 3.4% volatility and a drawdown of 3.5%. It was named as the second figure before the run. It leaves out a source that passed, after that source was seen to lower the ratio. So it is not a clean pass.
+
+| Stress, from 2018 | P15 | P15 without R5 |
+| --- | --- | --- |
+| W1's prices 2% worse | +1.92 | +2.00 |
+| C4's costs half as high again | not run | +1.78 |
+| C4's costs doubled | +1.45 | +1.48 |
+
+- **The error is larger than the gap.** Resampling P15's months in blocks gives a 90% range from 1.42 to 2.74. It can't tell 1.985 from 2.07.
+- **The closed-end fund rule carries the most risk.** If its costs are double the assumed ones, both versions fall to about 1.5.
+- **The figures are too high by an unknown amount.** The live eight were chosen with these years known. The search ran more than 25 rules and 15 portfolios on mostly the same years.
+- **W1 has not been tested on The Odds API's prices.** Its record ends in May 2025.
