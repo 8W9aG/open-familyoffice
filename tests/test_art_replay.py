@@ -7,7 +7,6 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 
 from open_familyoffice.art import replay as r
-from open_familyoffice.bootstrap_blocks.harness_gap import cash_gap_test
 from open_familyoffice.costs.matching import PREDICTION, Payoff
 from open_familyoffice.evaluation.harness import CAPITAL
 from open_familyoffice.evaluation.harness_checks import after_tax_cash
@@ -144,10 +143,11 @@ def test_an_offer_at_the_end_is_the_last_one_bought():
 
 def test_what_is_public_at_the_time_of_the_offer_is_no_look_ahead():
     """A sale or a value at the very time of the decision was known by then."""
-    sold = _painting(offered=day(2), sold=day(2), paid=30.0)
-    valued = _painting(offered=day(2), values=((day(2), 21.0),))
+    first = _painting("A")  # it starts the replay, so the next offer is decided at its own time
+    sold = _painting("B", offered=day(4), sold=day(4), paid=30.0)
+    valued = _painting("B", offered=day(4), values=((day(4), 21.0),))
     for p in (sold, valued):
-        assert r.replay([p], _all(0.1), END, feed=lambda q, _at: q).caught
+        assert r.replay([first, p], _all(0.1), END, feed=lambda q, _at: q).caught
 
 
 def test_paintings_are_bought_in_the_order_of_their_offers_from_the_next_midnight():
@@ -220,9 +220,10 @@ def test_the_judge_gets_the_replays_case(monkeypatch, end, size):
     rep = r.replay([replace(SOLD, sold=day(3), paid=30.0)], _all(0.5), end, BILLS)
     cases = []
     monkeypatch.setattr(r, "judge", cases.append)
+    monkeypatch.setattr(r, "cash_gap_test", lambda *given: given)
     r.evaluate("every", rep, end, 5000.0, "us", 7)
     excess, gap = after_tax_cash(rep.times, rep.returns, rep.bills, rep.payoffs, "us", 5000.0)
-    test = cash_gap_test(rep.times, rep.returns, rep.bills, rep.payoffs, "us", 5000.0, 7)
+    test = (rep.times, rep.returns, rep.bills, rep.payoffs, "us", 5000.0, 7)
     assert cases == [Case(
         "strategies", "every", end.isoformat(), rep.times[0], rep.times[-1], [list(rep.returns)],
         0, 0.0, rep.bills, excess, True, block=size, lags=size, seed=7,
