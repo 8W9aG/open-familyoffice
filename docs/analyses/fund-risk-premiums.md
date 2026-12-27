@@ -25,3 +25,27 @@ Fund managers mark some catastrophe bonds from few trades. That can smooth the r
 ## What would refute it
 
 The goal fails when P12 is under 2.0 on monthly returns from 2018.
+
+## First run: both fail, and R1's prices are wrong
+
+| Trial | Monthly Sharpe ratio, all years | t | From 2018 | From July 2021 |
+| --- | --- | --- | --- | --- |
+| R1, from February 2013 | +0.36 | 1.3 | +0.75 | +0.90 |
+| R2, from 1990 | +0.49 | 3.0 | +0.20 | -0.37 |
+
+R2 fails: merger arbitrage funds have paid nothing over bills since July 2021. R1 also fails as computed, because t is under 2.
+
+R1's failure rests on missing data. Yahoo lists no distribution of SHRIX before March 2019, although the fund paid them. So a payment shows as a loss. The fund's prospectus of 2026 shows it:
+
+| Total return | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Prospectus | +6.73% | -3.22% | +2.82% | +4.58% | +6.87% | +1.87% | -3.38% |
+| Yahoo, first run | -0.50% | -6.62% | -2.15% | +4.59% | +6.88% | +1.86% | -3.36% |
+
+## The correction, fixed before it is applied
+
+- **Amounts:** the fund's annual reports give the distributions of each fiscal year, to October: USD 0.14 in 2013, 0.61 in 2014, 0.88 in 2015 and 0.55 in 2016. For 2017 and 2018, they follow from the filed net asset values and income.
+- **Dates:** the one-day price drops at the usual quarterly dates, listed in the script. Each year's drops are scaled to that year's filed total. Drops in the hurricane weeks of October 2016 and September and October 2017 and 2018 stay losses.
+- **November and December 2018:** the drop of 7 December 2018 is a payment.
+- **The check:** the corrected series must match the filed total returns for 2016, 2017 and 2018 within 0.5 points each. It must also match the filed 3.97% a year over the five years to 2018, and 4.49% a year since February 2013, within 0.2 points each. If one check fails, the correction is not used and R1 stays failed.
+- **The rule itself, its members and its pass mark stay the same.** This is a second run of R1, made after its first result was seen.
