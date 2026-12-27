@@ -2,7 +2,7 @@
   "strategy": "usd-fix-reversal-month-end",
   "fingerprint": "e86145775b901fd94fd85f82bc9d0759bda03d3a60aa35d9cee8862f8ee23f72",
   "family": "usd-european-fix-reversal",
-  "context": "b489f921ac62d4ca7e6a84e68680b930280ac7904e7548d0a9ba4d00fb21b8fb",
+  "context": "5df1f4585c203067e1fd4489e5791685816a84803d20fa7030f89a6d436639b7",
   "run": "2026-12-19T17:38:57.909838+00:00",
   "start": "2003-05-04T23:00:00+00:00",
   "end": "2026-12-18T21:00:00+00:00",
@@ -12361,12 +12361,12 @@
     }
   ],
   "strategy, net": {
-    "total": 0.19785175098,
-    "a year": 0.00767166157444,
-    "volatility": 0.0128124658574,
-    "sharpe": -0.821946436748,
-    "sortino": -1.13820140904,
-    "max drawdown": -0.154904894165
+    "total": 0.19785155585,
+    "a year": 0.00767165462545,
+    "volatility": 0.0128124659487,
+    "sharpe": -0.821946978413,
+    "sortino": -1.13820214689,
+    "max drawdown": -0.154904969024
   },
   "buy and hold": {
     "total": 0.524527072207,
@@ -12377,29 +12377,29 @@
     "max drawdown": -4.75693576907e-06
   },
   "metrics": {
-    "costs": 0.254395477693,
+    "costs": 0.254395635811,
     "turnover": 0.00769155454261,
     "mean gross exposure": 0.0230088375624,
     "time in market": 0.0230088375624,
-    "capital efficiency": -0.44010180615,
+    "capital efficiency": -0.440102105782,
     "dsr": 0.0,
-    "sharpe": 0.00762819995263,
-    "sharpe, excess": -0.0100281325202,
-    "autocorrelation": -0.036392213104,
-    "ljung-box p": 1.27604186329e-149,
-    "beta, benchmark": 4.38807357831e-24,
-    "beta, market": 5.29334878795e-17,
-    "beta, market down": 4.24629006388e-18,
-    "beta, market up": 1.05830457694e-16,
-    "excess over competitor": -1.62132014417e-06,
-    "excess over exposure-matched buy and hold": 3.20306524046e-07,
+    "sharpe": 0.00762819308928,
+    "sharpe, excess": -0.0100281392472,
+    "autocorrelation": -0.036392201311,
+    "ljung-box p": 1.27602237571e-149,
+    "beta, benchmark": 4.38807656582e-24,
+    "beta, market": 5.02910406054e-17,
+    "beta, market down": -5.42447342835e-19,
+    "beta, market up": 1.05519881002e-16,
+    "excess over competitor": -1.621321248e-06,
+    "excess over exposure-matched buy and hold": 3.20305362362e-07,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 3395.0,
-    "in-market return": -7.04649582559e-05,
-    "in-market excess over benchmark": -7.04649582559e-05,
-    "in-market sharpe": -0.0662289422308,
-    "in-market psr": 2.4904333269e-05
+    "in-market return": -7.0465006218e-05,
+    "in-market excess over benchmark": -7.0465006218e-05,
+    "in-market sharpe": -0.0662289861047,
+    "in-market psr": 2.49040634931e-05
   },
   "factors": {
     "FF5 + momentum": {
@@ -12409,7 +12409,7 @@
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.000470752,
+          -0.00047075,
           0.000799488
         ],
         "SMB": [
@@ -12444,7 +12444,7 @@
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.000210167,
+          -0.000210166,
           0.000767799
         ],
         "SMB": [
@@ -12452,7 +12452,7 @@
           0.00183502
         ],
         "HML": [
-          0.000663076,
+          0.000663077,
           0.00140218
         ],
         "Mom": [
@@ -12480,10 +12480,10 @@
       1.74079e-05
     ],
     "sharpe": [
-      -0.0662289,
+      -0.066229,
       0.0171813
     ],
-    "psr": 2.49043e-05,
+    "psr": 2.49041e-05,
     "null_percentile": 0.0,
     "null_p_value": 1.0,
     "pool_candidate": {
@@ -12498,9 +12498,9 @@
     "minimum": 36,
     "before": {
       "periods": 104097,
-      "sharpe": 0.205529385287,
+      "sharpe": 0.205528903974,
       "benchmark sharpe": 15.0687275746,
-      "mean excess": -1.67466017272e-06
+      "mean excess": -1.67466113337e-06
     },
     "after": {
       "periods": 43455,
@@ -61009,7 +61009,7 @@
     ["2011-01-31T19:00:00+00:00", 0.0009793, 2e-07],
     ["2011-01-31T20:00:00+00:00", -0.0003724, 2e-07],
     ["2011-01-31T21:00:00+00:00", -0.0001187, 2e-07],
-    ["2011-01-31T22:00:00+00:00", -0.0001231, 2e-07],
+    ["2011-01-31T22:00:00+00:00", -0.0001232, 2e-07],
     ["2011-01-31T23:00:00+00:00", 2e-07, 2e-07],
     ["2011-02-01T00:00:00+00:00", 2e-07, 2e-07],
     ["2011-02-01T01:00:00+00:00", 2e-07, 2e-07],
