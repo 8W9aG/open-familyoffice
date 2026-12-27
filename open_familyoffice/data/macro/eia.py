@@ -24,9 +24,9 @@ The two reports' days come from different records:
   week ends, unless EIA's holiday schedule gives an alternate day (:func:`ngs_releases`).
   The schedule page (:data:`SCHEDULE`) shows the current and the next year only. So the
   alternates of earlier years (:data:`PAST_ALTERNATES`) come from archive.org's copies of
-  that page, from May 2002. A move that the schedule never showed, such as an
-  unplanned outage, is not known here. EIA's first report covered :data:`NGS_FIRST`, so
-  earlier weeks are not kept: their values were not public then.
+  that page, from May 2002. A move that the schedule never showed, such as a closure for
+  snow, comes from the archived copies of the report itself (#4478). EIA's first report
+  covered :data:`NGS_FIRST`, so earlier weeks are not kept: their values were not public then.
 
 The numbers come from EIA's history table of each series (:data:`SERIES`), which holds the latest
 values. Commercial crude and gas changed after they came out. So each of their weeks has the
@@ -100,7 +100,8 @@ UNKNOWN = time(17, 0)  # the time assumed when no record gives one: after any re
 # The gas report's alternate days before the live schedule page, with their times in ET.
 # Read once from archive.org's copies of SCHEDULE, from May 2002 to November 2026 (#1397, #1501).
 # Before 25 November 2009, each has 10 minutes more than its time, as WINDOW does. The schedule
-# gave no time for the last three of 2003, so they have UNKNOWN.
+# gave no time for the last three of 2003, so they have UNKNOWN. The schedule never showed the
+# move to 12 February 2010, after a snowstorm. It comes from that report's own page (#4478).
 PAST_ALTERNATES: Mapping[date, time] = {
     date(2002, 7, 3): time(16, 30), date(2002, 11, 27): time(16, 30),
     date(2002, 12, 27): WINDOW, date(2003, 1, 3): WINDOW,
@@ -115,7 +116,8 @@ PAST_ALTERNATES: Mapping[date, time] = {
     date(2008, 11, 14): WINDOW, date(2008, 11, 26): time(12, 10),
     date(2008, 12, 24): time(12, 10), date(2008, 12, 31): time(12, 10),
     date(2009, 1, 23): WINDOW, date(2009, 11, 13): WINDOW,
-    date(2009, 11, 25): HOLIDAY, date(2010, 11, 10): HOLIDAY, date(2010, 11, 24): HOLIDAY,
+    date(2009, 11, 25): HOLIDAY, date(2010, 2, 12): USUAL,
+    date(2010, 11, 10): HOLIDAY, date(2010, 11, 24): HOLIDAY,
     date(2011, 11, 23): HOLIDAY, date(2012, 7, 6): USUAL, date(2012, 11, 21): HOLIDAY,
     date(2012, 12, 28): USUAL, date(2013, 1, 4): USUAL, date(2013, 7, 3): HOLIDAY,
     date(2013, 11, 27): HOLIDAY, date(2013, 12, 27): USUAL, date(2014, 1, 3): USUAL,

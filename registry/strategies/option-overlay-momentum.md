@@ -6,7 +6,7 @@ Draw `draw-1224092136`: an explore draw for a monthly strategy in the options ma
 
 - **Claim:** The option trade that paid best over the last year, selling or buying, keeps paying best.
 - **Rule:** Each month, hold the two of four Cboe option indices with the highest 12-month return, without the last month.
-- **Result:** Sharpe +0.43 against +0.49 for the four bought and held from 1987 to 2026, with a drawdown of 49% against 43%; candidate.
+- **Result:** Sharpe +0.43 against +0.50 for the four bought and held from 1987 to 2026, with a drawdown of 49% against 43%; candidate.
 
 ## The claim
 
