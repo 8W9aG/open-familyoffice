@@ -183,21 +183,22 @@ class _Tax:
         return due_now
 
 
-def _duty(homes: Homes, wales: npt.NDArray[np.bool_]) -> Floats:
+def _duty(price: Floats, bought: Months, wales: npt.NDArray[np.bool_]) -> Floats:
     """The stamp duty of each home.
 
     Args:
-        homes: The homes.
+        price: What each home cost.
+        bought: The month of each purchase.
         wales: Whether each home is in Wales.
 
     Returns:
         The duty.
     """
-    out = np.zeros(len(homes.price))
-    for month in np.unique(homes.bought):
+    out = np.zeros(len(price))
+    for month in np.unique(bought):
         for welsh in (False, True):
-            own = (homes.bought == month) & (wales == welsh)
-            out[own] = taxes.stamp_duty(homes.price[own], taxes.day(int(month)), welsh)
+            own = (bought == month) & (wales == welsh)
+            out[own] = taxes.stamp_duty(price[own], taxes.day(int(month)), welsh)
     return out
 
 
@@ -225,7 +226,7 @@ def replay(  # long-function: one loop over the months, with the accounts that i
     flat = market.flat[cell]
     keep = np.where(flat, terms.flat_upkeep + terms.service, terms.upkeep + terms.insurance) / 12
     lent = price * terms.loan
-    duty = _duty(Homes(cell, bought, sold, price, sale), market.wales[cell])
+    duty = _duty(price, bought, market.wales[cell])
     cost = price * (1 + terms.buying) + duty
     paid = cost - lent + lent * terms.fee
     tax = _Tax(len(price), months, terms.company)
@@ -240,7 +241,8 @@ def replay(  # long-function: one loop over the months, with the accounts that i
         if n % REFIX == 1:
             fixed[i] = (market.mortgage[month - 1] + terms.margin) / 12
         april = np.flatnonzero(month % 12 == taxes.APRIL)
-        due = tax.settle(april, month[april] - 1)
+        # pragma: no mutate, equivalent: each month of a tax year has the same rates
+        due = tax.settle(april, month[april] - 1)  # pragma: no mutate
         account[april] -= due
         income_tax[april] += due
         rent = let[i] * market.rent[cell[i], month] * (n <= held[i] - terms.delay)
