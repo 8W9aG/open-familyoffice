@@ -31,3 +31,15 @@ The best portfolio whose members can all trade is P8, at a monthly Sharpe ratio 
 ## What would refute it
 
 A trial fails when its monthly Sharpe ratio is not above 0 by two standard errors on all its days. The goal fails when P11 is under 2.0 on monthly returns from 2018.
+
+## Result
+
+Each rule ran once on 27 December 2026, on 49,720 contracts. The other 2 have no recorded yes or no result. Three contracts with an unreadable range are left out of T2. Where Kalshi's data gave no range, the range was read from the contract's title. Both rules fail, so P11 is not built, and P8 stays the best portfolio that can trade, at +1.87.
+
+| Rule | Bets | Return per unit staked | Standard error | Monthly Sharpe ratio | t | No costs | Stress |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T1, long shots | 11,855 | -0.9% | 0.2% | -1.35 | -3.1 | -0.78 | -3.27 |
+| T2, forecast value | 18,077 | -9.9% | 1.4% | -1.53 | -3.5 | -1.06 | -2.30 |
+
+- **T1:** long shots were not overpriced here. Sellers lost in each year from 2021 to 2025. In 2026, T1's out-of-sample year, it gives +1.65 on monthly returns, but -2.56 under the stress. T1 fails its test on all days, so that year alone doesn't admit it.
+- **T2:** where the price and the forecast disagree, the price is the better guide. The loss before costs shows it. It grew to -20.7% a unit staked in 2026, so the market now knows much more than this one forecast.
