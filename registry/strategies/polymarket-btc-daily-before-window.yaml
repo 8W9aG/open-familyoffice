@@ -1,0 +1,16 @@
+name: Buy the cheap side of Polymarket's daily Bitcoin market before its window opens
+description: "Polymarket's daily markets ask whether Bitcoin's price at noon New York time is above its price at noon the day before. Until the first noon, the price to beat is not known, so each side is worth about 50c. A trader who thinks that today's move counts, or that it will go on, can pay more for a side and make the other side cheap. At 00:00 UTC each day, for the market whose first noon is later that day, the rule reads the last traded Up price. When a side costs 47c or less, it buys that side with 5% of the bankroll, as a taker who pays Polymarket's fee. The order fills only until the first noon. It holds the contract to its resolution. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [POLYMARKET-BTC-DAILY]
+benchmark: cash
+parameters:
+  high: 0.47
+  stake: 0.05
+wanted:
+  - dataset: historical order book
+    provider: a third-party archive of Polymarket's order book
+    access: paid
+    adds: "The best bid and ask with their sizes in the hours before each market's window, in place of a last trade that can be hours old."
+    expected: "Orders only when the ask itself is under 47c, and fills at that ask in place of later trades at other prices."
+    impact: high
