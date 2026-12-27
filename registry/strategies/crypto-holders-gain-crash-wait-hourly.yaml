@@ -1,0 +1,27 @@
+name: Bitcoin and ether held while recent buyers have a gain, with a day's wait before a sale into a crash
+description: "Holds a coin while the average buyer of the last 90 days has a gain on paper, and waits a day before it sells into a crash. A revision of crypto-hourly-shock-rebound, whose rebound after an hourly crash didn't pay a round trip's fees. The trend rule is that of crypto-holders-gain-hourly: each of BTC-USD and ETH-USD opens a half sleeve when its close is more than 5% above the volume-weighted average price of its last 2,160 hours, and closes at or below that price. A crash hour is a return below -4 standard deviations of the last 720 hourly returns. When one begins with the position open, the coin is held for at least 24 hours from it, so the rule doesn't sell with the forced sellers. The wait never opens a position. The rest earns three-month US Treasury bills. The benchmark is the two coins held long. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: crypto-hourly-shock-rebound
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  one: 1
+  zero: 0
+  window: 2160
+  open: 0.05
+  close: 0
+  hold: 2160
+  shock: 720
+  entry_low: -4
+  wait: 24
+  half: 0.5
+rule:
+  score: price
+  when: band(difference(ratio(price, ratio(sum(volume(quote), window), sum(volume, window))), $one), open, close, hold) > $zero or mean(ratio(return(price, one), volatility(price, shock)) < $entry_low and lag(band(difference(ratio(price, ratio(sum(volume(quote), window), sum(volume, window))), $one), open, close, hold), one) > $zero, wait) > $zero
+  sizing:
+    weights: equal
+    side: long
+    cap: half
+source:
+  cite: Miralles-Quiros and Miralles-Quiros (2022)
+  published: 2022
