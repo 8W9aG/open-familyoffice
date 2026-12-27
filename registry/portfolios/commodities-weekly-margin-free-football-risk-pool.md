@@ -2,6 +2,12 @@
 
 Draw `draw-1227013058`: a revise draw for a weekly portfolio in the sports betting market, on `commodities-daily-four-drawn-rules-shared-pool`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** With three football rules at the best recorded price and equal past risk, the pool's Sharpe ratio over bills is above +0.50.
+- **Rule:** Hold three price rules and three margin-free football rules in one shared pool, each at 2% a year over its past volatility.
+- **Result:** Sharpe +0.58 and +5.4% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 12%; rejected.
+
 ## What failed in the parent
 
 `commodities-daily-four-drawn-rules-shared-pool` has the verdict "paper trade", with a Sharpe ratio over bills of +0.83. [Its paper](../../papers/commodities-daily-four-drawn-rules-shared-pool/README.md) found three faults that the verdict does not show:
@@ -65,3 +71,56 @@ Nothing that the rule uses. Section 4 of `docs/tickers/GLD.md` reports no usable
 Expected: a Sharpe ratio over bills near +0.55, a volatility near 5% a year, and a drawdown near 10%. The members' own ratios are +0.15, +0.15, +0.25, +0.81, +0.17 and −0.12, and their sum over the square root of six is +0.58. With four trials, I expect the deflated Sharpe ratio to be under 0.95, and the verdict to be "rejected".
 
 Refuted if the Sharpe ratio over bills is at or below +0.50, or if one member has more than a third of the risk. I also compare the pool with `football-flb-calibration-portugal` alone on the same calendar, and I expect the pool to be behind it. That comparison is a reading and not part of the claim. The rules don't change after the test, whatever the result.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --betting commodities-weekly-margin-free-football-risk-pool`, one run, through the mixed-portfolio harness. The store was a private folder, with the price series refreshed from the Modal Volume and the football match tables staged on 6 and 13 December 2026. The calendar has 11,836 periods from 2000-10-03 to 2026-12-24, about 451 a year. The pool placed 7,806 bets and 838 trades.
+
+**Verdict label: rejected. The claim held all the same.** The Sharpe ratio over bills is +0.58, above the level of +0.50. The largest share of the risk is 26.6%, under a third. The pool fails the verdict on the deflated Sharpe ratio, which is 0.910 against the level 0.95 over four trials.
+
+The returns, Sharpe ratios and drawdowns are net of costs and before UK tax. The parent's figures are from its own record, which ends on 2026-12-18.
+
+| Metric | This pool | The parent | Bills |
+| --- | ---: | ---: | ---: |
+| Return a year | +5.4% | +9.5% | +1.9% |
+| Volatility a year | 6.0% | 8.9% | 0.1% |
+| Sharpe ratio over bills | +0.58 | +0.83 | |
+| Maximum drawdown | 12.4% | 17.8% | 0.0% |
+| Largest share of the risk | 26.6% | 84% | |
+| Deflated Sharpe ratio | 0.910, over 4 trials | 1.000, over 1 trial | |
+
+Each member's sleeve alone, on the pool's calendar:
+
+| Member | A year | Volatility | Sharpe over bills | Max drawdown | Share of the pool's risk |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `football-flb-calibration-portugal` | +5.6% | 5.1% | +0.74 | 12.1% | 26.6% |
+| `football-flb-calibration-margin-free` | +2.9% | 10.7% | +0.14 | 34.5% | 26.1% |
+| `football-flb-calibration-margin-free-england` | +3.2% | 5.9% | +0.25 | 32.4% | 18.9% |
+| `commodity-futures-restrictive-policy` | +2.8% | 7.7% | +0.15 | 14.0% | 13.3% |
+| `metals-etf-weekly-shock-uptrend` | +0.9% | 7.1% | −0.10 | 37.3% | 10.1% |
+| `hyg-equity-stale-exit` | +2.8% | 8.9% | +0.15 | 38.7% | 5.4% |
+
+- **Equal risk removed the single engine.** No member has more than 27% of the risk. The shares are not equal, because a member's risk starts only after its warm-up and depends on when it is in the market. The daily excess returns of the sleeves are almost uncorrelated: no pair is above 0.07.
+- **The pool never ran out of capital.** It scaled down no request, and its mean gross exposure is 22.7%.
+- **The price members still add nothing.** I rebuilt the sizes from the record's daily returns, as an approximation whose correlation with the pool is 0.97. In it, the three price members together have a Sharpe ratio of +0.13 over the full run and −0.02 from March 2017. The three football rules at the same sizes have +0.62 without them.
+- **The pool is behind its best member.** The Portuguese rule alone has +0.74 on this calendar. By day, the pool's ratio is lower by 0.15. The 95% interval is −0.51 to +0.24, from a paired block bootstrap with blocks of 63 days, so the test can't tell the two apart.
+- **It is behind the parent too,** by 0.26 by day, with an interval of −0.72 to +0.23. The parent's figure rests on prices that may not have been on offer.
+- **It held after the football source's data end.** The Sharpe ratio is +0.59 to February 2017 and +0.60 after it. From August 2019 it is +0.48.
+- **The worst fall** ran from August 2008 to May 2009.
+
+**Other checks.** The look-ahead oracle, StepM, the drawdown and the position checks pass. After UK tax, the monthly Sharpe ratio beats that of bills by 0.154, with a one-sided p-value of 0.003. The member selection check fails, as the thesis said, because no period ends after the choice. Each football rule forecasts worse than the closing odds. Only the English rule beats the closing line, by 1.5% on average.
+
+**The expectations.** I expected a ratio near +0.55, a drawdown near 10%, a deflated Sharpe ratio under 0.95 and the verdict "rejected". Each was close. The volatility is 6.0% and not 5%.
+
+**How much the trial count matters.** With one trial, the probability that the Sharpe ratio is above 0 is 0.998. So the rejection comes from the four trials, and their count is my statement and not the harness's. I set the count before the test. The search that made the members is longer still: `football-flb-calibration` is a family with many trials of its own.
+
+## What it did without
+
+- **Portfolio families (#1554).** The `search` block carries the trials here, with the three earlier Sharpe ratios typed by hand.
+- **Offered prices.** The best recorded price has no time and no size. It can be a stale quote, and bookmakers limit accounts that win. The football members' `wanted` entries ask for Betfair Exchange's executable odds.
+- **A pool that can go live.** A pool with `risks` can't be paper traded yet (#3754).
+- **Free moves of money.** The harness moves capital between a broker and a bookmaker at once and at no cost.
+
+## Literature
+
+No new literature issue was opened. Angelini and De Angelis (2019) and Maillard, Roncalli and Teïletche (2010) are reviewed in `docs/literature/`. The price members' sources are #1957, #1107 and #1483.
