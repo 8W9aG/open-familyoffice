@@ -44,3 +44,16 @@ The model counts a market-neutral book at its full gross size. US margin rules (
 
 - C1 and S2 use half of their size from the budget of 1.
 - S1 is out, because it failed its own test.
+
+## Result of P5, and the real costs of the preferreds
+
+P5 gives +1.66 from 2018, +1.53 from July 2021 and +1.34 from 2023. The best portfolio before it gives +1.63 with the same margin rule. P5 rests on S2's assumed costs, and they are too low:
+
+- **Borrow:** the broker's list of 27 December 2026 has 219 of the 222 series. The median fee is 6.74% a year and the mean is 15.52%, against the 4% assumed.
+- **Trades:** half the spread has a median of 19.2 bp, by Abdi and Ranaldo's estimate from July 2021, against the 15 bp assumed.
+
+## S2H and P6, fixed before they run
+
+- **S2 at real costs:** S2 with each series' own fee, and 19 bp a trade.
+- **S2H:** S2's long side only, hedged with the fund PFF. The hedge ratio comes from a regression on the last 252 days, set each month. Costs are 19 bp a trade for the preferreds, 2 bp for PFF, and PFF's fee on the same list. The long side is half of the capital, so the figures compare with S2's.
+- **P6:** P5 with S2H in place of S2. S2H uses its size times 0.75 from the budget: half long in cash, and half of that again as margin for the hedge.
