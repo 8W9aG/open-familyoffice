@@ -85,11 +85,11 @@ def _gains(cost, proceeds, bought, sold, company=False, inflation=0.0):
 @pytest.mark.parametrize(
     ("bought", "sold", "tax"),
     [
-        (date(1998, 5, 1), date(2001, 4, 1), 40),  # two whole years: no taper
-        (date(1998, 5, 1), date(2001, 5, 1), 38),  # three: 95% of the gain
-        (date(1998, 5, 1), date(2007, 5, 1), 26),  # nine: 65%
-        (date(1998, 3, 1), date(2000, 4, 1), 38),  # two, and one for a home held in March 1998
-        (date(1998, 3, 1), date(2008, 3, 1), 24),  # ten or more: 60%
+        (date(1998, 5, 1), date(2001, 4, 1), 40),  # two whole years: no taper.
+        (date(1998, 5, 1), date(2001, 5, 1), 38),  # three: 95% of the gain.
+        (date(1998, 5, 1), date(2007, 5, 1), 26),  # nine: 65%.
+        (date(1998, 3, 1), date(2000, 4, 1), 38),  # two, and one for a home held in March 1998.
+        (date(1998, 3, 1), date(2008, 3, 1), 24),  # ten or more: 60%.
         (date(1995, 1, 1), date(2008, 3, 1), 24),
         (date(1998, 5, 1), date(2008, 4, 1), 18),
         (date(1998, 5, 1), date(2010, 6, 1), 18),

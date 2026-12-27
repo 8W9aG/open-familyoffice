@@ -1,6 +1,6 @@
 # Homes in England and Wales, bought, let and sold since 1995 (#1714)
 
-This study buys a home in each month since January 1995, lets it and sells it after 5, 10 or 20 years. It asks what the owner has after every cost and tax, and whether shares, gilts or cash did better. The prices come from the 31.8 million sales that HM Land Registry has recorded.
+This study buys a home in each month since January 1995, lets it and sells it after 5, 10 or 20 years. It asks what the owner has after every cost and tax, and whether shares, gilts or cash did better. The prices come from the 31.8 million sales that HM Land Registry recorded.
 
 ## Decisions
 
@@ -12,7 +12,7 @@ This study buys a home in each month since January 1995, lets it and sells it af
 | 2005 to June 2016 | 138 | 3.8% | 6.7% | 9.1% | 2.3% | 0.6% | 7.8% |
 | All | 258 | 6.0% | 10.8% | 6.8% | 3.4% | 1.5% | |
 
-- **Since 2005, buying a home to let has paid less than shares.** Of the 138 months since 2005, a home bought with cash beat shares in none, and one with a mortgage in 17%.
+- **Since 2005, buying a home to let paid less than shares.** Of the 138 months since 2005, a home bought with cash beat shares in none, and one with a mortgage in 17%.
 - **The result is two periods, not 258 tests.** The 10-year holds overlap, so the sample has about three that are independent. Prices rose fast once, from 1996 to 2007.
 - **A mortgage makes the good and the bad result larger.** Since 2005 the worst 5-year hold lost 30% a year with a mortgage, and 1.3% a year with cash.
 - **The market is data, not a strategy.** No strategy can hold a home (`UK-HOMES` has `tradable: false`). VNQ and five more US property funds are in the new market, and a strategy can hold them.
@@ -29,7 +29,7 @@ This study buys a home in each month since January 1995, lets it and sells it af
 - **Sell.** The home has no tenant for the last 4 months. The agent and the lawyer take 2.3%. The gain is taxed at the rates of that date.
 - **Compare.** Each month's rent goes into an account at the Treasury bill rate, so the result is one sum in and one sum out. The shares are Kenneth French's developed markets in pounds, with an assumed dividend of 2% and a fee of 0.2%. The gilt is a 10-year one, renewed each month. The US property funds are IYR in pounds, from 2000.
 
-The costs were fixed before the study. Some of them have no strong source: the agent's 12% plus VAT, for example, comes from letting guides on the web.
+I chose the costs before the study. Some of them have no strong source: the agent's 12% plus VAT, for example, comes from letting guides on the web.
 
 ## The results
 
@@ -82,6 +82,7 @@ The 10-year means under other assumptions:
 - **The early rents are estimates.** The ONS gives rents in pounds by region and type only from January 2015. Before that, the study moves them back with a regional index to 2005 and a national one to 1988. It puts the 1995 yield of terraced houses at 13% to 16%, which looks too high.
 - **The mortgage result is flattered.** When the rent doesn't cover the costs, the owner adds money at the bill rate. A real owner pays more, or has to sell. No lender calls in a loan here.
 - **Shares have no loan.** A home with a mortgage takes more risk than shares without one. The fair comparison with shares is the home bought with cash.
+- **Each fund's gain is taxed as a capital gain.** That holds for a fund that reports to HMRC. IYR did so only from April 2024. An owner who bought it earlier pays income tax on the gain, so the US column is a little too high.
 - **The owner's work is free here.** So is the risk of a tenant who doesn't pay, beyond the empty month.
 - **The index looks back.** It is fitted to all the sales at once, so a rule can't trade on it. #4572 asks for the index as it was known at each date.
 - **There is no harness verdict.** The harness judges a rule with daily prices, and a home has none.
@@ -90,10 +91,10 @@ The 10-year means under other assumptions:
 ## What comes next
 
 - UK property funds that a strategy can hold (#4569).
-- pull the data each month and keep each release (#4570).
-- homes in the US (#4571).
-- rules that a buyer could have followed (#4572).
+- Pull the data each month and keep each release (#4570).
+- Homes in the US (#4571).
+- Rules that a buyer could have followed (#4572).
 
-**Sources.** Contains HM Land Registry data © Crown copyright and database right 2026. This data is licensed under the Open Government Licence v3.0. Rents, the retail prices index: Office for National Statistics, licensed under the Open Government Licence v3.0. Mortgage and gilt rates: Bank of England. Shares: Kenneth R. French's data library. Property funds: Yahoo Finance, results only. The sources of each tax rate are in `open_familyoffice/property/taxes.py`.
+**Sources.** Contains HM Land Registry data © Crown copyright and database right 2026. This data is licensed under the Open Government Licence v3.0. Rents and the retail prices index: Office for National Statistics, licensed under the Open Government Licence v3.0. Mortgage and gilt rates: Bank of England. Shares: Kenneth R. French's data library. Property funds: Yahoo Finance, results only. The sources of each tax rate are in `open_familyoffice/property/taxes.py`.
 
 Each number is in [property.jsonl](property.jsonl).
