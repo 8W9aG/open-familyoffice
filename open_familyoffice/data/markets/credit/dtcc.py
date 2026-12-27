@@ -1,9 +1,9 @@
 """Daily spreads of the CDX credit indices, from DTCC's public file of swap trades (#1716).
 
 US rules make each swap trade public soon after it is agreed. DTCC, which collects the reports,
-puts each day's credit trades in one file. It is free and needs no login. The file of a day holds
-the reports from 00:00 to 24:00 UTC, and appears at about 00:15 UTC on the next day. At a weekend
-it can be a day or two late. A bar is known from the time that DTCC gives the file.
+puts each day's credit trades in one file. It is free and needs no login. A day's file holds the
+reports from 00:00 to 24:00 UTC. It appears at about 00:15 UTC on the next day, or a day or two
+later at a weekend. A bar is known from the time that DTCC gives the file.
 
 DTCC keeps about 28 months of files open, and moves older ones to an archive that refuses a
 download. So the store holds more than a new pull can give.
@@ -148,9 +148,8 @@ def prints(rows: Iterable[Mapping[str, str]], day: date) -> dict[str, list[Print
     """The usable trades of one day's file, for each index.
 
     A later row of the file can correct, change or cancel an earlier one, and then the earlier one
-    is left out. A trade is also left out when it is a part of a package, when its price was set
-    after the trade, when it was agreed on another day, and when its quote is outside
-    :data:`BOUNDS`.
+    is left out. A part of a package is left out, and so is a trade whose price was set later. So
+    is a trade that was agreed on another day, or whose quote is outside :data:`BOUNDS`.
 
     Args:
         rows: The file's rows.

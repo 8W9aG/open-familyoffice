@@ -429,7 +429,7 @@ def shows_history(card: tuple[Any, Path] | None, unit: Any, series_kind: str) ->
 
     The growth of 1 in total return is a derived result, as the tearsheets' buy-and-hold line
     is. A level is the series' raw values, so the page shows it only when the dataset's
-    ``publish`` is ``raw`` (#340), and never for an index of ICE's (:data:`ICE`).
+    ``publish`` is ``raw`` (#340). It never shows the level of an index of ICE's (:data:`ICE`).
 
     Args:
         card: The registry and the backtests' folder, as :func:`ticker_extras` has it, or None.

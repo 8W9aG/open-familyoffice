@@ -9,10 +9,10 @@ The formula is the standard flat one: one default rate for the whole term, one d
 a fixed recovery. The term's quarterly payments are taken as continuous.
 
 DTCC's investment grade prints give both the spread and the payment, so they test the formula.
-On 146,000 prints from September 2024 to December 2026, each month's median discount rate that
-makes the two agree is between 3.4% and 4.9%, near the five-year swap rate. :data:`RATE` is one
-rate in that range. A rate one point away moves a high yield spread by about 3 basis points when
-the price is 107, and by less when the price is nearer 100.
+For each of 146,000 prints from September 2024 to December 2026, one discount rate makes the two
+agree. Its median for a month is between 3.4% and 4.9%, near the five-year swap rate.
+:data:`RATE` is one rate in that range. A rate one point away moves a high yield spread by about
+4 basis points at a price of 107. The move is smaller when the price is nearer 100.
 """
 
 from __future__ import annotations

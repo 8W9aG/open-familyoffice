@@ -67,8 +67,8 @@ def test_a_price_at_par_is_the_coupon_and_a_higher_price_is_a_lower_spread():
 
 
 def test_the_formula_gives_the_payment_that_dtcc_prints_beside_a_spread():
-    # An investment grade trade of 2026-12-22: 57.7 basis points on 200 million dollars, and a
-    # payment of 3,733,037.51, which includes the 2 days of the 1% coupon since 20 December.
+    # An investment grade trade of 2026-12-22: 57.7 basis points on 200 million dollars. The payment
+    # of 3,733,037.51 includes the 2 days of the 1% coupon since 20 December.
     years = (date(2031, 12, 20) - DAY).days / cds.YEAR
     payment = (0.01 - 0.00577) * cds.annuity(0.00577, years, 0.40, rate=0.0479)
     assert 200e6 * (payment + 0.01 * 2 / 360) == pytest.approx(3_733_037.51, rel=1e-4)
