@@ -137,6 +137,6 @@ P18 is P15 of `fund-risk-premiums.md` with C5 in place of C4. It holds every sou
 
 - **The 90% range is 1.46 to 2.78,** from resampling the months in blocks.
 - **Each cost stress takes it below 2.0.**
-- **It is below 2.0 from July 2021, from 2023, and without 2020.** That one year gives 16.3 of the 61.3 points of excess return, before compounding.
+- **It is below 2.0 from July 2021, from 2023, and without 2020.** That one year gives 16.3 of the 63.1 points of excess return, before compounding.
 - **The search inflates it.** About 30 rules and 16 portfolios were tried on mostly the same years. The live eight were chosen with those years known.
 - **Nothing here comes from the project's harness.** C5, the bets above Pinnacle's price and the catastrophe-bond funds have no unit in the registry yet.
