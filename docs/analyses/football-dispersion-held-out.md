@@ -59,3 +59,17 @@ When the best named prices of all the outcomes have inverses that sum to less th
 - **Stake:** 5% of the bankroll a match, shared so that each outcome pays the same. A day's stakes are at most 100% of the bankroll, and are scaled down above it.
 - **Stress, fixed now:** in 10% of the matches, chosen at random with seed 0, one leg chosen at random is refused and the others stand.
 - **What the test can't show:** whether the prices were on offer at the same minute, and how soon a bookmaker limits the account. So a pass here needs a live check of the prices before any claim.
+
+## Result of the locked-profit test
+
+**Rejected.** The backtest is far above the goal, but the live quotes hold no such chance.
+
+| Trial | Matches with a locked profit | Sharpe ratio | With one leg refused in 10% of them |
+| --- | --- | --- | --- |
+| A1, football | 1,243 | +4.64 | +0.60 |
+| A2, tennis | 1,251 | +3.77 | +1.07 |
+
+- **The chances have gone.** Football had 259 of them in 2017, 5 in 2025 and 1 in 2026. The stressed Sharpe ratios from 2023 are -0.23 and -0.19.
+- **The live check found none.** The Odds API's stored quotes hold 168 matches (526 quotes) to 26 December 2026. One quote shows a profit over 0 from bookmakers alone. It is 24%, on Aston Villa, so the 5% limit drops it as an error. The median quote loses 3.3%.
+- **The live quotes name fewer bookmakers** than football-data's files, and lack bet365, bwin and Interwetten. So the live check can miss some chances.
+- **Trials:** this page holds five: H1, H2, H3, A1 and A2.
