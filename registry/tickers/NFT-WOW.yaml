@@ -1,0 +1,9 @@
+name: "World Of Women"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xe785e82358879f061bc3dcac6f0444462d4b5330"

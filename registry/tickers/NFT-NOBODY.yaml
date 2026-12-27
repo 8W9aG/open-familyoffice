@@ -1,0 +1,9 @@
+name: "Nobody"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xa28d6a8eb65a41f3958f1de62cbfca20b817e66a"

@@ -72,12 +72,13 @@ PREDICTION = "prediction markets"  # a series of event contracts, such as Kalshi
 CRYPTO = "crypto"  # a coin; a tradable one must trade on a regulated venue (#1701)
 SPORTS_BETTING = "sports betting"  # odds on matches, which a betting strategy replays
 ART = "art"  # shares in one painting, which a UK investor can't sell on (#1710)
+NFT = "nft"  # a collection of tokens on Ethereum, whose marketplaces no one regulates (#1711)
 MEMECOINS = "memecoins"  # tokens from launchpads that no one regulates (#1713)
 MARKETS = (
-    "equities", "bonds", FX, "commodities", CRYPTO, SPORTS_BETTING, PREDICTION, ART,
+    "equities", "bonds", FX, "commodities", CRYPTO, SPORTS_BETTING, PREDICTION, ART, NFT,
     MEMECOINS, FUTURES, OPTIONS, FUTURES_OPTIONS, ECONOMIC)  # fmt: skip
-UNTRADED = (ART, MEMECOINS, ECONOMIC)  # the markets whose every ticker has tradable: false
-UNREPORTED = (ART, MEMECOINS)  # no research report: they have no price to trade at
+UNTRADED = (ART, NFT, MEMECOINS, ECONOMIC)  # the markets whose every ticker has tradable: false
+UNREPORTED = (ART, NFT, MEMECOINS)  # no research report: they have no price to trade at
 DAILY = "daily"  # the bars of every series, except an hourly unit's
 HOURLY = "hourly"  # the bars of an hourly unit's series, which the store keeps apart (#840)
 HORIZONS = ("quarterly", "monthly", "weekly", DAILY, HOURLY)

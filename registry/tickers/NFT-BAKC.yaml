@@ -1,0 +1,9 @@
+name: "BoredApeKennelClub"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xba30e5f9bb24caa003e9f2f0497ad287fdf95623"

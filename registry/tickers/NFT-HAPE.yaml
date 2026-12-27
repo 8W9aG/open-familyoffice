@@ -1,0 +1,9 @@
+name: "HAPE PRIME"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x4db1f25d3d98600140dfc18deb7515be5bd293af"

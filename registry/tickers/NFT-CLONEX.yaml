@@ -1,0 +1,9 @@
+name: "CloneX"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x49cf6f5d44e70224e2e23fdcdd2c053f30ada28b"

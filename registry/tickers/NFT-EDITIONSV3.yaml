@@ -1,0 +1,9 @@
+name: "Mirror Editions V3"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xdf5b5ee15cc96ba7d0cb6bd9b2c0fc4417ab6445"

@@ -1,0 +1,9 @@
+name: "OnChainShiba"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xe6313d1776e4043d906d5b7221be70cf470f5e87"

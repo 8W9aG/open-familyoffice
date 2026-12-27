@@ -1,0 +1,9 @@
+name: "Art Gobblers"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x60bb1e2aa1c9acafb4d34f71585d7e959f387769"

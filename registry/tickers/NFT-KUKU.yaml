@@ -1,0 +1,9 @@
+name: "MATR1X KUKU"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x596a5cd859ad53fec23cd3fcd77522f0b407920d"

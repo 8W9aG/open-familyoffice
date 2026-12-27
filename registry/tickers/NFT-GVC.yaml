@@ -1,0 +1,9 @@
+name: "Good Vibes Club"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xb8ea78fcacef50d41375e44e6814ebba36bb33c4"
