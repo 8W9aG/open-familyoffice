@@ -2,6 +2,12 @@
 
 Draw `draw-1227070318`: an explore draw (`strategies`, `futures`, `hourly`). It suggested `6E`, `MGC`, `HE`, `CT` and `PL`. This unit trades `MGC` (COMEX micro gold futures). I commit this thesis before any test.
 
+## In brief
+
+- **Claim:** Large one-hour moves in micro gold futures (`MGC`) reverse over the next four hours and beat bills.
+- **Rule:** Hold `MGC` long for four hours after a drop beyond three hourly standard deviations, short after a rise, else bills.
+- **Result:** Return −0.8% a year against bills' +4.2% from 2024 to 2026, Sharpe −0.63, with a drawdown of 12%; rejected.
+
 ## The claim
 
 When COMEX micro gold futures (`MGC`) move more than three hourly standard deviations in one hour, the move reverses over the next four hours. Holding `MGC` against that move for four bars, and Treasury bills otherwise, earns more than bills after costs.
@@ -43,3 +49,41 @@ The contrarian trader earns the liquidity premium from urgent traders who demand
 - **Expected:** The rule holds a position in fewer than 10% of hourly bars and keeps turnover modest. It earns a positive mean return before costs during held hours. With a 1 bp quoted spread, a modest gross reversal can survive costs and beat bills.
 - **Refuted** if the net Sharpe ratio is not above `0`, or if the mean return of the held hours before costs is not above `0`.
 - Yahoo keeps about 730 days of hourly bars (`#1360`), which gives low power for a rare-event strategy. Failing the deflated Sharpe ratio alone does not refute the mechanism if both gross held-hour return and net Sharpe are positive.
+
+## The test
+
+I ran `uv run python scripts/backtest.py mgc-hourly-shock-reversal` on Yahoo Finance's hourly `MGC=F` bars with `MGC`'s quoted 1 bp spread and CME commissions. The record spans `2024-07-29` to `2026-12-24` (`13,824` hourly bars, `30` months). One run ran, so the ledger counts `1` trial.
+
+## The result
+
+**Rejected.** From `backtests/mgc-hourly-shock-reversal.json`, net return is `−0.8%` a year (`−1.8%` total) against three-month Treasury bills' `+4.2%` a year (`+10.4%` total). Volatility is `7.4%`, Sharpe ratio is `−0.63`, Sortino ratio is `−0.86`, and maximum drawdown is `12.0%`. Returns are net of costs and before tax because the tax model excludes short positions.
+
+Every statistical check failed:
+
+- **Deflated Sharpe ratio:** `0.163` against `0.95` over `1` trial.
+- **StepM:** fails to reject zero alpha at the `10%` family-wise error level.
+- **Excess after costs and tax:** monthly Sharpe ratio over bills trails the benchmark by `−0.2498` (`p = 0.9172` over `30` months).
+- **Pool candidate:** fails with `871` in-market periods, exposure-null `p = 0.899` against `0.05`, in-market return `−0.013%`, and in-market PSR `0.166` against `0.95`.
+- **After the source:** all `13,824` periods fall after Borgards, Czudaj and Hoang's (2021) sample end (`2020-06-03`), with Sharpe `−0.07` against bills' `+23.69` and mean excess `−0.001%` per period.
+
+**The thesis did not hold.** Exposure matched the pre-test expectation: the rule held `MGC` in `871` of `13,824` bars (`6.3%` time in market) across `235` spells. Both refutation conditions triggered. Net Sharpe (`−0.63`) sits below zero. Total trading costs were `5.36%` of capital (`2.28 bp` per spell, or `0.62 bp` per held hour), showing that `MGC`'s quoted 1 bp spread kept costs small. Yet the net in-market return over bills was `−1.27 bp` per held hour (standard error `1.32 bp`). That implies a gross in-market return of about `−0.65 bp` per held hour before costs.
+
+The strategy trailed bills in every calendar year of the sample:
+
+| Year | Bars | Held hours | Share held | Return minus bills |
+| --- | --- | --- | --- | --- |
+| 2024 | 2,465 | 157 | 6.4% | −0.43% |
+| 2025 | 5,754 | 352 | 6.1% | −4.06% |
+| 2026 | 5,605 | 362 | 6.5% | −6.55% |
+
+Three-sigma hourly shocks in COMEX gold futures during 2024–2026 did not revert reliably over the next four hours. Lower trading costs could not save a rule whose gross return during held hours was already negative.
+
+## What it had to do without
+
+- **Long hourly history.** Yahoo Finance keeps about 730 days of hourly bars (`#1360`), which covers none of the repo's crisis windows (`2008`, `2020`). The YAML lists Databento's CME bars back to 2010 under `wanted`.
+- **Exact contract rolls and intrabar entry.** Yahoo's continuous `MGC=F` series lacks explicit roll timestamps, so the harness adjusts at month-end before first notice. The rule also enters one bar after the shock bar closes, missing any bounce inside the first minutes after the spike.
+- **Data quality flags.** The harness flagged `9` suspect moves and `395` revised bars in Yahoo's hourly `MGC=F` feed.
+
+## Literature
+
+I opened no new literature issue. Review issue `#2061` already tracks Borgards, Czudaj and Hoang (2021).
