@@ -34,7 +34,9 @@ pump.fun is a launchpad on Solana where anyone can make a token in a minute. Thi
 
 **The archive is one person's recording, so the study checks it against the chain.** Solana's public RPC lists every transaction that names pump.fun's launch authority.
 
-@@CHECK@@
+- **It missed about 1.5% of the launches.** The list has 958,534 transactions in the span, and 18,937 of them aren't in the archive. A random 1,500 of those were read in full. 1,140 are launches, and 360 are pools that people made by hand on PumpSwap. So the archive missed about 14,400 launches, and most of them fall in its outages.
+- **The missed launches look like the others.** 33 of the 1,140 sold their whole curve (2.9%), by the curves' accounts on the chain. The returns don't buy a missed launch, because the archive missed its first trades too.
+- **The graduations are right.** 6,000 random launches of the archive were compared with their curves' accounts on 2026-12-28. The archive has 171 graduations among them, and the chain has all 171. The chain has 2 more, which can also come from after the archive's end.
 
 ## What becomes of a launch
 
