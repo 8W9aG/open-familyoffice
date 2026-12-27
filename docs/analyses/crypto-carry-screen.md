@@ -27,3 +27,21 @@ All returns are on capital, over three-month bills (DTB3). One unit of the coin 
 ## What would refute it
 
 The claim fails when the Sharpe ratio after the paper's date is not above 0. The goal fails when the Sharpe ratio is under 2.0 after costs, over the whole sample or after the paper's date.
+
+## Result
+
+**The claim fails, and so does the goal.** Each rule ran once, on 2026-12-27. The records end on 2026-12-04, the last bill rate in the store.
+
+| Trial | Sharpe ratio, daily | Monthly | After the paper, daily | After the paper, monthly | Excess a year | Less 3% a year |
+| --- | --- | --- | --- | --- | --- | --- |
+| T1, perpetuals, always on | +0.82 | +0.46 | -1.34 | -0.51 | +1.4% | -0.94 |
+| T2, perpetuals, gated | -0.86 | -0.49 | -2.93 | -2.10 | -1.3% | -2.81 |
+| T3, CME, always on | -0.22 | -0.40 | -0.36 | -1.17 | -0.6% | -1.34 |
+| T4, CME, gated | -0.14 | -0.20 | -0.83 | -1.42 | -0.3% | -1.66 |
+
+- **The payment has shrunk.** T1 earned 11.0% over bills in 2021, and lost 2.0% in 2025 and 2.4% in 2026 to its date.
+- **Bills now pay more.** The trade ties up 1.5 units of capital, and that capital earns the bill rate elsewhere.
+- **Fees take the gated rules.** T2 changed its positions 124 times, at 95 bp a change.
+- **One assumption is strict.** The margin earns nothing here, and some venues pay interest on it.
+
+No unit goes in the registry from this screen. The four trials count if a later unit uses this source.
