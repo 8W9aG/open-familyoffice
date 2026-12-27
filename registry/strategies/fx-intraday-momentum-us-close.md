@@ -118,3 +118,18 @@ The harness cut each fill on a Dukascopy bar to 10% of the bank's own volume, re
 | Deflated Sharpe ratio | 0.00 | 0.00 |
 
 The rule still loses all its capital. The verdict does not change.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+The quoted spreads of the currency pairs now hold from 2010-09-01, not from 2024 (`registry/README.md`, `spread`). A fill still pays its bar's own quote. Only a fill at an hour when a pair has no bar pays the month's spread, and before 2024 that was an estimate. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -100.00% | -100.00% |
+| Sharpe ratio, net | -1.029 | -1.036 |
+| Maximum drawdown | -100.0% | -100.0% |
+| Costs, of capital | 113.1% | 113.1% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

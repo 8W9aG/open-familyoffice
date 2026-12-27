@@ -96,3 +96,18 @@ No new source. The sources have open issues already:
 - #1612: Brunnermeier, Nagel and Pedersen (2008), *Carry trades and currency crashes*.
 - #2351: Rafferty (2012), *Currency returns, skewness and crash risk*.
 - #2030: Fernandez-Perez, Frijns, Fuertes and Miffre (2018), *The skewness of commodity futures returns*.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -2.77% | -2.88% |
+| Sharpe ratio, net | -0.684 | -0.702 |
+| Maximum drawdown | -55.6% | -56.5% |
+| Costs, of capital | 56.5% | 57.7% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

@@ -67,3 +67,18 @@ The main source is already open for review as #1234. No other source was cited.
 ## Note of 2026-12-17
 
 The family's rerun for `fomc-week-carry-dollar-short` (draw `draw-1216221447`) gives this unit +1.1% a year against bills' +1.8%, a Sharpe ratio of -0.15, a drawdown of 9.7%, and costs of 19% of starting capital, from 9 December 2003 to 15 December 2026, over 2 trials. The figures above come from the first run, before later changes to the harness's costs and data, such as the pairs' quoted spreads from 2024. The verdict is still rejected.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.11% | +1.03% |
+| Sharpe ratio, net | -0.149 | -0.169 |
+| Maximum drawdown | -9.7% | -10.3% |
+| Costs, of capital | 19.0% | 21.1% |
+| Deflated Sharpe ratio | 0.237 | 0.207 |
+
+The verdict does not change.

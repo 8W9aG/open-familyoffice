@@ -84,3 +84,18 @@ Mean gross exposure fell from 78.0% to 34.9%, turnover was 0.2% a rebalance, cap
 ## Literature issues opened
 
 - #1241: Taylor, Peel & Sarno (2001), *International Economic Review* 42(4), 1015–1042 (Asness, Moskowitz & Pedersen 2013 is already reviewed in full in `docs/literature/value-momentum-everywhere.md`).
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.59% | +1.59% |
+| Sharpe ratio, net | +0.052 | +0.051 |
+| Maximum drawdown | -18.8% | -18.8% |
+| Costs, of capital | 0.8% | 0.8% |
+| Deflated Sharpe ratio | 0.176 | 0.175 |
+
+The verdict does not change.

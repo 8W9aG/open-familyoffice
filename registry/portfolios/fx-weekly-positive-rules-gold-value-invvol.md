@@ -168,3 +168,18 @@ The members' own specs list the datasets that would make them better. The portfo
 Reviews in `docs/literature/` cover Maillard, Roncalli and Teïletche (2010), DeMiguel, Garlappi and Uppal (2009), Moskowitz, Ooi and Pedersen (2012) and Mancini, Ranaldo and Wrampelmeyer (2013). Open issues cover Tornell and Yuan (2012) (#1800) and Erb and Harvey (2013) (#1075). So I opened no literature issue.
 
 **Note, 2026-12-25 (#4253): verdict capped at `candidate` under protocol version 16.** Because the members were chosen by their own records (`chosen_by_results: 2026-12-25`), the `member selection` check now caps the verdict at `candidate` (0 periods after 2026-12-25) until post-choice returns pass the paper-trade checks on their own.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +4.83% | +4.80% |
+| Sharpe ratio, net | +0.551 | +0.544 |
+| Maximum drawdown | -8.5% | -8.5% |
+| Costs, of capital | 57.2% | 59.5% |
+| Deflated Sharpe ratio | 0.999 | 0.999 |
+
+The verdict does not change.

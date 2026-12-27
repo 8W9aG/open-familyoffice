@@ -85,3 +85,18 @@ The `wanted` entry in the spec asks for Japan's weekly portfolio flows. They wou
 ## Literature
 
 The thesis cites Ranaldo and Söderlind (2010), which open issue #1082 already covers, and Menkhoff, Sarno, Schmeling and Schrimpf (2012), which `docs/literature/currency-momentum.md` reviews. No new source was read, because this run was unattended, so no literature issue was opened.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -4.55% | -4.74% |
+| Sharpe ratio, net | -0.727 | -0.750 |
+| Maximum drawdown | -82.5% | -83.4% |
+| Costs, of capital | 64.7% | 66.0% |
+| Deflated Sharpe ratio | 0.413 | 0.373 |
+
+The verdict does not change.

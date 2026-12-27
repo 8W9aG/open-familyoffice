@@ -86,3 +86,18 @@ One is recorded under `wanted`: Dukascopy's hourly XAUUSD and USDJPY from their 
 ## Literature issues
 
 None opened. The two papers that the thesis cites already have open issues: #1082 (Ranaldo and Söderlind 2010) and #1079 (Baur and Lucey 2010). The rule rests on the graph's edge, which is not a paper.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +5.10% | +4.57% |
+| Sharpe ratio, net | +0.402 | +0.346 |
+| Maximum drawdown | -15.0% | -15.0% |
+| Costs, of capital | 15.0% | 24.2% |
+| Deflated Sharpe ratio | 0.465 | 0.432 |
+
+The verdict does not change.

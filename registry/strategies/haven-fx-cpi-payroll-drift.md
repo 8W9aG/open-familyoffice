@@ -90,3 +90,18 @@ Refuted if the net Sharpe ratio over bills isn't above zero over the whole sampl
 ## Literature
 
 No new issue was opened. #1139 holds the review of Brooks, Katz and Lustig (2018), and #1375 that of Andersen, Bollerslev, Diebold and Vega (2003).
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -3.87% | -4.04% |
+| Sharpe ratio, net | -0.891 | -0.918 |
+| Maximum drawdown | -76.3% | -77.3% |
+| Costs, of capital | 68.2% | 69.4% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

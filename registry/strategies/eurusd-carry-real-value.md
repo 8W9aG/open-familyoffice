@@ -110,3 +110,18 @@ Across three trials in `family: eurusd-carry`, unconditional carry (+1.2% a year
 ## Literature issues opened
 
 - Opened #2172 to review Jordà and Taylor (2012), *The carry trade and fundamentals: Nothing to fear but FEER itself* (*Journal of International Economics* 88(1), 74–90). All other cited sources are already covered in `docs/literature/` (`value-momentum-everywhere.md`, `carry.md`, `carry-fx-volatility.md`).
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.49% | +0.48% |
+| Sharpe ratio, net | -0.231 | -0.232 |
+| Maximum drawdown | -29.7% | -29.8% |
+| Costs, of capital | 1.6% | 1.7% |
+| Deflated Sharpe ratio | 0.027 | 0.027 |
+
+The verdict does not change.
