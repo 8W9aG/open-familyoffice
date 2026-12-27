@@ -99,9 +99,12 @@ def active_side(
         active_max: The most days since the last match of an active opponent.
 
     Returns:
-        ``HOME`` or ``AWAY``, or None when no player is back or his opponent isn't active.
+        ``HOME`` or ``AWAY``, or None when no player is back or his opponent isn't active. None too
+        when a player has no earlier match.
     """
-    home, away = dates.get(match.home, ()), dates.get(match.away, ())
+    if match.home not in dates or match.away not in dates:
+        return None
+    home, away = dates[match.home], dates[match.away]
     for player, opponent, side in ((home, away, AWAY), (away, home, HOME)):
         if back(player, match.played, absent_min, regular_min) and active(
             opponent, match.played, active_max

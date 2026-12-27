@@ -1,8 +1,8 @@
 {
   "strategy": "atp-layoff-return-fade",
-  "fingerprint": "c04c3eb2fc53032d6256e3fb5cb627b812af5d6392c4480d3320787a9d7b2eca",
+  "fingerprint": "c83a7a14c0c14b17c5a10a38dd70239f2f5ce921490862f643a54a5f01392b94",
   "context": "ec5fff79c3e7d07cd169768109987ee1ac44c37e82b3628a0cd3f3575736164f",
-  "run": "2026-12-27T19:14:19.917012+00:00",
+  "run": "2026-12-27T19:19:40.377019+00:00",
   "start": "2007-01-01T00:00:00+00:00",
   "end": "2026-12-13T00:00:00+00:00",
   "periods": 5692,
