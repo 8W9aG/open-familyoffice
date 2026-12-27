@@ -11,7 +11,7 @@ import urllib.request
 from collections.abc import Callable, Iterator
 from datetime import date
 
-from open_familyoffice.data.macro import markup
+from open_familyoffice.data import markup
 from open_familyoffice.data.markets import web
 
 PAGE_MAX = 16 * 1024 * 1024  # the most bytes a page may have: each is under 2 MB

@@ -5,11 +5,11 @@ import time
 
 import pytest
 
+from open_familyoffice.data import markup
 from open_familyoffice.data.macro import (
     bank_pages,
     central_bank_pages,
     eia,
-    markup,
     refunding_pages,
 )
 from open_familyoffice.data.macro.fed import pages as fed_pages

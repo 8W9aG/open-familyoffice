@@ -14,7 +14,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
-from open_familyoffice.data.macro import markup
+from open_familyoffice.data import markup
 from open_familyoffice.data.macro.fomc import ET
 
 START = (1997, 3)  # the first quarter whose two documents are web pages

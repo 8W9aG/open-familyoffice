@@ -37,9 +37,9 @@ import re
 from collections.abc import Iterable, Sequence
 from datetime import UTC, date, datetime, time, timedelta
 
+from open_familyoffice.data import markup
 from open_familyoffice.data.macro import central_bank_pages as pages
 from open_familyoffice.data.macro import central_banks as cb
-from open_familyoffice.data.macro import markup
 from open_familyoffice.data.macro.bank_pages import Get, cells, fetch, month, page_text, plain
 from open_familyoffice.data.macro.banks import boj_rates
 from open_familyoffice.data.macro.central_banks import BOC, BOE, BOJ, ECB, RBA, Decision

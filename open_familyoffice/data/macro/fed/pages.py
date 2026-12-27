@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
-from open_familyoffice.data.macro import markup
+from open_familyoffice.data import markup
 from open_familyoffice.data.macro.fomc import ET, MONTHS
 
 CHAIR = "chair"

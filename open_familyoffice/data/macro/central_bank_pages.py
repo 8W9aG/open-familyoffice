@@ -35,7 +35,8 @@ import urllib.error
 from collections.abc import Callable, Iterable
 from datetime import UTC, date, datetime, time, timedelta
 
-from open_familyoffice.data.macro import boj_pages, markup
+from open_familyoffice.data import markup
+from open_familyoffice.data.macro import boj_pages
 from open_familyoffice.data.macro.bank_pages import (
     Get,
     captioned,
