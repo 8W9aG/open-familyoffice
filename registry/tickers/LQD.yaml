@@ -1,0 +1,15 @@
+name: iShares iBoxx $ Investment Grade Corporate Bond ETF
+market: bonds
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: LQD
+  - dataset: alpha-vantage-options
+    symbol: LQD
+spread:
+  bps: 1
+  since: 2024-01-01
+  source: https://www.ishares.com/us/products/239566/ishares-iboxx-investment-grade-corporate-bond-etf
+  checked: 2026-12-27

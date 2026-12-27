@@ -76,6 +76,7 @@ from open_familyoffice.data.markets.alpha_vantage_prices import (
     alpha_vantage_prices as alpha_vantage_prices,
 )
 from open_familyoffice.data.markets.calendars import alpha_vantage as calendars
+from open_familyoffice.data.markets.credit import dtcc
 from open_familyoffice.data.markets.filers import holdings as filer_holdings
 from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.french_library import french
@@ -112,6 +113,7 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
             cboe_indices.DATASET: timedelta(days=1),  # out at 22:30 UTC that day (#3925)
             masterworks.DATASET: timedelta(0),  # stamped at acceptance (#1710)
+            dtcc.DATASET: timedelta(0),  # stamped when DTCC published the file (#1716)
             nft.DATASET: timedelta(days=1),  # a day's sales are all on the chain at its end (#1711)
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),  # with release times
             release_forecasts.DATASET: timedelta(0),  # stamped at cutoff or settlement (#1405)
@@ -493,5 +495,5 @@ FETCHERS: dict[str, Fetcher] = {
     masterworks.DATASET: functools.partial(masterworks.READER.fetch,
                                            get=spinoffs.retried(_sec_paced)),  # fmt: skip
     cboe_indices.DATASET: cboe_indices.fetch, calendars.DATASET: calendars.fetch,
-    nft.DATASET: nft.fetch,
+    nft.DATASET: nft.fetch, dtcc.DATASET: dtcc.fetch,
 }  # fmt: skip

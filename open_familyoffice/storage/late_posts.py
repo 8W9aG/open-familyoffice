@@ -17,6 +17,10 @@ release as the VIX, "CBOE Market Statistics". It updated the two one second apar
 at 14:37 UTC. That post brought the value of 22 December, whose ``known`` was 00:00 UTC on the
 23rd. In the 700 days before, 481 of 482 values had the same first vintage date as the VIX's.
 
+The other ICE BofA spreads joined on 2026-12-27 (#1716). FRED posts them in the same release as
+``BAMLH0A0HYM2``, "ICE BofA Indices". On 2026-12-24 it updated five of them within 23 seconds, at
+17:17 UTC, with the value of 23 December. ALFRED's vintages date that value on the 23rd.
+
 The rule, where a business day is one on which the US federal government is open:
 
 - **The first vintage of an observation** is known no earlier than the end of the next business day
@@ -45,7 +49,10 @@ if TYPE_CHECKING:
 
 DATASET = "fred"  # the dataset of every late series
 # Posted on the business day after their date.
-LATE = frozenset({"BAMLH0A0HYM2", "VIXCLS", "VXVCLS"})
+LATE = frozenset({
+    "BAMLC0A0CM", "BAMLC0A1CAAA", "BAMLC0A2CAA", "BAMLC0A3CA", "BAMLC0A4CBBB", "BAMLH0A0HYM2",
+    "BAMLH0A1HYBB", "BAMLH0A2HYB", "BAMLH0A3HYC", "BAMLHE00EHYIOAS", "VIXCLS",
+    "VXVCLS"})  # fmt: skip
 DAY = timedelta(days=1)
 
 

@@ -1,0 +1,13 @@
+name: State Street SPDR Bloomberg High Yield Bond ETF
+market: bonds
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: JNK
+spread:
+  bps: 1
+  since: 2024-01-01
+  source: https://www.ssga.com/us/en/intermediary/etfs/spdr-bloomberg-high-yield-bond-etf-jnk
+  checked: 2026-12-27
