@@ -313,7 +313,7 @@ def test_the_boj_s_minutes_give_each_meeting_held():
 
 
 def test_the_boj_s_schedule_gives_each_year_s_meetings():
-    page = (_table([["Date of MPM", "Release"], ["Jan. 22 (Thurs.), 23 (Fri.) [PDF 171KB]", "x"],
+    page = (_table([["Date of MPM", "Release"], ["Jan. 22 (Thurs.), 23 (Fri.) [PDF 17 KB]", "x"],
                     ["Dec. 17 (Thurs.), 18 (Fri.)", "Jan. 27 (Wed.), 2027"]], "Table : 2026")
             + _table([["Jan. 21 (Thurs.), 22 (Fri.)", "x"]], "Table : 2027"))  # fmt: skip
     assert boj_pages.boj_schedule(page) == [
@@ -416,7 +416,7 @@ def test_a_boc_item_without_a_part_is_left_out_and_takes_none_of_the_next_one_s(
     good = _boc_item("2026-12-09", "2026/12/x/", "Rate")
     no_day = "<item><title>A</title><link>b</link></item><dc:date>2026-01-01</dc:date>"
     early = "<item><dc:date>2026-01-01</dc:date><title>A</title><link>b</link></item>"
-    page = f"<item><title>A</title></item>{no_day}{early}{good}"
+    page = f"<item><title>A</title></item>{no_day}{early}{good}</rdf></item>"
     ((title, url, day, item),) = pages.boc_entries(page)
     assert (title, url, day) == (
         "Rate", "https://www.bankofcanada.ca/2026/12/x/", date(2026, 12, 9))  # fmt: skip

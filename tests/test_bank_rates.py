@@ -213,7 +213,7 @@ def test_the_boc_s_rates_come_from_titles_then_descriptions_then_the_list():
         1: _boc_item("2026-12-09", "Bank of Canada raises policy rate to 2¾%", "to 9%", fad)
         + _boc_item("2026-12-08", "The Governor's challenge moves to 5%")
         + _boc_item("2023-07-12", "Bank of Canada raises policy rate 25 basis points",
-                    "Its target to 5%, with the Bank Rate at 5¼%", fad)
+                    "Its target to 5</description><description>%, with the Bank Rate at 5¼%", fad)
         + _boc_item("2022-01-01", "Bank of Canada", "no number", fad),
         2: _boc_item("2020-03-13", "Bank of Canada lowers overnight rate target to ¾ percent")
         + _boc_item("2000-05-17", "x"),

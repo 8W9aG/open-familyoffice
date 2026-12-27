@@ -35,6 +35,10 @@ def test_a_block_runs_to_the_first_closing_tag_after_it():
     assert list(markup.blocks("<tr", ROW, ROW_END)) == []
 
 
+def test_the_fed_s_text_has_one_space_between_its_words():
+    assert fed_pages._text("<b>a</b> &amp;\n<i>c</i>") == "a & c"
+
+
 def test_an_item_runs_to_the_next_one_of_its_name():
     opening = re.compile(r"<item\b")
     got = markup.items("x<item a>1</item><items><item>2", opening)

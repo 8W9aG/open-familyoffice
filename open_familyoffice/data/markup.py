@@ -23,7 +23,7 @@ def _last(text: str) -> int:
     Returns:
         The index after the last ``>``, or 0 with none. Before it, each ``<`` has a ``>``.
     """
-    return text.rfind(">") + 1
+    return text.rfind(">") + 1  # pragma: no mutate, equivalent: one more character ends no tag
 
 
 def tags(text: str) -> Iterator[re.Match[str]]:
@@ -64,8 +64,10 @@ def blocks(text: str, opening: re.Pattern[str],
         The match of the opening tag, and what is between it and the closing tag. A block with
         no closing tag is left out.
     """
-    last, at = _last(text), 0
-    while head := opening.search(text, at, last):
+    at = 0
+    for head in opening.finditer(text, 0, _last(text)):
+        if head.start() < at:  # inside the block before
+            continue
         tail = closing.search(text, head.end())
         if tail is None:
             return
