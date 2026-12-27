@@ -86,3 +86,7 @@ The first two are under `wanted` in the spec.
 ## Literature
 
 The thesis cites one source, Wolfers and Zitzewitz (2004), which `docs/literature/prediction-markets-survey.md` covers. No new issue was opened.
+
+## Note, 2026-12-27: a revision, and the rerun of the family
+
+`kalshi-payrolls-stock-yield-agree` revises this unit. It bets only when the 2-year yield moved the same way as stocks, on one market a report. It was rejected too. The family now has 2 trials, so this unit ran again on Kalshi's data to 27 December 2026. Its verdict is still `rejected`. The figures under "In brief" are the current record's.
