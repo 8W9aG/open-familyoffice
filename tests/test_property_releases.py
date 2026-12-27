@@ -139,6 +139,22 @@ def test_a_pull_cut_off_after_the_file_makes_the_bar_the_next_time(root, web):
     assert web.asked == [releases.CHANGES]
 
 
+def test_a_file_with_no_note_is_pulled_again(root, web):
+    folder = root / "property/releases/land-registry/2016-02-26"
+    folder.mkdir(parents=True)
+    (folder / "changes.csv").write_text("half")
+    assert len(releases.homes(root, web)) == 1
+    assert (folder / "changes.csv").read_bytes() == web.changes.encode()
+
+
+def test_a_reader_stops_before_the_month_that_it_is_given():
+    levels = files.rent_levels(made.rents(250), 249)
+    assert levels.shape == (40, 249) and np.isfinite(levels[:, 240:]).all()
+    assert np.isnan(levels[:, :240]).all()
+    rates = files.bank(made.bank(250), 249)[files.MORTGAGE]
+    assert len(rates) == 249 and rates[-1] == 5 + 248 / 100
+
+
 def test_a_later_release_leaves_the_bars_that_are_known(root, web):
     store = Store(root)
     store.record(files.HOMES, releases.homes(root, web), NOW)

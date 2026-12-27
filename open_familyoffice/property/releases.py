@@ -68,39 +68,32 @@ def kept(root: Path, source: str) -> dict[date, dict[str, Any]]:
     return {date.fromisoformat(p.parent.name): json.loads(p.read_text()) for p in notes}
 
 
-def _keep(root: Path, source: str, day: date, url: str, name: str, get: Get) -> Path:
-    """Keep one file of a release. The caller writes the note with :func:`_note`.
+def _folder(root: Path, source: str, day: date) -> Path:
+    """The folder of a release. It can be there from a pull that was cut off.
 
     Args:
         root: The store's root.
         source: The source's folder.
         day: The release's date.
-        url: Where the file is.
-        name: The file's name.
-        get: How to open a page.
 
     Returns:
-        The file.
+        The folder, which exists.
     """
     folder = root / RELEASES / source / day.isoformat()
     folder.mkdir(parents=True, exist_ok=True)
-    note = files.download(url, folder / name, get)
-    (folder / "pulled.json").write_text(json.dumps(note, indent=1))
-    return folder / name
+    return folder
 
 
-def _note(file: Path, **more: Any) -> None:
+def _note(file: Path, note: dict[str, Any], **more: Any) -> None:
     """Say that a release came whole.
 
     Args:
         file: The release's file.
-        more: What to say beside where the file came from.
+        note: Where it came from and when.
+        more: What to say beside that.
     """
-    pulled = file.with_name("pulled.json")
-    file.with_name("note.json").write_text(
-        json.dumps({"file": file.name, **json.loads(pulled.read_text()), **more}, indent=1)
-    )
-    pulled.unlink()
+    text = json.dumps({"file": file.name, **note, **more}, indent=1)
+    file.with_name("note.json").write_text(text)
 
 
 def _last(root: Path, source: Source) -> Bar:
@@ -236,13 +229,14 @@ def homes(root: Path, get: Get) -> list[Bar]:
     with get(CHANGES) as response:
         day = parsedate_to_datetime(response.headers["Last-Modified"]).date()
     if day not in kept(root, REGISTER):
-        file = _keep(root, REGISTER, day, CHANGES, "changes.csv", get)
+        file = _folder(root, REGISTER, day) / "changes.csv"
+        note = files.download(CHANGES, file, get)
         with duckdb.connect() as db:
             row = db.execute(
                 f"SELECT max(day)[:10] FROM read_csv('{file}', header = false, quote = '\"', "
                 f"columns = {files.COLUMNS})"
             ).fetchone()
-        _note(file, last=(row or ("",))[0])
+        _note(file, note, last=(row or ("",))[0])
     releases = _applied(root)
     if not releases:
         return []
@@ -300,12 +294,12 @@ def rents(root: Path, get: Get) -> list[Bar]:
         weights = paths["pairs"] / paths["pairs"].sum()  # as in the first history
     new = {d: p for d, p in _editions(get).items() if _known(d) > last.values[KNOWN]}
     for day, path in new.items():
+        file = root / RELEASES / ONS_RENTS / day.isoformat() / "rents.xlsx"
         if day not in have:
             with get(f"{files.ONS}{path}/data") as response:
                 name = json.load(response)["downloads"][0]["file"]
-            _note(_keep(root, ONS_RENTS, day, f"{files.ONS}file?uri={path}/{name}",
-                        "rents.xlsx", get))  # fmt: skip
-        file = root / RELEASES / ONS_RENTS / day.isoformat() / "rents.xlsx"
+            _folder(root, ONS_RENTS, day)
+            _note(file, files.download(f"{files.ONS}file?uri={path}/{name}", file, get))
         levels = files.rent_levels(file.read_bytes(), number(day))
         while month + 1 < number(day) and np.isfinite(levels[:, month + 1]).any():
             month += 1
@@ -334,11 +328,9 @@ def rate(root: Path, now: datetime, get: Get) -> list[Bar]:
     out = [files.month_bar(first + n, now.timestamp(), {"value": round(float(value), 4)})
            for n, value in enumerate(path[first:]) if np.isfinite(value)]  # fmt: skip
     if out:
-        folder = root / RELEASES / BANK / now.date().isoformat()
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / "bank.csv").write_text(text)
-        note = {"file": "bank.csv", "url": files.BANK, "pulled": now.isoformat()}
-        (folder / "note.json").write_text(json.dumps(note, indent=1))
+        file = _folder(root, BANK, now.date()) / "bank.csv"
+        file.write_text(text)
+        _note(file, {"url": files.BANK, "pulled": now.isoformat()})
     return out
 
 
