@@ -1,0 +1,9 @@
+name: ADP National Employment Report release dates
+market: economic
+venue: ADP, via FRED
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: release.adp_employment

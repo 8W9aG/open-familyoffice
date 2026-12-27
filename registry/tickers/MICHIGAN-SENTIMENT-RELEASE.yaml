@@ -1,0 +1,9 @@
+name: University of Michigan consumer sentiment, final, release dates
+market: economic
+venue: University of Michigan, via FRED
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: release.michigan_final
