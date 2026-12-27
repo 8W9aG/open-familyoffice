@@ -1,0 +1,9 @@
+name: "Karafuru"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xd2f668a8461d6761115daf8aeb3cdf5f40c532c6"

@@ -1,0 +1,9 @@
+name: "Credits"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x97630aa70ab14ed9883b41dafccbc11349723043"

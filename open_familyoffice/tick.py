@@ -89,6 +89,7 @@ from open_familyoffice.units import (
     ACTIVE,
     ART,
     LIVE,
+    NFT,
     PREDICTION,
     Registry,
     Source,
@@ -180,17 +181,17 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Ser
 
     Returns:
         The horizon to pull each series and bars at: the strategies' series in the order
-        they name them, then the graphs' members, then each prediction-market series,
-        calendar and painting, then each ticker's Wikipedia article. A series that hourly and daily
-        strategies both read is two entries, one for each bars' horizon (#840).
+        they name them, then the graphs' members, then each prediction-market series, calendar,
+        NFT collection and painting, then each ticker's Wikipedia article. A series that hourly
+        and daily strategies both read is two entries, one for each bars' horizon (#840).
     """
     wanted = _active_needs(registry)
     for g in [graph(registry)] if graphs is None else graphs:
         for member in g.members:
             wanted.setdefault((member.source, DAILY), []).append(HORIZON)
-    for t in registry.tickers.values():  # each prediction market (#1495) and calendar (#1406)
+    for t in registry.tickers.values():  # prediction markets (#1495), NFTs (#1711), calendars
         for source in t.sources:
-            if t.market == PREDICTION or source.dataset == calendars.DATASET:
+            if t.market in (PREDICTION, NFT) or source.dataset == calendars.DATASET:
                 wanted.setdefault((source, DAILY), []).append(DAILY)
         if t.market == ART:  # only its last issuer files still: the first moved to a Vault (#1710)
             wanted.setdefault((t.sources[-1], DAILY), []).append(DAILY)

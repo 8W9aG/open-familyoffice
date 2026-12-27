@@ -1,0 +1,9 @@
+name: "NFT Worlds"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xbd4455da5929d5639ee098abfaa3241e9ae111af"

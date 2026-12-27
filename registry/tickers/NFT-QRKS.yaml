@@ -1,0 +1,9 @@
+name: "Quirkies"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xd4b7d9bb20fa20ddada9ecef8a7355ca983cccb1"

@@ -1,0 +1,9 @@
+name: "MutantApeYachtClub"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x60e4d786628fea6478f785a6d7e704777c86a7c6"

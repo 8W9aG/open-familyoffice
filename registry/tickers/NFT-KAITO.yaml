@@ -1,0 +1,9 @@
+name: "Kaito Genesis"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x9830b32f7210f0857a859c2a86387e4d1bb760b8"

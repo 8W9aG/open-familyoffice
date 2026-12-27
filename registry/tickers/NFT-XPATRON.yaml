@@ -1,0 +1,9 @@
+name: "Infinex Patrons"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0xb5af0c7f3885c1007e6699c357566610291585cb"

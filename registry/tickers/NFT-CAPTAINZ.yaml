@@ -1,0 +1,9 @@
+name: "Captainz"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x769272677fab02575e84945f03eca517acc544cc"

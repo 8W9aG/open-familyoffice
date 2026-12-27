@@ -1,0 +1,9 @@
+name: "Blokyz"
+market: nft
+venue: Ethereum
+regulated: false
+currency: ETH
+tradable: false
+sources:
+  - dataset: ethereum-nft-sales
+    symbol: "0x86ffb7988913e85a5a07d459a5165ab1273cfe62"
