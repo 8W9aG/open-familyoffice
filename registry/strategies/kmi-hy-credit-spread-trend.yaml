@@ -1,0 +1,25 @@
+name: KMI high-yield credit spread trend
+description: "Weekly high-yield credit-spread regime filter on Kinder Morgan (KMI), grounded in Ciccotello and Muscarella (2003) and docs/tickers/KMI.md. Midstream pipeline operators rely on debt markets to fund multi-billion-dollar backlogs, causing sharp drawdowns when high-yield spreads blow out as in 2015–2016 and March 2020. Each week it holds KMI scaled to a 15% annualized volatility target whenever ICE BofA U.S. High Yield OAS (fred.BAMLH0A0HYM2) is below 5.0% and trailing 126-day return is positive, holding three-month Treasury bills otherwise. The benchmark is KMI bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [KMI]
+datasets:
+  - {dataset: fred, symbol: BAMLH0A0HYM2}
+parameters:
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.15
+  oas_cap: 5.0
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: series(fred.BAMLH0A0HYM2) < $oas_cap and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Ciccotello and Muscarella (2003)
+  sample_end: 2003
+  published: 2003
