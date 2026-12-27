@@ -1,0 +1,17 @@
+name: Back for a quarter the AFL team whose opening price has been too long
+description: "On the Australian Football League. A team's move in a match is its win probability at the closing price less that at the opening price of the same bookmaker, each with the margin scaled out. On the first match date of each calendar quarter, it takes each team's mean move over its last 10 matches with a move, in any season; a team with fewer has none. Through that quarter, when the two teams of a match differ by at least 2 points of win probability, it bets one unit, 1% of the bankroll, on the team with the higher mean to win, at the bookmaker's opening price: Pinnacle's before 2 April 2018 and bet365's from that day. A dead heat pays half the stake at the price. The benchmark is cash. It is prelive: it trades nothing until promoted, and the terms of its prices allow no live bet to rest on them."
+horizon: quarterly
+status: prelive
+tickers: [AFL]
+benchmark: cash
+parameters:
+  window: 10
+  min_gap: 0.02
+  unit_stake: 0.01
+wanted:
+  - dataset: afl-timed-opening-odds
+    provider: The Odds API (historical odds)
+    access: paid
+    adds: AFL head-to-head prices of each bookmaker with the time of each quote, from the first one
+    expected: Shows when each move came, so the rule can tell a slow rating, which should be corrected soon after the open, from team news near the start
+    impact: medium

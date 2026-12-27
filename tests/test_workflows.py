@@ -1,6 +1,6 @@
 """The workflows install what each script that they run imports."""
 
-# Reads data: .github
+# Reads data: .github, scripts/agent_loop_worktree.sh
 
 import re
 import tomllib
@@ -83,3 +83,16 @@ def test_a_hung_checkout_is_stopped_and_done_again():
         assert "continue-on-error" not in again, name
         assert (first["uses"], first.get("with")) == (again["uses"], again.get("with")), name
     assert limited == ["lint", "test-shards", "tests", "mutation-ran"]
+
+
+def test_the_secret_scan_reads_the_saved_work_of_an_agent_loop():
+    # A wip/ branch gets no pull request, so only its push can start the scan (#4522).
+    text = (ROOT / ".github" / "workflows" / "secret-scan.yml").read_text(encoding="utf-8")
+    workflow = yaml.safe_load(text)
+    assert workflow[True]["push"]["branches"] == ["main", "wip/**"]  # YAML reads "on" as True
+    saved = (ROOT / "scripts" / "agent_loop_worktree.sh").read_text(encoding="utf-8")
+    assert 'branch="wip/' in saved
+    steps = workflow["jobs"]["gitleaks"]["steps"]
+    (run,) = [s["run"] for s in steps if s.get("if") == "github.event_name == 'push'"]
+    new_branch = run.split("else\n")[1]
+    assert '--log-opts="origin/main..$AFTER"' in new_branch

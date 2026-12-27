@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import json
 import math
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from typing import Any
 
 from labinacan.progress import Progress
@@ -40,6 +40,10 @@ CIRCULARS = ("253G1", "253G2", "253G3")  # the final offering circular of one co
 AMENDED = ("1-A", "1-A POS")  # a Vault's offering statement, which adds its new series
 REPORTS = ("1-U", "1-U/A")  # current reports: the quarterly value, a sale, the roll-up
 STATEMENT = "partiiandiii.htm"  # the circular's file in an offering statement
+# The amounts for one share, and the range that they can be in: 100 times either way around the
+# USD 20 of every offering. An amount outside it was read from the wrong place in the filing.
+SHARE_FIELDS = (filing_text.PRICE, filing_text.NAV, filing_text.PAID)
+PLAUSIBLE = (0.2, 2_000.0)
 Get = Callable[[str], bytes]
 Filing = tuple[str, str, str, str]  # the acceptance time, form, accession number and document
 
@@ -125,6 +129,21 @@ def read(form: str, words: str, series: int | None) -> dict[str, float]:
     return filing_text.series_terms(words).get(series, {})
 
 
+def plausible(values: Mapping[str, float]) -> bool:
+    """Whether a filing's amounts can be right.
+
+    Args:
+        values: The fields (:func:`read`).
+
+    Returns:
+        False when an amount is too large for a float, or one for a share is outside
+        :data:`PLAUSIBLE`.
+    """
+    low, high = PLAUSIBLE
+    shares = [values[name] for name in SHARE_FIELDS if name in values]
+    return all(map(math.isfinite, values.values())) and all(low <= v <= high for v in shares)
+
+
 class Reader:
     """Reads issuers' filings, and keeps each one's text for the other series of its Vault.
 
@@ -186,7 +205,7 @@ class Reader:
         Returns:
             One bar for each filing that says something about the painting, in time order. A
             Vault repeats every series' terms in each amendment, so terms can come again. A
-            filing with an amount too large for a float gives no bar.
+            filing with an amount that isn't :func:`plausible` gives no bar.
         """
         del horizon  # a filing has no horizon
         cik, series = split(symbol)
@@ -194,7 +213,7 @@ class Reader:
         progress, bars = Progress(f"{DATASET} {symbol}", len(wanted)), list[Bar]()
         for when, form, accession, document in wanted:
             values = read(form, self.words(cik, accession, document, get), series)
-            if values and all(map(math.isfinite, values.values())):
+            if values and plausible(values):
                 bars.append(Bar(when, values))
             progress.step()
         return bars

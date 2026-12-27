@@ -277,7 +277,7 @@ class Store(GraphVersions, TickState):
             How many bars were new, and how many were revised.
 
         Raises:
-            ValueError: Any bar holds a non-finite number.
+            ValueError: Any bar holds a non-finite number, or a new one's time isn't ISO 8601.
         """
         existing = self.raw_records(source, horizon)
         known = latest_values(existing)
@@ -294,6 +294,10 @@ class Store(GraphVersions, TickState):
                 continue
             if KNOWN in bar.values and bar.values in vintages.get(bar.time, []):
                 continue  # a vintage kept already, which an older one follows in the pull
+            try:  # a stored time that can't be read would stop every read of the series
+                datetime.fromisoformat(bar.time)
+            except ValueError as error:
+                raise ValueError(f"{source.dataset}/{source.symbol}: {error}") from error
             vintages.setdefault(bar.time, []).append(bar.values)
             new, revised = (new + 1, revised) if bar.time not in known else (new, revised + 1)
             known[bar.time] = bar.values
