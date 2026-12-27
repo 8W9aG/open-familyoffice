@@ -1,0 +1,25 @@
+{
+  "id": "draw-1227031133",
+  "drawn_at": "2026-12-27T03:11:33.883569+00:00",
+  "seed": 883569,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "covered-call-short-volatility",
+      "crypto-momentum-90d-smoothed",
+      "ibkr-jpm-broker-vs-money-center-bank"
+    ],
+    "weighting": [
+      "shared_pool"
+    ]
+  },
+  "branch": "experiment/draw-1227031133"
+}
