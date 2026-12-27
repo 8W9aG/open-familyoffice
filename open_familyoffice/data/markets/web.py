@@ -207,7 +207,8 @@ def redact(text: str) -> str:
     """The text with every API key in :data:`KEYS` replaced by "***".
 
     A pull's status is logged and printed, and a provider's error or note can echo the URL,
-    with its key.
+    with its key. A key can be set with a space or a newline at its end, which an error shows
+    in another form. So the key is looked for without them, and as a URL writes it.
 
     Args:
         text: Any text, such as an error's message.
@@ -216,9 +217,9 @@ def redact(text: str) -> str:
         The text with no key in it.
     """
     for name in KEYS:
-        key = os.environ.get(name)
+        key = os.environ.get(name, "").strip()
         if key:
-            text = text.replace(key, "***")
+            text = text.replace(key, "***").replace(urllib.parse.quote_plus(key), "***")
     return text
 
 

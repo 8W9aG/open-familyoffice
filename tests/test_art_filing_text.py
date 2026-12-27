@@ -128,3 +128,17 @@ def test_a_company_states_its_last_value_and_its_roll_up():
     assert ft.report(words) == {"nav": 23.4}
     assert ft.report("the “Roll Up” of the companies " + words) == {"rolled_up": 1.0}
     assert ft.report("The officers changed.") == {}
+
+
+def test_a_series_with_an_amount_of_zero_does_not_hide_the_others():
+    row = "Series {} Uses Amount Acquisition of Artwork ${} Expense ${} Total Proceeds ${} "
+    words = "$20.00 per Class A share " + row.format(1, "0", "0", "0") + row.format(2, "0", 5, 5)
+    words += row.format(3, 5, 5, "0") + row.format(4, "1", "0", "1")
+    assert ft.series_terms(words) == {4: {"offer_price": 20.0, "raised": 1.0, "artwork_cost": 1.0}}
+
+
+def test_a_malformed_number_gives_no_field():
+    assert ft.report("Estimated NAV Per Share is $, ") == {}
+    paid = "distribution in the amount of $5 net annualized return of 1.2.3%"
+    assert ft.report(paid) == {"distribution": 5.0}
+    assert ft.listed("Series Estimated NAV Per Share Series " + "9" * 5000 + " $21.00") == {}

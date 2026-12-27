@@ -16,6 +16,7 @@ paintings moved into Vault series.
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Callable, Iterator
 from typing import Any
 
@@ -184,7 +185,8 @@ class Reader:
 
         Returns:
             One bar for each filing that says something about the painting, in time order. A
-            Vault repeats every series' terms in each amendment, so terms can come again.
+            Vault repeats every series' terms in each amendment, so terms can come again. A
+            filing with an amount too large for a float gives no bar.
         """
         del horizon  # a filing has no horizon
         cik, series = split(symbol)
@@ -192,7 +194,7 @@ class Reader:
         progress, bars = Progress(f"{DATASET} {symbol}", len(wanted)), list[Bar]()
         for when, form, accession, document in wanted:
             values = read(form, self.words(cik, accession, document, get), series)
-            if values:
+            if values and all(map(math.isfinite, values.values())):
                 bars.append(Bar(when, values))
             progress.step()
         return bars
