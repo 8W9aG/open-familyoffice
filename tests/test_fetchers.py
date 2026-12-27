@@ -752,6 +752,15 @@ def test_every_pull_s_urlopen_uses_the_redirect_rules():
     assert any(isinstance(h, web.SameHostRedirects) for h in handlers)
 
 
+def test_redact_hides_a_key_that_was_set_with_a_newline(monkeypatch):
+    monkeypatch.setenv("DEEPSEEK_API_KEY", " ab/1\n")
+    shown = f"error: Invalid header value {b'Bearer ab/1' + bytes([10])!r}"
+    assert web.redact(shown) == shown.replace("ab/1", "***")
+    assert web.redact("GET https://x/?key=ab%2F1") == "GET https://x/?key=***"
+    monkeypatch.setenv("DEEPSEEK_API_KEY", " \n")
+    assert web.redact("two \n words") == "two \n words"
+
+
 def test_redact_hides_each_set_key(monkeypatch):
     monkeypatch.setenv("FRED_API_KEY", "abc123")
     monkeypatch.setenv("ALPHA_VANTAGE_API_KEY", "")
