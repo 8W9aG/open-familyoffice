@@ -65,6 +65,7 @@ The breakdown below comes from the same rule and the same fills, read again with
 
 - **Positions:** 105 positions in 19 GDP events (quarters). 102 had settled by the run. The side bought won 68 of them, 67%, at a mean price of 51c. The positions returned +52% on their cost, after fees.
 - **Concentration:** three events gave 86% of the profit. These were the no side on the first quarter of 2022 (5 of 5 won), the no side on the first quarter of 2025 (5 of 5 won, after the S&P 500 fell in the quarter of the tariffs), and the yes side on the third quarter of 2025 (6 of 7 won). Without those three, the other positions returned +19% on their cost. Five settled events lost money, and the worst was the yes side on the first quarter of 2024 (1 of 7 won).
+- **A quarter with no print:** Kalshi paid the third quarter of 2025 on the second quarter's growth of 3.8%, because the BEA had cancelled the advance estimate (#4436). The BEA's later 4.3% would have paid all 7 positions, not 6. The payouts are final, so the record stands.
 - **By year,** the excess over bills (my own sum of the record's daily series): +4.29% in 2022 and +7.22% in 2025, and within 0.3% of 0 in each other year.
 - **After the source:** all 1,988 days are after Wolfers and Zitzewitz's publication, 2004-12-31. So the split says nothing more than the full result: the mean excess after the date is +0.006% a day, above 0.
 
