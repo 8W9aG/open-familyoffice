@@ -106,7 +106,8 @@ def lags(lines: list[Row]) -> str:
     styles = []
     for k, (lead, name, ticks, colour) in enumerate((
             ("index", "CDX and HYG", [0.0, 0.1, 0.2], "c1"),
-            ("control", "Control: HYG and itself", [0.0, 0.2, 0.4, 0.6, 0.8], "neutral"))):  # fmt: skip
+            ("control", "Control: HYG and itself", [0.0, 0.2, 0.4, 0.6, 0.8],
+             "neutral"))):  # fmt: skip
         rows = _rows(lines, "lags", fund="HYG", lead=lead, sample=CALM)[0]["rows"]
         panel = Panel(fig, (56 + 350 * k, fig.body_top + 28, 290, 230), (-65, 65),
                       (-0.05 * (1 + 2 * k), ticks[-1] * 1.1))  # fmt: skip
