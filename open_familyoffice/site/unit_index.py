@@ -28,7 +28,7 @@ from open_familyoffice import backtests as recorded
 from open_familyoffice.climb import Climbs
 from open_familyoffice.evaluation.evaluation import REFERENCE
 from open_familyoffice.phases import judged, portfolio_backtests
-from open_familyoffice.site import labels, tearsheet_view
+from open_familyoffice.site import hindsight, labels, tearsheet_view
 
 KINDS = ("strategies", "portfolios")  # the kinds with these index pages
 INDEX = "index"  # the name of each kind's overview page: <kind>/index.html
@@ -375,24 +375,33 @@ def added(root: Path, kind: str = "strategies") -> dict[str, str]:
 def best(rows: list[Ranked]) -> list[Ranked]:
     """Every row, best first: by the verdict's tier, then by net Sharpe ratio, highest first.
 
+    A portfolio whose pool has fixed sizes ranks by its past-only revision's Sharpe ratio
+    (:func:`hindsight.past_only`, #4439).
+
     Args:
         rows: The rows.
 
     Returns:
-        The rows in order. A row with no Sharpe ratio comes last in its tier, and ties go by id.
+        The rows in order. A row with no Sharpe ratio to rank by comes last in its tier. On a
+        tie, a portfolio with fixed sizes comes before its revision, and other ties go by id.
     """
+    revisions = hindsight.past_only(rows)
 
-    def key(r: Ranked) -> tuple[int, int, float, str]:
+    def key(r: Ranked) -> tuple[int, bool, float, bool, str]:
         """A row's place in the ranking.
 
         Args:
             r: The row.
 
         Returns:
-            The verdict's tier, whether the Sharpe ratio is missing, minus the ratio, and the id.
+            The verdict's tier, whether the Sharpe ratio is missing, minus the ratio, whether the
+            row has no fixed sizes, and the id.
         """
         tier = TIERS.index(r.verdict) if r.verdict in TIERS else len(TIERS)
-        return (tier, r.sharpe is None, -(r.sharpe or 0.0), r.unit.id)
+        fixed = r.unit.id in revisions
+        counted = revisions[r.unit.id] if fixed else r
+        sharpe = None if counted is None else counted.sharpe
+        return (tier, sharpe is None, -(sharpe or 0.0), not fixed, r.unit.id)
 
     return sorted(rows, key=key)
 
@@ -450,9 +459,10 @@ def pages(units: list[Any], found: dict[str, dict[str, Any]]) -> dict[str, dict[
         found: Their facts (:func:`facts`).
 
     Returns:
-        Each page's path under ``<kind>/`` and its context: "view", "rows", "counts" and
-        "shown". The index also has "split": True with more than :data:`SHOWN` units, and
-        then "recent". Without it, its "rows" are every unit, best first, in one table.
+        Each page's path under ``<kind>/`` and its context: "view", "rows", "counts",
+        "shown" and "past_only" (:func:`hindsight.past_only`). The index also has
+        "split": True with more than :data:`SHOWN` units, and then "recent". Without it, its
+        "rows" are every unit, best first, in one table.
 
     Raises:
         ValueError: A unit's id is the name of one of the pages.
@@ -467,6 +477,7 @@ def pages(units: list[Any], found: dict[str, dict[str, Any]]) -> dict[str, dict[
         "shown": shown,
         "metric_label": labels.label,
         "metric_text": metric_text,
+        "past_only": hindsight.past_only(rows),
     }
     split = len(rows) > SHOWN
     index = {"rows": ranked[:SHOWN], "recent": recent[:SHOWN]} if split else {"rows": ranked}
