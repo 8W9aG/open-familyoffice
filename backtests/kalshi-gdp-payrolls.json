@@ -1,8 +1,8 @@
 {
   "strategy": "kalshi-gdp-payrolls",
-  "fingerprint": "ba424316f157d435e03b101dc8799a26bc5ce78e375a52829991065d8754c98a",
+  "fingerprint": "6baf97c29c337eac4e5ba66fee1b95617893087fa042ee0ff7004df73c29914c",
   "context": "e022160d02cfe0da1f9a144e02d68bf0a2deb0e7fc07361bf8936a98f404d038",
-  "run": "2026-12-27T00:56:07.103612+00:00",
+  "run": "2026-12-27T01:00:57.327413+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-27T00:00:00+00:00",
   "periods": 2005,

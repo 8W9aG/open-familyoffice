@@ -58,7 +58,7 @@ Each day at the replay's decision time, read `PAYEMS` as known then (`params["si
 
 ## The test
 
-`uv run python scripts/backtest.py kalshi-gdp-payrolls`, on 2026-12-27 (UTC), once. The contract replay ran on daily decisions from 2021-07-02 to 2026-12-27 (2,005 days). The parameters are the thesis's, fixed before the run. The record counts 1 trial. I refreshed the local Kalshi series from the Volume first, so they run to the day of the test.
+`uv run python scripts/backtest.py kalshi-gdp-payrolls`, on 2026-12-27 (UTC). A second run, after an edit to the code's docstring, gave the same numbers. The contract replay ran on daily decisions from 2021-07-02 to 2026-12-27 (2,005 days). The parameters are the thesis's, fixed before the run. The record counts 1 trial. I refreshed the local Kalshi series from the Volume first, so they run to the day of the test.
 
 ## The result
 

@@ -7,7 +7,7 @@ market closes (:func:`kalshi_gdp_nowcast.quarter_of`). The signal is nonfarm pay
 ``PAYEMS``), one bar for each month. The rule reads it as known at the decision
 (``params["signals"]``). It reads each open market that closes within ``days_to_close`` days.
 For each one, it finds the yearly rate at which payrolls grew in the market's quarter
-(:func:`kalshi_gdp_consumer_spending.quarter_growth`), and adds ``productivity`` points for
+(:func:`kalshi_gdp_consumer_spending.quarter_growth`). It adds ``productivity`` points for
 the growth of output per worker. When the sum is ``margin`` points or more above the
 threshold, the side is yes. When it is ``margin`` points or more below, the side is no. The
 rule buys that side when its last traded price is from ``low`` to ``high``. Each order spends
