@@ -30,3 +30,37 @@ One portfolio, P1, in a daily model outside the harness. It has the live portfol
 - Football is the live rule on all 22 divisions, at 2% volatility a year.
 - N2 joins. It overlaps with `vwehx-lending-standards`, so each of the two has two-thirds of a share of the risk, as the live portfolio's rule for overlap says. N2's size is at most 1.
 - The members share a budget of 1. When they ask for more, each is scaled down pro rata.
+
+## Result
+
+Run on 2026-12-27, to 4 December 2026. All figures are over bills, from models outside the harness. The first run stopped on an indexing error before it printed a result, so the run below is the first with figures.
+
+| | Daily, whole sample | Monthly, whole sample | Daily, from 2016 | Monthly, from 2016 | Daily, from July 2021 |
+| --- | --- | --- | --- | --- | --- |
+| N1, equal slots, from 1986 | +2.12 | +1.33 | +0.98 | +0.64 | +0.25 |
+| N2, inverse volatility, from 1986 | +2.34 | +1.36 | +1.15 | +0.69 | +0.45 |
+| N2 with the 1% fee | +1.19 | +0.67 | -0.21 | -0.12 | -0.89 |
+| Control on ETFs, equal slots, from 2002 | +0.64 | +0.49 | +0.13 | +0.11 | -0.41 |
+| Control on ETFs, inverse volatility, from 2003 | +0.41 | +0.33 | +0.08 | +0.06 | -0.39 |
+
+- **The goal fails by this page's own test.** The daily Sharpe ratio is above 2.0 over the whole sample. The monthly one isn't, and neither is one from 2016.
+- **The mechanism holds.** The rule on traded funds of the same bonds earns little.
+- **Its best years are old.** N2 earned 2.9% a year over bills, with a volatility of 1.3% and a drawdown of 3.2%.
+
+**The portfolio, P1.** The same daily model gives the live eight +1.60, where the record gives +1.59.
+
+| Sizes | Portfolio | Daily, whole sample | Monthly, whole sample | Daily, from 2016 | Daily, from July 2021 |
+| --- | --- | --- | --- | --- | --- |
+| From the whole record | The live eight | +1.60 | +1.41 | +1.65 | +1.12 |
+| From the whole record | P1 | +2.12 | +1.70 | +1.86 | +1.30 |
+| From the past only | The live eight | +1.35 | +1.21 | +1.33 | +0.94 |
+| From the past only | P1 | +1.88 | +1.50 | +1.55 | +1.11 |
+
+The sizes from the past are set each January, after a year of returns, and start in 1992. This check was added after P1's result. The registry ranks a portfolio by its past-only figure, so P1 counts as +1.88.
+
+**What weakens it:**
+
+- The funds are ones that still exist in 2026.
+- The members of the live eight were chosen with their records known.
+- The model estimates how much capital each member holds. The harness must confirm the figures.
+- Each fund house's rules on buying back, minimums and fees need a check before a paper trade.
