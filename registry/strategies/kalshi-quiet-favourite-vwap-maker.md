@@ -2,6 +2,12 @@
 
 Draw `draw-1227202630`: a revise draw for a daily strategy in the prediction markets market. It revises `kalshi-lone-rung-vwap-reversal` as the fifth trial in the `kalshi-daily-reversal` family. I wrote this thesis before any test.
 
+## In brief
+
+- **Claim:** Resting a maker bid on a favourite Kalshi macro side after a quiet day's 10c VWAP fall beats bills.
+- **Rule:** After a quiet day's 10c VWAP move inside 30 days, bid on the 50c to 85c side for 24 hours with 5% capital.
+- **Result:** Sharpe +0.84 and +6.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.5%; rejected.
+
 ## What failed before
 
 - `kalshi-daily-reversal` read a day's move from two single trades, so one small print could trigger an order. The harness rejected it.
@@ -60,3 +66,42 @@ I set every parameter before the test from the third trial (`days_to_close` = 30
 Expected: lower fee drag than `kalshi-quiet-day-vwap-reversal`'s 3.86% of starting capital and a mean return per position above 0 after maker fees. I also expect a higher Sharpe ratio and deflated Sharpe ratio than `kalshi-quiet-day-vwap-reversal` over the family's five trials.
 
 A mean excess return over bills at or below 0 refutes the claim. A harness rejection over the family's 5 trials also refutes the claim. A Sharpe ratio at or below `kalshi-quiet-day-vwap-reversal`'s on the same five-trial run refutes the revision: then favourite-only maker bids did not overcome adverse selection.
+
+## The test
+
+`scripts/backtest.py kalshi-quiet-favourite-vwap-maker --family` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`). The data are Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets from 2 July 2021 to 27 December 2026 (2,005 daily periods) and the three `macro-calendar` series. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_quiet_favourite_vwap_maker.py`, with unit tests in `tests/test_kalshi_quiet_favourite_vwap_maker.py`. `--family` also ran all four earlier members again to 27 December 2026, so every record now counts 5 trials. No earlier member's verdict changed.
+
+## The result
+
+**Rejected, although the revision beat every earlier trial in the family on Sharpe ratio, drawdown and deflated Sharpe ratio.** The bankroll earned +6.6% a year (+41.9% total), against bills' +3.7% a year (+22.3% total). Volatility was 3.6%, Sharpe was +0.84, Sortino was +1.54 and maximum drawdown was 3.5% (`backtests/kalshi-quiet-favourite-vwap-maker.json`). These figures are net of maker fees and before UK tax.
+
+One check alone rejected the unit: the deflated Sharpe ratio is 0.842 over the family's 5 trials, against the 0.95 level. Every other decision gate passed. `StepM` rejected zero alpha at a 10% family-wise error rate. `excess after costs and tax` passed with a monthly Sharpe gap of +0.1672 over 66 months (one-sided p = 0.0574, mean excess +0.000067 a period). In-market performance across 497 active periods showed an in-market Sharpe of +0.080 and an in-market PSR of 0.977. Of 49 orders, 34 filled (69%), mean gross exposure was 0.44%, and maker fees took 0.40% of starting capital. The whole span lies after Sung et al. (2019), so `after the source` reads the same 2,005 periods (Sharpe +1.94 against the benchmark's +3.38, mean excess +0.008% a period).
+
+Against the four earlier members on the same data and 5 trials:
+
+| | `kalshi-daily-reversal` | `kalshi-daily-vwap-reversal` | `kalshi-quiet-day-vwap-reversal` | `kalshi-lone-rung-vwap-reversal` | this unit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Orders | 708 | 213 | 134 | 70 | 49 |
+| Filled | 270 (38%) | 118 (55%) | 83 (62%) | 45 (64%) | 34 (69%) |
+| Fees (% of capital) | 5.16% | 3.17% | 3.86% | 2.26% | 0.40% |
+| A year | +2.7% | +6.1% | +8.3% | +6.9% | +6.6% |
+| Sharpe | −0.07 | +0.55 | +0.68 | +0.77 | +0.84 |
+| Drawdown | 16.8% | 3.3% | 7.1% | 4.9% | 3.5% |
+| Deflated Sharpe ratio | 0.125 | 0.619 | 0.743 | 0.799 | 0.842 |
+
+The mechanism worked in direction. Restricting quiet-day fades to favourites and resting maker bids cut fees from 3.86% to 0.40% of capital and raised the fill rate from 62% to 69%. It also halved drawdown from 7.1% to 3.5% and lifted net Sharpe from +0.68 to +0.84. Still, the harness rejected the unit under five-trial multiple-testing control, which refutes the claim at the 0.95 DSR bar. With only 34 filled positions over five and a half years, the sample is too thin to clear that bar.
+
+## What it had to do without
+
+- No historical order book. In the trade-based replay, a maker bid fills only when a later taker trades strictly below the limit price. That rule concentrates adverse selection and leaves 15 of 49 orders unfilled.
+- A small sample: 34 filled positions over 2021 to 2026, covering no crisis window.
+- Unscheduled news still passes as a quiet day, because the filter checks only scheduled CPI, payrolls and FOMC dates.
+- The main source (Sung et al., 2019) studied a betting exchange rather than Kalshi and states no sample end on the readable page.
+
+## Literature
+
+- Sung et al. (2019): tracked by open issue #1743.
+- Bürgi, Deng and Whelan (2025): reviewed in `docs/literature/kalshi-makers-takers.md`.
+- Page and Clemen (2013): reviewed in `docs/literature/prediction-market-calibration.md`.
+- Bixhili (2026): reviewed in `docs/literature/kalshi-contract-efficiency.md`.
+- No new literature issue applies.
