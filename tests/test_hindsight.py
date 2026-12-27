@@ -110,6 +110,12 @@ def test_the_home_page_s_context_has_the_revisions(monkeypatch, tmp_path):
     assert found["past_only"]["mine"].unit.id == "past"
 
 
+def test_each_index_page_s_context_has_the_revisions():
+    rows = [_row("mine", 1.6, SIZES), _row("past", 1.4, RISKS)]
+    pages = si.pages([r.unit for r in rows], {r.unit.id: {"row": r} for r in rows})
+    assert [p["past_only"] for p in pages.values()] == [{"mine": rows[1]}] * 3
+
+
 def _text(page):
     return " ".join(re.sub(r"<[^>]+>", " ", page).split())
 
