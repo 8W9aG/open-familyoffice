@@ -6,7 +6,7 @@ Draw `draw-1225163600`: an explore draw for a weekly strategy in the futures mar
 
 - **Claim:** Natural gas futures earn more in the weeks when US gas storage is below its five-year mean for the week than in the other weeks.
 - **Rule:** Each week, hold NG long while storage is below the mean of the same week in the five years before, else three-month bills.
-- **Result:** Return -5.4% a year against bills' +2.2% from 2015 to 2026, Sharpe -0.04, with a drawdown of 73%; rejected.
+- **Result:** Return -10.3% a year against bills' +1.6% from 2007 to 2026, Sharpe -0.25, with a drawdown of 92%; rejected.
 
 ## The claim
 
@@ -98,3 +98,20 @@ The datasets that would help are under `wanted` in the spec.
 ## Literature issues opened
 
 None. `docs/literature/commodity-futures-fundamentals.md` already reviews the one paper that the thesis cites.
+
+## Rerun with the reports from before January 2010 (2026-12-27, #1501)
+
+The series of EIA's gas storage report in `macro-calendar` now start in May 2002, not in January 2010. So this test covers more years. The rule and its parameters are the same. The remarks above on where the archive starts, and the figures above, except *In brief*, are of the earlier run.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Test's span | 2015-01-06 to 2026-12-23 | 2007-05-08 to 2026-12-23 |
+| Return a year, net | -5.36% | -10.30% |
+| Sharpe ratio, net | -0.039 | -0.251 |
+| Maximum drawdown | -72.7% | -92.2% |
+| Benchmark's return a year | +2.19% | +1.57% |
+| Time in market | 38.8% | 35.7% |
+| Deflated Sharpe ratio | 0.093 | 0.021 |
+
+The verdict does not change.

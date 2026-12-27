@@ -6,7 +6,7 @@ Draw `draw-1218201413`: an explore draw for an hourly strategy in the commoditie
 
 - **Claim:** USO keeps moving against the reported change in US crude stocks from an hour after EIA's weekly report to the close.
 - **Rule:** On each report day, hold USO from 11:30 ET to the close, long after a fall in stocks and short after a rise, else bills.
-- **Result:** −15.5% a year against bills' +1.7% from 2011 to 2026, Sharpe −1.80, with a drawdown of 93%; rejected.
+- **Result:** −18.0% a year against bills' +1.7% from 2006 to 2026, Sharpe −1.91, with a drawdown of 98%; rejected.
 
 ## The claim
 
@@ -82,3 +82,20 @@ Both are under `wanted` in the spec.
 ## Literature
 
 Ye and Karali (2016) is already issue #1517, so no new literature issue was opened.
+
+## Rerun with the reports from before August 2011 (2026-12-27, #1501)
+
+The series of EIA's petroleum report in `macro-calendar` now start in July 1998, not on 3 August 2011. So this test covers more years. The rule and its parameters are the same. The remarks above on where the archive starts, and the figures above, except *In brief*, are of the earlier run.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Test's span | 2011-08-03 to 2026-12-18 | 2006-04-10 to 2026-12-24 |
+| Return a year, net | -15.50% | -17.97% |
+| Sharpe ratio, net | -1.805 | -1.909 |
+| Maximum drawdown | -92.8% | -98.4% |
+| Benchmark's return a year | +1.70% | +1.75% |
+| Time in market | 14.2% | 14.2% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

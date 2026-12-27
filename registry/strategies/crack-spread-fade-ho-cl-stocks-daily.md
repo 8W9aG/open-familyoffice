@@ -6,7 +6,7 @@ Draw `draw-1215230808`: a revise draw for a daily strategy in the futures market
 
 - **Claim:** a stretch in the HO–CL crack spread falls back when distillate stocks do not explain it, so fading only those stretches earns money.
 - **Rule:** Each day, fade the spread past ±1.5 z-scores, but only while US distillate stocks do not back the stretch; else bills.
-- **Result:** Return +0.0% a year against bills' +2.5% from 2016 to 2026, Sharpe -0.40, with a drawdown of 22%; rejected.
+- **Result:** Return -3.9% a year against bills' +1.8% from 2003 to 2026, Sharpe -0.76, with a drawdown of 69%; rejected.
 
 ## The claim
 
@@ -90,3 +90,20 @@ The report archive starts on 3 August 2011, so `D` has a value only from about A
 ## Literature issues opened
 
 None. The parent's source already has an open issue: #2274 (Suenaga and Smith 2011). Gorton and Rouwenhorst (2006) and Koijen, Moskowitz, Pedersen and Vrugt's "Carry" already have pages in `docs/literature/`.
+
+## Rerun with the reports from before August 2011 (2026-12-27, #1501)
+
+The series of EIA's petroleum report in `macro-calendar` now start in July 1998, not on 3 August 2011. So this test covers more years. The rule and its parameters are the same. The remarks above on where the archive starts, and the figures above, except *In brief*, are of the earlier run.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Test's span | 2016-07-29 to 2026-12-14 | 2003-07-18 to 2026-12-23 |
+| Return a year, net | +0.04% | -3.87% |
+| Sharpe ratio, net | -0.401 | -0.757 |
+| Maximum drawdown | -22.4% | -69.0% |
+| Benchmark's return a year | +2.49% | +1.81% |
+| Time in market | 33.3% | 36.7% |
+| Deflated Sharpe ratio | 0.039 | 0.000 |
+
+The verdict does not change. The checks whose result changed: maximum drawdown (passed before, fails now).
