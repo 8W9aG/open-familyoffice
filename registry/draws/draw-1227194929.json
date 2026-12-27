@@ -1,0 +1,30 @@
+{
+  "id": "draw-1227194929",
+  "drawn_at": "2026-12-27T19:49:29.055425+00:00",
+  "seed": 55425,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: a portfolio needs a strategy in options at it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "emotion-anticipation-jump-21d",
+      "es-variance-premium-quarter-hold",
+      "football-away-favourites",
+      "futures-risk-parity-trend-filter",
+      "iron-butterfly-when-wings-are-wide",
+      "wdc-credit-spread-regime"
+    ],
+    "weighting": [
+      "shrunk_min_variance"
+    ]
+  },
+  "need": null,
+  "branch": "experiment/draw-1227194929"
+}

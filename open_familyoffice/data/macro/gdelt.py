@@ -30,7 +30,7 @@ from labinacan.progress import Progress
 from open_familyoffice.data.markets import web
 from open_familyoffice.schedule import HOURLY
 from open_familyoffice.store.store import KNOWN, Bar, Store
-from open_familyoffice.units import Registry, Source
+from open_familyoffice.units import LISTED, Registry, Source
 
 DATASET = "gdelt"  # the store's dataset: one series per ticker, and ALL
 ALL = "_all"  # the series of each batch's articles and words; no ticker id has "_" (#1985)
@@ -111,7 +111,7 @@ def names(registry: Registry) -> dict[str, str]:
     """
     found: dict[str, str] = {}
     equities = [t for t in sorted(registry.tickers.values(), key=lambda t: t.id)
-                if t.market == "equities" and t.tradable]  # fmt: skip
+                if t.market in LISTED and t.tradable]  # fmt: skip
     for ticker in equities:  # an alias first, so it wins over another ticker's name
         for alias in (*map(clean, ticker.aliases), *ticker.exact_aliases):  # suffix kept (#4316)
             found.setdefault(alias, ticker.id)
@@ -132,7 +132,7 @@ def title_names(registry: Registry) -> dict[str, str]:
     """
     found: dict[str, str] = {}
     equities = [t for t in sorted(registry.tickers.values(), key=lambda t: t.id)
-                if t.market == "equities" and t.tradable]  # fmt: skip
+                if t.market in LISTED and t.tradable]  # fmt: skip
     for ticker in equities:
         for name in ticker.title_names:
             found.setdefault(clean(name), ticker.id)

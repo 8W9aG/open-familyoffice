@@ -32,7 +32,8 @@ if TYPE_CHECKING:  # the harness imports this module, so its types come in only 
 BASE = "USD"  # the currency of a run's capital, unless its settings name another
 # Each other currency's ticker, whose series gives the units of the currency to one US dollar.
 RATES = {"CNY": "DEXCHUS"}
-FUNDED = ("equities", "bonds", "commodities", "crypto")  # the markets whose assets cost cash
+# The markets whose assets cost cash.
+FUNDED = ("equities", "bonds", "commodities", "real estate", "crypto")
 
 
 def foreign(ticker: Ticker) -> bool:
