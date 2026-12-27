@@ -1,5 +1,11 @@
 # Commodity futures, equal-weighted, only those that rose over the past year
 
+## In brief
+
+- **Claim:** A commodity future earns its premium over bills mainly while stocks are low, and a rise over the past year marks that state.
+- **Rule:** At the start of each month, hold each of 15 commodity futures whose 252-day return is above zero, at a fixed fifteenth each, else bills.
+- **Result:** Return +3.6% a year against bills' +2.1% from 1998 to 2026, Sharpe +0.20, with a drawdown of 44%; rejected.
+
 ## The claim
 
 A commodity future earns its premium over bills mainly while its inventories are low, and a rise over the past year marks that state. So the equal-weighted basket keeps its premium, and loses less in a long fall, when it holds each future only after a positive 252-day return.
@@ -59,3 +65,48 @@ Each of these results refutes the claim:
 - the Sharpe ratio is not above the +0.14 of the unit that it revises,
 - the drawdown is not below 50%, or
 - the mean excess over bills after the source's publication is not above zero.
+
+## The test
+
+`uv run python scripts/backtest.py commodity-futures-equal-weight-rising --family` ran the spec from 1998-11-03 to 2026-12-23, with 7,089 daily bars. It also ran the first unit again, so that its record counts two trials. That unit's verdict did not change. This was one trial, with no search.
+
+The returns are net of costs and before UK tax.
+
+| Measure | This unit | `commodity-futures-equal-weight-index` |
+| --- | ---: | ---: |
+| Start | 1998-11-03 | 1997-11-04 |
+| Return a year | +3.6% | +3.3% |
+| Bills' return a year | +2.1% | +2.2% |
+| Volatility | 8.6% | 14.6% |
+| Sharpe ratio | +0.20 | +0.14 |
+| Maximum drawdown | 43.9% | 62.2% |
+| Mean gross exposure | 48% | 100% |
+| Deflated Sharpe ratio, 2 trials | 0.85 | 0.73 |
+| Costs, as a share of the Sharpe ratio before costs | 40% | 52% |
+
+The verdict is **rejected**. The deflated Sharpe ratio (0.85 against 0.95), StepM, and the excess after costs and tax (one-sided p of 0.17 against 0.10) failed. The maximum drawdown now passes the cap of 50%.
+
+**After the source.** After the paper's publication, over 3,265 bars, the mean excess over bills was +0.006% a bar, against +0.008% before. It stayed above zero.
+
+## Did the thesis hold?
+
+None of the three results that I named as a refutation happened. The Sharpe ratio is above +0.14, the drawdown is below 50%, and the excess after publication is above zero. But those tests were too easy, and the thesis is not supported:
+
+- **The gain came from holding less, not from holding at the right time.** I compared the two records on the same 7,089 days, after the backtest. I scaled the first unit's excess return over bills down to this unit's volatility, with a factor of 0.61 that is known only afterwards. The scaled basket's drawdown was 41%, against this unit's 44%. The mean difference between the two has a t-statistic of 0.11.
+- **Part of the higher Sharpe ratio is the later start.** On the same days, the Sharpe ratios are +0.21 and +0.20. This calculation reads the daily returns in the two records, so its figures differ from the records' in the second decimal.
+- **The harness agrees.** Its exposure-matched null holds the basket at random times for the same exposure. This rule is at the 42nd percentile of it. A rule that chose its times well would be near the top.
+- **The result is below my expectation.** I expected a Sharpe ratio of 0.25 to 0.5 and a drawdown of 25% to 40%. Both are worse. The mean exposure of 48% is what I expected.
+
+The largest drawdown ran from March 2008 to March 2020. The condition cut the exposure to a mean of 26% in 2009 and 16% in 2015, but the unit still lost in the slow fall between them. A past return of 252 days changes sign late, and a commodity that has just risen can fall as fast as the others.
+
+The next revision should not add another filter on past prices. The refutation test for a rule that is out of the market for half of the time should be a basket with the same exposure, and not the full basket.
+
+## What it had to do without
+
+- **Stocks and the basis.** The paper measures inventories directly. The past return is only a proxy, so this result does not test the paper's main finding. `norgate-futures` is under `wanted`, because its contract months give the basis.
+- **A longer history.** The rule holds nothing until a future has 252 bars, so its first position is in October 1999. Most of the futures start in 2000, and the mean exposure is below 16% until 2002.
+- **Yahoo's continuous series.** They roll on the provider's day, and the harness estimates the spread of each roll from the daily range. The data-quality and bad-tick checks gave warnings only.
+
+## Literature issues
+
+None. `docs/literature/` already reviews the three sources. This run was unattended, so it read no new ones.
