@@ -8,7 +8,7 @@ summary: >-
   The EIA's weekly count of working gas in underground storage in the US Lower 48, in billion
   cubic feet, at the time of each Thursday report. Nobody can trade it. A rule reads it to
   judge whether gas is scarce or plentiful against earlier years. Our copy has every week
-  from January 2010, as EIA's latest values, not as first published. The one strategy that
+  from January 2010. This report read EIA's latest values. The one strategy that
   reads it held natural gas futures by the storage deficit and was rejected on a short,
   faulty sample of hourly bars.
 sources:
@@ -49,7 +49,7 @@ The release calendar (`open_familyoffice/data/macro/eia.py`):
 
 The dataset describes no seasonal adjustment, and the series shows the full yearly cycle of
 injection and withdrawal (section 4). EIA sometimes revises or reclassifies a week, and lists
-those changes in its revisions file. Our copy holds the latest values (section 3).
+those changes in its revisions file. Our copy holds the first value and the later one (section 3).
 
 The series is untradable. It has no venue, no trading costs and no tax treatment. A rule
 uses it to time a position in a tradable ticker, such as `NG`, the NYMEX Henry Hub natural gas
@@ -65,10 +65,10 @@ Not applicable. The publisher is the US Energy Information Administration (secti
 
 Faults and limits:
 
-- **Latest values, not first published.** The numbers are EIA's latest values, not the
-  values as the report first gave them. A revised week shows its revision from the day of its
-  first report. `natgas-storage-deficit-hourly` lists the archive copies of each report as a
-  `wanted` dataset, with a low impact.
+- **First values and revisions.** When this report was written, our copy held EIA's latest
+  values only. Since 27 December 2026 it holds each week as its report printed it, and each
+  revision from the report that it came out with (#1502). The figures below are of the
+  latest values.
 - **When it is known.** Each bar is known only at its release time: in all 884 bars the
   `known` time equals the bar's time. So a rule can't act on a number before the report.
 - **Derived days.** EIA keeps no archive of the gas report's release days. So each day is
@@ -188,8 +188,8 @@ rose by 61 to 85 Bcf a week in October and early November. It reached the year's
 | 2026-12-03 | Thu 10:30 | 3,834 | −24 | +3.01% | +2.97% |
 | 2026-12-10 | Thu 10:30 | 3,811 | −23 | +8.94% | +11.87% |
 
-The levels and times come from the stored series. They are EIA's latest values, so a week
-revised later shows its revision here. Each report came out during the session, so the same
+The levels and times come from the stored series. They are EIA's latest values on the day of
+this report, so a week revised by then shows its revision here. Each report came out during the session, so the same
 session took it. The returns come from `scripts/ticker_news.py NG`. Each is the whole
 session's return of `NG`'s continuous front month, so it holds all the day's other news too.
 Our copy has no consensus forecast, so this report can't say which reports surprised the

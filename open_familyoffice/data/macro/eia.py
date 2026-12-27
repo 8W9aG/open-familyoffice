@@ -28,14 +28,15 @@ The two reports' days come from different records:
   unplanned outage, is not known here. EIA's first report covered :data:`NGS_FIRST`, so
   earlier weeks are not kept: their values were not public then.
 
-The numbers come from EIA's history table of each series (:data:`SERIES`). The gas report's
-table starts in January 2010, when its five regions start. The weeks before it come from the
-table of the three regions that the report had until 2015 (:data:`NGS_BEFORE`). The two
-totals can differ by a few Bcf, so no ``change`` is taken from one to the other. They are the
-latest values, not the values as first published. The WPSR's weekly numbers are almost
-never revised. The gas report sometimes revises or reclassifies a week, and EIA lists those
-in ``ir.eia.gov/ngs/revisions.xls``. The analysts' consensus before each report is not
-free, so no surprise is given. Every page is a US government work, in the public domain.
+The numbers come from EIA's history table of each series (:data:`SERIES`), which holds the latest
+values. Commercial crude and gas changed after they came out. So each of their weeks has the
+value that its report printed first. Each later value counts from the report that it came out
+with (:mod:`energy.revisions`, #1502). The other three WPSR numbers never changed in the 554
+reports checked, from August 2011 to October 2022. The gas report's table starts in January
+2010, when its five regions start. Until November 2015 the report gave the total of three
+regions, which has a table of its own (:data:`NGS_BEFORE`). The analysts' consensus before each
+report is not free, so no surprise is given. Every page is a US government work, in the public
+domain.
 """
 
 from __future__ import annotations
@@ -48,6 +49,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 
 from open_familyoffice.data.macro import releases
+from open_familyoffice.data.macro.energy import revisions
 from open_familyoffice.data.macro.fomc import ET
 from open_familyoffice.data.markets import web
 from open_familyoffice.store.store import KNOWN, Bar
@@ -85,8 +87,8 @@ SERIES = {
 }  # fmt: skip
 
 NGS_FIRST = date(2002, 5, 3)  # the week of EIA's first gas report, out on 9 May 2002
-NGS_JOIN = date(2010, 1, 1)  # the first week of the gas report's current table
-NGS_BEFORE = _NG.format("nw_epg0_sao_r48_bcf")  # the Lower 48 total before it
+NGS_JOIN = date(2010, 1, 1)  # the first week whose gas report came out at 10:30, not 10:40
+NGS_BEFORE = _NG.format("nw_epg0_sao_r48_bcf")  # the total of the three regions, to 2015
 
 WEDNESDAY, THURSDAY = 2, 3  # date.weekday()'s numbers
 USUAL = time(10, 30)  # each report's usual time, in ET
@@ -171,23 +173,23 @@ _ALTERNATE = re.compile(
     r"(?:Monday|Tuesday|Wednesday|Thursday|Friday) (\d{1,2}):(\d{2}) ([ap])\.m\."
 )
 
-Get = Callable[[str], str]  # reads one URL's text
+Get = Callable[[str], bytes]  # reads one URL
 
 
-def fetch(url: str) -> str:
-    """One page's text, from EIA.
+def fetch(url: str) -> bytes:
+    """One page or file, from EIA.
 
     Args:
         url: The URL.
 
     Returns:
-        The text.
+        Its bytes.
     """
     # urllib sets a header's name in its own case, so another case of it is the same request.
     headers = {"User-Agent": web.AGENT}  # pragma: no mutate, equivalent: urllib fixes the case
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (fixed hosts)
     with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310 (fixed hosts)
-        return web.read(response, "eia").decode(errors="replace")
+        return web.read(response, "eia")
 
 
 def _on_or_before(day: date, number: int) -> date:
@@ -357,31 +359,49 @@ class Pages:
 
     Attributes:
         released: Each report's pairs ``(week's end, release time in UTC)``.
-        values: Each symbol's pairs ``(week's end, value)``.
+        editions: Each symbol's values by the week's end (:data:`revisions.Editions`).
     """
 
     released: Mapping[str, list[tuple[date, datetime]]]
-    values: Mapping[str, list[tuple[date, float]]]
+    editions: Mapping[str, revisions.Editions]
+
+
+def _text(get: Get, url: str) -> str:
+    """One page's text.
+
+    Args:
+        get: Reads one URL.
+        url: The URL.
+
+    Returns:
+        The text. A byte that is not UTF-8 is replaced.
+    """
+    return get(url).decode(errors="replace")
 
 
 def read(get: Get) -> Pages:
     """Read every page that the series need.
 
     Args:
-        get: Reads one URL's text.
+        get: Reads one URL.
 
     Returns:
         The release days and the values.
     """
-    values = {symbol: history(get(s.url)) for symbol, s in SERIES.items()}
-    storage = f"{NGS}.storage"
-    before = [(week, value) for week, value in history(get(NGS_BEFORE)) if week < NGS_JOIN]
-    values[storage] = before + values[storage]
+    latest = {symbol: dict(history(_text(get, s.url))) for symbol, s in SERIES.items()}
+    editions: dict[str, revisions.Editions] = {
+        symbol: {week: [(week, value)] for week, value in values.items()}
+        for symbol, values in latest.items()
+    }
+    crude, storage = f"{WPSR}.crude", f"{NGS}.storage"
+    editions[crude] = revisions.crude(latest[crude])
+    first = revisions.first_values(get(revisions.WORKBOOK))
+    editions[storage] = revisions.gas(dict(history(_text(get, NGS_BEFORE))), latest[storage], first)
     wpsr = [(week, datetime.combine(day, wpsr_time(day), tzinfo=ET).astimezone(UTC))
-            for week, day in past_wpsr_releases() + wpsr_releases(get(ARCHIVE))]  # fmt: skip
-    alternates = dict(PAST_ALTERNATES) | schedule_alternates(get(SCHEDULE))
-    weeks = [week for week, _ in values[storage] if week >= NGS_FIRST]
-    return Pages({WPSR: wpsr, NGS: ngs_releases(weeks, alternates)}, values)
+            for week, day in past_wpsr_releases() + wpsr_releases(_text(get, ARCHIVE))]  # fmt: skip
+    alternates = dict(PAST_ALTERNATES) | schedule_alternates(_text(get, SCHEDULE))
+    weeks = [week for week in editions[storage] if week >= NGS_FIRST]
+    return Pages({WPSR: wpsr, NGS: ngs_releases(weeks, alternates)}, editions)
 
 
 def bars(pages: Pages, report: str, series: str, now: datetime) -> list[Bar]:
@@ -389,7 +409,8 @@ def bars(pages: Pages, report: str, series: str, now: datetime) -> list[Bar]:
 
     Only releases that have passed are kept, because a day still to come could move. Two
     weeks came out at one time on 15 November 2023. Then the bar holds the later week, with
-    its change from the week before it.
+    its change from the week before it. A week that EIA revised has a bar for each of its values
+    (:func:`revisions.bars`).
 
     Args:
         pages: What the pull read (:func:`read`).
@@ -398,7 +419,7 @@ def bars(pages: Pages, report: str, series: str, now: datetime) -> list[Bar]:
         now: The time of the pull.
 
     Returns:
-        The bars, in time order, each with :data:`KNOWN`.
+        The bars, in the order of their time and then of :data:`KNOWN`.
 
     Raises:
         ValueError: The report has no such series.
@@ -413,20 +434,12 @@ def bars(pages: Pages, report: str, series: str, now: datetime) -> list[Bar]:
         return [Bar(at.isoformat(), {"released": 1.0,
                                      KNOWN: releases.known(at.astimezone(ET).date())})
                 for at in days]  # fmt: skip
-    values = pages.values[symbol]
-    latest: dict[datetime, dict[str, float]] = {}
-    before: tuple[date, float] | None = None  # the week before, and its value
-    for week, value in values:
-        at = released.get(week)
-        if at is not None:
-            fields = {"stocks": value}
-            joined = report == NGS and week == NGS_JOIN  # the week before is of another table
-            if before is not None and (week - before[0]).days == 7 and not joined:
-                fields["change"] = value - before[1]
-            latest[at] = fields  # a later week at one time takes its place
-        before = (week, value)
-    return [Bar(at.isoformat(), fields | {KNOWN: at.timestamp()})
-            for at, fields in sorted(latest.items())]  # fmt: skip
+    editions = pages.editions[symbol]
+    latest: dict[datetime, list[Bar]] = {}
+    for week in sorted(editions.keys() & released.keys()):
+        # A later week at one time takes the earlier one's place.
+        latest[released[week]] = revisions.bars(week, editions, released)
+    return [bar for at in sorted(latest) for bar in latest[at]]
 
 
 _CACHE: dict[str, Pages] = {}  # the pages, by the hour they were read in
@@ -436,7 +449,7 @@ def load(get: Get, now: datetime) -> Pages:
     """Every page, read once an hour however many symbols a pull asks for.
 
     Args:
-        get: Reads one URL's text.
+        get: Reads one URL.
         now: The time of the pull.
 
     Returns:

@@ -6,7 +6,7 @@ Draw `draw-1203011023`: an explore draw for a weekly strategy in the commodities
 
 - **Claim:** USO earns more in the week after a fall in US crude stocks than after a rise.
 - **Rule:** Each week, hold USO after a draw in US commercial crude stocks in the last EIA report, else bills.
-- **Result:** Sharpe -0.42 against USO's -0.04 from 2006 to 2026, with a drawdown of 91% against 98%; rejected.
+- **Result:** Sharpe -0.41 against USO's -0.04 from 2006 to 2026, with a drawdown of 91% against 98%; rejected.
 
 ## The claim
 
@@ -86,5 +86,19 @@ The series of EIA's petroleum report in `macro-calendar` now start in July 1998,
 | Benchmark's Sharpe ratio | +0.022 | -0.041 |
 | Time in market | 49.3% | 48.7% |
 | Deflated Sharpe ratio | 0.022 | 0.005 |
+
+The verdict does not change.
+
+## Rerun with the values as first published (2026-12-27, #1502)
+
+EIA's crude stocks counted the oil on producers' leases until October 2016, and then EIA took it out of the whole history. The first tests read the lower, restated values from the start. `wpsr.crude` now holds each week as its report printed it, and the restated value from the report of 13 October 2016. The rule and its parameters are the same. The figures above, except *In brief*, are of the earlier runs.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -10.15% | -9.83% |
+| Sharpe ratio, net | -0.420 | -0.411 |
+| Maximum drawdown | -91.2% | -90.5% |
+| Deflated Sharpe ratio | 0.005 | 0.008 |
 
 The verdict does not change.

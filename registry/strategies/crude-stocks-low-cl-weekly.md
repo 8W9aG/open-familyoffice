@@ -4,7 +4,7 @@
 
 - **Claim:** CL earns more while US crude stocks are well below their five-year same-week mean than in other weeks.
 - **Rule:** Each week, hold CL while EIA's crude stocks are more than 5% below that mean, else bills.
-- **Result:** Sharpe +0.10 against CL's -0.05 from 2003 to 2026, with a drawdown of 44% against 99%; rejected.
+- **Result:** Sharpe +0.12 against CL's -0.05 from 2003 to 2026, with a drawdown of 44% against 99%; rejected.
 
 ## The claim
 
@@ -78,5 +78,19 @@ The series of EIA's petroleum report in `macro-calendar` now start in July 1998,
 | Benchmark's Sharpe ratio | +0.154 | -0.048 |
 | Time in market | 23.8% | 15.2% |
 | Deflated Sharpe ratio | 0.587 | 0.687 |
+
+The verdict does not change.
+
+## Rerun with the values as first published (2026-12-27, #1502)
+
+EIA's crude stocks counted the oil on producers' leases until October 2016, and then EIA took it out of the whole history. The first tests read the lower, restated values from the start. `wpsr.crude` now holds each week as its report printed it, and the restated value from the report of 13 October 2016. The rule and its parameters are the same. The figures above, except *In brief*, are of the earlier runs.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.23% | +2.55% |
+| Sharpe ratio, net | +0.101 | +0.119 |
+| Maximum drawdown | -44.1% | -44.1% |
+| Deflated Sharpe ratio | 0.687 | 0.717 |
 
 The verdict does not change.
