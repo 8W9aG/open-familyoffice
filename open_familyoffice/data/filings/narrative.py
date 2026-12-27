@@ -57,7 +57,7 @@ FOLDER = "narratives"
 API_URL = "https://api.deepseek.com/chat/completions"
 API_KEY_ENV = "DEEPSEEK_API_KEY"
 DEFAULT_MODEL = "deepseek-flash"
-DEFAULT_PROMPT = "v1"
+DEFAULT_PROMPT = "v2"
 # The thinking effort (``reasoning_effort``), set because the default can change. "high" is
 # DeepSeek's default on 2026-12-26. Each artifact records it.
 EFFORT = "high"
