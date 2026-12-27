@@ -12,6 +12,7 @@ import pytest
 from click.testing import CliRunner
 
 from open_familyoffice import draw as d
+from open_familyoffice.research import needs
 from open_familyoffice.research.markets import markets_of, priced, strategy_horizons
 from open_familyoffice.switching.regime import REGIME
 from open_familyoffice.units import (
@@ -343,6 +344,8 @@ def test_the_shared_ledger_file_never_comes_back():
     )
     assert Path("registry/draws") == d.LEDGER
     for path in (root / d.LEDGER).glob("*.json"):  # each draw's file is named by its id
+        if path.name == needs.FILE.name:  # not a draw: what the live portfolio needs (#4438)
+            continue
         assert json.loads(path.read_text())["id"] == path.stem
 
 
@@ -621,7 +624,8 @@ def test_the_command_reads_the_reports_and_the_held_tickers(tmp_path, monkeypatc
     monkeypatch.setattr(units, "load", lambda root: _registry())
     seen = {}
 
-    def spy(registry, seed, now, recent=None, reports=None, taken=None, edges=None):
+    def spy(registry, seed, now, recent=None, reports=None, taken=None, edges=None,
+            needs=None):  # fmt: skip
         seen.update(recent=recent, reports=reports, taken=taken, edges=edges)
         return d.Draw("draw-1", now.isoformat(), seed, d.RESEARCH, unit="AAA")
 

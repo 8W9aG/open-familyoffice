@@ -11,6 +11,9 @@ A draw has four stages, in the order the maintainer set on 2026-11-29:
    units of the kind grow, up to :data:`REVISE_CAP`. With nothing to revise in the drawn
    market and horizon, the draw explores, with a note.
 3. **Market:** a market that trades (not ``economic``), weighted towards markets with few units.
+   For a strategy, the weight is also multiplied by the market's need: a market with few
+   strategies that can add a new source to the live portfolio needs more (``research/needs.py``,
+   #4438). A portfolio adds no new source, so no need weighs its market.
 4. **Horizon:** weighted the same way.
 
 When no registered dataset can price the drawn market at the drawn horizon, that stage alone is
@@ -36,6 +39,7 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice.research import draws as research_draws
+from open_familyoffice.research import needs as research_needs
 from open_familyoffice.research import suggested_edges
 from open_familyoffice.research.draws import RESEARCH as RESEARCH
 from open_familyoffice.research.markets import markets_of, priced, strategy_horizons
@@ -52,6 +56,7 @@ from open_familyoffice.units import (
 )
 
 LEDGER = Path("registry/draws")  # one file per draw, <id>.json, so no two draws touch one file
+PREFIX = "draw-"  # the start of each draw's id, so its file is told from the needs' (#4438)
 KIND_ODDS = (("strategies", 10), ("portfolios", 1), (RESEARCH, 2))  # 10:1:2 (#1706)
 REVISE_HALF = 20  # the units of a kind at which revise has half its cap
 REVISE_CAP = 0.5  # the most likely revise ever is, so the search keeps exploring
@@ -82,6 +87,8 @@ class Draw:
         redraws: Each stage drawn again, and why.
         suggestions: What an explore draw may use: datasets, tickers and graph edges, or
             strategies and a weighting for a portfolio.
+        need: The live portfolio's need of the market, which weighed it (#4438), or None when
+            no need did.
     """
 
     id: str
@@ -95,6 +102,7 @@ class Draw:
     notes: list[str] = field(default_factory=list)
     redraws: list[str] = field(default_factory=list)
     suggestions: dict[str, list[str]] = field(default_factory=dict)
+    need: float | None = None
 
     @property
     def branch(self) -> str:
@@ -168,7 +176,8 @@ def _mode(rng: random.Random, built: Sequence[Any], d: Draw) -> None:
 
 
 def _market(rng: random.Random, registry: Registry, d: Draw, built: Sequence[Any],
-            held: set[tuple[str, str]]) -> None:  # fmt: skip
+            held: set[tuple[str, str]],
+            needs: research_needs.Needs | None = None) -> None:  # fmt: skip
     """Stage 3: the market, drawn again while no dataset prices it or no strategy is in it.
 
     Args:
@@ -177,6 +186,7 @@ def _market(rng: random.Random, registry: Registry, d: Draw, built: Sequence[Any
         d: The draw so far, which this sets.
         built: The units of the kind, with their markets.
         held: The markets and horizons that recent draws hold.
+        needs: What the live portfolio needs from each market, or None to leave it out.
 
     Raises:
         ValueError: No market can be drawn.
@@ -186,12 +196,16 @@ def _market(rng: random.Random, registry: Registry, d: Draw, built: Sequence[Any
     counts = Counter(m for _, markets, _ in built for m in markets)
     options = list(TRADED)
     while options:
-        market = rng.choices(options, _weights(options, counts, {m for m, _ in held}))[0]
+        weights = _weights(options, counts, {m for m, _ in held})
+        if needs is not None:
+            weights = [w * needs.of(o) for o, w in zip(options, weights, strict=True)]
+        market = rng.choices(options, weights)[0]
         why = ("no registered dataset prices it" if market not in can else
                "a portfolio needs a strategy in it" if d.kind == "portfolios"
                and market not in traded else None)  # fmt: skip
         if why is None:
             d.market = market
+            d.need = None if needs is None else needs.of(market)
             return
         d.redraws.append(f"market {market}: {why}")
         options.remove(market)
@@ -362,7 +376,7 @@ def entries(folder: Path) -> list[dict[str, Any]]:
         Each draw's entry, oldest first, none when there is no ledger yet.
     """
     found = [json.loads(p.read_text(encoding="utf-8"))  # pragma: no mutate, equivalent: UTF-8
-             for p in folder.glob("*.json")]  # fmt: skip
+             for p in folder.glob(f"{PREFIX}*.json")]  # fmt: skip
     return sorted(found, key=lambda e: e["drawn_at"])
 
 
@@ -399,7 +413,8 @@ def draw(registry: Registry, seed: int, now: datetime,
          recent: set[tuple[str, str]] | None = None,
          reports: Mapping[str, Report] | None = None,
          taken: set[str] | None = None,
-         edges: Mapping[str, Any] | None = None) -> Draw:  # fmt: skip
+         edges: Mapping[str, Any] | None = None,
+         needs: research_needs.Needs | None = None) -> Draw:  # fmt: skip
     """One draw, in its four stages, and what it suggests.
 
     Args:
@@ -410,12 +425,14 @@ def draw(registry: Registry, seed: int, now: datetime,
         reports: The tickers' research reports (:func:`research.reports.load`).
         taken: The tickers that recent research draws hold (:func:`held_tickers`).
         edges: The candidate graph edges (:func:`research.suggested_edges.load`), or None.
+        needs: What the live portfolio needs from each market (:func:`research.needs.read`),
+            or None.
 
     Returns:
         The draw.
     """
     rng = random.Random(seed)
-    d = Draw(f"draw-{now:%m%d%H%M%S}", now.isoformat(), seed, "strategies")
+    d = Draw(f"{PREFIX}{now:%m%d%H%M%S}", now.isoformat(), seed, "strategies")
     _kind(rng, registry, d)
     if d.kind == RESEARCH:
         picked = research_draws.choose(rng, registry, now, reports or {}, taken or set(),
@@ -428,7 +445,11 @@ def draw(registry: Registry, seed: int, now: datetime,
                        "is a strategy")  # fmt: skip
     built = _built(registry, d.kind)
     _mode(rng, built, d)
-    _market(rng, registry, d, built, recent or set())
+    needed, note = (research_needs.usable(needs, registry, now) if d.kind == "strategies"
+                    else (None, ""))  # fmt: skip
+    if note:
+        d.notes.append(note)
+    _market(rng, registry, d, built, recent or set(), needed)
     _horizon(rng, registry, d, built, recent or set())
     _suggest(rng, registry, d, built, reports, edges)
     return d
