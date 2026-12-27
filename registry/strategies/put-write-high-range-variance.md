@@ -2,6 +2,12 @@
 
 Draw `draw-1227195928`: a revise draw for `put-write-range-variance`, a weekly strategy in the options market. I commit this thesis before any test.
 
+## In brief
+
+- **Claim:** A put seller should ignore a small shock in a calm market, and leave only when variance is above both the VIX and its normal level.
+- **Rule:** Each week, hold `CBOE-PUT`, but hold bills while `SPY`'s five-day variance is at or above VIX² and its own one-year mean.
+- **Result:** Sharpe +0.56 against CBOE-PUT's +0.52 from 2007 to 2026, with a drawdown of 25% against 37%; candidate.
+
 ## The claim
 
 Each week, hold `CBOE-PUT` (Treasury bills with a one-month at-the-money S&P 500 put sold each month). Leave it for three-month Treasury bills only while two things are true. The variance of `SPY`'s last five days is at or above the squared VIX, and it is also at or above its own mean of the last 252 days. The second condition is new. It should remove the exits that a small shock causes in a calm market. The rule should earn a higher Sharpe ratio than `CBOE-PUT` held, in daily and in monthly returns, and its exits should do better than exits at random times.
@@ -68,3 +74,77 @@ The thesis is refuted if any of these is true:
 - The monthly Sharpe ratio over bills is at or below that of `CBOE-PUT` held.
 - The timing is at or below the 79th percentile of random timing with the same exposure. That is the best that this gate has done, in `put-write-variance-premium`.
 - `CBOE-PUT` earned less than bills on the days when this rule is in the market and the parent is out. Those days are what the revision adds.
+
+## The test
+
+I ran `uv run python scripts/backtest.py put-write-high-range-variance` on 2026-12-28, on daily bars from 2007-01-09 to 2026-12-24 (5,023 bars, 240 months). The run charged quoted spreads and the monthly option rolls. I then ran each of the seven earlier members again as of its own record's time, so that all eight count 8 trials. Their verdicts stay `candidate`. I changed no parameter after the thesis.
+
+I computed the signal again outside the harness, with logarithms, from the stored `SPY` and VIX values. It agrees with the rule's position at 135 of its 137 changes. I did not look into the other two.
+
+## The result
+
+**Verdict: `candidate`, and the thesis is refuted.** The deflated Sharpe ratio passes, at 0.987 over 8 trials against the level of 0.95. That check compares the rule with bills. The checks on what the timing adds fail:
+
+- **Excess after costs and tax:** the monthly Sharpe ratio over bills is 0.032 below that of `CBOE-PUT` held (one-sided p = 0.70). The parent was 0.037 below.
+- **StepM:** it does not reject a zero alpha at a family-wise error of 10%.
+- **Random times with the same exposure:** the rule is at the 52nd percentile (p = 0.48). The parent was at the 41st. So it does not qualify for the shared pool.
+
+| 2007 to 2026 | This rule | CBOE-PUT held | The parent, from its own record |
+| --- | --- | --- | --- |
+| Total | +261.3% | +279.2% | +240.8% |
+| Return a year | +6.6% | +6.9% | +6.3% |
+| Volatility | 10.0% | 13.8% | 9.9% |
+| Sharpe ratio | +0.56 | +0.52 | +0.53 |
+| Max drawdown | −24.8% | −37.2% | −24.8% |
+| Mean exposure | 90% | 100% | 88% |
+
+The figures are net of costs and before UK tax. Only the excess over the benchmark is after UK tax.
+
+- **Factors:** the alpha after the Fama–French five factors and momentum is +1.6% a year (standard error 1.6%).
+- **After the source's sample:** from 2008, the harness gives a Sharpe ratio of +0.73 against +0.65. The mean excess is −0.002% a day, so the `after the source` warning fires. These split figures don't subtract the bill rate.
+
+**Did the thesis hold?** No. Two of the three refutations came true.
+
+- **The monthly Sharpe ratio** is below that of `CBOE-PUT` held.
+- **The timing** is at the 52nd percentile, below the 79th that I asked for.
+- **The added days** earned more than bills, so the third refutation did not come true. But there are only 60 of them.
+
+Two forecasts were wrong as well. I expected 92% to 97% of days in the market and fewer than 50 exits. The rule was in on 90% of days and made 69 exits.
+
+The figures below are my own computations from the two records, on the 5,022 days that both have. They chose nothing in the rule.
+
+| This rule | The parent | Days | CBOE-PUT over bills, a year | Standard error |
+| --- | --- | --- | --- | --- |
+| In | In | 4,437 | +5.9% | 2.5% |
+| In | Out | 60 | +23.2% | 15.0% |
+| Out | Out | 525 | +5.5% | 20.6% |
+
+**Why it failed.**
+
+- **The new condition removed almost nothing.** The mechanism assumed that many of the parent's exits came in calm weeks. They did not. On 92% of the days when the five-day variance was at or above the squared VIX, it was also at or above its one-year mean. The VIX holds a premium, so its square is above the one-year mean of variance on 66% of days. A variance that passes the VIX has then passed its own mean already. I could have seen this before the test.
+- **The exits that it did remove were mostly wrong, as planned.** It removed 11 of the parent's exits, and `CBOE-PUT` rose in 9 of them. That gave a sum of 5.5% over bills, which is the whole gain on the parent.
+- **The exits that stay show no skill.** The rule completed 68 exits, and `CBOE-PUT` rose in 49 of them. 43 lasted a week or less. `CBOE-PUT` earned about the same over bills on the days out as on the days in.
+
+**One exit still carries the result.** The rule was out from 3 March to 6 April 2020, when `CBOE-PUT` lost 16.0%. With `CBOE-PUT` held through that exit and the one of the week after it, the rule's Sharpe ratio over bills falls from +0.53 to +0.40, below the +0.44 of `CBOE-PUT`. Its drawdown becomes 29.9%.
+
+**By span.** These are Sharpe ratios over bills from daily returns, times √252, so their level differs from the first table. Each cell then gives the drawdown.
+
+| Span | This rule | The parent | CBOE-PUT held |
+| --- | --- | --- | --- |
+| 2007 to 2009 | +0.35, −24.8% | +0.26, −24.8% | +0.08, −37.2% |
+| 2010 to 2015 | +0.77, −15.7% | +0.74, −15.7% | +0.74, −14.7% |
+| 2016 to 2019 | +0.32, −11.1% | +0.32, −11.1% | +0.55, −15.6% |
+| 2020 to 2026 | +0.56, −18.2% | +0.56, −18.2% | +0.47, −28.9% |
+| All | +0.53, −24.8% | +0.51, −24.8% | +0.44, −37.2% |
+
+From 2016, the two rules are almost the same.
+
+**What the family shows now.** A gate that compares the VIX with recent variance avoids part of two crashes and gives the gain back in short exits. A filter on the level of variance does not separate the two kinds of exit. Another condition on the same two series is unlikely to help. A longer sample with more crashes would say more.
+
+## What it had to do without
+
+- **Prices before 2007, and a roll cost for each month.** The sample has few large crashes, and the roll's cost is one mean of 2008 to 2026, so it is too low in a crisis (`cboe-spx-option-chains-1990` under `wanted`).
+
+## Literature
+
+All three sources have their reviews in `docs/literature/`, so this draw opens no literature issue.
