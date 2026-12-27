@@ -1,0 +1,9 @@
+name: UK two-year fixed mortgage rate
+market: economic
+venue: Bank of England
+regulated: false
+currency: GBP
+tradable: false
+sources:
+  - dataset: bank-of-england-rates
+    symbol: IUMBV34

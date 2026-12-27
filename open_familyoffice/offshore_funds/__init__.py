@@ -88,6 +88,7 @@ FUNDS: dict[str, Fund] = {
     "IEF": Fund(((date(2024, 3, 1), None),), "US4642874402"),
     "IVV": Fund(((date(2022, 4, 1), None),), "US4642872000"),
     "IWM": Fund(((date(2024, 4, 1), None),), "US4642876555"),
+    "IYR": Fund(((date(2024, 4, 1), None),), "US4642877397"),
     "QQQ": Fund(((date(2024, 10, 1), None),), "US46090E1038"),
     "SMH": Fund(((date(2011, 12, 20), None),), "US92189F6768"),
     "SOXX": Fund(((date(2023, 4, 1), None),), "US4642875235"),
@@ -138,7 +139,10 @@ FUNDS: dict[str, Fund] = {
     "KWT": Fund(),
     "MCHI": Fund(),
     "QAT": Fund(),
+    "REET": Fund(),
+    "REM": Fund(),
     "SCHD": Fund(),
+    "SCHH": Fund(),
     "SLV": Fund(),
     "SPY": Fund(),
     "SPYD": Fund(),
@@ -149,6 +153,7 @@ FUNDS: dict[str, Fund] = {
     "USO": Fund(),
     "VWEHX": Fund(),
     "XBI": Fund(),
+    "XLRE": Fund(),
 }
 
 # The ISIN of each fund in FUNDS that is not on HMRC's list, to search the next list by (#4574).

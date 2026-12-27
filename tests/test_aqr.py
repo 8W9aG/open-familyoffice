@@ -113,10 +113,9 @@ def test_an_unknown_sheet_is_refused_with_the_workbook_s_sheets():
         aqr.cells(workbook(SHEET), "VME Factors")
 
 
-def test_a_part_over_the_cap_is_refused(monkeypatch):
-    monkeypatch.setattr(aqr, "MAX", 100)
+def test_a_part_over_the_cap_is_refused():
     with pytest.raises(ValueError, match="^xl/workbook.xml: the part is over 100 bytes$"):
-        aqr.cells(workbook(SHEET), "QMJ Factors")
+        aqr.cells(workbook(SHEET), "QMJ Factors", 100)
 
 
 def test_a_part_that_states_a_false_size_is_not_unpacked_whole():
@@ -127,7 +126,7 @@ def test_a_part_that_states_a_false_size_is_not_unpacked_whole():
     archive.getinfo("part").file_size = 1000
     tracemalloc.start()
     with pytest.raises(zipfile.BadZipFile):
-        aqr._part(archive, "part")
+        aqr._part(archive, "part", aqr.MAX)
     peak = tracemalloc.get_traced_memory()[1]
     tracemalloc.stop()
     assert peak < 2_000_000

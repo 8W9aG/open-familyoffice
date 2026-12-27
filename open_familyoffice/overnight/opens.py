@@ -29,7 +29,8 @@ AT_CLOSE, AT_OPEN = "close", "open"
 FILLS = (AT_CLOSE, AT_OPEN)  # the price of the day's bar that an order fills at
 NEW_YORK = ZoneInfo("America/New_York")
 OPENING = time(9, 30)  # NYSE's and Nasdaq's open in New York
-MARKETS = ("equities", "bonds", "commodities")  # the markets whose USD tickers open then
+# The markets whose USD tickers open then.
+MARKETS = ("equities", "bonds", "commodities", "real estate")
 Parsed = list[tuple[datetime, dict[str, float]]]  # each bar's time and fields
 
 
