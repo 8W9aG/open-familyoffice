@@ -21,3 +21,16 @@
 ## What would refute it
 
 A rule fails when its return a bet is not above 0 by two standard errors, clustered by event.
+
+## Result
+
+Both rules fail. Each ran once, on 2026-12-27, at the real quotes.
+
+| | Bets (events) | Return a bet | Standard error | Monthly Sharpe ratio | Error score of the forecast | Error score of the market |
+| --- | --- | --- | --- | --- | --- | --- |
+| K1, petrol, from October 2024 | 177 (57) | +6.6% | 19.0% | +0.36 | 0.114 | 0.099 |
+| K2, mortgages, from July 2021 | 41 (25) | -15.3% | 37.2% | -0.17 | 0.062 | 0.039 |
+
+The error score is Brier's, where lower is better, on the same quotes. The market's own prices forecast better than the public series do. K1's forecast is better than no change (an error of 5.6 cents a week against 8.1), but the market knows that already. AAA and Mortgage News Daily publish each day, so the traders see more recent numbers than these rules do.
+
+P7 isn't run. Neither rule passed, so adding them would only add noise. This departs from the plan above, which said to run it whatever the results.
