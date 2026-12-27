@@ -1,0 +1,13 @@
+name: Vanguard Dividend Appreciation ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: VIG
+spread:
+  bps: 1
+  since: 2024-01-01
+  source: https://investor.vanguard.com/investment-products/etfs/profile/vig
+  checked: 2026-12-27

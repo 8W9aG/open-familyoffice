@@ -1,0 +1,9 @@
+name: US factory orders (full M3 report) release dates
+market: economic
+venue: Census Bureau, via FRED
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: release.factory_orders

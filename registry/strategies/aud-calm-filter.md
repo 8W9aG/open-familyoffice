@@ -6,7 +6,7 @@ Draw `draw-1202125039`: an explore draw for a daily strategy in the fx market. T
 
 - **Claim:** Hold AUDUSD only while markets are calm, and it beats holding AUDUSD, as the Australian dollar falls when risk rises.
 - **Rule:** Each day, hold AUDUSD long while the VIX's 20-day mean is below its 1-year median, else bills.
-- **Result:** Sharpe -0.15 against AUDUSD's +0.08 from 2006 to 2026, with a drawdown of 39% against 39%; rejected.
+- **Result:** Sharpe -0.15 against AUDUSD's +0.08 from 2006 to 2026, with a drawdown of 40% against 39%; rejected.
 
 ## The claim
 
@@ -53,3 +53,18 @@ Rejected. Run on 2006-05-16 to 2026-12-02, 5,344 daily periods, with IBKR's FX c
 - Its worst drawdown, -43.9% from March 2012 to October 2023, is deeper than AUDUSD's own. The Australian dollar fell from 2012 to 2015 and again in 2021 in calm markets, when the VIX was below its median and the rule held it. It also trailed AUDUSD by the most in years with a stress spell, 2010 (+1% against +15%), 2016 and 2020, when it was out of the market. The years were measured; why it missed those gains was not.
 
 Refuted: the net Sharpe ratio is far below AUDUSD's, and the drawdown is larger, not smaller. As with `yen-calm-filter-smoothed`, a low VIX did not mark the times the risk currency gained. Its large moves come from rates and commodity prices, which the VIX does not measure.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.46% | +0.43% |
+| Sharpe ratio, net | -0.146 | -0.151 |
+| Maximum drawdown | -39.3% | -39.6% |
+| Costs, of capital | 6.9% | 7.6% |
+| Deflated Sharpe ratio | 0.077 | 0.076 |
+
+The verdict does not change.

@@ -32,3 +32,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-27: [Eighty Equal Weights and No Safety Net: Why Ten-Year Yields and Gold Beat Short-Rate Timing on SPYD](spyd-eighty-equal-weights-and-no-safety-net/README.md)
 - 2026-12-27: [The 5,208-Day Hole: What Twenty-Six Years of IYW Teach About Tech Taxonomy and Rate Timing](iyw-the-5208-day-hole/README.md)
 - 2026-12-27: [Twenty-Seven Years Below 1999: Falling Yields, SpaceX Shocks, and Ten Systematic Tests on Verizon (VZ)](vz-twenty-seven-years-below-1999/README.md)
+- 2026-12-27: [The Top-Quartile Cut: Twenty Years of Vanguard Dividend Appreciation (VIG), Ten Systematic Tests, and Why Gold Beat Treasuries](vig-the-top-quartile-cut/README.md)

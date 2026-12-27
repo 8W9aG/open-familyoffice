@@ -6,7 +6,7 @@ Draw `draw-1226220915`: strategies, explore, FX, daily. The draw suggested CADUS
 
 - **Claim:** A stretch of two standard deviations in the ratio of the Australian to the New Zealand dollar returns to its one-year mean.
 - **Rule:** Each day, short the dearer and long the cheaper of the two beyond two deviations, until the ratio is at its mean; else bills.
-- **Result:** +1.5% a year against bills' +1.5% a year from 2007 to 2026, with a Sharpe of +0.01 and a drawdown of 12%; rejected.
+- **Result:** +1.5% a year against bills' +1.5% a year from 2007 to 2026, with a Sharpe of -0.00 and a drawdown of 12%; rejected.
 
 ## The claim
 
@@ -98,3 +98,18 @@ In both, the ratio kept moving away. The 126-bar limit counts from the last extr
 ## If it is revised
 
 A time limit that counts from the day a trade opens would have closed both large losses sooner. I saw that after the test, so it is hindsight. A unit that uses it is a new trial in this family.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.51% | +1.49% |
+| Sharpe ratio, net | +0.006 | -0.005 |
+| Maximum drawdown | -12.0% | -12.0% |
+| Costs, of capital | 12.4% | 12.9% |
+| Deflated Sharpe ratio | 0.510 | 0.491 |
+
+The verdict does not change.

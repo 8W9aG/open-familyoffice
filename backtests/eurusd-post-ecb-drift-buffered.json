@@ -2,7 +2,7 @@
   "strategy": "eurusd-post-ecb-drift-buffered",
   "fingerprint": "1af769eead895225be944be57039b2c7d199d8077b500b397be4c9e92156c163",
   "family": "eurusd-post-ecb-drift",
-  "context": "86e1e8bb56f626297e54f5871e37a7bd482609e178885f8ac73c4f9d39b43f52",
+  "context": "19a573ef037c6584da22a2e2f60d7345fbc933514c5b294fb5bb0a0f6bde7629",
   "run": "2026-12-26T15:21:33.636826+00:00",
   "start": "2003-05-12T01:00:00+00:00",
   "end": "2026-12-25T07:00:00+00:00",

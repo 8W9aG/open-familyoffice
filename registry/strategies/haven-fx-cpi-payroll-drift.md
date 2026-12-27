@@ -6,7 +6,7 @@ Draw `draw-1223004201`: an explore draw for a daily strategy in the FX market. T
 
 - **Claim:** The yen's and the franc's moves on US CPI and payroll days carry on for a week.
 - **Rule:** Hold each currency for five days in the direction of its release-day move, else bills.
-- **Result:** Return -3.9% a year against bills' +2.3% from 1996 to 2026, with a Sharpe of -0.89 and a drawdown of 76%; rejected.
+- **Result:** Return -4.0% a year against bills' +2.3% from 1996 to 2026, with a Sharpe of -0.92 and a drawdown of 77%; rejected.
 
 ## The claim
 
@@ -84,9 +84,24 @@ Refuted if the net Sharpe ratio over bills isn't above zero over the whole sampl
 
 - **The surprise.** The rule reads the news from the pair's own move that day, which also holds other news. The release less its forecast would separate them. `release-forecasts` has it only from Kalshi's short history.
 - **Intraday bars.** The rule can't act before the close of the day after the release. A drift of some hours after 08:30 ET would be missed.
-- **Quoted spreads before 2024.** The registry's quotes for both pairs start in 2024.
+- **Quoted spreads before 2010-09.** The registry's quotes for both pairs start on 2010-09-01 (#1358).
 - **Some short rates.** The yen earned no carry on 651 of its 3,399 held days, because a rate wasn't known yet.
 
 ## Literature
 
 No new issue was opened. #1139 holds the review of Brooks, Katz and Lustig (2018), and #1375 that of Andersen, Bollerslev, Diebold and Vega (2003).
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -3.87% | -4.04% |
+| Sharpe ratio, net | -0.891 | -0.918 |
+| Maximum drawdown | -76.3% | -77.3% |
+| Costs, of capital | 68.2% | 69.4% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

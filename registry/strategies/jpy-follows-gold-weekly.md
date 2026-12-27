@@ -6,7 +6,7 @@ Draw `draw-1211153227`: an explore draw for a weekly strategy in the FX market. 
 
 - **Claim:** A week of rising gold predicts a stronger yen against the dollar in the next week.
 - **Rule:** Each week, hold JPYUSD long after gold's five-day return was above zero, and short after it was below.
-- **Result:** Return +0.9% a year against bills' +1.8% from 2012 to 2026, with a drawdown of 36%; rejected.
+- **Result:** Return +0.7% a year against bills' +1.8% from 2012 to 2026, with a drawdown of 37%; rejected.
 
 ## The claim
 
@@ -84,3 +84,18 @@ One is recorded under `wanted`: the Japanese Ministry of Finance's weekly figure
 ## Literature issues
 
 None opened. The two papers that the thesis cites already have open issues: #1082 (Ranaldo and Söderlind 2010) and #1079 (Baur and Lucey 2010).
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.88% | +0.68% |
+| Sharpe ratio, net | -0.051 | -0.073 |
+| Maximum drawdown | -36.0% | -37.2% |
+| Costs, of capital | 3.4% | 7.0% |
+| Deflated Sharpe ratio | 0.053 | 0.051 |
+
+The verdict does not change.

@@ -1,7 +1,7 @@
 {
   "strategy": "haven-fx-after-es-shock-hourly",
   "fingerprint": "ae246f3e6c641d6054d20dcb50c7c1b67290939828aa3a0cbccf03f3b9d15ebe",
-  "context": "aba70633a1c891c5b444a7ce73aff8c6c84f117b9f84153cf5c3811cb1063058",
+  "context": "8747dbc6088befcfa947e48ff3208961563ed649297efb66e49930531b49de57",
   "run": "2026-12-16T08:51:35.311063+00:00",
   "start": "2024-07-19T13:00:00+00:00",
   "end": "2026-12-16T07:00:00+00:00",

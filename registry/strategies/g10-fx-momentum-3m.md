@@ -90,3 +90,18 @@ Costs summed to 140.6% of capital across 30 years (110% of gross Sharpe), with 2
 ## Literature issues opened
 
 - #1274: Okunev & White (2003), *Journal of Financial and Quantitative Analysis*.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.10% | +2.07% |
+| Sharpe ratio, net | +0.015 | +0.011 |
+| Maximum drawdown | -14.8% | -14.8% |
+| Costs, of capital | 22.4% | 23.8% |
+| Deflated Sharpe ratio | 0.532 | 0.524 |
+
+The verdict does not change.

@@ -2,7 +2,7 @@
   "strategy": "aud-nzd-sydney-session-votes",
   "fingerprint": "d404a1d6bb16b23bbe9c330bcf5842039491ba2074a179bce4f66386b64c1a2a",
   "family": "aud-nzd-sydney-hours-short",
-  "context": "cc9e157c567815f4598e0f31e3c1d38c2ea173fbfabc5a64ff4eaf4694e053a0",
+  "context": "9d76e87e5f2e1c3b3c0e68d38c35411a8ff59a608e0b207c5372d88a8c6c015a",
   "run": "2026-12-24T13:03:51.319396+00:00",
   "start": "2003-09-01T06:00:00+00:00",
   "end": "2026-12-24T12:00:00+00:00",
@@ -92,7 +92,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 145214 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 8, 97 suspect moves, first 2003-09-21T22:00:00+00:00, 20 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 145219 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 8, 97 suspect moves, first 2003-09-21T22:00:00+00:00, 20 times revised"
     },
     {
       "name": "data quality",
@@ -9421,12 +9421,12 @@
     }
   ],
   "strategy, net": {
-    "total": -0.103036011345,
-    "a year": -0.00465351050341,
-    "volatility": 0.100407844478,
-    "sharpe": -0.180133519266,
-    "sortino": -0.252298611587,
-    "max drawdown": -0.470897137724
+    "total": -0.103035993567,
+    "a year": -0.00465350965716,
+    "volatility": 0.100407844467,
+    "sharpe": -0.180133510656,
+    "sortino": -0.252298599558,
+    "max drawdown": -0.470897128437
   },
   "buy and hold": {
     "total": 0.520719469838,
@@ -9437,29 +9437,29 @@
     "max drawdown": -4.75693576918e-06
   },
   "metrics": {
-    "costs": 0.235487086375,
+    "costs": 0.235487074814,
     "turnover": 0.00446666484955,
     "mean gross exposure": 0.729244989914,
     "time in market": 0.736177987815,
-    "capital efficiency": -0.0241392856986,
-    "dsr": 6.2531091416e-12,
-    "sharpe": 4.75697444516e-05,
-    "sharpe, excess": -0.00221874095135,
-    "autocorrelation": -0.0270032266022,
-    "ljung-box p": 4.00178817638e-30,
-    "beta, benchmark": 8.26038403435e-24,
-    "beta, market": -0.000949467519914,
-    "beta, market down": 0.000372337422815,
-    "beta, market up": -0.0023876947499,
-    "excess over competitor": -2.81899550084e-06,
-    "excess over exposure-matched buy and hold": -4.05667705339e-06,
+    "capital efficiency": -0.0241392845343,
+    "dsr": 6.28214147369e-12,
+    "sharpe": 4.75698514665e-05,
+    "sharpe, excess": -0.00221874084458,
+    "autocorrelation": -0.0270032269296,
+    "ljung-box p": 4.00178292865e-30,
+    "beta, benchmark": 8.26038363593e-24,
+    "beta, market": -0.0009494675198,
+    "beta, market down": 0.000372337422745,
+    "beta, market up": -0.00238769474959,
+    "excess over competitor": -2.81899536487e-06,
+    "excess over exposure-matched buy and hold": -4.05546775067e-06,
     "exposure null percentile": 0.147,
     "exposure null p-value": 0.853146853147,
     "in-market periods": 107175.0,
-    "in-market return": -3.82928031458e-06,
-    "in-market excess over benchmark": -3.82928031458e-06,
-    "in-market sharpe": -0.00258601141776,
-    "in-market psr": 0.192248997732
+    "in-market return": -3.82928012988e-06,
+    "in-market excess over benchmark": -3.82928012988e-06,
+    "in-market sharpe": -0.00258601129332,
+    "in-market psr": 0.192249009093
   },
   "factors": {
     "FF5 + momentum": {

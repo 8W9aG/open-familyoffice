@@ -4,7 +4,7 @@ import io
 import json
 import time
 import urllib.parse
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 
@@ -139,3 +139,102 @@ def test_a_release_outside_the_calendar_is_refused_before_any_request(api, monke
     with pytest.raises(ValueError, match=r"or release.<id> of releases.RELEASES$"):
         pull(symbol, "daily", None)
     assert api == []
+
+
+# The releases read from their headline series (#1401)
+
+# Each series' observations by month, with the day on which each first came out.
+FIRST = {
+    "HOUST": [("2013-08-01", "2013-09-18"), ("2013-09-01", "2013-12-18"),
+              ("2013-10-01", "2013-12-18")],
+    "AMTMNO": [("2024-11-01", "2025-01-06"), ("2024-09-01", "2024-11-04")],
+    "NPPTTL": [("2022-05-01", "2022-06-02")],
+    "ADPMNUSNERSA": [("2022-09-01", "2022-10-05")],
+    "GACDFSA066MSFRBPHI": [("2015-10-01", "2015-10-15"), ("2015-11-01", "2015-11-19"),
+                           ("2022-11-01", "2022-11-27")],
+}  # fmt: skip
+
+
+@pytest.fixture
+def series(monkeypatch):
+    """A fake FRED that serves FIRST, and records each query."""
+    queries = []
+
+    def urlopen(url, timeout):
+        address, _, query = url.partition("?")
+        assert address == releases.fred.URL and timeout == 60
+        queries.append(dict(urllib.parse.parse_qsl(query)))
+        rows = [{"date": m, "realtime_start": d} for m, d in FIRST[queries[-1]["series_id"]]]
+        return io.BytesIO(json.dumps({"observations": rows}).encode("utf-8"))
+
+    monkeypatch.setattr(releases.fred.urllib.request, "urlopen", urlopen)
+    monkeypatch.setenv("FRED_API_KEY", "secret")
+    return queries
+
+
+def headline(**given):
+    release = releases.Release("A survey", "A bank", datetime(2020, 1, 1, 8, 30).time())
+    return releases.Headline(release, ("HOUST",), **given)
+
+
+def test_the_first_days_ask_fred_for_first_releases_over_every_vintage(series):
+    assert releases.first_days("HOUST", "k") == ["2013-09-18", "2013-12-18", "2013-12-18"]
+    assert series == [{"series_id": "HOUST", "api_key": "k", "file_type": "json",
+                       "output_type": "4", "realtime_start": "1776-07-04",
+                       "realtime_end": "9999-12-31"}]  # fmt: skip
+
+
+def test_a_day_that_gave_two_months_is_one_event(series):
+    assert releases.headline_days(headline(), "k") == ["2013-09-18", "2013-12-18"]
+
+
+def test_a_wrong_day_is_corrected_and_a_missed_day_is_added_in_order(series):
+    fixed = headline(wrong={"2013-09-18": "2013-09-17"}, missed=("2013-11-26",))
+    assert releases.headline_days(fixed, "k") == ["2013-09-17", "2013-11-26", "2013-12-18"]
+
+
+def test_a_weekend_day_is_left_out(monkeypatch):
+    days = ["1977-04-15", "1977-04-16", "1996-03-17", "1996-03-18"]  # Friday to Monday
+    monkeypatch.setattr(releases, "first_days", lambda series, key: days)
+    assert releases.headline_days(headline(), "k") == ["1977-04-15", "1996-03-18"]
+
+
+def test_a_release_is_at_the_time_that_held_on_its_day():
+    moved = headline(before=(date(2015, 11, 2), releases.TEN))
+    days = ["2015-10-30", "2015-11-02", "2015-11-03"]
+    hours = [datetime.fromisoformat(b.time).astimezone(ET).strftime("%H:%M")
+             for b in releases.headline_bars(days, moved)]  # fmt: skip
+    assert hours == ["10:00", "08:30", "08:30"]
+    bar = releases.headline_bars(["2015-10-30"], headline())[0]
+    assert bar.time == "2015-10-30T12:30:00+00:00"
+    assert bar.values == {"released": 1.0, KNOWN: at(2015, 10, 29).timestamp()}
+
+
+def test_the_fetcher_pulls_the_philadelphia_survey_with_its_corrections(series):
+    times = [b.time for b in pull("release.philadelphia_fed", "daily", None)]
+    assert times == ["2015-10-15T14:00:00+00:00", "2015-11-19T13:30:00+00:00",
+                     "2022-11-17T13:30:00+00:00"]  # fmt: skip
+    assert [q["api_key"] for q in series] == ["secret"]
+
+
+def test_the_fetcher_adds_the_factory_orders_day_that_fred_missed(series):
+    days = [b.time[:10] for b in pull("release.factory_orders", "daily", None)]
+    assert days == ["2024-11-04", "2024-12-04", "2025-01-06"]
+
+
+def test_adp_s_two_series_follow_each_other(series):
+    times = [b.time for b in pull("release.adp_employment", "daily", None)]
+    assert times == ["2022-06-02T12:15:00+00:00", "2022-10-05T12:15:00+00:00"]
+
+
+def test_a_headline_release_without_a_key_is_skipped(series, monkeypatch):
+    monkeypatch.delenv("FRED_API_KEY")
+    with pytest.raises(FetchSkipped, match="^no key: set FRED_API_KEY$"):
+        pull("release.housing_starts", "daily", None)
+    assert series == []
+
+
+def test_the_calendar_covers_names_and_ids_only():
+    assert releases.covers("housing_starts") and releases.covers("50")
+    assert not releases.covers("999") and not releases.covers("HOUST")
+    assert not releases.covers("")

@@ -89,3 +89,18 @@ The same vote on CME futures (`time-series-momentum-futures-vote`) gave a Sharpe
 ## Literature issues opened
 
 - None. Hurst, Ooi and Pedersen (2017), Moskowitz, Ooi and Pedersen (2012) and Huang et al. (2020) each have a page in `docs/literature/`.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +6.18% | +6.18% |
+| Sharpe ratio, net | +0.533 | +0.532 |
+| Maximum drawdown | -14.2% | -14.2% |
+| Costs, of capital | 42.5% | 42.9% |
+| Deflated Sharpe ratio | 0.512 | 0.508 |
+
+The verdict does not change.

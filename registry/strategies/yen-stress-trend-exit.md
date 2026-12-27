@@ -70,3 +70,18 @@ Rejected. Run on Yahoo's daily USDJPY from November 1997 to December 2026, with 
 No literature issues were opened: `docs/literature/time-series-momentum.md` and `docs/literature/carry-fx-volatility.md` cover the sources, and #1082 covers Ranaldo and Söderlind (2010).
 
 Refuted. Adding a 12-month trend exit to the stress exit takes USDJPY out of the market for more than half the days, and loses more carry than it saves. Its deflated Sharpe ratio over 4 trials is 0.286, under 0.95.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +3.50% | +3.48% |
+| Sharpe ratio, net | +0.230 | +0.227 |
+| Maximum drawdown | -15.7% | -15.9% |
+| Costs, of capital | 20.6% | 21.5% |
+| Deflated Sharpe ratio | 0.728 | 0.720 |
+
+The verdict does not change.
