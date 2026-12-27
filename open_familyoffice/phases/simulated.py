@@ -374,7 +374,8 @@ def load(kind: str, unit: str, at: datetime, root: Path | None = None) -> Cached
     try:  # the unpickler refuses a name that no bundle needs (#3846)
         cached = Unpickler(io.BytesIO(gzip.decompress(found.read_bytes()))).load()
     except (AttributeError, ImportError, EOFError, pickle.UnpicklingError, TypeError,
-            OSError, zlib.error, ValueError, LookupError):  # fmt: skip
+            OSError, zlib.error, ValueError, LookupError, OverflowError,
+            MemoryError):  # fmt: skip
         return None
     return cached if isinstance(cached, Cached) else None
 

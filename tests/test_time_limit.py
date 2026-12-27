@@ -139,6 +139,22 @@ def test_failed_fetches_use_up_a_source_s_time_and_good_ones_do_not(monkeypatch)
     assert limit.guard("fred", clock.takes(1))("X") == ("X", None)  # another source has its own
 
 
+def test_each_family_of_the_macro_calendar_has_its_own_time(monkeypatch):  # #4522
+    clock, limit = Clock(monkeypatch), SourceLimit(100)
+    bad = limit.guard("macro-calendar", clock.takes(100, OSError("down")))
+    good = limit.guard("macro-calendar", clock.takes(1))
+    with pytest.raises(OSError, match="down"):
+        bad("ecb.rate")
+    with pytest.raises(SourceHung, match=r"^macro-calendar/ecb lost 100 s in this tick$"):
+        good("ecb.decision")
+    assert good("boe.rate") == ("boe.rate", None)
+    assert limit.lost == {"macro-calendar/ecb": 100}
+    limit.guard("kalshi", clock.takes(1))("ecb.rate")  # another dataset has one time for all
+    with pytest.raises(OSError, match="down"):
+        limit.guard("kalshi", clock.takes(100, OSError("down")))("ecb.rate")
+    assert limit.lost["kalshi"] == 100
+
+
 def test_a_source_with_exactly_no_time_left_is_not_called(monkeypatch):
     clock, limit = Clock(monkeypatch), SourceLimit(40)
     with pytest.raises(OSError, match="down"):

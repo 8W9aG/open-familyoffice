@@ -22,9 +22,9 @@ import io
 import re
 from collections.abc import Iterable
 from datetime import date
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
-from open_familyoffice.data.macro.bank_pages import Get, month, page_text, plain
+from open_familyoffice.data.macro.bank_pages import Get, month, page_text, plain, table_rows
 from open_familyoffice.data.macro.boj_pages import BOJ_STATEMENTS, DAY
 
 READ_TO = date(2026, 12, 18)  # the last meeting whose statement GUIDELINES has
@@ -37,7 +37,7 @@ GUIDELINES: tuple[tuple[date, float | None], ...] = (
     (date(2025, 1, 24), 0.5), (date(2025, 12, 19), 0.75), (date(2026, 6, 16), 1.0),
     (date(2026, 9, 18), 1.25), (date(2026, 12, 18), 1.5),
 )  # fmt: skip
-_ROW = re.compile(r"<tr.*?</tr>", re.S)
+_HOST = "www.boj.or.jp"  # the only host that a statement is read from
 _LINK = re.compile(r'href="([^"]+)"')
 # The guideline comes first in a statement. A dissenter's proposal of another rate follows it.
 _TARGET = re.compile(r"overnight call rate to remain at around (minus )?([\d.]+)"
@@ -99,16 +99,18 @@ def statements(page: str, url: str, day: date) -> list[str]:
         day: The day.
 
     Returns:
-        The URLs, in the list's order.
+        The URLs, in the list's order. A link that isn't https on the Bank's own host is left out.
     """
     out = []
-    for row in _ROW.findall(page):
+    for row in table_rows(page):
         text, link = plain(row), _LINK.search(row)
         when = DAY.match(text)
         if when is None or link is None or "(Reference)" in text:
             continue
         if date(int(when.group(3)), month(when.group(1)), int(when.group(2))) == day:
-            out.append(urljoin(url, link.group(1)))
+            full = urljoin(url, link.group(1))
+            if urlsplit(full)[:2] == ("https", _HOST):
+                out.append(full)
     return out
 
 

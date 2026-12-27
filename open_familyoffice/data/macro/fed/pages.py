@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
+from open_familyoffice.data import markup
 from open_familyoffice.data.macro.fomc import ET, MONTHS
 
 CHAIR = "chair"
@@ -116,7 +117,7 @@ def _text(fragment: str) -> str:
     Returns:
         The text.
     """
-    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", fragment)).split())
+    return " ".join(html.unescape(markup.untagged(fragment)).split())
 
 
 def _long(day: str) -> date:

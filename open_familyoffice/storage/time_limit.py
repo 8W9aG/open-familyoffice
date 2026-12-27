@@ -22,6 +22,9 @@ P = ParamSpec("P")
 T = TypeVar("T")
 
 LIMIT = 900.0  # seconds; the longest pull that passed on Modal took 463 s (2026-12-22)
+# A dataset that reads a site for each family of its symbols, such as "ecb" of "ecb.rate". Each
+# family has its own time, so one bank's hanging site can't use up another's (#4522).
+BY_FAMILY = frozenset({"macro-calendar"})
 AGAIN = 5.0  # the seconds between two tries to stop a fetch that swallowed the first one
 
 _holds = 0  # how many blocks of :func:`held` are open
@@ -98,7 +101,8 @@ class SourceLimit:
 
     A fetch that passes costs its source nothing. A fetch that fails or hangs costs the time
     that it took. A source with no time left fails at once, so its other series don't each
-    wait for the limit. The next tick has a new limit and tries again.
+    wait for the limit. The next tick has a new limit and tries again. In a dataset of
+    :data:`BY_FAMILY`, each family of symbols is a source of its own.
     """
 
     def __init__(self, seconds: float = LIMIT) -> None:
@@ -114,7 +118,8 @@ class SourceLimit:
         """Put a source's fetcher under the limit.
 
         Args:
-            dataset: The source's dataset id.
+            dataset: The source's dataset id. In :data:`BY_FAMILY`, the first argument of
+                ``fetch`` must be the symbol.
             fetch: The fetcher, or any function that reads the source.
 
         Returns:
@@ -135,19 +140,22 @@ class SourceLimit:
             Raises:
                 SourceHung: The source had no time left, or used it up.
             """
-            left = self.seconds - self.lost.get(dataset, 0.0)
+            source = dataset
+            if dataset in BY_FAMILY:
+                source = f"{dataset}/{str(args[0]).partition('.')[0]}"
+            left = self.seconds - self.lost.get(source, 0.0)
             if left <= 0:
-                raise SourceHung(f"{dataset} lost {self.seconds:.0f} s in this tick")
+                raise SourceHung(f"{source} lost {self.seconds:.0f} s in this tick")
             started = time.monotonic()
             try:
                 with time_limit(left):
                     return fetch(*args, **kwargs)
             except SourceHung:
                 # The timer and this clock can differ a little, so set the whole limit.
-                self.lost[dataset] = self.seconds
+                self.lost[source] = self.seconds
                 raise
             except Exception:
-                self.lost[dataset] = self.seconds - left + time.monotonic() - started
+                self.lost[source] = self.seconds - left + time.monotonic() - started
                 raise
 
         return guarded

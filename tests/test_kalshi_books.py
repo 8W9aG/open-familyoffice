@@ -301,6 +301,20 @@ def test_a_match_with_a_missing_book_is_tried_again_and_the_others_are_kept(
     assert [r["id"] for r in kb.read_rows(tmp_path, "D1")] == ["m2", "m1"]
 
 
+def test_a_stored_row_that_can_t_be_read_doesn_t_stop_the_tick(tmp_path: Path) -> None:  # #4522
+    store = Store(tmp_path)
+    bad = _match() | {"kickoff": "x" * 400}
+    odds_api.save(tmp_path, odds_api.ODDS, "D1", [bad], NOW)
+    _decide(store, [bad])
+    got = _pull(store, Venue(_event()))
+    ((key, status),) = got.items()
+    assert key == "kalshi-matches/books" and len(status) == 300
+    assert status.startswith("error: ValueError: Invalid isoformat string: 'xxx")
+    logged = store.pulls()[-1]
+    assert (logged["dataset"], logged["symbol"]) == ("kalshi-matches", "books")
+    assert logged["status"] == status and logged["at"] == NOW.isoformat()
+
+
 def test_a_long_error_is_cut(tmp_path: Path) -> None:
     def broken(_url: str) -> Any:
         raise OSError("x" * 400)

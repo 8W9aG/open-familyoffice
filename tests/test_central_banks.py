@@ -191,6 +191,19 @@ def test_the_ecb_s_list_gives_the_days_of_its_decisions():
     assert pages.ecb_decisions(page) == [date(2016, 12, 8), date(2026, 10, 29)]
 
 
+def test_an_ecb_item_can_hold_a_list_of_its_own():
+    # As on the page of 2026: the statement's list is inside the decision's item.
+    link = '<a href="/press/pr/date/2026/html/a.html"  >Monetary policy decisions</a>'
+    page = (f'<dl><dt isoDate="2026-09-10"><div>x</div></dt> <dd><div>{link}</div><dl>'
+            '<dt isodate="2026-09-11">y</dt><dd>PDF</dd></dl></dd>'
+            '<dt>no day</dt><dd>z</dd><dt isoDate="2026-01-01">no text</dt></dl>')  # fmt: skip
+    assert pages.ecb_items(page) == [
+        (date(2026, 9, 10), f"<div>{link}</div><dl>"),
+        (date(2026, 9, 11), "PDF"),
+    ]
+    assert pages.ecb_decisions(page) == [date(2026, 9, 10)]
+
+
 def test_the_ecb_s_calendar_gives_the_meetings_to_come():
     page = ("<p>16/12/2026 Governing Council of the ECB: monetary policy meeting in Frankfurt "
             "(Day 1)</p><p>17/12/2026 Governing Council of the ECB: monetary policy meeting in "
@@ -300,7 +313,7 @@ def test_the_boj_s_minutes_give_each_meeting_held():
 
 
 def test_the_boj_s_schedule_gives_each_year_s_meetings():
-    page = (_table([["Date of MPM", "Release"], ["Jan. 22 (Thurs.), 23 (Fri.) [PDF 171KB]", "x"],
+    page = (_table([["Date of MPM", "Release"], ["Jan. 22 (Thurs.), 23 (Fri.) [PDF 17 KB]", "x"],
                     ["Dec. 17 (Thurs.), 18 (Fri.)", "Jan. 27 (Wed.), 2027"]], "Table : 2026")
             + _table([["Jan. 21 (Thurs.), 22 (Fri.)", "x"]], "Table : 2027"))  # fmt: skip
     assert boj_pages.boj_schedule(page) == [
@@ -397,6 +410,32 @@ def test_the_boc_s_items_are_unescaped():
         ("Bank of Canada\u2019s & rate", "https://www.bankofcanada.ca/2026/12/x/",
          date(2026, 12, 9))
     ]  # fmt: skip
+
+
+def test_a_boc_item_without_a_part_is_left_out_and_takes_none_of_the_next_one_s():
+    good = _boc_item("2026-12-09", "2026/12/x/", "Rate")
+    no_day = "<item><title>A</title><link>b</link></item><dc:date>2026-01-01</dc:date>"
+    early = "<item><dc:date>2026-01-01</dc:date><title>A</title><link>b</link></item>"
+    page = f"<item><title>A</title></item>{no_day}{early}{good}</rdf></item>"
+    ((title, url, day, item),) = pages.boc_entries(page)
+    assert (title, url, day) == (
+        "Rate", "https://www.bankofcanada.ca/2026/12/x/", date(2026, 12, 9))  # fmt: skip
+    assert "<description>x</description>" in item and "</item>" not in item
+
+
+def test_a_table_s_year_comes_from_its_own_caption():
+    page = ("<caption>Notes</caption><tr><td>2025</td></tr></table>"
+            "<caption class=x>Table : <b>2026</b></caption><tr><td>a</td></tr></table>"
+            "<caption>2028</caption>b</caption></table>"
+            "<caption>2027</caption><tr><td>open</td></tr>")  # fmt: skip
+    assert list(bank_pages.captioned(page)) == [
+        (2026, "<tr><td>a</td></tr>"),
+        (2028, "b</caption>"),
+    ]
+
+
+def test_plain_text_has_one_space_between_its_words():
+    assert bank_pages.plain("<b>1&nbsp;\xa0</b>\n 2&amp;<i>3</i> ") == "1 2& 3"
 
 
 def test_the_boc_s_schedule_and_times():
