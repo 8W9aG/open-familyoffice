@@ -15,8 +15,8 @@ three series in ``macro-calendar``:
   counts on its old day until the notice of the move.
 
 The releases give days and no times. So a meeting, a notice and a decision are each put at
-the end of their day in Vienna, 24:00 (:func:`end`). That can be late, but not early. It is usually 18:00 in New York, after
-the close of the US stock market.
+the end of their day in Vienna, 24:00 (:func:`end`). That can be late, but not early. It is
+usually 18:00 in New York, after the close of the US stock market.
 """
 
 from __future__ import annotations

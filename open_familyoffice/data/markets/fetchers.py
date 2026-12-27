@@ -46,8 +46,8 @@ from open_familyoffice.data.macro import (
 from open_familyoffice.data.macro import fomc as calendar
 from open_familyoffice.data.macro import fred as api
 from open_familyoffice.data.macro.banks import rates as bank_rates
-from open_familyoffice.data.macro.fed import events as fed_events
 from open_familyoffice.data.macro.energy import opec
+from open_familyoffice.data.macro.fed import events as fed_events
 from open_familyoffice.data.macro.usda import reports as usda
 from open_familyoffice.data.markets import (
     alpha_vantage_earnings,
