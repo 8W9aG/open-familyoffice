@@ -5,8 +5,9 @@ import json
 import pytest
 
 from open_familyoffice.art import masterworks as mw
+from open_familyoffice.data import caches
 from open_familyoffice.data.filings.filing_times import utc_text
-from open_familyoffice.data.markets import caches, fetchers
+from open_familyoffice.data.markets import fetchers
 from open_familyoffice.store.store import Bar
 
 CIRCULAR = b"<p>$20.00 per Class A ordinary share $1,000,000 Maximum Offering Amount</p>"

@@ -22,7 +22,7 @@ Masterworks sells shares in one painting at a time under Regulation A. It advert
 
 `scripts/masterworks_study.py` reads the `masterworks-edgar` dataset and DTB3 from a copy of the store. `open_familyoffice/art/replay.py` replays the rule day by day.
 
-- **Buy.** Each offering gets 0.15% of the starting bankroll, at the offering price of 20 dollars a share, at the first midnight UTC after its terms were first public. The fraction is small so that the cash lasts for every offering. No order was missed.
+- **Buy.** Each offering gets 0.15% of the starting bankroll, at the offering price of 20 dollars a share. The purchase is at the first midnight UTC after its terms were public. The fraction is small so that the cash lasts for every offering. No order was missed.
 - **Hold.** Nothing is sold before the painting is. Masterworks' bulletin board matches no orders, and Masterworks expects a very low volume there.
 - **Receive.** The payment for each share comes in at the first midnight after the report that states it. It is after Masterworks' yearly fee and its share of the profit.
 - **Value.** An unsold painting is held at its cost, at the last value that Masterworks stated, or at that value less 20%. The 20% is this repo's choice, to stand for the cost of a quick sale. A painting with no stated value yet stays at its cost.
@@ -53,11 +53,11 @@ Masterworks sells shares in one painting at a time under Regulation A. It advert
 
 ## What to read with care
 
-- **The stated values are Masterworks' own appraisals.** No one trades at them. Values from appraisals move too little and too late (Geltner 1991, <https://doi.org/10.1007/BF00161933>), so the volatility and the Sharpe ratio of a replay are not those of a traded asset.
+- **The stated values are Masterworks' own appraisals.** No one trades at them. Values from appraisals move too little and too late (Geltner, 1991, <https://doi.org/10.1007/BF00161933>). So the volatility and the Sharpe ratio of a replay are not those of a traded asset.
 - **The last values are from 2026-07-17.** Masterworks stated values about once a quarter until then, and EDGAR has none since.
 - **The dates are those of the filings.** An offering closes weeks or months after its circular, and Masterworks counts its yearly returns from the closing. So the returns here are lower than the stated ones for a short holding.
 - **The paintings are young.** 43 were offered in 2026. Masterworks says that it expects to hold a painting for 3 to 10 years.
 - **An agreed sale can fail.** The buyers of the paintings of Series 474 and Series 402 did not pay. The study counts a sale only when the payment to the holders is reported. Two more sales, of Series 404 and Series 522, were agreed but not paid at the end of the study.
 - **Not counted:** prices on the secondary market, which Masterworks shows only to its members, and the tax of each holder's country on a painting's sale. The harness taxes a gain as a chargeable gain in the UK.
 
-The line for each painting, with its dates, its return and its last value, is in [masterworks.jsonl](masterworks.jsonl).
+Each painting's dates, return and last value are in [masterworks.jsonl](masterworks.jsonl).

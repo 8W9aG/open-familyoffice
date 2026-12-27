@@ -1,22 +1,23 @@
 """A causal replay of a rule that buys shares in paintings and waits for their sale (#1710).
 
-A painting has no market price. Its shares have an offering price, an estimate of value each
-quarter from the company that sells them, and one payment when the painting is sold. So a rule
+A painting has no market price. Its shares have an offering price. The company that
+sells them states an estimate of their value about once a quarter. They get one payment, when
+the painting is sold. So a rule
 here chooses which offerings to buy, and then holds each one until its sale. It never sells
 earlier: the company's bulletin board matches no orders, and may refuse holders outside the US.
 The replay goes day by day, at 00:00 UTC:
 
 - **Buy.** An offering is seen from the filing time of its circular. The rule gets the painting
-  as it was known then, with no value and no sale, and gives the share of the starting bankroll to
-  put in. The replay pays the offering price. An order that the cash can't pay in full is not made.
+  as it was known then, with no value and no sale. It gives the share of the starting bankroll
+  to put in. The replay pays the offering price. An order that the cash can't pay in full is not made.
 - **Hold.** The position is worth what :data:`MARKS` says: its cost, the company's last
   estimate, or that estimate less a haircut. The money stays locked up.
 - **Receive.** At the first report of the payment for each share, the position becomes cash. The
   payment is after the yearly fee and the share of the profit, as the company states it, so the
   replay charges neither again.
 
-Idle cash earns the bill rate. A painting that has not been sold stays in the result at its mark,
-so the replay keeps the losers that a list of sales leaves out.
+Idle cash earns the bill rate. An unsold painting stays in the result at its mark. So the replay
+keeps the losers that a list of sales leaves out.
 """
 
 from __future__ import annotations
@@ -159,8 +160,36 @@ def painting(name: str, bars: Sequence[Bar]) -> Painting | None:
 
 
 def _later(seen: Painting, at: datetime) -> bool:
-    """Whether a painting given to the rule holds something from after ``at``."""
+    """Whether a painting given to the rule holds something from after a time.
+
+    Args:
+        seen: The painting that the rule was given.
+        at: The time.
+
+    Returns:
+        True when it holds a later value or a later sale.
+    """
     return (seen.sold is not None and seen.sold > at) or any(t > at for t, _ in seen.values)
+
+
+def _settle(held: dict[str, tuple[Painting, float]], day: datetime, gains: list[Payoff]) -> float:
+    """Take each painting whose payment is public out of the positions.
+
+    Args:
+        held: Each painting held, and the number of its shares. It loses the paid ones.
+        day: The end of the day.
+        gains: The gain or the loss of each sale so far. It gets the new ones.
+
+    Returns:
+        The cash that comes in.
+    """
+    cash_in = 0.0
+    for key, (p, shares) in list(held.items()):
+        if p.sold is not None and p.paid is not None and p.sold <= day:
+            del held[key]
+            cash_in += shares * p.paid
+            gains.append(Payoff(day.date(), shares * (p.paid - p.price), PREDICTION))
+    return cash_in
 
 
 def replay(
@@ -203,11 +232,7 @@ def replay(
             bill = earned.get(day, 0.0)
             exposures.append(1 - money / equity)
             money *= 1 + bill
-            for key, (p, shares) in list(held.items()):
-                if p.sold is not None and p.paid is not None and p.sold <= day:
-                    del held[key]
-                    money += shares * p.paid
-                    payoffs.append(Payoff(day.date(), shares * (p.paid - p.price), PREDICTION))
+            money += _settle(held, day, payoffs)
             now = money + sum(shares * p.mark(day, how) for p, shares in held.values())
             returns.append(now / equity - 1)
             bills.append(bill)
@@ -233,10 +258,10 @@ def evaluate(unit: str, rep: Replay, at: datetime, capital: float = CAPITAL,
              regime: str = "uk", seed: int = 0) -> Evaluation:  # fmt: skip
     """Judge a replay against cash, after costs and tax, as the harness judges a strategy.
 
-    A gain on a sale is taxed as a chargeable gain. The stated value of a painting changes four
-    times a year and comes from an appraisal, so the daily returns are far smoother than the
-    price that a buyer would pay. The Sharpe ratio, and each check that reads it, is then too
-    high (Geltner 1991).
+    A gain on a sale is taxed as a chargeable gain. The stated value of a painting comes
+    from an appraisal and changes about four times a year. So the daily returns are far smoother
+    than the price that a buyer would pay. The Sharpe ratio, and each check that reads it, is
+    then too high (Geltner, 1991).
 
     Args:
         unit: The rule's name.

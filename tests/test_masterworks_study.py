@@ -71,7 +71,7 @@ def test_the_study_has_a_line_for_each_mark_the_sales_and_each_painting(tmp_path
     by = {(line["kind"], line.get("mark") or line.get("id")): line for line in lines}
     assert list(by) == [("replay", "cost"), ("replay", "stated"), ("replay", "haircut"),
                         ("bills", None), ("sold", None), ("unsold", None),
-                        ("painting", "A"), ("painting", "B")]  # fmt: skip
+                        ("paintings", None)]  # fmt: skip
     assert by["sold", None] == {
         "kind": "sold", "count": 1, "of": 2, "pooled": pytest.approx(1.0), "mean_multiple": 2.0,
         "mean_years": pytest.approx(1.0), "bills_multiple": 1.0, "with_value": 1,
@@ -88,12 +88,14 @@ def test_the_study_has_a_line_for_each_mark_the_sales_and_each_painting(tmp_path
         assert (line["bought"], line["missed"], line["sold"]) == (2, 0, 1)
         assert line["as_of"] == END.isoformat() and isinstance(line["metrics"]["sharpe"], float)
         assert isinstance(line["verdict"], str)
-    assert by["painting", "A"] == {
-        "kind": "painting", "id": "A", "offered": START.isoformat(), "raised": 1e6, "cost": None,
+    assert by["paintings", None]["offered"] == 2020
+    first, second = by["paintings", None]["paintings"]
+    assert first == {
+        "id": "A", "offered": START.isoformat(), "raised": 1e6, "cost": None,
         "sold": (START + YEAR).isoformat(), "years": 1.0, "multiple": 2.0, "last_nav": 1.6,
         "stated_return": 0.9}  # fmt: skip
-    assert by["painting", "B"]["years"] == 4.0 and by["painting", "B"]["sold"] is None
-    assert by["painting", "B"]["multiple"] == by["painting", "B"]["last_nav"] == 1.2
+    assert (second["id"], second["years"], second["sold"]) == ("B", 4.0, None)
+    assert second["multiple"] == second["last_nav"] == 1.2
 
 
 def test_a_dollar_in_bills_grows_at_the_rate_known_each_day():
@@ -125,9 +127,9 @@ def test_the_command_writes_the_lines_and_prints_the_totals(tmp_path, monkeypatc
     args = ["--store", str(tmp_path / "store"), "--out", str(out)]
     ms.main([*args, "--as-of", END.isoformat()])
     lines = [json.loads(line) for line in out.read_text().splitlines()]
-    assert len(lines) == 8 and lines[0]["as_of"] == END.isoformat()
+    assert len(lines) == 7 and lines[0]["as_of"] == END.isoformat()
     printed = capsys.readouterr().out
-    assert '"kind": "sold"' in printed and '"painting"' not in printed
+    assert '"kind": "sold"' in printed and '"paintings"' not in printed
     ms.main(args)  # without a time, the end is now
     now = json.loads(out.read_text().splitlines()[0])["as_of"]
     assert datetime.fromisoformat(now) > END

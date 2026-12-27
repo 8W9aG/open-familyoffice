@@ -2,9 +2,9 @@
 
 Masterworks reports its sales, and each one so far made money. Most paintings aren't sold, and
 their holders can't get out. This study buys every offering on EDGAR with the same small share of
-the bankroll, and values the unsold paintings in three ways (``art.replay.MARKS``): at cost, at
+the bankroll. It values the unsold paintings in three ways (``art.replay.MARKS``): at cost, at
 the company's last estimate, and at that estimate less 20%. It writes :data:`OUT`: one line for
-each painting, and one for each way.
+each way, and one for the paintings offered in each year.
 
 Usage::
 
@@ -59,7 +59,15 @@ def paintings(registry: Registry, store: Store, at: datetime) -> list[Painting]:
 
 
 def years(start: datetime, end: datetime) -> float:
-    """The years between two times."""
+    """The years between two times.
+
+    Args:
+        start: The first time.
+        end: The last time.
+
+    Returns:
+        The years, of 365.25 days.
+    """
     return (end - start).total_seconds() / 86_400 / YEAR
 
 
@@ -101,20 +109,20 @@ def bill_levels(bills: list[dict[str, Any]], start: datetime, end: datetime) -> 
 
 
 def row(p: Painting, at: datetime) -> dict[str, Any]:
-    """One painting's line of the results.
+    """One painting's part of the results.
 
     Args:
         p: The painting, as known at the end.
         at: The end.
 
     Returns:
-        The line. ``multiple`` is what a dollar at the offering became, at the sale or at the
+        Its facts. ``multiple`` is what a dollar at the offering became, at the sale or at the
         last stated value.
     """
     end = p.sold or at
     nav = p.values[-1][1] if p.values else None
     return {
-        "kind": "painting", "id": p.id, "offered": p.offered.isoformat(), "raised": p.raised,
+        "id": p.id, "offered": p.offered.isoformat(), "raised": p.raised,
         "cost": p.cost, "sold": p.sold.isoformat() if p.sold else None,
         "years": round(years(p.offered, end), 3),
         "multiple": round((p.paid if p.paid is not None else p.mark(at, replay.STATED)) / p.price,
@@ -161,7 +169,7 @@ def study(registry: Registry, store: Store, at: datetime) -> list[dict[str, Any]
     Returns:
         The lines: one for each way to value an unsold painting, one for the same money in
         Treasury bills, one for the sold paintings alone, one for the unsold ones, and one for
-        each painting.
+        the paintings offered in each year.
     """
     held = paintings(registry, store, at)
     bills = store.records(Source("fred", "DTB3"))
@@ -184,7 +192,9 @@ def study(registry: Registry, store: Store, at: datetime) -> list[dict[str, Any]
                                                 for p in held]),
              "mean_multiple": statistics.fmean(in_bills.values())}  # fmt: skip
     return [*(summary(held, how, at, bills) for how in replay.MARKS), every, sold, unsold,
-            *(row(p, at) for p in held)]  # fmt: skip
+            *({"kind": "paintings", "offered": year,
+               "paintings": [row(p, at) for p in held if p.offered.year == year]}
+              for year in sorted({p.offered.year for p in held}))]  # fmt: skip
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -202,7 +212,7 @@ def main(argv: list[str] | None = None) -> None:
     lines = study(units.load(), Store(args.store), args.as_of or datetime.now(UTC))
     args.out.write_text("".join(json.dumps(line) + "\n" for line in lines))
     for line in lines:
-        if line["kind"] != "painting":
+        if line["kind"] != "paintings":
             print(json.dumps(line, indent=1))
 
 

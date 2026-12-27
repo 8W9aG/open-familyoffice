@@ -54,9 +54,9 @@ from open_familyoffice import strategies as code
 from open_familyoffice.betting import betting, contract_paper, event_replay
 from open_familyoffice.betting.event_contracts import events_of
 from open_familyoffice.costs.costs import PAPER_VENUE, VENUES
-from open_familyoffice.data import atp, odds_api
+from open_familyoffice.data import atp, caches, odds_api
 from open_familyoffice.data.macro import wikipedia
-from open_familyoffice.data.markets import afl, caches, football, kalshi
+from open_familyoffice.data.markets import afl, football, kalshi
 from open_familyoffice.data.markets.calendars import alpha_vantage as calendars
 from open_familyoffice.data.markets.fetchers import (
     FETCHERS,
