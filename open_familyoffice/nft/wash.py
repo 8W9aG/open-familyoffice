@@ -6,7 +6,8 @@ of the rules. It reads no later sale, so a day's bar never changes. That has a c
 of a round trip looks honest until the token comes back.
 
 The rules can't see that two wallets have the same owner. That needs every transfer of ETH
-between wallets.
+between wallets. They also can't see who is behind a contract that holds tokens for many people
+(:data:`SHARED`), so it is never taken for a trader.
 """
 
 from __future__ import annotations
@@ -28,6 +29,8 @@ PRICE_DAYS = 7  # the days before a sale's day whose median price it is compared
 PRICE_SALES = 5  # with fewer sales than this in those days, there is no median to compare with
 FAR = 10.0  # a price this many times above or below the median is flagged
 LOW = 0.1  # the share of the day's sales at or below the low price
+# Blend, Blur's lending contract. A token bought with a loan goes to it, and not to its buyer.
+SHARED = frozenset({"0x29469395eaf6f95920e59f858042f0e28d98a20b"})
 SELF, RETURNED, PAIR, PRICE = "self", "returned", "pair", "price"  # the reasons, in their order
 
 
@@ -111,6 +114,8 @@ def reasons(sales: Sequence[Sale]) -> list[str | None]:
         - :data:`RETURNED`: the buyer sold the same token in the time before;
         - :data:`PAIR`: the two wallets traded with each other :data:`TRADES` times before;
         - :data:`PRICE`: the price is :data:`FAR` times the usual one, or a :data:`FAR`-th of it.
+
+        No contract of :data:`SHARED` is a wallet in the first three.
     """
     usual, sold, met = medians(sales), _Recent(), _Recent()
     out: list[str | None] = []
@@ -118,11 +123,12 @@ def reasons(sales: Sequence[Sale]) -> list[str | None]:
         pair = frozenset((sale.seller, sale.buyer))
         median = usual.get(day_of(sale), sale.eth)
         why = None
-        if sale.seller == sale.buyer:
+        known = not pair & SHARED
+        if known and sale.seller == sale.buyer:
             why = SELF
-        elif sold.count((sale.token, sale.buyer), sale.time):
+        elif sale.buyer not in SHARED and sold.count((sale.token, sale.buyer), sale.time):
             why = RETURNED
-        elif met.count(pair, sale.time) >= TRADES:
+        elif known and met.count(pair, sale.time) >= TRADES:
             why = PAIR
         elif sale.eth > median * FAR or sale.eth < median / FAR:
             why = PRICE

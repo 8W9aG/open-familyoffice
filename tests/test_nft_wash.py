@@ -91,3 +91,12 @@ def test_a_sale_far_from_the_usual_price_is_not_called_a_wash_trade():
     [bar] = wash.bars([*before, _sale(1, 9, ANN, BOB, 11.0), _sale(1, 8, CAT, DAN)], day, day)
     assert bar.values["far_sales"] == 1.0 and bar.values["far_volume_eth"] == 11.0
     assert bar.values["wash_sales"] == 0.0 and bar.values["volume_eth"] == 1.0
+
+
+def test_a_contract_that_holds_tokens_for_many_people_is_no_trader():
+    [blend] = wash.SHARED
+    pairs = [_sale(n, n, ANN, blend) for n in range(4)]
+    assert wash.reasons(pairs) == [None] * 4
+    returned = [_sale(0, 1, blend, BOB), _sale(1, 1, BOB, blend), _sale(2, 1, blend, BOB)]
+    assert wash.reasons(returned) == [None, None, "returned"]  # its buyer had sold it
+    assert wash.reasons([_sale(0, 1, blend, blend)]) == [None]
