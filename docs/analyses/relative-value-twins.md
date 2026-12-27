@@ -57,3 +57,12 @@ P5 gives +1.66 from 2018, +1.53 from July 2021 and +1.34 from 2023. The best por
 - **S2 at real costs:** S2 with each series' own fee, and 19 bp a trade.
 - **S2H:** S2's long side only, hedged with the fund PFF. The hedge ratio comes from a regression on the last 252 days, set each month. Costs are 19 bp a trade for the preferreds, 2 bp for PFF, and PFF's fee on the same list. The long side is half of the capital, so the figures compare with S2's.
 - **P6:** P5 with S2H in place of S2. S2H uses its size times 0.75 from the budget: half long in cash, and half of that again as margin for the hedge.
+
+## Result at real costs: the preferreds fail
+
+| | Monthly Sharpe ratio | No costs |
+| --- | --- | --- |
+| S2 with each series' own fee, 19 bp a trade | -2.86 | +2.71 |
+| S2H, hedged with PFF | +0.22 | +0.94 |
+
+The series that S2 sells short cost 21.8% a year to borrow on average, at today's fees. P6 gives +1.26 from 2018, so the preferreds are out. P5 doesn't stand, because it rests on S2. **The best portfolio is the one without S1 and S2, under the margin rule: +1.63 from 2018.**
