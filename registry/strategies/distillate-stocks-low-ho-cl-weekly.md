@@ -6,7 +6,7 @@ Draw `draw-1209210313`: an explore draw for a weekly strategy in the futures mar
 
 - **Claim:** HO earns more than CL in the weeks when US distillate stocks are well below their five-year same-week mean.
 - **Rule:** Each week, hold HO long and CL short in equal halves while EIA distillate stocks are over 5% below that mean, else bills.
-- **Result:** Return -2.3% a year against bills' +2.5% from 2016 to 2026, Sharpe -0.29, with a drawdown of 42%; rejected.
+- **Result:** Return -1.2% a year against bills' +1.8% from 2003 to 2026, Sharpe -0.27, with a drawdown of 42%; rejected.
 
 ## The claim
 
@@ -72,3 +72,20 @@ The score `CL − own price` is about 70 at `HO` (a price in dollars a gallon) a
 ## Literature issues opened
 
 None. Both papers that the thesis rests on already have open issues: #1486 (Gorton, Hayashi and Rouwenhorst 2013) and #2274 (Suenaga and Smith 2011).
+
+## Rerun with the reports from before August 2011 (2026-12-27, #1501)
+
+The series of EIA's petroleum report in `macro-calendar` now start in July 1998, not on 3 August 2011. So this test covers more years. The rule and its parameters are the same. The remarks above on where the archive starts, and the figures above, except *In brief*, are of the earlier run.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Test's span | 2016-08-02 to 2026-12-14 | 2003-07-22 to 2026-12-23 |
+| Return a year, net | -2.25% | -1.22% |
+| Sharpe ratio, net | -0.294 | -0.270 |
+| Maximum drawdown | -42.0% | -42.2% |
+| Benchmark's return a year | +2.49% | +1.81% |
+| Time in market | 61.4% | 42.6% |
+| Deflated Sharpe ratio | 0.172 | 0.096 |
+
+The verdict does not change.

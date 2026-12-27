@@ -6,7 +6,7 @@ Draw `draw-1203084300`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** USO earns more while US commercial crude stocks are below their level of a year before.
 - **Rule:** Each week, hold USO while EIA's crude stocks are below their level 52 reports before, else bills.
-- **Result:** Sharpe -0.35 against USO's -0.00 from 2012 to 2026, with a drawdown of 79% against 95%; rejected.
+- **Result:** Sharpe -0.30 against USO's -0.04 from 2006 to 2026, with a drawdown of 92% against 98%; rejected.
 
 ## What failed in the unit it revises
 
@@ -84,3 +84,21 @@ The family's rerun gives `crude-draw-uso-weekly` 2 trials. Its verdict stays rej
 ## Literature issues opened
 
 None. Issue #1486 already asks for a review of Gorton, Hayashi and Rouwenhorst, and issue #1517 for Ye and Karali (2016).
+
+## Rerun with the reports from before August 2011 (2026-12-27, #1501)
+
+The series of EIA's petroleum report in `macro-calendar` now start in July 1998, not on 3 August 2011. So this test covers more years. The rule and its parameters are the same. The remarks above on where the archive starts, and the figures above, except *In brief*, are of the earlier run.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Test's span | 2012-08-07 to 2026-12-15 | 2006-04-18 to 2026-12-24 |
+| Return a year, net | -8.70% | -7.65% |
+| Sharpe ratio, net | -0.354 | -0.297 |
+| Maximum drawdown | -78.5% | -92.2% |
+| Benchmark's return a year | -5.25% | -6.60% |
+| Benchmark's Sharpe ratio | -0.001 | -0.041 |
+| Time in market | 45.2% | 45.3% |
+| Deflated Sharpe ratio | 0.034 | 0.030 |
+
+The verdict does not change.
