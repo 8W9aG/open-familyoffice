@@ -1,0 +1,24 @@
+name: MSFT yield-curve expansion filter
+description: "Weekly yield-curve regime filter on Microsoft Corporation (MSFT), grounded in Cooper, Gulen and Schill (2008) and docs/tickers/MSFT.md. Tests whether restricting MSFT exposure to positive 10-year minus 2-year Treasury slope regimes reduces macro drawdowns or forfeits AI-cycle gains during inverted curves. Each week it holds MSFT scaled to a 15% annualized volatility target whenever FRED T10Y2Y is positive and trailing 126-day return is positive, holding three-month Treasury bills otherwise. The benchmark is MSFT bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [MSFT]
+datasets:
+  - {dataset: fred, symbol: T10Y2Y}
+parameters:
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.15
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: series(fred.T10Y2Y) > $zero and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Cooper, Gulen and Schill (2008)
+  sample_end: 2003
+  published: 2008
