@@ -47,6 +47,7 @@ from open_familyoffice.data.macro import fomc as calendar
 from open_familyoffice.data.macro import fred as api
 from open_familyoffice.data.macro.banks import rates as bank_rates
 from open_familyoffice.data.macro.fed import events as fed_events
+from open_familyoffice.data.macro.energy import opec
 from open_familyoffice.data.macro.usda import reports as usda
 from open_familyoffice.data.markets import (
     alpha_vantage_earnings,
@@ -409,9 +410,9 @@ def edgar_events(submissions: dict[str, Any]) -> list[Bar]:
     return [Bar(time, events[time]) for time in sorted(events)]
 
 
-# The macro calendar's families that read on from the newest bar: #1396, #1400 and #1402.
+# The macro calendar's families that take the newest bar: #1396, #1400, #1402 and #1403.
 READ_ON = {refunding.FAMILY: refunding.pull, fed_events.FAMILY: fed_events.pull,
-           usda.FAMILY: usda.pull}  # fmt: skip
+           usda.FAMILY: usda.pull, opec.FAMILY: opec.pull}  # fmt: skip
 
 
 def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
