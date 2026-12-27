@@ -1,0 +1,36 @@
+name: The dollar with the one-year trend in the two-year yield, seven currencies
+description: "Tests the monetary policy theme of Brooks's macro momentum (2017) on the US dollar. Each week it reads FRED's two-year Treasury yield (DGS2, as known then) against its value 252 daily values before. It holds seven currencies priced in US dollars (AUDUSD, EURUSD, GBPUSD, NZDUSD, CADUSD, CHFUSD, JPYUSD) all short, in equal shares, once the yield has risen by more than 0.25 of a percentage point, until the rise is gone. It holds them all long once the yield has fallen by more than 0.25, until the fall is gone. Otherwise it holds three-month bills. A weight within 10% of its target isn't traded. Each pair earns its own carry and pays its spread and IBKR's FX commission. The benchmark is bills. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+benchmark: cash
+tickers: [AUDUSD, EURUSD, GBPUSD, NZDUSD, CADUSD, CHFUSD, JPYUSD]
+datasets:
+  - {dataset: fred, symbol: DGS2}
+parameters:
+  year: 252
+  open: 0.25
+  close: 0
+  hold: 252
+  buffer: 0.10
+rule:
+  score:
+    band:
+      of: {difference: {a: {lag: {of: {series: {dataset: fred, symbol: DGS2}}, bars: year}}, b: {series: {dataset: fred, symbol: DGS2}}}}
+      open: open
+      close: close
+      window: hold
+  sizing:
+    weights: equal
+    side: sign
+    buffer: buffer
+source:
+  cite: Brooks (2017)
+  sample_end: 2016-12-31
+  published: 2017-08-10
+wanted:
+  - dataset: daily two-year government bond yields of Germany, the UK, Japan, Canada, Australia, New Zealand and Switzerland
+    provider: each country's central bank or finance ministry
+    access: free
+    adds: "The change over a year in the gap between each country's two-year yield and the US one, in place of the US yield alone."
+    expected: "A signal that differs between pairs and stays small when all central banks tighten together. The US yield alone gave a Sharpe ratio of +0.20 over bills, so the gain is uncertain."
+    impact: medium

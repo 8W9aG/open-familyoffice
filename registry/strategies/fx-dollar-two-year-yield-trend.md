@@ -2,6 +2,12 @@
 
 Draw `draw-1227060141`: an explore draw for a weekly strategy in the fx market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The dollar keeps moving the way that the two-year Treasury yield moved over the last year.
+- **Rule:** Each week, hold seven currencies short against the dollar after the yield rose by over 0.25 points in a year, long after it fell by as much, else bills.
+- **Result:** +3.6% a year against bills' +2.3% from 1996 to 2026, with a Sharpe ratio of +0.20 and a drawdown of 22%; rejected.
+
 ## The claim
 
 The US dollar keeps rising after a year in which the two-year Treasury yield rose, and keeps falling after a year in which it fell. Each week, hold seven major currencies short against the dollar in the first state and long in the second. The book then earns more than three-month bills, after costs and carry.
@@ -46,3 +52,48 @@ No value was searched. I know the broad history of the dollar and of US rates, s
 Expected: a small positive Sharpe ratio over bills, about 0.2, with gains in 2014, 2015 and 2022 and losses near turning points.
 
 Refuted if the Sharpe ratio over bills, net of costs, is at or below 0, or if the timing does no better than random exposure of the same size. A mean excess at or below 0 after 2016 also counts against it.
+
+## The result
+
+The test: `scripts/backtest.py fx-dollar-two-year-yield-trend`, on daily prices from 1996-11-01 to 2026-12-25 (7,840 periods). It was run once, with the rule and the parameters of the thesis. Idle cash earns the three-month bill rate. The figures are net of costs and carry, and before UK tax. The harness has no tax rule for short positions, so the verdict's excess is before tax too.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.858 against the level 0.95, over 1 trial. StepM does not reject zero alpha at a family-wise error of 10%.
+
+| Metric | Strategy, net | Bills |
+| --- | --- | --- |
+| A year | +3.6% | +2.3% |
+| Volatility | 8.1% | 0.2% |
+| Sharpe ratio, over bills | +0.20 | |
+| Max drawdown | −21.6% | 0.0% |
+| Time in market | 83% | |
+
+- **Costs:** 5% of the Sharpe ratio before costs. The rule changes side seldom.
+- **Market:** its beta to the US stock market is 0.04. The alpha after the Fama–French five factors and momentum is +0.9% a year, with a standard error of 1.5%.
+- **Drawdown:** the largest ran from April 1997 to June 1998, when the book held the yen alone.
+
+**Did the thesis hold? In part, and too weakly to accept.** The Sharpe ratio is above 0, close to the 0.2 that the thesis expected. The rule gained in the years that the thesis named: +7.1% in 2014, +6.9% in 2015 and +9.3% in 2022. The mean excess after the source is above 0. But the timing beats only 90% of random exposures of the same size (p = 0.098). So chance is still a fair explanation, and the thesis is neither refuted nor shown.
+
+**After the source.** In the 2,602 periods after 31 December 2016, the mean excess over bills is +0.010% a period, against +0.004% before. So the effect did not fade after the paper's sample.
+
+I computed the two splits below from the recorded daily returns, after the result was known. They explain the result, and they are not a new test.
+
+| Split | Excess over bills a year | Sharpe ratio, over bills |
+| --- | --- | --- |
+| To August 2003, the yen alone | −1.9% | −0.17 |
+| From September 2003, more currencies as each one's prices start | +2.6% | +0.38 |
+
+- **The first seven years are a different book.** Yahoo's prices for the other six pairs start between 2003 and 2006. Until then the whole book was one bet on the yen, with swings of +22.0% in 1998 and −15.6% in 1999. To drop those years now would be a choice made after the test, so the verdict keeps them.
+- **Both sides earned from September 2003 on.** Being long the currencies after the yield fell made about +4.2% a year over bills while held. Being short them after it rose made about +2.2%. These two figures use the side that I worked out again from `DGS2`, so they are approximate.
+- **The rule was late at turns, as expected.** It was short from April 2004 to February 2007 and lost about 6% against bills in total. It was long in the second half of 2024 and lost about 5% against bills, because the dollar rose while the yield was still below its level of a year before.
+- **In 2008 it lost 6.3%.** The yield fell while the dollar rose in the panic, which the thesis gave as a risk.
+
+## What it had to do without
+
+- **The other countries' two-year yields.** The rule reads the US yield alone. The gap between the two countries' yields is the better measure of the mechanism, and it can differ between pairs. It is in `wanted`.
+- **Prices before 2003 for six of the seven pairs.** FRED has daily rates for them from the 1970s, but no unit may trade a FRED series.
+- **Carry for the yen in the early years.** In 1,328 of the yen's 6,503 held periods a short rate was not known yet, so the harness paid no carry.
+- **Clean quotes.** Yahoo's yen series has large moves that reverse the next day in 2008, such as −15.0% on 8 December and +18.4% on 9 December. The harness flags them as bad ticks.
+
+## Literature issues
+
+No new issue. #1541 already asks for a review of Brooks (2017). That review should check the paper's signs for currencies, which this run could not.
