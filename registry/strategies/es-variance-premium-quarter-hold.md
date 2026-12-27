@@ -2,6 +2,12 @@
 
 Draw `draw-1227042430`: an explore draw for a daily strategy in the futures market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** US stocks earn more in the quarter after options price much more variance than the index has just had.
+- **Rule:** Each day, hold ES at the share of the past 63 days on which that premium was high, else bills.
+- **Result:** Sharpe +0.48 against ES's +0.44 from 2001 to 2026, with a drawdown of 35% against 57%; candidate.
+
 ## The claim
 
 US stocks earn more in the quarter after the variance risk premium is high than after it is low. The premium is the variance that options price less the variance that the index has just had. A rule that holds E-mini S&P 500 futures (`ES`) in proportion to how often the premium was high over the past quarter has a higher Sharpe ratio than `ES` held.
@@ -32,3 +38,39 @@ Investors pay to insure against a jump in variance. The price of that insurance 
 - **Expected:** a mean share of 60% to 80%, a Sharpe ratio a little above that of `ES`, and a smaller drawdown. The share changes slowly, so costs are small.
 - **Refuted** if the net Sharpe ratio is not above that of `ES` held, over the whole span or after 2007. Also refuted if the rule fails the deflated Sharpe ratio.
 - **A weakness known before the test:** the share follows the premium with a delay. In a fast crash it still holds most of the book, and it can be low in the recovery.
+
+## The result
+
+The test: `uv run python scripts/backtest.py es-variance-premium-quarter-hold`, one trial, on daily bars from 2001-01-19 to 2026-12-23 (6,547 periods). The figures are net of costs and before UK tax.
+
+| | The rule | `ES` held |
+| --- | ---: | ---: |
+| Return a year | +7.1% | +8.1% |
+| Volatility | 13.4% | 19.0% |
+| Sharpe ratio | +0.48 | +0.44 |
+| Largest loss | −34.7% | −57.2% |
+
+**Verdict: candidate.** It passes the deflated Sharpe ratio (0.992 against 0.95, over one trial) and the drawdown cap. It fails StepM. It also fails the test against its benchmark after costs and tax: its monthly Sharpe ratio is only 0.007 above that of `ES` (p = 0.38).
+
+**Did the thesis hold?** By the letter of the refutation rule, yes: the Sharpe ratio is above that of `ES` over the whole span and after 2007, and the rule passes the deflated Sharpe ratio. But the evidence doesn't support the mechanism, for two reasons:
+
+1. **The timing is no better than chance.** The harness compares the rule with random timing at the same exposure. The rule is at the 54th percentile (p = 0.46). The mean share was 76%, and a long position in stocks at that share explains the return and most of the smaller drawdown.
+2. **The premium barely sorts the quarters.** In a check outside the harness, `ES` earned 2.2% over bills in the 63 days after a high premium, and 1.6% after a low one. The gap has t = 0.54, with errors that allow for the overlap. From 2008 the two are 3.0% and 2.5% (t = 0.39). The premium was high on 77% of days. This check is not a trial and is not in the ledger.
+
+So the deflated Sharpe ratio here mostly measures the premium for holding stocks.
+
+**After the source.** To the end of 2007 the rule's Sharpe ratio was +0.26 against +0.16. After it, over 4,776 periods, it was +0.76 against +0.67. The Sharpe ratio stayed above that of `ES`, but the mean excess was −0.011% a day, because the rule held less in a rising market. The harness's check after the source reads that mean, so it fails.
+
+**The falls and the recoveries.** The rule held a mean share of 59% from October 2007 to March 2009, and lost 32% against 57%. The weakness that the thesis named showed in 2020. In the crash from 19 February to 23 March the share was still 79%, and the rule lost 22% against 28%. In the rest of the year it gained 43% against 76%.
+
+**A check of the signal.** The share was built again outside the harness from the VIX and the benchmark's returns. It differs from the harness's exposure by a mean of 0.008. The best match reads the VIX one or two days late, as FRED's release time and the fill at the next close require.
+
+## What it did without
+
+- **Realised variance from five-minute returns.** The paper uses them. The rule reads 21 daily closes, and the review says that this weakens the quarterly fit.
+- **A quoted spread for `ES`.** The harness estimates the spread from daily ranges, which overstates it for futures (#1659). Costs took 17% of the Sharpe ratio before costs, so a true spread would help the rule a little. It would not change the timing result.
+- **Years before 2001.** The paper's sample starts in 1990, and `ES` starts in 2000 on Yahoo. So only seven of its 18 years are in the first part of the split.
+
+## Literature
+
+The main source has its review in `docs/literature/`, so no literature issue was opened. Issue #4025 still stands: it asks the same question of `SPY` from 1993, with quarterly switches. This result lowers the prior for it.

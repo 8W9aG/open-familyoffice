@@ -1,0 +1,33 @@
+name: E-mini S&P 500 futures by the past quarter's variance premium
+description: "Holds E-mini S&P 500 futures (ES) in proportion to how often the variance risk premium was high over the last 63 daily bars, and three-month Treasury bills with the rest. The premium is the square of the VIX (FRED VIXCLS, as known then) less the annualised variance of ES's last 21 daily returns. It is high above 53.1 percent squared a year, where the one-quarter regression of Bollerslev, Tauchen and Zhou (2009) gives an excess return of zero. The position equals 63 equal parts, one opened each day and held for a quarter when the premium was high. The parameter unit is 1 / (252 x 100 x 100), which puts a daily variance in percent squared a year. The benchmark is ES bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [ES]
+benchmark: ES
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  month: 21
+  quarter: 63
+  unit: 3.968254e-7
+  one: 1
+  cut: 53.1
+rule:
+  score: price
+  scale: >-
+    mean(gt(difference(
+    ratio(series(fred.VIXCLS), ratio(value(one), series(fred.VIXCLS))),
+    ratio(volatility(price, month), ratio(value(unit), volatility(price, month)))
+    ), value(cut)), quarter)
+  sizing: {weights: equal, side: long}
+source:
+  cite: Bollerslev, Tauchen and Zhou (2009)
+  sample_end: 2007-12-31
+  published: 2009
+wanted:
+  - dataset: cboe-spx-intraday-5m
+    provider: Cboe DataShop
+    access: paid
+    adds: "Five-minute S&P 500 returns back to 1990, for the realised variance that the source uses."
+    expected: "A less noisy premium. The quarters after a high and a low premium differed by only 0.6% here (t = 0.54), so a better measure would most likely not give the rule an edge over random timing."
+    impact: low
