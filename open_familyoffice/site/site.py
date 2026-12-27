@@ -43,6 +43,7 @@ from open_familyoffice.site import (
     home,
     literature,
     paper_index,
+    portfolio_fit,
     tearsheet_view,
     ticker_index,
     unit_index,
@@ -135,6 +136,9 @@ def units_section(  # long-function: one pass over the facts writes the units an
         standings = {s.strategy: s for s in statuses.review(
             registry, {r.unit.id: r.verdict for r in rows["strategies"]}, as_of,
             partial(statuses.changed, folder=folder))}  # fmt: skip
+        # What each strategy adds to the live portfolio, from the records (#4437).
+        fitted = portfolio_fit.fits(registry, folder)
+        fit_rank = portfolio_fit.ranked(fitted, {r.unit.id: r.verdict for r in rows["strategies"]})
         # Each strategy's and portfolio's published paper (#1846), by its id.
         linked = unit_papers.links([u for k in unit_index.KINDS for u in found_facts[k]], papers)
         # The unit pages take minutes, so a bar or a line a minute says how far they are (#2803).
@@ -149,8 +153,9 @@ def units_section(  # long-function: one pass over the facts writes the units an
                                              rows["strategies"])
                      if kind == ticker_index.KIND else {"index.html": {}})  # fmt: skip
             for page, view in views.items():
+                ranked = fit_rank if kind == "strategies" and page == "index.html" else None
                 render(f"{kind}/{page}", f"_{kind}.html", units=items, **view,
-                       **context)  # fmt: skip
+                       fit_rank=ranked, **context)  # fmt: skip
             if kind == "datasets":
                 render("datasets/wanted/index.html", "_wanted.html",
                        rows=wanted.rank(registry), **context)  # fmt: skip
@@ -161,6 +166,7 @@ def units_section(  # long-function: one pass over the facts writes the units an
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
                        unit_paper=linked.get(unit.id),  # a strategy's or a portfolio's
                        standing=standings.get(unit.id) if kind == "strategies" else None,
+                       fit=fitted.get(unit.id) if kind == "strategies" else None,  # #4437
                        climb=_climb(kind, unit.id, store),
                        pool_climb=(climb_report.published(folder, unit.id)
                                    if kind == "portfolios" else None),
