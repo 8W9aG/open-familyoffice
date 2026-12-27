@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1550, one-sided p 0.9861 over 249 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.030862 (#2948), and its mean excess over the benchmark is -0.000694"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1237, one-sided p 0.9643 over 249 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.024426 (#2948), and its mean excess over the benchmark is -0.000646"
     },
     {
       "name": "maximum drawdown",
@@ -86,7 +86,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000346 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000298 a period"
     },
     {
       "name": "data quality",
@@ -235,8 +235,8 @@
     "beta, market": 0.199613520247,
     "beta, market down": 0.211340897117,
     "beta, market up": 0.186795412282,
-    "excess over competitor": -0.000346039218432,
-    "excess over exposure-matched buy and hold": -0.000108306813055,
+    "excess over competitor": -0.000297519018169,
+    "excess over exposure-matched buy and hold": -6.41721923354e-05,
     "exposure null percentile": 0.362,
     "exposure null p-value": 0.638361638362,
     "in-market periods": 1909.0,
