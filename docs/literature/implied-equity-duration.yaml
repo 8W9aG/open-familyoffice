@@ -1,0 +1,4 @@
+credit: Dechow, Sloan & Soliman, 2004
+section: Asset pricing & factors
+status: used
+why: Adapts Macaulay duration to equities, linking distant cash flows to higher beta, volatility, and discount-rate sensitivity; motivates docs/tickers/VGT.md and VGT rate-duration strategies.

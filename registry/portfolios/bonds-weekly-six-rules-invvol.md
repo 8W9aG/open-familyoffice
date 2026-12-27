@@ -115,3 +115,17 @@ Inverse volatility assumes that each sleeve's return for its risk is about the s
 None opened. Asness, Frazzini and Pedersen (2012) and DeMiguel, Garlappi and Uppal (2009) are already reviewed in `docs/literature/`.
 
 **Note, 2026-12-23 (#3970): the check "excess after costs and tax" is now after tax.** Before, the harness took no tax off a pool of mixed kinds of strategy, although the check's name said so. The monthly gap over bills falls from −0.0041 to −0.0687. The two euro carry sleeves held short positions, so they stay before tax. The verdict is still "rejected". The returns in the record and in the text above stay before tax.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.11% | +2.11% |
+| Sharpe ratio, net | -0.005 | -0.006 |
+| Maximum drawdown | -55.5% | -55.5% |
+| Deflated Sharpe ratio | 0.488 | 0.487 |
+
+The verdict does not change.

@@ -1,0 +1,28 @@
+name: Buy the side of Kalshi's GDP markets that payroll growth in the quarter favours
+description: "GDP is employment times output per worker, and payrolls count employment each month, about a week after the month ends. A thin Kalshi market may price the count late. Each day, it reads nonfarm payrolls (FRED's PAYEMS, as known then from its vintages). For each Kalshi GDP market that closes within 90 days, it finds the yearly rate at which payrolls grew in the quarter that the market resolves on, over the quarter before. A month not known yet takes the last known value. It adds 1.5 points for productivity, a fixed assumption. When the sum is 1 point or more above the market's threshold it buys yes, and when it is 1 point or more below it buys no, if that side's last traded price is from 15c to 85c. Each order is 3% of the bankroll, as a taker who pays Kalshi's fee, and it holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [KALSHI-GDP]
+datasets:
+  - {dataset: fred, symbol: PAYEMS}
+benchmark: cash
+parameters:
+  days_to_close: 90
+  productivity: 1.5
+  margin: 1.0
+  low: 0.15
+  high: 0.85
+  stake: 0.03
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes on each GDP market each day, in place of the later taker trades."
+    expected: "Fills on the 3,401 of 3,500 orders that found no later taker trade on their side, and equal stakes, so that a few large fills don't decide the result."
+    impact: high
+  - dataset: index of aggregate weekly hours
+    provider: US Bureau of Labor Statistics, through FRED
+    access: free
+    adds: "The hours worked in the quarter, released with payrolls, so that a cut in hours counts as well as a cut in jobs."
+    expected: "A closer estimate of output in quarters when firms cut hours before jobs."
+    impact: low

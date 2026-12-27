@@ -94,3 +94,18 @@ Net subperiods, against bills over the same days:
 ## Literature issues opened
 
 - #1643: Lustig, Roussanov and Verdelhan (2011), common risk factors in currency markets. Koijen, Moskowitz, Pedersen and Vrugt (2018) is reviewed in `docs/literature/carry.md`. Asness, Moskowitz and Pedersen (2013) is reviewed in `docs/literature/value-momentum-everywhere.md`, and Taylor, Peel and Sarno (2001) is tracked in #1241.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.02% | +2.01% |
+| Sharpe ratio, net | +0.089 | +0.087 |
+| Maximum drawdown | -12.3% | -12.3% |
+| Costs, of capital | 1.1% | 1.3% |
+| Deflated Sharpe ratio | 0.226 | 0.223 |
+
+The verdict does not change.

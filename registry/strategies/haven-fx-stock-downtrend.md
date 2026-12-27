@@ -4,7 +4,7 @@
 
 - **Claim:** The yen and the franc gain against the dollar while US stocks are below their level a year ago, so holding them only then beats bills.
 - **Rule:** Each month, hold JPYUSD and CHFUSD in equal shares while SPY's close is below its close 252 bars before, else bills.
-- **Result:** Return +2.2% a year against bills' +2.3% from 1996 to 2026, with a Sharpe of +0.01 and a drawdown of 15%; rejected.
+- **Result:** Return +2.2% a year against bills' +2.3% from 1996 to 2026, with a Sharpe of +0.00 and a drawdown of 15%; rejected.
 
 ## The claim
 
@@ -83,3 +83,18 @@ None opened. Both sources have reviews in `docs/literature/` (`carry-fx-volatili
 ## Related units
 
 The `yen-calm-filter` family (`yen-calm-filter`, `yen-stress-exit`, `yen-stress-trend-exit`, all rejected) tests the yen as a haven with the VIX on USDJPY, daily. This unit uses a stock trend, the franc too, and a monthly horizon, so it is a new family. Both families find that a stress signal does not time the haven currencies after carry.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.20% | +2.19% |
+| Sharpe ratio, net | +0.005 | +0.004 |
+| Maximum drawdown | -15.0% | -15.0% |
+| Costs, of capital | 1.3% | 1.5% |
+| Deflated Sharpe ratio | 0.512 | 0.510 |
+
+The verdict does not change.

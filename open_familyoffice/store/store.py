@@ -38,6 +38,7 @@ from open_familyoffice.schedule import BAR_HORIZONS, DAILY
 from open_familyoffice.storage import (
     cot_weeks,
     false_bars,
+    lapsed_forecasts,
     late_posts,
     proxy_facts,
     settled_bars,
@@ -226,7 +227,8 @@ class Store(GraphVersions, TickState):
         vintage's date (:mod:`storage.late_posts`, #2297). It leaves out a share count that a
         filer tagged in thousands or millions (:mod:`storage.share_counts`, #2532). It leaves out
         a net income that a proxy statement gave (:mod:`storage.proxy_facts`, #2695). It keeps
-        one Commitments of Traders report a week (:mod:`storage.cot_weeks`, #3979).
+        one Commitments of Traders report a week (:mod:`storage.cot_weeks`, #3979). It leaves
+        out a surprise against a lapsed forecast (:mod:`storage.lapsed_forecasts`, #4342).
 
         Args:
             source: The series.
@@ -236,7 +238,7 @@ class Store(GraphVersions, TickState):
             The lines: ``{"time", "values", "seen_at"}``. A revision is a later line.
         """
         lines = late_posts.corrected(source, self.raw_records(source, horizon))
-        lines = share_counts.without(source, lines)
+        lines = lapsed_forecasts.without(source, share_counts.without(source, lines))
         lines = cot_weeks.weekly(source, proxy_facts.without(source, lines))
         if horizon != DAILY:
             return lines

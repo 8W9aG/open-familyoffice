@@ -92,3 +92,18 @@ The portfolio lost 4.4% in 2008 and made 5.9% in 2022.
 ## Note, 2026-12-19: each member decides at its own horizon
 
 Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.02 to +0.02, the maximum drawdown from 15% to 15%, and the turnover from 2.14% to 2.11% a period. The verdict stays "rejected". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.27% | +2.25% |
+| Sharpe ratio, net | +0.023 | +0.020 |
+| Maximum drawdown | -14.8% | -14.8% |
+| Costs, of capital | 18.1% | 19.0% |
+| Deflated Sharpe ratio | 0.550 | 0.544 |
+
+The verdict does not change.

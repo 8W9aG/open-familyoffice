@@ -1,0 +1,25 @@
+name: IYW versus SPY technology sector momentum switch
+description: "Monthly dual-momentum switch between iShares U.S. Technology ETF (IYW) and SPDR S&P 500 ETF Trust (SPY) across the full 2000-2026 history, grounded in Moskowitz and Grinblatt (1999) and docs/tickers/IYW.md. IYW carries a 1.21 SPY beta and +0.849 correlation, amplifying both expansions and bear markets. Each month it selects the stronger of IYW or SPY by trailing 126-day return whenever its trailing 200-day return is positive, scaled to a 15% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of IYW and SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [IYW, SPY]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Moskowitz and Grinblatt (1999)
+  sample_end: 1995
+  published: 1999

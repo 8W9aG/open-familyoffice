@@ -1,0 +1,21 @@
+name: VZ versus SPY 10-year Treasury yield duration switch
+description: "Weekly interest-rate regime switch between Verizon Communications (VZ) and SPDR S&P 500 ETF Trust (SPY), grounded in Jiang and Sun (2020), Baker and Wurgler (2012), and docs/tickers/VZ.md. Falling Treasury yields trigger yield-seeking inflows into high-dividend equities like VZ, while rising yields pressure bond proxies relative to the broad market. Each week it holds VZ while the 21-day mean of FRED DGS10 sits at or below its 252-day median, and holds SPY when yields rise above their trailing one-year median. The benchmark is 1/N of VZ and SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [VZ, SPY]
+datasets:
+  - {dataset: fred, symbol: DGS10}
+parameters:
+  one: 1
+  fast_window: 21
+  slow_window: 252
+rule:
+  score: price
+  when: (ratio(price, ticker(VZ)) >= $one and ratio(price, ticker(VZ)) <= $one and mean(series(fred.DGS10), fast_window) <= median(series(fred.DGS10), slow_window)) or (ratio(price, ticker(SPY)) >= $one and ratio(price, ticker(SPY)) <= $one and mean(series(fred.DGS10), fast_window) > median(series(fred.DGS10), slow_window))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Jiang and Sun (2020)
+  sample_end: 2016
+  published: 2020

@@ -290,3 +290,28 @@ We reran the 14 strategies on the new series, from 2023 to 22 December 2026. The
 | `emotion-surprise-jump-21d` | +9.9% | +10.1% | +11.9% | +0.55 | −19.3% | 0.002 |
 
 **The net returns are before UK tax on gains and dividends (#3964).** The abstract and the contributions say that the 14 strategies were evaluated after Interactive Brokers fees, range-estimated spreads and UK tax. The harness applies UK tax only to a strategy's excess over a benchmark, as in the verdict's check, and only to the strategies that never sell short. The net returns, Sharpe ratios and drawdowns in this paper and in Table A1, and those of `SPY`, are after costs and before that tax. Each dividend is net of the tax withheld at source. No number changes, and all 14 strategies are still rejected.
+
+### 2026-12-26
+
+**A rerun with better news counts for five companies keeps each verdict (#4316).** GDELT often writes a company's name in another way than the project's registry did. For example, it cuts "Bank of America Corp" to "america corp". So the news series of five stocks missed almost all of their articles: Bank of America, T-Mobile, Cognizant, Booking and SLB. We labelled a sample of the articles for each candidate name, and kept each name with a precision of at least 0.9 ([analysis](../../docs/analyses/gdelt-company-names.md)). Issue #4316 then read GDELT's archive again from January 2023. Up to 26 December 2026, Bank of America has 93,316 mentions, against 1,444 before. SLB has 11,712, against 47.
+
+We reran the 14 strategies on the new series, to 24 December 2026. Table A2 compares them with the project's earlier records, on the days that both share. The new news changes the return of a strategy by −2.8 to +1.4 percentage points a year. The five-day rules move the most. All 14 strategies are still rejected. The largest deflated Sharpe ratio is 0.006, over the family's 15 trials, and none passes StepM. So the main conclusion of this paper stands. The profiles, the replay at zero cost and the event study above were not run again, and they describe the first series.
+
+**Table A2.** The 14 strategies after the rerun of 26 December 2026, net of costs. The first two columns are the return a year on the shared days, with the earlier and the new news series. The other columns are over the whole new test: 953 days for the five-day rules and 937 for the 21-day rules. `SPY` earned +19.6% and +18.5% a year over the two spans, with Sharpe ratios of +1.00 and +0.94.
+
+| Strategy | Shared days, earlier news | Shared days, new news | Return a year | Sharpe | Max DD | DSR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `emotion-fear-jump-5d` | +7.9% | +5.1% | +5.4% | +0.13 | −17.9% | 0.000 |
+| `emotion-fear-jump-21d` | +10.4% | +10.0% | +10.4% | +0.46 | −19.6% | 0.002 |
+| `emotion-anger-jump-5d` | +10.5% | +8.2% | +8.7% | +0.34 | −18.6% | 0.001 |
+| `emotion-anger-jump-21d` | +8.9% | +8.5% | +9.0% | +0.36 | −18.9% | 0.001 |
+| `emotion-disgust-jump-5d` | +8.2% | +7.7% | +8.2% | +0.33 | −18.7% | 0.000 |
+| `emotion-disgust-jump-21d` | +13.9% | +13.5% | +13.8% | +0.69 | −17.1% | 0.006 |
+| `emotion-sadness-jump-5d` | +9.9% | +7.1% | +7.4% | +0.25 | −21.8% | 0.000 |
+| `emotion-sadness-jump-21d` | +12.4% | +12.1% | +12.6% | +0.58 | −19.5% | 0.004 |
+| `emotion-joy-jump-5d` | −26.4% | −25.2% | −25.3% | −2.22 | −68.0% | 0.000 |
+| `emotion-joy-jump-21d` | −19.4% | −18.5% | −18.8% | −1.75 | −55.5% | 0.000 |
+| `emotion-anticipation-jump-5d` | −26.5% | −25.2% | −25.3% | −2.22 | −68.6% | 0.000 |
+| `emotion-anticipation-jump-21d` | −18.7% | −18.4% | −18.6% | −1.74 | −55.0% | 0.000 |
+| `emotion-surprise-jump-5d` | +6.5% | +5.5% | +5.9% | +0.16 | −22.0% | 0.000 |
+| `emotion-surprise-jump-21d` | +11.8% | +11.3% | +11.8% | +0.55 | −19.4% | 0.003 |

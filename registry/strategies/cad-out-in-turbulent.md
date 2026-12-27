@@ -77,3 +77,18 @@ Section 4 of the report says that the latest build has no usable edge into `CADU
 ## Literature
 
 No literature issue was opened. The carry-volatility review (`docs/literature/carry-fx-volatility.md`) covers the main source of the mechanism, and the research report is in the repo.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.15% | +2.14% |
+| Sharpe ratio, net | +0.102 | +0.100 |
+| Maximum drawdown | -9.9% | -9.9% |
+| Costs, of capital | 5.7% | 6.1% |
+| Deflated Sharpe ratio | 0.689 | 0.685 |
+
+The verdict does not change.

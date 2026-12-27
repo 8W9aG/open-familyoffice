@@ -37,12 +37,15 @@ from open_familyoffice.data.macro import (
     gdelt,
     market_events,
     membership,
+    refunding,
     release_forecasts,
     releases,
     wikipedia,
 )
 from open_familyoffice.data.macro import fomc as calendar
 from open_familyoffice.data.macro import fred as api
+from open_familyoffice.data.macro.fed import events as fed_events
+from open_familyoffice.data.macro.usda import reports as usda
 from open_familyoffice.data.markets import (
     alpha_vantage_earnings,
     alpha_vantage_intraday,
@@ -412,46 +415,49 @@ def _utc_text(stamp: str) -> str:
     return datetime.fromisoformat(stamp).astimezone(UTC).isoformat()
 
 
+# The macro calendar's families that read on from the newest bar: #1396, #1400 and #1402.
+READ_ON = {refunding.FAMILY: refunding.pull, fed_events.FAMILY: fed_events.pull,
+           usda.FAMILY: usda.pull}  # fmt: skip
+
+
 def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     """Pull one series of the macro calendar: the FOMC, a release, EIA, a bank or NYSE.
 
     An FOMC series reads each year's historical page from 1936 to 2020, then the calendar
-    page (:func:`fomc.fetch`). A release reads its days from FRED (:func:`releases.dates`),
-    with the key that :func:`fred` uses. The store keeps only what is new.
+    page (:func:`fomc.fetch`). A release reads its days from FRED (:func:`releases.pull`),
+    which skips the pull when FRED_API_KEY isn't set. The store keeps only what is new.
 
     Args:
         symbol: ``fomc.statement``, ``fomc.minutes``, ``fomc.ahead``, ``release.<id>`` such
-            as ``release.50`` (:data:`releases.RELEASES`), an auction's ``auction.<key>`` or
+            as ``release.50`` or a name (:func:`releases.covers`), an auction's ``auction.<key>`` or
             ``result.<key>``, an EIA report's ``wpsr.<series>`` or ``ngs.<series>``, or a
             central bank's ``<bank>.decision`` or ``<bank>.ahead``, such as ``ecb.ahead``, or a
-            series of NYSE's calendar, ``market.<series>`` (:func:`market_events.pull`).
+            series of NYSE's calendar, ``market.<series>`` (:func:`market_events.pull`), or of
+            a family of :data:`READ_ON`, such as ``refunding.sizes`` or ``usda.wasde``.
         horizon: Unused: an event has no horizon.
-        last: Unused: every pull reads every page.
+        last: The newest bar's time. The families of :data:`READ_ON` read on from it.
 
     Returns:
-        The series' events (:func:`fomc.bars`, :func:`releases.bars`, :func:`auctions.bars`,
-        :func:`eia.bars`, :func:`central_banks.bars` or :func:`market_events.pull`). An
-        auction key that no auction has gives none.
+        The series' events. An auction key that no auction has gives none.
 
     Raises:
-        ValueError: The symbol is none of these, or an EIA report, a bank or the market has
-            no such series.
-        FetchSkipped: The symbol is a release, and FRED_API_KEY isn't set.
+        ValueError: The symbol is none of these, or an EIA report, a bank, the market or the
+            refunding has no such series.
     """
-    del horizon, last  # an event has no horizon, and every pull reads every page
+    del horizon  # an event has no horizon
     # A symbol with a second dot is refused whichever dot splits it.
     source, _, series = symbol.partition(".")  # pragma: no mutate, equivalent
     if source == market_events.FAMILY:  # NYSE's calendar and its rules' events (#1394)
         return market_events.pull(series)  # with #1685's index reviews, VIX and crypto
+    if source in READ_ON:
+        return READ_ON[source](series, last)
     if source in central_banks.BANKS:  # the other central banks' decisions (#1399)
         return central_banks.pull(source, series, central_bank_pages.read)
     if source in (auctions.EVENT, auctions.RESULT, eia.WPSR, eia.NGS):  # #1395, EIA's #1397
         pull = auctions.pull if source in (auctions.EVENT, auctions.RESULT) else eia.pull
         return pull(source, series)
-    if source == "release" and series.isdigit() and int(series) in releases.RELEASES:
-        if not (key := os.environ.get("FRED_API_KEY")):
-            raise FetchSkipped("no key: set FRED_API_KEY")
-        return releases.bars(releases.dates(int(series), key), int(series))
+    if source == releases.FAMILY and releases.covers(series):  # by FRED's id or a name (#1401)
+        return releases.pull(series)
     if source != "fomc" or series not in calendar.SERIES:
         names = ", ".join(f"fomc.{s}" for s in calendar.SERIES)
         raise ValueError(f"{symbol!r} is not one of {names}, or release.<id> of releases.RELEASES")

@@ -6,7 +6,7 @@ Built for the `SNDK` deep dive to test whether combining GDELT fear spikes with 
 
 - **Claim:** Buying S&P 100 stocks after a 2-sigma GDELT fear spike once attention cools and 10-day momentum stabilizes captures reversals.
 - **Rule:** Weekly, hold up to ten S&P 100 GDELT stocks with a 2-sigma fear jump in 21 bars, positive 10-day return, and 5-day Wikipedia views under 1.5x the 252-day mean, inverse-vol weighted (20% cap).
-- **Result:** Net Sharpe +0.17 vs. +0.90 for `SPY` (2023–2026), +6.3%/yr, DD −22.5%, DSR 0.63; rejected.
+- **Result:** Net Sharpe +0.22 vs. +0.93 for `SPY` (2023–2026), +7.0%/yr, DD −21.9%, DSR 0.66; rejected.
 
 ## The claim and mechanism
 
@@ -17,6 +17,8 @@ Barber and Odean (2008) and Da, Engelberg, and Gao (2011) link extreme retail at
 - Barber, B. M., and Odean, T. (2008). All that glitters: The effect of attention and news on the buying behavior of individual and institutional investors. *Review of Financial Studies* 21(2), 785–818 (`docs/literature/in-search-of-attention.md`).
 
 ## The result
+
+**Note, 2026-12-26 (#4316): rerun with better news counts for five companies, still rejected.** The `gdelt` series of BAC, TMUS, CTSH, BKNG and SLB now have the names that GDELT gives these companies, from 2023 on. Before, they missed almost all of the articles (`docs/analyses/gdelt-company-names.md`). On the 934 days that both records share, the net return a year is +6.57%, against +6.31% before. The test now ends on 2026-12-24. Over the whole test, the return a year is +7.0% and the Sharpe ratio is +0.22, against +18.4% and +0.93 for buy-and-hold. The DSR is 0.663 over 1 trial. The numbers below are from the earlier runs.
 
 **Note, 2026-12-23 (#3811): rerun with page titles counted for six brands, still rejected.** The `gdelt` series of AMZN, AAPL, TSLA, UBER, NKE and CSCO now count an article when its page title names the brand, from 2023 on. Before, they missed most of those articles (`docs/analyses/gdelt-title-match.md`). On the 933 days that both records share, the net return a year is +6.66%, against +7.76% before. The test now ends on 2026-12-22. Over the whole test, the return a year is +6.6% and the Sharpe ratio is +0.19, against +17.9% and +0.90 for buy-and-hold. The DSR is 0.645 over 1 trial. The numbers below are from the earlier runs.
 

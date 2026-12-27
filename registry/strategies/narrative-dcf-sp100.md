@@ -6,7 +6,17 @@ A pre-registered single trial for `#800`, from `docs/literature/narrative-and-nu
 
 - **Claim:** Translating dated 10-Ks into Damodaran's DCF drivers with a language model beats buying and holding the same stocks.
 - **Rule:** Each week hold up to 5 of 20 S&P 100 stocks with at least 15% upside to a fixed DCF, revising inputs only on 10-Ks and 8-K earnings dates.
-- **Result:** with `claude-haiku-5-5` readings (#2872), Sharpe +0.60 against buy-and-hold's +0.94 from 2020 to 2026, with a drawdown of 52.5% against 27.4%; rejected.
+- **Result:** with `deepseek-flash` readings (#4359), Sharpe +0.37 against buy-and-hold's +1.00 from 2020 to 2026, with a drawdown of 55.7% against 27.4%; rejected.
+
+## Change of model to DeepSeek (#4359)
+
+The maintainer asked to remove the direct Anthropic API calls (#4359). The unit now reads filings with `deepseek-flash` (`provider: deepseek`) through DeepSeek's chat completions API, with the same prompt (`v1`). As in #2872, the unit keeps its name and states the change of model.
+
+- **The model:** on 2026-12-26, DeepSeek's docs say that `deepseek-flash` is served by DeepSeek-V4.1-Flash-1214, released on `2026-12-14` (api-docs.deepseek.com, *Models & Pricing* and *Change Log*). DeepSeek gives no dated snapshot id: the alias moved to a new version in place on 2026-10-17 and on 2026-12-14. Each artifact records the model id that the API returns. If DeepSeek moves the alias again, the readings after the move come from another model, and the spec needs a new `released` date and a new trial.
+- **The readings:** DeepSeek's readings are new series (`<CIK>.deepseek-flash.v1`) and a new folder on the Volume (`narratives/deepseek-flash/v1/`). The Haiku and Muse readings stay where they are, and nothing overwrites them.
+- **The request:** DeepSeek's JSON Output gives valid JSON but does not enforce a schema. So the request sends a fixed format instruction with the JSON Schema after the frozen prompt, and the pipeline checks each field of the reply. Each artifact records the hash of that instruction. The thinking effort is pinned at `high`.
+- **O10:** clean evidence for the DeepSeek readings starts at `2026-12-14`.
+- **The refill:** on 2026-12-26, `deepseek-flash` read the same 191 filings that Haiku read, for the 20 companies, with no failed reading. Each artifact records `deepseek-flash` as the requested and the returned model. The readings and the series are on the Volume. The backtest result below is from these readings.
 
 ## Change of model at the deadline (#2872)
 
@@ -20,7 +30,7 @@ The unit first read filings with `muse-spark-1.3-contributor` (`provider: muse`,
 ## The rule and pre-registered trial choices
 
 - **Universe:** 20 non-financial S&P 100 stocks across six sectors (`AAPL`, `MSFT`, `AMZN`, `GOOGL`, `META`, `NVDA`, `ORCL`, `CRM`, `JNJ`, `LLY`, `UNH`, `PG`, `KO`, `PEP`, `WMT`, `COST`, `HD`, `CAT`, `CVX`, `NKE`). Banks and insurers are excluded because standard FCFF reinvestment is ill-defined for financial firms.
-- **Language model and provenance (`#800`, `#2872`, `arXiv:2606.08285`):** `claude-haiku-5-5` (`provider: anthropic`, released `2026-10-07`, effort `medium`, strict JSON Schema). The API refuses a temperature, so a new call can differ from an earlier one, and the cached artifact is the record. Every immutable reading artifact on the Modal Volume records the exact prompt text, prompt SHA-256, requested and returned model id, filing SHA-256, base-year XBRL snapshot and all three stories.
+- **Language model and provenance (`#800`, `#2872`, `#4359`, `arXiv:2606.08285`):** `deepseek-flash` (`provider: deepseek`, DeepSeek-V4.1-Flash-1214, released `2026-12-14`, thinking effort `high`, JSON Output with the JSON Schema in the prompt). The API ignores a temperature in thinking mode, so a new call can differ from an earlier one, and the cached artifact is the record. Before #4359 the unit read with `claude-haiku-5-5` (`provider: anthropic`, released `2026-10-07`). Every immutable reading artifact on the Modal Volume records the exact prompt text, prompt SHA-256, requested and returned model id, filing SHA-256, base-year XBRL snapshot and all three stories.
 - **Inputs revised only on filings (`#567`, `#568`, `#589`):** Each reading uses Item 1A (Risk Factors) and Item 7 (MD&A) of each 10-K from 2020 onward plus point-in-time `sec-xbrl` base-year numbers. Between 10-Ks, inputs stay fixed and revise only on 8-K Item 2.02 earnings announcements.
 - **Fixed two-stage FCFF DCF (`open_familyoffice/rules/dcf.py`):** 10-year explicit horizon (`forecast_years = 10`, 5 high-growth years then linear fade to `terminal_growth = 0.025`), linear margin convergence from base-year operating margin to target `operating_margin`, reinvestment `max(0, ΔRevenue) / sales_to_capital`, mature terminal reinvestment `terminal_growth / cost_of_capital`, equity bridge (`+ cash + short_term_investments − debt − preferred − minority`) scaled by `1 − failure_prob` and divided by diluted shares.
 - **Three stories:** Each reading states `bear`, `base` and `bull` narratives with probabilities summing to 1. The intrinsic value per share is the probability-weighted expected DCF value across all three stories.
@@ -28,6 +38,23 @@ The unit first read filings with `muse-spark-1.3-contributor` (`provider: muse`,
 - **Trial choices (`#7`):** Every DCF parameter and `model.prompt_version` is hashed in the strategy fingerprint. Any prompt revision or parameter change is a new recorded trial.
 
 ## Backtest result
+
+**Rerun, 2026-12-26 (#4359): `deepseek-flash` readings, still rejected.** The rule, the parameters, the prompt (`v1`) and the 20 stocks are the same; only the model that reads the filings changed. `uv run python scripts/backtest.py narrative-dcf-sp100 --verbose`, from 2020-02-04 to 2026-12-24 (1,733 periods, 1 trial): **`rejected`**.
+
+| Metric | Strategy, net | Buy and hold | 1/N |
+| --- | ---: | ---: | ---: |
+| Total | +91.7% | +301.4% | — |
+| A year | +9.9% | +22.4% | +17.4% |
+| Volatility | 28.0% | 23.3% | — |
+| Sharpe ratio | +0.37 | +1.00 | +0.93 |
+| Sortino ratio | +0.55 | +1.45 | — |
+| Max drawdown | −55.7% | −27.4% | −27.6% |
+
+- **Key metrics:** costs `1.3%` of capital, turnover `1.8%` a rebalance, mean gross exposure `25.4%`, time in market `25.4%`, capital efficiency `+40.9%`, DSR `0.832` (over 1 trial, against `0.95`).
+- **Checks:** failed `deflated Sharpe ratio` (`0.832 < 0.95`), `StepM` (does not reject zero alpha at a 10% FWER), `excess after costs and tax` (mean excess `−0.000432` a period) and `pool candidate` (in-market PSR `0.832 < 0.95`, null p `0.057`). The maximum drawdown is `55.7%`, over the cap of 50%, but `48.3%` vol-targeted to the benchmark, so that check passes.
+- **Warnings:** `survivorship` (#3682), `tail exponent` (lower tail `1.45 ± 0.16`), `competitor` (excess over `SPY` `−0.000128` a period), `bad tick` and `data quality` on the Yahoo closes, and `after the source` (Sharpe `+0.47` against the benchmark's `+1.15` after 2017-02-23).
+- **Against the Haiku readings:** DeepSeek's readings find a 15% margin of safety less often. The rule is in the market `25%` of the time, against Haiku's `50%`, and its Sharpe ratio is lower (`+0.37` against `+0.55`). The three models read the same filings with the same prompt and give Sharpe ratios from `+0.31` (Muse) to `+0.55` (Haiku), all rejected. So the model changes the result by a large amount, but no model makes the rule beat buy-and-hold.
+- **Reading:** as for Haiku, nearly the whole backtest falls before the model's release (`2026-12-14`), so the readings may have seen the outcomes (O10), and that bias favours the rule. It is rejected all the same.
 
 **Rerun, 2026-12-12 (#2872): `claude-haiku-5-5` readings, still rejected.** The rule, the parameters, the prompt (`v1`) and the 20 stocks are the same; only the model that reads the filings changed. `uv run python scripts/backtest.py narrative-dcf-sp100 --verbose`, from 2020-02-04 to 2026-12-11 (1,724 periods, 1 trial): **`rejected`**.
 

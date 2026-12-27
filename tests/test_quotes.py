@@ -51,11 +51,11 @@ def test_the_registered_funds_have_their_quoted_spreads():
     assert reg.tickers["QQQ"].spread is None  # no published figure was readable
 
 
-def test_the_funds_and_pairs_of_1175_have_their_quoted_spreads_from_2024():
+def test_the_funds_of_1175_have_their_quoted_spreads_from_2024():
     reg = units.load()
-    quotes = {t: reg.tickers[t].spread for t in ("GLD", "SLV", "HYG", "SPYD", "EURUSD", "USDJPY")}
+    quotes = {t: reg.tickers[t].spread for t in ("GLD", "SLV", "HYG", "SPYD")}
     assert {t: q.bps for t, q in quotes.items()} == {
-        "GLD": 1.0, "SLV": 2.0, "HYG": 1.0, "SPYD": 2.0, "EURUSD": 1.0, "USDJPY": 1.0}  # fmt: skip
+        "GLD": 1.0, "SLV": 2.0, "HYG": 1.0, "SPYD": 2.0}  # fmt: skip
     assert {q.since for q in quotes.values()} == {date(2024, 1, 1)}
     for ticker in ("USO", "SMH", "VNQ", "DBA", "DBB", "DBE"):
         assert reg.tickers[ticker].spread is None  # no published figure was readable
@@ -68,6 +68,41 @@ def test_every_held_tradable_currency_pair_has_a_quoted_spread():
     pairs = [t for t in held if reg.tickers[t].market == "fx" and reg.tickers[t].tradable]
     assert pairs
     assert [t for t in pairs if reg.tickers[t].spread is None] == []
+
+
+def _pairs():
+    """Each tradable currency pair of the registry, by id."""
+    return {i: t for i, t in units.load().tickers.items() if t.market == "fx" and t.tradable}
+
+
+def test_a_fill_of_every_daily_pair_pays_a_spread_in_every_period():
+    # Yahoo's daily bars of a pair have no high or low after 2010-08-03 (#933). So a month with
+    # no quoted spread is charged nothing (#1358). These bars cover both sides of that date.
+    from open_familyoffice.evaluation.harness import market, simulate
+    from tests.test_harness import FREE
+
+    pairs = _pairs()
+    assert {"EURUSD", "GBPUSD", "USDJPY", "USDCHF", "USDCAD", "AUDUSD", "NZDUSD"} <= set(pairs)
+    lines, close = [], 1.0
+    for i in range(900):
+        day = datetime(2010, 5, 1, tzinfo=UTC) + timedelta(days=i)
+        opened, close = close, 1.0 + 0.01 * (i % 3)
+        values = {"Close": close}
+        if day.date() <= date(2010, 8, 3):  # each close is well off its day's mid-range
+            values |= {"High": max(opened, close), "Low": min(opened, close)}
+        lines.append({"time": day.isoformat(), "seen_at": day.isoformat(), "values": values})
+    for name, ticker in pairs.items():
+        m = market({name: lines}, datetime(2026, 1, 1, tzinfo=UTC), None, {name: ticker.spread})
+        m = replace(m, times=[t for t in m.times if t >= datetime(2010, 6, 1, tzinfo=UTC)])
+        run = simulate(m, lambda now, held, p=name: {} if held else {p: 1.0}, FREE, 1000.0)
+        assert len(run.trades) == len(m.times) - 1, name
+        assert min(t.costs for t in run.trades) > 0, name
+
+
+def test_every_tradable_pair_s_spread_holds_from_its_first_month_with_no_estimate():
+    assert {i: t.spread.since for i, t in _pairs().items()} == dict.fromkeys(
+        _pairs(), date(2010, 9, 1)
+    )
 
 
 def test_the_harness_charges_the_quoted_spread():

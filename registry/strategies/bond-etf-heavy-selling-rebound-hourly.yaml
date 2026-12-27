@@ -1,0 +1,32 @@
+name: Credit and aggregate bond ETFs for a week after heavy selling, hourly
+description: "Buys a bond fund after a rush to sell it, after Campbell, Grossman and Wang (1993), who tie heavy volume in a fall to selling pressure that reverses. Each hour, for each of AGG (US aggregate bonds) and HYG (high-yield corporate bonds), it reads the total return over the last 7 bars (one session) over the standard deviation of the last 140 one-bar total returns (20 sessions). A value below -8, about three standard deviations of a session, with a mean volume over the 7 bars above 1.5 times its 140-bar mean, is a shock. It holds the fund at half of the book for the 35 bars (five sessions) after each shock, and three-month Treasury bills otherwise. The parameters are a session, a month, a week and round numbers, not tuned. The hourly bars come from Alpha Vantage (#1360). The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [AGG, HYG]
+parameters:
+  zero: 0
+  session: 7
+  window: 140
+  fall: -8
+  heavy: 1.5
+  hold: 35
+  cap: 0.5
+rule:
+  score: price
+  when: sum(ratio(return(price(all, reinvested), session), volatility(price(all, reinvested), window)) < $fall and ratio(mean(volume, session), mean(volume, window)) > $heavy, hold) > $zero
+  sizing:
+    weights: equal
+    side: long
+    cap: cap
+source:
+  cite: Campbell, Grossman and Wang (1993)
+  sample_end: 1988-12-30
+  published: 1993-11-01
+wanted:
+  - dataset: ishares-premium-discount
+    provider: iShares (BlackRock)
+    access: free
+    adds: "The daily premium or discount of AGG's and HYG's closing prices to their net asset values."
+    expected: "Lets the rule buy only when a fund trades below its net asset value, so that it can tell selling pressure on the fund from news about credit or rates."
+    impact: medium

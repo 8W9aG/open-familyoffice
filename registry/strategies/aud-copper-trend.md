@@ -6,7 +6,7 @@ Draw `draw-1205000659`: a revise draw for a daily strategy in the fx market, of 
 
 - **Claim:** Hold AUDUSD only while copper's price is rising, and it beats holding AUDUSD, as the Australian dollar follows the metals that Australia exports.
 - **Rule:** Each day, hold AUDUSD long while copper's front-month close rose over the last 63 days, else bills.
-- **Result:** Sharpe +0.25 against AUDUSD's +0.08 from 2006 to 2026, with a drawdown of 31% against 39%; rejected.
+- **Result:** Sharpe +0.24 against AUDUSD's +0.08 from 2006 to 2026, with a drawdown of 31% against 39%; rejected.
 
 ## The claim
 
@@ -74,3 +74,18 @@ Refuted: the net Sharpe ratio is below AUDUSD's, and the drawdown is larger, not
 ## Literature
 
 Chen and Rogoff (2003) is not in `docs/literature/` and no open issue covers it, so this PR opens #2059. Chen, Rogoff and Rossi (2010) already has #1587, and Moskowitz, Ooi and Pedersen (2012) has `docs/literature/time-series-momentum.md`.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +3.33% | +3.25% |
+| Sharpe ratio, net | +0.253 | +0.242 |
+| Maximum drawdown | -30.6% | -31.3% |
+| Costs, of capital | 13.9% | 16.5% |
+| Deflated Sharpe ratio | 0.643 | 0.630 |
+
+The verdict does not change.

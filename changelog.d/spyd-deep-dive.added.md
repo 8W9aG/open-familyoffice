@@ -1,0 +1,1 @@
+- Add SPYD deep dive with three literature reviews, refreshed ticker report, ten backtested strategies, and a post-test analysis.

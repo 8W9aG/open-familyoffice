@@ -70,7 +70,7 @@
 
 **The split as a harness check (issue point 3).** The check is mechanical: one extra dating request per document, the true dates, the forecasts and the outcomes. It needs a strategy that claims evidence from masked text inside the model's window. No unit does. The only strategy with a `model` block is `narrative-dcf-sp100`, and it reads 10-K sections with their company and fiscal year in plain view. Its spec already says that readings before 2026-10-07 leak. It also says that the live paper trade is the clean test. So I open no issue for a harness check now. If a unit ever reports masked evidence, the split, with group sizes and a month-cluster interval, is the check to add next to O10.
 
-**The same model.** `narrative-dcf-sp100` uses `claude-haiku-5-5`, one of the ten models here. Its stated cut-off is June 2026, and the spec counts from its release on 2026-10-07. That is the stricter bound, which `llm-forecaster-pitfalls.md` also supports.
+**The same model.** `narrative-dcf-sp100` uses `claude-haiku-5-5`, one of the ten models here. Its stated cut-off is June 2026, and the spec counts from its release on 2026-10-07. That is the stricter bound, which `llm-forecaster-pitfalls.md` also supports. Note, 2026-12-26: #4359 moved the unit to `deepseek-flash`, released 2026-12-14, which is not one of the ten models here.
 
 **Bond markets (issue point 4).** In bond commentary, the period cues are the economics. Yield levels, Bank of Japan operations and Fed language date a text, and they also carry the signal. So a stronger mask removes signal as fast as it removes dates: Opus 5.5 fell from 77.2% to 61.6%. A strategy that reads rates commentary can't mask its way out of the window. The repo registers no such strategy.
 

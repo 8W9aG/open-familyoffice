@@ -6,7 +6,7 @@ Draw `draw-1217014438`: an explore draw for a weekly strategy in the FX market. 
 
 - **Claim:** A month of asset managers' buying in euro futures predicts a stronger euro against the dollar over the next week.
 - **Rule:** Each week, hold EURUSD long when the asset managers' net share of euro-futures open interest rose over four reports, and short when it fell.
-- **Result:** Return -2.5% a year against bills' +1.6% from 2010 to 2026, with a Sharpe of -0.49 and a drawdown of 55%; rejected.
+- **Result:** Return -2.6% a year against bills' +1.6% from 2010 to 2026, with a Sharpe of -0.50 and a drawdown of 56%; rejected.
 
 ## The claim
 
@@ -75,3 +75,18 @@ The spec has no `source`, because the main source (Evans and Lyons 2002) was not
 ## Literature issues opened
 
 - Issue #3330: Evans and Lyons (2002), order flow and exchange rate dynamics.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -2.51% | -2.61% |
+| Sharpe ratio, net | -0.485 | -0.500 |
+| Maximum drawdown | -55.1% | -55.8% |
+| Costs, of capital | 2.0% | 3.1% |
+| Deflated Sharpe ratio | 0.026 | 0.023 |
+
+The verdict does not change.

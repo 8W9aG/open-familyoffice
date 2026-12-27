@@ -198,7 +198,9 @@ def test_the_wide_count_has_every_trial_of_the_candidates_families(rows):
     families = got["their families"]
     assert set(fx.POOL) < set(families) and "fx-majors-tsmom-band" in families
     counts = {r["counted"]: r for r in rows if r["kind"] == "trials"}
-    assert len(counts) == 4 and counts["their families"]["trials"] == len(families) + 1
+    # The paper's rows are frozen, and a later revision can add a trial to a family.
+    assert len(counts) == 4
+    assert len(fx.POOL) + 1 < counts["their families"]["trials"] <= len(families) + 1
     assert all(r["dsr"] < counts["the record's"]["dsr"] for r in list(counts.values())[1:])
 
 
@@ -211,7 +213,9 @@ def test_the_recorded_run_and_the_studys_row_agree(rows):
     assert not checks["member selection"]
     for name, passed in book["checks"].items():
         assert checks[name] == passed
-    assert book["dsr"] == pytest.approx(committed["metrics"]["dsr"], abs=1e-6)
+    # The study ran before the pairs paid a spread from 2010-09 to 2023-12 (#1358). That cost
+    # lowers the record's DSR from 0.99875 to 0.99859. The paper's addendum gives both.
+    assert book["dsr"] == pytest.approx(committed["metrics"]["dsr"], abs=2e-4)
     assert _one(rows, kind="span", book="top 3", **span)["max_drawdown"] == pytest.approx(
         committed["strategy, net"]["max drawdown"], abs=1e-4
     )

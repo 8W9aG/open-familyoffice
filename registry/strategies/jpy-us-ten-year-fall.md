@@ -65,3 +65,18 @@ The rule did better than the pair only in the two spans in which the yen fell, b
 ## Literature issues
 
 None opened. The thesis rests on the carry review, which `docs/literature/carry.md` already covers. This run was unattended, so no new source was searched for.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -1.28% | -1.29% |
+| Sharpe ratio, net | -0.281 | -0.282 |
+| Maximum drawdown | -46.6% | -46.7% |
+| Costs, of capital | 9.7% | 10.0% |
+| Deflated Sharpe ratio | 0.062 | 0.061 |
+
+The verdict does not change.

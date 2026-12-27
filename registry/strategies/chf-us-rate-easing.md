@@ -73,3 +73,18 @@ By calendar year, the rule gained most where it held bills while the Fed raised 
 ## Literature issues
 
 None. The thesis cites no paper, only the dependency graph's build as of 2020-01-01, and no web source was read in this unattended run.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.97% | +1.96% |
+| Sharpe ratio, net | +0.063 | +0.062 |
+| Maximum drawdown | -23.4% | -23.4% |
+| Costs, of capital | 1.7% | 2.0% |
+| Deflated Sharpe ratio | 0.621 | 0.620 |
+
+The verdict does not change.

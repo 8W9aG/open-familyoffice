@@ -50,8 +50,8 @@ The checklist has six parts. The items in parts 1 to 3 hold in every market. Par
 - *Compute:* report it with the length of the record. Normalise the Calmar ratio to one year. Compare it with the expected drawdown of a Brownian motion with the same μ, σ and T: E(MDD) = 1.2533σ√T when μ = 0.
 - *Error:* none in the paper. Use a block bootstrap.
 - *Warning:* an observed drawdown far below its expected value suggests smoothed or stale returns. One fund showed 0.42% against 2.49% expected. The review gives no formal threshold.
-- *Note:* drawdown persists from backtest to forward period better than return metrics do (R² 0.34, and 0.67 for volatility, against 0.02 for Sharpe).
-- *Reviews:* [Magdon-Ismail & Atiya](literature/maximum-drawdown.md), [All That Glitters](literature/all-that-glitters.md).
+- *Note:* drawdown persists from backtest to forward period better than return metrics do (R² 0.34, and 0.67 for volatility, against 0.02 for Sharpe). That is drawdown as a forecast of drawdown. A low drawdown isn't a sign of a higher Sharpe ratio later: Huang's result on it changes sign with the screen.
+- *Reviews:* [Magdon-Ismail & Atiya](literature/maximum-drawdown.md), [All That Glitters](literature/all-that-glitters.md), [Huang](literature/38-performance-metrics-on-trial.md).
 
 **M6. Down-market and up-market beta, and returns in the worst months.**
 
@@ -263,6 +263,13 @@ Futures, options and futures options became markets of their own in #133. A stra
 - Charge the cost of capital on money locked until resolution. One edge vanished at a 15% discount rate.
 - Choose the markets before they resolve: every market open at a given time. Allow for errors in resolution, 1% to 5% for retrieved resolutions.
 - Check capacity against the order book. The best offer in one example held $33.60.
+- Don't read a payout as the agency's print. The contract's terms decide what it pays, and an event can settle with no print (#4436). After the US shutdown of October and November 2025, Kalshi paid two events on a substitute:
+  - The BEA cancelled its advance estimate of GDP for 2025 Q3 on 24 November 2025, and Kalshi paid `KXGDP-25OCT30` that day at 3.8%. The [terms](https://assets.kalshi.com/contract_terms/GDP.pdf) then use the previous quarter's most recent estimate, and 2025 Q2 was 3.8%. The BEA's [first estimate](https://www.bea.gov/news/2025/gross-domestic-product-3rd-quarter-2025-initial-estimate-and-corporate-profits) for Q3 was 4.3%, on 23 December. So the threshold of 4.0% paid no, and the print would have paid yes.
+  - The BLS [cancelled](https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm) the CPI of October 2025, and Kalshi paid `KXCPI-25OCT` on 22 November (UTC) at 0.2%. The [terms](https://assets.kalshi.com/contract_terms/CPI.pdf) then turn the last 12-month change into a monthly rate. September's 3.0% gives 0.25%.
+  - `KXCPI-25NOV` was paid on its release at 0.2%, but that is the change over the [two months](https://www.bls.gov/news.release/archives/cpi_12182025.htm) from September. No one-month change exists.
+  - The payrolls events of September to November 2025 fit their prints. October's was paid on 16 December, with November's report.
+
+  A backtest keeps these payouts, because a holder got that money. On 2026-12-27, all 1,135 stored payouts of Kalshi's GDP, CPI and payrolls markets were Kalshi's final ones. We found no notice from Kalshi on these events. The reasons above are our reading of the terms, in a file dated 29 September 2026.
 - *Reviews:* [Bürgi et al.](literature/kalshi-makers-takers.md), [Page & Clemen](literature/prediction-market-calibration.md), [Le](literature/crowd-wisdom-calibration.md), [Paleka et al.](literature/llm-forecaster-pitfalls.md).
 
 ### Event-driven and catalyst strategies

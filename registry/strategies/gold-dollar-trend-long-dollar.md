@@ -130,3 +130,18 @@ The family was rerun, because this run is its third trial. `gold-dollar-trend` s
 ## Literature issues opened
 
 None. Moskowitz, Ooi and Pedersen (2012) is reviewed in `docs/literature/`, and #1126 and #1127 cover the other two papers.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +10.16% | +10.14% |
+| Sharpe ratio, net | +0.585 | +0.584 |
+| Maximum drawdown | -43.5% | -43.6% |
+| Costs, of capital | 45.6% | 46.6% |
+| Deflated Sharpe ratio | 0.982 | 0.982 |
+
+The verdict does not change.

@@ -1,0 +1,17 @@
+{
+  "id": "draw-1227021731",
+  "drawn_at": "2026-12-27T02:17:31.386467+00:00",
+  "seed": 386467,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "options",
+  "horizon": "monthly",
+  "unit": "options-weekly-put-write-half-fixed-weights-buffer",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: a portfolio needs a strategy in options at it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1227021731"
+}

@@ -1,0 +1,27 @@
+name: Fade a two-sigma stretch in the ratio of the Australian to the New Zealand dollar
+description: "The pairs rule of Gatev, Goetzmann and Rouwenhorst (2006), applied to one economic pair of currencies. Each day it reads the ratio of AUDUSD to NZDUSD against its mean over the last 252 bars. When the ratio is more than two standard deviations high, it sells AUDUSD and buys NZDUSD in equal halves, and when it is that low, the reverse. It closes when the ratio is back at its mean, or 126 bars after the last bar beyond two standard deviations. The dollar's own moves mostly cancel between the legs, and each leg earns or pays its short-rate gap (#1081). The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+benchmark: cash
+tickers: [AUDUSD, NZDUSD]
+parameters:
+  formation: 252
+  open: 2
+  close: 0
+  hold: 126
+rule:
+  score: band(zscore(difference(ratio(ticker(AUDUSD), price), ratio(price, ticker(NZDUSD))), formation), open, close, hold)
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Gatev, Goetzmann and Rouwenhorst (2006)
+  sample_end: 2002
+  published: 2006
+wanted:
+  - dataset: AUD/NZD cross rate and its quoted spread
+    provider: EBS or LSEG
+    access: paid
+    adds: "The cross's own daily price and spread, in place of two dollar pairs with a spread on each leg."
+    expected: "One spread in place of two on each trade, and a ratio with no error from two closes read at different moments."
+    impact: low

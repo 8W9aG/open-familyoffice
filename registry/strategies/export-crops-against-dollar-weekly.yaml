@@ -1,0 +1,33 @@
+name: US export crops against the dollar's last quarter, weekly
+description: "After Akram (2008), who finds that a decline in the dollar leads to a surge in commodity prices. The United States exports corn, soybeans, wheat and cotton at dollar prices, so a weaker dollar should raise foreign demand for them, with a lag. Each week it reads the change in FRED's nominal broad dollar index (DTWEXBGS, as known then) over its last 63 daily values. It holds ZC, ZS, ZW and CT futures in equal shares, long all four after the dollar fell and short all four after it rose. The weekly step, the four crops and the short side are this test's choices, not the paper's, and the window is not tuned. The futures are Yahoo's continuous front months, back-adjusted by ratio at each roll. The benchmark is bills. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+benchmark: cash
+tickers: [ZC, ZS, ZW, CT]
+datasets:
+  - {dataset: fred, symbol: DTWEXBGS}
+parameters:
+  lookback: 63
+  zero: 0
+rule:
+  score: difference($zero, return(series(fred.DTWEXBGS), lookback))
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Akram (2008)
+  sample_end: 2007-12-31
+  published: 2008-08-21
+wanted:
+  - dataset: quoted bid and ask of CBOT grain and ICE cotton futures
+    provider: Databento (CME Globex and ICE Futures US)
+    access: paid
+    adds: "A measured spread for ZC, ZS, ZW and CT, in place of the harness's estimate from the daily range."
+    expected: "Much lower costs. The Sharpe ratio before costs was about +0.23 here, which is too small to pass with one trial, so the verdict most likely stays rejected."
+    impact: medium
+  - dataset: USDA weekly export sales by crop
+    provider: USDA Foreign Agricultural Service (Export Sales Reporting)
+    access: free
+    adds: "Net new export sales of corn, soybeans, wheat and cotton each week, which is the step between the dollar and the price in this thesis."
+    expected: "A direct test of whether sales follow the dollar with a lag, and whether the price waits for them."
+    impact: medium

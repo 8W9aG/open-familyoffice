@@ -1,0 +1,25 @@
+name: VIG versus SCHD dividend growth and yield quality duel
+description: "Monthly dual-momentum switch between Vanguard Dividend Appreciation ETF (VIG) and Schwab U.S. Dividend Equity ETF (SCHD), grounded in Nissim and Ziv (2001) and docs/tickers/VIG.md. Contrasts low-yield dividend-growth quality (VIG, top-25% yield excluded) against higher-yielding fundamental dividend quality (SCHD, +0.930 daily correlation). Each month it selects the stronger of VIG or SCHD by trailing 126-day return whenever its trailing 200-day return is positive, scaled to a 15% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of VIG and SCHD bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [VIG, SCHD]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Nissim and Ziv (2001)
+  sample_end: 1998
+  published: 2001

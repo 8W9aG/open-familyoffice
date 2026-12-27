@@ -6,7 +6,7 @@ One of a family of two pre-registered trials. It is `har-vol-managed-open` with 
 
 - **Claim:** The overnight count of news about a stock improves its variance forecast enough to raise the net Sharpe ratio.
 - **Rule:** At each open, hold each S&P 100 member at 1.5/N times min(1, 0.0000825 over its forecast variance).
-- **Result:** Sharpe +0.37 against buy-and-hold's +0.93 from 2024 to 2026, with a drawdown of 12% against 20%; rejected.
+- **Result:** Sharpe +0.38 against buy-and-hold's +0.95 from 2024 to 2026, with a drawdown of 12% against 20%; rejected.
 
 ## The claim
 
@@ -36,6 +36,8 @@ Volatility clusters, so past ranges predict the next day's range. Moreira and Mu
 Expected: a higher net Sharpe ratio or a smaller drawdown than `har-vol-managed-open`. Refuted if neither holds, or if it fails the verdict's tests against SPY.
 
 ## The result
+
+**Note, 2026-12-26 (#4316): rerun with better news counts for five companies, still rejected.** The `gdelt` series of BAC, TMUS, CTSH, BKNG and SLB now have the names that GDELT gives these companies, from 2023 on. Before, they missed almost all of the articles (`docs/analyses/gdelt-company-names.md`). On the 746 days that both records share, the net return a year is +7.70%, against +7.74% before. The test now ends on 2026-12-24. Over the whole test, the return a year is +7.9% and the Sharpe ratio is +0.38, against +17.3% and +0.95 for buy-and-hold. The DSR is 0.615 over 5 trials. The numbers below are from the earlier runs.
 
 **Note, 2026-12-23 (#3811): rerun with page titles counted for six brands, still rejected.** The `gdelt` series of AMZN, AAPL, TSLA, UBER, NKE and CSCO now count an article when its page title names the brand, from 2023 on. Before, they missed most of those articles (`docs/analyses/gdelt-title-match.md`). On the 740 days that both records share, the net return a year is +7.48%, against +7.49% before. The test now ends on 2026-12-22. Over the whole test, the return a year is +7.7% and the Sharpe ratio is +0.37, against +16.9% and +0.93 for buy-and-hold. The DSR is 0.608 over 5 trials. The numbers below are from the earlier runs.
 

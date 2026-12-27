@@ -6,7 +6,7 @@ Draw `draw-1203012657`: a revise draw for a weekly FX strategy. It revises `fx-m
 
 - **Claim:** Trend in the seven major dollar pairs earns more when the pair's carry points the same way.
 - **Rule:** Each week, hold a pair long when its price is above its one-year average and its carry is positive, short when both are negative, else bills.
-- **Result:** Sharpe -0.07 and +0.8% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 35%; rejected.
+- **Result:** Sharpe -0.08 and +0.7% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 36%; rejected.
 
 ## What failed in the family
 
@@ -91,3 +91,18 @@ The family's three trials now show one pattern: each filter on the 12-month tren
 ## Literature issues opened
 
 - A review of Bhansali, Davis, Dorsten and Rennison (2015), which this unit's source is (#1523).
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.83% | +0.75% |
+| Sharpe ratio, net | -0.074 | -0.084 |
+| Maximum drawdown | -34.9% | -35.7% |
+| Costs, of capital | 22.3% | 24.1% |
+| Deflated Sharpe ratio | 0.334 | 0.310 |
+
+The verdict does not change.

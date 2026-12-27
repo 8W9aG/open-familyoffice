@@ -6,7 +6,7 @@ Draw `draw-1210190218`: an explore draw for a daily strategy in the currency mar
 
 - **Claim:** When crude oil and USDCAD moved the same way over a month, the Canadian dollar catches up with oil.
 - **Rule:** Each day, hold USDCAD against oil's 21-day move while USDCAD moved with oil over those 21 days, else bills.
-- **Result:** Sharpe -0.30 against USDCAD's +0.03 from 2003 to 2026, with a drawdown of 27% against 29%; rejected.
+- **Result:** Sharpe -0.35 against USDCAD's +0.03 from 2003 to 2026, with a drawdown of 29% against 29%; rejected.
 
 ## The claim
 
@@ -73,3 +73,18 @@ The thesis didn't hold. A month in which USDCAD moved with oil, against its usua
 ## Literature issues
 
 - Issue #2585, for Ferraro, Rogoff and Rossi (2015), whose text this unit couldn't read.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.28% | +0.04% |
+| Sharpe ratio, net | -0.298 | -0.349 |
+| Maximum drawdown | -27.0% | -28.7% |
+| Costs, of capital | 44.0% | 48.5% |
+| Deflated Sharpe ratio | 0.076 | 0.047 |
+
+The verdict does not change.

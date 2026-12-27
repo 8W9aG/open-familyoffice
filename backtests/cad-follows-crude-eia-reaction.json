@@ -1,7 +1,7 @@
 {
   "strategy": "cad-follows-crude-eia-reaction",
   "fingerprint": "a549f5c7877f1073136f79d86de601ed7fec679960a9410e83ba5bb972fb261b",
-  "context": "01ba5c0a5deaf8ca353fd9e2e48a45b4d8a805fa81e0fc9f913754bcdc87bd5a",
+  "context": "4377f84daafe31e2cf2b7274d4fdebbba8c4f1776af194b8ca4b62577078b15a",
   "run": "2026-12-16T02:07:56.084548+00:00",
   "start": "2024-07-15T05:00:00+00:00",
   "end": "2026-12-16T01:00:00+00:00",

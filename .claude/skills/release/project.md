@@ -22,7 +22,7 @@ None yet. When paper trades run on Modal, check that the last hourly tick of eac
 
 ## Refresh
 
-None yet. An evaluation that is too slow to run for each change is listed here when one exists.
+- **What the live portfolio needs:** run `uv run python scripts/portfolio_needs.py`, and commit `registry/draws/needs.json`. It weights the market of each strategy draw (#4438). Run it when another portfolio goes live too.
 
 ## Check
 

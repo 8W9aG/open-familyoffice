@@ -9,6 +9,10 @@ registry. It names the page that states the spread and the day it was read. The 
 from ``since``. Before decimalisation, a spread was a sixteenth or an eighth of a dollar, so
 the estimate stays for the months before ``since``.
 
+A month with neither an estimate nor a quoted spread is charged none. Yahoo's daily bars of a
+currency pair have no high or low after 2010-08-03 (#933), so they give no estimate. So each
+pair's ``since`` is 2010-09-01, the first month without one (#1358).
+
 Some hourly bars keep the quoted spread at their own close (:data:`BAR_SPREAD`, #3296), as
 Dukascopy's do from 2003. That quote is a bank's, on its own dealing venue. A retail client can
 pay more, so it is only a lower bound. From 2013, EURUSD's median is about 0.2 to 0.4 basis

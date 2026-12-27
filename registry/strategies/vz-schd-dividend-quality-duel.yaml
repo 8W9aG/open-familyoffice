@@ -1,0 +1,25 @@
+name: VZ versus SCHD telecom yield and dividend quality duel
+description: "Monthly dual-momentum switch between Verizon Communications (VZ) and Schwab U.S. Dividend Equity ETF (SCHD), grounded in Jiang and Sun (2020) and docs/tickers/VZ.md. Compares single-name levered telecom income (+0.511 daily correlation with SCHD) against a diversified dividend-quality basket. Each month it selects the stronger of VZ or SCHD by trailing 126-day return whenever its trailing 200-day return is positive, scaled to a 15% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of VZ and SCHD bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [VZ, SCHD]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Jiang and Sun (2020)
+  sample_end: 2016
+  published: 2020

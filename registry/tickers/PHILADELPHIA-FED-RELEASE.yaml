@@ -1,0 +1,9 @@
+name: Philadelphia Fed manufacturing survey release dates
+market: economic
+venue: Philadelphia Fed, via FRED
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: release.philadelphia_fed
