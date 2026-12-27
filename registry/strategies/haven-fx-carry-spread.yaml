@@ -1,0 +1,25 @@
+name: The higher-rate haven of the Swiss franc and the yen against the other
+description: "At the start of each month, compares CHFUSD and JPYUSD by their carry, the currency's 3-month interbank rate less the US one as known at the bar (OECD rates from FRED, #1415), and holds the higher one long and the lower one short, with half the book on each side. The dollar cancels, so the book earns half the gap between the Swiss and the Japanese rate. Both currencies are havens, so the trade tests whether carry pays without the crash risk of the usual carry book, which is long risk currencies and short havens. Each pair earns or pays its own carry (#1081), and pays its quoted spread and IBKR's FX commission. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+benchmark: cash
+tickers: [CHFUSD, JPYUSD]
+parameters:
+  top: 1
+rule:
+  score: carry
+  sizing:
+    weights: equal
+    side: long_short
+    top: top
+source:
+  cite: Koijen, Moskowitz, Pedersen and Vrugt (2018)
+  sample_end: 2012-09-30
+  published: 2018
+wanted:
+  - dataset: Swiss National Bank policy rate and SARON, daily
+    provider: Swiss National Bank data portal
+    access: free
+    adds: "The Swiss short rate on the day it changes, in place of the OECD's monthly series, which had no release on FRED from February 2022 to January 2024."
+    expected: "The rule would have changed to the franc in late 2022 and not in February 2024, and the harness would pay the right carry. A rough check with the later-published rates still gave a negative Sharpe ratio, so the verdict would most likely not change."
+    impact: medium
