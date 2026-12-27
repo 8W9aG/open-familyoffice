@@ -23,7 +23,7 @@ pump.fun is a launchpad on Solana where anyone can make a token in a minute. Thi
 
 `scripts/pumpfun_pull.py` pulls the trades, `scripts/pumpfun_tokens.py` reduces them to one row for each token, and `scripts/pumpfun_study.py` writes the results. `open_familyoffice/memecoins/curve.py` works out each purchase and sale, and `open_familyoffice/memecoins/replay.py` replays each rule day by day.
 
-- **The curve.** A new token trades against a bonding curve that starts with a virtual reserve of 30 SOL. The price rises as people buy. After about 85 SOL of purchases the curve has sold its tokens, and the token graduates to a pool on PumpSwap.
+- **The curve.** A new token trades against a bonding curve whose first virtual reserve is 30 SOL. The price rises as people buy. After about 85 SOL of purchases the curve has sold its tokens, and the token graduates to a pool on PumpSwap.
 - **Buy.** The purchase uses the reserves 30 seconds after the launch or the graduation. It pays its own price impact, a fee of 1.25% and 0.001 SOL to be included. The curve refused 196 purchases because it had too few tokens left.
 - **Sell.** The sale is 1, 7 or 30 days later, at the reserves of that time. It pays its price impact and the same costs. A sale on a curve can take out only the SOL that is really there. A token that nobody else trades gives back 0.97 of its cost, which is why the median launch seems to lose little.
 - **The fee.** 1.25% is the highest one that pump.fun charges. The pools of more valuable tokens charge less, so the study is a little too strict there. A check of the first sales in the pools gave exactly this fee.
@@ -51,11 +51,11 @@ pump.fun is a launchpad on Solana where anyone can make a token in a minute. Thi
 - **Few rise.** The highest price of the median token is 1.2 times its first one. 3.1% reach ten times.
 - **Creators sell.** 87% of the creators who bought their own token sold more than half of it within a day.
 
-A paper on the fourth quarter of 2024 finds that fewer than 2% of the tokens moved to a large exchange (Mancino, 2025, <https://arxiv.org/abs/2512.11850>). I read only its abstract. Mayhem Mode and the tokens that aren't paired with SOL are part of the difference.
+Mancino (2025, <https://arxiv.org/abs/2512.11850>) studies the fourth quarter of 2024. Fewer than 2% of its tokens moved to a large exchange. I read only the abstract. Mayhem Mode and the tokens that aren't paired with SOL are part of the difference.
 
 ## Who earns the money
 
-The table has the 262,885 launches of the first week that are paired with SOL, and every wallet that traded them in the 7 days after the launch. A gain is the SOL that a wallet took out, less what it paid in, after the fees. A token still held counts for nothing.
+The table has the 262,885 launches of the first week that trade against SOL. It counts every wallet that traded them in the 7 days after the launch. A gain is the SOL that a wallet took out, less what it paid in, after the fees. A token still held counts for nothing.
 
 | Wallet | Positions | Paid in, SOL | Gain, SOL | Median gain, SOL | Made money |
 | --- | --- | --- | --- | --- | --- |
@@ -67,9 +67,9 @@ The table has the 262,885 launches of the first week that are paired with SOL, a
 | pump.fun's agent | 44,217 | 216,280 | -521 | 0.114 | 63% |
 
 - **Everyone who bought after the launch's slot lost 786,000 SOL together.** That is 5.6% of what they paid in, in a week of launches.
-- **Read the first three rows together.** A wallet that sold without a purchase got its tokens from another wallet. Someone who buys in the launch's slot and sends the tokens to other wallets shows as a loss in one row and a gain in the next. The three rows together gained 439,000 SOL.
+- **Read the first three rows together.** A wallet that sold without a purchase got its tokens from another wallet. Someone can buy in the launch's slot and send the tokens to other wallets. That shows as a loss in one row and a gain in the next. The three rows together gained 439,000 SOL.
 - **The rest went to fees, or is still there.** The curves charged 91,500 SOL for pump.fun and 11,700 SOL for the creators. 127,300 SOL was still in the curves and the pools after the 7 days. The balance, about 117,000 SOL, is what the pools charged. It is a subtraction and not a count.
-- **Little of the volume is one wallet that trades with itself.** A wallet bought and sold the same token in one slot in 1.0% of the volume on the curves and 0.8% of the volume in the pools. This finds only the simplest wash trade. Wallets of one owner that trade with each other look like two people here.
+- **Little of the volume is one wallet that trades with itself.** That means a wallet that bought and sold the same token in one slot. It is 1.0% of the volume on the curves and 0.8% of the volume in the pools. This finds only the simplest wash trade. Wallets of one owner that trade with each other look like two people here.
 
 ## The replays
 
