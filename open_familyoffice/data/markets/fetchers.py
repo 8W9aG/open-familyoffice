@@ -72,6 +72,7 @@ from open_familyoffice.data.markets.alpha_vantage_dividends import (
 from open_familyoffice.data.markets.alpha_vantage_prices import (
     alpha_vantage_prices as alpha_vantage_prices,
 )
+from open_familyoffice.data.markets.calendars import alpha_vantage as calendars
 from open_familyoffice.data.markets.filers import holdings as filer_holdings
 from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.french_library import french
@@ -108,7 +109,7 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             cboe_indices.DATASET: timedelta(days=1),  # out at 22:30 UTC that day (#3925)
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),  # with release times
             release_forecasts.DATASET: timedelta(0),  # stamped at cutoff or settlement (#1405)
-            cot.DATASET: timedelta(0),  # each bar stores its release (#1398)
+            cot.DATASET: timedelta(0), calendars.DATASET: timedelta(0),  # release or pull time
             alpha_vantage_earnings.DATASET: timedelta(0),  # at the reacting close (#3333)
             wikipedia.DATASET: timedelta(days=1),  # views come out hours after the day (#964)
             cleveland_nowcast.DATASET: cleveland_nowcast.DELAY,
@@ -466,12 +467,11 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
 
 _sec_paced = spinoffs.paced(_sec)  # shared SEC rate limiter for Form 4 and Form 13F (#566, #909)
 Fetcher = Callable[[str, str, str | None], list[Bar]]
-# Datasets keeping side files beside their series; the tick passes store.root as ``root``.
-# Each records its markets.
+# Datasets with files beside their series: the tick passes store.root. _MARKETS keep markets.
 _MARKETS = (kalshi, polymarket, polymarket_prices, polymarket_wallets, polymarket_wallet_makers)
 # The Form 4 datasets read the closes beside their series (#4145).
 ROOTED = frozenset({filings.DATASET, narrative.DATASET, "sec-insiders", insider_owners.DATASET,
-                    *(m.DATASET for m in _MARKETS)})  # fmt: skip
+                    calendars.DATASET, *(m.DATASET for m in _MARKETS)})  # fmt: skip
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "sec-edgar": windowed(sec_edgar),
     "sec-xbrl": windowed(sec_xbrl, since=True),  # with no filing from before its window (#4329)
@@ -496,5 +496,5 @@ FETCHERS: dict[str, Fetcher] = {
     cleveland_nowcast.DATASET: cleveland_nowcast.fetch, **{m.DATASET: m.fetch for m in _MARKETS},
     dukascopy.DATASET: dukascopy.fetch, wallet_positions.DATASET: wallet_positions.fetch,
     alpha_vantage_options.DATASET: alpha_vantage_options.fetch,
-    cboe_indices.DATASET: cboe_indices.fetch,  # #3925
+    cboe_indices.DATASET: cboe_indices.fetch, calendars.DATASET: calendars.fetch,
 }  # fmt: skip

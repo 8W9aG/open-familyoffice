@@ -23,6 +23,7 @@ QUICK = {
     f"{MARKETS}.alpha_vantage_prices": "one request of Alpha Vantage's for a series",
     f"{MARKETS}.alpha_vantage_dividends": "one request of Alpha Vantage's for a series",
     f"{MARKETS}.alpha_vantage_earnings": "one request of Alpha Vantage's for a series",
+    f"{MARKETS}.calendars.alpha_vantage": "one request of Alpha Vantage's for a calendar",
     f"{MARKETS}.cups": "two files of a few MB, read once an hour for every team",
     f"{MACRO}.cleveland_nowcast": "one file of 8 MB for a series",
     f"{MARKETS}.aqr": "one of the AQR library's files for a series",
