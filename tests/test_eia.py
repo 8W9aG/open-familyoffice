@@ -62,6 +62,23 @@ def test_a_wpsr_s_time_is_never_early():
     assert eia.wpsr_time(date(2026, 11, 12)) == time(12, 0)  # Thursday
     assert eia.wpsr_time(date(2013, 10, 21)) == time(17, 0)  # Monday: no record of a time
     assert eia.wpsr_time(date(2012, 12, 28)) == time(17, 0)  # Friday
+    assert eia.wpsr_time(date(2008, 1, 9)) == time(10, 35)  # a Wednesday of 2008
+    assert eia.wpsr_time(date(2008, 1, 3)) == time(12, 0)  # and a Thursday of it
+    assert eia.wpsr_time(date(2009, 1, 7)) == time(10, 30)  # the day the time went back
+
+
+def test_the_reports_before_the_archive_are_on_their_recorded_days():
+    got = dict(eia.past_wpsr_releases())
+    assert list(got) == sorted(got) and len(got) == 680
+    assert min(got.items()) == (date(1998, 7, 10), date(1998, 7, 15))  # the first record
+    assert max(got.items()) == (date(2011, 7, 22), date(2011, 7, 27))  # then the archive starts
+    assert date(1998, 12, 25) not in got  # the one week with no record
+    assert got[date(1999, 1, 1)] == date(1999, 1, 6)  # the weeks after it go on
+    assert got[date(2002, 11, 22)] == date(2002, 11, 27)  # Wednesday, before Thanksgiving
+    assert got[date(2008, 10, 10)] == date(2008, 10, 16)  # a holiday Thursday
+    assert got[date(2010, 2, 5)] == date(2010, 2, 12)  # a Friday, after a snowstorm
+    days = {date(year, *day) for year, moved in eia.PAST_MOVED.items() for day in moved}
+    assert len(days) == 94 and days <= set(got.values())  # no exception is left unused
 
 
 def test_the_schedule_page_gives_its_alternate_days_in_both_formats():
@@ -108,8 +125,19 @@ def test_a_gas_report_is_on_the_thursday_after_its_week_unless_moved():
     assert eia.ngs_releases(weeks, flipped) == eia.ngs_releases(weeks, alternates)
 
 
+def test_a_gas_report_before_2010_is_at_the_end_of_its_ten_minutes():
+    weeks = [date(2009, 12, 25), date(2010, 1, 1), date(2002, 6, 28), date(2003, 9, 5)]
+    assert eia.ngs_releases(weeks, eia.PAST_ALTERNATES) == [
+        (date(2002, 6, 28), _at(date(2002, 7, 3), time(16, 30))),  # before the 4th of July
+        (date(2003, 9, 5), _at(date(2003, 9, 11), time(11, 25))),  # late on its usual day
+        (date(2009, 12, 25), _at(date(2009, 12, 31), time(10, 40))),
+        (date(2010, 1, 1), _at(date(2010, 1, 7), time(10, 30))),
+    ]
+
+
 def test_every_past_alternate_moves_a_thursday_by_at_most_four_days():
-    for day in eia.PAST_ALTERNATES:
+    on_the_day = date(2003, 9, 11)  # only its time moved
+    for day in eia.PAST_ALTERNATES.keys() - {on_the_day}:
         assert 0 < abs((eia.usual_day(day) - day).days) <= 4
 
 
@@ -164,6 +192,18 @@ def test_a_number_with_no_release_is_left_out():
     assert len(out) == 1 and out[0].values["stocks"] == 7.0 and out[0].values["change"] == 2.0
 
 
+def test_no_change_is_taken_across_the_two_gas_tables():
+    weeks = [date(2009, 12, 18), date(2009, 12, 25), date(2010, 1, 1), date(2010, 1, 8)]
+    released = [(week, _at(week, time(17, 0))) for week in weeks]
+    values = list(zip(weeks, [9.0, 7.0, 6.0, 2.0], strict=True))
+    pages = eia.Pages({eia.NGS: released, eia.WPSR: released},
+                      {"ngs.storage": values, "wpsr.crude": values})  # fmt: skip
+    gas = [b.values.get("change") for b in eia.bars(pages, eia.NGS, "storage", NOW)]
+    assert gas == [None, -2.0, None, -4.0]
+    oil = [b.values.get("change") for b in eia.bars(pages, eia.WPSR, "crude", NOW)]
+    assert oil == [None, -2.0, -1.0, -4.0]  # one table holds the WPSR's
+
+
 def test_a_release_still_to_come_is_not_kept():
     early = datetime(2023, 11, 15, 15, 29, tzinfo=UTC)
     assert len(eia.bars(_pages(), eia.WPSR, eia.RELEASE, early)) == 1
@@ -196,14 +236,28 @@ def test_read_joins_the_pages():
     pages = {
         eia.ARCHIVE: _entry("2026_11_25", 25, "20"),
         eia.SCHEDULE: "<td>November 25, 2026</td> <td>Wednesday</td> <td>12:00 p.m.</td>",
-    }
+        eia.NGS_BEFORE: _table({
+            "2002-Apr": [("04/26", "4")],
+            "2002-May": [("05/03", "5")],
+            "2009-Dec": [("12/25", "6"), ("01/01", "7")],  # the current table has 1 January
+        }),
+    }  # fmt: skip
     for symbol, s in eia.SERIES.items():
         pages[s.url] = _table({"2026-Nov": [("11/20", "1")] if symbol != "ngs.storage" else
                                [("11/13", "2"), ("11/20", "3")]})  # fmt: skip
     got = eia.read(pages.__getitem__)
-    assert got.released[eia.WPSR][0][1].isoformat() == "2026-11-25T15:30:00+00:00"
-    assert got.released[eia.WPSR] == [(date(2026, 11, 20), _at(date(2026, 11, 25), time(10, 30)))]
+    assert got.released[eia.WPSR][-1][1].isoformat() == "2026-11-25T15:30:00+00:00"
+    assert got.released[eia.WPSR][0] == (date(1998, 7, 10), _at(date(1998, 7, 15), time(10, 30)))
+    assert [week for week, _ in got.released[eia.WPSR]] == [
+        *(week for week, _ in eia.past_wpsr_releases()), date(2026, 11, 20)]  # fmt: skip
+    assert got.values["ngs.storage"] == [
+        (date(2002, 4, 26), 4.0), (date(2002, 5, 3), 5.0), (date(2009, 12, 25), 6.0),
+        (date(2026, 11, 13), 2.0), (date(2026, 11, 20), 3.0),
+    ]  # fmt: skip
+    # The week before EIA's first report gives that report's change, but has no report itself.
     assert got.released[eia.NGS] == [
+        (date(2002, 5, 3), _at(date(2002, 5, 9), time(10, 40))),
+        (date(2009, 12, 25), _at(date(2009, 12, 31), time(10, 40))),
         (date(2026, 11, 13), _at(date(2026, 11, 19), time(10, 30))),
         (date(2026, 11, 20), _at(date(2026, 11, 25), time(12, 0))),
     ]
@@ -211,12 +265,18 @@ def test_read_joins_the_pages():
 
 
 def test_read_keeps_the_past_alternates_beside_the_live_page(monkeypatch):
-    monkeypatch.setattr(eia, "PAST_ALTERNATES", {date(2026, 11, 13): time(10, 30)})
-    pages = {eia.ARCHIVE: "", eia.SCHEDULE: ""}
+    monkeypatch.setattr(
+        eia, "PAST_ALTERNATES", {date(2002, 7, 3): time(16, 30), date(2026, 11, 13): time(10, 30)}
+    )
+    old = _table({"2002-Jun": [("06/28", "1")]})
+    pages = {eia.ARCHIVE: "", eia.SCHEDULE: "", eia.NGS_BEFORE: old}
     for s in eia.SERIES.values():
         pages[s.url] = _table({"2026-Nov": [("11/06", "1")]})
     got = eia.read(pages.__getitem__)
-    assert got.released[eia.NGS] == [(date(2026, 11, 6), _at(date(2026, 11, 13), time(10, 30)))]
+    assert got.released[eia.NGS] == [
+        (date(2002, 6, 28), _at(date(2002, 7, 3), time(16, 30))),
+        (date(2026, 11, 6), _at(date(2026, 11, 13), time(10, 30))),
+    ]
 
 
 def test_load_reads_the_pages_once_an_hour(monkeypatch):

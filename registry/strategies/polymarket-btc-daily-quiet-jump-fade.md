@@ -6,7 +6,7 @@ Draw `draw-1217001645`: an explore draw for an hourly strategy in the prediction
 
 - **Claim:** A 10c jump in Polymarket's daily Bitcoin market over 3 hours in which Bitcoin barely moved goes too far.
 - **Rule:** Each hour, when Bitcoin barely moved in 3 hours, buy the side whose price fell 10c or more, at 15c to 85c, with 5% of the bankroll, and hold it.
-- **Result:** Sharpe +0.55 and +18.1% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 30.6%; rejected.
+- **Result:** Sharpe +0.53 and +17.3% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 30.6%; rejected.
 
 ## The claim
 
@@ -103,3 +103,7 @@ The `wanted` entries in the spec list the data that would help.
 ## Literature
 
 All three sources are already reviewed in `docs/literature/` (`kalshi-makers-takers.md`, `polymarket-mean-reversion.md`, `kalshi-contract-efficiency.md`). This unattended run read no new source, so it opened no literature issue.
+
+## Later trial
+
+**2026-12-27:** `polymarket-btc-daily-quiet-jump-fade-early-exit` is the second trial of this family. It keeps the entry and sells three hours later, and it is rejected too. This unit's record was rerun to count 2 trials, on data to 2026-12-27. The verdict stays rejected. The summary at the top has the new figures, and the tables above keep those of the first run.
