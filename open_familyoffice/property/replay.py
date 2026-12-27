@@ -214,7 +214,7 @@ def replay(  # long-function: one loop over the months, with the accounts that i
     Returns:
         What became of each one.
     """
-    order = np.argsort(-(homes.sold - homes.bought), kind="stable")  # the longest first
+    order = np.argsort(homes.bought - homes.sold)  # the longest first
     cell, bought, sold = homes.cell[order], homes.bought[order], homes.sold[order]
     price, sale = homes.price[order], homes.sale[order]
     held, months = sold - bought, len(market.bills)
@@ -233,7 +233,7 @@ def replay(  # long-function: one loop over the months, with the accounts that i
     kept = 1 + market.bills / 12 * (1 - tax.rate)
     account, fixed = np.zeros(len(price)), np.zeros(len(price))
     rents, costs, interests, income_tax = (np.zeros(len(price)) for _ in range(4))
-    for n in range(1, int(held.max()) + 1):
+    for n in np.arange(held.max()) + 1:
         i = np.arange(int(np.searchsorted(-held, -n, side="right")))  # the homes still held
         month = bought[i] + n
         account[i] *= kept[month]

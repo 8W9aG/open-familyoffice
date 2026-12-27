@@ -75,7 +75,8 @@ def _gains(cost, proceeds, bought, sold, company=False, inflation=0.0):
     """The tax on one sale, with prices that rise by a fraction by April 1998 and by 2017."""
     prices = np.ones(MONTHS)
     prices[taxes.FROZEN :] = 1 + inflation
-    prices[taxes.COMPANY_FROZEN + 1 :] = 100.0  # no relief reads these
+    # No relief reads the prices after its freeze.
+    prices[(taxes.COMPANY_FROZEN if company else taxes.FROZEN) + 1 :] = 100.0
     rate = taxes.monthly(taxes.COMPANY if company else taxes.HOME, MONTHS)
     one = [np.array([x]) for x in (float(cost), float(proceeds))]
     months = [np.array([taxes.number(d)]) for d in (bought, sold)]
@@ -87,6 +88,7 @@ def _gains(cost, proceeds, bought, sold, company=False, inflation=0.0):
     [
         (date(1998, 5, 1), date(2001, 4, 1), 40),  # two whole years: no taper.
         (date(1998, 5, 1), date(2001, 5, 1), 38),  # three: 95% of the gain.
+        (date(1998, 4, 1), date(2001, 4, 1), 38),  # and no more for a home of April 1998.
         (date(1998, 5, 1), date(2007, 5, 1), 26),  # nine: 65%.
         (date(1998, 3, 1), date(2000, 4, 1), 38),  # two, and one for a home held in March 1998.
         (date(1998, 3, 1), date(2008, 3, 1), 24),  # ten or more: 60%.
@@ -268,6 +270,13 @@ def test_section_24_taxes_the_rent_before_the_interest():
     company = replay(market, _home(date(2021, 3, 1), date(2022, 3, 1)),
                      replace(terms, company=True))  # fmt: skip
     assert _only(company.income_tax) == round((12_000 - 6_000) * 0.19, 2)
+
+
+def test_each_tax_year_keeps_its_own_rule_for_the_interest():
+    found = replay(_market(rent=1_000, mortgage=0.12), _home(date(2016, 3, 1), date(2018, 3, 1)),
+                   replace(FREE, loan=0.5))  # fmt: skip
+    # All of the interest of 2016-17 is a cost, though its tax is paid in April 2017.
+    assert _only(found.income_tax) == 6_000 * 0.4 + 7_500 * 0.4 - 1_500 * 0.2
 
 
 def test_a_loss_and_an_unused_credit_carry_to_the_next_years():
