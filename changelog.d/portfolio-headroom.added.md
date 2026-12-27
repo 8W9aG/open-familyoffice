@@ -1,0 +1,1 @@
+- **A screen of whether the registered strategies can beat the live portfolio.** No rule that chose members or sizes from past data beat `eight-sources-equal-risk` out of sample. About 0.2 of its Sharpe ratio comes from sizes that read the future. The screen opened #4437, #4438 and #4439 ([portfolio-headroom](../docs/analyses/portfolio-headroom.md)).

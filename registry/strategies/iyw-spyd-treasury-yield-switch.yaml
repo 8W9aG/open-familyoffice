@@ -1,0 +1,21 @@
+name: IYW versus SPYD 10-year Treasury yield duration switch
+description: "Weekly interest-rate regime switch between iShares U.S. Technology ETF (IYW) and SPDR Portfolio S&P 500 High Dividend ETF (SPYD), grounded in Dechow, Sloan, and Soliman (2004), Peters and Taylor (2017), and docs/tickers/IYW.md. IYW represents long-duration intangible technology equities while SPYD represents short-duration high-dividend value equities. Each week it holds IYW while the 21-day mean of the 10-year Treasury yield (FRED DGS10) is at or below its 252-day median, and holds SPYD when yields rise above their trailing one-year median. The benchmark is 1/N of IYW and SPYD bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [IYW, SPYD]
+datasets:
+  - {dataset: fred, symbol: DGS10}
+parameters:
+  one: 1
+  fast_window: 21
+  slow_window: 252
+rule:
+  score: price
+  when: (ratio(price, ticker(IYW)) >= $one and ratio(price, ticker(IYW)) <= $one and mean(series(fred.DGS10), fast_window) <= median(series(fred.DGS10), slow_window)) or (ratio(price, ticker(SPYD)) >= $one and ratio(price, ticker(SPYD)) <= $one and mean(series(fred.DGS10), fast_window) > median(series(fred.DGS10), slow_window))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Dechow, Sloan, and Soliman (2004)
+  sample_end: 2003
+  published: 2004
