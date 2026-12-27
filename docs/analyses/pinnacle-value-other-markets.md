@@ -21,3 +21,14 @@ The headline portfolio P15 has a monthly Sharpe ratio of +1.985 from 2018, and t
 - W4 reads closing prices, so it must decide at the start of the match, when prices still move.
 - Women's tennis is left out. tennis-data.co.uk has it, but its page rules out automated use, and the maintainer has accepted that source for men's tennis only.
 - These are trials of W1's family, on years that this search has used before.
+
+## Result: both fail
+
+| Trial | Bets | Return per unit of money staked | Flat stake | Monthly Sharpe ratio, all | From 2016 or the first bet | t | From 2018 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| W3, goals and handicaps | 1,994 | +4.4% | +0.6% | +0.44 | +0.44 | 1.1 | +0.44 |
+| W4, men's tennis | 9,676 | +3.3% | -1.0% | +0.57 | +0.15 | 0.5 | +0.12 |
+
+- **W3 has too few bets to prove anything.** Only bet365 is named for these markets, so the rule placed about 340 a year.
+- **W4 worked before the idea was published and stopped after it.** Closing prices in tennis leave nothing now.
+- **P16 is not built.** P15 stands at +1.985.
