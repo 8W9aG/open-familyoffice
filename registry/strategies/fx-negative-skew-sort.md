@@ -6,7 +6,7 @@ Draw `draw-1210031141`: a revise draw for a daily strategy in the FX market. It 
 
 - **Claim:** Among the G10 dollar pairs, the ones whose daily returns skew most negative earn a crash-risk premium over the ones that skew most positive.
 - **Rule:** Each day, hold the two pairs of most negative 252-day skewness long and the two of most positive skewness short, at equal weights.
-- **Result:** Sharpe -0.68 and -2.8% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 56%; rejected.
+- **Result:** Sharpe -0.70 and -2.9% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 56%; rejected.
 
 ## The claim
 

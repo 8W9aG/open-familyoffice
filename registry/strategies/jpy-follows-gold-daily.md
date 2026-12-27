@@ -2,7 +2,7 @@
 
 - **Claim:** Gold's return over its last two days predicts the yen's next day against the dollar, as the dependency graph's edge says.
 - **Rule:** Each day, hold JPYUSD long after gold's two-day return was above zero, and short after it was below.
-- **Result:** Return +5.1% a year against bills' +1.8% from 2012 to 2026, with a Sharpe of +0.40 and a drawdown of 15%; rejected.
+- **Result:** Return +4.6% a year against bills' +1.8% from 2012 to 2026, with a Sharpe of +0.35 and a drawdown of 15%; rejected.
 
 ## The claim
 

@@ -59,7 +59,7 @@ The verdict is **rejected**. The mean excess over cash is above 0, but the defla
 
 - **The paper's measure of liquidity.** Mancini, Ranaldo and Wrampelmeyer measure liquidity from one-second EBS quotes and trades. Yahoo gives only daily closes, with no high or low after 2010-08-04, so the rule sorts on the volatility of daily closes. That is the paper's price-dispersion measure in its crudest form, and it may sort on carry or on risk more than on liquidity.
 - **A small universe.** Seven currencies, with two on each side. The paper used nine, also with two on each side.
-- **Spreads.** Each pair's spread is the tastyfx minimum from 2024 on, and an estimate before then. The paper finds that spreads rose about twentyfold in October 2008, so the costs in the crisis are too low here.
+- **Spreads.** Each pair's spread is the tastyfx minimum from 2010-09 on (#1358), and an estimate before then. The paper finds that spreads rose about twentyfold in October 2008, so the costs in the crisis are too low here.
 
 ## Datasets that would help
 

@@ -6,7 +6,7 @@ Draw `draw-1217115024`: a revise draw for a daily strategy in the fx market, on 
 
 - **Claim:** After the month-end fix, the dollar moves back against the equity hedgers' order on the next month's first weekday.
 - **Rule:** On each month's first weekday, hold EURUSD, GBPUSD, AUDUSD and NZDUSD short when SPY beat EFA over 20 days, long when it lagged, else bills.
-- **Result:** Sharpe -0.37 and +1.0% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 9%; rejected.
+- **Result:** Sharpe -0.42 and +0.9% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 9%; rejected.
 
 ## What failed in the parent
 
@@ -86,7 +86,7 @@ The record's trades confirm the timing: the rule holds the bar of each month's f
 
 - **The fix hour and the morning after it.** The source measures the reversal from 16:00 London to noon the next day. Yahoo's daily bars cut it at 00:00 UTC, so this rule holds only the part after midnight, and also the afternoon and evening of the next day, which add noise.
 - **Each country's own equity index,** as in the parent. The rule has one dollar signal, SPY against EFA in dollars, so it can't trade a pair on its own country's equities, nor the three pairs quoted in other currencies.
-- **Quoted spreads before 2024.** The range estimate of the spread is larger than a dealer's quoted spread, and it decides this unit's verdict (#1358).
+- **Quoted spreads before 2010-09.** The range estimate of the spread is larger than a dealer's quoted spread. The unit is still rejected with quoted spreads from 2010-09-01 (#1358, below).
 
 ## Wanted
 

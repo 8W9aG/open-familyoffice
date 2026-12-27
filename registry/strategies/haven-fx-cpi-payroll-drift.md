@@ -84,7 +84,7 @@ Refuted if the net Sharpe ratio over bills isn't above zero over the whole sampl
 
 - **The surprise.** The rule reads the news from the pair's own move that day, which also holds other news. The release less its forecast would separate them. `release-forecasts` has it only from Kalshi's short history.
 - **Intraday bars.** The rule can't act before the close of the day after the release. A drift of some hours after 08:30 ET would be missed.
-- **Quoted spreads before 2024.** The registry's quotes for both pairs start in 2024.
+- **Quoted spreads before 2010-09.** The registry's quotes for both pairs start on 2010-09-01 (#1358).
 - **Some short rates.** The yen earned no carry on 651 of its 3,399 held days, because a rate wasn't known yet.
 
 ## Literature

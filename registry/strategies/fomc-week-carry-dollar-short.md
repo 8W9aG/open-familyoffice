@@ -6,7 +6,7 @@ Draw `draw-1216221447`: a revise draw for a weekly strategy in the fx market. It
 
 - **Claim:** In FOMC weeks, the three highest-rate currencies against the dollar earn more than bills, with their carry and after costs.
 - **Rule:** In weeks with a scheduled FOMC statement from Tuesday to Thursday, hold the three of seven dollar pairs with the highest carry, long the foreign currency, else bills.
-- **Result:** Sharpe -0.15 and +1.0% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 13%; rejected.
+- **Result:** Sharpe -0.18 and +0.9% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 14%; rejected.
 
 ## The claim
 
@@ -74,7 +74,7 @@ The revision failed the deflated Sharpe ratio, StepM, and the excess after costs
 - **The full G10.** The registry has no tradable Swedish krona or Norwegian krone pair with short rates, so the sort is over seven currencies, not nine. These are recorded under `wanted`.
 - **The announcement day.** The source measures the dollar on the day of the statement. Yahoo's hourly currency bars go back only about two years, so a test from 2003 must hold the whole week, with the noise of the other days. This is recorded under `wanted`.
 - **The source's own sample and its sort.** This unattended run read no web pages, so the source's sample end and its exact portfolio sort were not read. The spec gives only the year of publication, and three of seven was chosen before the test as the top tercile.
-- **Quoted spreads before 2024.** The pairs have quoted spreads only from 2024. Before that, the harness estimates spreads from daily ranges, which probably makes the costs too high. So the net result is probably too low. But the premium before costs was no larger than the parent's, so this limit doesn't change the answer to the thesis.
+- **Quoted spreads before 2010-09.** The pairs have quoted spreads only from 2010-09-01 (#1358). Before that, the harness estimates spreads from daily ranges, which probably makes the costs too high. So the net result is probably too low. But the premium before costs was no larger than the parent's, so this limit doesn't change the answer to the thesis.
 
 ## Literature
 

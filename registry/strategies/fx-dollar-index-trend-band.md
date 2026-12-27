@@ -93,7 +93,7 @@ Refuted if the net Sharpe ratio over bills isn't above zero over the whole sampl
 
 ## What it had to do without
 
-- **Quoted spreads before 2024.** The registry's quotes for the pairs start in 2024, so the costs of earlier years are estimates.
+- **Quoted spreads before 2010-09.** The registry's quotes for the pairs start on 2010-09-01 (#1358), so the costs of earlier years are estimates.
 - **Some short rates.** The yen earned no carry on 1,216 of its 6,504 held days, because a rate wasn't known yet.
 - **Clean closes.** Yahoo's `JPYUSD` has false bars, such as -15.0% on 2008-12-08 and +18.4% the day after. They nearly cancel in a position held over both days, but they raise the measured volatility.
 
