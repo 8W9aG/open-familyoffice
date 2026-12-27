@@ -1,0 +1,17 @@
+{
+  "id": "draw-1227124347",
+  "drawn_at": "2026-12-27T12:43:47.095464+00:00",
+  "seed": 95464,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "options",
+  "horizon": "quarterly",
+  "unit": "sell-calls-uptrend-buy-puts-downtrend",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-1227124347"
+}

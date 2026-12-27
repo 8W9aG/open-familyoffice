@@ -1,1 +1,0 @@
-- Added Verizon (`VZ`) deep dive with three literature reviews, `docs/tickers/VZ.md`, ten backtested `vz-*` strategies, and a post-test deep-dive post. Five strategies passed as candidates (including StepM winner `vz-bond-proxy-rate-regime`) and five failed.
