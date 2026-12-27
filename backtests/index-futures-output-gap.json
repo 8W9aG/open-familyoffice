@@ -1,7 +1,7 @@
 {
   "strategy": "index-futures-output-gap",
   "fingerprint": "243dffd9630d345d67972eee1dc74653af612ac87988bcd4504b26f288944293",
-  "context": "2c25742a7a40c52832941d324cc92144d7d0c8f72aa60bba47f8c54b0a694afe",
+  "context": "522b8f772828b687d0e5fae908beae4814ecf7c4cedecb70868246278e13bb96",
   "run": "2026-12-27T04:59:12.133681+00:00",
   "start": "2000-10-03T04:00:00+00:00",
   "end": "2026-12-23T05:00:00+00:00",

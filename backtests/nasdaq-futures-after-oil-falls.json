@@ -1,7 +1,7 @@
 {
   "strategy": "nasdaq-futures-after-oil-falls",
   "fingerprint": "8dcca60d7928443ecfe58ca08d3bf2d0e26e07e61079adb28361ebe43cccd486",
-  "context": "8acc797c027663e98f90900d3442f5863c9d64b36d4a46386bb356cae80b15da",
+  "context": "b20ad0cacdf097b2fe57128a15e59d5331896f524b82def43e1ed255d8a4721e",
   "run": "2026-12-16T04:00:49.886370+00:00",
   "start": "2000-10-03T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",

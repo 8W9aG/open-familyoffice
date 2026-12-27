@@ -1,7 +1,7 @@
 {
   "strategy": "time-series-momentum",
   "fingerprint": "9327947d42799168702cad2cb6c4d30ffd856484b681e30985adf8e6becb686f",
-  "context": "83cc4576b365e38af8a7f4badae52e0d4ecbbec80cd1b5df42ccad66e6c84245",
+  "context": "c4ee1cf953478fe457d9cc63a9097ccdd7a157570ca0a1af9482a988959c864c",
   "run": "2026-12-19T11:58:24.690411+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",

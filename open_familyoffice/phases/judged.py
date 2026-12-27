@@ -18,7 +18,7 @@ from datetime import datetime
 from typing import Any
 
 from open_familyoffice.backtests import Recorded, context_fingerprint
-from open_familyoffice.costs.contracts import reads_future
+from open_familyoffice.costs.contracts import moving_rolls, reads_future
 from open_familyoffice.evaluation.evaluation import Evaluation
 from open_familyoffice.evaluation.verdict import PROTOCOL, PROTOCOL_VERSION, applies
 from open_familyoffice.units import HOURLY
@@ -59,13 +59,18 @@ def applied(version: int, registry: Any, unit: Any) -> int:
     """
     if hasattr(unit, "holdings"):
         return applies(
-            True, version, futures=True, chosen=getattr(unit, "chosen_by_results", None) is not None
+            True,
+            version,
+            futures=True,
+            moving=True,
+            chosen=getattr(unit, "chosen_by_results", None) is not None,
         )
     return applies(
         bool(unit.edges),
         version,
         futures=reads_future(registry, unit),
         hourly=unit.horizon == HOURLY,
+        moving=bool(moving_rolls(registry, unit)),
     )
 
 

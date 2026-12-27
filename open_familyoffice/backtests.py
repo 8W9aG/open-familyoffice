@@ -17,14 +17,14 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice.costs.capital import SCALED_DOWN
-from open_familyoffice.costs.contracts import hashed, reads_future
+from open_familyoffice.costs.contracts import hashed, moving_rolls, reads_future
 from open_familyoffice.costs.quotes import hourly_key
 from open_familyoffice.data.moved import legacy_source
 from open_familyoffice.evaluation import evaluation
 from open_familyoffice.evaluation.benchmarks import benchmark_tickers
 from open_familyoffice.evaluation.out_of_sample import NAME, SECTION, check, heading, split, table
 from open_familyoffice.evaluation.stats.metrics import sharpe_ratio
-from open_familyoffice.evaluation.verdict import PROTOCOL_VERSION, applies, over_bills
+from open_familyoffice.evaluation.verdict import MOVING_ONLY, PROTOCOL_VERSION, applies, over_bills
 from open_familyoffice.families import aligned, members, spanned
 from open_familyoffice.overnight.opens import AT_CLOSE
 from open_familyoffice.site import labels
@@ -177,15 +177,13 @@ def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -
             tickers[name]["hourly"] = hourly_key(ticker.hourly, spread)
     # Protocol 10 changed the rule only for a unit that trades or reads a future (#2836).
     futured = reads_future(registry, unit)
-    what: dict[str, Any] = {
-        "protocol": applies(
-            bool(unit.edges),
-            PROTOCOL_VERSION if protocol is None else protocol,
-            futures=futured,
-            hourly=unit.horizon == HOURLY,
-        ),
-        "tickers": tickers,
-    }
+    # Protocol 18 changed it only for daily bars of a future whose rolls can move (#4029).
+    moving, ver = moving_rolls(registry, unit), PROTOCOL_VERSION if protocol is None else protocol
+    version = applies(bool(unit.edges), ver, futures=futured,
+                      hourly=unit.horizon == HOURLY, moving=bool(moving))  # fmt: skip
+    what: dict[str, Any] = {"protocol": version, "tickers": tickers}
+    if moving and version >= min(MOVING_ONLY):
+        what["moving_rolls"] = list(moving)
     # Read-only tickers are never costed, so only an hourly source affects the run (#1411).
     if unit.horizon == HOURLY and unit.reads:
         read_hourly = {

@@ -4,7 +4,7 @@
 
 - **Claim:** A commodity future earns its premium over bills mainly while stocks are low, and a rise over the past year marks that state.
 - **Rule:** At the start of each month, hold each of 15 commodity futures whose 252-day return is above zero, at a fixed fifteenth each, else bills.
-- **Result:** Return +3.6% a year against bills' +2.1% from 1998 to 2026, Sharpe +0.20, with a drawdown of 44%; rejected.
+- **Result:** Return +3.5% a year against bills' +2.1% from 1998 to 2026, Sharpe +0.19, with a drawdown of 43%; rejected.
 
 ## The claim
 

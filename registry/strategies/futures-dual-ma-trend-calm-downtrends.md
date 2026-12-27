@@ -6,7 +6,7 @@ Draw `draw-1225194653`: a revise draw for a daily strategy in the futures market
 
 - **Claim:** A futures downtrend is worth selling only when volatility is also rising, because a calm downtrend is a glut near its low.
 - **Rule:** Each day, hold each of five futures in a fixed one-fifth slot, except in a downtrend with 63-day volatility at or above 252-day volatility, else bills.
-- **Result:** Return +3.6% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.23, with a drawdown of 24%; rejected.
+- **Result:** Return +3.7% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.24, with a drawdown of 24%; rejected.
 
 ## The claim
 

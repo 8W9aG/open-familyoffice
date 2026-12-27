@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-gdp-copper-quarter",
   "fingerprint": "e90b4edf1791ff5725172fe6eb3a56c0f2197cda8278b682019fd347818105c8",
-  "context": "e022160d02cfe0da1f9a144e02d68bf0a2deb0e7fc07361bf8936a98f404d038",
+  "context": "075b324c5b1b0c3d08e15cc66ad4b349ff6e470415ed00e511b9c6c3d29c02b9",
   "run": "2026-12-19T10:40:13.132206+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-19T00:00:00+00:00",

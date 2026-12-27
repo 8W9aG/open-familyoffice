@@ -1,7 +1,7 @@
 {
   "strategy": "soybean-corn-acreage-ratio",
   "fingerprint": "385ea46ccb73d0ed64be97f520c4f0a42d6a383c566f7dc74cbe6a455405ff42",
-  "context": "18b1e601f4ffa706f3ebd3f7258c25a2f6a199601a8d07eb578a93cbe8ce76b1",
+  "context": "2d4f7acb9337aec889d118b54e1b6912265b02bde57b74e3967f0d2c0a0cd64c",
   "run": "2026-12-24T19:03:26.461374+00:00",
   "start": "2003-12-02T05:00:00+00:00",
   "end": "2026-12-23T05:00:00+00:00",

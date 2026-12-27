@@ -1,7 +1,7 @@
 {
   "strategy": "euro-futures-ecb-day-daily",
   "fingerprint": "70597383b57b115c5d4794ffde126392637ea41c1be6767204949ecb0a6da1ec",
-  "context": "e17a444b47fe94dd76073ff0082f3d56f49aec3771a971231d2a68858f118109",
+  "context": "f7b492a7a48f6f0837e488bd8b3c46f806540d79ac7bfaf5fa8d2de1f60f96a4",
   "run": "2026-12-27T10:56:46.408938+00:00",
   "start": "2000-09-15T04:00:00+00:00",
   "end": "2026-12-23T05:00:00+00:00",

@@ -8,7 +8,7 @@ The draw suggested five strategies and `hrp` weighting. I use the weighting and 
 
 - **Claim:** A commodity index and a bond trend rule give put-writing a higher Sharpe ratio and less than half of its drawdown.
 - **Rule:** Each week, hold the three rules at hierarchical risk parity weights from their last 252 daily returns, with no capital for a rule in bills.
-- **Result:** Sharpe +0.30 against buy and hold's +0.15 from 1997 to 2026, with a drawdown of 16% against 48%, and a DSR of 0.949 (#4191); rejected.
+- **Result:** Sharpe +0.29 against buy and hold's +0.13 from 1997 to 2026, with a drawdown of 15% against 48%, and a DSR of 0.942 (#4191); rejected.
 
 ## The members
 

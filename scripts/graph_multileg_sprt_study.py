@@ -54,7 +54,7 @@ from open_familyoffice.fees import venues as fee_venues
 from open_familyoffice.research.graph_motifs import MultiLegMotif
 from open_familyoffice.schedule import DAILY
 from open_familyoffice.sizing.sprt import HELD, MIN_OBS, SPRTTracker
-from open_familyoffice.storage.futures_rolls import own_times
+from open_familyoffice.storage.futures_rolls import own_rolls
 from open_familyoffice.store import pullcache
 from open_familyoffice.store.store import Store
 from open_familyoffice.units import Registry, Source
@@ -123,7 +123,7 @@ def _build_market(
     m = futures.priced(
         m,
         {t: registry.tickers[t].contract for t in tickers},
-        own_times(registry, records, list(tickers)),
+        own_rolls(registry, records, list(tickers)),
     )
     m = fxcarry.carried(m, registry, records)
     m = fee_venues.venued(m, registry)

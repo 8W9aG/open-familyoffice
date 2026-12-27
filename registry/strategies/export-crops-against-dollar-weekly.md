@@ -6,7 +6,7 @@ Draw `draw-1226200738`: an explore draw for a weekly strategy in the futures mar
 
 - **Claim:** The prices of the crops that the United States exports follow the broad dollar with a lag.
 - **Rule:** Each week, hold corn, soybean, wheat and cotton futures long if the dollar fell over the last quarter, and short if it rose.
-- **Result:** Return -4.2% a year against bills' +1.7% from 2006 to 2026, Sharpe -0.19, with a drawdown of 87%; rejected.
+- **Result:** Return -4.3% a year against bills' +1.7% from 2006 to 2026, Sharpe -0.20, with a drawdown of 87%; rejected.
 
 ## The claim
 
