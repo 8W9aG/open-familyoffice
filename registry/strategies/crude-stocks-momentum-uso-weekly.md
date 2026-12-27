@@ -6,7 +6,7 @@ Draw `draw-1209013018`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** USO pays a premium while US crude stocks are low, but only if its price has also risen over a year.
 - **Rule:** Each week, hold USO while crude stocks are below their level 52 reports before and USO's 252-day return is positive, else bills.
-- **Result:** Sharpe -0.14 against USO's -0.00 from 2007 to 2026, with a drawdown of 76% against 98%; rejected.
+- **Result:** Sharpe -0.13 against USO's -0.00 from 2007 to 2026, with a drawdown of 75% against 98%; rejected.
 
 ## What failed in the unit it revises
 
@@ -120,5 +120,19 @@ The series of EIA's petroleum report in `macro-calendar` now start in July 1998,
 | Benchmark's Sharpe ratio | -0.001 | +0.001 |
 | Time in market | 35.1% | 35.2% |
 | Deflated Sharpe ratio | 0.204 | 0.149 |
+
+The verdict does not change.
+
+## Rerun with the values as first published (2026-12-27, #1502)
+
+EIA's crude stocks counted the oil on producers' leases until October 2016, and then EIA took it out of the whole history. The first tests read the lower, restated values from the start. `wpsr.crude` now holds each week as its report printed it, and the restated value from the report of 13 October 2016. The rule and its parameters are the same. The figures above, except *In brief*, are of the earlier runs.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -3.05% | -2.80% |
+| Sharpe ratio, net | -0.138 | -0.126 |
+| Maximum drawdown | -75.9% | -74.6% |
+| Deflated Sharpe ratio | 0.149 | 0.180 |
 
 The verdict does not change.
