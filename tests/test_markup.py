@@ -36,8 +36,10 @@ def test_a_block_runs_to_the_first_closing_tag_after_it():
 
 
 def test_an_item_runs_to_the_next_one_of_its_name():
-    assert markup.items("x<item a>1</item><items><ITEM>2", "item") == [" a>1</item><items>", ">2"]
-    assert markup.items("none", "item") == []
+    opening = re.compile(r"<item\b")
+    got = markup.items("x<item a>1</item><items><item>2", opening)
+    assert got == [" a>1</item><items>", ">2"]
+    assert markup.items("none", opening) == []
 
 
 def _index(page):

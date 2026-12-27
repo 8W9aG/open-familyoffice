@@ -90,6 +90,7 @@ UNSCHEDULED = {
     BOC: (date(2001, 9, 17), date(2008, 10, 8), date(2020, 3, 13), date(2020, 3, 27)),
     RBA: (date(2020, 3, 19),),
 }  # fmt: skip
+_ECB_ITEM = re.compile(r"<dt\b", re.I)
 _ECB_DAY = re.compile(r'isoDate="(\d{4}-\d{2}-\d{2})"', re.I)
 _ECB_TEXT = re.compile(r"</dt>\s*<dd>", re.I)
 ECB_DECISION = re.compile(
@@ -100,6 +101,7 @@ _ECB_MEETING = re.compile(r"(\d{2})/(\d{2})/(\d{4}) Governing Council of the ECB
 _BOE_YEAR = re.compile(r"(\d{4}) (?:confirmed|provisional) dates")
 _BOE_DAY = re.compile(r"(?:Monday|Tuesday|Wednesday|Thursday|Friday) (\d{1,2}) ([A-Z][a-z]+)")
 # An RSS item's title, link and day. The time of dc:date is the ET time, not UTC.
+_BOC_ITEM = re.compile(r"<item\b")
 _BOC_TITLE = re.compile(r"<title>([^<]*)</title>\s*<link>([^<]*)</link>")
 _BOC_DAY = re.compile(r"<dc:date>(\d{4}-\d{2}-\d{2})")
 _BOC_DECISION = re.compile(r"^Bank of Canada (keeps|maintains|lowers|raises|reduces|increases|"
@@ -121,7 +123,7 @@ def ecb_items(page: str) -> list[tuple[date, str]]:
         its own, with the press conference's statement. Its HTML then ends where that list starts.
     """
     out = []
-    for part in markup.items(page, "dt"):
+    for part in markup.items(page, _ECB_ITEM):
         head, _, rest = part.partition(">")
         day, start = _ECB_DAY.search(head), _ECB_TEXT.search(rest)
         if day and start:
@@ -217,7 +219,7 @@ def boc_entries(page: str) -> list[tuple[str, str, date, str]]:
         item without a title, a link or a day is left out.
     """
     out = []
-    for part in markup.items(page, "item"):
+    for part in markup.items(page, _BOC_ITEM):
         item = part.partition("</item>")[0]
         named = _BOC_TITLE.search(item)
         if named and (day := _BOC_DAY.search(item, named.end())):

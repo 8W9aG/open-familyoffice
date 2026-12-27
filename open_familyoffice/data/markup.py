@@ -73,14 +73,14 @@ def blocks(text: str, opening: re.Pattern[str],
         at = tail.end()
 
 
-def items(text: str, name: str) -> list[str]:
-    """What follows each opening tag of one name, up to the next one.
+def items(text: str, opening: re.Pattern[str]) -> list[str]:
+    """What follows each start of an item, up to the next one.
 
     Args:
         text: The HTML or the XML.
-        name: The tag's name, such as ``item``, in any case.
+        opening: The start of an opening tag, such as ``<item``, with no group.
 
     Returns:
-        The parts, each from after ``<name``, so with the tag's own attributes first.
+        The parts, each from after ``opening``, so with the tag's own attributes first.
     """
-    return re.split(rf"<{name}\b", text, flags=re.I)[1:]
+    return opening.split(text)[1:]
