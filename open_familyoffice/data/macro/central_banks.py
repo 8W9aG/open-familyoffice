@@ -18,6 +18,8 @@ schedule months before the year, but its pages don't record the day. An unschedu
 decision is at 00:00 of its day, unless the source gives its time. It is known only from
 00:00 of the day after it. A decision whose known time is not before its own time is unscheduled.
 
+A third series, ``<bank>.rate``, is the rate that each decision set (:mod:`banks.rates`).
+
 :mod:`central_bank_pages` reads and parses each bank's pages. This module turns the
 decisions into bars. It reads the pages once an hour, however many symbols a pull asks for.
 """
@@ -34,7 +36,8 @@ from open_familyoffice.store.store import KNOWN, Bar
 
 ECB, BOE, BOJ, BOC, RBA = "ecb", "boe", "boj", "boc", "rba"
 BANKS = (ECB, BOE, BOJ, BOC, RBA)  # the families of symbols in macro-calendar
-SERIES = ("decision", "ahead")  # the series of each family
+SERIES = ("decision", "ahead")  # the series of each family that this module makes
+RATE = "rate"  # the third, which banks/rates.py makes (#1624)
 ZONES = {
     ECB: ZoneInfo("Europe/Berlin"), BOE: ZoneInfo("Europe/London"), BOJ: ZoneInfo("Asia/Tokyo"),
     BOC: ZoneInfo("America/Toronto"), RBA: ZoneInfo("Australia/Sydney"),
@@ -187,7 +190,7 @@ def check(bank: str, series: str) -> None:
         ValueError: The bank isn't one of :data:`BANKS`, or the series one of :data:`SERIES`.
     """
     if bank not in BANKS or series not in SERIES:
-        names = ", ".join(f"{b}.{s}" for b in BANKS for s in SERIES)
+        names = ", ".join(f"{b}.{s}" for b in BANKS for s in (*SERIES, RATE))
         raise ValueError(f"{bank}.{series} is not one of {names}")
 
 
