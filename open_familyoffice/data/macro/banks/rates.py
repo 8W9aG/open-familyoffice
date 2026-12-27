@@ -8,9 +8,9 @@ The field ``change`` is ``rate`` less the rate of the decision before. It is abo
 rise, below 0 for a cut and 0 for a hold. The first bar has none, nor has the first after a
 gap.
 
-It is a series apart from ``<bank>.decision``, because a scheduled decision's day is known
-from January and its rate only when it is announced. An unscheduled decision with no recorded
-time is at 00:00 of its day, so its rate is known from the day after.
+It is a series apart from ``<bank>.decision``. A scheduled decision's day is known from
+January, but its rate only when it is announced. An unscheduled decision with no recorded time
+is at 00:00 of its day, so its rate is known from the day after.
 
 The banks' rates, each from the bank's own record:
 
