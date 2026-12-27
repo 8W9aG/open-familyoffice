@@ -1,0 +1,11 @@
+name: "Masterworks 311 (Ed Ruscha)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1956601.311"
+  - dataset: masterworks-edgar
+    symbol: "1979634.311"

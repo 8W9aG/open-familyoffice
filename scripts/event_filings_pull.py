@@ -35,6 +35,7 @@ from typing import Any
 from labinacan.progress import Progress
 
 from open_familyoffice import units
+from open_familyoffice.data.filings.filing_times import utc_text
 from open_familyoffice.data.filings.filings import NOT_FOUND, _submissions
 from open_familyoffice.data.filings.spinoffs import GAP, Get, retried
 from open_familyoffice.data.filings.spinoffs import text as plain
@@ -135,7 +136,7 @@ def listed(pages: Sequence[dict[str, list[str]]], sic: str,
             when = page["acceptanceDateTime"][n]
             if when >= start and wanted(form, sic):
                 items = [i.strip() for i in page["items"][n].split(",") if i.strip()]
-                yield {"accepted": fetchers._utc_text(when), "form": form, "items": items,
+                yield {"accepted": utc_text(when), "form": form, "items": items,
                        "accession": page["accessionNumber"][n],
                        "document": page["primaryDocument"][n]}  # fmt: skip
 

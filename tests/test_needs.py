@@ -42,7 +42,8 @@ def _registry(status="live", extra=()):
     tickers = {i: Ticker(i, i, market, "X", True, "USD", (Source("prices", i),), tradable=ok)
                for i, market, ok in (
                    ("AAA", "equities", True), ("GLD", "commodities", True),
-                   ("CPI", "economic", True), ("OLD", "bonds", False))}  # fmt: skip
+                   ("CPI", "economic", True), ("MW-1", "art", True),
+                   ("OLD", "bonds", False))}  # fmt: skip
     held = {"in": ("AAA",), "s2": ("GLD",)} | dict(extra)
     strategies = {i: Strategy(i, i, "D", "daily", "prelive", t, ()) for i, t in held.items()}
     live = Portfolio("live-one", "live-one", "D", status, (Holding("in", None),))

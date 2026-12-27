@@ -12,7 +12,7 @@ from typing import Any
 from open_familyoffice.research import reports as ticker_reports
 from open_familyoffice.research.reports import MISSING, STALE, Report, ideas, quarter_key
 from open_familyoffice.sizing.passive import researched
-from open_familyoffice.units import Registry
+from open_familyoffice.units import ART, Registry
 
 RESEARCH = "research"  # the kind of a draw that researches one ticker (#1706)
 
@@ -48,7 +48,8 @@ def choose(
     The tiers come in this order: no report, then a stale report with the oldest quarter
     first. Inside each, a ticker that a strategy or portfolio uses (:func:`used`) comes
     before others. Inside the first tier with a ticker the choice is random, and a ticker
-    that a recent research draw holds weighs ``claimed_weight``.
+    that a recent research draw holds weighs ``claimed_weight``. A painting is never drawn: a
+    report needs a price history, and a painting has a few stated values (#1710).
 
     Args:
         rng: The draw's random generator.
@@ -64,6 +65,8 @@ def choose(
     busy = used(registry)
     tiers: dict[tuple[int, tuple[int, int], bool], list[str]] = {}
     for ticker in sorted(registry.tickers):
+        if registry.tickers[ticker].market == ART:
+            continue
         found = ticker_reports.state(ticker, reports, now)
         if found == MISSING:
             tiers.setdefault((0, (0, 0), ticker not in busy), []).append(ticker)

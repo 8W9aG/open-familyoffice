@@ -1,0 +1,11 @@
+name: "Masterworks 313 (Yayoi Kusama)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1956601.313"
+  - dataset: masterworks-edgar
+    symbol: "1979634.313"

@@ -1,0 +1,11 @@
+name: "Masterworks 020 (Günther Förg)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1817407"
+  - dataset: masterworks-edgar
+    symbol: "2046168.20"

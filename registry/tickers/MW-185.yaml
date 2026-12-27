@@ -1,0 +1,11 @@
+name: "Masterworks 185 (Yoshitomo Nara)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1951671"
+  - dataset: masterworks-edgar
+    symbol: "2046460.185"

@@ -549,6 +549,16 @@ def test_sec_insiders_is_pulled_once_a_day_and_clears_cache_between_ticks(root, 
     assert calls == [("320193", "daily", None), ("320193", "daily", "2026-01-05T00:00:00+00:00")]
 
 
+def test_a_painting_is_pulled_once_a_day_from_its_last_issuer(root):  # noqa: F811
+    _write(root, "tickers", "MW-075", "name: M\nmarket: art\nvenue: Masterworks\n"
+           "regulated: false\ncurrency: USD\ntradable: false\nsources:\n"
+           "  - dataset: prices\n    symbol: '10'\n"
+           "  - dataset: prices\n    symbol: '30.75'\n")  # fmt: skip
+    needed = tick.needs(load(root))
+    assert needed[Source("prices", "30.75"), "daily"] == "daily"
+    assert (Source("prices", "10"), "daily") not in needed
+
+
 def test_hourly_strategy_reads_daily_sec_insiders_when_acting(root, tmp_path):  # noqa: F811
     _write(root, "datasets", "sec-insiders", "name: Insiders\ndescription: D\nprovider: SEC\n"
            "url: https://sec.gov\naccess: free\nsurvivorship: free\npublish: raw\n"

@@ -1,0 +1,11 @@
+name: "Masterworks 288 (Jean-Michel Basquiat)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1977673"
+  - dataset: masterworks-edgar
+    symbol: "2046623.288"

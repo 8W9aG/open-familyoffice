@@ -1,0 +1,11 @@
+name: "Masterworks 162 (Rashid Johnson)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1942396"
+  - dataset: masterworks-edgar
+    symbol: "2046460.162"

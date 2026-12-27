@@ -248,6 +248,19 @@ def test_the_economic_series_list_the_strategies_that_read_one():
     assert not page["market"].tradable
 
 
+def test_paintings_have_a_page_with_no_missing_reports():
+    painting = _ticker("MW-001", units.ART, tradable=False)
+    painting.unit.sources = []
+    reader = _strategy("reader", 0.7, tickers=["E1"], reads=["MW-001"])
+    found = _ticker_pages([_ticker("E1"), painting], [reader])
+    page = found["art.html"]
+    assert [r.unit.id for r in page["market"].rows] == ["MW-001"]
+    assert [r.unit.id for r in page["market"].strategies] == ["reader"]
+    assert not page["market"].tradable and not page["market"].reported
+    assert found["equities.html"]["market"].reported
+    assert page["report_coverage"].missing == 1  # the equity's: no one draws a painting
+
+
 def _site(root, out, backtests=None):  # noqa: F811
     section = site.units_section(root, None, backtests)
     site_build.build(out, templates=TEMPLATES, sections=(section,))

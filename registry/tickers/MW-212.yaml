@@ -1,0 +1,11 @@
+name: "Masterworks 212 (Zao Wou-Ki)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1956500"
+  - dataset: masterworks-edgar
+    symbol: "2046463.212"

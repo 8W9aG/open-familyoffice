@@ -42,6 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from event_filings_pull import INDEX, limited  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
+from open_familyoffice.data.filings.filing_times import utc_text  # noqa: E402
 from open_familyoffice.data.filings.filings import _submissions  # noqa: E402
 from open_familyoffice.data.filings.spinoffs import GAP as SEC_GAP  # noqa: E402
 from open_familyoffice.data.filings.spinoffs import Get, retried  # noqa: E402
@@ -269,7 +270,7 @@ def releases(cik: int, get: Get) -> str:
         for form, items, when in zip(page["form"], page["items"], page["acceptanceDateTime"],
                                      strict=True):  # fmt: skip
             if form == "8-K" and EARNINGS_ITEM in items.split(","):
-                found.add(fetchers._utc_text(when))
+                found.add(utc_text(when))
     return json.dumps(sorted(found))
 
 

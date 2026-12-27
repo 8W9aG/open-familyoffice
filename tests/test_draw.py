@@ -51,6 +51,7 @@ def _registry(strategies=("s1", "s2"), portfolios=()):
     tickers = {"AAA": _ticker("AAA", "equities"), "BBB": _ticker("BBB", "equities"),
                "GLD": _ticker("GLD", "commodities", "monthly"),
                "CPI": _ticker("CPI", "economic", "macro"),
+               "MW-1": _ticker("MW-1", "art", "macro"),
                "OLD": _ticker("OLD", "bonds", tradable=False)}  # fmt: skip
     built = {"s1": _strategy("s1", ["AAA"]), "s2": _strategy("s2", ["GLD"], "monthly")}
     units = {s: built[s] for s in strategies}
@@ -547,6 +548,12 @@ def test_with_every_report_fresh_a_research_draw_is_a_strategy():
     assert found.notes[0] == ("kind: every ticker has a research report of this quarter, so "
                               "this is a strategy")  # fmt: skip
     assert found.market and found.horizon
+
+
+def test_no_research_draw_picks_a_painting():
+    reg = _registry()
+    every = {t: _report(t, datetime(2026, 10, 2, tzinfo=UTC)) for t in reg.tickers if t != "MW-1"}
+    assert not _research(reg, 0, every)[0]  # the painting's report isn't missing
 
 
 def test_a_ticker_that_a_recent_research_draw_holds_weighs_less():

@@ -1,0 +1,9 @@
+name: "Masterworks 032 (Albert Oehlen)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1829029"

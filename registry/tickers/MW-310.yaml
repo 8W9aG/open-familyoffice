@@ -1,0 +1,11 @@
+name: "Masterworks 310 (Simone Leigh)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1956601.310"
+  - dataset: masterworks-edgar
+    symbol: "1979634.310"
