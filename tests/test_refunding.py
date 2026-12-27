@@ -123,8 +123,8 @@ def test_a_document_gives_its_day_and_its_own_text_only():
      "15, 2030 in an amount of $5 billion.", {"note_5y": 10, "bond_30y": 5}),
     # 2001: the sizes before the total
     ("The terms include a 5-year note in the amount of $16 billion and a reopening of the 5 "
-     "percent 10-year note issued in August in the amount of $7 billion. We are offering $23 billion of "
-     "notes.", {"note_5y": 16, "note_10y": 7}),
+     "percent 10-year note issued in August in the amount of $7 billion. We are offering $23 "
+     "billion of notes.", {"note_5y": 16, "note_10y": 7}),
     # 2004: no full stop between two, and "in this refunding"
     ("offering, in this refunding, $40.0 billion of notes. A new 3-year note in the amount of $24 "
      "billion, maturing February 15, 2009 A new 10-year note in the amount of $16 billion",
@@ -198,8 +198,8 @@ def test_the_usual_statement_time_moved_on_31_july_2013():
     ("Treasury expects to pay down $45 billion in debt and to target a cash balance of $50 "
      "billion. Treasury expects to borrow a net of $1.6 trillion in debt.", (-45, 50, 1600, None)),
     ("it expects net borrowing of marketable debt to total $188 billion. The estimated cash "
-     "balance on March 31 is $15 billion. It expects a net pay down in marketable debt of $30 billion. The "
-     "estimated cash balance on June 30 is $25 billion.", (188, 15, -30, 25)),
+     "balance on March 31 is $15 billion. It expects a net pay down in marketable debt of $30 "
+     "billion. The estimated cash balance on June 30 is $25 billion.", (188, 15, -30, 25)),
     ("Treasury expects to issue $1,015.5 billion in debt. Treasury expects to issue $5 billion, "
      "assuming a cash balance of approximately $7 billion. Earlier, Treasury expects to borrow $9 "
      "billion.", (1015.5, None, 5, 7)),
