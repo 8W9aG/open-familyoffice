@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import math
 import random
+import statistics
 from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -15,7 +16,7 @@ import pytest
 from labinacan.site import build as site_build
 
 from open_familyoffice.site import portfolio_fit as pf
-from open_familyoffice.site import site
+from open_familyoffice.site import site, unit_index
 from open_familyoffice.units import LIVE, PRELIVE
 from tests.test_climb import TEMPLATES
 from tests.test_units import root  # noqa: F401  (root is a fixture)
@@ -126,6 +127,9 @@ def test_size_of_a_member_is_its_own_and_of_another_equal_risk() -> None:
     assert pf.size_of("b", pool, 0.1, 0.02) == pytest.approx(0.2)
     assert pf.size_of("b", pool, None, 0.02) is None
     assert pf.size_of("b", _portfolio(["a"]), 0.1, 0.02) == pytest.approx(0.2)
+    bare = SimpleNamespace(id="bare", holdings=[SimpleNamespace(strategy="a")])  # no pool field
+    assert pf.size_of("b", bare, 0.1, 0.02) == pytest.approx(0.2)
+    assert pf.risk_per_member(bare, {"a": 0.1}, 0.04) == pytest.approx(0.04)
 
 
 def test_without_takes_a_members_part_out() -> None:
@@ -142,6 +146,7 @@ def test_fit_of_a_member_compares_it_with_the_rest() -> None:
     assert got.member and got.portfolio == "pool"
     assert got.correlation == pytest.approx(pf.weekly_correlation(a, b))  # the rest is b
     assert got.marginal < 0  # taking out an earning, independent member lowers the ratio
+    assert got.marginal == pytest.approx(pf.marginal(port, a, -1.0))  # its own size, taken out
 
 
 def test_fit_of_another_strategy_adds_it() -> None:
@@ -189,6 +194,22 @@ def test_fits_reads_every_recorded_strategy(monkeypatch: pytest.MonkeyPatch) -> 
     assert set(got) == {"a", "b", "c"}  # no series and no record are left out
     assert got["a"].member and not got["c"].member
     assert got["c"].marginal is not None and got["c"].marginal > 0
+    risk = statistics.median([pf.yearly_volatility(a), pf.yearly_volatility(b)])  # sizes of 1
+    want = pf.Base({d: a[d] + b[d] for d in a}).marginal(c, risk / pf.yearly_volatility(c))
+    assert got["c"].marginal == pytest.approx(want)
+
+
+def test_fits_without_sizes_splits_the_portfolios_risk(monkeypatch: pytest.MonkeyPatch) -> None:
+    a, b = _days(_noise(800, 1, 0.002)), _days(_noise(800, 2, 0.002))
+    c = _days(_noise(800, 3, 0.002))
+    port = {d: 0.5 * a[d] + 0.5 * b[d] for d in a}
+    records = {"a": _record(a), "b": _record(b), "c": _record(c)}
+    monkeypatch.setattr(pf, "load_portfolio", lambda unit, registry, folder: _record(port))
+    monkeypatch.setattr(pf, "load", lambda unit, folder: records.get(unit.id))
+    got = pf.fits(_registry(_portfolio(["a", "b"]), ["a", "b", "c"]), Path("bt"))
+    risk = pf.yearly_volatility(port) / math.sqrt(2)
+    want = pf.Base(port).marginal(c, risk / pf.yearly_volatility(c))
+    assert got["c"].marginal == pytest.approx(want)
 
 
 def test_fits_is_empty_with_no_live_portfolio_or_record(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -228,6 +249,8 @@ def test_the_pages_show_each_strategys_figures(root, tmp_path, monkeypatch):  # 
     assert "Added at equal risk, it changes the portfolio's Sharpe ratio by +0.04" in hold
     index = (out / "strategies" / "index.html").read_text()
     assert "What each strategy adds to the live portfolio" in index and "+0.040" in index
+    for other in (unit_index.BEST, unit_index.NEWEST):  # the index's other pages have no table
+        assert "What each strategy adds" not in (out / "strategies" / f"{other}.html").read_text()
 
 
 def test_a_page_with_no_figures_has_no_section(root, tmp_path, monkeypatch):  # noqa: F811
@@ -266,3 +289,15 @@ def test_an_empty_base_has_no_calendar() -> None:
     base = pf.Base({})
     assert len(base.values) == 0 and base.marginal({START: 0.1}, 1.0) is None
     assert base.correlation({START: 0.1}) is None
+
+
+def test_yearly_sharpe_uses_the_sample_deviation() -> None:
+    values = pf.np.array([0.01, 0.02, 0.06])
+    want = 0.03 / statistics.stdev([0.01, 0.02, 0.06]) * math.sqrt(pf.DAYS_A_YEAR)
+    assert pf._yearly_sharpe(values) == pytest.approx(want)
+
+
+def test_base_correlation_skips_the_weeks_that_the_portfolio_has_no_day_in() -> None:
+    port = _days(_noise(7 * 60, 1)) | _days(_noise(7 * 60, 2), START + timedelta(days=7 * 80))
+    other = _days(_noise(7 * 140, 3))  # every day, the gap of 20 weeks included
+    assert pf.Base(port).correlation(other) == pytest.approx(pf.weekly_correlation(other, port))
