@@ -319,6 +319,34 @@ def _filing_parts(root: Path, cik: int, filing: filings.Filing, get: Get) -> dic
     return {"full": filings.clean(raw)}
 
 
+def _reply(
+    failed: Path, accession: str, ask: Callable[[], tuple[dict[str, Any], str]]
+) -> tuple[dict[str, Any], str, tuple[dcf.StoryInputs, ...]]:
+    """Ask the model about one filing, at most once in :data:`RETRY_AFTER` while it fails (#4520).
+
+    Args:
+        failed: The file that holds the time of the last reply that gave no reading.
+        accession: The filing's accession number, for the error.
+        ask: Calls the model.
+
+    Returns:
+        The payload, the model that replied and the validated stories.
+
+    Raises:
+        ValueError: The reply gave no reading, now or less than :data:`RETRY_AFTER` ago.
+    """
+    if failed.is_file():
+        again = datetime.fromisoformat(failed.read_text()) + RETRY_AFTER
+        if datetime.now(UTC) < again:
+            raise ValueError(f"{accession}: no reading, asked again from {again.isoformat()}")
+    try:
+        payload, returned_model = ask()
+        return payload, returned_model, validate_stories(payload)
+    except (ValueError, TypeError, AttributeError, KeyError) as error:  # a reply of a wrong shape
+        write_atomic(failed, datetime.now(UTC).isoformat())
+        raise ValueError(f"{accession}: {type(error).__name__}: {error}") from error
+
+
 def read_or_call(
     root: Path,
     cik: int,
@@ -343,9 +371,6 @@ def read_or_call(
 
     Returns:
         Validated ``(bear, base, bull)`` stories.
-
-    Raises:
-        ValueError: The reply gave no reading, now or less than :data:`RETRY_AFTER` ago.
     """
     target = artifact_path(root, model_id, prompt_version, cik, filing.accession)
     if target.is_file():
@@ -353,21 +378,13 @@ def read_or_call(
             target.read_text(encoding="utf-8")  # pragma: no mutate, equivalent on UTF-8 hosts
         )
         return validate_stories(cached)
-    failed = target.with_suffix(".failed")  # when the last reply gave no reading
-    if failed.is_file():
-        again = datetime.fromisoformat(failed.read_text()) + RETRY_AFTER
-        if datetime.now(UTC) < again:
-            raise ValueError(
-                f"{filing.accession}: no reading, asked again from {again.isoformat()}"
-            )
     system_prompt = PROMPTS[prompt_version]
     user_content = format_input(cik, filing, parts, snapshot)
-    try:
-        payload, returned_model = caller(system_prompt, user_content, model_id)
-        stories = validate_stories(payload)
-    except (ValueError, TypeError, AttributeError, KeyError) as error:  # a reply of a wrong shape
-        write_atomic(failed, datetime.now(UTC).isoformat())
-        raise ValueError(f"{filing.accession}: {type(error).__name__}: {error}") from error
+    payload, returned_model, stories = _reply(
+        target.with_suffix(".failed"),
+        filing.accession,
+        lambda: caller(system_prompt, user_content, model_id),
+    )
     # Persist full provenance (prompt text, hashes, model version, filing snapshot, stories).
     artifact = {
         "cik": cik,
