@@ -2,6 +2,12 @@
 
 Draw `draw-1227161627`: a revise draw for a quarterly strategy in the fx market, on `fx-g10-value-momentum`. This unit is trial 2 in the family `fx-g10-value-momentum`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** G10 currencies that rank high on value, momentum and carry together beat those that rank low, by enough to beat bills.
+- **Rule:** Each quarter, hold seven dollar-quoted G10 currencies long or short by the distance of their summed ranks from the mean, half the capital on each side.
+- **Result:** Sharpe +0.34 and +2.9% a year, against bills' +1.5% a year, from 2008 to 2026, with a drawdown of 9%; rejected.
+
 ## The claim
 
 Rank seven G10 currencies, each quoted in US dollars, on five-year value, on 12-1 momentum and on carry. Add the three ranks. A book that is long the currencies above the mean and short those below it, in proportion to the distance, earns more than three-month Treasury bills after costs.
@@ -54,3 +60,52 @@ The windows and weights are the parent's. The equal weight on carry is the plain
 Expected: a small positive excess return over bills, with a Sharpe ratio of 0.1 to 0.4, a smaller drawdown than the parent's 30%, and a positive carry leg.
 
 Refuted if the mean return after costs is at or below the bill rate, or if the mean excess after 2011-07-31 is at or below 0, or if the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py fx-g10-value-momentum --family`, on Yahoo's daily FX, with each currency's three-month rate gap as carry, quoted spreads, IBKR's FX commission, and idle cash at the three-month bill rate. The book trades from 2008-10-02 to 2026-12-25 (4,752 periods). The returns are net of costs and before tax: the book holds shorts, which the tax rules here don't cover.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.680 against the level 0.95, over the family's 2 trials. StepM does not reject a zero alpha at a family-wise error of 10%. The excess over bills has a one-sided p of 0.19, against a level of 10%.
+
+| Metric | This unit, net | The parent, net | Bills |
+| --- | --- | --- | --- |
+| Total | +68.6% | −6.9% | +30.3% |
+| A year | +2.9% | −0.4% | +1.5% |
+| Volatility | 4.8% | 6.2% | 0.1% |
+| Sharpe ratio | +0.34 | −0.27 | — |
+| Max drawdown | −8.5% | −29.6% | 0.0% |
+
+Costs came to 2.5% of capital over the run, 4% of the Sharpe ratio before costs. The alpha against the Fama–French five factors with momentum is +1.1% a year, with a standard error of 1.1%. The beta to the stock market is 0.05.
+
+**After the source.** The mean excess over bills was 0.023% a period in the 737 periods to 2011-07-31, and 0.003% a period in the 4,015 periods after it. That is near 0.7% a year after the source, still above zero.
+
+**The two repairs worked.** The mean absolute net dollar position is 0.01 of capital, against the parent's 0.54. The carry leg earned 0.3% a year, where the parent's lost 0.39%.
+
+**The thesis did not hold.** The mean return beat bills, and the mean excess after the source is above zero. But the deflated Sharpe ratio is under the level, which the thesis named as a refutation.
+
+### Where the excess came from
+
+These splits were made after the test, on the same data. They explain the result, and they are not trials to choose from. Each figure is the mean excess over bills a year, net of costs, with its Sharpe ratio. Each rank alone is the same rule with the other two ranks left out.
+
+| Span | All three ranks | Value alone | Momentum alone | Carry alone |
+| --- | --- | --- | --- | --- |
+| From 2008-10-02 | +1.5% (0.32) | +1.3% (0.25) | −0.0% (−0.01) | +0.7% (0.12) |
+| From 2009-01-02 | +0.9% (0.21) | +0.5% (0.14) | −0.5% (−0.13) | +1.2% (0.27) |
+| From 2011-08-01 | +0.7% (0.18) | +0.5% (0.15) | −0.4% (−0.11) | +0.7% (0.17) |
+
+- **One quarter made much of it.** In the last quarter of 2008, only three currencies had five years of prices. The book was long the yen (28%) and the franc (22%), and short the Canadian dollar (50%). It earned 12 points over bills in those three months, of 28 points in the whole run. Without that quarter, the Sharpe ratio is 0.21. All seven currencies were in the book only from April 2011.
+- **Momentum earned nothing again,** in the paper's form and with one quote for all currencies. So the parent's mixed quotes did not cause its momentum loss.
+- **The ranks diversify a little.** The daily correlations of the three books are −0.12 (value and momentum), −0.08 (value and carry) and −0.22 (momentum and carry). But the combination did not beat its best part: from 2009 its Sharpe ratio is below that of carry alone.
+- **The last period is incomplete.** On 2026-12-25, the store had no close yet for EURUSD, JPYUSD and CHFUSD, so the harness left those three shorts out of that one period. It added 0.2% to the total and changes no conclusion.
+
+The family rerun gave the parent's record 2 trials. Its verdict did not change.
+
+## What it did without
+
+- **The real exchange rate.** The value rank uses the nominal five-year change, because a rule can't read a CPI bound to each ticker. It is recorded under `wanted`.
+- **Three of the ten currencies.** SEK, NOK and DKK are not registered in dollars. They are recorded under `wanted`.
+- **The years before 2008,** and a full cross-section before April 2011.
+
+## Literature issues opened
+
+None. Both sources are reviewed already (`docs/literature/value-momentum-everywhere.md` and `docs/literature/carry.md`).
