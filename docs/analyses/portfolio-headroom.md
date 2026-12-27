@@ -63,4 +63,4 @@ Before it found the live portfolio, the screen built `cross-asset-weekly-nine-so
 - Issue #4437: record each strategy's correlation with the live portfolio, and what it adds to the portfolio's Sharpe ratio. Then the verdict page shows what each strategy adds.
 - Issue #4438: weight the draw's market by what the live portfolio needs.
 - Issue #4439: rank portfolios whose sizes read the future beside a run whose sizes read only the past.
-- Issue #4436 asks whether Kalshi paid the 2025 Q3 GDP markets before the BEA's print. If it did, the record of `kalshi-gdp-stock-quarter`, a member of the live portfolio, may change.
+- Issue #4436 asked whether Kalshi paid the 2025 Q3 GDP markets before the BEA's print. It did, under the contract's terms, and the payouts are final. So the record of `kalshi-gdp-stock-quarter`, a member of the live portfolio, doesn't change ([`soundness.md`](../soundness.md#prediction-markets)).
