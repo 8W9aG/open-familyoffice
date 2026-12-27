@@ -6,7 +6,7 @@ Draw `draw-1226235211`: an explore draw for a quarterly strategy in the FX marke
 
 - **Claim:** A currency's return in one calendar quarter of the past five years, less its own mean, ranks its return in that quarter this year.
 - **Rule:** Each quarter, hold the two of seven G10 currencies with the best past record in that quarter long, and the two with the worst short.
-- **Result:** Sharpe +0.23 and +2.3% a year, against bills' +1.5% a year, from 2008 to 2026, with a drawdown of 15%; rejected.
+- **Result:** Sharpe +0.22 and +2.3% a year, against bills' +1.5% a year, from 2008 to 2026, with a drawdown of 15%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1210205026`: strategies, explore, FX, weekly. The draw suggested USDC
 
 - **Claim:** Each major dollar pair partly reverses its last week's move over the next week.
 - **Rule:** Each week, hold each of seven major pairs against its own 5-day return, long if it fell and short if it rose, in equal shares.
-- **Result:** +0.1% a year against bills' +2.3% a year from 1996 to 2026, with a Sharpe of −0.24 and a drawdown of 37%; rejected.
+- **Result:** −0.1% a year against bills' +2.3% a year from 1996 to 2026, with a Sharpe of −0.27 and a drawdown of 38%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1223004201`: an explore draw for a daily strategy in the FX market. T
 
 - **Claim:** The yen's and the franc's moves on US CPI and payroll days carry on for a week.
 - **Rule:** Hold each currency for five days in the direction of its release-day move, else bills.
-- **Result:** Return -3.9% a year against bills' +2.3% from 1996 to 2026, with a Sharpe of -0.89 and a drawdown of 76%; rejected.
+- **Result:** Return -4.0% a year against bills' +2.3% from 1996 to 2026, with a Sharpe of -0.92 and a drawdown of 77%; rejected.
 
 ## The claim
 

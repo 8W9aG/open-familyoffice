@@ -6,7 +6,7 @@ Draw `draw-1217014438`: an explore draw for a weekly strategy in the FX market. 
 
 - **Claim:** A month of asset managers' buying in euro futures predicts a stronger euro against the dollar over the next week.
 - **Rule:** Each week, hold EURUSD long when the asset managers' net share of euro-futures open interest rose over four reports, and short when it fell.
-- **Result:** Return -2.5% a year against bills' +1.6% from 2010 to 2026, with a Sharpe of -0.49 and a drawdown of 55%; rejected.
+- **Result:** Return -2.6% a year against bills' +1.6% from 2010 to 2026, with a Sharpe of -0.50 and a drawdown of 56%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1213073216`: an explore draw for a weekly strategy in the FX market. 
 
 - **Claim:** The yen's and the franc's moves against the dollar carry on for about a week, so following last week's move beats bills.
 - **Rule:** Each week, hold JPYUSD and CHFUSD in equal shares, each long after its own five-day return rose and short after it fell.
-- **Result:** Return -4.6% a year against bills' +2.3% from 1996 to 2026, with a Sharpe of -0.73 and a drawdown of 83%; rejected.
+- **Result:** Return -4.7% a year against bills' +2.3% from 1996 to 2026, with a Sharpe of -0.75 and a drawdown of 83%; rejected.
 
 ## The claim
 

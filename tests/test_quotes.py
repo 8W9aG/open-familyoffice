@@ -76,8 +76,8 @@ def _pairs():
 
 
 def test_a_fill_of_every_daily_pair_pays_a_spread_in_every_period():
-    # Yahoo's daily bars of a pair have no high or low after 2010-08-03 (#933), so a month with
-    # no quoted spread is charged nothing (#1358). Both sides of that date are in these bars.
+    # Yahoo's daily bars of a pair have no high or low after 2010-08-03 (#933). So a month with
+    # no quoted spread is charged nothing (#1358). These bars cover both sides of that date.
     from open_familyoffice.evaluation.harness import market, simulate
     from tests.test_harness import FREE
 
