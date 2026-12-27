@@ -1,0 +1,44 @@
+name: Sell calls on the S&P 500 only while the variance premium is ordinary
+description: "Always holds the S&P 500, and sells calls against it only while options are moderately dear. At the start of each quarter, it takes the premium: the VIX (FRED VIXCLS, as known then) less SPY's realised volatility over the last 21 trading days. While the premium is above zero but at or below its median over the last five years, it holds CBOE-BXMD, the S&P 500 with a one-month 30-delta call sold each month. Otherwise it holds SPY with no call sold. Bollerslev, Tauchen and Zhou (2009) report that a larger premium predicts a larger S&P 500 return over the next quarter, so a cap costs most after a wide premium. Revises iron-condor-premium-above-normal, whose condor paid nothing over bills and did best in the ordinary state. The parameter unit is 1 over 100 times the square root of 252, and dividing by it puts a daily standard deviation in the VIX's units. CBOE-BXMD is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: cboe-cndr-variance-premium
+tickers: [CBOE-BXMD, SPY]
+benchmark: SPY
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  window: 21
+  unit: 0.00062994
+  normal: 1260
+  holdings: 1
+  two: 2
+  zero: 0
+rule:
+  # SPY scores 1 while the premium is not ordinary, else 0. CBOE-BXMD always scores 0.5, and the rule
+  # holds the best one. So only SPY's own bars decide: Cboe's bars start some hours earlier, and could
+  # read another day's VIX. CBOE-BXMD's level is above SPY's price, which tells the two apart.
+  score: >-
+    difference(
+    price < ticker(CBOE-BXMD) and
+    (difference(series(fred.VIXCLS), ratio(volatility(price, window), $unit)) <= $zero or
+    difference(series(fred.VIXCLS), ratio(volatility(price, window), $unit)) >
+    median(difference(series(fred.VIXCLS), ratio(volatility(price, window), $unit)), normal)),
+    difference($zero, ratio(price >= ticker(CBOE-BXMD), $two)))
+  # No position before SPY has a five-year median.
+  when: median(volatility(ticker(SPY), window), normal) > $zero
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
+source:
+  cite: Bollerslev, Tauchen and Zhou (2009)
+  sample_end: 2007-12-31
+  published: 2009-02-12
+wanted:
+  - dataset: spx-option-quotes-before-2008
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of S&P 500 index options from before 2008, at each monthly roll of the covered call."
+    expected: "Gives the cost of the rolls and of the switches in 1998 to 2007, where the registry's cost from later quotes is too low."
+    impact: low
