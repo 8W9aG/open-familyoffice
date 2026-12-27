@@ -29,9 +29,9 @@ def test_the_tags_come_in_order_without_an_open_one():
 
 
 def test_a_block_runs_to_the_first_closing_tag_after_it():
-    page = "</tr><tr class=x>one</tr><tr><tr>two</tr>three</tr><tr>open"
+    page = "</tr><tr class=x>one</tr><tr><tr>two</tr>three</tr><tr>four</tr><tr>open"
     got = [(head[0], body) for head, body in markup.blocks(page, ROW, ROW_END)]
-    assert got == [("<tr class=x>", "one"), ("<tr>", "<tr>two")]
+    assert got == [("<tr class=x>", "one"), ("<tr>", "<tr>two"), ("<tr>", "four")]
     assert list(markup.blocks("<tr", ROW, ROW_END)) == []
 
 
@@ -63,9 +63,9 @@ def _index(page):
     (eia.history, "<td class='B6'>2026-Jan</td>"), (_index, "colspan=4"), (_index, "<a "),
 ])  # fmt: skip
 def test_a_page_of_open_tags_takes_no_quadratic_time(read, part):
-    # A quadratic reader takes minutes for this page, and a linear one takes under 0.1 s of the
+    # A quadratic reader takes seconds for this page, and a linear one about 0.01 s of the
     # processor's time. The limit is on that time, so a busy machine can't fail the test.
-    page = part * (600_000 // len(part))
+    page = part * (100_000 // len(part))
     started = time.process_time()
     read(page)
-    assert time.process_time() - started < 10
+    assert time.process_time() - started < 0.5
