@@ -205,3 +205,9 @@ The study stops if its replay differs from the recorded backtest by more than $1
 | 2025 Q3 | yes | 7 | 6 | 46.3c | \$8,888 | \$5,008 | +0.067 |
 | 2026 Q1 | no | 5 | 4 | 43.9c | \$443 | \$499 | −0.050 |
 | 2026 Q2 | yes | 7 | 2 | 54.2c | \$288 | −\$151 | +0.128 |
+
+## Addenda
+
+### 2026-12-27
+
+**The third quarter of 2025 was not paid on its own print, and the results hold (#4436).** That quarter made the largest profit, \$5,008 (Table 2). The BEA cancelled its advance estimate on 24 November 2025, after the government shutdown, and Kalshi paid the markets that day at 3.8%. The contract's [terms](https://assets.kalshi.com/contract_terms/GDP.pdf) then use the previous quarter's most recent estimate, and the second quarter's was 3.8%. The BEA's [first estimate](https://www.bea.gov/news/2025/gross-domestic-product-3rd-quarter-2025-initial-estimate-and-corporate-profits) for the third quarter was 4.3%, on 23 December. It would have paid all 7 yes positions, not 6. The payouts are Kalshi's final ones, so no figure in this paper changes. But this quarter doesn't show that the fund's move told the print to the holders, because the print didn't decide what they got.
