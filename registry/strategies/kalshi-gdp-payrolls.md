@@ -2,6 +2,12 @@
 
 Draw `draw-1227005412`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The Polymarket Bitcoin series settle in a day or a month, not a quarter. The ideas from `docs/tickers/KALSHI-FED.md` already have units. So this unit trades `KALSHI-GDP`, the draw's quarterly contract series. Its signal is nonfarm payrolls (FRED's `PAYEMS`), which no Kalshi GDP unit reads yet. This thesis is committed before any code is written and before any backtest is run.
 
+## In brief
+
+- **Claim:** Kalshi's GDP markets lag the monthly count of jobs, the earliest full count of the quarter.
+- **Rule:** When a quarter's payroll growth plus 1.5 points is 1 point above or below a market's threshold, buy yes or no at 15c to 85c, within 90 days of the close, with 3% each.
+- **Result:** Sharpe +0.52 and +4.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 2.2%; rejected.
+
 ## The claim
 
 Output growth is about the growth of employment plus the growth of output per worker. When a quarter's payroll growth plus 1.5 points a year of productivity is at least 1 point above the threshold of a Kalshi GDP market, that quarter's GDP growth is more likely to beat the threshold than the market prices. When the sum is at least 1 point below the threshold, GDP growth is more likely to fall short. So buying the side that payrolls favour, at 15c to 85c as a taker within 90 days of the close, and holding to the payout, earns more than Treasury bills after Kalshi's fees.
@@ -49,3 +55,50 @@ Each day at the replay's decision time, read `PAYEMS` as known then (`params["si
 
 - **Expected:** a mean excess over bills above 0 after fees, and the side bought winning more often than its mean price.
 - **Refuted by:** a return a year at or below bills', a `rejected` verdict, or a Sharpe ratio over bills at or below 0. If few orders fill, the test has little power, and a rejection then says little about the claim.
+
+## The test
+
+`uv run python scripts/backtest.py kalshi-gdp-payrolls`, on 2026-12-27 (UTC), once. The contract replay ran on daily decisions from 2021-07-02 to 2026-12-27 (2,005 days). The parameters are the thesis's, fixed before the run. The record counts 1 trial. I refreshed the local Kalshi series from the Volume first, so they run to the day of the test.
+
+## The result
+
+- **Verdict:** `rejected`. A return of +4.6% a year against bills' +3.7% a year, a Sharpe ratio of +0.52, and a drawdown of 2.2% (`backtests/kalshi-gdp-payrolls.json`). The returns are net of costs and before UK tax.
+- **The checks that failed:** the deflated Sharpe ratio (0.887 against the level 0.95, over 1 trial), StepM, and the excess after costs and tax (one-sided p = 0.119 over 66 months, against the level 10%).
+- **Fills:** 99 of 3,500 orders filled at a later taker trade. The fees were 0.53% of the starting capital, and the mean gross exposure was 0.85%. A market with no fill on a day was ordered again the next day, so the orders count market-days, not markets.
+
+The breakdown below comes from the same rule and the same fills, read again with each fill recorded. My own script did this, not a harness check, and its total return matches the record's. It is not a second trial, and I chose its groups after I saw the result.
+
+| Settled positions | Count | Won | Mean price | Profit | Return on cost |
+| --- | --- | --- | --- | --- | --- |
+| All | 96 | 69 (72%) | 68c | $5,362 | +21.0% |
+| Yes | 64 | 42 (66%) | 63c | $3,653 | +20.2% |
+| No | 32 | 27 (84%) | 78c | $1,708 | +22.8% |
+
+- **One quarter made more than the whole profit.** The second quarter of 2025 won 10 of 10 and made $5,963, against $5,362 in all. The first quarter's GDP had just come out below 0. On 3 May 2025, yes on growth above 0.5% filled at 48c and yes on growth above 0% at 61c, while payrolls implied 2.3%. Without that quarter, the other 20 quarters together lost $601, or 3.5% of their cost.
+- **Counted by quarter, it is weak.** 15 of 21 quarters made money. The mean profit of a quarter is $255, with a standard error of $323, so its t-statistic is 0.8.
+- **Equal stakes would show little.** The mean return of a position is +2.1%, against +21.0% for each dollar paid. Large fills in markets that won make the difference, and the size of a fill comes from the trades in the market, not from the rule.
+- **The quarters of trade and inventories.** In the first and second quarters of 2022, hiring was strong and GDP fell. The yes side won 0 of 9 and lost $981. The thesis named these quarters before the test. In the first quarter of 2025, which it didn't name, the yes side won 1 of 5 and lost $2,692, the largest loss of a quarter. In the third quarter of 2023, which it did name, the rule won 2 of 4 and lost $101.
+- **By year,** the excess over bills (my own sum of the daily differences): −0.01% in 2021, −0.65% in 2022, +0.36% in 2023, +0.33% in 2024, +3.33% in 2025 and +1.05% in 2026.
+- **After the source:** the spec has no `source`, so there is no split.
+
+**One payout came before the print.** Our data has the markets on the third quarter of 2025 paid on 24 November 2025, but the BEA released that estimate on 23 December, late because of the government shutdown. So those payouts can't come from the advance estimate. The rule's four positions there made $818. One of them, no on growth above 4.0%, made $889. #4436 asks how Kalshi settled them, because every GDP unit here reads them.
+
+**Did the thesis hold?** No. One of the three tests of refutation is met: the verdict is `rejected`. The other two are not: the return is above bills' and the Sharpe ratio is above 0. The side that payrolls favoured won 72% of the time at a mean price of 68c, which is the expected sign. But one quarter decides the profit, so the test can't tell this result from luck. It has little power: all of a quarter's positions settle on one print, and there are only 21 such quarters.
+
+## What the unit had to do without
+
+- **Fills at the quotes.** The replay fills an order only at a later taker trade on its side, and only up to its size. So the money in one position ranged widely, up to $3,492, and a few large fills decide the return.
+- **Hours and productivity.** The rule reads jobs, not hours worked, and assumes that output per worker grows 1.5% a year in every quarter.
+- **Trade and inventories.** Payrolls don't show them. The write-up of `kalshi-gdp-industrial-production` says that they made GDP fall in the first two quarters of 2022 and the first of 2025. Those are three of the six quarters that this rule lost.
+
+## The datasets that would make it better
+
+The spec's `wanted` gives these:
+
+- Kalshi's historical order book, for fills at the quotes.
+- The index of aggregate weekly hours, through FRED, to count hours in place of jobs. A rule on it is a new trial in this unit's family.
+
+## Literature
+
+- Issue #3376 already asks for a review of Giannone, Reichlin and Small (2008), on nowcasting GDP from monthly data releases, which covers the use of payrolls.
+- Wolfers and Zitzewitz (2004) is reviewed in `docs/literature/prediction-markets-survey.md`. So no new literature issue was opened.
