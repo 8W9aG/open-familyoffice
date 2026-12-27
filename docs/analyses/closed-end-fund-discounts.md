@@ -111,3 +111,32 @@ Costs are C4's weak point: +2.74 before them, +1.31 after them, and below 0 when
 - **P18, the headline:** P15 with C5 in place of C4, if C5 replaces it.
 
 C5 is the fifth trial of its family, on the same years. It changes how the rule trades, not what it predicts.
+
+## Result of C5 and P18
+
+C5 ran once, and it meets all three conditions, so it replaces C4. The script first reproduced C4's +1.31.
+
+| | Turnover a side, a year | Monthly Sharpe ratio since 2004 | From 2018 | From July 2021 | From 2023 | Costs half as high again | Double costs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| C4 | 14.4 | +1.31 | +1.51 | +1.51 | +0.64 | not run | -0.26 |
+| C5 | 11.0 | +1.47 | +1.74 | +1.67 | +0.85 | +0.78 | +0.05 |
+
+P18 is P15 of `fund-risk-premiums.md` with C5 in place of C4. It holds every source that passed its own test.
+
+| Portfolio, monthly | From 2018 | t | From July 2021 | From 2023 | Without 2020 | Quarterly |
+| --- | --- | --- | --- | --- | --- | --- |
+| **P18, the headline** | **+2.02** | 6.1 | +1.78 | +1.96 | +1.83 | +1.77 |
+| P18 without convertible arbitrage | +2.12 | 6.4 | +1.93 | +1.96 | +1.94 | +1.85 |
+| P18, bets at prices 2% worse | +1.96 | 5.9 | +1.74 | +1.91 | +1.76 | +1.71 |
+| P18, C5's costs half as high again | +1.78 | 5.3 | +1.54 | +1.69 | +1.57 | +1.56 |
+| P18, C5's costs doubled | +1.54 | 4.6 | +1.30 | +1.42 | +1.31 | +1.34 |
+
+**P18 meets the goal of 2.0 in this model.** It earns 6.8% a year over bills, at 3.5% volatility and a drawdown of 4.1%. At its ratio, 1.5 years prove it above 0, and it has 9.0 years.
+
+**The margin is thin, and this is not proof of a true ratio of 2.0:**
+
+- **The 90% range is 1.46 to 2.78,** from resampling the months in blocks.
+- **Each cost stress takes it below 2.0.**
+- **It is below 2.0 from July 2021, from 2023, and without 2020.** That one year gives 16.3 of the 61.3 points of excess return, before compounding.
+- **The search inflates it.** About 30 rules and 16 portfolios were tried on mostly the same years. The live eight were chosen with those years known.
+- **Nothing here comes from the project's harness.** C5, the bets above Pinnacle's price and the catastrophe-bond funds have no unit in the registry yet.
