@@ -1,0 +1,1 @@
+- Added `VIG` ticker registration, HMRC reporting-fund status, three dividend-growth literature reviews, research report, ten backtested strategies, and deep-dive post.
