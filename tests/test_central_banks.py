@@ -169,7 +169,7 @@ def test_every_series_has_a_ticker():
     symbols = {s["symbol"] for p in Path("registry/tickers").glob("*.yaml")
                for s in yaml.safe_load(p.read_text()).get("sources", [])
                if s["dataset"] == "macro-calendar"}  # fmt: skip
-    assert {f"{b}.{s}" for b in cb.BANKS for s in cb.SERIES} <= symbols
+    assert {f"{b}.{s}" for b in cb.BANKS for s in (*cb.SERIES, cb.RATE)} <= symbols
 
 
 # --- central_bank_pages: the parsers -------------------------------------------------------
@@ -239,7 +239,9 @@ def test_the_boe_s_votes_give_the_days_of_its_announcements():
         ["46331", "0.04"],  # 5 November 2026
         ["46332", "Increase"],  # not a rate
     ])  # fmt: skip
-    assert pages.boe_votes(data) == [date(1997, 6, 6), date(2013, 10, 10), date(2026, 11, 5)]
+    assert pages.boe_rates(data) == {
+        date(1997, 6, 6): 6.5, date(2013, 10, 10): 0.5, date(2026, 11, 5): 4.0,
+    }  # fmt: skip
 
 
 def test_the_boe_s_page_gives_the_dates_to_come():

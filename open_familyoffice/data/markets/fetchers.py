@@ -44,6 +44,7 @@ from open_familyoffice.data.macro import (
 )
 from open_familyoffice.data.macro import fomc as calendar
 from open_familyoffice.data.macro import fred as api
+from open_familyoffice.data.macro.banks import rates as bank_rates
 from open_familyoffice.data.macro.fed import events as fed_events
 from open_familyoffice.data.macro.usda import reports as usda
 from open_familyoffice.data.markets import (
@@ -432,7 +433,7 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         symbol: ``fomc.statement``, ``fomc.minutes``, ``fomc.ahead``, ``release.<id>`` such
             as ``release.50`` or a name (:func:`releases.covers`), an auction's ``auction.<key>`` or
             ``result.<key>``, an EIA report's ``wpsr.<series>`` or ``ngs.<series>``, or a
-            central bank's ``<bank>.decision`` or ``<bank>.ahead``, such as ``ecb.ahead``, or a
+            central bank's ``<bank>.decision``, ``<bank>.ahead`` or ``<bank>.rate``, or a
             series of NYSE's calendar, ``market.<series>`` (:func:`market_events.pull`), or of
             a family of :data:`READ_ON`, such as ``refunding.sizes`` or ``usda.wasde``.
         horizon: Unused: an event has no horizon.
@@ -452,6 +453,8 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         return market_events.pull(series)  # with #1685's index reviews, VIX and crypto
     if source in READ_ON:
         return READ_ON[source](series, last)
+    if source in central_banks.BANKS and series == central_banks.RATE:  # what they set (#1624)
+        return bank_rates.pull(source)
     if source in central_banks.BANKS:  # the other central banks' decisions (#1399)
         return central_banks.pull(source, series, central_bank_pages.read)
     if source in (auctions.EVENT, auctions.RESULT, eia.WPSR, eia.NGS):  # #1395, EIA's #1397
