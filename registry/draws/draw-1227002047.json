@@ -1,0 +1,16 @@
+{
+  "id": "draw-1227002047",
+  "drawn_at": "2026-12-27T00:20:47.227972+00:00",
+  "seed": 227972,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "monthly",
+  "unit": "football-promoted-club-fade",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1227002047"
+}
