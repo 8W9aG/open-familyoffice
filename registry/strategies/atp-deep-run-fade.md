@@ -85,12 +85,14 @@ The harness's scores of the forecast (log loss 0.5726 against 0.5723) say nothin
 
 | The tired player's match of the week | Bets | Return per unit staked | Random bets at the same prices |
 | --- | --- | --- | --- |
-| First (the rule) | 1,086 | +1.3% ± 7.2 | -14.5%, p = 0.005 |
-| Second | 629 | -16.4% ± 6.0 | -14.3%, p = 0.59 |
+| First (the rule) | 1,086 | +1.3% ± 7.2 | -8.7%, p = 0.05 |
+| Second | 629 | -16.4% ± 6.0 | -6.9%, p = 0.91 |
 
 The order is the one that tiredness predicts. The gap is 17.8 points with a standard error of 9.3, so it is 1.9 standard errors wide. Tiredness isn't the only reading: a tired player who plays a second match has mostly won his first, so the second row holds the players who were not very tired.
 
-**The random bets.** The harness draws its random bets from every price between the rule's lowest and highest, here 1.01 to 71. That is nearly every ATP price, and their median is 1.94. This rule's bets have a median of 3.5, and longshots lose more. So I drew random bets again after the test, each from the 200 outcomes nearest in price at the same bookmaker. They lose 14.5%, and 0.5% of the draws reach the rule's return. This is the best sign that the odds leave something out, but the same three longshots are in it. The gap in wins, which they hardly move, is only 1.1 standard errors.
+**The random bets.** The harness draws its random bets from every price between the rule's lowest and highest, here 1.01 to 71. That is nearly every ATP price, and their median is 1.94. This rule's bets have a median of 3.5, and longshots lose more. So I drew random bets again after the test, each from the 200 outcomes nearest in price at the same bookmaker. All outcomes at the last price that is let in stay in the pool. The random bets lose 8.7%, and 5% of the draws reach the rule's return. This is weak evidence that the odds leave something out, and the same three longshots are in it. The gap in wins, which they hardly move, is only 1.1 standard errors.
+
+**Correction, 2026-12-27 (#4461).** The first version of this page said that these random bets lose 14.5% (p = 0.005) and, for the second match, 14.3% (p = 0.59). It called the first figure the best sign that the odds leave something out. Both figures were wrong. The outcomes were sorted by price and then by payoff, and many outcomes share one price. So the 200 nearest held too many of the losing bets at that price. The table and the paragraph above now give the figures without that fault. With ties in random order, over 40 orders, the random bets lose 8.9% and 7.1%, so the order of the ties no longer matters much. The rule, its return and the verdict don't change. The check is outside the harness, so the record doesn't hold it.
 
 **Splits read after the test.** No rule was changed for them, and each is a hint at most.
 

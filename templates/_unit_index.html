@@ -15,6 +15,11 @@
 
 {% macro number(value, form) -%}{{ form.format(value) if value is not none else "—" }}{%- endmacro %}
 
+{# The label of a portfolio whose fixed pool sizes read its members' whole record: the past-only Sharpe ratio that it ranks by (#4439). Nothing for another row, or on a page with no "past_only". #}
+{% macro hindsight(r) -%}
+{% if past_only is defined and r.unit.id in past_only %}{% set revision = past_only[r.unit.id] %}Sizes use hindsight. {% if revision %}Ranks at <a class="underline underline-offset-2" href="{{ root }}portfolios/{{ revision.unit.id }}.html">{{ number(revision.sharpe, "{:+.2f}") }}</a>, with past-only sizes{% else %}No run with past-only sizes, so it ranks last with its verdict{% endif %}.{% endif %}
+{%- endmacro %}
+
 {# The frame of an index table: a rounded border, a sideways scroll on a narrow screen, and the header. The caller writes the rows. The columns in `right` hold numbers, set to the right. #}
 {% macro frame(columns, right) %}
 <div class="mt-4 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
@@ -51,7 +56,7 @@
         {{ name_cell(r.unit, tags, of) }}
         <td class="whitespace-nowrap px-3 py-2">{{ verdict(r) }}</td>
         <td class="px-3 py-2 text-right tabular-nums">{{ number(r.a_year, "{:+.1%}") }}</td>
-        <td class="px-3 py-2 text-right tabular-nums">{{ number(r.sharpe, "{:+.2f}") }}</td>
+        <td class="px-3 py-2 text-right tabular-nums">{{ number(r.sharpe, "{:+.2f}") }}{% set label = hindsight(r) %}{% if label %}<div class="mt-1 min-w-[9rem] text-xs text-slate-500">{{ label }}</div>{% endif %}</td>
         <td class="px-3 py-2 text-right tabular-nums">{{ number(r.drawdown, "{:.1%}") }}</td>
         <td class="px-3 py-2 text-right tabular-nums">{{ metric_text("time in market", r.time_in_market) }}</td>
         <td class="px-3 py-2 text-right tabular-nums">{{ metric_text("capital efficiency", r.capital_efficiency) }}</td>

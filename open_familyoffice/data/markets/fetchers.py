@@ -418,12 +418,12 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     """Pull one series of the macro calendar: the FOMC, a release, EIA, a bank or NYSE.
 
     An FOMC series reads each year's historical page from 1936 to 2020, then the calendar
-    page (:func:`fomc.fetch`). A release reads its days from FRED (:func:`releases.listed`),
+    page (:func:`fomc.fetch`). A release reads its days from FRED (:func:`releases.pull`),
     which skips the pull when FRED_API_KEY isn't set. The store keeps only what is new.
 
     Args:
         symbol: ``fomc.statement``, ``fomc.minutes``, ``fomc.ahead``, ``release.<id>`` such
-            as ``release.50`` (:data:`releases.RELEASES`), an auction's ``auction.<key>`` or
+            as ``release.50`` or a name (:func:`releases.covers`), an auction's ``auction.<key>`` or
             ``result.<key>``, an EIA report's ``wpsr.<series>`` or ``ngs.<series>``, or a
             central bank's ``<bank>.decision`` or ``<bank>.ahead``, such as ``ecb.ahead``, or a
             series of NYSE's calendar, ``market.<series>`` (:func:`market_events.pull`), or of
@@ -456,8 +456,8 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     if source in (auctions.EVENT, auctions.RESULT, eia.WPSR, eia.NGS):  # #1395, EIA's #1397
         pull = auctions.pull if source in (auctions.EVENT, auctions.RESULT) else eia.pull
         return pull(source, series)
-    if source == "release" and series.isdigit() and int(series) in releases.RELEASES:
-        return releases.bars(releases.listed(int(series)), int(series))
+    if source == releases.FAMILY and releases.covers(series):  # by FRED's id or a name (#1401)
+        return releases.pull(series)
     if source != "fomc" or series not in calendar.SERIES:
         names = ", ".join(f"fomc.{s}" for s in calendar.SERIES)
         raise ValueError(f"{symbol!r} is not one of {names}, or release.<id> of releases.RELEASES")
