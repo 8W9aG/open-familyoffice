@@ -1,0 +1,11 @@
+name: "Masterworks 048 (Günther Förg)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1845485"
+  - dataset: masterworks-edgar
+    symbol: "1989528.48"

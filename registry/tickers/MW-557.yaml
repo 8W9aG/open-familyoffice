@@ -1,0 +1,9 @@
+name: "Masterworks 557 (Andy Warhol)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1999710.557"

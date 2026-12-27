@@ -1,0 +1,11 @@
+name: "Masterworks 040 (Adrian Ghenie)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1839287"
+  - dataset: masterworks-edgar
+    symbol: "2046168.40"

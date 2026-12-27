@@ -1,0 +1,11 @@
+name: "Masterworks 268 (Yoshitomo Nara)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1972177"
+  - dataset: masterworks-edgar
+    symbol: "2046464.268"

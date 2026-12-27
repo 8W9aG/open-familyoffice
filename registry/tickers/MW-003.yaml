@@ -1,0 +1,9 @@
+name: "Masterworks 003 (Banksy)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1781737"

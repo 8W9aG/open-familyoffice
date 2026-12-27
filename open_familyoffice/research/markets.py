@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from open_familyoffice.sizing.passive import researched
-from open_familyoffice.units import ECONOMIC, HORIZONS, Registry, Strategy
+from open_familyoffice.units import HORIZONS, UNTRADED, Registry, Strategy
 
 
 def priced(registry: Registry) -> dict[str, set[str]]:
@@ -20,7 +20,7 @@ def priced(registry: Registry) -> dict[str, set[str]]:
     """
     out: dict[str, set[str]] = {}
     for ticker in registry.tickers.values():
-        if not ticker.tradable or ticker.market == ECONOMIC:
+        if not ticker.tradable or ticker.market in UNTRADED:
             continue
         for source in ticker.sources:
             finest = max(HORIZONS.index(f) for f in registry.datasets[source.dataset].frequencies)

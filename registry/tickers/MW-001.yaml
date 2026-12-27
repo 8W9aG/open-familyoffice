@@ -1,0 +1,11 @@
+name: "Masterworks 001 (Andy Warhol)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1738134"
+  - dataset: masterworks-edgar
+    symbol: "2046168.1"

@@ -1,0 +1,11 @@
+name: "Masterworks 042 (Jean-Michel Basquiat)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1842524"
+  - dataset: masterworks-edgar
+    symbol: "2046168.42"

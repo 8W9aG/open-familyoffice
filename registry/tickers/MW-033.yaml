@@ -1,0 +1,11 @@
+name: "Masterworks 033 (Lucio Fontana)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1829027"
+  - dataset: masterworks-edgar
+    symbol: "2046167.33"

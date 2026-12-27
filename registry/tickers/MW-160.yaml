@@ -1,0 +1,11 @@
+name: "Masterworks 160 (Pierre Soulages)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1942201"
+  - dataset: masterworks-edgar
+    symbol: "2046460.160"

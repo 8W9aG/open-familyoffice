@@ -1,0 +1,11 @@
+name: "Masterworks 269 (Cecily Brown)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1974408"
+  - dataset: masterworks-edgar
+    symbol: "2046464.269"

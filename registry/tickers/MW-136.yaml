@@ -1,0 +1,11 @@
+name: "Masterworks 136 (Richard Prince)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1920422"
+  - dataset: masterworks-edgar
+    symbol: "2046460.136"

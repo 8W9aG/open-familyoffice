@@ -1,0 +1,11 @@
+name: "Masterworks 030 (Jean-Michel Basquiat)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1824041"
+  - dataset: masterworks-edgar
+    symbol: "2046167.30"

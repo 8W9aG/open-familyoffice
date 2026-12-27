@@ -16,6 +16,7 @@ from collections.abc import Callable, Sequence
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
+from open_familyoffice.art import masterworks
 from open_familyoffice.data import dukascopy
 from open_familyoffice.data.filings import (
     earnings,
@@ -27,6 +28,7 @@ from open_familyoffice.data.filings import (
     xbrl,
 )
 from open_familyoffice.data.filings import holdings as sec13f
+from open_familyoffice.data.filings.filing_times import utc_text
 from open_familyoffice.data.macro import (
     auctions,
     central_banks,
@@ -107,6 +109,7 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             narrative.DATASET: timedelta(0),  # stamped at filing acceptance time (#800)
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
             cboe_indices.DATASET: timedelta(days=1),  # out at 22:30 UTC that day (#3925)
+            masterworks.DATASET: timedelta(0),  # stamped at acceptance (#1710)
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),  # with release times
             release_forecasts.DATASET: timedelta(0),  # stamped at cutoff or settlement (#1405)
             cot.DATASET: timedelta(0), calendars.DATASET: timedelta(0),  # release or pull time
@@ -394,26 +397,14 @@ def edgar_events(submissions: dict[str, Any]) -> list[Bar]:
             found = [f"8-K {i}" for i in items if i in EDGAR_ITEMS]
         else:
             continue
-        when = _utc_text(recent["acceptanceDateTime"][n])
+        when = utc_text(recent["acceptanceDateTime"][n])
         for name in found:
             events.setdefault(when, {})[name] = 1.0
         if "8-K 2.02" in found:  # an earnings release: the close that can first react (#567)
             events[when][EARNINGS_CLOSE] = earnings.first_close(datetime.fromisoformat(when))
     for former in submissions.get("formerNames", []):
-        events.setdefault(_utc_text(former["to"]), {})[NAME_CHANGE] = 1.0
+        events.setdefault(utc_text(former["to"]), {})[NAME_CHANGE] = 1.0
     return [Bar(time, events[time]) for time in sorted(events)]
-
-
-def _utc_text(stamp: str) -> str:
-    """An EDGAR time, such as "2022-11-08T16:31:03.000Z", in this store's UTC form.
-
-    Args:
-        stamp: The time as EDGAR gives it.
-
-    Returns:
-        The time, ISO 8601 with "+00:00".
-    """
-    return datetime.fromisoformat(stamp).astimezone(UTC).isoformat()
 
 
 # The macro calendar's families that read on from the newest bar: #1396, #1400 and #1402.
@@ -496,5 +487,7 @@ FETCHERS: dict[str, Fetcher] = {
     cleveland_nowcast.DATASET: cleveland_nowcast.fetch, **{m.DATASET: m.fetch for m in _MARKETS},
     dukascopy.DATASET: dukascopy.fetch, wallet_positions.DATASET: wallet_positions.fetch,
     alpha_vantage_options.DATASET: alpha_vantage_options.fetch,
+    masterworks.DATASET: functools.partial(masterworks.READER.fetch,
+                                           get=spinoffs.retried(_sec_paced)),  # fmt: skip
     cboe_indices.DATASET: cboe_indices.fetch, calendars.DATASET: calendars.fetch,
 }  # fmt: skip

@@ -46,10 +46,10 @@ from open_familyoffice.research.reports import Report
 from open_familyoffice.sizing.passive import researched
 from open_familyoffice.switching.regime import REGIME
 from open_familyoffice.units import (
-    ECONOMIC,
     HORIZONS,
     HOURLY,
     MARKETS,
+    UNTRADED,
     WEIGHTINGS,
     Registry,
 )
@@ -62,7 +62,7 @@ REVISE_CAP = 0.5  # the most likely revise ever is, so the search keeps explorin
 CLAIM_DAYS = 7  # how long a draw holds its market and horizon
 CLAIMED_WEIGHT = 0.5  # a held market and horizon's share of its weight
 SUGGESTIONS = 5  # the datasets and tickers an explore draw suggests
-TRADED = tuple(m for m in MARKETS if m != ECONOMIC)  # economic series are read, not traded
+TRADED = tuple(m for m in MARKETS if m not in UNTRADED)  # the others are read, not traded
 
 # The environment variable that names the model working a draw, when it isn't Claude.
 # scripts/provider.py sets it, with the same name (tests/test_provider.py checks).

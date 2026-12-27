@@ -69,14 +69,15 @@ KINDS = ("datasets", "tickers", "strategies", "portfolios")
 # A listed future is in FUTURES, whatever its underlying. An option on a future is in
 # FUTURES_OPTIONS, and an option on any other ticker is in OPTIONS. So a ticker is in one market.
 FUTURES, OPTIONS, FUTURES_OPTIONS = "futures", "options", "futures options"
-# A series that describes the economy, such as CPI or GDP. It doesn't trade (#560).
-ECONOMIC = "economic"
+ECONOMIC = "economic"  # a series such as CPI or GDP, which doesn't trade (#560)
 PREDICTION = "prediction markets"  # a series of event contracts, such as Kalshi's Fed markets
 CRYPTO = "crypto"  # a coin; a tradable one must trade on a regulated venue (#1701)
 SPORTS_BETTING = "sports betting"  # odds on matches, which a betting strategy replays
+ART = "art"  # shares in one painting, which a UK investor can't sell on (#1710)
 MARKETS = (
-    "equities", "bonds", FX, "commodities", CRYPTO, SPORTS_BETTING, PREDICTION,
+    "equities", "bonds", FX, "commodities", CRYPTO, SPORTS_BETTING, PREDICTION, ART,
     FUTURES, OPTIONS, FUTURES_OPTIONS, ECONOMIC)  # fmt: skip
+UNTRADED = (ART, ECONOMIC)  # the markets whose every ticker has tradable: false
 DAILY = "daily"  # the bars of every series, except an hourly unit's
 HOURLY = "hourly"  # the bars of an hourly unit's series, which the store keeps apart (#840)
 HORIZONS = ("quarterly", "monthly", "weekly", DAILY, HOURLY)
@@ -297,8 +298,8 @@ def _ticker(path: Path, data: Any) -> Ticker:
 
     Raises:
         RegistryError: A future has no contract, an option no chain, or a ticker has the
-            block of another market. Or a ticker in the economic market is tradable. Or a
-            tradable ticker in the crypto market trades on a venue that is not regulated. Or
+            block of another market. Or a ticker in a market of :data:`UNTRADED` is tradable.
+            Or a tradable crypto ticker trades on a venue that is not regulated. Or
             the venue or the currency is too long for a tag (:func:`fields.tag`).
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
@@ -309,8 +310,8 @@ def _ticker(path: Path, data: Any) -> Ticker:
     f = read_fields(path, data, required, optional)
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
-    if market == ECONOMIC and tradable:
-        raise RegistryError(f"{path}: a ticker in {ECONOMIC} doesn't trade: set tradable: false")
+    if market in UNTRADED and tradable:
+        raise RegistryError(f"{path}: a ticker in {market} doesn't trade: set tradable: false")
     regulated = flag(path, "regulated", f["regulated"])
     # Tradable crypto needs a regulated venue; signal-only coins set tradable: false (#1701).
     if market == CRYPTO and tradable and not regulated:

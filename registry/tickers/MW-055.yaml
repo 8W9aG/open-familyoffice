@@ -1,0 +1,11 @@
+name: "Masterworks 055 (Agnes Martin)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1851026"
+  - dataset: masterworks-edgar
+    symbol: "2046167.55"

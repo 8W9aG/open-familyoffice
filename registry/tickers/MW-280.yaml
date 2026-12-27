@@ -1,0 +1,11 @@
+name: "Masterworks 280 (George Condo)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1976013"
+  - dataset: masterworks-edgar
+    symbol: "2046623.280"

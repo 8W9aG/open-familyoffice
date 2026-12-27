@@ -1,0 +1,11 @@
+name: "Masterworks 124 (Bridget Riley)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1915755"
+  - dataset: masterworks-edgar
+    symbol: "2046164.124"

@@ -1,0 +1,9 @@
+name: "Masterworks 366 (George Condo)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1989522.366"

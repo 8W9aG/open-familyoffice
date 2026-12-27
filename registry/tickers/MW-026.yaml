@@ -1,0 +1,11 @@
+name: "Masterworks 026 (Barkley L. Hendricks)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1819378"
+  - dataset: masterworks-edgar
+    symbol: "2046167.26"

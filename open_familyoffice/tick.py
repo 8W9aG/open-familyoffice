@@ -54,8 +54,7 @@ from open_familyoffice import strategies as code
 from open_familyoffice.betting import betting, contract_paper, event_replay
 from open_familyoffice.betting.event_contracts import events_of
 from open_familyoffice.costs.costs import PAPER_VENUE, VENUES
-from open_familyoffice.data import atp, odds_api
-from open_familyoffice.data.filings import holdings, insiders
+from open_familyoffice.data import atp, caches, odds_api
 from open_familyoffice.data.macro import wikipedia
 from open_familyoffice.data.markets import afl, football, kalshi
 from open_familyoffice.data.markets.calendars import alpha_vantage as calendars
@@ -64,10 +63,7 @@ from open_familyoffice.data.markets.fetchers import (
     ROOTED,
     Fetcher,
     FetchSkipped,
-    clear_xbrl,
 )
-from open_familyoffice.data.markets.filers import holdings as filer_holdings
-from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.web import redact
 from open_familyoffice.graph.graphs import HORIZON, Graph, graph
 from open_familyoffice.paper_trading import betting as betting_paper
@@ -96,6 +92,7 @@ from open_familyoffice.tick_reads import (
 from open_familyoffice.tick_reads import price as price
 from open_familyoffice.units import (
     ACTIVE,
+    ART,
     LIVE,
     PREDICTION,
     WINDOWED_WEIGHTINGS,
@@ -189,8 +186,8 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Ser
 
     Returns:
         The horizon to pull each series and bars at: the strategies' series in the order
-        they name them, then the graphs' members, then each prediction-market series and
-        calendar, then each ticker's Wikipedia article. A series that hourly and daily
+        they name them, then the graphs' members, then each prediction-market series,
+        calendar and painting, then each ticker's Wikipedia article. A series that hourly and daily
         strategies both read is two entries, one for each bars' horizon (#840).
     """
     wanted = _active_needs(registry)
@@ -201,6 +198,8 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Ser
         for source in t.sources:
             if t.market == PREDICTION or source.dataset == calendars.DATASET:
                 wanted.setdefault((source, DAILY), []).append(DAILY)
+        if t.market == ART:  # only its last issuer files still: the first moved to a Vault (#1710)
+            wanted.setdefault((t.sources[-1], DAILY), []).append(DAILY)
     for t in registry.tickers.values():  # each named article's page views, once a day (#964)
         if t.wikipedia is not None:
             wanted.setdefault((Source(wikipedia.DATASET, t.wikipedia), DAILY), []).append(DAILY)
@@ -246,11 +245,7 @@ def pull(
         Each series' status, by ``<dataset>/<symbol>``, with ``@hourly`` for hourly bars: "ok",
         "not due", "no bars" (first pull returned nothing), or why it failed.
     """
-    clear_xbrl()
-    insiders.clear()
-    filer_holdings.clear()
-    filer_sizes.clear()
-    holdings.clear()
+    caches.clear()
     statuses = {}
     with store.batch():  # one write of the state, not one for each series (#2229)
         wanted = {(s, b) for (s, b), h in needed.items() if due(store.last_pull(s, b), h, now)}

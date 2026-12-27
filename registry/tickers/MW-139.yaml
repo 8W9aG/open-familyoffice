@@ -1,0 +1,11 @@
+name: "Masterworks 139 (Albert Oehlen)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1920468"
+  - dataset: masterworks-edgar
+    symbol: "2046162.139"

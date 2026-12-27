@@ -1,0 +1,11 @@
+name: "Masterworks 555 (Helen Frankenthaler)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1983146.555"
+  - dataset: masterworks-edgar
+    symbol: "1999710.555"

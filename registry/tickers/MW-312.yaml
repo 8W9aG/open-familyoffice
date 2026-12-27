@@ -1,0 +1,11 @@
+name: "Masterworks 312 (Robert Ryman)"
+market: art
+venue: Masterworks
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: masterworks-edgar
+    symbol: "1956601.312"
+  - dataset: masterworks-edgar
+    symbol: "1979634.312"
