@@ -159,4 +159,4 @@ def pull(series: str, last: str | None) -> list[Bar]:
         names = ", ".join(f"{FAMILY}.{name}" for name in SERIES)
         raise ValueError(f"{FAMILY + '.' + series!r} is not one of {names}")
     over = tuple(m for m in MEETINGS if end(m.day) <= now)
-    return meetings(over) if series == MEETING else decisions(over)
+    return {MEETING: meetings, DECISION: decisions}[series](over)
