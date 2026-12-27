@@ -22,3 +22,11 @@ A bond mutual fund sets one price a day, its net asset value (NAV). Many of its 
 - Daily returns of a stale price have a volatility that is too low. So the Sharpe ratio of monthly returns is the fair figure, and the goal must hold on it too.
 - The mechanism fails when the control does as well as the funds.
 - **Stress, fixed now:** a fee of 1% on each sale of a high-yield, loan or emerging-market fund, as some of them charged in the past.
+
+## The portfolio test, fixed after the result above and before its own run
+
+One portfolio, P1, in a daily model outside the harness. It has the live portfolio's eight members at their recorded sizes, with three changes:
+
+- Football is the live rule on all 22 divisions, at 2% volatility a year.
+- N2 joins. It overlaps with `vwehx-lending-standards`, so each of the two has two-thirds of a share of the risk, as the live portfolio's rule for overlap says. N2's size is at most 1.
+- The members share a budget of 1. When they ask for more, each is scaled down pro rata.
