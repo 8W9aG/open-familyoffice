@@ -1,0 +1,33 @@
+name: Risk currencies over havens after a high variance premium
+description: "At the start of each quarter, holds AUDUSD, CADUSD, USDJPY and USDCHF long in equal shares when the US variance risk premium is high, and three-month Treasury bills otherwise. The dollar cancels, so the book is long the Australian and Canadian dollars against the yen and the Swiss franc. The premium is the square of the VIX (FRED VIXCLS, as known then) less the annualised variance of SPY's last 21 daily returns. It is high above 53.1 percent squared a year, where the one-quarter regression of Bollerslev, Tauchen and Zhou (2009) gives an excess stock return of zero. The paper tests stocks only, and this rule applies its signal to currencies. The parameter unit is 1 / (252 x 100 x 100), which puts a daily variance in percent squared a year. SPY is read and never held. Each pair earns or pays its short-rate gap. The benchmark is the four pairs bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [AUDUSD, CADUSD, USDJPY, USDCHF]
+reads: [SPY]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  month: 21
+  unit: 3.968254e-7
+  one: 1
+  cut: 53.1
+rule:
+  score: price
+  when: >-
+    difference(
+    ratio(series(fred.VIXCLS), ratio(value(one), series(fred.VIXCLS))),
+    ratio(volatility(series(yahoo-finance.SPY, Close), month),
+    ratio(value(unit), volatility(series(yahoo-finance.SPY, Close), month)))
+    ) > $cut
+  sizing: {weights: equal, side: long}
+source:
+  cite: Bollerslev, Tauchen and Zhou (2009)
+  sample_end: 2007-12-31
+  published: 2009
+wanted:
+  - dataset: daily spot rates of the Australian dollar, Canadian dollar, yen and franc from 1990 (H.10 series DEXUSAL, DEXCAUS, DEXJPUS and DEXSZUS)
+    provider: Federal Reserve Board, through FRED
+    access: free
+    adds: "All four pairs from 1990, when the VIX starts. Yahoo's AUDUSD starts in 2006, and its CADUSD and USDCHF in 2003."
+    expected: "About 65 more quarters with the full book, which would show whether the wrong sign found here from 2006 also held before. It would most likely not make the rule pass."
+    impact: low
