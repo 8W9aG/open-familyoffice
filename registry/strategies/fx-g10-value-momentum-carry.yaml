@@ -1,0 +1,39 @@
+name: G10 currency value, momentum and carry combined by rank, dollar-neutral, quarterly
+description: "Revision of fx-g10-value-momentum in its family (Asness, Moskowitz and Pedersen 2013). Seven G10 currencies are each quoted in US dollars (EURUSD, GBPUSD, AUDUSD, NZDUSD, JPYUSD, CADUSD, CHFUSD), so a rank compares currencies and the dollar cancels. At the start of each quarter, each is scored on the sum of three percentile ranks: minus its spot return over the last 1,260 daily bars (value), its spot return over 231 bars that end 21 bars ago (12-1 momentum), and its three-month short rate less the dollar's (carry, after Koijen, Moskowitz, Pedersen and Vrugt 2018). Currencies above the mean score are held long and those below it short, in proportion to the distance, with half the capital on each side. Each earns or pays its OECD three-month short-rate gap, and pays its spread and IBKR's FX commission. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: fx-g10-value-momentum
+benchmark: cash
+tickers: [EURUSD, GBPUSD, AUDUSD, NZDUSD, JPYUSD, CADUSD, CHFUSD]
+parameters:
+  value_window: 1260
+  mom_window: 231
+  skip: 21
+  zero: 0
+rule:
+  score: >-
+    difference(
+      percentile(return(lag(price, skip), mom_window)),
+      difference(
+        difference(value(zero), percentile(difference(value(zero), return(price, value_window)))),
+        percentile(carry)))
+  sizing:
+    weights: score
+    side: long_short
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011-07-31
+  published: 2013
+wanted:
+  - dataset: oecd-g10-cpi
+    provider: "OECD / FRED"
+    access: free
+    adds: "Monthly CPI for each of the seven currencies, bound to each ticker, so the value rank can use the five-year real change as Asness, Moskowitz and Pedersen (2013) do."
+    expected: "Removes the nominal value rank's lean against the low-inflation yen and franc, which overlaps with the carry rank."
+    impact: high
+  - dataset: daily spot rates for SEKUSD, NOKUSD and DKKUSD
+    provider: yahoo-finance
+    access: free
+    adds: "The three Scandinavian G10 currencies quoted in dollars, widening the sort from seven to ten currencies, the paper's count."
+    expected: "More dispersion in each rank, so a side rests less on one currency."
+    impact: low
