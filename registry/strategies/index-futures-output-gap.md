@@ -71,11 +71,11 @@ The test: `uv run python scripts/backtest.py index-futures-output-gap`, one tria
 | April 2020 | April 2022 | +98% |
 | April 2024 | April 2025 | +2% |
 
-Both weaknesses that the thesis named showed up. The rule bought in 2001 and 2008 while stocks were still falling, so it caught most of both falls, and its largest loss runs from May 2001 to March 2009. It also sat in bills from January 2011 to July 2016, while the two futures gained 92%. The spell from 2020 made most of its money, and that is one event.
+Both weaknesses that the thesis named showed up. The rule bought in 2001 and 2008 while stocks were still falling, so it caught the rest of the first fall and nearly all of the second, and its largest loss runs from May 2001 to March 2009. It also sat in bills from January 2011 to July 2016, while the two futures gained 92%. The spell from 2020 made about half of its compounded return, and that is one event.
 
 ## What it did without
 
-- **The paper's own measure.** Only summaries of the abstract were read. The two-year change less its mean may differ from the paper's gap. In particular, a mean over ten years makes output look above trend for years after a deep slump, because the slump lowers the mean. That kept the rule out from 2011 to 2016.
+- **The paper's own measure.** Only summaries of the abstract were read. The two-year change less its mean may differ from the paper's gap. In particular, a deep slump lowers the ten-year mean, so output can look above trend for years afterwards. That may be why the rule stayed out from 2011 to 2016. It was not tested.
 - **Years before 2000.** The two futures start in September 2000 on Yahoo, so the sample holds only three slumps and seven spells.
 - **A quoted spread for `ES` and `NQ`.** The harness estimates it from daily ranges, which overstates it for futures (#1659). Costs took 15% of the Sharpe ratio before costs, too little to change the verdict.
 
