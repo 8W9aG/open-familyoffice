@@ -4,6 +4,10 @@ A monthly rule holds platinum futures when the ratio of the gold price to the pl
 
 **Status:** Preprint. Work left: #2216 (the review of the source, Huang and Kilic, 2019).
 
+## Note of 27 December 2026
+
+From protocol version 18 (#4029), a future's daily roll moves to a near session that has a jump above 5% and more than 5 times the stated bar's gap. That rule moves five rolls in `PL` between 2008 and 2009. On the rerun at the record's time, the rule's Sharpe ratio over bills falls from 0.367 to 0.278. Its deflated Sharpe ratio falls from 0.957 to 0.872 over 2 trials, so its verdict changes from *candidate* to *rejected*. The text below gives the record of the earlier protocol.
+
 ## Note of 16 December 2026
 
 From protocol version 13 (#3118), a paper trade's maximum drawdown must be at most 50%, or at most 50% once vol-targeted to its benchmark's volatility. On the rerun of 16 December 2026, the rule's maximum drawdown is 62.9%. The rule is already less volatile than its benchmark, so vol-targeting does not scale it down, and the exemption does not apply. So its verdict is now *candidate*. Its other checks still pass. The text below gives the record of the earlier protocol.

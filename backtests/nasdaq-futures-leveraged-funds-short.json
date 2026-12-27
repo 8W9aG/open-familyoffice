@@ -1,7 +1,7 @@
 {
   "strategy": "nasdaq-futures-leveraged-funds-short",
   "fingerprint": "26cad8c1675600fb61e596ff8a57c83ea5ce662ad4bcc589308d00b3117d8018",
-  "context": "fc8d5ba300824f8f6c401b738f21140b940c4cbd5035665f9b759fd85ec604d0",
+  "context": "0bac083193986a4a84ad67a2efd8bb14914605edfcc2a9a9e2099e4270b475f1",
   "run": "2026-12-20T00:24:03.665090+00:00",
   "start": "2010-12-07T05:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",

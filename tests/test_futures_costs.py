@@ -188,8 +188,9 @@ def test_priced_keeps_a_stated_rules_roll_bars():
     stated = replace(
         GOLD, months=("H",), adjustment="ratio", last_trading_day=LastDay(-1, "end", 0)
     )
-    m = futures.priced(Market(days, {}, {}, {}), {"GC": stated}, {"GC": days})
-    assert m.roll_bars == {"GC": [t for t in days if t.date() == date(2025, 3, 1)]}
+    own = [t for t in days if t.date() == date(2025, 3, 1)]
+    m = futures.priced(Market(days, {}, {}, {}), {"GC": stated}, {"GC": own, "SPY": own})
+    assert m.roll_bars == {"GC": own}  # SPY has no contract here
     assert m.rolls == {}
 
 

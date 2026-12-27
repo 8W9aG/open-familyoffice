@@ -8,6 +8,10 @@ A future's ``contract.last_trading_day`` (:class:`contracts.LastDay`) states tha
 so that the gap goes away. The roll bar keeps its move from open to close. Scaling by a ratio,
 not by a difference, keeps every price above 0 and keeps a ratio of two futures meaningful.
 
+Yahoo sometimes changes contract a session or two from the stated day, for example after a day
+with no bar. Then the stated bar has no gap, and the real gap stays in the series as a return.
+So :func:`rolls` moves such a roll to the near session that has the jump (#4029).
+
 The adjustment is on the stored lines, as Yahoo's split adjustment is. So the newest bar is
 the contract's own price. An older bar carries each later roll, as a split-adjusted close
 carries each later split. ``scripts/hog_corn_rolls.py`` made the same adjustment for the paper
@@ -21,6 +25,7 @@ import calendar
 import math
 from collections.abc import Mapping, Sequence
 from datetime import date, datetime, timedelta
+from itertools import pairwise
 from typing import Any
 
 from open_familyoffice.costs.contracts import MONTH_CODES, ORDINALS, WEEKDAYS, Contract, LastDay
@@ -33,6 +38,12 @@ PRICES = ("Open", "High", "Low", "Close", "Adj Close")  # the fields that a roll
 OHLC = ("Open", "High", "Low", "Close")  # the fields checked against the session's daily bar
 HOURLY_RANGE_TOL = 0.03  # max log distance outside a session's daily [Low, High] (#4350)
 HOURLY_FLAT_TOL = 0.05  # max log distance from a flat (Low == High) daily bar (#4350)
+# When a daily roll moves to a session near its stated one. The maintainer chose the rule on
+# #4029, and the numbers were set there before any backtest was rerun.
+NEAR = 2  # the most sessions that a roll moves
+FAR_LARGER = 5.0  # the jump is more than this many times the gap at the stated roll bar
+LEAST_JUMP = math.log(1.05)  # the least jump that moves a roll, as a log return
+CONTRACT = "contract"  # an adjusted line's key: how many rolls the series had by its bar
 
 
 def session_date(time: datetime) -> date:
@@ -105,7 +116,7 @@ def last_trading_day(rule: LastDay, days: Sequence[date], year: int, month: int,
 
 
 def roll_bars(times: Sequence[datetime], contract: Contract) -> list[int]:
-    """The bars on which a provider's series opens on the next contract.
+    """The bars on which the stated rule puts a series on the next contract.
 
     Each is the first bar after a contract's last trading day. A month in which the series
     starts is skipped, because its first bars are missing and so can't be counted.
@@ -172,9 +183,7 @@ def hourly_on_contract(
     Returns:
         The kept hourly lines, in their original order.
     """
-    dnewest: dict[datetime, dict[str, Any]] = {}
-    for line in daily:
-        dnewest[datetime.fromisoformat(line["time"])] = line["values"]
+    dnewest = _newest(daily)
     bounds: dict[date, tuple[float, float]] = {}
     for t in sorted(dnewest):
         low, high = dnewest[t].get("Low"), dnewest[t].get("High")
@@ -222,6 +231,81 @@ def _roll_indices(
     return out
 
 
+def _log_move(price: float | None, last: float | None) -> float:
+    """The log return from the last close to a price.
+
+    Args:
+        price: The price.
+        last: The last close.
+
+    Returns:
+        The return. It is 0 when either price is missing or not above 0.
+    """
+    return math.log(price / last) if price and last and price > 0 and last > 0 else 0.0
+
+
+def _newest(lines: Sequence[dict[str, Any]]) -> dict[datetime, dict[str, Any]]:
+    """Each bar's newest values. The last line written for a bar is its newest.
+
+    Args:
+        lines: The series' stored lines.
+
+    Returns:
+        The values, by the bar's time.
+    """
+    return {datetime.fromisoformat(line["time"]): line["values"] for line in lines}
+
+
+def rolls(newest: Mapping[datetime, Mapping[str, Any]], contract: Contract) -> list[int]:
+    """The bars on which a series opens on the next contract, by the stated rule and the prices.
+
+    A daily roll moves from its stated bar to the bar with the largest jump within
+    :data:`NEAR` sessions (#4029). That jump must be above :data:`LEAST_JUMP`, and more than
+    :data:`FAR_LARGER` times the gap at the stated bar. A jump is the smaller of two moves from
+    the last close: to the open, and to the close. They must have the same sign, so one false
+    open doesn't move a roll.
+
+    An hourly series keeps its stated rolls. Near a roll, its bars go back and forth between
+    two contracts, so its largest gap says nothing. A rule whose ``moves`` is False keeps them
+    too.
+
+    The rule reads up to :data:`NEAR` sessions after the stated bar. So a live run can see a
+    roll move for that long, as it sees a new roll rescale the bars before it.
+
+    Args:
+        newest: Each bar's newest values, by its time.
+        contract: The future's contract, with its ``last_trading_day``.
+
+    Returns:
+        The roll bars' indices into the sorted times, in order.
+    """
+    times = sorted(newest)
+    stated, rule = roll_bars(times, contract), contract.last_trading_day
+    if rule is None or not rule.moves or len({session_date(t) for t in times}) < len(times):
+        return stated
+
+    def jump(i: int) -> float:
+        """The size of a bar's jump that lasts to its close, or 0.
+
+        Args:
+            i: The bar.
+
+        Returns:
+            The size, as a log return.
+        """
+        bar, last = newest[times[i]], newest[times[i - 1]].get("Close")
+        opened, closed = _log_move(bar.get("Open"), last), _log_move(bar.get("Close"), last)
+        return min(abs(opened), abs(closed)) if opened * closed > 0 else 0.0
+
+    out = []
+    for i in stated:
+        # The first bar has no close before it, so it can't be a roll.
+        gap = abs(_log_move(newest[times[i]].get("Open"), newest[times[i - 1]].get("Close")))
+        best = max(range(max(1, i - NEAR), min(len(times), i + NEAR + 1)), key=jump)
+        out.append(best if jump(best) > max(LEAST_JUMP, FAR_LARGER * gap) else i)
+    return out
+
+
 def adjusted(
     lines: Sequence[dict[str, Any]],
     contract: Contract,
@@ -237,22 +321,29 @@ def adjusted(
     given for an hourly series, off-contract bars are dropped first and rolls align to the
     daily series' roll sessions (#4350).
 
+    Each line also gets :data:`CONTRACT`. On the scaled prices a moved roll has no jump left, so
+    the prices can't show it again. The key keeps it for :func:`own_rolls`, and lines that have
+    the key are not adjusted again.
+
     Args:
         lines: The series' stored lines, as ``Store.records`` gives them.
         contract: The future's contract, with its ``last_trading_day``.
         daily: Optional daily stored lines of the same future, for hourly series (#4350).
 
     Returns:
-        New lines in the same order, with each price field scaled.
+        New lines in the same order, with each price field scaled. With nothing to scale, the
+        lines as they are.
     """
+    if any(CONTRACT in line for line in lines):
+        return list(lines)
     if daily:
         lines = hourly_on_contract(lines, daily)
-    newest: dict[datetime, dict[str, Any]] = {}
-    for line in lines:  # the last line written for a bar is its newest
-        newest[datetime.fromisoformat(line["time"])] = line["values"]
+    newest = _newest(lines)
     times = sorted(newest)
+    found = _roll_indices(times, contract, daily) if daily else rolls(newest, contract)
+    bars = [times[i] for i in found]
     gaps: list[tuple[datetime, float]] = []
-    for i in _roll_indices(times, contract, daily):
+    for i in found:
         opened, closed = newest[times[i]].get("Open"), newest[times[i - 1]].get("Close")
         if opened and closed and opened > 0 and closed > 0:
             gaps.append((times[i], opened / closed))
@@ -266,33 +357,55 @@ def adjusted(
         scale[t] = factor
     out = []
     for line in lines:
-        f = scale[datetime.fromisoformat(line["time"])]
+        time = datetime.fromisoformat(line["time"])
+        f = scale[time]
         values = {k: v * f if k in PRICES and v is not None else v
                   for k, v in line["values"].items()}  # fmt: skip
-        out.append(line | {"values": values})
+        out.append(line | {"values": values, CONTRACT: bisect.bisect_right(bars, time)})
     return out
 
 
-def own_times(registry: Any, records: Mapping[Any, Sequence[dict[str, Any]]],
-              tickers: Sequence[str]) -> dict[str, list[datetime]]:  # fmt: skip
-    """Each future's own bar times, from the series that it is priced in.
+def _rolled(lines: Sequence[dict[str, Any]], contract: Contract) -> list[datetime]:
+    """The roll bars' times in one series, from its adjusted lines or its raw ones.
 
-    ``futures.priced`` finds a stated rule's roll bars in them. A market's times can't serve,
-    because they carry a close forward over another market's days.
+    Args:
+        lines: The series' lines, from :func:`adjusted` or as stored.
+        contract: The future's contract, with its ``last_trading_day``.
+
+    Returns:
+        The times, in order. When a roll bar of adjusted lines was dropped since, as a bad
+        print is, its roll is on the next bar.
+    """
+    count = {datetime.fromisoformat(line["time"]): line[CONTRACT]
+             for line in lines if CONTRACT in line}  # fmt: skip
+    if count:
+        times = sorted(count)
+        return [t for last, t in pairwise(times) if count[t] > count[last]]
+    newest = _newest(lines)
+    times = sorted(newest)
+    return [times[i] for i in rolls(newest, contract)]
+
+
+def own_rolls(registry: Any, records: Mapping[Any, Sequence[dict[str, Any]]],
+              tickers: Sequence[str]) -> dict[str, list[datetime]]:  # fmt: skip
+    """Each future's roll bars, from the series that it is priced in.
+
+    ``futures.priced`` charges each roll on them. They come from the future's own bars. A
+    market's times can't serve, because they carry a close forward over another market's days.
 
     Args:
         registry: The registry (``units.Registry``).
-        records: Each source's stored lines.
+        records: Each source's lines, adjusted or as stored.
         tickers: The tickers. Only those with a ``last_trading_day`` and lines count.
 
     Returns:
-        The times, in order, by ticker.
+        The roll bars' times, in order, by ticker.
     """
     out = {}
     for t in tickers:
         c, source = registry.tickers[t].contract, registry.tickers[t].price_in(records)
         if c is not None and c.last_trading_day is not None and source in records:
-            out[t] = sorted({datetime.fromisoformat(line["time"]) for line in records[source]})
+            out[t] = _rolled(records[source], c)
     return out
 
 
@@ -305,10 +418,9 @@ def adjusted_records(
     """The records, with each future's provider series back-adjusted at its rolls.
 
     Only a future whose contract has a ``last_trading_day`` and the adjustment ``ratio`` is
-    adjusted. Its daily and its hourly sources are adjusted alike. Adjusting twice changes
-    nothing: on adjusted lines, each roll's open already equals the last close. When ``daily``
-    supplies a source's daily lines, off-contract hourly bars are dropped and rolls align to
-    the daily series (#4350).
+    adjusted, in its daily and its hourly sources. Adjusting twice changes nothing, because
+    adjusted lines carry :data:`CONTRACT`. When ``daily`` supplies a source's daily lines,
+    off-contract hourly bars are dropped and rolls align to the daily series (#4350).
 
     Args:
         registry: The registry (``units.Registry``).

@@ -2,7 +2,7 @@
 
 - **Claim:** Take-or-pay SPAs decouple `LNG` from domestic Henry Hub gas gluts (Masten and Crocker, 1985).
 - **Rule:** Weekly, hold `LNG` at 25% target vol when 126-day `LNG` return is positive and beats `NG=F`; else bills.
-- **Result:** +9.82%/yr, Sharpe +0.479, DD −45.5%, DSR 0.992 over 6,484 days; candidate.
+- **Result:** +10.30%/yr, Sharpe +0.501, DD −45.5%, DSR 0.995 over 6,485 days; candidate.
 
 ## Thesis
 

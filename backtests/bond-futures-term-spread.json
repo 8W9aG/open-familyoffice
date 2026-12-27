@@ -1,7 +1,7 @@
 {
   "strategy": "bond-futures-term-spread",
   "fingerprint": "74de7b773a084880f8f51c39e0c4282013beb536e5451afb1713097130661b32",
-  "context": "7d21fb7c822777527c02377ef3c995fe12d24913fbf5bc5ac96a87879f71ebaa",
+  "context": "733296c388c752cfd18f201c9dc8cfcebdc97f4f70573c3e25b17218b633064c",
   "run": "2026-12-16T02:05:59.101199+00:00",
   "start": "2000-10-03T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",

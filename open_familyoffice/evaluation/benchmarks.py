@@ -40,7 +40,7 @@ from open_familyoffice.evaluation.one_over_n import (
 from open_familyoffice.fees import venues as fee_venues
 from open_familyoffice.overnight import opens, split
 from open_familyoffice.schedule import DAILY, bar_horizon
-from open_familyoffice.storage.futures_rolls import own_times
+from open_familyoffice.storage.futures_rolls import own_rolls
 from open_familyoffice.withholding import source_of
 
 if TYPE_CHECKING:
@@ -314,7 +314,7 @@ def aligned_market(registry: Registry, records: Records, ticker: str, m: Market,
     )  # fmt: skip
     aligned = a_shares.abroad(aligned, registry, records, at, settings.currency)  # (#1547)
     priced = futures.priced(
-        aligned, {ticker: tk.contract}, own_times(registry, records, [ticker])
+        aligned, {ticker: tk.contract}, own_rolls(registry, records, [ticker])
     )  # (#2836)
     return fee_venues.venued(fxcarry.carried(priced, registry, records), registry)  # (#1347)
 

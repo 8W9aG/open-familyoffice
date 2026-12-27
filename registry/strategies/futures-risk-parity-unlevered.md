@@ -6,7 +6,7 @@ Draw `draw-1202092112`: a revise draw for `futures-risk-parity-vol-target` (week
 
 - **Claim:** The financing charge, not the risk-parity rule, sank `futures-risk-parity-vol-target`, so the same rule with no borrowing should do better.
 - **Rule:** Each week, hold ES, NQ, ZN and ZB with inverse-volatility weights at a gross exposure of 1, with nothing borrowed.
-- **Result:** Sharpe +0.50 against buy and hold's +0.49 from 2000 to 2026, with a drawdown of 22% against 31%; candidate.
+- **Result:** Sharpe +0.50 against buy and hold's +0.49 from 2000 to 2026, with a drawdown of 22% against 31%; rejected.
 
 ## What failed in `futures-risk-parity-vol-target`
 

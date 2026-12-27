@@ -2,7 +2,7 @@
   "strategy": "futures-dual-ma-trend-financial-slots",
   "fingerprint": "096d9e787a8fd6713a970bf633ed90d527286449824266abde4a93549aac7da8",
   "family": "futures-dual-ma-trend",
-  "context": "aa5607cdeff4f5b37616c5f205cdf0c3fe0fffe71074e2f26214e4a4184e05cc",
+  "context": "3244e39234e681670429e3c05c1a9120a9b687e099c21af9c8a41241dcb6904a",
   "run": "2026-12-24T21:12:56.637846+00:00",
   "start": "2001-06-20T04:00:00+00:00",
   "end": "2026-12-23T05:00:00+00:00",
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 0.989 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.990 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
@@ -797,7 +797,7 @@
     {
       "name": "suspect bars",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#3051): 137 flagged futures bars; (a) all flattened: 137 replaced -> Sharpe 0.74, DSR 0.991, verdict paper trade; (b) unconfirmed only: 12 replaced -> Sharpe 0.74, DSR 0.989, verdict paper trade"
+      "reason": "a warning that doesn't change the verdict (#3051): 137 flagged futures bars; (a) all flattened: 137 replaced -> Sharpe 0.74, DSR 0.992, verdict paper trade; (b) unconfirmed only: 12 replaced -> Sharpe 0.74, DSR 0.990, verdict paper trade"
     },
     {
       "name": "after the source",
@@ -827,7 +827,7 @@
     "mean gross exposure": 0.655268036118,
     "time in market": 0.977664029781,
     "capital efficiency": 0.065900030102,
-    "dsr": 0.989298384571,
+    "dsr": 0.98998628644,
     "sharpe": 0.0641236158279,
     "sharpe, excess": 0.0453351482412,
     "autocorrelation": -0.020095377313,

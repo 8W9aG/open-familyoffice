@@ -7,7 +7,7 @@ contracts at ``p × multiplier``. The venue's fee per contract applies to those 
 A continuous series moves from one contract to the next at a roll. A holder sells the old
 contract and buys the new one. Carver counts that as two trades
 (``docs/literature/advanced-futures-trading-strategies.md``). A contract's ``last_trading_day``
-gives the roll bars (``futures_rolls.roll_bars``, #2836). Without one, the roll day is
+gives the roll bars (``futures_rolls.own_rolls``, #2836). Without one, the roll day is
 estimated: :data:`LEAD` before the end of the month before each listed contract month.
 """
 
@@ -21,7 +21,6 @@ from typing import TYPE_CHECKING, Any
 from open_familyoffice.costs.contracts import ADJUSTMENTS, MONTH_CODES, Contract
 from open_familyoffice.costs.costs import CostModel
 from open_familyoffice.data.markets.actions import CLOSE, known_at
-from open_familyoffice.storage.futures_rolls import roll_bars
 from open_familyoffice.store.store import Bar
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
@@ -213,24 +212,23 @@ def reported(volumes: Mapping[str, Mapping[datetime, float]],
 
 
 def priced(m: Market, contracts: Mapping[str, Any],
-           times: Mapping[str, Sequence[datetime]] | None = None) -> Market:  # fmt: skip
+           bars: Mapping[str, list[datetime]] | None = None) -> Market:  # fmt: skip
     """The market with each futures ticker's multiplier and roll days in the run (#2836).
 
     Args:
         m: The market.
         contracts: Each ticker's ``contracts.Contract``, or None for a ticker that isn't one.
-        times: Each future's own bar times, in order (``futures_rolls.own_times``, #2836).
+        bars: Each future's roll bars from a stated rule (``futures_rolls.own_rolls``, #2836).
 
     Returns:
         The market, with ``multipliers``, and a stated rule's ``roll_bars``, else ``rolls``.
         Its ``volumes`` leave out each bar where a provider's future has none (#4191).
     """
-    found, times = {t: c for t, c in contracts.items() if c is not None}, times or {}
+    found = {t: c for t, c in contracts.items() if c is not None}
+    stated = {t: b for t, b in (bars or {}).items() if t in found}
     multipliers, rolls = setup(found, m.times[0].date(), m.times[-1].date())
-    bars = {t: [times[t][i] for i in roll_bars(times[t], c)] for t, c in found.items()
-            if c.last_trading_day is not None and t in times}  # fmt: skip
-    rolls = {t: days for t, days in rolls.items() if t not in bars}
-    return replace(m, multipliers=multipliers, rolls=rolls, roll_bars=bars,
+    rolls = {t: days for t, days in rolls.items() if t not in stated}
+    return replace(m, multipliers=multipliers, rolls=rolls, roll_bars=stated,
                    volumes=reported(m.volumes, found))  # fmt: skip
 
 

@@ -266,6 +266,21 @@ def test_a_provider_future_reads_its_last_trading_day(root, anchor, bars, read):
     assert load(root).tickers["ES"].contract.last_trading_day == LastDay(0, read, bars)
 
 
+def test_a_future_states_that_its_rolls_do_not_move(root):
+    text = FUTURE + LAST_DAY.format(month=0, anchor="end", bars=0).rstrip("\n")
+
+    def moves(value: str) -> bool:
+        _write(root, "tickers", "ES", f"{text}\n    moves: {value}\n")
+        return load(root).tickers["ES"].contract.last_trading_day.moves
+
+    _write(root, "tickers", "ES", text + "\n")
+    assert load(root).tickers["ES"].contract.last_trading_day.moves is True  # by default
+    assert moves("false") is False and moves("true") is True
+    message = "last_trading_day moves 0 is not true or false"
+    with pytest.raises(RegistryError, match=f"ES.yaml: {message}$"):
+        moves("0")
+
+
 def test_the_new_markets_are_in_markets():
     assert units.MARKETS[-4:] == ("futures", "options", "futures options", "economic")
     assert units.MARKETS[-4:] == (units.FUTURES, units.OPTIONS, units.FUTURES_OPTIONS,

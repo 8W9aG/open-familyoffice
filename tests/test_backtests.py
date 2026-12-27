@@ -241,6 +241,34 @@ def test_a_portfolio_context_is_the_simulation_cache_s_and_ignores_the_protocol(
     assert portfolio_backtests.portfolio_context(REGISTRY, other) != context
 
 
+def test_the_context_names_the_futures_whose_rolls_can_move():
+    from open_familyoffice import backtests
+
+    def context(registry, unit, version=None):
+        return backtests.context_fingerprint(registry, unit, version)
+
+    def still(ticker):
+        """The registry with one more future whose rolls don't move."""
+        tk = REGISTRY.tickers[ticker]
+        day = replace(tk.contract.last_trading_day, moves=False)
+        contract = replace(tk.contract, last_trading_day=day)
+        return replace(
+            REGISTRY, tickers={**REGISTRY.tickers, ticker: replace(tk, contract=contract)}
+        )
+
+    hogs = REGISTRY.strategies["hog-corn-ratio-low"]
+    assert context(REGISTRY, hogs, 18) != context(REGISTRY, hogs, 17) == context(REGISTRY, hogs, 15)
+    # One of its two futures still moves, so the version is 18, and only the names tell them apart.
+    assert context(still("HE"), hogs, 18) != context(REGISTRY, hogs, 18)
+    assert context(still("HE"), hogs, 17) == context(REGISTRY, hogs, 17)  # before the rule
+    assert context(still("LE"), hogs, 18) == context(REGISTRY, hogs, 18)  # not its future
+    # Hourly bars keep their stated rolls, and so does CL.
+    hourly = replace(hogs, horizon="hourly")
+    crude = replace(hogs, tickers=("CL",), reads=(), datasets=())
+    for unit in (hourly, crude):
+        assert context(REGISTRY, unit, 18) == context(REGISTRY, unit, 17)
+
+
 def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, tmp_path):
     from datetime import date
 
