@@ -127,6 +127,9 @@ def test_a_level_shows_only_when_its_dataset_publishes_raw_values():
     assert pf.shows_history(None, unit, "changes") is False
     assert pf.shows_history((raw, Path()), unit, "changes") is True
     assert pf.shows_history((kept, Path()), unit, "changes") is False
+    ice = NS(price=lambda horizon: Source("fred", "BAMLC0A0CM"))  # ICE forbids it (#1716)
+    assert pf.shows_history((raw, Path()), ice, "changes") is False
+    assert pf.shows_history((raw, Path()), ice, "returns") is True
 
 
 def test_profile_inputs_are_the_fixed_series_then_the_tickers_once():

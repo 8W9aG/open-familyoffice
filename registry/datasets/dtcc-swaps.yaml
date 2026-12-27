@@ -1,0 +1,8 @@
+name: DTCC public credit swap trades
+description: "Daily spreads of the two main US credit default swap indices, CDX North America Investment Grade and High Yield, from September 2024 (#1716). US rules make each swap trade public, and DTCC puts each day's credit trades in one free file, with no login. We take the trades of the five-year index that is on the run, and leave out tranches, packages and corrected or cancelled reports. `spread` is the median of the day's last 10 trades in basis points, and `day_spread` the median of all of them. High yield trades as a price (`price`), which the standard formula turns into a spread, at a fixed discount rate of 4%. `change` is the move of the spread since the bar before. Use it, and don't subtract two bars. A new series starts each March and September at another spread, and a default gives a series a new version, whose price jumps. `change` compares a series only with itself. It is missing on the days of a new version: 2026-01-15, 2026-05-14 and 2026-08-05 for high yield. `maturity` and `factor` name the series and its version, and `old_spread` is the series before's. `prints` counts the trades. `notional` is their size in dollars, a lower bound because DTCC caps a large trade. A file is out at about 00:15 UTC on the day after, and a bar is known from then. DTCC archives files older than about 28 months, so only the store keeps those. A CDS index trades between institutions, so its tickers are signals and can't be held. The pages that we read state no licence, so the site shows only derived results."
+provider: DTCC Data Repository
+url: https://pddata.dtcc.com/ppd/cftcdashboard
+access: free
+survivorship: free
+publish: derived
+frequencies: [daily]

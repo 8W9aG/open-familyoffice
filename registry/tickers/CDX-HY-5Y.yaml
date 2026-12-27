@@ -1,0 +1,10 @@
+name: CDX North America High Yield, five-year on-the-run spread
+market: bonds
+venue: Over the counter, reported to DTCC
+regulated: true
+currency: USD
+tradable: false
+sources:
+  - dataset: dtcc-swaps
+    symbol: CDX.NA.HY
+value_field: spread
