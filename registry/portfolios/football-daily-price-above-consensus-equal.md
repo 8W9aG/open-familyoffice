@@ -90,6 +90,8 @@ The test: `scripts/backtest_portfolios.py --betting football-daily-price-above-c
 | `football-low-scoring-close-draws-fair-price` | +2.3% | 1.7% | +0.26 | 2.0% | 25 | +45.6% | 3.7% |
 | Bills | +1.9% | | | | | | |
 
+The ratios in these tables are the mean daily excess over bills, divided by its standard deviation, times the square root of 237 match dates a year. The record's own yearly figure, in the summary above, is +0.93. It uses a slightly different formula, and no conclusion depends on the difference.
+
 - **The gap is inside the noise.** A paired block bootstrap, with blocks of 63 match dates, gives the gap a 95% interval of −0.06 to +0.23. In 12% of the draws, the portfolio is not ahead.
 - **The mix gives up return.** It earns about half of what the best member earns, because two thirds of the bankroll sits in rules that bet little. Its gain is a lower risk, not a higher return.
 - **The risks do cancel.** The sleeves' excess returns have correlations between −0.02 and +0.10. The consensus rule shares 57 bets with the favourites rule and one with the draw rule.
