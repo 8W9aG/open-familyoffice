@@ -58,9 +58,10 @@ def test_scheduled_runs_tick_autoeval_and_gdelt_without_graph(monkeypatch):
     modal_app, calls = _app(), []
     monkeypatch.setattr(modal_app, "_tick", lambda: calls.append("tick") or [])
     monkeypatch.setattr(modal_app, "_evaluate_new", lambda: calls.append("evaluate-new"))
+    monkeypatch.setattr(modal_app, "_pull_property", lambda: calls.append("property") or [])
     monkeypatch.setattr(modal_app, "_pull_gdelt", lambda: calls.append("gdelt"))
     modal_app._scheduled()
-    assert calls == ["tick", "evaluate-new", "gdelt"]
+    assert calls == ["tick", "evaluate-new", "property", "gdelt"]
     assert not hasattr(modal_app, "_build_graph")
     assert "build-graph" not in modal_app.TASKS
     assert "build-graph" not in _task_runner().TASKS
@@ -74,13 +75,14 @@ def test_a_hole_fails_the_scheduled_run_after_all_its_work(monkeypatch):
     holes = [f"sec-insiders/{n}" for n in range(11)]
     monkeypatch.setattr(modal_app, "_tick", lambda: calls.append("tick") or holes)
     monkeypatch.setattr(modal_app, "_evaluate_new", lambda: calls.append("evaluate-new"))
+    monkeypatch.setattr(modal_app, "_pull_property", lambda: calls.append("property") or [])
     monkeypatch.setattr(modal_app, "_pull_gdelt", lambda: calls.append("gdelt"))
     monkeypatch.setattr(modal_app.volume, "reload", lambda: None)
     names = ", ".join(holes[:10])
     with pytest.raises(RuntimeError) as error:
         modal_app._scheduled()
     assert str(error.value) == f"11 series had no passing pull for two days: {names}, ..."
-    assert calls == ["tick", "evaluate-new", "gdelt"]
+    assert calls == ["tick", "evaluate-new", "property", "gdelt"]
     with pytest.raises(RuntimeError) as error:
         modal_app.tick.local("tick-only")
     assert str(error.value).startswith("11 series had no passing pull")
@@ -88,6 +90,25 @@ def test_a_hole_fails_the_scheduled_run_after_all_its_work(monkeypatch):
         modal_app._fail_on(holes[:10])
     assert str(error.value) == f"10 series had no passing pull for two days: {names}"
     modal_app._fail_on([])  # no hole: no error
+
+
+def test_the_homes_are_pulled_then_committed_and_a_hole_fails_the_run(monkeypatch):
+    """The task and the schedule both pull the releases of the homes (#4570)."""
+    from open_familyoffice.property import releases
+
+    modal_app, calls, hole = _app(), [], "ons-private-rents/UK-RENTS"
+    monkeypatch.setattr(releases, "main", lambda root: calls.append(str(root)) or [hole])
+    monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
+    monkeypatch.setattr(modal_app.volume, "reload", lambda: None)
+    with pytest.raises(RuntimeError, match=f"1 series had no passing pull for two days: {hole}"):
+        modal_app.tick.local("pull-property")
+    assert calls == [modal_app.DATA, "commit"]
+    monkeypatch.setattr(modal_app, "_tick", list)
+    monkeypatch.setattr(modal_app, "_evaluate_new", lambda: None)
+    monkeypatch.setattr(modal_app, "_pull_gdelt", lambda: calls.append("gdelt"))
+    with pytest.raises(RuntimeError, match=hole):
+        modal_app._scheduled()
+    assert calls[2:] == [modal_app.DATA, "commit", "gdelt"]
 
 
 def test_the_tick_returns_its_holes_after_committing(monkeypatch, tmp_path):
@@ -460,13 +481,14 @@ def test_a_second_scheduled_run_does_no_work_while_the_first_one_runs(monkeypatc
 
     monkeypatch.setattr(modal_app, "_tick", tick)
     monkeypatch.setattr(modal_app, "_evaluate_new", lambda: calls.append("evaluate-new"))
+    monkeypatch.setattr(modal_app, "_pull_property", lambda: calls.append("property") or [])
     monkeypatch.setattr(modal_app, "_pull_gdelt", lambda: calls.append("gdelt"))
     modal_app.tick.local()
-    assert calls == ["reload", "tick", "evaluate-new", "gdelt"]
+    assert calls == ["reload", "tick", "evaluate-new", "property", "gdelt"]
     assert capsys.readouterr().out.count("this run does nothing") == 2
     assert run_lock.KEY not in modal_app.locks
     modal_app.tick.local("tick-only")  # the lock is free again
-    assert calls[4:] == ["reload", "tick"]
+    assert calls[5:] == ["reload", "tick"]
 
 
 def test_modal_queues_a_run_and_the_lock_outlives_the_longest_run():

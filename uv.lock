@@ -3111,6 +3111,7 @@ wheels = [
 name = "open-familyoffice"
 source = { editable = "." }
 dependencies = [
+    { name = "duckdb" },
     { name = "exchange-calendars" },
     { name = "joblib" },
     { name = "labinacan", extra = ["pii", "r2"] },
@@ -3131,7 +3132,6 @@ map = [
 [package.dev-dependencies]
 dev = [
     { name = "diff-cover" },
-    { name = "duckdb" },
     { name = "interrogate" },
     { name = "lightgbm" },
     { name = "mcp" },
@@ -3157,6 +3157,7 @@ modal = [
 
 [package.metadata]
 requires-dist = [
+    { name = "duckdb", specifier = ">=1.4" },
     { name = "exchange-calendars", specifier = "==4.13.4" },
     { name = "joblib", specifier = ">=1.2" },
     { name = "labinacan", extras = ["map"], marker = "extra == 'map'" },
@@ -3174,7 +3175,6 @@ provides-extras = ["map"]
 [package.metadata.requires-dev]
 dev = [
     { name = "diff-cover", specifier = ">=9.2" },
-    { name = "duckdb", specifier = ">=1.4" },
     { name = "interrogate", specifier = ">=1.7.0" },
     { name = "lightgbm", specifier = "==4.7.0" },
     { name = "mcp", specifier = ">=2.0" },

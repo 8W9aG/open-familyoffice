@@ -65,6 +65,7 @@ TASKS = (
     "pull-congress",
     "pull-polymarket-wallets",
     "pull-polymarket-wallet-makers",
+    "pull-property",
 )
 
 # Read only when Modal builds the image. Modal imports this file again in the container,
@@ -262,31 +263,20 @@ def _pull_afl(spec: str) -> None:
     volume.commit()
 
 
-def _pull_atp(spec: str) -> None:
-    """Pull ESPN's ATP match rows into the Volume, then commit (#3930).
+def _pull_tennis(task: str, spec: str) -> None:
+    """Pull ATP matches from ESPN, or their prices from tennis-data.co.uk, then commit (#3930).
 
     Args:
+        task: ``pull-atp``, or ``pull-tennis-data``, which puts prices in the first one's rows.
+            Run both weekly from January to November, in this order.
         spec: A season, such as ``2027``, or a range, such as ``2026-2027``. Empty means this
-            year's season. Run it weekly from January to November, before ``pull-tennis-data``.
+            year's season.
     """
-    from open_familyoffice.data import atp
+    from open_familyoffice.data import atp, tennis_data
     from open_familyoffice.data.markets import afl
 
-    for line in atp.pull(Path(DATA), afl.seasons(spec or str(datetime.now(UTC).year))):
-        print(line)
-    volume.commit()
-
-
-def _pull_tennis_data(spec: str) -> None:
-    """Put tennis-data.co.uk's prices in the Volume's ATP match rows, then commit (#3930).
-
-    Args:
-        spec: A season or a range, as for :func:`_pull_atp`. Empty means this year's season.
-    """
-    from open_familyoffice.data import tennis_data
-    from open_familyoffice.data.markets import afl
-
-    for line in tennis_data.pull(Path(DATA), afl.seasons(spec or str(datetime.now(UTC).year))):
+    source = atp if task == "pull-atp" else tennis_data
+    for line in source.pull(Path(DATA), afl.seasons(spec or str(datetime.now(UTC).year))):
         print(line)
     volume.commit()
 
@@ -347,6 +337,19 @@ def _pull_gdelt() -> None:
     volume.commit()
 
 
+def _pull_property() -> list[str]:
+    """Pull the homes' prices, the rents and the mortgage rate once a day, then commit (#4570).
+
+    Returns:
+        The series with no passing pull for two days.
+    """
+    from open_familyoffice.property import releases
+
+    holes = releases.main(Path(DATA))
+    volume.commit()
+    return holes
+
+
 def _pull_polymarket_wallets(symbol: str, makers: bool = False) -> None:
     """Pull one series of the ``polymarket-wallets`` dataset into the Volume, then commit (#3041).
 
@@ -404,12 +407,13 @@ def _evaluate(strategy: str, venue: str, regime: str) -> None:
 
 
 def _scheduled() -> None:
-    """Run the scheduled work: hourly tick, auto-evaluation, and GDELT (#1512).
+    """Run the scheduled work: hourly tick, auto-evaluation, homes (#4570) and GDELT (#1512).
 
     A series with no passing pull for two days fails the run, after all the work (#2603).
     """
     holes = _tick()
     _evaluate_new()
+    holes += _pull_property()
     _pull_gdelt()  # last, so GDELT being down can't stop the rest; it reads 4 batches an hour
     _fail_on(holes)
 
@@ -440,7 +444,7 @@ def tick(
             ``append-revisions``, ``import-optionsdx``, ``import-aussportsbetting``,
             ``pull-matches``, ``pull-afl``, ``pull-atp``, ``pull-tennis-data``, ``pull-filings``,
             ``pull-congress``, ``pull-spinco-prices``, ``pull-gdelt``,
-            ``pull-polymarket-wallets`` or ``pull-polymarket-wallet-makers``.
+            ``pull-polymarket-wallets``, ``pull-polymarket-wallet-makers`` or ``pull-property``.
         arg: Task argument (strategy id, CIKs, year, ``division:seasons``, AFL or ATP seasons such
             as ``2027``, a series, or the file of ``append-revisions``).
         venue: Cost model venue for ``evaluate``.
@@ -462,6 +466,7 @@ def tick(
         "import-aussportsbetting": _import_aussportsbetting,
         "pull-spinco-prices": _pull_spinco_prices,
         "pull-gdelt": _pull_gdelt,
+        "pull-property": lambda: _alone(lambda: _fail_on(_pull_property())),
     }
     if task in simple:
         simple[task]()
@@ -475,10 +480,8 @@ def tick(
         _pull_matches(arg)
     elif task == "pull-afl":
         _pull_afl(arg)
-    elif task == "pull-atp":
-        _pull_atp(arg)
-    elif task == "pull-tennis-data":
-        _pull_tennis_data(arg)
+    elif task in ("pull-atp", "pull-tennis-data"):
+        _pull_tennis(task, arg)
     elif task == "pull-filings":
         _pull_filings(arg, dictionary_url, dictionary_version)
     elif task == "pull-congress":

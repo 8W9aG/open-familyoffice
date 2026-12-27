@@ -91,7 +91,7 @@ The 10-year means under other assumptions:
 ## What comes next
 
 - UK property funds that a strategy can hold (#4569).
-- Pull the data each month and keep each release (#4570).
+- Each month's release is now kept, and its month is added (#4570, `open_familyoffice/property/releases.py`). This study still ends in June 2026.
 - Homes in the US (#4571).
 - Rules that a buyer could have followed (#4572).
 
