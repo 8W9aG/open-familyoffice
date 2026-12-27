@@ -177,6 +177,14 @@ def test_a_date_with_no_bar_halts_both_sides_and_volumes_move_to_the_run_s_times
     assert m.volumes == {MOUTAI: {york[0]: 5e6, york[1]: 6e6, york[3]: 7e6}}
 
 
+def test_a_bar_with_no_volume_field_halts_both_sides(registry):
+    bars = [_bar(d, 100.0) for d in _days(3)]
+    del bars[1].values["Volume"]
+    m = _ruled(registry, bars)
+    assert m.halts == {MOUTAI: {m.times[1]: BOTH}}
+    assert m.volumes[MOUTAI][m.times[1]] == 0.0
+
+
 def test_a_market_with_no_a_share_is_unchanged(registry):
     times = [datetime(2024, 1, k, 5, tzinfo=UTC) for k in (2, 3)]
     m = Market(times, {"SPY": dict.fromkeys(times, 1.0)}, {"SPY": {}}, {"SPY": {}})
@@ -218,7 +226,7 @@ FIELDS = {"market": "equities", "currency": "CNY", "a_share": "main"}
 
 
 @pytest.mark.parametrize(("change", "why"), [
-    ({"a_share": "chinext"}, "a_share"),
+    ({"a_share": "chinext"}, ": a_share 'chinext'"),
     ({"market": "bonds"}, "an a_share is in equities, in CNY"),
     ({"currency": "USD"}, "an a_share is in equities, in CNY"),
     ({"fees": "kalshi"}, "pays the fees of ibkr-stock-connect: remove fees"),
@@ -266,8 +274,8 @@ def test_the_stamp_duty_of_a_fill_below_one_dollar_keeps_its_side():
 
 
 def test_the_levies_come_on_top_of_the_broker_s_own_maker_or_taker_fee():
-    fee = with_levies(lambda _p, _q, maker: 1.0 if maker else 2.0, 0.01)
-    assert (fee(10.0, 5.0, True), fee(10.0, 5.0, False)) == pytest.approx((1.5, 2.5))
+    fee = with_levies(lambda p, q, maker: p * q * (0.1 if maker else 0.2), 0.01)
+    assert (fee(10.0, 5.0, True), fee(10.0, 5.0, False)) == pytest.approx((5.5, 10.5))
 
 
 def test_stock_connect_charges_a_commission_with_a_minimum_and_the_levies():
@@ -376,6 +384,7 @@ def test_a_portfolio_s_simulation_names_itself_and_warns_of_stock_connect(regist
     targets = {h.strategy: lambda _d, _n: {} for h in both.holdings}
     sim = simulated_portfolio(registry, records, both, targets, AT, settings)
     assert (sim.kind, sim.unit, sim.at) == ("portfolios", "both", AT)
+    assert sim.exposure.keys() == targets.keys()
     assert "excess over exposure-matched buy and hold" in sim.excess_over
     assert [c.passed for c in sim.checks if c.name == "stock connect"] == [True]
 

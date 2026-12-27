@@ -204,7 +204,7 @@ def refuse_short(halts: Mapping[str, Halts], target: Mapping[str, float]) -> Non
     Raises:
         ValueError: The weight of an A share is below 0.
     """
-    if short := sorted(t for t in halts if target.get(t, 0.0) < 0):
+    if short := sorted(t for t, w in target.items() if w < 0 and t in halts):
         raise ValueError(f"{', '.join(short)}: an A share can't be sold short here (#1547)")
 
 
