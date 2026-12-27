@@ -1,0 +1,36 @@
+{
+  "id": "draw-1227222201",
+  "drawn_at": "2026-12-27T22:22:01.338670+00:00",
+  "seed": 338670,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices options at it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "CBOE-BFLY",
+      "CBOE-CLL",
+      "CBOE-CNDR",
+      "CBOE-VXTH",
+      "CBOE-BXM"
+    ],
+    "datasets": [
+      "cboe-indices"
+    ],
+    "signals": [
+      "polymarket-wallet-positions",
+      "alpha-vantage",
+      "ons-private-rents",
+      "congress-trades",
+      "sec-13f"
+    ]
+  },
+  "need": 1.0,
+  "branch": "experiment/draw-1227222201"
+}
