@@ -125,7 +125,7 @@ The figures below are my own computations from the two records, on the 5,022 day
 - **The exits that it did remove were mostly wrong, as planned.** It removed 11 of the parent's exits, and `CBOE-PUT` rose in 9 of them. That gave a sum of 5.5% over bills, which is the whole gain on the parent.
 - **The exits that stay show no skill.** The rule completed 68 exits, and `CBOE-PUT` rose in 49 of them. 43 lasted a week or less. `CBOE-PUT` earned about the same over bills on the days out as on the days in.
 
-**One exit still carries the result.** The rule was out from 3 March to 6 April 2020, when `CBOE-PUT` lost 16.0%. With `CBOE-PUT` held through that exit and the one of the week after it, the rule's Sharpe ratio over bills falls from +0.53 to +0.40, below the +0.44 of `CBOE-PUT`. Its drawdown becomes 29.9%.
+**One exit still carries the result.** The rule was out from 3 March to 6 April 2020, when `CBOE-PUT` lost 16.0%. With `CBOE-PUT` held through that exit and the short one of 14 to 20 April, the rule's Sharpe ratio over bills falls from +0.53 to +0.40, below the +0.44 of `CBOE-PUT`. Its drawdown becomes 29.9%.
 
 **By span.** These are Sharpe ratios over bills from daily returns, times √252, so their level differs from the first table. Each cell then gives the drawdown.
 
