@@ -201,7 +201,10 @@ UNLISTED: dict[str, str] = {
     "KWT": "US46436E8176",
     "MCHI": "US46429B6719",
     "QAT": "US46434V7799",
+    "REET": "US46434V6478",
+    "REM": "US46435G3424",
     "SCHD": "US8085247976",
+    "SCHH": "US8085248479",
     "SLV": "US46428Q1094",
     "SPY": "US78462F1030",
     "SPYD": "US78468R7888",
@@ -212,6 +215,7 @@ UNLISTED: dict[str, str] = {
     "USO": "US91232N2071",
     "VWEHX": "US9220312089",
     "XBI": "US78464A8707",
+    "XLRE": "US81369Y8600",
 }
 
 
