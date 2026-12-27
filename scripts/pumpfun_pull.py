@@ -7,25 +7,29 @@ transaction that names an account. The steps, in order::
 
     uv run python scripts/pumpfun_pull.py archive   # the columns that the study needs
     uv run python scripts/pumpfun_pull.py chain     # every launch's signature, from the chain
-    uv run python scripts/pumpfun_pull.py gaps      # the launches that the archive missed
+    uv run python scripts/pumpfun_pull.py gaps      # some launches that the archive missed
+    uv run python scripts/pumpfun_pull.py curves    # whether some launches graduated
 
 Each step skips the files that it already has, so a stopped run goes on from where it was. The
 files go to :data:`STAGING`, outside the repository.
 """
 
+# ruff: noqa: S608  # the queries hold only this file's constants and local paths
+
 from __future__ import annotations
 
 import argparse
+import base64
+import functools
 import json
 import struct
-import threading
 import time
 import urllib.request
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
 import duckdb
 from labinacan.progress import Progress
@@ -42,6 +46,9 @@ FOLLOW = timedelta(days=31)  # how long the trades are kept after the last launc
 SHARD = timedelta(hours=6)
 PAGE = 1000  # the most signatures that one request gives
 WORKERS = 4  # the public RPC refuses more requests at once
+MISSED, CHECKED = 3_000, 6_000  # how many missed and archived launches are read from the chain
+ACCOUNTS = 100  # the most accounts that one request gives
+COMPLETE = 48  # the byte of a curve's account that is 1 once all its tokens are sold
 EARNERS = START + timedelta(days=7)  # wallets' gains are measured on the launches before this
 EARNED = timedelta(days=7)  # for how long after a launch
 # The columns kept of each table, and where they come from. ``{file}`` is the archive's file. A
@@ -67,6 +74,9 @@ TABLES = {
 EVENT = bytes.fromhex("e445a52e51cb9a1d1b72a94ddeeb6376")
 ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 Call = Callable[[str, list[Any]], Any]
+Shard = tuple[str, dict[str, Any], dict[str, Any]]  # a span's name, first and last launch
+T = TypeVar("T")
+R = TypeVar("R")
 
 
 def b58decode(text: str) -> bytes:
@@ -178,14 +188,15 @@ def launches(transaction: dict[str, Any]) -> list[dict[str, Any]]:
                 size = struct.unpack_from("<I", data, at)[0]
                 texts.append(data[at + 4 : at + 4 + size].decode(errors="replace"))
                 at += 4 + size
-            mint, _curve, user, creator = (b58encode(data[at + n * 32 : at + n * 32 + 32])
+            mint, account, user, creator = (b58encode(data[at + n * 32 : at + n * 32 + 32])
                                            for n in range(4))  # fmt: skip
             stamp, tokens, quote = struct.unpack_from("<qQQ", data, at + 128)
             # The real token reserve, the supply and the token's program come before the flag.
             mayhem = len(data) > at + 200 and data[at + 200] == 1
             found.append({
                 "block_time": datetime.fromtimestamp(stamp, UTC).isoformat(),
-                "slot": transaction["slot"], "mint": mint, "creator": creator, "tx_signer": user,
+                "slot": transaction["slot"], "mint": mint, "bonding_curve": account,
+                "creator": creator, "tx_signer": user,
                 "token_name": texts[0], "symbol": texts[1], "virtual_sol_reserves": quote,
                 "virtual_token_reserves": tokens, "is_mayhem_mode": mayhem,
             })  # fmt: skip
@@ -204,6 +215,7 @@ def connect(path: str | Path = ":memory:") -> duckdb.DuckDBPyConnection:
     db = duckdb.connect(str(path))
     db.sql("SET TimeZone='UTC'")
     db.sql("SET memory_limit='12GB'")
+    db.sql("SET preserve_insertion_order=false")  # every query states its order
     db.sql("SET threads=4")
     return db
 
@@ -283,46 +295,71 @@ def query(kind: str, path: str, root: Path, url: str) -> str:
     return TABLES[kind].format(file=f"read_parquet('{url}')", root=root, wallet=wallet)
 
 
-def archive(root: Path, workers: int = 6) -> None:
+def each(what: str, work: Callable[[T], R], todo: Sequence[T], workers: int = WORKERS
+         ) -> Iterator[R]:  # fmt: skip
+    """Do some work on every item, a few at once, and say how far it is.
+
+    Args:
+        what: What the work is called.
+        work: What to do with one item.
+        todo: The items.
+        workers: How many to do at once.
+
+    Yields:
+        The result of each item, in their order.
+    """
+    progress = Progress(f"pumpfun {what}", len(todo))
+    with ThreadPoolExecutor(workers) as pool:
+        for result in pool.map(work, todo):
+            progress.step()
+            yield result
+
+
+def copy(kind: str, root: Path, path: str) -> None:
+    """Copy the needed columns of one file.
+
+    Args:
+        kind: The table.
+        root: The staging folder.
+        path: The file's path in the archive.
+
+    Raises:
+        OSError: Hugging Face refused every try.
+        duckdb.Error: The file could not be read.
+    """
+    out = root / kind / Path(path).name
+    part = out.with_suffix(".part")
+    for n in range(5):
+        try:
+            with connect() as db:
+                web(db)
+                db.sql(f"COPY ({query(kind, path, root, stored(path))}) TO '{part}' "
+                       "(FORMAT parquet, COMPRESSION zstd)")  # fmt: skip
+                db.sql(f"FROM parquet_file_metadata('{part}')").fetchall()  # it parses
+            break
+        except (duckdb.Error, OSError) as error:
+            print(f"{out.name}: try {n + 1}: {str(error)[:200]}", flush=True)
+            if n == 4:
+                raise
+            time.sleep(60 * (n + 1))  # the quota of Hugging Face starts again every 5 minutes
+    part.rename(out)
+
+
+def archive(root: Path) -> None:
     """Copy the needed columns of the archive.
 
     Args:
         root: The staging folder.
-        workers: How many files to read at once.
     """
     with urllib.request.urlopen(TREE, timeout=60) as reply:  # noqa: S310
         tree = json.load(reply)
-    for kind in TABLES:
-        folder = root / kind
-        folder.mkdir(parents=True, exist_ok=True)
-        todo = [p for p in listed(kind, tree) if not (folder / Path(p).name).exists()]
-        progress, lock = Progress(f"pumpfun {kind}", len(todo)), threading.Lock()
-
-        def copy(path: str, kind: str = kind, folder: Path = folder,
-                 progress: Progress = progress, lock: threading.Lock = lock) -> None:  # fmt: skip
-            part = folder / (Path(path).name + ".part")
-            for n in range(5):
-                try:
-                    with connect() as db:
-                        web(db)
-                        db.sql(f"COPY ({query(kind, path, root, stored(path))}) TO '{part}' "
-                               "(FORMAT parquet, COMPRESSION zstd)")  # fmt: skip
-                        db.sql(f"FROM parquet_file_metadata('{part}')").fetchall()  # it parses
-                    break
-                except (duckdb.Error, OSError) as error:
-                    print(f"{Path(path).name}: try {n + 1}: {str(error)[:200]}", flush=True)
-                    if n == 4:
-                        raise
-                    time.sleep(60 * (n + 1))
-            part.rename(folder / Path(path).name)
-            with lock:
-                progress.step()
-
-        with ThreadPoolExecutor(workers) as pool:
-            list(pool.map(copy, todo))
+    for kind in TABLES:  # the swaps come last, because their query reads the graduations
+        (root / kind).mkdir(parents=True, exist_ok=True)
+        todo = [p for p in listed(kind, tree) if not (root / kind / Path(p).name).exists()]
+        list(each(kind, functools.partial(copy, kind, root), todo, 6))
 
 
-def shards(root: Path) -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
+def shards(root: Path) -> list[Shard]:
     """The spans of the chain to list, each between two launches that the archive has.
 
     Args:
@@ -336,7 +373,7 @@ def shards(root: Path) -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
         for n in range((END - START) // SHARD + 1):
             at = START + n * SHARD
             row = db.execute(
-                f"SELECT signature, slot, epoch(block_time)::BIGINT "  # noqa: S608
+                f"SELECT signature, slot, epoch(block_time)::BIGINT "
                 f"FROM read_parquet('{root}/create/*.parquet') WHERE block_time < ? "
                 "ORDER BY slot DESC, tx_index DESC LIMIT 1", [at]).fetchone()  # fmt: skip
             if row is None:
@@ -355,53 +392,91 @@ def chain(root: Path, call: Call = rpc) -> None:
     """
     folder = root / "chain"
     folder.mkdir(parents=True, exist_ok=True)
-    todo = [s for s in shards(root) if not (folder / f"{s[0]}.jsonl").exists()]
-    progress, lock = Progress("pumpfun chain spans", len(todo)), threading.Lock()
 
-    def one(shard: tuple[str, dict[str, Any], dict[str, Any]]) -> None:
+    def one(shard: Shard) -> None:
+        """List one span.
+
+        Args:
+            shard: The span's name, and its first and last launch.
+        """
         name, first, last = shard
-        rows = [last, *signatures(last["signature"], first["signature"], call)]
+        # The RPC leaves out both ends. The first launch is the last one of the span before.
+        found = [last, *signatures(last["signature"], first["signature"], call)]
         part = folder / f"{name}.part"
-        part.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        part.write_text("".join(json.dumps(r) + "\n" for r in found))
         part.rename(folder / f"{name}.jsonl")
-        with lock:
-            progress.step()
 
-    with ThreadPoolExecutor(WORKERS) as pool:
-        list(pool.map(one, todo))
+    todo = [s for s in shards(root) if not (folder / f"{s[0]}.jsonl").exists()]
+    list(each("chain spans", one, todo))
 
 
 def gaps(root: Path, call: Call = rpc) -> None:
-    """Read the launches that the archive missed, from the chain.
+    """Read a random sample of the launches that the archive missed, from the chain.
+
+    The RPC gives about one transaction a second, so reading all of them would take hours. A
+    signature is as good as a random number, so the first ones in their order are a fair sample.
 
     Args:
         root: The staging folder.
         call: How to ask the RPC.
     """
     out = root / "missed.jsonl"
-    done = {json.loads(line)["signature"] for line in out.read_text().splitlines()} \
-        if out.exists() else set()  # fmt: skip
+    out.touch()
+    done = {json.loads(line)["signature"] for line in out.read_text().splitlines()}
     with connect() as db:
-        missed = [r[0] for r in db.sql(
-            f"SELECT signature FROM read_json('{root}/chain/*.jsonl') WHERE ok AND signature "  # noqa: S608
-            f"NOT IN (SELECT signature FROM read_parquet('{root}/create/*.parquet')) ORDER BY slot"
-        ).fetchall()]  # fmt: skip
-    todo = [s for s in missed if s not in done]
-    progress, lock = Progress("pumpfun missed launches", len(todo)), threading.Lock()
+        missed = db.execute(
+            f"SELECT DISTINCT signature FROM read_json('{root}/chain/*.jsonl') WHERE ok AND "
+            f"signature NOT IN (SELECT signature FROM read_parquet('{root}/create/*.parquet')) "
+            "ORDER BY signature").fetchall()  # fmt: skip
+    todo = [s for (s,) in missed[:MISSED] if s not in done]
     options = {"encoding": "json", "maxSupportedTransactionVersion": 1}
-
-    def one(signature: str) -> None:
-        found = launches(call("getTransaction", [signature, options]))
-        with lock:
-            with out.open("a") as file:
-                file.write(json.dumps({"signature": signature, "launches": found}) + "\n")
-            progress.step()
-
-    with ThreadPoolExecutor(WORKERS) as pool:
-        list(pool.map(one, todo))
+    read = each(
+        "missed launches", lambda s: launches(call("getTransaction", [s, options])), todo, 1
+    )
+    # Each line is written as it comes, so a stopped run keeps what it has read.
+    with out.open("a", buffering=1) as file:
+        for signature, found in zip(todo, read, strict=True):
+            file.write(json.dumps({"signature": signature, "launches": found}) + "\n")
 
 
-STEPS: dict[str, Callable[[Path], None]] = {"archive": archive, "chain": chain, "gaps": gaps}
+def curves(root: Path, call: Call = rpc) -> None:
+    """Read from the chain whether each launch of two samples has sold all of its curve.
+
+    It checks the archive's graduations. The samples are the missed launches that were read, and
+    :data:`CHECKED` launches of the archive.
+
+    Args:
+        root: The staging folder.
+        call: How to ask the RPC.
+    """
+    lines = (root / "missed.jsonl").read_text().splitlines()
+    picked = [(x["mint"], x["bonding_curve"]) for n in lines for x in json.loads(n)["launches"]]
+    with connect() as db:
+        picked += db.execute(
+            f"SELECT mint, any_value(bonding_curve) FROM read_parquet('{root}/create/*.parquet') "
+            "WHERE block_time >= ? AND block_time < ? GROUP BY mint ORDER BY hash(mint), mint "
+            "LIMIT ?", [START, END, CHECKED]).fetchall()  # fmt: skip
+    pages = [picked[n : n + ACCOUNTS] for n in range(0, len(picked), ACCOUNTS)]
+
+    def one(page: list[tuple[str, str]]) -> list[dict[str, Any]]:
+        """Read some curves.
+
+        Args:
+            page: Each token and its curve's address.
+
+        Returns:
+            A row for each token whose account still exists.
+        """
+        found = call("getMultipleAccounts", [[c for _, c in page], {"encoding": "base64"}])
+        return [{"mint": mint, "complete": base64.b64decode(a["data"][0])[COMPLETE] == 1}
+                for (mint, _), a in zip(page, found["value"], strict=True) if a]  # fmt: skip
+
+    rows = [row for page in each("curves", one, pages, 2) for row in page]
+    (root / "curves.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+
+STEPS: dict[str, Callable[[Path], None]] = {"archive": archive, "chain": chain, "gaps": gaps,
+                                          "curves": curves}  # fmt: skip
 
 
 def main(argv: list[str] | None = None) -> None:

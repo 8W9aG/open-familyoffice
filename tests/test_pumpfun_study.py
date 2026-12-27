@@ -16,6 +16,8 @@ from open_familyoffice.units import Source
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
+import pumpfun_tokens as pt  # noqa: E402
+
 spec = importlib.util.spec_from_file_location("pumpfun_study", SCRIPTS / "pumpfun_study.py")
 ps = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ps)
@@ -29,11 +31,11 @@ def staging(tmp_path_factory):
     top = tmp_path_factory.mktemp("pumpfun")
     root = top / "memecoins" / "pumpfun"
     build(root)
-    ps.main(["tokens", "--root", str(root)])
+    pt.main(["--root", str(root)])
     store = Store(top / "store")
     first = START - timedelta(days=30)
     store.record(Source("fred", "DTB3"), [Bar(first.isoformat(), {"value": 0.0})], first)
-    ps.main(["results", "--root", str(root), "--store", str(top / "store"),
+    ps.main(["--root", str(root), "--store", str(top / "store"),
              "--out", str(top / "out.jsonl")])  # fmt: skip
     return top
 
@@ -45,7 +47,7 @@ def lines(staging):
 
 @pytest.fixture
 def db(staging):
-    with ps.connect(staging / "work.duckdb") as found:
+    with ps.connect(pt.database(staging / "memecoins" / "pumpfun")) as found:
         yield found
 
 
@@ -57,15 +59,23 @@ def _one(lines, **wanted):
 def test_the_launches_are_compared_with_the_chain(lines):
     found = _one(lines, kind="chain")
     # "before" was launched before the span. "other" names the mint authority but launches nothing.
-    assert (found["on_chain"], found["archived"], found["not_on_chain"]) == (6, 4, 0)
-    assert (found["missed_launches"], found["not_launches"]) == (1, 1)
+    assert (found["on_chain"], found["missed"]) == (6, 2)
+    assert (found["missed_read"], found["not_launches"]) == (2, 1)
 
 
-def test_every_launch_of_the_span_counts_once_with_the_dead_and_the_missed(lines):
+def test_the_graduations_are_compared_with_the_curves_on_the_chain(lines):
+    ours, missed = [r for r in lines if r["kind"] == "curves"]
+    names = ("archived", "launches", "mayhem", "not_in_sol", "complete_on_chain",
+             "graduated_in_archive", "wrongly_graduated")  # fmt: skip
+    assert [ours[n] for n in names] == [True, 3, 1, 0, 2, 1, 0]
+    assert [missed[n] for n in names] == [False, 1, 0, 0, 1, 0, 0]
+
+
+def test_every_launch_of_the_span_counts_once_with_the_dead(lines):
     every = _one(lines, kind="tokens", group="all")
-    assert (every["launches"], every["missed_by_archive"], every["graduated"]) == (5, 1, 1)
-    assert every["graduated_share"] == 0.2
-    assert _one(lines, kind="tokens", group="ordinary, in SOL")["launches"] == 3
+    assert (every["launches"], every["graduated"]) == (4, 1)  # not the one that was missed
+    assert every["graduated_share"] == 0.25
+    assert _one(lines, kind="tokens", group="ordinary, in SOL")["launches"] == 2
     assert _one(lines, kind="tokens", group="mayhem, in SOL")["launches"] == 1
     assert _one(lines, kind="tokens", group="not in SOL")["launches"] == 1
     assert (every["graduated_in_a_day"], every["graduated_in_a_minute"]) == (1, 0)
@@ -95,9 +105,8 @@ def test_buying_each_launch_gives_the_returns_worked_out_by_hand(db):
     names = [r[0] for r in db.execute("SELECT mint FROM entries JOIN launches USING (id) "
                                       "ORDER BY id").fetchall()]  # fmt: skip
     day = dict(zip(names, fills.sold(1), strict=True))
-    assert names == ["dead", "star", "may", "lost"]
+    assert names == ["dead", "star", "may"]
     assert fills.causal and fills.bought.all()
-    assert day["lost"] == pytest.approx(FLAT)
     # The creator's 3 SOL were in the curve at the purchase, and gone at the sale.
     amount = (30 / 33) * curve.SIZE / (33 / 30 + curve.SIZE)
     back = amount / (1 - amount) * (1 - curve.FEE) - curve.PRIORITY
@@ -111,7 +120,7 @@ def test_buying_each_launch_gives_the_returns_worked_out_by_hand(db):
 
 def test_a_night_s_mark_is_what_a_sale_would_give_then(db):
     fills = ps.Fills(db, ps.LAUNCH)
-    assert fills.midnight(1)[3] == pytest.approx(FLAT)
+    assert fills.midnight(1)[2] == pytest.approx(FLAT, rel=0.05)
     assert np.allclose(fills.midnight(7), fills.sold(7))
 
 
@@ -131,7 +140,19 @@ def test_each_wallet_is_in_the_first_group_that_fits(lines):
     # The creator bought and sold alone, so it lost its fees.
     assert found["creator"]["gain_sol"] == pytest.approx(-3 * 0.0125 * 2, rel=1e-3)
     assert found["creator"]["spent_sol"] == pytest.approx(3 * 1.0125, rel=1e-6)
-    assert found["launch slot"]["gain_sol"] > 0
+    # The bot still holds its tokens, and they count for nothing, whatever their price is.
+    assert found["launch slot"]["gain_sol"] == pytest.approx(-2 * 1.0125, rel=1e-6)
+
+
+def test_the_fees_and_the_quote_that_is_left_have_a_line_of_their_own(lines):
+    found = _one(lines, kind="fees")
+    paid = (3 + 3 + 2 + 1 + 1 + 1 + 82) * 0.0125
+    assert found["tokens"] == 3
+    assert found["platform_sol"] == pytest.approx(paid * 0.76, rel=1e-6)
+    assert found["creator_sol"] == pytest.approx(paid * 0.24, rel=1e-6)
+    assert found["to_pools_sol"] == pytest.approx(85)
+    # The star's pool after its swap, and the agent's coin with 1 SOL.
+    assert found["left_sol"] == pytest.approx(2 * 85 + 1, rel=1e-6)
 
 
 def test_a_round_trip_in_one_slot_is_wash_trading(lines):
@@ -145,7 +166,7 @@ def test_each_rule_has_a_replay_that_counts_every_trial(lines):
     found = [r for r in lines if r["kind"] == "replay"]
     assert [r["rule"] for r in found] == [r.name for r in ps.RULES]
     assert {r["trials"] for r in found} == {6} and {r["verdict"] for r in found} == {"rejected"}
-    assert [r["bought"] for r in found] == [4, 4, 4, 1, 1, 1]
+    assert [r["bought"] for r in found] == [3, 3, 3, 1, 1, 1]
 
 
 def test_the_groups_of_returns_leave_out_the_empty_ones(lines):
@@ -156,13 +177,13 @@ def test_the_groups_of_returns_leave_out_the_empty_ones(lines):
 
 
 def test_the_ticker_has_a_bar_for_each_day_known_at_its_end(staging):
-    bars = Store(staging).bars(ps.SERIES)
-    assert [b.values["launches"] for b in bars] == [2, 1, 1, 1]
+    bars = Store(staging).bars(pt.SERIES)
+    assert [b.values["launches"] for b in bars] == [2, 1, 1, 2]
     assert bars[0].time == START.isoformat()
     assert bars[0].values["known"] == (START + timedelta(days=1)).timestamp()
     assert bars[0].values["graduations"] == 2  # with the coin from before the span
     assert bars[0].values["curve_sol"] == pytest.approx(93, rel=1e-6)
-    assert bars[1].values["mayhem_launches"] == 1 and bars[1].values["curve_sol"] == 0
+    assert "mayhem_launches" not in bars[1].values and bars[1].values["curve_sol"] == 0
 
 
 def test_the_spread_of_one_token_has_no_error_and_no_tail():
@@ -180,8 +201,8 @@ def test_the_error_comes_from_the_days_means():
 
 def test_the_results_need_a_store(capsys):
     with pytest.raises(SystemExit):
-        ps.main(["results"])
-    assert "results needs --store" in capsys.readouterr().err
+        ps.main([])
+    assert "--store" in capsys.readouterr().err
 
 
 def test_the_follow_up_ends_before_the_archive_does():

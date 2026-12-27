@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 import numpy as np
 import pytest
 
+from open_familyoffice.costs import cash
 from open_familyoffice.memecoins import curve
 from open_familyoffice.memecoins.curve import Reserves
 from open_familyoffice.memecoins.replay import Cohort, Rule, evaluate, replay
@@ -149,10 +150,29 @@ def test_the_judge_gets_every_rule_as_a_trial(monkeypatch):
     assert seen["case"].seed == 0
 
 
-def test_a_run_with_no_bill_rate_is_judged_against_zero():
+def test_the_tax_and_the_gap_read_the_judged_run(monkeypatch):
+    seen = {}
+    home = "open_familyoffice.memecoins.replay."
+    monkeypatch.setattr(home + "after_tax_cash", lambda *a: seen.update(tax=a) or (0.1, 0.2))
+    monkeypatch.setattr(home + "cash_gap_test", lambda *a: seen.update(gap=a) or "gap")
+    monkeypatch.setattr(home + "judge", lambda case: case)
+    rules = [Rule("a", 1, 100), Rule("b", 1, 100)]
+    runs = [_run(rules[0], 1.01), _run(rules[1], 0.9)]
+    case = evaluate(rules, runs, 1, START + 45 * DAY, True, 500, "us", 7)
+    run = runs[1]
+    assert seen["tax"] == (run.times, run.returns, run.bills, run.payoffs, "us", 500)
+    assert seen["gap"] == (*seen["tax"], 7)
+    assert (case.excess_after_tax, case.sharpe_gap, case.gap_test) == (0.1, 0.2, "gap")
+    sharpes = [cash.excess_sharpe(r.returns, r.bills).value for r in runs]
+    assert case.variance == pytest.approx((sharpes[0] - sharpes[1]) ** 2 / 2, rel=1e-12)
+
+
+def test_a_run_with_no_bill_rate_is_judged_against_zero(monkeypatch):
     rule = Rule("loses", 1, 100)
     cohorts = [_cohort(n, 100, (1.0,), 0.9 + 0.001 * (n % 3)) for n in range(40)]
     run = replay(rule, cohorts, START, START + 45 * DAY)
     found = evaluate([rule], [run], 0, START + 45 * DAY, True)
     assert found.verdict == "rejected" and found.unit == "loses"
     assert all(math.isfinite(m.value) for m in found.metrics.values())
+    monkeypatch.setattr("open_familyoffice.memecoins.replay.judge", lambda case: case)
+    assert evaluate([rule], [run], 0, START + 45 * DAY, True).benchmark == (0.0,) * 45

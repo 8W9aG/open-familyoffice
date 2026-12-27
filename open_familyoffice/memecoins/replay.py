@@ -22,6 +22,7 @@ import statistics
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from itertools import pairwise
 from typing import Any
 
 from open_familyoffice.bootstrap_blocks.harness_gap import cash_gap_test
@@ -121,7 +122,7 @@ def replay(
     money = equity = capital
     held: list[tuple[Cohort, float]] = []  # each cohort held, and what all of it cost
     returns, bills, exposures, payoffs = list[float](), [], [], list[Payoff]()
-    for morning, night in zip(days, days[1:], strict=False):
+    for morning, night in pairwise(days):
         bill, bought = earned.get(night, 0.0), today.get(morning)
         spent = 0.0
         if bought:

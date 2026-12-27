@@ -11,8 +11,9 @@ QUOTE, SUPPLY = 30 * SOL, 1_073 * 10**6 * TOKEN
 AGENT = "BwWK17cbHxwWBKZkUYvzxLcNQ1YVyaFezduWbtm2de6s"
 COLUMNS = {
     "create": "block_time TIMESTAMPTZ, slot BIGINT, tx_index INT, signature VARCHAR, mint VARCHAR, "
-              "creator VARCHAR, tx_signer VARCHAR, token_name VARCHAR, symbol VARCHAR, "
-              "is_mayhem_mode BOOLEAN, virtual_sol_reserves BIGINT, virtual_token_reserves BIGINT",
+              "bonding_curve VARCHAR, creator VARCHAR, tx_signer VARCHAR, token_name VARCHAR, "
+              "symbol VARCHAR, is_mayhem_mode BOOLEAN, virtual_sol_reserves BIGINT, "
+              "virtual_token_reserves BIGINT",
     "graduate": "block_time TIMESTAMPTZ, slot BIGINT, tx_index INT, mint VARCHAR, pool VARCHAR, "
                 "sol_amount BIGINT, mint_amount BIGINT",
     "trade": "block_time TIMESTAMPTZ, slot BIGINT, tx_index INT, mint VARCHAR, trade_user VARCHAR, "
@@ -57,8 +58,8 @@ class Curve:
 
 def create(mint, launched, creator, mayhem=False, quote=QUOTE):
     """The row of a launch."""
-    return (launched, slot(launched), 1, f"sig-{mint}", mint, creator, creator, f"Coin {mint}",
-            mint, mayhem, quote, SUPPLY)  # fmt: skip
+    return (launched, slot(launched), 1, f"sig-{mint}", mint, f"curve-{mint}", creator,
+            creator, f"Coin {mint}", mint, mayhem, quote, SUPPLY)  # fmt: skip
 
 
 def write(root, tables):
@@ -112,15 +113,21 @@ def build(root):
         "swap": [(slot(after), 2, "pool", "star", True, swapped, pool_quote, "late")],
     })  # fmt: skip
     (root / "chain").mkdir()
-    chain = [{"signature": f"sig-{m}", "slot": 1, "time": 1, "ok": True}
-             for m in ("dead", "star", "may", "usdc", "lost", "other")]  # fmt: skip
+    days = {"dead": 0, "star": 0, "may": 1, "usdc": 2, "lost": 4, "other": 4}
+    chain = [{"signature": f"sig-{m}", "slot": 1, "ok": True,
+              "time": int((START + timedelta(days=d)).timestamp())}
+             for m, d in days.items()]  # fmt: skip
     chain.append({"signature": "failed", "slot": 1, "time": 1, "ok": False})
     (root / "chain" / "a.jsonl").write_text("".join(json.dumps(r) + "\n" for r in chain))
     launched = START + timedelta(days=4)
     lost = {"block_time": launched.isoformat(), "slot": slot(launched), "mint": "lost",
+            "bonding_curve": "curve-lost",
             "creator": "maker5", "tx_signer": "maker5", "token_name": "Lost", "symbol": "LOST",
             "virtual_sol_reserves": QUOTE, "virtual_token_reserves": SUPPLY,
             "is_mayhem_mode": False}  # fmt: skip
     (root / "missed.jsonl").write_text(
         json.dumps({"signature": "sig-lost", "launches": [lost]}) + "\n"
         + json.dumps({"signature": "sig-other", "launches": []}) + "\n")  # fmt: skip
+    complete = {"dead": False, "star": True, "may": True, "lost": True}
+    (root / "curves.jsonl").write_text("".join(
+        json.dumps({"mint": m, "complete": c}) + "\n" for m, c in complete.items()))  # fmt: skip

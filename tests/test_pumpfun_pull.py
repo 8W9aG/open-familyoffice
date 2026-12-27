@@ -1,5 +1,6 @@
 """The pull of pump.fun's archive and of the chain's list of launches, with no network (#1713)."""
 
+import base64
 import importlib.util
 import io
 import json
@@ -147,7 +148,8 @@ def test_the_archive_is_reduced_to_the_columns_and_the_graduated_pools(archive):
     pp.main(["archive", "--root", str(archive)])
     with duckdb.connect() as db:
         read = lambda kind: db.execute(  # noqa: E731
-            f"SELECT * EXCLUDE (slot, tx_index) FROM read_parquet('{archive}/{kind}/*.parquet')")
+            f"SELECT * EXCLUDE (slot, tx_index) FROM read_parquet('{archive}/{kind}/*.parquet')"
+        )
         assert read("swap").fetchall() == [("p", "m", False, 10, 20, "a"),
                                            ("p", "m", True, 40, 30, "b")]  # fmt: skip
         trade = read("trade")
@@ -235,3 +237,35 @@ def test_each_missed_launch_is_read_once(pulled):
     assert asked == ["gone"]
     (line,) = (pulled / "missed.jsonl").read_text().splitlines()
     assert json.loads(line)["launches"][0]["symbol"] == "DG"
+
+
+def test_only_a_sample_of_the_missed_launches_is_read(pulled, monkeypatch):
+    monkeypatch.setattr(pp, "MISSED", 2)
+    lines = [json.dumps({"signature": s, "slot": 1, "time": 1, "ok": True}) for s in "cab"]
+    (pulled / "chain" / "a.jsonl").write_text("\n".join(lines))
+    pp.gaps(pulled, lambda method, params: _transaction(_event()))
+    found = [json.loads(x) for x in (pulled / "missed.jsonl").read_text().splitlines()]
+    assert [f["signature"] for f in found] == ["a", "b"]
+
+
+def test_the_curves_of_the_missed_and_of_a_sample_are_read(pulled, monkeypatch):
+    monkeypatch.setattr(pp, "END", START + timedelta(days=5))
+    monkeypatch.setattr(pp, "ACCOUNTS", 2)
+    missed = {"signature": "s", "launches": [{"mint": "lost", "bonding_curve": "curve-lost"}]}
+    (pulled / "missed.jsonl").write_text(json.dumps(missed) + "\n")
+    asked = []
+
+    def call(method, params):
+        assert method == "getMultipleAccounts" and params[1] == {"encoding": "base64"}
+        asked.append(len(params[0]))
+        blob = {c: bytes(48) + bytes([c != "curve-dead"]) + bytes(9) for c in params[0]}
+        return {"value": [None if c == "curve-usdc" else
+                          {"data": [base64.b64encode(blob[c]).decode(), "base64"]}
+                          for c in params[0]]}  # fmt: skip
+
+    pp.curves(pulled, call)
+    lines = (pulled / "curves.jsonl").read_text().splitlines()
+    found = {r["mint"]: r["complete"] for r in map(json.loads, lines)}
+    # "before" was launched before the span, and the account of "usdc" is gone.
+    assert found == {"lost": True, "dead": False, "star": True, "may": True}
+    assert sorted(asked) == [1, 2, 2]
