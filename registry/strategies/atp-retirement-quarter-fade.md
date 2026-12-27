@@ -2,6 +2,12 @@
 
 Draw `draw-1227044555`: an explore draw for a quarterly strategy in the sports betting market. This thesis was written before any test on prices. The rule's clock is the calendar quarter: it makes one list of players at the start of each quarter, and the list holds until the next.
 
+## In brief
+
+- **Claim:** An ATP player who retired from a match in one quarter carries part of the injury into the next, and the closing odds leave out part of that.
+- **Rule:** Through each quarter, back the opponent of each player who lost a match by retirement in the quarter before.
+- **Result:** Sharpe -1.11 and -29.4% a year, against bills' +1.7% a year, from 2007 to 2026, with a drawdown of 99.9%; rejected.
+
 ## The claim
 
 An ATP player who retired from a match in one quarter carries part of the injury into the next quarter, and the closing odds leave out part of that. So a bet on each of his opponents through that next quarter returns more than 0 per unit staked.
@@ -48,3 +54,60 @@ Expected: about 10,500 bets from 2007 to 2026, or 540 a year, on about 20 listed
 The claim is refuted if the return per unit staked is at or below 0, or if the deflated Sharpe ratio is below the harness's level. If the return is negative but clearly above that of random bets at the same prices, then the odds do leave out some of the injury, but less than the margin.
 
 **One check fixed now.** Whatever the result, the rule is run once more outside the harness on a stale list: the players who retired two quarters before, and not in the quarter before. If a lasting injury is the cause, the fresh list must return more than the stale one.
+
+## The result
+
+Rejected. Run on 2007-01-01 to 2026-12-13, 5,692 match dates, with 10,514 bets. The returns, the Sharpe ratio and the drawdown are net of the bookmaker's margin and before UK tax.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -6.1%, standard error 1.2 points | Harness's random bets: -7.4%, p = 0.12; the favourite: -3.8% |
+| Bankroll Sharpe ratio | -1.11 | — |
+| Return a year | -29.4% | Bills: +1.7% |
+| Max drawdown | -99.9% | Cap: 50% |
+| Deflated Sharpe ratio | 0.00 | Level 0.95, over 1 trial |
+| Monthly Sharpe ratio over bills, against the benchmark's | -0.33, p = 1.00 | Level 0.10 |
+
+- **The claim is refuted by the test set before the run.** The return per unit staked is below 0 by five standard errors.
+- **The odds already hold the injury.** The opponents won 47.4% of the bets that stood. The odds, with the margin removed by Shin's method, gave them 47.3%. The gap is 0.1 points with a standard error of 0.4. So there is no smaller edge under the margin either.
+- **The loss is the margin, and more of it on longshots.** The bets at odds of 5 or more lost 32.1%, and the rest lost 2.7%.
+- **There is no closing line value.** The bets are at the closing price, so that measure isn't available.
+
+The harness's scores of the forecast (log loss 0.5726 against 0.5723) say nothing about the rule. The forecast is the closing price itself, with the margin removed in a simpler way.
+
+**The check on the stale list.** The thesis fixed this before the test. It ran outside the harness. The random bets here are each drawn from the 200 outcomes nearest in price at the same bookmaker, 4,000 times, because the harness draws from every price between the rule's lowest and highest (1.00 to 86).
+
+| The list | Bets | Return per unit staked | Random bets at the same prices |
+| --- | --- | --- | --- |
+| Retired in the quarter before (the rule) | 10,514 | -6.1% ± 1.2 | -4.6%, p = 0.89 |
+| Retired two quarters before, not in the last | 8,612 | -2.3% ± 1.6 | -4.6%, p = 0.06 |
+
+A lasting injury predicts that the fresh list returns more. It returned 3.9 points less, with a standard error of 2.0. So the order is the wrong way round. The stale list lost money too, so it is no rule to bet on. The listed players retired again in 2.1% of the fresh list's matches and in 2.3% of the stale list's, so the fresh list doesn't mark players who are more likely to stop.
+
+**Splits read after the test.** No rule was changed for them, and each is a hint at most.
+
+| Bets | Number | Return per unit staked |
+| --- | --- | --- |
+| 2007 to 2016 | 5,981 | -4.9% ± 1.7 |
+| 2017 to 2026 | 4,533 | -7.7% ± 1.7 |
+| At Pinnacle | 9,312 | -5.5% ± 1.3 |
+| At bet365 | 1,202 | -11.2% ± 3.4 |
+| At odds below 2 | 4,841 | -1.7% ± 1.0 |
+| At odds from 2 to 5 | 4,453 | -3.8% ± 2.1 |
+| At odds of 5 or more | 1,220 | -32.1% ± 6.1 |
+| First month of the quarter | 4,393 | -5.0% ± 1.9 |
+| Second month | 3,758 | -6.1% ± 2.0 |
+| Third month | 2,363 | -8.2% ± 2.5 |
+
+Every split lost money. The thesis did not hold.
+
+## What it did without
+
+- **The kind of injury.** A retirement has no reason in the rows, so a cramp counts like a torn muscle. Injury reports are under `wanted` in the spec.
+- **The players who stayed away.** A player who is too hurt to play has no match to bet on, so the list keeps the ones who felt fit enough.
+- **An early price.** tennis-data has closing prices only, so the rule bets at the sharpest price of the match.
+- **Pinnacle in every year.** It has no prices in 2009 and few in 2026, so 1,202 bets are at bet365's price, with a wider margin.
+
+## Literature
+
+No new issue was opened. The pages in `docs/literature/` that this thesis cites are already reviewed, and the unattended run made no search.
