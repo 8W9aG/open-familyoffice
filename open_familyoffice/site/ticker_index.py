@@ -30,6 +30,7 @@ from open_familyoffice.units import (
     FUTURES_OPTIONS,
     MEMECOINS,
     OPTIONS,
+    REAL_ESTATE,
     UNREPORTED,
     UNTRADED,
 )
@@ -46,6 +47,9 @@ MARKET_PAGES = {
     FUTURES: ("futures", "Futures", "Listed futures contracts, joined across their rolls."),
     "commodities": ("commodities", "Commodities",
                     "Metals, energy and crops, through the funds that hold them."),
+    REAL_ESTATE: ("real-estate", "Real estate",
+                  "Funds that hold listed property firms (REITs), and the prices of homes. No "
+                  "strategy can hold a home."),
     "crypto": ("crypto", "Crypto", "Coins and tokens, priced in a currency."),
     OPTIONS: ("options", "Options", "Options on a ticker that is not a future."),
     FUTURES_OPTIONS: ("futures-options", "Futures options", "Options on a futures contract."),

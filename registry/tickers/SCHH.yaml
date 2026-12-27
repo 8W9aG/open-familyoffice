@@ -1,0 +1,8 @@
+name: Schwab U.S. REIT ETF
+market: real estate
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: SCHH

@@ -185,6 +185,13 @@ def test_names_cover_tradable_equities_and_an_alias_wins():
     assert "old co" not in named  # untradable
 
 
+def test_a_property_fund_is_named_as_an_equity_is():  # #1714
+    fund = _ticker("R", "Homes Trust", market="real estate", title_names=("homestrust",))
+    found = Registry({}, {"R": fund}, {}, {})
+    assert g.names(found)["homes trust"] == "R"
+    assert g.title_names(found) == {"homestrust": "R"}
+
+
 def test_title_names_cover_tradable_equities_and_first_id_wins():  # #3447
     extra = Registry({}, {
         "B": _ticker("B", "Beta", title_names=("shared", "beta's")),

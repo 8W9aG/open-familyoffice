@@ -30,7 +30,7 @@ HORIZON, NONE = "horizon", "none"  # rebalance on the strategy's horizon, or nev
 REBALANCE = (HORIZON, NONE)
 # The markets whose tickers a passive strategy can hold. Each one is bought with cash and has no
 # expiry. A pair and a future post no capital, and a contract or a bet ends.
-MARKETS = ("equities", "bonds", "commodities", "crypto")
+MARKETS = ("equities", "bonds", "commodities", "real estate", "crypto")
 # The fields of a strategy that acts on a signal, which a passive one can't have.
 ACTIVE_ONLY = ("rule", "parameters", "reads", "datasets", "edges", "search", "leverage",
                "family", "source", "model", "fill")  # fmt: skip
