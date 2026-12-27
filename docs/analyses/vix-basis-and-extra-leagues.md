@@ -30,3 +30,23 @@ football-data.co.uk also has one file for each of 16 other countries, from 2012.
 ## What would refute it
 
 The goal fails when P9 is under 2.0 on monthly returns from 2018. Both tests count as trials of this search, whatever they show.
+
+## Result
+
+Each test ran once on 27 December 2026. Both fail, so P9 is not built, and the best portfolio stays P8 at +1.87.
+
+| V1, monthly Sharpe ratio | 2007 to 2014 | From 2015 | From 2018 | From July 2021 |
+| --- | --- | --- | --- | --- |
+| With costs | +1.28 | -0.38 (t = -1.3) | -0.44 | -0.89 |
+| No costs | +1.59 | +0.03 | -0.09 | -0.46 |
+| Double costs | +0.95 | -0.79 | -0.78 | -1.32 |
+
+- **V1 worked until the paper was published, then stopped.** Before costs it has earned nothing since 2015.
+- **A gap in the data:** 112 sessions in 2012 and 2013 have no contract, because the free files for 2013 start in that January. They are before the years that decide the test.
+
+| H4 | Bets | Return per unit staked | Standard error |
+| --- | --- | --- | --- |
+| All 16 leagues, from 2012 | 294 | -1.2% | 8.5% |
+| From 2018 | 42 | -30.5% | 19.1% |
+
+- **H4 rarely finds a bet.** Nearly all of its bets are at Pinnacle, whose closing price is seldom far above the average. The files name few other bookmakers. So H4 says little about the live rule, which reads pre-match prices from more bookmakers.
