@@ -32,7 +32,7 @@ RELEASES = (  # the releases that the rule follows, as the spec's datasets names
 )
 DAYS_TO_CLOSE = 90  # buy only in a market's last quarter
 WINDOW = 6  # the hours after a release in which the rule acts
-BASE = 72  # the oldest trade, in hours before the release, that gives the price before
+BASE = 72  # the age limit of the price before, in hours at the release
 FRESH = 1  # the oldest last trade, in hours, that is read as the price now
 MOVE = 0.05  # the smallest move of the yes price since the release, in dollars
 LOW, HIGH = 0.10, 0.90  # the band of the side's price in which the rule buys it
