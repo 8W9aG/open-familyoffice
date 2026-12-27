@@ -1,8 +1,8 @@
 """Back the opponents of an ATP player for the quarter after he retired from a match.
 
-On the first match date of each calendar quarter, before that date's matches, the rule lists the
-players who lost at least ``min_retirements`` matches by retirement in the calendar quarter
-before. The list holds for the whole quarter. In each match with exactly one listed player, the
+The rule makes a list on the first match date of each calendar quarter, before that date's matches.
+It holds the players who lost at least ``min_retirements`` matches by retirement in the quarter
+before. The list stays for the whole quarter. In each match with exactly one listed player, the
 rule bets one unit on his opponent, at the closing price (``sports.matches.AT_START``). A walkover
 and a disqualification are no retirement. The forecast for the scoring checks is the closing
 prices, as probabilities scaled to sum to 1.
