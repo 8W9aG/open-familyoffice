@@ -71,6 +71,7 @@ def test_competitors_mapping_covers_every_decided_market():
     assert benchmarks.CASH == "cash"
     assert benchmarks.COMPETITORS == {
         "equities": "SPY",
+        "real estate": "SPY",
         "crypto": "BTC-USD",
         "commodities": "GLD",
         "bonds": "AGG",

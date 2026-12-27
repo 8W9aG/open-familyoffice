@@ -41,28 +41,30 @@ _ID = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
 _STRINGS = "xl/sharedStrings.xml"
 
 
-def _part(archive: zipfile.ZipFile, name: str) -> bytes:
-    """One part of the workbook, if it unpacks to no more than :data:`MAX` bytes.
+def _part(archive: zipfile.ZipFile, name: str, cap: int) -> bytes:
+    """One part of the workbook, if it unpacks to no more than ``cap`` bytes.
 
     Args:
         archive: The workbook.
         name: The part's path inside it.
+        cap: The most bytes.
 
     Returns:
         The part's bytes.
 
     Raises:
-        ValueError: The part is over :data:`MAX` bytes.
+        ValueError: The part is over ``cap`` bytes.
     """
-    return web.unzip(archive, name, f"{name}: the part", MAX)
+    return web.unzip(archive, name, f"{name}: the part", cap)
 
 
-def cells(data: bytes, sheet: str) -> list[dict[str, str]]:
+def cells(data: bytes, sheet: str, cap: int = MAX) -> list[dict[str, str]]:
     """The text of each row of one sheet of a workbook.
 
     Args:
         data: The workbook's bytes.
         sheet: The sheet's name.
+        cap: The most bytes that one part of the workbook may unpack to.
 
     Returns:
         One dict for each row, in order, from each cell's column letters to its text. A
@@ -72,8 +74,8 @@ def cells(data: bytes, sheet: str) -> list[dict[str, str]]:
         ValueError: The workbook has no sheet of that name.
     """
     archive = zipfile.ZipFile(io.BytesIO(data))
-    book = ET.fromstring(_part(archive, "xl/workbook.xml"))  # noqa: S314 (sizes are capped)
-    links = ET.fromstring(_part(archive, "xl/_rels/workbook.xml.rels"))  # noqa: S314
+    book = ET.fromstring(_part(archive, "xl/workbook.xml", cap))  # noqa: S314 (sizes are capped)
+    links = ET.fromstring(_part(archive, "xl/_rels/workbook.xml.rels", cap))  # noqa: S314
     targets = {link.get("Id"): link.attrib["Target"] for link in links}
     sheets = {s.get("name"): targets[s.get(_ID)] for s in book.iter(f"{_MAIN}sheet")}
     if sheet not in sheets:
@@ -83,10 +85,10 @@ def cells(data: bytes, sheet: str) -> list[dict[str, str]]:
     # pragma: no mutate, equivalent: with no shared strings, no cell indexes the list
     strings: list[str] = []  # pragma: no mutate
     if _STRINGS in archive.namelist():
-        shared = ET.fromstring(_part(archive, _STRINGS))  # noqa: S314 (sizes are capped)
+        shared = ET.fromstring(_part(archive, _STRINGS, cap))  # noqa: S314 (sizes are capped)
         strings = ["".join(t.text or "" for t in item.iter(f"{_MAIN}t")) for item in shared]
     rows = []
-    for row in ET.fromstring(_part(archive, path)).iter(f"{_MAIN}row"):  # noqa: S314
+    for row in ET.fromstring(_part(archive, path, cap)).iter(f"{_MAIN}row"):  # noqa: S314
         found = {}
         for cell in row.findall(f"{_MAIN}c"):
             value = cell.find(f"{_MAIN}v")
