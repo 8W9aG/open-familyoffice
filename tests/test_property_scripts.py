@@ -179,7 +179,7 @@ def test_a_file_that_came_in_part_is_not_kept(tmp_path):
     other = tmp_path / "b.csv"
     with pytest.raises(ValueError, match=r"b.csv: 3 bytes came of 5"):
         pull.download("https://x", other, lambda url: _Reply(b"abc", 5))
-    assert not other.exists() and (tmp_path / "b.part").exists()
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["a.csv", "b.part"]
 
 
 def test_a_page_is_opened_with_a_browser_s_name(monkeypatch):

@@ -49,6 +49,9 @@ EDITIONS = (
     "economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics"
 )
 EDITION = re.compile(r"/(\d{1,2}[a-z]+\d{4})[^/]*$")  # the date in an edition's address
+# What scripts/property_pull.py wrote there.
+SOLD, COUNTS, PATHS = "sales.parquet", "counts.json", "paths.npz"
+PAIRS = "pairs.parquet"  # a temporary file of the fit
 LAG = 4  # the months until about all the sales of a month are registered
 MEMORY = "8GB"  # the most that a query over all the sales may hold
 Get = Callable[[str], Any]
@@ -150,7 +153,7 @@ def _applied(root: Path) -> dict[date, dict[str, Any]]:
     Raises:
         ValueError: A month between them has no release.
     """
-    base = _month(json.loads((root / FOLDER / "counts.json").read_text())["last"])
+    base = _month(json.loads((root / FOLDER / COUNTS).read_text())["last"])
     found = {day: note for day, note in kept(root, REGISTER).items() if _month(note["last"]) > base}
     have = {_month(note["last"]) for note in found.values()}
     if missed := set(range(base + 1, max(have, default=base))) - have:
@@ -171,7 +174,7 @@ def sales(root: Path) -> str:
     Returns:
         The query, with the columns of :data:`files.COLUMNS`.
     """
-    base = f"FROM read_parquet('{root / FOLDER / 'sales.parquet'}')"
+    base = f"FROM read_parquet('{root / FOLDER / SOLD}')"
     paths = [str(root / RELEASES / REGISTER / day.isoformat() / note["file"])
              for day, note in _applied(root).items()]  # fmt: skip
     if not paths:
@@ -206,7 +209,7 @@ def _fit(root: Path, months: int) -> np.ndarray[Any, np.dtype[np.float64]]:
         stages.next("sales")
         files.tables(db, sales(root))
         stages.next("pairs")
-        pairs = Path(folder) / "pairs.parquet"
+        pairs = Path(folder) / PAIRS
         files.pairs(db, pairs, files.last_of(months - 1))
         stages.next("index")
         cells, every = files.indices(db, pairs, months)
@@ -235,8 +238,8 @@ def homes(root: Path, get: Get) -> list[Bar]:
             row = db.execute(
                 f"SELECT max(day)[:10] FROM read_csv('{file}', header = false, quote = '\"', "
                 f"columns = {files.COLUMNS})"
-            ).fetchone()
-        _note(file, note, last=(row or ("",))[0])
+            ).fetchall()
+        _note(file, note, last=row[0][0])
     releases = _applied(root)
     if not releases:
         return []
@@ -274,7 +277,8 @@ def _editions(get: Get) -> dict[date, str]:
     for path in found:
         if not (match := EDITION.search(path)):
             raise ValueError(f"an edition of the rents has no date: {path}")
-        out[datetime.strptime(match[1], "%d%B%Y").replace(tzinfo=UTC).date()] = path
+        day = datetime.strptime(match[1], "%d%B%Y").date()  # noqa: DTZ007 (a day has no zone)
+        out[day] = path
     return dict(sorted(out.items()))
 
 
@@ -290,7 +294,7 @@ def rents(root: Path, get: Get) -> list[Bar]:
     """
     last = _last(root, RENTS)
     month, have, out = _month(last.time), kept(root, ONS_RENTS), []
-    with np.load(root / FOLDER / "paths.npz") as paths:
+    with np.load(root / FOLDER / PATHS) as paths:
         weights = paths["pairs"] / paths["pairs"].sum()  # as in the first history
     new = {d: p for d, p in _editions(get).items() if _known(d) > last.values[KNOWN]}
     for day, path in new.items():
@@ -303,7 +307,8 @@ def rents(root: Path, get: Get) -> list[Bar]:
         levels = files.rent_levels(file.read_bytes(), number(day))
         while month + 1 < number(day) and np.isfinite(levels[:, month + 1]).any():
             month += 1
-            values = dict(zip(NAMES, levels[:, month].tolist(), strict=True))
+            rents_of = levels[:, month].tolist()
+            values = dict(zip(NAMES, rents_of, strict=True))  # pragma: no mutate, equivalent
             mean = float(weights @ levels[:, month])
             out.append(files.month_bar(month, _known(day), {"value": mean, **values}))
     return out
@@ -324,8 +329,8 @@ def rate(root: Path, now: datetime, get: Get) -> list[Bar]:
     with get(files.BANK) as response:
         text = response.read().decode()
     first = _month(_last(root, RATE).time) + 1
-    path = files.bank(text, number(now.date()) + 1)[MORTGAGE]
-    out = [files.month_bar(first + n, now.timestamp(), {"value": round(float(value), 4)})
+    path = files.bank(text, number(now.date()))[MORTGAGE]  # this month has no value yet
+    out = [files.month_bar(first + n, now.timestamp(), {"value": float(value)})
            for n, value in enumerate(path[first:]) if np.isfinite(value)]  # fmt: skip
     if out:
         file = _folder(root, BANK, now.date()) / "bank.csv"

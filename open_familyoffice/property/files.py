@@ -142,14 +142,14 @@ def tables(db: duckdb.DuckDBPyConnection, sales: str) -> None:
         db: The database.
         sales: The query that gives the sales, with the columns of :data:`COLUMNS`.
     """
+    # SQL ignores the case of a name, so a mutant of it is equivalent.
     db.execute("CREATE TEMP TABLE counties (county VARCHAR, region INTEGER)")  # pragma: no mutate
     places = [(county, n) for n, names in enumerate(COUNTIES.values())
               for county in names.split("|")]  # fmt: skip
-    db.executemany("INSERT INTO counties VALUES (?, ?)", places)
-    # SQL ignores the case of a name.
+    db.executemany("INSERT INTO counties VALUES (?, ?)", places)  # pragma: no mutate, as above
     db.execute("CREATE TEMP TABLE types (type VARCHAR, place INTEGER)")  # pragma: no mutate
-    db.executemany("INSERT INTO types VALUES (?, ?)",
-                   [(letter, n) for n, (letter, _, _) in enumerate(TYPES.values())])  # fmt: skip
+    letters = [(letter, n) for n, (letter, _, _) in enumerate(TYPES.values())]
+    db.executemany("INSERT INTO types VALUES (?, ?)", letters)  # pragma: no mutate, as above
     db.execute(f"""
         CREATE TEMP TABLE sales AS SELECT price::DOUBLE AS price, day::TIMESTAMP::DATE AS day,
                postcode, type, new = 'Y' AS new, number, coalesce(flat, '') AS flat,
@@ -213,7 +213,8 @@ def indices(
     found = db.execute(
         f"SELECT cell, bought, sold, ln(sale / price) AS gain FROM '{path}' WHERE NOT new"
     ).fetchnumpy()
-    cell, bought, sold = (np.asarray(found[k], dtype=np.int64) for k in ("cell", "bought", "sold"))
+    whole = {k: found[k].astype(np.int64) for k in ("cell", "bought", "sold")}
+    cell, bought, sold = whole["cell"], whole["bought"], whole["sold"]
     gain = np.asarray(found["gain"], np.float64)  # pragma: no mutate, equivalent: it is a DOUBLE
     fits = [repeat_sales.build(bought[own], sold[own], gain[own], months)
             for n in range(len(CELLS)) for own in (cell == n,)]  # fmt: skip
@@ -233,7 +234,8 @@ def bank(text: str, months: int) -> dict[str, Floats]:
     rows = list(csv.reader(io.StringIO(text)))
     out = {name: np.full(months, np.nan) for name in rows[0][1:]}
     for row in rows[1:]:
-        month = number(datetime.strptime(row[0], "%d %b %Y").replace(tzinfo=UTC).date())
+        day = datetime.strptime(row[0], "%d %b %Y").date()  # noqa: DTZ007 (a day has no zone)
+        month = number(day)
         if month < months:
             for name, value in zip(rows[0][1:], row[1:], strict=True):
                 out[name][month] = float(value) if value else np.nan

@@ -263,7 +263,15 @@ def test_the_rents_are_pulled_once(root, web):
     assert releases.rents(root, web) == [bar]  # nothing recorded it, so it comes again
     assert web.asked == [PAGE]
     Store(root).record(files.RENTS, [bar], NOW)
+    shutil.rmtree(root / "property/releases")
+    web.asked.clear()
+    assert releases.rents(root, web) == [] and web.asked == [PAGE]  # its month is known
+
+
+def test_an_edition_with_no_new_month_adds_no_bar(root, web):
+    web.edition("18november2015", 249)
     assert releases.rents(root, web) == []
+    assert list(releases.kept(root, "ons-rents")) == [date(2015, 11, 18)]
 
 
 def test_an_edition_with_no_date_in_its_address_is_an_error(root, web):
@@ -291,6 +299,40 @@ def test_the_rate_is_known_when_it_was_first_seen(root, web):
     assert sorted(p.name for p in folder.iterdir()) == ["bank.csv", "note.json"]
     note = releases.kept(root, "bank-of-england")[NOW.date()]
     assert note == {"file": "bank.csv", "url": files.BANK, "pulled": NOW.isoformat()}
+
+
+def test_the_rate_of_a_month_is_read_in_the_next_one(root, web):
+    web.bank = made.bank(MONTHS + 1)
+    bars = releases.rate(root, datetime(2015, 12, 2, tzinfo=UTC), web)
+    assert _ends(bars) == ["2015-10-31", "2015-11-30"]
+
+
+def test_a_row_of_rates_that_was_cut_is_an_error():
+    with pytest.raises(ValueError, match="shorter"):
+        files.bank("DATE,IUMBV34,IUMBEDR\n31 Jan 1995,5\n", 3)
+
+
+def test_a_large_workbook_can_be_read(monkeypatch):
+    seen = []
+    monkeypatch.setattr(files.aqr, "cells", lambda data, name, cap: seen.append(cap) or [])
+    assert files.sheet(b"", "B") == [] and seen == [512 * 1024 * 1024]
+
+
+def test_each_cell_has_the_index_of_its_own_homes(tmp_path):
+    import duckdb
+
+    rates = [0.001 * cell for cell in range(40)]
+    rows = [(cell, n, n + held, float(np.exp(rates[cell] * held)))
+            for cell in range(40) for held in (6, 7) for n in range(13)]  # fmt: skip
+    text = ", ".join(map(str, rows))
+    path = tmp_path / "pairs.parquet"
+    with duckdb.connect() as db:
+        db.execute(f"COPY (SELECT cell, bought, sold, 1.0 AS price, sale, false AS new "
+                   f"FROM (VALUES {text}) t(cell, bought, sold, sale)) TO '{path}'")  # fmt: skip
+        cells, every = files.indices(db, path, 20)
+    grown = [np.log(index.levels[-1]) / 19 for index in cells]
+    assert grown == pytest.approx(rates, abs=1e-6)
+    assert np.log(every.levels[-1]) / 19 == pytest.approx(np.mean(rates), abs=1e-3)
 
 
 def test_a_day_pulls_each_series_once_and_logs_it(root, web):
