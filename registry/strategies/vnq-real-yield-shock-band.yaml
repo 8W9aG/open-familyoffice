@@ -1,0 +1,42 @@
+name: REITs out only after a real-yield shock, with a band
+description: "Revision of vnq-real-yield, trial 2 in its family. The first rule left REITs whenever the real yield rose by any amount over 20 days, so it held them on half of the days and paid for many switches. This rule holds VNQ by default. It moves to bills when FRED's 10-year TIPS yield (DFII10, real-time ALFRED vintages) is more than 0.5 percentage points above its level 126 daily bars before, and it returns when the yield is no longer above that level, or 126 bars after the last day past 0.5. The idea is in docs/tickers/DFII10.md, which read the history to 2026-12-22, so it carries hindsight. The benchmark is VNQ bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: vnq-real-yield
+tickers: [VNQ]
+datasets:
+  - {dataset: fred, symbol: DFII10}
+parameters:
+  lookback: 126
+  shock: 0.5
+  passed: 0
+  memory: 126
+  zero: 0
+rule:
+  score:
+    price: {}
+  when:
+    le:
+      a:
+        band:
+          of:
+            difference:
+              a: {series: {dataset: fred, symbol: DFII10}}
+              b: {lag: {of: {series: {dataset: fred, symbol: DFII10}}, bars: lookback}}
+          open: shock
+          close: passed
+          window: memory
+      b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: docs/tickers/DFII10.md
+  sample_end: 2026-12-22
+wanted:
+  - dataset: VNQ quoted bid/ask spreads
+    provider: Polygon.io
+    access: paid
+    adds: "VNQ's daily quoted bid/ask spread from 2004, in place of the harness's estimate from daily ranges, which is mostly the bar's volatility."
+    expected: "A truer cost of each switch. This rule trades far less than vnq-real-yield, so the spread matters less to its verdict."
+    impact: low

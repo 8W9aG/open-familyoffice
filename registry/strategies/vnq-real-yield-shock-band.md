@@ -2,6 +2,12 @@
 
 Draw `draw-1227223924`: a revise draw for a daily strategy in the real estate market. It revises `vnq-real-yield`, and it is trial 2 in that family. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Only a large rise in the real yield hurts REITs, so leave them only then.
+- **Rule:** Each day, hold VNQ, but hold bills from a rise of over 0.5 points in the 10-year TIPS yield over 126 days until it has passed.
+- **Result:** Sharpe +0.58 against VNQ's +0.37 from 2004 to 2026, with a drawdown of 42% against 73%; rejected.
+
 ## What failed in `vnq-real-yield`
 
 `vnq-real-yield` held `VNQ` each day when the 10-year TIPS yield (`DFII10`) was below its level 20 daily bars before, and bills otherwise. Its verdict is `rejected`. Two things failed:
@@ -49,3 +55,80 @@ The two lines have one reason each. The open line at 0.5 points separates a shoc
 Expected: `VNQ` is held on 70% to 85% of the days, with fewer than 40 switches in the whole test. The Sharpe ratio after costs is a little above that of `VNQ`. The drawdown is smaller, if the rule leaves before the worst of 2008.
 
 Refuted if the Sharpe ratio after costs and tax is at or below that of `VNQ`. Also refuted if the gain disappears without 2022, which is the test that the report on `DFII10` set. A gain that comes from one episode only is weak evidence, so the write-up reports each spell in bills.
+
+## The result
+
+The test: `scripts/backtest.py vnq-real-yield --family`, on Yahoo Finance's daily bars of `VNQ` from 2004-10-01 to 2026-12-24 (5,594 periods). It read `DFII10` as known at each time. Idle cash earned FRED's three-month bill rate.
+
+**Verdict label: rejected.** Two checks failed:
+
+- The deflated Sharpe ratio is 0.918 against the level 0.95, over 2 trials.
+- After costs and UK tax, the monthly Sharpe ratio over the bills beats that of `VNQ` by 0.040. Its one-sided p-value is 0.21, and the harness needs 0.10 or less.
+
+The other checks that decide the verdict passed. StepM rejects a zero alpha at a family-wise error of 10%.
+
+The returns, Sharpe ratios and drawdowns in this table are net of costs and before UK tax. Dividends are net of the tax withheld at source.
+
+| Metric | Strategy | VNQ bought and held |
+| --- | ---: | ---: |
+| Total | +936.9% | +339.1% |
+| A year | +11.1% | +6.9% |
+| Volatility | 22.3% | 28.1% |
+| Sharpe ratio | +0.58 | +0.37 |
+| Max drawdown | −42.5% | −73.5% |
+
+- **Time in REITs:** 76.7% of the days, inside the 70% to 85% expected.
+- **Switches:** 14 spells in bills in 22 years. The first rule held `VNQ` on 50.5% of the days.
+- **Costs:** they take 3% of the Sharpe ratio before costs, against 125% for `vnq-real-yield` on the same run. So the revision fixed the cost of the first rule.
+- **Chance:** the exposure null holds `VNQ` at random for the same share of time. The rule is at its 99.9th percentile (p = 0.002). That test doesn't know that the rule's idea came after a look at the history.
+- **Factors:** the alpha against the five factors and momentum is 4.1% a year, with a standard error of 3.4%.
+
+## The spells in bills
+
+| Spell | Days | VNQ | Bills |
+| --- | ---: | ---: | ---: |
+| 2005-08-15 to 2005-09-02 | 15 | +2.3% | +0.2% |
+| 2005-12-08 to 2006-01-25 | 32 | +5.7% | +0.5% |
+| 2006-03-13 to 2006-09-29 | 141 | +9.8% | +2.7% |
+| 2007-06-13 to 2007-07-31 | 34 | −10.6% | +0.6% |
+| 2008-09-04 to 2009-02-04 | 106 | −51.2% | +0.2% |
+| 2013-05-28 to 2014-01-14 | 161 | −8.7% | +0.0% |
+| 2015-09-21 to 2016-02-04 | 95 | +2.9% | +0.1% |
+| 2016-12-20 to 2017-05-31 | 111 | +0.8% | +0.3% |
+| 2018-03-15 to 2018-08-14 | 106 | +9.5% | +0.8% |
+| 2022-01-25 to 2022-03-10 | 32 | −0.9% | +0.0% |
+| 2022-04-08 to 2023-03-28 | 243 | −25.8% | +3.1% |
+| 2023-08-07 to 2024-01-10 | 109 | +7.2% | +2.4% |
+| 2025-04-16 to 2025-05-02 | 12 | +4.8% | +0.2% |
+| 2026-07-29 to 2026-12-24 | 105 | −1.5% | +1.7% |
+
+The last spell is still open. `VNQ` beat bills in 8 of the 14 spells, so the exit was wrong more often than it was right. The gain comes from the size of two falls, 2008 and 2022.
+
+The next table leaves out whole calendar years. Its Sharpe ratios are over the bills, so they are lower than the record's. They were computed from the record's series after the test.
+
+| Years | Strategy | VNQ |
+| --- | ---: | ---: |
+| All | 0.50 | 0.31 |
+| Without 2022 | 0.53 | 0.38 |
+| Without 2008 and 2009 | 0.49 | 0.42 |
+| Without 2008, 2009 and 2022 | 0.52 | 0.53 |
+| To 2014 | 0.67 | 0.38 |
+| From 2015 | 0.31 | 0.24 |
+
+## Did the thesis hold?
+
+**In its direction, but not well enough to trust.** The Sharpe ratio after costs and tax is above that of `VNQ`, and the gain stays without 2022. So neither refutation that the thesis stated came true. But the gap could be chance, and it is gone without both 2008 to 2009 and 2022. Those are the two episodes that the author knew of before the test.
+
+The 2008 spell is also weak evidence for the mechanism. The report on `DFII10` says that much of the rise in the TIPS yield in that autumn came from poor trading in TIPS, not from a higher real rate. So the rule left REITs because of a rush for cash, and not because the cost of property debt rose. The slow repricing in the thesis fits 2022 better, and that is one episode.
+
+**After the source.** Only 2 periods follow the report's `data_through`, 2026-12-22, too few to judge. A real test of this rule has to wait for new shocks.
+
+## What it did without
+
+- **Earlier shocks.** `DFII10` starts in 2003 and `VNQ` in 2004, so the test has 14 spells and two that matter.
+- **The spread of VNQ.** The harness estimates it from daily ranges. The rule trades so little that this matters less here than in `vnq-real-yield`. The `wanted` entry asks for quoted spreads.
+- **The cause of a shock.** The rule can't tell a higher real rate from a rush for cash.
+
+## Literature issues
+
+None opened. The two studies on REITs have open issues, #1635 and #1636, and this unit reads no other outside source.
