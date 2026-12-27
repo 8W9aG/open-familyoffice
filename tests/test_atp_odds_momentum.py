@@ -159,7 +159,8 @@ def test_the_list_holds_for_the_month_and_then_changes():
     _, form = om.step(history, [_fixture()], PARAMS)
     assert (form.seen, form.month, form.players) == (1, 24292, {"Home"})
     history = [*history, _played("Away", "Y", MAY)]
-    [fc], form = om.step(history, [_fixture(day=date(2024, 5, 31))], PARAMS, form)
+    [fc], same = om.step(history, [_fixture(day=date(2024, 5, 31))], PARAMS, form)
+    assert same is form
     assert [b.outcome for b in fc.bets] == [om.HOME]
     assert form.seen == 2
     [fc], form = om.step(history, [_fixture(day=date(2024, 6, 1))], PARAMS, form)

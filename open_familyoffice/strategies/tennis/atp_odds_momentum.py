@@ -1,8 +1,8 @@
 """Back for a month the ATP players who beat their odds the most over the last twelve months.
 
-A player's surprise in a match is 1 for a win or 0 for a loss, minus the chance of a win that the
-closing prices gave him. Shin's method takes the bookmaker's margin out of the prices
-(:mod:`open_familyoffice.betting.odds`). Only a completed match with prices counts.
+A player's surprise in a match is his result, 1 for a win or 0 for a loss, minus his chance. The
+chance is what the closing prices gave him, after Shin's method takes the bookmaker's margin out
+of them (:mod:`open_familyoffice.betting.odds`). Only a completed match with prices counts.
 
 The rule makes a list on the first match date of each calendar month, before that date's matches.
 It ranks the players with at least ``min_matches`` counted matches in the ``window`` calendar
