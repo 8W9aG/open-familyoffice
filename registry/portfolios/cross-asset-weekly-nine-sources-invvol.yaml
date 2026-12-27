@@ -1,0 +1,15 @@
+name: Nine sources of return from seven markets, under inverse volatility over two years
+description: "A cross-asset portfolio of nine slow sleeves, one for each source of return that has a sleeve with the label paper trade or candidate: crypto (crypto-dollar-falling), Kalshi's GDP markets (kalshi-gdp-stock-quarter), US stocks (accruals-sp100), football betting (football-flb-calibration-portugal), high-yield credit (vwehx-lending-standards and hyg-ief-relative-momentum), commodity and financial futures (futures-risk-parity-commodities-vol-target), gold (gold-real-yield-shock-exit) and base metals (dbb-danish-rate-easing). Their weekly correlations are from -0.09 to +0.53, and most are under +0.2. Inverse-volatility weights over each sleeve's last 504 excess returns give each sleeve about the same risk, so the volatile crypto sleeve gets about 1% and the low-volatility betting and contract sleeves get most of the capital. The claim is a net Sharpe ratio above crypto-macro-signal-mix's +1.15, the highest of any portfolio, with a drawdown under 15%."
+status: prelive
+weighting: inverse_volatility
+window: 504
+strategies:
+  - strategy: accruals-sp100
+  - strategy: crypto-dollar-falling
+  - strategy: dbb-danish-rate-easing
+  - strategy: football-flb-calibration-portugal
+  - strategy: futures-risk-parity-commodities-vol-target
+  - strategy: gold-real-yield-shock-exit
+  - strategy: hyg-ief-relative-momentum
+  - strategy: kalshi-gdp-stock-quarter
+  - strategy: vwehx-lending-standards
