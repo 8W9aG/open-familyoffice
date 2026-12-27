@@ -1,0 +1,9 @@
+name: US Treasury quarterly borrowing estimates (USD billions)
+market: economic
+venue: US Treasury
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: refunding.borrowing

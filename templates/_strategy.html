@@ -11,6 +11,13 @@
 {{ brief_or_description() }}
 {{ full_writeup() }}
 {{ evidence() }}
+{% if fit %}
+<section class="mt-8" aria-labelledby="fit-heading">
+  <h2 id="fit-heading" class="text-lg font-semibold">With the live portfolio</h2>
+  <p class="mt-1 text-sm">{% if fit.member %}A member of {{ unit_link(root, "portfolios", fit.portfolio) }}. Its weekly correlation with the rest of the portfolio is {% else %}Its weekly correlation with {{ unit_link(root, "portfolios", fit.portfolio) }} is {% endif %}{% if fit.correlation is none %}unknown (fewer than 52 common weeks){% else %}{{ "{:+.2f}".format(fit.correlation) }}{% endif %}. {% if fit.marginal is none %}Its effect on the portfolio's Sharpe ratio can't be computed.{% elif fit.member %}Taking it out changes the portfolio's Sharpe ratio by {{ "{:+.2f}".format(fit.marginal) }}.{% else %}Added at equal risk, it changes the portfolio's Sharpe ratio by {{ "{:+.2f}".format(fit.marginal) }}.{% endif %}</p>
+  <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">From the recorded daily excess returns, with no budget cap, so a large sleeve's change is a little high. A warning only: it changes no verdict (#4437).</p>
+</section>
+{% endif %}
 <section class="mt-10">
   <h2 class="text-lg font-semibold">About it</h2>
   <dl class="mt-3 grid gap-x-8 text-sm sm:grid-cols-2">

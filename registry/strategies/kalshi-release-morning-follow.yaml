@@ -1,0 +1,37 @@
+name: Follow a Kalshi Fed or GDP market's move in the hours after another US data release
+description: "Ottaviani and Sørensen (2015) show that a binary market's price underreacts to news when each trader can invest only a bounded amount. CPI, payrolls, PPI and retail sales come out at 08:30 New York time (macro-calendar), and none of them settles a Fed or a GDP market. Each hour, up to 6 hours after such a release, for each Kalshi Fed and GDP market that closes within 90 days and traded in the last hour, it compares the last traded yes price with the last one by the release, at most 72 hours older. After a rise of 5c or more it buys yes, and after a fall of 5c or more it buys no, when that side costs 10c to 90c, with 5% of the bankroll, as a taker who pays Kalshi's fee within the hour. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [KALSHI-FED, KALSHI-GDP]
+datasets:
+  - {dataset: macro-calendar, symbol: release.10}
+  - {dataset: macro-calendar, symbol: release.50}
+  - {dataset: macro-calendar, symbol: release.46}
+  - {dataset: macro-calendar, symbol: release.9}
+benchmark: cash
+family: kalshi-momentum
+parameters:
+  days_to_close: 90
+  window: 6
+  base: 72
+  fresh: 1
+  move: 0.05
+  low: 0.10
+  high: 0.90
+  stake: 0.05
+source:
+  cite: Ottaviani and Sørensen (2015)
+  published: 2015
+wanted:
+  - dataset: Kalshi's candles with bid and ask closes, or its historical order book
+    provider: Kalshi
+    access: free
+    adds: "The best bid and ask of each Fed and GDP market at each release and in the hours after it, in place of last trades up to 72 hours old."
+    expected: "A move read from the quotes, and fills at the ask. Here 220 of the 329 orders in markets not yet held found no later taker trade on their side."
+    impact: high
+  - dataset: economic consensus forecasts
+    provider: a survey such as Bloomberg's or Trading Economics'
+    access: paid
+    adds: "The economists' median forecast of each CPI, payrolls, PPI and retail sales release, known before it."
+    expected: "A move followed only when the release was a surprise in the same direction, which would separate news from an order that came at the same hour."
+    impact: medium

@@ -1,10 +1,27 @@
 {% extends "base.html" %}
 {# The strategies' index pages (#1056): the shared layout is in _unit_index.html. #}
 {% from "_unit_index.html" import index, number, strategy_tags with context %}
+{% from "_units.html" import unit_link %}
 
 {% macro score(r) %}{{ number(r.score, "{:.6f}") }}{% endmacro %}
 
 {% block title %}{{ title }} · {{ site_title }}{% endblock %}
 {% block content %}
 {{ index("strategy", "strategies", "The rules that turn data into actions on one or more tickers.", strategy_tags, [("Pool score", score, true)]) }}
+{% if fit_rank %}
+<section class="mt-10" aria-labelledby="fit-rank-heading">
+  <h2 id="fit-rank-heading" class="text-lg font-semibold">What each strategy adds to the live portfolio</h2>
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">The not-rejected strategies outside {{ unit_link(root, "portfolios", fit_rank[0][1].portfolio) }} that raise its Sharpe ratio most when added at equal risk, from the recorded series (#4437).</p>
+  <div class="mt-3 overflow-x-auto">
+    <table class="min-w-full text-left text-sm">
+      <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-600 dark:bg-slate-900 dark:text-slate-400"><tr><th scope="col" class="px-3 py-2">Strategy</th><th scope="col" class="px-3 py-2 text-right">Change in Sharpe ratio</th><th scope="col" class="px-3 py-2 text-right">Weekly correlation</th></tr></thead>
+      <tbody>
+        {% for sid, f in fit_rank %}
+        <tr class="border-t border-slate-200 dark:border-slate-800"><td class="px-3 py-2">{{ unit_link(root, "strategies", sid) }}</td><td class="px-3 py-2 text-right tabular-nums">{{ "{:+.3f}".format(f.marginal) }}</td><td class="px-3 py-2 text-right tabular-nums">{% if f.correlation is none %}—{% else %}{{ "{:+.2f}".format(f.correlation) }}{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

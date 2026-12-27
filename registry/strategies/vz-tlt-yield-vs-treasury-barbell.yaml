@@ -1,0 +1,25 @@
+name: VZ versus TLT yield-equity and Treasury barbell
+description: "Monthly dual-momentum switch between Verizon Communications (VZ) and iShares 20+ Year Treasury Bond ETF (TLT), grounded in Baker and Wurgler (2012), Jiang and Sun (2020), and docs/tickers/VZ.md. VZ carries a -0.136 daily correlation with TLT across 6,141 sessions despite both competing for income-seeking capital. Each month it selects the stronger of VZ or TLT by trailing 126-day return whenever its trailing 200-day return is positive, scaled to a 15% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of VZ and TLT bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [VZ, TLT]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Baker and Wurgler (2012)
+  sample_end: 2005
+  published: 2012
