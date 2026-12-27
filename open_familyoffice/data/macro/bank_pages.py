@@ -54,7 +54,7 @@ def page_text(get: Get, url: str) -> str:
 
 
 def plain(fragment: str) -> str:
-    """A fragment of HTML as plain text, its whitespace collapsed.
+    """A fragment of HTML as plain text, its whitespace collapsed, no-break spaces too.
 
     Args:
         fragment: The HTML.
@@ -62,7 +62,7 @@ def plain(fragment: str) -> str:
     Returns:
         The text.
     """
-    return " ".join(html.unescape(markup.untagged(fragment)).replace("\xa0", " ").split())
+    return " ".join(html.unescape(markup.untagged(fragment)).split())
 
 
 def month(name: str) -> int:

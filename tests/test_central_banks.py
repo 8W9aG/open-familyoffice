@@ -426,8 +426,16 @@ def test_a_boc_item_without_a_part_is_left_out_and_takes_none_of_the_next_one_s(
 def test_a_table_s_year_comes_from_its_own_caption():
     page = ("<caption>Notes</caption><tr><td>2025</td></tr></table>"
             "<caption class=x>Table : <b>2026</b></caption><tr><td>a</td></tr></table>"
+            "<caption>2028</caption>b</caption></table>"
             "<caption>2027</caption><tr><td>open</td></tr>")  # fmt: skip
-    assert list(bank_pages.captioned(page)) == [(2026, "<tr><td>a</td></tr>")]
+    assert list(bank_pages.captioned(page)) == [
+        (2026, "<tr><td>a</td></tr>"),
+        (2028, "b</caption>"),
+    ]
+
+
+def test_plain_text_has_one_space_between_its_words():
+    assert bank_pages.plain("<b>1&nbsp;\xa0</b>\n 2&amp;<i>3</i> ") == "1 2& 3"
 
 
 def test_the_boc_s_schedule_and_times():

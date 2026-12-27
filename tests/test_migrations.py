@@ -133,7 +133,9 @@ def _corrections(tmp_path, *rows):
 def test_corrections_are_appended_as_revisions_and_change_no_stored_line(tmp_path):
     store, one, two = Store(tmp_path), Source("sec-insiders", "1"), Source("sec-insiders", "2")
     first, now = datetime(2026, 1, 1, tzinfo=UTC), datetime(2026, 12, 24, tzinfo=UTC)
-    store.record(one, [Bar(day, {"sells": 4.0}) for day in ("2025-01-01", "2025-01-02", "2025-01-03")], first)
+    store.record(
+        one, [Bar(day, {"sells": 4.0}) for day in ("2025-01-01", "2025-01-02", "2025-01-03")], first
+    )
     store.record(two, [Bar("2025-01-01", {"sells": 6.0})], first)
     before = {s: _text(store, s) for s in (one, two)}
     path = _corrections(
