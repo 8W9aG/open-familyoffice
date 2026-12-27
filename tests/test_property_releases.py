@@ -253,6 +253,7 @@ def test_each_edition_of_the_rents_adds_its_month(root, web):
     assert found[date(2015, 11, 18)]["url"] == f"{files.ONS}file?uri={path}"
     kept = root / "property/releases/ons-rents/2015-11-18/rents.xlsx"
     assert kept.read_bytes() == web.editions[f"{RENTS}/18november2015"][1]
+    assert sorted(p.name for p in kept.parent.iterdir()) == ["note.json", "rents.xlsx"]
 
 
 def test_the_rents_are_pulled_once(root, web):
@@ -287,6 +288,7 @@ def test_the_rate_is_known_when_it_was_first_seen(root, web):
                                         {"value": 7.5, KNOWN: NOW.timestamp()}]  # fmt: skip
     folder = root / "property/releases/bank-of-england/2016-04-02"
     assert (folder / "bank.csv").read_text() == web.bank
+    assert sorted(p.name for p in folder.iterdir()) == ["bank.csv", "note.json"]
     note = releases.kept(root, "bank-of-england")[NOW.date()]
     assert note == {"file": "bank.csv", "url": files.BANK, "pulled": NOW.isoformat()}
 
