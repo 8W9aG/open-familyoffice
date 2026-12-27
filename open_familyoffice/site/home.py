@@ -23,7 +23,7 @@ from typing import Any
 
 from open_familyoffice.evaluation.evaluation import PROMOTED  # the verdict the best portfolio needs
 from open_familyoffice.phases import judged
-from open_familyoffice.site import unit_index
+from open_familyoffice.site import hindsight, unit_index
 from open_familyoffice.store.store import Store
 from open_familyoffice.units import LIVE
 
@@ -281,6 +281,7 @@ def page(
         kind. ``trade``: the :class:`PaperTrade`. ``parts``: the tearsheet parts of its live
         and its best portfolio, by the id. ``lead``: :data:`LEAD` in weeks. ``described``:
         :data:`DESCRIBED`. ``shown``: :func:`unit_index.shown`, which formats a date.
+        ``past_only``: :func:`hindsight.past_only` of the portfolios (#4439).
     """
     trade = judge(registry, rows["portfolios"], root, store, folder, now)
     ids = sorted({r.unit.id for r in (trade.live, trade.best) if r is not None})
@@ -288,4 +289,5 @@ def page(
              for i in ids}  # fmt: skip
     return {"home": True, "trade": trade, "parts": parts, "lead": LEAD.days // 7,
             "described": DESCRIBED, "shown": unit_index.shown,
+            "past_only": hindsight.past_only(rows["portfolios"]),
             "newest": {kind: newest(rows[kind]) for kind in unit_index.KINDS}}  # fmt: skip
