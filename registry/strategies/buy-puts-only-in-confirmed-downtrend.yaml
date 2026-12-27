@@ -1,0 +1,30 @@
+name: Buy puts only in a confirmed downtrend, else sell calls
+description: "At the start of each quarter, reads the change in SPY's price over the last 252 trading days and over the last 63. When both are down it holds CBOE-PPUT, the S&P 500 with a one-month 95% put bought each month. Otherwise it holds CBOE-BXMD, the S&P 500 with a one-month 30-delta call sold each month. It revises sell-calls-uptrend-buy-puts-downtrend, which read only the yearly change and so held puts through rebounds. Moskowitz, Ooi and Pedersen (2012) report that returns persist over 1 to 12 months; they do not test option strategies. Both tickers are Cboe indices copied with listed options, and the harness charges their rolls. SPY is read and never held. The benchmark is CBOE-BXMD bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: sell-calls-uptrend-buy-puts-downtrend
+tickers: [CBOE-BXMD, CBOE-PPUT]
+reads: [SPY]
+benchmark: CBOE-BXMD
+parameters:
+  slow: 252
+  fast: 63
+  zero: 0
+  one: 1
+rule:
+  score: price
+  when: (ratio(price, ticker(CBOE-BXMD)) >= $one and ratio(price, ticker(CBOE-BXMD)) <= $one and (return(ticker(SPY), slow) > $zero or return(ticker(SPY), fast) > $zero)) or (ratio(price, ticker(CBOE-PPUT)) >= $one and ratio(price, ticker(CBOE-PPUT)) <= $one and return(ticker(SPY), slow) <= $zero and return(ticker(SPY), fast) <= $zero)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
+wanted:
+  - dataset: spx-option-quotes-before-2008
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of S&P 500 index options from before 2008, at each monthly roll of the two indices."
+    expected: "Gives the roll's cost in 1994 to 2007, where the registry's cost from later quotes is too low. Most of the quarters in puts are likely to be before 2010."
+    impact: medium
