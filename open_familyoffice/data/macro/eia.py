@@ -17,15 +17,21 @@ The two reports' days come from different records:
 - **WPSR.** EIA's archive (:data:`ARCHIVE`) lists each report from 3 August 2011. Each
   entry gives the day the report came out and its week (:func:`wpsr_releases`). It includes
   the holiday moves and the outages, such as two weeks released together on 15 November
-  2023. Weeks before the archive are not kept, because no record of their days exists.
+  2023. The days before it, from July 1998, come from the report's old pages
+  (:mod:`eia_past`, #1501).
 - **Gas storage.** No such archive exists. A week's report is on the Thursday after the
   week ends, unless EIA's holiday schedule gives an alternate day (:func:`ngs_releases`).
   The schedule page (:data:`SCHEDULE`) shows the current and the next year only. So the
   alternates of earlier years (:data:`PAST_ALTERNATES`) come from archive.org's monthly
-  copies of that page, from April 2010. A move that the schedule never showed, such as an
-  unplanned outage, is not known here.
+  copies of that page, from April 2010, and those before them from the page's older copies
+  (:data:`eia_past.NGS_ALTERNATES`). A move that the schedule never showed, such as an
+  unplanned outage, is not known here. EIA's first report covered :data:`NGS_FIRST`, so
+  earlier weeks are not kept: their values were not public then.
 
-The numbers come from EIA's history table of each series (:data:`SERIES`). They are the
+The numbers come from EIA's history table of each series (:data:`SERIES`). The gas report's
+table starts in January 2010, when its five regions start. The weeks before it come from the
+table of the three regions that the report had until 2015 (:data:`NGS_BEFORE`). The two
+totals can differ by a few Bcf, so no ``change`` is taken from one to the other. They are the
 latest values, not the values as first published. The WPSR's weekly numbers are almost
 never revised. The gas report sometimes revises or reclassifies a week, and EIA lists those
 in ``ir.eia.gov/ngs/revisions.xls``. The analysts' consensus before each report is not
@@ -41,7 +47,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 
-from open_familyoffice.data.macro import releases
+from open_familyoffice.data.macro import eia_past, releases
 from open_familyoffice.data.macro.fomc import ET
 from open_familyoffice.data.markets import web
 from open_familyoffice.store.store import KNOWN, Bar
@@ -78,14 +84,20 @@ SERIES = {
     f"{NGS}.storage": Series(NGS, "NW2_EPG0_SWO_R48_BCF", _NG.format("nw2_epg0_swo_r48_bcf")),
 }  # fmt: skip
 
+NGS_FIRST = date(2002, 5, 3)  # the week of EIA's first gas report, out on 9 May 2002
+NGS_JOIN = date(2010, 1, 1)  # the first week of the gas report's current table
+NGS_BEFORE = _NG.format("nw_epg0_sao_r48_bcf")  # the Lower 48 total before it
+
 WEDNESDAY, THURSDAY = 2, 3  # date.weekday()'s numbers
 USUAL = time(10, 30)  # each report's usual time, in ET
 HOLIDAY = time(12, 0)  # the WPSR's time on a holiday Thursday, from its schedule page
+WINDOW = time(10, 40)  # the gas report's usual time before NGS_JOIN: from 10:30 to 10:40
+LATE_2008 = time(10, 35)  # the WPSR's usual time from some day in 2008 to 7 January 2009
 UNKNOWN = time(17, 0)  # the time assumed when no record gives one: after any release
 
 # The gas report's alternate days before the live schedule page, with their times in ET.
 # Read once from archive.org's copies of SCHEDULE, from April 2010 to November 2026 (#1397).
-PAST_ALTERNATES: Mapping[date, time] = {
+PAST_ALTERNATES: dict[date, time] = {
     date(2009, 11, 25): HOLIDAY, date(2010, 11, 10): HOLIDAY, date(2010, 11, 24): HOLIDAY,
     date(2011, 11, 23): HOLIDAY, date(2012, 7, 6): USUAL, date(2012, 11, 21): HOLIDAY,
     date(2012, 12, 28): USUAL, date(2013, 1, 4): USUAL, date(2013, 7, 3): HOLIDAY,
@@ -186,11 +198,13 @@ def wpsr_time(day: date) -> time:
         day: The release day.
 
     Returns:
-        10:30 on a Wednesday, 12:00 on a Thursday (its holiday time), and
-        :data:`UNKNOWN` on any other day, for which no record gives a time.
+        10:30 on a Wednesday (:data:`LATE_2008` in 2008), 12:00 on a Thursday (its holiday
+        time), and :data:`UNKNOWN` on any other day, for which no record gives a time.
+        These are never early. Some are late: a Wednesday's report came out at 9:00 until
+        the end of 2002, and a Thursday's between 9:00 and 11:00 until 2011.
     """
     if day.weekday() == WEDNESDAY:
-        return USUAL
+        return LATE_2008 if day.year == 2008 else USUAL
     return HOLIDAY if day.weekday() == THURSDAY else UNKNOWN
 
 
@@ -234,10 +248,11 @@ def ngs_releases(
 ) -> list[tuple[date, datetime]]:
     """Each gas report's release time, from its week's end and the schedule's alternates.
 
-    A week's report is on the Thursday after the week ends, at 10:30 ET, unless an alternate
-    takes its place (:func:`usual_day`). When two alternates take one Thursday's place, as
-    when the schedule changed in December 2025, the later one counts. So a number is
-    never known before it came out.
+    A week's report is on the Thursday after the week ends, at 10:30 ET (:data:`WINDOW` for
+    a week before :data:`NGS_JOIN`), unless an alternate takes its place
+    (:func:`usual_day`). When two alternates take one Thursday's place, as when the schedule
+    changed in December 2025, the later one counts. So a number is never known before it
+    came out.
 
     Args:
         weeks: The days on which the weeks end (Fridays).
@@ -254,7 +269,8 @@ def ngs_releases(
     out = []
     for week in sorted(set(weeks)):
         thursday = week + timedelta(days=(THURSDAY - week.weekday()) % 7 or 7)
-        moment = moved.get(thursday, datetime.combine(thursday, USUAL, tzinfo=ET))
+        usual_time = WINDOW if week < NGS_JOIN else USUAL
+        moment = moved.get(thursday, datetime.combine(thursday, usual_time, tzinfo=ET))
         out.append((week, moment.astimezone(UTC)))
     return out
 
@@ -304,10 +320,13 @@ def read(get: Get) -> Pages:
         The release days and the values.
     """
     values = {symbol: history(get(s.url)) for symbol, s in SERIES.items()}
+    storage = f"{NGS}.storage"
+    before = [(week, value) for week, value in history(get(NGS_BEFORE)) if week < NGS_JOIN]
+    values[storage] = before + values[storage]
     wpsr = [(week, datetime.combine(day, wpsr_time(day), tzinfo=ET).astimezone(UTC))
-            for week, day in wpsr_releases(get(ARCHIVE))]  # fmt: skip
-    alternates = dict(PAST_ALTERNATES) | schedule_alternates(get(SCHEDULE))
-    weeks = [week for week, _ in values[f"{NGS}.storage"]]
+            for week, day in eia_past.wpsr_releases() + wpsr_releases(get(ARCHIVE))]  # fmt: skip
+    alternates = eia_past.NGS_ALTERNATES | PAST_ALTERNATES | schedule_alternates(get(SCHEDULE))
+    weeks = [week for week, _ in values[storage] if week >= NGS_FIRST]
     return Pages({WPSR: wpsr, NGS: ngs_releases(weeks, alternates)}, values)
 
 
@@ -347,7 +366,8 @@ def bars(pages: Pages, report: str, series: str, now: datetime) -> list[Bar]:
         at = released.get(week)
         if at is not None:
             fields = {"stocks": value}
-            if before is not None and (week - before[0]).days == 7:
+            joined = report == NGS and week == NGS_JOIN  # the week before is of another table
+            if before is not None and (week - before[0]).days == 7 and not joined:
                 fields["change"] = value - before[1]
             latest[at] = fields  # a later week at one time takes its place
         before = (week, value)
