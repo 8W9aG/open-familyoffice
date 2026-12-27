@@ -26,6 +26,8 @@ The best portfolio whose members can all trade is P8, at a monthly Sharpe ratio 
 
 **P11** is P8 with T1 and T2 as members, each only if it passes, sized and charged as the others.
 
+**One change, made before any result existed:** the weather service moved the 19:00 UTC run to 18:00 during 2026. From then on, the rule reads the 18:00 run of the same day. It was found when the forecast files were counted, and no price had been compared with a result.
+
 ## What would refute it
 
 A trial fails when its monthly Sharpe ratio is not above 0 by two standard errors on all its days. The goal fails when P11 is under 2.0 on monthly returns from 2018.
