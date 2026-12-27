@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime, time
 
 import pytest
 
-from open_familyoffice.data.macro import eia, eia_past
+from open_familyoffice.data.macro import eia
 from open_familyoffice.data.macro.fomc import ET
 from open_familyoffice.data.markets import web
 from open_familyoffice.store.store import KNOWN
@@ -68,7 +68,7 @@ def test_a_wpsr_s_time_is_never_early():
 
 
 def test_the_reports_before_the_archive_are_on_their_recorded_days():
-    got = dict(eia_past.wpsr_releases())
+    got = dict(eia.past_wpsr_releases())
     assert list(got) == sorted(got) and len(got) == 680
     assert min(got.items()) == (date(1998, 7, 10), date(1998, 7, 15))  # the first record
     assert max(got.items()) == (date(2011, 7, 22), date(2011, 7, 27))  # then the archive starts
@@ -77,7 +77,7 @@ def test_the_reports_before_the_archive_are_on_their_recorded_days():
     assert got[date(2002, 11, 22)] == date(2002, 11, 27)  # Wednesday, before Thanksgiving
     assert got[date(2008, 10, 10)] == date(2008, 10, 16)  # a holiday Thursday
     assert got[date(2010, 2, 5)] == date(2010, 2, 12)  # a Friday, after a snowstorm
-    days = {date(year, *day) for year, moved in eia_past.MOVED.items() for day in moved}
+    days = {date(year, *day) for year, moved in eia.PAST_MOVED.items() for day in moved}
     assert len(days) == 94 and days <= set(got.values())  # no exception is left unused
 
 
@@ -127,7 +127,7 @@ def test_a_gas_report_is_on_the_thursday_after_its_week_unless_moved():
 
 def test_a_gas_report_before_2010_is_at_the_end_of_its_ten_minutes():
     weeks = [date(2009, 12, 25), date(2010, 1, 1), date(2002, 6, 28), date(2003, 9, 5)]
-    assert eia.ngs_releases(weeks, eia_past.NGS_ALTERNATES) == [
+    assert eia.ngs_releases(weeks, eia.PAST_ALTERNATES) == [
         (date(2002, 6, 28), _at(date(2002, 7, 3), time(16, 30))),  # before the 4th of July
         (date(2003, 9, 5), _at(date(2003, 9, 11), time(11, 25))),  # late on its usual day
         (date(2009, 12, 25), _at(date(2009, 12, 31), time(10, 40))),
@@ -137,8 +137,7 @@ def test_a_gas_report_before_2010_is_at_the_end_of_its_ten_minutes():
 
 def test_every_past_alternate_moves_a_thursday_by_at_most_four_days():
     on_the_day = date(2003, 9, 11)  # only its time moved
-    assert not eia_past.NGS_ALTERNATES.keys() & eia.PAST_ALTERNATES.keys()
-    for day in (eia_past.NGS_ALTERNATES | eia.PAST_ALTERNATES).keys() - {on_the_day}:
+    for day in eia.PAST_ALTERNATES.keys() - {on_the_day}:
         assert 0 < abs((eia.usual_day(day) - day).days) <= 4
 
 
@@ -250,7 +249,7 @@ def test_read_joins_the_pages():
     assert got.released[eia.WPSR][-1][1].isoformat() == "2026-11-25T15:30:00+00:00"
     assert got.released[eia.WPSR][0] == (date(1998, 7, 10), _at(date(1998, 7, 15), time(10, 30)))
     assert [week for week, _ in got.released[eia.WPSR]] == [
-        *(week for week, _ in eia_past.wpsr_releases()), date(2026, 11, 20)]  # fmt: skip
+        *(week for week, _ in eia.past_wpsr_releases()), date(2026, 11, 20)]  # fmt: skip
     assert got.values["ngs.storage"] == [
         (date(2002, 4, 26), 4.0), (date(2002, 5, 3), 5.0), (date(2009, 12, 25), 6.0),
         (date(2026, 11, 13), 2.0), (date(2026, 11, 20), 3.0),
@@ -266,14 +265,16 @@ def test_read_joins_the_pages():
 
 
 def test_read_keeps_the_past_alternates_beside_the_live_page(monkeypatch):
-    monkeypatch.setattr(eia, "PAST_ALTERNATES", {date(2026, 11, 13): time(10, 30)})
+    monkeypatch.setattr(
+        eia, "PAST_ALTERNATES", {date(2002, 7, 3): time(16, 30), date(2026, 11, 13): time(10, 30)}
+    )
     old = _table({"2002-Jun": [("06/28", "1")]})
     pages = {eia.ARCHIVE: "", eia.SCHEDULE: "", eia.NGS_BEFORE: old}
     for s in eia.SERIES.values():
         pages[s.url] = _table({"2026-Nov": [("11/06", "1")]})
     got = eia.read(pages.__getitem__)
     assert got.released[eia.NGS] == [
-        (date(2002, 6, 28), _at(date(2002, 7, 3), time(16, 30))),  # from eia_past
+        (date(2002, 6, 28), _at(date(2002, 7, 3), time(16, 30))),
         (date(2026, 11, 6), _at(date(2026, 11, 13), time(10, 30))),
     ]
 
