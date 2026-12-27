@@ -31,3 +31,18 @@ Tested with `scripts/backtest.py --family time-series-momentum-long-nofut-sized`
 | DSR (family) | 0.704 | 0.839 |
 
 Continuous sizing improved every risk-adjusted metric: Sharpe rose by +0.09, Sortino by +0.10, return on capital by +0.42 pp, max drawdown fell by more than half, and costs nearly halved. The strategy still finishes `rejected` because its family-deflated DSR (0.839) sits below 0.95.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +5.23% | +5.23% |
+| Sharpe ratio, net | +0.585 | +0.585 |
+| Maximum drawdown | -7.5% | -7.5% |
+| Costs, of capital | 14.6% | 14.7% |
+| Deflated Sharpe ratio | 0.620 | 0.616 |
+
+The verdict does not change.

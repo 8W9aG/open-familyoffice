@@ -60,3 +60,18 @@ Rejected. Run on Yahoo's daily USDJPY from 1996 to 2026, with the VIX from FRED'
 - **The benchmark's exposure decays** (#1459). Buy and hold of a pair never trades again, and a pair posts no capital, so as the book earns bills and carry, USDJPY's share of it falls: about 0.97 of the book in 1997, 0.55 by 2008 and 0.48 by 2025. So the benchmark's "A year" and drawdown are those of a book half in cash, and the excess check compares the rule with it. Its Sharpe ratio over bills is close to a full position's, so the comparison of Sharpe ratios above still stands. The verdict fails on the deflated Sharpe ratio, which doesn't use the benchmark.
 
 Refuted. A rarer exit keeps more of the carry and makes the family's best trial, but it doesn't beat holding the pair, and with 3 trials its deflated Sharpe ratio is 0.932, under 0.95.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +4.07% | +4.07% |
+| Sharpe ratio, net | +0.244 | +0.243 |
+| Maximum drawdown | -23.0% | -23.0% |
+| Costs, of capital | 18.7% | 19.0% |
+| Deflated Sharpe ratio | 0.749 | 0.745 |
+
+The verdict does not change.

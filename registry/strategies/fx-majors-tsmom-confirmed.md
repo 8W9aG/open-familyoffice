@@ -6,7 +6,7 @@ Draw `draw-1202135628`: a revise draw for a weekly strategy in the FX market, re
 
 - **Claim:** Requiring a 12-month and a 3-month trend to agree makes currency momentum earn more than bills.
 - **Rule:** Each week, hold each of seven major FX pairs long or short when its 252-day and 63-day returns agree, weighted by inverse volatility, else bills.
-- **Result:** Sharpe -0.06 and +1.7% a year, against bills' +2.2% a year, from 1997 to 2026, with a drawdown of 24%; rejected.
+- **Result:** Sharpe -0.07 and +1.6% a year, against bills' +2.2% a year, from 1997 to 2026, with a drawdown of 25%; rejected.
 
 ## What failed in `fx-majors-tsmom`
 
@@ -126,3 +126,18 @@ Per-pair confirmed weekly gross returns (bps/wk) show why the seven-pair basket 
 ## Literature issues opened
 
 None new. Moskowitz, Ooi & Pedersen (2012), Menkhoff, Sarno, Schmeling & Schrimpf (2012), and Carver (2023) are already reviewed in `docs/literature/`, and Hurst, Ooi & Pedersen (2017) is tracked in #409.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.70% | +1.62% |
+| Sharpe ratio, net | -0.059 | -0.073 |
+| Maximum drawdown | -23.6% | -25.0% |
+| Costs, of capital | 32.2% | 35.3% |
+| Deflated Sharpe ratio | 0.279 | 0.249 |
+
+The verdict does not change.

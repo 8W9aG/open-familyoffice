@@ -6,7 +6,7 @@ Draw `draw-1204013933`: an explore draw for a daily strategy in the fx market. T
 
 - **Claim:** When US equities beat foreign equities over a month, the dollar falls on the month's last weekday, as equity hedgers rebalance at the 4pm fix.
 - **Rule:** On each month's last weekday, hold EURUSD, GBPUSD, AUDUSD and NZDUSD long when SPY beat EFA over 20 days, short when it lagged, else bills.
-- **Result:** Sharpe -0.85 and +0.1% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 17%; rejected.
+- **Result:** Sharpe -0.90 and +0.0% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 19%; rejected.
 
 ## The claim
 
@@ -82,3 +82,18 @@ The spec's `wanted` lists two datasets: hourly FX bars through the 4pm fix over 
 
 - Issue #1857: Melvin and Prins (2015).
 - Issue #1858: Evans (2014).
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.13% | +0.02% |
+| Sharpe ratio, net | -0.849 | -0.901 |
+| Maximum drawdown | -17.5% | -19.3% |
+| Costs, of capital | 24.5% | 26.5% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

@@ -6,7 +6,7 @@ Draw `draw-1215190933`: a revise draw for a weekly strategy in the currency mark
 
 - **Claim:** When the dollar rises and gold falls, a short basket of the dollar index's currencies earns more per unit of risk than the euro alone.
 - **Rule:** Each week, hold GLD, but short five dollar-index currencies equally when the index is at or above its 126-day mean and GLD is at or below its own.
-- **Result:** Sharpe +0.55 against GLD's +0.53 from 2005 to 2026, with a drawdown of 47% against 46%; candidate.
+- **Result:** Sharpe +0.54 against GLD's +0.53 from 2005 to 2026, with a drawdown of 47% against 46%; candidate.
 
 ## What failed in `gold-dollar-trend-long-dollar`
 
@@ -137,3 +137,18 @@ The family was rerun, because this run is its fifth trial. No verdict changed. `
 ## Literature issues opened
 
 None. Moskowitz, Ooi and Pedersen (2012) is reviewed in `docs/literature/`, and #1126 and #1127 cover the other two papers. The weights of the dollar index are ICE's published facts, not a study.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +9.33% | +9.30% |
+| Sharpe ratio, net | +0.546 | +0.545 |
+| Maximum drawdown | -46.6% | -46.7% |
+| Costs, of capital | 44.8% | 46.0% |
+| Deflated Sharpe ratio | 0.972 | 0.972 |
+
+The verdict does not change.

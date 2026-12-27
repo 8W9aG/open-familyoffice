@@ -6,7 +6,7 @@ Draw `draw-1209234156`: an explore draw (`strategies`, `fx`, `monthly`). This th
 
 - **Claim:** The pound rises after UK stocks in pounds trail US stocks, and falls after they beat them, as investors rebalance.
 - **Rule:** At the start of each month, hold GBPUSD long when SPY's 21-day return beat EWU's in pounds, and short when it trailed.
-- **Result:** -3.8% a year against bills' +1.8% from 2004 to 2026, with a Sharpe of -0.55 and a drawdown of 65%; rejected.
+- **Result:** -3.9% a year against bills' +1.8% from 2004 to 2026, with a Sharpe of -0.56 and a drawdown of 65%; rejected.
 
 ## The claim
 
@@ -67,3 +67,18 @@ I did not test the opposite sign. It is a different thesis, fitted after this te
 ## Literature issues
 
 - Hau and Rey (2006) and Cenedese, Payne, Sarno and Valente (2016): #2460.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -3.85% | -3.88% |
+| Sharpe ratio, net | -0.552 | -0.556 |
+| Maximum drawdown | -64.6% | -64.9% |
+| Costs, of capital | 10.9% | 11.5% |
+| Deflated Sharpe ratio | 0.004 | 0.004 |
+
+The verdict does not change.

@@ -6,7 +6,7 @@ Draw `draw-1204130043`: an explore draw for a daily portfolio in the fx market. 
 
 - **Claim:** Currency momentum gains in the carry unwinds that two calm-market filters exit late, so an inverse-volatility mix beats its best sleeve.
 - **Rule:** Hold `aud-calm-filter`, `yen-stress-exit` and `g10-fx-momentum-3m`, reweighted each day by inverse volatility over 252 daily returns.
-- **Result:** Sharpe −0.21 against buy and hold's −0.23 from 1996 to 2026, with a drawdown of 31% against 31%; rejected.
+- **Result:** Sharpe −0.22 against buy and hold's −0.23 from 1996 to 2026, with a drawdown of 31% against 32%; rejected.
 
 ## The claim
 
@@ -80,3 +80,18 @@ Before 2026-12-19, the portfolio asked every member for new targets each time it
 ## Note, 2026-12-20: each member's book drifts between its decisions
 
 Before 2026-12-20, the portfolio rebalanced each member to its last target weights each time the portfolio acted, also between the member's own decisions (#2068). Now the member's book drifts with its tickers' prices between its decisions, as it does when the member runs alone. On the rerun at the same date, the Sharpe ratio goes from −0.20 to −0.21, the maximum drawdown from 30% to 31%, and the turnover from 3.22% to 3.06% a period. The verdict stays "rejected". The line "Result" above gives the new numbers.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.62% | +0.58% |
+| Sharpe ratio, net | -0.215 | -0.221 |
+| Maximum drawdown | -30.6% | -31.4% |
+| Costs, of capital | 96.4% | 97.6% |
+| Deflated Sharpe ratio | 0.119 | 0.112 |
+
+The verdict does not change.

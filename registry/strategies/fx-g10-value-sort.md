@@ -77,3 +77,18 @@ The family rerun gave each earlier member's record 8 trials. No member's verdict
 ## Literature issues opened
 
 None. Its source is reviewed already (`docs/literature/value-momentum-everywhere.md`).
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.94% | +2.93% |
+| Sharpe ratio, net | +0.330 | +0.328 |
+| Maximum drawdown | -9.5% | -9.5% |
+| Costs, of capital | 1.7% | 1.9% |
+| Deflated Sharpe ratio | 0.518 | 0.515 |
+
+The verdict does not change.

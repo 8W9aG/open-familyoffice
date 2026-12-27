@@ -57,3 +57,18 @@ The harness says **candidate**, but much of that label rests on the years before
 - Costs are 5.3% of capital over the run, 6% of its Sharpe ratio before costs: a quarterly rebalance of four pairs costs little.
 
 Partly confirmed. Carry earned a positive net premium from 2003 on, with a Sharpe ratio of about 0.3 and crash losses in 2008. But the claim that it beats the seven pairs held equally was not tested, since the harness's benchmark holds one pair. Its label as candidate depends on 7 years in bills, and should be read again when #1353 is fixed.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.36% | +2.36% |
+| Sharpe ratio, net | +0.109 | +0.108 |
+| Maximum drawdown | -31.0% | -31.0% |
+| Costs, of capital | 1.9% | 2.0% |
+| Deflated Sharpe ratio | 0.700 | 0.699 |
+
+The verdict does not change.

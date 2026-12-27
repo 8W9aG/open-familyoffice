@@ -6,7 +6,7 @@ Draw `draw-1210215517`: strategies, explore, FX, monthly. The draw suggested USD
 
 - **Claim:** Among seven G10 currencies quoted in dollars, last month's two best beat last month's two worst over the next month.
 - **Rule:** Each month, hold the two currencies with the highest one-month excess return long and the two lowest short, at equal weights.
-- **Result:** +0.9% a year against bills' +1.8% a year from 2003 to 2026, with a Sharpe of −0.18 and a drawdown of 20%; rejected.
+- **Result:** +0.8% a year against bills' +1.8% a year from 2003 to 2026, with a Sharpe of −0.20 and a drawdown of 20%; rejected.
 
 ## The claim
 
@@ -82,3 +82,18 @@ The book was fully invested at all times, with a mean gross exposure of 99.9%. C
 ## Literature issues
 
 None. The thesis rests on `docs/literature/currency-momentum.md` and `docs/literature/fx-liquidity.md`, which are both reviewed.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.85% | +0.77% |
+| Sharpe ratio, net | -0.178 | -0.195 |
+| Maximum drawdown | -19.8% | -20.3% |
+| Costs, of capital | 18.4% | 20.2% |
+| Deflated Sharpe ratio | 0.196 | 0.174 |
+
+The verdict does not change.

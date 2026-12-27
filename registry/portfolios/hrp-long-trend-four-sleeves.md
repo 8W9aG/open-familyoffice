@@ -137,3 +137,18 @@ None. `docs/literature/` covers the first three sources, and #1628 tracks Lown a
 ## Note, 2026-12-19: each member decides at its own horizon
 
 Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.61 to +0.64, the maximum drawdown from 19% to 17%, and the turnover from 0.98% to 0.96% a period. The verdict stays "candidate". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +7.14% | +7.14% |
+| Sharpe ratio, net | +0.637 | +0.637 |
+| Maximum drawdown | -17.2% | -17.2% |
+| Costs, of capital | 51.9% | 52.1% |
+| Deflated Sharpe ratio | 1.000 | 1.000 |
+
+The verdict does not change.

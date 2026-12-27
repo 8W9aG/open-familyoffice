@@ -6,7 +6,7 @@ Draw `draw-1217115024`: a revise draw for a daily strategy in the fx market, on 
 
 - **Claim:** After the month-end fix, the dollar moves back against the equity hedgers' order on the next month's first weekday.
 - **Rule:** On each month's first weekday, hold EURUSD, GBPUSD, AUDUSD and NZDUSD short when SPY beat EFA over 20 days, long when it lagged, else bills.
-- **Result:** Sharpe -0.37 and +1.0% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 9%; rejected.
+- **Result:** Sharpe -0.42 and +0.9% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 9%; rejected.
 
 ## What failed in the parent
 
@@ -86,7 +86,7 @@ The record's trades confirm the timing: the rule holds the bar of each month's f
 
 - **The fix hour and the morning after it.** The source measures the reversal from 16:00 London to noon the next day. Yahoo's daily bars cut it at 00:00 UTC, so this rule holds only the part after midnight, and also the afternoon and evening of the next day, which add noise.
 - **Each country's own equity index,** as in the parent. The rule has one dollar signal, SPY against EFA in dollars, so it can't trade a pair on its own country's equities, nor the three pairs quoted in other currencies.
-- **Quoted spreads before 2024.** The range estimate of the spread is larger than a dealer's quoted spread, and it decides this unit's verdict (#1358).
+- **Quoted spreads before 2010-09.** The range estimate of the spread is larger than a dealer's quoted spread. The unit is still rejected with quoted spreads from 2010-09-01 (#1358, below).
 
 ## Wanted
 
@@ -98,3 +98,18 @@ The spec's `wanted` lists hourly FX bars from the fix to noon the next day, and 
 - Issue #1858: Evans (2014), already open.
 
 No new source was read, so no new literature issue was opened.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.04% | +0.94% |
+| Sharpe ratio, net | -0.366 | -0.418 |
+| Maximum drawdown | -8.6% | -8.6% |
+| Costs, of capital | 27.6% | 30.0% |
+| Deflated Sharpe ratio | 0.004 | 0.002 |
+
+The verdict does not change.
