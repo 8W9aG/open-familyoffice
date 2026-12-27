@@ -232,6 +232,10 @@ CONNECT_RATE, CONNECT_MINIMUM = 0.08e-2, 2.50
 CONNECT_LEVIES = 0.00341e-2 + 0.002e-2 + 0.001e-2
 # The history of China's stamp duty on A shares, in a news article of 2023-08-28.
 DUTIES = "https://finance.sina.com.cn/roll/2023-08-28/doc-imzitecq2810950.shtml"
+# IBKR's London commission: 0.05% of the value, and GBP 3 at least for each order. The minimum is
+# in US dollars here: GBP 3 at 2.11 dollars, the pound's highest since 1993, is USD 6.33 (#4569).
+LONDON = at_least(0.05e-2, 6.33)
+UK_DUTY = "https://www.gov.uk/hmrc-internal-manuals/stamp-taxes-shares-manual/stsm031010"
 
 READ = "2026-11-27"  # when the sources below were read
 POLYMARKET_CHANGELOG = "https://docs.polymarket.com/changelog"  # read 2026-12-17, checked
@@ -306,6 +310,26 @@ VENUES: dict[str, CostModel] = {
                 Duty(date(2008, 9, 19), 0.0, 0.001, DUTIES),
                 Duty(date(2023, 8, 28), 0.0, 0.0005, DUTIES),
             ),
+        ),
+        CostModel(
+            "ibkr-lse",
+            LONDON,
+            UK_DUTY,
+            "2026-12-28",
+            EXTRACT,
+            notes="A UK company's shares in London (#4569). The duty is from HMRC's manual "
+            "(checked). IBKR's pages refuse automated requests, so its commission is an extract. "
+            "The Takeover Panel's levy, about GBP 1.50 above GBP 10,000, is left out.",
+            duties=(Duty(date.min, 0.005, 0.0, UK_DUTY),),
+        ),
+        CostModel(
+            "ibkr-lse-funds",
+            LONDON,
+            "https://www.gov.uk/hmrc-internal-manuals/stamp-taxes-shares-manual/stsm031090",
+            "2026-12-28",
+            EXTRACT,
+            notes="A foreign fund in London, whose shares have no UK register, so a buyer pays no "
+            "stamp duty (HMRC, checked). The commission is that of ibkr-lse.",
         ),
         CostModel(
             "kalshi",

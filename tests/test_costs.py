@@ -21,7 +21,8 @@ from open_familyoffice.costs.costs import (
 from open_familyoffice.fees.rules import at_least, percent, polymarket, up_to
 
 READS = {"ibkr-us-futures": "2026-11-30", FX_VENUE: "2026-12-02",
-         "ibkr-stock-connect": "2026-12-27"}  # else 2026-11-27  # fmt: skip
+         "ibkr-stock-connect": "2026-12-27", "ibkr-lse": "2026-12-28",
+         "ibkr-lse-funds": "2026-12-28"}  # else 2026-11-27  # fmt: skip
 
 
 def test_every_venue_names_its_source_and_how_it_was_read():

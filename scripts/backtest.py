@@ -44,7 +44,7 @@ from open_familyoffice.backtests import (
     recorded_family,
     with_split,
 )
-from open_familyoffice.costs.currency import RATES
+from open_familyoffice.costs.currency import CAPITAL
 from open_familyoffice.data.markets.fetchers import PARTIAL
 from open_familyoffice.evaluation.evaluation import EXPOSURES
 from open_familyoffice.evaluation.factors import kept as factor_fits
@@ -436,7 +436,7 @@ def main() -> None:  # pragma: no cover  # long-function: its CLI options, then 
                         help="print full checks, tables, and pull statuses")  # fmt: skip
     parser.add_argument("--jobs", type=int, default=1,
                         help="run the strategies in N processes (#3198)")  # fmt: skip
-    parser.add_argument("--currency", choices=sorted(RATES),
+    parser.add_argument("--currency", choices=CAPITAL,
                         help="run in this currency, and write no record (#1547)")  # fmt: skip
     backtest_as_of.add_option(parser)
     args = parser.parse_args()

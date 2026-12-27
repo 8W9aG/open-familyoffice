@@ -1,0 +1,9 @@
+name: Land Securities, bought and held
+description: "A passive reference (#4569), and the first unit that is priced in pence. It buys Land Securities (LAND.L), a UK real estate investment trust, once and holds it. The purchase pays the UK's stamp duty of 0.5%. The prices and the payouts are converted from pence to US dollars, and the payouts are taxed as property income. The company was chosen in 2026, when it was still one of the UK's largest property companies, so its return says nothing on what a rule would have picked. It has no signal and claims no edge, so it is no trial. Its benchmark is SPY bought and held on the same dates. It is prelive: it trades nothing until a live portfolio holds it."
+horizon: monthly
+status: prelive
+tickers: [LAND.L]
+benchmark: SPY
+passive:
+  weights: {LAND.L: 1}
+  rebalance: none
