@@ -294,6 +294,15 @@ def test_a_loss_and_an_unused_credit_carry_to_the_next_years():
     assert _only(found.income_tax) == 12_000 * 0.4 - 12_000 * 0.2
 
 
+def test_a_credit_is_used_only_once():
+    first, rent = taxes.number(date(2021, 3, 1)), np.full(MONTHS, 1_000.0)
+    rent[: first + 13] = 250.0
+    market = replace(_market(mortgage=0.12), rent=np.tile(rent, (4, 1)))
+    found = replay(market, _home(date(2021, 3, 1), date(2023, 3, 1)), replace(FREE, loan=0.5))
+    # The interest is 6,000 a year. The first year's profit uses 3,000 of it, the second 9,000.
+    assert _only(found.income_tax) == 3_000 * 0.4 - 3_000 * 0.2 + 12_000 * 0.4 - 9_000 * 0.2
+
+
 def test_the_tax_on_a_year_s_rent_is_paid_in_april():
     # 10 months of rent, the tax in April, then 2 more months, with cash at 12% before tax.
     found = replay(_market(rent=1_000, bills=0.12), _home(date(2012, 5, 1), date(2013, 5, 1)),

@@ -249,7 +249,8 @@ def gains_tax(cost: Floats, proceeds: Floats, bought: Months, sold: Months, rate
     eased = np.maximum(gain - cost * inflation, 0)
     if company:
         return eased * rate[sold]
-    # Each whole year from April 1998 counts, and one more for a home held before then.
+    # Each whole year from April 1998 counts, and one more for a home held before then. So
+    # there are at most 10 until the relief ends, and the relief is at most 40%.
     years = (sold - np.maximum(bought, FROZEN)) // 12 + (bought < FROZEN)
-    eased = eased * (1 - 0.05 * np.clip(years - 2, 0, 8))
+    eased = eased * (1 - 0.05 * np.maximum(years - 2, 0))
     return np.where(sold < TAPERED, eased, gain) * rate[sold]
