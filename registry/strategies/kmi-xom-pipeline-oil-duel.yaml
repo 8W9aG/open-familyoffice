@@ -1,0 +1,25 @@
+name: KMI versus XOM pipeline and oil-major duel
+description: "Monthly dual-momentum switch between Kinder Morgan (KMI) and Exxon Mobil (XOM), grounded in Brown and Yucel (2008) and docs/tickers/KMI.md. Pairs a fee-based U.S. natural gas pipeline operator with an integrated global crude oil major to test whether rotating across energy value-chain segments improves risk-adjusted returns. Each month it selects the stronger of KMI or XOM by trailing 126-day return whenever trailing 200-day return is positive, scaled to a 15% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of KMI and XOM bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [KMI, XOM]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Brown and Yucel (2008)
+  sample_end: 2006
+  published: 2008
