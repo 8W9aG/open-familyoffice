@@ -4,9 +4,9 @@ A shared pool's ``sizes`` are set by hand from each member's whole record. So th
 knows the future volatility of its members, and its Sharpe ratio is too high. A pool with ``risks``
 sizes each member from past returns only. The two Sharpe ratios don't compare.
 
-So a portfolio with sizes ranks by the Sharpe ratio of its **past-only revision**: the portfolio
-with the same strategies and gates whose pool has ``risks`` (:func:`past_only`). Its own figure
-still shows, with a label. With no revision it has no figure to rank by, so it comes last in its
+So a portfolio with sizes ranks by the Sharpe ratio of its **past-only revision**
+(:func:`past_only`). The revision has the same strategies and gates, and its pool has ``risks``.
+The portfolio's own figure still shows, with a label. With no revision it has no figure to rank by, so it comes last in its
 verdict's tier. The maintainer chose this on 2026-12-27.
 
 The live portfolio may have such sizes. They are fixed before each day that it trades, so its
