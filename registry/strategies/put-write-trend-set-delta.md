@@ -2,6 +2,12 @@
 
 Draw `draw-1227203035`: a revise draw for a weekly strategy in the options market. It revises `put-write-delta-hedged`, as a new trial of the family of `put-write-variance-managed`. I commit this thesis before any test.
 
+## In brief
+
+- **Claim:** A put seller who hedges the put's delta should let the 12-month trend choose how much stock to hold.
+- **Rule:** Hold `CBOE-PUT` at 100%, and each week hold `SPY` at a target less the put's delta: one half in an uptrend, else zero.
+- **Result:** Sharpe +0.56 against CBOE-PUT's +0.53 from 2008 to 2026, with a drawdown of 20% against 37%; candidate.
+
 ## What failed in the unit that it revises
 
 `put-write-delta-hedged` held `CBOE-PUT` all the time, and each week traded `SPY` to bring the book's stock exposure back to one half. Its net Sharpe ratio was +0.47 against +0.52 for `CBOE-PUT` held. Its write-up and those of its two successors give these reasons:
@@ -67,3 +73,99 @@ The thesis is refuted if any of these is true:
 - The maximum drawdown is at or above 27.0%, that of the revised unit.
 - The Sharpe ratio is at or below that of `CBOE-PUT` held after 2014, the end of the main source's sample.
 - The Sharpe ratio over bills is at or below that of the target alone: half in `SPY` in an uptrend and bills otherwise, with no option. The put would then add nothing to a trend rule.
+
+## The test
+
+I ran `uv run python scripts/backtest.py put-write-trend-set-delta` on daily bars from 2008-01-08 to 2026-12-24 (4,772 periods, 228 months), with costs, the monthly roll cost, the borrow fee and the financing of the long. It is trial 8 of its family. I then reran the seven earlier members, each as of its record's time, so that each record counts eight trials. No verdict changed.
+
+**Two earlier runs had a fault in the spec, not in the rule.** I saw their results before the final run. Each was a `candidate`, and in each the Sharpe ratio after 2014 was below the benchmark's.
+
+- **The first run** held `SPY` alone for most of 2007. `CBOE-PUT` did not yet have the 252 bars on which the spec reads the trend. It gave +0.54 against +0.52. Now neither ticker is held until `CBOE-PUT` has those bars, so the test starts in 2008.
+- **The second run** read the trend from `SPY`'s price without its dividends. The rule above includes them. It gave +0.58 against +0.53. The final spec follows the rule, and its result is a little worse.
+
+No parameter changed, and the rule above is as I committed it.
+
+I rebuilt the hedge from the stored prices, the VIX and the expiry calendar, with no code from the interpreter. The gross exposure in the record agrees with it, to within 0.01, at 98.9% of the weekly rebalances. This check found the fault of the second run.
+
+## The result
+
+**Verdict: `candidate`, and the thesis is refuted.** The deflated Sharpe ratio passes, at 0.983 over 8 trials against the level of 0.95. That check compares the rule with bills. The checks on what the rule adds fail:
+
+- **Excess after costs:** the monthly Sharpe ratio over bills is 0.008 above that of `CBOE-PUT` held (one-sided p = 0.43).
+- **StepM:** it does not reject a zero alpha at a family-wise error of 10%.
+- **Pool:** the rule does not qualify for the shared pool. Its exposure-matched p is 0.84. That test counts a short in `SPY` as more exposure, so it is a poor measure of a hedge.
+
+| 2008 to 2026 | This rule | CBOE-PUT held |
+| --- | --- | --- |
+| Total | +208.8% | +254.7% |
+| Return a year | +6.1% | +6.9% |
+| Volatility | 9.6% | 14.0% |
+| Sharpe ratio | +0.56 | +0.53 |
+| Max drawdown | −20.3% | −37.2% |
+
+The figures are net of costs and before UK tax. The harness's tax rules don't cover short positions, so the verdict's excess over the benchmark is before tax too. Costs took 10.7% of starting capital over the run, and financing took 5.9%.
+
+- **Factors:** the alpha after the Fama–French five factors and momentum is +1.0% a year (standard error 1.5%).
+- **After the source's sample:** from 2015, the harness gives a Sharpe ratio of +0.78 against +0.84. Up to 2014 it is +0.65 against +0.46. These split figures don't subtract the bill rate.
+
+**Did the thesis hold?** No. Two of its five refutations came true:
+
+- After 2014, the Sharpe ratio is below that of `CBOE-PUT` held.
+- The target alone did as well or better with no option. Half in `SPY` in an uptrend, and bills otherwise, has a Sharpe ratio over bills of 0.56 before costs, against 0.52 for this rule after costs. The dividend tax that the harness charges would take the 0.56 to about 0.55.
+
+The other three did not. The Sharpe ratio and the monthly Sharpe ratio are above the benchmark's, but by almost nothing. The drawdown is below 27.0%, and it and the volatility are in the ranges that I expected. In daily returns over bills, the gain in the Sharpe ratio over `CBOE-PUT` is 0.07, with a standard error of 0.15 (a bootstrap of the paired returns in blocks of 63 days).
+
+## What the trend did
+
+The figures below are my own computations from the records and the stored prices, on the days of this test, over bills, as mean daily returns times 252. They chose nothing in the rule.
+
+| Book | Return over bills, a year | Volatility | Sharpe ratio | Max drawdown |
+| --- | --- | --- | --- | --- |
+| This rule | 4.9% | 9.6% | 0.52 | −20.3% |
+| `put-write-model-delta-hedged`, target always one half | 6.3% | 11.8% | 0.53 | −35.0% |
+| `put-write-delta-hedged`, the revised unit | 5.0% | 11.3% | 0.44 | −27.0% |
+| `CBOE-PUT` held | 6.2% | 14.0% | 0.44 | −37.2% |
+| The target alone, before costs | 4.0% | 7.2% | 0.56 | −16.5% |
+| `CBOE-PUT` with its whole delta sold, before the hedge's costs | 1.1% | 4.7% | 0.24 | −16.3% |
+
+**The trend bought a smaller drawdown and paid for it in return.** Against the same hedge with a fixed target, the Sharpe ratio is 0.02 lower (standard error 0.13), so the trend added nothing to it. `SPY` was in a downtrend on 863 of the 4,772 days, in five spells of more than 15 days:
+
+| Downtrend | Days | SPY | This rule less the fixed target |
+| --- | --- | --- | --- |
+| January 2008 to October 2009 | 435 | −14.2% | +3.7% |
+| January to March 2016 | 48 | +7.1% | −3.5% |
+| December 2018 to February 2019 | 37 | +6.6% | −3.2% |
+| March to April 2020 | 24 | +18.1% | −9.2% |
+| June 2022 to May 2023 | 226 | +2.6% | −0.3% |
+
+The third column is `SPY`'s total return, with dividends. The last column is a sum of daily differences. Only 2008 gained, and I knew that before the thesis.
+
+- **It worked in the long fall.** From 2 September to 20 November 2008 the rule lost 7.5%, against 28.6% with the fixed target and 33.2% for `CBOE-PUT`.
+- **It was late at each turn.** From 10 March to the end of 2009 it made 7.5%, against 36.8% and 50.0%. The Covid crash began in an uptrend, so the rule lost 17.0% in it. The rule acted on the downtrend from 17 March 2020, days before the low, and sold the put's delta into the rebound. The thesis names this case.
+
+**The option added little.** With its whole delta sold, `CBOE-PUT` earned 1.1% a year over bills (standard error 1.1%), before the hedge's costs. In downtrends it earned 0.2% a year (standard error 4.1%). The thesis expected the seller's pay to be highest there. Israelov and Nielsen find a Sharpe ratio of 0.98 for this part before costs, and a return of 1.9% a year. Here it is 0.24. My figure includes the roll's cost, a weekly hedge and the VIX in place of the put's own volatility, so it does not refute theirs.
+
+A constant 69% in `CBOE-PUT` has the rule's volatility, and a drawdown of 26.3% against the rule's 20.3%. That figure leaves out the costs of rebalancing.
+
+**By span.** Each cell gives the Sharpe ratio over bills from daily returns, times √252, then the drawdown.
+
+| Span | This rule | Fixed target | CBOE-PUT held |
+| --- | --- | --- | --- |
+| 2008 to 2009 | −0.08, −15.9% | −0.13, −35.0% | +0.05, −37.2% |
+| 2010 to 2014 | +0.81, −13.4% | +0.96, −13.4% | +0.76, −14.7% |
+| 2015 to 2019 | +0.59, −10.1% | +0.68, −12.9% | +0.56, −15.6% |
+| 2020 to 2026 | +0.44, −20.3% | +0.58, −20.3% | +0.47, −28.9% |
+| All | +0.52, −20.3% | +0.53, −35.0% | +0.44, −37.2% |
+
+So the limit of this family is not the target of the hedge. It is the small pay for the option once its stock is hedged. More rules for the hedge on these years are unlikely to change that.
+
+## What it had to do without
+
+- **The put's own strike, volatility and delta.** The strike is `SPY`'s close on the day of the roll, and the volatility is the VIX, which FRED posts one business day late. Option chains would give all three (`cboe-spx-option-chains-1990` under `wanted`).
+- **More downtrends.** The sample has one long one. Prices of the index before 2007 would add that of 2000 to 2002.
+- **A hedge inside the week, and a roll cost for each month.** `roll_bps` is one mean of 2008 to 2026, so it is too low in a crisis.
+- **The full cost of a short's dividends.** The harness nets the withheld tax from `SPY`'s dividends on a short too, but a real short pays the full dividend. This favours the rule, and more so in a downtrend, when the short is large.
+
+## Literature
+
+All three sources have their reviews in `docs/literature/`, so this draw opens no literature issue.
