@@ -4,14 +4,16 @@ A revision of :mod:`kalshi_fed_doubt_bill_path`, in the ``kalshi-fed-bill-lead``
 (draw-1227040759). That rule bought in a meeting's last 14 days, when few decisions are still
 in doubt. This rule buys from ``days_to_close`` to ``min_days`` days before the meeting.
 
-Both yields are of the same day. A move of the policy rate at the meeting is in more of the
-three-month bill's days than of the one-month bill's. So the gap between the yields is the
-priced move times a share (:func:`priced`). The three-month bill also spans the meeting after,
-about 42 days later. Above 24 days, a move there has less than half of that share, so 0.25 at
-that meeting alone can't change the side. The implied rate is the target's upper bound now
-plus that move. The side, the band and the choice of the threshold are those of
-:mod:`kalshi_fed_doubt_bill_path`. :mod:`open_familyoffice.betting.event_replay` fills each
-order as a taker and holds it to its payout. The replay buys a market at most once.
+Both yields are of the same day. A move of the policy rate at the meeting is in most of the
+three-month bill's days. It is in few or none of the one-month bill's. So the gap between the
+yields is the priced move times a share (:func:`priced`). The three-month bill also spans the
+meeting after, about 42 days later. Above 24 days, a move there has less than half of that share. So
+a move of 0.25 there can't change the side alone.
+
+The implied rate is the target's upper bound now plus the priced move. The side, the band and
+the choice of the threshold are those of :mod:`kalshi_fed_doubt_bill_path`. The replay
+(:mod:`open_familyoffice.betting.event_replay`) fills each order as a taker and holds it to
+its payout. It buys a market at most once.
 """
 
 from __future__ import annotations

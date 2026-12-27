@@ -1,6 +1,6 @@
 {
   "strategy": "kalshi-fed-doubt-bill-forward",
-  "fingerprint": "3f162c25e10cce2e08f27a82f4bb40fc733eb45b31cb0bd4f3fa0d3e5bdaee89",
+  "fingerprint": "97892efe87303d01950c296bd199905fdea9720c0667de0e03c6e1d206f2cb49",
   "family": "kalshi-fed-bill-lead",
   "context": "249be518f9936c0e5db3aad8c8a1c5ac629a91e1bcf2251bef35c50ec269b0b6",
   "run": "2026-12-27T04:15:06.021592+00:00",
@@ -91,7 +91,7 @@
     "mean gross exposure": 0.0127910625478,
     "time in market": 0.607367837189,
     "capital efficiency": 1.76546967998,
-    "dsr": 0.64858257573,
+    "dsr": 0.648582415037,
     "sharpe": 0.085190929383,
     "sharpe, excess": 0.0324411033989,
     "in-market periods": 1231.0,
