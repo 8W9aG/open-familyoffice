@@ -1,6 +1,6 @@
 name: Empire State manufacturing survey release dates
 market: economic
-venue: Federal Reserve Bank of New York, via FRED
+venue: New York Fed, via FRED
 regulated: false
 currency: USD
 tradable: false

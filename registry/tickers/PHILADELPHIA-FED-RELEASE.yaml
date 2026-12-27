@@ -1,6 +1,6 @@
 name: Philadelphia Fed manufacturing survey release dates
 market: economic
-venue: Federal Reserve Bank of Philadelphia, via FRED
+venue: Philadelphia Fed, via FRED
 regulated: false
 currency: USD
 tradable: false
