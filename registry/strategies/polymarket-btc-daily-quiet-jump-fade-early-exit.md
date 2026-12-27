@@ -4,6 +4,12 @@ Draw `draw-1227063549`: a revise draw for an hourly strategy in the prediction m
 
 What was known when it was written: the earlier unit's full write-up and record, and the summaries of the other Polymarket Bitcoin units. No price path after a jump was read, and no holding period was tried.
 
+## In brief
+
+- **Claim:** A 10c jump in Polymarket's daily Bitcoin market while Bitcoin barely moved comes back within hours.
+- **Rule:** Each hour, when Bitcoin barely moved in 3 hours, buy the side that fell 10c or more, at 15c to 85c, with 5% of the bankroll, and sell it 3 hours later.
+- **Result:** Sharpe +0.55 and +15.7% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 31.6%; rejected.
+
 ## The claim
 
 In Polymarket's daily Bitcoin up-or-down markets, a move of the Up price of 10c or more over 3 hours in which Bitcoin barely moved is an overreaction, and most of it comes back within hours. So the side that fell, bought as a taker and sold three hours later, earns more than the bill rate after Polymarket's fee on both trades.
@@ -55,3 +61,61 @@ The benchmark is cash. No other holding period is tried.
 Expected: a much smaller spread of position returns than the earlier unit's, a drawdown well under its 30.6%, and a small positive mean return on each dollar staked after both fees. The verdict is more likely rejected than not, because the fee and the spread are paid twice.
 
 Refuted if the return on each dollar staked, after fees, is at or below 0, or the bankroll earns at or below bills. If the variance falls and the return on each dollar falls to 0 or below with it, then quiet-hour jumps don't come back within three hours by more than the cost of a round trip.
+
+## The test
+
+`uv run python scripts/backtest.py polymarket-btc-daily-quiet-jump-fade-early-exit --family`, with the parameters above, on contracts refreshed from the Volume on 2026-12-27. It ran this unit and the earlier one, so that each record counts the family's 2 trials. The earlier unit stays rejected. The contract replay decides each hour, fills each order as a taker at later trades on its side within the hour, and charges Polymarket's fee on each purchase and each sale. Idle cash earns the three-month bill rate.
+
+The figures for each position come from a rerun of the same replay in a scratch script, which grouped the fills, the sales and the payout of each market. Its total result equals the replay's own payoffs for both units.
+
+## The result
+
+**Rejected**, from 2025-03-16 to 2026-12-27 (652 days), in `backtests/polymarket-btc-daily-quiet-jump-fade-early-exit.json`. The returns are net of costs and before UK tax:
+
+| Measure | This unit | The earlier unit, same run |
+| --- | --- | --- |
+| Return a year | +15.7% | +17.3% |
+| Volatility a year | 26.0% | 35.2% |
+| Sharpe ratio | +0.55 | +0.53 |
+| Sortino ratio | +0.94 | +0.86 |
+| Maximum drawdown | 31.6% | 30.6% |
+| Deflated Sharpe ratio (2 trials) | 0.767 | 0.758 |
+| Positions | 412 | 412 |
+| Net result on each dollar staked | +2.9% ($21,705 on $751,983) | +2.9% ($23,312 on $806,117) |
+| Mean return of a position on its cost | −0.1% (t = −0.03) | −2.9% (t = −0.45) |
+| Bootstrap 95% interval of that mean | −6.3% to +6.3% | −14.9% to +9.5% |
+| Standard deviation of a position's return | 67% | 129% |
+| Median return of a position | +0.6% | −100% |
+| Net result of 2025's positions, and of 2026's | +$8,863, and +$12,842 | +$44,294, and −$20,982 |
+| Fees, as a share of the starting capital | 2.33% | 1.55% |
+
+Three checks fail:
+
+- **The deflated Sharpe ratio** is 0.767, under 0.95.
+- **StepM** doesn't reject a zero alpha at a family-wise error of 10%.
+- **The excess after costs and tax** isn't clear enough: the monthly Sharpe ratio over bills has a one-sided p of 0.26 over 22 months, against a level of 10%.
+
+**The sales.** Of the 412 positions, 368 were sold in full before the close and 6 in part. The other 38 were held to the payout, because the market closed before the sale began or no buyer came. The median time from the last purchase to the last sale was 3.6 hours.
+
+**Did the thesis hold?** It isn't refuted by its own test, and it isn't shown either.
+
+- **The variance fell, as expected.** The spread of a position's return halved, and the loss of 2026 is gone: both years earned a little.
+- **The drawdown didn't fall, against what was expected.** It is 31.6%, from August 2025 to April 2026. Three hours of a contract that ends within a day still carry much of Bitcoin's risk. No day lost more than 5.5%, so the drawdown is a long run of losses and not one event.
+- **Little of the jump comes back.** The rule fades jumps of 10c or more. Over the positions that sold, the sale price was above the purchase price by 0.8c on average, and by 1.2c at the median, before fees. That is about a tenth of the smallest jump.
+- **The return on each dollar depends on the sizes.** It is +2.9%, so the refutation at 0 or below didn't happen, and the bankroll beat bills. But the mean position, with each one counted the same, earned −0.1%, and its interval holds 0. Thin markets fill only part of an order, with a median cost of $1,104 a position, so the larger fills weigh more in the dollar result.
+
+So the earlier unit's variance did not hide an edge of a few cents a contract. With that variance halved, what is left is close to 0. A jump of the price in a quiet hour is mostly not an overreaction that a taker can trade.
+
+No `source` is set, so there is no after-the-source check.
+
+## What it did without
+
+- **No order book.** Each purchase and each sale fills at later taker trades. Of 887 orders, 475 didn't fill, some of them repeats in a market that filled later or was already held. A purchase cost 0.5c more on average than the price that the rule read. The bid and ask at the decision would show how much of the jump was only the spread: a last trade at the ask, then one at the bid, looks like a move.
+- **Coinbase, not the resolution source.** The markets resolve on Binance's BTC/USDT, and an hourly close misses a move that came and went inside the hour.
+- **A short sample.** The daily series starts in March 2025, so the test has 652 days and no crisis window.
+
+The `wanted` entries in the spec list the data that would help.
+
+## Literature
+
+All three sources are already reviewed in `docs/literature/` (`polymarket-mean-reversion.md`, `kalshi-makers-takers.md`, `kalshi-contract-efficiency.md`). This unattended run read no new source, so it opened no literature issue.
