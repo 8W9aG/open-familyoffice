@@ -321,9 +321,9 @@ def flows(db: DB) -> None:
                cash / 1e9 AS gain
         FROM each
     """
-    # A wallet is put in one group for each coin, and the order of the cases decides which: a
-    # creator that also buys in the launch's slot stays a creator. The tokens still held count for
-    # nothing: all of them together can't be sold at their last price. ``left_sol`` in the results
+    # A wallet is put in one group for each coin, and the first case that fits decides which one.
+    # So a creator that also buys in the launch's slot stays a creator. The tokens still held count
+    # for nothing, because they can't all be sold at their last price. ``left_sol`` in the results
     # is all the quote that is there to pay for them.
     db.execute(query, [EARNERS])
 

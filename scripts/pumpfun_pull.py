@@ -47,7 +47,7 @@ FOLLOW = timedelta(days=31)  # how long the trades are kept after the last launc
 SHARD = timedelta(hours=6)
 PAGE = 1000  # the most signatures that one request gives
 WORKERS = 4  # the public RPC refuses more requests at once
-MISSED, CHECKED = 3_000, 6_000  # how many missed and archived launches are read from the chain
+MISSED, CHECKED = 1_500, 6_000  # how many missed and archived launches are read from the chain
 ACCOUNTS = 100  # the most accounts that one request gives
 COMPLETE = 48  # the byte of a curve's account that is 1 once all its tokens are sold
 EARNERS = START + timedelta(days=7)  # wallets' gains are measured on the launches before this

@@ -4,9 +4,13 @@ It runs after ``scripts/pumpfun_pull.py`` and before ``scripts/pumpfun_study.py`
 
     uv run python scripts/pumpfun_tokens.py
 
-It writes ``tokens.parquet``, with one row for each launch, ``chain.parquet``, with the chain's own
-list of them, ``trades.parquet``, with the trades of some tokens, and a bar for each day of the
-ticker ``PUMPFUN``. The tables stay in a working database (:func:`database`), which the study reads.
+It writes three files, and a bar for each day of the ticker ``PUMPFUN``:
+
+- ``tokens.parquet``: one row for each launch.
+- ``chain.parquet``: the chain's own list of the launches.
+- ``trades.parquet``: the trades of some tokens.
+
+The tables stay in a working database (:func:`database`), which the study reads.
 """
 
 # ruff: noqa: S608  # the queries hold only this file's constants and local paths

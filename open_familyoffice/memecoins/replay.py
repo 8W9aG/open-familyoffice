@@ -5,9 +5,9 @@ the tokens bought on one day, and what a holding is worth on average at each mid
 sale. The replay goes day by day, at 00:00 UTC:
 
 - **Buy.** Each token of the day gets the same stake: a fixed part of the bankroll at the day's
-  start. The part is set for :class:`Rule` ``slots`` tokens a day, a number that is fixed before
-  the run, over the days that a token is held. So the rule doesn't need to know how many tokens
-  the day will have. When the cash can't pay for all of them, every stake is cut.
+  start. The part is set for :class:`Rule` ``slots`` tokens a day, over the days that a token is
+  held. That number is fixed before the run. So the rule doesn't need to know how many tokens the
+  day will have. When the cash can't pay for all of them, every stake is cut.
 - **Hold.** A holding is worth what its sale would give at that moment, after the fees.
 - **Sell.** The sale is a fixed number of days after the purchase.
 
