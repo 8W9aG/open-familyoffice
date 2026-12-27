@@ -22,6 +22,7 @@ sources:
   - "Registry dataset sec-text, the 10-K for 2020 of CIK 1141391, accepted 2021-02-12 (accession 0001141391-21-000018): the signatures"
   - "Registry dataset sec-text, the 10-K for 2019 of CIK 1141391, accepted 2020-02-14 (accession 0001141391-20-000032): executive officers"
   - "Registry dataset sec-text, the 10-K for 2013 of CIK 1141391, accepted 2014-02-14 (accession 0001141391-14-000003): the stock split"
+  - "Registry dataset sec-text, the 10-K for 2010 of CIK 1141391, accepted 2011-02-24 (accession 0001193125-11-044721): debit interchange"
   - "Registry dataset sec-text, the 10-K for 2006 of CIK 1141391, accepted 2007-02-28 (accession 0001193125-07-042384): the IPO and the Foundation"
   - "Registry dataset sec-edgar, series 1141391 (filing events, 2019-04-30 to 2026-10-29), and series 1403161 (Visa)"
   - "Registry dataset sec-insiders, series 1141391 (Form 4 daily sums, 2006-05-30 to 2026-12-04)"
@@ -48,10 +49,10 @@ An unattended run wrote this report, so it fetched no web page. Facts about the 
 **Business.**
 
 - Mastercard runs a payments network. It authorizes, clears and settles card payments between banks. It switches more than 70% of all transactions on its cards, and nearly all of those that cross a border (the 10-K). Its rivals include Visa, American Express, JCB, China UnionPay and Discover.
-- **The network earns fees on spending.** Banks and merchants' banks pay by the dollar volume of card spending, by the number of transactions, and more when the merchant's country is not the card's country. Mastercard gives part of that back to its customers as rebates and incentives.
+- **The network earns fees on spending.** Cardholders' banks and merchants' banks pay by the dollar volume of spending and by the number of transactions. They pay more when the card and the merchant are in different countries. Mastercard gives part of that back to its customers as rebates and incentives.
 - **Services are the faster half of the growth.** They cover security, data, marketing and processing. In the third quarter of 2026, their net revenue rose 19%, against 11% for the network. Rebates and incentives were $6.4 billion and rose 18%, faster than the network's net revenue (the 10-Q).
 - **Few customers matter much.** The five largest gave 21% of net revenue in 2025, about $6.9 billion. The company had about 39,800 employees at the end of 2025 (the 10-K).
-- **Purchases.** Mastercard bought Recorded Future, a threat intelligence company, in December 2024 (the 10-K for 2024). It bought BVNK, which provides stablecoin infrastructure, on 2026-08-03 for $1.4 billion in cash, and up to $300 million more if BVNK meets targets (the 10-Q).
+- **Purchases.** Mastercard bought Recorded Future, a threat intelligence company, in December 2024 (the 10-K for 2024). On 2026-08-03 it bought BVNK, which provides stablecoin infrastructure, for $1.4 billion in cash. It pays up to $300 million more if BVNK meets targets (the 10-Q).
 
 **How it became a public company.** Banks owned Mastercard until its initial public offering of May 2006. At that time it gave shares equal to about 10% of its equity to a new charity, the MasterCard Foundation (the 10-K for 2006). The Foundation's sales matter for our insiders' data (section 2). The stock split ten for one in January 2014 (the 10-K for 2013).
 
@@ -110,8 +111,8 @@ The filings that this report read name no restatement or enforcement action agai
 
 **Insiders' trades.** `sec-insiders` holds daily sums of Form 4 filings, and `sec-insider-owners` holds each owner's number, not the name.
 
-- **The largest seller is a holder of more than 10%, not a manager.** From 2010 to August 2024, one such owner sold about $9.2 billion of shares, on 277 filing days. It is probably the Foundation, which our copy does not name. The Foundation held about 10.7% of the votes in February 2023 (the 10-K for 2022) and began a seven-year plan of sales in March 2024 (the 10-K). From March 2024, a second owner number files the same trades on the same days, so the two must not be added.
-- **Those sales then leave our data.** The Foundation's share of the votes was 9.4% at the end of 2024 (the 10-K for 2024). An owner of less than 10% who is not an officer or a director files no Form 4. So the fall in insiders' sales from $2.8 billion in 2024 to $109 million in 2025 does not mean that the Foundation stopped.
+- **The largest seller is a holder of more than 10%, not a manager.** From 2010 to August 2024, one such owner sold about $9.2 billion of shares, on 277 filing days. It is probably the Foundation, which our copy does not name. The Foundation held about 10.7% of the votes in February 2023 (the 10-K for 2022). It began a seven-year plan of sales in March 2024 (the 10-K). From March 2024, a second owner number files the same trades on the same days, so the two must not be added.
+- **Those sales then leave our data.** The Foundation's share of the votes was 9.4% at the end of 2024 (the 10-K for 2024). An owner of less than 10% who is not an officer or a director files no Form 4. Insiders' sales fell from $2.8 billion in 2024 to $109 million in 2025. That does not mean that the Foundation stopped.
 - **Officers and directors** sold $75.3 million in 2026 to 2026-12-04, and bought nothing. In the fourth quarter they sold $8.7 million, in three filings, all under Rule 10b5-1 plans. One officer made $8.2 million of these sales.
 - **Purchases are rare and small.** Apart from the IPO, the largest since 2006 was $486,016, by a director on 2018-11-05. The last was 1,000 shares by the same director, filed on 2023-11-09.
 
@@ -132,7 +133,7 @@ The price source is `yahoo-finance`, symbol `MA`: 5,179 daily bars from 2006-05-
 | `gdelt` | News mentions and emotions, from 2023Q1 | A match on the name |
 
 - **No cost of goods sold.** Mastercard reports no such line, so `sec-xbrl` has no `cogs` series for it, and none for Visa (`V`). A rule that computes gross profit can't score either one (section 6).
-- **The share count is 16 years old.** `sec-xbrl`'s `shares_outstanding` has four values for `MA`, the last one 122,530,193 on 2010-10-27, before the split. The true count is about 871 million. A rule that reads the field gets a seventh of the right market value. Visa's series also stops in 2010. The likely cause is the one that #2723 suspects for Charter: a company with several share classes reports the count for each class. `shares_diluted` is right, and rules can use it.
+- **The share count is 16 years old.** `sec-xbrl`'s `shares_outstanding` has four values for `MA`, the last one 122,530,193 on 2010-10-27, before the split. The true count is about 871 million. A rule that reads the field computes a seventh of the right market value. Visa's series also stops in 2010. The likely cause is the one that #2723 suspects for Charter: a company with several share classes reports the count for each class. `shares_diluted` is right, and rules can use it.
 - **The split and old EPS.** EPS filed before 2014 is on the old basis: $21.94 for 2012, restated to $2.19 in the 10-K for 2013. `sec-xbrl` keeps both values with their dates. But nothing restates 2010 and earlier, so 2010 stays at $14.05. A rule that compares EPS across the split without an adjustment sees a false collapse.
 - **Results come before the open.** Each Item 2.02 8-K in our copy was accepted between 11:47 and 13:04 UTC, one to two hours before the open. So `8-K 2.02 close` is the same session, which is right.
 - **Gaps:** none longer than five days.
@@ -140,7 +141,7 @@ The price source is `yahoo-finance`, symbol `MA`: 5,179 daily bars from 2006-05-
 
 **What our copy cannot show, and better sources:**
 
-- **Card volume by region and by type** (the tables of the 10-Q and the company's supplement, free, high): gross dollar volume, cross-border volume and switched transactions drive the fees. `sec-text` drops the tables.
+- **Card volume by region and by type** (the 10-Q's tables, free, high): gross dollar volume, cross-border volume and switched transactions drive the fees. `sec-text` drops the tables.
 - **8-K text and Item 5.02** (`sec-edgar`, free, high): the date and reason of the change of chief financial officer.
 - **Names on Form 4** (`sec-insiders`' source files, free, medium): to separate the Foundation from the managers with certainty.
 - **Share counts by class** (`sec-xbrl`, free, medium): the cover of each 10-Q has them (#2723).
@@ -187,7 +188,7 @@ The rest of this section comes from the daily bars in `yahoo-finance`, not from 
 | 2020-04-06 | +12.20% | +6.72% | +11.58% | The market's recovery |
 | 2020-03-13 | +11.81% | +8.55% | +9.84% | The market's recovery |
 
-**2010-12-16.** The 10-K for 2010, accepted in February 2011, says that the Federal Reserve had proposed two ways to limit debit interchange fees, under the law of 2010. It gives no day for the proposal, so this report does not tie the fall to it. A fall of both networks on a day when SPY rose fits news about their own industry.
+**2010-12-16.** The 10-K for 2010, accepted in February 2011, describes a proposal of the Federal Reserve. It gives two ways to limit debit interchange fees, under the law of 2010. The passage that this report read gives no day, so this report does not tie the fall to it. A fall of both networks on a day when SPY rose fits news about their own industry.
 
 **Results days have become smaller.** On 83 results days since 2006, the average move less SPY's was 3.6% in either direction, against 0.9% on other days. On the 31 results days since April 2019 it was 2.0%. The company beat the consensus in 74 of 82 quarters, so a beat alone is no surprise. The consensus is as the provider shows it now, so this count may flatter the company.
 
@@ -335,7 +336,7 @@ The quarter runs from 2026-10-01 to `data_through`, 2026-12-24. In unattended mo
 - **The stock** closed at $551.47 on 2026-09-30 and at $685.49 on 2026-12-24, a total return of 24.5%, while SPY lost 2.9%. The last close is its highest in our copy.
 - **The rise was not Mastercard's alone.** Visa returned 24.7% in the same time. Both networks barely moved on 2026-11-20, when SPY fell 3.64%. So something moved the pair, and our data does not say what. Results day explains only a sixth of the gain.
 
-**News and emotions.** `gdelt` gives 4,921 mentions in 2026Q4 to 2026-12-13, on 74 days, or about 66 a day. That is enough to read. The share was 7.1 per 10,000 articles, the highest of the 16 quarters, against 4.8 to 6.6 in the others. The match is on the word "Mastercard", so it also counts articles that only name the card, such as those on ways to pay, prizes and sponsored events. This report read no articles, so it does not know how many. The emotions were ordinary: anger 3.74 words per 1,000, fear 2.46 and sadness 7.93, each inside its earlier range. The busiest days were 2026-11-20 (360 mentions), 2026-12-01 (221), 2026-10-01 (199), 2026-11-19 (197) and 2026-10-29 (145). Only the last one matches a company event in our data, the results.
+**News and emotions.** `gdelt` gives 4,921 mentions in 2026Q4 to 2026-12-13, on 74 days, or about 66 a day. That is enough to read. The share was 7.1 per 10,000 articles, the highest of the 16 quarters, against 4.8 to 6.6 in the others. The match is on the word "Mastercard", so it can also count articles that only name the card. This report read no articles, so it does not know how many. The emotions were ordinary: anger 3.74 words per 1,000, fear 2.46 and sadness 7.93, each inside its earlier range. The busiest days were 2026-11-20 (360 mentions), 2026-12-01 (221), 2026-10-01 (199), 2026-11-19 (197) and 2026-10-29 (145). Only the last one matches a company event in our data, the results.
 
 ### Ahead
 
@@ -349,12 +350,12 @@ Known events from 2026-12-25 to the end of 2027Q1 (2027-03-31). Where a filing g
 - **Index:** `MA` is an S&P 100 member as `index-history` knows it.
 - **Data:** #2723 may add the share counts by class, and #2762 may add older results days.
 
-**Company risk.** The store shows no announced split, spin-off or merger of Mastercard itself, and no sign of a delisting. The open lawsuits of section 5 are the main known risk. Mastercard had set aside $156 million for the US merchant cases on 2026-09-30, and says that it can't estimate the loss if they go to a final judgment.
+**Company risk.** The store shows no announced split, spin-off or merger of Mastercard itself, and no sign of a delisting. The open lawsuits of section 5 are the main known risk. On 2026-09-30, its liability for the US merchant cases was $156 million. It says that it can't estimate the loss if they go to a final judgment.
 
 ## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history, so a test counts as a trial in its family and splits at `data_through`. One company gives too few events to test, so each idea uses many stocks.
 
-- **Rank profitability with operating income where a company reports no cost of goods sold.** `gross-profitability-sp100` can't score `MA` or `V` (section 6). Rule: score each S&P 100 member by operating income over total assets, as filed by then, and hold the top 10 in equal shares each quarter. Change nothing else. Source: [gross profitability](../literature/gross-profitability-premium.md), which argues for gross profit and against lower lines, so the null result is likely. It is a trial in the family of `gross-profitability-sp100`. Refuted if its net Sharpe ratio is not above that rule's by more than the standard error, or if the DSR is under 0.95. `data_through: 2026-12-24`.
-- **Leave holders of more than 10% out of the insiders' count.** At Mastercard, one such holder made 84% to 98% of the insiders' sales of 2020 to 2024, on what looks like a charity's plan (section 2). Rule: run `insider-net-buyers` with only the trades of officers and directors, from `sec-insider-owners`. Source: Lakonishok and Lee (2001, #910). It is a trial in the family of `insider-net-buyers`. Refuted if its net Sharpe ratio does not beat that rule's by more than the standard error, or if the DSR is under 0.95. `data_through: 2026-12-24`.
+- **Rank profitability with operating income where a company reports no cost of goods sold.** `gross-profitability-sp100` can't score `MA` or `V` (section 6). Rule: score each S&P 100 member by operating income over total assets, as filed by then. Each quarter, hold the top 10 in equal shares. Change nothing else. Source: [gross profitability](../literature/gross-profitability-premium.md). That paper uses gross profit, not operating income, so the null result is likely. It is a trial in the family of `gross-profitability-sp100`. Refuted if its net Sharpe ratio is not above that rule's by more than the standard error, or if the DSR is under 0.95. `data_through: 2026-12-24`.
+- **Leave holders of more than 10% out of the insiders' count.** At Mastercard, one such holder made 84% to 98% of the insiders' sales of 2020 to 2024. It is probably a charity (section 2). Rule: run `insider-net-buyers` with only the trades of officers and directors, from `sec-insider-owners`. Source: Lakonishok and Lee (2001, #910). It is a trial in the family of `insider-net-buyers`. Refuted if its net Sharpe ratio does not beat that rule's by more than the standard error, or if the DSR is under 0.95. `data_through: 2026-12-24`.
 - **Hold the S&P 100 members nearest their 52-week high.** `MA` ended the period at its highest close (section 7). Rule: each month, rank the members by price over the highest close of the last 252 bars. Hold the top 10 in equal shares. Source: George and Hwang (2004, #2698). It is a trial in the family of `sp100-momentum-12-1`, which it resembles. The choice of idea follows a strong quarter, so only the span after `data_through` is free of that hindsight. Refuted if its net Sharpe ratio does not beat 1/N in the S&P 100, or if the DSR is under 0.95. `data_through: 2026-12-24`.
