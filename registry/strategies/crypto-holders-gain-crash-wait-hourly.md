@@ -2,6 +2,12 @@
 
 Draw `draw-1227143809`: a revise draw of `crypto-hourly-shock-rebound`. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** A trend rule on bitcoin and ether does better when it waits a day before it sells into an hourly crash, because the wait costs no extra trade.
+- **Rule:** Hold each coin in a half sleeve while its recent buyers have a gain, and for at least 24 hours after a crash hour that hits an open position, else bills.
+- **Result:** Sharpe +0.94 against buy and hold's +0.98 from 2015 to 2026, with a drawdown of 70% against 91%; rejected.
+
 ## The claim
 
 The rebound after an hourly crash is real, but it is too small to pay for a round trip. It can still pay when it needs no round trip of its own. A slow trend rule on bitcoin and ether sells many of its positions in or just after a crash hour. If that sale waits until 24 hours after the crash, the rule sells at a better price and makes no extra trade. So the trend rule with the wait earns a higher Sharpe ratio after costs than the same trend rule without it.
@@ -54,3 +60,82 @@ The family's three later trials kept a round trip for each crash and tried to ma
 - The rule makes more round trips than the trend rule.
 
 **A check fixed now.** The write-up compares the two rules' hourly net returns over the same hours, and gives a 90% interval for the gap in Sharpe ratio from a paired bootstrap in blocks of 30 days. If the interval holds zero, the gap is not shown, whatever its sign. It also gives the gap from September 2015 on, because BTC-USD's hourly candles before 20 July 2015 are faulty (#4300).
+
+## The result
+
+The test: `scripts/backtest.py crypto-holders-gain-crash-wait-hourly`, on Coinbase Exchange's hourly bars from 2015-04-02 to 2026-12-27 (102,902 hours). Idle cash earns three-month bills. The returns, Sharpe ratios and drawdowns are net of costs and before UK tax. Only the verdict's excess and Sharpe gap over the benchmark are after UK tax.
+
+A first run was stopped at a time limit of two hours, before it gave any result. The rule read its trend band 25 times at each bar, and each read summed the same bars again. #4551 fixed that in the harness and changed no value. The rule and its parameters are those of the thesis.
+
+**Verdict label: rejected.**
+
+| Check | Result |
+| --- | --- |
+| Deflated Sharpe ratio | fails: 0.319 against the level 0.95, over the family's 5 trials |
+| StepM | fails: it doesn't reject a zero alpha at a family-wise error of 10% |
+| Excess after costs and tax | fails: the monthly Sharpe ratio is 0.04 below the benchmark's (one-sided p 0.85) |
+| Maximum drawdown | fails: 70.4%, over the cap of 50% |
+| Trading speed | passes: costs take 32% of the Sharpe ratio before costs |
+
+| Metric | This rule, net | Trend rule alone, net | Buy and hold |
+| --- | --- | --- | --- |
+| A year | +41.9% | +38.8% | +57.9% |
+| Volatility | 50.1% | 49.8% | 77.7% |
+| Sharpe ratio | +0.94 | +0.89 | +0.98 |
+| Max drawdown | −70.4% | −73.4% | −90.7% |
+
+The trend rule is `crypto-holders-gain-hourly`. Its record ends on 2026-12-23, four days earlier.
+
+### Does the wait add anything?
+
+This is the check that the thesis fixed. It compares the two records over the 102,802 hours that they share. Its Sharpe ratios are over the bills, so they are a little below those in the table.
+
+| Span | With the wait | Without | Gap | 90% interval |
+| --- | --- | --- | --- | --- |
+| All | 0.907 | 0.864 | +0.042 | −0.017 to +0.108 |
+| From September 2015 | 0.927 | 0.884 | +0.043 | −0.017 to +0.109 |
+| From 2023 | 0.577 | 0.562 | +0.015 | −0.087 to +0.118 |
+
+**The gap has the sign that the thesis expected, but it isn't shown.** Every interval holds zero. The two rules' hourly returns have a correlation of 0.994.
+
+### The waits, before costs
+
+This reads the same cached bars outside the harness. The copy of the trend rule makes 54 and 70 round trips, as in that rule's own write-up.
+
+| Coin | Crash hours | With the position open | Waits | Mean return of a wait | Position kept open | Round trips |
+| --- | --- | --- | --- | --- | --- | --- |
+| BTC-USD | 498 | 250 | 19 | +0.27% (t 0.4) | 2 | 54 → 52 |
+| ETH-USD | 409 | 190 | 19 | +1.55% (t 1.0) | 7 | 70 → 63 |
+
+- **There are only 38 waits in eleven years.** Together they earned +0.91% each over bills (t 1.0), and 58% of them gained.
+- **Two of them make most of that.** Without the best two, both in ether (19 May 2021 and 20 July 2017), the mean is +0.23%.
+- **It has faded in ether.** From 2023 on, bitcoin's six waits earned +1.06% each and ether's six lost 0.74% each.
+- **The wait also saves fees.** Nine round trips fewer, each on half the book at 1.8% in taker fees, are worth about 0.08 of the 0.27 in log return that the wait added. The 38 waits' own returns are worth about 0.17.
+
+**After the source.** The record splits at the paper's year of publication, 2022. After it, over 34,960 hours, the Sharpe ratio was +0.72 against the benchmark's +0.55, but the mean excess was −0.001% an hour. This mostly measures the trend rule.
+
+## Did the thesis hold?
+
+**It wasn't refuted, and it wasn't shown.** None of the three refutations applies:
+
+- The net Sharpe ratio is above the trend rule's.
+- In the 665 hours that only this rule held a coin, the coin's mean return was +0.061% an hour over bills. It was above zero for each coin.
+- The rule makes fewer round trips.
+
+But the interval for the gap holds zero, so the thesis's own check says that the gap is not shown. With 38 waits, an effect of this size can't be told from luck. The unit is rejected, and it doesn't beat holding the coins.
+
+**The deflated Sharpe ratio was not kinder, as I had expected.** I wrote that this family's count leaves out the trend rule's trial, so the test would be too easy. It was harder. The ratio also depends on how far apart the family's Sharpe ratios are, and the crash-buying members range down to −1.56. So nearly the same rule gets 0.319 here and 0.999 in a family of its own. Neither number is a fair test of the wait. The paired gap is.
+
+**The family.** This is the family's fifth trial. The four earlier members' records were run again to count 5 trials, and their verdicts stay rejected. The rebound after a crash is best used as a reason not to trade, not as a reason to trade. Even so, it was worth only about 0.04 of a Sharpe ratio here, and that could be luck.
+
+## What it did without
+
+- **Enough crashes.** Two coins give 38 waits. The same wait on a trend rule over many markets would give a real test.
+- **A measure of forced selling.** Funding rates, open interest and liquidations would separate a forced crash from news. `crypto-hourly-uptrend-crash-rebound` lists that dataset under `wanted`.
+- **Quoted spreads.** The spread is estimated from each bar's range (#1175). The estimate is monthly and lagged, so it can't show the higher cost of a sale in the crash hour itself. That saving is part of the thesis, and this test doesn't see it.
+- **Clean hourly prices in early 2015** (#4300). The gap from September 2015 on is the same.
+- **The paper's full text** (#1790).
+
+## Literature
+
+Miralles-Quirós and Miralles-Quirós (2022) is #1790, already open. Gârleanu and Pedersen (2013) is reviewed in `docs/literature/`. This unit cites no new source, so it opens no literature issue.
