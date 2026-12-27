@@ -249,6 +249,9 @@ def homes(m: Market, weights: Floats, others: Mapping[str, Fund]) -> list[dict[s
                    **spread(yearly(got, years))}
                   for name, got in rival.items() if np.isfinite(got).any()]  # fmt: skip
         picked = typical(m, years)
+        cells: list[dict[str, Any]] = [
+            {"kind": "cell", "years": years, "region": region, "type": kind, "owners": {}}
+            for region, kind in CELLS]  # fmt: skip
         for owner, terms in OWNERS.items():
             found = replay(m, picked, terms)
             every = portfolio(found, weights)
@@ -259,13 +262,12 @@ def homes(m: Market, weights: Floats, others: Mapping[str, Fund]) -> list[dict[s
                               **spread(yearly(every[months], years)),
                               "against": against(every[months], {
                                   k: got[months] for k, got in rival.items()}, years)})  # fmt: skip
-            own = found.yearly.reshape(len(CELLS), -1)
-            lines += [{"kind": "cell", "owner": owner, "years": years, "region": region,
-                       "type": kind, **spread(own[n])}
-                      for n, (region, kind) in enumerate(CELLS)]  # fmt: skip
+            for line, own in zip(cells, found.yearly.reshape(len(CELLS), -1), strict=True):
+                line["owners"][owner] = spread(own)
             lines.append(parts(found, picked, weights, owner, years))
             if owner in ("cash", "mortgage"):
                 lines += starts(yearly(every, years), rival, owner, years)
+        lines += cells
     return lines
 
 

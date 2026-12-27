@@ -201,7 +201,9 @@ def _duty(homes: Homes, wales: npt.NDArray[np.bool_]) -> Floats:
     return out
 
 
-def replay(market: Market, homes: Homes, terms: Terms) -> Outcome:
+def replay(  # long-function: one loop over the months, with the accounts that it keeps
+    market: Market, homes: Homes, terms: Terms
+) -> Outcome:
     """Buy, let and sell each home.
 
     Args:

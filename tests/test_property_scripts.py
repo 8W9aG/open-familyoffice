@@ -227,8 +227,10 @@ def test_the_typical_home_is_bought_in_every_month(lines):
     for years in (5, 10, 20):
         every = _one(lines, kind="home", owner="cash", years=years, bought="all")
         assert every["count"] == MONTHS - years * 12
-        cell = _one(lines, kind="cell", owner="mortgage", years=years, region="London", type="flat")
-        assert cell["count"] == every["count"]
+        cell = _one(lines, kind="cell", years=years, region="London", type="flat")["owners"]
+        assert list(cell) == ["cash", "mortgage", "company", "company, mortgage"]
+        assert cell["mortgage"]["count"] == every["count"]
+        assert cell["cash"]["mean"] != cell["mortgage"]["mean"]
     early = _one(lines, kind="home", owner="cash", years=10, bought="before 2005")
     late = _one(lines, kind="home", owner="cash", years=10, bought="since 2005")
     assert (early["count"], late["count"]) == (120, MONTHS - 240)

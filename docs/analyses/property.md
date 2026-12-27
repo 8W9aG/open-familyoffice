@@ -89,10 +89,10 @@ The 10-year means under other assumptions:
 
 ## What comes next
 
-- #4569: UK property funds that a strategy can hold.
-- #4570: pull the data each month and keep each release.
-- #4571: homes in the US.
-- #4572: rules that a buyer could have followed.
+- UK property funds that a strategy can hold (#4569).
+- pull the data each month and keep each release (#4570).
+- homes in the US (#4571).
+- rules that a buyer could have followed (#4572).
 
 **Sources.** Contains HM Land Registry data © Crown copyright and database right 2026. This data is licensed under the Open Government Licence v3.0. Rents, the retail prices index: Office for National Statistics, licensed under the Open Government Licence v3.0. Mortgage and gilt rates: Bank of England. Shares: Kenneth R. French's data library. Property funds: Yahoo Finance, results only. The sources of each tax rate are in `open_familyoffice/property/taxes.py`.
 

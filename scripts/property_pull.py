@@ -34,6 +34,7 @@ from labinacan.progress import Progress, Stages
 from open_familyoffice.data.markets import aqr
 from open_familyoffice.data.markets.fetchers import FETCHERS
 from open_familyoffice.property import repeat_sales, taxes
+from open_familyoffice.property.regions import COUNTIES
 from open_familyoffice.property.taxes import Floats, number
 from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source
@@ -67,39 +68,6 @@ FUNDS = ("IUKP.L", "IYR")  # the UK's listed property firms, and the US's
 WORKERS = 4  # files at once
 BOOK = 512 * 1024 * 1024  # the most bytes of a workbook's sheet
 PAUSE = 60  # seconds without a byte before a download fails
-# Each region, with the counties that Land Registry has named in it since 1995.
-COUNTIES = {
-    "North East": "CLEVELAND|COUNTY DURHAM|DARLINGTON|DURHAM|HARTLEPOOL|MIDDLESBROUGH|"
-                  "NORTHUMBERLAND|REDCAR AND CLEVELAND|STOCKTON-ON-TEES|TYNE AND WEAR",
-    "North West": "BLACKBURN WITH DARWEN|BLACKPOOL|CHESHIRE|CHESHIRE EAST|"
-                  "CHESHIRE WEST AND CHESTER|CUMBERLAND|CUMBRIA|GREATER MANCHESTER|HALTON|"
-                  "LANCASHIRE|MERSEYSIDE|WARRINGTON|WESTMORLAND AND FURNESS",
-    "Yorkshire and The Humber": "CITY OF KINGSTON UPON HULL|EAST RIDING OF YORKSHIRE|HUMBERSIDE|"
-                                "NORTH EAST LINCOLNSHIRE|NORTH LINCOLNSHIRE|NORTH YORKSHIRE|"
-                                "SOUTH YORKSHIRE|WEST YORKSHIRE|YORK",
-    "East Midlands": "CITY OF DERBY|CITY OF NOTTINGHAM|DERBYSHIRE|LEICESTER|LEICESTERSHIRE|"
-                     "LINCOLNSHIRE|NORTH NORTHAMPTONSHIRE|NORTHAMPTONSHIRE|NOTTINGHAMSHIRE|"
-                     "RUTLAND|WEST NORTHAMPTONSHIRE",
-    "West Midlands": "HEREFORD AND WORCESTER|HEREFORDSHIRE|SHROPSHIRE|STAFFORDSHIRE|"
-                     "STOKE-ON-TRENT|WARWICKSHIRE|WEST MIDLANDS|WORCESTERSHIRE|WREKIN",
-    "East of England": "BEDFORD|BEDFORDSHIRE|CAMBRIDGESHIRE|CENTRAL BEDFORDSHIRE|"
-                       "CITY OF PETERBOROUGH|ESSEX|HERTFORDSHIRE|LUTON|NORFOLK|SOUTHEND-ON-SEA|"
-                       "SUFFOLK|THURROCK",
-    "London": "GREATER LONDON",
-    "South East": "BERKSHIRE|BRACKNELL FOREST|BRIGHTON AND HOVE|BUCKINGHAMSHIRE|EAST SUSSEX|"
-                  "HAMPSHIRE|ISLE OF WIGHT|KENT|MEDWAY|MILTON KEYNES|OXFORDSHIRE|PORTSMOUTH|"
-                  "READING|SLOUGH|SOUTHAMPTON|SURREY|WEST BERKSHIRE|WEST SUSSEX|"
-                  "WINDSOR AND MAIDENHEAD|WOKINGHAM",
-    "South West": "AVON|BATH AND NORTH EAST SOMERSET|BOURNEMOUTH|"
-                  "BOURNEMOUTH, CHRISTCHURCH AND POOLE|CITY OF BRISTOL|CITY OF PLYMOUTH|CORNWALL|"
-                  "DEVON|DORSET|GLOUCESTERSHIRE|ISLES OF SCILLY|NORTH SOMERSET|POOLE|SOMERSET|"
-                  "SOUTH GLOUCESTERSHIRE|SWINDON|THAMESDOWN|TORBAY|WILTSHIRE",
-    "Wales": "BLAENAU GWENT|BRIDGEND|CAERPHILLY|CARDIFF|CARMARTHENSHIRE|CEREDIGION|CLWYD|CONWY|"
-             "DENBIGHSHIRE|DYFED|FLINTSHIRE|GWENT|GWYNEDD|ISLE OF ANGLESEY|MERTHYR TYDFIL|"
-             "MID GLAMORGAN|MONMOUTHSHIRE|NEATH PORT TALBOT|NEWPORT|PEMBROKESHIRE|POWYS|"
-             "RHONDDA CYNON TAFF|SOUTH GLAMORGAN|SWANSEA|THE VALE OF GLAMORGAN|TORFAEN|"
-             "WEST GLAMORGAN|WREXHAM",
-}  # fmt: skip
 REGIONS = tuple(COUNTIES)
 CODES = (*(f"E1200000{n}" for n in range(1, 10)), "W92000004")  # the ONS's, in the same order
 # Each type: Land Registry's letter, the price's column in the average file, and the rent's
@@ -203,11 +171,12 @@ def pairs(root: Path) -> None:
         root: The staging folder.
     """
     with duckdb.connect() as db:
+        _sales(root, db)
         _pairs(root, db)
 
 
-def _pairs(root: Path, db: duckdb.DuckDBPyConnection) -> None:
-    """Do the work of :func:`pairs`.
+def _sales(root: Path, db: duckdb.DuckDBPyConnection) -> None:
+    """Write every sale to ``sales.parquet``, and make the tables that :func:`_pairs` reads.
 
     Args:
         root: The staging folder.
@@ -235,6 +204,16 @@ def _pairs(root: Path, db: duckdb.DuckDBPyConnection) -> None:
                coalesce(street, '') AS street, county, category
         FROM read_parquet('{root}/sales.parquet')
     """)
+
+
+def _pairs(root: Path, db: duckdb.DuckDBPyConnection) -> None:
+    """Write ``pairs.parquet`` and ``counts.json``.
+
+    Args:
+        root: The staging folder.
+        db: The database with the tables of :func:`_sales`.
+    """
+    # Two rows for one home on one day can't be put in order, so `HAVING` drops them.
     db.execute(f"""
         COPY (
             WITH homes AS (
@@ -256,6 +235,7 @@ def _pairs(root: Path, db: duckdb.DuckDBPyConnection) -> None:
             ORDER BY cell, bought, sold, price, sale, new)
         TO '{root}/pairs.parquet' (FORMAT parquet, COMPRESSION zstd)
     """)
+    # A county that no region names would lose its homes, so `unplaced` counts them.
     row = db.execute(f"""
         SELECT count(*) AS sales, count(*) FILTER (category = 'A') AS at_full_price,
                count(*) FILTER (county NOT IN (SELECT county FROM counties)) AS unplaced,
@@ -371,6 +351,7 @@ def rents(levels: bytes, regional: bytes, national: Floats) -> Floats:
             text = row.get(places[code], "")
             if month <= RENTS_FROM and not text.startswith("["):
                 past[n, month] = float(text)
+    # The regional index starts later in some regions, so the national one fills what is before.
     for path in past:
         first = int(np.flatnonzero(np.isfinite(path))[0])
         path[:first] = path[first] * national[:first] / national[first]
