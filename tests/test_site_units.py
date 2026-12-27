@@ -186,7 +186,6 @@ def test_the_about_page_describes_each_kind_and_links_to_its_index(tmp_path):
 
 def test_the_module_runs_as_a_script(monkeypatch, tmp_path):
     # `make build` runs `python -m open_familyoffice.site.site`.
-    import runpy
     import sys
 
     seen = {}
@@ -194,7 +193,17 @@ def test_the_module_runs_as_a_script(monkeypatch, tmp_path):
     monkeypatch.setattr(site_build, "main", lambda argv, sections: seen.update(s=sections))
     monkeypatch.setattr(sys, "argv", ["site"])
     monkeypatch.delitem(sys.modules, "open_familyoffice.site.site", raising=False)
-    runpy.run_module("open_familyoffice.site.site", run_name="__main__")
+    # Find the module with the plain path finder. `make test BASE` puts a changed site.py on
+    # pytest's command line. Then pytest's import hook claims the module, and run_module can't
+    # read its code from that hook (#4446).
+    import importlib.machinery
+
+    import open_familyoffice.site as package
+
+    name = "open_familyoffice.site.site"
+    spec = importlib.machinery.PathFinder.find_spec(name, list(package.__path__))
+    code = spec.loader.get_code(name)
+    exec(code, {"__name__": "__main__", "__file__": spec.origin, "__package__": package.__name__})  # noqa: S102
     assert len(seen["s"]) == 4  # three sections and the marker of labinacan's own
 
 
