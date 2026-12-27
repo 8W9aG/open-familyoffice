@@ -49,14 +49,14 @@ The test: `uv run python scripts/backtest.py risk-over-haven-fx-variance-premium
 | Sharpe ratio | +0.06 | +0.18 |
 | Largest loss | −20.1% | −26.5% |
 
-**Verdict: rejected.** It fails the deflated Sharpe ratio (0.63 against 0.95, over one trial), StepM, and the test against its benchmark after costs and tax (p = 0.82). It passes the drawdown cap.
+**Verdict: rejected.** It fails the deflated Sharpe ratio (0.63 against 0.95, over one trial), StepM, and the test against its benchmark after costs and tax (p = 0.83). It passes the drawdown cap.
 
 **Did the thesis hold?** No. It is refuted on each count that it named:
 
 - **The benchmark wins.** The Sharpe ratio is below that of the four pairs held, over the whole span and after 2007.
 - **The timing is worse than most random timing.** The rule is at the 15th percentile of random timing at the same exposure (p = 0.85). It was in the market on 75% of days, as expected.
 
-**After the source.** From 2008 the harness's split gives the rule a Sharpe ratio of +0.31 against +0.45, with a mean excess of −0.004% a day. The split's ratios don't take off the bill rate, so they are higher than those in the table.
+**After the source.** From 2008 the harness's split gives the rule a Sharpe ratio of +0.30 against +0.45, with a mean excess of −0.004% a day. The split's ratios don't take off the bill rate, so they are higher than those in the table.
 
 ## What the quarters show
 
