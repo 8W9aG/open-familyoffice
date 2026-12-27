@@ -1,0 +1,8 @@
+name: iShares MSCI China A ETF
+market: equities
+venue: Cboe BZX
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: CNYA

@@ -10,6 +10,7 @@ from collections.abc import Mapping
 from dataclasses import astuple
 from typing import Any
 
+from open_familyoffice.costs import a_shares, currency
 from open_familyoffice.fields import RegistryError, check_ids
 from open_familyoffice.rules.spec import EVENT_WINDOWS
 from open_familyoffice.schedule import bar_horizon
@@ -69,6 +70,17 @@ def benchmark(reg: Registry, s: Strategy) -> None:
     check_ids("strategies", s.id, "benchmark", [s.benchmark], reg.tickers)
     if not reg.tickers[s.benchmark].tradable:
         raise RegistryError(f"strategies/{s.id}: benchmark {s.benchmark} can't be traded")
+
+
+def abroad(reg: Registry, s: Strategy) -> None:
+    """Check a strategy's A shares (:func:`a_shares.check`) and its currencies (#1547).
+
+    Args:
+        reg: The registry.
+        s: The strategy.
+    """
+    a_shares.check(reg, s)
+    currency.check(reg, s)
 
 
 def portfolios(reg: Registry) -> None:

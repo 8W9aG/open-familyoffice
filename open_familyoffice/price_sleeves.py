@@ -26,6 +26,7 @@ from datetime import datetime
 from open_familyoffice.costs import futures
 from open_familyoffice.costs.costs import CostModel
 from open_familyoffice.costs.fills import payer
+from open_familyoffice.data.markets.align import trading_date
 from open_familyoffice.evaluation.harness import (
     Market,
     Records,
@@ -37,6 +38,7 @@ from open_familyoffice.evaluation.harness import (
 )
 from open_familyoffice.evaluation.oracle import Oracle
 from open_familyoffice.evaluation.runs import Run
+from open_familyoffice.fees import duty
 from open_familyoffice.fees.impact import Impact
 from open_familyoffice.strategies import Targets
 from open_familyoffice.units import Registry, Strategy
@@ -126,9 +128,9 @@ def moving_cost(s: PriceSleeve, at: str, moved: float) -> float:
     ``moved × capital × |w| / price`` units. :func:`futures.fill` charges it as
     :func:`harness.simulate` does: with the ticker's venue (:func:`fills.payer`), its spread
     then and its multiplier. It also pays the price impact of adding it to the day's
-    order (``impact.Impact.quote``, #3492). The move isn't added to that order, so each move
-    is priced alone after the run's own fills. Before the run's first period and after its
-    last, the sleeve is cash, so a move costs nothing.
+    order (``impact.Impact.quote``, #3492). It pays the venue's stamp duty (``fees.duty``). The move
+    isn't added to that order, so each move is priced alone after the run's own fills. Before the
+    run's first period and after its last, the sleeve is cash, so a move costs nothing.
 
     Args:
         s: The sleeve.
@@ -153,8 +155,11 @@ def moving_cost(s: PriceSleeve, at: str, moved: float) -> float:
             continue
         spread = m.spread(ticker, start) * price
         share = impact.quote(ticker, start, quantity) if impact is not None else 0.0
-        cost += futures.fill(payer(m, ticker, s.model), price, quantity, spread,
-                             m.multipliers.get(ticker, 1.0), impact=share or 0.0)  # fmt: skip
+        venue = payer(m, ticker, s.model)
+        cost += futures.fill(venue, price, quantity, spread, m.multipliers.get(ticker, 1.0),
+                             impact=share or 0.0)  # fmt: skip
+        # ``moved`` has no sign, so a stamp duty is the higher one: a sale's (#1547).
+        cost += duty.charge(venue.duties, trading_date(start), -quantity * price)
     return cost / s.capital
 
 

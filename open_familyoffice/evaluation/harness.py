@@ -28,7 +28,7 @@ from typing import Any
 from labinacan.progress import Stages
 
 from open_familyoffice import offshore_funds
-from open_familyoffice.costs import cash, fills, futures
+from open_familyoffice.costs import a_shares, cash, currency, fills, futures
 from open_familyoffice.costs.costs import CostModel
 from open_familyoffice.costs.dividend_tax import Dividend
 from open_familyoffice.costs.matching import Trade, reinvested
@@ -36,7 +36,7 @@ from open_familyoffice.costs.quotes import Spread, own_spreads, quoted, traded
 from open_familyoffice.costs.spreads import lagged, monthly
 from open_familyoffice.data.markets import paydates
 from open_familyoffice.data.markets.actions import CLOSE, DIVIDEND, basis
-from open_familyoffice.data.markets.align import by_day, carry
+from open_familyoffice.data.markets.align import by_day, carry, trading_date
 from open_familyoffice.data.markets.fetchers import backfill
 from open_familyoffice.evaluation.benchmarks import Policy
 from open_familyoffice.evaluation.benchmarks import _period as _period
@@ -51,7 +51,7 @@ from open_familyoffice.evaluation.market_setup import prepared
 from open_familyoffice.evaluation.one_over_n import BenchmarkRuns, pair_runs
 from open_familyoffice.evaluation.runs import Run as Run
 from open_familyoffice.evaluation.runs import spells as spells
-from open_familyoffice.fees import ledger, rolls
+from open_familyoffice.fees import duty, ledger, rolls
 from open_familyoffice.fees.impact import Impact, Y
 from open_familyoffice.graph import edges
 from open_familyoffice.overnight import opens
@@ -79,7 +79,7 @@ Records = Mapping[Source, Sequence[dict[str, Any]]]  # each series' stored lines
 # The steps of an evaluation, each said as it starts (#1120).
 STAGES = ("running the strategy", "its search and its benchmarks", "the look-ahead oracle",
           "its reports", "the verdict and its checks")  # fmt: skip
-CAPITAL = 100_000.0  # the starting capital, in the venue's currency, for costs and tax
+CAPITAL = 100_000.0  # the starting capital, in the run's currency, for costs and tax
 
 
 def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
@@ -181,11 +181,14 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     retry: dict[str, float] = {}  # pragma: no mutate, equivalent: the first bar always acts
     for start, end in pairwise(m.times):
         acts = horizon is None or due(last, horizon, start)  # else the weights drift
-        raw, last = (policy(start, dict(weights)), start) if acts else (weights | retry, last)
+        given = dict(weights)  # what the policy sees: buy and hold returns it to trade nothing
+        raw, last = (policy(start, given), start) if acts else (weights | retry, last)
         limit = max(max_gross, sum(map(abs, raw.values()))) if acts else max_gross  # (#4243)
         # A policy that keeps a ticker at its drifted weight, as buy and hold does, sets no new
         # target for it. So the rest of the ticker's cut fill stays in the order (#1414).
-        kept = {t: w for t, w in retry.items() if t in weights and raw.get(t) == weights[t]}
+        # An A share whose first purchase its limit stopped has no weight to compare (#1547).
+        kept = {t: w for t, w in retry.items() if (t in weights and raw.get(t) == weights[t])
+                or (raw is given and t in m.halts)}  # fmt: skip
         raw = raw | kept  # a new dict: the policy may keep the one it returned
         target = fills.tradable(m.closes, start, end, raw, check=acts)
         cost, retried, retry = 0.0, (kept if acts else retry), {}  # trade, and charge each fill
@@ -208,7 +211,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
             if not target.get(ticker) and owned > 0:  # pragma: no mutate, sell out every unit
                 quantity = owned
             if end in m.closes[ticker]:  # a ticker that stops trading leaves in full
-                wanted, (quantity, share) = quantity, fills.capped(m, ticker, start, quantity)
+                wanted, (quantity, share) = quantity, fills.capped(
+                    m, ticker, start, quantity, math.copysign(1, change))  # fmt: skip
                 unvolumed += share is None and quantity == wanted
                 worst = max(worst, share or 0.0)
                 if quantity < wanted:  # the rest trades at the next bar, as a desk works it
@@ -227,15 +231,18 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
             price, quantity, owned = m.closes[ticker][start], abs(signed), units.get(ticker, 0.0)
             spread = m.spread(ticker, start) * price
             units[ticker] = owned + signed
-            fill = futures.fill(fills.payer(m, ticker, model), price, quantity, spread,
+            payer = fills.payer(m, ticker, model)
+            fill = futures.fill(payer, price, quantity, spread,
                                 m.multipliers.get(ticker, 1.0), maker=maker,
                                 impact=impact.share(ticker, start, quantity))  # fmt: skip
+            fill += duty.charge(payer.duties, trading_date(start), signed * price)  # (#1547)
             cost += fill
             trades.append(Trade(ticker, start.date(), signed, price,
                                 fill, contract=contracts.of(ticker, owned, start)))  # fmt: skip
         # An exit that a retry finished leaves no weight of 0 behind.
         target = {t: w for t, w in target.items() if w or t not in retried}
         short = short or any(w < 0 for w in target.values())
+        a_shares.refuse_short(m.halts, target)
         # Size rolls from current capital and target weights so roll costs track equity (#652).
         rolled = {t: abs(w) * capital / m.closes[t][start] for t, w in target.items()}
         rolling = rolls.roll_fills(model, rolled, m, start, end, impact)  # two each (#391, #3492)
@@ -384,6 +391,7 @@ class Settings:
         maker: Whether the strategy places resting limit orders filled only on a trade-through
             (#439).
         bad_tick_sigmas: Trailing standard-deviation threshold for bad-tick warnings (#439).
+        currency: The currency of the capital, which each price is converted to (#1547).
     """
 
     venue: CostModel
@@ -398,6 +406,7 @@ class Settings:
     graphs: edges.Reader | None = None
     maker: bool = False
     bad_tick_sigmas: float = quality.BAD_TICK
+    currency: str = currency.BASE
 
 
 def strategy_market(registry: Registry, records: Records, strategy: Strategy, at: datetime,
@@ -419,7 +428,8 @@ def strategy_market(registry: Registry, records: Records, strategy: Strategy, at
     m = market({t: records[s] for t, s in firsts.items()}, at, _ticker_delays(registry, [strategy]),
                {t: registry.tickers[t].spread for t in strategy.tickers},
                strategy.fill)  # fmt: skip
-    return prepared(m, registry, records, strategy, at, settings.regime, settings.feed)
+    return prepared(m, registry, records, strategy, at, settings.regime, settings.feed,
+                    settings.currency)  # fmt: skip
 
 
 def evaluated(registry: Registry, records: Records, strategy: Strategy, targets: Targets,

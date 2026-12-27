@@ -309,6 +309,7 @@ _CLASSES = frozenset({
     ("open_familyoffice.evaluation.harness", "Settings"),
     ("open_familyoffice.evaluation.one_over_n", "BenchmarkRuns"),
     ("open_familyoffice.evaluation.runs", "Run"),
+    ("open_familyoffice.fees.duty", "Duty"),
     ("open_familyoffice.phases.simulated", "Cached"),
     ("open_familyoffice.phases.simulated", "Rerun"),
     ("open_familyoffice.phases.simulated", "Simulated"),

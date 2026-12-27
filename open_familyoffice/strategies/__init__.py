@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, cast
 
-from open_familyoffice.costs import fxcarry
+from open_familyoffice.costs import currency, fxcarry
 from open_familyoffice.costs.cash import RISK_FREE
 from open_familyoffice.data.filings import earnings as pead
 from open_familyoffice.data.filings import spincos, spinoffs
@@ -439,7 +439,8 @@ def harness_series(registry: Registry, strategy: Strategy) -> list[Source]:
     """The series that the harness reads for a strategy's cash, beside what :func:`reads` lists.
 
     They are the bill rate that idle cash earns (#461). They are also the two short rates of
-    each currency pair that it or its benchmark holds (:mod:`fxcarry`, #1081). Last are the
+    each currency pair that it or its benchmark holds (:mod:`fxcarry`, #1081). Next is the rate
+    of each currency that its prices are converted from (:mod:`currency`, #1547). Last are the
     French library's factors, for the market beta and the factor fits (:mod:`betas`,
     :mod:`factors`, #1842). A daily strategy also gets SPY's daily bars, for the alphas of its
     overnight and intraday parts (:mod:`overnight.split`, #648). Each is optional: a run
@@ -460,7 +461,8 @@ def harness_series(registry: Registry, strategy: Strategy) -> list[Source]:
     futures_daily = daily_sources(registry, [*tickers, *strategy.reads]) if (
         horizon == HOURLY) else []  # fmt: skip
     peers = suspect_bars.peer_sources(registry, tickers)
-    return list(dict.fromkeys([RISK_FREE, *fxcarry.sources(registry, tickers), *peers,
+    return list(dict.fromkeys([RISK_FREE, *fxcarry.sources(registry, tickers),
+                               *currency.sources(registry, tickers), *peers,
                                *futures_daily, MARKET, *factors.SOURCES, *spy]))  # fmt: skip
 
 

@@ -73,10 +73,12 @@ def stock(registry: Registry, ticker: str) -> bool:
         ticker: The ticker's id.
 
     Returns:
-        True when one of its sources is the accounts that a company files (``own.XBRL``).
+        True when one of its sources is the accounts that a company files (``own.XBRL``), or it
+        is an A share, which has no such source here (#1547).
         ``tests/test_survivorship.py`` checks that each other equity is a fund.
     """
-    return any(s.dataset == XBRL for s in registry.tickers[ticker].sources)
+    info = registry.tickers[ticker]
+    return info.a_share is not None or any(s.dataset == XBRL for s in info.sources)
 
 
 def smaller_coin(registry: Registry, ticker: str) -> bool:

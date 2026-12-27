@@ -12,7 +12,7 @@ from datetime import date, datetime
 from functools import cached_property
 from typing import TYPE_CHECKING
 
-from open_familyoffice.costs import cash, futures, fxcarry
+from open_familyoffice.costs import a_shares, cash, currency, futures, fxcarry
 from open_familyoffice.costs.dividend_tax import net_dividends
 from open_familyoffice.data.markets import paydates
 from open_familyoffice.fees import venues as fee_venues
@@ -56,6 +56,7 @@ class Market:
             fill pays in place of the month's (``quotes.own_spreads``, #3296).
         replications: The cost of a monthly roll of each options index, as a share of the
             position's value (``rolls.replicated``, #3925).
+        halts: The sides that can't trade at each time, for each A share (``a_shares``, #1547).
     """
 
     times: list[datetime]
@@ -77,6 +78,7 @@ class Market:
     fill: str = opens.AT_CLOSE
     bar_spreads: dict[str, dict[datetime, float]] = field(default_factory=dict)
     replications: dict[str, float] = field(default_factory=dict)
+    halts: dict[str, a_shares.Halts] = field(default_factory=dict)
 
     def spread(self, ticker: str, at: datetime) -> float:
         """The spread that a fill pays, as a share of the price.
@@ -104,7 +106,8 @@ class Market:
 
 
 def prepared(m: Market, registry: Registry, records: Records, strategy: Strategy, at: datetime,
-             regime: str, feed: Feed) -> Market:  # fmt: skip
+             regime: str, feed: Feed,
+             base: str = currency.BASE) -> Market:  # fmt: skip
     """The market from the strategy's first ready bar, with its costs, cash and carry.
 
     Args:
@@ -115,11 +118,13 @@ def prepared(m: Market, registry: Registry, records: Records, strategy: Strategy
         at: When the evaluation is made. Only what was known by then is used.
         regime: The tax regime's code, for the dividends' withholding.
         feed: What the strategy may see at a time, to find its first ready bar.
+        base: The currency of the run's capital (#1547).
 
     Returns:
         The market from the first bar where the rule can hold a position (#1353), with its
         dividends net of tax, the bill rate, the dividends' pay lags, futures' contracts,
-        currency pairs' carry (#1081) and each ticker's own venue (#1347).
+        currency pairs' carry (#1081) and each ticker's own venue (#1347). Its prices are in
+        ``base``, and its A shares have the sides that can't trade (#1547).
     """
     tickers = list(strategy.tickers)
     # Trim pre-signal, pre-listing and warm-up bars where the rule cannot hold a position (#1353).
@@ -135,5 +140,6 @@ def prepared(m: Market, registry: Registry, records: Records, strategy: Strategy
     m = futures.priced(
         m, {t: registry.tickers[t].contract for t in tickers}, own_times(registry, records, tickers)
     )  # a stated rule's rolls (#2836)
+    m = a_shares.abroad(m, registry, records, at, base)  # its currency too (#1547)
     m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
     return fee_venues.venued(m, registry)  # a spot crypto pair pays its exchange's fees (#1347)
