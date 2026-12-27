@@ -4,7 +4,7 @@
 
 - **Claim:** CL earns more while US crude stocks are well below their five-year same-week mean than in other weeks.
 - **Rule:** Each week, hold CL while EIA's crude stocks are more than 5% below that mean, else bills.
-- **Result:** Sharpe +0.07 against CL's +0.15 from 2016 to 2026, with a drawdown of 44% against 90%; rejected.
+- **Result:** Sharpe +0.10 against CL's -0.05 from 2003 to 2026, with a drawdown of 44% against 99%; rejected.
 
 ## The claim
 
@@ -62,3 +62,21 @@ So the thesis did not hold. The low-stock weeks were not better than the other w
 ## Literature issues opened
 
 None. The paper the thesis rests on already has an open review issue (#1486), and `docs/literature/commodity-futures-facts.md` covers the earlier paper by Gorton and Rouwenhorst.
+
+## Rerun with the reports from before August 2011 (2026-12-27, #1501)
+
+The series of EIA's petroleum report in `macro-calendar` now start in July 1998, not on 3 August 2011. So this test covers more years. The rule and its parameters are the same. The remarks above on where the archive starts, and the figures above, except *In brief*, are of the earlier run.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Test's span | 2016-08-02 to 2026-12-16 | 2003-07-22 to 2026-12-23 |
+| Return a year, net | +1.81% | +2.23% |
+| Sharpe ratio, net | +0.069 | +0.101 |
+| Maximum drawdown | -44.1% | -44.1% |
+| Benchmark's return a year | -1.70% | -8.74% |
+| Benchmark's Sharpe ratio | +0.154 | -0.048 |
+| Time in market | 23.8% | 15.2% |
+| Deflated Sharpe ratio | 0.587 | 0.687 |
+
+The verdict does not change.
