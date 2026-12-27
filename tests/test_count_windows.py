@@ -166,9 +166,15 @@ def test_a_band_asks_no_more_after_a_short_block(monkeypatch):
     assert state == 0.0
 
 
-@pytest.mark.parametrize("child", [f"{LEAN}, open, close, hold", f"{SIGNED}, lead, close, hold",
-                                   "difference(price, $low), three, open, long",
-                                   "difference(price, lag(price, one)), one, close, hold"])  # fmt: skip
+@pytest.mark.parametrize(
+    "child",
+    [
+        f"{LEAN}, open, close, hold",
+        f"{SIGNED}, lead, close, hold",
+        "difference(price, $low), three, open, long",
+        "difference(price, lag(price, one)), one, close, hold",
+    ],
+)
 @pytest.mark.parametrize("seed", range(6))
 def test_one_reading_gives_a_band_the_same_state_at_each_offset_as_its_own_reading(child, seed):
     closes, node = _closes(140, seed), expr.parse(f"band({child})")
