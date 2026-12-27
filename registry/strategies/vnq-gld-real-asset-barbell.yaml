@@ -1,0 +1,25 @@
+name: VNQ versus GLD real-asset barbell
+description: "Monthly dual-momentum switch between Vanguard Real Estate ETF (VNQ) and SPDR Gold Shares (GLD), grounded in Hoesli and Oikarinen (2012), Neville et al. (2021), and docs/tickers/VNQ.md. VNQ and GLD exhibit only 0.062 daily return correlation across 5,559 sessions, pairing income-producing commercial real estate with non-yielding gold bullion. Each month it selects the stronger of VNQ or GLD by trailing 126-day return whenever trailing 200-day return is positive, scaled to a 12% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of VNQ and GLD bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [VNQ, GLD]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.12
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Neville, Draaisma, Funnell, Harvey and Van Hemert (2021)
+  sample_end: 2020
+  published: 2021

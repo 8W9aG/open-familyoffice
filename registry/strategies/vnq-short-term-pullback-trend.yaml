@@ -1,0 +1,24 @@
+name: VNQ short-term pullback trend
+description: "Weekly short-term pullback test on Vanguard Real Estate ETF (VNQ), grounded in Lo and MacKinlay (1990) and docs/tickers/VNQ.md. VNQ shows strong negative lag-1 daily autocorrelation (-0.157 versus 0.013 Bartlett SE) alongside heavy tails (kurtosis 20.92). Each week it holds VNQ scaled to a 12% annualized volatility target only when trailing 5-day return is below -2.5% while trailing 200-day return is positive, holding three-month Treasury bills otherwise. The benchmark is VNQ bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [VNQ]
+parameters:
+  pullback_window: 5
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.12
+  dip_threshold: -0.025
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, pullback_window) < $dip_threshold and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Lo and MacKinlay (1990)
+  sample_end: 1987
+  published: 1990
