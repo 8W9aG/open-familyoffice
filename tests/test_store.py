@@ -38,6 +38,14 @@ def test_a_revised_value_is_recorded_again_and_replaces_the_old_one(tmp_path):
                                                           LATER.isoformat()]  # fmt: skip
 
 
+def test_a_bar_whose_time_can_t_be_read_is_refused(tmp_path):  # #4522
+    store, source = Store(tmp_path), Source("prices", "AAA")
+    bars = [Bar("2026-01-05T00:00:00+00:00", {"v": 1.0}), Bar("soon", {"v": 2.0})]
+    with pytest.raises(ValueError, match=r"^prices/AAA: Invalid isoformat string: 'soon'$"):
+        store.record(source, bars, datetime(2026, 1, 6, tzinfo=UTC))
+    assert store.raw_records(source) == []  # the pull is refused whole
+
+
 def test_a_symbol_with_odd_characters_gets_a_safe_file_name(tmp_path):
     index = Source("yahoo-finance", "^GSPC/X")
     Store(tmp_path).record(index, [Bar("2026-01-01T00:00:00+00:00", {"Close": 1.0})], NOW)

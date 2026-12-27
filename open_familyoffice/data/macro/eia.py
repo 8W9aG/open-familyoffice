@@ -48,7 +48,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 
-from open_familyoffice.data.macro import releases
+from open_familyoffice.data.macro import markup, releases
 from open_familyoffice.data.macro.energy import revisions
 from open_familyoffice.data.macro.fomc import ET
 from open_familyoffice.data.markets import web
@@ -165,7 +165,8 @@ _ENTRY = re.compile(
     r"\s*</td>\s*<td>\s*(?:\d{1,2}/)?(\d{1,2})\s*</td>"
 )
 # A row of a history table: its month, then pairs of a week's end (MM/DD) and its value.
-_ROW = re.compile(r"<td class='B6'>(?:&nbsp;|\s)*(\d{4})-([A-Z][a-z]{2})</td>(.*?)</tr>", re.S)
+_ROW = re.compile(r"<td class='B6'>(?:&nbsp;|\s)*(\d{4})-([A-Z][a-z]{2})</td>")
+_ROW_END = re.compile(r"</tr>")
 _CELL = re.compile(r"<td class='B5'>(\d{2})/(\d{2})(?:&nbsp;)*</td>\s*<td class='B3'>([^<]*)</td>")
 _MONTHS = {m: i for i, m in enumerate(("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug",
                                         "Sep", "Oct", "Nov", "Dec"), 1)}  # fmt: skip
@@ -344,7 +345,8 @@ def history(text: str) -> list[tuple[date, float]]:
         "NA" or "W", is left out.
     """
     out = []
-    for year, month, cells in _ROW.findall(text):
+    for head, cells in markup.blocks(text, _ROW, _ROW_END):
+        year, month = head.groups()
         for mm, dd, raw in _CELL.findall(cells):
             value = raw.replace("&nbsp;", "").replace(",", "").strip()
             if not re.fullmatch(r"-?\d+(\.\d+)?", value):

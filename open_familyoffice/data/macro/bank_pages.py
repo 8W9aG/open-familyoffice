@@ -8,19 +8,18 @@ from __future__ import annotations
 import html
 import re
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import date
 
+from open_familyoffice.data.macro import markup
 from open_familyoffice.data.markets import web
 
 PAGE_MAX = 16 * 1024 * 1024  # the most bytes a page may have: each is under 2 MB
 MONTHS = {m: n for n, m in enumerate(("January", "February", "March", "April", "May", "June",
           "July", "August", "September", "October", "November", "December"), 1)}  # fmt: skip
-_TAGS = re.compile(r"<[^>]+>")
-_ROW = re.compile(r"<tr.*?</tr>", re.S)
-_CELL = re.compile(r"<t[dh][^>]*>(.*?)</t[dh]>", re.S)
-# A table with a year in its caption, such as the BoJ's "Table : 2026", and its body.
-CAPTION = re.compile(r"<caption[^>]*>.*?(\d{4}).*?</caption>(.*?)</table>", re.S)
+_ROW, _ROW_END = re.compile(r"<tr[^>]*>"), re.compile(r"</tr>")
+_CELL, _CELL_END = re.compile(r"<t[dh][^>]*>"), re.compile(r"</t[dh]>")
+_CAPTION, _TABLE_END = re.compile(r"<caption[^>]*>"), re.compile(r"</table>")
 
 Get = Callable[[str], bytes]  # reads one URL's bytes
 
@@ -63,7 +62,7 @@ def plain(fragment: str) -> str:
     Returns:
         The text.
     """
-    return " ".join(html.unescape(_TAGS.sub(" ", fragment)).replace("\xa0", " ").split())
+    return " ".join(html.unescape(markup.untagged(fragment)).replace("\xa0", " ").split())
 
 
 def month(name: str) -> int:
@@ -84,6 +83,33 @@ def month(name: str) -> int:
     raise ValueError(f"no month is called {name!r}")
 
 
+def table_rows(fragment: str) -> list[str]:
+    """The HTML inside each row of a table.
+
+    Args:
+        fragment: The table's HTML.
+
+    Returns:
+        The rows, without their own tags. A row that doesn't close is left out.
+    """
+    return [row for _, row in markup.blocks(fragment, _ROW, _ROW_END)]
+
+
+def captioned(page: str) -> Iterator[tuple[int, str]]:
+    """Each table with a year in its caption, such as the BoJ's "Table : 2026".
+
+    Args:
+        page: The page's HTML.
+
+    Yields:
+        The year, and the table's HTML after its caption.
+    """
+    for _, body in markup.blocks(page, _CAPTION, _TABLE_END):
+        caption, _, table = body.partition("</caption>")
+        if year := re.search(r"\d{4}", caption):
+            yield int(year[0]), table
+
+
 def cells(fragment: str) -> list[list[str]]:
     """The text of each cell of each row of a table.
 
@@ -93,7 +119,8 @@ def cells(fragment: str) -> list[list[str]]:
     Returns:
         The rows, each a list of its cells' text. A row with no cells is left out.
     """
-    rows = [[plain(c) for c in _CELL.findall(row)] for row in _ROW.findall(fragment)]
+    rows = [[plain(cell) for _, cell in markup.blocks(row, _CELL, _CELL_END)]
+            for row in table_rows(fragment)]  # fmt: skip
     return [row for row in rows if row]
 
 

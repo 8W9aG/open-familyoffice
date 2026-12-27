@@ -39,6 +39,7 @@ from datetime import UTC, date, datetime, time, timedelta
 
 from open_familyoffice.data.macro import central_bank_pages as pages
 from open_familyoffice.data.macro import central_banks as cb
+from open_familyoffice.data.macro import markup
 from open_familyoffice.data.macro.bank_pages import Get, cells, fetch, month, page_text, plain
 from open_familyoffice.data.macro.banks import boj_rates
 from open_familyoffice.data.macro.central_banks import BOC, BOE, BOJ, ECB, RBA, Decision
@@ -60,12 +61,13 @@ BOC_LISTED = {
     date(2001, 4, 17): 4.75, date(2001, 5, 29): 4.5, date(2008, 10, 8): 2.5,
 }  # fmt: skip
 CHANGES = {"rate": "change", "main": "main_change"}  # each rate's field, and its change's
+# The range of a policy rate, in percent. The banks' own run from -0.5 to 14, the RBA's of 1990.
+PLAUSIBLE = (-2.0, 25.0)
 LATE = timedelta(days=2)  # how long after a decision its rate may still be missing
 _FRACTIONS = {"¼": 0.25, "½": 0.5, "¾": 0.75, "1/4": 0.25, "1/2": 0.5, "3/4": 0.75}
 _BOC_RATE = re.compile(r"\b(?:at|to|bound of) (?:(\d+(?:\.\d+)?) ?)?(¼|½|¾|1/4|1/2|3/4)? ?"
                        r"(?:%|per ?cent\b)")  # fmt: skip
-_BOC_ITEM = re.compile(r"<item\b.*?</item>", re.S)
-_BOC_TEXT = re.compile(r"<description>(.*?)</description>", re.S)
+_BOC_TEXT, _BOC_END = re.compile(r"<description>"), re.compile(r"</description>")
 _BOE_ITEM = re.compile(r'datetime="(\d{4}-\d{2}-\d{2})"(?:(?!datetime=).)*?'
                        r"Bank Rate \w+ (?:at|to) ([\d.]+)%", re.S | re.I)  # fmt: skip
 _ECB_NAME = re.compile("|".join(ECB_NAMES))
@@ -131,9 +133,9 @@ def ecb(days: Sequence[date], get: Get) -> Rates:
                     for name, by_day in changes.items()}  # fmt: skip
     for day in days[-1:]:
         year = page_text(get, pages.ECB_YEAR.format(year=day.year))
-        for y, m, d, item in pages.ECB_ITEM.findall(year):
+        for listed, item in pages.ecb_items(year):
             link = pages.ECB_DECISION.search(item)
-            if link and date(int(y), int(m), int(d)) == day:
+            if link and listed == day:
                 out[day] = ecb_release(plain(page_text(get, ECB_SITE + link.group(1))))
     return out
 
@@ -182,15 +184,15 @@ def boc(get: Get) -> Rates:
     out: Rates = {}
     for number in range(1, pages.BOC_PAGES + 1):
         page = pages.feed_page(get, pages.BOC_RELEASES.format(page=number))
-        for item in _BOC_ITEM.findall(page):
-            for title, url, day in pages.boc_items(item):
-                if not pages.boc_decides(title, url):
-                    continue
-                rate = boc_rate(title)
-                if rate is None:
-                    rate = boc_rate(" ".join(_BOC_TEXT.findall(item)))
-                if rate is not None:
-                    out[day] = {"rate": rate}
+        for title, url, day, item in pages.boc_entries(page):
+            if not pages.boc_decides(title, url):
+                continue
+            rate = boc_rate(title)
+            if rate is None:
+                texts = (text for _, text in markup.blocks(item, _BOC_TEXT, _BOC_END))
+                rate = boc_rate(" ".join(texts))
+            if rate is not None:
+                out[day] = {"rate": rate}
         if pages.boc_releases(page)[1]:
             break
     return out | {day: {"rate": rate} for day, rate in BOC_LISTED.items()}
@@ -271,14 +273,18 @@ def pull(bank: str, get: Get = fetch, now: datetime | None = None) -> list[Bar]:
         The bars.
 
     Raises:
-        ValueError: The newest decision is over :data:`LATE` old and its rate can't be read,
-            so the bank changed a page.
+        ValueError: A rate is outside :data:`PLAUSIBLE`. Or the newest decision is over
+            :data:`LATE` old and its rate can't be read. In both cases, the bank changed a page.
     """
     now, once = now or datetime.now(UTC), functools.cache(get)
     found = cb.load(bank, lambda b: pages.read(b, once), now)
     past = {d.day: d for d in found if cb.at(bank, d) <= now}
     days = sorted(past)
     rates = read(bank, days, once)
+    low, high = PLAUSIBLE
+    for day, fields in rates.items():
+        if not all(low <= rate <= high for rate in fields.values()):
+            raise ValueError(f"the {bank} rates of {day} are not plausible: {fields}")
     if days and not rates.get(days[-1]) and now - cb.at(bank, past[days[-1]]) > LATE:
         raise ValueError(f"no rate for the {bank} decision of {days[-1]}: did its page change?")
     return bars(bank, past.values(), rates)

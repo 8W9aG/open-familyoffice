@@ -89,6 +89,16 @@ def test_the_indexes_give_each_quarter_s_link_from_1997():
         p.index("<p>Quarterly refunding</p>")
 
 
+def test_an_index_takes_only_a_link_of_a_quarter_after_its_year():
+    link = '<a href="/news/{}">{}</a>'
+    page = ("<th colspan=4>Year</th><th colspan=4><p> 2026</p></th>"
+            + link.format("a", " 2nd Quarter") + link.format("b", "Home")
+            + "<abbr href=/news/c>3rd Quarter</abbr><a name=x>4th Quarter</a>"
+            + "<a href=https://example.com/d>1st Quarter</a>"
+            + "<th colspan=2>2025</th>" + link.format("e", "3rd Quarter"))  # fmt: skip
+    assert p.index(page) == {(2026, 2): "/news/a", (2026, 3): "/news/e"}
+
+
 def test_a_document_gives_its_day_and_its_own_text_only():
     assert p.document(_page("2026-02-04", "One &amp;<br>\n two")) == (date(2026, 2, 4), "One & two")
     quoted = _page("2026-02-04", "x").replace("=2026-02-04", '="2026-02-04"')

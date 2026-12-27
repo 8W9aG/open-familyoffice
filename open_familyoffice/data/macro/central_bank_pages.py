@@ -35,10 +35,10 @@ import urllib.error
 from collections.abc import Callable, Iterable
 from datetime import UTC, date, datetime, time, timedelta
 
-from open_familyoffice.data.macro import boj_pages
+from open_familyoffice.data.macro import boj_pages, markup
 from open_familyoffice.data.macro.bank_pages import (
-    CAPTION,
     Get,
+    captioned,
     cells,
     fetch,
     last_day,
@@ -89,8 +89,8 @@ UNSCHEDULED = {
     BOC: (date(2001, 9, 17), date(2008, 10, 8), date(2020, 3, 13), date(2020, 3, 27)),
     RBA: (date(2020, 3, 19),),
 }  # fmt: skip
-ECB_ITEM = re.compile(r'<dt[^>]*isoDate="(\d{4})-(\d{2})-(\d{2})"[^>]*>.*?</dt>\s*<dd>(.*?)</dd>',
-                       re.S | re.I)  # fmt: skip
+_ECB_DAY = re.compile(r'isoDate="(\d{4}-\d{2}-\d{2})"', re.I)
+_ECB_TEXT = re.compile(r"</dt>\s*<dd>", re.I)
 ECB_DECISION = re.compile(
     r'href="(/press/pr/date/[^"]+)"[^>]*>\s*Monetary policy decisions\s*<', re.I
 )  # 2016's December item says "Monetary Policy Decisions"
@@ -99,14 +99,34 @@ _ECB_MEETING = re.compile(r"(\d{2})/(\d{2})/(\d{4}) Governing Council of the ECB
 _BOE_YEAR = re.compile(r"(\d{4}) (?:confirmed|provisional) dates")
 _BOE_DAY = re.compile(r"(?:Monday|Tuesday|Wednesday|Thursday|Friday) (\d{1,2}) ([A-Z][a-z]+)")
 # An RSS item's title, link and day. The time of dc:date is the ET time, not UTC.
-_BOC_ITEM = re.compile(r"<item\b.*?<title>([^<]*)</title>\s*<link>([^<]*)</link>.*?"
-                       r"<dc:date>(\d{4}-\d{2}-\d{2})", re.S)  # fmt: skip
+_BOC_TITLE = re.compile(r"<title>([^<]*)</title>\s*<link>([^<]*)</link>")
+_BOC_DAY = re.compile(r"<dc:date>(\d{4}-\d{2}-\d{2})")
 _BOC_DECISION = re.compile(r"^Bank of Canada (keeps|maintains|lowers|raises|reduces|increases|"
                            r"cuts|holds|will maintain)\b.*\b(rate|target)\b|Coordinated "
                            r"Interest Rate Reductions", re.I)  # fmt: skip
 _BOC_ANNOUNCEMENT = re.compile(r"^Interest Rate Announcement\b")
 _RBA_ITEM = re.compile(r'href="/media-releases/\d{4}/mr-[\d-]+\.html">\s*(\d{1,2}) ([A-Z][a-z]+) '
                        r"(\d{4})\s*<")  # fmt: skip
+
+
+def ecb_items(page: str) -> list[tuple[date, str]]:
+    """The items on one year's list of the ECB.
+
+    Args:
+        page: The year's list (:data:`ECB_YEAR`).
+
+    Returns:
+        Each item's day and its HTML, in the list's order. A decision's item can hold a list of
+        its own, with the press conference's statement. Its HTML then ends where that list starts.
+    """
+    out = []
+    for part in markup.items(page, "dt"):
+        head, _, rest = part.partition(">")
+        day, start = _ECB_DAY.search(head), _ECB_TEXT.search(rest)
+        if day and start:
+            item = rest[start.end() :].partition("</dd>")[0]
+            out.append((date.fromisoformat(day[1]), item))
+    return out
 
 
 def ecb_decisions(page: str) -> list[date]:
@@ -119,8 +139,7 @@ def ecb_decisions(page: str) -> list[date]:
         The days of the items with a press release called "Monetary policy decisions", in
         any case.
     """
-    return sorted({date(int(y), int(m), int(d)) for y, m, d, item in ECB_ITEM.findall(page)
-                   if ECB_DECISION.search(item)})  # fmt: skip
+    return sorted({day for day, item in ecb_items(page) if ECB_DECISION.search(item)})
 
 
 def ecb_meetings(page: str) -> list[date]:
@@ -186,6 +205,26 @@ def boe_dates(page: str) -> list[date]:
     return sorted(out)
 
 
+def boc_entries(page: str) -> list[tuple[str, str, date, str]]:
+    """The items on one page of a Bank of Canada RSS feed, each with its XML.
+
+    Args:
+        page: The page of the feed, such as :data:`BOC_RELEASES`.
+
+    Returns:
+        Each item's title, unescaped, its link, its day and its XML, in the feed's order. An
+        item without a title, a link or a day is left out.
+    """
+    out = []
+    for part in markup.items(page, "item"):
+        item = part.partition("</item>")[0]
+        named = _BOC_TITLE.search(item)
+        if named and (day := _BOC_DAY.search(item, named.end())):
+            title, url = html.unescape(named[1]).strip(), named[2].strip()
+            out.append((title, url, date.fromisoformat(day[1]), item))
+    return out
+
+
 def boc_items(page: str) -> list[tuple[str, str, date]]:
     """The items on one page of a Bank of Canada RSS feed.
 
@@ -195,8 +234,7 @@ def boc_items(page: str) -> list[tuple[str, str, date]]:
     Returns:
         Each item's title, unescaped, its link and its day, in the feed's order.
     """
-    return [(html.unescape(title).strip(), url.strip(), date.fromisoformat(day))
-            for title, url, day in _BOC_ITEM.findall(page)]  # fmt: skip
+    return [(title, url, day) for title, url, day, _ in boc_entries(page)]
 
 
 def boc_decides(title: str, url: str) -> bool:
@@ -301,10 +339,10 @@ def rba_schedule(page: str) -> list[date]:
         The days.
     """
     out = set()
-    for year, table in CAPTION.findall(page):
+    for year, table in captioned(page):
         for row in cells(table):
             if len(row) > 1 and re.search(r"\d", row[1]):
-                out.add(last_day(row[1], int(year)))
+                out.add(last_day(row[1], year))
     return sorted(out)
 
 

@@ -330,10 +330,18 @@ def pull(registry: Registry, store: Store, now: datetime, read: kalshi.Get = kal
     Returns:
         The status of each division with a pending match, by its key (``store.series_key``): "ok",
         how many matches lack a book, or why the read failed. It is logged too. Later ticks try
-        a failed division and a match with no row again.
+        a failed division and a match with no row again. When the stored rows can't be read,
+        one status stands for every division.
     """
     statuses = {}
-    for division, matches in pending(registry, store, now).items():
+    try:
+        waiting = pending(registry, store, now)
+    except Exception as error:  # noqa: BLE001 (one bad stored row mustn't stop the tick)
+        every = Source(kalshi_matches.DATASET, "books")
+        status = redact(f"error: {type(error).__name__}: {error}")[:300]
+        store.log_pull(every, now, status)
+        return {series_key(every): status}
+    for division, matches in waiting.items():
         series = Source(kalshi_matches.DATASET, f"{division}/books")
         kept = 0
         try:

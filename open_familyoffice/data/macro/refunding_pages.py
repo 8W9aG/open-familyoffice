@@ -14,6 +14,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
+from open_familyoffice.data.macro import markup
 from open_familyoffice.data.macro.fomc import ET
 
 START = (1997, 3)  # the first quarter whose two documents are web pages
@@ -23,9 +24,11 @@ TERMS = (3, 5, 10)  # the original terms, in years, of the notes in a refunding 
 
 Quarter = tuple[int, int]
 
-# An index's year, or its link to one quarter's document. The two indexes differ in markup.
-_ENTRY = re.compile(r"colspan=4[^>]*>(?:<p>)?\s*(\d{4})"
-                    r'|<a [^>]*?href="?(/[^\s">]+)"?[^>]*>\s*(\d)\w\w Quarter')  # fmt: skip
+# An index's year is after a heading's tag. After a link's tag is the document's quarter. The
+# two indexes differ in markup.
+_YEAR = re.compile(r"(?:<p>)?\s*(\d{4})")
+_LINK = re.compile(r'href="?(/[^\s">]+)')
+_QUARTER = re.compile(r"\s*(\d)\w\w Quarter")
 _DAY = re.compile(r"data-news-date=\"?(\d{4}-\d{2}-\d{2})")
 _BODY = "field--name-field-news-body"
 _DATE = r"(?:\w+day, )?([A-Z][a-z]+ \d{1,2})(?:, ?(\d{4}))?"
@@ -94,11 +97,13 @@ def index(page: str) -> dict[Quarter, str]:
         ValueError: The page has no such link, so its markup changed.
     """
     out, year = {}, 0  # pragma: no mutate, equivalent: a heading comes first
-    for heading, link, quarter in _ENTRY.findall(page):
-        if heading:
-            year = int(heading)
-        elif (year, int(quarter)) >= START:
-            out[year, int(quarter)] = html.unescape(link)
+    for tag in markup.tags(page):
+        if "colspan=4" in tag[0] and (heading := _YEAR.match(page, tag.end())):
+            year = int(heading[1])
+        elif tag[0].startswith("<a ") and (named := _QUARTER.match(page, tag.end())):
+            link, quarter = _LINK.search(tag[0]), int(named[1])
+            if link and (year, quarter) >= START:
+                out[year, quarter] = html.unescape(link[1])
     if not out:
         raise ValueError("a Treasury refunding index has no document")
     return out
@@ -121,7 +126,7 @@ def document(page: str) -> tuple[date, str]:
         raise ValueError("a Treasury refunding release has no day or no text")
     body = page.partition(_BODY)[2].partition(">")[2].partition("</article>")[0]  # fmt: skip
     return (date.fromisoformat(day[1]),
-            re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]*>", " ", body))).strip())  # fmt: skip
+            re.sub(r"\s+", " ", html.unescape(markup.untagged(body))).strip())  # fmt: skip
 
 
 def _day(text: str, year: str | None, after: date) -> date:

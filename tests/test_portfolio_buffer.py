@@ -8,6 +8,7 @@ import pytest
 from open_familyoffice import tick
 from open_familyoffice.evaluation.harness import Settings, market, simulate, strategy_policy
 from open_familyoffice.fields import RegistryError
+from open_familyoffice.paper_trading import portfolio_targets
 from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.portfolios import combined, simulated_portfolio
 from open_familyoffice.sizing.weights import apply_buffer, net_buffer
@@ -126,7 +127,8 @@ def test_the_tick_buffers_a_live_portfolio_as_the_backtest_does(root, tmp_path, 
     _status(root, "pair", "live")
     _write(root, "portfolios", "mix", "name: M\ndescription: D\nstatus: live\nbuffer: 0.2\n"
            "strategies:\n  - strategy: hold-a\n  - strategy: pair\n")  # fmt: skip
-    monkeypatch.setattr(tick, "fills", lambda *_a, **_k: {"AAA": 100.0, "BBB": 100.0})
+    for reader in (tick, portfolio_targets):
+        monkeypatch.setattr(reader, "fills", lambda *_a, **_k: {"AAA": 100.0, "BBB": 100.0})
     store = Store(tmp_path)
     store.act("portfolios", "mix", datetime(2026, 1, 1, tzinfo=UTC), before, then)
     tick.run(load(root), store, T0, Fetchers(), code({"hold-a": {"AAA": 1.0},

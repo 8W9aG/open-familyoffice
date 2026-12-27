@@ -67,12 +67,10 @@ from open_familyoffice.data.markets.fetchers import (
 from open_familyoffice.data.markets.web import redact
 from open_familyoffice.graph.graphs import HORIZON, Graph, graph
 from open_familyoffice.paper_trading import betting as betting_paper
-from open_familyoffice.paper_trading import kalshi_books
+from open_familyoffice.paper_trading import kalshi_books, portfolio_targets
 from open_familyoffice.pooling import paper as pool_paper
-from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import DAILY, bar_horizon, due, finest
 from open_familyoffice.sizing.book import booked, reads_book
-from open_familyoffice.sizing.weights import net_buffer
 from open_familyoffice.storage.pull_holes import FAILED as FAILED
 from open_familyoffice.storage.pull_holes import PASSED as PASSED
 from open_familyoffice.storage.pull_holes import STALE_AFTER as STALE_AFTER
@@ -85,9 +83,6 @@ from open_familyoffice.tick_reads import (
     decision_time,
     drifted_at,
     fills,
-    portfolio_closes,
-    portfolio_decision_time,
-    targets_at,
 )
 from open_familyoffice.tick_reads import price as price
 from open_familyoffice.units import (
@@ -95,7 +90,6 @@ from open_familyoffice.units import (
     ART,
     LIVE,
     PREDICTION,
-    WINDOWED_WEIGHTINGS,
     Registry,
     Source,
     Strategy,
@@ -295,8 +289,9 @@ def _pull_one(store: Store, fetchers: Mapping[str, Fetcher], source: Source, bar
         status = f"no fetcher for {source.dataset}"
         store.log_pull(source, now, status, horizon=bars)
         return status
-    known, status = store.bars(source, bars), "ok"
+    status = "ok"
     try:
+        known = store.bars(source, bars)
         rooted = {"root": store.root} if source.dataset in ROOTED else {}
         try:
             fetched = fetch(source.symbol, bars, known[-1].time if known else None, **rooted)
@@ -315,6 +310,18 @@ def _pull_one(store: Store, fetchers: Mapping[str, Fetcher], source: Source, bar
     if status == "ok":
         store.pulled(source, now, bars)
     return status
+
+
+def _failed(error: Exception) -> str:
+    """What a unit's action says when it failed.
+
+    Args:
+        error: The error.
+
+    Returns:
+        Its type and its text, at most 300 characters.
+    """
+    return f"error: {type(error).__name__}: {error}"[:300]
 
 
 def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
@@ -338,20 +345,20 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
     Returns:
         What happened: "acted", "not due", "no new bar", "no code", or the error.
     """
-    at = decision_time(registry, store, s, now)
-    if isinstance(at, str):
-        return at
-    targets_of = code.targets_for(s, implementation)
-    if targets_of is None:
-        return "no code"
-    prices = fills(registry, store, s.tickers, at, bar_horizon(s.horizon), now=now)
     try:
+        at = decision_time(registry, store, s, now)
+        if isinstance(at, str):
+            return at
+        targets_of = code.targets_for(s, implementation)
+        if targets_of is None:
+            return "no code"
+        prices = fills(registry, store, s.tickers, at, bar_horizon(s.horizon), now=now)
         targets = code.checked(s, targets_of(data_at(registry, store, s, at), at))
         if reads_book(s):  # a buffer or a passive one: on its drifted weights, as the backtest
             drifted = drifted_at(store.ledger("strategies", s.id), at, prices)
             targets = code.checked(s, booked(s, targets, drifted))
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)
-        return f"error: {type(error).__name__}: {error}"[:300]
+        return _failed(error)
     store.act("strategies", s.id, at, targets, prices)
     store.acted("strategies", s.id, at)
     return "acted"
@@ -367,44 +374,19 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
         now: The tick's time.
 
     Returns:
-        What happened: "acted", "not due", "no new bar", or why it can't act yet.
+        What happened: "acted", "not due", "no new bar", why it can't act yet, or the error.
     """
     p = registry.portfolios[portfolio_id]
     if p.pool is not None:  # its record combines its members' (#3485)
         return pool_paper.act(registry, store, p, p.pool, now, VENUES[PAPER_VENUE])
-    for h in p.holdings:  # its ledger has orders, not targets (#1755)
-        if event_replay.is_contracts(registry, registry.strategies[h.strategy]):
-            return f"{h.strategy} trades contracts, which a paper portfolio can't hold yet"
-    at = portfolio_decision_time(registry, store, p, now)
-    if isinstance(at, str):
-        return at
-    bars = bar_horizon(finest([registry.strategies[h.strategy].horizon for h in p.holdings]))
-    prices = fills(registry, store, p.tickers, at, bars, now=now, fallback=True)
-    # Each strategy's latest targets at or before ``at``, drifted to ``at`` by the fill prices.
-    # The backtest drifts a member's book between its decisions by the same rule (#2068).
-    # Every holding must have acted by then.
-    shares = {}
-    for h in p.holdings:
-        ledger = store.ledger("strategies", h.strategy)
-        if targets_at(ledger, at) is None:
-            return f"{h.strategy} has not acted yet"
-        shares[h.strategy] = drifted_at(ledger, at, prices)
-    # Only windowed weightings read closes, strictly as visible at ``at`` (before its close).
-    closes = {}  # pragma: no mutate, equivalent: no other weighting reads it
-    if p.weighting in WINDOWED_WEIGHTINGS:
-        closes = portfolio_closes(registry, store, p.tickers, at, bars)
-    regime = regime_paper.decide(registry, store, p, at)  # None for another weighting (#3272)
-    if isinstance(regime, str):
-        return regime
-    combined: dict[str, float] = {}
-    by_strategy = regime.weights if regime else holding_weights(p, shares, closes)
-    for sid, weight in by_strategy.items():
-        for ticker, share in shares[sid].items():
-            combined[ticker] = combined.get(ticker, 0.0) + weight * share
-    if p.buffer is not None:  # as the backtest does, on the weights drifted to now (#1640)
-        drifted = drifted_at(store.ledger("portfolios", p.id), at, prices)
-        combined = net_buffer(combined, drifted, p.buffer)
-    store.act("portfolios", p.id, at, combined, prices, regime.line if regime else None)
+    try:
+        found = portfolio_targets.combined(registry, store, p, now)
+    except Exception as error:  # noqa: BLE001 (one portfolio mustn't stop the tick)
+        return _failed(error)
+    if isinstance(found, str):
+        return found
+    at, combined, prices, line = found
+    store.act("portfolios", p.id, at, combined, prices, line)
     store.acted("portfolios", p.id, at)
     return "acted"
 
