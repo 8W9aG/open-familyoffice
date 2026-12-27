@@ -66,11 +66,12 @@ def test_a_later_sale_never_changes_a_reason():
 
 def test_a_bar_counts_the_flagged_sales_apart():
     prices = [float(n) for n in range(11, 0, -1)]
-    found = wash.bar(date(2022, 7, 1), wash.Day(prices, [5.0, 6.0]))
+    found = wash.bar(date(2022, 7, 1), wash.Day(prices, [5.0, 6.0], [99.0]))
     assert found.time == "2022-07-01T00:00:00+00:00"
     assert found.values == {"sales": 11.0, "volume_eth": 66.0, "wash_sales": 2.0,
-                            "wash_volume_eth": 11.0, "low_eth": 2.0, "median_eth": 6.0}  # fmt: skip
-    assert wash.bar(date(2022, 7, 1), wash.Day([4.0], [])).values["low_eth"] == 4.0
+                            "wash_volume_eth": 11.0, "far_sales": 1.0,
+                            "far_volume_eth": 99.0, "low_eth": 2.0, "median_eth": 6.0}  # fmt: skip
+    assert wash.bar(date(2022, 7, 1), wash.Day([4.0], [], [])).values["low_eth"] == 4.0
 
 
 def test_each_day_has_a_bar_and_the_days_before_only_give_reasons():
@@ -78,6 +79,15 @@ def test_each_day_has_a_bar_and_the_days_before_only_give_reasons():
     first = date(2022, 7, 1) + timedelta(1)
     bars = wash.bars(sales, first, first + timedelta(2))
     assert [b.time[:10] for b in bars] == ["2022-07-02", "2022-07-03", "2022-07-04"]
-    quiet = {"sales": 0.0, "volume_eth": 0.0, "wash_sales": 0.0, "wash_volume_eth": 0.0}
+    quiet = {"sales": 0.0, "volume_eth": 0.0, "wash_sales": 0.0, "wash_volume_eth": 0.0,
+             "far_sales": 0.0, "far_volume_eth": 0.0}  # fmt: skip
     assert bars[0].values == bars[2].values == quiet
     assert bars[1].values == quiet | {"wash_sales": 1.0, "wash_volume_eth": 2.0}
+
+
+def test_a_sale_far_from_the_usual_price_is_not_called_a_wash_trade():
+    before = [_sale(0, n, f"s{n}", f"b{n}") for n in range(5)]
+    day = date(2022, 7, 2)
+    [bar] = wash.bars([*before, _sale(1, 9, ANN, BOB, 11.0), _sale(1, 8, CAT, DAN)], day, day)
+    assert bar.values["far_sales"] == 1.0 and bar.values["far_volume_eth"] == 11.0
+    assert bar.values["wash_sales"] == 0.0 and bar.values["volume_eth"] == 1.0

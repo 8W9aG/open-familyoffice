@@ -10,9 +10,10 @@ checks every sale of every collection against the wash-trade rules, and writes :
 lines give each year's sales by venue and by reason, and each year's top collections. ``tickers``
 registers those collections.
 
-The rule for the tickers was fixed before any volume was read: the :data:`TOP` ERC-721 contracts
-with the most ETH volume that the rules don't flag, for each year since 2021. So a collection that
-died later stays in. A year's list is known only at the end of that year.
+The rule for the tickers was fixed before any volume was read. It takes the :data:`TOP`
+contracts with the most ETH volume in each year since 2021. Only ERC-721 contracts count, and
+only the volume that the rules of :mod:`nft.wash` don't flag. So a collection that died later
+stays in. A year's list is known only at the end of that year.
 """
 
 from __future__ import annotations
@@ -324,6 +325,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--write", action="store_true", help="write the ticker files")
     args = parser.parse_args(argv)
+    # The bucket gets a day's files a few hours after its end, so today is never there.
     until = args.until or datetime.now(UTC).date() - timedelta(1)
     if args.task == "pull":
         failed = pull(args.store, until, args.workers)

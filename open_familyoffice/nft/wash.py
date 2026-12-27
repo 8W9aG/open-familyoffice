@@ -133,10 +133,15 @@ def reasons(sales: Sequence[Sale]) -> list[str | None]:
 
 
 class Day(NamedTuple):
-    """One day's sales of a collection: the prices that count, and those of the flagged sales."""
+    """One day's prices of a collection: the sales that count, and the two kinds that don't.
+
+    ``wash`` has the sales whose wallets give the reason. ``far`` has those far from the usual price
+    (:data:`PRICE`). Many of these are honest sales of a rare token.
+    """
 
     kept: list[float]
-    flagged: list[float]
+    wash: list[float]
+    far: list[float]
 
 
 def bar(day: date, found: Day) -> Bar:
@@ -147,14 +152,16 @@ def bar(day: date, found: Day) -> Bar:
         found: Its prices, in ETH.
 
     Returns:
-        The bar. ``sales`` and ``volume_eth`` leave out the flagged sales, which
-        ``wash_sales`` and ``wash_volume_eth`` count. ``low_eth`` is the price that a
-        :data:`LOW` share of the sales is at or below, and ``median_eth`` is the median. A day
-        with no sale that counts has neither.
+        The bar. ``sales`` and ``volume_eth`` leave out the flagged sales.
+        ``wash_sales`` and ``wash_volume_eth`` count those that their wallets give away, and
+        ``far_sales`` and ``far_volume_eth`` those far from the usual price. ``low_eth`` is the
+        price that a :data:`LOW` share of the sales is at or below, and ``median_eth`` is the
+        median. A day with no sale that counts has neither.
     """
-    values = {"sales": float(len(found.kept)), "volume_eth": math.fsum(found.kept),
-              "wash_sales": float(len(found.flagged)),
-              "wash_volume_eth": math.fsum(found.flagged)}  # fmt: skip
+    values = {}
+    for prefix, prices in (("", found.kept), ("wash_", found.wash), ("far_", found.far)):
+        values[f"{prefix}sales"] = float(len(prices))
+        values[f"{prefix}volume_eth"] = math.fsum(prices)
     if prices := sorted(found.kept):
         values["low_eth"] = prices[math.ceil(LOW * len(prices)) - 1]
         values["median_eth"] = statistics.median(prices)
@@ -172,9 +179,11 @@ def bars(sales: Sequence[Sale], first: date, last: date) -> list[Bar]:
     Returns:
         The bars.
     """
-    days = {first + timedelta(n): Day([], []) for n in range((last - first).days + 1)}
+    days = {first + timedelta(n): Day([], [], []) for n in range((last - first).days + 1)}
     pairs = zip(sales, reasons(sales), strict=True)  # pragma: no mutate, equivalent: one length
     for sale, why in pairs:
         if (day := day_of(sale)) in days:
-            (days[day].flagged if why else days[day].kept).append(sale.eth)
+            found = days[day]
+            kind = {None: found.kept, PRICE: found.far}.get(why, found.wash)
+            kind.append(sale.eth)
     return [bar(day, found) for day, found in days.items()]

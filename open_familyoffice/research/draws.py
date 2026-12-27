@@ -49,7 +49,7 @@ def choose(
     first. Inside each, a ticker that a strategy or portfolio uses (:func:`used`) comes
     before others. Inside the first tier with a ticker the choice is random, and a ticker
     that a recent research draw holds weighs ``claimed_weight``. A ticker in
-    :data:`units.UNREPORTED` is never drawn: a painting has a few stated values (#1710), and an
+    :data:`units.UNREPORTED` is never drawn. A painting has a few stated values (#1710), and an
     NFT collection has no price at which anyone could trade (#1711).
 
     Args:
