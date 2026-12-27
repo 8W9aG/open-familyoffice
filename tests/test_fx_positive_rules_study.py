@@ -198,7 +198,9 @@ def test_the_wide_count_has_every_trial_of_the_candidates_families(rows):
     families = got["their families"]
     assert set(fx.POOL) < set(families) and "fx-majors-tsmom-band" in families
     counts = {r["counted"]: r for r in rows if r["kind"] == "trials"}
-    assert len(counts) == 4 and counts["their families"]["trials"] == len(families) + 1
+    # The paper's rows are frozen, and a later revision can add a trial to a family.
+    assert len(counts) == 4
+    assert len(fx.POOL) + 1 < counts["their families"]["trials"] <= len(families) + 1
     assert all(r["dsr"] < counts["the record's"]["dsr"] for r in list(counts.values())[1:])
 
 
