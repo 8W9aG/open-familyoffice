@@ -7,8 +7,11 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 
 from open_familyoffice.art import replay as r
+from open_familyoffice.bootstrap_blocks.harness_gap import cash_gap_test
 from open_familyoffice.costs.matching import PREDICTION, Payoff
 from open_familyoffice.evaluation.harness import CAPITAL
+from open_familyoffice.evaluation.harness_checks import after_tax_cash
+from open_familyoffice.evaluation.verdict import Case
 from open_familyoffice.store.store import Bar
 
 START = datetime(2024, 1, 1, 15, tzinfo=UTC)
@@ -76,6 +79,8 @@ def test_a_value_or_a_sale_is_known_from_its_time():
     before = SOLD.known(day(6, 8))
     assert (before.sold, before.paid, before.stated_return) == (None, None, None)
     assert SOLD.known(day(6, 9)) == SOLD
+    late = replace(SOLD, values=(*SOLD.values, (day(9), 31.0)))
+    assert late.known(day(6, 9)) == SOLD  # a value from after the sale isn't known at the sale
 
 
 def test_the_marks_of_an_unsold_painting():
@@ -117,8 +122,32 @@ def test_an_order_that_the_cash_can_not_pay_is_missed():
     three = [_painting(f"MW-00{n}") for n in (1, 2, 3)]
     rep = r.replay(three, _all(0.5), END, capital=1000.0)
     assert (rep.bought, rep.missed) == (2, 1)  # the second takes all the cash, to the cent
+    assert r.replay(three, _all(0.6), END, capital=1000.0).missed == 2
+    tiny = r.replay(three, _all(0.0005), END, capital=1000.0)  # a stake of half a dollar
+    assert (tiny.bought, tiny.missed) == (3, 0)
     none = r.replay(three, _all(0.0), END, capital=1000.0)
     assert (none.bought, none.missed) == (0, 0)
+
+
+def test_a_payment_at_midnight_counts_on_that_day_with_every_other_one():
+    two = [_painting(n, sold=day(6), paid=paid) for n, paid in (("A", 30.0), ("B", 10.0))]
+    rep = r.replay(two, _all(0.25), END, capital=1000.0)
+    assert [p.day for p in rep.payoffs] == [date(2024, 1, 6)] * 2
+    assert [p.amount for p in rep.payoffs] == [125.0, -125.0]
+    assert rep.returns == pytest.approx([0.0] * 9) and rep.exposures[-1] == 0
+
+
+def test_an_offer_at_the_end_is_the_last_one_bought():
+    last = _painting("Z", offered=END)
+    assert r.replay([SOLD, last], _all(0.1), END).bought == 2
+
+
+def test_what_is_public_at_the_time_of_the_offer_is_no_look_ahead():
+    """A sale or a value at the very time of the decision was known by then."""
+    sold = _painting(offered=day(2), sold=day(2), paid=30.0)
+    valued = _painting(offered=day(2), values=((day(2), 21.0),))
+    for p in (sold, valued):
+        assert r.replay([p], _all(0.1), END, feed=lambda q, _at: q).caught
 
 
 def test_paintings_are_bought_in_the_order_of_their_offers_from_the_next_midnight():
@@ -180,3 +209,24 @@ def test_the_judge_reads_the_replay():
     assert rep.payoffs[1].amount == pytest.approx(0.02 * CAPITAL / 20)
     peeked = r.evaluate("every", replace(rep, caught=False), end)
     assert peeked.verdict == "rejected"
+
+
+BILLS = [{"time": "2023-12-01T00:00:00+00:00", "values": {"value": 3.6},
+          "seen_at": "2023-12-02T00:00:00+00:00"}]  # fmt: skip
+
+
+@pytest.mark.parametrize(("end", "size"), [(day(4), 1), (day(9), 5), (END, 5)])
+def test_the_judge_gets_the_replays_case(monkeypatch, end, size):
+    rep = r.replay([replace(SOLD, sold=day(3), paid=30.0)], _all(0.5), end, BILLS)
+    cases = []
+    monkeypatch.setattr(r, "judge", cases.append)
+    r.evaluate("every", rep, end, 5000.0, "us", 7)
+    excess, gap = after_tax_cash(rep.times, rep.returns, rep.bills, rep.payoffs, "us", 5000.0)
+    test = cash_gap_test(rep.times, rep.returns, rep.bills, rep.payoffs, "us", 5000.0, 7)
+    assert cases == [Case(
+        "strategies", "every", end.isoformat(), rep.times[0], rep.times[-1], [list(rep.returns)],
+        0, 0.0, rep.bills, excess, True, block=size, lags=size, seed=7,
+        exposure=statistics.fmean(rep.exposures), cash_benchmark=True, bills=rep.bills,
+        sharpe_gap=gap, bets=1, times=rep.times, gap_test=test)]  # fmt: skip
+    r.evaluate("every", replace(rep, bills=()), end)
+    assert (cases[1].benchmark, cases[1].seed) == ((0.0,) * len(rep.returns), 0)

@@ -218,9 +218,9 @@ def replay(
     if how not in MARKS:
         raise ValueError(f"{how!r} is not one of {', '.join(MARKS)}")
     queue = sorted((p for p in paintings if p.offered <= at), key=lambda p: (p.offered, p.id))
-    start = (queue[0].offered if queue else at).astimezone(UTC)
+    start = queue[0].offered if queue else at
     first = datetime(start.year, start.month, start.day, tzinfo=UTC) + DAY
-    days = [first + n * DAY for n in range(max((at - first) // DAY + 1, 0))]
+    days = [first + n * DAY for n in range((at - first) // DAY + 1)]
     if len(days) < 3:
         raise ValueError(f"{len(days)} day(s): a replay needs at least 2 periods")
     earned = cash.bill_returns([dict(r) for r in bill_records], days)

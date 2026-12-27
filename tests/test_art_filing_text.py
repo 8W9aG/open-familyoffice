@@ -74,6 +74,7 @@ def _table(cost, expense, total):
     ("1,326,190.69", "145,809.31", "1,472,000", 1_472_000, 1_326_190.69),
     ("2,000,000", "220,000", "2,220,0000", 2_220_000, 2_000_000),  # a digit too many
     ("569,80 3", "62,697", "632,500", 632_500, 569_803),  # a cut cost
+    ("700,000", "300,000", "2,000,000", 1_000_000, 700_000),
     ("700,000", "9", "1,000,000", 1_000_000, 700_000),  # at each end of the share, no change
     ("1,000,000", "9", "1,000,000", 1_000_000, 1_000_000),
 ])  # fmt: skip
@@ -102,6 +103,8 @@ def test_a_sale_with_only_the_payment_gives_only_the_payment():
     assert ft.report(words) == {"distribution": 26.67}
     loss = words + " and a net annualized return of -4.5%"
     assert ft.report(loss)["net_return"] == pytest.approx(-0.045)
+    fine = ft.report(words + " and a net annualized return of 12.345678%")
+    assert fine["net_return"] == 0.123457  # to six places
 
 
 def test_no_subject_without_a_heading_or_a_series():

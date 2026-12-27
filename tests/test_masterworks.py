@@ -105,10 +105,40 @@ def test_a_vault_reads_each_document_once_for_all_its_series():
 def test_a_strange_file_name_is_refused():
     sec = Sec([(1, "2024-01-01T10:00:00.000Z", "1-U", VALUE)])
     reader = mw.Reader()
-    with pytest.raises(ValueError, match="document"):
+    with pytest.raises(ValueError, match="unexpected SEC document: "):
         reader.words(77, _acc(1), "../../x", sec)
-    with pytest.raises(ValueError, match="accession"):
+    with pytest.raises(ValueError, match="unexpected SEC accession: "):
         reader.words(77, "../1", "d1.htm", sec)
+
+
+def test_a_strange_list_of_filings_is_refused():
+    page = Sec([(1, "2024-01-01T10:00:00.000Z", "1-U", VALUE)])._page([])
+    odd = {"filings": {"recent": page, "files": [{"name": "../../x.json"}]}}
+    with pytest.raises(ValueError, match="unexpected SEC submissions: "):
+        mw.filings(77, lambda _url: json.dumps(odd).encode())
+    short = {"filings": {"recent": {**page, "form": ["1-U"]}, "files": []}}
+    with pytest.raises(ValueError, match="argument"):  # a list with a missing cell isn't cut
+        mw.filings(77, lambda _url: json.dumps(short).encode())
+
+
+def test_a_circular_without_the_series_gives_nothing():
+    assert mw.read("1-A", VAULT.decode(), 999) == {}
+
+
+def test_the_progress_names_the_symbol_and_counts_its_filings(monkeypatch):
+    seen = []
+
+    class Progress:
+        def __init__(self, label, total):
+            seen.append((label, total))
+
+        def step(self):
+            seen.append("step")
+
+    monkeypatch.setattr(mw, "Progress", Progress)
+    rows = [(n, f"2024-0{n}-01T10:00:00.000Z", "1-U", VALUE) for n in (1, 2)]
+    mw.Reader().fetch("77", "daily", None, Sec(rows))
+    assert seen == [("masterworks-edgar 77", 2), "step", "step"]
 
 
 def test_the_fetcher_is_registered_and_the_tick_clears_it(monkeypatch):
