@@ -2,7 +2,7 @@
   "strategy": "kalshi-gdp-base-rate",
   "fingerprint": "1a85feb9982a18b012bd474ee3e5333ad8710e7582b2ba3850cb280bc481006f",
   "context": "e022160d02cfe0da1f9a144e02d68bf0a2deb0e7fc07361bf8936a98f404d038",
-  "run": "2026-12-27T19:16:06.829227+00:00",
+  "run": "2026-12-27T19:18:37.069533+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-27T00:00:00+00:00",
   "periods": 2005,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.1281, one-sided p 0.0552 over 66 month(s), at most the level 10% with a gap above 0 (#3583); per period the gap is 0.026921 (#2948), and its mean excess over the benchmark is 0.000032"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.1279, one-sided p 0.0556 over 66 month(s), at most the level 10% with a gap above 0 (#3583); per period the gap is 0.026892 (#2948), and its mean excess over the benchmark is 0.000032"
     },
     {
       "name": "maximum drawdown",
@@ -46,7 +46,7 @@
     {
       "name": "contract fills",
       "passed": true,
-      "reason": "131 of 3162 orders filled at later trades; 0 sales before settlement; fees 0.98% of starting capital"
+      "reason": "131 of 3163 orders filled at later trades; 0 sales before settlement; fees 0.98% of starting capital"
     },
     {
       "name": "tax",
@@ -70,11 +70,11 @@
     }
   ],
   "strategy, net": {
-    "total": 0.314330173074,
-    "a year": 0.0510784574969,
-    "volatility": 0.022797436119,
-    "sharpe": 0.497298001763,
-    "sortino": 0.764345423077,
+    "total": 0.314239324074,
+    "a year": 0.0510652154357,
+    "volatility": 0.0227974644307,
+    "sharpe": 0.496827786459,
+    "sortino": 0.763622503796,
     "max drawdown": -0.051235252133
   },
   "buy and hold": {
@@ -89,35 +89,35 @@
     "costs": 0.0097599,
     "mean gross exposure": 0.0183320745902,
     "time in market": 0.947480554046,
-    "capital efficiency": 0.729449863947,
-    "dsr": 0.877791995859,
-    "sharpe": 0.11488560554,
-    "sharpe, excess": 0.0307085985684,
+    "capital efficiency": 0.728762560004,
+    "dsr": 0.877568839738,
+    "sharpe": 0.114856558587,
+    "sharpe, excess": 0.0306796110765,
     "in-market periods": 1909.0,
-    "in-market return": 3.84333842088e-05,
-    "in-market excess over benchmark": 3.84333842088e-05,
-    "in-market sharpe": 0.0314716183098,
-    "in-market psr": 0.87780862108
+    "in-market return": 3.83971714164e-05,
+    "in-market excess over benchmark": 3.83971714164e-05,
+    "in-market sharpe": 0.0314419091552,
+    "in-market psr": 0.877585452573
   },
   "in_market": {
     "periods": 1909,
     "return": [
-      3.84334e-05,
-      3.25247e-05
+      3.83972e-05,
+      3.25249e-05
     ],
     "benchmark_return": [
       0.0,
       0.0
     ],
     "excess": [
-      3.84334e-05,
-      3.25247e-05
+      3.83972e-05,
+      3.25249e-05
     ],
     "sharpe": [
-      0.0314716,
+      0.0314419,
       0.0228931
     ],
-    "psr": 0.877809
+    "psr": 0.877585
   },
   "out of sample": {
     "cite": "Kahneman (2011)",
@@ -132,9 +132,9 @@
     },
     "after": {
       "periods": 2005,
-      "sharpe": 1.85720436371,
+      "sharpe": 1.85673201592,
       "benchmark sharpe": 3.38401242719,
-      "mean excess": 3.6592967581e-05
+      "mean excess": 3.65584538653e-05
     },
     "too short": false
   },
@@ -2145,6 +2145,6 @@
     ["2026-12-24T00:00:00+00:00", 8.48e-05, 0.0001206],
     ["2026-12-25T00:00:00+00:00", 8.44e-05, 0.0001206],
     ["2026-12-26T00:00:00+00:00", 6.99e-05, 0.0001206],
-    ["2026-12-27T00:00:00+00:00", 0.0001204, 0.0001206]
+    ["2026-12-27T00:00:00+00:00", 5.12e-05, 0.0001206]
   ]
 }
