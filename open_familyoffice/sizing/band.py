@@ -67,7 +67,7 @@ def state(
     window = int(ctx.number(args["window"]))
     # The signal by offset, kept in this reading only. A node has one signal for each ticker,
     # clock and time of reading. The entry keeps its node, so no other node gets the node's id.
-    key: Any = ("band", id(args["of"]), ctx.ticker, ctx.on_bars, ctx.asof)
+    key: Any = (id(args["of"]), ctx.ticker, ctx.on_bars, ctx.asof)
     known: dict[int, float] = ctx.arrays.setdefault(key, (args["of"], {}))[1]
     asked = 0
     for k in range(window):
@@ -77,10 +77,10 @@ def state(
             asked = min(window, max(BLOCK, 2 * k))
             wanted = range(at, back + asked)
             fresh = next((j for j, o in enumerate(wanted) if o in known), len(wanted))
-            got = newest(args["of"], fresh, ctx, at) if fresh else []
-            known.update(zip(wanted, got, strict=False))
+            got = newest(args["of"], fresh, ctx, at)
+            known.update(enumerate(got, at))
             if len(got) < fresh:
-                asked = 0
+                asked = 0  # pragma: no mutate, equivalent: any value but a later k
         if at not in known:
             known[at] = read(args["of"], ctx, at)
         signal = known[at]
