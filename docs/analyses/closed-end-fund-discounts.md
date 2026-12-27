@@ -61,3 +61,13 @@ C3 is worse, so C1 stays.
 - **The funds are small.** The median fund trades USD 1.1 million a day, so the strategy holds little money.
 
 **What weakens it:** the funds are ones that still exist in 2026, some shorts may not be available to borrow, and the goal of 2.0 on monthly returns is not met by any portfolio here. The harness has confirmed none of these figures. This family has three trials: C1, C2 and C3.
+
+## C4, fixed before it runs
+
+C1 can buy bond funds and sell stock funds, so it carries a bet between markets. C4 is C1 with one change: funds compete only with funds of their own type.
+
+- **Type:** at the start of each month, a fund's type is the market whose returns have the highest correlation with its NAV's weekly returns, over the last 252 days. The markets are SPY, MUB, HYG, LQD, EEM, XLE, VNQ and PFF. A type needs 8 funds or more, and other funds are left out.
+- **Choice:** in each type, buy the fifth with the lowest scores and sell short the fifth with the highest. Each type's share of each side is its share of the funds.
+- **Costs:** 15 bp a trade, and each fund's own borrow fee on the broker's list of 27 December 2026 (4% for a fund that isn't on it).
+
+This is the family's fourth trial, and a further look at the same years. **P8** is the best portfolio with C4 in place of C1, with C1's margin rule and date.
