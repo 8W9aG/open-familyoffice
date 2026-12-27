@@ -248,6 +248,15 @@ def test_the_economic_series_list_the_strategies_that_read_one():
     assert not page["market"].tradable
 
 
+def test_a_launchpad_has_a_page_with_no_missing_report():
+    pad = _ticker("PUMPFUN", units.MEMECOINS, tradable=False)
+    pad.unit.sources = []
+    page = _ticker_pages([_ticker("E1"), pad], [])["memecoins.html"]
+    assert [r.unit.id for r in page["market"].rows] == ["PUMPFUN"]
+    assert not page["market"].tradable and not page["market"].reported
+    assert page["report_coverage"].missing == 1  # the equity's
+
+
 def test_paintings_have_a_page_with_no_missing_reports():
     painting = _ticker("MW-001", units.ART, tradable=False)
     painting.unit.sources = []

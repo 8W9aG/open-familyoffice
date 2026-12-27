@@ -45,6 +45,7 @@ open-familyoffice = "open_familyoffice.cli:main"
 [dependency-groups]
 dev = [
     "diff-cover>=9.2",
+    "duckdb>=1.4",  # scripts/pumpfun_pull.py and pumpfun_study.py (#1713): tables too large for lists
     "interrogate>=1.7.0",
     "lightgbm==4.7.0",  # scripts/metalabel_model.py (#1430); the hourly tick never fits a model
     "mcp>=2.0",

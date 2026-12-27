@@ -28,6 +28,7 @@ from open_familyoffice.units import (
     ECONOMIC,
     FUTURES,
     FUTURES_OPTIONS,
+    MEMECOINS,
     NFT,
     OPTIONS,
     UNREPORTED,
@@ -57,6 +58,8 @@ MARKET_PAGES = {
                         "can hold them."),
     NFT: ("nft", "NFT collections", "Collections of tokens on Ethereum, from their sales on its "
                                     "marketplaces. No strategy can hold them."),
+    MEMECOINS: ("memecoins", "Memecoins", "Launchpads where anyone can make a token, and what "
+                                          "became of the tokens. No strategy can hold them."),
     ECONOMIC: ("economic", "Economic series",
                "Series that describe the economy, such as prices, rates and output. No one can "
                "trade them."),

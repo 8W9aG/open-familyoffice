@@ -285,8 +285,9 @@ def test_the_new_markets_are_in_markets():
     assert units.MARKETS[-4:] == ("futures", "options", "futures options", "economic")
     assert units.MARKETS[-4:] == (units.FUTURES, units.OPTIONS, units.FUTURES_OPTIONS,
                                   units.ECONOMIC)  # fmt: skip
-    assert units.ART in units.MARKETS and units.UNTRADED == ("art", "nft", "economic")
-    assert units.NFT in units.MARKETS and units.UNREPORTED == ("art", "nft")
+    assert units.UNTRADED == ("art", "nft", "memecoins", "economic")
+    assert units.UNREPORTED == ("art", "nft", "memecoins")
+    assert {units.ART, units.NFT, units.MEMECOINS} <= set(units.MARKETS)
 
 
 @pytest.mark.parametrize(
@@ -865,6 +866,11 @@ def test_an_economic_series_must_be_untradable(root, tradable):
         RegistryError, match="a ticker in economic doesn't trade: set tradable: false$"
     ):
         load(root)
+
+
+def test_a_memecoin_launchpad_is_registered_as_untradable():
+    found = load().tickers["PUMPFUN"]
+    assert (found.market, found.tradable, found.regulated) == (units.MEMECOINS, False, False)
 
 
 @pytest.mark.parametrize("tradable", ["", "tradable: true"])

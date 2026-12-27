@@ -1,0 +1,10 @@
+name: pump.fun launches and graduations
+market: memecoins
+venue: pump.fun
+regulated: false
+currency: SOL
+tradable: false
+value_field: launches
+sources:
+  - dataset: pumpfun-archive
+    symbol: PUMPFUN
