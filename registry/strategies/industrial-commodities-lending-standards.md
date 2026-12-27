@@ -6,7 +6,7 @@ Draw `draw-1224041318`: an explore draw for a quarterly strategy in the commodit
 
 - **Claim:** Energy and base metals earn more per unit of risk in the quarters after banks ease their business-loan standards.
 - **Rule:** Each quarter, hold DBE and DBB, half each, while the Fed survey's net tightening of loan standards fell, else bills.
-- **Result:** Sharpe +0.43 against the two funds' +0.13 from 2007 to 2026, with a drawdown of 29% against 72%; candidate.
+- **Result:** Sharpe +0.44 against the two funds' +0.13 from 2007 to 2026, with a drawdown of 29% against 72%; candidate.
 
 ## The claim
 

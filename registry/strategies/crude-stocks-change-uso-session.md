@@ -6,7 +6,7 @@ Draw `draw-1218201413`: an explore draw for an hourly strategy in the commoditie
 
 - **Claim:** USO keeps moving against the reported change in US crude stocks from an hour after EIA's weekly report to the close.
 - **Rule:** On each report day, hold USO from 11:30 ET to the close, long after a fall in stocks and short after a rise, else bills.
-- **Result:** −18.0% a year against bills' +1.7% from 2006 to 2026, Sharpe −1.91, with a drawdown of 98%; rejected.
+- **Result:** −17.4% a year against bills' +1.7% from 2006 to 2026, Sharpe −1.85, with a drawdown of 98%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1224011839`: an explore draw for a monthly strategy in the commoditie
 
 - **Claim:** agricultural futures earn more in the month after energy futures rose over half a year.
 - **Rule:** Each month, hold DBA while DBE's return over its last 126 daily bars is above zero, else bills.
-- **Result:** Sharpe −0.10 against DBA's +0.04 from 2007 to 2026, with a drawdown of 65% against 68%; rejected.
+- **Result:** Sharpe −0.09 against DBA's +0.04 from 2007 to 2026, with a drawdown of 65% against 68%; rejected.
 
 ## The claim
 

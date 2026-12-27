@@ -6,7 +6,7 @@ Draw `draw-1210011601`: explore, commodities, weekly. The draw suggested DBA, DB
 
 - **Claim:** commodity ETFs earn more per unit of risk when held only while the Chicago Fed's financial conditions index is falling.
 - **Rule:** each week, hold DBA, DBB, DBE, GLD and SLV in equal fifths when the NFCI fell over its last 4 weekly values, else bills.
-- **Result:** Sharpe +0.33 against buy and hold's +0.31 from 2004 to 2026, with a drawdown of 46% against 56%, and a DSR of 0.939 with price impact (#3492); rejected.
+- **Result:** Sharpe +0.34 against buy and hold's +0.31 from 2004 to 2026, with a drawdown of 46% against 56%, and a DSR of 0.945 with price impact (#3492); rejected.
 
 ## Thesis
 

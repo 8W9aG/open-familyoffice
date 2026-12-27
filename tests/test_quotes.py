@@ -57,8 +57,19 @@ def test_the_funds_of_1175_have_their_quoted_spreads_from_2024():
     assert {t: q.bps for t, q in quotes.items()} == {
         "GLD": 1.0, "SLV": 2.0, "HYG": 1.0, "SPYD": 2.0}  # fmt: skip
     assert {q.since for q in quotes.values()} == {date(2024, 1, 1)}
-    for ticker in ("USO", "SMH", "VNQ", "DBA", "DBB", "DBE"):
+    for ticker in ("SMH", "VNQ"):
         assert reg.tickers[ticker].spread is None  # no published figure was readable
+
+
+def test_the_commodity_funds_of_4485_have_a_spread_from_2024():
+    reg = units.load()
+    quotes = {t: reg.tickers[t].spread for t in ("USO", "DBA", "DBB", "DBE")}
+    assert {t: q.bps for t, q in quotes.items()} == {
+        "USO": 9.13, "DBA": 4.0, "DBB": 5.0, "DBE": 24.0}  # fmt: skip
+    assert {q.since for q in quotes.values()} == {date(2024, 1, 1)}
+    # USO's is the stand-in of a stock with no quote (#2302), and the others are the issuer's.
+    assert quotes["USO"].source == reg.tickers["AVGO"].spread.source
+    assert all("invesco.com" in quotes[t].source for t in ("DBA", "DBB", "DBE"))
 
 
 def test_every_held_tradable_currency_pair_has_a_quoted_spread():
