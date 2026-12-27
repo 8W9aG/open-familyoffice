@@ -1,0 +1,27 @@
+name: Collar the S&P 500 during a 50/200-day death cross
+description: "Holds unhedged SPY while its 50-day simple moving average is at or above its 200-day simple moving average, and switches to CBOE-CLL (the copied rule of Cboe's S&P 500 95-110 Collar Index: long S&P 500, long a quarterly three-month 95% put, short a monthly one-month 110% call) while the 50-day average is below the 200-day average. Checked each trading day on SPY's total-return series so ex-dividend drops do not distort the averages. Brock, Lakonishok and LeBaron (1992) test the 50/200 moving-average crossover on US equities; using a collar instead of cash is this unit's own step. CBOE-CLL is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [CBOE-CLL, SPY]
+benchmark: SPY
+parameters:
+  fast: 50
+  slow: 200
+  one: 1
+rule:
+  score: price
+  when: (ratio(price, ticker(CBOE-CLL)) >= $one and ratio(price, ticker(CBOE-CLL)) <= $one and mean(ticker(SPY), fast) < mean(ticker(SPY), slow)) or (ratio(price, ticker(SPY)) >= $one and ratio(price, ticker(SPY)) <= $one and mean(ticker(SPY), fast) >= mean(ticker(SPY), slow))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Brock, Lakonishok and LeBaron (1992)
+  sample_end: 1986-12-31
+  published: 1992-12-01
+wanted:
+  - dataset: spx-option-quotes-before-2009
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of S&P 500 index options by strike and expiry from 1996 to 2009, for the three-month 95% put and one-month 110% call."
+    expected: "Extends the collar test across the 2000-2002 and 2008-2009 bear markets, where 50/200 trend filters historically mattered most, and allows resetting the collar strike on the day the death cross triggers."
+    impact: medium
