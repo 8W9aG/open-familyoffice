@@ -1,10 +1,12 @@
 """The policy rate that each decision of five central banks set, as ``<bank>.rate`` (#1624).
 
-Each bar is at the time of one decision of ``<bank>.decision`` (:mod:`central_banks`):
+Each bar is at the time of one decision of ``<bank>.decision`` (:mod:`central_banks`).
 
-- ``rate`` is the policy rate that the decision set, in percent.
-- ``change`` is ``rate`` less the rate of the decision before. It is above 0 for a rise, below
-  0 for a cut and 0 for a hold. The first bar has none, nor has the first after a gap.
+The field ``rate`` is the policy rate that the decision set, in percent.
+
+The field ``change`` is ``rate`` less the rate of the decision before. It is above 0 for a
+rise, below 0 for a cut and 0 for a hold. The first bar has none, nor has the first after a
+gap.
 
 It is a series apart from ``<bank>.decision``, because a scheduled decision's day is known
 from January and its rate only when it is announced. An unscheduled decision with no recorded
