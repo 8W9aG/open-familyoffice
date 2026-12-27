@@ -49,3 +49,15 @@ W1 can't trade now, because it has no fair price from 23 July 2025. W2 is W1 wit
 - **The gate:** first, the same average-based rule runs alone from 2016 to May 2025, where Pinnacle's prices exist for comparison. W2 is used only when that check is above 0 by two standard errors on monthly returns. Otherwise the switch has no support, and P9 stands at +1.99.
 - **P10:** P8 with W2 as one more member, sized as W1 was.
 - **A caution, written now:** P9 is 0.01 from the goal, and W2 changes only the last 17 months. So a P10 a little above 2.0 would be noise beside its standard error of about 0.35. It would meet the number, and not show more skill than P9.
+
+## Result of W2: rejected
+
+| Rule | Span | Monthly Sharpe ratio | t | Return per unit of money staked |
+| --- | --- | --- | --- | --- |
+| The gate: the average as the fair price | 2016 to May 2025 | +0.24 | 0.7 | +1.1% |
+| W2, after the switch | from August 2025 | -3.11 | -3.7 | -24.3% |
+
+The gate fails, so the switch has no support and W2 is not used. The portfolio with it gives +1.95. P9 stands at +1.99.
+
+- **The edge needs Pinnacle's prices.** The bookmakers' average is not a fair price that this rule can use.
+- **P9 can't run today.** One of its members has had no input since July 2025. The best portfolio whose members can all trade is P8, at +1.87.
