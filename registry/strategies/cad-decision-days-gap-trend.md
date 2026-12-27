@@ -4,7 +4,7 @@
 
 - **Claim:** On Bank of Canada and FOMC decision days, CADUSD moves on the side of the three-month change in the rate gap.
 - **Rule:** Hold CADUSD on the close before each decision, long when the rate gap rose over 63 bars and short when it fell.
-- **Result:** Sharpe −0.26 over bills from 2003 to 2026, in the market 5.7% of days, with a drawdown of 13.4%; rejected.
+- **Result:** Sharpe −0.33 over bills from 2003 to 2026, in the market 5.7% of days, with a drawdown of 14.5%; rejected.
 
 ## The claim
 
@@ -76,3 +76,18 @@ Section 4 of the report says that the latest build has no usable edge into `CADU
 ## Literature
 
 No literature issue was opened. The carry review (`docs/literature/carry.md`) and the carry-volatility review (`docs/literature/carry-fx-volatility.md`) cover the channel, and the research report is in the repo.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.20% | +1.02% |
+| Sharpe ratio, net | -0.256 | -0.332 |
+| Maximum drawdown | -13.4% | -14.5% |
+| Costs, of capital | 28.1% | 31.9% |
+| Deflated Sharpe ratio | 0.110 | 0.056 |
+
+The verdict does not change.

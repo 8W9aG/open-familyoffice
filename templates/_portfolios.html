@@ -18,5 +18,5 @@
 
 {% block title %}{{ title }} · {{ site_title }}{% endblock %}
 {% block content %}
-{{ index("portfolio", "portfolios", "Pools of strategies that work together for a better risk-return than each one alone. A live portfolio is paper traded, and holds only live strategies.", tags, [("Over its best member", over, true), ("Strategies", strategies, false)], " Over its best member: the portfolio's Sharpe ratio less that of its best strategy alone, on the same periods and over the same bills.") }}
+{{ index("portfolio", "portfolios", "Pools of strategies that work together for a better risk-return than each one alone. A live portfolio is paper traded, and holds only live strategies.", tags, [("Over its best member", over, true), ("Strategies", strategies, false)], " Over its best member: the portfolio's Sharpe ratio less that of its best strategy alone, on the same periods and over the same bills. A portfolio with fixed pool sizes chose them from its members' whole records, so its Sharpe ratio uses hindsight. It ranks by the Sharpe ratio of the same portfolio with past-only sizes.") }}
 {% endblock %}

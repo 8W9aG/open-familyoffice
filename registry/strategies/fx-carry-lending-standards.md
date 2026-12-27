@@ -80,3 +80,18 @@ The rule was in the pairs for 51% of the bars, in 18 spells, with a beta of 0.33
 ## Literature
 
 No new issue: Lown and Morgan (2006) is open as #1628, and Menkhoff, Sarno, Schmeling and Schrimpf (2012) has a review in `docs/literature/carry-fx-volatility.md`.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +3.51% | +3.50% |
+| Sharpe ratio, net | +0.250 | +0.249 |
+| Maximum drawdown | -14.0% | -14.0% |
+| Costs, of capital | 2.2% | 2.7% |
+| Deflated Sharpe ratio | 0.885 | 0.883 |
+
+The verdict does not change.

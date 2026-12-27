@@ -93,7 +93,7 @@ Refuted if the net Sharpe ratio over bills isn't above zero over the whole sampl
 
 ## What it had to do without
 
-- **Quoted spreads before 2024.** The registry's quotes for the pairs start in 2024, so the costs of earlier years are estimates.
+- **Quoted spreads before 2010-09.** The registry's quotes for the pairs start on 2010-09-01 (#1358), so the costs of earlier years are estimates.
 - **Some short rates.** The yen earned no carry on 1,216 of its 6,504 held days, because a rate wasn't known yet.
 - **Clean closes.** Yahoo's `JPYUSD` has false bars, such as -15.0% on 2008-12-08 and +18.4% the day after. They nearly cancel in a position held over both days, but they raise the measured volatility.
 
@@ -102,3 +102,18 @@ No dataset is listed as wanted. Better spreads or rates would change the costs a
 ## Literature
 
 No new issue was opened. Moskowitz, Ooi and Pedersen (2012) has its review, and #1506 holds the review of Lustig, Roussanov and Verdelhan (2014).
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.82% | +1.79% |
+| Sharpe ratio, net | -0.020 | -0.023 |
+| Maximum drawdown | -34.0% | -34.1% |
+| Costs, of capital | 81.8% | 82.7% |
+| Deflated Sharpe ratio | 0.455 | 0.449 |
+
+The verdict does not change.

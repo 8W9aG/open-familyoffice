@@ -4,7 +4,7 @@
 
 - **Claim:** The two most volatile G10 currencies against the dollar earn a liquidity premium over the two calmest.
 - **Rule:** Each week, hold the two currencies of highest 63-day volatility long and the two of lowest volatility short, at equal weights.
-- **Result:** +2.2% a year against bills' +1.8% a year from 2003 to 2026, with a Sharpe of +0.12 and a drawdown of 7.3%; rejected.
+- **Result:** +2.2% a year against bills' +1.8% a year from 2003 to 2026, with a Sharpe of +0.11 and a drawdown of 7.3%; rejected.
 
 ## The claim
 
@@ -59,7 +59,7 @@ The verdict is **rejected**. The mean excess over cash is above 0, but the defla
 
 - **The paper's measure of liquidity.** Mancini, Ranaldo and Wrampelmeyer measure liquidity from one-second EBS quotes and trades. Yahoo gives only daily closes, with no high or low after 2010-08-04, so the rule sorts on the volatility of daily closes. That is the paper's price-dispersion measure in its crudest form, and it may sort on carry or on risk more than on liquidity.
 - **A small universe.** Seven currencies, with two on each side. The paper used nine, also with two on each side.
-- **Spreads.** Each pair's spread is the tastyfx minimum from 2024 on, and an estimate before then. The paper finds that spreads rose about twentyfold in October 2008, so the costs in the crisis are too low here.
+- **Spreads.** Each pair's spread is the tastyfx minimum from 2010-09 on (#1358), and an estimate before then. The paper finds that spreads rose about twentyfold in October 2008, so the costs in the crisis are too low here.
 
 ## Datasets that would help
 
@@ -68,3 +68,18 @@ Recorded under `wanted` in the spec: daily quoted and effective spreads for the 
 ## Literature
 
 The main source has a page, `docs/literature/fx-liquidity.md`, and Abdi and Ranaldo has one too. So I opened no literature issue.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.21% | +2.16% |
+| Sharpe ratio, net | +0.120 | +0.108 |
+| Maximum drawdown | -7.3% | -7.3% |
+| Costs, of capital | 18.3% | 19.6% |
+| Deflated Sharpe ratio | 0.718 | 0.698 |
+
+The verdict does not change.

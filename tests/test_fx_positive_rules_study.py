@@ -213,7 +213,9 @@ def test_the_recorded_run_and_the_studys_row_agree(rows):
     assert not checks["member selection"]
     for name, passed in book["checks"].items():
         assert checks[name] == passed
-    assert book["dsr"] == pytest.approx(committed["metrics"]["dsr"], abs=1e-6)
+    # The study ran before the pairs paid a spread from 2010-09 to 2023-12 (#1358). That cost
+    # lowers the record's DSR from 0.99875 to 0.99859. The paper's addendum gives both.
+    assert book["dsr"] == pytest.approx(committed["metrics"]["dsr"], abs=2e-4)
     assert _one(rows, kind="span", book="top 3", **span)["max_drawdown"] == pytest.approx(
         committed["strategy, net"]["max drawdown"], abs=1e-4
     )

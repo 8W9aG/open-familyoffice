@@ -6,7 +6,7 @@ Draw `draw-1216101451`: a revise draw for a monthly strategy in the fx market. I
 
 - **Claim:** Carry loses while FX volatility rises, so step out of the carry book only while the dollar's volatility is high and still rising.
 - **Rule:** Each month, hold the two highest-carry dollar pairs long and the two lowest short, else bills while the dollar index's 21-day volatility is above its 252-day median and above its value a month ago.
-- **Result:** Sharpe +0.15 against the seven pairs' +0.13 from 2007 to 2026, with a drawdown of 24% against 14%; rejected.
+- **Result:** Sharpe +0.14 against the seven pairs' +0.13 from 2007 to 2026, with a drawdown of 24% against 14%; rejected.
 
 ## The claim
 
@@ -77,3 +77,18 @@ The `wanted` dataset of `fx-carry-calm-dollar`, the H.10 daily spot rates, would
 ## Literature
 
 The source has a page, `docs/literature/carry-fx-volatility.md`, so no literature issue was opened.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.30% | +2.27% |
+| Sharpe ratio, net | +0.149 | +0.144 |
+| Maximum drawdown | -23.7% | -23.8% |
+| Costs, of capital | 4.4% | 5.0% |
+| Deflated Sharpe ratio | 0.730 | 0.722 |
+
+The verdict does not change.

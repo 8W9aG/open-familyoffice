@@ -138,3 +138,18 @@ The family was run again, so each record counts 11 trials. No earlier member's v
 ## Literature issues opened
 
 - #4305: Rogoff (1996), the purchasing power parity puzzle. The other sources are reviewed in `docs/literature/`.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.39% | +2.38% |
+| Sharpe ratio, net | +0.158 | +0.157 |
+| Maximum drawdown | -17.4% | -17.5% |
+| Costs, of capital | 1.4% | 1.6% |
+| Deflated Sharpe ratio | 0.336 | 0.334 |
+
+The verdict does not change.

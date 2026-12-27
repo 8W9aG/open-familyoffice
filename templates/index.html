@@ -1,7 +1,7 @@
 {# The home page: labinacan's, with the units first. labinacan writes it with no context, then site.units_section writes it again with "home" and the parts that site._home gives (#1708). #}
 {% extends "base.html" %}
 {% set link = "text-brand-700 underline dark:text-brand-400" %}
-{% from "_unit_index.html" import verdict, number with context %}
+{% from "_unit_index.html" import verdict, number, hindsight with context %}
 {% from "_equity.html" import equity_figure %}
 
 {# One list of the newest units of a kind: each one's name, description, date added, verdict and net Sharpe ratio. #}
@@ -45,6 +45,8 @@
   {% endfor %}
 </dl>
 {% endif %}
+{% set label = hindsight(r) %}
+{% if label %}<p class="mt-3 text-sm text-slate-600 dark:text-slate-400">{{ label }}</p>{% endif %}
 {% if p.backtest %}
 <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">The backtest, from {{ p.backtest.start[:10] }} to {{ p.backtest.end[:10] }}, net of costs.</p>
 {{ equity_figure(p.backtest, root, "mt-2") }}

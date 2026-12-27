@@ -296,3 +296,9 @@ The first command needs the project's private store, and the paper does not need
 | 2024 | +3.5% | +2.6% | +2.9% | +8.4% | +4.5% | +5.2% | 83% / 12% / 3% / 2% |
 | 2025 | +3.4% | +4.8% | +1.3% | −16.5% | −9.6% | +4.2% | 85% / 8% / 5% / 3% |
 | 2026 | +1.1% | +2.1% | −2.0% | −1.3% | +7.9% | +3.8% | 79% / 13% / 5% / 3% |
+
+## Addenda
+
+### 2026-12-27
+
+**The currency pairs now pay a spread in every month from 2010-09 (#1358).** Yahoo's daily bars of a currency pair give no spread estimate after 2010-08-03, and the project's quoted spreads held only from 2024. So the runs behind this paper charged no spread on the dollar rule's pairs from 2010-09 to 2023-12. The quoted spreads, 1 to 3 basis points, now hold from 2010-09-01. In the portfolio's rerun as of the same time, the net Sharpe ratio is 0.711, not 0.712, and the verdict does not change. The other figures in this paper keep the runs that they came from.
