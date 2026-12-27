@@ -32,5 +32,5 @@ wanted:
     provider: each country's central bank or finance ministry
     access: free
     adds: "The change over a year in the gap between each country's two-year yield and the US one, in place of the US yield alone."
-    expected: "A signal that differs between pairs and stays small when all central banks tighten together. The US yield alone gave a Sharpe ratio of +0.20 over bills, so the gain is uncertain."
+    expected: "A signal that differs between pairs and stays small when all central banks tighten together. The US yield alone gave a Sharpe ratio of +0.19 over bills, so the gain is uncertain."
     impact: medium

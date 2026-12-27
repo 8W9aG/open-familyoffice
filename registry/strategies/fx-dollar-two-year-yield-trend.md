@@ -6,7 +6,7 @@ Draw `draw-1227060141`: an explore draw for a weekly strategy in the fx market. 
 
 - **Claim:** The dollar keeps moving the way that the two-year Treasury yield moved over the last year.
 - **Rule:** Each week, hold seven currencies short against the dollar after the yield rose by over 0.25 points in a year, long after it fell by as much, else bills.
-- **Result:** +3.6% a year against bills' +2.3% from 1996 to 2026, with a Sharpe ratio of +0.20 and a drawdown of 22%; rejected.
+- **Result:** +3.6% a year against bills' +2.3% from 1996 to 2026, with a Sharpe ratio of +0.19 and a drawdown of 22%; rejected.
 
 ## The claim
 
@@ -55,7 +55,7 @@ Refuted if the Sharpe ratio over bills, net of costs, is at or below 0, or if th
 
 ## The result
 
-The test: `scripts/backtest.py fx-dollar-two-year-yield-trend`, on daily prices from 1996-11-01 to 2026-12-25 (7,840 periods). It was run once, with the rule and the parameters of the thesis. Idle cash earns the three-month bill rate. The figures are net of costs and carry, and before UK tax. The harness has no tax rule for short positions, so the verdict's excess is before tax too.
+The test: `scripts/backtest.py fx-dollar-two-year-yield-trend`, on daily prices from 1996-11-01 to 2026-12-25 (7,840 periods). The rule and the parameters are those of the thesis, with no change. The first run paid no spread on fills from September 2010 to December 2023, because of the fault that #1358 fixed on the same day. The figures here are from a second run on the same data, with that spread. The fix lowered the Sharpe ratio by less than 0.001, and the verdict did not change. Idle cash earns the three-month bill rate. The figures are net of costs and carry, and before UK tax. The harness has no tax rule for short positions, so the verdict's excess is before tax too.
 
 **Verdict label: rejected.** The deflated Sharpe ratio is 0.858 against the level 0.95, over 1 trial. StepM does not reject zero alpha at a family-wise error of 10%.
 
@@ -63,15 +63,15 @@ The test: `scripts/backtest.py fx-dollar-two-year-yield-trend`, on daily prices 
 | --- | --- | --- |
 | A year | +3.6% | +2.3% |
 | Volatility | 8.1% | 0.2% |
-| Sharpe ratio, over bills | +0.20 | |
+| Sharpe ratio, over bills | +0.19 | |
 | Max drawdown | −21.6% | 0.0% |
 | Time in market | 83% | |
 
-- **Costs:** 5% of the Sharpe ratio before costs. The rule changes side seldom.
+- **Costs:** 6% of the Sharpe ratio before costs. The rule changes side seldom.
 - **Market:** its beta to the US stock market is 0.04. The alpha after the Fama–French five factors and momentum is +0.9% a year, with a standard error of 1.5%.
 - **Drawdown:** the largest ran from April 1997 to June 1998, when the book held the yen alone.
 
-**Did the thesis hold? In part, and too weakly to accept.** The Sharpe ratio is above 0, close to the 0.2 that the thesis expected. The rule gained in the years that the thesis named: +7.1% in 2014, +6.9% in 2015 and +9.3% in 2022. The mean excess after the source is above 0. But the timing beats only 90% of random exposures of the same size (p = 0.098). So chance is still a fair explanation, and the thesis is neither refuted nor shown.
+**Did the thesis hold? In part, and too weakly to accept.** The Sharpe ratio is above 0, close to the 0.2 that the thesis expected. The rule gained in the years that the thesis named: +7.1% in 2014, +6.9% in 2015 and +9.3% in 2022. The mean excess after the source is above 0. But the timing beats only 90% of random exposures of the same size (p = 0.099). So chance is still a fair explanation, and the thesis is neither refuted nor shown.
 
 **After the source.** In the 2,602 periods after 31 December 2016, the mean excess over bills is +0.010% a period, against +0.004% before. So the effect did not fade after the paper's sample.
 
