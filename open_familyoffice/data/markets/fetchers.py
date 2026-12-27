@@ -37,6 +37,7 @@ from open_familyoffice.data.macro import (
     gdelt,
     market_events,
     membership,
+    refunding,
     release_forecasts,
     releases,
     wikipedia,
@@ -424,24 +425,27 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
             as ``release.50`` (:data:`releases.RELEASES`), an auction's ``auction.<key>`` or
             ``result.<key>``, an EIA report's ``wpsr.<series>`` or ``ngs.<series>``, or a
             central bank's ``<bank>.decision`` or ``<bank>.ahead``, such as ``ecb.ahead``, or a
-            series of NYSE's calendar, ``market.<series>`` (:func:`market_events.pull`).
+            series of NYSE's calendar, ``market.<series>`` (:func:`market_events.pull`), or of
+            the Treasury's refunding, ``refunding.<series>`` (:data:`refunding.SERIES`).
         horizon: Unused: an event has no horizon.
-        last: Unused: every pull reads every page.
+        last: The newest bar's time. Only the refunding uses it: other pulls read every page.
 
     Returns:
         The series' events (:func:`fomc.bars`, :func:`releases.bars`, :func:`auctions.bars`,
-        :func:`eia.bars`, :func:`central_banks.bars` or :func:`market_events.pull`). An
-        auction key that no auction has gives none.
+        :func:`eia.bars`, :func:`central_banks.bars`, :func:`market_events.pull` or
+        :func:`refunding.bars`). An auction key that no auction has gives none.
 
     Raises:
-        ValueError: The symbol is none of these, or an EIA report, a bank or the market has
-            no such series.
+        ValueError: The symbol is none of these, or an EIA report, a bank, the market or the
+            refunding has no such series.
     """
-    del horizon, last  # an event has no horizon, and every pull reads every page
+    del horizon  # an event has no horizon
     # A symbol with a second dot is refused whichever dot splits it.
     source, _, series = symbol.partition(".")  # pragma: no mutate, equivalent
     if source == market_events.FAMILY:  # NYSE's calendar and its rules' events (#1394)
         return market_events.pull(series)  # with #1685's index reviews, VIX and crypto
+    if source == refunding.FAMILY:  # the Treasury's quarterly refunding (#1396)
+        return refunding.pull(series, last)
     if source in central_banks.BANKS:  # the other central banks' decisions (#1399)
         return central_banks.pull(source, series, central_bank_pages.read)
     if source in (auctions.EVENT, auctions.RESULT, eia.WPSR, eia.NGS):  # #1395, EIA's #1397
