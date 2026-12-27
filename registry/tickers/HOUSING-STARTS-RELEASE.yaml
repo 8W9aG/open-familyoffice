@@ -1,0 +1,9 @@
+name: US housing starts (New Residential Construction) release dates
+market: economic
+venue: Census Bureau, via FRED
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: release.housing_starts

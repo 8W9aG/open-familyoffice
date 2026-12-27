@@ -1,0 +1,9 @@
+name: US new home sales release dates
+market: economic
+venue: Census Bureau, via FRED
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: release.new_home_sales
