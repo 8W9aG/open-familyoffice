@@ -127,6 +127,7 @@ FUNDS: dict[str, Fund] = {
     "IBB": Fund(),
     "IHE": Fund(),
     "INDA": Fund(),
+    "IYW": Fund(),
     "KSA": Fund(),
     "KWT": Fund(),
     "MCHI": Fund(),
