@@ -91,7 +91,7 @@ NGS_BEFORE = _NG.format("nw_epg0_sao_r48_bcf")  # the Lower 48 total before it
 WEDNESDAY, THURSDAY = 2, 3  # date.weekday()'s numbers
 USUAL = time(10, 30)  # each report's usual time, in ET
 HOLIDAY = time(12, 0)  # the WPSR's time on a holiday Thursday, from its schedule page
-WINDOW = time(10, 40)  # the gas report's usual time before NGS_JOIN: from 10:30 to 10:40
+WINDOW = time(10, 40)  # the gas report's time before NGS_JOIN: from 10:30 to 10:40
 LATE_2008 = time(10, 35)  # the WPSR's usual time from some day in 2008 to 7 January 2009
 UNKNOWN = time(17, 0)  # the time assumed when no record gives one: after any release
 
@@ -302,9 +302,9 @@ def ngs_releases(
 ) -> list[tuple[date, datetime]]:
     """Each gas report's release time, from its week's end and the schedule's alternates.
 
-    A week's report is on the Thursday after the week ends, at 10:30 ET (:data:`WINDOW` for
-    a week before :data:`NGS_JOIN`), unless an alternate takes its place
-    (:func:`usual_day`). When two alternates take one Thursday's place, as when the schedule
+    A week's report is on the Thursday after the week ends, unless an alternate takes its
+    place (:func:`usual_day`). It is at 10:30 ET, or :data:`WINDOW` for a week before
+    :data:`NGS_JOIN`. When two alternates take one Thursday's place, as when the schedule
     changed in December 2025, the later one counts. So a number is never known before it
     came out.
 
