@@ -559,6 +559,13 @@ def test_a_painting_is_pulled_once_a_day_from_its_last_issuer(root):  # noqa: F8
     assert (Source("prices", "10"), "daily") not in needed
 
 
+def test_an_nft_collection_is_pulled_once_a_day(root):  # noqa: F811
+    _write(root, "tickers", "NFT-X", "name: X\nmarket: nft\nvenue: Ethereum\n"
+           "regulated: false\ncurrency: ETH\ntradable: false\nsources:\n"
+           "  - dataset: prices\n    symbol: '0xab'\n")  # fmt: skip
+    assert tick.needs(load(root))[Source("prices", "0xab"), "daily"] == "daily"
+
+
 def test_hourly_strategy_reads_daily_sec_insiders_when_acting(root, tmp_path):  # noqa: F811
     _write(root, "datasets", "sec-insiders", "name: Insiders\ndescription: D\nprovider: SEC\n"
            "url: https://sec.gov\naccess: free\nsurvivorship: free\npublish: raw\n"

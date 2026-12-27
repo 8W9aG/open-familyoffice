@@ -261,6 +261,18 @@ def test_paintings_have_a_page_with_no_missing_reports():
     assert page["report_coverage"].missing == 1  # the equity's: no one draws a painting
 
 
+def test_nft_collections_have_a_page_with_no_missing_reports():
+    collection = _ticker("NFT-X", units.NFT, tradable=False)
+    collection.unit.sources = []
+    found = _ticker_pages([_ticker("E1"), collection], [])
+    market = found["nft.html"]["market"]
+    assert [r.unit.id for r in market.rows] == ["NFT-X"]
+    assert not market.tradable and not market.reported
+    assert market.noun == "NFT collections"
+    assert found["equities.html"]["market"].noun == "equities"
+    assert found["nft.html"]["report_coverage"].missing == 1  # the equity's
+
+
 def _site(root, out, backtests=None):  # noqa: F811
     section = site.units_section(root, None, backtests)
     site_build.build(out, templates=TEMPLATES, sections=(section,))

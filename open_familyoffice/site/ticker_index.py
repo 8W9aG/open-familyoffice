@@ -23,7 +23,16 @@ from open_familyoffice.research.reports import FRESH, MISSING, STALE, Coverage, 
 from open_familyoffice.research.ticker_units import by_sharpe, touches
 from open_familyoffice.site import labels
 from open_familyoffice.site.unit_index import INDEX, SHOWN, Row, added, metric_text, newest, shown
-from open_familyoffice.units import ART, ECONOMIC, FUTURES, FUTURES_OPTIONS, OPTIONS, UNTRADED
+from open_familyoffice.units import (
+    ART,
+    ECONOMIC,
+    FUTURES,
+    FUTURES_OPTIONS,
+    NFT,
+    OPTIONS,
+    UNREPORTED,
+    UNTRADED,
+)
 
 KIND = "tickers"  # the kind whose index this module writes
 # How the tickers index shows each market of units.MARKETS (#1364). Each market has the name
@@ -46,6 +55,8 @@ MARKET_PAGES = {
                            "The outcomes of events, priced by a market's contracts."),
     ART: ("art", "Art", "Shares in one painting each, from their offering to its sale. No strategy "
                         "can hold them."),
+    NFT: ("nft", "NFT collections", "Collections of tokens on Ethereum, from their sales on its "
+                                    "marketplaces. No strategy can hold them."),
     ECONOMIC: ("economic", "Economic series",
                "Series that describe the economy, such as prices, rates and output. No one can "
                "trade them."),
@@ -96,13 +107,13 @@ class Market:
 
     @property
     def reported(self) -> bool:
-        """Whether its tickers get research reports. A painting has too few values for one."""
-        return self.market != ART
+        """Whether its tickers get research reports. See :data:`units.UNREPORTED`."""
+        return self.market not in UNREPORTED
 
     @property
     def noun(self) -> str:
-        """The heading as the counts line writes it: in lower case, unless it is an acronym."""
-        return self.heading if self.heading.isupper() else self.heading.lower()
+        """The heading as the counts line writes it: in lower case, but for an acronym."""
+        return " ".join(w if w.isupper() else w.lower() for w in self.heading.split())
 
     @property
     def recent(self) -> tuple[TickerRow, ...]:
@@ -207,7 +218,7 @@ def pages(
             on = strategies_on(market, [r.unit for r in own], strategies)
             markets.append(Market(market, slug, heading, about, tuple(own), on))
     # No research draw picks a painting, so a painting with no report isn't missing one (#1710).
-    states = [r.report_state for r in rows if r.unit.market != ART]
+    states = [r.report_state for r in rows if r.unit.market not in UNREPORTED]
     report_coverage = Coverage(states.count(FRESH), states.count(STALE), states.count(MISSING))
     common = {"markets": markets, "report_coverage": report_coverage, "best": SHOWN,
               "shown": shown, "metric_label": labels.label, "metric_text": metric_text}  # fmt: skip

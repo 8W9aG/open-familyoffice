@@ -84,6 +84,7 @@ from open_familyoffice.data.markets.wallets import positions as wallet_positions
 from open_familyoffice.data.markets.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACTIONS
 from open_familyoffice.data.markets.yahoo_rows import kept as _kept
 from open_familyoffice.data.markets.yahoo_rows import utc as _utc
+from open_familyoffice.nft import collections as nft
 from open_familyoffice.rules.bartime import HOUR
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.storage.symbol_windows import windowed
@@ -110,6 +111,7 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
             cboe_indices.DATASET: timedelta(days=1),  # out at 22:30 UTC that day (#3925)
             masterworks.DATASET: timedelta(0),  # stamped at acceptance (#1710)
+            nft.DATASET: timedelta(days=1),  # a day's sales are all on the chain at its end (#1711)
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),  # with release times
             release_forecasts.DATASET: timedelta(0),  # stamped at cutoff or settlement (#1405)
             cot.DATASET: timedelta(0), calendars.DATASET: timedelta(0),  # release or pull time
@@ -462,7 +464,7 @@ Fetcher = Callable[[str, str, str | None], list[Bar]]
 _MARKETS = (kalshi, polymarket, polymarket_prices, polymarket_wallets, polymarket_wallet_makers)
 # The Form 4 datasets read the closes beside their series (#4145).
 ROOTED = frozenset({filings.DATASET, narrative.DATASET, "sec-insiders", insider_owners.DATASET,
-                    calendars.DATASET, *(m.DATASET for m in _MARKETS)})  # fmt: skip
+                    calendars.DATASET, nft.DATASET, *(m.DATASET for m in _MARKETS)})  # fmt: skip
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "sec-edgar": windowed(sec_edgar),
     "sec-xbrl": windowed(sec_xbrl, since=True),  # with no filing from before its window (#4329)
@@ -490,4 +492,5 @@ FETCHERS: dict[str, Fetcher] = {
     masterworks.DATASET: functools.partial(masterworks.READER.fetch,
                                            get=spinoffs.retried(_sec_paced)),  # fmt: skip
     cboe_indices.DATASET: cboe_indices.fetch, calendars.DATASET: calendars.fetch,
+    nft.DATASET: nft.fetch,
 }  # fmt: skip

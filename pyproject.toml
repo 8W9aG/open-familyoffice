@@ -30,6 +30,8 @@ dependencies = [
     "threadpoolctl>=3.8",
     # tennis-data.co.uk's files to 2012 are .xls (open_familyoffice/data/tennis_data.py, #3930).
     "xlrd==2.0.2",
+    # Ethereum's daily files of logs are Parquet (open_familyoffice/nft/chain.py, #1711).
+    "pyarrow>=21",
 ]
 
 [project.urls]
