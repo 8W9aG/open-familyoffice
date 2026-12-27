@@ -110,3 +110,18 @@ The harness starts a long-short rule once it can rank two tickers. A revision sh
 ## The literature
 
 Both sources already have an open literature issue: #1651 for Keloharju, Linnainmaa and Nyberg, and #1652 for Heston and Sadka. No new issue was opened.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.33% | +2.29% |
+| Sharpe ratio, net | +0.232 | +0.224 |
+| Maximum drawdown | -15.1% | -15.3% |
+| Costs, of capital | 2.4% | 3.1% |
+| Deflated Sharpe ratio | 0.839 | 0.831 |
+
+The verdict does not change.
