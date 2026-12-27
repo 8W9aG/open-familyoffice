@@ -1,0 +1,9 @@
+name: Prices of homes in England and Wales
+market: real estate
+venue: HM Land Registry
+regulated: false
+currency: GBP
+tradable: false
+sources:
+  - dataset: land-registry-prices
+    symbol: UK-HOMES

@@ -257,6 +257,14 @@ def test_a_launchpad_has_a_page_with_no_missing_report():
     assert page["report_coverage"].missing == 1  # the equity's
 
 
+def test_property_funds_and_homes_share_a_page():
+    homes = _ticker("UK-HOMES", units.REAL_ESTATE, tradable=False)
+    homes.unit.sources = []
+    page = _ticker_pages([_ticker("VNQ", units.REAL_ESTATE), homes], [])["real-estate.html"]
+    assert [r.unit.id for r in page["market"].rows] == ["UK-HOMES", "VNQ"]
+    assert page["market"].heading == "Real estate" and page["market"].tradable
+
+
 def test_paintings_have_a_page_with_no_missing_reports():
     painting = _ticker("MW-001", units.ART, tradable=False)
     painting.unit.sources = []

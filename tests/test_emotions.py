@@ -88,6 +88,13 @@ def test_an_equity_s_page_shows_its_emotions_or_says_there_are_none(root, tmp_pa
     assert "2026-12-02" in page and ">2.0<" in page  # anger on the second day, per 1,000
 
 
+def test_news_is_for_a_property_fund_too_but_not_for_homes():
+    fund = units.Ticker("X", "X", "real estate", "V", True, "USD", ())
+    assert emotions.news("tickers", fund, None)["days"] == []
+    homes = units.Ticker("X", "X", "real estate", "V", False, "USD", (), tradable=False)
+    assert emotions.news("tickers", homes, None) is None
+
+
 def test_news_is_for_equities_only():
     other = units.Ticker("X", "X", "bonds", "V", True, "USD", ())
     assert emotions.news("tickers", other, None) is None
