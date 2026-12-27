@@ -4,8 +4,9 @@ It runs after ``scripts/pumpfun_pull.py`` and before ``scripts/pumpfun_study.py`
 
     uv run python scripts/pumpfun_tokens.py
 
-It writes ``tokens.parquet``, with one row for each launch, and a bar for each day of the ticker
-``PUMPFUN``. The tables stay in a working database (:func:`database`), which the study reads.
+It writes ``tokens.parquet``, with one row for each launch, ``chain.parquet``, with the chain's own
+list of them, ``trades.parquet``, with the trades of some tokens, and a bar for each day of the
+ticker ``PUMPFUN``. The tables stay in a working database (:func:`database`), which the study reads.
 """
 
 # ruff: noqa: S608  # the queries hold only this file's constants and local paths
@@ -34,6 +35,7 @@ SOL = 30_000_000_000  # the first virtual quote reserve of a coin paired with SO
 FIRST_TOKENS = 1_073_000_000_000_000  # the first virtual token reserve of every coin
 AGENT = "BwWK17cbHxwWBKZkUYvzxLcNQ1YVyaFezduWbtm2de6s"  # Mayhem Mode's own trader
 SERIES = Source("pumpfun-archive", "PUMPFUN")
+SAMPLE = 100  # the trades of one token in this many are kept, whether it graduates or not
 PARTS = 16  # of the tokens, which are reduced one part after another
 DB = duckdb.DuckDBPyConnection
 
@@ -73,8 +75,7 @@ def launched(db: DB, root: Path) -> None:
         db: The working database.
         root: The staging folder.
     """
-    db.execute(
-        f"""
+    query = f"""
         CREATE OR REPLACE TABLE launches AS
         WITH missed AS (
             SELECT unnest(launches) AS l FROM read_json('{root}/missed.jsonl', columns={{
@@ -98,9 +99,10 @@ def launched(db: DB, root: Path) -> None:
                coalesce(is_mayhem_mode, false) AS mayhem,
                virtual_sol_reserves = {SOL} AS in_sol, archived
         FROM one
-    """,
-        [START, END],
-    )
+    """
+    # The archive repeats some files, so each token is kept once. A token that is in both sources
+    # keeps the archive's row.
+    db.execute(query, [START, END])
 
 
 def graduated(db: DB) -> None:
@@ -281,6 +283,24 @@ def summarise(db: DB, root: Path) -> None:
     """)
 
 
+def sampled(db: DB, root: Path) -> None:
+    """Write the curve trades of the graduated tokens and of a random sample to ``trades.parquet``.
+
+    Its ``id`` is the one in ``tokens.parquet``. The other trades stay in the public archive.
+
+    Args:
+        db: The working database.
+        root: The staging folder.
+    """
+    db.execute(f"""
+        COPY (SELECT id, moment, slot, tx_index, wallet, is_buy, quote, tokens, fee, creator_fee
+              FROM trades JOIN tokens t USING (id)
+              WHERE t.graduated IS NOT NULL OR hash(t.mint) % {SAMPLE} = 0
+              ORDER BY id, slot, tx_index)
+        TO '{root}/trades.parquet' (FORMAT parquet, COMPRESSION zstd)
+    """)
+
+
 def bars(db: DB, root: Path) -> list[Bar]:
     """One bar for each day of the span, for the ticker ``PUMPFUN``.
 
@@ -326,6 +346,7 @@ def main(argv: list[str] | None = None) -> None:
     with connect(database(root)) as db:
         reduce(db, root)
         summarise(db, root)
+        sampled(db, root)
         Store(root.parents[1]).record(SERIES, bars(db, root), datetime.now(UTC))
 
 

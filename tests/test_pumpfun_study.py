@@ -91,6 +91,18 @@ def test_the_agent_s_trades_are_not_people_s(db):
     assert found == {"dead": 2, "star": 5, "may": 0, "usdc": 0, "lost": 0}
 
 
+def test_the_trades_of_the_graduated_and_of_a_sample_are_kept(db, tmp_path, monkeypatch):
+    kept = "SELECT DISTINCT mint FROM read_parquet(?) JOIN tokens USING (id) ORDER BY mint"
+    db.execute("CREATE TEMP MACRO hash(x) AS CASE WHEN x = 'star' THEN 1 ELSE 0 END")
+    pt.sampled(db, tmp_path)
+    path = str(tmp_path / "trades.parquet")
+    assert db.execute(kept, [path]).fetchall() == [("dead",), ("may",), ("star",)]
+    monkeypatch.setattr(pt, "SAMPLE", 2**64 - 1)  # nothing is in the sample
+    db.execute("DROP MACRO hash")
+    pt.sampled(db, tmp_path)
+    assert db.execute(kept, [path]).fetchall() == [("star",)]
+
+
 def test_the_reserves_after_a_swap_follow_from_its_amounts(db):
     quote, tokens = db.execute(
         "SELECT quote, tokens FROM reserves JOIN launches USING (id) WHERE mint = 'star' "
