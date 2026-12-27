@@ -31,8 +31,8 @@ The two reports' days come from different records:
 The numbers come from EIA's history table of each series (:data:`SERIES`), which holds the latest
 values. Commercial crude and gas changed after they came out. So each of their weeks has the
 value that its report printed first. Each later value counts from the report that it came out
-with (:mod:`energy.revisions`, #1502). The other three WPSR numbers never changed in the 554
-reports checked, from August 2011 to October 2022. The gas report's table starts in January
+with (:mod:`energy.revisions`, #1502). The other three WPSR numbers never changed in the 647
+reports checked, from August 2011 to December 2023. The gas report's table starts in January
 2010, when its five regions start. Until November 2015 the report gave the total of three
 regions, which has a table of its own (:data:`NGS_BEFORE`). The analysts' consensus before each
 report is not free, so no surprise is given. Every page is a US government work, in the public
