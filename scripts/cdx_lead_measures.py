@@ -1,9 +1,9 @@
 """The measures of the paper on whether the CDX high yield index leads credit funds (#4598).
 
 ``scripts/cdx_lead_study.py`` reads the data and calls these functions. Each session of a fund is
-an array of 391 prices, one for each minute from the open at 9:30 to the close at 16:00 New York
-time. The index has an array of the same shape. So a move over any window is the ratio of two
-entries, and a minute with no price is NaN.
+an array of 391 prices, one for each minute. The first is at the open at 9:30 in New York, and
+the last at the close at 16:00. The index has an array of the same shape. So a move over any
+window is the ratio of two entries, and a minute with no price is NaN.
 """
 
 from __future__ import annotations
@@ -58,7 +58,8 @@ class Fit:
         """The fit as a line of the results, with a 95% interval."""
         half = float(stats.t.ppf(0.975, self.freedom)) * self.error
         return {"slope": self.slope, "error": self.error, "low": self.slope - half,
-                "high": self.slope + half, "t": self.t, "p": self.p, "count": self.count}  # fmt: skip
+                "high": self.slope + half, "t": self.t, "p": self.p,
+                "count": self.count}  # fmt: skip
 
 
 def session(bars: Mapping[int, tuple[float, float]]) -> Array:
@@ -113,11 +114,15 @@ def sampled(prices: Array, last: Array) -> Array:
         last: At each minute, the time of the index's last trade, in minutes after the open.
 
     Returns:
-        The fund's price at that trade. NaN before the index's first trade of the session.
+        The fund's price at that trade, on a line between the prices at the minutes around it.
+        NaN before the index's first trade of the session.
     """
     known = last >= 0
-    place = np.where(known, last, 0).astype(int)
-    return np.where(known, np.take_along_axis(prices, place, axis=1), np.nan)
+    at = np.where(known, last, 0.0)
+    before, after = np.floor(at).astype(int), np.ceil(at).astype(int)
+    first = np.take_along_axis(prices, before, axis=1)
+    second = np.take_along_axis(prices, after, axis=1)
+    return np.where(known, first + (at - before) * (second - first), np.nan)
 
 
 def move(prices: Array, start: int, end: int) -> Array:
@@ -254,9 +259,9 @@ def sign_rule(table: Array, cost: float) -> dict[str, float]:
 
     Returns:
         The mean gross and net return a trade in basis points, the t-statistic of the gross mean
-        over sessions, the share of trades that gained, and ``even``. That is the slope at which
-        the trades would pay their cost: ``cost`` over the mean size of a traded signal, in
-        standard deviations.
+        over sessions, its 95% interval (``low`` and ``high``), the share of trades that gained,
+        and ``even``. That is the slope at which the trades would pay their cost: ``cost`` over
+        the mean size of a traded signal, in standard deviations.
     """
     rows, groups = whole(table)
     scale = rows[:, 0].std(ddof=1)
@@ -265,9 +270,13 @@ def sign_rule(table: Array, cost: float) -> dict[str, float]:
     gains = side * rows[:, 1]
     mean = float(gains.mean())
     sums = np.bincount(groups, weights=gains - mean)
+    error = math.sqrt(sums @ sums) / len(gains)
+    half = float(stats.norm.ppf(0.975)) * error
     size = float(np.abs(rows[:, 0]).mean() / scale)
-    return {"gross": mean, "net": mean - cost, "t": mean * len(gains) / math.sqrt(sums @ sums),
-            "won": float((gains > 0).mean()), "trades": len(gains), "even": cost / size}  # fmt: skip
+    return {"gross": mean, "net": mean - cost, "t": mean / error,
+            "low": mean - half, "high": mean + half,
+            "won": float((gains > 0).mean()), "trades": len(gains),
+            "even": cost / size}  # fmt: skip
 
 
 def shuffled(table: Array, draws: int, seed: int) -> tuple[Array, Array]:
@@ -396,5 +405,49 @@ def lag_curve(lead: Array, target: Array, step: int, reach: int) -> list[dict[st
         scale = math.sqrt(float((x * x).sum() * (y * y).sum()))
         sums = (x * y).sum(axis=1)
         out.append({"lag": shift * step, "r": float(sums.sum()) / scale,
-                    "error": math.sqrt(float(sums @ sums)) / scale, "count": int(keep.sum())})  # fmt: skip
+                    "error": math.sqrt(float(sums @ sums)) / scale,
+                    "count": int(keep.sum())})  # fmt: skip
     return out
+
+
+def _products(lead: Array, target: Array, step: int) -> tuple[Array, Array]:
+    """Each session's co-movement at the same time, and with the target one step first.
+
+    Args:
+        lead: One market's prices, sessions by minutes.
+        target: The other's.
+        step: The length of a move, in minutes.
+
+    Returns:
+        (the sums of the products of moves at the same time, those with the target first).
+    """
+    first = np.diff(np.log(lead[:, ::step]), axis=1)
+    second = np.diff(np.log(target[:, ::step]), axis=1)
+    return np.nansum(first * second, axis=1), np.nansum(first[:, 1:] * second[:, :-1], axis=1)
+
+
+def early_share(lead: Array, control: Array, target: Array, step: int, draws: int,
+                seed: int) -> dict[str, float]:  # fmt: skip
+    """How much of a target's common movement comes one step early, against a control.
+
+    Args:
+        lead: The index's prices, sessions by minutes.
+        control: The target's own prices at the index's trades (:func:`sampled`).
+        target: The target's prices.
+        step: The length of a move, in minutes.
+        draws: The bootstrap's draws of whole sessions.
+        seed: Its seed.
+
+    Returns:
+        ``share``, the co-movement with the target one step first over that at the same time;
+        ``control``, the same for the control; and ``low`` and ``high``, the 95% interval of
+        ``share`` less ``control``.
+    """
+    sums = np.column_stack([*_products(lead, target, step), *_products(control, target, step)])
+    picks = np.random.default_rng(seed).integers(0, len(sums), (draws, len(sums)))
+    drawn = np.array([sums[pick].sum(axis=0) for pick in picks])
+    gaps = drawn[:, 1] / drawn[:, 0] - drawn[:, 3] / drawn[:, 2]
+    same, early, own, own_early = sums.sum(axis=0)
+    low, high = np.quantile(gaps, [0.025, 0.975])
+    return {"share": float(early / same), "control": float(own_early / own),
+            "low": float(low), "high": float(high)}  # fmt: skip

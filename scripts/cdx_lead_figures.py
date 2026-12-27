@@ -20,6 +20,7 @@ CYCLE = "10s"  # the animated figure's loop
 UNTIL = 80.0  # the share of the loop, in percent, by which the last lag shows
 FUNDS = {"HYG": "c1", "JNK": "c2", "SPY": "c3"}  # each fund's colour, the same in every figure
 CALM = "without April 2025"
+SPANS = {"hour": "the next hour", "day": "the next session"}
 
 Row = dict[str, Any]
 
@@ -96,8 +97,8 @@ def lags(lines: list[Row]) -> str:
         The SVG.
     """
     fig = Figure(
-        ["The two markets move together within five minutes, and HYG's small lead",
-         "appears in a control where nothing leads"],
+        ["The two markets move together within five minutes, and most of HYG's",
+         "small lead appears in a control where nothing leads"],
         ["Correlation of five-minute moves outside April 2025, by the minutes from CDX's move to",
          "HYG's; the control is HYG against itself, read only at the times of CDX's trades"],
         _lags_alt(lines),
@@ -105,7 +106,7 @@ def lags(lines: list[Row]) -> str:
     styles = []
     for k, (lead, name, ticks, colour) in enumerate((
             ("index", "CDX and HYG", [0.0, 0.1, 0.2], "c1"),
-            ("control", "Control: HYG and itself", [0.0, 0.2, 0.4, 0.6], "neutral"))):  # fmt: skip
+            ("control", "Control: HYG and itself", [0.0, 0.2, 0.4, 0.6, 0.8], "neutral"))):  # fmt: skip
         rows = _rows(lines, "lags", fund="HYG", lead=lead, sample=CALM)[0]["rows"]
         panel = Panel(fig, (56 + 350 * k, fig.body_top + 28, 290, 230), (-65, 65),
                       (-0.05 * (1 + 2 * k), ticks[-1] * 1.1))  # fmt: skip
@@ -167,7 +168,7 @@ def power(lines: list[Row]) -> str:
         ["The chance that a test passes at the strictest Holm level, by the true slope as a",
          "multiple of the slope that pays the cost, from each test's own standard error"],
         "Two panels of power curves. At the slope that pays the cost, the power is "
-        + ", ".join(f"{p['own_at_even']:.2f} for {f} in the next {'hour' if h == 'hour' else 'session'}"
+        + ", ".join(f"{p['own_at_even']:.2f} for {f}, {SPANS[h]}"
                     for (h, f), p in found.items()) + ".",
     )  # fmt: skip
     for k, (horizon, name, high) in enumerate((("hour", "The next hour", 3),

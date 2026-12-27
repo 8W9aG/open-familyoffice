@@ -41,7 +41,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "papers" / "cdx-lead-credit-funds" / "results.jsonl"
 CACHE = Path.home() / ".cache" / "open-familyoffice" / "cdx-lead"
 FUNDS = ("HYG", "JNK", "SPY")
-COST = 1.0  # a fund's quoted spread in its registry entry, so a trade in and out, in basis points
+COST = 1.0  # a trade in and out, in basis points: the quoted spread in the registry
 DELAY = 15  # the minutes that US rules hold a block trade back
 DELAYS = (0, 15, 30, 60)  # the diagnostic delays
 LEVEL = 0.05  # the family's error rate
@@ -245,7 +245,7 @@ def main_lines(data: Data) -> list[Row]:
     return lines
 
 
-def diagnostic_lines(data: Data) -> list[Row]:
+def diagnostic_lines(data: Data) -> list[Row]:  # long-function: one call a run, in a flat list
     """The runs that support no claim alone: delays, the reverse, SPY's control and the periods.
 
     Args:
@@ -257,6 +257,15 @@ def diagnostic_lines(data: Data) -> list[Row]:
     lines: list[Row] = []
 
     def add(run: str, fund: str, horizon: str, rows: cm.Array, **more: Any) -> None:
+        """Add one run's line.
+
+        Args:
+            run: The run's name.
+            fund: The fund.
+            horizon: "hour" or "day".
+            rows: Its observations.
+            more: More fields of the line.
+        """
         lines.append({"experiment": "diagnostic", "run": run, "fund": fund, "horizon": horizon,
                       **cm.fit(rows).line(), **more})  # fmt: skip
 
@@ -269,8 +278,9 @@ def diagnostic_lines(data: Data) -> list[Row]:
         calm = ~np.char.startswith(np.array(data.days), CRASH)
         add("no delay, without April 2025", fund, "hour",
             cm.hourly(data.index, prices, 0)[calm])  # fmt: skip
-        add("reverse, without April 2025", fund, "hour",
-            cm.hourly(prices, data.index, DELAY)[calm])  # fmt: skip
+        for delay in (0, DELAY):
+            add("reverse, without April 2025", fund, "hour",
+                cm.hourly(prices, data.index, delay)[calm], delay=delay)  # fmt: skip
         add("last trade", fund, "hour", cm.hourly(data.single, prices, DELAY))
         if fund != "SPY":
             add("with SPY", fund, "hour",
@@ -279,8 +289,9 @@ def diagnostic_lines(data: Data) -> list[Row]:
             add("SPY leads", fund, "hour", cm.hourly(data.funds["SPY"], prices, DELAY))
         for horizon, days in (("hour", data.days), ("day", data.dates)):
             when = np.array(days)
+            outside = ~np.char.startswith(when, CRASH)
             for run, keep in (("first half", when < SPLIT), ("second half", when >= SPLIT),
-                              ("without April 2025", ~np.char.startswith(when, CRASH))):  # fmt: skip
+                              ("without April 2025", outside)):  # fmt: skip
                 add(run, fund, horizon, table(data, fund, horizon, keep))
     return lines
 
@@ -295,16 +306,22 @@ def curve_lines(data: Data) -> list[Row]:
         data: The inputs.
 
     Returns:
-        Four lines a fund: the index and the control, on all sessions and outside April 2025.
+        Six lines a fund. They are the index, the control, and the share of the movement that
+        comes early in each. Each has a line for all sessions and one outside April 2025.
     """
     calm = ~np.char.startswith(np.array(data.days), CRASH)
     lines = []
     for fund in FUNDS:
         prices = data.funds[fund]
-        for lead, first in (("index", data.single), ("control", cm.sampled(prices, data.last))):
-            for name, keep in (("all", calm | True), ("without April 2025", calm)):
+        control = cm.sampled(prices, data.last)
+        for name, keep in (("all", calm | True), ("without April 2025", calm)):
+            share = cm.early_share(data.single[keep], control[keep], prices[keep], STEP,
+                                   DRAWS, SEED)  # fmt: skip
+            lines.append({"experiment": "early", "fund": fund, "sample": name, **share})
+            for lead, first in (("index", data.single), ("control", control)):
+                rows = cm.lag_curve(first[keep], prices[keep], STEP, REACH)
                 lines.append({"experiment": "lags", "fund": fund, "lead": lead, "sample": name,
-                              "rows": cm.lag_curve(first[keep], prices[keep], STEP, REACH)})  # fmt: skip
+                              "rows": rows})  # fmt: skip
     return lines
 
 

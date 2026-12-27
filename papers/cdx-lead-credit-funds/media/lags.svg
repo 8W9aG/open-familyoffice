@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 461" width="760" height="461" role="img">
-<title>Two bar charts of correlation by lag, from HYG an hour first to CDX an hour first. Only the bars at zero and at HYG five minutes first stand out: for CDX and HYG, 0.19 at the same time, 0.08 with HYG five minutes first and 0.01 with HYG five minutes later; for the control, 0.62 at the same time, 0.27 with HYG five minutes first and -0.02 with HYG five minutes later.</title>
+<title>Two bar charts of correlation by lag, from HYG an hour first to CDX an hour first. Only the bars at zero and at HYG five minutes first stand out: for CDX and HYG, 0.19 at the same time, 0.08 with HYG five minutes first and 0.01 with HYG five minutes later; for the control, 0.75 at the same time, 0.18 with HYG five minutes first and -0.02 with HYG five minutes later.</title>
 <style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
 .bg{fill:var(--surface)}
 text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
@@ -29,8 +29,8 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 .sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
 @keyframes l0{0%{opacity:0}0.0%{opacity:1}100%{opacity:1}}.l0{animation:l0 10s step-end infinite;opacity:1}@keyframes l1{0%{opacity:0}3.3%{opacity:1}100%{opacity:1}}.l1{animation:l1 10s step-end infinite;opacity:1}@keyframes l2{0%{opacity:0}6.7%{opacity:1}100%{opacity:1}}.l2{animation:l2 10s step-end infinite;opacity:1}@keyframes l3{0%{opacity:0}10.0%{opacity:1}100%{opacity:1}}.l3{animation:l3 10s step-end infinite;opacity:1}@keyframes l4{0%{opacity:0}13.3%{opacity:1}100%{opacity:1}}.l4{animation:l4 10s step-end infinite;opacity:1}@keyframes l5{0%{opacity:0}16.7%{opacity:1}100%{opacity:1}}.l5{animation:l5 10s step-end infinite;opacity:1}@keyframes l6{0%{opacity:0}20.0%{opacity:1}100%{opacity:1}}.l6{animation:l6 10s step-end infinite;opacity:1}@keyframes l7{0%{opacity:0}23.3%{opacity:1}100%{opacity:1}}.l7{animation:l7 10s step-end infinite;opacity:1}@keyframes l8{0%{opacity:0}26.7%{opacity:1}100%{opacity:1}}.l8{animation:l8 10s step-end infinite;opacity:1}@keyframes l9{0%{opacity:0}30.0%{opacity:1}100%{opacity:1}}.l9{animation:l9 10s step-end infinite;opacity:1}@keyframes l10{0%{opacity:0}33.3%{opacity:1}100%{opacity:1}}.l10{animation:l10 10s step-end infinite;opacity:1}@keyframes l11{0%{opacity:0}36.7%{opacity:1}100%{opacity:1}}.l11{animation:l11 10s step-end infinite;opacity:1}@keyframes l12{0%{opacity:0}40.0%{opacity:1}100%{opacity:1}}.l12{animation:l12 10s step-end infinite;opacity:1}@keyframes l13{0%{opacity:0}43.3%{opacity:1}100%{opacity:1}}.l13{animation:l13 10s step-end infinite;opacity:1}@keyframes l14{0%{opacity:0}46.7%{opacity:1}100%{opacity:1}}.l14{animation:l14 10s step-end infinite;opacity:1}@keyframes l15{0%{opacity:0}50.0%{opacity:1}100%{opacity:1}}.l15{animation:l15 10s step-end infinite;opacity:1}@keyframes l16{0%{opacity:0}53.3%{opacity:1}100%{opacity:1}}.l16{animation:l16 10s step-end infinite;opacity:1}@keyframes l17{0%{opacity:0}56.7%{opacity:1}100%{opacity:1}}.l17{animation:l17 10s step-end infinite;opacity:1}@keyframes l18{0%{opacity:0}60.0%{opacity:1}100%{opacity:1}}.l18{animation:l18 10s step-end infinite;opacity:1}@keyframes l19{0%{opacity:0}63.3%{opacity:1}100%{opacity:1}}.l19{animation:l19 10s step-end infinite;opacity:1}@keyframes l20{0%{opacity:0}66.7%{opacity:1}100%{opacity:1}}.l20{animation:l20 10s step-end infinite;opacity:1}@keyframes l21{0%{opacity:0}70.0%{opacity:1}100%{opacity:1}}.l21{animation:l21 10s step-end infinite;opacity:1}@keyframes l22{0%{opacity:0}73.3%{opacity:1}100%{opacity:1}}.l22{animation:l22 10s step-end infinite;opacity:1}@keyframes l23{0%{opacity:0}76.7%{opacity:1}100%{opacity:1}}.l23{animation:l23 10s step-end infinite;opacity:1}@keyframes l24{0%{opacity:0}80.0%{opacity:1}100%{opacity:1}}.l24{animation:l24 10s step-end infinite;opacity:1}</style>
 <rect class="bg" width="760" height="461" rx="10"/>
-<text x="20.0" y="30.0" class="title">The two markets move together within five minutes, and HYG&#x27;s small lead</text>
-<text x="20.0" y="53.0" class="title">appears in a control where nothing leads</text>
+<text x="20.0" y="30.0" class="title">The two markets move together within five minutes, and most of HYG&#x27;s</text>
+<text x="20.0" y="53.0" class="title">small lead appears in a control where nothing leads</text>
 <text x="20.0" y="73.0" class="sub">Correlation of five-minute moves outside April 2025, by the minutes from CDX&#x27;s move to</text>
 <text x="20.0" y="91.0" class="sub">HYG&#x27;s; the control is HYG against itself, read only at the times of CDX&#x27;s trades</text>
 <path class="grid" d="M56.0 330.4L346.0 330.4"/>
@@ -123,90 +123,92 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <text x="334.8" y="389.0" class="small" text-anchor="middle">+60</text>
 <text x="56.0" y="406.0" class="small">HYG moves first</text>
 <text x="346.0" y="406.0" class="small" text-anchor="end">CDX moves first</text>
-<path class="grid" d="M406.0 330.4L696.0 330.4"/>
-<text x="399.0" y="334.4" class="small" text-anchor="end">0.0</text>
-<path class="grid" d="M406.0 273.6L696.0 273.6"/>
-<text x="399.0" y="277.6" class="small" text-anchor="end">0.2</text>
-<path class="grid" d="M406.0 216.8L696.0 216.8"/>
-<text x="399.0" y="220.8" class="small" text-anchor="end">0.4</text>
-<path class="grid" d="M406.0 160.0L696.0 160.0"/>
-<text x="399.0" y="164.0" class="small" text-anchor="end">0.6</text>
+<path class="grid" d="M406.0 339.5L696.0 339.5"/>
+<text x="399.0" y="343.5" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M406.0 294.8L696.0 294.8"/>
+<text x="399.0" y="298.8" class="small" text-anchor="end">0.2</text>
+<path class="grid" d="M406.0 250.2L696.0 250.2"/>
+<text x="399.0" y="254.2" class="small" text-anchor="end">0.4</text>
+<path class="grid" d="M406.0 205.5L696.0 205.5"/>
+<text x="399.0" y="209.5" class="small" text-anchor="end">0.6</text>
+<path class="grid" d="M406.0 160.9L696.0 160.9"/>
+<text x="399.0" y="164.9" class="small" text-anchor="end">0.8</text>
 <text x="406.0" y="135.0" class="head">Control: HYG and itself</text>
-<path class="line sneutral" d="M406.0 330.4L696.0 330.4"/>
+<path class="line sneutral" d="M406.0 339.5L696.0 339.5"/>
 <g class="l0">
-<rect class="fneutral" x="413.2" y="326.6" width="8.0" height="3.8" rx="1.5"/>
+<rect class="fneutral" x="413.2" y="335.9" width="8.0" height="3.6" rx="1.5"/>
 </g>
 <g class="l1">
-<rect class="fneutral" x="424.3" y="328.9" width="8.0" height="1.5" rx="1.5"/>
+<rect class="fneutral" x="424.3" y="338.0" width="8.0" height="1.5" rx="1.5"/>
 </g>
 <g class="l2">
-<rect class="fneutral" x="435.5" y="328.4" width="8.0" height="2.0" rx="1.5"/>
+<rect class="fneutral" x="435.5" y="338.2" width="8.0" height="1.3" rx="1.5"/>
 </g>
 <g class="l3">
-<rect class="fneutral" x="446.6" y="330.4" width="8.0" height="3.0" rx="1.5"/>
+<rect class="fneutral" x="446.6" y="339.5" width="8.0" height="1.3" rx="1.5"/>
 </g>
 <g class="l4">
-<rect class="fneutral" x="457.8" y="327.4" width="8.0" height="3.0" rx="1.5"/>
+<rect class="fneutral" x="457.8" y="338.0" width="8.0" height="1.5" rx="1.5"/>
 </g>
 <g class="l5">
-<rect class="fneutral" x="468.9" y="330.1" width="8.0" height="0.3" rx="1.5"/>
+<rect class="fneutral" x="468.9" y="339.3" width="8.0" height="0.2" rx="1.5"/>
 </g>
 <g class="l6">
-<rect class="fneutral" x="480.1" y="329.4" width="8.0" height="1.0" rx="1.5"/>
+<rect class="fneutral" x="480.1" y="339.0" width="8.0" height="0.5" rx="1.5"/>
 </g>
 <g class="l7">
-<rect class="fneutral" x="491.2" y="330.4" width="8.0" height="2.7" rx="1.5"/>
+<rect class="fneutral" x="491.2" y="339.5" width="8.0" height="1.4" rx="1.5"/>
 </g>
 <g class="l8">
-<rect class="fneutral" x="502.4" y="328.0" width="8.0" height="2.4" rx="1.5"/>
+<rect class="fneutral" x="502.4" y="337.8" width="8.0" height="1.7" rx="1.5"/>
 </g>
 <g class="l9">
-<rect class="fneutral" x="513.5" y="330.4" width="8.0" height="1.8" rx="1.5"/>
+<rect class="fneutral" x="513.5" y="339.5" width="8.0" height="1.1" rx="1.5"/>
 </g>
 <g class="l10">
-<rect class="fneutral" x="524.7" y="329.7" width="8.0" height="0.7" rx="1.5"/>
+<rect class="fneutral" x="524.7" y="339.5" width="8.0" height="0.1" rx="1.5"/>
 </g>
 <g class="l11">
-<rect class="fneutral" x="535.8" y="254.8" width="8.0" height="75.6" rx="1.5"/>
+<rect class="fneutral" x="535.8" y="299.5" width="8.0" height="40.0" rx="1.5"/>
 </g>
 <g class="l12">
-<rect class="fneutral" x="547.0" y="154.7" width="8.0" height="175.7" rx="1.5"/>
+<rect class="fneutral" x="547.0" y="172.3" width="8.0" height="167.2" rx="1.5"/>
 </g>
 <g class="l13">
-<rect class="fneutral" x="558.2" y="330.4" width="8.0" height="5.4" rx="1.5"/>
+<rect class="fneutral" x="558.2" y="339.5" width="8.0" height="4.6" rx="1.5"/>
 </g>
 <g class="l14">
-<rect class="fneutral" x="569.3" y="330.4" width="8.0" height="4.3" rx="1.5"/>
+<rect class="fneutral" x="569.3" y="339.5" width="8.0" height="4.1" rx="1.5"/>
 </g>
 <g class="l15">
-<rect class="fneutral" x="580.5" y="329.9" width="8.0" height="0.5" rx="1.5"/>
+<rect class="fneutral" x="580.5" y="339.0" width="8.0" height="0.5" rx="1.5"/>
 </g>
 <g class="l16">
-<rect class="fneutral" x="591.6" y="329.7" width="8.0" height="0.8" rx="1.5"/>
+<rect class="fneutral" x="591.6" y="339.5" width="8.0" height="0.0" rx="1.5"/>
 </g>
 <g class="l17">
-<rect class="fneutral" x="602.8" y="330.4" width="8.0" height="2.2" rx="1.5"/>
+<rect class="fneutral" x="602.8" y="339.5" width="8.0" height="1.6" rx="1.5"/>
 </g>
 <g class="l18">
-<rect class="fneutral" x="613.9" y="330.4" width="8.0" height="1.9" rx="1.5"/>
+<rect class="fneutral" x="613.9" y="339.5" width="8.0" height="1.5" rx="1.5"/>
 </g>
 <g class="l19">
-<rect class="fneutral" x="625.1" y="330.4" width="8.0" height="0.2" rx="1.5"/>
+<rect class="fneutral" x="625.1" y="339.5" width="8.0" height="0.1" rx="1.5"/>
 </g>
 <g class="l20">
-<rect class="fneutral" x="636.2" y="328.0" width="8.0" height="2.4" rx="1.5"/>
+<rect class="fneutral" x="636.2" y="338.0" width="8.0" height="1.5" rx="1.5"/>
 </g>
 <g class="l21">
-<rect class="fneutral" x="647.4" y="329.6" width="8.0" height="0.8" rx="1.5"/>
+<rect class="fneutral" x="647.4" y="338.7" width="8.0" height="0.9" rx="1.5"/>
 </g>
 <g class="l22">
-<rect class="fneutral" x="658.5" y="328.0" width="8.0" height="2.4" rx="1.5"/>
+<rect class="fneutral" x="658.5" y="338.0" width="8.0" height="1.5" rx="1.5"/>
 </g>
 <g class="l23">
-<rect class="fneutral" x="669.7" y="327.3" width="8.0" height="3.1" rx="1.5"/>
+<rect class="fneutral" x="669.7" y="337.9" width="8.0" height="1.6" rx="1.5"/>
 </g>
 <g class="l24">
-<rect class="fneutral" x="680.8" y="327.6" width="8.0" height="2.8" rx="1.5"/>
+<rect class="fneutral" x="680.8" y="336.0" width="8.0" height="3.5" rx="1.5"/>
 </g>
 <text x="417.2" y="389.0" class="small" text-anchor="middle">-60</text>
 <text x="484.1" y="389.0" class="small" text-anchor="middle">-30</text>

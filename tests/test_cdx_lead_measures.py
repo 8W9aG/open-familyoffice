@@ -1,5 +1,7 @@
 """Tests of the measures and the study of the paper on the CDX index's lead (#4598)."""
 
+# Reads data: papers/cdx-lead-credit-funds
+
 from __future__ import annotations
 
 import io
@@ -55,7 +57,18 @@ def test_a_sampled_price_is_the_funds_at_the_indexs_last_trade():
     last[0, :3] = [np.nan, -4.0, 0.5]
     out = cm.sampled(prices, last)[0]
     assert np.isnan(out[:2]).all()
-    assert out[2] == 0.0 and out[3] == 7.0
+    assert out[2] == 0.5
+    assert out[3] == pytest.approx(7.8)
+
+
+def test_the_early_share_is_zero_when_two_markets_move_at_once_and_high_when_one_is_late():
+    prices = _walk(8)
+    same = cm.early_share(prices, prices, prices, 5, 100, 1)
+    assert same["share"] == same["control"] == pytest.approx(0.0, abs=0.05)
+    assert same["low"] == same["high"] == 0.0
+    late = cm.early_share(_later(prices, 2), prices, prices, 5, 100, 1)
+    assert late["share"] == pytest.approx(2 / 3, abs=0.1)
+    assert 0.5 < late["low"] < late["share"] - late["control"] < late["high"] < 0.9
 
 
 def test_a_move_is_in_basis_points_and_stops_at_the_close():
@@ -146,6 +159,10 @@ def test_the_sign_rule_pays_the_cost_and_skips_a_zero_signal():
     out = cm.sign_rule(table, 0.5)
     assert out["gross"] == pytest.approx(2 / 3)
     assert out["net"] == pytest.approx(2 / 3 - 0.5)
+    error = math.sqrt((7 / 3) ** 2 + (1 / 3) ** 2 + (8 / 3) ** 2) / 3
+    assert out["t"] == pytest.approx(2 / 3 / error)
+    assert (out["low"], out["high"]) == pytest.approx((2 / 3 - 1.96 * error, 2 / 3 + 1.96 * error),
+                                                      abs=1e-3)  # fmt: skip
     assert (out["trades"], out["won"]) == (3, pytest.approx(2 / 3))
     assert out["even"] == pytest.approx(0.5 / (4 / 3 / np.std([1, -1, 0, 2], ddof=1)))
 
@@ -261,8 +278,11 @@ def test_the_study_lines_cover_each_test_and_each_diagnostic(data, monkeypatch):
 
 def test_the_control_curve_is_one_at_lag_zero_when_the_index_trades_each_minute(data):
     lines = study.curve_lines(data)
-    assert len(lines) == 12
-    control = next(x for x in lines if x["lead"] == "control")
+    assert len(lines) == 18
+    control = next(x for x in lines if x.get("lead") == "control")
+    assert [x["fund"] for x in lines if x["experiment"] == "early"] == [
+        f for f in study.FUNDS for _ in range(2)]  # fmt: skip
+    lines = [x for x in lines if x["experiment"] == "lags"]
     assert next(r["r"] for r in control["rows"] if r["lag"] == 0) == pytest.approx(1.0)
     calm = next(x for x in lines if x["sample"] != "all")
     assert calm["rows"][12]["count"] < lines[0]["rows"][12]["count"]
