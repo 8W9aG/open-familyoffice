@@ -6,8 +6,8 @@ of the rules. It reads no later sale, so a day's bar never changes. That has a c
 of a round trip looks honest until the token comes back.
 
 The rules can't see that two wallets have the same owner. That needs every transfer of ETH
-between wallets. They also can't see who is behind a contract that holds tokens for many people
-(:data:`SHARED`), so it is never taken for a trader.
+between wallets. Some contracts hold tokens for many people (:data:`SHARED`). The rules can't see
+who is behind one, so it is never taken for a trader.
 """
 
 from __future__ import annotations
