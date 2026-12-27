@@ -62,3 +62,18 @@ Mean gross exposure was 83.5%. Costs came to 13.6% of capital, within the tradin
 ## Literature issues opened
 
 None. Its source is reviewed already (`docs/literature/value-momentum-everywhere.md`).
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.03% | +0.03% |
+| Sharpe ratio, net | -0.177 | -0.177 |
+| Maximum drawdown | -33.8% | -33.9% |
+| Costs, of capital | 2.6% | 2.6% |
+| Deflated Sharpe ratio | 0.014 | 0.014 |
+
+The verdict does not change.

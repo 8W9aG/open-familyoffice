@@ -6,7 +6,7 @@ Draw `draw-1214002012`: a revise draw for `eurusd-real-level-band` (`strategies`
 
 - **Claim:** The euro reverts to its real equilibrium faster the further it is from it, so a bet sized by that distance beats bills.
 - **Rule:** Each quarter, hold EURUSD long when its real rate is below its five-year mean and short when above, sized by 1 − exp(−(d/0.10)²).
-- **Result:** Sharpe +0.25 and +2.4% a year, against bills' +1.5% a year, from 2009 to 2026, with a drawdown of 11%; rejected.
+- **Result:** Sharpe +0.24 and +2.4% a year, against bills' +1.5% a year, from 2009 to 2026, with a drawdown of 11%; rejected.
 
 ## The claim
 
@@ -87,3 +87,18 @@ The source's whole sample comes before this test, which starts in 2009. So the w
 ## Literature issues opened
 
 None. Taylor, Peel and Sarno (2001) is already open as #1241, and Asness, Moskowitz and Pedersen (2013) is reviewed in `docs/literature/value-momentum-everywhere.md`.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.40% | +2.40% |
+| Sharpe ratio, net | +0.245 | +0.245 |
+| Maximum drawdown | -10.5% | -10.5% |
+| Costs, of capital | 0.5% | 0.5% |
+| Deflated Sharpe ratio | 0.481 | 0.480 |
+
+The verdict does not change.

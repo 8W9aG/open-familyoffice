@@ -130,3 +130,17 @@ No new literature issue was opened. The verdict calls for a paper on this unit, 
 **Note, 2026-12-23 (#3970): the check "excess after costs and tax" is now after tax.** Before, the harness took no tax off a pool of mixed kinds of strategy, although the check's name said so. The monthly gap over bills falls from 0.1668 to 0.0858, and its one-sided p-value rises from 0.0002 to 0.034, under the level of 0.10. The dollar sleeve held short positions, so it stays before tax. The verdict is still "paper trade". The returns in the record and in the text above stay before tax.
 
 **Note, 2026-12-25 (#4253): verdict capped at `candidate` under protocol version 16.** Because the recorded verdicts were seen before choosing the members (`chosen_by_results: 2026-12-23`), the `member selection` check now caps the verdict at `candidate` (0 periods after 2026-12-23) until post-choice returns pass the paper-trade checks on their own.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +5.09% | +5.09% |
+| Sharpe ratio, net | +0.712 | +0.711 |
+| Maximum drawdown | -9.3% | -9.3% |
+| Deflated Sharpe ratio | 1.000 | 1.000 |
+
+The verdict does not change.

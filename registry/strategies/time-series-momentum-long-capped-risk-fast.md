@@ -77,3 +77,18 @@ Time in market was 91.5%, as for the parent, and the mean gross exposure was 68.
 ## Literature issues opened
 
 None. Both sources are reviewed in `docs/literature/`.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +7.26% | +7.26% |
+| Sharpe ratio, net | +0.570 | +0.570 |
+| Maximum drawdown | -22.4% | -22.4% |
+| Costs, of capital | 54.9% | 55.0% |
+| Deflated Sharpe ratio | 0.612 | 0.610 |
+
+The verdict does not change.

@@ -6,7 +6,7 @@ A revision of `time-series-momentum-long-capped-trend`, from draw-1216093716 (a 
 
 - **Claim:** Timing seven major currency pairs on their one-year excess return, spot move plus carry, lets the capped long-only trend rule beat bills.
 - **Rule:** Each month, hold each of seven major pairs long if its 252-day return plus its mean carry is positive, weighted by inverse volatility, capped at a third, else bills.
-- **Result:** Return +1.0% a year against bills' +1.8% from 2003 to 2026, with a Sharpe ratio of −0.10 and a drawdown of 25%; rejected.
+- **Result:** Return +1.0% a year against bills' +1.8% from 2003 to 2026, with a Sharpe ratio of −0.11 and a drawdown of 25%; rejected.
 
 ## What failed in `time-series-momentum-long-capped-trend`
 
@@ -86,3 +86,18 @@ Mean gross exposure was 86.6%, against 70.7% for `time-series-momentum-long-capp
 ## Literature issues opened
 
 None. Its sources are reviewed already, in `docs/literature/time-series-momentum.md`, `docs/literature/currency-momentum.md` and `docs/literature/carry.md`.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.02% | +1.01% |
+| Sharpe ratio, net | -0.104 | -0.106 |
+| Maximum drawdown | -24.8% | -24.8% |
+| Costs, of capital | 4.6% | 4.9% |
+| Deflated Sharpe ratio | 0.001 | 0.000 |
+
+The verdict does not change.

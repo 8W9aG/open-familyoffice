@@ -298,3 +298,9 @@ uv run pytest tests/test_paper_figures.py tests/test_papers.py tests/test_tsmom.
 ```
 
 The maintainer authored the research question, pre-registered design and repository harness. Antigravity (Gemini) agents wrote and audited the experiment scripts (`scripts/tsmom_model.py`, `scripts/tsmom_diagnostics.py`, `scripts/tsmom_aqr.py`, `scripts/tsmom_experiments.py`, `scripts/tsmom_figures.py`), harness fixes and manuscript, with an independent coverage review checking every citation and number against its source.
+
+## Addenda
+
+### 2026-12-27
+
+**The currency pairs now pay a spread in every month from 2010-09 (#1358).** Yahoo's daily bars of a currency pair give no spread estimate after 2010-08-03, and the project's quoted spreads held only from 2024. So the recorded backtest charged no spread on the pairs' fills from 2010-09 to 2023-12. The quoted spreads, 1 to 3 basis points, now hold from 2010-09-01. In the backtest's rerun as of the same time, the net Sharpe ratio is 0.3284, not 0.3286, and the verdict stays "rejected". The figures in this paper keep the runs that they came from.

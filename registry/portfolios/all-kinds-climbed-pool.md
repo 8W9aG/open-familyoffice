@@ -6,7 +6,7 @@ Issues #3481 and #3485. The sections before *The result* were written before the
 
 - **Claim:** Strategies of every kind, sharing one pool of capital and each held only in its market regime, beat the best of them alone.
 - **Rule:** Hold ten strategies at the sizes that the climb found, each only while its regime holds, and use at most 87% of the capital.
-- **Result:** Sharpe +1.11 from 2000 to 2026, but far less in the five years before those that the climb chose from; rejected.
+- **Result:** Sharpe +1.10 from 2000 to 2026, but far less in the five years before those that the climb chose from; rejected.
 
 ## The claim
 
@@ -74,3 +74,19 @@ The standard error of the first Sharpe ratio is about 0.44. So those five years 
 Only new data can. The pool is `prelive`. If a person promotes the pool and its members, paper trading gives returns that no climb has seen.
 
 **Note, 2026-12-23 (#3970): the check "excess after costs and tax" is now after tax.** Before, the harness took no tax off a pool of mixed kinds of strategy, although the check's name said so. The gap over bills in the monthly check is now 0.0895, with a one-sided p-value of 0.055, so the check still passes. One sleeve, `cad-decision-days-gap-trend`, held short positions, so it stays before tax. The run is also the first with price impact (#3492) and with the monthly test (#3583). The return a year goes from 10.8% to 10.5%. The verdict is still "rejected". The returns in the record and in the text above stay before tax.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +10.47% | +10.41% |
+| Sharpe ratio, net | +1.112 | +1.105 |
+| Maximum drawdown | -13.0% | -13.0% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.
+
+Three members changed in this rerun. `cad-decision-days-gap-trend` holds the pair. `crypto-dollar-falling` and `crypto-range-breakout` hold none: their returns moved on 477 and 195 of 60,190 bars, by at most 0.25 points, for a reason that this rerun did not trace.

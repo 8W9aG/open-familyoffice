@@ -271,3 +271,7 @@ The study writes `papers/fx-weekly-positive-rules-gold-value-invvol/results.json
 ### 2026-12-25
 
 **The verdict is now *candidate* under protocol version 16 (#4253).** The evaluator now adds a `member selection` check for any portfolio whose members were chosen by their own records (`chosen_by_results: 2026-12-25`). Because 0 periods end after 2026-12-25, the check fails and caps the verdict at `candidate` until post-choice returns pass the paper-trade checks on their own. The portfolio's days, returns, DSR, and excess check do not change, and neither do the findings above.
+
+### 2026-12-27
+
+**The currency pairs now pay a spread in every month from 2010-09 (#1358).** Yahoo's daily bars of a currency pair give no spread estimate after 2010-08-03, and the project's quoted spreads held only from 2024. So the runs behind this paper charged no spread on the daily fills of its pairs from 2010-09 to 2023-12. The quoted spreads, 1 to 3 basis points, now hold from 2010-09-01. In the portfolio's rerun as of the same time, the net Sharpe ratio is 0.544, not 0.551, the deflated Sharpe ratio is 0.99859, not 0.99875, and the verdict does not change. The other figures in this paper keep the runs that they came from.

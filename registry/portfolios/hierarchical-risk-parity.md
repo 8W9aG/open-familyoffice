@@ -61,3 +61,18 @@ The pool holds the exact same six `#425` strategies as `inverse-volatility` and 
 ## Note, 2026-12-19: each member decides at its own horizon
 
 Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.34 to +0.44, the maximum drawdown from 19% to 18%, and the turnover from 2.60% to 1.63% a period. The verdict stays "candidate". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.
+
+## Rerun with a spread in every month (2026-12-27, #1358)
+
+Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so the harness can't estimate a spread from them. The registry's quoted spreads held only from 2024. So each fill of a pair from 2010-09 to 2023-12 paid no spread. The quoted spreads now hold from 2010-09-01 (`registry/README.md`, `spread`). Only a fill before that date still pays an estimate from the bars' ranges, so an older remark here on estimated spreads up to 2024 holds only up to 2010-08. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +6.21% | +6.21% |
+| Sharpe ratio, net | +0.448 | +0.448 |
+| Maximum drawdown | -17.6% | -17.6% |
+| Costs, of capital | 268.1% | 268.6% |
+| Deflated Sharpe ratio | 0.995 | 0.995 |
+
+The verdict does not change.
