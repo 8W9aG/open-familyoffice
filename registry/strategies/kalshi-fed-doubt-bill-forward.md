@@ -4,6 +4,12 @@ Draw `draw-1227040759` (revise, prediction markets, daily, revising `kalshi-fed-
 
 **Amended before any test.** The first version read a two-month yield, `DGS2MO`. FRED has no such series, so the first run stopped at the pull, before the replay, and gave no result. This version reads the three-month yield, `DGS3MO`, and its window ends at 25 days, not 18. The claim, the band, the stake and the choice of the threshold are the same.
 
+## In brief
+
+- **Claim:** From 42 to 25 days before a Fed meeting, the side of the threshold in doubt on which the rate implied by the three-month less one-month bill gap falls beats bills after fees.
+- **Rule:** Buy that side of the next meeting's threshold nearest 50c at 15c to 85c, with 5% of the bankroll, and hold it to its payout.
+- **Result:** Sharpe +0.77 and +6.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 7.0%; rejected.
+
 ## The claim
 
 From 42 to 25 days before an FOMC decision, the gap between the three-month and the one-month Treasury yield gives the change of the policy rate that bills price for that one meeting. Take the Kalshi threshold of the meeting whose last price is nearest 50c. The side of it on which the implied rate falls earns more than bills after Kalshi's fee.
@@ -52,3 +58,43 @@ All parameters were chosen before the test and are not searched. The window come
 Expected, if the claim holds: a return above bills after fees, with gains from several meetings in more than one year, and more positions than the parent's 15.
 
 Refuted by a mean excess over bills at or below 0, by fewer than 40 settled positions (the report's floor), or by a `rejected` verdict. One meeting can give more than one position, when the threshold in doubt moves. There are only about 43 meetings, so the rule may still miss the floor.
+
+## The test
+
+`uv run python scripts/backtest.py kalshi-fed-doubt-bill-forward` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's Fed decision markets (`KXFED` and `FED`), from 4 July 2021 to 27 December 2026 (2,003 daily periods). It read each FRED series as known at each decision. It is one trial, the fifth of the family. No parameter changed after the run. The rule is `open_familyoffice/strategies/kalshi/fed/kalshi_fed_doubt_bill_forward.py`, and its tests are in `tests/test_kalshi_fed_doubt_bill_forward.py`.
+
+The four earlier members were rerun as of their own records' times. They now count 5 trials, and all four stay `rejected`.
+
+## The result
+
+**Rejected.** The bankroll earned +6.0% a year (+37.9% in total) against bills' +3.7% a year (+22.3%), with 3.6% volatility (`backtests/kalshi-fed-doubt-bill-forward.json`). Its Sharpe ratio was +0.77, its Sortino ratio +0.98 and its drawdown 7.0%. These returns are net of costs and before UK tax. The deflated Sharpe ratio is 0.649 against the level of 0.95, over 5 trials, and StepM doesn't reject. The monthly Sharpe gap over bills, after UK tax, is +0.171, with a one-sided p of 0.16 over 66 months.
+
+**The thesis is refuted by its own test.** Two of its three tests failed. The verdict is `rejected`, and 32 positions settled, under the floor of 40. The third passed: the mean excess over bills is above 0. The rule has the highest Sharpe ratio of the five members, but the sample can't tell it from luck.
+
+**The window did what it was changed to do.** The rule filled 33 positions, against the parent's 15. It held a position at 30 of the 43 meetings that closed. Of 414 orders in 37 markets, 33 filled.
+
+| Closed in | Settled positions | Won | Net after fees |
+|---|---|---|---|
+| 2022 | 7 | 6 | +$3,967 |
+| 2023 | 6 | 4 | +$8,798 |
+| 2024 | 6 | 4 | −$5,230 |
+| 2025 | 7 | 5 | +$4,383 |
+| 2026 | 6 | 4 | +$1,852 |
+
+The 32 settled positions gained $13,770 after fees, and 23 of them won. The rule staked $67,389 and paid $1,194 of fees on all 33. One position, on January 2027, is open.
+
+- **Two meetings decide the size of the result.** May 2023, above 5.00%, gave +$6,281, which is 46% of the net gain. September 2024, above 5.00%, lost $5,877: bills implied a cut of 25 basis points, and the Fed cut by 50. The parent lost on the same threshold.
+- **The bills added little where they disagreed with Kalshi.** This split was made after the test, so it is a description and not evidence. At 23 of the 32 positions, the rule bought the side that cost more than 50c. 21 of those won, against about 18 that their prices implied. At the other 9, the bills opposed Kalshi's favourite. 2 of those won, against about 3 that their prices implied, and May 2023 was one of the two. So most of the wins were favourites, as in the `kalshi-fed-far-favourites` family. A signal with news in it should win where it disagrees with the price.
+- **The fills are uneven.** 8 of the 33 positions cost less than $150 each, against a stake of about $5,000. So the bankroll's return rests on about 20 positions.
+
+**After the source.** The report's `data_through` is 14 December 2026, so 13 periods are after it, under the 36 needed to judge.
+
+## What it had to do without
+
+- **A price of one meeting.** The three-month yield also spans the meeting after. FRED has no two-month yield. The Treasury's own daily par yield curve is the source to add for it, and is under `wanted`. Fed funds futures (`ZQ`) price each meeting itself, and are there too.
+- **More meetings.** 43 meetings closed in the sample. A rule with about one position a meeting needs more years to reach the floor of 40.
+- **No order book.** An order fills only at later taker trades on its side, so the fills say nothing about the spread.
+
+## Literature
+
+Each source that the thesis cites is covered: the research report is `docs/tickers/KALSHI-FED.md`, Diercks, Katz and Wright (2026) is #1321, and Page and Clemen (2013) is `docs/literature/prediction-market-calibration.md`. No new literature issue was opened.
