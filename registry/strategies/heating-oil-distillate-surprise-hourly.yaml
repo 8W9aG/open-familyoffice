@@ -1,0 +1,33 @@
+name: Heating oil against crude after a distillate report that differs from its season, hourly
+description: "After each EIA Weekly Petroleum Status Report, usually Wednesday at 10:30 New York time, it compares the week's percentage change in US distillate stocks with the mean change of the same week in the five years before. When stocks fell by more than that mean, it holds HO (NY Harbor ULSD futures) long and CL (WTI crude futures) short, in equal dollar halves. When they fell by less, or rose by more, it holds the reverse. It keeps the pair until the next report. Low distillate stocks raise the value of the fuel over crude, and the rule tests whether the price takes a week to show it. One expression gives the two legs opposite signs: on HO it reads 1 - HO/CL, and on CL, HO/CL - 1. The values were chosen before the test, not tuned. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted. Its hourly bars come from Yahoo, which keeps about 730 days of them, and the futures' spreads are range-estimated (#1360, #464, #1175)."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [HO, CL]
+datasets:
+  - {dataset: macro-calendar, symbol: wpsr.distillate}
+parameters:
+  change: 1
+  year1: 52
+  year2: 104
+  year3: 156
+  year4: 208
+  year5: 260
+  buffer: 0.10
+rule:
+  score: ratio(difference(ratio(ticker(HO), price), ratio(price, ticker(CL))), difference(difference(difference(difference(difference(lag(return(series(macro-calendar.wpsr.distillate, stocks), change), year1), return(series(macro-calendar.wpsr.distillate, stocks), change)), difference(return(series(macro-calendar.wpsr.distillate, stocks), change), lag(return(series(macro-calendar.wpsr.distillate, stocks), change), year2))), difference(return(series(macro-calendar.wpsr.distillate, stocks), change), lag(return(series(macro-calendar.wpsr.distillate, stocks), change), year3))), difference(return(series(macro-calendar.wpsr.distillate, stocks), change), lag(return(series(macro-calendar.wpsr.distillate, stocks), change), year4))), difference(return(series(macro-calendar.wpsr.distillate, stocks), change), lag(return(series(macro-calendar.wpsr.distillate, stocks), change), year5))))
+  sizing:
+    weights: equal
+    side: sign
+    buffer: buffer
+source:
+  cite: Gorton, Hayashi and Rouwenhorst (2013), via docs/tickers/HO.md
+  sample_end: 2026-12-07
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month (CME Standard)"
+    adds: "Hourly bars and quotes of each HO and CL contract from 2010, with a stated roll, in place of Yahoo's 730 days of a front-month series and a spread estimated from hourly ranges."
+    expected: "About 800 reports in place of 127, so a test that can tell a small mean return a week from zero, at the spread that a trade pays."
+    impact: medium

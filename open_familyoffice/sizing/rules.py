@@ -44,6 +44,7 @@ MARKET_MARGIN: dict[str, float] = {
     "equities": 2.0,
     "bonds": 2.0,
     "commodities": 2.0,
+    "real estate": 2.0,
     "crypto": 1.0,
     "options": 1.0,
     "futures options": 1.0,
