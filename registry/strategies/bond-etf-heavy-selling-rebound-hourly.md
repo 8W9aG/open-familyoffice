@@ -2,6 +2,12 @@
 
 Draw `draw-1227002138`: an explore draw for an hourly strategy in the bonds market. `AGG` and `HYG` are two of its suggested tickers. I wrote this thesis before any test.
 
+## In brief
+
+- **Claim:** AGG and HYG recover part of an extreme fall on heavy volume over the next week.
+- **Rule:** For five sessions after a fund's 7-bar fall past about three standard deviations on heavy volume, hold it at half of the book, else bills.
+- **Result:** Sharpe +0.13 and +2.1% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 9%; rejected.
+
 ## The claim
 
 When AGG or HYG falls by an extreme amount within a session's worth of hours, on heavy volume, part of the fall is the price of selling in a hurry. The fund recovers that part over the next week. So holding each fund only for the week after such a fall, and bills otherwise, earns more than bills after costs.
@@ -53,3 +59,58 @@ AGG and HYG have no research report in `docs/tickers/`. The rule reads only each
 Expected: few trades, a return a little above bills, and a Sharpe ratio between 0 and +0.3. Most of the gain should come from 2008 and 2020.
 
 The thesis is refuted if the unit's net return is at or below that of bills. A `rejected` verdict with a return above bills means that the evidence is too weak to use.
+
+## The result
+
+The verdict is **rejected** (`backtests/bond-etf-heavy-selling-rebound-hourly.json`). The run covers 40,652 hourly bars, from 2003-11-03 to 2026-12-24. The returns are net of costs and before UK tax.
+
+| Measure | Value |
+| --- | --- |
+| Return a year | +2.1% |
+| Bills, a year | +1.8% |
+| Sharpe ratio over bills | +0.13 |
+| Volatility | 2.3% |
+| Maximum drawdown | 8.7%, from 10 to 18 March 2020 |
+| Time with a position | 7.4% of bars, in 72 spells |
+| Costs, as a share of the Sharpe ratio before costs | 7% |
+| Deflated Sharpe ratio | 0.74, against 0.95 |
+| Exposure null p-value | 0.11 |
+
+**The thesis's own test did not refute it, but the evidence does not support it.** The net return is above that of bills, by about 0.3 points a year. That is too small to tell from zero. After UK tax, the mean excess over bills is slightly below zero.
+
+**The gain is old.** I took these figures from the recorded hourly series. I chose the spans after I saw the result.
+
+| Span | Sharpe ratio over bills | Sum of the excess over bills |
+| --- | ---: | ---: |
+| November 2003 to 2012 | +0.51 | +12.4% |
+| 2013 to 2019 | +0.01 | +0.1% |
+| 2020 to 2026 | −0.37 | −6.1% |
+
+**One spell made most of the net gain.** The whole run earned 6.3% of capital over bills. The spell from 10 October 2008 made 3.9 points of that. AGG fell from 94.90 to 90.00 in the first hour of that day, and was back at 93.27 one session later. Without October 2008, the Sharpe ratio is +0.05.
+
+**The episode that gave me the idea lost the most.** The spell from 9 March 2020 lost 6.5% of capital. The rule bought both funds after the first heavy falls, and the worst selling came in the week after. The recovery that I had in mind came after the five sessions ended. So the expected gain in 2020 did not come, though the one in 2008 did.
+
+**HYG did a little better than AGG.** I rebuilt the rule from the raw bars, outside the harness and before costs. This is the mean total return of each spell, with one standard error in brackets.
+
+| Fund | Spells | Mean return of a spell | Spells that gained | Mean return of any 35 bars |
+| --- | ---: | ---: | ---: | ---: |
+| AGG | 19 | +0.04% (0.56) | 6 | +0.06% |
+| HYG | 63 | +0.34% (0.22) | 42 | +0.10% |
+
+Neither mean is two standard errors above what the fund earns in any week.
+
+**After the source.** Every bar is after the source's sample, so there is no split to compare.
+
+## What it had to do without
+
+- **The gap to net asset value.** The rule infers selling pressure from volume. News also brings volume. The discount of each fund to its net asset value would measure the pressure itself. The spec's `wanted` entry asks for it.
+- **HYG before 2007.** Until then the rule could hold only AGG, and it found no shock in it. So the first years are all bills.
+- **More crises.** Two crises, 2008 and 2020, decide the result, and they disagree.
+
+## If it is revised
+
+A longer hold would have kept the funds through the recovery of 2020. I saw that in this result, so it is hindsight. A revision counts as a new trial in this unit's family. The discount data is the better reason to try again.
+
+## The literature
+
+No new issue was opened. #4118 already asks for the review of Campbell, Grossman and Wang (1993), and Lehmann (1990) has its page.
