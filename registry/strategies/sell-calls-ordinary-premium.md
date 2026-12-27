@@ -2,6 +2,12 @@
 
 Draw `draw-1227130431`: a revise draw for `iron-condor-premium-above-normal`, a quarterly strategy in the options market. This thesis is committed before any test. It is the seventh trial of the family of `cboe-cndr-variance-premium`.
 
+## In brief
+
+- **Claim:** Selling calls on stocks pays while options are moderately dear, and costs too much after a scare.
+- **Rule:** Each quarter, hold `CBOE-BXMD` while the VIX less realised volatility is between zero and its five-year median, else `SPY`.
+- **Result:** Sharpe +0.45 against SPY's +0.44 from 1998 to 2026, with a drawdown of 54% against 55%; rejected.
+
 ## The claim
 
 At the start of each quarter, take the premium: the VIX less the volatility that `SPY` realised over the last 21 trading days. While the premium is above zero but not above its own five-year median, hold `CBOE-BXMD`: the S&P 500 with a one-month 30-delta call sold each month. Otherwise hold `SPY` with no call sold. After costs, this earns a higher Sharpe ratio than `SPY` held, and than `CBOE-BXMD` held.
@@ -68,3 +74,84 @@ Refuted if any of these is true, after costs and on the same days:
 - The Sharpe ratio is at or below that of `CBOE-BXMD` held.
 - The mean of `CBOE-BXMD` less `SPY` is no higher in the quarters that the rule sells calls than in the quarters that it does not. This is the direct test of the claim.
 - The mean of `CBOE-BXMD` less `SPY` is at or above zero in the quarters with a wide premium. Then the cap did not cost more than the call brought in.
+
+## The test
+
+`uv run python scripts/backtest.py sell-calls-ordinary-premium`, on 2026-12-27. It ran on daily bars from 1998-04-02 to 2026-12-24 (7,228 periods, 345 months), with the spreads and the monthly roll costs. It ran the rule once, and no parameter changed after the thesis. It is the seventh trial of its family.
+
+## The result
+
+**Verdict: `rejected`.** The deflated Sharpe ratio is 0.699 over 7 trials, below the level of 0.95. These checks fail too:
+
+- StepM does not reject a zero alpha at a family-wise error of 10%.
+- After costs and tax, the monthly Sharpe ratio over bills is 0.041 below that of `SPY` (one-sided p = 0.99).
+- The maximum drawdown of 53.8% is over the cap of 50%.
+
+The table is from the record. It is net of costs and before UK tax, and the dividends of `SPY` are net of the tax withheld at source.
+
+| 1998 to 2026 | The rule | SPY held |
+| --- | --- | --- |
+| Total | +913.0% | +912.3% |
+| Return a year | +8.4% | +8.4% |
+| Volatility | 18.6% | 19.4% |
+| Sharpe ratio | +0.45 | +0.44 |
+| Max drawdown | −53.8% | −55.4% |
+
+- **Exposure:** it was always in the market. It held `CBOE-BXMD` for 33% of the days, in 22 spells.
+- **Factors:** the beta to the market is 0.93. The alpha after the Fama–French five factors and momentum is −0.6% a year (standard error 0.5%).
+- **Random dates:** the rule lands at the 62nd percentile of random holdings with the same exposure (p = 0.39).
+- **Shared pool:** it doesn't qualify.
+
+**Did the thesis hold?** None of its four refutations came true, but no test separates the rule from luck. So the thesis is not shown.
+
+| Test fixed in the thesis | Result |
+| --- | --- |
+| Sharpe ratio above that of `SPY` | Yes, +0.45 against +0.44. The 95% interval of the gap is −0.04 to +0.06 |
+| Sharpe ratio above that of `CBOE-BXMD` | A tie, +0.411 against +0.409. The 95% interval of the gap is −0.08 to +0.08 |
+| `CBOE-BXMD` less `SPY` is higher in the quarters with calls sold | Yes, −0.02% a quarter against −0.42%, with standard errors of 0.38 and 0.30 points |
+| `CBOE-BXMD` less `SPY` is below zero after a wide premium | Yes, −0.38% a quarter, with a standard error of 0.35 points |
+
+The first row's ratios are the harness's, which adjusts for autocorrelation. The other figures in this table, and the rest of this section, are my own sums from the record and the stored prices. They make no such adjustment. The `CBOE-BXMD` column charges 1.1 basis points a month for the roll. The intervals come from a circular block bootstrap with blocks of 21 days and 2,000 draws.
+
+**Selling calls did not pay in any state.** I rebuilt the premium at the start of each quarter. This split agrees with the harness's holdings in 112 of 115 quarters. The other three, 2008 Q1, 2018 Q2 and 2022 Q1, were near a line.
+
+| Premium at the quarter's start | Quarters | `CBOE-BXMD` less `SPY`, a quarter | Standard error |
+| --- | --- | --- | --- |
+| Above zero, at or below its median: calls sold | 41 | +0.11% | 0.36 |
+| Above its median | 54 | −0.38% | 0.35 |
+| At or below zero | 20 | −0.89% | 0.64 |
+
+The order fits the thesis, but each figure is within 1.5 standard errors of zero. In the ordinary state, the call's price only paid for the cap. So the rule avoided a cost at best, and it earned no premium.
+
+**A few rebounds set the split.** The cap cost most in 2020 Q2, when `SPY` rose 20.2% and `CBOE-BXMD` 10.5%. The rule held `SPY` then, because the premium was below zero. It sold calls into 2025 Q2, and gave up 7.4 points of that rebound.
+
+**Part of the tie with `SPY` is the treatment of dividends.** The harness takes withholding tax from the dividends of `SPY`. The Cboe index is a total return, so its dividends bear no such tax. With gross dividends on both sides, the rule returns +8.8% a year against +8.7%, and the 95% interval of the gap in the Sharpe ratio is still −0.03 to +0.06.
+
+**By span**, the Sharpe ratios over bills are:
+
+| Span | The rule | SPY held | CBOE-BXMD held |
+| --- | --- | --- | --- |
+| April 1998 to 2007 | +0.16 | +0.13 | +0.29 |
+| 2008 and 2009 | −0.19 | −0.18 | −0.04 |
+| 2010 to 2019 | +0.91 | +0.87 | +0.75 |
+| 2020 to 2026 | +0.57 | +0.61 | +0.48 |
+
+**After the source.** The edge did not hold. After 2007-12-31, the harness's split gives a Sharpe ratio of +0.67 against +0.68 for `SPY`, with a mean excess of −0.002% a period. Before that date it was +0.38 against +0.33. The split does not subtract bills.
+
+**What the revision fixed, and what it did not.** The position now earns a return: +8.4% a year against +2.1% for the drawn unit. That is the return on stocks, and `SPY` alone gives it. The choice of when to sell calls added nothing that this test can see.
+
+**What I expected and what came.** The time in calls was in the expected range. The gain in the Sharpe ratio, 0.01, was below the expected 0.02 to 0.08.
+
+**The family.** The six other members ran again with this seventh trial, at their own run times. Their deflated Sharpe ratios fell a little, and each stays rejected.
+
+**What comes next.** Seven trials have now read this premium from the VIX and daily closes, on four positions. None passed. Another line or position on the same signal would mostly be a search for luck. A revision needs a better measure of the premium, such as realised variance from five-minute returns.
+
+## What it had to do without
+
+- **Costs before 2008.** The roll costs come from quotes of 2008 to 2026. Spreads were probably wider before, so the early years are probably too good for `CBOE-BXMD`. The `wanted` entry would measure them.
+- **Realised variance from intraday returns.** The source uses five-minute returns, and this rule uses daily closes. The family's root unit lists that dataset under `wanted`.
+- **Live index values for the early years.** Cboe back-tested the values from before the launch of the index.
+
+## Literature
+
+Both sources have their reviews in `docs/literature/`, so this draw opens no literature issue. This was an unattended run, and it read no new source.
