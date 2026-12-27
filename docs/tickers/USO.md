@@ -184,11 +184,11 @@ Many strategies hold `USO`, and all but one are **rejected**. The numbers come f
 | Strategy | Rule | Return a year | Sharpe | Benchmark's Sharpe | Largest loss | Null p | Verdict |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | `uso-euro-inflation-easing` | Each month, hold while euro-area inflation is not speeding up | +3.2% | +0.19 | −0.05 | −81.6% | 0.12 | **rejected** |
-| `crude-stocks-momentum-uso-weekly` | Each week, hold while US crude stocks are below a year ago and the fund's 252-day return is positive | −1.8% | −0.09 | −0.00 | −51.4% | 0.60 | **rejected** |
+| `crude-stocks-momentum-uso-weekly` | Each week, hold while US crude stocks are below a year ago and the fund's 252-day return is positive | −3.0% | −0.14 | −0.00 | −75.9% | 0.71 | **rejected** |
 | `crude-roll-yield-filter` | Each week, hold while its 63-day return beats that of `CL` | −8.1% | −0.30 | −0.04 | −97.1% | 0.97 | **rejected** |
-| `crude-stocks-yoy-uso-weekly` | Each week, hold while US crude stocks are below a year ago | −8.7% | −0.35 | −0.00 | −78.5% | 0.93 | **rejected** |
-| `crude-draw-uso-weekly` | Each week, hold after a fall in US crude stocks | −9.1% | −0.38 | +0.02 | −81.3% | 0.97 | **rejected** |
-| `crude-stocks-change-uso-session` | On a report day, 11:30 ET to the close, against the change in crude stocks | −15.5% | −1.80 | bills | −92.8% | 1.00 | **rejected** |
+| `crude-stocks-yoy-uso-weekly` | Each week, hold while US crude stocks are below a year ago | −7.7% | −0.30 | −0.04 | −92.2% | 0.91 | **rejected** |
+| `crude-draw-uso-weekly` | Each week, hold after a fall in US crude stocks | −10.1% | −0.42 | −0.04 | −91.2% | 0.98 | **rejected** |
+| `crude-stocks-change-uso-session` | On a report day, 11:30 ET to the close, against the change in crude stocks | −18.0% | −1.91 | bills | −98.4% | 1.00 | **rejected** |
 | `crude-overnight-uso` | Each night, from the close to 10:30 ET | −98.8% | −11.56 | bills | −100.0% | 1.00 | **rejected** |
 
 The null p-value compares a rule with random spells in the market of the same total length. A small one says that the rule chose its days better than chance. None is below 0.05.
@@ -207,7 +207,7 @@ The null p-value compares a rule with random spells in the market of the same to
 
 What the records say together:
 
-- **The level or change of US crude stocks did not say when to hold the fund.** Four rules tried it, at a year, a week and a few hours. Their null p-values run from 0.60 to 1.00.
+- **The level or change of US crude stocks did not say when to hold the fund.** Four rules tried it, at a year, a week and a few hours. Their null p-values run from 0.71 to 1.00. The EIA's reports in the store go back to 1998, so each rule covers almost all of the fund's life.
 - **The curve did not either, at the window tried.** `crude-roll-yield-filter` stayed in through falls, because the curve changed only after the price had dropped.
 - **Costs count, and they are probably too high here.** `crude-overnight-uso` trades twice a day, so the spread decides its result. #4485 would show what is left of each rule at a true spread.
 
