@@ -71,3 +71,31 @@ C1 can buy bond funds and sell stock funds, so it carries a bet between markets.
 - **Costs:** 15 bp a trade, and each fund's own borrow fee on the broker's list of 27 December 2026 (4% for a fund that isn't on it).
 
 This is the family's fourth trial, and a further look at the same years. **P8** is the best portfolio with C4 in place of C1, with C1's margin rule and date.
+
+## Result of C4
+
+Run once on 27 December 2026. The time to proof counts out-of-sample years, as `out-of-sample-proof.md` sets out.
+
+| | Monthly Sharpe ratio | Daily | Monthly, from 2018 | From July 2021 | From 2023 |
+| --- | --- | --- | --- | --- | --- |
+| C4, from March 2004 | +1.31 | +1.85 | +1.51 (t = 4.5) | +1.51 | +0.64 |
+| C4, no costs | +2.74 | +4.03 | +3.11 | +3.31 | +2.75 |
+| C4, double costs | -0.26 | -0.34 | -0.27 | -0.40 | -1.65 |
+
+C4 earns 3.5% a year over bills at 1.9% volatility, with a drawdown of 4.3%.
+
+| Portfolio, from 2018 | Monthly Sharpe ratio | t | From July 2021 | From 2023 | Years needed | Proven above 0 |
+| --- | --- | --- | --- | --- | --- | --- |
+| With C1 | +1.63 | 4.9 | +1.40 | +1.12 | 2.3 of 9.0 | yes |
+| P8, with C4 | +1.87 | 5.6 | +1.62 | +1.22 | 1.8 of 9.0 | yes |
+
+P8 earns 8.2% a year over bills at 4.4% volatility, with a drawdown of 5.7%. It lost 3.6% in 2026. The goal of 2.0 is not met.
+
+**What weakens it:**
+
+- **Costs decide the result.** Each side turns over 14.4 times a year, and C4 loses money at double costs.
+- **It is weaker lately.** From 2023, C4 gives +0.64, and P8 is not proven on those four years alone.
+- **It is the fourth trial of the family,** on years that the first three had already shown.
+- **The borrow fees are those of one day in 2026,** and they stand in for every year.
+- **The live eight were chosen in December 2026,** with these years known. So each portfolio's ratio is too high.
+- **The standard error of a ratio over nine years is about 0.35.** So P8 is not shown to be better than the portfolio with C1.
