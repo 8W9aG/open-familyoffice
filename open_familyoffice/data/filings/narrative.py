@@ -337,7 +337,7 @@ def _reply(
     """
     if failed.is_file():
         again = datetime.fromisoformat(failed.read_text()) + RETRY_AFTER
-        if datetime.now(UTC) < again:
+        if datetime.now(UTC) < again:  # pragma: no mutate, equal only to the microsecond
             raise ValueError(f"{accession}: no reading, asked again from {again.isoformat()}")
     try:
         payload, returned_model = ask()

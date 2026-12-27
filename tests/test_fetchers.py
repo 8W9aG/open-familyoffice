@@ -759,6 +759,9 @@ def test_redact_hides_a_key_that_was_set_with_a_newline(monkeypatch):
     assert web.redact("GET https://x/?key=ab%2F1") == "GET https://x/?key=***"
     monkeypatch.setenv("DEEPSEEK_API_KEY", " \n")
     assert web.redact("two \n words") == "two \n words"
+    for name in web.KEYS:
+        monkeypatch.delenv(name, raising=False)
+    assert web.redact("XXXX and None") == "XXXX and None"
 
 
 def test_redact_hides_each_set_key(monkeypatch):

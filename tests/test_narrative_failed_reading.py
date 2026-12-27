@@ -41,6 +41,7 @@ class Model:
         self.fails, self.bad, self.asked = fails, bad, []
 
     def __call__(self, system, content, model_id):
+        assert (system, model_id) == (narrative.PROMPTS["v1"], "deepseek-flash")
         text = "first" if "first" in content else "second"
         self.asked.append(text)
         if text not in self.fails:
@@ -111,8 +112,13 @@ def test_the_key_is_sent_without_its_newline(monkeypatch):
     monkeypatch.setattr(narrative.urllib.request, "urlopen", refuse)
     monkeypatch.setenv(narrative.API_KEY_ENV, "abc\n")
     with pytest.raises(urllib.error.URLError):
+        narrative.call_llm("s", "u", "m", api_key="mine")
+    with pytest.raises(urllib.error.URLError):
         narrative.call_llm("s", "u", "m")
-    assert sent == ["Bearer abc"]
+    assert sent == ["Bearer mine", "Bearer abc"]
     monkeypatch.setenv(narrative.API_KEY_ENV, "\n")
+    with pytest.raises(FetchSkipped, match="no key"):
+        narrative.call_llm("s", "u", "m")
+    monkeypatch.delenv(narrative.API_KEY_ENV)
     with pytest.raises(FetchSkipped, match="no key"):
         narrative.call_llm("s", "u", "m")

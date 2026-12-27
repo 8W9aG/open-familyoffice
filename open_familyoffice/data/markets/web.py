@@ -219,7 +219,7 @@ def redact(text: str) -> str:
     for name in KEYS:
         key = os.environ.get(name, "").strip()
         if key:
-            text = text.replace(key, "***").replace(urllib.parse.quote(key, safe=""), "***")
+            text = text.replace(key, "***").replace(urllib.parse.quote_plus(key), "***")
     return text
 
 
