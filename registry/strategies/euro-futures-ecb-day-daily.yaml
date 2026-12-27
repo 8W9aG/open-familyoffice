@@ -1,0 +1,36 @@
+name: Euro futures on scheduled ECB decision days
+description: "Tests whether CME Euro FX futures (6E) earn a monetary-policy announcement premium on the days of scheduled European Central Bank (ECB) Governing Council policy decisions (Ai and Bansal 2018; Mueller, Tahbaz-Salehi and Vedolin 2017; against the null for ECB in Brusa, Savor and Wilson 2020). It holds 6E long from the close on the eve of each scheduled ECB decision to the close on decision day, and three-month US Treasury bills (DTB3) on all other days. The eve comes from macro-calendar's ecb.ahead (weekdays to the next scheduled ECB decision known on each weekday, equal to 1 on the eve), with no look-ahead. 6E is Yahoo Finance's continuous front month, back-adjusted by ratio at each quarterly roll. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+benchmark: cash
+tickers: [6E]
+datasets:
+  - {dataset: macro-calendar, symbol: ecb.ahead}
+parameters:
+  lead: 1
+rule:
+  score:
+    price: {}
+  when:
+    and:
+      of:
+        - ge:
+            a: {series: {dataset: macro-calendar, symbol: ecb.ahead, field: days}}
+            b: {value: {name: lead}}
+        - le:
+            a: {series: {dataset: macro-calendar, symbol: ecb.ahead, field: days}}
+            b: {value: {name: lead}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Brusa, Savor and Wilson (2020)
+  published: 2019-07-30
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month (CME Standard)"
+    adds: "Daily and intraday bars with top-of-book quotes of individual CME Euro FX (6E) contracts from 2010, in place of Yahoo's continuous front month and range-estimated spread."
+    expected: "Replaces the range-estimated spread with quoted CME spreads and lets a follow-up test isolate the intraday window around the ECB decision and press conference."
+    impact: medium
