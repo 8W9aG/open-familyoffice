@@ -25,3 +25,22 @@ All signals read a close. All trades fill at the next close. Positions drift bet
 **P4:** the best portfolio of `out-of-sample-proof.md` (+1.60) with both S1 and S2, whatever their own results, by the same rules.
 
 **The borrow fee of the closed-end funds** is checked against Interactive Brokers' public list of fees and available shares. The result of C1 is then given again at each short fund's own fee today, with no short where no shares are available.
+
+## Results of the first runs
+
+| | Monthly Sharpe ratio | Out of sample | Years | Needed | No costs | Double costs |
+| --- | --- | --- | --- | --- | --- | --- |
+| S1, twin shares, 35 pairs | 0.00 | -0.13 | 16.0 | never | +0.60 | -0.59 |
+| S2, preferreds, 224 series of 75 issuers | +0.94 | +0.94 | 13.5 | 7.0 | +2.71 | -0.89 |
+
+- **S1 fails.** Its gaps don't pay for the trades.
+- **S2 holds and is proven,** at the assumed costs. It trades from July 2013, when enough series have a score.
+- **The closed-end funds' borrow fee holds.** On 27 December 2026, 216 of the 221 funds are on the broker's list and each has shares to borrow. The funds that C1 is short now cost 4.17% a year on average. With each fund's own fee, C1 gives +1.04, and +1.02 with only the listed funds. Today's fees stand in for all past years.
+- **P4 gives +1.59** from 2018, against +1.60 without S1 and S2. It asks for more than its budget, so every member is scaled down.
+
+## P5, fixed before it runs
+
+The model counts a market-neutral book at its full gross size. US margin rules (Regulation T) ask for 50% of the gross. So P5 is P4 with two changes, and it is a further look at the same years:
+
+- C1 and S2 use half of their size from the budget of 1.
+- S1 is out, because it failed its own test.
