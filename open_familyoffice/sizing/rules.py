@@ -33,7 +33,7 @@ SIZING: dict[str, str] = {
     "sprt_start?": "text",
 }
 WEIGHTS = ("equal", "score", "inverse_volatility", "forecast")
-SIDES = ("long", "long_short", "sign")
+SIDES = ("long", "long_short", "sign", "balanced")
 SCALERS = ("target_volatility", "target_variance", "kelly")
 MAX_LEVERAGE = 10.0  # upper bound on a strategy's declared gross exposure cap (#962)
 

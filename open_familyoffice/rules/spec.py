@@ -75,6 +75,7 @@ EVENT_WINDOWS = ("before", "after", "during")
 MONTH_DAYS = ("month_start", "month_end")  # a bar's place in its calendar month (#1203)
 PERIODS = ("period_first", "period_min")  # a child read in a block of calendar months (#2470)
 COPIED = {"pick": "text", "least": "param", "hold": "param", "share": "param"}  # copy trading
+PANEL, WITHIN = ("from", "least", "step"), ("least", "open", "close", "weeks")
 GRAMMAR: dict[str, dict[str, str]] = {
     "price": {"days?": "text", "dividends?": "text"},
     "ticker": {"id": "text"},  # another of the strategy's tickers' close (#1188)
@@ -119,18 +120,16 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "comps": {"of": "node", "by": "nodes", "k": "param", "among?": "node"},
     # A side that opens at one line and closes at another (sizing/band.py).
     "band": {"of": "node", "open": "param", "close": "param", "window": "param"},
+    "nav": {"field": "text"},  # a closed-end fund's own net asset value (grammar/fund_reads.py)
+    "kin": {"of": "node", "to": "nodes", "samples": "param", "least": "param", "span": "param"},
+    # The ticker's share in its group's book (grammar/peer_groups.py).
+    "within": {"of": "node", "by": "node", **dict.fromkeys(WITHIN, "param")},
     **{op: {"of": "node", "months": "param"} for op in PERIODS},  # grammar/periods.py
     "gap": {"hours": "param", "hold": "param"},  # the change across a break in the bars
     "log_range": {},  # the log of the variance that the bar's high and low give (#2092)
     "log_hold": {},  # the log of the variance from the bar's open to the next open (#2600)
     "overnight_news": {},  # the night's news about the ticker, against its normal nights (#2092)
-    "panel_forecast": {
-        "y": "node",
-        "x": "nodes",
-        "from": "param",
-        "least": "param",
-        "step": "param",
-    },  # one regression over all the tickers (#2092)
+    "panel_forecast": {"y": "node", "x": "nodes", **dict.fromkeys(PANEL, "param")},  # (#2092)
     "forecast": {"y": "node", "x": "nodes", "window": "param", "ahead": "param", "step": "param"},
 }
 RULE = {"score": "node", "when?": "node", "sizing": "sizing", "scale?": "node"}
@@ -158,6 +157,7 @@ CHECKS_FROM = {
     "piotroski": "rules.piotroski_reads", "panel_forecast": "overnight.panel",
     **dict.fromkeys(PERIODS, "grammar.periods"), "comps": "grammar.comps", "gap": "overnight.gaps",
     "copied": "grammar.copy_reads", "followed": "grammar.filer_reads",
+    **dict.fromkeys(("kin", "within"), "grammar.peer_groups"),
 }  # fmt: skip
 
 

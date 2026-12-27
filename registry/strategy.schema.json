@@ -80,6 +80,31 @@
         }
       ]
     },
+    "passive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "weights",
+        "rebalance"
+      ],
+      "properties": {
+        "weights": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1
+          }
+        },
+        "rebalance": {
+          "enum": [
+            "horizon",
+            "none"
+          ]
+        }
+      }
+    },
     "datasets": {
       "type": "array",
       "items": {
@@ -278,31 +303,6 @@
           "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
         }
       }
-    },
-    "passive": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "weights",
-        "rebalance"
-      ],
-      "properties": {
-        "weights": {
-          "type": "object",
-          "minProperties": 1,
-          "additionalProperties": {
-            "type": "number",
-            "exclusiveMinimum": 0,
-            "maximum": 1
-          }
-        },
-        "rebalance": {
-          "enum": [
-            "horizon",
-            "none"
-          ]
-        }
-      }
     }
   },
   "$defs": {
@@ -369,7 +369,8 @@
               "enum": [
                 "long",
                 "long_short",
-                "sign"
+                "sign",
+                "balanced"
               ]
             },
             "window": {
@@ -2102,6 +2103,120 @@
           },
           "required": [
             "band"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "nav": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "value",
+                    "gap"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "field"
+              ]
+            }
+          },
+          "required": [
+            "nav"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kin": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "to": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/node"
+                  }
+                },
+                "samples": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "least": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "span": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "to",
+                "samples",
+                "least",
+                "span"
+              ]
+            }
+          },
+          "required": [
+            "kin"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "within": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "by": {
+                  "$ref": "#/$defs/node"
+                },
+                "least": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "open": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "close": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "weeks": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "by",
+                "least",
+                "open",
+                "close",
+                "weeks"
+              ]
+            }
+          },
+          "required": [
+            "within"
           ],
           "additionalProperties": false
         },

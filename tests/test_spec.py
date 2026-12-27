@@ -115,7 +115,7 @@ def rule(**sizing):
             rule(weights="hrp"),
             "^rule.sizing.weights: one of equal, score, inverse_volatility, forecast$",
         ),
-        (rule(side="short"), "^rule.sizing.side: one of long, long_short, sign$"),
+        (rule(side="short"), "^rule.sizing.side: one of long, long_short, sign, balanced$"),
         (rule(gross="eleven"), r"^rule.sizing.gross: eleven must be in \(0, 10\]$"),
         (rule(cap="two"), r"^rule.sizing.cap: two must be in \(0, 1\]$"),
         (rule(gross="zero"), r"^rule.sizing.gross: zero must be in \(0, 10\]$"),

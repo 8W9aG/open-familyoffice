@@ -130,6 +130,35 @@ OPERATOR_CASES = [
     ("$calm", {"value": {"name": "calm"}}),
     ("value(calm)", {"value": {"name": "calm"}}),
     (
+        "nav(gap)",
+        {"nav": {"field": "gap"}},
+    ),
+    (
+        "kin(price, [ticker(SPY)], n, w, calm)",
+        {
+            "kin": {
+                "of": {"price": {}},
+                "to": [{"ticker": {"id": "SPY"}}],
+                "samples": "n",
+                "least": "w",
+                "span": "calm",
+            }
+        },
+    ),
+    (
+        "within(price, price, n, low, high, w)",
+        {
+            "within": {
+                "of": {"price": {}},
+                "by": {"price": {}},
+                "least": "n",
+                "open": "low",
+                "close": "high",
+                "weeks": "w",
+            }
+        },
+    ),
+    (
         "band(price, calm, n, w)",
         {"band": {"of": {"price": {}}, "open": "calm", "close": "n", "window": "w"}},
     ),

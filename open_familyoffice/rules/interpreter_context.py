@@ -37,7 +37,7 @@ VOLUME = "Volume"  # the bar's field that volume reads
 VOLUMES = ("traded", "quote")  # what volume counts: the units traded, or their value at the close
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
 BAR_INPUTS = ("price", "volume", "clock", *MONTH_DAYS, "insider", "copied", "followed", "views",
-              "carry", "since", "ticker", *EVENT_WINDOWS, "emotion", "cup", "regime", "calm",
+              "carry", "since", "ticker", *EVENT_WINDOWS, "emotion", "cup", "regime", "calm", "nav",
               *nights.INPUTS)  # fmt: skip
 INPUTS = ("series", "filed", "text", "cot", "earnings", "greenwald", "narrative", "piotroski",
           "member", *(op for op in BAR_INPUTS if op not in EVENT_WINDOWS))  # fmt: skip
@@ -314,12 +314,13 @@ class Context:
                     "field": args["field"]}  # fmt: skip
             op = "series"
         if op in ("views", "carry", "emotion", "cup", "greenwald", "narrative", "piotroski",
-                  "regime", "calm", "copied", "followed", *nights.INPUTS):  # fmt: skip
+                  "regime", "calm", "copied", "followed", "nav", *nights.INPUTS):  # fmt: skip
             from open_familyoffice import regimes
-            from open_familyoffice.grammar import copy_reads, filer_reads
+            from open_familyoffice.grammar import copy_reads, filer_reads, fund_reads
             from open_familyoffice.rules import piotroski_reads
 
             xs = (self.views() if op == "views" else fxcarry.on_bars(self) if op == "carry"
+                  else fund_reads.on_bars(self, args["field"]) if op == "nav"
                   else cup_reads.on_bars(self, args["field"]) if op == "cup"
                   else greenwald.read(self, args) if op == "greenwald"
                   else dcf_reads.read(self, args) if op == "narrative"

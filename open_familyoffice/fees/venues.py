@@ -49,8 +49,9 @@ def venued(m: Market, registry: Registry) -> Market:
 
     Returns:
         The market, whose ``fees`` :func:`harness.simulate` charges in place of the run's. It
-        charges ``replications`` at each monthly roll.
+        charges ``replications`` at each monthly roll, and ``borrow`` on each short (#4585).
     """
     copied = {t: r.roll_bps / 10_000 for t in m.closes
               if (r := registry.tickers[t].replication) is not None}  # fmt: skip
-    return replace(m, fees=venues(registry, list(m.closes)), replications=copied)
+    borrow = {t: b.rate for t in m.closes if (b := registry.tickers[t].borrow) is not None}
+    return replace(m, fees=venues(registry, list(m.closes)), replications=copied, borrow=borrow)
