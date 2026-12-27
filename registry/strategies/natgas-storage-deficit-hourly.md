@@ -6,7 +6,7 @@ Draw `draw-1211053440`: an explore draw for an hourly strategy in the futures ma
 
 - **Claim:** Natural gas futures earn more while US gas storage is below its five-year mean for the week than while it is above it.
 - **Rule:** Hold NG long while storage is below the mean of the same week in the five years before, else short, changing side after each weekly report.
-- **Result:** Return -44.5% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.72, with a drawdown of 84%; rejected.
+- **Result:** Return -44.6% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.72, with a drawdown of 84%; rejected.
 
 ## The claim
 
@@ -95,5 +95,21 @@ None. Issue #1486 already asks for a review of Gorton, Hayashi and Rouwenhorst.
 | Sharpe ratio, net | -0.723 | -0.723 |
 | Maximum drawdown | -84.3% | -84.3% |
 | Deflated Sharpe ratio | 0.110 | 0.104 |
+
+The verdict does not change.
+
+## Rerun with two release times corrected (2026-12-27, #4478)
+
+Two times in `ngs.storage` were too early. The report of February 2010 came out on Friday the 12th, after a snowstorm. EIA first gave the totals of five regions on 16 November 2015, not on the 13th. This test starts in July 2024, and its five-year mean reads no report from before 2019. So these two corrections don't change it.
+
+The figures change for another reason. The rerun for #1502, above, read EIA's latest values by mistake, so its two columns show the same return. This run reads the values as first published. From 12 March 2026, one report's sign is different: storage was 5 Bcf below the mean on the latest values, and 5 Bcf above it as published. So the rule holds `NG` short for that week, not long.
+
+| | Latest values | As first published |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -44.51% | -44.57% |
+| Sharpe ratio, net | -0.723 | -0.724 |
+| Maximum drawdown | -84.3% | -84.3% |
+| Deflated Sharpe ratio | 0.104 | 0.103 |
 
 The verdict does not change.

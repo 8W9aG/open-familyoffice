@@ -119,12 +119,13 @@ def test_two_notes_with_no_value_in_between_give_the_last_one():
 
 def test_the_total_of_three_regions_comes_before_that_of_five():
     old, last, new = date(2009, 12, 25), date(2015, 10, 30), date(2015, 11, 6)
+    five = date(2015, 11, 7)  # stands for the second report of that week
     got = revisions.gas({old: 1.0, last: 2.0, new: 3.0}, {last: 4.0, new: 5.0, W[1]: 6.0},
                         {last: (4.0, ""), new: (5.0, ""), W[1]: (7.0, ONE)})  # fmt: skip
     assert got == {
         old: [(old, 1.0)],
-        last: [(last, 2.0), (new, 4.0)],
-        new: [(new, 5.0)],  # the total of three regions was no longer printed
+        last: [(last, 2.0), (five, 4.0)],
+        new: [(new, 3.0), (five, 5.0)],
         W[1]: [(W[1], 7.0), (W[2], 6.0)],
     }
 
@@ -196,3 +197,24 @@ def test_a_reader_sees_the_first_value_until_the_revision_came_out():
     assert before[at]["values"]["stocks"] == 90.0
     assert known_lines(lines, out[W[3]])[at]["values"]["stocks"] == 88.0
     assert latest_values(lines)[at]["stocks"] == 88.0
+
+
+def test_the_five_regions_count_from_the_second_report_of_their_week():
+    before, week, after = date(2015, 10, 30), date(2015, 11, 6), date(2015, 11, 13)
+    out = {before: datetime(2015, 11, 5, 15, 30, tzinfo=UTC),
+           week: datetime(2015, 11, 13, 15, 30, tzinfo=UTC),
+           after: datetime(2015, 11, 19, 15, 30, tzinfo=UTC)}  # fmt: skip
+    editions = revisions.gas({before: 3929.0, week: 3978.0},
+                             {before: 3931.0, week: 3985.0, after: 4000.0}, {})  # fmt: skip
+    second = datetime(2015, 11, 16, 20, tzinfo=UTC).timestamp()  # 15:00 in New York
+    assert [b.values for b in revisions.bars(before, editions, out)] == [
+        {"stocks": 3929.0, KNOWN: out[before].timestamp()},
+        {"stocks": 3931.0, KNOWN: second},
+    ]
+    assert [b.values for b in revisions.bars(week, editions, out)] == [
+        {"stocks": 3978.0, "change": 49.0, KNOWN: out[week].timestamp()},
+        {"stocks": 3985.0, "change": 54.0, KNOWN: second},
+    ]
+    assert [b.values for b in revisions.bars(after, editions, out)] == [
+        {"stocks": 4000.0, "change": 15.0, KNOWN: out[after].timestamp()},
+    ]

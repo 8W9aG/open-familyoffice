@@ -67,14 +67,16 @@ Faults and limits:
 
 - **First values and revisions.** When this report was written, our copy held EIA's latest
   values only. Since 27 December 2026 it holds each week as its report printed it, and each
-  revision from the report that it came out with (#1502). The figures below are of the
+  revision from the report that it came out with (#1502). The totals of five regions count from
+  16 November 2015 at 15:00 ET, when EIA first gave them (#4478). The figures below are of the
   latest values.
 - **When it is known.** Each bar is known only at its release time: in all 884 bars the
   `known` time equals the bar's time. So a rule can't act on a number before the report.
 - **Derived days.** EIA keeps no archive of the gas report's release days. So each day is
-  derived from the week's end and the holiday schedule. A move that the schedule never
-  showed, such as an unplanned outage, is not known. If one happened, the stored time is too
-  early for that week.
+  derived from the week's end and the holiday schedule. The schedule never showed one move.
+  A snowstorm put the report of February 2010 on Friday the 12th, and our copy had it a day
+  early until 27 December 2026 (#4478). Archived copies of more than 300 reports since March
+  2010 agree with the derived days. A move in a week with no copy would not be known.
 - **No surprise.** The analysts' consensus before each report is not free. So the series has
   no surprise against expectations, which is the usual measure of the report's news (#1377).
 - **Gaps.** None. The 884 reports run from 7 January 2010 to 10 December 2026, about one each

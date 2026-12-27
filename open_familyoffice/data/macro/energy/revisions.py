@@ -7,7 +7,8 @@ value that its own report printed. Each later one has the report that it came ou
 - **Gas from** :data:`REGIONS`. EIA's workbook of revisions (:data:`WORKBOOK`) gives each week as
   first published. A note says what changed, and for which weeks (:func:`gas_revisions`).
 - **Gas before it.** The report printed the total of three regions. EIA worked out the total of
-  the five regions later, and published it with the report of :data:`REGIONS`.
+  the five regions later. It came out at :data:`REGIONS_OUT`, one working day after the last
+  report of three regions, and took its place (#4478).
 - **Crude to** :data:`LEASE_LAST`. The report counted the crude on producers' leases as
   commercial stocks. The report of the week after took it out, and EIA restated the history. The
   difference is one number a month (:data:`LEASE`).
@@ -23,12 +24,18 @@ from datetime import date, datetime, timedelta
 
 import xlrd
 
+from open_familyoffice.data.macro.fomc import ET
 from open_familyoffice.store.store import KNOWN, Bar
 
 WORKBOOK = "https://ir.eia.gov/ngs/revisions.xls"
 SHEET = "original_data"  # the workbook's sheet of first values
 WEEK = timedelta(days=7)
-REGIONS = date(2015, 11, 6)  # the week of the first gas report with five regions
+LAST_THREE = date(2015, 11, 6)  # the week of the last gas report with three regions
+# The report of LAST_THREE came out again with five regions on 16 November 2015 at 15:00 ET. The
+# time is from EIA's page on the change (ir.eia.gov/ngs/faqregions.html). An edition from then
+# has the day after LAST_THREE in place of a week. So it sorts between that week and the next.
+REGIONS = LAST_THREE + timedelta(days=1)
+REGIONS_OUT = datetime(2015, 11, 16, 15, tzinfo=ET)
 
 LEASE_LAST = date(2016, 9, 30)  # the last week whose report counted the lease stocks
 # The crude on leases in each month, in thousand barrels, from July 1998 to September 2016. It
@@ -61,7 +68,7 @@ LEASE = (
 _SPAN = re.compile(r"([A-Z][a-z]+ \d{1,2}, \d{4}),? (?:to|through) ([A-Z][a-z]+ \d{1,2}, \d{4})")
 _TO = re.compile(r"change from [\d,]+ Bcf to ([\d,]+) Bcf")  # a week's own new value, in its note
 
-# One value of a week, after the week whose report first gave it.
+# One value of a week, after the week whose report first gave it, or :data:`REGIONS`.
 Edition = tuple[date, float]
 Editions = Mapping[date, Sequence[Edition]]  # each week's, in the order they came out
 
@@ -216,7 +223,8 @@ def bars(week: date, editions: Editions, released: Mapping[date, datetime]) -> l
         The bars, in the order they became known.
     """
     own, before = editions[week], editions.get(week - WEEK, ())
-    reports = {week} | {since for since, _ in (*own, *before) if since in released}
+    out_at = {REGIONS: REGIONS_OUT, **released}
+    reports = {week} | {since for since, _ in (*own, *before) if since in out_at}
     out: list[Bar] = []
     last = None  # pragma: no mutate, equivalent: no pair of values is equal to it
     for report in sorted(reports):
@@ -225,5 +233,5 @@ def bars(week: date, editions: Editions, released: Mapping[date, datetime]) -> l
             continue
         last = value, prior
         fields = {"stocks": value} | ({} if prior is None else {"change": value - prior})
-        out.append(Bar(released[week].isoformat(), fields | {KNOWN: released[report].timestamp()}))
+        out.append(Bar(released[week].isoformat(), fields | {KNOWN: out_at[report].timestamp()}))
     return out

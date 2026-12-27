@@ -129,3 +129,7 @@ The verdict does not change.
 | Deflated Sharpe ratio | 0.021 | 0.022 |
 
 The verdict does not change.
+
+## Rerun with two release times corrected (2026-12-27, #4478)
+
+Two times in `ngs.storage` were too early. The report of February 2010 came out on Friday the 12th, after a snowstorm. EIA first gave the totals of five regions on 16 November 2015, not on the 13th. No figure in the record changes, so neither error had moved a weekly decision. The verdict stays rejected.
