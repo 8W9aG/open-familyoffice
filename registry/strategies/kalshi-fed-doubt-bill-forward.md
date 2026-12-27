@@ -1,19 +1,22 @@
-# Buy the side of the Fed threshold in doubt that the gap between two-month and one-month bills favours
+# Buy the side of the Fed threshold in doubt that the gap between three-month and one-month bills favours
 
 Draw `draw-1227040759` (revise, prediction markets, daily, revising `kalshi-fed-doubt-bill-path`). This unit is a new trial in the `kalshi-fed-bill-lead` family, so its spec names `family: kalshi-fed-bill-lead`. The choice of the threshold in doubt comes from section 8 of the research report on `KALSHI-FED` (`docs/tickers/KALSHI-FED.md`, `data_through: 2026-12-14`), so this revision carries hindsight, as its parent did. This thesis was committed before any code was written or any backtest was run.
 
+**Amended before any test.** The first version read a two-month yield, `DGS2MO`. FRED has no such series, so the first run stopped at the pull, before the replay, and gave no result. This version reads the three-month yield, `DGS3MO`, and its window ends at 25 days, not 18. The claim, the band, the stake and the choice of the threshold are the same.
+
 ## The claim
 
-From 42 to 18 days before an FOMC decision, the gap between the two-month and the one-month Treasury yield gives the change of the policy rate that bills price for that one meeting. Take the Kalshi threshold of the meeting whose last price is nearest 50c. The side of it on which the implied rate falls earns more than bills after Kalshi's fee.
+From 42 to 25 days before an FOMC decision, the gap between the three-month and the one-month Treasury yield gives the change of the policy rate that bills price for that one meeting. Take the Kalshi threshold of the meeting whose last price is nearest 50c. The side of it on which the implied rate falls earns more than bills after Kalshi's fee.
 
 ## The mechanism
 
 - **What failed in `kalshi-fed-doubt-bill-path`.** It held 15 positions, under its floor of 40. Its write-up gives the cause: at 28 of 43 meetings, no threshold traded inside the band in the last 14 days, because the decision was already priced. No signal can fix that inside that window.
 - **What this revision changes: the window.** Further from the meeting, more decisions are open. The report counts 34 markets priced from 10c to 90c at 30 days before the close, against 9 at 1 day (section 4).
-- **Why the signal must change with it.** A one-month bill doesn't reach a meeting more than 30 days away. A two-month bill does. Scheduled meetings are about 42 days or more apart. So from 42 to 18 days before a meeting, the 60 days of a two-month bill span that meeting and no other.
+- **Why the signal must change with it.** A one-month bill doesn't reach a meeting more than 30 days away. A three-month bill does. So the gap between the two yields holds most of a move at that meeting.
+- **The meeting after it is in the gap too.** Scheduled meetings are about 42 days or more apart. With `L` days to the first, a move there has the share `(90 − L)/90`, less `(30 − L)/30` when `L` is under 30. A move at the second has at most `(48 − L)/90`. Above 24 days, the second share is less than half of the first. So a move of 0.25 priced for the second meeting alone adds less than 0.125 to the implied rate, and can't change the side by itself. That sets the window's end at 25 days.
 - **A same-day gap, with no anchor.** The parent read a change since the last statement, so any drift in the supply of bills since then was in its signal. Here both yields are of the same day, and a shift common to both cancels.
 - **Who loses:** Kalshi traders who price a decision a month away from headlines, before the blackout and the last data make it clear, while the bill market has moved.
-- **Why it may fail:** Diercks, Katz and Wright (2026) find Kalshi's Fed prices at least as good as fed funds futures, which price a meeting better than bills do. The gap also holds a term premium and month-end effects. The rule multiplies it by 2 at 30 days and by 3.3 at 42 or 18 days. So an error of 4 basis points becomes 8 to 13, against the 12.5 that separate two outcomes. A steady term premium would push the rule towards yes. All four earlier members were rejected.
+- **Why it may fail:** Diercks, Katz and Wright (2026) find Kalshi's Fed prices at least as good as fed funds futures, which price a meeting better than bills do. The gap also holds a term premium and month-end effects. The rule multiplies it by 1.5 at 30 days and by 1.9 at 42 days. So an error of 7 basis points becomes 10 to 13, against the 12.5 that decide the side. A move of more than 0.25 priced for the second meeting can also change the side. A steady term premium would push the rule towards yes. All four earlier members were rejected.
 
 ## The sources
 
@@ -31,10 +34,10 @@ The graph has no edge to or from `KALSHI-FED`, because the series has no price (
 
 At 00:00 UTC each day, with each FRED series as known then:
 
-- **The meeting:** the open `KALSHI-FED` markets with a threshold in their id, grouped by the UTC day on which they close. Only the next meeting counts, and only when it closes at most `days_to_close: 42` and at least `min_days: 18` days from now.
+- **The meeting:** the open `KALSHI-FED` markets with a threshold in their id, grouped by the UTC day on which they close. Only the next meeting counts, and only when it closes at most `days_to_close: 42` and at least `min_days: 25` days from now.
 - **The rate now:** the effective funds rate is `DGS3MO` less `T3MFF`, on the last day that has both. The upper bound of the target is that rate rounded up to the next multiple of 0.25.
-- **The gap:** `DGS2MO` less `DGS1MO` (the two-month and the one-month Treasury yields), on the last day that has both.
-- **The priced change:** with `L` days to the close and `month: 30`, a move at the meeting is in the last `60 − L` of the two-month bill's 60 days, and in the last `30 − L` of the one-month bill's 30 days, if any. So the gap is the move times `min(L, 60 − L) / 60`, and the priced change is the gap divided by that share.
+- **The gap:** `DGS3MO` less `DGS1MO` (the three-month and the one-month Treasury yields), on the last day that has both.
+- **The priced change:** the gap divided by the share of the meeting's move that is in it. With `L` days to the close, `quarter: 90` and `month: 30`, the share is `(90 − L)/90 − max(0, 30 − L)/30`. The rule ignores the second meeting.
 - **The implied rate:** the upper bound now plus the priced change.
 - **The threshold in doubt:** the meeting's market whose last trade is nearest 50c in whole cents. The market id breaks a tie.
 - **The side:** yes when the implied rate is 0.125 or more above the threshold, else no, as in the parent.
@@ -42,7 +45,7 @@ At 00:00 UTC each day, with each FRED series as known then:
 - **Size:** `stake: 0.05` of the bankroll, as a taker who pays Kalshi's fee, held to its payout. The replay buys each market at most once.
 - **Benchmark:** cash, as three-month Treasury bills.
 
-All parameters were chosen before the test and are not searched. The window comes from the days between meetings. The band, the stake, the side and the choice of the threshold are the parent's.
+All parameters were chosen before the test and are not searched. The window comes from the days between meetings and the spans of the two bills. The band, the stake, the side and the choice of the threshold are the parent's.
 
 ## The result expected, and what refutes it
 
