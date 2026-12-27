@@ -215,7 +215,8 @@ def fetch(symbol: str, horizon: str, last: str | None, root: Path | None = None,
         raise ValueError(f"no store root: {DATASET} keeps its copies in the store")
     calendar = CALENDARS[symbol]
     text, rows = ask(calendar, read)
-    now = now or datetime.now(UTC)  # after the reply, so a copy is never dated before it
+    # Read the clock after the reply, so that a copy is never dated before it.
+    now = now or datetime.now(UTC)  # pragma: no mutate, equivalent: a local time converts the same
     before = expected(root, symbol, now)
     name = now.astimezone(UTC).strftime(STAMP) + SUFFIX
     write_atomic(root / FOLDER / symbol / name, gzip.compress(text.encode(), mtime=0))

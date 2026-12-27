@@ -97,10 +97,11 @@ def test_expected_refuses_a_copy_that_grows_too_large(tmp_path, monkeypatch):
 
 
 def test_the_bar_counts_the_events_and_the_week_from_the_day_in_new_york(tmp_path):
-    days = ["2026-12-26", "2026-12-27", "2027-01-02", "2027-01-03", ""]
+    # Two on the first day and one past the last, so a week from the 28th gives another count.
+    days = ["2026-12-26", "2026-12-27", "2026-12-27", "2027-01-02", "2027-01-03", ""]
     bar = _pull(tmp_path, _csv(*[(f"S{i}", d, "p") for i, d in enumerate(days)]))
     assert bar.time == "2026-12-28T00:07:05+00:00"
-    assert bar.values == {"companies": 5.0, "week": 2.0}  # the first copy has no moved
+    assert bar.values == {"companies": 6.0, "week": 3.0}  # the first copy has no moved
 
 
 def test_moved_counts_a_changed_date_of_the_same_period_only(tmp_path):
