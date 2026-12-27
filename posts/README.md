@@ -34,3 +34,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-27: [Twenty-Seven Years Below 1999: Falling Yields, SpaceX Shocks, and Ten Systematic Tests on Verizon (VZ)](vz-twenty-seven-years-below-1999/README.md)
 - 2026-12-27: [The Top-Quartile Cut: Twenty Years of Vanguard Dividend Appreciation (VIG), Ten Systematic Tests, and Why Gold Beat Treasuries](vig-the-top-quartile-cut/README.md)
 - 2026-12-27: [Forty-Five Billion a Quarter: Fourteen Years Underwater, Four StepM Survivors, and Why Gold Beat Treasuries on Microsoft (MSFT)](msft-forty-five-billion-a-quarter/README.md)
+- 2026-12-27: [Nine Rejections and a 90 Percent Hole: Why Volatility Targeting Breaks on AngloGold Ashanti (AU)](au-nine-rejections-and-a-90-percent-hole/README.md)

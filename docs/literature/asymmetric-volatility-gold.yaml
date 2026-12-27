@@ -1,0 +1,4 @@
+credit: Baur, 2012
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: Positive gold shocks raise volatility more than negative shocks in GJR-GARCH models over 1979–2011, inverting the equity leverage effect and explaining why volatility targeting trims gold rallies.
