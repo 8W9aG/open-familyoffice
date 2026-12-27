@@ -205,21 +205,19 @@ def hourly_on_contract(
 
 
 def _roll_indices(
-    times: Sequence[datetime], contract: Contract, daily: Sequence[dict[str, Any]] | None
+    times: Sequence[datetime], contract: Contract, daily: Sequence[dict[str, Any]]
 ) -> list[int]:
-    """The roll bar indices into ``times``, aligned to ``daily`` roll sessions when given (#4350).
+    """The roll bar indices into ``times``, aligned to ``daily`` roll sessions (#4350).
 
     Args:
         times: The series' bar times, in order.
         contract: The future's contract.
-        daily: Optional daily stored lines. When given, roll sessions come from the daily
-            series so dropped hourly sessions cannot shift or skip a roll.
+        daily: Daily stored lines. Roll sessions come from the daily series so dropped
+            hourly sessions cannot shift or skip a roll.
 
     Returns:
         Sorted unique roll indices into ``times``.
     """
-    if not daily:
-        return roll_bars(times, contract)
     dtimes = sorted({datetime.fromisoformat(line["time"]) for line in daily})
     roll_days = [session_date(dtimes[i]) for i in roll_bars(dtimes, contract)]
     sessions = [session_date(t) for t in times]
