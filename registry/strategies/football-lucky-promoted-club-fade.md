@@ -2,6 +2,12 @@
 
 Draw `draw-1227002047`: a revise draw for a monthly strategy in the sports betting market, of `football-promoted-club-fade`. This thesis was written before any test. It is a new trial in that unit's family (`family: football-promoted-away-start`), the fourth.
 
+## In brief
+
+- **Claim:** A promoted club that took more points than its goal difference explains is priced too short in its first month up.
+- **Rule:** Bet one unit at the best pre-match price on the opponent of each such club, in the first 31 days of the season, in six divisions.
+- **Result:** Sharpe -0.30 and -1.1% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 52%; rejected.
+
 ## What failed before
 
 `football-promoted-club-fade` backed the opponent of every newly promoted club, in every match of the season. It lost 3.7% per unit staked over 32,306 bets, and the bankroll fell by 100%. Three things failed:
@@ -63,3 +69,65 @@ The claim is refuted if either of these holds:
 - The deflated Sharpe ratio, over the family's four trials, is below the harness's level.
 
 The mechanism is refuted, whatever the return, if the bets return no more than the same bets against promoted clubs on or below the line. It is weakened if the same bets later in the season return as much. A diagnostic outside the harness will make both comparisons.
+
+## The result
+
+Rejected. The test was `uv run python scripts/backtest.py football-lucky-promoted-club-fade --family`, run on 2000-08-11 to 2026-05-31, 6,148 match dates. The rule placed 1,440 bets, 43 to 76 a season.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -4.7% (standard error 3.1%) | Price-matched random bets: -8.5%; the favourite: -4.7%; the parent: -3.7% |
+| Mean closing line value | -1.8% | 39.2% of the 738 bets with a closing price beat it. The parent: -2.3% |
+| Bankroll return a year | -1.1% | Bills: +1.9% |
+| Bankroll Sharpe ratio | -0.30 | The parent: -1.04 |
+| Max drawdown | -51.6% | Cap: 50%. The parent: -100.0% |
+| Deflated Sharpe ratio | 0.0001 | Level 0.95, over 4 trials |
+| Exposure null | p = 0.154 | Random bets with the same exposure |
+
+The returns, the Sharpe ratio and the drawdown are net of costs and before UK tax. The rule also failed StepM, the excess after costs and tax, and the log and Brier scores against the closing price.
+
+A diagnostic outside the harness replayed the same matches, and found the same 1,440 bets and the same -4.7%. It then made the two comparisons that the thesis set, over the same six divisions.
+
+| Bets on the opponent of a promoted club | Bets | Return per unit staked | Standard error |
+| --- | --- | --- | --- |
+| Lucky club, first month (the rule) | 1,440 | -4.7% | 3.1% |
+| Club on or below the line, first month | 576 | -2.4% | 5.2% |
+| Lucky club, later in the season | 10,828 | -2.5% | 1.2% |
+| Club on or below the line, later | 4,349 | -1.0% | 1.9% |
+| The rule, to 2008 | 536 | +0.1% | 5.2% |
+| The rule, after 2008 | 904 | -7.5% | 3.8% |
+
+**The thesis did not hold.** Every condition that the thesis set is met:
+
+- **The return per unit staked is below 0,** by about 1.5 standard errors.
+- **The deflated Sharpe ratio is far below the level.**
+- **The mechanism is refuted by the thesis's own test.** Bets against the lucky clubs returned 2.3 points less than bets against the others, not more. The gap is far inside the error, so it does not show that luck works the other way. It gives no sign that the market misses luck in a promotion.
+- **The first month is no better than the rest of the season.** The same bets later in the season lost 2.5%.
+
+The closing line value agrees. If the pre-closing price of a lucky club were too short, late money would lengthen it, and the bets on its opponent would beat the close. They did not.
+
+**After the source.** After 2008, the sample end of Heuer and Rubner (2009), the Sharpe ratio is -0.30, against +3.33 for bills. The rule's bets lost 7.5% per unit after that date, and returned +0.1% before it.
+
+**What the change did.** It cut the number of bets by 96%, and the bankroll no longer goes to ruin. But the loss per unit is no smaller than the parent's. So the smaller loss a year comes from betting less, not from betting better.
+
+**What not to read into the splits.** The line called 341 of 479 promoted clubs lucky, because clubs go up on points. By division, the return ran from -11.2% (D1, 166 bets) to +5.3% (I1, 202 bets), with standard errors of 6% to 9% each. Bets on the promoted clubs on or below the line returned +10.7% in the first month, over 576 bets with a standard error of 9.8%. That is about one standard error, seen after the test, among more than ten splits.
+
+## The family
+
+The family `football-promoted-away-start` now has four trials, and all four records count 4. No verdict changed: the three earlier trials are still rejected. The trials have tried both sides of the promoted club, a price check, and the club's record in the tier below. None beat bills.
+
+## What the unit did without
+
+- **A better measure of luck than goal difference.** Expected goals would separate a club's chances from its finishing. No registered dataset has them for the second and third tiers.
+- **The summer's transfers.** A lucky club that bought a stronger squad is bet against all the same.
+- **E3, D2, I2, SP2, G1 and P1,** which the parent bet. No tier below them is registered, so their promoted clubs have no record to read.
+- **The first seasons of I1 and SP1.** The bets there start in 2001/02, because the match files of I2 and SP2 give no promoted club before it.
+- **Closing prices before 2012/13.** Only 738 of the 1,440 bets have one, so the closing line value covers about half of them.
+
+## Datasets that would help
+
+Recorded under `wanted` in the YAML: expected goals for the second and third tiers, and each club's squad value and transfer spend before the season.
+
+## Literature issues
+
+None opened. Heuer and Rubner (2009) has #1596, and Deutscher, Frick and Ötting (2018) has #1515.
