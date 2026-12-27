@@ -38,7 +38,8 @@ _TOTAL = re.compile(r"offering(?:, in this refunding,)? \$([\d.]+) ?billion")
 _ITEM = re.compile(r"in (?:the|an) amount of \$(\d+(?:\.\d+)?)")
 _TERM = re.compile(r"(\d+)(?:[ -]\d/\d)?[ -]year")
 _SENTENCE = re.compile(r"[.;:] ")  # an item of the list ends with one of these
-_MATURES = re.compile(r"(?:maturing (?:on )?|notes? of )([A-Z][a-z]+ \d{1,2}, \d{4})")
+_KIND = re.compile(r"(note|bond)")
+_MATURES = re.compile(r"(?:maturing (?:on )?|notes? of )[A-Z][a-z]+ \d{1,2}, (\d{4})")
 _MONEY = r"\$([\d.,]+) ?(billion|trillion)"
 _EXPECTS = re.compile(r"expects (to pay down|a net pay down|to borrow|to issue|net borrowing)"
                       r"[^$.]*" + _MONEY)  # fmt: skip
@@ -92,7 +93,7 @@ def index(page: str) -> dict[Quarter, str]:
     Raises:
         ValueError: The page has no such link, so its markup changed.
     """
-    out, year = {}, 0
+    out, year = {}, 0  # pragma: no mutate, equivalent: a heading comes first
     for heading, link, quarter in _ENTRY.findall(page):
         if heading:
             year = int(heading)
@@ -115,10 +116,10 @@ def document(page: str) -> tuple[date, str]:
     Raises:
         ValueError: The page has no day or no text.
     """
-    day, start = _DAY.search(page), page.find(_BODY)
-    if day is None or start < 0:
+    day = _DAY.search(page)
+    if day is None or _BODY not in page:
         raise ValueError("a Treasury refunding release has no day or no text")
-    body = page[page.index(">", start) + 1:].partition("</article>")[0]  # fmt: skip
+    body = page.partition(_BODY)[2].partition(">")[2].partition("</article>")[0]  # fmt: skip
     return (date.fromisoformat(day[1]),
             re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]*>", " ", body))).strip())  # fmt: skip
 
@@ -151,6 +152,23 @@ def _billions(number: str, unit: str) -> float:
     return round(float(number.replace(",", "")) * (1000 if unit == "trillion" else 1), 3)
 
 
+def _nearest(pattern: re.Pattern[str], before: str, after: str) -> str | None:
+    """The match nearest to a security's size: the last one before it, else the first after.
+
+    Args:
+        pattern: What to find.
+        before: The sentence before the size.
+        after: The sentence after it.
+
+    Returns:
+        The match, or None.
+    """
+    if found := pattern.findall(before):
+        return str(found[-1])
+    first = pattern.search(after)
+    return first and first[1]
+
+
 def security(before: str, after: str, day: date) -> str:
     """The name of a security on offer: its kind and its original term.
 
@@ -167,14 +185,12 @@ def security(before: str, after: str, day: date) -> str:
     Raises:
         ValueError: The sentence gives no term and no maturity, or a term with no name here.
     """
-    kind = before if "note" in before or "bond" in before else after
-    if kind.rfind("bond") > kind.rfind("note"):
+    if _nearest(_KIND, before, after) == "bond":
         return "bond_30y"
     if term := _TERM.findall(before):
         years = int(term[-1])
-    elif matures := _MATURES.findall(before)[-1:] or _MATURES.findall(after)[:1]:
-        end = datetime.strptime(matures[0], "%B %d, %Y").date()  # noqa: DTZ007 (no time)
-        years = round((end - day).days / 365.25)
+    elif matures := _nearest(_MATURES, before, after):
+        years = int(matures) - day.year
     else:
         raise ValueError(f"a refunding of {day} has a note with no term: {before!r}")
     for original in TERMS:
@@ -183,12 +199,11 @@ def security(before: str, after: str, day: date) -> str:
     raise ValueError(f"a refunding of {day} has a note of {years} years")
 
 
-def _sizes(text: str, start: int, offering: float, day: date) -> dict[str, float]:
+def _sizes(text: str, offering: float, day: date) -> dict[str, float]:
     """The size of each security on offer, read until they add up to the total.
 
     Args:
-        text: The statement's text.
-        start: Where to start.
+        text: The part of the statement to read.
         offering: The total, in USD billions.
         day: The statement's day.
 
@@ -199,15 +214,14 @@ def _sizes(text: str, start: int, offering: float, day: date) -> dict[str, float
         ValueError: Two securities get one name, so one of them was read wrongly.
     """
     sizes: dict[str, float] = {}
-    for item in _ITEM.finditer(text, start):
+    for item in _ITEM.finditer(text):
         if sum(sizes.values()) >= offering:
             break  # a cash management bill can come after the refunding's own securities
-        name = security(_SENTENCE.split(text[start : item.start()])[-1],
-                        _SENTENCE.split(text[item.end() :], maxsplit=1)[0], day)  # fmt: skip
+        name = security(_SENTENCE.split(text[: item.start()])[-1],
+                        _SENTENCE.split(text[item.end() :])[0], day)  # fmt: skip
         if name in sizes:
             raise ValueError(f"the refunding of {day} gives {name} twice")
         sizes[name] = float(item[1])
-        start = item.end()
     return sizes
 
 
@@ -229,8 +243,8 @@ def statement(page: str) -> Statement:
         raise ValueError(f"the refunding statement of {day} has no total")
     offering = float(total[1])
     # The statement of October 2001 gives its sizes before the total.
-    for sizes in (_sizes(text, start, offering, day) for start in (total.end(), 0)):
-        if abs(sum(sizes.values()) - offering) < 0.05:
+    for sizes in (_sizes(part, offering, day) for part in (text[total.end() :], text)):
+        if round(sum(sizes.values()) - offering, 1) == 0:
             break
     else:
         raise ValueError(f"the refunding of {day} offers {offering}, but its sizes are {sizes}")
@@ -255,11 +269,11 @@ def estimates(page: str) -> Estimates:
     day, text = document(page)
     if told := _TIME.search(text):
         hour, minute, half, named, year = told.groups()
-        at = time(int(hour) % 12 + (12 if half in "Pp" else 0), int(minute or 0))
+        at = time(int(hour) % 12 + (12 if half.lower() == "p" else 0), int(minute or 0))
         on = _day(named, year, day)
     else:
         on = day + timedelta(days=2)
-        at = time(9, 0) if on < EARLIER else time(8, 30)
+        at = time(9) if on < EARLIER else time(8, 30)
     numbers: dict[str, float] = {}
     if day >= WORDED:
         # The first two sums expected are this quarter's and the next's. Later ones repeat old
@@ -267,10 +281,11 @@ def estimates(page: str) -> Estimates:
         found = list(_EXPECTS.finditer(text))[:2]
         if len(found) < 2:
             raise ValueError(f"the borrowing estimates of {day} don't give two quarters")
-        for prefix, match in zip(("", "next_"), found, strict=True):
+        this, following = found
+        for prefix, match, end in (("", this, following.start()),
+                                   ("next_", following, len(text))):  # fmt: skip
             amount = _billions(match[2], match[3])
             numbers[f"{prefix}borrowing"] = -amount if "pay down" in match[1] else amount
-            end = found[1].start() if match is found[0] else len(text)
             if cash := _CASH.search(text, match.end(), end):
                 numbers[f"{prefix}cash"] = _billions(*cash.groups())
     return Estimates(day, datetime.combine(on, at, tzinfo=ET), numbers)

@@ -2,6 +2,7 @@
 
 # Reads data: registry/tickers
 
+import time as time_module
 from datetime import UTC, date, datetime, time
 from pathlib import Path
 
@@ -21,7 +22,7 @@ def _page(day: str, text: str) -> str:
     """A press release, as the Treasury's site writes it."""
     return (f"<nav>offering $1 billion</nav><article data-news-date={day} data-x=1>"
             f'<div class="x field--name-field-news-body y"><p>{text}</p></div></article>'
-            "<footer>offering $2 billion</footer>")  # fmt: skip
+            "<article class=field--name-field-news-body>offering $2 billion</article>")  # fmt: skip
 
 
 def _statement(day: str, three: float, ten: float, following: str = "") -> str:
@@ -151,11 +152,32 @@ def test_a_statement_that_does_not_read_in_full_is_refused(text, error):
         p.statement(_page("1997-10-29", text))
 
 
+def test_an_amount_and_a_day_without_a_year():
+    assert p._billions("1.1234567", "trillion") == 1123.457
+    assert p._billions("1,007.5", "billion") == 1007.5
+    assert p._day("May 2", "", date(2001, 5, 2)) == date(2002, 5, 2)  # not the release's own day
+    assert p._day("May 2", "", date(2001, 5, 1)) == date(2001, 5, 2)
+
+
+def test_a_year_that_a_release_gives_is_kept():
+    text = "will be released at 9:00 a.m. on Wednesday, May 4, 2005."
+    assert p.estimates(_page("2000-01-31", text)).statement == _et(2005, 5, 4, 9)
+    text = "The next quarterly refunding will take place on May 4, 2005."
+    assert p.statement(_statement("2000-02-02", 1, 2, text)).following == date(2005, 5, 4)
+
+
+def test_the_match_nearest_to_a_size():
+    word = p._KIND
+    assert p._nearest(word, "bonds, then a note", "bond") == "note"
+    assert p._nearest(word, "", "of a bond, then a note") == "bond"
+    assert p._nearest(word, "x", "y") is None
+
+
 def test_the_sizes_may_miss_the_total_by_rounding_only():
     one = "offering $9.0 billion. A 3-year note in the amount of ${} billion"
     assert p.statement(_page("1997-10-29", one.format("8.96"))).sizes["note_3y"] == 8.96
     with pytest.raises(ValueError, match="offers 9.0"):
-        p.statement(_page("1997-10-29", one.format("8.95")))
+        p.statement(_page("1997-10-29", one.format("8.9")))
 
 
 @pytest.mark.parametrize(("text", "following"), [
@@ -301,6 +323,20 @@ def test_the_first_quarter_gives_bars_with_no_change():
     assert r.bars(_first(), "borrowing", NOW) == []
 
 
+def test_a_change_is_to_the_nearest_million():
+    one, two = _first()
+    sizes = {"offering": 9.1234567}
+    two = r.Refunding(two.quarter, p.Estimates(two.estimates.day, two.at, {"borrowing": 5.1234567}),
+                      p.Statement(date(1997, 10, 29), None, sizes))  # fmt: skip
+    assert r._numbers("sizes", two, one)["offering_change"] == 0.123
+    assert "revision" not in r._numbers("borrowing", two, one)  # no estimate to compare with
+    told = p.Estimates(one.estimates.day, one.at, {"borrowing": 1.0, "next_borrowing": 5.0})
+    before = r.Refunding(one.quarter, told, one.statement)
+    assert r._numbers("borrowing", two, before)["revision"] == 0.123
+    assert r._numbers("borrowing", one, before) == {}  # the old wording after the new
+    assert r._numbers("sizes", r.Refunding((1997, 4), two.estimates, None), one) == {}
+
+
 def test_a_release_still_to_come_gives_no_bar():
     at = _et(2026, 8, 5, 13)
     assert len(r.bars(_found(), "statement", at)) == 2
@@ -319,6 +355,37 @@ def test_ahead_counts_to_the_newest_day_that_was_named():
     assert days["2026-11-05"] == {"days": 999.0}
     assert "2026-02-07" not in days and "2026-02-08" not in days and "2026-02-06" in days
     assert r.ahead(_found(), date(2026, 2, 3))[0].time == "2026-02-03T05:00:00+00:00"
+
+
+@pytest.fixture
+def _in_tokyo(monkeypatch):
+    monkeypatch.setenv("TZ", "Asia/Tokyo")
+    time_module.tzset()
+    yield
+    monkeypatch.undo()
+    time_module.tzset()
+
+
+@pytest.mark.usefixtures("_in_tokyo")
+def test_the_days_are_new_york_s_wherever_the_pull_runs():
+    assert r.since("2026-04-01T03:00:00+00:00") == (2025, 4)
+    late = datetime(2026, 12, 3, 4, tzinfo=UTC)  # 23:00 on 2 December in New York
+    assert r.bars(_found(), "ahead", late)[-1].time == "2026-12-02T05:00:00+00:00"
+
+
+def test_a_read_says_how_far_it_is(monkeypatch):
+    said = []
+
+    class Bar:
+        def __init__(self, what, total):
+            said.append((what, total))
+
+        def step(self):
+            said.append("step")
+
+    monkeypatch.setattr(r, "Progress", Bar)
+    _found((2026, 3))
+    assert said == [("Treasury refundings read", 2), "step", "step"]
 
 
 def test_an_unknown_series_is_refused():

@@ -18,15 +18,15 @@ has five series in ``macro-calendar``:
   It is known from 00:00 ET of the day before, as ``release.<id>`` is (:func:`releases.known`).
 - ``refunding.borrowing`` holds the estimates in USD billions, known only at their time, from
   :data:`refunding_pages.WORDED`. ``borrowing`` is the net marketable borrowing expected in
-  this quarter, less than 0 for a paydown, and ``cash`` is the cash balance at the quarter's
-  end. ``next_borrowing`` and ``next_cash`` are the next quarter's. ``revision`` is
-  ``borrowing`` less what the release a quarter before expected.
+  this quarter, less than 0 for a paydown. ``cash`` is the cash balance expected at its end.
+  ``next_borrowing`` and ``next_cash`` are the next quarter's. ``revision`` is ``borrowing``
+  less what the release a quarter before expected.
 - ``refunding.ahead`` is one bar for each weekday at 00:00 ET. Its ``days`` is the number of
   weekdays to the next statement known then, as in ``fomc.ahead`` (:func:`fomc.ahead`).
 
 The estimates give the time of that week's statement. No release gives the time of the
 estimates. The Treasury's page of the newest documents gave 15:00 ET in 2010, 2014, 2018 and
-2026, so that time is assumed for the other years (:data:`ESTIMATES_AT`).
+2026. So that time is assumed for every year (:data:`ESTIMATES_AT`).
 """
 
 from __future__ import annotations
@@ -181,12 +181,26 @@ def ahead(found: list[Refunding], until: date) -> list[Bar]:
     day = found[0].estimates.day + timedelta(days=1)
     while day <= until:
         midnight = datetime.combine(day, time(0), tzinfo=ET)
-        target = [to for at, to in named if at < midnight][-1]
+        # No release comes out at midnight, so "<=" would give the same.
+        target = [to for at, to in named if at < midnight][-1]  # pragma: no mutate
         if day.weekday() < 5:
             days = fomc.weekdays(day, target) if target >= day else fomc.NONE_KNOWN
             out.append(Bar(midnight.astimezone(UTC).isoformat(), {"days": float(days)}))
         day += timedelta(days=1)
     return out
+
+
+def _less(new: float, old: float) -> float:
+    """A change in USD billions, without the noise of a float's last digits.
+
+    Args:
+        new: The new amount.
+        old: The old one.
+
+    Returns:
+        ``new`` less ``old``, to the nearest million.
+    """
+    return round(new - old, 3)
 
 
 def _numbers(series: str, now: Refunding, before: Refunding | None) -> dict[str, float]:
@@ -201,14 +215,13 @@ def _numbers(series: str, now: Refunding, before: Refunding | None) -> dict[str,
         The fields, empty when the release gives none.
     """
     if series == BORROWING:
-        numbers = dict(now.estimates.numbers)
-        expected = before.estimates.numbers.get("next_borrowing") if before else None
-        if numbers and expected is not None:
-            numbers["revision"] = round(numbers["borrowing"] - expected, 3)
+        numbers, old = dict(now.estimates.numbers), before.estimates.numbers if before else {}
+        if numbers and "next_borrowing" in old:
+            numbers["revision"] = _less(numbers["borrowing"], old["next_borrowing"])
         return numbers
     sizes = now.statement.sizes if now.statement else {}
     old = before.statement.sizes if before and before.statement else {}
-    return dict(sizes) | {f"{name}_change": round(size - old[name], 3)
+    return dict(sizes) | {f"{name}_change": _less(size, old[name])
                           for name, size in sizes.items() if name in old}  # fmt: skip
 
 
@@ -235,7 +248,8 @@ def bars(found: list[Refunding], series: str, now: datetime) -> list[Bar]:
     if series == AHEAD:
         return ahead(found, now.astimezone(ET).date())
     out, named = [], _named(found)
-    for before, r in zip([None, *found], found, strict=False):
+    for i, r in enumerate(found):
+        before = found[i - 1] if i else None
         # The estimates and the statement come out at different times, and a statement can be
         # still to come when its estimates are out.
         monday = series in (ESTIMATES, BORROWING)
