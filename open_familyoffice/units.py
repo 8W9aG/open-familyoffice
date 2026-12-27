@@ -33,7 +33,6 @@ from open_familyoffice.fields import (
     PRELIVE,
     RETIRED,
     RegistryError,
-    check_ids,
     choice,
     flag,
     ids,
@@ -464,38 +463,13 @@ def load(root: Path = REGISTRY) -> Registry:
 
     Returns:
         The registry.
-
-    Raises:
-        RegistryError: A strategy names an untradable ticker or an unlisted series.
     """
     from open_familyoffice import unit_links  # it reads this module's types
-    from open_familyoffice.sizing.rules import check_margin
 
     groups = _read(root, baskets.FOLDER, {})  # pragma: no mutate, equivalent: unused for baskets
     reg = Registry(*[*(_read(root, kind, groups) for kind in KINDS), groups])
     unit_links.tickers(reg)
     baskets.check(reg)
-    registered = {src for t in reg.tickers.values() for src in t.sources}
-    for s in reg.strategies.values():
-        check_ids("strategies", s.id, "ticker", s.tickers, reg.tickers)
-        check_ids("strategies", s.id, "read ticker", s.reads, reg.tickers)
-        check_ids("strategies", s.id, "dataset", [d.dataset for d in s.datasets], reg.datasets)
-        # Each series it reads is a ticker too, so the registry describes it (#851).
-        if loose := [f"{d.dataset} {d.symbol}" for d in s.datasets if d not in registered]:
-            raise RegistryError(f"strategies/{s.id}: {', '.join(loose)} is no ticker's source: "
-                                "register it in registry/tickers")  # fmt: skip
-        if stuck := [t for t in s.tickers if not reg.tickers[t].tradable]:
-            raise RegistryError(f"strategies/{s.id}: {', '.join(stuck)} can't be traded")
-        unit_links.benchmark(reg, s)
-        families.check(reg.strategies, s)
-        passive.check(reg, s)
-        check_margin(s, reg.tickers)
-        opens.check(reg, s)
-        unit_links.abroad(reg, s)
-        unit_links.rule_series(reg, s, f"strategies/{s.id}")
-        for ticker in s.tickers:
-            reg.tickers[ticker].strategies.append(s.id)
-        for dataset in dict.fromkeys(d.dataset for d in s.datasets):
-            reg.datasets[dataset].strategies.append(s.id)
+    unit_links.strategies(reg)
     unit_links.portfolios(reg)
     return reg

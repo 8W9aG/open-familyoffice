@@ -10,10 +10,14 @@ from collections.abc import Mapping
 from dataclasses import astuple
 from typing import Any
 
+from open_familyoffice import families
 from open_familyoffice.costs import a_shares, currency
 from open_familyoffice.fields import RegistryError, check_ids
+from open_familyoffice.overnight import opens
 from open_familyoffice.rules.spec import EVENT_WINDOWS
 from open_familyoffice.schedule import bar_horizon
+from open_familyoffice.sizing import passive
+from open_familyoffice.sizing.rules import check_margin
 from open_familyoffice.units import (
     FUTURES,
     FUTURES_OPTIONS,
@@ -53,6 +57,40 @@ def tickers(reg: Registry) -> None:
             reg.datasets[dataset].tickers.append(t.id)
         if t.hourly is not None:
             hourly(reg, t, t.hourly)
+
+
+def strategies(reg: Registry) -> None:
+    """Check what each strategy names, and list it on its tickers and datasets.
+
+    Args:
+        reg: The registry, whose tickers and datasets get their strategies.
+
+    Raises:
+        RegistryError: A strategy names an untradable ticker or an unlisted series. The other
+            checks that this calls raise it too.
+    """
+    registered = {src for t in reg.tickers.values() for src in t.sources}
+    for s in reg.strategies.values():
+        check_ids("strategies", s.id, "ticker", s.tickers, reg.tickers)
+        check_ids("strategies", s.id, "read ticker", s.reads, reg.tickers)
+        check_ids("strategies", s.id, "dataset", [d.dataset for d in s.datasets], reg.datasets)
+        # Each series it reads is a ticker too, so the registry describes it (#851).
+        if loose := [f"{d.dataset} {d.symbol}" for d in s.datasets if d not in registered]:
+            raise RegistryError(f"strategies/{s.id}: {', '.join(loose)} is no ticker's source: "
+                                "register it in registry/tickers")  # fmt: skip
+        if stuck := [t for t in s.tickers if not reg.tickers[t].tradable]:
+            raise RegistryError(f"strategies/{s.id}: {', '.join(stuck)} can't be traded")
+        benchmark(reg, s)
+        families.check(reg.strategies, s)
+        passive.check(reg, s)
+        check_margin(s, reg.tickers)
+        opens.check(reg, s)
+        abroad(reg, s)
+        rule_series(reg, s, f"strategies/{s.id}")
+        for ticker in s.tickers:
+            reg.tickers[ticker].strategies.append(s.id)
+        for dataset in dict.fromkeys(d.dataset for d in s.datasets):
+            reg.datasets[dataset].strategies.append(s.id)
 
 
 def benchmark(reg: Registry, s: Strategy) -> None:
