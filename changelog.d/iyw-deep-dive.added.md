@@ -1,0 +1,1 @@
+- Added `IYW` (iShares U.S. Technology ETF) ticker registration, UK non-reporting offshore-fund entry, three literature reviews (`industry-classification-schemes`, `nasdaq-bubble-late-1990s`, `intangible-capital-investment-q`), ticker research report (`docs/tickers/IYW.md`), ten backtested `iyw-*` strategies, and deep-dive post (`posts/iyw-the-5208-day-hole/README.md`).

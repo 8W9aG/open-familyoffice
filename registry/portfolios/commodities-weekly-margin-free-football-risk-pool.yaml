@@ -1,0 +1,25 @@
+name: Commodity futures, metal ETFs, high-yield bonds and three football rules, at equal past risk
+description: "A revision of commodities-daily-four-drawn-rules-shared-pool. That pool took 84% of its risk from one daily football rule, whose prices may not have been on offer and which has almost stopped betting. This pool keeps the three price strategies (commodity-futures-restrictive-policy, hyg-equity-stale-exit and metals-etf-weekly-shock-uptrend). It replaces the football rule with the three margin-free favourite–longshot rules, which bet at the best recorded price on separate leagues: football-flb-calibration-margin-free (I1, SP1 and G1), football-flb-calibration-margin-free-england (E0 to E3) and football-flb-calibration-portugal (P1). Each member has a target volatility of 2% a year, over its own volatility so far, and no size until 365 days after its first position. The six share one budget of capital, and idle capital stays in bills. The finest member is weekly. The search counts four trials. The benchmark is cash. It is prelive: it trades nothing until promoted."
+status: prelive
+weighting: shared_pool
+chosen_by_results: 2026-12-27
+strategies:
+  - strategy: commodity-futures-restrictive-policy
+  - strategy: football-flb-calibration-margin-free
+  - strategy: football-flb-calibration-margin-free-england
+  - strategy: football-flb-calibration-portugal
+  - strategy: hyg-equity-stale-exit
+  - strategy: metals-etf-weekly-shock-uptrend
+pool:
+  budget: 1
+  risks:  # an equal target volatility of 2% a year for each member
+    commodity-futures-restrictive-policy: 0.02
+    football-flb-calibration-margin-free: 0.02
+    football-flb-calibration-margin-free-england: 0.02
+    football-flb-calibration-portugal: 0.02
+    hyg-equity-stale-exit: 0.02
+    metals-etf-weekly-shock-uptrend: 0.02
+  warm_up: 365
+  search:
+    trials: 4  # the two earlier weightings, football-flb-margin-free-equal and this pool
+    variance: 0.0925  # of the Sharpe ratios a year of the three earlier trials

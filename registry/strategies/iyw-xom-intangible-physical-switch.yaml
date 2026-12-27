@@ -1,0 +1,21 @@
+name: IYW versus XOM intangible-physical capital duration switch
+description: "Weekly interest-rate regime switch between iShares U.S. Technology ETF (IYW) and Exxon Mobil (XOM) across the full 2000-2026 history, grounded in Peters and Taylor (2017), Dechow, Sloan, and Soliman (2004), and docs/tickers/IYW.md. Pairs intangible-heavy long-duration technology against physical-asset energy capital. Each week it holds IYW while the 21-day mean of the 10-year Treasury yield (FRED DGS10) is at or below its 252-day median, and holds XOM when yields rise above their trailing one-year median. The benchmark is 1/N of IYW and XOM bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [IYW, XOM]
+datasets:
+  - {dataset: fred, symbol: DGS10}
+parameters:
+  one: 1
+  fast_window: 21
+  slow_window: 252
+rule:
+  score: price
+  when: (ratio(price, ticker(IYW)) >= $one and ratio(price, ticker(IYW)) <= $one and mean(series(fred.DGS10), fast_window) <= median(series(fred.DGS10), slow_window)) or (ratio(price, ticker(XOM)) >= $one and ratio(price, ticker(XOM)) <= $one and mean(series(fred.DGS10), fast_window) > median(series(fred.DGS10), slow_window))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Peters and Taylor (2017)
+  sample_end: 2011
+  published: 2017
