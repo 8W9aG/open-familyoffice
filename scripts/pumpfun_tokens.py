@@ -270,7 +270,8 @@ def summarise(db: DB, root: Path) -> None:
         ORDER BY l.id
     """)
     db.execute(f"COPY tokens TO '{root}/tokens.parquet' (FORMAT parquet, COMPRESSION zstd)")
-    # The chain's list has the launches that the archive missed, by their signature and time.
+    # The chain's list has the launches that the archive missed, by their signature and time. A few
+    # of its lines are pools that people made, not launches.
     db.execute(f"""
         COPY (SELECT signature, to_timestamp(any_value(time)) AS launched,
                      signature IN (SELECT signature FROM pulled('create')) AS archived

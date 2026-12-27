@@ -3,7 +3,8 @@
 The archive is a public set of Parquet files on Hugging Face (CC BY 4.0), at one fixed commit.
 Its author recorded it from a Solana node. A recorder can miss launches, so this script doesn't
 trust it alone. Each launch names pump.fun's mint authority, and Solana's public RPC lists every
-transaction that names an account. The steps, in order::
+transaction that names an account. A pool that someone makes on PumpSwap names it too, and only
+the full transaction tells the two apart. The steps, in order::
 
     uv run python scripts/pumpfun_pull.py archive   # the columns that the study needs
     uv run python scripts/pumpfun_pull.py chain     # every launch's signature, from the chain

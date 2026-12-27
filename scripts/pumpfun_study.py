@@ -369,6 +369,9 @@ def earners(db: DB) -> list[dict[str, Any]]:
 def checked(db: DB, root: Path) -> list[dict[str, Any]]:
     """How the archive compares with the chain.
 
+    The chain's list also has the pools that people make on PumpSwap, which aren't launches. Only
+    a transaction that was read in full tells one from the other.
+
     Args:
         db: The working database.
         root: The staging folder.
@@ -377,9 +380,9 @@ def checked(db: DB, root: Path) -> list[dict[str, Any]]:
         A line for the launches, and one for each sample whose curves were read from the chain.
     """
     launches = f"""
-        SELECT 'chain' AS kind, '{REPO}' AS archive, '{COMMIT}' AS "commit", count(*) AS on_chain,
-               count(*) FILTER (NOT archived) AS missed,
-               (SELECT count(*) FROM read_json('{root}/missed.jsonl')) AS missed_read,
+        SELECT 'chain' AS kind, '{REPO}' AS archive, '{COMMIT}' AS "commit", count(*) AS listed,
+               count(*) FILTER (NOT archived) AS not_archived,
+               (SELECT count(*) FROM read_json('{root}/missed.jsonl')) AS read,
                (SELECT count(*) FROM read_json('{root}/missed.jsonl') WHERE len(launches) = 0)
                    AS not_launches
         FROM read_parquet('{root}/chain.parquet')

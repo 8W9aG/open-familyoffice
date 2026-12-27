@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from open_familyoffice.costs import cash
+from open_familyoffice.costs.matching import PREDICTION, Payoff
 from open_familyoffice.memecoins import curve
 from open_familyoffice.memecoins.curve import Reserves
 from open_familyoffice.memecoins.replay import Cohort, Rule, evaluate, replay
@@ -72,7 +73,8 @@ def test_a_day_s_stake_is_a_fixed_part_of_the_bankroll():
     # Half the slots are used, so 500 is spent. It is worth 400 at midnight, and gives 250.
     assert found.returns == pytest.approx([-0.1, 750 / 900 - 1, 0])
     assert found.exposures == pytest.approx([400 / 900, 0, 0])
-    assert [(p.day, p.amount) for p in found.payoffs] == [((START + DAY).date(), -250)]
+    # A bet would be free of tax in the UK, and a sold token isn't.
+    assert found.payoffs == (Payoff((START + DAY).date(), -250, PREDICTION),)
     assert found.times[0] == (START + DAY).isoformat() and len(found.times) == 3
     assert (found.bills, found.bought) == ((), 50)
 

@@ -59,8 +59,8 @@ def _one(lines, **wanted):
 def test_the_launches_are_compared_with_the_chain(lines):
     found = _one(lines, kind="chain")
     # "before" was launched before the span. "other" names the mint authority but launches nothing.
-    assert (found["on_chain"], found["missed"]) == (6, 2)
-    assert (found["missed_read"], found["not_launches"]) == (2, 1)
+    assert (found["listed"], found["not_archived"]) == (6, 2)
+    assert (found["read"], found["not_launches"]) == (2, 1)
 
 
 def test_the_graduations_are_compared_with_the_curves_on_the_chain(lines):
