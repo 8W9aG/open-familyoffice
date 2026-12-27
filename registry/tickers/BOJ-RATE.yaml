@@ -1,0 +1,9 @@
+name: The Bank of Japan's call rate target, as each decision set it (percent)
+market: economic
+venue: Bank of Japan, Monetary Policy Meeting
+regulated: false
+currency: JPY
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: boj.rate
