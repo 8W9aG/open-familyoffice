@@ -20,3 +20,28 @@ The maintainer set it on 2026-12-27: a Sharpe ratio of 2.0 on **monthly** return
 ## What would refute it
 
 The goal fails when the monthly Sharpe ratio is under 2.0. The idea fails when C1 is not above 0 by two standard errors, or when it is not above 0 from 2018, after the later paper.
+
+## Result of the first run
+
+Run once on 2026-12-27, on 221 funds, to 4 December 2026. "Proof" is the time to proof in years, at the whole-sample ratio.
+
+| | Monthly Sharpe ratio | Daily | Monthly, from 2018 | Monthly, from July 2021 | Monthly, from 2023 | Proof |
+| --- | --- | --- | --- | --- | --- | --- |
+| C1, from October 2003 | +1.03 (t = 5.0) | +1.28 | +1.08 | +0.92 | +0.42 | 5.8 |
+| C1, no costs | +1.96 | +2.48 | +2.06 | +2.01 | +1.73 | 1.6 |
+| C1, double costs | +0.06 | +0.07 | +0.05 | -0.21 | -0.96 | |
+| C2, from October 2008 | +0.77 (t = 3.3) | +0.70 | +0.64 | +0.57 | +0.54 | 10.5 |
+
+The idea holds and the goal fails. C1's monthly correlation with each member of P1 is from -0.08 to +0.27. Costs decide the result: each side turns over 10 times a year.
+
+| Past-only sizes, monthly Sharpe ratio | From 1992 | From 2005 | From July 2021 | Proof at the rate from 2005 | Proof at the rate from July 2021 |
+| --- | --- | --- | --- | --- | --- |
+| The live eight | +1.21 | +1.47 | +0.95 | 2.9 | 6.9 |
+| P1 | +1.50 | +1.60 | +0.93 | 2.4 | 7.2 |
+| P2 | +1.64 | +1.80 | +1.22 | 1.9 | 4.2 |
+
+## One revision, fixed before it runs
+
+- **C3:** C1's rule, but it decides on the last session of each month in place of each week. Nothing else changes. It is the third trial of this family.
+- **P3:** P2 with C3 in place of C1.
+- **The cost:** Abdi and Ranaldo's (2017) estimate of the spread, from each fund's daily high, low and close from 2021, checks the 15 bp a trade.
