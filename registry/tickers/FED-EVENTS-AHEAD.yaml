@@ -1,0 +1,9 @@
+name: Weekdays to the next Fed event other than an FOMC meeting
+market: economic
+venue: Federal Reserve
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: fed.ahead
