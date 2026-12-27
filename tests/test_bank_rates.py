@@ -213,7 +213,7 @@ def test_the_boc_s_rates_come_from_titles_then_descriptions_then_the_list():
         1: _boc_item("2026-12-09", "Bank of Canada raises policy rate to 2¾%", "to 9%", fad)
         + _boc_item("2026-12-08", "The Governor's challenge moves to 5%")
         + _boc_item("2023-07-12", "Bank of Canada raises policy rate 25 basis points",
-                    "Its target to 5%, with the Bank Rate at 5¼%", fad)
+                    "Its target to 5</description><description>%, with the Bank Rate at 5¼%", fad)
         + _boc_item("2022-01-01", "Bank of Canada", "no number", fad),
         2: _boc_item("2020-03-13", "Bank of Canada lowers overnight rate target to ¾ percent")
         + _boc_item("2000-05-17", "x"),
@@ -329,6 +329,9 @@ def test_later_boj_meetings_are_read_from_their_statements():
         row("Mar. 19, 2027", "Statement on Monetary Policy", "/en/mopo/mpmdeci/c.htm"),
         row("Jan. 22, 2027", "(Reference) A chart", "/en/mopo/mpmdeci/ref.htm"),
         row("Jan. 22, 2027", "A title with no link", ""),
+        row("Jan. 22, 2027", "Another host", "https://example.com/en/x.htm"),
+        row("Jan. 22, 2027", "No https", "http://www.boj.or.jp/en/x.htm"),
+        row("Jan. 22, 2027", "A file", "file:///etc/hosts"),
         row("Jan. 22, 2027", "Plan for the purchases", "/en/mopo/mpmdeci/b.htm"),
         row("Jan. 22, 2027", "Change in the Guideline", "a.htm"),
         row("Jan. 22, 2027", "Another", "never.htm"),
@@ -396,6 +399,19 @@ def test_a_rate_that_stays_missing_is_an_error(monkeypatch):
     assert len(early) == 1
     with pytest.raises(ValueError, match="^no rate for the rba decision of 2026-12-15: did its"):
         rates.pull(RBA, site.__getitem__, at + rates.LATE * 1.01)
+
+
+@pytest.mark.parametrize(("rate", "fine"), [(-2.0, True), (25.0, True), (-2.01, False),
+                                            (25.01, False), (float("nan"), False)])  # fmt: skip
+def test_a_rate_that_is_not_plausible_is_an_error(monkeypatch, rate, fine):
+    now, day = datetime(2026, 12, 20, tzinfo=UTC), date(2026, 12, 17)
+    monkeypatch.setattr(cb, "load", lambda bank, read, now: [Decision(day, time(14, 15), True)])
+    monkeypatch.setattr(rates, "read", lambda bank, days, get: {day: {"rate": 2.0, "main": rate}})
+    if fine:
+        assert [bar.values["main"] for bar in rates.pull(ECB, now=now)] == [rate]
+        return
+    with pytest.raises(ValueError, match="^the ecb rates of 2026-12-17 are not plausible: "):
+        rates.pull(ECB, now=now)
 
 
 def test_pull_defaults_to_now(monkeypatch):

@@ -71,6 +71,21 @@ def test_every_page_of_the_search_is_read():
     assert [u.split("start=")[1].split("&")[0] for u in asked] == ["0", "100", "200"]
 
 
+def test_a_search_with_no_short_page_is_refused(monkeypatch):
+    monkeypatch.setattr(mt.web, "MAX_PAGES", 2)
+    names = {n: f"Masterworks {n:03d}, LLC" for n in range(1, 251)}
+    with pytest.raises(ValueError, match="^the companies called Masterworks: no short page in 2 p"):
+        mt.companies(_search(names))
+    assert len(mt.companies(_search(dict(list(names.items())[:150])))) == 150
+
+
+def test_two_companies_with_one_number_are_refused():
+    names = {10: "Masterworks 075, LLC", 11: "Masterworks 75, LLC"}
+    reader = Reader({10: [("253G2", "x")], 11: [("253G2", "x")]})
+    with pytest.raises(ValueError, match="^Masterworks 75, LLC is both CIK 10 and CIK 11$"):
+        mt.paintings(_search(names), reader)
+
+
 def test_the_artist_comes_from_the_first_circular_that_names_one():
     reader = Reader({1: [("1-U", OWN.format("Nobody")), ("253G2", "Supplement"),
                          ("253G2", OWN.format("the artist Joan Mitchell")),

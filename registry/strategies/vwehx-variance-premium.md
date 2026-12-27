@@ -117,3 +117,7 @@ Refuted if any of these is true:
 ## Literature
 
 Issue #4008 asks for a review of Bollerslev, Tauchen and Zhou (2009).
+
+## Note, 2026-12-27: a second trial in the family
+
+`hyg-variance-premium-hourly` revises this rule on `HYG` with hourly bars, and it was rejected. This unit's rerun to 2026-12-24 counts two trials. Its deflated Sharpe ratio is now 0.960, where it was 0.992 over one trial. Its verdict is still `candidate`, and its other figures barely moved.

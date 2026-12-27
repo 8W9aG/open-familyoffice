@@ -24,7 +24,7 @@ from labinacan.progress import Progress
 
 from open_familyoffice.art import filing_text, masterworks
 from open_familyoffice.data.filings import spinoffs
-from open_familyoffice.data.markets import fetchers
+from open_familyoffice.data.markets import fetchers, web
 
 TICKERS = Path(__file__).resolve().parents[1] / "registry" / "tickers"
 SEARCH = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=masterworks"
@@ -86,15 +86,17 @@ def companies(get: Get) -> dict[int, str]:
 
     Returns:
         Each company's name, by its CIK.
+
+    Raises:
+        ValueError: EDGAR sends no short page in ``web.MAX_PAGES`` pages.
     """
     found: dict[int, str] = {}
-    start = 0
-    while True:
-        page = FOUND.findall(get(SEARCH.format(start=start)).decode("latin-1"))
+    for number in range(web.MAX_PAGES):
+        page = FOUND.findall(get(SEARCH.format(start=number * PAGE)).decode("latin-1"))
         found |= {int(cik): html.unescape(name) for cik, name in page}
         if len(page) < PAGE:
             return found
-        start += PAGE
+    raise ValueError(web.too_many_pages("the companies called Masterworks"))
 
 
 def artist(cik: int, reader: masterworks.Reader, get: Get) -> str:
@@ -192,6 +194,9 @@ def paintings(get: Get, reader: masterworks.Reader) -> dict[str, str]:
 
     Returns:
         Each painting's ticker file, by its id.
+
+    Raises:
+        ValueError: Two companies have the same number, so one painting would hide another.
     """
     issuers = companies(get)
     progress = Progress("Masterworks companies", len(issuers))
@@ -199,7 +204,10 @@ def paintings(get: Get, reader: masterworks.Reader) -> dict[str, str]:
     series: dict[int, list[tuple[str, Offer]]] = {}
     for cik, name in issuers.items():
         if own := COMPANY.fullmatch(name):
-            owned[int(own.group(1))] = (artist(cik, reader, get), str(cik))
+            number = int(own.group(1))
+            if number in owned:
+                raise ValueError(f"{name} is both CIK {owned[number][1]} and CIK {cik}")
+            owned[number] = (artist(cik, reader, get), str(cik))
         elif held := VAULT.fullmatch(name):
             began = reader.listed(cik, get)[0][0]
             for number, (who, raised) in vault(cik, reader, get).items():

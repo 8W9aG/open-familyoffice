@@ -15,7 +15,14 @@ import re
 from collections.abc import Iterable
 from datetime import date, time, timedelta
 
-from open_familyoffice.data.macro.bank_pages import CAPTION, Get, cells, last_day, month, page_text
+from open_familyoffice.data.macro.bank_pages import (
+    Get,
+    captioned,
+    cells,
+    last_day,
+    month,
+    page_text,
+)
 from open_familyoffice.data.macro.central_banks import Decision
 
 BOJ_MINUTES = "https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_{year}/index.htm"
@@ -55,10 +62,10 @@ def boj_schedule(page: str) -> list[date]:
         The days. A table's first cell of each row gives the meeting's dates.
     """
     out = set()
-    for year, table in CAPTION.findall(page):
+    for year, table in captioned(page):
         for row in cells(table):
             if re.match(r"[A-Z][a-z]+\.? \d", row[0]):
-                out.add(last_day(row[0].split("[")[0], int(year)))
+                out.add(last_day(row[0].split("[")[0], year))
     return sorted(out)
 
 

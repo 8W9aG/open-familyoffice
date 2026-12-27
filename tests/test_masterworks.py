@@ -164,3 +164,18 @@ def test_an_amount_too_large_for_a_float_gives_no_bar():
                (1, "2024-02-01T10:00:00.000Z", "1-U", huge)])  # fmt: skip
     bars = mw.Reader().fetch("77", "daily", None, sec)
     assert [b.time for b in bars] == ["2024-03-01T10:00:00+00:00"]
+
+
+@pytest.mark.parametrize(("nav", "kept"), [
+    ("0.20", True), ("2,000", True), ("0.19", False), ("2,000.01", False)])  # fmt: skip
+def test_a_share_s_amount_that_is_not_plausible_gives_no_bar(nav, kept):  # #4522
+    said = f"<p>Item 9.1. Estimated NAV Per Share was ${nav}</p>".encode()
+    sec = Sec([(1, "2024-02-01T10:00:00.000Z", "1-U", said)])
+    assert bool(mw.Reader().fetch("77", "daily", None, sec)) is kept
+
+
+def test_only_the_amounts_for_one_share_have_a_range():
+    assert mw.plausible({"offer_price": 20.0, "raised": 36_689_000.0, "artwork_cost": 5e6})
+    assert not mw.plausible({"offer_price": 20_000.0, "raised": 5e6})
+    assert not mw.plausible({"distribution": 0.0, "sale_price": 5e6})
+    assert not mw.plausible({"raised": float("inf")})

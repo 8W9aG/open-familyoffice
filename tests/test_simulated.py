@@ -243,7 +243,8 @@ def test_load_gives_none_for_a_damaged_file(tmp_path, monkeypatch):  # #4372
         out.write_bytes(bad)
         assert simulated.load("strategies", "s", AT, tmp_path) is None
     out.write_bytes(data)
-    for error in (OSError, zlib.error, ValueError, IndexError, KeyError):
+    for error in (OSError, zlib.error, ValueError, IndexError, KeyError, OverflowError,
+                  MemoryError):  # fmt: skip
 
         def fail(_file, error=error):
             raise error("damaged")

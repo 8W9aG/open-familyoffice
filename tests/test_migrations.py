@@ -133,16 +133,18 @@ def _corrections(tmp_path, *rows):
 def test_corrections_are_appended_as_revisions_and_change_no_stored_line(tmp_path):
     store, one, two = Store(tmp_path), Source("sec-insiders", "1"), Source("sec-insiders", "2")
     first, now = datetime(2026, 1, 1, tzinfo=UTC), datetime(2026, 12, 24, tzinfo=UTC)
-    store.record(one, [Bar(day, {"sells": 4.0}) for day in ("a", "b", "c")], first)
-    store.record(two, [Bar("a", {"sells": 6.0})], first)
+    store.record(
+        one, [Bar(day, {"sells": 4.0}) for day in ("2025-01-01", "2025-01-02", "2025-01-03")], first
+    )
+    store.record(two, [Bar("2025-01-01", {"sells": 6.0})], first)
     before = {s: _text(store, s) for s in (one, two)}
     path = _corrections(
         tmp_path,
-        ("1", "a", {"sells": 4.0}, {"sells": 2.0}),
-        ("2", "a", {"sells": 6.0}, {"sells": 3.0}),
-        ("1", "b", {"sells": 4.0}, {"sells": 1.0}),
-        ("1", "c", {"sells": 5.0}, {"sells": 2.5}),  # the store has another value by now
-        ("1", "d", {"sells": 5.0}, {"sells": 2.5}),  # the store has no such day
+        ("1", "2025-01-01", {"sells": 4.0}, {"sells": 2.0}),
+        ("2", "2025-01-01", {"sells": 6.0}, {"sells": 3.0}),
+        ("1", "2025-01-02", {"sells": 4.0}, {"sells": 1.0}),
+        ("1", "2025-01-03", {"sells": 5.0}, {"sells": 2.5}),  # the store has another value by now
+        ("1", "2025-01-04", {"sells": 5.0}, {"sells": 2.5}),  # the store has no such day
     )
     assert migrations.append_revisions(store, path, now) == {
         "sec-insiders/1": {"to append": 2, "skipped": 2},
@@ -155,8 +157,8 @@ def test_corrections_are_appended_as_revisions_and_change_no_stored_line(tmp_pat
     }
     assert _text(store, one).startswith(before[one])
     assert store.raw_records(one)[3:] == [
-        {"time": "a", "values": {"sells": 2.0}, "seen_at": now.isoformat()},
-        {"time": "b", "values": {"sells": 1.0}, "seen_at": now.isoformat()},
+        {"time": "2025-01-01", "values": {"sells": 2.0}, "seen_at": now.isoformat()},
+        {"time": "2025-01-02", "values": {"sells": 1.0}, "seen_at": now.isoformat()},
     ]
     after = _text(store, one)
     assert migrations.append_revisions(store, path, now, apply=True) == {

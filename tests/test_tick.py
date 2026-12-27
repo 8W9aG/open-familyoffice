@@ -476,6 +476,39 @@ def test_a_live_hourly_strategy_reads_its_hourly_bars(root, tmp_path):  # noqa: 
     ]
 
 
+def _spoil(store, source):
+    """Add a stored line whose time can't be read, as a damaged file has."""
+    path = store.root / store._series(source, "daily")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as f:
+        f.write('{"time": "soon", "values": {"Close": 1.0}, "seen_at": "2026-01-01T00:00+00:00"}\n')
+
+
+def test_a_bad_stored_row_stops_only_the_units_that_read_it(root, tmp_path):  # noqa: F811  # #4522
+    _status(root, "hold-a", "live")
+    _status(root, "pair", "live")
+    _status(root, "mix", "live", kind="portfolios")
+    store = Store(tmp_path)
+    _spoil(store, Source("prices", "BBB"))  # pair and mix hold BBB, and hold-a doesn't
+    report = tick.run(load(root), store, T0, Fetchers(), code({"hold-a": {"AAA": 1.0}, "pair": {}}))
+    bad = "error: ValueError: Invalid isoformat string: 'soon'"
+    assert report.actions["strategies/hold-a"] == "acted"
+    assert report.actions["strategies/pair"] == bad
+    assert report.actions["portfolios/mix"] == bad
+    assert store.ledger("strategies", "pair") == [] == store.ledger("portfolios", "mix")
+
+
+def test_a_series_that_can_t_be_read_fails_only_its_own_pull(tmp_path):  # #4522
+    store, aaa, bbb = Store(tmp_path), Source("prices", "AAA"), Source("prices", "BBB")
+    path = store.root / store._series(aaa, "daily")
+    path.parent.mkdir(parents=True)
+    path.write_text("{broken\n")
+    needed = {(aaa, "daily"): "daily", (bbb, "daily"): "daily"}
+    got = tick.pull(store, Fetchers(), needed, T0)
+    assert got["prices/AAA"].startswith("error: ValueError: ") and got["prices/BBB"] == "ok"
+    assert store.last_pull(aaa) is None
+
+
 def test_a_strategy_s_long_error_is_cut_to_300_characters(root, tmp_path):  # noqa: F811
     _status(root, "hold-a", "live")
     _status(root, "mix", "retired", kind="portfolios")
