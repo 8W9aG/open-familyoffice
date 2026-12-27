@@ -236,6 +236,8 @@ def bars(found: list[Refunding], series: str, now: datetime) -> list[Bar]:
         return ahead(found, now.astimezone(ET).date())
     out, named = [], _named(found)
     for before, r in zip([None, *found], found, strict=False):
+        # The estimates and the statement come out at different times, and a statement can be
+        # still to come when its estimates are out.
         monday = series in (ESTIMATES, BORROWING)
         at = r.estimated if monday else r.at
         if (before is None and r.quarter != START) or at > now or not (monday or r.statement):

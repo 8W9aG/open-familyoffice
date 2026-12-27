@@ -235,7 +235,7 @@ def statement(page: str) -> Statement:
     else:
         raise ValueError(f"the refunding of {day} offers {offering}, but its sizes are {sizes}")
     named = _NEXT.search(text)
-    return Statement(day, _day(*named.groups(), day) if named else None,
+    return Statement(day, _day(named[1], named[2], day) if named else None,
                      {"offering": offering} | sizes)  # fmt: skip
 
 
@@ -262,6 +262,8 @@ def estimates(page: str) -> Estimates:
         at = time(9, 0) if on < EARLIER else time(8, 30)
     numbers: dict[str, float] = {}
     if day >= WORDED:
+        # The first two sums expected are this quarter's and the next's. Later ones repeat old
+        # estimates. A cash balance belongs to the sum before it.
         found = list(_EXPECTS.finditer(text))[:2]
         if len(found) < 2:
             raise ValueError(f"the borrowing estimates of {day} don't give two quarters")
