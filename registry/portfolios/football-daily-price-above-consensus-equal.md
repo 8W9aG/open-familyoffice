@@ -4,6 +4,12 @@ Draw `draw-1227051622`: an explore draw for a daily portfolio in the sports bett
 
 The draw suggested `football-cod-overreaction-deciles`, `football-draw-prone-teams-market-blend`, `usdjpy-gotobi-tokyo-fix`, `wdc-hyperscaler-capex-lead` and `wdc-pc-decoupling-spread`, with `equal` weighting. The weighting is the draw's own.
 
+## In brief
+
+- **Claim:** Three daily football rules that bet above the bookmakers' consensus price beat the best of them alone, with equal weights.
+- **Rule:** Give each rule a third of one bankroll, set again each match date, and bet 1% of the sleeve on each bet.
+- **Result:** Sharpe +0.93 and +4.8% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 5.9%; candidate.
+
 ## The members
 
 The rule that chooses the members does not read their results. It takes the daily football rules that pass each of these conditions:
@@ -69,3 +75,66 @@ Nothing. The members bet on football matches, which have match rows and no daily
 Expected: a Sharpe ratio over cash near +0.9 a year, a little above that of `football-odds-dispersion-named-books` alone. I expect that rule to carry more than 80% of the risk. I expect the draw rule to change almost nothing.
 
 Refuted if the portfolio's Sharpe ratio over cash is at or below the best member's on the same calendar. I also report the span from 2023, when the files name fewer bookmakers and the rules seldom bet. That span is a reading and not a second test. The rules don't change after the test, whatever the result.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --betting football-daily-price-above-consensus-equal`, one run, through the betting-portfolio harness. The store was a private folder. Its match tables came from the Modal Volume on 27 December 2026. The calendar has 6,251 match dates from 2000-08-11 to 2026-12-23, about 237 a year. The portfolio placed 1,345 bets. The returns, Sharpe ratios and drawdowns are net of costs and before UK tax.
+
+**Verdict label: candidate. The claim held, by a gap that noise can explain.** The Sharpe ratio over cash is +0.95 a year, against +0.87 for the best member. Only the member selection check stops a "paper trade", because no period ends after the choice of members. The deflated Sharpe ratio is 1.000 against the level 0.95, over one trial.
+
+| Sleeve, on the portfolio's calendar | A year | Volatility | Sharpe over cash | Max drawdown | Bets | Return per unit staked | Share of the risk |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Portfolio** | **+4.8%** | **3.0%** | **+0.95** | **5.9%** | **1,345** | | |
+| `football-odds-dispersion-named-books` | +9.0% | 8.2% | +0.87 | 13.7% | 859 | +21.8% | 82.9% |
+| `football-favourites-shin-consensus` | +3.0% | 3.0% | +0.37 | 10.9% | 461 | +6.5% | 13.4% |
+| `football-low-scoring-close-draws-fair-price` | +2.3% | 1.7% | +0.26 | 2.0% | 25 | +45.6% | 3.7% |
+| Bills | +1.9% | | | | | | |
+
+- **The gap is inside the noise.** A paired block bootstrap, with blocks of 63 match dates, gives the gap a 95% interval of −0.06 to +0.23. In 12% of the draws, the portfolio is not ahead.
+- **The mix gives up return.** It earns about half of what the best member earns, because two thirds of the bankroll sits in rules that bet little. Its gain is a lower risk, not a higher return.
+- **The risks do cancel.** The sleeves' excess returns have correlations between −0.02 and +0.10. The consensus rule shares 57 bets with the favourites rule and one with the draw rule.
+- **The draw rule adds a little.** Without it, equal weights on the other two give +0.92. It rests on 25 bets.
+
+### The prices may not have been on offer
+
+This is the main doubt, and the paper on `football-odds-dispersion-named-books` raised it first. A named price above the market's maximum price in the same file suggests two quotes from different times. After the test, I read each bet again with that maximum. These rows are a diagnostic and not new trials. They change the recorded daily returns by each bet's difference in profit.
+
+| Prices | Portfolio's Sharpe over cash | Consensus rule | Favourites rule | Draw rule |
+| --- | ---: | ---: | ---: | ---: |
+| As recorded | +0.95 | +0.87 | +0.37 | +0.26 |
+| Each price cut to the file's maximum | +0.59 | +0.48 | +0.32 | +0.26 |
+| Bets above the maximum left out | +0.47 | +0.31 | +0.26 | +0.31 |
+
+Of the 1,345 bets, 659 are above the maximum: 553 of the consensus rule's, 104 of the favourites rule's and 2 of the draw rule's. So the fair reading of the Sharpe ratio is nearer to +0.5 than to +0.95. The portfolio stays ahead of its best member in each row.
+
+### The engine has almost stopped
+
+| Sharpe over cash | July 2005 to 2015 | 2016 to 2019 | From 2020 | From 2023 |
+| --- | ---: | ---: | ---: | ---: |
+| **Portfolio** | **+1.30** | **+1.09** | **+0.54** | **−0.62** |
+| `football-odds-dispersion-named-books` | +1.17 | +1.03 | +0.57 | −0.61 |
+| `football-favourites-shin-consensus` | +0.67 | +0.43 | −0.13 | −0.30 |
+| `football-low-scoring-close-draws-fair-price` | +0.33 | +0.30 | +0.30 | −0.14 |
+
+- **Few bets.** From 2023 the three rules placed 80 bets in about four years: 25, 51 and 4. All three lost per unit staked. Eighty bets are too few to show that the edge is gone.
+- **No diversification in time.** From 2020 the portfolio is a little behind its best member. All three members have a negative ratio from 2023. That fits the counter-claim, that they share one engine, but the sample can't prove it.
+- **No bets before July 2005.** The files hold no consensus price for the two larger rules before then, and the draw rule found no price that qualified. So the first five years are bills only, and they lower each ratio.
+
+**The expectations.** I expected a ratio near +0.9, a little above the consensus rule's, with that rule at more than 80% of the risk. Each was right. The thesis said that the consensus rule bets mostly at long prices. That was wrong: its median price is 2.38. The favourites rule's is 1.53, and the draw rule's is 3.30.
+
+**Other checks.** The look-ahead oracle, StepM, the drawdown and the position checks pass. After UK tax, the monthly Sharpe ratio beats that of bills by 0.253, with a one-sided p-value of 0.0002. Each rule beats the closing line: by 10.0%, 1.7% and 6.2% on average, for the consensus, favourites and draw rules. Each forecasts worse than the closing odds. That is expected, because a consensus taken days before a match knows less.
+
+**What the result is worth.** It says that spreading a bankroll over three consensus rules lowers the risk at little cost in Sharpe ratio. It adds no evidence for the edge itself. The best member was known to be a "paper trade" when I chose it, and it gives 63% of the return over bills.
+
+## What it did without
+
+- **Prices with a time.** The files give no time for a quote, so the main doubt can't be settled. The consensus member's `wanted` entry asks for the odds of each bookmaker with the time of each quote.
+- **Portfolio families (#1554).** The deflated Sharpe ratio counts one trial. It leaves out `football-price-beats-reference-equal`, and the trials behind each member.
+- **Account limits.** The backtest takes each price in full. Bookmakers limit customers who win this way (Kaunitz, Zhong and Kreiner, 2017).
+- **Idle capital put to work.** Equal weights hold two thirds of the bankroll in rules that seldom bet. A shared pool would lend it to the rule that bets, but the draw's weighting is `equal`.
+
+It adds no `wanted` dataset. The members list their own.
+
+## Literature
+
+No new literature issue was opened. Each source is reviewed in `docs/literature/`.
