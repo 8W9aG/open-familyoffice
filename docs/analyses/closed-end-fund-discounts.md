@@ -45,3 +45,19 @@ The idea holds and the goal fails. C1's monthly correlation with each member of 
 - **C3:** C1's rule, but it decides on the last session of each month in place of each week. Nothing else changes. It is the third trial of this family.
 - **P3:** P2 with C3 in place of C1.
 - **The cost:** Abdi and Ranaldo's (2017) estimate of the spread, from each fund's daily high, low and close from 2021, checks the 15 bp a trade.
+
+## Result of the revision
+
+C3 is worse, so C1 stays.
+
+| | Monthly Sharpe ratio | No costs | From July 2021 | Portfolio with it, from 1992 | From 2005 | From July 2021 |
+| --- | --- | --- | --- | --- | --- | --- |
+| C1, weekly | +1.03 | +1.96 | +0.92 | +1.64 | +1.80 | +1.22 |
+| C3, monthly | +0.47 (t = 2.3) | +1.39 | +0.60 | +1.50 | +1.59 | +1.12 |
+
+- **The gaps close fast.** Half as many trades keep only 4.2% of the 7.2% a year before costs.
+- **The borrow fee is the larger cost.** Of C1's 3.5% a year, the assumed fee of 4% on short funds takes 2.0%, and the trades take 1.5%. No data on real borrow fees was read.
+- **The charge for a trade is about right.** The estimate of half the spread has a median of 12.8 bp over 221 funds from July 2021. It is noisy: 59 funds have an estimate of 0.
+- **The funds are small.** The median fund trades USD 1.1 million a day, so the strategy holds little money.
+
+**What weakens it:** the funds are ones that still exist in 2026, some shorts may not be available to borrow, and the goal of 2.0 on monthly returns is not met by any portfolio here. The harness has confirmed none of these figures. This family has three trials: C1, C2 and C3.
