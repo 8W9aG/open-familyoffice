@@ -99,3 +99,15 @@ P8 earns 8.2% a year over bills at 4.4% volatility, with a drawdown of 5.7%. It 
 - **The borrow fees are those of one day in 2026,** and they stand in for every year.
 - **The live eight were chosen in December 2026,** with these years known. So each portfolio's ratio is too high.
 - **The standard error of a ratio over nine years is about 0.35.** So P8 is not shown to be better than the portfolio with C1.
+
+## C5, fixed before it runs (2026-12-28)
+
+Costs are C4's weak point: +2.74 before them, +1.31 after them, and below 0 when they double. C4 sets every position back to its equal weight each week, so it pays for trades that carry no new signal. C5 is C4 with a no-trade band, the usual cure (Gârleanu and Pedersen, 2013). The project's harness has the same tool, `rule.sizing.buffer`.
+
+- **The band:** a fund that stays in the book is traded only when its weight is more than half of its target away from the target. Funds that enter and leave trade as in C4.
+- **Balance:** a new fund enters at its target weight. When a side's total leaves the range from 0.9 to 1.1, all of that side's weights are scaled back to a total of 1.
+- **All else is C4's:** the types, scores, fifths, exits, timing and costs.
+- **When C5 replaces C4:** only when its turnover is lower, its monthly Sharpe ratio since 2004 is higher, and its ratio at double costs is higher. All three are needed.
+- **P18, the headline:** P15 with C5 in place of C4, if C5 replaces it.
+
+C5 is the fifth trial of its family, on the same years. It changes how the rule trades, not what it predicts.

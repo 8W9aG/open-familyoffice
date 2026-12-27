@@ -20,3 +20,13 @@ USO and UNG held the nearest oil and gas futures and had to roll them each month
 ## A limit known before the test
 
 USO changed its rules in April 2020, after oil's price fell below 0, and now holds several months. So its roll cost is smaller since then, and the pair may earn less.
+
+## Result: fails
+
+| U1, monthly Sharpe ratio | All years | From 2012 | t | From 2018 | From July 2021 |
+| --- | --- | --- | --- | --- | --- |
+| With costs | +0.20 | +0.09 | 0.3 | +0.12 | -0.69 |
+| No costs | +0.48 | +0.37 | 1.4 | +0.35 | -0.38 |
+| Double costs | -0.08 | -0.19 | -0.7 | -0.12 | -1.01 |
+
+U1 lost 20% in 2026. When near prices rise above far ones, the front-month fund gains from its roll, and the pair loses. P17 is not built, and P15 stands at +1.985.
