@@ -63,3 +63,18 @@ The book held commodities 53.6% of the time. Costs came to 28.2% of capital.
 ## Literature issues opened
 
 None. Its source is reviewed already.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +3.44% | +3.51% |
+| Sharpe ratio, net | +0.188 | +0.193 |
+| Maximum drawdown | -43.0% | -43.0% |
+| Costs, of capital | 32.9% | 29.8% |
+| Deflated Sharpe ratio | 0.703 | 0.706 |
+
+The verdict does not change.

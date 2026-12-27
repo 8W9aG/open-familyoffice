@@ -6,7 +6,7 @@ Draw `draw-1216110535`: an explore draw for a weekly portfolio in the commoditie
 
 - **Claim:** Three commodity strategies that hold different parts of the market and leave it on different signals beat each alone in an equal-weight mix.
 - **Rule:** Hold `gold-real-yield-shock-exit`, `commodity-etfs-financial-conditions` and `dbb-danish-rate-easing` at a third of the capital each; idle cash earns bills.
-- **Result:** Sharpe +0.61 against buy and hold's +0.31 from 2004 to 2026, with a drawdown of 35% against 56%; candidate.
+- **Result:** Sharpe +0.62 against buy and hold's +0.31 from 2004 to 2026, with a drawdown of 35% against 56%; candidate.
 
 ## The claim
 
@@ -136,3 +136,18 @@ The thesis cites DeMiguel, Garlappi and Uppal (2009), which `docs/literature/opt
 ## Note, 2026-12-19: each member decides at its own horizon
 
 Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.63 to +0.63, the maximum drawdown from 31% to 34%, and the turnover from 1.73% to 1.72% a period. The verdict stays "paper trade". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This portfolio holds, through its members, `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +8.23% | +8.29% |
+| Sharpe ratio, net | +0.613 | +0.617 |
+| Maximum drawdown | -34.6% | -34.6% |
+| Costs, of capital | 69.5% | 64.0% |
+| Deflated Sharpe ratio | 0.998 | 0.998 |
+
+The verdict does not change.

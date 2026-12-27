@@ -75,3 +75,18 @@ None. The source is the dependency graph, not a paper, and this unattended run d
 ## Note, 2026-12-14: protocol version 11
 
 From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio beats its benchmark's by 0.0081 a period, and its mean excess is -0.000009 a period. The returns are the same as before, apart from new data at the end. The verdict moves from "candidate" to "paper trade".
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBB`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 5 bp. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +6.71% | +6.73% |
+| Sharpe ratio, net | +0.417 | +0.419 |
+| Maximum drawdown | -32.4% | -32.4% |
+| Costs, of capital | 26.6% | 25.5% |
+| Deflated Sharpe ratio | 0.979 | 0.979 |
+
+The verdict does not change.

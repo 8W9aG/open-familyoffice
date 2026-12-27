@@ -42,7 +42,7 @@ The rows are on the private Volume, in `events/`. A test cuts the prices at a da
 - **Hedge.** A company's return is taken less SPY's and less its best-fitting sector fund's. The weights come from the 252 sessions before the entry. A macro event's return is taken less the mean of the same clock window on nearby sessions with no such event.
 - **Errors.** Two tests run, and the larger p-value counts. The first clusters the events by day. The second is the Boehmer, Musumeci and Poulsen test with the adjustment of Kolari and Pynnönen (`docs/literature/event-study-cross-correlation.md`).
 - **Count.** Benjamini and Hochberg's procedure runs over all 135 trials together.
-- **Costs.** A hedged round trip pays the stock's registered spread, SPY's, 2 bp for the sector fund and 1 bp of commission. The last two are assumptions. A macro trade pays its instrument's registered spread. USO has none, so it pays 2 bp.
+- **Costs.** A hedged round trip pays the stock's registered spread, SPY's, 2 bp for the sector fund and 1 bp of commission. The last two are assumptions. A macro trade pays its instrument's registered spread. USO had none when the study ran, so it pays 2 bp. The registry has since given it a stand-in of 9.13 bp (#4485), which the study does not use.
 
 With no event asked for, the same hedged return over every member day is −0.2, +0.5 and +1.1 bp for 1, 3 and 5 sessions. So the hedge leaves almost no drift of its own.
 

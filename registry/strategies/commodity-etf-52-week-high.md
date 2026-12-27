@@ -63,3 +63,18 @@ Under `wanted`: back-adjusted continuous futures with expired contracts from Nor
 
 - Issue #1620: Zhang and Urquhart (2020), the main source.
 - Issue #1621: Bianchi, Drew and Fan (2016), of which only the abstract was read.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -3.91% | -2.82% |
+| Sharpe ratio, net | -0.280 | -0.206 |
+| Maximum drawdown | -75.9% | -72.3% |
+| Costs, of capital | 144.9% | 137.3% |
+| Deflated Sharpe ratio | 0.107 | 0.180 |
+
+The verdict does not change.

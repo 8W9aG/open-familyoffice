@@ -123,3 +123,18 @@ So most of what can be relied on is the choice of weights: less USO and more gol
 ## Literature issues opened
 
 None. Harvey et al. (2018), Moskowitz et al. (2012) and Gorton and Rouwenhorst (2006) have pages in `docs/literature/`. Issue #3343 already asks for a review of Baur (2012), on gold's volatility after gains and losses.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 9.13 bp. The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +8.16% | +8.18% |
+| Sharpe ratio, net | +0.432 | +0.433 |
+| Maximum drawdown | -55.6% | -55.6% |
+| Costs, of capital | 43.2% | 41.5% |
+| Deflated Sharpe ratio | 0.953 | 0.954 |
+
+The verdict does not change.

@@ -124,3 +124,18 @@ Before 2026-12-19, the portfolio asked every member for new targets each time it
 ## Note, 2026-12-20: each member's book drifts between its decisions
 
 Before 2026-12-20, the portfolio rebalanced each member to its last target weights each time the portfolio acted, also between the member's own decisions (#2068). Now the member's book drifts with its tickers' prices between its decisions, as it does when the member runs alone. On the rerun at the same date, the Sharpe ratio goes from +0.06 to +0.09, the maximum drawdown from 36% to 35%, and the turnover from 3.15% to 3.02% a period. The verdict stays "rejected". The line "Result" above gives the new numbers.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This portfolio holds, through its members, `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.21% | +2.23% |
+| Sharpe ratio, net | +0.081 | +0.084 |
+| Maximum drawdown | -35.0% | -35.0% |
+| Costs, of capital | 40.7% | 39.9% |
+| Deflated Sharpe ratio | 0.648 | 0.653 |
+
+The verdict does not change.

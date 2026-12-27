@@ -121,3 +121,18 @@ Recorded under `wanted` in `registry/strategies/commodities-m2-liquidity-trend.y
 - `#3823`: Review Belke, Bordon and Hendricks (2014): Monetary policy, global liquidity and commodity price dynamics.
 - `#3824`: Review Frankel (2006, 2008): The Effect of Monetary Policy on Real Commodity Prices.
 - `#3802`: Review Gargano and Timmermann (2014): forecasting commodity price indexes using macroeconomic and financial predictors (already open).
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB`, `DBE` and `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`), 9.13 bp (`USO`). The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-22, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.80% | +0.82% |
+| Sharpe ratio, net | +0.016 | +0.018 |
+| Maximum drawdown | -71.7% | -71.7% |
+| Costs, of capital | 5.1% | 4.5% |
+| Deflated Sharpe ratio | 0.529 | 0.532 |
+
+The verdict does not change.

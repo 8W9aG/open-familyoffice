@@ -6,7 +6,7 @@ Draw `draw-1210175456`: a revise draw for a monthly portfolio in the commodities
 
 - **Claim:** Commodity sector momentum and breakeven-inflation timing, each with half of the capital, beat momentum alone on Sharpe and each sleeve on drawdown.
 - **Rule:** Hold `commodities-etf-momentum` and `commodities-breakeven-trend` at half of the capital each, rebalanced each month; idle cash earns bills.
-- **Result:** Sharpe +0.26 against buy and hold's +0.32 from 2004 to 2026, with a drawdown of 42% against 55%; rejected.
+- **Result:** Sharpe +0.27 against buy and hold's +0.32 from 2004 to 2026, with a drawdown of 42% against 55%; rejected.
 
 ## What failed, and what this revision changes
 
@@ -126,3 +126,18 @@ The verdict is `rejected` mainly because of the benchmark. Buy-and-hold of the f
 ## Literature issues opened
 
 None. Gorton and Rouwenhorst (2006) is in `docs/literature/commodity-futures-facts.md` (#413), and Bakshi, Gao and Rossi (2019) is #1161. DeMiguel, Garlappi and Uppal (2009) is in `docs/literature/optimal-versus-naive-diversification.md`.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This portfolio holds, through its members, `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +4.53% | +4.59% |
+| Sharpe ratio, net | +0.262 | +0.266 |
+| Maximum drawdown | -41.7% | -41.7% |
+| Costs, of capital | 28.8% | 26.0% |
+| Deflated Sharpe ratio | 0.891 | 0.894 |
+
+The verdict does not change.

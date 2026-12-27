@@ -8,7 +8,7 @@ The draw suggested `commodity-futures-restrictive-policy`, `football-odds-disper
 
 - **Claim:** Commodity futures, metal ETFs, HYG and football prices, under shrunk minimum variance, beat the best of the four alone.
 - **Rule:** Hold the four drawn strategies as sleeves of one bankroll, with Ledoit-Wolf shrunk minimum-variance weights over 252 dates, set again on each date.
-- **Result:** Sharpe +0.23 and +3.0% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 16%; rejected.
+- **Result:** Sharpe +0.23 and +3.1% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 16%; rejected.
 
 ## The members
 
@@ -97,3 +97,17 @@ The first run of this spec used a store that had no `fred/FEDFUNDS`. `--pull` ha
 Each source that the thesis cites already has a page in `docs/literature/` or an issue: Ledoit and Wolf (2004), Jagannathan and Ma (2003) and DeMiguel, Garlappi and Uppal (2009) in `docs/literature/`, Jensen, Johnson and Mercer (2000) #1957, Kang, Rouwenhorst and Tang (2020) #1107, Kwan (1996) #1483 and Kaunitz, Zhong and Kreiner (2017) #67. No new literature issue was opened.
 
 **Note, 2026-12-23 (#3970): the check "excess after costs and tax" is now after tax.** Before, the harness took no tax off a pool of mixed kinds of strategy, although the check's name said so. The monthly gap over bills falls from 0.0692 to 0.0145, and its one-sided p-value rises from 0.11 to 0.40. The check failed before too. The verdict is still "rejected". The returns in the record and in the text above stay before tax.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This portfolio holds, through its members, `DBB`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 5 bp. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-18, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +3.04% | +3.05% |
+| Sharpe ratio, net | +0.225 | +0.227 |
+| Maximum drawdown | -16.3% | -16.3% |
+| Deflated Sharpe ratio | 0.876 | 0.877 |
+
+The verdict does not change.

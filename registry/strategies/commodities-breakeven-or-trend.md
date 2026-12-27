@@ -6,7 +6,7 @@ Draw `draw-1204211755`: a revise draw of `commodities-breakeven-trend`, in the c
 
 - **Claim:** A commodity fund needs to leave only when expected inflation and its own 3-month trend both fall.
 - **Rule:** Each month, hold each of DBA, DBB, DBE, GLD and SLV, a fifth each, while the 10-year breakeven rate has risen over 63 days or the fund's 63-day return is above zero, else bills.
-- **Result:** Sharpe +0.25 against the benchmark's +0.33 from 2005 to 2026, with a drawdown of 57% against 55%; rejected.
+- **Result:** Sharpe +0.26 against the benchmark's +0.33 from 2005 to 2026, with a drawdown of 57% against 55%; rejected.
 
 ## What failed in `commodities-breakeven-trend`
 
@@ -78,3 +78,18 @@ Rejected. The test: `scripts/backtest.py commodities-breakeven-or-trend --family
 ## Literature issues opened
 
 None. Gorton and Rouwenhorst (2006) is reviewed in `docs/literature/commodity-futures-facts.md`, and time-series momentum in `docs/literature/century-of-trend-following.md`.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +4.33% | +4.39% |
+| Sharpe ratio, net | +0.251 | +0.256 |
+| Maximum drawdown | -57.2% | -57.2% |
+| Costs, of capital | 30.7% | 27.6% |
+| Deflated Sharpe ratio | 0.791 | 0.795 |
+
+The verdict does not change.

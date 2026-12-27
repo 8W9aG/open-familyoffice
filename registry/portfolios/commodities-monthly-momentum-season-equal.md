@@ -112,3 +112,18 @@ The mechanism held in part. The sleeves are nearly uncorrelated, and in 2008, th
 ## Literature issues opened
 
 None. DeMiguel, Garlappi and Uppal (2009) is in `docs/literature/optimal-versus-naive-diversification.md`. Bakshi, Gao and Rossi (2019) is #1161 and Keloharju, Linnainmaa and Nyberg (2016) is #1651, both open.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This portfolio holds, through its members, `DBA`, `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 4 bp (`DBA`), 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.57% | +0.59% |
+| Sharpe ratio, net | -0.075 | -0.073 |
+| Maximum drawdown | -54.0% | -54.0% |
+| Costs, of capital | 134.3% | 133.7% |
+| Deflated Sharpe ratio | 0.350 | 0.354 |
+
+The verdict does not change.

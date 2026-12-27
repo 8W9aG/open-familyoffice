@@ -94,3 +94,18 @@ So this test shows no slow path from energy to crops that a holder of `DBA` can 
 ## Literature issues opened
 
 None. The thesis cites no source, and this unattended run read none.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBA`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 4 bp. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -0.37% | -0.29% |
+| Sharpe ratio, net | -0.098 | -0.092 |
+| Maximum drawdown | -65.0% | -65.0% |
+| Costs, of capital | 9.5% | 8.1% |
+| Deflated Sharpe ratio | 0.332 | 0.343 |
+
+The verdict does not change.

@@ -116,3 +116,18 @@ The YAML lists one under `wanted`: back-adjusted energy and copper futures from 
 ## Literature
 
 No issue was opened. #1628 already asks for a review of Lown and Morgan (2006), and the project has reviewed Gorton and Rouwenhorst (2006).
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `DBB` and `DBE`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 they now pay 5 bp (`DBB`), 24 bp (`DBE`). Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +6.64% | +6.73% |
+| Sharpe ratio, net | +0.433 | +0.439 |
+| Maximum drawdown | -29.5% | -29.5% |
+| Costs, of capital | 31.1% | 25.3% |
+| Deflated Sharpe ratio | 0.973 | 0.974 |
+
+The verdict does not change.

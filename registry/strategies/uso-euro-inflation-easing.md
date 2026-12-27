@@ -79,3 +79,18 @@ Other checks, which are warnings only: the in-market return does not beat a rand
 ## Literature
 
 No paper was cited, so no literature issue was opened.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 9.13 bp. The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +3.20% | +3.31% |
+| Sharpe ratio, net | +0.185 | +0.190 |
+| Maximum drawdown | -81.6% | -81.6% |
+| Costs, of capital | 13.6% | 10.9% |
+| Deflated Sharpe ratio | 0.942 | 0.946 |
+
+The verdict does not change.

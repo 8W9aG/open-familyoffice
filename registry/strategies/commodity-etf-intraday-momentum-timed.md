@@ -47,3 +47,18 @@ The test: `scripts/backtest.py commodity-etf-intraday-momentum-timed`, on Yahoo'
 The book was in the market 14.2% of the hours. Costs came to 51.7% of capital. The harness reports that the return before costs isn't positive, so the costs take all of the Sharpe ratio.
 
 **The thesis did not hold.** Both refutations apply: the mean excess after costs is below zero, and the DSR is under the level. `commodity-etf-intraday-momentum`, on the same feed, made −41.0% net. The signal has no edge before costs, read from either bar. The costs are large because USO has no quoted spread, so the harness estimates it from the bars' ranges, which overstates it on hourly bars (`registry/README.md`, `spread`). The sign before costs is what refutes the thesis. Two years or so of hourly bars give the test little power either way.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This strategy holds `USO`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 9.13 bp. The figure for `USO` is a stand-in, and probably too high, because no readable page states its spread. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar. The earlier run is of 2026-12-16, before the harness charged price impact (#3492). So the difference also holds that and other later changes to the harness.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -97.89% | -97.86% |
+| Sharpe ratio, net | -15.125 | -15.128 |
+| Maximum drawdown | -100.0% | -100.0% |
+| Costs, of capital | 109.5% | 109.5% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

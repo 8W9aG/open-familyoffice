@@ -284,3 +284,7 @@ The study reads `backtests/dbb-danish-rate-easing.json` plus the four rejected s
 ### 2026-12-24
 
 **The studentised test does not separate the rule from DBB at the 5% level (#4022).** The paper gives percentile intervals for its differences of Sharpe ratios, not the studentised bootstrap of Ledoit and Wolf (2008, [review](../../docs/literature/sharpe-ratio-difference-test.md)). We ran that test on the paper's own returns, with 4,999 draws in the same blocks. The study's rerun gives each published interval again. Over 2007 to 2026 the two-sided p-value of the rule's lead is 0.07 on days, in blocks of 63 days, and 0.10 on months. From 2020 it is 0.24 on both. Each published interval also includes zero, so no conclusion changes. The p-values are in `rerun.jsonl`, and `scripts/studentised_gap.py` is the test.
+
+### 2026-12-27
+
+**DBB now pays its quoted spread from 2024 (#4485).** The backtest charged DBB a spread estimated from its daily ranges, which is mostly volatility. From 2024-01-01 it now pays 5 basis points, Invesco's 30-day median on 2026-12-24. Before 2024 the estimate stays. In the backtest's rerun as of the same time, the net Sharpe ratio is 0.419, not 0.417, the total cost is 25.5% of capital, not 26.6%, and the verdict is still "candidate". The run behind this paper is older than the harness's price impact (#3492), so the rerun also holds that and other later changes. The other figures in this paper keep the runs that they came from.

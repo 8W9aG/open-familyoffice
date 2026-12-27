@@ -124,3 +124,17 @@ Each member's sleeve alone, on the pool's calendar:
 ## Literature
 
 No new literature issue was opened. Angelini and De Angelis (2019) and Maillard, Roncalli and Teïletche (2010) are reviewed in `docs/literature/`. The price members' sources are #1957, #1107 and #1483.
+
+## Rerun with a registered spread (2026-12-27, #4485)
+
+This portfolio holds, through its members, `DBB`, which had no registered spread. So each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2024-01-01 it now pays 5 bp. Before that date the estimate stays (`registry/README.md`, `spread`). Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +5.39% | +5.41% |
+| Sharpe ratio, net | +0.577 | +0.581 |
+| Maximum drawdown | -12.4% | -12.4% |
+| Deflated Sharpe ratio | 0.910 | 0.913 |
+
+The verdict does not change.
