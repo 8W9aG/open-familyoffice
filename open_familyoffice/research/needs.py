@@ -68,7 +68,8 @@ def write(path: Path, needs: Needs) -> None:
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     body = asdict(needs) | {"low": dict(sorted(needs.low.items()))}
-    path.write_text(json.dumps(body, indent=2) + "\n", encoding="utf-8")
+    text = json.dumps(body, indent=2) + "\n"
+    path.write_text(text, encoding="utf-8")  # pragma: no mutate, equivalent: UTF-8
 
 
 def read(path: Path) -> Needs | None:
@@ -82,7 +83,8 @@ def read(path: Path) -> Needs | None:
     """
     if not path.exists():
         return None
-    return Needs(**json.loads(path.read_text(encoding="utf-8")))
+    text = path.read_text(encoding="utf-8")  # pragma: no mutate, equivalent: UTF-8
+    return Needs(**json.loads(text))
 
 
 def usable(needs: Needs | None, registry: Registry,

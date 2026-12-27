@@ -196,7 +196,7 @@ def _market(rng: random.Random, registry: Registry, d: Draw, built: Sequence[Any
     while options:
         weights = _weights(options, counts, {m for m, _ in held})
         if needs is not None:
-            weights = [w * needs.of(o) for o, w in zip(options, weights, strict=True)]
+            weights = [w * needs.of(options[i]) for i, w in enumerate(weights)]
         market = rng.choices(options, weights)[0]
         why = ("no registered dataset prices it" if market not in can else
                "a portfolio needs a strategy in it" if d.kind == "portfolios"
@@ -429,7 +429,8 @@ def draw(registry: Registry, seed: int, now: datetime,
         The draw.
     """
     rng = random.Random(seed)
-    d = Draw(f"{PREFIX}{now:%m%d%H%M%S}", now.isoformat(), seed, "strategies")
+    d = Draw(f"{PREFIX}{now:%m%d%H%M%S}", now.isoformat(), seed,
+             "strategies")  # pragma: no mutate, equivalent: _kind sets it  # fmt: skip
     _kind(rng, registry, d)
     if d.kind == RESEARCH:
         picked = research_draws.choose(rng, registry, now, reports or {}, taken or set(),
@@ -442,8 +443,7 @@ def draw(registry: Registry, seed: int, now: datetime,
                        "is a strategy")  # fmt: skip
     built = _built(registry, d.kind)
     _mode(rng, built, d)
-    needs = needs if d.kind == "strategies" else None  # a portfolio adds no new source
-    needs, notes = research_needs.usable(needs, registry, now)
+    needs, notes = research_needs.usable(needs if d.kind == "strategies" else None, registry, now)
     d.notes.extend(notes)
     _market(rng, registry, d, built, recent or set(), needs)
     _horizon(rng, registry, d, built, recent or set())
