@@ -69,3 +69,13 @@ def test_step_reads_its_parameters():
     orders, _ = m.step(AT, [_contract("M", 0.40)], {"high": 0.40, "stake": 0.02})
     assert orders == [Order("M", YES, 0.02, until=FIRST)]
     assert m.step(AT, [_contract("M", 0.41)], {"high": 0.40})[0] == []
+
+
+def test_step_goes_on_after_a_market_that_it_skips():
+    orders, _ = m.step(AT, [_contract("NO-TRADE"), _contract("CHEAP", 0.40)], PARAMS)
+    assert orders == [Order("CHEAP", YES, 0.05, until=FIRST)]
+
+
+def test_step_rounds_the_down_price_to_a_cent():
+    orders, _ = m.step(AT, [_contract("DOWN-47.4", 0.526)], PARAMS)  # 47.4c reads as 47c
+    assert orders == [Order("DOWN-47.4", NO, 0.05, until=FIRST)]
