@@ -1,0 +1,18 @@
+{
+  "id": "draw-1227203035",
+  "drawn_at": "2026-12-27T20:30:35.428756+00:00",
+  "seed": 428756,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "options",
+  "horizon": "weekly",
+  "unit": "put-write-delta-hedged",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices options at it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-1227203035"
+}

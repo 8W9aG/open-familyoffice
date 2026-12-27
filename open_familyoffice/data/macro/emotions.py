@@ -22,7 +22,7 @@ from markupsafe import Markup
 
 from open_familyoffice.schedule import HOURLY
 from open_familyoffice.store.store import KNOWN, Bar, Store
-from open_familyoffice.units import Source
+from open_familyoffice.units import LISTED, Source
 
 # Each emotion and the gdelt dimensions that count for it (docs/emotions.md). Trust has none.
 EMOTIONS = {
@@ -173,9 +173,9 @@ def news(kind: str, unit: Any, store: Path | None) -> dict[str, Any] | None:
 
     Returns:
         The chart, the last seven days and the emotions' names, with no days when there is
-        no store or no ``gdelt`` bars. None for anything but an equity.
+        no store or no ``gdelt`` bars. None for anything but a tradable equity or property fund.
     """
-    if kind != "tickers" or unit.market != "equities":
+    if kind != "tickers" or unit.market not in LISTED or not unit.tradable:
         return None
     found = (daily(Store(store).bars(Source("gdelt", unit.id), HOURLY))
              if store is not None else [])  # fmt: skip

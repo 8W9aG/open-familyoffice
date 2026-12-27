@@ -10,7 +10,7 @@ import pytest
 from open_familyoffice import offshore_funds
 from open_familyoffice.costs.matching import FUTURE, SECURITY, Trade, uk_matching
 from open_familyoffice.costs.tax import REGIMES, Profile, after_tax, yearly_tax
-from open_familyoffice.offshore_funds import FUNDS, OFFSHORE, Fund, relabelled
+from open_familyoffice.offshore_funds import FUNDS, OFFSHORE, UNLISTED, Fund, relabelled
 from open_familyoffice.units import load
 
 D = date
@@ -39,15 +39,32 @@ def test_reported_needs_one_period_that_covers_the_whole_holding():
     assert not Fund().reported(D(2020, 1, 1), D(2020, 1, 2))
 
 
-def test_every_fund_is_a_registry_ticker_and_each_listed_one_has_an_isin():
-    tickers = load().tickers
-    assert set(FUNDS) <= set(tickers)
-    for code, fund in FUNDS.items():
-        assert (fund.isin is None) == (not fund.reporting), code
-        if fund.isin:
-            assert re.fullmatch(r"US[0-9A-Z]{9}[0-9]", fund.isin), code
+def check_digit(isin):
+    """The last digit that an ISIN's other characters give (ISO 6166, the Luhn sum)."""
+    digits = "".join(str(int(c, 36)) for c in isin[:-1])
+    doubled = [int(d) * (2 - i % 2) for i, d in enumerate(reversed(digits))]
+    return str(-sum(d // 10 + d % 10 for d in doubled) % 10)
+
+
+def test_every_fund_is_a_registry_ticker_with_its_own_isin():
+    assert set(FUNDS) <= set(load().tickers)
+    listed = {code: fund.isin for code, fund in FUNDS.items() if fund.reporting}
+    assert {code for code, fund in FUNDS.items() if fund.isin} == set(listed)
+    assert set(UNLISTED) == set(FUNDS) - set(listed)  # to search HMRC's next list by (#4574)
+    isins = listed | UNLISTED
+    assert len(set(isins.values())) == len(isins)
+    for code, isin in isins.items():
+        assert re.fullmatch(r"US[0-9A-Z]{9}[0-9]", isin), code
+        assert isin[-1] == check_digit(isin), code
     assert FUNDS["GLD"].reporting == ((D(2011, 10, 1), None),)  # HMRC lists SPDR Gold Trust
     assert FUNDS["SPY"].reporting == ()
+
+
+def test_soxx_is_a_reporting_fund_from_april_2023():  # #4574
+    before = round_trip("SOXX", D(2023, 3, 31), D(2024, 6, 3), 1000.0)
+    after = round_trip("SOXX", D(2023, 4, 1), D(2024, 6, 3), 1000.0)
+    assert [g.kind for g in relabelled(before, uk_matching(before))] == [OFFSHORE]
+    assert [g.kind for g in relabelled(after, uk_matching(after))] == [SECURITY]
 
 
 # A US-listed fund has a name like these. Real estate investment trusts and spin-offs are

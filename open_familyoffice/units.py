@@ -74,10 +74,12 @@ SPORTS_BETTING = "sports betting"  # odds on matches, which a betting strategy r
 ART = "art"  # shares in one painting, which a UK investor can't sell on (#1710)
 NFT = "nft"  # a collection of tokens on Ethereum, whose marketplaces no one regulates (#1711)
 MEMECOINS = "memecoins"  # tokens from launchpads that no one regulates (#1713)
+REAL_ESTATE = "real estate"  # homes, which no strategy can hold, and listed property funds (#1714)
 MARKETS = (
-    "equities", "bonds", FX, "commodities", CRYPTO, SPORTS_BETTING, PREDICTION, ART, NFT,
-    MEMECOINS, FUTURES, OPTIONS, FUTURES_OPTIONS, ECONOMIC)  # fmt: skip
+    "equities", "bonds", FX, "commodities", REAL_ESTATE, CRYPTO, SPORTS_BETTING, PREDICTION, ART,
+    NFT, MEMECOINS, FUTURES, OPTIONS, FUTURES_OPTIONS, ECONOMIC)  # fmt: skip
 UNTRADED = (ART, NFT, MEMECOINS, ECONOMIC)  # the markets whose every ticker has tradable: false
+LISTED = ("equities", REAL_ESTATE)  # listed firms and funds, which the news names
 UNREPORTED = (ART, NFT, MEMECOINS)  # no research report: they have no price to trade at
 DAILY = "daily"  # the bars of every series, except an hourly unit's
 HOURLY = "hourly"  # the bars of an hourly unit's series, which the store keeps apart (#840)
