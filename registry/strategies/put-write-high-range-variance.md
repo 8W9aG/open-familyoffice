@@ -77,13 +77,13 @@ The thesis is refuted if any of these is true:
 
 ## The test
 
-I ran `uv run python scripts/backtest.py put-write-high-range-variance` on 2026-12-28, on daily bars from 2007-01-09 to 2026-12-24 (5,023 bars, 240 months). The run charged quoted spreads and the monthly option rolls. I then ran each of the seven earlier members again as of its own record's time, so that all eight count 8 trials. Their verdicts stay `candidate`. I changed no parameter after the thesis.
+I ran `uv run python scripts/backtest.py put-write-high-range-variance` on 2026-12-28, on daily bars from 2007-01-09 to 2026-12-24 (5,023 bars, 240 months). The run charged quoted spreads and the monthly option rolls. The thesis calls this unit trial 8 of its family. `put-write-trend-set-delta`, another trial of the family, merged first, so this unit is the ninth. I then ran every member again as of its own record's time, so that all nine count 9 trials. Their verdicts stay `candidate`. I changed no parameter after the thesis.
 
 I computed the signal again outside the harness, with logarithms, from the stored `SPY` and VIX values. It agrees with the rule's position at 135 of its 137 changes. I did not look into the other two.
 
 ## The result
 
-**Verdict: `candidate`, and the thesis is refuted.** The deflated Sharpe ratio passes, at 0.987 over 8 trials against the level of 0.95. That check compares the rule with bills. The checks on what the timing adds fail:
+**Verdict: `candidate`, and the thesis is refuted.** The deflated Sharpe ratio passes, at 0.987 over 9 trials against the level of 0.95. That check compares the rule with bills. The checks on what the timing adds fail:
 
 - **Excess after costs and tax:** the monthly Sharpe ratio over bills is 0.032 below that of `CBOE-PUT` held (one-sided p = 0.70). The parent was 0.037 below.
 - **StepM:** it does not reject a zero alpha at a family-wise error of 10%.
