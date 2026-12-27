@@ -2,6 +2,12 @@
 
 Draw `draw-1227080453`: a revise draw for a monthly strategy in the sports betting market, on `football-season-start-goal-difference-gap`. This thesis was written before any test. It is the fifth trial in the family `football-season-start-reversion`. It does not replace the earlier four, and their results stay published.
 
+## In brief
+
+- **Claim:** In a season's first month, a bet on last season's stronger team returns more than its cost when its price beats Pinnacle's margin-free odds.
+- **Rule:** Bet one unit on the team with 0.5 or more goals per match better goal difference last season, in twelve divisions' first 31 days, when its best soft price beats Pinnacle's fair odds.
+- **Result:** Sharpe -0.00 and +1.8% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 10.7%; rejected.
+
 ## What failed before, and how this revision addresses it
 
 `football-season-start-goal-difference-gap` backed the team with a goal difference 0.5 or more per match better last season, at any price. It lost 3.9% per unit staked on 3,108 bets. It chose better bets than chance: random bets at matched prices lost 8.1%, and the exposure null gave p = 0.043. But the mean margin was 7.5%, and the choice of team recovered only about half of it. The mean closing line value was -1.1%.
@@ -60,3 +66,64 @@ The claim is refuted if any of these holds:
 - The return per unit staked is no higher than that of the same price check on both teams in each first-month match where both have a record and the records differ by less than 0.5, over the same divisions and dates. Then last season's record adds nothing to the price check.
 
 A return above 0 that fails the deflated Sharpe ratio does not support the claim either.
+
+## The result
+
+Rejected. The test was `uv run python scripts/backtest.py football-season-start-goal-difference-gap-pinnacle-value --family`, run on 2000-08-11 to 2026-05-31, 6,312 match dates. The rule placed 269 bets, from 2012 to 2024, against 3,108 for the parent.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | 0.0% (standard error 6.0%) | Random bets at matched prices: -7.9%; the favourite: -5.7%; the parent: -3.9% |
+| Mean closing line value | +2.8% | 69.1% of the bets beat the closing price. The parent: -1.1% and 44.2% |
+| Mean excess of the price over Pinnacle's fair odds | +1.6% | — |
+| Bankroll return a year | +1.8% | Bills: +1.9% |
+| Bankroll Sharpe ratio | -0.00 | The parent: -0.44 |
+| Max drawdown | -10.7% | Cap: 50%. The parent: -66.2% |
+| Deflated Sharpe ratio | 0.03 | Level 0.95, over the family's 5 trials |
+| Exposure null | p = 0.168 | Percentile 0.83 of random bets with the same exposure |
+
+The returns, the Sharpe ratio and the drawdown are net of costs and before UK tax. The rule also failed StepM, the excess after costs and tax, the pool check, and the log and Brier scores against the closing price.
+
+The return is 0 to the cent, which looks like a fault but is not one. A diagnostic outside the harness replayed the same matches and found the same 269 bets. Of these, 147 won, and their decimal odds add up to exactly 269.00, the units staked.
+
+The diagnostic then ran the same price check on other bets, over the same divisions and seasons. In "even" matches, both teams have a record and the records differ by less than 0.5.
+
+| Bets in the first month | Bets | Mean odds | Return per unit staked | Standard error |
+| --- | --- | --- | --- | --- |
+| Stronger team, above Pinnacle's fair odds (the rule) | 269 | 1.96 | 0.0% | 6.0% |
+| Stronger team, at or under the fair odds | 1,433 | 1.97 | -4.5% | 2.6% |
+| Stronger team, any price (the parent, same seasons) | 1,702 | 1.97 | -3.8% | 2.4% |
+| Both teams of even matches, above the fair odds | 721 | 3.26 | +6.3% | 6.1% |
+| Weaker team, above the fair odds | 407 | 8.73 | -16.9% | 12.2% |
+
+**The thesis did not hold.** Two of its three refuting conditions are met:
+
+- **The return per unit staked is not above 0.** It is 0.
+- **Last season's record adds nothing to the price check.** The same check on even matches returned 6.3 points more. That gap is under one standard error, with the bets taken as independent. So it does not show that the record hurts. It gives no sign that it helps.
+
+The third condition is not met: the mean closing line value is above 0. The prices that the rule took were better than the closing prices, as in the sibling units.
+
+**What the change did.** It cut the number of bets by 91%, and the drawdown fell from 66.2% to 10.7%. Over the same seasons, the return per unit staked rose from -3.8% to 0.0%. That is the direction that the thesis expected, but the rise is within the error.
+
+**What the test can't say.** It has little power. The prices promised +1.6% per unit staked, and the standard error is 6.0%. At this spread of results, about 15,000 bets would put a return of +1.6% two standard errors above 0. The rule makes about 20 a season. So the result neither confirms nor excludes the small edge that the closing line value suggests.
+
+**What not to read into the splits.** The diagnostic printed the rule's bets by division, season, venue and price. By division, the return ran from -52.0% (E3, 17 bets) to +70.8% (I2, 4 bets). The same rule after the first month returned +5.4% over 1,760 bets, at 2.1 standard errors. That is one of more than 40 lines, seen after the test, and it is outside this family's thesis.
+
+**After the source.** The split is at 2008-12-31, the sample end of Heuer and Rubner (2009). The rule holds only cash before it, because Pinnacle's prices start in 2012/13. So every bet is out of the source's sample. After the split, the mean excess over bills is 0.000% a period.
+
+## The family
+
+The family `football-season-start-reversion` now has five trials, and all five records count 5. No verdict changed: the four earlier trials are still rejected. Only `football-season-start-goal-difference`, on 193 bets, has a return above 0. More trials in this family need new data on the teams' summer, not another price rule.
+
+## What the unit did without
+
+- **Pinnacle's prices before 2012/13 and after 22 July 2025.** The bankroll holds cash in those seasons, about half of the run.
+- **Later soft prices.** The bets fell from 50 in 2014/15 to between 4 and 13 a season from 2019/20.
+- **Summer transfers and coaching changes,** as for the rest of the family. Promoted and relegated teams have no record, so their matches are not bet.
+- **Stake limits.** The test assumes that each soft bookmaker takes each bet at its quoted price.
+
+**Datasets that would make it better** are under `wanted` in the spec: the Betfair exchange's prices, and each squad's market value at the start of each season.
+
+## The literature issues opened
+
+None. Heuer and Rubner (2009) is already #1596, and the other two sources have reviews in `docs/literature/`.
