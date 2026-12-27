@@ -9,7 +9,8 @@ The replay goes day by day, at 00:00 UTC:
 
 - **Buy.** An offering is seen from the filing time of its circular. The rule gets the painting
   as it was known then, with no value and no sale. It gives the share of the starting bankroll
-  to put in. The replay pays the offering price. An order that the cash can't pay in full is not made.
+  to put in. The replay pays the offering price. An order that the cash can't pay in full is
+  not made.
 - **Hold.** The position is worth what :data:`MARKS` says: its cost, the company's last
   estimate, or that estimate less a haircut. The money stays locked up.
 - **Receive.** At the first report of the payment for each share, the position becomes cash. The
