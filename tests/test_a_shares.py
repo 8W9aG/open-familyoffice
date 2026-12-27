@@ -2,15 +2,16 @@
 
 # Reads data: units
 
+import random
 import re
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import strategies, unit_links, units
+from open_familyoffice import draw, strategies, unit_links, units
 from open_familyoffice.backtests import context_fingerprint
-from open_familyoffice.costs import a_shares, currency, fills
+from open_familyoffice.costs import a_shares, currency, fills, fxcarry
 from open_familyoffice.costs.a_shares import BOTH, BUY, CONNECT, SELL, VENUE
 from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.evaluation.harness import (
@@ -200,6 +201,11 @@ def test_a_short_stops_the_run(registry):
     m = _ruled(registry, [_bar(d, 100.0) for d in _days(3)])
     with pytest.raises(ValueError, match=f"^{re.escape(MOUTAI)}: an A share can't be sold short"):
         simulate(m, lambda _n, _w: {MOUTAI: -0.5}, FREE, 1000.0)
+    halts = {MOUTAI: {}, "601398.SS": {}}
+    a_shares.refuse_short(halts, {MOUTAI: 0.0, "SPY": -1.0})  # neither is a short A share
+    both = "^600519.SS, 601398.SS: an A share can't be sold short here .#1547.$"
+    with pytest.raises(ValueError, match=both):
+        a_shares.refuse_short(halts, {"601398.SS": -0.1, MOUTAI: -0.1})
 
 
 @pytest.mark.parametrize(("change", "why"), [
@@ -212,6 +218,14 @@ def test_the_registry_refuses_an_hourly_or_a_live_strategy(registry, change, why
     with pytest.raises(RegistryError, match=why):
         unit_links.abroad(registry, replace(held, **change))
     unit_links.abroad(registry, replace(held, tickers=("SPY",), **change))
+
+
+@pytest.mark.parametrize(("horizon", "offered"), [("daily", True), ("hourly", False)])
+def test_a_draw_offers_an_a_share_to_a_daily_strategy_only(registry, horizon, offered):
+    drawn = draw.Draw("draw-1", "", 0, "strategies", market="equities", horizon=horizon)
+    few = {t: registry.tickers[t] for t in (MOUTAI, "688981.SS", "SPY")}
+    out = draw._ingredients(random.Random(0), replace(registry, tickers=few), drawn)
+    assert set(out["tickers"]) == ({MOUTAI, "SPY"} if offered else {"SPY"})
 
 
 def test_a_currency_with_no_rate_is_refused(registry):
@@ -379,10 +393,13 @@ def test_a_strategy_s_market_is_in_the_run_s_currency_with_the_limits(registry, 
     assert list(m.halts[MOUTAI].values()) == [{BUY}]
 
 
-def test_a_portfolio_s_simulation_names_itself_and_warns_of_stock_connect(registry):
+def test_a_portfolio_s_simulation_names_itself_and_warns_of_stock_connect(registry, monkeypatch):
+    seen = []
+    monkeypatch.setattr(fxcarry, "check", lambda m, run: seen.append((m, run)) or ())
     records, both, settings = _world(registry, "USD")
     targets = {h.strategy: lambda _d, _n: {} for h in both.holdings}
     sim = simulated_portfolio(registry, records, both, targets, AT, settings)
+    assert seen[-1][0].closes.keys() == {MOUTAI, "SPY"} and seen[-1][1] is sim.run
     assert (sim.kind, sim.unit, sim.at) == ("portfolios", "both", AT)
     assert sim.exposure.keys() == targets.keys()
     assert "excess over exposure-matched buy and hold" in sim.excess_over

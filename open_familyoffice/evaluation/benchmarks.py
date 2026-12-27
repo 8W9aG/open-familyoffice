@@ -309,7 +309,7 @@ def aligned_market(registry: Registry, records: Records, ticker: str, m: Market,
         m, closes={ticker: closes},
         dividends=net_dividends({ticker: divs}, sources, settings.regime), spreads=spreads,
         volumes={ticker: vols}, pay_lags=pay_lags, dividend_sources=sources,
-        highs={}, lows={}, halts={},
+        highs={}, lows={},
         bar_spreads={ticker: {stamp(t): s for t, s in own_spreads(parsed, tk.spread).items()}},
     )  # fmt: skip
     aligned = a_shares.abroad(aligned, registry, records, at, settings.currency)  # (#1547)

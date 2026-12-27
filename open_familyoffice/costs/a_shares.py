@@ -169,7 +169,7 @@ def ruled(m: Market, registry: Registry, records: Mapping[Source, Sequence[dict[
                   for b in bars}  # fmt: skip
         sides = halted(bars, BOARDS[board])
         days = {t: trading_date(t) for t in m.times}
-        shut = {t: sides.get(d, frozenset()) if traded.get(d) else BOTH for t, d in days.items()}
+        shut = {t: sides.get(d) if traded.get(d) else BOTH for t, d in days.items()}
         halts[ticker] = {t: found for t, found in shut.items() if found}
         volumes[ticker] = {t: traded[d] for t, d in days.items() if d in traded}
     return replace(m, halts=halts, volumes=volumes)
