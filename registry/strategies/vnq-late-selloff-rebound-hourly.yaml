@@ -1,0 +1,30 @@
+name: REITs for a week after a day of heavy falls, hourly
+description: "A revision of etf-rod-intraday-momentum that keeps its signal, the day's return to 15:30, and trades it seldom and for longer. At 15:30 New York time it reads the total return of VNQ (US real estate investment trusts) since the previous 16:00 close. When that is below -2%, it buys VNQ at the 16:00 close with the whole book and holds it for 35 hourly bars (five sessions). A new fall in that time starts the count again. Otherwise it holds three-month Treasury bills. The idea is that leveraged funds and option dealers must sell into the close after a large fall, and that their price pressure passes in the days after. The parameters are round numbers, not tuned. The hourly bars come from Alpha Vantage. The benchmark is VNQ bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: etf-rod-intraday-momentum
+tickers: [VNQ]
+benchmark: VNQ
+parameters:
+  rod_bars: 6
+  fall: -0.02
+  entry_start: 15.5
+  entry_end: 16
+  hold: 35
+  zero: 0
+rule:
+  score: price
+  when: sum(return(price(all, reinvested), rod_bars) < $fall and clock(America/New_York) >= $entry_start and clock(America/New_York) < $entry_end, hold) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Baltussen, Da, Lammers and Martens (2021)
+  published: 2021
+wanted:
+  - dataset: VNQ quoted bid/ask spreads
+    provider: Polygon.io
+    access: paid
+    adds: "VNQ's quoted spread at the close, in place of the harness's estimate from hourly ranges."
+    expected: "A smaller cost for each trade. The estimate is mostly the bar's volatility, and this rule trades on volatile days."
+    impact: medium
