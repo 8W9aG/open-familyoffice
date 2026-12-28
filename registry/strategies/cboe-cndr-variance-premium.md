@@ -4,7 +4,7 @@
 
 - **Claim:** Holding the copied Cboe S&P 500 Iron Condor Index (`CBOE-CNDR`) at quarterly rebalances only when the VIX exceeds 21-day realised SPY volatility beats unconditional `CBOE-CNDR`.
 - **Rule:** Hold `CBOE-CNDR` when FRED `VIXCLS` exceeds annualised 21-day SPY realised volatility at quarter start, and three-month Treasury bills otherwise.
-- **Result:** Sharpe +0.23 against `CBOE-CNDR`'s +0.19 from 1993 to 2026, with a 18.5% drawdown against 24.5%, failing excess return (p = 0.73) and DSR 0.254; rejected.
+- **Result:** Sharpe +0.23 against `CBOE-CNDR`'s +0.19 from 1993 to 2026, with a 18.5% drawdown against 24.5%, failing excess return (p = 0.73) and DSR 0.229; rejected.
 
 ## Claim
 
@@ -97,3 +97,5 @@ None opened. Existing pages cover both cited papers: `docs/literature/expected-s
 **Note, 2026-12-24 (`draw-1224193255`): the family now has four trials.** `iron-condor-dear-in-contango` adds a VIX term-structure contango gate (`VIXCLS < VXVCLS`) to the monthly variance-premium rule, and names this family. It beat the parent over 2008 to 2026 but trailed bills, and was rejected. The rerun gives this unit a deflated Sharpe ratio of 0.678 over 4 trials, against 0.772 over 3 trials. Its returns and its verdict, rejected, did not change.
 
 **Note, 2026-12-25 (`draw-1225053916`): the family now has five trials.** `option-side-variance-premium` holds a covered call while options are dear and a protective put while they are cheap, in place of the condor and bills, and names this family. It was rejected. The rerun gives this unit a deflated Sharpe ratio of 0.424 over 5 trials, against 0.678 over 4 trials. Its verdict, rejected, did not change.
+
+**Note, 2026-12-28 (`draw-1228061617`): the family now has eight trials.** `covered-call-premium-over-variance` holds a covered call at the premium over realised variance, in place of the condor at any positive premium, and names this family. It was rejected. The rerun gives this unit a deflated Sharpe ratio of 0.229 over 8 trials, against 0.254 over 7 trials. Its verdict, rejected, did not change.
