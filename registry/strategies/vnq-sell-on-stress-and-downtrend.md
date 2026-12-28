@@ -79,11 +79,12 @@ The alpha over the five Fama–French factors and momentum is −0.6% a year, wi
 
 The rule left the market 28 times, for 691 days in all. `VNQ` rose by 30% over those days, compounded. Its mean return was +0.115% a day while the rule was out, and +0.031% a day while it was in.
 
-- **One exit paid for itself in full.** From September 2008 to May 2009 the rule was out while `VNQ` fell 43%. An exit from March to August 2020 also missed a loss of 10.5%, but most of the fall in 2020 came before both warnings were on.
-- **Most exits were late.** In 20 of the 28 spells, `VNQ` earned more than bills. In 2011 the rule was out twice, and missed rises of 14.5% and 12.8%. It lost 18% that year, and `VNQ` gained 8%.
-- **2022 was the worst case.** The rule left five times and came back each time after a rebound. It lost 36%, and `VNQ` lost 27%.
+- **One exit paid for itself in full.** From September 2008 to May 2009 the rule was out while `VNQ` fell 43%.
+- **In 2020 it left in time and came back late.** After the exit in early March, `VNQ` fell another 37% by 23 March. Then it rose 42% by the rule's return in August. So the exit saved only 10.5%.
+- **Most exits lost money.** In 20 of the 28 spells, `VNQ` earned more than bills. In 2011 the rule was out twice, and missed rises of 14.5% and 12.8%. It lost 18% that year, and `VNQ` gained 8%.
+- **2022 repeated it.** The rule left six times. Three exits missed rises of 4% to 8%, and the other three saved less than 4% each. It lost 36%, and `VNQ` lost 27%.
 
-When both warnings are on, the panic is usually near its end. The VIX and a 126-day return both look back, so asking for both makes the exit later still. The parent sold too often, and this rule sells too late. The drawdown is smaller than `VNQ`'s, but the 2008 exit alone explains that.
+Outside 2008 and 2020, both warnings came on when the fall was mostly over. A 126-day return looks back half a year, so it also keeps the rule out for months after the low, while the VIX is still at 25 or more. The parent sold too often, and this rule comes back too late. The drawdown is smaller than `VNQ`'s, but the 2008 exit alone explains that.
 
 The small rise in the Sharpe ratio over the parent, from +0.21 to +0.24, is too small to mean anything. So neither way of joining these two warnings times `VNQ`.
 
