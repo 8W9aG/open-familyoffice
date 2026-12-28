@@ -80,7 +80,7 @@ Better sources to consider:
 
 The phases were chosen after the fact, from the chart.
 
-**Extreme days come with market breaks.** The worst days include 2000-04-14 (−16.0%), 1987-10-20 (−14.9%), 1997-10-27 (−12.5%), 2020-03-12 (−10.9%) and 2008-11-20 (−9.3%). The skew is near zero (0.05), but the kurtosis is 12.22 against 3 for a normal distribution. The tail exponents are 2.47 ± 0.11 for losses and 2.72 ± 0.12 for gains, so very large days are much more common than a normal distribution allows.
+**Extreme days come with market breaks.** The worst days include 2000-04-14 (−16.0%), 1987-10-20 (−14.9%), 1997-10-27 (−12.5%), 2020-03-12 (−10.9%) and 2008-11-20 (−9.3%). The skew is near zero (0.05), but the kurtosis is 12.22 against 3 for a normal distribution. The tail exponents are 2.47 ± 0.11 for losses and 2.72 ± 0.12 for gains. So very large days are much more common than in a normal distribution.
 
 **Yesterday's return says little.** The autocorrelation at one day is 0.018, with a standard error of 0.010. The size of moves does persist: the figure for absolute returns is 0.298 at one day and 0.140 at 21 days.
 
