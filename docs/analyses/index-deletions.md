@@ -19,3 +19,26 @@ When a stock leaves an index, each fund that tracks the index must sell it, what
 - Editors keep Wikipedia's tables, so a change can be missing or have a wrong date. The counts by year are reported.
 - The purchase is after the forced sales, so a recovery on the day itself is missed.
 - A few stocks can carry the result. The result without the best five events is reported.
+
+## Result: D1 fails
+
+Wikipedia keeps the changes of the S&P 500 on another page now, `Historical components of the S&P 500`, and that page was read for all three indexes. The tables for the 400 start in 2012 and those for the 600 in late 2019. They give 718 events, and 23 of them were only a change of name or ticker, so they were left out before any price was read. 540 were bought. For 102 the price file is missing, 44 had no price on the day, and 9 were under USD 1.
+
+| Monthly, after costs | From 2018 | t | From July 2021 | From 2023 |
+| --- | --- | --- | --- | --- |
+| **D1** | **+0.28** | **0.8** | **+0.05** | **+0.07** |
+| Before costs | +0.29 | 0.9 | +0.08 | +0.10 |
+| Without the best five events | +0.06 | 0.2 | -0.10 | +0.01 |
+| From the 500 only | +0.18 | 0.6 | +0.04 | -0.13 |
+| From the 400 only | +0.17 | 0.5 | -0.19 | +0.13 |
+| From the 600 only | +0.61 | 1.8 | +0.48 | +0.41 |
+| Moved down to a smaller index | +0.10 | 0.3 | -0.13 | +0.01 |
+| Out of all three indexes | +0.64 | 1.9 | +0.50 | +0.44 |
+
+- **Costs aren't the reason.** There is little to earn before them.
+- **The result is too high, if anything.** Many of the missing files are of companies that later failed, such as Bed Bath & Beyond, Big Lots and Endo. The best event, RRD, rests on a jump of 214% on the day of its spin-offs and reverse split in October 2016, which is a fault in the prices.
+- **Stocks that leave all three indexes look better,** but that was one of six groups seen after the test, it misses two standard errors, and it is the group with the most missing failures. So no second rule is made from it.
+
+The simulator was checked on synthetic prices first. A planted gain of 10% a year at a size of 0.73 gave 7.4%.
+
+**Rebalancing of leveraged funds near the close** was also considered. It was dropped before a test, because the registry already has several rules on momentum in the last part of the day.
