@@ -6,7 +6,7 @@ A revision of [`gross-profitability-sp100`](gross-profitability-sp100.md), from 
 
 - **Claim:** S&P 100 stocks with the highest gross profits over total assets beat the whole universe, when the gross profit is after the full cost of sales.
 - **Rule:** Each quarter, hold in equal shares the ten S&P 100 members with the highest annual gross profit over total assets, as filed by then.
-- **Result:** Sharpe +0.72 against 1/N's +0.81 and buy-and-hold's +0.98 from 2009 to 2026, with a drawdown of 31% against buy-and-hold's 36%. The claim fails, and the verdict is candidate.
+- **Result:** Sharpe +0.72 against 1/N's +0.81 and buy-and-hold's +0.98 from 2009 to 2026, with a drawdown of 31% against buy-and-hold's 36%, so the claim fails; candidate.
 
 ## Why a revision
 
