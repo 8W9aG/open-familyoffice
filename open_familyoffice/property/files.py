@@ -54,6 +54,7 @@ COLUMNS = {name: "VARCHAR" for name in (
 HOMES = Source("land-registry-prices", "UK-HOMES")
 RENTS = Source("ons-private-rents", "UK-RENTS")
 RATE = Source("bank-of-england-rates", MORTGAGE)
+SERIES = (HOMES, RENTS, RATE)
 
 
 def first_of(month: int) -> date:
@@ -274,3 +275,23 @@ def rent_levels(data: bytes, months: int) -> Floats:
             for n, (_, _, column) in enumerate(TYPES.values()):
                 out[first + n, month] = float(row[column])
     return out
+
+
+def kept(symbol: str, bars: str, last: str | None) -> list[Bar]:
+    """Return no bars: :func:`open_familyoffice.property.releases.pull` writes these series daily.
+
+    Strategies read UK house prices, private rents, and Bank of England rates through
+    :data:`open_familyoffice.data.markets.fetchers.FETCHERS`. The daily property task already
+    writes each series to the Modal Volume, and a backtest seeds its store from the Volume.
+    So this fetcher keeps the bars that the store already holds.
+
+    Args:
+        symbol: The series symbol.
+        bars: The bars' horizon.
+        last: The time of the newest bar held.
+
+    Returns:
+        No bars.
+    """
+    del symbol, bars, last  # the store holds what property.releases read
+    return []

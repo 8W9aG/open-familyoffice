@@ -87,6 +87,7 @@ from open_familyoffice.data.markets.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACT
 from open_familyoffice.data.markets.yahoo_rows import kept as _kept
 from open_familyoffice.data.markets.yahoo_rows import utc as _utc
 from open_familyoffice.nft import collections as nft
+from open_familyoffice.property import files as property_files
 from open_familyoffice.rules.bartime import HOUR
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.storage.symbol_windows import windowed
@@ -496,4 +497,4 @@ FETCHERS: dict[str, Fetcher] = {
                                            get=spinoffs.retried(_sec_paced)),  # fmt: skip
     cboe_indices.DATASET: cboe_indices.fetch, calendars.DATASET: calendars.fetch,
     nft.DATASET: nft.fetch, dtcc.DATASET: dtcc.fetch,
-}  # fmt: skip
+    **{s.dataset: property_files.kept for s in property_files.SERIES}}  # fmt: skip

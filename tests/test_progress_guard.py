@@ -40,6 +40,7 @@ QUICK = {
     f"{MARKETS}.insider_owners": "it reads its filings through insiders.read, which reports "
                                  "each quarter",
     f"{MACRO}.wikipedia": "one request for a series",
+    "open_familyoffice.property.files": "returns no bars; property.releases pulls the series daily",
 }  # fmt: skip
 
 

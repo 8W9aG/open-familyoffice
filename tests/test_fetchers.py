@@ -400,6 +400,9 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "dtcc-swaps": fetchers.dtcc.fetch,  # tests/test_dtcc.py
             "ethereum-nft-sales": fetchers.nft.fetch,  # tests/test_nft_collections.py
             "masterworks-edgar": FETCHERS["masterworks-edgar"],  # tests/test_masterworks.py
+            "land-registry-prices": fetchers.property_files.kept,
+            "ons-private-rents": fetchers.property_files.kept,
+            "bank-of-england-rates": fetchers.property_files.kept,
             } == {k: f.__wrapped__ if k in WINDOWED else f for k, f in FETCHERS.items()} | {
                 "sec-insiders": None, "sec-insider-owners": None, "sec-13f": None,
                 "sec-13f-filers": None, "sec-13f-filer-sizes": None, "spinco-prices": None,
@@ -420,6 +423,7 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
     narr = FETCHERS["sec-narrative"]
     assert narr.func.__module__ == "open_familyoffice.data.filings.narrative"
     assert set(narr.keywords) == {"get"}
+    assert fetchers.property_files.kept("IUMBV34", "daily", None) == []
 
 
 # A French daily file, cut short: notes, the header, three days, then the copyright (#330).
