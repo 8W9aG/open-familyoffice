@@ -1,0 +1,25 @@
+name: NVDA versus GRID compute-and-power duel
+description: "Monthly dual-momentum switch between Nvidia Corporation (NVDA) and First Trust NASDAQ Clean Edge Smart Grid Infrastructure Index Fund (GRID), grounded in Bresnahan and Trajtenberg (1995), Antonacci (2014), and docs/tickers/NVDA.md. Tests whether rotating between AI silicon supply (NVDA) and electrical-grid infrastructure (GRID) captures capital shifts between compute chips and physical power bottlenecks. Each month it holds the stronger of NVDA or GRID by trailing 126-day return whenever trailing 200-day return is positive, scaled to a 15% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of NVDA and GRID bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [NVDA, GRID]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Antonacci (2014)
+  sample_end: 2013
+  published: 2014
