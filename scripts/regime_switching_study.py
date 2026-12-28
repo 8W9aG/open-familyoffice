@@ -29,6 +29,7 @@ import json
 import random
 import sys
 import time
+from collections.abc import Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -222,12 +223,13 @@ class World:
                 "weights": [seen[t] for t in acts]}  # fmt: skip
 
 
-def run_all(store: Path, draws: int = DRAWS) -> dict[str, Any]:
+def run_all(store: Path, draws: int = DRAWS, regimes: Sequence[str] = REGIMES) -> dict[str, Any]:
     """Run the twelve regime portfolios, the static mixes and the random shifts.
 
     Args:
         store: The local store.
         draws: The random shifts for each regime portfolio.
+        regimes: The regime portfolios of each pair to run, some of :data:`REGIMES`.
 
     Returns:
         Each run by its name: ``<pair> <condition>``, ``<pair> <static mix>``, and
@@ -235,7 +237,7 @@ def run_all(store: Path, draws: int = DRAWS) -> dict[str, Any]:
     """
     world, out = World(store), {}
     progress = Progress("regime study runs",
-                        len(PAIRS) * len(REGIMES) * (draws + 3) + len(PAIRS) * 4)  # fmt: skip
+                        len(PAIRS) * len(regimes) * (draws + 3) + len(PAIRS) * 4)  # fmt: skip
     for pair in PAIRS:
         for kind in ("equal", "inverse volatility"):
             out[f"{pair} {kind}"] = world.run(static_portfolio(pair, kind), pair)
@@ -243,7 +245,7 @@ def run_all(store: Path, draws: int = DRAWS) -> dict[str, Any]:
         for sleeve, weight in (("offence", 0.0), ("defence", 1.0)):  # each alone, on the market
             out[f"{pair} {sleeve}"] = world.run(static_portfolio(pair, "matched", weight), pair)
             progress.step()
-        for condition in REGIMES:
+        for condition in regimes:
             p = regime_portfolio(pair, condition)
             real = out[f"{pair} {condition}"] = world.run(p, pair)
             on = sum(real["states"]) / len(real["states"])
@@ -277,17 +279,26 @@ def main() -> None:  # pragma: no cover
     parser.add_argument("command", choices=("run", "report"))
     parser.add_argument("--store", type=Path, default=CACHE / "portfolios")
     parser.add_argument("--draws", type=int, default=DRAWS)
+    parser.add_argument("--only", choices=tuple(CONDITIONS), help="this condition only")
+    parser.add_argument("--runs", type=Path, default=RUNS, help="the saved runs")
+    parser.add_argument("--results", type=Path, default=PAPER / "results.jsonl")
     args = parser.parse_args()
+    # A condition's switch and its blend run together, because the report compares them.
+    regimes = (args.only, f"{args.only}{BLEND}") if args.only else REGIMES
     if args.command == "run":
+        from regime_conditions import shared_refits
+
         t0 = time.perf_counter()
-        out = run_all(args.store, args.draws)
-        RUNS.parent.mkdir(parents=True, exist_ok=True)
-        RUNS.write_text(json.dumps(out), encoding="utf-8")
-        print(f"wrote {len(out)} runs to {RUNS} in {time.perf_counter() - t0:.0f} s")
+        with shared_refits():
+            out = run_all(args.store, args.draws, regimes)
+        args.runs.parent.mkdir(parents=True, exist_ok=True)
+        args.runs.write_text(json.dumps(out), encoding="utf-8")
+        print(f"wrote {len(out)} runs to {args.runs} in {time.perf_counter() - t0:.0f} s")
     else:
         import regime_switching_report
 
-        regime_switching_report.write(json.loads(RUNS.read_text(encoding="utf-8")), PAPER)
+        saved = json.loads(args.runs.read_text(encoding="utf-8"))
+        regime_switching_report.write(saved, args.results, regimes)
 
 
 if __name__ == "__main__":

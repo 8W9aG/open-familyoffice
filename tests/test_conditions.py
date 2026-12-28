@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from open_familyoffice.evaluation import conditions
-from open_familyoffice.evaluation.conditions import Fit, filtered, fit, labels
+from open_familyoffice.evaluation.conditions import Fit, Moves, filtered, fit, labels
 
 
 def _two_regimes(n=800, seed=1, switch=0.02):
@@ -30,7 +30,7 @@ def test_each_model_finds_two_planted_conditions_with_the_calm_one_first(memory)
     assert np.mean(found == np.array(truth)) > 0.97
     assert model.means[0][1] == pytest.approx(20.0, abs=0.5)  # condition 0 is the calm one
     assert model.means[1][1] == pytest.approx(35.0, abs=0.5)
-    assert (model.transitions is not None) == memory
+    assert (model.log_transitions is not None) == memory
 
 
 @pytest.mark.parametrize("memory", [False, True])
@@ -52,7 +52,7 @@ def test_the_markov_model_s_memory_steadies_its_labels():
 
 def test_the_markov_model_learns_how_long_a_condition_lasts():
     rows, _ = _two_regimes(1500, seed=2, switch=0.01)
-    stay = np.diag(fit(rows, 2, True).transitions)
+    stay = np.exp(np.diag(fit(rows, 2, True).log_transitions))
     assert all(s > 0.95 for s in stay)
 
 
@@ -103,17 +103,18 @@ def test_em_stops_early_when_it_has_converged(monkeypatch):
 
 def test_a_condition_with_no_weight_keeps_its_parameters():
     x = np.array([[0.0], [1.0], [2.0]])
-    before = Fit(np.array([0.5, 0.5]), np.array([[0.9, 0.1], [0.2, 0.8]]),
+    before = Fit(np.log([0.5, 0.5]), np.log([[0.9, 0.1], [0.2, 0.8]]),
                  np.array([[1.0], [9.0]]), np.array([[1.0], [4.0]]))  # fmt: skip
     gamma = np.array([[1.0, 0.0], [1.0, 0.0], [1.0, 0.0]])
-    moves = np.array([[0.3, 0.2], [0.0, 0.0]])
+    moves = Moves(np.array([0.0, -np.inf]), np.array([[np.log(0.3), np.log(0.2)],
+                                                      [-np.inf, -np.inf]]))  # fmt: skip
     after = conditions._maximise(before, x, gamma, moves, np.array([1e-6]))
     assert after.means[1][0] == 9.0
     assert after.variances[1][0] == 4.0
     assert after.means[0][0] == pytest.approx(1.0)
     assert after.variances[0][0] == pytest.approx(2 / 3)
-    assert np.allclose(after.transitions, [[0.6, 0.4], [0.2, 0.8]])  # an unvisited row stays
-    assert after.weights.tolist() == [1.0, 0.0]
+    assert np.allclose(np.exp(after.log_transitions), [[0.6, 0.4], [0.2, 0.8]])  # row 1 stays
+    assert after.weights.tolist() == [0.0, -np.inf]
 
 
 def test_a_variance_never_falls_below_the_floor():
@@ -132,7 +133,7 @@ def test_the_conditions_are_sorted_by_their_relative_variance():
     out = conditions._sort(model, np.array([1.0, 1.0]))
     assert out.weights.tolist() == [0.8, 0.2]
     assert out.means.tolist() == [[3.0, 4.0], [1.0, 2.0]]
-    assert out.transitions.tolist() == [[0.9, 0.1], [0.3, 0.7]]
+    assert out.log_transitions.tolist() == [[0.9, 0.1], [0.3, 0.7]]
     # The scale decides: relative to its own, the first factor's variance can rank first.
     scaled = conditions._sort(Fit(model.weights, None, model.means,
                                   np.array([[4.0, 1.0], [1.0, 9.0]])),
@@ -151,10 +152,10 @@ def test_the_first_model_splits_the_periods_by_turbulence():
     first = conditions._start(x, 2, True, np.array([1e-6]))
     assert sorted(first.means[:, 0].tolist()) == pytest.approx([0.05, 0.5])
     assert first.means[0][0] == pytest.approx(0.05)  # the calm half: 0.0 and 0.1
-    assert np.allclose(first.transitions, [[0.9, 0.1], [0.1, 0.9]])
-    assert first.weights.tolist() == [0.5, 0.5]
-    assert conditions._start(x, 2, False, np.array([1e-6])).transitions is None
-    three = conditions._start(x, 3, True, np.array([1e-6])).transitions
+    assert np.allclose(np.exp(first.log_transitions), [[0.9, 0.1], [0.1, 0.9]])
+    assert np.exp(first.weights).tolist() == [0.5, 0.5]
+    assert conditions._start(x, 2, False, np.array([1e-6])).log_transitions is None
+    three = np.exp(conditions._start(x, 3, True, np.array([1e-6])).log_transitions)
     assert np.allclose(three, [[0.9, 0.05, 0.05], [0.05, 0.9, 0.05], [0.05, 0.05, 0.9]])
 
 
@@ -194,30 +195,76 @@ def test_labels_refit_on_the_periods_before_each_refit_only(monkeypatch):
 
 
 def _path_sums(model, x):
-    """The likelihood and the expected transitions, by summing over every path of states."""
+    """The likelihood, the expected transitions and the first period's posterior, by path."""
     from itertools import product
 
     k, n = len(model.weights), len(x)
     density = np.exp(conditions._log_densities(model, x))
-    total, moves = 0.0, np.zeros((k, k))
+    weights, transitions = np.exp(model.weights), np.exp(model.log_transitions)
+    total, moves, first = 0.0, np.zeros((k, k)), np.zeros(k)
     for path in product(range(k), repeat=n):
-        p = model.weights[path[0]] * density[0, path[0]]
+        p = weights[path[0]] * density[0, path[0]]
         for t in range(1, n):
-            p *= model.transitions[path[t - 1], path[t]] * density[t, path[t]]
+            p *= transitions[path[t - 1], path[t]] * density[t, path[t]]
         total += p
+        first[path[0]] += p
         for t in range(n - 1):
             moves[path[t], path[t + 1]] += p
-    return total, moves / total
+    return total, moves / total, first / total
 
 
 def test_the_e_step_matches_a_sum_over_every_path():
-    model = Fit(np.array([0.6, 0.4]), np.array([[0.8, 0.2], [0.3, 0.7]]),
+    model = Fit(np.log([0.6, 0.4]), np.log([[0.8, 0.2], [0.3, 0.7]]),
                 np.array([[0.0], [3.0]]), np.array([[1.0], [2.0]]))  # fmt: skip
     x = np.array([[0.1], [2.5], [3.4], [-0.4], [0.2]])
-    likelihood, expected = _path_sums(model, x)
-    _gamma, moves, loglik = conditions._expect(model, x)
+    likelihood, expected, first = _path_sums(model, x)
+    gamma, moves, loglik = conditions._expect(model, x)
     assert loglik == pytest.approx(np.log(likelihood))
-    assert moves == pytest.approx(expected)
+    assert np.exp(moves.sums) == pytest.approx(expected)
+    assert np.exp(moves.first) == pytest.approx(first)
+    assert gamma[0] == pytest.approx(first)
+    assert gamma.sum(axis=1) == pytest.approx(np.ones(5))
+
+
+def test_a_transition_too_small_for_a_float_is_kept_and_can_grow_again():
+    """A plain float holds nothing below about 1e-324, so these moves were exactly 0 (#4620)."""
+    model = Fit(np.log([0.5, 0.5]), np.array([[0.0, -900.0], [-900.0, 0.0]]),
+                np.array([[0.0], [100.0]]), np.array([[1.0], [1.0]]))  # fmt: skip
+    x = np.array([[0.0], [0.0], [100.0], [100.0]])
+    gamma, moves, loglik = conditions._expect(model, x)
+    # Each path that stays put misses two periods by 100 deviations: a log of about -10,000.
+    # So the one likely path moves once, whatever that costs.
+    assert gamma.argmax(axis=1).tolist() == [0, 0, 1, 1]
+    assert moves.sums[0, 1] == pytest.approx(0.0)
+    assert np.isfinite(moves.sums).all()
+    assert loglik == pytest.approx(np.log(0.5) - 900 - 2 * np.log(2 * np.pi))
+    after = conditions._maximise(model, x, gamma, moves, np.array([1e-6]))
+    assert np.exp(after.log_transitions[0]) == pytest.approx([0.5, 0.5])
+    assert filtered(model, x)[:, 1] == pytest.approx([0.0, 0.0, 1.0, 1.0])
+
+
+@pytest.mark.filterwarnings("error")
+def test_a_period_far_from_every_reachable_condition_still_has_probabilities():
+    """The scaled densities of such a period were 0 where its prior was not, so 0 / 0 (#4620)."""
+    model = Fit(np.array([0.0, -np.inf]), np.array([[0.0, -np.inf], [-np.inf, 0.0]]),
+                np.array([[0.0], [100.0]]), np.array([[1.0], [1.0]]))  # fmt: skip
+    x = np.array([[0.0], [100.0]])
+    assert filtered(model, x).tolist() == [[1.0, 0.0], [1.0, 0.0]]
+    gamma, _moves, loglik = conditions._expect(model, x)
+    assert gamma.tolist() == [[1.0, 0.0], [1.0, 0.0]]
+    assert loglik == pytest.approx(-5000 - np.log(2 * np.pi))
+
+
+@pytest.mark.parametrize("memory", [False, True])
+@pytest.mark.parametrize("bad", [np.nan, np.inf])
+def test_a_fit_that_is_not_finite_raises(memory, bad):
+    rows, _ = _two_regimes(60)
+    rows[30][1] = bad
+    with (
+        np.errstate(all="ignore"),
+        pytest.raises(ValueError, match="^the fit of 2 conditions on 60 periods is not finite$"),
+    ):
+        fit(rows, 2, memory)
 
 
 def test_the_mixture_s_log_likelihood_is_the_sum_of_each_period_s():
