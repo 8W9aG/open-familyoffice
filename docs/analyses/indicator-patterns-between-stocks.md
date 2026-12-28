@@ -86,3 +86,14 @@ It is fixed here before any of its prices is pulled. The links between futures h
 - **Found:** to 2017, a t above the Bonferroni bar of 3.55. **Proved:** from 2018, the same sign and the one-sided bar for the number found.
 - **Checks:** links to random markets outside the group must prove nothing, and a planted correlation of 0.03 must be found.
 - **Rolls:** Yahoo's series jump when the contract changes. So anything proved must also hold in funds that track the same markets, before any trading rule.
+
+## Result for futures: nothing found
+
+Run once on 37 markets, with 885 weeks to 2017 and 467 from 2018. RTY has prices on Yahoo only from July 2017.
+
+- **Linked markets: 0 of 132 found.** The largest t to 2017 is 3.1 in size, for relative volume, and the bar is 3.55. The random links give 2.7 as their largest.
+- **Nothing carries over.** The effects of the two spans have correlations from -0.49 to +0.54 over the indicators, about as many below 0 as above.
+- **The planted effect was mostly missed.** A correlation of 0.03 passed the bar in 4 of the 11 indicators. So the test is weak, as 37 markets are few. It rules out large effects only.
+- **Data faults:** 6J has a wrong price on 17 December 2001, and moves are cut at 25% a day. No repair was needed, because nothing was found.
+
+No trading rule follows from either test.
