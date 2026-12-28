@@ -64,7 +64,7 @@ def matched(
     empty = np.array([])
     if not len(stamps) or not len(days):
         return empty, empty
-    price, value = np.asarray(closes, dtype=float), np.asarray(navs, dtype=float)
+    price, value = np.asarray(closes), np.asarray(navs)
     at = np.searchsorted(np.asarray(days) // DAY, np.asarray(stamps) // DAY, side="right") - 1
     near = np.where(at >= 0, value[at], math.nan)
     with np.errstate(divide="ignore", invalid="ignore"):  # a false value can be 0 or missing

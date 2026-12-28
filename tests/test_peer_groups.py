@@ -1,5 +1,6 @@
 """The ``nav``, ``kin`` and ``within`` operators, and the balanced side (#4585)."""
 
+import time
 import warnings
 from datetime import UTC, datetime, timedelta
 
@@ -123,6 +124,17 @@ def test_the_month_s_first_week_end_sets_the_group():
     # A bar at the very start of the month belongs to it.
     assert month_anchor([datetime(2024, 1, 31, tzinfo=UTC).timestamp(),
                          datetime(2024, 2, 1, tzinfo=UTC).timestamp()], 1) == 1  # fmt: skip
+
+
+def test_a_month_starts_at_midnight_utc_wherever_the_machine_is(monkeypatch):
+    # 31 January at 20:00 UTC is already February in Sydney.
+    stamps = [datetime(2024, 1, d, 20, tzinfo=UTC).timestamp() for d in (5, 31)]
+    with monkeypatch.context() as m:
+        m.setenv("TZ", "Australia/Sydney")
+        time.tzset()
+        got = month_anchor(stamps, 1)
+    time.tzset()
+    assert got == 0
 
 
 def kin(to=("X", "Y"), of=PRICE):
@@ -278,6 +290,16 @@ def test_within_leaves_out_a_ticker_with_no_bar_value_or_group_that_week():
     assert [read(of, t, funds) for t in "HABCD"] == [0.0, 0.5, 0.0, -1.0, 0.5]
     by = {"within": {**WITHIN["within"], "by": GAP}}  # no ticker has a value, so none has a group
     assert read(by, "A", feed) == 0.0
+
+
+def test_within_reads_each_week_s_own_groups():
+    # The net asset value is the group: one of four tickers in week 1, two of two in week 2.
+    closes = {"A": weekly(10, 11), "B": weekly(11, 12), "C": weekly(12, 13), "D": weekly(13, 10)}
+    navs = {"A": weekly(10, 10), "B": weekly(10, 10), "C": weekly(10, 11), "D": weekly(10, 11)}
+    by = {"within": {**WITHIN["within"], "by": {"nav": {"field": "value"}}}}
+    feed = Feed(closes, navs)
+    # A and D stay from week 1, in which each was at the end of the group of four.
+    assert [read(by, t, feed) for t in "ABCD"] == [0.5, -0.5, -0.25, -0.25]
 
 
 def test_a_run_gives_what_a_fresh_reading_gives():
