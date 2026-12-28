@@ -1,11 +1,11 @@
-"""The bars of Yahoo's currency pairs that FRED shows to be false, left out of each read (#2292).
+"""Yahoo's bars that another source shows to be false, left out of each read (#2292).
 
 Each bar here has a close that the market did not have on its day. The harness pays the false
 move as a return, and pays it back on the next bar. The list is short, and each bar has its
 evidence. It is not a filter on the size of a move, because an extreme move may be real (#441).
 AUDUSD's fall of 10 October 2008 is one, and FRED confirms it.
 
-There are two kinds:
+There are two kinds in the currency pairs:
 
 - **Swapped dates.** In EURUSD and USDJPY, Yahoo filed the bars of 1 to 12 August 2008 with the
   day and the month swapped. The bar of 12 August (12/08) is on 8 December (08/12). The pair has
@@ -20,9 +20,15 @@ There are two kinds:
 The evidence is FRED's H.10 rate, the noon buying rate in New York, read on 2026-12-09. The list
 holds no price from Yahoo, because Yahoo's values stay out of the repository (#340).
 
+A share can have a false close too (#4569). The close of BBOX.L on 2026-12-21 is above the high of
+its own bar. Alpha Vantage has a close inside the bar.
+
 A series can also have a first true day (:data:`FIRST_DAYS`, #2625). Each daily bar before it is
-false. Yahoo quotes MGC=F (micro gold futures) at a tenth of its scale up to 2012-04-25. So
-its bar of 2012-04-27 shows a gain of about 900%, which no one could trade.
+false, or has no dividends. Yahoo quotes MGC=F (micro gold futures) at a tenth of its scale up to
+2012-04-25. So its bar of 2012-04-27 shows a gain of about 900%, which no one could trade.
+
+Yahoo has the prices of some London shares from years before it has their dividends (#4569). A
+return from those years would be too low, so the reads start when the dividends do.
 
 A continuous future's daily bar on a weekend is also false (#3275). A continuous future's symbol
 ends with :data:`FUTURE`. From 2026-11-29, Yahoo gives each one a small bar on each Sunday, at New
@@ -55,12 +61,13 @@ class FalseBar:
 
     Attributes:
         day: The bar's date as Yahoo gives it, in London.
-        rate: FRED's rate on that day, or on the trading day before when it has none.
+        rate: FRED's rate on that day, or on the trading day before when it has none. None for a
+            share, whose prices from other sources stay out of the repository too.
         why: What the bar is.
     """
 
     day: date
-    rate: float
+    rate: float | None
     why: str
 
 
@@ -112,10 +119,21 @@ FALSE_BARS: Mapping[str, tuple[FalseBar, ...]] = {
             date(2021, 1, 1), 0.7841, "a false holiday close: FRED had 1.2753 and then 1.2781 CAD"
         ),
     ),
+    "BBOX.L": (
+        FalseBar(date(2026, 12, 21), None, "a false close, above the high of its own bar (#4569)"),
+    ),
 }
 _DAYS = {symbol: frozenset(b.day for b in bars) for symbol, bars in FALSE_BARS.items()}
-# The first true daily bar of a series whose earlier bars are all false, by Yahoo symbol.
-FIRST_DAYS: Mapping[str, date] = {"MGC=F": date(2012, 4, 27)}  # a tenth of the scale before
+# The first daily bar to read, by Yahoo symbol. The earlier bars are false or have no dividends.
+# Yahoo's first dividend of IUKP.L is on 2013-01-23. Those of the other London shares are from
+# November 1992 to April 1993. The bars of SGRO.L before 1990 are also on a false scale.
+FIRST_DAYS: Mapping[str, date] = {
+    "MGC=F": date(2012, 4, 27),  # a tenth of the scale before
+    "IUKP.L": date(2013, 1, 1),
+    "LAND.L": date(1993, 1, 1),
+    "BLND.L": date(1993, 1, 1),
+    "SGRO.L": date(1993, 1, 1),
+}
 FUTURE = "=F"  # the end of the Yahoo symbol of each continuous future
 SATURDAY = 5  # date.weekday() of a Saturday. Sunday is 6.
 
@@ -148,7 +166,7 @@ def without(source: Source, lines: list[dict[str, Any]]) -> list[dict[str, Any]]
     if source.symbol.endswith(FUTURE):
         lines = [line for line in lines if _weekday(line)]
     first = FIRST_DAYS.get(source.symbol)
-    if first is not None:  # a US bar's time is New York's midnight, on the same date in UTC
+    if first is not None:  # the bar's time is midnight in New York, or in London in the winter
         return [line for line in lines if datetime.fromisoformat(line["time"]).date() >= first]
     days = _DAYS.get(source.symbol)
     if days is None:

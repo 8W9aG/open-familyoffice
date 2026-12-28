@@ -1,0 +1,9 @@
+name: iShares UK Property UCITS ETF
+market: real estate
+venue: London Stock Exchange
+regulated: true
+currency: GBX
+fees: ibkr-lse-funds
+sources:
+  - dataset: yahoo-finance
+    symbol: IUKP.L
