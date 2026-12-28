@@ -88,7 +88,7 @@ def _runs(draws=3):
 
 
 def test_the_report_writes_every_kind_of_row(tmp_path):
-    report.write(_runs(), tmp_path)
+    report.write(_runs(), tmp_path / "results.jsonl")
     rows = [json.loads(line) for line in (tmp_path / "results.jsonl").read_text().splitlines()]
     kinds = [r["kind"] for r in rows]
     n = len(study.PAIRS) * len(study.REGIMES)
@@ -132,3 +132,26 @@ def test_each_period_takes_the_state_of_the_last_act_before_its_end():
     times = ["2020-01-01", "2020-01-02", "2020-01-03", "2020-01-04"]
     flags = report.period_states(times, ["2020-01-01", "2020-01-03"], [True, False])
     assert flags.tolist() == [False, True, True, False]
+
+
+def test_a_report_on_one_condition_leaves_out_what_needs_all_twelve(tmp_path):
+    every = _runs()
+    only = ("markov", f"markov{study.BLEND}")
+    statics = {f"{p} {s}" for p in study.PAIRS
+               for s in ("equal", "inverse volatility", "offence", "defence")}  # fmt: skip
+    runs = {k: v for k, v in every.items() if k in statics or " markov" in k}
+    report.write(runs, tmp_path / "new" / "markov.jsonl", only)
+    text = (tmp_path / "new" / "markov.jsonl").read_text()
+    rows = [json.loads(line) for line in text.splitlines()]
+    kinds = [r["kind"] for r in rows]
+    n = len(study.PAIRS)
+    assert kinds.count("run") == n * (2 * len(only) + 4)
+    assert kinds.count("versus") == n * (2 * len(study.STATIC) + 1)
+    assert (kinds.count("random"), kinds.count("states"), kinds.count("dsr")) == (2 * n, n, 0)
+    assert not any("holm" in r for r in rows)
+    # Each row is the row that the whole report gives.
+    report.write(every, tmp_path / "all.jsonl")
+    whole = [json.loads(line) for line in (tmp_path / "all.jsonl").read_text().splitlines()]
+    for row in rows:
+        if row["kind"] in ("run", "versus", "states"):
+            assert row in whole

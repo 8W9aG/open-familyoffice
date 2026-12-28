@@ -16,7 +16,7 @@ from typing import Any
 import numpy as np
 import regime_random as rr
 import regime_study as rs
-from regime_conditions import Reading, factor_rows, read_at, readings
+from regime_conditions import Reading, factor_rows, read_at, readings, shared_fits
 from regime_study_stats import per_year, sharpe
 
 Transform = Callable[[Mapping[str, float], Any], dict[str, float]]
@@ -180,8 +180,8 @@ def _simulate(m: Any, policy: Any, unit: Any, settings: Any) -> Any:  # pragma: 
                     maker=settings.maker)  # fmt: skip
 
 
-def _variant(registry: Any, unit: Any, root: Path, now: datetime,
-             settings: Any) -> tuple[Any, Any, Any]:  # pragma: no cover (harness)  # fmt: skip
+def _variant(registry: Any, unit: Any, root: Path, now: datetime, settings: Any,
+             stored: bool = False) -> tuple[Any, Any, Any]:  # pragma: no cover  # fmt: skip
     """Pull a variant's series, and run it as its rule says.
 
     Args:
@@ -190,6 +190,7 @@ def _variant(registry: Any, unit: Any, root: Path, now: datetime,
         root: The backtests' local store.
         now: The time of the run.
         settings: The harness's settings.
+        stored: Whether to read the variant's store as it is, with no pull.
 
     Returns:
         Its market, its records and its run.
@@ -202,7 +203,8 @@ def _variant(registry: Any, unit: Any, root: Path, now: datetime,
     from open_familyoffice.store.store import Store
     from open_familyoffice.strategies import records, targets_for
 
-    backtest.pull_strategy(registry, unit, root, FETCHERS, now)
+    if not stored:
+        backtest.pull_strategy(registry, unit, root, FETCHERS, now)
     data = records(registry, Store(root / unit.id), [unit])
     firsts = {t: registry.tickers[t].price_in(data) for t in unit.tickers}
     data, _ = bad_prints.cleaned(data, firsts)
@@ -232,13 +234,14 @@ def _setup(base_id: str) -> tuple[Any, Any, float, datetime, Any]:  # pragma: no
 
 
 def _variants(base_id: str, root: Path, letters: Sequence[str] = rr.LETTERS,
-              ) -> dict[str, Any]:  # pragma: no cover (harness)  # fmt: skip
+              stored: bool = False) -> dict[str, Any]:  # pragma: no cover  # fmt: skip
     """Run each variant as its rule says, and wrap the variants that the random gates use.
 
     Args:
         base_id: The strategy's id.
         root: The backtests' local store.
         letters: The variants to run.
+        stored: Whether to read each variant's store as it is, with no pull.
 
     Returns:
         The strategy's ``margin`` and ``settings``, and each variant's ``markets``, ``runs``
@@ -253,7 +256,7 @@ def _variants(base_id: str, root: Path, letters: Sequence[str] = rr.LETTERS,
         unit = rs._unit(base, letter, rule, margin)
         registry.strategies[unit.id] = unit  # only this variant joins the registry
         try:
-            m, data, run = _variant(registry, unit, root, now, settings)
+            m, data, run = _variant(registry, unit, root, now, settings, stored)
             out["markets"][letter], out["runs"][letter] = m, run
             if letter in rr.TESTED.values():
                 wrap = opened(unit) if letter == "B" else unit
@@ -339,8 +342,8 @@ def _test(letter: str, got: Mapping[str, Any], values: Mapping[str, Any], shared
                          "random": float(np.mean(shares)) if shares else None}}  # fmt: skip
 
 
-def run_one(base_id: str, root: Path, sets: Sequence[Reading],
-            draws: int = rr.DRAWS) -> dict[str, Any]:  # pragma: no cover (harness)  # fmt: skip
+def run_one(base_id: str, root: Path, sets: Sequence[Reading], draws: int = rr.DRAWS,
+            stored: bool = False) -> dict[str, Any]:  # pragma: no cover  # fmt: skip
     """One strategy's variants, its random gates and the checks of the wrappers.
 
     Args:
@@ -348,11 +351,12 @@ def run_one(base_id: str, root: Path, sets: Sequence[Reading],
         root: The backtests' local store.
         sets: The factor rows that the rule reads over time (:func:`_factors`).
         draws: The random gates for each variant.
+        stored: Whether to read each variant's store as it is, with no pull.
 
     Returns:
         What :func:`regime_random.strategy_row` reads.
     """
-    got = _variants(base_id, root)
+    got = _variants(base_id, root, stored=stored)
     runs, markets = got["runs"], got["markets"]
     shared = sorted(set.intersection(*(set(r.times) for r in runs.values())))
     bills = rr.at_times(list(runs["A"].bills), list(runs["A"].times), shared)
@@ -414,6 +418,7 @@ def run_all(
     shard: int = 0,
     shards: int = 1,
     draws: int = rr.DRAWS,
+    stored: bool = False,
 ) -> None:  # pragma: no cover (harness)
     """Run each strategy's variants and random gates, skipping those already saved.
 
@@ -424,19 +429,21 @@ def run_all(
         shard: Which share of the strategies this process runs, from 0.
         shards: How many processes share them.
         draws: The random gates for each variant.
+        stored: Whether to read each variant's store as it is, with no pull.
     """
     from labinacan.progress import Progress
 
     cache.mkdir(parents=True, exist_ok=True)
-    sets = _factors()
     jobs = list(ids)[shard::shards]
     progress = Progress(f"regime random gates, shard {shard + 1} of {shards}", len(jobs))
-    for base in jobs:
-        path = cache / f"{base}.json"
-        if not path.exists():
-            try:
-                saved = run_one(base, root, sets, draws)
-            except (SystemExit, ValueError) as error:  # a strategy with no run is reported
-                saved = {"error": str(error)}
-            path.write_text(json.dumps(saved))
-        progress.step()
+    with shared_fits():
+        sets = _factors()
+        for base in jobs:
+            path = cache / f"{base}.json"
+            if not path.exists():
+                try:
+                    saved = run_one(base, root, sets, draws, stored)
+                except (SystemExit, ValueError) as error:  # a strategy with no run is reported
+                    saved = {"error": str(error)}
+                path.write_text(json.dumps(saved))
+            progress.step()
