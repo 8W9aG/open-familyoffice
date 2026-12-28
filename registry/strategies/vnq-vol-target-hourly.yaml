@@ -1,0 +1,29 @@
+name: REITs at a 12% volatility target, measured on a week of hourly bars
+description: "A revision of vnq-vol-managed-long-trend that removes its trend gate and measures the volatility on hourly bars. Each hour it holds VNQ (US real estate investment trusts) at the share that gives a 12% volatility a year on its last 35 hourly bars (five sessions), never above 1, and holds three-month Treasury bills with the rest. It keeps a held position while its target is within 25% of it. The idea is that the volatility of indebted property companies rises after losses while the expected return does not rise as fast. The parameters are those of spy-vol-target-hourly, not tuned. The hourly bars come from Alpha Vantage. The benchmark is VNQ bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: vnq-vol-managed-long-trend
+tickers: [VNQ]
+benchmark: VNQ
+parameters:
+  window: 35
+  target: 0.12
+  buffer: 0.25
+rule:
+  score: price
+  sizing:
+    weights: equal
+    side: long
+    window: window
+    target_volatility: target
+    buffer: buffer
+source:
+  cite: Harvey et al. (2018), via docs/tickers/VNQ.md
+  sample_end: 2026-12-24
+wanted:
+  - dataset: VNQ quoted bid/ask spreads
+    provider: Polygon.io
+    access: paid
+    adds: "VNQ's quoted spread, in place of the harness's estimate from hourly ranges."
+    expected: "A smaller cost for each change of the share. The estimate is mostly the bar's volatility, and this rule trades most when volatility changes."
+    impact: medium
