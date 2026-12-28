@@ -86,3 +86,5 @@ All cited sources are already covered:
 - Open literature issue `#1896` tracks Gilchrist and Zakrajšek (2012).
 - `docs/literature/variance-risk-premiums.md` reviews Carr and Wu (2009).
 - Open literature issue `#3898` tracks Merton (1974).
+
+**Note, 2026-12-28 (`draw-1228203452`): the family now has two trials.** `iron-condor-baa-turn` replaces `FRED BAMLH0A0HYM2` with `FRED BAA10Y` across 1986 to 2026 and re-enters when the 21-day mean is tightening. It earned a `candidate` verdict (Sharpe `+0.37` against `+0.24`, drawdown `19.9%` against `24.5%`). The family rerun updates this unit's deflated Sharpe ratio from `0.598` over `1` trial to `0.555` over `2` trials. Its returns and its `rejected` verdict did not change.
