@@ -102,7 +102,7 @@ Figure 1 also shows a fault that credit does not remove. The conditions are orde
 
 If the regimes with credit are better regimes, they should say more about the month ahead. Table 2 gives the losses. For SPY's variance, credit raises the regime model's loss from 0.425 to 0.512, or by 20%. The one-sided p-value for a gain is 0.98. A two-sided test, which we did not plan, would give 0.04 for the harm. So credit does not help here, and it may hurt.
 
-The placebos show why. All 100 have a higher loss than V. So a third input of this shape makes the forecast worse, even one with the wrong dates. The real spread does less harm than most, because only 10 of the placebos have a lower loss than P (placebo p = 0.11). A likely reason is that four conditions can describe only so much. When some of them must follow credit, fewer are left to follow the VIX. We did not test that reason.
+The placebos put this in context. All 100 have a higher loss than V. So a third input of this shape makes the forecast worse, even one with the wrong dates. The real spread does less harm than most, because only 10 of the placebos have a lower loss than P (placebo p = 0.11). A likely reason is that four conditions can describe only so much. When some of them must follow credit, fewer are left to follow the VIX. We did not test that reason.
 
 For returns there is no reliable gain. The loss for SPY's return falls by 0.3% with credit (p = 0.38), and that for the high-yield fund rises by 1.9%. No model, with credit or without it, has a lower loss for SPY's return than the plain mean of the past. This agrees with Welch and Goyal (2008).
 
