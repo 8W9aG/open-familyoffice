@@ -2,6 +2,12 @@
 
 Draw `draw-1228130358`: an explore draw for a daily portfolio in the equities market. This thesis was written before any test of this portfolio.
 
+## In brief
+
+- **Claim:** Trend, dip-buying and put-writing rules leave stocks at different times, so equal thirds beat each rule alone.
+- **Rule:** Each day, give a third of the capital to each of three stock rules, and hold what a rule doesn't use in bills.
+- **Result:** Sharpe +0.57 against buy and hold's +0.47 from 2000 to 2026, with a drawdown of 15% against 54%; candidate.
+
 ## The claim
 
 Three daily stock rules hold stocks for three different reasons, and leave them at different times. With a fixed third of the capital each, they give one book with a higher Sharpe ratio over bills than each rule alone, and that book earns more than its exposure to the S&P 500 explains.
@@ -55,3 +61,67 @@ Refuted if one of these is true:
 - The alpha to SPY has a t-statistic below 2, with Newey–West errors of 21 lags. Then the book is mostly a smaller holding of stocks.
 - Without the dip sleeve, an equal mix of the other two has a Sharpe ratio at least as high. Then buying dips adds nothing.
 - The maximum drawdown is more than half of SPY's.
+
+## The result
+
+The harness says **candidate**. The run covers 2000-05-22 to 2026-12-24, 6,689 daily periods, on Yahoo Finance bars, Cboe's PutWrite index and FRED's rates and volatility indices. It was the only run. All returns here are net of costs and before UK tax, with dividends net of the tax withheld at source.
+
+The deflated Sharpe ratio is 0.998 over 1 trial, and StepM rejects a zero alpha. Three checks fail:
+
+- **Excess after costs and tax.** The monthly Sharpe ratio over bills is below the benchmark's by 0.092.
+- **Member selection.** No period ends after the day when I chose the sleeves by their results.
+- **Pool candidate.** The p-value against random timing at the same exposure is 0.69.
+
+The put rule first trades on 2007-12-07. So the claim is judged from that day, over 4,792 days. I computed this table from the daily returns in the record. The Sharpe ratios are over bills, which earned 1.5% a year. The alpha is to SPY with its dividends net of 15% tax.
+
+| From 2007-12-07 | A year | Volatility | Sharpe | Max drawdown | Beta to SPY | Alpha a year (t) |
+| --- | --- | --- | --- | --- | --- | --- |
+| **This portfolio** | +6.2% | 9.5% | +0.52 | 13.8% | 0.33 | +1.5% (1.05) |
+| `put-write-vix-curve` alone | +6.3% | 8.8% | +0.58 | 23.5% | 0.28 | +2.1% (1.45) |
+| `us-intl-dual-momentum-daily` alone | +6.1% | 13.9% | +0.39 | 25.9% | 0.47 | +0.6% (0.26) |
+| `soxx-lag1-etf-reversion` alone | +5.3% | 12.2% | +0.37 | 25.8% | 0.25 | +1.9% (0.79) |
+| SPY | +10.4% | 19.8% | +0.53 | 54.1% | 1 | |
+
+## Did the thesis hold?
+
+**No.** Two of the four refutations are true:
+
+| Test | Limit | Result | Refuted |
+| --- | --- | --- | --- |
+| Sharpe ratio | above the best sleeve's +0.58 | +0.52 | yes |
+| t-statistic of the alpha to SPY | at least 2 | 1.05 | yes |
+| Sharpe ratio of the mix without the dip sleeve, with no costs | below the full mix's +0.524 | +0.515 | no |
+| Maximum drawdown | at most half of SPY's 54.1% | 13.8% | no |
+
+- **The gap to the best sleeve is inside the noise.** I drew 4,000 paired bootstrap samples in blocks of 63 days. The 95% interval of the gap to the put rule is −0.37 to +0.25. So the test doesn't show that the mix is worse than the put rule. It shows no gain, and the claim needed one.
+- **The dip sleeve's test passes by 0.009.** Its 95% interval is −0.15 to +0.17, so this is not evidence that buying dips helps.
+- **The book is mostly a smaller holding of stocks.** Its Sharpe ratio is SPY's, to within 0.01, at half of SPY's volatility.
+
+## Why the sleeves didn't add up
+
+- **They move together.** The correlations of daily returns over bills are 0.61 between the trend and put rules, 0.49 between the trend and dip rules, and 0.38 between the dip and put rules. Each rule times the same equity premium.
+- **They don't take turns.** The put rule is in the market on 92% of days, and the trend rule on 80%. On the worst 5% of SPY's days, the shares are 68% and 56%, and 31% for the dip rule. So the exits cut the losses, but the rules often hold together on bad days.
+- **The worst fall is the one that the thesis feared.** It runs from 2020-02-19 to 2020-03-16. The put rule left after about a week and lost 5%. The dip rule bought on the way down and lost 13%. The trend rule held stocks throughout and lost 23%.
+- **Equal money isn't equal risk.** The trend rule gives 43% of the variance, the dip rule 34% and the put rule 23%. The best sleeve has the smallest say.
+
+The drawdown is the one real gain. It is 13.8%, against 23.5% to 25.9% for the sleeves, because their worst falls come at different times.
+
+| Sharpe ratio over bills | This portfolio | Put rule | Trend rule | Dip rule | SPY |
+| --- | --- | --- | --- | --- | --- |
+| 2007-12 to 2015 | +0.30 | +0.46 | +0.31 | −0.02 | +0.35 |
+| 2016 to 2020 | +0.66 | +0.74 | +0.41 | +0.58 | +0.77 |
+| 2021 to 2026 | +0.70 | +0.64 | +0.49 | +0.63 | +0.63 |
+
+I chose these three spans after the test. The mix leads its sleeves only in the last one.
+
+## What it did without
+
+- **A source of return that isn't the equity premium.** The draw is in equities, so every sleeve is long US stocks. A long-short stock sleeve would be a better partner than a third way to time the index.
+- **The 2000 to 2002 fall.** The put rule needs the three-month volatility index, which starts in late 2007. The trend and dip rules first trade in 2002.
+- **Real flows for the dip rule.** It reads a five-day loss, and can't tell a forced sale from news. The spec's `wanted` names the daily shares outstanding of the fund, which show creations and redemptions.
+
+I propose no revision here. A size by past risk would give the put rule more weight, but I would choose it from this result.
+
+## Literature issues opened
+
+None. Each source is reviewed in `docs/literature/`.
