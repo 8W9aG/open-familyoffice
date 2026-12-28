@@ -1,0 +1,17 @@
+{
+  "id": "draw-1228175032",
+  "drawn_at": "2026-12-28T17:50:32.627919+00:00",
+  "seed": 627919,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "real estate",
+  "horizon": "daily",
+  "unit": "equities-daily-four-rules-hrp",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": null,
+  "branch": "experiment/draw-1228175032"
+}
