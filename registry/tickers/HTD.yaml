@@ -1,0 +1,17 @@
+name: "John Hancock Tax-Advantaged Dividend Income Fund"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "HTD"
+spread:
+  bps: 23.2
+  since: 2011-12-01
+  source: https://www.cboe.com/us/equities/market_statistics/rule605/
+  checked: 2026-12-28
+borrow:
+  percent: 0.8146
+  source: ftp://ftp3.interactivebrokers.com/usa.txt
+  checked: 2026-12-27

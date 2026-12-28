@@ -251,3 +251,30 @@ The models that wrote this work are recorded here. A Claude model (Opus 5.5) des
 **The returns are before UK tax on gains and dividends (#3949).** The abstract, the Method (*Terms*) and the captions of Tables 1 and 4 say that the returns are net of UK tax. That is wrong. The runs come from the harness's simulation, which charges fees, spreads and financing. The harness charges UK tax in a later step, when it judges a run, and this study's runs did not use that step. One tax is in the returns. The simulation receives each dividend net of the tax withheld at source, which is 15% on a US dividend for a UK holder.
 
 No number in this paper changes. The regime portfolios, the static mixes, the blends and the random switches come from the same simulation, so every comparison has the same basis on both sides. The paper does not test whether the results hold after UK tax. A switch between two sleeves realises gains that a static mix can defer, so tax could change the gaps.
+
+### 2026-12-28
+
+**The Markov model had a numerical fault, and its four portfolios are run again (#4620).** The model kept its probabilities as plain floats, so a small transition between two states became exactly 0 and could never grow again. With the fault fixed, 1,264 of the 8,982 days from 1990 (14%) are in another state. We ran the Markov switch and the Markov blend on each pair again, with 100 random shifts each, under the old fit and the fixed one. Both runs use the same data and the same code, so only the fit differs between them. The "before" ratios differ a little from Tables 1 and 4, because the data and the code changed since (for example #3552). The VIX and SPY trend portfolios don't read the model, and were not run again.
+
+**Table 5.** The Markov portfolios before and after the fix. Gap: the Sharpe ratio less that of the equal mix, with its 95% interval. p: the one-sided p-value against 100 random shifts.
+
+| Pair | Portfolio | Sharpe, before | Sharpe, after | Gap to equal, before | Gap to equal, after | p, before | p, after |
+|---|---|---:|---:|---|---|---:|---:|
+| SPY or gold | switch | 0.48 | 0.32 | −0.18 (−0.40 to 0.04) | −0.34 (−0.58 to −0.10) | 0.40 | 0.85 |
+| SPY or gold | blend | 0.45 | 0.42 | −0.20 (−0.44 to 0.02) | −0.23 (−0.46 to −0.01) | 0.57 | 0.66 |
+| momentum or credit | switch | 0.34 | 0.24 | −0.07 (−0.32 to 0.19) | −0.16 (−0.41 to 0.09) | 0.44 | 0.67 |
+| momentum or credit | blend | 0.46 | 0.49 | 0.06 (−0.22 to 0.33) | 0.08 (−0.21 to 0.36) | 0.18 | 0.13 |
+
+**The conclusion does not change, and the case against the Markov switch is stronger.** Both switches still trail the equal mix, by more than before. On the SPY and gold pair, the interval of the gap now excludes zero, against the equal mix and against the matched mix (−0.27, −0.49 to −0.06). No Markov portfolio beats its random shifts. These statements of the paper do change:
+
+- **The states and the sleeves' returns.** The paper says that both sleeves earned less in the two turbulent states than in the other days, by similar amounts. With the fixed model, three of the four returns turn round. In the turbulent states, SPY at its target volatility earned 7.1% a year over bills, against 4.4% in the other days. For the momentum sleeve it is 8.3% against 2.1%, and for the credit sleeve 3.1% against 0.4%. Only gold earned less in the turbulent states, 4.4% against 12.4%. So on each pair the switch now holds the defensive sleeve when the offensive one earns more, and the premise fails on both pairs.
+- **Return as well as volatility.** The paper says that each switch on the SPY and gold pair earned within 0.3 points a year of its matched mix. The Markov switch now earns 6.0% a year, against 8.8% for its matched mix.
+- **The blends against their switches.** The Markov blend now has a higher Sharpe ratio than its switch on both pairs, by 0.10 (−0.06 to 0.27) and by 0.25 (0.01 to 0.50). The paper found a lower one on the SPY and gold pair, and found that every such interval includes zero.
+- **The blend and the equal mix.** The Markov blend on the momentum and credit pair is now above the equal mix. It was so before the fix too, on today's data and code, so the fix is not the cause. The interval includes zero.
+
+The rows of both runs are in [`rerun.jsonl`](rerun.jsonl). The fixed runs come from these commands:
+
+```bash
+uv run python scripts/regime_switching_study.py run --only markov --runs runs.json
+uv run python scripts/regime_switching_study.py report --only markov --runs runs.json --results after.jsonl
+```

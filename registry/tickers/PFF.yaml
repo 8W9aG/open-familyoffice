@@ -1,0 +1,8 @@
+name: iShares Preferred and Income Securities ETF
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: PFF

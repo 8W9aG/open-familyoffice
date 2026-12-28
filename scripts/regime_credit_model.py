@@ -1,9 +1,11 @@
 """The regime model of ``conditions.py`` in log space, with any factors, for #4608.
 
-``conditions.fit`` works with probabilities, and a transition that falls below the smallest
-float becomes exactly 0. EM can never raise it again. With the VIX and the term spread, that
-changes the label of 14% of the days. With a credit spread too, the backward pass divides by 0
-and the fit is not a number. Here the filter, the backward pass and the transitions are
+Since #4620, ``conditions.py`` works in log space too, and gives this module's labels. This
+one stays because it compiles, and the study fits 105 models. When the study ran,
+``conditions.fit`` worked with probabilities, and a transition that fell below the smallest
+float became exactly 0. EM could never raise it again. With the VIX and the term spread, that
+changed the label of 14% of the days. With a credit spread too, the backward pass divided by 0
+and the fit was not a number. Here the filter, the backward pass and the transitions are
 logarithms, so nothing falls to 0. All else is the same: the start, the M-step, the stopping
 rule, the order of the conditions and the settings, which come from ``conditions``. On factors
 that do not underflow, the two give the same probabilities (``tests/test_regime_credit.py``).
@@ -161,9 +163,9 @@ def fit(x: Array, start: Model | None = None) -> Model:
     model = start
     if model is None:
         first = conditions._start(x, conditions.STATES, True, floor)
-        # The start with memory always has transitions.
-        moves = np.log(cast("Array", first.transitions))
-        model = Model(np.log(first.weights), moves, first.means, first.variances)
+        # The start with memory always has transitions, and its probabilities are logs already.
+        moves = cast("Array", first.log_transitions)
+        model = Model(first.weights, moves, first.means, first.variances)
     last = -np.inf
     for _ in range(conditions.ITERATIONS):
         b = densities(model, x)
@@ -217,7 +219,9 @@ def probabilities(rows: Sequence[Sequence[float]]) -> list[Array | None]:
 
 
 def plain_refits(rows: Sequence[Sequence[float]]) -> Iterator[tuple[int, Array]]:
-    """:func:`refits` with ``conditions.fit``, which underflows (#4620).
+    """:func:`refits` with ``conditions.fit``, which underflowed until #4620.
+
+    So the paper's model V0 comes only from a commit before that fix, such as 7ca60916f.
 
     Args:
         rows: The factors, one row per period, in time order.

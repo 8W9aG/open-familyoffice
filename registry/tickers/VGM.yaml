@@ -1,0 +1,17 @@
+name: "Invesco Trust for Investment Grade Municipals"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "VGM"
+spread:
+  bps: 13.9
+  since: 2011-12-01
+  source: https://www.cboe.com/us/equities/market_statistics/rule605/
+  checked: 2026-12-28
+borrow:
+  percent: 3.7212
+  source: ftp://ftp3.interactivebrokers.com/usa.txt
+  checked: 2026-12-27
