@@ -66,9 +66,35 @@ def test_trailing_compounds_the_window_in_percent():
 
 def test_by_state_reads_past_blocks_only_and_shrinks_to_their_mean():
     probs = np.array([[1.0, 0.0], [1.0, 0.0], [0.0, 1.0]])
-    out = cm.by_state(probs, np.array([1.0, 3.0, 99.0]), warm=2)
+    out = cm.by_state([probs[: i + 1] for i in range(3)], np.array([1.0, 3.0, 99.0]), warm=2)
     assert np.isnan(out[:2]).all()
     assert out[2] == pytest.approx(2.0)  # state 1 has not come, so it forecasts the mean
+
+
+def test_by_state_does_not_change_when_a_refit_renumbers_the_conditions():
+    probs = np.array([[0.9, 0.1], [0.2, 0.8], [0.7, 0.3]])
+    y = np.array([1.0, 3.0, 0.0])
+    same = cm.by_state([probs[: i + 1] for i in range(3)], y, warm=2)
+    swapped = cm.by_state([probs[:1], probs[:2], probs[:, ::-1]], y, warm=2)
+    assert swapped[2] == pytest.approx(same[2])
+
+
+def test_histories_read_every_block_from_the_model_in_force():
+    first, second = np.full((4, 2), 0.1), np.full((6, 2), 0.2)
+    got = rm.histories([(2, first), (4, second)], [1, 3, 5])
+    assert sorted(got) == [1, 2]  # no model at the first block
+    assert np.allclose(got[1], 0.1) and got[1].shape == (2, 2)
+    assert np.allclose(got[2], 0.2) and got[2].shape == (3, 2)
+
+
+def test_plain_refits_agree_with_the_log_space_ones_where_nothing_underflows(monkeypatch):
+    monkeypatch.setattr(conditions, "FIRST", 100)
+    monkeypatch.setattr(conditions, "REFIT", 40)
+    monkeypatch.setattr(conditions, "ITERATIONS", 5)
+    x = _factors(150).tolist()
+    pairs = list(zip(rm.refits(x), rm.plain_refits(x), strict=True))
+    assert [a[0] for a, _ in pairs] == [100, 140]
+    assert all(np.allclose(a[1], b[1], atol=1e-8) for a, b in pairs)
 
 
 def test_regressed_finds_a_line_and_the_mean_of_a_log_normal():
@@ -173,7 +199,8 @@ def test_forecast_rows_prefer_the_model_that_knows_the_state():
     y = np.column_stack([np.where(state, 0.09, 0.01) * rng.uniform(0.8, 1.2, 150)] * 3)
     right, blind = np.eye(2)[state], np.full((150, 2), 0.5)
     raw = np.column_stack([np.full(150, 20.0) + rng.normal(size=150), rng.normal(size=150), state])
-    probs = {"V": blind, "P": right, "placebo-1": blind, "placebo-2": blind}
+    single = {"V": blind, "P": right, "placebo-1": blind, "placebo-2": blind}
+    probs = {k: [v[: i + 1] for i in range(150)] for k, v in single.items()}
     row = report.forecast_rows(y, probs, raw)[0]
     assert row["target"] == "SPY variance" and row["blocks"] == 150 - cm.WARM
     assert row["p"] < 0.01 and row["placebo p"] == pytest.approx(1 / 3)

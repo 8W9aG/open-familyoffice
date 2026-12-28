@@ -5,6 +5,7 @@ the steps in order. Each keeps its output in ``--cache``, so a stopped step star
 stopped:
 
     uv run --with numba python scripts/regime_credit_study.py models  # the regime models
+    uv run --with numba python scripts/regime_credit_study.py histories  # for the forecasts
     uv run python scripts/regime_credit_study.py gates                # the strategies' runs
     uv run python scripts/regime_credit_study.py report               # the results file
 
@@ -22,7 +23,7 @@ import random
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -34,7 +35,7 @@ import regime_credit_measures as cm  # noqa: E402
 import regime_credit_model as model  # noqa: E402
 import regime_random as rr  # noqa: E402
 import regime_random_run as run  # noqa: E402
-from regime_conditions import Reading, factor_rows, readings  # noqa: E402
+from regime_conditions import Reading, factor_rows, readings, row_sets  # noqa: E402
 
 from open_familyoffice.evaluation import conditions  # noqa: E402
 from open_familyoffice.units import Source  # noqa: E402
@@ -227,6 +228,58 @@ def _fit(name: str, cache: Path) -> str:  # pragma: no cover (reads the store)
     return name
 
 
+def night(day: date) -> float:
+    """The end of a day, when its close is known.
+
+    Args:
+        day: The day.
+
+    Returns:
+        The time, in seconds since 1970.
+    """
+    return (datetime(day.year, day.month, day.day, tzinfo=UTC) + timedelta(days=1)).timestamp()
+
+
+def spy_days() -> list[date]:  # pragma: no cover (reads the store)
+    """SPY's days, from which the forecasts' blocks are cut.
+
+    Returns:
+        The days, oldest first.
+    """
+    return [d for d in sorted(_returns(SPY)) if d >= FIRST_BLOCK]
+
+
+def _history(name: str, cache: Path) -> str:  # pragma: no cover (reads the store)
+    """Save what the model in force at each block's start says of every block up to it.
+
+    Until a late row is public, a block reads the rows without it (``row_sets``).
+
+    Args:
+        name: A model, or ``placebo-<shift>``.
+        cache: The study's folder.
+
+    Returns:
+        The name.
+    """
+    path = cache / "histories" / f"{name}.pkl"
+    if path.exists():
+        return name
+    shift = int(name.split("-")[1]) if name.startswith("placebo") else 0
+    known, rows = _rows("P" if shift else name)
+    rows = shift_last(rows, shift)
+    days = spy_days()
+    nights = [night(d) for d in days[: len(days) - cm.BLOCK : cm.BLOCK]]
+    fitted = model.plain_refits if name == "V0" else model.refits
+    out: dict[int, Any] = {}
+    for start, kept in row_sets(known):
+        seen = np.maximum.accumulate(np.array([known[i] for i in kept]))
+        at = (np.searchsorted(seen, nights, side="right") - 1).tolist()
+        found = model.histories(fitted([rows[i] for i in kept]), at)
+        out.update({i: h for i, h in found.items() if nights[i] >= start})
+    path.write_bytes(pickle.dumps([out[i] for i in range(len(nights))]))
+    return name
+
+
 def _pool(what: str, work: Callable[..., str], jobs: Sequence[str],
           cache: Path) -> None:  # pragma: no cover  # fmt: skip
     """Run the jobs in :data:`WORKERS` processes, and say how far they are.
@@ -358,15 +411,19 @@ def main() -> None:  # pragma: no cover (the CLI)
     from open_familyoffice.store.pullcache import CACHE
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=("models", "gates", "report"))
+    parser.add_argument("action", choices=("models", "histories", "gates", "report"))
     parser.add_argument("--cache", type=Path, default=Path(CACHE).parent / "regime-credit")
     parser.add_argument("--only", nargs="*", default=(), help="these jobs only")
     args = parser.parse_args()
-    for name in ("models", "gates", "stores"):
+    for name in ("models", "histories", "gates", "stores"):
         (args.cache / name).mkdir(parents=True, exist_ok=True)
+    # Each step reads what the one before it saved, and skips the jobs that are already there.
     if args.action == "models":
         jobs = args.only or [*MODELS, *placebo_names()]
         _pool("regime models fitted", _fit, jobs, args.cache)
+    elif args.action == "histories":
+        jobs = args.only or [*MODELS, *placebo_names()]
+        _pool("models read at each block", _history, jobs, args.cache)
     elif args.action == "gates":
         _pool("strategies run", _gate, args.only or sample(), args.cache)
     else:

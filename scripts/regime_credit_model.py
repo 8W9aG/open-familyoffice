@@ -14,7 +14,7 @@ Python, with the same result.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any, cast
 
@@ -181,6 +181,26 @@ def fit(x: Array, start: Model | None = None) -> Model:
                  model.variances[order])  # fmt: skip
 
 
+def refits(rows: Sequence[Sequence[float]]) -> Iterator[tuple[int, Array]]:
+    """Each refit's filtered probabilities of every period that it can see.
+
+    A refit is on the periods before it, and holds up to the next one. Its probabilities of
+    all the periods use one numbering of the conditions, which the next refit can change.
+
+    Args:
+        rows: The factors, one row per period, in time order.
+
+    Yields:
+        The refit's first period, and its probabilities of each period up to its last.
+    """
+    x = np.asarray(rows, dtype=float)
+    model = None
+    for t in range(conditions.FIRST, len(x), conditions.REFIT):
+        model = fit(x[:t], model)
+        b = densities(model, x[: t + conditions.REFIT])
+        yield t, np.exp(forward(model.weights, model.moves, b)[0])
+
+
 def probabilities(rows: Sequence[Sequence[float]]) -> list[Array | None]:
     """Each period's filtered probabilities, from a model fitted on earlier periods only.
 
@@ -190,11 +210,42 @@ def probabilities(rows: Sequence[Sequence[float]]) -> list[Array | None]:
     Returns:
         One row of probabilities per period, or None before ``conditions.FIRST``.
     """
+    out: list[Array | None] = [None] * min(len(rows), conditions.FIRST)
+    for t, seen in refits(rows):
+        out.extend(seen[t:])
+    return out
+
+
+def plain_refits(rows: Sequence[Sequence[float]]) -> Iterator[tuple[int, Array]]:
+    """:func:`refits` with ``conditions.fit``, which underflows (#4620).
+
+    Args:
+        rows: The factors, one row per period, in time order.
+
+    Yields:
+        What :func:`refits` yields.
+    """
     x = np.asarray(rows, dtype=float)
-    out: list[Array | None] = [None] * min(len(x), conditions.FIRST)
     model = None
     for t in range(conditions.FIRST, len(x), conditions.REFIT):
-        model = fit(x[:t], model)
-        b = densities(model, x[: t + conditions.REFIT])
-        out.extend(np.exp(forward(model.weights, model.moves, b)[0][t:]))
+        model = conditions.fit(x[:t].tolist(), conditions.STATES, True, model)
+        yield t, conditions.filtered(model, x[: t + conditions.REFIT].tolist())
+
+
+def histories(found: Iterable[tuple[int, Array]], at: Sequence[int]) -> dict[int, Array]:
+    """What the model in force at each block's start says of all the blocks up to it.
+
+    Args:
+        found: The refits (:func:`refits`).
+        at: The last period visible at the start of each block, never falling.
+
+    Returns:
+        For each block after the first refit, by its place: one row of probabilities per block
+        up to it, all from one fit.
+    """
+    out = {}
+    for t, seen in found:
+        for i, period in enumerate(at):
+            if t <= period < len(seen):
+                out[i] = seen[list(at[: i + 1])].astype(np.float32)
     return out

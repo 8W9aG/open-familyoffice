@@ -22,8 +22,8 @@ UNTIL = 80.0  # the share of the loop, in percent, by which the last years show
 STEP = 3  # the years that appear at a time
 BINS = 0.02  # the width of a bar of placebos, in Sharpe ratio
 NAMES = {"B": "B, the gate", "C": "C, the scale"}
-LOSSES = {"mean": "The past mean", "S2": "S2: credit, no VIX", "V": "V: VIX and term spread",
-          "S1": "S1: V and high yield", "P": "P: V and credit",
+LOSSES = {"mean": "The past mean", "S2": "S2: credit, no VIX", "P": "P: V and credit",
+          "S1": "S1: V and high yield", "V": "V: VIX and term spread",
           "without credit": "Regression on the VIX",
           "with credit": "The same, and credit"}  # fmt: skip
 SPANS = {"1990–1992": (1991.08, 1993.0), "1998–2002": (1998.0, 2003.0),
@@ -189,8 +189,8 @@ def losses(lines: list[Row]) -> str:
     row = next(x for x in _kind(lines, "forecast") if x["target"] == "SPY variance")
     loss = row["loss"]
     fig = Figure(
-        ["A plain regression on the VIX has about half the loss of any regime model",
-         "when it forecasts SPY's variance, and credit adds nothing to it"],
+        ["Credit makes the regime model's forecast of SPY's variance worse,",
+         "and a plain regression on the VIX has a lower loss than either model"],
         [f"The mean QLIKE loss over {row['blocks']} blocks of 21 days, where 0 is a perfect "
          "forecast.",
          "The line on P's row is the range of its 100 placebos"],

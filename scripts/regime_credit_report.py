@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from bisect import bisect_left
 from collections.abc import Mapping, Sequence
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -74,12 +74,12 @@ def losses(target: str, y: Array, forecast: Array) -> Array:
     return out
 
 
-def forecast_rows(y: Array, probs: Mapping[str, Array], raw: Array) -> list[Row]:
+def forecast_rows(y: Array, probs: Mapping[str, Sequence[Array]], raw: Array) -> list[Row]:
     """The forecast test of each target.
 
     Args:
         y: The outcomes, one column per target.
-        probs: Each model's and placebo's probabilities at each block's start.
+        probs: Each model's and placebo's histories (``cm.by_state``).
         raw: The raw factors at each block's start: the VIX, the term spread and credit.
 
     Returns:
@@ -98,8 +98,10 @@ def forecast_rows(y: Array, probs: Mapping[str, Array], raw: Array) -> list[Row]
         placebos = [float(v.mean()) for k, v in loss.items() if k.startswith("placebo")]
         t, p = cm.loss_test(loss["V"], loss["P"])
         rt, rp = cm.loss_test(loss["without credit"], loss["with credit"])
+        better = {n: sum(v < float(loss[n].mean()) for v in placebos) for n in ("V", "P")}
         rows.append({
-            "kind": "forecast", "target": target, "blocks": len(loss["V"]),
+            "kind": "forecast", "placebos better": better,
+            "target": target, "blocks": len(loss["V"]),
             "loss": {k: float(v.mean()) for k, v in loss.items() if not k.startswith("placebo")},
             "t": t, "p": p, "placebo p": cm.rank_p(-float(loss["P"].mean()),
                                                    [-v for v in placebos]),
@@ -241,19 +243,7 @@ def _probs(cache: Path, name: str, starts: Sequence[date]) -> Array:  # pragma: 
         One row per block.
     """
     sets = study._load(cache, name)
-    return np.array([read_at(sets, _night(d)) for d in starts])
-
-
-def _night(day: date) -> float:  # pragma: no cover (used on the store's days)
-    """The end of a day, when its close is known.
-
-    Args:
-        day: The day.
-
-    Returns:
-        The time, in seconds since 1970.
-    """
-    return (datetime(day.year, day.month, day.day, tzinfo=UTC) + timedelta(days=1)).timestamp()
+    return np.array([read_at(sets, study.night(d)) for d in starts])
 
 
 def _model_rows(cache: Path) -> list[Row]:  # pragma: no cover (reads the cache)
@@ -299,16 +289,20 @@ def write(cache: Path, out: Path) -> None:  # pragma: no cover (reads the store 
     names = [*study.MODELS, *study.placebo_names()]
     rows = _model_rows(cache)
     spy, junk = study._returns(study.SPY), study._returns(study.JUNK)
-    days = [d for d in sorted(spy) if d >= study.FIRST_BLOCK]
+    days = study.spy_days()
     bills, _ = study._by_day(study.BILLS)
     quoted = sorted(bills)
     known = {d: bills[quoted[bisect_left(quoted, d) - 1]] for d in days}
     starts, y = blocks(days, spy, junk, known)
     k, factors = study._rows("P")
     seen = np.maximum.accumulate(np.array(k))
-    raw = np.array([factors[int(np.searchsorted(seen, _night(d), side="right")) - 1]
+    raw = np.array([factors[int(np.searchsorted(seen, study.night(d), side="right")) - 1]
                     for d in starts])  # fmt: skip
-    rows += forecast_rows(y, {n: _probs(cache, n, starts) for n in names}, raw)
+    probs = {n: study.saved(cache / "histories" / f"{n}.pkl") for n in names}
+    for n in ("V", "P"):  # each block with the labels of its own time, as the first run had them
+        then = _probs(cache, n, starts)
+        probs[f"{n}, labels as numbered then"] = [then[: i + 1] for i in range(len(then))]
+    rows += forecast_rows(y, probs, raw)
     runs = {s: study.saved(cache / "gates" / f"{s}.pkl") for s in study.sample()}
     months = calendar(min(r["times"][0][:7] for r in runs.values()),
                       max(r["times"][-1][:7] for r in runs.values()))  # fmt: skip

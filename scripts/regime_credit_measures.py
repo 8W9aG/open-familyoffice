@@ -58,14 +58,15 @@ def trailing(returns: Array, window: int) -> Array:
     return out
 
 
-def by_state(probs: Array, y: Array, warm: int = WARM) -> Array:
+def by_state(histories: Sequence[Array], y: Array, warm: int = WARM) -> Array:
     """Each block's forecast: the past mean outcome of each condition, weighted by probability.
 
     A condition's mean has one more block at the mean of all past blocks. So a condition that
     has not come yet forecasts that mean.
 
     Args:
-        probs: Each block's probability of each condition, at its start.
+        histories: For each block, the probability of each condition at the start of each block
+            up to it, all from the model in force then. So a condition is the same one in all.
         y: Each block's outcome.
         warm: The blocks before the first forecast.
 
@@ -74,8 +75,8 @@ def by_state(probs: Array, y: Array, warm: int = WARM) -> Array:
     """
     out = np.full(len(y), np.nan)
     for t in range(warm, len(y)):
-        p, past = probs[:t], y[:t]
-        out[t] = probs[t] @ ((p.T @ past + past.mean()) / (p.sum(axis=0) + 1))
+        p, past = histories[t][:t], y[:t]
+        out[t] = histories[t][t] @ ((p.T @ past + past.mean()) / (p.sum(axis=0) + 1))
     return out
 
 
