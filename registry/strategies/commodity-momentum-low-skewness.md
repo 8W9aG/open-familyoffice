@@ -2,6 +2,12 @@
 
 Draw `draw-1228202943`: a revise draw for `commodity-momentum-long-fifteen` (`strategies`, `futures`, `quarterly`). It adds trial 9 to `family: commodity-momentum`. The eight earlier members stay published. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Commodity futures that rose steadily over a year keep rising more often than those that rose in a few jumps.
+- **Rule:** Each quarter, hold up to five of fifteen futures with the best rank on risk-adjusted 252-day return less skewness, if they rose, at 10% volatility, else bills.
+- **Result:** Return +6.9% a year against bills' +2.1% from 1999 to 2026, Sharpe +0.47, with a drawdown of 49%; rejected.
+
 ## What failed in `commodity-momentum-long-fifteen`
 
 That unit ranks fifteen commodity futures on their 252-day return over their volatility. It holds up to the best five whose return is above zero. Its record is +5.6% a year against bills' +2.1%, a Sharpe ratio of +0.36 and a drawdown of 56%. The drawdown ran from April 2011 to March 2020.
@@ -60,3 +66,49 @@ Seven of the fifteen futures have a report: `HO`, `NG`, `PL`, `ZC`, `SB`, `CC` a
 - The mean excess over bills, after costs and tax, is zero or less.
 - The Sharpe ratio isn't above the parent's.
 - The excess over an exposure-matched buy and hold is still below zero. Then the score still doesn't choose better futures than passive exposure does.
+
+## The result
+
+**The test:** `scripts/backtest.py commodity-momentum-low-skewness`, on Yahoo's daily continuous front months, back-adjusted by ratio at each roll, from 5 January 1999 to 23 December 2026 (7,048 periods). The returns are after costs. The eight earlier members were rerun as of their own record times, so that each record counts nine trials.
+
+**Verdict: rejected.** The deflated Sharpe ratio is 0.19 over nine trials, against the level of 0.95. The check of the excess after costs and tax also fails: its one-sided p-value is 0.32, against a level of 0.10.
+
+| Metric | This unit | `commodity-momentum-long-fifteen` | Bills |
+| --- | ---: | ---: | ---: |
+| Return a year | +6.9% | +5.6% | +2.1% |
+| Volatility | 11.0% | 11.1% | 0.2% |
+| Sharpe ratio | +0.47 | +0.36 | |
+| Maximum drawdown | 49% | 56% | 0% |
+| Costs, as a share of the gross Sharpe ratio | 28% | 32% | |
+| Excess over exposure-matched buy and hold, a period | +0.0018% | −0.0014% | |
+| Carhart alpha a year (standard error) | +4.2% (2.1%) | +2.8% (2.1%) | |
+
+**Did the thesis hold? It wasn't refuted, but it isn't proven.** None of the three conditions that would refute it is true. The mean excess over bills is above zero, the Sharpe ratio is above the parent's, and the excess over an exposure-matched buy and hold turned from negative to positive.
+
+The gain over the parent is within the noise. The two daily return series have a correlation of 0.92. On their common days, the Sharpe ratio of the excess over bills is 0.11 higher here. A block bootstrap (63-day blocks, 4,000 draws) puts the 95% interval of that gap from −0.04 to +0.27.
+
+**The gain isn't in every period.** Each figure is the total return:
+
+| Years | This unit | `commodity-momentum-long-fifteen` | Bills |
+| --- | ---: | ---: | ---: |
+| 1999–2001 | +18.0% | +18.0% | +15.1% |
+| 2002–2007 | +128.4% | +88.4% | +17.8% |
+| 2008–2019 | −6.1% | −23.1% | +7.6% |
+| 2020–2026 | +153.6% | +170.0% | +22.7% |
+
+The new score lost less in the long fall of commodity prices, which is what it was made for. It still lost to bills over those twelve years. Its drawdown ran from April 2014 to March 2020, so it started three years later than the parent's and ended at the same low. The score chooses which futures to hold, and it doesn't lower the exposure when most of them stop trending.
+
+**After the source.** The check passes. After 2019, the mean excess over bills was +0.044% a period, against +0.013% before. This is weak evidence, because the parent did better than this unit in the same years. So the strong years after 2019 come from momentum in commodities, not from the skewness rank.
+
+**In the family.** `commodity-momentum-horizon-blend` still has the highest Sharpe ratio, +0.53, on seven futures from 2001.
+
+## What it did without
+
+- **The full text of the main source.** Only the abstract of Fernandez-Perez, Fuertes and Miffre (2019) was read. How its equal-weight method scores each signal may differ from the percentiles used here.
+- **The premium's own signals.** Hedging pressure and the slope of the futures curve would measure the premium more directly. The CFTC's reports in this project cover only seven of the fifteen futures, and Yahoo has no second contract.
+- **Quoted spreads.** The harness estimates each spread from the daily range. The spec's `wanted` names a source for quotes and one for contract-level prices.
+
+## Literature issues opened
+
+- #4778 reviews Fernandez-Perez, Fuertes and Miffre (2019).
+- Open issues already cover the other sources: #2030 for Fernandez-Perez, Frijns, Fuertes and Miffre (2018), and #1071 for Miffre and Rallis (2007).
