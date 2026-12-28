@@ -20,6 +20,7 @@ published on 2021-06-04.
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import json
 import statistics
 from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -41,41 +42,38 @@ Reading = tuple[float, np.ndarray, list[Any]]
 
 
 @contextlib.contextmanager
-def shared_fits() -> Iterator[None]:
-    """Fit each model once in a process, however many runs read the same factor rows (#4620).
+def shared_refits() -> Iterator[None]:
+    """Refit each model once in a process, however many runs read the same factor rows (#4620).
 
     A study runs many strategies on the same factors, and most of its time went into the same
-    refits again. A fit depends only on its rows, its settings and the model that it starts
-    from. So, inside this context, ``conditions.fit`` keeps each fit by those.
+    refits again. A refit depends only on the rows, the settings and the model that it starts
+    from. So, inside this context, ``conditions.Expanding`` keeps each refit by those.
 
     Yields:
         Nothing.
     """
-    real, kept = conditions.fit, {}
+    real, kept = conditions.Expanding._refit, {}
 
-    def fit(rows: Any, k: int, memory: bool, start: Any = None) -> conditions.Fit:
-        """``conditions.fit``, or the fit that it gave for the same arguments.
+    def refit(run: conditions.Expanding) -> None:
+        """``Expanding._refit``, or what it gave for the same rows, settings and start.
 
         Args:
-            rows: The factors, one row per period.
-            k: The number of conditions.
-            memory: True for the hidden Markov model.
-            start: The last refit's model, or None. ``kept`` holds it, so its id stays its own.
-
-        Returns:
-            The model.
+            run: The run to refit.
         """
-        key = (np.asarray(rows, dtype=float).tobytes(), k, memory, id(start) if start else None)
+        rows = hashlib.sha256(np.asarray(run.rows, dtype=float).tobytes()).digest()
+        start = run.model
+        key = (rows, run.k, run.memory, None if start is None else id(start))
         if key not in kept:
-            kept[key] = (real(rows, k, memory, start), start)
-        return kept[key][0]
+            real(run)
+            kept[key] = (run.model, run.prior, start)  # holds the start, so its id stays its own
+        run.model, run.prior, _ = kept[key]
 
-    # ``Expanding`` looks the name up in the module at each refit, so it gets the kept fits.
-    conditions.fit = fit
+    # A method set on the class reaches the runs that the rule's own reads make.
+    conditions.Expanding._refit = refit
     try:
         yield
     finally:
-        conditions.fit = real
+        conditions.Expanding._refit = real
 
 
 def _seconds(time: str) -> float:

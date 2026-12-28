@@ -16,7 +16,7 @@ from typing import Any
 import numpy as np
 import regime_random as rr
 import regime_study as rs
-from regime_conditions import Reading, factor_rows, read_at, readings, shared_fits
+from regime_conditions import Reading, factor_rows, read_at, readings, shared_refits
 from regime_study_stats import per_year, sharpe
 
 Transform = Callable[[Mapping[str, float], Any], dict[str, float]]
@@ -436,7 +436,7 @@ def run_all(
     cache.mkdir(parents=True, exist_ok=True)
     jobs = list(ids)[shard::shards]
     progress = Progress(f"regime random gates, shard {shard + 1} of {shards}", len(jobs))
-    with shared_fits():
+    with shared_refits():
         sets = _factors()
         for base in jobs:
             path = cache / f"{base}.json"

@@ -161,7 +161,9 @@ def filtered(fit: Fit, rows: Sequence[Sequence[float]]) -> np.ndarray:
         p: np.ndarray = fit.weights * _scaled(fit, x)[0]
         posterior: np.ndarray = p / p.sum(axis=1, keepdims=True)
         return posterior
-    return np.exp(_forward(fit.weights, fit.log_transitions, _log_densities(fit, x))[0])
+    alpha, _norms = _forward(fit.weights, fit.log_transitions, _log_densities(fit, x))
+    found: np.ndarray = np.exp(alpha)
+    return found
 
 
 def _expect(fit: Fit, x: np.ndarray) -> tuple[np.ndarray, Moves | None, float]:
@@ -185,13 +187,12 @@ def _expect(fit: Fit, x: np.ndarray) -> tuple[np.ndarray, Moves | None, float]:
     logs = _log_densities(fit, x)
     alpha, norms = _forward(fit.weights, fit.log_transitions, logs)
     beta, ahead = np.zeros_like(logs), np.empty_like(logs)
-    for t in range(len(logs) - 2, -1, -1):
+    for t in reversed(range(len(logs) - 1)):
         ahead[t] = logs[t + 1] + beta[t + 1] - norms[t + 1]
         beta[t] = np.logaddexp.reduce(fit.log_transitions + ahead[t], axis=1)
     pairs = alpha[:-1, :, None] + fit.log_transitions + ahead[:-1, None, :]
-    gamma = alpha + beta
-    gamma -= np.logaddexp.reduce(gamma, axis=1, keepdims=True)
-    moves = Moves(gamma[0], np.logaddexp.reduce(pairs, axis=0))
+    gamma = alpha + beta  # sums to 1 already, because ``ahead`` has the filter's normalisers
+    moves = Moves(gamma[0], np.logaddexp.reduce(pairs))
     return np.exp(gamma), moves, float(norms.sum())
 
 
@@ -223,7 +224,8 @@ def _maximise(fit: Fit, x: np.ndarray, gamma: np.ndarray, moves: Moves | None,
     # Moves come only from the Markov model, so it has transitions.
     before = cast("np.ndarray", fit.log_transitions)  # pragma: no mutate, equivalent: a type hint
     seen = rows > -np.inf
-    log_transitions = np.where(seen, moves.sums - np.where(seen, rows, 0.0), before)
+    safe_rows = np.where(seen, rows, 0.0)  # pragma: no mutate, equivalent: unseen is kept
+    log_transitions = np.where(seen, moves.sums - safe_rows, before)
     return Fit(moves.first, log_transitions, means, variances)
 
 
@@ -373,13 +375,13 @@ class Expanding:
         if model is None:
             self.probabilities.append(None)
             return None
-        x = np.asarray([row], dtype=float)
+        x = np.asarray([row], dtype=float)  # pragma: no mutate, equivalent: arithmetic casts
         if model.log_transitions is None:
             a = model.weights * _scaled(model, x)[0][0]
             p: np.ndarray = a / a.sum()
         else:
-            # The refit set the prior before any row.
-            logs = cast("np.ndarray", self.prior) + _log_densities(model, x)[0]
+            prior = cast("np.ndarray", self.prior)  # pragma: no mutate, equivalent: a type hint
+            logs = prior + _log_densities(model, x)[0]  # the refit set the prior before any row
             logs -= np.logaddexp.reduce(logs)
             self.prior = _ahead(logs, model.log_transitions)
             p = np.exp(logs)

@@ -286,10 +286,10 @@ def main() -> None:  # pragma: no cover
     # A condition's switch and its blend run together, because the report compares them.
     regimes = (args.only, f"{args.only}{BLEND}") if args.only else REGIMES
     if args.command == "run":
-        from regime_conditions import shared_fits
+        from regime_conditions import shared_refits
 
         t0 = time.perf_counter()
-        with shared_fits():
+        with shared_refits():
             out = run_all(args.store, args.draws, regimes)
         args.runs.parent.mkdir(parents=True, exist_ok=True)
         args.runs.write_text(json.dumps(out), encoding="utf-8")

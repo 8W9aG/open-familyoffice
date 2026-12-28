@@ -97,31 +97,34 @@ def test_the_split_gives_each_condition_and_the_days_with_none():
     assert len(out) == 2 and out[0]["share"] is None and out[0]["held"] == 0
 
 
-def test_shared_fits_fits_the_same_rows_once_and_then_gives_the_real_fit_back(monkeypatch):
+def test_shared_refits_refit_the_same_rows_once_with_the_same_probabilities(monkeypatch):
     calls = []
+    real = rc.conditions.fit
 
     def fit(rows, k, memory, start=None):
-        calls.append((len(rows), k, memory, start))
-        return f"fit {len(calls)}"
+        calls.append((len(rows), k, memory, start is None))
+        return real(rows, k, memory, start)
 
     monkeypatch.setattr(rc.conditions, "fit", fit)
-    rows = [[1.0, 2.0], [3.0, 4.0]]
-    with rc.shared_fits():
-        first = rc.conditions.fit(rows, 2, True)
-        assert rc.conditions.fit([list(r) for r in rows], 2, True, None) is first
-        assert calls == [(2, 2, True, None)]
-        # Any other rows, setting or start is another fit.
-        others = [rc.conditions.fit([[1.0, 2.0], [3.0, 5.0]], 2, True),
-                  rc.conditions.fit(rows, 3, True), rc.conditions.fit(rows, 2, False),
-                  rc.conditions.fit(rows, 2, True, first)]  # fmt: skip
-        assert len({first, *others}) == 5
-        assert rc.conditions.fit(rows, 2, True, first) is others[-1]
-        assert len(calls) == 5
-    assert rc.conditions.fit is fit
+    rows = [[math.sin(i) * (1 + i % 7), math.cos(3 * i)] for i in range(40)]
+    read = lambda rs, memory=True, k=2: rc.conditions.probabilities(rs, memory, k, 20, 10)  # noqa: E731
+    alone = read(rows)
+    assert calls == [(20, 2, True, True), (30, 2, True, False)]
+    with rc.shared_refits():
+        assert str(read(rows)) == str(alone) and len(calls) == 4
+        assert str(read([list(r) for r in rows])) == str(alone) and len(calls) == 4
+        # Another setting, or other rows, is another refit. The first refit's rows are the same.
+        read(rows, memory=False)
+        read(rows, k=3)
+        assert len(calls) == 8
+        read([*rows[:25], [9.0, 9.0], *rows[26:]])
+        assert len(calls) == 9
+    read(rows)
+    assert len(calls) == 11  # outside the context, each run refits again
 
 
-def test_shared_fits_gives_the_real_fit_back_after_an_error():
-    real = rc.conditions.fit
-    with pytest.raises(RuntimeError), rc.shared_fits():
+def test_shared_refits_give_the_real_refit_back_after_an_error():
+    real = rc.conditions.Expanding._refit
+    with pytest.raises(RuntimeError), rc.shared_refits():
         raise RuntimeError
-    assert rc.conditions.fit is real
+    assert rc.conditions.Expanding._refit is real
