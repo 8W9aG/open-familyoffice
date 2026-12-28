@@ -1,0 +1,31 @@
+name: US property shares while the mortgage lenders' shares hold up
+description: "Each month, holds IYR (iShares U.S. Real Estate ETF) while the price of REM (iShares Mortgage Real Estate ETF) fell by less than 5% over the last 126 daily bars, and three-month Treasury bills otherwise. REM pays about 10% a year in dividends, which its price leaves out, so the line is about a total return of zero. The lenders that fund property should show a loss of credit before the property companies do, after the economic links of Cohen and Frazzini (2008). The benchmark is IYR bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [IYR]
+reads: [REM]
+parameters:
+  lookback: 126
+  floor: -0.05
+rule:
+  score: price
+  when: return(ticker(REM), lookback) > $floor
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Cohen and Frazzini (2008)
+  published: 2008
+wanted:
+  - dataset: IYR quoted bid/ask spread
+    provider: BlackRock iShares
+    access: free
+    adds: "The fund's 30-day median bid/ask spread, in place of the harness's estimate from daily ranges."
+    expected: "A lower cost for each of the 44 trades, which paid 35 basis points on average. The deflated Sharpe ratio would probably pass, and the alpha would still be small."
+    impact: medium
+  - dataset: yield spreads of commercial mortgage-backed securities
+    provider: ICE Data Indices or Bloomberg
+    access: paid
+    adds: "The price of credit for commercial buildings each day, with no lenders on homes in it."
+    expected: "A direct test of the mechanism: whether dearer property credit comes before a fall in property shares."
+    impact: medium
