@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 617" width="760" height="617" role="img">
+<title>A scatter of 45 races in three steps, 30, 7 and 1 days before the election. The horizontal axis is Kalshi&#x27;s chance for the Republican and the vertical axis is the model&#x27;s. Most races lie near the diagonal. A day before, over all 53 races, the Brier score is 0.061 for the model and 0.055 for the market.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes p0{0.0%{transform:translate(145.3px,447.4px)}33.3%{transform:translate(103.5px,468.2px)}66.6%{transform:translate(107.3px,487.8px)}100%{transform:translate(107.3px,487.8px)}}.p0{animation:p0 9s step-end infinite;transform:translate(107.3px,487.8px);opacity:1}@keyframes p1{0.0%{transform:translate(420.2px,261.7px)}33.3%{transform:translate(426.1px,154.0px)}66.6%{transform:translate(425.9px,155.2px)}100%{transform:translate(425.9px,155.2px)}}.p1{animation:p1 9s step-end infinite;transform:translate(425.9px,155.2px);opacity:1}@keyframes p2{0.0%{transform:translate(101.6px,439.1px)}33.3%{transform:translate(95.9px,501.3px)}66.6%{transform:translate(89.4px,500.8px)}100%{transform:translate(89.4px,500.8px)}}.p2{animation:p2 9s step-end infinite;transform:translate(89.4px,500.8px);opacity:1}@keyframes p3{0.0%{transform:translate(70.1px,524.9px)}33.3%{transform:translate(70.6px,525.0px)}66.6%{transform:translate(66.8px,525.0px)}100%{transform:translate(66.8px,525.0px)}}.p3{animation:p3 9s step-end infinite;transform:translate(66.8px,525.0px);opacity:1}@keyframes p4{0.0%{transform:translate(70.1px,518.5px)}33.3%{transform:translate(69.9px,524.8px)}66.6%{transform:translate(69.3px,524.8px)}100%{transform:translate(69.3px,524.8px)}}.p4{animation:p4 9s step-end infinite;transform:translate(69.3px,524.8px);opacity:1}@keyframes p5{0.0%{transform:translate(346.7px,217.3px)}33.3%{transform:translate(354.3px,195.5px)}66.6%{transform:translate(289.7px,203.4px)}100%{transform:translate(289.7px,203.4px)}}.p5{animation:p5 9s step-end infinite;transform:translate(289.7px,203.4px);opacity:1}@keyframes p6{0.0%{transform:translate(255.5px,298.4px)}33.3%{transform:translate(202.3px,289.0px)}66.6%{transform:translate(175.7px,327.5px)}100%{transform:translate(175.7px,327.5px)}}.p6{animation:p6 9s step-end infinite;transform:translate(175.7px,327.5px);opacity:1}@keyframes p7{0.0%{transform:translate(118.7px,490.2px)}33.3%{transform:translate(114.9px,495.8px)}66.6%{transform:translate(107.3px,500.4px)}100%{transform:translate(107.3px,500.4px)}}.p7{animation:p7 9s step-end infinite;transform:translate(107.3px,500.4px);opacity:1}@keyframes p8{0.0%{transform:translate(333.4px,210.7px)}33.3%{transform:translate(346.7px,248.6px)}66.6%{transform:translate(320.1px,300.0px)}100%{transform:translate(320.1px,300.0px)}}.p8{animation:p8 9s step-end infinite;transform:translate(320.1px,300.0px);opacity:1}@keyframes p9{0.0%{transform:translate(74.8px,523.7px)}33.3%{transform:translate(75.0px,524.9px)}66.6%{transform:translate(66.1px,525.0px)}100%{transform:translate(66.1px,525.0px)}}.p9{animation:p9 9s step-end infinite;transform:translate(66.1px,525.0px);opacity:1}@keyframes p10{0.0%{transform:translate(78.0px,513.9px)}33.3%{transform:translate(73.1px,518.8px)}66.6%{transform:translate(71.0px,520.7px)}100%{transform:translate(71.0px,520.7px)}}.p10{animation:p10 9s step-end infinite;transform:translate(71.0px,520.7px);opacity:1}@keyframes p11{0.0%{transform:translate(82.0px,498.6px)}33.3%{transform:translate(85.8px,498.5px)}66.6%{transform:translate(81.7px,517.9px)}100%{transform:translate(81.7px,517.9px)}}.p11{animation:p11 9s step-end infinite;transform:translate(81.7px,517.9px);opacity:1}@keyframes p12{0.0%{transform:translate(74.4px,416.4px)}33.3%{transform:translate(75.6px,480.3px)}66.6%{transform:translate(68.0px,522.6px)}100%{transform:translate(68.0px,522.6px)}}.p12{animation:p12 9s step-end infinite;transform:translate(68.0px,522.6px);opacity:1}@keyframes p13{0.0%{transform:translate(398.0px,235.0px)}33.3%{transform:translate(373.3px,275.2px)}66.6%{transform:translate(396.1px,176.7px)}100%{transform:translate(396.1px,176.7px)}}.p13{animation:p13 9s step-end infinite;transform:translate(396.1px,176.7px);opacity:1}@keyframes p14{0.0%{transform:translate(409.2px,170.4px)}33.3%{transform:translate(413.8px,173.5px)}66.6%{transform:translate(369.5px,209.6px)}100%{transform:translate(369.5px,209.6px)}}.p14{animation:p14 9s step-end infinite;transform:translate(369.5px,209.6px);opacity:1}@keyframes p15{0.0%{transform:translate(76.9px,438.6px)}33.3%{transform:translate(81.3px,453.5px)}66.6%{transform:translate(77.8px,451.8px)}100%{transform:translate(77.8px,451.8px)}}.p15{animation:p15 9s step-end infinite;transform:translate(77.8px,451.8px);opacity:1}@keyframes p16{0.0%{transform:translate(255.5px,365.3px)}33.3%{transform:translate(171.9px,331.2px)}66.6%{transform:translate(152.9px,342.2px)}100%{transform:translate(152.9px,342.2px)}}.p16{animation:p16 9s step-end infinite;transform:translate(152.9px,342.2px);opacity:1}@keyframes p17{0.0%{transform:translate(74.2px,515.7px)}33.3%{transform:translate(78.2px,522.0px)}66.6%{transform:translate(70.2px,522.9px)}100%{transform:translate(70.2px,522.9px)}}.p17{animation:p17 9s step-end infinite;transform:translate(70.2px,522.9px);opacity:1}@keyframes p18{0.0%{transform:translate(194.7px,428.3px)}33.3%{transform:translate(126.3px,428.7px)}66.6%{transform:translate(130.1px,451.1px)}100%{transform:translate(130.1px,451.1px)}}.p18{animation:p18 9s step-end infinite;transform:translate(130.1px,451.1px);opacity:1}@keyframes p19{0.0%{transform:translate(156.7px,330.8px)}33.3%{transform:translate(130.1px,381.0px)}66.6%{transform:translate(130.1px,382.4px)}100%{transform:translate(130.1px,382.4px)}}.p19{animation:p19 9s step-end infinite;transform:translate(130.1px,382.4px);opacity:1}@keyframes p20{0.0%{transform:translate(68.0px,524.8px)}33.3%{transform:translate(68.0px,525.0px)}66.6%{transform:translate(64.2px,525.0px)}100%{transform:translate(64.2px,525.0px)}}.p20{animation:p20 9s step-end infinite;transform:translate(64.2px,525.0px);opacity:1}@keyframes p21{0.0%{transform:translate(64.9px,524.1px)}33.3%{transform:translate(58.1px,525.0px)}66.6%{transform:translate(60.0px,525.0px)}100%{transform:translate(60.0px,525.0px)}}.p21{animation:p21 9s step-end infinite;transform:translate(60.0px,525.0px);opacity:1}@keyframes p22{0.0%{transform:translate(412.8px,178.1px)}33.3%{transform:translate(407.7px,176.1px)}66.6%{transform:translate(413.4px,178.1px)}100%{transform:translate(413.4px,178.1px)}}.p22{animation:p22 9s step-end infinite;transform:translate(413.4px,178.1px);opacity:1}@keyframes p23{0.0%{transform:translate(342.9px,266.0px)}33.3%{transform:translate(316.3px,233.9px)}66.6%{transform:translate(285.9px,273.7px)}100%{transform:translate(285.9px,273.7px)}}.p23{animation:p23 9s step-end infinite;transform:translate(285.9px,273.7px);opacity:1}@keyframes p24{0.0%{transform:translate(350.5px,326.7px)}33.3%{transform:translate(350.5px,321.5px)}66.6%{transform:translate(308.7px,406.1px)}100%{transform:translate(308.7px,406.1px)}}.p24{animation:p24 9s step-end infinite;transform:translate(308.7px,406.1px);opacity:1}@keyframes p25{0.0%{transform:translate(133.9px,391.7px)}33.3%{transform:translate(137.7px,374.2px)}66.6%{transform:translate(122.5px,459.1px)}100%{transform:translate(122.5px,459.1px)}}.p25{animation:p25 9s step-end infinite;transform:translate(122.5px,459.1px);opacity:1}@keyframes p26{0.0%{transform:translate(164.3px,396.7px)}33.3%{transform:translate(156.7px,387.6px)}66.6%{transform:translate(164.3px,378.1px)}100%{transform:translate(164.3px,378.1px)}}.p26{animation:p26 9s step-end infinite;transform:translate(164.3px,378.1px);opacity:1}@keyframes p27{0.0%{transform:translate(411.9px,230.1px)}33.3%{transform:translate(413.8px,193.1px)}66.6%{transform:translate(419.1px,195.2px)}100%{transform:translate(419.1px,195.2px)}}.p27{animation:p27 9s step-end infinite;transform:translate(419.1px,195.2px);opacity:1}@keyframes p28{0.0%{transform:translate(394.2px,204.8px)}33.3%{transform:translate(392.3px,181.5px)}66.6%{transform:translate(380.9px,178.1px)}100%{transform:translate(380.9px,178.1px)}}.p28{animation:p28 9s step-end infinite;transform:translate(380.9px,178.1px);opacity:1}@keyframes p29{0.0%{transform:translate(72.0px,490.5px)}33.3%{transform:translate(76.0px,496.6px)}66.6%{transform:translate(69.3px,511.3px)}100%{transform:translate(69.3px,511.3px)}}.p29{animation:p29 9s step-end infinite;transform:translate(69.3px,511.3px);opacity:1}@keyframes p30{0.0%{transform:translate(270.7px,356.9px)}33.3%{transform:translate(282.1px,331.2px)}66.6%{transform:translate(255.5px,344.3px)}100%{transform:translate(255.5px,344.3px)}}.p30{animation:p30 9s step-end infinite;transform:translate(255.5px,344.3px);opacity:1}@keyframes p31{0.0%{transform:translate(304.9px,315.6px)}33.3%{transform:translate(285.9px,334.5px)}66.6%{transform:translate(209.9px,435.1px)}100%{transform:translate(209.9px,435.1px)}}.p31{animation:p31 9s step-end infinite;transform:translate(209.9px,435.1px);opacity:1}@keyframes p32{0.0%{transform:translate(61.7px,524.9px)}33.3%{transform:translate(62.3px,525.0px)}66.6%{transform:translate(61.1px,525.0px)}100%{transform:translate(61.1px,525.0px)}}.p32{animation:p32 9s step-end infinite;transform:translate(61.1px,525.0px);opacity:1}@keyframes p33{0.0%{transform:translate(209.9px,363.1px)}33.3%{transform:translate(209.9px,388.9px)}66.6%{transform:translate(160.5px,465.9px)}100%{transform:translate(160.5px,465.9px)}}.p33{animation:p33 9s step-end infinite;transform:translate(160.5px,465.9px);opacity:1}@keyframes p34{0.0%{transform:translate(162.4px,425.7px)}33.3%{transform:translate(179.5px,403.9px)}66.6%{transform:translate(141.5px,479.7px)}100%{transform:translate(141.5px,479.7px)}}.p34{animation:p34 9s step-end infinite;transform:translate(141.5px,479.7px);opacity:1}@keyframes p35{0.0%{transform:translate(107.3px,377.6px)}33.3%{transform:translate(114.9px,412.5px)}66.6%{transform:translate(85.8px,485.7px)}100%{transform:translate(85.8px,485.7px)}}.p35{animation:p35 9s step-end infinite;transform:translate(85.8px,485.7px);opacity:1}@keyframes p36{0.0%{transform:translate(404.1px,149.3px)}33.3%{transform:translate(402.9px,152.3px)}66.6%{transform:translate(396.7px,163.7px)}100%{transform:translate(396.7px,163.7px)}}.p36{animation:p36 9s step-end infinite;transform:translate(396.7px,163.7px);opacity:1}@keyframes p37{0.0%{transform:translate(74.8px,507.1px)}33.3%{transform:translate(68.9px,517.2px)}66.6%{transform:translate(66.6px,521.1px)}100%{transform:translate(66.6px,521.1px)}}.p37{animation:p37 9s step-end infinite;transform:translate(66.6px,521.1px);opacity:1}@keyframes p38{0.0%{transform:translate(331.5px,291.0px)}33.3%{transform:translate(335.3px,317.0px)}66.6%{transform:translate(320.1px,271.3px)}100%{transform:translate(320.1px,271.3px)}}.p38{animation:p38 9s step-end infinite;transform:translate(320.1px,271.3px);opacity:1}@keyframes p39{0.0%{transform:translate(107.3px,463.1px)}33.3%{transform:translate(99.7px,482.1px)}66.6%{transform:translate(81.5px,511.1px)}100%{transform:translate(81.5px,511.1px)}}.p39{animation:p39 9s step-end infinite;transform:translate(81.5px,511.1px);opacity:1}@keyframes p40{0.0%{transform:translate(61.7px,480.2px)}33.3%{transform:translate(67.2px,517.7px)}66.6%{transform:translate(61.1px,516.9px)}100%{transform:translate(61.1px,516.9px)}}.p40{animation:p40 9s step-end infinite;transform:translate(61.1px,516.9px);opacity:1}@keyframes p41{0.0%{transform:translate(198.5px,419.8px)}33.3%{transform:translate(179.5px,438.3px)}66.6%{transform:translate(168.1px,429.1px)}100%{transform:translate(168.1px,429.1px)}}.p41{animation:p41 9s step-end infinite;transform:translate(168.1px,429.1px);opacity:1}@keyframes p42{0.0%{transform:translate(59.2px,520.8px)}33.3%{transform:translate(61.7px,525.0px)}66.6%{transform:translate(58.3px,525.0px)}100%{transform:translate(58.3px,525.0px)}}.p42{animation:p42 9s step-end infinite;transform:translate(58.3px,525.0px);opacity:1}@keyframes p43{0.0%{transform:translate(384.7px,288.1px)}33.3%{transform:translate(346.7px,294.8px)}66.6%{transform:translate(316.3px,279.0px)}100%{transform:translate(316.3px,279.0px)}}.p43{animation:p43 9s step-end infinite;transform:translate(316.3px,279.0px);opacity:1}@keyframes p44{0.0%{transform:translate(194.7px,418.1px)}33.3%{transform:translate(187.1px,396.6px)}66.6%{transform:translate(156.7px,448.5px)}100%{transform:translate(156.7px,448.5px)}}.p44{animation:p44 9s step-end infinite;transform:translate(156.7px,448.5px);opacity:1}@keyframes t0{0%{opacity:0}0.0%{opacity:1}33.3%{opacity:0}100%{opacity:0}}.t0{animation:t0 9s step-end infinite;opacity:0}@keyframes t1{0%{opacity:0}33.3%{opacity:1}66.6%{opacity:0}100%{opacity:0}}.t1{animation:t1 9s step-end infinite;opacity:0}@keyframes t2{0%{opacity:0}66.6%{opacity:1}100%{opacity:1}}.t2{animation:t2 9s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="617" rx="10"/>
+<text x="20.0" y="30.0" class="title">The model and the market mostly agree. A day before, they differ by 5 points</text>
+<text x="20.0" y="53.0" class="title">or more in 17 races, and the model is closer in 9 of them</text>
+<text x="20.0" y="73.0" class="sub">The Republican&#x27;s chance in each of the 45 races priced at all three times. Filled squares: the</text>
+<text x="20.0" y="91.0" class="sub">Republican won. Open circles: the Republican lost. The marks jump between the times.</text>
+<path class="grid" d="M56.0 525.0L436.0 525.0"/>
+<text x="49.0" y="529.0" class="small" text-anchor="end">0.00</text>
+<path class="grid" d="M56.0 430.0L436.0 430.0"/>
+<text x="49.0" y="434.0" class="small" text-anchor="end">0.25</text>
+<path class="grid" d="M56.0 335.0L436.0 335.0"/>
+<text x="49.0" y="339.0" class="small" text-anchor="end">0.50</text>
+<path class="grid" d="M56.0 240.0L436.0 240.0"/>
+<text x="49.0" y="244.0" class="small" text-anchor="end">0.75</text>
+<path class="grid" d="M56.0 145.0L436.0 145.0"/>
+<text x="49.0" y="149.0" class="small" text-anchor="end">1.00</text>
+<path class="grid" d="M56.0 145.0L56.0 525.0"/>
+<text x="56.0" y="540.0" class="small" text-anchor="middle">0.00</text>
+<path class="grid" d="M151.0 145.0L151.0 525.0"/>
+<text x="151.0" y="540.0" class="small" text-anchor="middle">0.25</text>
+<path class="grid" d="M246.0 145.0L246.0 525.0"/>
+<text x="246.0" y="540.0" class="small" text-anchor="middle">0.50</text>
+<path class="grid" d="M341.0 145.0L341.0 525.0"/>
+<text x="341.0" y="540.0" class="small" text-anchor="middle">0.75</text>
+<path class="grid" d="M436.0 145.0L436.0 525.0"/>
+<text x="436.0" y="540.0" class="small" text-anchor="middle">1.00</text>
+<text x="56.0" y="137.0" class="head">The model&#x27;s chance</text>
+<text x="246.0" y="556.0" class="small" text-anchor="middle">Kalshi&#x27;s chance, the middle of the bid and the ask</text>
+<path class="line sneutral" d="M56.0 525.0L436.0 145.0"/>
+<g class="p0">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p1">
+<rect class="fc2" x="-4.5" y="-4.5" width="9.0" height="9.0" rx="1.5"/>
+</g>
+<g class="p2">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p3">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p4">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p5">
+<rect class="fc2" x="-4.5" y="-4.5" width="9.0" height="9.0" rx="1.5"/>
+</g>
+<g class="p6">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p7">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p8">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p9">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p10">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p11">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p12">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p13">
+<rect class="fc2" x="-4.5" y="-4.5" width="9.0" height="9.0" rx="1.5"/>
+</g>
+<g class="p14">
+<rect class="fc2" x="-4.5" y="-4.5" width="9.0" height="9.0" rx="1.5"/>
+</g>
+<g class="p15">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p16">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p17">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p18">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p19">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p20">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p21">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p22">
+<rect class="fc2" x="-4.5" y="-4.5" width="9.0" height="9.0" rx="1.5"/>
+</g>
+<g class="p23">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p24">
+<rect class="fc2" x="-4.5" y="-4.5" width="9.0" height="9.0" rx="1.5"/>
+</g>
+<g class="p25">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p26">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p27">
+<rect class="fc2" x="-4.5" y="-4.5" width="9.0" height="9.0" rx="1.5"/>
+</g>
+<g class="p28">
+<rect class="fc2" x="-4.5" y="-4.5" width="9.0" height="9.0" rx="1.5"/>
+</g>
+<g class="p29">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p30">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p31">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p32">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p33">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p34">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p35">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p36">
+<rect class="fc2" x="-4.5" y="-4.5" width="9.0" height="9.0" rx="1.5"/>
+</g>
+<g class="p37">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p38">
+<rect class="fc2" x="-4.5" y="-4.5" width="9.0" height="9.0" rx="1.5"/>
+</g>
+<g class="p39">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p40">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p41">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p42">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p43">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="p44">
+<circle cx="0" cy="0" r="4.5" class="line sc1" fill="none"/>
+</g>
+<g class="t0">
+<text x="464.0" y="175.0" class="head">30 days before</text>
+</g>
+<g class="t1">
+<text x="464.0" y="175.0" class="head">7 days before</text>
+</g>
+<g class="t2">
+<text x="464.0" y="175.0" class="head">1 day before</text>
+</g>
+<rect class="fc2" x="464.0" y="197.0" width="9.0" height="9.0" rx="1.5"/>
+<text x="480.0" y="205.0">The Republican won</text>
+<circle cx="468.5" cy="223" r="4.5" class="line sc1" fill="none"/>
+<text x="480.0" y="227.0">The Republican lost</text>
+<text x="464.0" y="257.0">Above the line, the model</text>
+<text x="464.0" y="273.0">is higher than the market</text>
+</svg>
