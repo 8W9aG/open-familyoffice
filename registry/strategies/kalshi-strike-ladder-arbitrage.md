@@ -72,3 +72,5 @@ The pairs that filled on both legs earned, as the mechanism says, but only +2.5%
 ## Literature
 
 The thesis rests on Saguillo, Ghafouri, Kiffer and Suarez-Tangil (2025), which `docs/literature/prediction-market-arbitrage.md` already reviews (#535). No new source was cited, so no literature issue was opened.
+
+**Note, 2026-12-28 (`draw-1228113334`): the family now has two trials.** `kalshi-strike-ladder-equal-contracts` splits the 4% pair budget by leg price to target equal contracts. It raised Sharpe from -0.01 to +0.12 and cut drawdown from 3.3% to 2.2%, yet stayed rejected. The family rerun lowers this unit's deflated Sharpe ratio from 0.494 to 0.450 over 2 trials. Its verdict, rejected, did not change.

@@ -2,6 +2,12 @@
 
 Draw `draw-1228113334`: a revise draw for a monthly strategy in the prediction markets market. It revises `kalshi-strike-ladder-arbitrage`, and is a new trial in that family. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Equal-contract sizing on crossed Kalshi strike pairs beats bills after taker fees.
+- **Rule:** In the last 30 days, on a 5c crossing, split 4% by leg price to buy equal contracts on both strikes.
+- **Result:** Sharpe +0.12 and +3.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 2.2%; rejected.
+
 ## What failed in the unit it revises
 
 `kalshi-strike-ladder-arbitrage` was rejected: +3.7% a year against bills' +3.7%, with a Sharpe ratio of -0.01 (`backtests/kalshi-strike-ladder-arbitrage.json`). Its write-up listed three limits of the replay: last trades instead of an order book, lone-leg fills, and unequal contract counts.
@@ -51,3 +57,27 @@ All signal parameters match the parent `kalshi-strike-ladder-arbitrage` so that 
 Expected: a higher return per dollar staked and a higher Sharpe ratio over bills than the parent `kalshi-strike-ladder-arbitrage`, with a positive return a year above bills' after fees.
 
 Refuted: a return a year at or below bills', or a return per dollar staked at or below zero after fees. That would show that equal-contract sizing does not rescue daily taker strike-ladder arbitrage, and that fill slippage and lone-leg fills dominate the result.
+
+## The test
+
+`scripts/backtest.py kalshi-strike-ladder-equal-contracts --family` ran the rule through the contract replay (`open_familyoffice/betting/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets from 2 July 2021 to 28 December 2026 (`2,006` daily periods). The rule lives in `open_familyoffice/strategies/kalshi/macro/kalshi_strike_ladder_equal_contracts.py`, with tests in `tests/test_kalshi_strike_ladder_equal_contracts.py`. Running with `--family` also reran `kalshi-strike-ladder-arbitrage` so both records count 2 trials. The parent's verdict stayed `rejected`.
+
+## The result
+
+**Rejected.** The bankroll earned +23.4% total (+3.9% a year) against bills' +22.3% (+3.7% a year). Volatility was 1.7% against bills' 0.1%, Sharpe was +0.12, Sortino was +0.17, and maximum drawdown was 2.2% (`backtests/kalshi-strike-ladder-equal-contracts.json`). Across the parent's same 70 crossed pairs, 57 of 140 orders filled at later taker trades with 0 early sales. Fees took 0.43% of starting capital (parent: 0.47%). Mean gross exposure was 0.20% over 359 in-market periods (in-market Sharpe +0.013, PSR 0.610).
+
+Equal-contract sizing beat `kalshi-strike-ladder-arbitrage` on every headline metric over the same 2,006-day span. Annual return rose from +3.7% to +3.9%, Sharpe rose from -0.01 to +0.12, volatility fell from 2.2% to 1.7%, and maximum drawdown narrowed from 3.3% to 2.2%. Sizing each leg in proportion to its price removed the unhedged directional tilt toward cheaper legs.
+
+The thesis still failed the statistical gates. Over 2 family trials, the deflated Sharpe ratio is 0.567 against the 0.95 threshold, and StepM does not reject alpha against zero at 10% FWER. The monthly excess Sharpe gap over bills is +0.0344 (one-sided p = 0.3856 over 66 months, above the 10% cap). The per-period gap is +0.005306, and mean excess is +0.000005. Fixing the hedge ratio removes a real sizing defect, yet fill slippage and lone-leg fills still leave too little edge to distinguish from zero.
+
+**After the source.** Over the 636 periods after Saguillo, Ghafouri, Kiffer and Suarez-Tangil (2025)'s sample end on 1 April 2025, Sharpe was +1.79 against bills' +23.54. Mean excess return was +0.002% a period (parent: +1.25 and +0.000%), still too small to clear significance.
+
+## What it had to do without
+
+- **Order-book quotes.** Last trades up to a day old still drove the crossings, so taker orders often filled after crossings closed.
+- **Paired or atomic fills.** The replay fills each leg independently, so lone-leg fills stay unhedged even in equal contract ratios.
+- **Crisis windows.** The 2021 to 2026 sample covers none of the harness's historical crisis windows.
+
+## Literature
+
+The thesis rests on Saguillo, Ghafouri, Kiffer and Suarez-Tangil (2025), already reviewed in `docs/literature/prediction-market-arbitrage.md` (#535). This unit cites no new external source, so it opens no new literature issue.
