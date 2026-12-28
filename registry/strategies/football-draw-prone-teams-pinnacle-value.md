@@ -2,6 +2,12 @@
 
 Draw `draw-1228221011`: a revise draw for a daily strategy in the sports betting market, on `football-draw-prone-teams`. This unit is the fifth trial in that unit's family. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates.
 
+## In brief
+
+- **Claim:** A small draw excess pays when a soft bookmaker's draw price carries no margin against Pinnacle's fair odds.
+- **Rule:** Bet one unit on the draw at the best soft price above Pinnacle's fair odds, when the two teams' last 20 matches held more draws than their odds expected.
+- **Result:** Sharpe +0.25 and +4.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 56.0%; rejected.
+
 ## The claim
 
 Two teams that drew more often than the odds of their own recent matches said will draw a little more often than their next odds say. That excess is smaller than a bookmaker's margin, so it pays only at a price that carries no margin. When both hold, that is, the pair has a draw excess and a soft bookmaker's draw price is above Pinnacle's margin-free draw odds, a bet on the draw returns more than its cost.
@@ -68,3 +74,59 @@ The divisions P1, F2, SP2, I2 and G1 have no ticker report in `docs/tickers/`, a
 Expected: 1,000 to 2,000 bets, all from 2012 to 2025, a mean closing line value above 0, and a return per unit staked from 0% to +5%.
 
 The claim is refuted if the return per unit staked is at or below 0, or if the mean closing line value is at or below 0. It is not supported if the return is above 0 by less than two standard errors, or if it does not beat the same price check on the pairs that fail the filter. That last comparison is a diagnostic outside the harness, stated here before the test.
+
+## The result
+
+Rejected. `uv run python scripts/backtest.py football-draw-prone-teams-pinnacle-value`, on 2000-08-12 to 2026-05-31, 5,029 match dates, with 2,062 bets. The first bet is on 10 August 2012, when Pinnacle's prices are in the files, and the last is on 1 June 2025. The returns, the Sharpe ratio and the drawdown are net of costs and before UK tax.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | +4.4%, standard error 3.4% (t +1.31) | Random bets at the same prices: -11.6%; the favourite: -6.2%; the best earlier trial of the family: -3.7% |
+| Mean closing line value | +0.9% | 60.1% of the bets with closing odds beat the closing line |
+| Bankroll Sharpe ratio | +0.25 | +4.5% a year, against bills' +1.9% a year |
+| Max drawdown | -56.0% | Cap 50%. **Failed** |
+| Deflated Sharpe ratio | 0.02 | Level 0.95, over 5 trials. **Failed** |
+| StepM, at a family-wise error of 10% | does not reject 0 | **Failed** |
+| Monthly Sharpe gap over bills, after UK tax | +0.0735, p 0.13 | Level 10%. **Failed** |
+| Mean gross exposure | 0.41% | — |
+
+It is the first trial of the family with a return per unit above 0. The forecast scores worse than the closing odds on log score (1.0079 against 1.0032) and Brier score (0.6040 against 0.6011), as every pre-closing forecast in the family does. The after-the-source check has 6 match dates and no bet, so it judges nothing.
+
+The four earlier records were rerun with this one. The family now has five trials, and all four verdicts stay `rejected`.
+
+## Did the thesis hold?
+
+It was not refuted, and it was not supported. The return and the closing line value are both above 0. But the return is 1.3 standard errors above 0, under the two that the thesis asked for, and the filter barely beats the pairs that fail it.
+
+A read-only replay outside the harness gave the same 2,062 bets and the same +4.4%. Its rows are not trials. The first two rows are the comparison that the thesis named before the test. The other rows were read after the result, so they describe the bets and support no new rule.
+
+| Bets at a soft price above Pinnacle's fair odds | Bets | Draw rate | Pinnacle's fair probability | Return per unit | Standard error |
+| --- | --- | --- | --- | --- | --- |
+| **The pair has a draw excess (the rule)** | 2,062 | 32.1% | 31.2% | +4.4% | 3.4 points |
+| **The pair has none** | 1,400 | 31.1% | 30.4% | +3.8% | 4.2 points |
+| Either team has fewer than 20 matches | 212 | 25.0% | 30.8% | -19.0% | 9.7 points |
+| The rule, 2012 to 2017 | 766 | 34.5% | 31.1% | +12.1% | 5.6 points |
+| The rule, 2018 to 2025 | 1,296 | 30.7% | 31.2% | -0.1% | 4.2 points |
+| No excess, 2012 to 2017 | 540 | 29.4% | 30.5% | -1.9% | 6.7 points |
+| No excess, 2018 to 2025 | 860 | 32.1% | 30.3% | +7.3% | 5.4 points |
+
+- **The price check did the work, not the filter.** The rule returned 0.7 points more than the same check on the pairs that fail the filter, against a standard error of 5.4 points for the gap. The order of the two groups changed between the halves of the sample. So this unit is mostly a smaller sample of `football-draws-pinnacle-value`.
+- **The fix of the reference price worked.** The fourth trial's price check chose outlier prices that were too good for a reason, and its closing line value was -0.1%. With Pinnacle as the reference and never as the bet, it is +0.9%. The price was 2.0% above Pinnacle's fair odds when bet, so less than half of that was left at the close.
+- **There was no return after 2017,** as in `football-draws-pinnacle-value`: -0.1% per unit over 1,296 bets.
+- **Pinnacle may leave a little of the excess out.** Over all the matches with Pinnacle's prices and two full records, with no price check, the pairs with an excess drew 30.0% of 11,553 matches against a fair 29.0%, which is 2.3 standard errors. The pairs without one drew 28.2% of 9,728 against 27.9%. The gap between the two groups is 0.7 points, or 1.1 standard errors, so it is not a finding either.
+- **By division,** F2, SP2, I2 and G1 returned from +1.3% to +11.5%, and P1 lost 13.9% on 153 bets. No division has a t above 1.2 in size. Bet365 took 1,108 of the bets and returned +0.5%.
+
+The bets came out a little above the 1,000 to 2,000 expected, and the return is inside the expected range. At this standard error, the test could not tell an edge of 4% from 0.
+
+## What the unit had to do without
+
+- **Pinnacle before 2012 and after 22 July 2025.** The bankroll figures cover 26 years, and the bets cover 13 of them. The other years earn bills.
+- **Prices with a time.** The files give one pre-closing price for each bookmaker. The test can't tell a slow price from an error in the file, or whether a bettor could still get it.
+- **Stake limits.** The test assumes that each soft bookmaker takes each bet at its quoted price. Soft bookmakers limit the accounts of bettors who win.
+- **One set of parameters,** taken from the earlier trials. No other value was run.
+
+No dataset is recorded under `wanted`. `football-draws-other-divisions` (exchange draw prices) and `football-favourites-pinnacle-value-all-divisions` (prices with timestamps) already ask for what would help.
+
+## Literature
+
+The thesis cites only pages already in `docs/literature/`, a report in `docs/tickers/` and units in this registry, so no new literature issue is opened.
