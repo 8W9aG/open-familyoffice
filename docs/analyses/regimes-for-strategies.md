@@ -15,6 +15,12 @@ The test, set on #1532 before the run: a regime variant counts only if it beats 
 
 The decision for each strategy is in the last columns of [Each strategy](#each-strategy).
 
+## The model had a fault (2026-12-28, #4620)
+
+The Markov model kept its probabilities as plain floats, and a small transition became exactly 0 for good. So 14% of the days had the wrong condition. The tables below are from the model with the fault, and the study's full evaluations are not run again. The 49 strategies' variants A to E are run again without tax or verdicts, for the paper [Regime Timing That Random Timing Beats](../../papers/regime-gates-random/README.md) (its addendum of 2026-12-28).
+
+**The decisions stand.** With the fixed model, no regime variant beats D by the paired test in any strategy. The mean Sharpe ratio less D's is −0.47 under B, −0.55 under C and −0.59 under E. So the gate B is worse than the −0.33 below, and C and E are about the same. The variant G and the two strategies outside the set (#2345) are not run again.
+
 ## What it shows
 
 - **The regime variants lose to D in every strategy, and to A too.** The Sharpe ratio falls by 0.33 under B, 0.57 under C and 0.61 under E, on average over 49 strategies. The 90% intervals are all below 0. B beats D in 1 of 49 strategies (`crypto-fed-holdings-growth`, p = 0.47), and C and E in none. No regime variant, in any strategy, has a higher Sharpe ratio than A. The loss is there in each decade and without the first year. B comes closest in the 2020s, where it beats D in 13 of 49 strategies, but its mean there is still −0.09.
