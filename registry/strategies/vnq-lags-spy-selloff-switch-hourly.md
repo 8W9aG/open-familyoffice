@@ -2,6 +2,12 @@
 
 Draw `draw-1228053552`: a revise draw for an hourly strategy in the real estate market. It revises `vnq-late-selloff-rebound-hourly`, and it is trial 4 in the family of `etf-rod-intraday-momentum`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** When REITs fall much more than stocks in a day, part of the gap is price pressure, and it closes over the next week.
+- **Rule:** Hold SPY at half of the book, and VNQ in its place for five sessions after VNQ trails SPY by 1.5 points at 15:30.
+- **Result:** Sharpe +0.23 against SPY's +0.40 from 2000 to 2026, with a drawdown of 42% against 56%; rejected.
+
 ## What failed in `vnq-late-selloff-rebound-hourly`
 
 `vnq-late-selloff-rebound-hourly` bought `VNQ` for five sessions when it was down more than 2% on the day at 15:30, and held bills at other times. It was `rejected`, with a Sharpe ratio of +0.10 against +0.31 for `VNQ`. Three things failed:
@@ -56,3 +62,65 @@ The latest build has no usable edge for `VNQ` (`docs/tickers/VNQ.md`, section 4)
 Expected: `VNQ` held on 10% to 30% of the hours. A mean return of `VNQ` less `SPY` in those hours above zero and above that in the other hours. A Sharpe ratio a little above that of `SPY`.
 
 Refuted if the Sharpe ratio after costs is at or below that of `SPY`, or if `VNQ` earned no more than `SPY` in the hours that the rule held it.
+
+## The result
+
+The test: `scripts/backtest.py vnq-lags-spy-selloff-switch-hourly --family`, on 47,411 hourly bars from 2000-01-11 to 2026-12-24. Idle cash earned FRED's three-month bill rate. `VNQ` started in 2004, so before then the book held only `SPY` and bills.
+
+**Verdict label: rejected.** Three checks failed that decide it, besides the pool check:
+
+- The deflated Sharpe ratio is 0.000 against the level 0.95, over 4 trials. Counting this trial alone gave 0.888, so the rule fails with or without its family.
+- StepM does not reject a zero alpha at a family-wise error of 10%.
+- After costs and UK tax, the monthly Sharpe ratio over the bills is 0.137 below that of `SPY` (one-sided p = 0.9999).
+
+The returns, Sharpe ratios and drawdowns in this table are net of costs and before UK tax. Dividends are net of the tax withheld at source.
+
+| Metric | Strategy | SPY bought and held |
+| --- | ---: | ---: |
+| Total | +192.5% | +656.1% |
+| A year | +4.1% | +7.8% |
+| Volatility | 11.0% | 17.8% |
+| Sharpe ratio | +0.23 | +0.40 |
+| Max drawdown | −41.8% | −56.2% |
+
+- **Drawdown:** it is under the cap of 50% only because the book is half in bills. It ran from June 2007 to March 2009.
+- **Costs:** they summed to 31.7% of capital over the run, and took 15% of the Sharpe ratio before costs. So costs are not the main fault.
+- **Factors:** the alpha against the five factors and momentum is −1.9% a year, with a standard error of 1.0%.
+
+The other three members of the family were rerun with 4 trials. Each is still `rejected`.
+
+## What the held hours earned
+
+I computed this section after the test, with a separate script on the same hourly bars. It rebuilt the rule from the text above, and its hourly returns have a correlation of 0.999 with the record's from October 2004. The figures are total returns before costs, in basis points an hour, from October 2004. `VNQ` was held on 22.5% of those hours, inside the 10% to 30% expected, in 178 spells after 320 signals.
+
+| Period | VNQ less SPY, held hours | VNQ less SPY, other hours |
+| --- | ---: | ---: |
+| All | −0.13 | −0.08 |
+| To 2021 | −0.08 | 0.08 |
+| From 2022 | −0.31 | −0.59 |
+| 2008, 2009 and 2020 | 0.67 | −0.55 |
+| All other years | −0.48 | −0.03 |
+
+`VNQ` earned a little less than `SPY` in the held hours. A spell gave −0.06% on average, with a standard error of 0.21%, and 84 of the 178 gained. I moved the pattern of held hours to 4,000 random start points, and 55% of them gave a gap as high. So the signal did not choose better hours for REITs than chance does.
+
+**The first session alone looks different, but only in the crises.** Over the 7 bars after the entry, `VNQ` beat `SPY` by 34 bp on average, with a standard error of 12 bp. In 2008, 2009 and 2020 the figure is 89 bp (30 bp), from 123 signals. In all other years it is 0 bp (7 bp), from 197 signals, and from 2022 it is −8 bp (15 bp). I looked at this split after the result, so it is hindsight. It does not support a rule with a shorter hold, because the effect is absent in ordinary years.
+
+## Did the thesis hold?
+
+**No.** Both refutations that the thesis stated came true. The Sharpe ratio after costs is below that of `SPY`, and `VNQ` earned no more than `SPY` in the hours that the rule held it.
+
+Subtracting `SPY` did not isolate price pressure. The two large spells of 2008 show both sides. From 2 to 31 October 2008, `VNQ` lost 17 points against `SPY`. From December 2008 to June 2009, one spell of new signals gained 10 points. Falls in REITs alone were often news about credit, and the news went on.
+
+**After the source.** From 2022, the Sharpe ratio is +0.72 against +0.68 for `SPY`. That small lead is not from the signal. In those years `VNQ` trailed `SPY` in the held hours too, by 0.31 bp an hour, and the mean excess over `SPY` is negative.
+
+**For the family.** Four trials now use the day's return to 15:30: with the move for half an hour, against it for a week, and against it relative to `SPY`. None passes. The price alone does not show forced selling in REITs. I would not try another price rule here before the funds' own flows are registered.
+
+## What it did without
+
+- **The forced flow itself.** The spec lists the daily assets of `DRN` and `DRV` under `wanted`. They would give the size of the trade that the funds must do at the close.
+- **The spread of VNQ.** `registry/tickers/VNQ.yaml` has no quoted spread, so the harness estimates it from hourly ranges, which is probably too high. A smaller cost can't change the verdict, because `VNQ` earned less than `SPY` in the held hours before any cost.
+- **The paper.** The main source is cited from memory. Issue #1070 asks for its review.
+
+## Literature issues
+
+None opened. The main source has an open issue, #1070, and the other two have their pages.
