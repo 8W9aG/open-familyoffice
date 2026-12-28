@@ -1,0 +1,17 @@
+{
+  "id": "draw-1228194916",
+  "drawn_at": "2026-12-28T19:49:16.077259+00:00",
+  "seed": 77259,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "real estate",
+  "horizon": "quarterly",
+  "unit": "uk-reits-mortgage-easing-trend",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-1228194916"
+}
