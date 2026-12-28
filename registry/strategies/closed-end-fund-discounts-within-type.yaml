@@ -1,0 +1,42 @@
+name: Closed-end funds cheap and dear against their own type
+description: "Each week it compares each of 220 US closed-end funds with the funds of its own type. The score is the gap between the fund's price and its net asset value, in standard deviations from the gap's own mean over the last 252 days. It buys the fifth of each type with the lowest scores and sells short the fifth with the highest. It closes a position when the fund's score crosses the middle of its type. A fund's type is the market that its net asset value moves with most: SPY, MUB, HYG, LQD, EEM, XLE, VNQ or PFF. Longs and shorts each have half of the gross, and a position is traded only when it is more than half of its target away from it. The rule is C5 of docs/analyses/closed-end-fund-discounts.md, chosen there after four other trials on the same years. The funds are those that still trade in December 2026, so there is survivorship bias. The benchmark is Treasury bills. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+basket: closed-end-funds
+reads: [SPY, MUB, HYG, LQD, EEM, XLE, VNQ, PFF]
+benchmark: cash
+parameters:
+  year: 252
+  samples: 50
+  least: 40
+  span: 5
+  funds: 8
+  fifth: 0.2
+  middle: 0.5
+  weeks: 104
+  buffer: 0.5
+rule:
+  score: >-
+    within(zscore(nav(gap), year), kin(nav(value), [ticker(SPY), ticker(MUB), ticker(HYG),
+    ticker(LQD), ticker(EEM), ticker(XLE), ticker(VNQ), ticker(PFF)], samples, least, span),
+    funds, fifth, middle, weeks)
+  sizing:
+    weights: score
+    side: balanced
+    buffer: buffer
+source:
+  cite: Patro, Piccotti and Wu (2017)
+  published: 2017
+wanted:
+  - dataset: closed-end-fund-borrow-fees
+    provider: S&P Global Securities Finance, or a daily archive of the broker's list
+    access: paid
+    adds: "Each fund's fee to borrow on each day, and whether its shares could be borrowed at all."
+    expected: "A true cost for the short side. Today one day's fees in 2026 stand in for every day."
+    impact: high
+  - dataset: delisted-closed-end-funds
+    provider: CRSP
+    access: paid
+    adds: "Prices and net asset values of the funds that closed, merged or opened before December 2026."
+    expected: "Removes the survivorship bias. The sign of the bias is not known: a fund that closes pays its net asset value, which helps a long at a discount."
+    impact: high
