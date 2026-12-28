@@ -1,0 +1,34 @@
+name: REITs only while they yield more than Treasuries
+description: "Revision of vnq-rate-cap-trend, trial 2 in its family. The first rule left VNQ when the 10-year Treasury yield passed a fixed 4.5% or VNQ's trend was down. This rule compares the Treasury yield with what VNQ itself pays, after the carry of Koijen, Moskowitz, Pedersen and Vrugt (2018), and has no trend gate. Each week it holds VNQ while its trailing one-year dividend yield on today's price is above FRED's DGS10, scaled down to a 12% annual volatility over 63 bars, and holds three-month Treasury bills otherwise. The yield takes the 63-bar median of the year's payouts, because ex-dates move from year to year. The benchmark is VNQ bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: vnq-rate-cap-trend
+tickers: [VNQ]
+benchmark: VNQ
+datasets:
+  - {dataset: fred, symbol: DGS10}
+parameters:
+  year: 252
+  quarter: 63
+  percent: 0.01
+  vol_window: 63
+  target_vol: 0.12
+rule:
+  score: price
+  when: ratio(ratio(median(return(ratio(price(all, reinvested), price), year), quarter), ratio(price, mean(price, year))), $percent) > series(fred.DGS10)
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Koijen, Moskowitz, Pedersen and Vrugt (2018)
+  sample_end: 2012-09-30
+  published: 2018
+wanted:
+  - dataset: REIT funds from operations and implied capitalisation rates
+    provider: S&P Global (SNL Real Estate)
+    access: paid
+    adds: "The income of the properties over their price from before 2004, in place of the fund's payouts."
+    expected: "A better measure of what property earns: a payout also holds capital gains and returned capital, and leaves out retained income."
+    impact: medium
