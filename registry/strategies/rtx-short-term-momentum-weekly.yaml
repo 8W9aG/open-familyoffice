@@ -1,0 +1,22 @@
+name: RTX short-horizon weekly momentum
+description: "Weekly 21-day momentum strategy on RTX Corporation (RTX), grounded in Jegadeesh and Titman (1993) and docs/tickers/RTX.md. RTX displays positive lag-1 daily autocorrelation (+0.029, 3.6x SE) but negative lag-5 and lag-21 autocorrelation (-0.017). Each week it holds RTX scaled to a 15% annualized volatility target whenever trailing 21-day return is positive, holding three-month Treasury bills otherwise, testing whether short-horizon persistence survives 1.96 bps trading costs and multi-week mean reversion. The benchmark is RTX bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [RTX]
+parameters:
+  trend_window: 21
+  vol_window: 21
+  target_vol: 0.15
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Jegadeesh and Titman (1993)
+  sample_end: 1989
+  published: 1993
