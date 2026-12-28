@@ -1,0 +1,4 @@
+credit: Munger, 2023
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Frames knowledge decay as temporal validity and critiques binary publication gates, giving conceptual grounding for continuous live invalidation (#3046) and docs/soundness.md.'
