@@ -174,6 +174,21 @@ def side(ticker: str, book: Mapping[str, Any]) -> dict[str, Any]:
             "asks": asks[:LEVELS]}  # fmt: skip
 
 
+def raw_books(tickers: Sequence[str], read: kalshi.Get) -> dict[str, dict[str, Any]]:
+    """The order books of some contracts as Kalshi gives them, in one request.
+
+    Args:
+        tickers: The contracts' tickers, at most 100.
+        read: Reads a URL as JSON.
+
+    Returns:
+        Each contract's bids on each side, by its ticker. A contract that the reply lacks has none.
+    """
+    query = urllib.parse.urlencode([("tickers", t) for t in tickers])
+    found = read(f"{kalshi.URL}/markets/orderbooks?{query}")["orderbooks"]
+    return {b["ticker"]: b["orderbook_fp"] for b in found}
+
+
 def books(tickers: Sequence[str], read: kalshi.Get) -> dict[str, dict[str, Any]]:
     """The order books of some contracts, in one request.
 
@@ -184,9 +199,7 @@ def books(tickers: Sequence[str], read: kalshi.Get) -> dict[str, dict[str, Any]]
     Returns:
         Each contract's :func:`side`, by its ticker.
     """
-    query = urllib.parse.urlencode([("tickers", t) for t in tickers])
-    found = read(f"{kalshi.URL}/markets/orderbooks?{query}")["orderbooks"]
-    return {b["ticker"]: side(b["ticker"], b["orderbook_fp"]) for b in found}
+    return {t: side(t, book) for t, book in raw_books(tickers, read).items()}
 
 
 def _file(root: Path, division: str) -> Path:
