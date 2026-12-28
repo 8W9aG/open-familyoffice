@@ -47,3 +47,42 @@ The mean of the universe on each day is taken off each indicator. So a move of t
 - **Random links:** with 10 random stocks in place of the linked ones, almost nothing may be proved.
 - **Planted effects:** a small link added to one test of A and one of B must be proved.
 - **No look-ahead:** when the future is changed, the pattern in X must stay the same.
+
+## Result for stocks: no pattern predicts a return, and the pattern links are arithmetic
+
+Run once on 777 weeks with about 1,450 stocks in each week.
+
+| Question | Tests | Found in 2012 to 2017 | Held in 2018 to 2026 | With random links |
+| --- | --- | --- | --- | --- |
+| A, pattern to pattern | 1,584 | 181 | 173 | 0 |
+| B, pattern to return | 132 | 0 | 0 | 0 |
+
+The 173 are in relative strength (70), overnight less daytime (54), MACD (44), relative volume (4) and money flow (1). RSI, %B, ADX, ATR, the volatility ratio and the price have none.
+
+**These links passed the rule set before the test, but they aren't predictions.** Most are in indicators that sum or average past days. The path of a 20-day sum over the next days also depends on the old days that drop out of it. X and Y shared those days. Three checks were added after the result was seen:
+
+| Check | Links that still hold |
+| --- | --- |
+| Y's window starts 20 days later | 0 of 173 |
+| Y's last 40 daily returns are also removed | 163 of 173 |
+| Relative strength only: Y keeps its past, but its **future returns are those of a random stock** | **70 of 70** |
+
+The last check decides it. The future there is made up, and the links stay, so they come from the past. The second check failed to show this, because each path is scaled, and a linear regression doesn't remove that. The third check was run only for relative strength. For the other indicators, the cause is inferred from the first check. The random links couldn't show the fault, because random stocks don't share a past.
+
+**What the test could miss:** the planted effect in B, a correlation of 0.015, is worth very roughly 7 basis points a week for a stock with one more standard deviation of the pattern. It passed the search bar in 6 of the 11 indicators. So effects of that size aren't ruled out, but they are below the cost of weekly trades.
+
+# The same test on futures (2026-12-29)
+
+It is fixed here before any of its prices is pulled. The links between futures have physical reasons, and futures are cheap to trade. Crypto comes later, because this project charges 90 basis points for each fill of a coin.
+
+- **Markets and links:** Yahoo's front contracts. Each market is linked to the others of its group.
+  - Energy: CL, BZ, HO, RB, NG. Grains: ZC, ZW, KE, ZS, ZM, ZL. Meats: LE, GF, HE. Softs: KC, SB, CC, CT.
+  - Metals: GC, SI, PL, PA, HG. Rates: ZT, ZF, ZN, ZB. Shares: ES, NQ, YM, RTY. Currencies: 6E, 6B, 6J, 6A, 6C, 6S.
+- **Indicators and shapes:** the same 11, and 12 shapes of 20 days for each, learned to 2009. No market mean is taken off. Relative strength is against the mean of the group.
+- **X:** the share of Y's linked markets that make shape k now.
+- **Y:** only the return, from the next open over 5 sessions, divided by Y's own volatility over the past 60 days. Pattern to pattern isn't tested again, because of the fault above.
+- **Y's own past is removed** with one regression in each span, on Y's own 20 days of the indicator, its scaled returns of 5, 20 and 60 days, and one constant for each market.
+- **Statistic:** the mean over weeks of the weekly sum of products, with a Newey-West correction of 5 weeks. 132 tests.
+- **Found:** to 2017, a t above the Bonferroni bar of 3.55. **Proved:** from 2018, the same sign and the one-sided bar for the number found.
+- **Checks:** links to random markets outside the group must prove nothing, and a planted correlation of 0.03 must be found.
+- **Rolls:** Yahoo's series jump when the contract changes. So anything proved must also hold in funds that track the same markets, before any trading rule.
