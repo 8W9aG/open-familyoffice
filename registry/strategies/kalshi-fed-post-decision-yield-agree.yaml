@@ -1,0 +1,36 @@
+name: Follow a Fed meeting's repricing after a statement only when the 2-year yield agrees
+description: "A revision of kalshi-fed-post-decision-follow, whose first-day moves often reversed. After an FOMC statement, it waits until the 2-year Treasury yield (FRED's DGS2) of the statement's day is public, about 30 hours later. A rise of 0.03 points or more on that day gives yes, the side of a higher rate, and such a fall gives no. Each hour, until 72 hours after the statement, it reads the next two meetings. In each one it takes the Kalshi threshold whose price at the statement was nearest 50c, from a trade at most 72 hours old then. When that price moved 5c or more the same way as the yield, it buys that side at 10c to 90c, with 10% of the bankroll, as a taker who pays Kalshi's fee. The order rests for 24 hours, and it holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: kalshi-fed-post-decision-follow
+tickers: [KALSHI-FED]
+datasets:
+  - {dataset: fred, symbol: DGS2}
+benchmark: cash
+parameters:
+  window: 72
+  yield_move: 0.03
+  meetings: 2
+  base: 72
+  fresh: 1
+  move: 0.05
+  low: 0.10
+  high: 0.90
+  stake: 0.10
+  rest: 24
+source:
+  cite: the research report on KALSHI-FED, section 8, via docs/tickers/KALSHI-FED.md
+  sample_end: 2026-12-14
+wanted:
+  - dataset: 2-year Treasury note futures (ZT) and 30-day fed funds futures (ZQ), each minute
+    provider: CME, through Databento
+    access: paid
+    adds: "The change in the expected path of the rate in the hour after each FOMC statement, in place of a daily yield that is public about 30 hours later."
+    expected: "A Kalshi move compared with the futures' move within the hour. Here the side won 11 of 27 positions at a mean cost of 64c."
+    impact: medium
+  - dataset: Kalshi's candles with bid and ask closes, or its historical order book
+    provider: Kalshi
+    access: free
+    adds: "The best bid and ask of each Fed market at each statement and in the three days after it, in place of last trades."
+    expected: "Even stakes, and a move read from the quotes. Here 8 of 27 positions cost $3,000 or more, and they made 83% of the net loss."
+    impact: low
