@@ -1,0 +1,25 @@
+name: VGSH VIX-stress flight-to-safety
+description: "Monthly flight-to-safety rule on Vanguard Short-Term Treasury ETF (VGSH), grounded in Krishnamurthy and Vissing-Jorgensen (2012) and docs/tickers/VGSH.md. VGSH earns its strongest daily returns in stressed equity-volatility regimes (+0.059%/d in Condition 3 and +0.011%/d in Condition 4) while lagging bills in calm markets. Each month it holds VGSH scaled to a 3% annualized volatility target whenever FRED VIXCLS exceeds 20 and trailing 63-day return is positive, holding three-month Treasury bills otherwise. The benchmark is VGSH bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [VGSH]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  trend_window: 63
+  vol_window: 63
+  target_vol: 0.03
+  vix_floor: 20.0
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: series(fred.VIXCLS) > $vix_floor and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Krishnamurthy and Vissing-Jorgensen (2012)
+  sample_end: 2008
+  published: 2012

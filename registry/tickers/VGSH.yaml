@@ -1,0 +1,13 @@
+name: Vanguard Short-Term Treasury ETF
+market: bonds
+venue: Nasdaq
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: VGSH
+spread:
+  bps: 2
+  since: 2009-11-23
+  source: https://investor.vanguard.com/investment-products/etfs/profile/vgsh
+  checked: 2026-12-28

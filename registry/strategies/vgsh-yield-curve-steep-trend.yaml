@@ -1,0 +1,24 @@
+name: VGSH steep yield-curve trend
+description: "Monthly yield-curve-gated trend strategy on Vanguard Short-Term Treasury ETF (VGSH), grounded in Fama and Bliss (1987) and docs/tickers/VGSH.md. Tests whether holding 1- to 3-year Treasuries only when the 10Y-2Y Treasury spread (FRED T10Y2Y) is positive and trailing 200-day return is positive captures roll-down and term premium while avoiding inverted-curve rate shocks. Scaled to a 3% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is VGSH bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [VGSH]
+datasets:
+  - {dataset: fred, symbol: T10Y2Y}
+parameters:
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.03
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: series(fred.T10Y2Y) > $zero and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Fama and Bliss (1987)
+  sample_end: 1985
+  published: 1987

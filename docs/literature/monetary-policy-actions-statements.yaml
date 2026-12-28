@@ -1,0 +1,4 @@
+credit: Gurkaynak, Sack & Swanson, 2005
+section: Macro & rates
+status: used
+why: Separates FOMC surprises into target and path factors, showing 2-year Treasury yields react mainly to forward guidance; explains VGSH duration dynamics in docs/tickers/VGSH.md.
