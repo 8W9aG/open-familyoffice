@@ -45,6 +45,8 @@ When `VNQ` has lost more than 2% from the previous close to 15:30, part of the f
 
 `VNQ` has no report in `docs/tickers/`. `registry/graphs/suggested-edges.json` holds no edge on it. The rule reads only `VNQ`'s own price, and uses no edge.
 
+**Note (2026-12-28, after the test).** A report on `VNQ` (`docs/tickers/VNQ.md`) was merged while this test ran. It also finds no usable edge for `VNQ`. It gives a daily autocorrelation of −0.157 at a lag of one day, so `VNQ` often reverses from one day to the next. I did not know that figure when I wrote this thesis, and the rule did not change.
+
 ## The exact rule
 
 - **Ticker:** `VNQ`, on the hourly bars of its registered source, Alpha Vantage.
