@@ -20,6 +20,7 @@ from regime_conditions import Reading, factor_rows, read_at, readings
 from regime_study_stats import per_year, sharpe
 
 Transform = Callable[[Mapping[str, float], Any], dict[str, float]]
+Pull = Callable[[Any, Any, Path], None]  # fills a strategy's store, given the registry
 At = Callable[[list[float | None]], dict[datetime, Any]]  # a sequence's value at each time
 
 
@@ -180,8 +181,9 @@ def _simulate(m: Any, policy: Any, unit: Any, settings: Any) -> Any:  # pragma: 
                     maker=settings.maker)  # fmt: skip
 
 
-def _variant(registry: Any, unit: Any, root: Path, now: datetime,
-             settings: Any) -> tuple[Any, Any, Any]:  # pragma: no cover (harness)  # fmt: skip
+def _variant(registry: Any, unit: Any, root: Path, now: datetime, settings: Any,
+             pull: Pull | None = None,
+             ) -> tuple[Any, Any, Any]:  # pragma: no cover (harness)  # fmt: skip
     """Pull a variant's series, and run it as its rule says.
 
     Args:
@@ -190,6 +192,7 @@ def _variant(registry: Any, unit: Any, root: Path, now: datetime,
         root: The backtests' local store.
         now: The time of the run.
         settings: The harness's settings.
+        pull: Fills the variant's store, or None to pull each series from its provider.
 
     Returns:
         Its market, its records and its run.
@@ -202,7 +205,10 @@ def _variant(registry: Any, unit: Any, root: Path, now: datetime,
     from open_familyoffice.store.store import Store
     from open_familyoffice.strategies import records, targets_for
 
-    backtest.pull_strategy(registry, unit, root, FETCHERS, now)
+    if pull is None:
+        backtest.pull_strategy(registry, unit, root, FETCHERS, now)
+    else:
+        pull(registry, unit, root)
     data = records(registry, Store(root / unit.id), [unit])
     firsts = {t: registry.tickers[t].price_in(data) for t in unit.tickers}
     data, _ = bad_prints.cleaned(data, firsts)
@@ -232,13 +238,14 @@ def _setup(base_id: str) -> tuple[Any, Any, float, datetime, Any]:  # pragma: no
 
 
 def _variants(base_id: str, root: Path, letters: Sequence[str] = rr.LETTERS,
-              ) -> dict[str, Any]:  # pragma: no cover (harness)  # fmt: skip
+              pull: Pull | None = None) -> dict[str, Any]:  # pragma: no cover (harness)  # fmt: skip
     """Run each variant as its rule says, and wrap the variants that the random gates use.
 
     Args:
         base_id: The strategy's id.
         root: The backtests' local store.
         letters: The variants to run.
+        pull: Fills each variant's store, or None to pull from the providers.
 
     Returns:
         The strategy's ``margin`` and ``settings``, and each variant's ``markets``, ``runs``
@@ -253,7 +260,7 @@ def _variants(base_id: str, root: Path, letters: Sequence[str] = rr.LETTERS,
         unit = rs._unit(base, letter, rule, margin)
         registry.strategies[unit.id] = unit  # only this variant joins the registry
         try:
-            m, data, run = _variant(registry, unit, root, now, settings)
+            m, data, run = _variant(registry, unit, root, now, settings, pull)
             out["markets"][letter], out["runs"][letter] = m, run
             if letter in rr.TESTED.values():
                 wrap = opened(unit) if letter == "B" else unit
