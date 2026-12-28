@@ -1,0 +1,17 @@
+{
+  "id": "draw-1228201600",
+  "drawn_at": "2026-12-28T20:16:00.879146+00:00",
+  "seed": 879146,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "real estate",
+  "horizon": "weekly",
+  "unit": "vnq-rate-cap-trend",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-1228201600"
+}
