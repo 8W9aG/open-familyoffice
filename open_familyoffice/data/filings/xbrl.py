@@ -27,8 +27,14 @@ FIELDS: dict[str, tuple[tuple[str, ...], bool]] = {
     "current_assets": (("AssetsCurrent",), False),
     "current_liabilities": (("LiabilitiesCurrent",), False),
     "long_term_debt": (("LongTermDebtNoncurrent", "LongTermDebt"), False),
-    "equity": (("StockholdersEquity",), False),
-    "eps_diluted": (("EarningsPerShareDiluted",), True),
+    "equity": (
+        (
+            "StockholdersEquity",
+            "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+        ),
+        False,
+    ),  # fmt: skip
+    "eps_diluted": (("EarningsPerShareDiluted", "EarningsPerShareBasic"), True),
     # Many payers, such as Coca-Cola, tag only the dividends paid for the year, not those declared.
     "dividends_per_share": (
         ("CommonStockDividendsPerShareDeclared", "CommonStockDividendsPerShareCashPaid"),
@@ -77,7 +83,13 @@ FIELDS: dict[str, tuple[tuple[str, ...], bool]] = {
     "preferred_stock": (("PreferredStockValue",), False),
     "minority_interest": (("MinorityInterest",), False),
     "shares_outstanding": (("dei:EntityCommonStockSharesOutstanding",), False),
-    "shares_diluted": (("WeightedAverageNumberOfDilutedSharesOutstanding",), True),
+    "shares_diluted": (
+        (
+            "WeightedAverageNumberOfDilutedSharesOutstanding",
+            "WeightedAverageNumberOfSharesOutstandingBasic",
+        ),
+        True,
+    ),  # fmt: skip
     "net_fixed_assets": (("PropertyPlantAndEquipmentNet",), False),
     # Pay in shares, a non-cash charge (#2398). The cash-flow statement's add-back comes first,
     # because the accruals score reads that statement. The expense is the fallback.
@@ -115,9 +127,51 @@ PROXY_FORMS = ("14A", "14C")
 GROSS_PROFIT, GROSS_PROFIT_COMPLETE = "gross_profit", "gross_profit_complete"
 DERIVED = (GROSS_PROFIT, GROSS_PROFIT_COMPLETE)
 NAMES = (*FIELDS, *QUARTERLY, *DERIVED)  # every field that a symbol may name
+# The fields that a multi-class filer tags with StatementClassOfStockAxis (#4565, #2723).
+CLASS_FIELDS = ("eps_diluted", "eps_diluted_q", "shares_diluted", "shares_outstanding")
+CLASS_SEP = ":"  # separates the CIK from the share class, as in "1403161:A.eps_diluted"
 # Each longer period with the shorter one, of the same start, that a quarter is the rest of.
 STEPS = ((HALF, QUARTER), (NINE, HALF), (YEAR, NINE))
 Flow = tuple[str, str, str, float]  # a fact's start, end, filing date and value
+
+
+def symbol(cik: str, field: str, share_class: str | None = None) -> str:
+    """The ``sec-xbrl`` symbol for one CIK and field, with its share class when needed (#4565).
+
+    Args:
+        cik: The CIK, with or without a date window (``symbol_windows``).
+        field: One of :data:`NAMES`.
+        share_class: The ticker's traded share class, such as "A" or "B", or None.
+
+    Returns:
+        ``<CIK>:<class>.<field>`` for a field in :data:`CLASS_FIELDS` when ``share_class`` is
+        set, with the class before any window. Else ``<CIK>.<field>``.
+    """
+    if share_class and field in CLASS_FIELDS:
+        head, at, rest = cik.partition("@")
+        cik = f"{head}{CLASS_SEP}{share_class}{at}{rest}"
+    return f"{cik}.{field}"
+
+
+def parse_symbol(name: str) -> tuple[int, str | None, str]:
+    """Split a ``sec-xbrl`` symbol (without its window) into CIK, optional share class and field.
+
+    Args:
+        name: ``<CIK>.<field>`` or ``<CIK>:<class>.<field>``.
+
+    Returns:
+        ``(cik, share_class, field)`` where ``share_class`` is None when absent.
+
+    Raises:
+        ValueError: The symbol has no field in :data:`NAMES`, or an empty share class.
+    """
+    head, _, field = name.partition(".")
+    if field not in NAMES:
+        raise ValueError(f"{name!r} is not <CIK>.<field> with a field of {', '.join(NAMES)}")
+    cik, sep, share_class = head.partition(CLASS_SEP)
+    if sep and not share_class:
+        raise ValueError(f"{name!r} has an empty share class")
+    return int(cik), (share_class if sep else None), field
 
 
 def _units(document: Mapping[str, Any], concept: str) -> Mapping[str, Any]:

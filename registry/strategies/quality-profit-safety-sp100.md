@@ -6,7 +6,7 @@ Draw `draw-1217220522`: an explore draw for a quarterly strategy in the equities
 
 - **Claim:** S&P 100 stocks that are both profitable and lightly levered beat the whole universe, as quality minus junk predicts.
 - **Rule:** Each quarter, hold in equal shares the ten S&P 100 members with the highest return-on-assets percentile less leverage percentile, as filed by then.
-- **Result:** Sharpe +0.79 against buy-and-hold's +0.97 from 2009 to 2026, with a drawdown of 46% against 36%; candidate.
+- **Result:** Sharpe +0.82 against buy-and-hold's +0.98 from 2009 to 2026, with a drawdown of 45% against 36%; candidate.
 
 ## The claim
 

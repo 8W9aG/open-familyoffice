@@ -190,6 +190,29 @@ def country(path: Path, name: str, fields: Mapping[str, Any]) -> str | None:
     return value
 
 
+def share_class(path: Path, fields: Mapping[str, Any]) -> str | None:
+    """An optional ticker field naming the traded share class, such as "A" or "B" (#4565).
+
+    Args:
+        path: The ticker's file, for the error.
+        fields: The ticker's fields.
+
+    Returns:
+        The share class code, or None when the ticker has no such field.
+
+    Raises:
+        RegistryError: It isn't a non-empty code of capital letters and digits.
+    """
+    if "share_class" not in fields:
+        return None
+    value = fields["share_class"]
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Z][A-Z0-9]*", value):
+        raise RegistryError(
+            f"{path}: share_class {value!r} must be capital letters and digits, such as A or B"
+        )
+    return value
+
+
 def flag(path: Path, name: str, value: Any) -> bool:
     """``value`` as a yes or no: YAML's true or false, and nothing else.
 

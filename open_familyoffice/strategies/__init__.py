@@ -64,6 +64,7 @@ from open_familyoffice.strategies.own import _parts as _parts
 from open_familyoffice.strategies.own import _series_of as _series_of
 from open_familyoffice.strategies.own import _text_parts as _text_parts
 from open_familyoffice.strategies.own import _ticker_delays as _ticker_delays
+from open_familyoffice.strategies.own import _xbrl_symbols
 from open_familyoffice.strategies.own import filed as filed
 from open_familyoffice.units import Registry, Source, Strategy
 
@@ -134,8 +135,7 @@ class Data:
             The bars, in time order, or none when the ticker has no such source. A ticker
             with a CIK for each of two dated windows reads both, joined (#2531).
         """
-        ciks = _parts(self.registry, ticker, XBRL)
-        bars = _series_of(self.series, XBRL, [f"{cik}.{field}" for cik in ciks])
+        bars = _series_of(self.series, XBRL, _xbrl_symbols(self.registry, ticker, field))
         if not bars or self.splits is None or field not in SPLIT_FIELDS:
             return bars
         return on_basis(
@@ -221,8 +221,7 @@ class Data:
             The release bars, each with ``value``, in time order, or none.
         """
         releases = _series_of(self.series, EDGAR, _parts(self.registry, ticker, EDGAR))
-        ciks = _parts(self.registry, ticker, XBRL)
-        eps = _series_of(self.series, XBRL, [f"{cik}.{pead.EPS_FIELD}" for cik in ciks])
+        eps = _series_of(self.series, XBRL, _xbrl_symbols(self.registry, ticker, pead.EPS_FIELD))
         if not releases or not eps:
             return []
         # Basis.at reuses one list across days and rebuilds it on revisions, so check identity+len.
