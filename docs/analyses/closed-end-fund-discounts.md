@@ -164,3 +164,23 @@ The minimum was the cost that C5 left out. The book has many small orders, so th
 - **The harness starts with USD 100,000,** so C5's record there should be near the first of these sizes.
 - **Only the fund book was priced again.** P18's other members keep their earlier cost models.
 - **Borrow fees matter as much.** With measured spreads but no minimum or impact, C5 gives +1.47. Twice the borrow fees cut that to +0.66. The fees are still those of one day in 2026.
+
+## What costs would take P18 to 2.0? (2026-12-29)
+
+This is arithmetic on known results. It isn't a trial, and it doesn't meet the goal. P18's members are read again from `main` (`new-strategies-screen.md`), at 0.75% risk each. The rule of C5 is the same, and only its order costs change. "Spread paid" is the part of the half spread that each order pays. At 0% each order fills at the middle price.
+
+| Fund book | Minimum fee an order | Spread paid | C5 from 2018 | C5 from 2023 | P18 from 2018 | P18 from July 2021 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **USD 100,000** | **1.00** | **100%** | **+1.09** | **+0.06** | **+1.79** | +1.57 |
+| USD 100,000 | 1.00 | 50% | +1.39 | +0.41 | +1.88 | +1.66 |
+| USD 100,000 | 1.00 | 0% | +1.66 | +0.75 | +1.97 | +1.76 |
+| USD 100,000 | 0.35 | 100% | +1.54 | +0.55 | +1.93 | +1.70 |
+| USD 100,000 | 0.35 | 50% | +1.81 | +0.89 | +2.01 | +1.79 |
+| USD 300,000 | 1.00 | 100% | +1.50 | +0.50 | +1.91 | +1.69 |
+| USD 300,000 | 1.00 | 50% | +1.78 | +0.85 | +2.00 | +1.78 |
+
+- **The minimum fee costs the small book more than the spread does.** It is most of the 13.9 basis points of commission a trade, and the spread is 11.3.
+- **P18 reaches 2.0 only with two changes together:** a larger book or a smaller minimum fee, and orders that pay half of the spread.
+- **Neither is shown to be possible.** A minimum of USD 0.35 is what the author remembers of the broker's Tiered plan. The broker's page refuses automated requests, and that plan adds exchange fees that aren't in the table. `costs.py` leaves the plan out for the same reason.
+- **A limit order isn't free.** It fills most often when the price goes against it, and some orders never fill. A backtest on daily prices can't show this. Only orders in a paper account can.
+- **From July 2021, no row reaches 2.0.**
