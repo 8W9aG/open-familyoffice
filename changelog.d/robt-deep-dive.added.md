@@ -1,0 +1,1 @@
+- Added `ROBT` to the registry and HMRC reporting-fund table, and uploaded its price history to the Modal Volume. Added three literature reviews, `docs/tickers/ROBT.md`, ten `robt-*` strategy backtests, and the post-test deep dive.
