@@ -3,7 +3,7 @@
 **Citation.** This page covers one trading rule and three sources.
 
 - **The strategy page.** Quantpedia, "Momentum Asset Allocation Strategy", [quantpedia.com](https://quantpedia.com/strategies/asset-class-momentum-rotational-system), with no date. It names Faber's paper as its source, and lists Kessler and Scherer under other papers.
-- **Kessler and Scherer.** Stephan Kessler (University of St. Gallen) and Bernd Scherer (FTC Capital, Vienna). "Momentum and macroeconomic state variables". *Financial Markets and Portfolio Management* 27(4), 2013, pp. 335–363. [doi.org/10.1007/s11408-013-0215-8](https://doi.org/10.1007/s11408-013-0215-8). Quantpedia links an earlier paper by the two authors, "Macro Momentum and the Economy". The two abstracts share most of their argument, so this page treats the second as the working paper of the first. No source read here says so.
+- **Kessler and Scherer.** Stephan Kessler (University of St. Gallen) and Bernd Scherer (FTC Capital, Vienna). "Momentum and macroeconomic state variables". *Financial Markets and Portfolio Management* 27(4), 2013, pp. 335–363. [doi.org/10.1007/s11408-013-0215-8](https://doi.org/10.1007/s11408-013-0215-8). Quantpedia links an earlier paper by the two authors, "Macro Momentum and the Economy", on the site of an Imperial College hedge fund conference. The published paper thanks the 2010 conference of that name, and the abstracts share most of their argument. So this page treats the earlier paper as its working paper. The data are from Datastream and the Federal Reserve. The paper gives no code and no funding disclosure.
 - **Faber.** Mebane T. Faber (Cambria Investment Management). "Relative Strength Strategies for Investing". "First Draft", April 2010, SSRN 1585517. The author's copy is at [mebfaber.com](https://mebfaber.com/wp-content/uploads/2016/05/SSRN-id1585517.pdf). It has no venue. Faber manages money at the firm that published it.
 
 The issue names the first author as Martin Kessler, and gives the year 2011. The journal's record says Stephan Kessler and 2013. A fourth source gives results after the sample: Jiang Du's robustness test on Quantpedia's blog, [20 February 2024](https://quantpedia.com/robustness-testing-of-country-and-asset-etf-momentum-strategies/).
@@ -12,18 +12,22 @@ The issue names the first author as Martin Kessler, and gives the year 2011. The
 
 **Read.** Read on 2026-12-28.
 
-- **Kessler and Scherer:** only the two abstracts. The journal's text is closed, and the link to the working paper no longer answers. So this page can't give their sample, their state variables, their costs or any of their numbers.
+- **Kessler and Scherer:** all 29 pages of the published PDF, with both appendices and both figures. The maintainer supplied it. Of the working paper, I read only the abstract, on Quantpedia's page.
 - **Faber:** all 22 pages of text from the PDF. The exhibits are images, and I read exhibits 8, 10.1 to 10.6 and 12 from them. The US sector tests belong to #4692.
 - **Quantpedia:** a subagent read the strategy page, and I checked its rule, its numbers and the abstract against the page's text. The free page shows no result from its own backtest.
 - **Du:** a subagent read the post. I read two of its tables from their images, those for the more liquid asset funds.
 
 ## Summary
 
-**Claim.** Asset classes that did best over the last months keep the lead for the next month. Faber claims this for five asset classes from 1973. Kessler and Scherer link the effect to the state of the economy.
+**Claim.** Asset classes that did best over the last months keep the lead for the next month. Faber claims this for five asset classes from 1973. Kessler and Scherer find the effect across 22 instruments from 1984, and link it to the state of the economy.
 
-**Kessler and Scherer, from the abstracts.** They rank currencies, bonds, real estate, commodities and equities against each other. The published abstract says that this momentum "is driven by macroeconomic state variables". The strategy "performs particularly well in times of economic distress". They read the return as "a payoff for rational investors hedging against predictable changes in the investment opportunity set".
+**Kessler and Scherer's method.**
 
-The working paper's abstract made one more claim. It said that the outperformance "survives both transaction costs as well as various stability tests". The published abstract does not repeat it.
+- **Universe:** 22 instruments, December 1983 to April 2010. They are five stock indices, eight government bond indices, five GSCI commodity indices, three currencies against the dollar, and one US REIT index.
+- **Returns:** monthly log returns in excess of one-month Libor, as a proxy for futures returns.
+- **Signal:** the last month's return, or the 12-month return without the last month. The base case holds half of each.
+- **Rule:** each month, buy the instruments at or above the median and short those below it, with equal weights on each side. Then scale the book to an expected volatility of 1% a year.
+- **The macro strategy:** the same rule on return forecasts from 60-month rolling regressions. Four inputs are monthly changes in the default spread, the term spread, the dividend yield and the three-month bill rate. The six-input version adds 12-month changes in US unemployment and producer confidence.
 
 **Faber's method.**
 
@@ -34,7 +38,28 @@ The working paper's abstract made one more claim. It said that the outperformanc
 - **Benchmark:** the five classes in equal shares, rebalanced monthly.
 - **Costs:** "Taxes, commissions, and slippage are excluded".
 
-**Findings, as the sources report them.** Faber's Sharpe ratios use a fixed 5.9% rate.
+**Kessler and Scherer's findings, as they report them.**
+
+| Setting | Sharpe | t-statistic |
+| --- | --- | --- |
+| One-month signal, 1984–2010 | 0.788 | 3.68 |
+| 12-month signal without the last month, 1984–2010 | 0.856 | 4.63 |
+| Both signals, 1984–2010 | 0.983 | 5.16 |
+| S&P 500, 1984–2010 | 0.381 | 1.77 |
+| Both signals, without stocks | 0.952 | 4.89 |
+| Both signals, in all expansions | 1.04 | 5.03 |
+| Both signals, in all contractions | 0.97 | 1.63 |
+| One-month signal, in all contractions | 1.74 | 2.93 |
+| Both signals, July 2009 to April 2010 | −0.24 | −0.22 |
+| Macro strategy, six inputs, 1988–2010 | 0.53 | 2.45 |
+| Part of momentum that the macro model predicts, 1988–2010 | 1.14 | 5.39 |
+| The rest of momentum, 1988–2010 | 0.16 | 0.75 |
+
+- **Against the S&P 500:** a block bootstrap rejects equal Sharpe ratios, at p = 0.036.
+- **Volatility:** the strategy "remains profitable" with volatility-adjusted returns. A footnote gives Sharpe ratios of 0.928, 0.770 and 1.021.
+- **Alpha:** with fixed exposures to hedge fund and Fama–French factors, the alpha is 1.57% a year at 1% volatility (t = 7.37, 1994–2009). When the exposures vary with the macro variables, the alpha is about 0.1% (t = 0.945).
+
+**Faber's findings, as he reports them.** His Sharpe ratios use a fixed 5.9% rate.
 
 | Setting | Return a year | Volatility | Sharpe | Max drawdown |
 | --- | --- | --- | --- | --- |
@@ -67,13 +92,23 @@ By decade, the average-period, top-three rule beat equal weights by 5.94% a year
 
 **Quantpedia's drawdown does not match its source.** The page gives −47.77% for the top three and cites Exhibit 10.6. That exhibit gives −39.84%. The number appears in none of the asset-class exhibits read here.
 
-**The economic explanation is unchecked here.** The abstracts give no coefficient, no sample and no test. A hedging premium should pay less in good times. The abstracts say that the strategy did well in distress, and that alone does not separate a risk premium from mispricing.
+**"Particularly well" in recessions holds for one signal only.** The one-month signal earned more in contractions (p = 0.0002). The 12-month signal shows no significant difference. The combined base case has a Sharpe ratio of 0.97 in contractions and 1.04 in expansions. The sample has three contractions, and the authors say that more cycles would be better.
 
-**No cost is charged in any of the results.** Faber says that a round trip of 1% would leave a profit, but he shows no net result. He puts the extra tax at 50 to 150 basis points a year, and says to use a tax-deferred account.
+**The macro attribution leans on the last crisis.** The part of momentum that the macro model does not predict has a t-statistic of 0.75 over the whole sample. Without the months from 2007, it is 2.45, by the authors' own count. The predicted part has an excess kurtosis of 61, so a few months carry much of it.
 
-**No test statistic.** Faber tests six ranking measures and four holding counts, or 24 rules, with no interval and no correction. In his favour, all 24 beat equal weights on return, and he calls the paper a set of simple methods.
+**Zero alpha may be low power.** The conditional model fits 45 coefficients, and the factor data in the appendix cover 192 months. An insignificant intercept does not prove that the macro variables explain the return.
 
-**The trade uses the close that makes the signal.** A real order can't know the close that it trades at. For a monthly rule on broad indices the error is probably small, but Faber does not measure it.
+**The risk explanation is not settled.** The abstract reads the return as "a payoff for rational investors hedging". Section 4.1 says that the strategies "do not capture a macroeconomic risk premia". No test separates the hedging account from slow reaction to news.
+
+**The paper does not isolate trend.** It shows by a chart of weights that the positions move. It does not compare the rule with each asset's long-run mean, or with a time-series momentum strategy on the same assets.
+
+**The paper has small mismatches.** A footnote counts 21 assets, and Table 7 lists 22. The text gives a t-statistic of 1.71 where Table 2 gives 1.96. The footnote on volatility-adjusted returns names its last two columns "12-month" and "12−1-month", but the main table's columns are the 12−1-month signal and the combination.
+
+**No source shows a result after costs.** Kessler and Scherer say that their results are "resistant to transaction costs", but they print no cost, no turnover and no net return. They offer the material on request. Faber says that a round trip of 1% would leave a profit, but he shows no net result. He puts the extra tax at 50 to 150 basis points a year, and says to use a tax-deferred account.
+
+**Faber gives no test statistic.** He tests six ranking measures and four holding counts, or 24 rules, with no interval and no correction. In his favour, all 24 beat equal weights on return, and he calls the paper a set of simple methods.
+
+**The trade uses the close that makes the signal.** Both papers do this. A real order can't know the close that it trades at. For a monthly rule on broad indices the error is probably small, but neither paper measures it.
 
 **The end of the sample helps the rule.** 2008 is the largest loss for equal weights, and the bond index gave the rule somewhere to go. The sample also starts before a long fall in bond yields.
 
@@ -94,11 +129,15 @@ My whole-sample figures are 0.40 and 0.54, so they differ a little from the reco
 
 **That unit does not test this rule.** Four of its five funds hold stocks, and it has no commodities or real estate. So the repo has no result for the five-class rule after 2010. Du's test is the nearest evidence, and it finds almost no gain for the 12-month, top-three rule before fees.
 
-**The ranking bias is visible in Faber's own tables.** With 12-month ranks, the top class alone has a volatility of 18.89%, against 10.15% for equal weights. It earns more than the top three, but with a lower Sharpe ratio. That fits a rank on raw returns that picks the most volatile class. None of the three texts tests a rank on return over volatility, or inverse-volatility weights.
+**The ranking bias is visible in Faber's own tables.** With 12-month ranks, the top class alone has a volatility of 18.89%, against 10.15% for equal weights. It earns more than the top three, but with a lower Sharpe ratio. That fits a rank on raw returns that picks the most volatile class. Kessler and Scherer name the same risk for stocks. Their volatility-adjusted Sharpe ratios are 0.928, 0.770 and 1.021, against 0.788, 0.856 and 0.983 in the main table. So the adjustment changes little in a long-short book of 22 instruments. No source tests it in a long-only book of five.
 
 **One volatility-adjusted rank here has already failed.** `bond-etf-risk-adj-rotation` ranks four bond funds by six-month return over volatility. Its Sharpe ratio is 0.20 against 0.21 for buy and hold, and it is rejected. The volatilities of bonds, stocks and commodities differ more, so that result does not settle the question.
 
 **Cross-asset rotation overlaps with trend.** `us-intl-dual-momentum-daily` adds an absolute filter to a rank of two stock funds. Its Sharpe ratio is 0.50 against 0.47 for IVV, but since the end of 2014 it is 0.53 against 0.84. Faber's filter gives his best drawdown, and that part is a trend rule, not a rotation. `time-series-momentum-is-it-there.md` says how to test such a rule: against the sign of each asset's long-run mean. A rotation needs the same care, because it can earn a return by holding the classes that rose on average.
+
+**Kessler and Scherer's rule is not the rule of the funds.** Theirs is long and short, on 22 indices, and scaled to a volatility target. Half of its signal is a one-month return, which trades often. Quantpedia's rule is long only, on five funds, with 12 months. So the paper's Sharpe ratio of 0.98 is not evidence for Quantpedia's rule. A build here would need the GSCI sector indices and foreign bond indices, and the harness's UK tax rules do not cover short positions.
+
+**The macro strategy is the weaker one.** The regression forecasts have a Sharpe ratio of 0.53, against 0.98 for plain momentum. So the paper gives no reason to add macro inputs to a rotation rule. Its unemployment and confidence series carry a one-month lag, but the paper does not say that it uses first releases.
 
 **The macro link is not new to the repo's reviews.** `value-momentum-everywhere.md` also explains momentum across asset classes by a common risk, funding liquidity, and only in part. #1541 reviews macro momentum, which trades on the economic data directly.
 
