@@ -91,6 +91,7 @@ FUNDS: dict[str, Fund] = {
     "EWZ": Fund(((date(2024, 9, 1), None),), "US4642864007"),
     "GLD": Fund(((date(2011, 10, 1), None),), "US78463V1070"),
     "GREK": Fund(((date(2018, 11, 1), None),), "US37950E3669"),
+    "GRID": Fund(((date(2016, 10, 1), None),), "US33737A1088"),
     "IEF": Fund(((date(2024, 3, 1), None),), "US4642874402"),
     "IHYG.L": Fund(((date(2010, 9, 6), None),), "IE00B66F4759"),
     "IUKP.L": Fund(((date(2010, 7, 10), None),), "IE00B1TXLS18"),

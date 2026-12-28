@@ -1,0 +1,25 @@
+name: GRID versus GLD infrastructure-and-gold barbell
+description: "Monthly dual-momentum switch between First Trust NASDAQ Clean Edge Smart Grid Infrastructure Index Fund (GRID) and SPDR Gold Shares (GLD), grounded in Andonov, Kraussl, and Rauh (2021), Antonacci (2014), and docs/tickers/GRID.md. Pairing cyclical industrial grid equities with low-correlation gold (0.145 daily correlation) tests whether switching into a real-asset safe haven cushions infrastructure drawdowns. Each month it holds the stronger of GRID or GLD by trailing 126-day return whenever trailing 200-day return is positive, scaled to a 12% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of GRID and GLD bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [GRID, GLD]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.12
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Antonacci (2014)
+  sample_end: 2013
+  published: 2014

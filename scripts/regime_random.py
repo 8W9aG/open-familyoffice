@@ -411,11 +411,13 @@ def strategy_row(base: str, saved: Mapping[str, Any]) -> dict[str, Any]:
             "forecast periods": len(calm)}  # fmt: skip
 
 
-def report(cache: Path) -> list[dict[str, Any]]:  # pragma: no cover (reads the cache)
+def report(cache: Path,
+           results: Path = RESULTS) -> list[dict[str, Any]]:  # pragma: no cover  # fmt: skip
     """Write the results from the saved runs: one row per strategy, then the summary.
 
     Args:
         cache: The folder of the saved runs.
+        results: The file to write.
 
     Returns:
         The rows.
@@ -430,9 +432,9 @@ def report(cache: Path) -> list[dict[str, Any]]:  # pragma: no cover (reads the 
             row["gate check"] = json.loads(check.read_text())
         rows.append(row)
     ok = [r for r in rows if "error" not in r]
-    RESULTS.parent.mkdir(parents=True, exist_ok=True)
+    results.parent.mkdir(parents=True, exist_ok=True)
     lines = [*rows, {"summary": summary(ok), "draws": DRAWS, "match": MATCH, "seed": SEED}]
-    RESULTS.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in lines))
+    results.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in lines))
     return rows
 
 
@@ -457,12 +459,22 @@ def main() -> None:  # pragma: no cover (the CLI)
     parser.add_argument("--shard", default="1/1", help="this process's share, such as 2/3")
     parser.add_argument("--only", nargs="*", default=(), help="these strategies only")
     parser.add_argument("--draws", type=int, default=DRAWS, help="random gates a variant")
+    parser.add_argument("--stored", action="store_true", help="read the stores, with no pull")
+    parser.add_argument("--results", type=Path, default=RESULTS, help="the report's file")
     args = parser.parse_args()
     if args.action == "run":
         from regime_random_run import run_all
 
         k, n = (int(x) for x in args.shard.split("/"))
-        run_all(Path(CACHE), args.cache, list(args.only) or study_ids(), k - 1, n, args.draws)
+        run_all(
+            Path(CACHE),
+            args.cache,
+            list(args.only) or study_ids(),
+            k - 1,
+            n,
+            args.draws,
+            args.stored,
+        )
     elif args.action == "check":
         from regime_random_run import _factors, gate_check
 
@@ -472,8 +484,8 @@ def main() -> None:  # pragma: no cover (the CLI)
             (args.cache / f"{base}{GATE_CHECK}").write_text(json.dumps(out))
             print(base, out, flush=True)
     else:
-        rows = report(args.cache)
-        print(f"{len(rows)} strategies; results at {RESULTS.relative_to(ROOT)}")
+        rows = report(args.cache, args.results)
+        print(f"{len(rows)} strategies; results at {args.results}")
 
 
 if __name__ == "__main__":

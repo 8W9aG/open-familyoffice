@@ -4,7 +4,7 @@
 
 - **Claim:** CADUSD falls in turbulent markets, so holding it only in calm ones beats holding it.
 - **Rule:** Each day, hold CADUSD long while the fitted market condition is one of the two calmest, else bills.
-- **Result:** Sharpe +0.10 against CADUSD's -0.03 from 2003 to 2026, with a drawdown of 10% against 34%; rejected.
+- **Result:** Sharpe +0.18 against CADUSD's -0.03 from 2003 to 2026, with a drawdown of 11% against 34%; rejected.
 
 ## The claim
 
@@ -92,3 +92,21 @@ Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so t
 | Deflated Sharpe ratio | 0.689 | 0.685 |
 
 The verdict does not change.
+
+## Rerun with the regime model fixed (2026-12-28, #4620)
+
+`regime(markov)` kept its probabilities as plain floats, and a small transition between two conditions became exactly 0. It could never grow again, so the fit was wrong. The model now keeps logarithms. Of 8,982 days from 1990, 1,264 get another condition. Both runs are on the same days, prices and costs, so only the model differs.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.14% | +2.50% |
+| Volatility | 4.45% | 4.25% |
+| Sharpe ratio, net | +0.100 | +0.185 |
+| Maximum drawdown | -9.9% | -10.6% |
+| Time in the market | 37.9% | 37.6% |
+| Costs, of capital | 6.1% | 6.1% |
+| Deflated Sharpe ratio | 0.685 | 0.813 |
+| Random exposure of the same size, p | 0.27 | 0.14 |
+
+The verdict does not change. The rule does better with the correct fit, but the deflated Sharpe ratio is still under 0.95. The harness still can't tell the rule from holding the pair at random on the same share of days.

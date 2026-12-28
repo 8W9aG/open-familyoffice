@@ -19,9 +19,11 @@ published on 2021-06-04.
 
 from __future__ import annotations
 
+import contextlib
+import hashlib
 import json
 import statistics
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -37,6 +39,41 @@ VALUE = "value"  # the field that a factor is read from
 # One reading of the rows: when it starts to hold, when each row can be read (rising), and the
 # model's output on each row.
 Reading = tuple[float, np.ndarray, list[Any]]
+
+
+@contextlib.contextmanager
+def shared_refits() -> Iterator[None]:
+    """Refit each model once in a process, however many runs read the same factor rows (#4620).
+
+    A study runs many strategies on the same factors, and most of its time went into the same
+    refits again. A refit depends only on the rows, the settings and the model that it starts
+    from. So, inside this context, ``conditions.Expanding`` keeps each refit by those.
+
+    Yields:
+        Nothing.
+    """
+    real, kept = conditions.Expanding._refit, {}
+
+    def refit(run: conditions.Expanding) -> None:
+        """``Expanding._refit``, or what it gave for the same rows, settings and start.
+
+        Args:
+            run: The run to refit.
+        """
+        rows = hashlib.sha256(np.asarray(run.rows, dtype=float).tobytes()).digest()
+        start = run.model
+        key = (rows, run.k, run.memory, None if start is None else id(start))
+        if key not in kept:
+            real(run)
+            kept[key] = (run.model, run.prior, start)  # holds the start, so its id stays its own
+        run.model, run.prior, _ = kept[key]
+
+    # A method set on the class reaches the runs that the rule's own reads make.
+    conditions.Expanding._refit = refit
+    try:
+        yield
+    finally:
+        conditions.Expanding._refit = real
 
 
 def _seconds(time: str) -> float:
