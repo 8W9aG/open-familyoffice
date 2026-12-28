@@ -13,6 +13,8 @@ Two models, each with one diagonal Gaussian per condition, fitted by EM:
 - **The hidden Markov model** (``memory=True``) has a transition matrix. A period's condition
   is the forward filter's probability, from the factors up to that period. The smoothed
   probabilities use later data, so they are never returned (``docs/literature/hmmlearn.md``).
+  Its probabilities are kept as natural logarithms. A small transition stored as a plain
+  float underflows to exactly 0, and EM can never raise a 0 again (#4620).
 
 A fit has no seed. The first fit's EM starts from the periods split into quantiles of a
 turbulence score, and each refit starts from the last fit. After each fit, the conditions
@@ -26,7 +28,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import cast
+from typing import NamedTuple, cast
 
 import numpy as np
 
@@ -50,16 +52,30 @@ class Fit:
     """A fitted model of market conditions, with condition 0 the calmest.
 
     Attributes:
-        weights: The mixture's weights, or the Markov model's first-period probabilities.
-        transitions: The Markov model's transition matrix, row to column. None for the mixture.
+        weights: The mixture's weights, or the logs of the Markov model's first-period
+            probabilities.
+        log_transitions: The logs of the Markov model's transition matrix, row to column.
+            None for the mixture.
         means: Each condition's mean of each factor.
         variances: Each condition's variance of each factor.
     """
 
     weights: np.ndarray
-    transitions: np.ndarray | None
+    log_transitions: np.ndarray | None
     means: np.ndarray
     variances: np.ndarray
+
+
+class Moves(NamedTuple):
+    """What the Markov model's M-step needs beside the posteriors, as logs.
+
+    Attributes:
+        first: The first period's posterior.
+        sums: The summed expected transitions, row to column.
+    """
+
+    first: np.ndarray
+    sums: np.ndarray
 
 
 def _log_densities(fit: Fit, x: np.ndarray) -> np.ndarray:
@@ -93,25 +109,40 @@ def _scaled(fit: Fit, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return np.exp(logs - top[:, None]), top
 
 
-def _forward(weights: np.ndarray, transitions: np.ndarray,
-             b: np.ndarray) -> tuple[np.ndarray, np.ndarray]:  # fmt: skip
+def _ahead(log_alpha: np.ndarray, log_transitions: np.ndarray) -> np.ndarray:
+    """The next period's log probabilities, before its factors.
+
+    Args:
+        log_alpha: This period's filtered log probabilities.
+        log_transitions: The logs of the transition matrix.
+
+    Returns:
+        One log probability per condition.
+    """
+    out: np.ndarray = np.logaddexp.reduce(log_alpha[:, None] + log_transitions)
+    return out
+
+
+def _forward(log_weights: np.ndarray, log_transitions: np.ndarray,
+             logs: np.ndarray) -> tuple[np.ndarray, np.ndarray]:  # fmt: skip
     """The forward filter: each period's condition given the periods up to it.
 
     Args:
-        weights: The Markov model's first-period probabilities.
-        transitions: Its transition matrix.
-        b: The scaled densities, from :func:`_scaled`.
+        log_weights: The logs of the Markov model's first-period probabilities.
+        log_transitions: The logs of its transition matrix.
+        logs: The log densities, from :func:`_log_densities`.
 
     Returns:
-        The filtered probabilities, one row per period, and each period's normaliser.
+        The filtered log probabilities, one row per period, and the log of each period's
+        normaliser.
     """
-    alpha, norms = np.empty_like(b), np.empty(len(b))
-    prior = weights
-    for t in range(len(b)):
-        a = prior * b[t]
-        norms[t] = a.sum()
-        alpha[t] = a / norms[t]
-        prior = alpha[t] @ transitions
+    alpha, norms = np.empty_like(logs), np.empty(len(logs))
+    prior = log_weights
+    for t in range(len(logs)):
+        a = prior + logs[t]
+        norms[t] = np.logaddexp.reduce(a)
+        alpha[t] = a - norms[t]
+        prior = _ahead(alpha[t], log_transitions)
     return alpha, norms
 
 
@@ -125,15 +156,17 @@ def filtered(fit: Fit, rows: Sequence[Sequence[float]]) -> np.ndarray:
     Returns:
         One row per period, one column per condition, each row summing to 1.
     """
-    b, _ = _scaled(fit, np.asarray(rows, dtype=float))  # pragma: no mutate, equivalent: cast
-    if fit.transitions is None:
-        p: np.ndarray = fit.weights * b
+    x = np.asarray(rows, dtype=float)  # pragma: no mutate, equivalent: the arithmetic casts
+    if fit.log_transitions is None:
+        p: np.ndarray = fit.weights * _scaled(fit, x)[0]
         posterior: np.ndarray = p / p.sum(axis=1, keepdims=True)
         return posterior
-    return _forward(fit.weights, fit.transitions, b)[0]
+    alpha, _norms = _forward(fit.weights, fit.log_transitions, _log_densities(fit, x))
+    found: np.ndarray = np.exp(alpha)
+    return found
 
 
-def _expect(fit: Fit, x: np.ndarray) -> tuple[np.ndarray, np.ndarray | None, float]:
+def _expect(fit: Fit, x: np.ndarray) -> tuple[np.ndarray, Moves | None, float]:
     """EM's E-step: each period's condition given all the periods, the transitions, the fit.
 
     Inside a fit this uses the whole of ``x``, which is only the data before the refit.
@@ -143,26 +176,27 @@ def _expect(fit: Fit, x: np.ndarray) -> tuple[np.ndarray, np.ndarray | None, flo
         x: The factors, one row per period.
 
     Returns:
-        Each period's posterior, the summed expected transitions (None for the mixture), and
-        the log-likelihood.
+        Each period's posterior, the expected transitions (None for the mixture), and the
+        log-likelihood.
     """
-    b, top = _scaled(fit, x)
-    if fit.transitions is None:
+    if fit.log_transitions is None:
+        b, top = _scaled(fit, x)
         p = fit.weights * b
         norms = p.sum(axis=1)
         return p / norms[:, None], None, float(np.log(norms).sum() + top.sum())
-    alpha, norms = _forward(fit.weights, fit.transitions, b)
-    beta, ahead = np.ones_like(b), np.empty_like(b)
-    for t in range(len(b) - 2, -1, -1):
-        ahead[t] = b[t + 1] * beta[t + 1] / norms[t + 1]
-        beta[t] = fit.transitions @ ahead[t]
-    moves = fit.transitions * (alpha[:-1].T @ ahead[:-1])
-    gamma = alpha * beta
-    gamma /= gamma.sum(axis=1, keepdims=True)
-    return gamma, moves, float(np.log(norms).sum() + top.sum())
+    logs = _log_densities(fit, x)
+    alpha, norms = _forward(fit.weights, fit.log_transitions, logs)
+    beta, ahead = np.zeros_like(logs), np.empty_like(logs)
+    for t in reversed(range(len(logs) - 1)):
+        ahead[t] = logs[t + 1] + beta[t + 1] - norms[t + 1]
+        beta[t] = np.logaddexp.reduce(fit.log_transitions + ahead[t], axis=1)
+    pairs = alpha[:-1, :, None] + fit.log_transitions + ahead[:-1, None, :]
+    gamma = alpha + beta  # sums to 1 already, because ``ahead`` has the filter's normalisers
+    moves = Moves(gamma[0], np.logaddexp.reduce(pairs))
+    return np.exp(gamma), moves, float(norms.sum())
 
 
-def _maximise(fit: Fit, x: np.ndarray, gamma: np.ndarray, moves: np.ndarray | None,
+def _maximise(fit: Fit, x: np.ndarray, gamma: np.ndarray, moves: Moves | None,
               floor: np.ndarray) -> Fit:  # fmt: skip
     """EM's M-step: the parameters that the posteriors make most likely.
 
@@ -172,7 +206,7 @@ def _maximise(fit: Fit, x: np.ndarray, gamma: np.ndarray, moves: np.ndarray | No
         fit: The model before the step.
         x: The factors, one row per period.
         gamma: Each period's posterior.
-        moves: The summed expected transitions, or None for the mixture.
+        moves: The expected transitions, or None for the mixture.
         floor: Each factor's smallest variance.
 
     Returns:
@@ -186,11 +220,13 @@ def _maximise(fit: Fit, x: np.ndarray, gamma: np.ndarray, moves: np.ndarray | No
     variances = np.maximum(np.where(used[:, None], spread, fit.variances), floor)
     if moves is None:
         return Fit(mass / mass.sum(), None, means, variances)
-    rows = moves.sum(axis=1, keepdims=True)
+    rows = np.logaddexp.reduce(moves.sums, axis=1, keepdims=True)
     # Moves come only from the Markov model, so it has transitions.
-    before = cast("np.ndarray", fit.transitions)  # pragma: no mutate, equivalent: a type hint
-    transitions = np.where(rows > 0, moves / np.where(rows > 0, rows, 1.0), before)
-    return Fit(gamma[0], transitions, means, variances)
+    before = cast("np.ndarray", fit.log_transitions)  # pragma: no mutate, equivalent: a type hint
+    seen = rows > -np.inf
+    safe_rows = np.where(seen, rows, 0.0)  # pragma: no mutate, equivalent: unseen is kept
+    log_transitions = np.where(seen, moves.sums - safe_rows, before)
+    return Fit(moves.first, log_transitions, means, variances)
 
 
 def _start(x: np.ndarray, k: int, memory: bool, floor: np.ndarray) -> Fit:
@@ -218,7 +254,7 @@ def _start(x: np.ndarray, k: int, memory: bool, floor: np.ndarray) -> Fit:
         return Fit(weights, None, means, variances)
     transitions = np.full((k, k), (1 - STAY) / (k - 1))
     np.fill_diagonal(transitions, STAY)
-    return Fit(weights, transitions, means, variances)
+    return Fit(np.log(weights), np.log(transitions), means, variances)
 
 
 def _sort(fit: Fit, scale: np.ndarray) -> Fit:
@@ -233,7 +269,7 @@ def _sort(fit: Fit, scale: np.ndarray) -> Fit:
     """
     relative = (fit.variances / scale).sum(axis=1)
     order = np.argsort(relative, kind="stable")  # pragma: no mutate, equivalent: only ties
-    moves = None if fit.transitions is None else fit.transitions[np.ix_(order, order)]
+    moves = None if fit.log_transitions is None else fit.log_transitions[np.ix_(order, order)]
     return Fit(fit.weights[order], moves, fit.means[order], fit.variances[order])
 
 
@@ -251,7 +287,8 @@ def fit(rows: Sequence[Sequence[float]], k: int, memory: bool, start: Fit | None
         The model, with its conditions sorted so that condition 0 is the calmest.
 
     Raises:
-        ValueError: ``k`` is below 2, or there are fewer than k periods.
+        ValueError: ``k`` is below 2, there are fewer than k periods, or a step of EM gives a
+            number that is not finite, such as from a factor that is not a number.
     """
     if k < 2:
         raise ValueError(f"k {k}: need at least 2 conditions")
@@ -264,6 +301,8 @@ def fit(rows: Sequence[Sequence[float]], k: int, memory: bool, start: Fit | None
     for _ in range(ITERATIONS):
         gamma, moves, loglik = _expect(model, x)
         model = _maximise(model, x, gamma, moves, floor)
+        if not np.isfinite([loglik, *model.means.flat, *model.variances.flat]).all():
+            raise ValueError(f"the fit of {k} conditions on {len(x)} periods is not finite")
         if loglik - last < TOLERANCE * abs(loglik):
             break
         last = loglik
@@ -287,7 +326,7 @@ class Expanding:
         rows: The factors added so far.
         probabilities: Each period's probabilities, or None before ``first``.
         model: The last fit, or None before ``first``.
-        prior: The Markov model's probabilities for the next period, before its factors.
+        prior: The Markov model's log probabilities for the next period, before its factors.
     """
 
     memory: bool
@@ -314,9 +353,11 @@ class Expanding:
     def _refit(self) -> None:
         """Fit the model on the rows so far, and run its filter up to the last of them."""
         self.model = fit(self.rows, self.k, self.memory, self.model)
-        if self.model.transitions is not None:
-            alpha = filtered(self.model, self.rows)
-            self.prior = alpha[-1] @ self.model.transitions
+        moves = self.model.log_transitions
+        if moves is not None:
+            x = np.asarray(self.rows, dtype=float)  # pragma: no mutate, equivalent: casts
+            logs = _log_densities(self.model, x)
+            self.prior = _ahead(_forward(self.model.weights, moves, logs)[0][-1], moves)
 
     def add(self, row: Sequence[float]) -> np.ndarray | None:
         """Add the next period, and give its probabilities.
@@ -335,14 +376,16 @@ class Expanding:
         if model is None:
             self.probabilities.append(None)
             return None
-        b, _ = _scaled(model, np.asarray([row], dtype=float))
-        if model.transitions is None:
-            a = model.weights * b[0]
+        x = np.asarray([row], dtype=float)  # pragma: no mutate, equivalent: arithmetic casts
+        if model.log_transitions is None:
+            a = model.weights * _scaled(model, x)[0][0]
+            p: np.ndarray = a / a.sum()
         else:
-            a = cast("np.ndarray", self.prior) * b[0]  # set by the refit before any row
-        p: np.ndarray = a / a.sum()
-        if model.transitions is not None:
-            self.prior = p @ model.transitions
+            prior = cast("np.ndarray", self.prior)  # pragma: no mutate, equivalent: a type hint
+            logs = prior + _log_densities(model, x)[0]  # the refit set the prior before any row
+            logs -= np.logaddexp.reduce(logs)
+            self.prior = _ahead(logs, model.log_transitions)
+            p = np.exp(logs)
         self.probabilities.append(p)
         return p
 

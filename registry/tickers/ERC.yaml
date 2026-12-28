@@ -1,0 +1,17 @@
+name: "Allspring Multi-Sector Income Fund"
+market: equities
+venue: NYSE American
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "ERC"
+spread:
+  bps: 19.9
+  since: 2011-12-01
+  source: https://www.cboe.com/us/equities/market_statistics/rule605/
+  checked: 2026-12-28
+borrow:
+  percent: 0.25
+  source: ftp://ftp3.interactivebrokers.com/usa.txt
+  checked: 2026-12-27

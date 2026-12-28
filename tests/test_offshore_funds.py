@@ -75,10 +75,16 @@ US_VENUES = ("NYSE", "NYSE Arca", "NASDAQ", "Nasdaq", "Cboe BZX", "New York Stoc
 
 
 def test_every_us_listed_fund_in_the_registry_has_a_status():
-    funds = {code for code, t in load().tickers.items()
+    # A closed-end fund is a company with a fixed number of shares and, for most, no end date.
+    # HMRC doesn't take its ordinary shares as an offshore fund (its manual, IFM12244, #4585).
+    registry = load()
+    closed_end = set(registry.baskets["closed-end-funds"].members)
+    assert not closed_end & set(FUNDS)
+    funds = {code for code, t in registry.tickers.items()
              if t.tradable and (t.venue in US_VENUES or t.venue.startswith("Vanguard"))
              and FUND_NAME.search(t.name) and "Inc." not in t.name
              and "spin-off" not in t.name}  # fmt: skip
+    funds -= closed_end
     assert funds <= set(FUNDS), sorted(funds - set(FUNDS))
 
 

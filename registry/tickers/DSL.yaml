@@ -1,0 +1,17 @@
+name: "DoubleLine Income Solutions Fund"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "DSL"
+spread:
+  bps: 10.1
+  since: 2018-10-01
+  source: https://www.cboe.com/us/equities/market_statistics/rule605/
+  checked: 2026-12-28
+borrow:
+  percent: 1.1009
+  source: ftp://ftp3.interactivebrokers.com/usa.txt
+  checked: 2026-12-27

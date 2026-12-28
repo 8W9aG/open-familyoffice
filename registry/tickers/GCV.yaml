@@ -1,0 +1,17 @@
+name: "The Gabelli Convertible and Income Securities Fund Inc."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "GCV"
+spread:
+  bps: 58.2
+  since: 2011-12-01
+  source: https://www.cboe.com/us/equities/market_statistics/rule605/
+  checked: 2026-12-28
+borrow:
+  percent: 1.8353
+  source: ftp://ftp3.interactivebrokers.com/usa.txt
+  checked: 2026-12-27

@@ -1,0 +1,17 @@
+name: "Blackrock Municipal 2030 Target Term Trust"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "BTT"
+spread:
+  bps: 13.2
+  since: 2018-10-01
+  source: https://www.cboe.com/us/equities/market_statistics/rule605/
+  checked: 2026-12-28
+borrow:
+  percent: 10.9333
+  source: ftp://ftp3.interactivebrokers.com/usa.txt
+  checked: 2026-12-27

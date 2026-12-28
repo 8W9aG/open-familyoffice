@@ -1,0 +1,17 @@
+name: "Calamos Global Total Return Fund"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "CGO"
+spread:
+  bps: 56.2
+  since: 2011-12-01
+  source: https://www.cboe.com/us/equities/market_statistics/rule605/
+  checked: 2026-12-28
+borrow:
+  percent: 4.7544
+  source: ftp://ftp3.interactivebrokers.com/usa.txt
+  checked: 2026-12-27

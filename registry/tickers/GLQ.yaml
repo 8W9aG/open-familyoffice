@@ -1,0 +1,17 @@
+name: "Clough Global Equity Fund"
+market: equities
+venue: NYSE American
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "GLQ"
+spread:
+  bps: 29.2
+  since: 2011-12-01
+  source: https://www.cboe.com/us/equities/market_statistics/rule605/
+  checked: 2026-12-28
+borrow:
+  percent: 2.0211
+  source: ftp://ftp3.interactivebrokers.com/usa.txt
+  checked: 2026-12-27

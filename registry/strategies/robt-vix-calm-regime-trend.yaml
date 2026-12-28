@@ -1,0 +1,25 @@
+name: ROBT calm VIX regime trend
+description: "Weekly VIX-gated trend strategy on First Trust Nasdaq Artificial Intelligence and Robotics ETF (ROBT), grounded in Moreira and Muir (2017) and docs/tickers/ROBT.md. ROBT earns +0.119% per day in calm regimes versus -0.896% and -0.735% per day in stressed VIX regimes while volatility jumps from 1.29% to 4.58% per day. Each week it holds ROBT scaled to a 15% annualized volatility target whenever CBOE VIX (FRED VIXCLS) sits below 22 and trailing 126-day return is positive, holding three-month Treasury bills otherwise. The benchmark is ROBT bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [ROBT]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.15
+  vix_cap: 22.0
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: series(fred.VIXCLS) < $vix_cap and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017
