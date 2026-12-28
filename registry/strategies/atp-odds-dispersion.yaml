@@ -1,0 +1,20 @@
+name: Back a named bookmaker's price on an ATP player when it beats the bookmakers' consensus
+description: "On the ATP tour's men's singles. It takes Kaunitz, Zhong and Kreiner's (2017) football rule to tennis. For each player, the consensus probability is 1 over Odds Portal's mean closing odds (Avg, from 2010), less alpha. It bets one unit, 1% of the bankroll, at the highest closing price among the bookmakers that tennis-data names, with that bookmaker, when the price is above 1 over that probability. It places no bet at a price above Odds Portal's highest odds (Max), because such a price may be wrong or old. The Betfair Exchange is left out, because it charges commission. The rule decides at the start of the match. A bet that the bookmaker voids gets its stake back. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [ATP]
+benchmark: cash
+parameters:
+  alpha: 0.05
+  unit_stake: 0.01
+source:
+  cite: Kaunitz, Zhong and Kreiner (2017)
+  sample_end: 2015
+  published: 2017
+wanted:
+  - dataset: atp-timed-opening-odds
+    provider: The Odds API (historical odds)
+    access: paid
+    adds: ATP match prices of each bookmaker with the time of each quote, from the first one
+    expected: Shows whether a bookmaker's outlying price was on offer at the moment of the mean, and lets the rule bet before the close, where gaps between bookmakers should be wider
+    impact: high

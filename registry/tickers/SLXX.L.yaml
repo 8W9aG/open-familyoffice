@@ -1,0 +1,9 @@
+name: iShares Core GBP Corp Bond UCITS ETF
+market: bonds
+venue: London Stock Exchange
+regulated: true
+currency: GBP
+fees: ibkr-lse-funds
+sources:
+  - dataset: yahoo-finance
+    symbol: SLXX.L

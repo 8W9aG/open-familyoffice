@@ -1,0 +1,9 @@
+name: Sterling corporate bonds, bought and held
+description: "A passive reference (#4599), and the first unit quoted in pounds. It holds the iShares Core GBP Corp Bond UCITS ETF (SLXX.L) and reinvests its quarterly distributions each month. It pays Interactive Brokers' London commission and no stamp duty, because the fund is Irish and has no UK share register. Its prices and distributions convert from pounds to US dollars via FRED's DEXUSUK, and it is an HMRC reporting fund since June 2010. It has no signal and claims no edge, so it is no trial. Its benchmark is SPY bought and held on the same dates. It is prelive: it trades nothing until a live portfolio holds it."
+horizon: monthly
+status: prelive
+tickers: [SLXX.L]
+benchmark: SPY
+passive:
+  weights: {SLXX.L: 1}
+  rebalance: horizon

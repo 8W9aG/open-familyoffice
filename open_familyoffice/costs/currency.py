@@ -45,14 +45,15 @@ class Rate:
     per_dollar: Callable[[float], float]
 
 
-# Each other currency's rate. The Fed quotes the yuan to one dollar, but the dollars to one pound.
-# London quotes a share in pence, which its exchange calls GBX (#4569).
+# Each other currency's rate. The Fed quotes the yuan to one dollar, and the dollars to one pound
+# or one euro. London quotes some shares in pence, which its exchange calls GBX (#4569, #4599).
 RATES = {
     "CNY": Rate("DEXCHUS", lambda yuan: yuan),
+    "EUR": Rate("DEXUSEU", lambda dollars: 1 / dollars),
     "GBP": Rate("DEXUSUK", lambda dollars: 1 / dollars),
     "GBX": Rate("DEXUSUK", lambda dollars: 100 / dollars),
 }
-CAPITAL = ("CNY", "GBP")  # the currencies that a run's capital can have, beside BASE
+CAPITAL = ("CNY", "EUR", "GBP")  # the currencies that a run's capital can have, beside BASE
 # The markets whose assets cost cash.
 FUNDED = ("equities", "bonds", "commodities", "real estate", "crypto")
 
