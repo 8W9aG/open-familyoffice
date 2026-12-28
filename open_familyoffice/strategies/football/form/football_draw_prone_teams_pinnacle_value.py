@@ -1,11 +1,12 @@
 """Back the draw of two draw-prone teams when a soft price beats Pinnacle's fair odds.
 
 This revises :mod:`football_draw_excess_over_price`. That rule took its fair price from the mean
-of all the bookmakers, and so it bet the prices that the mean was behind. This rule makes the
-price check of :mod:`football_draws_pinnacle_value`: the best draw price among the bookmakers
-other than Pinnacle must be above Pinnacle's fair draw odds. It keeps a bet only when the two
-teams' last ``window`` priced matches held more draws than the odds of those matches expected
-(:meth:`football_draw_excess_over_price.Records.excess`).
+of all the bookmakers, and so it bet the prices that the mean was behind.
+
+This rule makes the price check of :mod:`football_draws_pinnacle_value`. The best draw price among
+the bookmakers other than Pinnacle must be above Pinnacle's fair draw odds. The rule then compares
+the draws in the two teams' last ``window`` priced matches to the draws that the odds expected
+(:meth:`football_draw_excess_over_price.Records.excess`). It keeps a bet only when there were more.
 """
 
 from __future__ import annotations
@@ -35,7 +36,8 @@ def forecast(match: betting.Match, records: Records, min_edge: float) -> betting
     if found is None:
         return None
     # Only the sign of the excess counts here, so the fixture's own probability is set to 1.
-    excess = records.excess(match, 1.0)
+    # pragma: no mutate, equivalent: a positive factor keeps the sign
+    excess = records.excess(match, 1.0)  # pragma: no mutate
     if excess is not None and excess > 0.0:
         return found
     return replace(found, bets=())
