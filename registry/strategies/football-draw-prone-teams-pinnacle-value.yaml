@@ -1,0 +1,14 @@
+name: Back the draw of two draw-prone teams when a soft price beats Pinnacle's fair odds
+description: "On the Primeira Liga (P1), Ligue 2 (F2), the Segunda División (SP2), Serie B (I2) and the Greek Super League (G1). A team's record is its last 20 priced league matches in the division. The two teams must together have drawn more of those matches than the odds of those matches expected, with the margin removed by Shin's method. Pinnacle's pre-closing home, draw and away odds, scaled to sum to 1, give the fair draw odds. The rule bets one unit, 1% of the bankroll, on the draw at the best price among the other individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange), when that price is above the fair draw odds. Home and away wins aren't bet. No bet without Pinnacle's prices, or from 23 July 2025, when football-data says Pinnacle's odds became out of date. It revises football-draw-excess-over-price, which took its fair price from the mean of the bookmakers. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: football-draw-prone-teams
+tickers: [P1, F2, SP2, I2, G1]
+benchmark: cash
+parameters:
+  window: 20
+  min_edge: 0.0
+  unit_stake: 0.01
+source:
+  cite: D1's research report, docs/tickers/D1.md (section 8, "Draws at Pinnacle's close")
+  sample_end: 2026-05-16
