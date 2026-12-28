@@ -127,3 +127,16 @@ The first two tests looked for shapes that mean the same in every stock. The mai
 **Checks on the method:** results shuffled among the stocks of each week must prove nothing. A planted effect must be found: each stock gets its own secret shape of 20 days, and gains 1% in the five days after the 5% of days that look most like it.
 
 **Trading:** only if question 1 or 2 is proved. The rule then gets its own commit, with real spreads and borrow fees.
+
+## Result of the third test: a trace that is too small to trade
+
+Run once on 9,198 stocks. The t of the shuffled results was never above 1.4 in size for the score, and the planted effect was found (t of 7.3 and 5.9). A slow second calculation gave the same forecast, and a change of the future changed none.
+
+| Question 1, all stocks | 2012 to 2017 | 2018 to 2026 |
+| --- | --- | --- |
+| Rank correlation of score and result | +0.0065 (t = 4.0) | +0.0023 (t = 2.1) |
+| Best tenth less worst tenth, a week, before costs | 7.7 bp (t = 3.4) | 3.3 bp (t = 1.4) |
+
+- **Question 1 is proved by the bar set before the test, and only just.** It is the first result on shapes in this search that is. It is also the third test on the same years, so a t of 2.1 is weak evidence.
+- **Question 2: no single stock is proved.** Of 1,924 stocks, none passed the search. The spread of their t values is 1.02, which is what luck gives.
+- **No trading rule is made, which departs from the plan.** The plan gave a proved question its own trading rule. A gain of 3.3 basis points a week can't pay for weekly trades, because T1 paid about 18. A test of it would only add a trial.
