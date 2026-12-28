@@ -152,3 +152,13 @@ Each test above scaled every path to the same spread, so a quiet drift and a cra
 - **Found:** to 2017, a t above the Bonferroni bar for 48, with the correction of 4 weeks. **Proved:** from 2018, the same sign and the one-sided bar for the number found.
 - **Checks:** shuffled results must prove nothing. A planted effect of 0.3% a week on one shape must be found. That is about the size that could pay for weekly trades.
 - **Trading:** only if a shape is proved with an effect above 0.18% a week, which is what T1's trades cost.
+
+## Result of the fourth test: none proved
+
+Run once on 882 weeks, with about 297 stocks in a large move in each week.
+
+- **Found: 1 of 48. Proved: 0.** The one is a jump up that holds, over 20 days. It gains 37.7 basis points a week to 2017 (t = 3.9), and 7.5 from 2018 (t = 0.6).
+- **The best shapes look like slow reactions to news.** After a jump that holds, prices rise a little more, and after a long slide they fall a little more. The effects of the two spans have a correlation of +0.39. That fits the known drift after earnings, which the registry has rules on already.
+- **The checks passed.** Three shuffles found nothing. The planted 0.3% a week was proved (t of 4.0 and 3.3). So an effect large enough to trade in most of these shapes would probably have shown.
+
+No trading rule follows.
