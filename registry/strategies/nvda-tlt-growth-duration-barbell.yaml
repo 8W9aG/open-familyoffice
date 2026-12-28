@@ -1,0 +1,25 @@
+name: NVDA versus TLT growth-and-duration barbell
+description: "Monthly dual-momentum switch between Nvidia Corporation (NVDA) and iShares 20+ Year Treasury Bond ETF (TLT), grounded in Antonacci (2014) and docs/tickers/NVDA.md. Pairing high-beta silicon growth (SPY beta 1.65) with long-duration U.S. Treasuries (-0.011 correlation with AGG) tests whether flight-to-safety duration cushions equity drawdowns across rate cycles. Each month it holds the stronger of NVDA or TLT by trailing 126-day return whenever trailing 200-day return is positive, scaled to a 12% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of NVDA and TLT bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [NVDA, TLT]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.12
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Antonacci (2014)
+  sample_end: 2013
+  published: 2014
