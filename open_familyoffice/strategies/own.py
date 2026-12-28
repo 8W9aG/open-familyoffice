@@ -11,7 +11,7 @@ from datetime import timedelta
 
 from open_familyoffice.costs import fxcarry
 from open_familyoffice.data.filings import earnings as pead
-from open_familyoffice.data.filings import filings, narrative
+from open_familyoffice.data.filings import filings, narrative, xbrl
 from open_familyoffice.data.macro import (
     cot,
     gdelt,
@@ -167,6 +167,42 @@ def _ticker_series(registry: Registry, strategy: Strategy) -> list[Source]:
     return found
 
 
+def _xbrl_symbols(registry: Registry, ticker: str, field: str) -> list[str]:
+    """The ``sec-xbrl`` symbols for one ticker and field, with its ``share_class`` (#4565).
+
+    Args:
+        registry: The registry.
+        ticker: The ticker's id.
+        field: One of ``xbrl.NAMES``.
+
+    Returns:
+        One symbol per CIK window, with ``share_class`` attached for class-scoped fields.
+    """
+    share_class = registry.tickers[ticker].share_class
+    return [xbrl.symbol(cik, field, share_class) for cik in _parts(registry, ticker, XBRL)]
+
+
+def _xbrl_sources(
+    registry: Registry, tickers: Sequence[str], fields: Sequence[str]
+) -> list[Source]:
+    """Build ``sec-xbrl`` sources for each ticker's CIKs and fields, with ``share_class`` (#4565).
+
+    Args:
+        registry: The registry.
+        tickers: Ticker ids.
+        fields: ``sec-xbrl`` field names.
+
+    Returns:
+        The ``sec-xbrl`` sources in ticker, CIK, field order.
+    """
+    return [
+        Source(XBRL, xbrl.symbol(cik, field, registry.tickers[t].share_class))
+        for t in tickers
+        for cik in _parts(registry, t, XBRL)
+        for field in fields
+    ]
+
+
 def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     """The series that a rule reads from its tickers' own sources: filings and memberships.
 
@@ -198,7 +234,7 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
         | (set(piotroski.XBRL_FIELDS) if uses(strategy.rule, "piotroski") else set())
     )  # a strategy with no rule has none
     ciks = [c for t in strategy.tickers for c in _parts(registry, t, XBRL)]
-    found = [Source(XBRL, f"{cik}.{field}") for cik in ciks for field in fields]
+    found = _xbrl_sources(registry, strategy.tickers, fields)
     named = sorted(indexes(strategy.rule))
     symbols = [s for t in strategy.tickers if (s := _own(registry, t, INDEX))]
     found += [Source(INDEX, f"{index}.{s}") for s in symbols for index in named]
@@ -221,8 +257,7 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
         eciks = [c for t in strategy.tickers for c in _parts(registry, t, EDGAR)]
         found += [Source(EDGAR, cik) for cik in eciks]
         seen = set(found)
-        for cik in ciks:
-            src = Source(XBRL, f"{cik}.{pead.EPS_FIELD}")
+        for src in _xbrl_sources(registry, strategy.tickers, (pead.EPS_FIELD,)):
             if src not in seen:
                 found.append(src)
                 seen.add(src)
