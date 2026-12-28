@@ -1,0 +1,283 @@
+{"lead": 1, "kind": "left-out", "slope": 1.36992, "n": 561, "brier": 0.05397, "log": 0.17369}
+{"lead": 1, "kind": "silver", "cycle": 2012, "n": 27, "silver": {"n": 27, "brier": 0.05848, "log": 0.19251}, "model": {"n": 27, "brier": 0.03941, "log": 0.13807}, "slope": null}
+{"lead": 1, "kind": "silver", "cycle": "all", "n": 229, "silver": {"n": 229, "brier": 0.05121, "log": 0.1673}, "model": {"n": 229, "brier": 0.05474, "log": 0.17898}, "slope": 1.50537}
+{"lead": 1, "kind": "silver", "cycle": 2014, "n": 26, "silver": {"n": 26, "brier": 0.0291, "log": 0.09642}, "model": {"n": 26, "brier": 0.02192, "log": 0.08509}, "slope": null}
+{"lead": 1, "kind": "silver", "cycle": 2016, "n": 27, "silver": {"n": 27, "brier": 0.06701, "log": 0.20121}, "model": {"n": 27, "brier": 0.07089, "log": 0.20164}, "slope": null}
+{"lead": 1, "kind": "silver", "cycle": 2018, "n": 63, "silver": {"n": 63, "brier": 0.06418, "log": 0.20505}, "model": {"n": 63, "brier": 0.06996, "log": 0.21836}, "slope": null}
+{"lead": 1, "kind": "silver", "cycle": 2020, "n": 29, "silver": {"n": 29, "brier": 0.048, "log": 0.17053}, "model": {"n": 29, "brier": 0.08347, "log": 0.28686}, "slope": null}
+{"lead": 1, "kind": "silver", "cycle": 2022, "n": 57, "silver": {"n": 57, "brier": 0.03766, "log": 0.12824}, "model": {"n": 57, "brier": 0.03786, "log": 0.13205}, "slope": null}
+{"lead": 7, "kind": "left-out", "slope": 1.32529, "n": 557, "brier": 0.05911, "log": 0.18615}
+{"lead": 7, "kind": "silver", "cycle": 2012, "n": 27, "silver": {"n": 27, "brier": 0.06729, "log": 0.21056}, "model": {"n": 27, "brier": 0.05436, "log": 0.18323}, "slope": null}
+{"lead": 7, "kind": "silver", "cycle": "all", "n": 225, "silver": {"n": 225, "brier": 0.0598, "log": 0.19122}, "model": {"n": 225, "brier": 0.05892, "log": 0.18786}, "slope": 1.35771}
+{"lead": 7, "kind": "silver", "cycle": 2014, "n": 26, "silver": {"n": 26, "brier": 0.03582, "log": 0.12105}, "model": {"n": 26, "brier": 0.02365, "log": 0.09093}, "slope": null}
+{"lead": 7, "kind": "silver", "cycle": 2016, "n": 27, "silver": {"n": 27, "brier": 0.09296, "log": 0.28234}, "model": {"n": 27, "brier": 0.08692, "log": 0.23991}, "slope": null}
+{"lead": 7, "kind": "silver", "cycle": 2018, "n": 60, "silver": {"n": 60, "brier": 0.07494, "log": 0.23022}, "model": {"n": 60, "brier": 0.07266, "log": 0.22849}, "slope": null}
+{"lead": 7, "kind": "silver", "cycle": 2020, "n": 28, "silver": {"n": 28, "brier": 0.05496, "log": 0.18838}, "model": {"n": 28, "brier": 0.0725, "log": 0.21786}, "slope": null}
+{"lead": 7, "kind": "silver", "cycle": 2022, "n": 57, "silver": {"n": 57, "brier": 0.03792, "log": 0.13126}, "model": {"n": 57, "brier": 0.04276, "log": 0.15211}, "slope": null}
+{"lead": 30, "kind": "left-out", "slope": 1.27803, "n": 501, "brier": 0.07213, "log": 0.22678}
+{"lead": 30, "kind": "silver", "cycle": 2012, "n": 26, "silver": {"n": 26, "brier": 0.082, "log": 0.26246}, "model": {"n": 26, "brier": 0.06869, "log": 0.22217}, "slope": null}
+{"lead": 30, "kind": "silver", "cycle": "all", "n": 147, "silver": {"n": 147, "brier": 0.06543, "log": 0.2133}, "model": {"n": 147, "brier": 0.08082, "log": 0.24788}, "slope": 1.49541}
+{"lead": 30, "kind": "silver", "cycle": 2016, "n": 19, "silver": {"n": 19, "brier": 0.12659, "log": 0.38005}, "model": {"n": 19, "brier": 0.14007, "log": 0.37787}, "slope": null}
+{"lead": 30, "kind": "silver", "cycle": 2018, "n": 27, "silver": {"n": 27, "brier": 0.06834, "log": 0.21114}, "model": {"n": 27, "brier": 0.05747, "log": 0.18962}, "slope": null}
+{"lead": 30, "kind": "silver", "cycle": 2020, "n": 22, "silver": {"n": 22, "brier": 0.06663, "log": 0.22989}, "model": {"n": 22, "brier": 0.13559, "log": 0.38954}, "slope": null}
+{"lead": 30, "kind": "silver", "cycle": 2022, "n": 53, "silver": {"n": 53, "brier": 0.03338, "log": 0.12363}, "model": {"n": 53, "brier": 0.05471, "log": 0.18477}, "slope": null}
+{"kind": "bias", "cycle": 2002, "n": 63, "error": -2.24498}
+{"kind": "bias", "cycle": 2004, "n": 36, "error": -1.9028}
+{"kind": "bias", "cycle": 2006, "n": 61, "error": 1.35141}
+{"kind": "bias", "cycle": 2008, "n": 44, "error": 0.3075}
+{"kind": "bias", "cycle": 2010, "n": 68, "error": 0.65101}
+{"kind": "bias", "cycle": 2012, "n": 36, "error": 3.35616}
+{"kind": "bias", "cycle": 2014, "n": 56, "error": -3.57181}
+{"kind": "bias", "cycle": 2016, "n": 36, "error": -5.17439}
+{"kind": "bias", "cycle": 2018, "n": 63, "error": -0.0461}
+{"kind": "bias", "cycle": 2020, "n": 40, "error": -7.5217}
+{"kind": "bias", "cycle": 2022, "n": 58, "error": -1.46768}
+{"kind": "fit", "lead": 1, "rho": 0.33535, "lean": {"governor": 0.5413, "senate": 0.94221}, "national": {"governor": 0.48383, "senate": 0.94839}, "prior_polls": 0.04346, "base": 3.95688, "sparse": 5.76076, "shared": 2.98452}
+{"lead": 1, "kind": "race", "office": "governor", "state": "AK", "won": 0, "polls": 7, "kept": true, "average": -7.28092, "effective": 2.25161, "margin": -7.10293, "model": 0.09778, "bid": 0.13, "ask": 0.14, "market": 0.135}
+{"lead": 1, "kind": "race", "office": "governor", "state": "AL", "won": 1, "polls": 5, "kept": true, "average": 7.74007, "effective": 1.53721, "margin": 7.84358, "model": 0.90244, "bid": 0.934, "ask": 0.938, "market": 0.936}
+{"lead": 1, "kind": "race", "office": "governor", "state": "AR", "won": 1, "polls": 2, "kept": true, "average": 19.0, "effective": 0.40384, "margin": 18.28082, "model": 0.97311, "bid": 0.973, "ask": 0.974, "market": 0.9735}
+{"lead": 1, "kind": "race", "office": "governor", "state": "AZ", "won": 0, "polls": 19, "kept": true, "average": -8.60075, "effective": 2.1339, "margin": -8.46891, "model": 0.06381, "bid": 0.087, "ask": 0.089, "market": 0.088}
+{"lead": 1, "kind": "race", "office": "governor", "state": "CA", "won": 0, "polls": 19, "kept": true, "average": -22.76832, "effective": 5.59343, "margin": -22.71529, "model": 0.0, "bid": 0.027, "ask": 0.03, "market": 0.0285}
+{"lead": 1, "kind": "race", "office": "governor", "state": "CO", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 1, "kind": "race", "office": "governor", "state": "CT", "won": 0, "polls": 12, "kept": true, "average": -16.96172, "effective": 2.72699, "margin": -16.89711, "model": 0.00065, "bid": 0.033, "ask": 0.037, "market": 0.035}
+{"lead": 1, "kind": "race", "office": "governor", "state": "FL", "won": 1, "polls": 32, "kept": true, "average": 4.4569, "effective": 10.00417, "margin": 4.44672, "model": 0.84643, "bid": 0.61, "ask": 0.62, "market": 0.615}
+{"lead": 1, "kind": "race", "office": "governor", "state": "GA", "won": 0, "polls": 17, "kept": true, "average": 0.29508, "effective": 3.57495, "margin": 0.24587, "model": 0.51968, "bid": 0.31, "ask": 0.32, "market": 0.315}
+{"lead": 1, "kind": "race", "office": "governor", "state": "HI", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 1, "kind": "race", "office": "governor", "state": "IA", "won": 0, "polls": 22, "kept": true, "average": -7.0906, "effective": 5.68242, "margin": -7.02037, "model": 0.0648, "bid": 0.13, "ask": 0.14, "market": 0.135}
+{"lead": 1, "kind": "race", "office": "governor", "state": "ID", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 1, "kind": "race", "office": "governor", "state": "IL", "won": 0, "polls": 4, "kept": true, "average": -18.42527, "effective": 0.93924, "margin": -18.09198, "model": 0.00504, "bid": 0.022, "ask": 0.027, "market": 0.0245}
+{"lead": 1, "kind": "race", "office": "governor", "state": "KS", "won": 0, "polls": 9, "kept": true, "average": 1.07621, "effective": 4.99481, "margin": 1.09917, "model": 0.59214, "bid": 0.69, "ask": 0.7, "market": 0.695}
+{"lead": 1, "kind": "race", "office": "governor", "state": "MA", "won": 0, "polls": 14, "kept": true, "average": -22.58791, "effective": 2.66639, "margin": -22.52442, "model": 1e-05, "bid": 0.026, "ask": 0.027, "market": 0.0265}
+{"lead": 1, "kind": "race", "office": "governor", "state": "MD", "won": 0, "polls": 1, "kept": true, "average": -27.0, "effective": 0.19133, "margin": -25.78525, "model": 0.0198, "bid": 0.007, "ask": 0.01, "market": 0.0085}
+{"lead": 1, "kind": "race", "office": "governor", "state": "ME", "won": 0, "polls": 26, "kept": true, "average": -10.02423, "effective": 8.86822, "margin": -10.01799, "model": 0.01144, "bid": 0.036, "ask": 0.043, "market": 0.0395}
+{"lead": 1, "kind": "race", "office": "governor", "state": "MI", "won": 0, "polls": 41, "kept": true, "average": -9.15675, "effective": 9.31461, "margin": -9.13382, "model": 0.01857, "bid": 0.066, "ask": 0.069, "market": 0.0675}
+{"lead": 1, "kind": "race", "office": "governor", "state": "MN", "won": 0, "polls": 13, "kept": true, "average": -12.16271, "effective": 4.15683, "margin": -12.11223, "model": 0.00629, "bid": 0.03, "ask": 0.033, "market": 0.0315}
+{"lead": 1, "kind": "race", "office": "governor", "state": "NE", "won": 1, "polls": 6, "kept": true, "average": 7.09757, "effective": 3.09446, "margin": 7.08358, "model": 0.91667, "bid": 0.89, "ask": 0.9, "market": 0.895}
+{"lead": 1, "kind": "race", "office": "governor", "state": "NH", "won": 1, "polls": 14, "kept": true, "average": 4.94454, "effective": 3.38709, "margin": 4.79966, "model": 0.82987, "bid": 0.82, "ask": 0.83, "market": 0.825}
+{"lead": 1, "kind": "race", "office": "governor", "state": "NM", "won": 0, "polls": 4, "kept": true, "average": -6.94504, "effective": 0.62259, "margin": -7.02926, "model": 0.19252, "bid": 0.055, "ask": 0.06, "market": 0.0575}
+{"lead": 1, "kind": "race", "office": "governor", "state": "NV", "won": 0, "polls": 6, "kept": true, "average": -0.19077, "effective": 0.77327, "margin": -0.35674, "model": 0.48104, "bid": 0.25, "ask": 0.26, "market": 0.255}
+{"lead": 1, "kind": "race", "office": "governor", "state": "NY", "won": 0, "polls": 26, "kept": true, "average": -12.33079, "effective": 4.25427, "margin": -12.32551, "model": 0.0054, "bid": 0.036, "ask": 0.039, "market": 0.0375}
+{"lead": 1, "kind": "race", "office": "governor", "state": "OH", "won": 0, "polls": 33, "kept": true, "average": -3.77564, "effective": 9.92841, "margin": -3.75449, "model": 0.19443, "bid": 0.19, "ask": 0.2, "market": 0.195}
+{"lead": 1, "kind": "race", "office": "governor", "state": "OK", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 1, "kind": "race", "office": "governor", "state": "OR", "won": 0, "polls": 4, "kept": true, "average": -2.00003, "effective": 0.19618, "margin": -3.9456, "model": 0.37532, "bid": 0.19, "ask": 0.2, "market": 0.195}
+{"lead": 1, "kind": "race", "office": "governor", "state": "PA", "won": 0, "polls": 22, "kept": true, "average": -24.46154, "effective": 2.78707, "margin": -24.14836, "model": 0.0, "bid": 0.021, "ask": 0.022, "market": 0.0215}
+{"lead": 1, "kind": "race", "office": "governor", "state": "RI", "won": 0, "polls": 5, "kept": true, "average": -39.59908, "effective": 1.73716, "margin": -38.93645, "model": 0.0, "bid": 0.01, "ask": 0.011, "market": 0.0105}
+{"lead": 1, "kind": "race", "office": "governor", "state": "SC", "won": 1, "polls": 3, "kept": true, "average": 9.29834, "effective": 2.40907, "margin": 9.21659, "model": 0.95599, "bid": 0.949, "ask": 0.952, "market": 0.9505}
+{"lead": 1, "kind": "race", "office": "governor", "state": "SD", "won": 1, "polls": 2, "kept": true, "average": 19.57302, "effective": 0.99498, "margin": 19.20643, "model": 0.99731, "bid": 0.968, "ask": 0.977, "market": 0.9725}
+{"lead": 1, "kind": "race", "office": "governor", "state": "TN", "won": 1, "polls": 4, "kept": true, "average": 12.18643, "effective": 0.47791, "margin": 12.09583, "model": 0.9128, "bid": 0.939, "ask": 0.942, "market": 0.9405}
+{"lead": 1, "kind": "race", "office": "governor", "state": "TX", "won": 0, "polls": 55, "kept": true, "average": 1.75098, "effective": 15.6119, "margin": 1.75283, "model": 0.6612, "bid": 0.6, "ask": 0.61, "market": 0.605}
+{"lead": 1, "kind": "race", "office": "governor", "state": "VT", "won": 1, "polls": 7, "kept": true, "average": -2.27962, "effective": 2.46362, "margin": -2.6222, "model": 0.31284, "bid": 0.66, "ask": 0.67, "market": 0.665}
+{"lead": 1, "kind": "race", "office": "governor", "state": "WI", "won": 0, "polls": 6, "kept": true, "average": -5.81612, "effective": 1.46057, "margin": -5.77875, "model": 0.17338, "bid": 0.17, "ask": 0.18, "market": 0.175}
+{"lead": 1, "kind": "race", "office": "governor", "state": "WY", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 1, "kind": "race", "office": "senate", "state": "AK", "won": 0, "polls": 21, "kept": true, "average": -1.50092, "effective": 3.42296, "margin": -1.44739, "model": 0.38662, "bid": 0.28, "ask": 0.29, "market": 0.285}
+{"lead": 1, "kind": "race", "office": "senate", "state": "AL", "won": 1, "polls": 4, "kept": true, "average": 13.62416, "effective": 1.53721, "margin": 13.77491, "model": 0.98856, "bid": 0.976, "ask": 0.986, "market": 0.981}
+{"lead": 1, "kind": "race", "office": "senate", "state": "AR", "won": 1, "polls": 3, "kept": true, "average": 9.43656, "effective": 0.4307, "margin": 10.33756, "model": 0.86801, "bid": 0.955, "ask": 0.956, "market": 0.9555}
+{"lead": 1, "kind": "race", "office": "senate", "state": "CO", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 1, "kind": "race", "office": "senate", "state": "DE", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 1, "kind": "race", "office": "senate", "state": "FL", "won": 1, "polls": 25, "kept": true, "average": 5.94042, "effective": 9.86604, "margin": 5.92639, "model": 0.91299, "bid": 0.85, "ask": 0.86, "market": 0.855}
+{"lead": 1, "kind": "race", "office": "senate", "state": "GA", "won": 0, "polls": 17, "kept": true, "average": -9.62961, "effective": 2.55076, "margin": -9.59458, "model": 0.03602, "bid": 0.034, "ask": 0.036, "market": 0.035}
+{"lead": 1, "kind": "race", "office": "senate", "state": "IA", "won": 0, "polls": 30, "kept": true, "average": -0.29901, "effective": 6.73671, "margin": -0.27886, "model": 0.47548, "bid": 0.52, "ask": 0.53, "market": 0.525}
+{"lead": 1, "kind": "race", "office": "senate", "state": "ID", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 1, "kind": "race", "office": "senate", "state": "IL", "won": 0, "polls": 3, "kept": true, "average": -11.59788, "effective": 0.90351, "margin": -11.97756, "model": 0.04627, "bid": 0.013, "ask": 0.019, "market": 0.016}
+{"lead": 1, "kind": "race", "office": "senate", "state": "KS", "won": 0, "polls": 15, "kept": true, "average": -3.40473, "effective": 5.54686, "margin": -3.33484, "model": 0.23649, "bid": 0.4, "ask": 0.41, "market": 0.405}
+{"lead": 1, "kind": "race", "office": "senate", "state": "KY", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 1, "kind": "race", "office": "senate", "state": "LA", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 1, "kind": "race", "office": "senate", "state": "MA", "won": 0, "polls": 14, "kept": true, "average": -25.09174, "effective": 2.65569, "margin": -25.22462, "model": 0.0, "bid": 0.011, "ask": 0.016, "market": 0.0135}
+{"lead": 1, "kind": "race", "office": "senate", "state": "ME", "won": 0, "polls": 26, "kept": true, "average": -4.36781, "effective": 9.7412, "margin": -4.4201, "model": 0.15559, "bid": 0.27, "ask": 0.28, "market": 0.275}
+{"lead": 1, "kind": "race", "office": "senate", "state": "MI", "won": 0, "polls": 46, "kept": true, "average": -5.09146, "effective": 10.63547, "margin": -5.10437, "model": 0.11933, "bid": 0.22, "ask": 0.23, "market": 0.225}
+{"lead": 1, "kind": "race", "office": "senate", "state": "MN", "won": 0, "polls": 14, "kept": true, "average": -5.92658, "effective": 4.74913, "margin": -5.99613, "model": 0.10351, "bid": 0.077, "ask": 0.08, "market": 0.0785}
+{"lead": 1, "kind": "race", "office": "senate", "state": "MS", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 1, "kind": "race", "office": "senate", "state": "MT", "won": 1, "polls": 5, "kept": true, "average": 10.48514, "effective": 1.32612, "margin": 10.44362, "model": 0.9509, "bid": 0.89, "ask": 0.903, "market": 0.8965}
+{"lead": 1, "kind": "race", "office": "senate", "state": "NC", "won": 0, "polls": 43, "kept": true, "average": -10.77718, "effective": 5.6099, "margin": -10.74489, "model": 0.01028, "bid": 0.027, "ask": 0.029, "market": 0.028}
+{"lead": 1, "kind": "race", "office": "senate", "state": "NE", "won": 1, "polls": 7, "kept": true, "average": 2.11486, "effective": 3.09446, "margin": 2.21957, "model": 0.66762, "bid": 0.69, "ask": 0.7, "market": 0.695}
+{"lead": 1, "kind": "race", "office": "senate", "state": "NH", "won": 0, "polls": 21, "kept": true, "average": -8.91008, "effective": 3.53212, "margin": -8.95032, "model": 0.03654, "bid": 0.066, "ask": 0.068, "market": 0.067}
+{"lead": 1, "kind": "race", "office": "senate", "state": "NJ", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 1, "kind": "race", "office": "senate", "state": "NM", "won": 0, "polls": 3, "kept": true, "average": -16.62512, "effective": 0.60703, "margin": -16.53358, "model": 0.02144, "bid": 0.01, "ask": 0.017, "market": 0.0135}
+{"lead": 1, "kind": "race", "office": "senate", "state": "OH", "won": 0, "polls": 41, "kept": true, "average": -2.91926, "effective": 10.10415, "margin": -2.90265, "model": 0.25233, "bid": 0.29, "ask": 0.3, "market": 0.295}
+{"lead": 1, "kind": "race", "office": "senate", "state": "OK", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 1, "kind": "race", "office": "senate", "state": "OR", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 1, "kind": "race", "office": "senate", "state": "RI", "won": 0, "polls": 6, "kept": true, "average": -27.44158, "effective": 0.85103, "margin": -27.20566, "model": 9e-05, "bid": 0.003, "ask": 0.009, "market": 0.006}
+{"lead": 1, "kind": "race", "office": "senate", "state": "SC", "won": 0, "polls": 6, "kept": true, "average": 1.91057, "effective": 2.68736, "margin": 1.99531, "model": 0.64742, "bid": 0.68, "ask": 0.69, "market": 0.685}
+{"lead": 1, "kind": "race", "office": "senate", "state": "SD", "won": 1, "polls": 3, "kept": true, "average": 15.44111, "effective": 1.5182, "margin": 15.50957, "model": 0.99466, "bid": 0.944, "ask": 0.946, "market": 0.945}
+{"lead": 1, "kind": "race", "office": "senate", "state": "TN", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 1, "kind": "race", "office": "senate", "state": "TX", "won": 0, "polls": 63, "kept": true, "average": -3.53194, "effective": 16.89033, "margin": -3.51444, "model": 0.20121, "bid": 0.26, "ask": 0.27, "market": 0.265}
+{"lead": 1, "kind": "race", "office": "senate", "state": "VA", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 1, "kind": "race", "office": "senate", "state": "WV", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 1, "kind": "race", "office": "senate", "state": "WY", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 1, "kind": "compare", "set": "all", "n": 53, "states": 33, "gap": 0.00645, "low": -0.01214, "high": 0.02856, "model_brier": 0.06137, "model_log": 0.20488, "market_brier": 0.05492, "market_log": 0.20053, "expected": {"model": 19.24209, "market": 19.5}, "wins": 15, "if_market": {"mean": 0.00845, "sd": 0.01002, "below": 0.424, "low": -0.01143, "high": 0.02728}, "if_model": {"mean": -0.00841, "sd": 0.00994, "below": 0.935, "low": -0.02765, "high": 0.01074}}
+{"lead": 1, "kind": "trade", "set": "all", "trades": 16, "yes": 8, "won": 8, "cost": 7.8333, "return": 0.02128, "if_market": {"mean": -0.03555, "sd": 0.19238, "above": 0.51645}}
+{"lead": 1, "kind": "compare", "set": "close", "n": 24, "states": 17, "gap": 0.01251, "low": -0.02774, "high": 0.06354, "model_brier": 0.13155, "model_log": 0.40921, "market_brier": 0.11904, "market_log": 0.39669, "expected": {"model": 11.07152, "market": 11.1115}, "wins": 7, "if_market": {"mean": 0.01688, "sd": 0.02192, "below": 0.42465, "low": -0.02659, "high": 0.05841}, "if_model": {"mean": -0.01694, "sd": 0.0216, "below": 0.91415, "low": -0.05849, "high": 0.02481}}
+{"lead": 1, "kind": "trade", "set": "close", "trades": 14, "yes": 7, "won": 8, "cost": 7.7212, "return": 0.03611, "if_market": {"mean": -0.03339, "sd": 0.19193, "above": 0.4901}}
+{"lead": 1, "kind": "power", "share": 0.25, "rho": 0.0, "mean": -0.00059, "sd": 0.00285, "cycles": 146.78282}
+{"lead": 1, "kind": "power", "share": 0.25, "rho": 0.33535, "mean": -0.0006, "sd": 0.00259, "cycles": 116.84778}
+{"lead": 1, "kind": "power", "share": 0.5, "rho": 0.0, "mean": -0.00218, "sd": 0.0057, "cycles": 42.30844}
+{"lead": 1, "kind": "power", "share": 0.5, "rho": 0.33535, "mean": -0.00221, "sd": 0.00518, "cycles": 34.10743}
+{"lead": 1, "kind": "power", "share": 1.0, "rho": 0.0, "mean": -0.00852, "sd": 0.01102, "cycles": 10.32445}
+{"lead": 1, "kind": "power", "share": 1.0, "rho": 0.33535, "mean": -0.00842, "sd": 0.01006, "cycles": 8.80845}
+{"kind": "house", "lead": 1, "spread": 0.01, "slope": 1.33623, "n": 350, "brier": 0.03196, "log": 0.11666, "bins": [{"low": 0.0, "high": 0.05, "n": 156, "chance": 0.0168, "won": 0.0}, {"low": 0.05, "high": 0.2, "n": 4, "chance": 0.11463, "won": 0.0}, {"low": 0.2, "high": 0.4, "n": 3, "chance": 0.27667, "won": 0.0}, {"low": 0.4, "high": 0.6, "n": 9, "chance": 0.54278, "won": 0.11111}, {"low": 0.6, "high": 0.8, "n": 14, "chance": 0.675, "won": 0.42857}, {"low": 0.8, "high": 0.95, "n": 54, "chance": 0.89781, "won": 0.92593}, {"low": 0.95, "high": 1.0, "n": 110, "chance": 0.971, "won": 0.99091}]}
+{"kind": "fit", "lead": 7, "rho": 0.29251, "lean": {"governor": 0.53119, "senate": 0.9441}, "national": {"governor": 0.46724, "senate": 0.91056}, "prior_polls": 0.05319, "base": 4.05584, "sparse": 6.41661, "shared": 2.95908}
+{"lead": 7, "kind": "race", "office": "governor", "state": "AK", "won": 0, "polls": 6, "kept": true, "average": -6.35904, "effective": 2.15465, "margin": -6.15163, "model": 0.14955, "bid": 0.12, "ask": 0.13, "market": 0.125}
+{"lead": 7, "kind": "race", "office": "governor", "state": "AL", "won": 1, "polls": 4, "kept": true, "average": 11.59326, "effective": 1.14123, "margin": 11.58734, "model": 0.94779, "bid": 0.934, "ask": 0.944, "market": 0.939}
+{"lead": 7, "kind": "race", "office": "governor", "state": "AR", "won": 1, "polls": 2, "kept": true, "average": 19.0, "effective": 0.54352, "margin": 18.33592, "model": 0.97635, "bid": 0.969, "ask": 0.979, "market": 0.974}
+{"lead": 7, "kind": "race", "office": "governor", "state": "AZ", "won": 0, "polls": 17, "kept": true, "average": -10.32456, "effective": 1.51178, "margin": -10.03439, "model": 0.06245, "bid": 0.1, "ask": 0.11, "market": 0.105}
+{"lead": 7, "kind": "race", "office": "governor", "state": "CA", "won": 0, "polls": 15, "kept": true, "average": -20.6995, "effective": 4.10363, "margin": -20.63198, "model": 3e-05, "bid": 0.036, "ask": 0.041, "market": 0.0385}
+{"lead": 7, "kind": "race", "office": "governor", "state": "CO", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "race", "office": "governor", "state": "CT", "won": 0, "polls": 11, "kept": true, "average": -19.29148, "effective": 2.41263, "margin": -19.14352, "model": 0.00044, "bid": 0.033, "ask": 0.04, "market": 0.0365}
+{"lead": 7, "kind": "race", "office": "governor", "state": "FL", "won": 1, "polls": 24, "kept": true, "average": 5.48333, "effective": 5.40047, "margin": 5.45163, "model": 0.86711, "bid": 0.78, "ask": 0.79, "market": 0.785}
+{"lead": 7, "kind": "race", "office": "governor", "state": "GA", "won": 0, "polls": 15, "kept": true, "average": 1.77949, "effective": 2.99748, "margin": 1.68636, "model": 0.62102, "bid": 0.38, "ask": 0.39, "market": 0.385}
+{"lead": 7, "kind": "race", "office": "governor", "state": "HI", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "race", "office": "governor", "state": "IA", "won": 0, "polls": 18, "kept": true, "average": -7.37852, "effective": 4.30833, "margin": -7.26058, "model": 0.0768, "bid": 0.15, "ask": 0.16, "market": 0.155}
+{"lead": 7, "kind": "race", "office": "governor", "state": "ID", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "race", "office": "governor", "state": "IL", "won": 0, "polls": 3, "kept": true, "average": -18.17118, "effective": 0.90624, "margin": -17.7467, "model": 0.01063, "bid": 0.036, "ask": 0.038, "market": 0.037}
+{"lead": 7, "kind": "race", "office": "governor", "state": "KS", "won": 0, "polls": 4, "kept": true, "average": 4.48497, "effective": 1.03746, "margin": 4.4534, "model": 0.72738, "bid": 0.76, "ask": 0.77, "market": 0.765}
+{"lead": 7, "kind": "race", "office": "governor", "state": "MA", "won": 0, "polls": 12, "kept": true, "average": -22.6848, "effective": 1.50052, "margin": -22.52821, "model": 0.00029, "bid": 0.048, "ask": 0.052, "market": 0.05}
+{"lead": 7, "kind": "race", "office": "governor", "state": "MD", "won": 0, "polls": 1, "kept": true, "average": -27.0, "effective": 0.25751, "margin": -25.78192, "model": 0.01733, "bid": 0.023, "ask": 0.025, "market": 0.024}
+{"lead": 7, "kind": "race", "office": "governor", "state": "ME", "won": 0, "polls": 18, "kept": true, "average": -11.02806, "effective": 4.05848, "margin": -10.99421, "model": 0.01629, "bid": 0.04, "ask": 0.05, "market": 0.045}
+{"lead": 7, "kind": "race", "office": "governor", "state": "MI", "won": 0, "polls": 33, "kept": true, "average": -7.64761, "effective": 4.05159, "margin": -7.59996, "model": 0.06985, "bid": 0.078, "ask": 0.079, "market": 0.0785}
+{"lead": 7, "kind": "race", "office": "governor", "state": "MN", "won": 0, "polls": 9, "kept": true, "average": -7.68558, "effective": 1.5764, "margin": -7.66246, "model": 0.11774, "bid": 0.051, "ask": 0.052, "market": 0.0515}
+{"lead": 7, "kind": "race", "office": "governor", "state": "NE", "won": 1, "polls": 3, "kept": true, "average": 2.9071, "effective": 0.9433, "margin": 3.07984, "model": 0.65734, "bid": 0.83, "ask": 0.84, "market": 0.835}
+{"lead": 7, "kind": "race", "office": "governor", "state": "NH", "won": 1, "polls": 12, "kept": true, "average": 8.81499, "effective": 2.21593, "margin": 8.46295, "model": 0.9249, "bid": 0.941, "ask": 0.942, "market": 0.9415}
+{"lead": 7, "kind": "race", "office": "governor", "state": "NM", "won": 0, "polls": 4, "kept": true, "average": -6.94504, "effective": 0.83794, "margin": -7.00278, "model": 0.18816, "bid": 0.063, "ask": 0.07, "market": 0.0665}
+{"lead": 7, "kind": "race", "office": "governor", "state": "NV", "won": 0, "polls": 5, "kept": true, "average": 0.82158, "effective": 0.32818, "margin": 0.2776, "model": 0.50993, "bid": 0.3, "ask": 0.31, "market": 0.305}
+{"lead": 7, "kind": "race", "office": "governor", "state": "NY", "won": 0, "polls": 23, "kept": true, "average": -13.26442, "effective": 2.97694, "margin": -13.23201, "model": 0.00788, "bid": 0.058, "ask": 0.059, "market": 0.0585}
+{"lead": 7, "kind": "race", "office": "governor", "state": "OH", "won": 0, "polls": 26, "kept": true, "average": -3.21528, "effective": 6.29907, "margin": -3.17806, "model": 0.25345, "bid": 0.18, "ask": 0.19, "market": 0.185}
+{"lead": 7, "kind": "race", "office": "governor", "state": "OK", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "race", "office": "governor", "state": "OR", "won": 0, "polls": 4, "kept": true, "average": -2.00003, "effective": 0.26403, "margin": -3.73072, "model": 0.37885, "bid": 0.19, "ask": 0.2, "market": 0.195}
+{"lead": 7, "kind": "race", "office": "governor", "state": "PA", "won": 0, "polls": 21, "kept": true, "average": -24.23544, "effective": 2.64184, "margin": -23.83242, "model": 1e-05, "bid": 0.03, "ask": 0.033, "market": 0.0315}
+{"lead": 7, "kind": "race", "office": "governor", "state": "RI", "won": 0, "polls": 4, "kept": true, "average": -28.9674, "effective": 1.14554, "margin": -28.21646, "model": 4e-05, "bid": 0.003, "ask": 0.008, "market": 0.0055}
+{"lead": 7, "kind": "race", "office": "governor", "state": "SC", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "race", "office": "governor", "state": "SD", "won": 1, "polls": 2, "kept": true, "average": 19.57302, "effective": 1.33915, "margin": 19.2371, "model": 0.99771, "bid": 0.967, "ask": 0.976, "market": 0.9715}
+{"lead": 7, "kind": "race", "office": "governor", "state": "TN", "won": 1, "polls": 4, "kept": true, "average": 12.18643, "effective": 0.64322, "margin": 12.10053, "model": 0.91803, "bid": 0.924, "ask": 0.927, "market": 0.9255}
+{"lead": 7, "kind": "race", "office": "governor", "state": "TX", "won": 0, "polls": 44, "kept": true, "average": 3.34372, "effective": 8.68291, "margin": 3.33884, "model": 0.76602, "bid": 0.68, "ask": 0.69, "market": 0.685}
+{"lead": 7, "kind": "race", "office": "governor", "state": "VT", "won": 1, "polls": 5, "kept": true, "average": 2.22517, "effective": 0.78609, "margin": 0.72381, "model": 0.53563, "bid": 0.77, "ask": 0.78, "market": 0.775}
+{"lead": 7, "kind": "race", "office": "governor", "state": "WI", "won": 0, "polls": 4, "kept": true, "average": -3.09591, "effective": 0.23222, "margin": -3.31442, "model": 0.39687, "bid": 0.21, "ask": 0.22, "market": 0.215}
+{"lead": 7, "kind": "race", "office": "governor", "state": "WY", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "race", "office": "senate", "state": "AK", "won": 0, "polls": 19, "kept": true, "average": -2.12805, "effective": 2.53069, "margin": -2.01585, "model": 0.36158, "bid": 0.26, "ask": 0.27, "market": 0.265}
+{"lead": 7, "kind": "race", "office": "senate", "state": "AL", "won": 1, "polls": 3, "kept": true, "average": 17.95217, "effective": 1.14123, "margin": 18.0297, "model": 0.99424, "bid": 0.972, "ask": 0.984, "market": 0.978}
+{"lead": 7, "kind": "race", "office": "senate", "state": "AR", "won": 1, "polls": 3, "kept": true, "average": 9.43656, "effective": 0.57967, "margin": 10.31213, "model": 0.87332, "bid": 0.941, "ask": 0.942, "market": 0.9415}
+{"lead": 7, "kind": "race", "office": "senate", "state": "CO", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "race", "office": "senate", "state": "DE", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "race", "office": "senate", "state": "FL", "won": 1, "polls": 17, "kept": true, "average": 6.40988, "effective": 5.46204, "margin": 6.37983, "model": 0.90398, "bid": 0.88, "ask": 0.89, "market": 0.885}
+{"lead": 7, "kind": "race", "office": "senate", "state": "GA", "won": 0, "polls": 16, "kept": true, "average": -8.11602, "effective": 2.67829, "margin": -8.09441, "model": 0.0747, "bid": 0.051, "ask": 0.054, "market": 0.0525}
+{"lead": 7, "kind": "race", "office": "senate", "state": "IA", "won": 0, "polls": 25, "kept": true, "average": 0.091, "effective": 5.72734, "margin": 0.12143, "model": 0.50998, "bid": 0.59, "ask": 0.6, "market": 0.595}
+{"lead": 7, "kind": "race", "office": "senate", "state": "ID", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "race", "office": "senate", "state": "IL", "won": 0, "polls": 2, "kept": true, "average": -15.72931, "effective": 0.84615, "margin": -15.94432, "model": 0.02163, "bid": 0.01, "ask": 0.025, "market": 0.0175}
+{"lead": 7, "kind": "race", "office": "senate", "state": "KS", "won": 0, "polls": 9, "kept": true, "average": -0.16265, "effective": 1.78046, "margin": 0.02034, "model": 0.5013, "bid": 0.6, "ask": 0.61, "market": 0.605}
+{"lead": 7, "kind": "race", "office": "senate", "state": "KY", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "race", "office": "senate", "state": "LA", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "race", "office": "senate", "state": "MA", "won": 0, "polls": 12, "kept": true, "average": -26.89977, "effective": 1.50018, "margin": -27.10405, "model": 2e-05, "bid": 0.016, "ask": 0.017, "market": 0.0165}
+{"lead": 7, "kind": "race", "office": "senate", "state": "ME", "won": 0, "polls": 19, "kept": true, "average": -1.64738, "effective": 5.23288, "margin": -1.78804, "model": 0.35823, "bid": 0.4, "ask": 0.41, "market": 0.405}
+{"lead": 7, "kind": "race", "office": "senate", "state": "MI", "won": 0, "polls": 38, "kept": true, "average": -2.23127, "effective": 5.82933, "margin": -2.28102, "model": 0.3188, "bid": 0.32, "ask": 0.33, "market": 0.325}
+{"lead": 7, "kind": "race", "office": "senate", "state": "MN", "won": 0, "polls": 10, "kept": true, "average": -2.88994, "effective": 2.30432, "margin": -3.11979, "model": 0.29608, "bid": 0.15, "ask": 0.16, "market": 0.155}
+{"lead": 7, "kind": "race", "office": "senate", "state": "MS", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "race", "office": "senate", "state": "MT", "won": 1, "polls": 4, "kept": true, "average": 15.92164, "effective": 0.97091, "margin": 15.60067, "model": 0.9809, "bid": 0.91, "ask": 0.916, "market": 0.913}
+{"lead": 7, "kind": "race", "office": "senate", "state": "NC", "won": 0, "polls": 40, "kept": true, "average": -10.352, "effective": 4.50524, "margin": -10.30172, "model": 0.02064, "bid": 0.032, "ask": 0.036, "market": 0.034}
+{"lead": 7, "kind": "race", "office": "senate", "state": "NE", "won": 1, "polls": 4, "kept": true, "average": 0.37711, "effective": 0.9433, "margin": 0.90374, "model": 0.54732, "bid": 0.73, "ask": 0.74, "market": 0.735}
+{"lead": 7, "kind": "race", "office": "senate", "state": "NH", "won": 0, "polls": 19, "kept": true, "average": -6.87526, "effective": 2.40976, "margin": -6.97943, "model": 0.11277, "bid": 0.11, "ask": 0.12, "market": 0.115}
+{"lead": 7, "kind": "race", "office": "senate", "state": "NJ", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "race", "office": "senate", "state": "NM", "won": 0, "polls": 3, "kept": true, "average": -16.62512, "effective": 0.81701, "margin": -16.50978, "model": 0.01934, "bid": 0.027, "ask": 0.032, "market": 0.0295}
+{"lead": 7, "kind": "race", "office": "senate", "state": "OH", "won": 0, "polls": 34, "kept": true, "average": -3.51356, "effective": 7.61315, "margin": -3.47871, "model": 0.22822, "bid": 0.32, "ask": 0.33, "market": 0.325}
+{"lead": 7, "kind": "race", "office": "senate", "state": "OK", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "race", "office": "senate", "state": "OR", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "race", "office": "senate", "state": "RI", "won": 0, "polls": 6, "kept": true, "average": -27.44158, "effective": 1.1454, "margin": -27.20379, "model": 7e-05, "bid": 0.014, "ask": 0.016, "market": 0.015}
+{"lead": 7, "kind": "race", "office": "senate", "state": "SC", "won": 0, "polls": 3, "kept": true, "average": 2.12612, "effective": 0.39017, "margin": 2.80655, "model": 0.60582, "bid": 0.76, "ask": 0.77, "market": 0.765}
+{"lead": 7, "kind": "race", "office": "senate", "state": "SD", "won": 1, "polls": 3, "kept": true, "average": 15.44111, "effective": 2.04334, "margin": 15.51833, "model": 0.99511, "bid": 0.95, "ask": 0.951, "market": 0.9505}
+{"lead": 7, "kind": "race", "office": "senate", "state": "TN", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "race", "office": "senate", "state": "TX", "won": 0, "polls": 51, "kept": true, "average": -1.92811, "effective": 9.98378, "margin": -1.89753, "model": 0.33777, "bid": 0.34, "ask": 0.35, "market": 0.345}
+{"lead": 7, "kind": "race", "office": "senate", "state": "VA", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "race", "office": "senate", "state": "WV", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "race", "office": "senate", "state": "WY", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 7, "kind": "compare", "set": "all", "n": 52, "states": 33, "gap": 0.01314, "low": -0.00729, "high": 0.03364, "model_brier": 0.08314, "model_log": 0.26294, "market_brier": 0.07, "market_log": 0.23904, "expected": {"model": 20.2577, "market": 20.2575}, "wins": 14, "if_market": {"mean": 0.00853, "sd": 0.01013, "below": 0.66335, "low": -0.01177, "high": 0.0274}, "if_model": {"mean": -0.0085, "sd": 0.01087, "below": 0.97735, "low": -0.03, "high": 0.01261}}
+{"lead": 7, "kind": "trade", "set": "all", "trades": 22, "yes": 12, "won": 8, "cost": 8.7531, "return": -0.08604, "if_market": {"mean": -0.03955, "sd": 0.19964, "above": 0.696}}
+{"lead": 7, "kind": "compare", "set": "close", "n": 25, "states": 18, "gap": 0.026, "low": -0.0149, "high": 0.06992, "model_brier": 0.16918, "model_log": 0.50658, "market_brier": 0.14318, "market_log": 0.4498, "expected": {"model": 11.08426, "market": 11.035}, "wins": 5, "if_market": {"mean": 0.01605, "sd": 0.02076, "below": 0.6671, "low": -0.02558, "high": 0.05437}, "if_model": {"mean": -0.01609, "sd": 0.02193, "below": 0.9712, "low": -0.05922, "high": 0.02747}}
+{"lead": 7, "kind": "trade", "set": "close", "trades": 17, "yes": 9, "won": 6, "cost": 6.6928, "return": -0.10351, "if_market": {"mean": -0.04563, "sd": 0.24687, "above": 0.6996}}
+{"lead": 7, "kind": "power", "share": 0.25, "rho": 0.0, "mean": -0.00052, "sd": 0.00257, "cycles": 148.98004}
+{"lead": 7, "kind": "power", "share": 0.25, "rho": 0.29251, "mean": -0.00048, "sd": 0.00237, "cycles": 152.52728}
+{"lead": 7, "kind": "power", "share": 0.5, "rho": 0.0, "mean": -0.00201, "sd": 0.00542, "cycles": 45.14827}
+{"lead": 7, "kind": "power", "share": 0.5, "rho": 0.29251, "mean": -0.00196, "sd": 0.00499, "cycles": 39.89078}
+{"lead": 7, "kind": "power", "share": 1.0, "rho": 0.0, "mean": -0.00867, "sd": 0.01198, "cycles": 11.79596}
+{"lead": 7, "kind": "power", "share": 1.0, "rho": 0.29251, "mean": -0.00858, "sd": 0.01091, "cycles": 9.99216}
+{"kind": "house", "lead": 7, "spread": 0.017, "slope": 1.31162, "n": 350, "brier": 0.03632, "log": 0.13309, "bins": [{"low": 0.0, "high": 0.05, "n": 151, "chance": 0.02451, "won": 0.0}, {"low": 0.05, "high": 0.2, "n": 8, "chance": 0.06819, "won": 0.0}, {"low": 0.2, "high": 0.4, "n": 4, "chance": 0.3075, "won": 0.0}, {"low": 0.4, "high": 0.6, "n": 2, "chance": 0.555, "won": 0.0}, {"low": 0.6, "high": 0.8, "n": 23, "chance": 0.69826, "won": 0.3913}, {"low": 0.8, "high": 0.95, "n": 60, "chance": 0.90159, "won": 0.93333}, {"low": 0.95, "high": 1.0, "n": 102, "chance": 0.96555, "won": 0.9902}]}
+{"kind": "fit", "lead": 30, "rho": 0.28683, "lean": {"governor": 0.49208, "senate": 0.90924}, "national": {"governor": 0.37142, "senate": 1.21375}, "prior_polls": 0.06186, "base": 5.24835, "sparse": 5.5203, "shared": 3.27958}
+{"lead": 30, "kind": "race", "office": "governor", "state": "AK", "won": 0, "polls": 1, "kept": true, "average": -10.0, "effective": 0.36976, "margin": -8.18824, "model": 0.20426, "bid": 0.22, "ask": 0.25, "market": 0.235}
+{"lead": 30, "kind": "race", "office": "governor", "state": "AL", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "governor", "state": "AR", "won": 1, "polls": 1, "kept": true, "average": 5.0, "effective": 0.10327, "margin": 7.34442, "model": 0.69298, "bid": 0.935, "ask": 0.982, "market": 0.9585}
+{"lead": 30, "kind": "race", "office": "governor", "state": "AZ", "won": 0, "polls": 14, "kept": true, "average": -7.05505, "effective": 0.58773, "margin": -6.48779, "model": 0.22606, "bid": 0.11, "ask": 0.13, "market": 0.12}
+{"lead": 30, "kind": "race", "office": "governor", "state": "CA", "won": 0, "polls": 9, "kept": true, "average": -22.0172, "effective": 2.35349, "margin": -21.80496, "model": 0.00029, "bid": 0.033, "ask": 0.041, "market": 0.037}
+{"lead": 30, "kind": "race", "office": "governor", "state": "CO", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "governor", "state": "CT", "won": 0, "polls": 7, "kept": true, "average": -13.93857, "effective": 1.94959, "margin": -13.84696, "model": 0.01704, "bid": 0.029, "ask": 0.045, "market": 0.037}
+{"lead": 30, "kind": "race", "office": "governor", "state": "FL", "won": 1, "polls": 14, "kept": true, "average": 6.47717, "effective": 1.21466, "margin": 6.29061, "model": 0.80983, "bid": 0.76, "ask": 0.77, "market": 0.765}
+{"lead": 30, "kind": "race", "office": "governor", "state": "GA", "won": 0, "polls": 11, "kept": true, "average": 1.67063, "effective": 2.26331, "margin": 1.55326, "model": 0.59624, "bid": 0.52, "ask": 0.53, "market": 0.525}
+{"lead": 30, "kind": "race", "office": "governor", "state": "HI", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "governor", "state": "IA", "won": 0, "polls": 10, "kept": true, "average": -8.42426, "effective": 2.88337, "margin": -8.19102, "model": 0.09165, "bid": 0.16, "ask": 0.17, "market": 0.165}
+{"lead": 30, "kind": "race", "office": "governor", "state": "ID", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "governor", "state": "IL", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "governor", "state": "KS", "won": 0, "polls": 2, "kept": true, "average": 7.6375, "effective": 0.83492, "margin": 7.3944, "model": 0.82708, "bid": 0.72, "ask": 0.74, "market": 0.73}
+{"lead": 30, "kind": "race", "office": "governor", "state": "MA", "won": 0, "polls": 10, "kept": true, "average": -19.40795, "effective": 1.2312, "margin": -19.25544, "model": 0.00354, "bid": 0.046, "ask": 0.053, "market": 0.0495}
+{"lead": 30, "kind": "race", "office": "governor", "state": "MD", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "governor", "state": "ME", "won": 0, "polls": 14, "kept": true, "average": -10.96899, "effective": 5.18187, "margin": -10.92493, "model": 0.02927, "bid": 0.048, "ask": 0.068, "market": 0.058}
+{"lead": 30, "kind": "race", "office": "governor", "state": "MI", "won": 0, "polls": 29, "kept": true, "average": -8.50082, "effective": 6.03662, "margin": -8.44624, "model": 0.06936, "bid": 0.065, "ask": 0.072, "market": 0.0685}
+{"lead": 30, "kind": "race", "office": "governor", "state": "MN", "won": 0, "polls": 6, "kept": true, "average": -4.30366, "effective": 0.85151, "margin": -4.41215, "model": 0.28592, "bid": 0.042, "ask": 0.055, "market": 0.0485}
+{"lead": 30, "kind": "race", "office": "governor", "state": "NE", "won": 1, "polls": 2, "kept": true, "average": 4.89859, "effective": 1.441, "margin": 4.95416, "model": 0.76313, "bid": 0.89, "ask": 0.91, "market": 0.9}
+{"lead": 30, "kind": "race", "office": "governor", "state": "NH", "won": 1, "polls": 9, "kept": true, "average": 10.3097, "effective": 1.91681, "margin": 9.82524, "model": 0.9331, "bid": 0.91, "ask": 0.949, "market": 0.9295}
+{"lead": 30, "kind": "race", "office": "governor", "state": "NM", "won": 0, "polls": 2, "kept": true, "average": -9.36231, "effective": 0.21385, "margin": -8.78107, "model": 0.22744, "bid": 0.052, "ask": 0.058, "market": 0.055}
+{"lead": 30, "kind": "race", "office": "governor", "state": "NV", "won": 0, "polls": 4, "kept": true, "average": -2.10951, "effective": 0.29389, "margin": -2.14154, "model": 0.42024, "bid": 0.52, "ask": 0.53, "market": 0.525}
+{"lead": 30, "kind": "race", "office": "governor", "state": "NY", "won": 0, "polls": 18, "kept": true, "average": -14.08521, "effective": 1.30202, "margin": -13.90081, "model": 0.02453, "bid": 0.046, "ask": 0.05, "market": 0.048}
+{"lead": 30, "kind": "race", "office": "governor", "state": "OH", "won": 0, "polls": 16, "kept": true, "average": -4.17887, "effective": 2.93007, "margin": -4.05739, "model": 0.25445, "bid": 0.36, "ask": 0.37, "market": 0.365}
+{"lead": 30, "kind": "race", "office": "governor", "state": "OK", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "governor", "state": "OR", "won": 0, "polls": 3, "kept": true, "average": 0.99994, "effective": 0.87322, "margin": 0.21566, "model": 0.51109, "bid": 0.26, "ask": 0.27, "market": 0.265}
+{"lead": 30, "kind": "race", "office": "governor", "state": "PA", "won": 0, "polls": 16, "kept": true, "average": -23.98764, "effective": 1.25962, "margin": -23.00419, "model": 0.00061, "bid": 0.027, "ask": 0.036, "market": 0.0315}
+{"lead": 30, "kind": "race", "office": "governor", "state": "RI", "won": 0, "polls": 2, "kept": true, "average": -27.0, "effective": 0.52362, "margin": -25.26733, "model": 0.00231, "bid": 0.01, "ask": 0.037, "market": 0.0235}
+{"lead": 30, "kind": "race", "office": "governor", "state": "SC", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "governor", "state": "SD", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "governor", "state": "TN", "won": 1, "polls": 3, "kept": true, "average": 21.0, "effective": 0.14514, "margin": 17.95355, "model": 0.91278, "bid": 0.933, "ask": 0.945, "market": 0.939}
+{"lead": 30, "kind": "race", "office": "governor", "state": "TX", "won": 0, "polls": 29, "kept": true, "average": 2.70538, "effective": 5.64068, "margin": 2.70763, "model": 0.68158, "bid": 0.75, "ask": 0.76, "market": 0.755}
+{"lead": 30, "kind": "race", "office": "governor", "state": "VT", "won": 1, "polls": 4, "kept": true, "average": 1.41209, "effective": 1.19785, "margin": 0.39383, "model": 0.52183, "bid": 0.77, "ask": 0.78, "market": 0.775}
+{"lead": 30, "kind": "race", "office": "governor", "state": "WI", "won": 0, "polls": 4, "kept": true, "average": -3.09591, "effective": 0.72518, "margin": -3.11949, "model": 0.35078, "bid": 0.2, "ask": 0.21, "market": 0.205}
+{"lead": 30, "kind": "race", "office": "governor", "state": "WY", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "senate", "state": "AK", "won": 0, "polls": 16, "kept": true, "average": -2.61326, "effective": 3.13168, "margin": -2.55312, "model": 0.33752, "bid": 0.28, "ask": 0.29, "market": 0.285}
+{"lead": 30, "kind": "race", "office": "senate", "state": "AL", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "senate", "state": "AR", "won": 1, "polls": 2, "kept": true, "average": 6.73218, "effective": 0.21616, "margin": 8.88604, "model": 0.776, "bid": 0.936, "ask": 0.937, "market": 0.9365}
+{"lead": 30, "kind": "race", "office": "senate", "state": "CO", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "senate", "state": "DE", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "senate", "state": "FL", "won": 1, "polls": 8, "kept": true, "average": 6.70236, "effective": 2.03571, "margin": 6.51841, "model": 0.84254, "bid": 0.88, "ask": 0.9, "market": 0.89}
+{"lead": 30, "kind": "race", "office": "senate", "state": "GA", "won": 0, "polls": 13, "kept": true, "average": -8.30717, "effective": 2.62541, "margin": -8.33359, "model": 0.09071, "bid": 0.04, "ask": 0.044, "market": 0.042}
+{"lead": 30, "kind": "race", "office": "senate", "state": "IA", "won": 0, "polls": 17, "kept": true, "average": -0.84897, "effective": 5.54599, "margin": -0.83338, "model": 0.44231, "bid": 0.56, "ask": 0.57, "market": 0.565}
+{"lead": 30, "kind": "race", "office": "senate", "state": "ID", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "senate", "state": "IL", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "senate", "state": "KS", "won": 0, "polls": 6, "kept": true, "average": 0.7758, "effective": 1.65868, "margin": 0.86334, "model": 0.55106, "bid": 0.65, "ask": 0.66, "market": 0.655}
+{"lead": 30, "kind": "race", "office": "senate", "state": "KY", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "senate", "state": "LA", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "senate", "state": "MA", "won": 0, "polls": 10, "kept": true, "average": -24.42421, "effective": 1.23015, "margin": -24.89986, "model": 0.00025, "bid": 0.011, "ask": 0.019, "market": 0.015}
+{"lead": 30, "kind": "race", "office": "senate", "state": "ME", "won": 0, "polls": 13, "kept": true, "average": -0.89811, "effective": 6.51584, "margin": -1.05664, "model": 0.42612, "bid": 0.4, "ask": 0.41, "market": 0.405}
+{"lead": 30, "kind": "race", "office": "senate", "state": "MI", "won": 0, "polls": 31, "kept": true, "average": -3.5355, "effective": 7.53122, "margin": -3.58943, "model": 0.26143, "bid": 0.27, "ask": 0.29, "market": 0.28}
+{"lead": 30, "kind": "race", "office": "senate", "state": "MN", "won": 0, "polls": 7, "kept": true, "average": -1.46431, "effective": 3.12098, "margin": -1.73322, "model": 0.38802, "bid": 0.13, "ask": 0.14, "market": 0.135}
+{"lead": 30, "kind": "race", "office": "senate", "state": "MS", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "senate", "state": "MT", "won": 1, "polls": 3, "kept": true, "average": 16.46574, "effective": 1.32168, "margin": 16.028, "model": 0.98859, "bid": 0.915, "ask": 0.917, "market": 0.916}
+{"lead": 30, "kind": "race", "office": "senate", "state": "NC", "won": 0, "polls": 32, "kept": true, "average": -9.68367, "effective": 5.13567, "margin": -9.66992, "model": 0.04716, "bid": 0.049, "ask": 0.05, "market": 0.0495}
+{"lead": 30, "kind": "race", "office": "senate", "state": "NE", "won": 1, "polls": 3, "kept": true, "average": 1.81515, "effective": 1.441, "margin": 2.03501, "model": 0.61573, "bid": 0.72, "ask": 0.73, "market": 0.725}
+{"lead": 30, "kind": "race", "office": "senate", "state": "NH", "won": 0, "polls": 16, "kept": true, "average": -5.96908, "effective": 2.52211, "margin": -6.16071, "model": 0.16299, "bid": 0.13, "ask": 0.14, "market": 0.135}
+{"lead": 30, "kind": "race", "office": "senate", "state": "NJ", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "senate", "state": "NM", "won": 0, "polls": 1, "kept": true, "average": -15.0, "effective": 0.14848, "margin": -15.55926, "model": 0.11802, "bid": 0.011, "ask": 0.019, "market": 0.015}
+{"lead": 30, "kind": "race", "office": "senate", "state": "OH", "won": 0, "polls": 23, "kept": true, "average": -3.41917, "effective": 5.63836, "margin": -3.39567, "model": 0.2769, "bid": 0.37, "ask": 0.38, "market": 0.375}
+{"lead": 30, "kind": "race", "office": "senate", "state": "OK", "won": 1, "polls": 1, "kept": true, "average": 24.0, "effective": 0.04918, "margin": 21.60691, "model": 0.89313, "bid": 0.961, "ask": 0.971, "market": 0.966}
+{"lead": 30, "kind": "race", "office": "senate", "state": "OR", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "senate", "state": "RI", "won": 0, "polls": 4, "kept": true, "average": -20.0, "effective": 0.52318, "margin": -20.42034, "model": 0.01106, "bid": 0.007, "ask": 0.01, "market": 0.0085}
+{"lead": 30, "kind": "race", "office": "senate", "state": "SC", "won": 0, "polls": 3, "kept": true, "average": 2.12612, "effective": 1.21843, "margin": 2.2554, "model": 0.62352, "bid": 0.86, "ask": 0.87, "market": 0.865}
+{"lead": 30, "kind": "race", "office": "senate", "state": "SD", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "senate", "state": "TN", "won": 1, "polls": 1, "kept": true, "average": 25.0, "effective": 0.14586, "margin": 22.19368, "model": 0.95365, "bid": 0.93, "ask": 0.956, "market": 0.943}
+{"lead": 30, "kind": "race", "office": "senate", "state": "TX", "won": 0, "polls": 35, "kept": true, "average": -3.30845, "effective": 6.93321, "margin": -3.27042, "model": 0.28129, "bid": 0.36, "ask": 0.37, "market": 0.365}
+{"lead": 30, "kind": "race", "office": "senate", "state": "VA", "won": 0, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "senate", "state": "WV", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "race", "office": "senate", "state": "WY", "won": 1, "polls": 0, "kept": false, "quoted": true}
+{"lead": 30, "kind": "compare", "set": "all", "n": 47, "states": 30, "gap": 0.00554, "low": -0.0212, "high": 0.03007, "model_brier": 0.09881, "model_log": 0.32117, "market_brier": 0.09327, "market_log": 0.30129, "expected": {"model": 18.54538, "market": 19.185}, "wins": 12, "if_market": {"mean": 0.01328, "sd": 0.01249, "below": 0.2545, "low": -0.01361, "high": 0.03494}, "if_model": {"mean": -0.01328, "sd": 0.01479, "below": 0.8979, "low": -0.04273, "high": 0.01523}}
+{"lead": 30, "kind": "trade", "set": "all", "trades": 25, "yes": 10, "won": 10, "cost": 8.5299, "return": 0.17235, "if_market": {"mean": -0.0474, "sd": 0.24801, "above": 0.25105}}
+{"lead": 30, "kind": "compare", "set": "close", "n": 25, "states": 18, "gap": -0.00085, "low": -0.04645, "high": 0.04349, "model_brier": 0.17237, "model_log": 0.52467, "market_brier": 0.17322, "market_log": 0.5254, "expected": {"model": 11.46764, "market": 12.01}, "wins": 5, "if_market": {"mean": 0.01651, "sd": 0.02149, "below": 0.2073, "low": -0.02908, "high": 0.05438}, "if_model": {"mean": -0.01633, "sd": 0.02353, "below": 0.74185, "low": -0.06226, "high": 0.02936}}
+{"lead": 30, "kind": "trade", "set": "close", "trades": 18, "yes": 6, "won": 9, "cost": 7.2873, "return": 0.23503, "if_market": {"mean": -0.04605, "sd": 0.28208, "above": 0.22865}}
+{"lead": 30, "kind": "power", "share": 0.25, "rho": 0.0, "mean": -0.00058, "sd": 0.00272, "cycles": 133.47257}
+{"lead": 30, "kind": "power", "share": 0.25, "rho": 0.28683, "mean": -0.00056, "sd": 0.00278, "cycles": 151.05323}
+{"lead": 30, "kind": "power", "share": 0.5, "rho": 0.0, "mean": -0.00249, "sd": 0.00599, "cycles": 35.92278}
+{"lead": 30, "kind": "power", "share": 0.5, "rho": 0.28683, "mean": -0.00245, "sd": 0.00605, "cycles": 37.62224}
+{"lead": 30, "kind": "power", "share": 1.0, "rho": 0.0, "mean": -0.01326, "sd": 0.01536, "cycles": 8.29299}
+{"lead": 30, "kind": "power", "share": 1.0, "rho": 0.28683, "mean": -0.01336, "sd": 0.01493, "cycles": 7.7131}
+{"kind": "house", "lead": 30, "spread": 0.031, "slope": 1.20381, "n": 350, "brier": 0.04349, "log": 0.15384, "bins": [{"low": 0.0, "high": 0.05, "n": 151, "chance": 0.0268, "won": 0.0}, {"low": 0.05, "high": 0.2, "n": 8, "chance": 0.08088, "won": 0.0}, {"low": 0.2, "high": 0.4, "n": 2, "chance": 0.31, "won": 0.0}, {"low": 0.4, "high": 0.6, "n": 2, "chance": 0.4575, "won": 0.0}, {"low": 0.6, "high": 0.8, "n": 15, "chance": 0.72567, "won": 0.13333}, {"low": 0.8, "high": 0.95, "n": 101, "chance": 0.90785, "won": 0.93069}, {"low": 0.95, "high": 1.0, "n": 71, "chance": 0.96268, "won": 0.98592}]}
