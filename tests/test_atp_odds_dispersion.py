@@ -83,8 +83,7 @@ def test_the_forecast_is_the_scaled_consensus():
 )
 def test_a_match_without_a_price_to_check_has_a_forecast_and_no_bet(books):
     [fc], _ = od.step([], [_match(Avg=MEAN, **books)], PARAMS)
-    assert fc.bets == ()
-    assert fc.probs == (0.5, 0.0, 0.5)
+    assert fc == betting.Forecast(("2024-05-13", "Home", "Away"), (0.5, 0.0, 0.5))
 
 
 def test_a_match_without_the_mean_is_left_out():

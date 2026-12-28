@@ -16,7 +16,6 @@ from typing import Any
 
 from open_familyoffice.betting import betting
 from open_familyoffice.data.markets import football
-from open_familyoffice.sports.matches import two_way_scores
 from open_familyoffice.strategies.football.pricing.football_odds_dispersion import BEST, CONSENSUS
 
 # tennis-data's single bookmakers. The Betfair Exchange (BFE) charges commission, so it is left out.
@@ -37,7 +36,8 @@ def forecast(match: betting.Match, alpha: float) -> betting.Forecast | None:
     mean = match.quote(CONSENSUS, football.PRE)
     if mean is None:
         return None
-    probs = two_way_scores((1.0 / mean[0], 0.0, 1.0 / mean[1]))
+    home, away = 1.0 / mean[0], 1.0 / mean[1]
+    probs = (home / (home + away), 0.0, away / (home + away))
     highest = match.quote(BEST, football.PRE)
     quotes = [(b, q) for b in BOOKS if (q := match.quote(b, football.PRE))]
     if highest is None or not quotes:

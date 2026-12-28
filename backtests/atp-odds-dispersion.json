@@ -1,8 +1,8 @@
 {
   "strategy": "atp-odds-dispersion",
-  "fingerprint": "9a98bf34b1720c686368c0372e8c72598deb0ab6259f500f603ec91e231b99d4",
+  "fingerprint": "d27c23ee2e15cd08534f1020bee96432c2692a19a0fc19950acbeea28388bbf2",
   "context": "ec5fff79c3e7d07cd169768109987ee1ac44c37e82b3628a0cd3f3575736164f",
-  "run": "2026-12-28T05:44:55.648202+00:00",
+  "run": "2026-12-28T06:27:12.807822+00:00",
   "start": "2010-04-19T00:00:00+00:00",
   "end": "2026-12-13T00:00:00+00:00",
   "periods": 4750,
