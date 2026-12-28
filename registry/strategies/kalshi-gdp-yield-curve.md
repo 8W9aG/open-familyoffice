@@ -2,6 +2,12 @@
 
 Draw `draw-1228092514`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side that the contract replay cannot fill. The Polymarket Bitcoin series settle in a day or a month rather than a quarter. The ideas from `docs/tickers/KALSHI-FED.md` already have units. This unit therefore trades `KALSHI-GDP`, the draw's quarterly contract series. Its signal is the 10-year minus 3-month US Treasury yield spread (FRED's `T10Y3M`), which no `KALSHI-GDP` unit reads yet. This thesis is committed before any code is written and before any backtest is run. No price of a GDP market was read first.
 
+## In brief
+
+- **Claim:** The 10-year minus 3-month Treasury spread two quarters earlier predicts real GDP growth that Kalshi's GDP markets underprice.
+- **Rule:** Within 90 days of close, buy `no` when that lagged quarterly mean spread is at or below 0.0% and `yes` at or above 1.5%, at 15c to 85c, with 3% each.
+- **Result:** Sharpe -0.34 and +2.7% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 8.7%; rejected.
+
 ## The claim
 
 Two quarters before the target quarter, the slope of the US Treasury yield curve (`T10Y3M`) carries information about real GDP growth that Kalshi's quarterly GDP markets underprice. Buying `no` on mid-priced `KALSHI-GDP` threshold contracts when the lagged quarterly mean spread is inverted (at or below 0 percentage points), and buying `yes` when the lagged quarterly mean spread is steep (at or above 1.5 percentage points), earns positive excess return over three-month US Treasury bills after Kalshi's taker fees.
@@ -44,3 +50,38 @@ All parameters are fixed before testing and are not searched. The 90-day window,
 
 - **Expected:** positive mean excess return over Treasury bills after Kalshi's fees, positive Sharpe ratio, and a `candidate` or `paper trade` verdict with gains across multiple quarters rather than a single quarter.
 - **Refuted by:** mean excess return at or below zero after fees, or a `rejected` verdict. Because contracts in one quarter share a single GDP release, the sample spans roughly 20 independent quarters, so statistical power is limited.
+
+## The test
+
+`uv run python scripts/backtest.py kalshi-gdp-yield-curve`, one trial, from 2021-07-02 to 2026-12-28 (2,006 daily periods). The rule is `open_familyoffice/strategies/kalshi/gdp/kalshi_gdp_yield_curve.py`, with tests in `tests/test_kalshi_gdp_yield_curve.py`. It ran with the fixed parameters above and no parameter search.
+
+## The result
+
+**Rejected.** Figures are net of Kalshi's taker fees and before UK tax (`backtests/kalshi-gdp-yield-curve.json`).
+
+| Metric | Strategy, net | Treasury bills |
+| --- | --- | --- |
+| Total return | +15.9% | +22.3% |
+| Return a year | +2.7% | +3.7% |
+| Volatility | 2.5% | 0.1% |
+| Sharpe ratio | -0.34 | — |
+| Max drawdown | -8.7% | 0.0% |
+
+- **Skill tests failed.** The deflated Sharpe ratio is 0.216 against the 0.95 threshold over 1 trial. StepM does not reject zero alpha at a 10% family-wise error rate.
+- **Excess return failed.** After costs and UK tax, the monthly Sharpe ratio over bills trails the benchmark by -0.0728 (one-sided p = 0.7014 over 66 months).
+- **Fills and costs:** 110 of 5,440 orders filled at later trades, with 0 sales before settlement. Fees took 0.60% of starting capital, and mean gross exposure was 0.5%.
+- **After the source:** All 2,006 periods fall after the 1988-12-31 sample end of Estrella and Hardouvelis (1991). The mean excess return after the source is -0.003% a period.
+
+**The thesis is refuted.** Both the negative excess return over bills and the `rejected` verdict meet the pre-test refutation criteria. The 2022 to 2024 yield-curve inversion produced persistent `no` bets during quarters in which US real GDP continued to grow, while thin trading left 98% of orders unfilled.
+
+## What the unit had to do without
+
+- **Historical order book:** Only 110 of 5,440 orders filled against later taker trades, leaving mean gross exposure at 0.5%.
+- **Real-time consensus forecasts:** The rule compares the lagged yield curve against raw contract thresholds without measuring how much slowdown consensus already priced.
+- **Longer sample:** Kalshi's `KALSHI-GDP` history begins in July 2021 and covers roughly 20 quarterly GDP releases, with no major recession window.
+
+Both missing datasets are listed under `wanted` in `registry/strategies/kalshi-gdp-yield-curve.yaml`.
+
+## Literature
+
+Opened literature issue #4716 for Arturo Estrella and Gikas A. Hardouvelis (1991), "The Term Structure as a Predictor of Real Economic Activity", *Journal of Finance*, 46(2), June 1991, pp. 555–576.
