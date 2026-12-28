@@ -1,8 +1,8 @@
 {
   "strategy": "atp-flb-calibration",
-  "fingerprint": "bd64791361ef21731d9b381960ecde5f0baefffbafa434e868527701a72bd17f",
+  "fingerprint": "0fa52ad2cd4f7cc9048c861055ad386a51fd035b42b2334233e7a30ff540e786",
   "context": "ec5fff79c3e7d07cd169768109987ee1ac44c37e82b3628a0cd3f3575736164f",
-  "run": "2026-12-28T12:24:44.705989+00:00",
+  "run": "2026-12-28T12:27:29.857394+00:00",
   "start": "2007-07-02T00:00:00+00:00",
   "end": "2026-12-13T00:00:00+00:00",
   "periods": 5535,

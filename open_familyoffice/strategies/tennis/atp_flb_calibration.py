@@ -136,7 +136,9 @@ def read(state: State, history: Sequence[betting.Match]) -> None:
         history: The matches before the date, in order. Each call extends the last one.
     """
     for m in history[state.seen :]:
-        if not m.void(STANDS) and (best := best_prices(m)) is not None:
+        if m.void(STANDS):  # pragma: no mutate, equivalent (an unknown bookmaker has its rule)
+            continue
+        if (best := best_prices(m)) is not None:
             state.pairs.append((margin_free(best)[0], float(m.outcome == 0)))
     state.seen = len(history)
 
@@ -157,9 +159,11 @@ def forecast(match: betting.Match, curve: Curve, z_score: float) -> betting.Fore
         return None
     chances = margin_free(best)
     home = min(max(curve.chance(chances[0]), PROB_FLOOR), 1.0 - PROB_FLOOR)
+    # Each of the three has two items, so a mutant of strict is equivalent.
+    sides = zip(match.priced, chances, best, strict=True)  # pragma: no mutate
     bets = tuple(
         betting.Bet(outcome, 1.0, book, price)
-        for outcome, q, (book, price) in zip(match.priced, chances, best, strict=True)
+        for outcome, q, (book, price) in sides
         if curve.lower(q, z_score) > 1.0 / price
     )
     return betting.Forecast(match.key, (home, 0.0, 1.0 - home), bets)

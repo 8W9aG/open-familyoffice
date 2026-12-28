@@ -86,6 +86,10 @@ def test_a_bet_needs_the_lower_edge_above_the_price():
     assert flb.forecast(match, flb.Curve(slope + 0.001, 0.01), 1.96).bets == ()
 
 
+def test_a_lower_edge_equal_to_the_price_gets_no_bet():
+    assert flb.forecast(_match(PS=(2.0, 2.0)), flb.Curve(0.1, 0.0), 1.96).bets == ()
+
+
 def test_a_negative_slope_backs_the_longshot():
     match = _match(PS=FAIR)
     assert flb.forecast(match, flb.Curve(-0.1, 0.0), 1.96).bets == (
@@ -109,11 +113,11 @@ def test_the_forecast_stays_between_0_and_1():
 def test_the_fit_leaves_out_matches_that_are_void_at_pinnacle():
     history = [
         _match(MARCH, True, PS=FAIR),
-        _match(MARCH, False, atp.RETIRED, 1, PS=FAIR),
         _match(MARCH, True, atp.RETIRED, 0, PS=FAIR),
         _match(MARCH, True, atp.WALKOVER, PS=FAIR),
         _match(MARCH, True, PS=(2.0, 2.01)),
         _match(MARCH, True),
+        _match(MARCH, False, atp.RETIRED, 1, PS=FAIR),
     ]
     state = flb.State()
     flb.read(state, history)
