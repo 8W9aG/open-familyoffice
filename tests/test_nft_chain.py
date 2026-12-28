@@ -170,9 +170,9 @@ def test_only_the_columns_that_a_sale_needs_are_read(world, monkeypatch):
     asked, real = [], chain.groups
 
     def spy(files, columns):
-        for table in real(files, columns):
+        for table, more in real(files, columns):
             asked.append((columns, table.column_names))
-            yield table
+            yield table, more
 
     monkeypatch.setattr(chain, "groups", spy)
     world.log(5, 2, SEAPORT, listing(7, ETH), NOON)
@@ -236,3 +236,26 @@ def test_the_public_bucket_is_the_default(monkeypatch, world):
     (world.root / chain.BUCKET).parent.mkdir(parents=True)
     (world.root / chain.BUCKET).symlink_to(world.root)
     assert chain.read(DAY) == [_sale(7, ANN, BOB, 1.0)]
+
+
+CANCELLED = "0xf4092a7c54e135dc5f273d6675327b7b7838392537d2f7b63f7acbec8c7cd296"
+
+
+@pytest.mark.parametrize("topics", [(CANCELLED, "0x" + "0" * 64), (), None])
+def test_a_cancelled_order_on_blur_is_not_a_sale(world, topics):
+    # Anyone can cancel an order with numbers that read as a sale of their own token (#4800).
+    for token, names in ((7, topics), (8, (events.PACKED_SALE,))):
+        world.log(5, token, events.BLUR_2, blur_2(token, 5 * ETH), NOON, names)
+        world.move(5, token, APES, ANN, BOB, token, NOON)
+    assert _read(world) == [_sale(8, ANN, BOB, 5.0, "blur")]
+
+
+def test_the_topics_are_read_only_when_the_data_can_not_tell():
+    def topics():
+        raise AssertionError("it read the topics")
+
+    clear = [{"address": SEAPORT, "data": data(1, 2, 3)},
+             {"address": events.BLUR_2, "data": blur_2(7, ETH, APES, 1)}]  # fmt: skip
+    assert chain.filled(clear, topics) == [True, True]
+    packed = {"address": events.BLUR_2, "data": blur_2(7, ETH)}
+    assert chain.filled([*clear, packed], lambda: [None, [], [CANCELLED]]) == [True, True, False]

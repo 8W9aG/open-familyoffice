@@ -560,3 +560,30 @@ def test_own_filed_data_piotroski_and_greenwald_use_share_class_symbols(tmp_path
     assert Source(XBRL, "1403161:A.shares_outstanding") in seen_g
     assert Source(XBRL, "1403161:A.shares_diluted") in seen_g
     assert Source(XBRL, "1403161.equity") in seen_g
+
+
+@pytest.mark.parametrize(
+    ("end", "kept"),
+    [
+        ("2026-11-14", True),  # the day of the filing
+        ("2026-11-15", False),
+        ("2206-10-29", False),
+        ("2026-13-01", False),
+        ("20261029", False),
+        ("", False),
+        ("2026-10-29T00:00:00", True),
+    ],
+)
+def test_a_fact_whose_period_ends_after_its_filing_is_left_out(end, kept):
+    facts = b'<dei:EntityCommonStockSharesOutstanding contextRef="c_a_inst">5' + (
+        b"</dei:EntityCommonStockSharesOutstanding></xbrli:xbrl>"
+    )
+    raw = INSTANCE_XML.replace(b"</xbrli:xbrl>", facts)
+    raw = raw.replace(
+        b"<xbrli:instant>2026-10-29</xbrli:instant>",
+        f"<xbrli:instant>{end}</xbrli:instant>".encode(),
+    )
+    rows = xbrl_class.parse_instance(raw, "A", "2026-11-14", "10-K")
+    ends = [f["end"] for _, name, _, f in rows if name == "EntityCommonStockSharesOutstanding"]
+    assert (end in ends) is kept
+    assert "2026-09-30" in [f["end"] for *_, f in rows]  # the other facts stay

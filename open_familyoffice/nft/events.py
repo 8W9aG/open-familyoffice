@@ -2,8 +2,10 @@
 
 A marketplace's contract writes one event for each order that it fills. An event's data is a row
 of 32-byte words in hexadecimal. :func:`offers` turns one event into the tokens that it sold and
-their price. It reads only the data, not the event's indexed topics, which are the largest column
-of the source. So it tells the events of one contract apart by their number of words.
+their price. It reads only the data, not the event's topics, which are the largest column of the
+source. So it tells the events of one contract apart by their number of words. Blur's second
+exchange has two events of three words, a sale and a cancelled order, so :mod:`chain` reads the
+signature of those (:func:`unclear`, #4800).
 
 The contracts:
 
@@ -43,6 +45,9 @@ SPENT, RECEIVED = 4, 5  # the words of one item in a Seaport order's offer and c
 ORDER_AT = 4  # the word where a Seaport order's offer starts, and the count of its words before
 WYVERN_WORDS = 3  # the words of a Wyvern sale
 PACKED = (3, 4)  # the words of a Blur 2 sale of one token, without a fee and with one
+UNCLEAR = 3  # the words of a Blur 2 sale without a fee, and of a cancelled order
+# The signature of that sale, Execution721Packed(bytes32,uint256,uint256): an event's first topic.
+PACKED_SALE = "0x1d5e12b51dee5e4d34434576c3fb99714a85f57b0fd546ada4b0bddd736d12b2"
 EXECUTION = 15  # the words of a Blur 2 sale with every field on its own
 ADDRESS = 40  # the hexadecimal digits of an address
 
@@ -219,6 +224,19 @@ def blur_2(row: list[str]) -> list[Offer]:
     if len(row) == EXECUTION and number(row[4]) == 0:
         return [Offer(address(row[3]), number(row[1]), number(row[7]))]
     return []
+
+
+def unclear(contract: str, data: str) -> bool:
+    """Whether an event's data can't tell a sale from a cancelled order.
+
+    Args:
+        contract: The contract that wrote the event.
+        data: The event's data.
+
+    Returns:
+        Whether only the event's signature, :data:`PACKED_SALE` or another, can tell.
+    """
+    return contract == BLUR_2 and len(words(data)) == UNCLEAR
 
 
 def offers(contract: str, data: str) -> list[Offer]:

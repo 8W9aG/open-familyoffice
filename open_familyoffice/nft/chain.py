@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import functools
 from collections import defaultdict
-from collections.abc import Collection, Iterator
+from collections.abc import Callable, Collection, Iterator
 from datetime import UTC, date, datetime, timedelta
 from typing import Any, NamedTuple
 
@@ -34,6 +34,7 @@ REGION = "us-east-2"
 LOGS, TRANSFERS = "logs", "token_transfers"  # the folders of the bucket that a day needs
 LOG_COLUMNS = ["address", "data", "block_number", "transaction_index", "log_index",
                "block_timestamp"]  # fmt: skip
+TOPICS = "topics"  # an event's signature, then its indexed fields
 MOVE_COLUMNS = ["token_address", "from_address", "to_address", "value", "block_number", "log_index"]
 SHIFT = 1 << 20  # more than the logs or the transactions of any block, so a key is one number
 EDGE = timedelta(minutes=10)  # a whole day's first and last logs are this close to its ends
@@ -113,7 +114,8 @@ def parts(source: pafs.FileSystem, root: str, kind: str, day: date) -> list[pq.P
     return [opened(source.open_input_file(path)) for path in sorted(found)]
 
 
-def groups(files: list[pq.ParquetFile], columns: list[str]) -> Iterator[pa.Table]:
+def groups(files: list[pq.ParquetFile], columns: list[str]
+           ) -> Iterator[tuple[pa.Table, Callable[[str], pa.ChunkedArray]]]:  # fmt: skip
     """The tables of some files, one row group at a time, so that a day fits in memory.
 
     Args:
@@ -121,11 +123,47 @@ def groups(files: list[pq.ParquetFile], columns: list[str]) -> Iterator[pa.Table
         columns: The columns to read.
 
     Yields:
-        Each row group.
+        Each row group, and what reads one more of its columns.
     """
+
+    def column(file: pq.ParquetFile, number: int, name: str) -> pa.ChunkedArray:
+        """One column of a row group.
+
+        Args:
+            file: The file.
+            number: The row group's number.
+            name: The column.
+
+        Returns:
+            Its values.
+        """
+        return file.read_row_group(number, columns=[name])[name]
+
     for file in files:
         for number in range(file.num_row_groups):
-            yield file.read_row_group(number, columns=columns)
+            more = functools.partial(column, file, number)
+            yield file.read_row_group(number, columns=columns), more
+
+
+def filled(rows: list[dict[str, Any]], topics: Callable[[], list[list[str] | None]]) -> list[bool]:
+    """Which of the marketplaces' events can be a sale (#4800).
+
+    Anyone can cancel an order of their own on Blur's second exchange, with any numbers and at no
+    price. The data of that event can look like a sale's.
+
+    Args:
+        rows: The events, each with its ``address`` and ``data``.
+        topics: Reads the events' topics, the largest column. It is called only when the data of an
+            event can't tell (:func:`events.unclear`).
+
+    Returns:
+        For each event, False when it is another event than a sale.
+    """
+    clear = [not events.unclear(row["address"], row["data"]) for row in rows]
+    if all(clear):
+        return clear
+    found = zip(clear, topics(), strict=True)  # pragma: no mutate, equivalent: one length
+    return [ok or (names or [])[:1] == [events.PACKED_SALE] for ok, names in found]
 
 
 def key(table: pa.Table, column: str) -> np.ndarray[Any, np.dtype[np.int64]]:
@@ -178,7 +216,7 @@ def read_logs(files: list[pq.ParquetFile], day: date,
     venues = pa.array(sorted(contracts))
     found: dict[int, list[Event]] = defaultdict(list)
     spans, logs, txs, bare = [], [], [], []
-    for table in groups(files, LOG_COLUMNS):
+    for table, more in groups(files, LOG_COLUMNS):
         limits = pc.min_max(table["block_timestamp"]).as_py()
         spans += [limits["min"], limits["max"]]
         tx = key(table, "transaction_index")
@@ -188,10 +226,12 @@ def read_logs(files: list[pq.ParquetFile], day: date,
         mine = pc.is_in(table["address"], venues)
         rows = table.filter(mine).to_pylist()
         owners = tx[mine.to_numpy()].tolist()
-        pairs = zip(owners, rows, strict=True)  # pragma: no mutate, equivalent: one length
-        for owner, row in pairs:
-            when = int(row["block_timestamp"].replace(tzinfo=UTC).timestamp())
-            found[owner].append(Event(row["log_index"], when, row["address"], row["data"]))
+        sold = filled(rows, lambda more=more, mine=mine: more(TOPICS).filter(mine).to_pylist())
+        pairs = zip(owners, rows, sold, strict=True)  # pragma: no mutate, equivalent: one length
+        for owner, row, sale in pairs:
+            if sale:
+                when = int(row["block_timestamp"].replace(tzinfo=UTC).timestamp())
+                found[owner].append(Event(row["log_index"], when, row["address"], row["data"]))
     if not spans or not whole(min(spans), max(spans), day):
         raise DayMissing(f"the {LOGS} for {day} are not complete")
     all_txs = np.concatenate(txs)
@@ -214,7 +254,7 @@ def read_moves(files: list[pq.ParquetFile],
     """
     wanted = np.array(list(logs))
     found: dict[int, list[Move]] = defaultdict(list)
-    for table in groups(files, MOVE_COLUMNS):
+    for table, _ in groups(files, MOVE_COLUMNS):
         places = key(table, "log_index")
         mine = np.isin(places, wanted)
         rows = table.filter(pa.array(mine)).to_pylist()

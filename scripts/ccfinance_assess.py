@@ -30,6 +30,7 @@ from typing import Any
 from labinacan.progress import Progress
 from retirement_rules_core import wilson
 from scipy.stats import spearmanr
+from sql_text import literal
 
 from open_familyoffice import units
 from open_familyoffice.data.markets import web
@@ -170,18 +171,6 @@ def gdelt_days(path: Path) -> dict[str, float]:
             day = bar["time"][:10]
             found[day] = found.get(day, 0) + bar["values"].get("mentions", 0)
     return found
-
-
-def literal(text: str) -> str:
-    """A text as an SQL string literal, whatever characters it has.
-
-    Args:
-        text: The text.
-
-    Returns:
-        The literal, in quotes, with each quote in the text doubled.
-    """
-    return "'" + text.replace("'", "''") + "'"
 
 
 def shard(path: str) -> str:

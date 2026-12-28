@@ -51,12 +51,13 @@ class Chain:
     def __init__(self, root):
         self.root, self.logs, self.moves, self.place = root, [], [], 0
 
-    def log(self, block, tx, contract, body, at):
-        """Add one log, after the ones before it."""
+    def log(self, block, tx, contract, body, at, topics=(events.PACKED_SALE,)):
+        """Add one log, after the ones before it. A sale's topics hold only its signature."""
         self.place += 1
         self.logs.append({"address": contract, "data": body, "block_number": block,
                           "transaction_index": tx, "log_index": self.place,
-                          "block_timestamp": at, "unread": 1})  # fmt: skip
+                          "block_timestamp": at, "unread": 1,
+                          "topics": topics if topics is None else list(topics)})  # fmt: skip
 
     def move(self, block, tx, contract, sender, receiver, value, at, coin=False):
         """Add a transfer, with its log: an NFT's has no data."""
