@@ -2,6 +2,12 @@
 
 Draw `draw-1228121810`: an explore draw for a quarterly strategy in the sports betting market. This thesis was written before any test of the rule. The rule's clock is the calendar quarter: it fits one curve at the start of each quarter, and the curve holds until the next.
 
+## In brief
+
+- **Claim:** An ATP favourite wins more often than the closing odds say, and a curve of past matches finds the best prices that pay for it.
+- **Rule:** Each quarter, fit the curve, then back a player when its lower edge is above the chance that his best price needs.
+- **Result:** Sharpe -0.13 and +0.9% a year, against bills' +1.6% a year, from 2007 to 2026, with a drawdown of 18.9%; rejected.
+
 ## The claim
 
 On the ATP tour, a favourite wins more often than the closing odds say once the margin is taken out in proportion. A curve fitted each quarter on all earlier matches measures how much more. When the best named price on a player pays more than the lower edge of that curve needs, a bet on him returns more than 0 per unit staked.
@@ -50,3 +56,63 @@ Expected: a positive slope in every quarter, and bets almost only on strong favo
 The claim is refuted if the return per unit staked is at or below 0, or if the deflated Sharpe ratio is below the harness's level. It is also refuted if the slope isn't positive.
 
 **One check fixed now.** Whatever the result, the rule is run once more outside the harness on Pinnacle's prices alone, for the fit and for the bets. If the curve finds the edge, those bets also return more than random bets at the same prices. If they don't, the choice of the highest quote made the result, and not the bias.
+
+## The result
+
+Rejected. Run on 2007-07-02 to 2026-12-13, 5,535 match dates, with 894 bets. The returns, the Sharpe ratio and the drawdown are net of the bookmaker's margin and before UK tax.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -1.2%, standard error 2.1 points | Harness's random bets: -4.0%, p = 0.09; the favourite: -3.9% |
+| Bankroll Sharpe ratio | -0.13 | — |
+| Return a year | +0.9% | Bills: +1.6% |
+| Max drawdown | -18.9% | Cap: 50% |
+| Deflated Sharpe ratio | 0.28 | Level 0.95, over 1 trial |
+| Monthly Sharpe ratio over bills, against the benchmark's | -0.04, p = 0.71 | Level 0.10 |
+
+- **The claim is refuted by the test set before the run.** The return per unit staked is below 0, and the deflated Sharpe ratio is below the level. The return is only 0.6 standard errors below 0, so the test can't show that the rule loses either.
+- **The bias is there.** The slope was above 0 in all 77 quarters. It was +0.043 in the third quarter of 2015 and +0.025 at the end of 2026, 2.6 standard errors from 0. So a player at a chance of 90% in the prices wins about 91% of the time.
+- **It is smaller than the margin.** The rule found bets in 2% of the matches, and only where the best prices left almost no margin. The median booksum of the bets is 1.001.
+- **In those matches the players won less often than the curve says.** They won 73.5% of the bets that stood. The best prices with the margin removed gave them 74.3%, the curve 75.2%, and the bets needed 74.4%. A booksum near 1 means that two bookmakers disagree. The bookmaker with the long price on the favourite may be the one that is right. The gap of 1.7 points between the curve and the wins has a standard error of 1.4, so chance can also explain it.
+- **After the source.** From 2018, 206 bets return -0.4% (standard error 4.4 points). Up to 2017, 688 bets return -1.4% (2.3).
+- **The forecast.** The curve scores slightly worse than the closing prices (log loss 0.5705 against 0.5702, `z = +2.34`). The closing prices there have the margin removed by Shin's method, which already allows for the bias.
+- **There is no closing line value.** The bets are at the closing price, so that measure isn't available.
+
+I expected bets almost only on strong favourites. That was wrong: the median price is 1.36, and 281 bets are at 1.50 or more. The bets did thin out after 2018, from 95 in 2017 to 12 in 2025. There were none in 2026.
+
+**The check that the thesis fixed.** It ran outside the harness. Each random bet is drawn from the 200 outcomes nearest in price at the same bookmaker, 2,000 times.
+
+| Prices for the fit and the bets | Bets | Return per unit staked | Random bets at the same prices |
+| --- | --- | --- | --- |
+| The best named price (the rule) | 894 | -1.2% ± 2.1 | -3.5%, p = 0.14 |
+| Pinnacle alone | 29 | -17.3% ± 8.3 | -1.7%, p = 0.99 |
+
+At Pinnacle alone, the slope is also above 0 in every quarter, and as large. But the margin leaves only 29 bets, and they did no better than random. So the curve alone finds no edge. What the rule bets on is the gap between bookmakers, which `atp-odds-dispersion` already tests, and that gap did not pay here.
+
+**Splits read after the test.** No rule was changed for them, and each is a hint at most.
+
+| Bets | Number | Return per unit staked |
+| --- | --- | --- |
+| At Pinnacle | 412 | -3.5% ± 3.2 |
+| At Ladbrokes | 232 | -4.8% ± 3.9 |
+| At bet365 | 108 | +6.7% ± 5.8 |
+| At Stan James | 73 | +8.8% ± 6.0 |
+| At Expekt | 69 | +1.8% ± 6.5 |
+| At odds below 1.20 | 151 | +3.2% ± 2.3 |
+| At odds from 1.20 to 1.50 | 462 | -3.7% ± 2.7 |
+| At odds from 1.50 to 2 | 281 | +0.5% ± 4.6 |
+| Above Odds Portal's highest price | 10 | +9.9% ± 13.6 |
+| Not above it, or it is missing | 884 | -1.3% ± 2.1 |
+
+The thesis did not hold. The bias exists on the ATP tour, but it is too small to pay the margin at the close.
+
+## What it did without
+
+- **The time of each quote.** The files don't say when each price was taken. So a small booksum may join an old price with a new one, and no bettor could have had both. Timed quotes are under `wanted` in the spec.
+- **An early price.** tennis-data has closing prices only. The margin and the bias may both differ when the first prices are quoted.
+- **Many bookmakers.** Since 2019, tennis-data has bet365 and Pinnacle only, and Pinnacle has few prices in 2026.
+- **A curve that bends.** The line keeps growing up to a chance of 1, where the true bias must be 0. So it is too high for the shortest prices. A bent curve would be a new trial.
+
+## Literature
+
+No new issue was opened. The sources that this thesis cites are already reviewed in `docs/literature/`, and the unattended run made no search.

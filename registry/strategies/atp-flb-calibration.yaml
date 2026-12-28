@@ -1,0 +1,21 @@
+name: Back the ATP player whose best price is above a quarterly favourite–longshot curve
+description: "On the ATP tour's men's singles. It takes the regression of Angelini and De Angelis (2019) from football to tennis. For each player, it takes the best closing price among the bookmakers that tennis-data names, and scales the two chances in the prices to sum to 1. On the first match date of each calendar quarter, it fits by weighted least squares how much further from one half the results were than those chances, on every earlier match, once there are 1,000. It bets one unit, 1% of the bankroll, on a player when the lower edge of his chance on that curve, 1.96 standard errors down, is above 1 over his best price. A match where a bet on both players would always win is left out, because one of its prices is probably wrong. The Betfair Exchange is left out, because it charges commission. The rule decides at the start of the match. A bet that the bookmaker voids gets its stake back. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [ATP]
+benchmark: cash
+parameters:
+  min_matches: 1000
+  z_score: 1.96
+  unit_stake: 0.01
+source:
+  cite: Angelini and De Angelis (2019)
+  sample_end: 2017
+  published: 2019
+wanted:
+  - dataset: atp-timed-opening-odds
+    provider: The Odds API (historical odds)
+    access: paid
+    adds: ATP match prices of each bookmaker with the time of each quote, from the first one
+    expected: Shows whether the best prices on the two players were on offer at one moment, and lets the curve be fitted and bet at an earlier price, where the margin and the bias may differ
+    impact: medium
