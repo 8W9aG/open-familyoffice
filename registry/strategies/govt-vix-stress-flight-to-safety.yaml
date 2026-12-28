@@ -1,0 +1,25 @@
+name: GOVT VIX-stress flight-to-safety
+description: "Monthly flight-to-safety rule on iShares U.S. Treasury Bond ETF (GOVT), grounded in Baele, Bekaert, Inghelbrecht, and Wei (2020) and docs/tickers/GOVT.md. GOVT delivers its strongest daily gains in stressed equity-volatility regimes (+0.184%/d in Condition 3) while lagging Treasury bills in calm markets. Each month it holds GOVT scaled to a 6% annualized volatility target whenever FRED VIXCLS exceeds 20 and trailing 63-day return is positive, holding three-month Treasury bills otherwise. The benchmark is GOVT bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [GOVT]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  trend_window: 63
+  vol_window: 63
+  target_vol: 0.06
+  vix_floor: 20.0
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: series(fred.VIXCLS) > $vix_floor and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Baele, Bekaert, Inghelbrecht, and Wei (2020)
+  sample_end: 2015
+  published: 2020
