@@ -1,0 +1,4 @@
+credit: Drechsler, Savov & Schnabl, 2021
+section: Macro & rates
+status: used
+why: Shows banks match deposit expense betas (near 0.35) to asset income betas one-for-one, neutralizing duration risk; underpins docs/tickers/JPM.md and JPM rate strategies.

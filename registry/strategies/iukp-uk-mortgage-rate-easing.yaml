@@ -1,0 +1,34 @@
+name: UK property ETF while UK two-year mortgage rates fall
+description: "At the start of each quarter, holds IUKP.L (iShares UK Property UCITS ETF, dividends reinvested) when the Bank of England's monthly quoted two-year fixed 75% loan-to-value UK household mortgage rate (IUMBV34, as known then) is at or below its level twelve monthly observations earlier, and three-month Treasury bills otherwise. Rests on Goodhart and Hofmann (2008). The benchmark is IUKP.L bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [IUKP.L]
+benchmark: IUKP.L
+datasets:
+  - {dataset: bank-of-england-rates, symbol: IUMBV34}
+parameters:
+  year: 12
+rule:
+  score:
+    price: {dividends: reinvested}
+  when: series(bank-of-england-rates.IUMBV34) <= lag(series(bank-of-england-rates.IUMBV34), year)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Goodhart and Hofmann (2008)
+  sample_end: 2006-12-31
+  published: 2008-04-01
+wanted:
+  - dataset: bank-of-england-commercial-property-lending
+    provider: Bank of England
+    access: free
+    adds: "Quarterly UK bank lending to commercial real estate firms and commercial property credit spreads, with point-in-time release dates."
+    expected: "Separates commercial property credit tightening from residential household mortgage rate changes, matching the commercial REITs inside IUKP.L more directly."
+    impact: medium
+  - dataset: ftse-epra-nareit-uk-total-return
+    provider: FTSE Russell
+    access: paid
+    adds: "Daily total-return index history for UK listed property back to 1995, before IUKP.L launched in 2007."
+    expected: "Extends the test across the late-1990s and early-2000s UK rate cycles and adds an extra decade of quarterly observations."
+    impact: high
