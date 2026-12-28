@@ -1,5 +1,11 @@
 # VNQ, sold only when the VIX and its own trend both warn
 
+## In brief
+
+- **Claim:** Selling `VNQ` only when the VIX is high and its own trend is down beats holding it all the time.
+- **Rule:** Each week, hold `VNQ` in full while `VIXCLS < 25` or its 126-day return is above 0, else bills.
+- **Result:** Sharpe +0.24 against `VNQ`'s +0.36 from 2005 to 2026, with a drawdown of 50% against 73%; rejected.
+
 ## Claim
 
 Holding `VNQ` in full, except in weeks when the VIX is at 25 or more and `VNQ`'s own 126-day return is not positive, earns a higher Sharpe ratio than holding `VNQ` all the time.
@@ -45,3 +51,48 @@ The benchmark is `VNQ` bought and held.
 Expected: a Sharpe ratio of about +0.45, a drawdown well below the 73% of `VNQ`, and time in the market of about 85%.
 
 The thesis is refuted if the Sharpe ratio after costs is not above `VNQ`'s. It is also refuted if the time in the market is no better than random timing with the same exposure (exposure-null p above 0.05). A deflated Sharpe ratio under 0.95 or a StepM that doesn't reject also leaves it rejected.
+
+## Results
+
+The backtest runs from 2005-04-05 to 2026-12-24, over 5,467 trading days (`backtests/vnq-sell-on-stress-and-downtrend.json`). Returns are net of costs and before UK tax. The verdict is **rejected**, and the thesis is refuted.
+
+| | The rule | `VNQ` held | The parent rule |
+| --- | --- | --- | --- |
+| Return a year | +4.5% | +6.8% | +3.5% |
+| Volatility | 17.8% | 28.4% | 9.4% |
+| Sharpe ratio | +0.24 | +0.36 | +0.21 |
+| Sortino ratio | +0.33 | +0.52 | +0.29 |
+| Largest drawdown | 50.5% | 73.5% | 21.2% |
+| Time in the market | 87% | 100% | 59% |
+
+It fails these checks:
+
+- **Deflated Sharpe ratio:** 0.862 against the level of 0.95, over the family's 2 trials.
+- **StepM:** it doesn't reject an alpha of zero.
+- **Excess after costs and tax:** the monthly Sharpe ratio is 0.042 below the benchmark's (one-sided p = 0.78).
+- **Drawdown:** 50.5% is over the cap of 50%.
+- **Timing:** the exposure null gives p = 0.99. Random weeks out of the market did better than these weeks in 98.8% of the draws.
+
+The alpha over the five Fama–French factors and momentum is −0.6% a year, with a standard error of 3.3%.
+
+### Why it failed
+
+The rule left the market 28 times, for 691 days in all. `VNQ` rose by 30% over those days, compounded. Its mean return was +0.115% a day while the rule was out, and +0.031% a day while it was in.
+
+- **One exit paid for itself in full.** From September 2008 to May 2009 the rule was out while `VNQ` fell 43%. An exit from March to August 2020 also missed a loss of 10.5%, but most of the fall in 2020 came before both warnings were on.
+- **Most exits were late.** In 20 of the 28 spells, `VNQ` earned more than bills. In 2011 the rule was out twice, and missed rises of 14.5% and 12.8%. It lost 18% that year, and `VNQ` gained 8%.
+- **2022 was the worst case.** The rule left five times and came back each time after a rebound. It lost 36%, and `VNQ` lost 27%.
+
+When both warnings are on, the panic is usually near its end. The VIX and a 126-day return both look back, so asking for both makes the exit later still. The parent sold too often, and this rule sells too late. The drawdown is smaller than `VNQ`'s, but the 2008 exit alone explains that.
+
+The small rise in the Sharpe ratio over the parent, from +0.21 to +0.24, is too small to mean anything. So neither way of joining these two warnings times `VNQ`.
+
+The result does suggest the opposite rule: hold *more* `VNQ` when both warnings are on. That idea comes from this same history, so it is hindsight. A test of it would need another market, or property shares from before 2004.
+
+### What the test had to do without
+
+- **No out-of-sample span.** The idea comes from a report that read all the data, so no day is left after the source.
+- **One crisis carries the result.** `VNQ` starts in 2004, so the record holds one long property crash.
+- **A late VIX.** FRED posts the VIX close after the session, so the rule acts on an older value than a trader would see. The Cboe series under `wanted` would shorten that delay, but it wouldn't fix exits that come weeks late.
+
+No new literature issue is needed: each paper cited has a page in `docs/literature/`.

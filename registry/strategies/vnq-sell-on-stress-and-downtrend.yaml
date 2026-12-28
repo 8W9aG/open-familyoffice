@@ -1,0 +1,28 @@
+name: VNQ, sold only when the VIX and its own trend both warn
+description: "Revision of vnq-vix-calm-regime-trend (trial 2 of its family; docs/tickers/VNQ.md; Moreira and Muir 2017). Each week it holds Vanguard Real Estate ETF (VNQ) with the whole book while the VIX (FRED VIXCLS) is below 25 or VNQ's own 126-day return is above 0. It holds three-month Treasury bills only when both warn: a VIX of 25 or more and a 126-day return that is not positive. The earlier trial sold on either warning and scaled to 12% volatility, so it was in the market 59% of the time and missed most of VNQ's return. The benchmark is VNQ bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: vnq-vix-calm-regime-trend
+tickers: [VNQ]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  trend_window: 126
+  vix_cap: 25.0
+  zero: 0.0
+rule:
+  score: price
+  when: series(fred.VIXCLS) < $vix_cap or return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: VNQ's research report (docs/tickers/VNQ.md, data_through 2026-12-24)
+  sample_end: 2026-12-24
+wanted:
+  - dataset: cboe-vix-term-structure
+    provider: Cboe Global Indices
+    access: free
+    adds: "Daily closes of the VIX from Cboe itself, known on the evening of their day."
+    expected: "Lets the rule act on a VIX that is one session old at most, where FRED's posting time makes it two. It would leave a panic sooner and come back sooner."
+    impact: low
