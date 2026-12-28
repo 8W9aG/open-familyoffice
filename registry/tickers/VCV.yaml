@@ -1,0 +1,17 @@
+name: "Invesco California Value Municipal Income Trust"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "VCV"
+spread:
+  bps: 18.5
+  since: 2011-12-01
+  source: https://www.cboe.com/us/equities/market_statistics/rule605/
+  checked: 2026-12-28
+borrow:
+  percent: 5.4097
+  source: ftp://ftp3.interactivebrokers.com/usa.txt
+  checked: 2026-12-27

@@ -1,0 +1,17 @@
+name: "Virtus Stone Harbor Emerging Markets Income Fund"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "EDF"
+spread:
+  bps: 37.7
+  since: 2011-12-01
+  source: https://www.cboe.com/us/equities/market_statistics/rule605/
+  checked: 2026-12-28
+borrow:
+  percent: 3.7417
+  source: ftp://ftp3.interactivebrokers.com/usa.txt
+  checked: 2026-12-27

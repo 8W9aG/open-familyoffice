@@ -1,0 +1,17 @@
+name: "Nuveen Municipal High Income Opportunity Fund"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "NMZ"
+spread:
+  bps: 11.5
+  since: 2011-12-01
+  source: https://www.cboe.com/us/equities/market_statistics/rule605/
+  checked: 2026-12-28
+borrow:
+  percent: 15.4233
+  source: ftp://ftp3.interactivebrokers.com/usa.txt
+  checked: 2026-12-27

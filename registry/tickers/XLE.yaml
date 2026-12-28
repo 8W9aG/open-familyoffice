@@ -1,0 +1,8 @@
+name: Energy Select Sector SPDR Fund
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: XLE

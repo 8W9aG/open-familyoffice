@@ -229,8 +229,10 @@ def test_a_portfolio_is_checked_holding_by_holding(monkeypatch):
 
 def test_each_registered_equity_is_a_company_or_a_fund():
     reg = units.load()
+    closed_end = reg.baskets["closed-end-funds"].members  # funds, whatever their names (#4585)
     others = [i.name for t, i in reg.tickers.items()
-              if i.market == "equities" and i.tradable and not stock(reg, t)]  # fmt: skip
+              if i.market == "equities" and i.tradable and not stock(reg, t)
+              and t not in closed_end]  # fmt: skip
     assert others and [n for n in others if not {"ETF", "Trust", "Fund"} & set(n.split())] == []
     assert stock(reg, "AAPL") and not stock(reg, "SPY")
 
