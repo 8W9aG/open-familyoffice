@@ -4,7 +4,7 @@ A marketplace's contract writes one event for each order that it fills. An event
 of 32-byte words in hexadecimal. :func:`offers` turns one event into the tokens that it sold and
 their price. It reads only the data, not the event's topics, which are the largest column of the
 source. So it tells the events of one contract apart by their number of words. Blur's second
-exchange has two events of three words, a sale and a cancelled order, so :mod:`chain` reads the
+exchange has two events of three words: a sale and a cancelled order. So :mod:`chain` reads the
 signature of those (:func:`unclear`, #4800).
 
 The contracts:

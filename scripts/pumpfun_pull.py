@@ -47,7 +47,6 @@ MINT_AUTHORITY = "TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM"
 START, END = datetime(2026, 8, 9, tzinfo=UTC), datetime(2026, 9, 2, tzinfo=UTC)  # of the launches
 FOLLOW = timedelta(days=31)  # how long the trades are kept after the last launch
 SHARD = timedelta(hours=6)
-NAMED = re.compile(r"(?:[\w-]+/)*[\w-]+\.parquet", re.ASCII)  # a file's path in the archive
 PAGE = 1000  # the most signatures that one request gives
 WORKERS = 4  # the public RPC refuses more requests at once
 MISSED, CHECKED = 1_500, 6_000  # how many missed and archived launches are read from the chain
@@ -260,7 +259,7 @@ def listed(kind: str, tree: list[dict[str, Any]]) -> list[str]:
         The paths, oldest first. A path with another character than a plain one is left out.
     """
     paths = {closed(i["path"]): i["path"] for i in tree
-             if NAMED.fullmatch(i["path"]) and Path(i["path"]).parent.name == kind}  # fmt: skip
+             if re.fullmatch(rf"(?a:[\w-]+/)*{kind}/(?a:[\w-]+)\.parquet", i["path"])}  # fmt: skip
     late = END + FOLLOW + timedelta(days=1)  # a file can be closed a day after its rows
     return [paths[at] for at in sorted(paths) if at <= late]
 
