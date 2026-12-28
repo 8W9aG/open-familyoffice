@@ -1,0 +1,25 @@
+name: SPLV ten-year yield cap trend
+description: "Weekly 10-year Treasury yield cap filter on Invesco S&P 500 Low Volatility ETF (SPLV), grounded in Chow, Hsu, Kuo and Li (2014) and docs/tickers/SPLV.md. SPLV concentrates in utilities, REITs, and financials and carries a +0.32 beta to AGG. Each week it holds SPLV scaled to a 10% annualized volatility target whenever nominal 10-year constant-maturity Treasury yields (FRED DGS10) sit below 4.5% and trailing 126-day return is positive, holding three-month Treasury bills otherwise. The benchmark is SPLV bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [SPLV]
+datasets:
+  - {dataset: fred, symbol: DGS10}
+parameters:
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.10
+  rate_cap: 4.5
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: series(fred.DGS10) < $rate_cap and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Chow, Hsu, Kuo and Li (2014)
+  sample_end: 2012
+  published: 2014
