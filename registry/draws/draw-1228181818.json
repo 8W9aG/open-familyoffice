@@ -1,0 +1,18 @@
+{
+  "id": "draw-1228181818",
+  "drawn_at": "2026-12-28T18:18:18.159704+00:00",
+  "seed": 159704,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "options",
+  "horizon": "monthly",
+  "unit": "stock-hedge-bonds-or-puts",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices options at it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-1228181818"
+}
