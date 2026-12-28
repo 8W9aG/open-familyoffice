@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import time
 import urllib.error
 import urllib.parse
 from datetime import UTC, date, datetime, timedelta, timezone
@@ -108,6 +109,24 @@ def test_coinbase_skips_a_delisted_product_and_goes_on_after_a_missing_book():
         "symbol": "B-USD", "read": STAMP, "at": "2026-12-28T08:07:29Z", "bids": [], "asks": [],
         "levels": [0, 0], "depth": None})]  # fmt: skip
     assert len(read.asked) == 2
+
+
+def test_each_book_that_is_read_alone_is_a_step_of_the_progress(monkeypatch):
+    bars: list[list[Any]] = []
+
+    class Bar:
+        def __init__(self, what: str, total: int) -> None:
+            self.bar = [what, total, 0]
+            bars.append(self.bar)
+
+        def step(self) -> None:
+            self.bar[2] += 1
+
+    monkeypatch.setattr(venues, "Progress", Bar)
+    coins = Coinbase({"A-USD": missing("a"), "B-USD": cb_book([], [])}, delisted=("OLD-USD",))
+    list(venues.coinbase_books(["OLD-USD", "A-USD", "B-USD"], coins, clock))
+    list(venues.polymarket_books(["series:btc"], _reads()["polymarket"], clock))
+    assert bars == [["Coinbase order books", 2, 2], ["Polymarket order books", 1, 1]]
 
 
 def test_an_error_that_is_not_a_missing_book_is_raised():
@@ -263,8 +282,19 @@ def _logged(store: Store) -> dict[str, tuple[str, int]]:
     return {f"{p['dataset']}/{p['symbol']}": (p["status"], p["new"]) for p in store.pulls()}
 
 
+@pytest.fixture
+def _tokyo(monkeypatch):
+    """The machine's own time zone, 9 hours ahead of UTC."""
+    monkeypatch.setenv("TZ", "Asia/Tokyo")
+    time.tzset()
+    yield
+    monkeypatch.undo()
+    time.tzset()
+
+
+@pytest.mark.usefixtures("_tokyo")
 def test_a_pull_keeps_and_logs_each_venue_s_books(tmp_path):
-    # The tick's day in UTC names the file: 01:07 on the 29th in Berlin is still the 28th.
+    # The tick's day in UTC names the file: 00:07 on the 29th in Berlin is still the 28th.
     late = datetime(2026, 12, 29, 0, 7, tzinfo=timezone(timedelta(hours=1)))
     store = Store(tmp_path)
     found = snapshots.pull(_registry(), store, late, _reads(), clock)

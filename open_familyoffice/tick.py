@@ -406,7 +406,7 @@ def run(
     checkpoint: Callable[[], None] = lambda: None,
     books: kalshi.Get = kalshi.get,
     files: history.Files = football.fetch,
-    depth: Mapping[str, snapshots.Get] = snapshots.READS,
+    depth: Mapping[str, kalshi.Get] = snapshots.READS,
 ) -> Report:
     """Run one tick: plan, pull the live units' series, let them act, then pull the rest.
 

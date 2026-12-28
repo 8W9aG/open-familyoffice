@@ -335,6 +335,7 @@ def test_main_runs_a_tick_on_the_projects_registry_and_prints_it(tmp_path, capsy
 
     for dataset in list(tick.FETCHERS):  # no network, whatever keys the environment holds
         monkeypatch.setitem(tick.FETCHERS, dataset, offline)
+    monkeypatch.setattr(tick.snapshots, "pull", lambda *_: {})  # no order books either (#2648)
     monkeypatch.delenv(odds_api.KEY, raising=False)
     report = tick.main(tmp_path, T0)
     out = capsys.readouterr().out

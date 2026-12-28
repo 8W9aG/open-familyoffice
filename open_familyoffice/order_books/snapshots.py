@@ -61,18 +61,17 @@ def wanted(registry: Registry) -> dict[str, list[str]]:
     Returns:
         Each venue's symbols, each once, in the registry's order. A venue with none is left out.
     """
-    found: dict[str, dict[str, None]] = {}
-    for t in registry.tickers.values():
-        for source in t.sources:
-            if source.dataset == coinbase.DATASET:
-                found.setdefault(COINBASE, {})[source.symbol] = None
+    books = [(COINBASE, x.symbol) for t in registry.tickers.values() for x in t.sources
+             if x.dataset == coinbase.DATASET]  # fmt: skip
     for s in registry.strategies.values():
         if s.status not in ACTIVE or not event_replay.is_contracts(registry, s):
             continue
-        for source in (x for t in s.tickers for x in registry.tickers[t].sources):
-            if source.dataset in CONTRACTS:
-                found.setdefault(CONTRACTS[source.dataset], {})[source.symbol] = None
-    return {venue: list(symbols) for venue, symbols in found.items()}
+        books += [(CONTRACTS[x.dataset], x.symbol) for t in s.tickers
+                  for x in registry.tickers[t].sources if x.dataset in CONTRACTS]  # fmt: skip
+    found: dict[str, list[str]] = {}
+    for venue, symbol in dict.fromkeys(books):
+        found.setdefault(venue, []).append(symbol)
+    return found
 
 
 def _file(root: Path, venue: str, day: date) -> Path:
