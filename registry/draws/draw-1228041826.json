@@ -1,0 +1,17 @@
+{
+  "id": "draw-1228041826",
+  "drawn_at": "2026-12-28T04:18:26.018213+00:00",
+  "seed": 18213,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "real estate",
+  "horizon": "weekly",
+  "unit": "vnq-credit-spread-regime-trend",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-1228041826"
+}
