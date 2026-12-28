@@ -110,5 +110,5 @@ The new score lost less in the long fall of commodity prices, which is what it w
 
 ## Literature issues opened
 
-- #4778 reviews Fernandez-Perez, Fuertes and Miffre (2019).
+- Issue #4778 reviews Fernandez-Perez, Fuertes and Miffre (2019).
 - Open issues already cover the other sources: #2030 for Fernandez-Perez, Frijns, Fuertes and Miffre (2018), and #1071 for Miffre and Rallis (2007).
