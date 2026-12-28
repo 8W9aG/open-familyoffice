@@ -6595,6 +6595,11 @@
       "reason": "a warning that doesn't change the verdict (#439): SPINCO-2105139 bar 2026-11-12T05:00:00+00:00 moved -49.85% (15.2\u03c3, over 4\u03c3)"
     },
     {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#2219): SPINCO-1722992, 1 gaps of more than 31 days between two bars, the first after 2019-12-31, the longest 203 days. 31 days into a gap, a rule reads the ticker as ended"
+    },
+    {
       "name": "after the source",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#1342): 6286 periods after the sample end of Lakonishok and Lee (2001), 1995-12-31: Sharpe ratio +0.38 against the benchmark's +0.63, mean excess -0.017% a period"
@@ -6627,7 +6632,7 @@
     "mean gross exposure": 0.611844707998,
     "time in market": 0.615494750239,
     "capital efficiency": 0.178990532546,
-    "dsr": 0.415978450246,
+    "dsr": 0.415979353341,
     "sharpe": 0.023841071053,
     "sharpe, excess": 0.0205216060519,
     "autocorrelation": -0.00247314898247,

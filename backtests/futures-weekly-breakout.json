@@ -544,6 +544,11 @@
       "reason": "a warning that doesn't change the verdict (#439): ZC bar 2026-01-12T05:00:00+00:00 moved -5.44% (5.8\u03c3, over 4\u03c3)"
     },
     {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#2219): LE, 1 gaps of more than 31 days between two bars, the first after 2005-12-30, the longest 33 days. 31 days into a gap, a rule reads the ticker as ended"
+    },
+    {
       "name": "after the source",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#1342): 4516 periods after the publication of Marshall, Cahan and Cahan (2008), 2008-12-31: Sharpe ratio -0.09 against the benchmark's +5.51, mean excess -0.008% a period"

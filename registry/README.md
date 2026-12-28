@@ -178,7 +178,7 @@ The universe stays survivor-biased until those are in: the stocks that failed or
 | `status` | `prelive` (worked on), `live` (paper traded) or `retired` (stopped) |
 | `tickers` | the ids of the tickers that it trades, at least one. A strategy gives `tickers` or `basket`, not both |
 | `basket` | the id of a basket, or a list of them, in place of `tickers` (#3327): see *Baskets*. The strategy trades every member, each once, in the basket's order |
-| `reads` | optional: registered ticker ids that a rule's `ticker()` input may read without trading (#1411). The harness and the tick pull their prices, and they are never scored, held, costed, checked or put in the benchmark. They may be untradable, and may not repeat an id in `tickers` |
+| `reads` | optional: registered ticker ids that a rule's `ticker()` input may read without trading (#1411). The harness and the tick pull their prices, and they are never scored, held, costed or put in the benchmark. The only check that names them is `data quality`, a warning. It reports each one's bars, and any gap of more than 31 days, in which the rule reads the ticker as ended (#2219). They may be untradable, and may not repeat an id in `tickers` |
 | `datasets` | optional: the series that it reads beyond its tickers' sources, each a `dataset` (an id) and its `symbol` there, such as FRED's `DGS10` |
 | `parameters` | optional: each parameter's name and its one value, a string, a number or `true`/`false`, such as `lookback: 20`. The trial ledger (#7) and the sensitivity tests (#11) name them |
 | `rule` | what it does, in the grammar below (#612). A strategy with no rule needs code of its own, which is the exception below |

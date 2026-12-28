@@ -6592,6 +6592,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): SPINCO-2105139 bar 2026-11-12T05:00:00+00:00 moved -49.85% (15.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#2219): SPINCO-1722992, 1 gaps of more than 31 days between two bars, the first after 2019-12-31, the longest 203 days. 31 days into a gap, a rule reads the ticker as ended"
     }
   ],
   "strategy, net": {
@@ -6621,7 +6626,7 @@
     "mean gross exposure": 0.936964785743,
     "time in market": 0.940652818991,
     "capital efficiency": 0.140203207323,
-    "dsr": 0.957335741592,
+    "dsr": 0.956805366395,
     "sharpe": 0.0314639632492,
     "sharpe, excess": 0.027692733492,
     "autocorrelation": -0.0492191746964,
