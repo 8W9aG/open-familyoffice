@@ -2,6 +2,12 @@
 
 Draw `draw-1228103302`: a revise draw for a weekly portfolio in the equities market. It drew `inverse-volatility-four-assets`. This unit is a new trial in that unit's family, which starts at `inverse-volatility`. A portfolio spec has no `family` field, so the description names the family. The old units and their results stay published. This thesis was written before any test of this unit.
 
+## In brief
+
+- **Claim:** Fixed shares of the risk, with idle capital in bills, beat the parent's inverse-volatility weights on the same four sleeves.
+- **Rule:** Hold each sleeve at 2.5% a year over its volatility so far, and keep what it doesn't use in bills.
+- **Result:** +6.13% a year against bills' +2.57% from 1993 to 2026, with Sharpe +0.84 and a drawdown of 7.7%; candidate.
+
 ## What failed in the parent
 
 `inverse-volatility-four-assets` is a candidate, but its claim was refuted. Its Sharpe ratio over bills is +0.54, its maximum drawdown is 42%, and an equal mix of the same four sleeves did better. Its write-up gives the main reason:
@@ -62,3 +68,64 @@ Refuted if one of these is true:
 - The maximum drawdown is more than 15%, three times the target volatility.
 - One sleeve gives more than half of the portfolio's variance from 2017-02-01.
 - The deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The harness says **candidate**. The run covers 1993-04-02 to 2026-12-27, 12,487 periods. It was the only run. All figures here are net of costs and before UK tax, with dividends net of the tax withheld at source. Sharpe ratios are over bills.
+
+| Metric | This unit | Bills |
+| --- | --- | --- |
+| A year | +6.13% | +2.57% |
+| Volatility | 4.1% | 0.2% |
+| Sharpe ratio | +0.84 | |
+| Maximum drawdown | 7.7% | 0.0% |
+
+None of the five refutations is true, but the second one is a tie. The comparisons use daily returns, so the Sharpe ratio for the full run is a little below the record's:
+
+| Test | Limit | Result |
+| --- | --- | --- |
+| Sharpe ratio, on the 9,724 days shared with the parent | above the parent's +0.53 | +0.82 |
+| Sharpe ratio, from 2017-02-01 | above the equal mix's +1.118 | +1.124 |
+| Maximum drawdown | at most 15% | 7.7% |
+| Largest share of the variance, from 2017-02-01 | at most half | 36%, `volatility-managed-spy` |
+| Deflated Sharpe ratio | at least 0.95 | 1.000, over 5 trials |
+
+**Why it isn't "paper trade".** One check fails: no period ends after the day when I chose the sleeves by their results. Each other check that decides the verdict passes. The benchmark here is bills, and the parent's was its own tickers bought and held. So this verdict is not a better one than the parent's.
+
+## Did the thesis hold?
+
+**Against the parent, yes.** The gap in the Sharpe ratio is about 0.29. I drew 4,000 bootstrap samples of the paired daily returns, in blocks of 63 days. The 95% interval of the gap is +0.08 to +0.50. The interval doesn't correct for what I knew before the test: that an equal mix with idle cash had beaten the parent.
+
+**Against the equal mix, it is a tie.** The lead of 0.006 is far inside the noise: the 95% interval is −0.35 to +0.36. The sign itself isn't stable. Without the 12 days of this record that the parent's record doesn't have, the Sharpe ratio is +1.11 against +1.12. The equal mix also pays no costs for its own rebalancing, which this unit does. So this test doesn't show that sizes from past risk are better than equal weights. It supports keeping idle capital in bills, which both of them do.
+
+| Days shared with the parent | This unit | Parent | Equal mix, no costs |
+| --- | --- | --- | --- |
+| Full run | +0.82 | +0.53 | +0.80 |
+| To 2004-11-22, SPY alone | +0.46 | +0.35 | +0.36 |
+| 2004-11-23 to 2017-01-31 | +0.83 | +0.54 | +0.95 |
+| From 2017-02-01, all four sized | +1.11 | +0.79 | +1.12 |
+| of which to November 2021 | +1.44 | +1.18 | +1.57 |
+| of which from December 2021 | +0.75 | +0.45 | +0.46 |
+
+I chose the split at December 2021 after the test.
+
+## What changed in the portfolio
+
+- **SPY no longer sets the risk alone.** Rebuilt from the sleeves' daily returns, `volatility-managed-spy` gives 36% of the variance from February 2017, crypto 26%, gold 19% and high-yield bonds 19%. The parent's SPY sleeve had about 75% over its full run. In the equal mix, crypto has 87% of the variance from 2017.
+- **The drawdown fell from 42% to 7.7%, mostly because the portfolio is smaller.** Its volatility is 4.1%, against the parent's 11.8%. The parent's drawdown is 3.5 times its volatility, and this unit's is 1.9 times. So the fall is more than the smaller size alone gives. The worst loss is from February to April 2020.
+- **The return is lower.** On the shared days it earned 6.1% a year, against the parent's 8.4%. On average, 37% of the capital was invested.
+- **The pool never had to scale its sleeves down.** The requests never summed to more than 100%.
+- **The high-yield sleeve earned little lately.** From 2017 its Sharpe ratio alone is +0.17, and it gave 5% of the return for 19% of the risk. Dropping it now would be a choice made from this result.
+
+## What it did without
+
+- **A second sleeve before 2005.** `GLD` starts in 2004, `HYG` in 2007 and the coins in 2015. So until November 2005 the pool holds only its SPY sleeve, at about a fifth to a quarter of its size.
+- **A paper trade.** A pool with `risks` can't be `live` yet, because the paper records are too short to size from.
+
+## Datasets that would make it better
+
+The spec's `wanted` names the ICE BofA US High Yield total return index, from 1986. It would give the pool a second sleeve through the fall of 2000 to 2002.
+
+## Literature issues opened
+
+None. Each source is reviewed in `docs/literature/`.
