@@ -1,6 +1,6 @@
 # Estimation of the Lead-Lag Parameter from Non-Synchronous Data
 
-**Citation.** Marc Hoffmann (ENSAE, CREST and CNRS), Mathieu Rosenbaum (Université Pierre et Marie Curie and CREST) and Nakahiro Yoshida (University of Tokyo and the Japan Science and Technology Agency). "Estimation of the lead-lag parameter from non-synchronous data." *Bernoulli* 19(2), 426–461, 2013 ([doi.org/10.3150/11-BEJ407](https://doi.org/10.3150/11-BEJ407), [arXiv:1303.4871](https://arxiv.org/abs/1303.4871)). The arXiv version of 20 March 2013 is a reprint of the journal's text. The Japan Science and Technology Agency and several Japanese grants supported the work, which began in talks with a trading research team at BNP Paribas. QuantHouse provided the data. The authors name no code. Crossref lists no correction or retraction.
+**Citation.** Marc Hoffmann (ENSAE, CREST and CNRS), Mathieu Rosenbaum (Université Pierre et Marie Curie and CREST) and Nakahiro Yoshida (University of Tokyo and the Japan Science and Technology Agency). "Estimation of the lead-lag parameter from non-synchronous data." *Bernoulli* 19(2), 426–461, 2013 ([doi.org/10.3150/11-BEJ407](https://doi.org/10.3150/11-BEJ407), [arXiv:1303.4871](https://arxiv.org/abs/1303.4871)). The arXiv version of 20 March 2013 is a reprint of the journal's text. The Japan Science and Technology Agency and several Japanese grants supported the work. It began in talks with a trading research team at BNP Paribas. QuantHouse provided the data. The authors name no code. Crossref lists no correction or retraction.
 
 **Status.** **Used.** `papers/cdx-lead-credit-funds/` cites it for the form of the problem and for an estimator that needs no alignment of prices. Both citations hold. The review adds one follow-up, #4618.
 
@@ -26,7 +26,7 @@
 | Proposition 2 | The scaled error has no limit distribution |
 | Same times, grid holds the true shift, correlation 0.25 to 0.75 | Exact in 300 of 300 samples at each correlation |
 | Same times, middle grid, correlation 0.25 | Nearest grid point in 152 of 300, and none of the listed ones in 137 |
-| Different times, 300 trades each, correlation 0.75 | Exact in 106 of 300; within 0.001 in 229 |
+| Different times, 300 trades each, correlation 0.75 | Exact in 106 of 300, and within 0.001 in 229 |
 | DAX and Bund futures, 20 days | Estimates from −2.1 to −0.0 seconds, so the DAX future leads |
 
 The 20 daily estimates have a mean of −0.79 seconds, which is our arithmetic.
