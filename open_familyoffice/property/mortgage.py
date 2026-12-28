@@ -2,8 +2,8 @@
 
 ``scripts/property_pull.py`` made the first history, and :func:`releases.rate` adds each new
 month and keeps the file that has it. This fetcher calls the same code. So the tick, a local
-backtest and the daily pull of :mod:`releases` make the same bars, and whichever runs first in
-a day leaves the others not due.
+backtest and the daily pull of :mod:`releases` make the same bars. After one of them pulls the
+rate, the others find it not due that day.
 """
 
 from __future__ import annotations
