@@ -1,5 +1,11 @@
 # Sell the S&P 500 iron condor only while high-yield credit spreads are calm
 
+## In brief
+
+- **Claim:** Holding the S&P 500 iron condor only when high-yield credit spreads are below their half-year mean beats holding it passively.
+- **Rule:** Hold `CBOE-CNDR` on days when the 21-day mean of `FRED BAMLH0A0HYM2` is at or below its 126-day mean, and three-month Treasury bills otherwise.
+- **Result:** Sharpe +0.15 against `CBOE-CNDR`'s +0.26 from 2024 to 2026, with a drawdown of 7.2% against 10.3%; rejected.
+
 ## Pre-test thesis
 
 ### Claim
@@ -36,3 +42,47 @@ Existing `CBOE-CNDR` rules in this registry rebalance monthly or quarterly on eq
 
 - **Expected:** Stepping into Treasury bills during widening credit regimes cuts the worst crisis drawdowns, such as 1998, 2008, and 2020. The rule raises the Sharpe ratio and net return over passive `CBOE-CNDR` after switch spreads, roll costs, and tax. That gain holds over the full sample from 1997 and after `2010-09-30`.
 - **Refutation:** The thesis fails if the credit-spread filter reacts too slowly to sudden equity crashes or misses post-crash rebounds where option premiums are richest. It also fails if switch spreads erase the gain so that net Sharpe, excess return, or the post-2010 check fails to beat passive `CBOE-CNDR`.
+
+## Test and result
+
+The harness tested `iron-condor-calm-credit` from `2024-05-28` to `2026-12-24` (`648` trading days) against `CBOE-CNDR` bought and held, after UK tax, monthly roll costs (`4.9` bps), and switch spreads (`9.8` bps). The verdict is **rejected**.
+
+| Metric | `iron-condor-calm-credit` (net) | `CBOE-CNDR` buy and hold |
+| --- | --- | --- |
+| Total return | +12.8% | +15.5% |
+| Return a year | +4.8% | +5.8% |
+| Volatility | 4.2% | 7.4% |
+| Sharpe ratio (over bills) | +0.15 | +0.26 |
+| Sortino ratio | +0.20 | +0.36 |
+| Maximum drawdown | -7.2% | -10.3% |
+
+- **Thesis outcome:** Refuted. The credit-spread filter cut volatility from `7.4%` to `4.2%` and cut maximum drawdown from `10.3%` to `7.2%`. It exited on 14 March 2025 ahead of the `-3.18%` drop on 4 April 2025. The 21-day and 126-day crossover then stayed in Treasury bills through the sharp rebound (`+5.05%` on 9 April 2025). It also missed rich option decay in spring 2025. Over the full test, the rule spent `61.6%` of days (`399` of `648`) in `CBOE-CNDR` across five round-trip trades. Total costs were `1.43%` of capital (`10%` of pre-cost Sharpe, inside Carver's one-third limit).
+- **Checks that failed:**
+  - `deflated Sharpe ratio`: DSR `0.598` against `0.95` over `1` trial.
+  - `StepM`: does not reject zero alpha at a `10%` family-wise error rate.
+  - `excess after costs and tax`: monthly Sharpe over bills trails `CBOE-CNDR` by `-0.0632` (one-sided `p = 0.6494` over `32` months), with mean excess `-0.000055` a period.
+  - `pool candidate`: fails (`399` in-market periods, null `p = 0.632` against `0.05`, in-market return `+0.004%`, in-market PSR `0.596` against `0.95`).
+- **Checks that passed:** `look-ahead oracle`, `maximum drawdown` (`7.2%` against the `50%` cap), `position` (`61.57%` mean gross exposure), `risk-free rate`, `tax`, `survivorship`, `regulated venues`, `trading speed`, and `benchmark`.
+- **After the source:** All `648` periods fall after Gilchrist and Zakrajšek (2012)'s sample end (`2010-09-30`). The check failed as a warning: unadjusted total-return Sharpe was `+1.28` against the benchmark's `+0.93`, and mean excess was `-0.004%` a period.
+- **Factor regressions:** Five-factor plus momentum alpha is `-0.19%` a year (`SE 3.01%`, `R² = 0.019` over `610` periods). Market beta is `0.032` (`0.074` in down markets, `-0.008` in up markets).
+
+## What the unit had to do without
+
+- **Short point-in-time credit history:** FRED's point-in-time vintage history for `BAMLH0A0HYM2` begins in late 2023. After the 126-trading-day warm-up, the test runs for only `2.6` years (`648` days) and covers none of the three crisis windows (`1998`, `2008`, and `2020`). The `crisis windows` warning failed for that reason.
+- **Fixed option costs:** The harness uses the `2008` to `2026` mean roll cost (`4.9` bps) and entry spread (`9.8` bps). It does not use daily historical bid-ask quotes for each leg of the iron condor.
+- **No excess bond premium split:** `BAMLH0A0HYM2` mixes expected default risk with the excess bond premium that Gilchrist and Zakrajšek (2012) isolate.
+
+## Wanted datasets
+
+Recorded under `wanted` in `registry/strategies/iron-condor-calm-credit.yaml`:
+
+- `spx-option-quotes-before-2008` (Cboe DataShop, paid, `medium` impact): daily bid-ask quotes for S&P 500 index options to replace fixed mean roll and switch spreads with measured crisis spreads.
+- `gilchrist-zakrajsek-excess-bond-premium` (Federal Reserve Board, free, `medium` impact): higher-frequency decomposition of high-yield credit spreads into expected default risk and the excess bond premium.
+
+## Literature issues
+
+All cited sources are already covered:
+
+- Open literature issue `#1896` tracks Gilchrist and Zakrajšek (2012).
+- `docs/literature/variance-risk-premiums.md` reviews Carr and Wu (2009).
+- Open literature issue `#3898` tracks Merton (1974).
