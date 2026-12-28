@@ -23,13 +23,14 @@ import contextlib
 import io
 import sys
 import tempfile
+import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from open_familyoffice import tick
 from open_familyoffice.data.markets import coinbase, football, polymarket
-from open_familyoffice.order_books import snapshots
+from open_familyoffice.order_books import binance, snapshots
 from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import REGISTRY, Registry, RegistryError, load
 
@@ -112,6 +113,21 @@ def no_books(url: str) -> Any:
     return {"bids": [], "asks": [], "time": None, "markets": [], "events": [], "orderbooks": []}
 
 
+def no_depth(url: str) -> tuple[bytes, float]:
+    """A fake request of one of Binance's daily files, with no network (#4696).
+
+    Args:
+        url: The file's URL, which ends in its day.
+
+    Returns:
+        A file with one snapshot of that day, and the time that it was published.
+    """
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as archive:
+        archive.writestr("day.csv", f"{binance.HEADER}\n{url[-14:-4]} 00:00:01,1,1,1\n")
+    return out.getvalue(), NOW.timestamp()
+
+
 def errors(report: tick.Report) -> list[str]:
     """The pulls and actions of a tick that report an error.
 
@@ -151,7 +167,8 @@ def check(root: Path = REGISTRY, implementation=tick.code.implementation) -> lis
     ):
         report = tick.run(registry, Store(Path(folder)), NOW, fake_fetchers(registry),
                           implementation, no_odds, books=no_books, files=no_matches,
-                          depth=dict.fromkeys(snapshots.READS, no_books))  # fmt: skip
+                          depth=dict.fromkeys(snapshots.READS, no_books),
+                          daily_depth=no_depth)  # fmt: skip
     return problems + errors(report)
 
 
