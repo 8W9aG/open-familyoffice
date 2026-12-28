@@ -226,3 +226,9 @@ Kalshi's ticker `SENATELA-26-R` looks like the race in Louisiana. Its title and 
 ### How the work was done
 
 An AI agent (Claude Opus 5.6) proposed the design, wrote the code, ran the study and wrote the text. A second agent, which did not write the paper, checked its numbers, its citations and its method. It found that our first count of cycles answered only the strictest of the three questions, and we added the other two. These two questions were not in the posted design. The maintainer set the question in issue #4622.
+
+## Addenda
+
+### 2026-12-28
+
+**Shared error cancels only when the disagreements have mixed signs (#4650).** The paper says that the error shared by a cycle's races hardly changes the count of cycles, because it moves both scores together. That reason is not general. It holds for these races because the model is above the price in some and below it in others. A day before the election, the two differ by more than one point of probability in 44 of the 53 races. The model is above the price in 15 of these and below it in 29. We kept the size of each of the 53 differences, put the model above the price in every race (capped at 1), and repeated the count for the better forecaster. With the shared error it is 32 cycles, against 8.7 in Table 3. Without the shared error it is 8.4. A forecaster who leans to one party everywhere therefore needs far more elections. This is also why Grimmer et al. (2024, [review](../../docs/literature/election-forecast-reliability.md)) find that correlation matters: their forecasters may lean to one side, as FiveThirtyEight's forecasts of 2016 and 2020 do. No number in the paper changes, and neither does its conclusion.
