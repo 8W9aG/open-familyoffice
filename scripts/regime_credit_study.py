@@ -34,7 +34,7 @@ import regime_credit_measures as cm  # noqa: E402
 import regime_credit_model as model  # noqa: E402
 import regime_random as rr  # noqa: E402
 import regime_random_run as run  # noqa: E402
-from regime_conditions import Reading, factor_rows, read_at, readings  # noqa: E402
+from regime_conditions import Reading, factor_rows, readings  # noqa: E402
 
 from open_familyoffice.evaluation import conditions  # noqa: E402
 from open_familyoffice.units import Source  # noqa: E402
@@ -265,8 +265,20 @@ def _load(cache: Path, name: str) -> list[Reading]:  # pragma: no cover (reads t
     Returns:
         The readings.
     """
-    found: list[Reading] = pickle.loads((cache / "models" / f"{name}.pkl").read_bytes())
+    found: list[Reading] = saved(cache / "models" / f"{name}.pkl")
     return found
+
+
+def saved(path: Path) -> Any:  # pragma: no cover (reads the cache)
+    """What an earlier step of this study saved.
+
+    Args:
+        path: The file.
+
+    Returns:
+        The object.
+    """
+    return pickle.loads(path.read_bytes())  # noqa: S301 (this study wrote the file)
 
 
 def _mirror(registry: Any, unit: Any, root: Path) -> None:  # pragma: no cover (writes stores)

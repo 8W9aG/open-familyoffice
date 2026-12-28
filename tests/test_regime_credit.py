@@ -148,8 +148,8 @@ def test_junk_lines_start_when_the_window_is_full_and_keep_the_later_time():
     lines, released = study.junk_lines(dict.fromkeys(days, 0.001), dict.fromkeys(days, 0.0), known)
     assert len(lines) == 2
     assert lines[0]["values"]["value"] == pytest.approx((1.001**study.WINDOW - 1) * 100)
-    last = days[-1]
-    assert released[datetime(last.year, last.month, last.day, tzinfo=UTC).timestamp()] == known[last]
+    last = datetime(days[-1].year, days[-1].month, days[-1].day, tzinfo=UTC).timestamp()
+    assert released[last] == known[days[-1]]
 
 
 def test_the_sample_is_the_studys_strategies_that_saw_2008():
@@ -205,5 +205,8 @@ def test_gap_rows_and_the_decision(monkeypatch):
     got = report.decision(rows)
     assert got["B"] == {"helps": True, "adopt": True}
     assert got["C"] == {"helps": False, "adopt": False}
+    mix = report.mix_row(runs)
+    assert mix["P-V B"]["gap"] > 0 and mix["P-V B"]["p"] < 0.05
+    assert mix["P-V C"] == {"gap": 0.0, "p": 1.0}
     b["P-A"]["gap"] = -0.1
     assert report.decision(rows)["B"] == {"helps": True, "adopt": False}

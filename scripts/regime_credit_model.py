@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 
@@ -58,7 +58,7 @@ class Model:
     variances: Array
 
 
-@njit
+@njit  # type: ignore[untyped-decorator, unused-ignore]
 def log_sum(v: Array) -> float:
     """The log of the sum of the exponentials.
 
@@ -74,7 +74,7 @@ def log_sum(v: Array) -> float:
     return float(top + np.log(np.exp(v - top).sum()))
 
 
-@njit
+@njit  # type: ignore[untyped-decorator, unused-ignore]
 def forward(weights: Array, moves: Array, b: Array) -> tuple[Array, float]:
     """The forward filter: each period's condition given the periods up to it.
 
@@ -100,7 +100,7 @@ def forward(weights: Array, moves: Array, b: Array) -> tuple[Array, float]:
     return alpha, loglik
 
 
-@njit
+@njit  # type: ignore[untyped-decorator, unused-ignore]
 def backward(moves: Array, b: Array, alpha: Array) -> tuple[Array, Array]:
     """Each period's condition given all the periods, and the expected transitions.
 
@@ -161,9 +161,9 @@ def fit(x: Array, start: Model | None = None) -> Model:
     model = start
     if model is None:
         first = conditions._start(x, conditions.STATES, True, floor)
-        assert first.transitions is not None
-        model = Model(np.log(first.weights), np.log(first.transitions), first.means,
-                      first.variances)  # fmt: skip
+        # The start with memory always has transitions.
+        moves = np.log(cast("Array", first.transitions))
+        model = Model(np.log(first.weights), moves, first.means, first.variances)
     last = -np.inf
     for _ in range(conditions.ITERATIONS):
         b = densities(model, x)

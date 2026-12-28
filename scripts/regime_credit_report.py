@@ -8,6 +8,7 @@ each with its ``kind``.
 from __future__ import annotations
 
 import json
+from bisect import bisect_left
 from collections.abc import Mapping, Sequence
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -17,6 +18,7 @@ import numpy as np
 import regime_credit_measures as cm
 import regime_credit_study as study
 from regime_conditions import read_at
+from studentised_gap import p_value
 
 Row = dict[str, Any]
 Array = np.ndarray
@@ -25,7 +27,8 @@ REGRESSIONS = {"without credit": 2, "with credit": 3}  # the inputs that each on
 
 
 def blocks(days: Sequence[date], returns: Mapping[date, float], other: Mapping[date, float],
-           bills: Mapping[date, float], size: int = cm.BLOCK) -> tuple[list[date], Array]:  # fmt: skip
+           bills: Mapping[date, float], size: int = cm.BLOCK,
+           ) -> tuple[list[date], Array]:  # fmt: skip
     """The forecasts' blocks: each one's start, and its three outcomes.
 
     A block starts at the close of its start day. Its outcomes are those of the ``size`` days
@@ -170,8 +173,10 @@ def gap_rows(monthly: Mapping[str, Array], months: Mapping[str, int]) -> list[Ro
             inside = within(months, span)
             gaps = np.array([np.nanmean(row) * 12 if np.isfinite(row).any() else np.nan
                              for row in (credit - base)[:, inside]])  # fmt: skip
-            cycles[name] = {"strategies": int(np.isfinite(gaps).sum()),
-                            "gap": float(np.nanmean(gaps)) if np.isfinite(gaps).any() else None}
+            cycles[name] = {
+                "strategies": int(np.isfinite(gaps).sum()),
+                "gap": float(np.nanmean(gaps)) if np.isfinite(gaps).any() else None,
+            }
         rows.append({
             "kind": "gap", "variant": k, "strategies": len(base), "months": len(months),
             "P-V": test, "placebo p": cm.rank_p(test["gap"], placebos), "placebos": placebos,
@@ -185,6 +190,27 @@ def gap_rows(monthly: Mapping[str, Array], months: Mapping[str, int]) -> list[Ro
             "cycles": cycles,
         })  # fmt: skip
     return rows
+
+
+def mix_row(monthly: Mapping[str, Array]) -> Row:
+    """The equal mix of the strategies under each model, against V, by a studentised test.
+
+    The plan did not have this row. It is a second view of the same gap, for one book.
+
+    Args:
+        monthly: Each run's monthly excess returns, as :func:`gap_rows` reads them.
+
+    Returns:
+        For each variant and model, the mix's Sharpe ratio less V's, and the two-sided p-value.
+    """
+    out: Row = {"kind": "mix"}
+    for k in study.VARIANTS:
+        base = np.nanmean(monthly[f"V {k}"], axis=0)
+        for name in ("P", "S1", "S2"):
+            mix = np.nanmean(monthly[f"{name} {k}"], axis=0)
+            gap = cm.sharpes(np.array([mix]))[0] - cm.sharpes(np.array([base]))[0]
+            out[f"{name}-V {k}"] = {"gap": float(gap), "p": p_value(mix, base, cm.MONTHS)}
+    return out
 
 
 def decision(rows: Sequence[Row]) -> Row:
@@ -276,21 +302,19 @@ def write(cache: Path, out: Path) -> None:  # pragma: no cover (reads the store 
     days = [d for d in sorted(spy) if d >= study.FIRST_BLOCK]
     bills, _ = study._by_day(study.BILLS)
     quoted = sorted(bills)
-    known = {d: bills[quoted[int(np.searchsorted(quoted, d)) - 1]] for d in days}  # type: ignore[arg-type]
+    known = {d: bills[quoted[bisect_left(quoted, d) - 1]] for d in days}
     starts, y = blocks(days, spy, junk, known)
     k, factors = study._rows("P")
     seen = np.maximum.accumulate(np.array(k))
     raw = np.array([factors[int(np.searchsorted(seen, _night(d), side="right")) - 1]
                     for d in starts])  # fmt: skip
     rows += forecast_rows(y, {n: _probs(cache, n, starts) for n in names}, raw)
-    import pickle
-
-    runs = {s: pickle.loads((cache / "gates" / f"{s}.pkl").read_bytes()) for s in study.sample()}
+    runs = {s: study.saved(cache / "gates" / f"{s}.pkl") for s in study.sample()}
     months = calendar(min(r["times"][0][:7] for r in runs.values()),
                       max(r["times"][-1][:7] for r in runs.values()))  # fmt: skip
     keys = ["A", *(f"{n} {v}" for n in names for v in study.VARIANTS)]
-    monthly = {key: np.array([cm.monthly(r["times"], np.array(r[key]), np.array(r["bills"]),
-                                         months) for r in runs.values()]) for key in keys}  # fmt: skip
+    monthly = {key: np.array([cm.monthly(r["times"], np.array(r[key]), np.array(r["bills"]), months)
+                              for r in runs.values()]) for key in keys}  # fmt: skip
     main = [key for key in keys if not key.startswith("placebo")]
     for i, (s, r) in enumerate(runs.items()):
         check = {v: float(np.abs(np.array(r[f"V0 {v}"]) - np.array(r["harness"][v])).max())
@@ -301,7 +325,7 @@ def write(cache: Path, out: Path) -> None:  # pragma: no cover (reads the store 
                      "drawdown": {key: cm.drawdown(np.array(r[key])) for key in main},
                      "exposure": {key: r["held"][key] for key in main if key != "A"}})  # fmt: skip
     gaps = gap_rows(monthly, months)
-    rows += [*gaps, decision(gaps)]
+    rows += [*gaps, mix_row(monthly), decision(gaps)]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
     print(f"{len(rows)} lines at {out}")

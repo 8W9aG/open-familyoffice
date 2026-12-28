@@ -238,7 +238,8 @@ def _setup(base_id: str) -> tuple[Any, Any, float, datetime, Any]:  # pragma: no
 
 
 def _variants(base_id: str, root: Path, letters: Sequence[str] = rr.LETTERS,
-              pull: Pull | None = None) -> dict[str, Any]:  # pragma: no cover (harness)  # fmt: skip
+              pull: Pull | None = None,
+              ) -> dict[str, Any]:  # pragma: no cover (harness)  # fmt: skip
     """Run each variant as its rule says, and wrap the variants that the random gates use.
 
     Args:
