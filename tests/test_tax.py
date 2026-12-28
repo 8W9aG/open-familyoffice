@@ -41,6 +41,7 @@ from open_familyoffice.withholding import (
     IRS_TREATY_TABLE,
     REGIME_CODES,
     SWITZERLAND,
+    UK_PROPERTY,
     US,
     WITHHOLDING,
     source_of,
@@ -535,7 +536,7 @@ def test_a_country_with_no_rates_is_refused_and_no_country_is_gross():
     with pytest.raises(
         ValueError,
         match=r"^no withholding rates for dividends from 'JP': "
-        r"one of \['CH', 'CN', 'US'\]$",
+        r"one of \['CH', 'CN', 'GB property income', 'US'\]$",
     ):
         withheld("JP", "uk")
     assert withheld("", "uk") == 0.0
@@ -550,9 +551,12 @@ def test_a_ticker_s_source_is_its_own_else_its_currency_s_default():
 
 def test_each_regime_cites_the_withholding_table():
     for code, r in REGIMES.items():
-        assert r.sources[-5:] == (IRS_TREATY_TABLE, WITHHOLDING[SWITZERLAND].law,
-                                  WITHHOLDING[SWITZERLAND].treaties[code], WITHHOLDING[CHINA].law,
-                                  WITHHOLDING[CHINA].treaties[code])  # fmt: skip
+        reit = WITHHOLDING[UK_PROPERTY]
+        cited = (IRS_TREATY_TABLE, WITHHOLDING[SWITZERLAND].law,
+                 WITHHOLDING[SWITZERLAND].treaties[code], WITHHOLDING[CHINA].law,
+                 WITHHOLDING[CHINA].treaties[code], reit.law,
+                 *([] if code == "uk" else [reit.treaties[code]]))  # fmt: skip
+        assert r.sources[-len(cited) :] == cited
 
 
 def test_yearly_tax_taxes_payoffs_across_years_with_carry_forward_and_validates():
