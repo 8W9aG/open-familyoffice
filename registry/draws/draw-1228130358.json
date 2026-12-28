@@ -1,0 +1,26 @@
+{
+  "id": "draw-1228130358",
+  "drawn_at": "2026-12-28T13:03:58.708390+00:00",
+  "seed": 708390,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [],
+  "suggestions": {
+    "strategies": [
+      "ief-fed-purchase-flow",
+      "ief-payroll-week-trend",
+      "iwm-eem-vol-target-hourly",
+      "shel-dollar-headwind-regime",
+      "spyd-vgt-yield-value-growth-duel"
+    ],
+    "weighting": [
+      "equal"
+    ]
+  },
+  "need": null,
+  "branch": "experiment/draw-1228130358"
+}
