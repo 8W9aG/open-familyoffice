@@ -83,3 +83,24 @@ The first test found its shapes without seeing what followed. A shapelet is chos
 - **Also reported:** the correlation of the 4,000 effects between the spans. It shows whether shapes carry any information, even when no single one passes.
 - **Checks on the method:** a planted effect of 0.2% a week on one candidate must reach the proof. Shuffled results must confirm none.
 - **Trading:** only if a shape is proved. The rule then gets its own commit, with real spreads and borrow fees.
+
+## Result of the second test: no shape is proved
+
+Run on 9,198 stocks and 882 weeks, with about 2,970 stocks in each week.
+
+| Step | Result |
+| --- | --- |
+| Largest t of the 4,000 in the search | 4.17 |
+| Largest t that luck gives, in the middle case and at the 95th percentile | 3.87 and 4.41 |
+| Over the luck bar | 0 |
+| Went on, as the best 40 | 40 |
+| Confirmed in 2015 to 2017 | 0 |
+| **Proved in 2018 to 2026** | **0** |
+
+- **The best 40 lose their effect.** They gain 17.6 basis points a week in the years that chose them, -0.1 in the next three years, and 2.3 in the last nine.
+- **There may be a trace of information.** The effects of the 4,000 shapes have correlations of -0.17 to +0.30 between the spans, and 10 of the 12 are above 0. The shapes overlap, so this isn't a proof. It is far too small to pay for weekly trades.
+- **The planted effect wasn't proved.** An effect of 0.2% a week gave a t of 2.8 in the search, and the bar is 4.4. A search of 4,000 shapes needs an effect of roughly twice that size. So small effects aren't ruled out.
+
+**The data was repaired once.** The first run gave -1,066 basis points a week in the last span. `ZBZZT`, a symbol that Nasdaq uses for tests, was in the list as a stock and rose 14,285 times in a week. The table shows the run without 19 test symbols and warrants. In the first run, one shape passed the luck bar, and it wasn't confirmed either. The first test of this page also had a warrant in it, `STI-WS-B`.
+
+No trading rule follows. P18 at 0.75% stands at +1.77.
