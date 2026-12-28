@@ -1,0 +1,25 @@
+name: ROBT versus GLD displacement-hedge barbell
+description: "Monthly dual-momentum switch between First Trust Nasdaq Artificial Intelligence and Robotics ETF (ROBT) and SPDR Gold Shares (GLD), grounded in Garleanu, Kogan, and Panageas (2012), Antonacci (2014), and docs/tickers/ROBT.md. Pairing high-beta innovation equities with a low-correlation real asset (0.195 daily correlation) tests whether switching into gold cushions thematic valuation resets. Each month it holds the stronger of ROBT or GLD by trailing 126-day return whenever trailing 200-day return is positive, scaled to a 12% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of ROBT and GLD bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [ROBT, GLD]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.12
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Antonacci (2014)
+  sample_end: 2013
+  published: 2014

@@ -1,0 +1,17 @@
+name: "Eaton Vance Senior Income Trust"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "EVF"
+spread:
+  bps: 26.6
+  since: 2011-12-01
+  source: https://www.cboe.com/us/equities/market_statistics/rule605/
+  checked: 2026-12-28
+borrow:
+  percent: 12.1966
+  source: ftp://ftp3.interactivebrokers.com/usa.txt
+  checked: 2026-12-27

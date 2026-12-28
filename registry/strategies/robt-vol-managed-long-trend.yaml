@@ -1,0 +1,22 @@
+name: ROBT volatility-managed long trend
+description: "Monthly volatility-managed trend strategy on First Trust Nasdaq Artificial Intelligence and Robotics ETF (ROBT), grounded in Moreira and Muir (2017) and docs/tickers/ROBT.md. ROBT carries 25.76% annualized volatility, persistent volatility clustering (0.214 lag-1 absolute-return autocorrelation), a 44.47% drawdown, and a wide 19 bps bid-ask spread. Each month it holds ROBT scaled to a 15% annualized volatility target whenever trailing 200-day return is positive, holding three-month Treasury bills otherwise. The benchmark is ROBT bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [ROBT]
+parameters:
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017

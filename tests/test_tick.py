@@ -335,6 +335,7 @@ def test_main_runs_a_tick_on_the_projects_registry_and_prints_it(tmp_path, capsy
 
     for dataset in list(tick.FETCHERS):  # no network, whatever keys the environment holds
         monkeypatch.setitem(tick.FETCHERS, dataset, offline)
+    monkeypatch.setattr(tick.snapshots, "pull", lambda *_: {})  # no order books either (#2648)
     monkeypatch.delenv(odds_api.KEY, raising=False)
     report = tick.main(tmp_path, T0)
     out = capsys.readouterr().out
@@ -750,6 +751,29 @@ def test_the_odds_and_the_books_are_under_the_limit_of_their_source(root, tmp_pa
                     "e": ("espn-tennis", "get-season"),
                     "p": ("afl-tables", "get-page"),
                     "f": ("football-data", "get-file")}  # fmt: skip
+
+
+def test_the_order_books_are_read_once_the_live_units_work_is_kept(root, tmp_path, monkeypatch):  # noqa: F811
+    # #2648: each venue has its own limit, and its status is in the report, so a hole is seen.
+    order, guarded = [], []
+
+    class Limit:
+        def guard(self, dataset, fetch):
+            guarded.append((dataset, fetch))
+            return f"guarded {fetch}" if isinstance(fetch, str) else fetch
+
+    def books(registry, store, now, reads):
+        order.append((now, reads))
+        return {"order-books/kalshi": "ok"}
+
+    monkeypatch.setattr(tick, "SourceLimit", Limit)
+    monkeypatch.setattr(tick.betting_paper, "pull", lambda *_: {})
+    monkeypatch.setattr(tick.snapshots, "pull", books)
+    report = tick.run(load(root), Store(tmp_path), T0, Fetchers(),
+                      checkpoint=lambda: order.append("kept"), depth={"kalshi": "get"})  # fmt: skip
+    assert order == ["kept", (T0, {"kalshi": "guarded get"})]
+    assert ("order-books/kalshi", "get") in guarded
+    assert report.pulls["order-books/kalshi"] == "ok"
 
 
 def test_the_live_units_series_come_first_in_the_order_they_are_planned(root):  # noqa: F811
