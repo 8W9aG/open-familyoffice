@@ -1,0 +1,17 @@
+{
+  "id": "draw-1228202943",
+  "drawn_at": "2026-12-28T20:29:43.076662+00:00",
+  "seed": 76662,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "quarterly",
+  "unit": "commodity-momentum-long-fifteen",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 0.7071067811865475,
+  "branch": "experiment/draw-1228202943"
+}
