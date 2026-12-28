@@ -1,0 +1,25 @@
+name: GOVT versus SPY equity-Treasury switch
+description: "Monthly dual-momentum switch between SPDR S&P 500 ETF Trust (SPY) and iShares U.S. Treasury Bond ETF (GOVT), grounded in Antonacci (2014), Baele, Bekaert, Inghelbrecht, and Wei (2020), and docs/tickers/GOVT.md. Tests GOVT (-0.177 correlation to SPY) as the core Treasury safe harbor for U.S. large-cap equities. Each month it holds the stronger of SPY or GOVT by trailing 126-day return whenever its trailing 200-day return is positive, scaled to a 12% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of SPY and GOVT bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [SPY, GOVT]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.12
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Antonacci (2014)
+  sample_end: 2013
+  published: 2014
