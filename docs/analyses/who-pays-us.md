@@ -1,0 +1,52 @@
+# Who pays us, and why? A ranked list of sources to test (2026-12-29)
+
+The search for a Sharpe ratio of 2.0 has gone from one idea to the next. The maintainer asked for a more systematic way. This page starts from what the portfolio needs, lists who gives up money and why, and rules out most ideas by arithmetic before a backtest.
+
+## What the portfolio needs
+
+P18 has a monthly Sharpe ratio of +1.79 from 2018. For sources that don't move together, squared ratios add up at the best sizes. The gap is 4.00 − 3.20 = 0.80. So it needs one new source with a ratio of about 0.9, or two of about 0.65. A weaker one lowers the ratio at equal risk.
+
+## The five checks, before any backtest
+
+1. **Payer:** a named group gives up money for a reason that will last.
+2. **Costs:** the gain in published work, or by arithmetic, is well above the measured cost of the trades.
+3. **New:** it isn't a risk that P18 holds, and the registry has no strategy on it.
+4. **Lasting:** it isn't only a published pattern that others can trade away at any size.
+5. **Proof:** free data covers enough events to tell a ratio of 0.6 from 0.
+
+## The list
+
+The registry counts are of the strategies on `main` that name the idea.
+
+| Rank | Source | Who pays, and why | In the registry | Weak point |
+| --- | --- | --- | --- | --- |
+| 1 | **Odd lots in tender offers** | A company buys back shares at a premium. Holders of 99 shares or fewer are bought in full, and others only in part. Large funds can't use this | 0 | Tiny: 99 shares an offer |
+| 2 | **Closed-end funds with an end date** | Holders sell below the net asset value, although the fund will pay that value on a known date | 0 | Few funds. It is near to C5 |
+| 3 | **Fallen angels** | Funds that may hold only investment-grade bonds must sell a bond when it is cut to junk | 0 | It moves with credit, which P18 holds |
+| 4 | **Tax selling in closed-end funds** | Private holders sell losers in December to cut their tax, and buy again in January | 0 | One trade a year, so proof is slow |
+| 5 | Rights offerings | Holders who can't or won't use their rights sell them cheaply | 0 | Data must be read by hand |
+| 6 | Option prices that lead stocks | Traders without the news | 5, on single tickers | Published in 2010. Its test is running |
+| | Merger arbitrage, credit funds, index deletions, preferred pairs, SPACs, trend, style premiums | | | Tested in this search, and failed |
+| | Volatility premium, betting, prediction markets, calendar effects, carry | | Many | Covered already |
+
+# Rank 1: odd lots in tender offers
+
+In a tender offer for its own shares, a company names a price, or a range for an auction, and a number of shares. When holders offer too many, it buys only a part from each. Many offers make an exception: a holder of fewer than 100 shares who tenders all of them is bought in full. The price is above the market at the start. So a small buyer can buy 99 shares and hand them in, with almost no risk of being cut back.
+
+## The rule O2, fixed before any price is read
+
+- **Offers:** each first filing on form `SC TO-I` from 2005, for cash, for the common stock of a company on a US exchange, whose text gives priority to odd lots. Funds and offers for options or notes are left out.
+- **An offer only to holders on a record date before the filing** is left out, because a new buyer can't use it.
+- **Buy:** 99 shares at the close of the first session after the filing date, when that close is at least 1% below the fixed price, or at least 1% below the **middle** of the auction's range.
+- **Sell:** the company pays the final price for all 99, on the fifth session after the offer ends. The final price comes from the company's last amendment. When an offer is withdrawn, the shares are sold at the close of the next session.
+- **When the final price can't be found,** the event uses the **lowest** price of the range.
+- **Costs:** USD 1 for the purchase, half of a spread of 20 basis points, and nothing for the tender. A fee of USD 30 for each tender is a stress, because some brokers charge one.
+- **Book:** USD 100,000, with cash in bills. The gain is in dollars, so the book's size sets the ratio of the return, not the Sharpe ratio.
+- **Pass, all needed:** from 2018, a monthly Sharpe ratio of +0.9 or more, a return above 0 by three standard errors, a return above 0 from 2023, and still a return above 0 with the fee of USD 30. The bar is higher than usual, because a source this small must be nearly sure to be worth its work.
+- **Portfolio:** P18 with O2 at its real size in dollars on USD 100,000, with no change of scale.
+
+## Limits known before the test
+
+- **It doesn't grow.** At 99 shares an offer, a book of USD 1,000,000 earns the same dollars. So it can only help a small portfolio.
+- **The account of the maintainer may treat tenders differently.** The broker's terms weren't read.
+- **One account, one odd lot.** The rule assumes one.
