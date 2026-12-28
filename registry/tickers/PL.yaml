@@ -3,6 +3,10 @@ market: futures
 venue: NYMEX (CME Group)
 regulated: true
 currency: USD
+# The series has holes before 2010 (#2219). It has 13 gaps of more than 31 days, from 2002-01-28
+# to 2009-09-29, the longest of 78 days from 2004-04-27. It has 211, 216, 197 and 213 bars in 2002
+# to 2005, and 136, 128, 115 and 107 in 2006 to 2009, against about 250 in a full year. From 2010
+# it is complete. A rule reads PL as ended from day 32 of a gap (strategies.ENDED).
 sources:
   - dataset: yahoo-finance
     symbol: "PL=F"

@@ -6599,6 +6599,11 @@
       "reason": "a warning that doesn't change the verdict (#439): SPINCO-2105139 bar 2026-11-12T05:00:00+00:00 moved -49.85% (15.2\u03c3, over 4\u03c3)"
     },
     {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#2219): SPINCO-1722992, 1 gaps of more than 31 days between two bars, the first after 2019-12-31, the longest 203 days. 31 days into a gap, a rule reads the ticker as ended"
+    },
+    {
       "name": "after the source",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#1342): 6346 periods after the sample end of Cusatis, Miles and Woolridge (1993), 1988-12-31: Sharpe ratio +0.25 against the benchmark's +0.62, mean excess -0.049% a period"

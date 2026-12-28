@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.514 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.518 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
@@ -1114,6 +1114,11 @@
       "reason": "a warning that doesn't change the verdict (#439): HG bar 2025-07-31T04:00:00+00:00 moved -22.25% (9.9\u03c3, over 4\u03c3)"
     },
     {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#2219): LE, 1 gaps of more than 31 days between two bars, the first after 2005-12-30, the longest 33 days. 31 days into a gap, a rule reads the ticker as ended"
+    },
+    {
       "name": "after the source",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#1342): 6538 periods after the publication of Jensen, Johnson and Mercer (2000), 2000-12-31: Sharpe ratio +0.41 against the benchmark's +0.37, mean excess -0.011% a period"
@@ -1146,7 +1151,7 @@
     "mean gross exposure": 0.361303471432,
     "time in market": 0.36303030303,
     "capital efficiency": 0.0335954409069,
-    "dsr": 0.513534563771,
+    "dsr": 0.51799624927,
     "sharpe": 0.0251589320483,
     "sharpe, excess": 0.00988562986286,
     "autocorrelation": -0.000469296836374,
