@@ -41,7 +41,7 @@ sources:
 
 - **Aim:** the fund seeks "current income exempt from federal, New York State and New York City income tax" (prospectus, May 2025). Some of the income can fall under the federal alternative minimum tax.
 - **Holdings:** on 2026-06-30 the largest groups were bonds backed by income tax (15.1%), water revenue (8.7%), colleges (8.3%) and housing (8.3%). Tobacco settlement bonds were 6.6%, and loans were 8.8%.
-- **A looser rule from October 2025:** the board cut the least share of New York bonds from 90% to 80% of net assets, from 2025-10-20 (8-K of 2025-09-19).
+- **A looser rule from October 2025:** the board cut the least share of New York bonds from 90% to 80% of net assets. The change took effect on 2025-10-20 (8-K of 2025-09-19).
 - **Leverage:** 38.9% on 2026-06-30 (semiannual report). The fund borrows through preferred shares and tender option bonds, and it buys more bonds with the money.
 - **Costs:** 3.53% of net assets a year in the first half of 2026. Without interest expense, the figure is 1.22%. The NAV is what is left after these costs.
 - **A merger doubled the fund.** `PNI` took over two sister funds, PNF and PYN, at the close of 2025-08-01. It issued 12.7 million shares for $93.6 million of net assets, at NAV. Net assets went from $92.7 million at the end of 2024 to $186.8 million at the end of 2025.
@@ -123,7 +123,7 @@ The phases were chosen after the fact, from the chart.
 
 **Market conditions.** The mean day is 0.028% ± 0.015% in the calmest condition and −0.007% ± 0.020% in the next. In condition 3 it is −0.365% ± 0.169%, but that condition holds only 93 days. In condition 4 it is 0.097% ± 0.069%.
 
-**What it moves with.** The profile gives a correlation of 0.230 and a beta of 0.21 ± 0.04 to `SPY`, a correlation of 0.284 and a beta of 0.96 ± 0.21 to `AGG`, 0.090 to `GLD` and 0.103 to `BTC-USD`. These are the figures on weekly returns:
+**What it moves with.** The profile gives a correlation of 0.230 and a beta of 0.21 ± 0.04 to `SPY`. To `AGG` they are 0.284 and 0.96 ± 0.21. The correlation is 0.090 to `GLD` and 0.103 to `BTC-USD`. These are the figures on weekly returns:
 
 | Series | What it is | Correlation | Beta |
 | --- | --- | ---: | ---: |
@@ -225,7 +225,7 @@ Sentiment: not applicable. `gdelt` has no series for `PNI`.
 
 **Hindsight.** Each idea comes from the full history to 2026-12-24, and none is evidence of an edge. The first three read the discount or trade the same funds, so each counts as a trial in the family of `closed-end-fund-discounts-within-type`.
 
-- **Buy the year's losers among municipal funds before January.** On the last trading day but five of December, buy the fifth of the basket's municipal funds with the worst price return of the year, in equal weights. Sell them at the end of January, and hold bills for the rest of the year. Source: Starks, Yong and Zheng (2006) and section 4. Refuted if it does not beat all of the municipal funds held over the same weeks, after costs and tax. Also refuted if it does no better than `MUB` once January 2009 is left out. There is one trade a year, so the test will be weak. `data_through: 2026-12-24`.
+- **Buy the year's losers among municipal funds before January.** Rank the basket's municipal funds by their price return of the year, five trading days before the end of December. Buy the worst fifth, in equal weights. Sell them at the end of January, and hold bills for the rest of the year. Source: Starks, Yong and Zheng (2006) and section 4. Refuted if it does not beat all of the municipal funds held over the same weeks, after costs and tax. Also refuted if it does no better than `MUB` once January 2009 is left out. There is one trade a year, so the test will be weak. `data_through: 2026-12-24`.
 - **Hold the cheapest of the New York funds.** Each week, score `PNI`, `NRK`, `NAN`, `MYN` and `VTN` by the discount less its own 252-day mean, in standard deviations. Hold the one with the lowest score, and switch only when the scores differ by more than one. Source: Patro, Piccotti and Wu (2017) and section 7, where the five returned between −6.4% and +5.2% in one quarter. Refuted if it does not beat 1/N of the five after costs and tax, or if it fails StepM. `data_through: 2026-12-24`.
 - **Sell the fund for the ETF when it trades at a premium.** Hold `PNI` when its price is below its NAV, and `MUB` when it is above. Source: section 4, where the fund lost its premium after 2016. Refuted if it does not beat `MUB` held at all times after costs and tax. The rule comes from the chart, so also run it on `PML`, `PCQ` and `MYN`. If it fails on two of the three, `PNI` was luck. `data_through: 2026-12-24`.
 - **Hold leverage only when short rates aren't rising.** Hold `PNI` when the three-month bill rate `DTB3` is at or below its level of 126 days before, and `MUB` otherwise. Source: section 5, on the cost of the leverage. Refuted if its Sharpe ratio over bills does not beat `MUB`'s after costs and tax. Also refuted if the same rule fails on `PML`. `data_through: 2026-12-24`.
