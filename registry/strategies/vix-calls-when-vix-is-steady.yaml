@@ -1,0 +1,33 @@
+name: Buy VIX calls on stocks only while the VIX is steady
+description: "Always holds the S&P 500, and adds VIX calls only while the VIX has moved little for its recent past. Each day, reads the volatility of the VIX (FRED VIXCLS) over its last 63 values. While it is at or below its median over the last 252 values, it holds CBOE-VXTH, the S&P 500 with 0% to 1% of its value spent each month on VIX calls. Otherwise it holds SPY, with no calls. Huang, Schlag, Shaliastovich and Thimme (2019) study the price of the volatility of volatility; the step to the VIX's past movement and to this rule is this unit's own. CBOE-VXTH is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [CBOE-VXTH, SPY]
+benchmark: SPY
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  quarter: 63
+  year: 252
+  one: 1
+rule:
+  score: price
+  # ratio(price, ticker(X)) is 1 on X's own bars, so each clause picks one ticker.
+  when: >-
+    (ratio(price, ticker(CBOE-VXTH)) >= $one and ratio(price, ticker(CBOE-VXTH)) <= $one
+    and volatility(series(fred.VIXCLS), quarter) <= median(volatility(series(fred.VIXCLS), quarter), year))
+    or (ratio(price, ticker(SPY)) >= $one and ratio(price, ticker(SPY)) <= $one
+    and volatility(series(fred.VIXCLS), quarter) > median(volatility(series(fred.VIXCLS), quarter), year))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Huang, Schlag, Shaliastovich and Thimme (2019)
+  published: 2019
+wanted:
+  - dataset: vix-option-quotes
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of VIX options from 2006, at each monthly roll of CBOE-VXTH."
+    expected: "Gives the volatility that VIX calls imply, so the rule could read their price and not the VIX's past movement. It would also replace the estimated costs of CBOE-VXTH with measured ones."
+    impact: medium
