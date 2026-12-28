@@ -20,6 +20,7 @@ from regime_conditions import Reading, factor_rows, read_at, readings, shared_re
 from regime_study_stats import per_year, sharpe
 
 Transform = Callable[[Mapping[str, float], Any], dict[str, float]]
+Pull = Callable[[Any, Any, Path], None]  # fills a strategy's store, given the registry
 At = Callable[[list[float | None]], dict[datetime, Any]]  # a sequence's value at each time
 
 
@@ -181,7 +182,8 @@ def _simulate(m: Any, policy: Any, unit: Any, settings: Any) -> Any:  # pragma: 
 
 
 def _variant(registry: Any, unit: Any, root: Path, now: datetime, settings: Any,
-             stored: bool = False) -> tuple[Any, Any, Any]:  # pragma: no cover  # fmt: skip
+             pull: Pull | None = None,
+             ) -> tuple[Any, Any, Any]:  # pragma: no cover (harness)  # fmt: skip
     """Pull a variant's series, and run it as its rule says.
 
     Args:
@@ -190,7 +192,7 @@ def _variant(registry: Any, unit: Any, root: Path, now: datetime, settings: Any,
         root: The backtests' local store.
         now: The time of the run.
         settings: The harness's settings.
-        stored: Whether to read the variant's store as it is, with no pull.
+        pull: Fills the variant's store, or None to pull each series from its provider.
 
     Returns:
         Its market, its records and its run.
@@ -203,8 +205,10 @@ def _variant(registry: Any, unit: Any, root: Path, now: datetime, settings: Any,
     from open_familyoffice.store.store import Store
     from open_familyoffice.strategies import records, targets_for
 
-    if not stored:
+    if pull is None:
         backtest.pull_strategy(registry, unit, root, FETCHERS, now)
+    else:
+        pull(registry, unit, root)
     data = records(registry, Store(root / unit.id), [unit])
     firsts = {t: registry.tickers[t].price_in(data) for t in unit.tickers}
     data, _ = bad_prints.cleaned(data, firsts)
@@ -234,14 +238,15 @@ def _setup(base_id: str) -> tuple[Any, Any, float, datetime, Any]:  # pragma: no
 
 
 def _variants(base_id: str, root: Path, letters: Sequence[str] = rr.LETTERS,
-              stored: bool = False) -> dict[str, Any]:  # pragma: no cover  # fmt: skip
+              pull: Pull | None = None,
+              ) -> dict[str, Any]:  # pragma: no cover (harness)  # fmt: skip
     """Run each variant as its rule says, and wrap the variants that the random gates use.
 
     Args:
         base_id: The strategy's id.
         root: The backtests' local store.
         letters: The variants to run.
-        stored: Whether to read each variant's store as it is, with no pull.
+        pull: Fills each variant's store, or None to pull from the providers.
 
     Returns:
         The strategy's ``margin`` and ``settings``, and each variant's ``markets``, ``runs``
@@ -256,7 +261,7 @@ def _variants(base_id: str, root: Path, letters: Sequence[str] = rr.LETTERS,
         unit = rs._unit(base, letter, rule, margin)
         registry.strategies[unit.id] = unit  # only this variant joins the registry
         try:
-            m, data, run = _variant(registry, unit, root, now, settings, stored)
+            m, data, run = _variant(registry, unit, root, now, settings, pull)
             out["markets"][letter], out["runs"][letter] = m, run
             if letter in rr.TESTED.values():
                 wrap = opened(unit) if letter == "B" else unit
@@ -343,7 +348,7 @@ def _test(letter: str, got: Mapping[str, Any], values: Mapping[str, Any], shared
 
 
 def run_one(base_id: str, root: Path, sets: Sequence[Reading], draws: int = rr.DRAWS,
-            stored: bool = False) -> dict[str, Any]:  # pragma: no cover  # fmt: skip
+            pull: Pull | None = None) -> dict[str, Any]:  # pragma: no cover  # fmt: skip
     """One strategy's variants, its random gates and the checks of the wrappers.
 
     Args:
@@ -351,12 +356,12 @@ def run_one(base_id: str, root: Path, sets: Sequence[Reading], draws: int = rr.D
         root: The backtests' local store.
         sets: The factor rows that the rule reads over time (:func:`_factors`).
         draws: The random gates for each variant.
-        stored: Whether to read each variant's store as it is, with no pull.
+        pull: Fills each variant's store, or None to pull from the providers.
 
     Returns:
         What :func:`regime_random.strategy_row` reads.
     """
-    got = _variants(base_id, root, stored=stored)
+    got = _variants(base_id, root, pull=pull)
     runs, markets = got["runs"], got["markets"]
     shared = sorted(set.intersection(*(set(r.times) for r in runs.values())))
     bills = rr.at_times(list(runs["A"].bills), list(runs["A"].times), shared)
@@ -435,6 +440,7 @@ def run_all(
 
     cache.mkdir(parents=True, exist_ok=True)
     jobs = list(ids)[shard::shards]
+    pull: Pull | None = (lambda _registry, _unit, _root: None) if stored else None
     progress = Progress(f"regime random gates, shard {shard + 1} of {shards}", len(jobs))
     with shared_refits():
         sets = _factors()
@@ -442,7 +448,7 @@ def run_all(
             path = cache / f"{base}.json"
             if not path.exists():
                 try:
-                    saved = run_one(base, root, sets, draws, stored)
+                    saved = run_one(base, root, sets, draws, pull)
                 except (SystemExit, ValueError) as error:  # a strategy with no run is reported
                     saved = {"error": str(error)}
                 path.write_text(json.dumps(saved))

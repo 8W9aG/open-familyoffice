@@ -25,3 +25,5 @@ Expected: higher net Sharpe and far lower drawdown than buy-and-hold `VNQ`. Refu
 ## Results
 
 Backtested `2023-12-05` to `2026-12-24` (767 periods, limited by the local `BAMLH0A0HYM2` span; `backtests/vnq-credit-spread-regime-trend.json`). Net return `-1.54%/yr` at `9.61%` volatility, Sharpe `-0.586`, Sortino `-0.782`, maximum drawdown `-16.13%`, mean gross exposure `53.11%`. Buy-and-hold `VNQ` earned `+8.75%/yr`, Sharpe `+0.350`, maximum drawdown `-17.69%`. DSR `0.153`, costs consumed `254%` of pre-cost Sharpe, FF5+Mom alpha `-6.99% ± 4.83%`. Verdict: **rejected**.
+
+**Note, 2026-12-28.** `vnq-baa-stress-exit` revises this rule as trial 2 of the family. With two trials, the deflated Sharpe ratio of this rule is 0.072. The verdict stays **rejected**.

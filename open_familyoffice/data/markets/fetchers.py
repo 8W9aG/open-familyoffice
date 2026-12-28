@@ -26,6 +26,7 @@ from open_familyoffice.data.filings import (
     spincos,
     spinoffs,
     xbrl,
+    xbrl_class,
 )
 from open_familyoffice.data.filings import holdings as sec13f
 from open_familyoffice.data.filings.filing_times import utc_text
@@ -87,6 +88,7 @@ from open_familyoffice.data.markets.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACT
 from open_familyoffice.data.markets.yahoo_rows import kept as _kept
 from open_familyoffice.data.markets.yahoo_rows import utc as _utc
 from open_familyoffice.nft import collections as nft
+from open_familyoffice.property import mortgage
 from open_familyoffice.rules.bartime import HOUR
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.storage.symbol_windows import windowed
@@ -155,6 +157,7 @@ def backfill(bars: str = DAILY) -> dict[str, timedelta]:
 def clear_xbrl() -> None:
     """Drop the cached XBRL company-facts document, so the next tick or test fetches afresh."""
     _xbrl_cache.clear()
+    xbrl_class.clear_cache()
 
 
 PARTIAL = "partial: "  # how the message starts when a pull stopped part way (#3846)
@@ -351,36 +354,29 @@ def _sec(url: str) -> bytes:
 
 
 def sec_xbrl(symbol: str, horizon: str, last: str | None, since: str = "") -> list[Bar]:
-    """Pull one field of a company's XBRL fundamentals, every vintage of it (#473).
-
-    Each value is a bar at its period end, with ``value`` and :data:`KNOWN` (the day after its
-    filing). A restated value is a second bar at the same time, known later. Every pull returns
-    every vintage, as for FRED, and the store keeps only what is new.
+    """Pull one field of a company's XBRL fundamentals, every vintage of it (#473, #4565).
 
     Args:
-        symbol: ``<CIK>.<field>``, such as "320193.revenue", with a field of ``xbrl.NAMES``.
+        symbol: ``<CIK>.<field>`` or ``<CIK>:<class>.<field>``, with a field of ``xbrl.NAMES``.
         horizon: Unused: a filing has no horizon.
-        last: Unused: every pull reads the whole file.
-        since: The first filing date to read, or "" for every filing. It is the first filing
-            date of a windowed CIK (:func:`symbol_windows.first_filing`).
+        last: The newest stored bar's time, used to limit incremental class-XML reads.
+        since: The first filing date to read, or "" for every filing.
 
     Returns:
         The bars, by period end and then filing (:func:`xbrl.series`).
-
-    Raises:
-        ValueError: The symbol has no field, or one that isn't in ``xbrl.NAMES``.
     """
-    del horizon, last  # a filing has no horizon, and each pull reads every vintage
-    cik, _, field = symbol.partition(".")
-    if field not in xbrl.NAMES:
-        raise ValueError(f"{symbol!r} is not <CIK>.<field> with a field of {', '.join(xbrl.NAMES)}")
-    number = int(cik)
-    if number not in _xbrl_cache:
-        document = json.loads(_sec(XBRL_URL.format(cik=number)))
-        _xbrl_cache.clear()
-        _xbrl_cache[number] = document
+    del horizon  # a filing has no horizon
+    number, share_class, field = xbrl.parse_symbol(symbol)
+    if share_class is not None:
+        document = xbrl_class.cached_document(number, share_class, _sec, last, since)
+    else:
+        if number not in _xbrl_cache:
+            doc = json.loads(_sec(XBRL_URL.format(cik=number)))
+            _xbrl_cache.clear()
+            _xbrl_cache[number] = doc
+        document = _xbrl_cache[number]
     return [Bar(f"{end}T00:00:00+00:00", {"value": value, KNOWN: fred_known(filed)})
-            for end, filed, value in xbrl.series(_xbrl_cache[number], field, since)]  # fmt: skip
+            for end, filed, value in xbrl.series(document, field, since)]  # fmt: skip
 
 
 def edgar_events(submissions: dict[str, Any]) -> list[Bar]:
@@ -465,9 +461,9 @@ _sec_paced = spinoffs.paced(_sec)  # shared SEC rate limiter for Form 4 and Form
 Fetcher = Callable[[str, str, str | None], list[Bar]]
 # Datasets with files beside their series: the tick passes store.root. _MARKETS keep markets.
 _MARKETS = (kalshi, polymarket, polymarket_prices, polymarket_wallets, polymarket_wallet_makers)
-# The Form 4 datasets read the closes beside their series (#4145).
-ROOTED = frozenset({filings.DATASET, narrative.DATASET, "sec-insiders", insider_owners.DATASET,
-                    calendars.DATASET, nft.DATASET, *(m.DATASET for m in _MARKETS)})  # fmt: skip
+ROOTED = frozenset({filings.DATASET, narrative.DATASET, calendars.DATASET, nft.DATASET,
+                    "sec-insiders", insider_owners.DATASET,  # these read the closes (#4145)
+                    mortgage.DATASET, *(m.DATASET for m in _MARKETS)})  # fmt: skip
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "sec-edgar": windowed(sec_edgar),
     "sec-xbrl": windowed(sec_xbrl, since=True),  # with no filing from before its window (#4329)
@@ -495,5 +491,5 @@ FETCHERS: dict[str, Fetcher] = {
     masterworks.DATASET: functools.partial(masterworks.READER.fetch,
                                            get=spinoffs.retried(_sec_paced)),  # fmt: skip
     cboe_indices.DATASET: cboe_indices.fetch, calendars.DATASET: calendars.fetch,
-    nft.DATASET: nft.fetch, dtcc.DATASET: dtcc.fetch,
+    nft.DATASET: nft.fetch, dtcc.DATASET: dtcc.fetch, mortgage.DATASET: mortgage.fetch,
 }  # fmt: skip

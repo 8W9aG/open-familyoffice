@@ -13,7 +13,7 @@ US-dollar values are read. A proxy statement's values are not read (:data:`PROXY
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from datetime import date
 from typing import Any
 
@@ -27,8 +27,14 @@ FIELDS: dict[str, tuple[tuple[str, ...], bool]] = {
     "current_assets": (("AssetsCurrent",), False),
     "current_liabilities": (("LiabilitiesCurrent",), False),
     "long_term_debt": (("LongTermDebtNoncurrent", "LongTermDebt"), False),
-    "equity": (("StockholdersEquity",), False),
-    "eps_diluted": (("EarningsPerShareDiluted",), True),
+    "equity": (
+        (
+            "StockholdersEquity",
+            "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+        ),
+        False,
+    ),  # fmt: skip
+    "eps_diluted": (("EarningsPerShareDiluted", "EarningsPerShareBasic"), True),
     # Many payers, such as Coca-Cola, tag only the dividends paid for the year, not those declared.
     "dividends_per_share": (
         ("CommonStockDividendsPerShareDeclared", "CommonStockDividendsPerShareCashPaid"),
@@ -36,6 +42,7 @@ FIELDS: dict[str, tuple[tuple[str, ...], bool]] = {
     ),  # fmt: skip
     # The quality score's inputs (#589), and the magic formula's net fixed assets (#518).
     "assets": (("Assets",), False),
+    # The first cost that a filing tags, which can be a part of it: gross_profit has the whole.
     "cogs": (("CostOfGoodsAndServicesSold", "CostOfRevenue", "CostOfGoodsSold"), True),
     "net_income": (("NetIncomeLoss", "ProfitLoss"), True),
     "depreciation": (
@@ -76,7 +83,13 @@ FIELDS: dict[str, tuple[tuple[str, ...], bool]] = {
     "preferred_stock": (("PreferredStockValue",), False),
     "minority_interest": (("MinorityInterest",), False),
     "shares_outstanding": (("dei:EntityCommonStockSharesOutstanding",), False),
-    "shares_diluted": (("WeightedAverageNumberOfDilutedSharesOutstanding",), True),
+    "shares_diluted": (
+        (
+            "WeightedAverageNumberOfDilutedSharesOutstanding",
+            "WeightedAverageNumberOfSharesOutstandingBasic",
+        ),
+        True,
+    ),  # fmt: skip
     "net_fixed_assets": (("PropertyPlantAndEquipmentNet",), False),
     # Pay in shares, a non-cash charge (#2398). The cash-flow statement's add-back comes first,
     # because the accruals score reads that statement. The expense is the fallback.
@@ -110,10 +123,55 @@ MIN_SHARES = 1e6
 # its facts are left out. Other forms stay: an 8-K can recast past years, and a spin-off's first
 # values come from its Form 10.
 PROXY_FORMS = ("14A", "14C")
-NAMES = (*FIELDS, *QUARTERLY)  # every field that a symbol may name
+# The gross profit after the full cost of sales, and whether a year has one (gross_profit.py).
+GROSS_PROFIT, GROSS_PROFIT_COMPLETE = "gross_profit", "gross_profit_complete"
+DERIVED = (GROSS_PROFIT, GROSS_PROFIT_COMPLETE)
+NAMES = (*FIELDS, *QUARTERLY, *DERIVED)  # every field that a symbol may name
+# The fields that a multi-class filer tags with StatementClassOfStockAxis (#4565, #2723).
+CLASS_FIELDS = ("eps_diluted", "eps_diluted_q", "shares_diluted", "shares_outstanding")
+CLASS_SEP = ":"  # separates the CIK from the share class, as in "1403161:A.eps_diluted"
 # Each longer period with the shorter one, of the same start, that a quarter is the rest of.
 STEPS = ((HALF, QUARTER), (NINE, HALF), (YEAR, NINE))
 Flow = tuple[str, str, str, float]  # a fact's start, end, filing date and value
+
+
+def symbol(cik: str, field: str, share_class: str | None = None) -> str:
+    """The ``sec-xbrl`` symbol for one CIK and field, with its share class when needed (#4565).
+
+    Args:
+        cik: The CIK, with or without a date window (``symbol_windows``).
+        field: One of :data:`NAMES`.
+        share_class: The ticker's traded share class, such as "A" or "B", or None.
+
+    Returns:
+        ``<CIK>:<class>.<field>`` for a field in :data:`CLASS_FIELDS` when ``share_class`` is
+        set, with the class before any window. Else ``<CIK>.<field>``.
+    """
+    if share_class and field in CLASS_FIELDS:
+        head, at, rest = cik.partition("@")
+        cik = f"{head}{CLASS_SEP}{share_class}{at}{rest}"
+    return f"{cik}.{field}"
+
+
+def parse_symbol(name: str) -> tuple[int, str | None, str]:
+    """Split a ``sec-xbrl`` symbol (without its window) into CIK, optional share class and field.
+
+    Args:
+        name: ``<CIK>.<field>`` or ``<CIK>:<class>.<field>``.
+
+    Returns:
+        ``(cik, share_class, field)`` where ``share_class`` is None when absent.
+
+    Raises:
+        ValueError: The symbol has no field in :data:`NAMES`, or an empty share class.
+    """
+    head, _, field = name.partition(".")
+    if field not in NAMES:
+        raise ValueError(f"{name!r} is not <CIK>.<field> with a field of {', '.join(NAMES)}")
+    cik, sep, share_class = head.partition(CLASS_SEP)
+    if sep and not share_class:
+        raise ValueError(f"{name!r} has an empty share class")
+    return int(cik), (share_class if sep else None), field
 
 
 def _units(document: Mapping[str, Any], concept: str) -> Mapping[str, Any]:
@@ -145,19 +203,19 @@ def _proxy(fact: Mapping[str, Any]) -> bool:
     return str(fact.get("form")).endswith(PROXY_FORMS)
 
 
-def _flows(document: Mapping[str, Any], field: str, since: str) -> list[Flow]:
-    """Every flow of a field, whatever its period. The first concept wins a tie.
+def flows_of(document: Mapping[str, Any], concepts: Iterable[str], since: str) -> list[Flow]:
+    """Every flow of some concepts, whatever its period. The first concept wins a tie.
 
     Args:
         document: The company-facts file.
-        field: A key of :data:`FIELDS` whose flag says it is a flow.
+        concepts: The concepts, in order of preference.
         since: The first filing date to read, YYYY-MM-DD, or "" for every filing.
 
     Returns:
         ``(start, end, filed, value)`` for each period and filing.
     """
     found: dict[tuple[str, str, str], float] = {}
-    for concept in FIELDS[field][0]:
+    for concept in concepts:
         units = _units(document, concept)
         for unit in UNITS:
             for fact in units.get(unit, []):
@@ -167,7 +225,7 @@ def _flows(document: Mapping[str, Any], field: str, since: str) -> list[Flow]:
     return [(start, end, filed, v) for (start, end, filed), v in found.items()]
 
 
-def _days(start: str, end: str, bounds: tuple[int, int]) -> bool:
+def lasts(start: str, end: str, bounds: tuple[int, int]) -> bool:
     """Whether a period's length in days is within ``bounds``.
 
     Args:
@@ -182,7 +240,7 @@ def _days(start: str, end: str, bounds: tuple[int, int]) -> bool:
     return bounds[0] <= days <= bounds[1]
 
 
-def _first_and_restated(rows: list[tuple[str, str, float]]) -> list[tuple[str, str, float]]:
+def first_and_restated(rows: list[tuple[str, str, float]]) -> list[tuple[str, str, float]]:
     """Each period's first value and each value that changes it, by period end, then filing.
 
     Args:
@@ -241,13 +299,16 @@ def facts(document: Mapping[str, Any], field: str, since: str = "") -> list[tupl
                 if field in SHARE_COUNTS and value < MIN_SHARES:
                     continue
                 found.setdefault((fact["end"], fact["filed"]), value)
-    return _first_and_restated([(end, filed, value) for (end, filed), value in found.items()])
+    return first_and_restated([(end, filed, value) for (end, filed), value in found.items()])
 
 
 def series(
     document: Mapping[str, Any], field: str, since: str = ""
 ) -> list[tuple[str, str, float]]:
-    """A field's values: :func:`facts` for an annual field or a balance, else :func:`quarters`.
+    """A field's values, by the reader of its kind.
+
+    :func:`facts` reads an annual field or a balance, and :func:`quarters` a quarterly field.
+    :func:`gross_profit.years` reads the fields of :data:`DERIVED` (#1886).
 
     ``since`` leaves out what another company filed under the same CIK (#4329). Without it, the
     fourth quarter of Merck's 2009 is its year less nine months of Schering-Plough's.
@@ -260,6 +321,10 @@ def series(
     Returns:
         ``(period end, filing date, value)``, sorted.
     """
+    if field in DERIVED:
+        from open_familyoffice.data.filings import gross_profit  # it imports this module
+
+        return gross_profit.years(document, field, since)
     read = quarters if field in QUARTERLY else facts
     return read(document, field, since)
 
@@ -285,18 +350,19 @@ def quarters(
     Returns:
         ``(quarter end, filing date, value)`` for each first value and each restatement.
     """
-    flows = _flows(document, QUARTERLY[field], since)
-    rows = [(e, f, v) for s, e, f, v in flows if _days(s, e, QUARTER)]
+    flows = flows_of(document, FIELDS[QUARTERLY[field]][0], since)
+    rows = [(e, f, v) for s, e, f, v in flows if lasts(s, e, QUARTER)]
     direct = {e for e, _, _ in rows}
     if field in ADDITIVE:
         for longer, shorter in STEPS:
             for start, end, filed, value in flows:
-                if end in direct or not _days(start, end, longer):
+                if end in direct or not lasts(start, end, longer):
                     continue
                 # The shorter period of the same start, as filed by then: the latest such.
                 # A shorter period can't end on the same day, so "e < end" is "e <= end" here.
                 known = sorted((e, f, v) for s, e, f, v in flows if s == start  # pragma: no mutate
-                               and e < end and f <= filed and _days(s, e, shorter))  # fmt: skip
+                               and e < end and f <= filed  # pragma: no mutate
+                               and lasts(s, e, shorter))  # fmt: skip
                 if known:
                     rows.append((end, filed, round(value - known[-1][2], 6)))
-    return _first_and_restated(rows)
+    return first_and_restated(rows)
