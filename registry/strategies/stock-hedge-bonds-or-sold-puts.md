@@ -2,6 +2,12 @@
 
 Draw `draw-1228181818`: a revise draw for a monthly strategy in the options market. It revises `stock-hedge-bonds-or-puts`, as the second trial in that family. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** While Treasuries stop hedging stocks, it pays to sell a put, not to buy one.
+- **Rule:** Each month, hold half `SPY` and half `IEF` while their three-month correlation is below zero, else `CBOE-PUT`.
+- **Result:** Sharpe +0.67 against SPY's +0.57 from 2007 to 2026, with a drawdown of 26% against 55%; candidate.
+
 ## The claim
 
 Treasuries hedge stocks only while the two move apart. While they move together, don't pay for another hedge: cut the stock exposure and collect the price that others pay for theirs. So hold half in `SPY` and half in `IEF` while their correlation over the last three months is below zero. Otherwise hold `CBOE-PUT`: Treasury bills, with a one-month at-the-money put on the S&P 500 sold each month. This earns a higher net Sharpe ratio than `SPY`, than half `SPY` and half `IEF` held all the time, and than the revised unit.
@@ -57,3 +63,74 @@ The comparisons use fixed books with the same costs, on the same days, rebalance
 - It is at or below that of `CBOE-PUT` held all the time.
 - It is at or below that of the revised unit, `stock-hedge-bonds-or-puts`, on the days that both have.
 - On the days with the put sold, `CBOE-PUT` has a Sharpe ratio at or below that of 50% `SPY` and 50% bills. Then the premium paid nothing for the risk.
+
+## The result
+
+The test: `scripts/backtest.py stock-hedge-bonds-or-sold-puts`, on Cboe's daily index values and Yahoo Finance's daily bars, from 2007-02-02 to 2026-12-24 (5,006 periods). The stored bars of `CBOE-PUT` start in 2007, so the sample is more than three years shorter than the revised unit's. It is the second trial in the family.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.999 against the level 0.95, over two trials. That tests the return against bills, and most books that hold stocks for 20 years would pass it. The check against the benchmark fails: after costs and tax, the monthly Sharpe ratio over the bills is 0.047 below `SPY`'s (one-sided p 0.84).
+
+The table is net of costs and before UK tax, on the same days. The first two rows are the harness's record. The revised unit's row is its own record, cut to these days. The others are the fixed books that the thesis names, plus the bought put, in the harness's simulator with the same costs. They trade back to their weights each month.
+
+| Book | A year | Volatility | Sharpe ratio | Max drawdown |
+| --- | --- | --- | --- | --- |
+| This rule | +7.2% | 9.2% | +0.674 | −26.2% |
+| `SPY` | +10.2% | 19.6% | +0.571 | −55.4% |
+| Half `SPY`, half `IEF` | +6.9% | 9.1% | +0.640 | −26.2% |
+| `CBOE-PUT` | +6.8% | 13.8% | +0.515 | −37.2% |
+| The revised unit | +6.8% | 8.7% | +0.651 | −26.2% |
+| Half `SPY`, half bills | +6.2% | 9.6% | +0.565 | −31.3% |
+| Half `CBOE-PPUT`, half bills | +4.8% | 6.9% | +0.511 | −22.1% |
+
+**Did the thesis hold? No.** One of its five refutations came true, by a hair. It is the one that tests whether the put's premium paid for its risk:
+
+| Test fixed in the thesis | Result |
+| --- | --- |
+| Sharpe ratio above `SPY`'s | Yes, +0.674 against +0.571 |
+| Above half `SPY` and half `IEF` | Yes, +0.674 against +0.640 |
+| Above `CBOE-PUT` held all the time | Yes, +0.674 against +0.515 |
+| Above the revised unit, on the same days | Yes, +0.674 against +0.651 |
+| On the put days, `CBOE-PUT` above half `SPY` and half bills | **No**, +0.660 against +0.663 |
+
+**No gap is clear of zero.** The intervals are at 95%, from a circular block bootstrap with blocks of 21 days, on Sharpe ratios with no adjustment for autocorrelation:
+
+| Gap in Sharpe ratio to | Interval |
+| --- | --- |
+| `SPY` | −0.05 to +0.28 |
+| Half `SPY`, half `IEF` | −0.09 to +0.15 |
+| `CBOE-PUT` | −0.05 to +0.42 |
+| The revised unit | −0.11 to +0.13 |
+
+So the four tests that passed are weak evidence too, and the revision isn't shown to be better than the unit it revises.
+
+**The put days.** The rule sold the put on 1,048 days, 21% of the sample, in 12 spells over 50 months. On those days joined end to end:
+
+| Book on the put days | A year | Volatility | Sharpe ratio | Max drawdown |
+| --- | --- | --- | --- | --- |
+| `CBOE-PUT` | +9.1% | 9.1% | +0.660 | −10.3% |
+| Half `SPY`, half `IEF` | +7.2% | 8.7% | +0.457 | −12.8% |
+| Half `SPY`, half bills | +8.2% | 7.5% | +0.663 | −8.5% |
+| Half `CBOE-PPUT`, half bills | +6.4% | 6.2% | +0.495 | −6.4% |
+
+- **Leaving bonds helped, and the option added nothing.** Half `SPY` with plain bills did as well for its risk as the sold put did. The sold put earned a mean of 0.06 percentage points a month more than that book, with a standard error of 0.16.
+- **Selling did better than buying, but not clearly.** The mean gap to the bought-put book was +0.21 percentage points a month, with a standard error of 0.21.
+- **The conjecture on demand has no support here.** If investors paid more for puts when bonds stop hedging, the seller's gain over half `SPY` should show it. It doesn't.
+
+**The faster signal was still late in 2022.** It was positive from March to August 2021, went back to bonds, and turned again only in July 2022. The rule lost 15.2% in 2022, the revised unit 17.7%, and the fixed `SPY` and `IEF` book 16.5%. So three months in place of a year saved a little, and most of the fall came first.
+
+**No crash came in a put spell.** The rule held bonds through the whole fall of 2007 to 2009 and through the Covid crash. `CBOE-PUT` lost 35.0% in the first and 28.9% in the second. So the main risk of a sold put, a crash while bonds don't hedge, isn't in this sample. The Sharpe ratio on the put days is flattered by that.
+
+**After the source.** By the harness's split at the end of 2014, which does not subtract the bills, the Sharpe ratio after it was +0.95 against `SPY`'s +0.87. The mean excess was −0.023% a period, so the harness warns that the edge was absent. That span holds 923 of the 1,048 put days, so it is nearly the whole test of the switch.
+
+**What I expected and what came.** The time with the put sold (21%) was in the 20% to 35% that I expected, in more and shorter spells. The volatility and the failed excess check were as expected.
+
+## What it did without
+
+- **A crash with a positive correlation.** The `wanted` entry would add the crash of 1987 and the 1990s, but only if older values of `CBOE-PUT` are stored too.
+- **The years before 2007.** The positive spells of 2005 and 2006 are in the revised unit's sample, and not in this one.
+- **A separate test of each change.** The put's side and the window changed together. The table of put days compares the books on one signal, but no run tests the new window with the old put. That would be another trial.
+- **Costs by year.** The roll cost of `CBOE-PUT` is a mean of 2008 to 2026, so it is too low for a crisis.
+
+## Literature issues opened
+
+None. Each source has a review in `docs/literature/`. No new source was read: this was an unattended run.
