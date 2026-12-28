@@ -1,0 +1,42 @@
+# When a price makes this shape, does something follow? (2026-12-28)
+
+The matrix profile and shapelets find shapes that repeat in a series. This repository has used the matrix profile to ask whether today is new, and once to forecast from the nearest past windows (`papers/matrix-profile-novelty/`). It hasn't tested a statement of the form "when shape X appears, result Y follows".
+
+A search of shapes is a search of many rules, so some look good by luck. This page fixes the shapes, the proof and the trading rule before any price is analysed.
+
+## The data
+
+- **Stocks:** 9,252 US common stocks from Alpha Vantage's lists of every March and September since 2010. Stocks that left the market later are in the lists.
+- **Weekly universe:** the 1,000 stocks with the highest mean dollar volume over the past 60 days, a price of USD 5 or more, and 90 days of history. It reads the past only.
+- **Learning years:** 2010 to 2017. **Test years:** 2018 to 2026.
+
+## The shapes (X)
+
+- A shape is the path of the past days to the last close of the week. Each path is scaled to a mean of 0 and a standard deviation of 1, as STUMPY does. So the size of the move isn't part of the shape.
+- There are three sets of 50 shapes: 20 days of price, 60 days of price in 20 steps of three days, and 20 days of price with 20 days of volume.
+- K-means on the learning years finds the shapes. **It doesn't see what followed.** So no shape is chosen because of its result.
+- Each window belongs to its nearest shape.
+
+## The result (Y) and its proof
+
+- Y is a stock's return from the next open to the open five trading days later, less the mean of the universe.
+- The effect of a shape is the mean over weeks of the mean Y of its stocks. Its t uses the weeks, with a Newey-West correction of 4 weeks.
+- **Found:** the effect in the learning years passes Bonferroni for 150 shapes at 5% (a t above 3.6 in size).
+- **Proved:** a found shape has the same sign in the test years, and passes Bonferroni for the number found, one-sided.
+- **Beyond simple rules:** the same test on Y after a weekly regression on the past returns of 5, 20 and 60 days, the volatility and the dollar volume. A shape that fails here only repeats a known effect, such as short-term reversal.
+- **Checks on the method:** Y shuffled among the stocks of each week must give about no found shape. A planted effect of 0.2% a week on one shape must be found.
+
+## The trading rule T1
+
+- **Score:** for each stock, the sum over the three sets of its shape's effect. Each effect is learned again each January from all past years, from 2010. It is multiplied by max(0, 1 − 1/t²), so weak shapes count little.
+- **Hold:** 20 stocks long and 20 short, with USD 2,500 in each, on USD 100,000. Buy the highest scores and short the lowest. Keep a stock until it leaves the best 100 on its side.
+- **Trade:** at the first open of the week.
+- **Costs:** 5 basis points a side for the spread, USD 0.005 a share with a minimum of USD 1, and 0.5% a year to borrow.
+- **Pass:** all three of these, with costs: a monthly Sharpe ratio of +0.4 or more from 2018, a return above 0 by two standard errors from 2018, and a return above 0 from 2023.
+- **If it passes:** P19 is P18 with T1, at 0.75% for each source.
+
+## Limits known before the test
+
+- Published work finds that chart images predict returns best in small stocks, where trading costs the most. This universe is of large stocks.
+- The spread is a guess.
+- A symbol can be used again by another company. A price history counts only for the weeks between the first and last list that hold the symbol, with 200 days on each side.
