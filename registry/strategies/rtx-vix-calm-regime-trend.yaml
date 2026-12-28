@@ -1,0 +1,25 @@
+name: RTX calm VIX regime trend
+description: "Weekly VIX-gated trend strategy on RTX Corporation (RTX), grounded in Moreira and Muir (2017) and docs/tickers/RTX.md. RTX averages +0.111% per day in low-VIX steep-curve conditions versus -0.005% in high-VIX inverted conditions while volatility jumps from 1.38% to 2.05% per day. Each week it holds RTX scaled to a 15% annualized volatility target whenever CBOE VIX (FRED VIXCLS) sits below 22 and trailing 126-day return is positive, holding three-month Treasury bills otherwise. The benchmark is RTX bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [RTX]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.15
+  vix_cap: 22.0
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: series(fred.VIXCLS) < $vix_cap and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017
