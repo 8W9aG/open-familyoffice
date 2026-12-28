@@ -36,6 +36,7 @@ TICK = timedelta(minutes=7)  # the tick runs at minute 7 of each hour
 
 NO_MARKETS = {"kalshi": lambda _url: {"markets": []}}  # the order books' reader, offline (#2648)
 
+
 def _at(days: float) -> datetime:
     return T0 + timedelta(days=days)
 
