@@ -1,0 +1,9 @@
+name: British Land
+market: real estate
+venue: London Stock Exchange
+regulated: true
+currency: GBX
+uk_reit: true
+sources:
+  - dataset: yahoo-finance
+    symbol: BLND.L
