@@ -32,6 +32,9 @@ dependencies = [
     "xlrd==2.0.2",
     # Ethereum's daily files of logs are Parquet (open_familyoffice/nft/chain.py, #1711).
     "pyarrow>=21",
+    # Tables too large for lists: the 31.8 million sales of homes
+    # (open_familyoffice/property/releases.py, #4570), and scripts/pumpfun_pull.py (#1713).
+    "duckdb>=1.4",
 ]
 
 [project.urls]
@@ -45,7 +48,6 @@ open-familyoffice = "open_familyoffice.cli:main"
 [dependency-groups]
 dev = [
     "diff-cover>=9.2",
-    "duckdb>=1.4",  # scripts/pumpfun_pull.py and pumpfun_study.py (#1713): tables too large for lists
     "interrogate>=1.7.0",
     "lightgbm==4.7.0",  # scripts/metalabel_model.py (#1430); the hourly tick never fits a model
     "mcp>=2.0",
