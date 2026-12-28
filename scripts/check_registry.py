@@ -8,7 +8,8 @@ fails on the units on ``main``, would break the next tick. This check finds both
 2. **Dry run.** :func:`tick.run` runs once on the real registry, at a fixed time. Its
    store is in a temporary folder. Each dataset gets a fake fetcher, which returns one
    fixed bar. The Odds API's fake request returns no match (:func:`no_odds`), so the check
-   spends no credit. A football season's file has no match (:func:`no_matches`). A pull or an action that reports an error fails the check.
+   spends no credit. A football season's file has no match either (:func:`no_matches`). A pull
+   or an action that reports an error fails the check.
 
 ``make project-lint`` runs it:
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 import urllib.error
 from collections.abc import Mapping
 from datetime import datetime
+from functools import partial
 
 from open_familyoffice.betting.betting import DATASET
 from open_familyoffice.data.markets import football
@@ -82,8 +83,8 @@ def pull(registry: Registry, store: Store, now: datetime, files: history.Files,
     for division in divisions(registry):
         series, key = history.source(division), history.key(division)
         if due(store.last_pull(series), DAILY, now):
-            statuses[key] = logged(store, series, now,
-                                   lambda d=division: _save(store, d, now, files))  # fmt: skip
+            work = partial(_save, store, division, now, files)
+            statuses[key] = logged(store, series, now, work)
         else:
             statuses[key] = before.get(key, "not due")
     return statuses
