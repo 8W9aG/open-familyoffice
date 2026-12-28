@@ -336,6 +336,7 @@ def test_main_runs_a_tick_on_the_projects_registry_and_prints_it(tmp_path, capsy
     for dataset in list(tick.FETCHERS):  # no network, whatever keys the environment holds
         monkeypatch.setitem(tick.FETCHERS, dataset, offline)
     monkeypatch.setattr(tick.snapshots, "pull", lambda *_: {})  # no order books either (#2648)
+    monkeypatch.setattr(tick.binance, "pull", lambda *_: {})  # nor Binance's files (#4696)
     monkeypatch.delenv(odds_api.KEY, raising=False)
     report = tick.main(tmp_path, T0)
     out = capsys.readouterr().out
@@ -766,12 +767,21 @@ def test_the_order_books_are_read_once_the_live_units_work_is_kept(root, tmp_pat
         order.append((now, reads))
         return {"order-books/kalshi": "ok"}
 
+    def files(registry, store, now, read):  # Binance's daily files come after them (#4696)
+        assert store.root == tmp_path
+        order.append((now, read))
+        return {"binance-book-depth/BTC-USD": "ok"}
+
     monkeypatch.setattr(tick, "SourceLimit", Limit)
     monkeypatch.setattr(tick.betting_paper, "pull", lambda *_: {})
     monkeypatch.setattr(tick.snapshots, "pull", books)
+    monkeypatch.setattr(tick.binance, "pull", files)
     report = tick.run(load(root), Store(tmp_path), T0, Fetchers(),
-                      checkpoint=lambda: order.append("kept"), depth={"kalshi": "get"})  # fmt: skip
-    assert order == ["kept", (T0, {"kalshi": "guarded get"})]
+                      checkpoint=lambda: order.append("kept"), depth={"kalshi": "get"},
+                      daily_depth="get-day")  # fmt: skip
+    assert order == ["kept", (T0, {"kalshi": "guarded get"}), (T0, "guarded get-day")]
+    assert ("binance-book-depth", "get-day") in guarded
+    assert report.pulls["binance-book-depth/BTC-USD"] == "ok"
     assert ("order-books/kalshi", "get") in guarded
     assert report.pulls["order-books/kalshi"] == "ok"
 

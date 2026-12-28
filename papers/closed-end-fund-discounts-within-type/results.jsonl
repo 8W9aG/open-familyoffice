@@ -1,0 +1,408 @@
+{"kind": "record_summary", "strategy": "closed-end-fund-discounts-within-type", "start": "1980-03-18", "end": "2026-12-24", "periods": 11789, "active_start": "1999-11-23", "active_periods": 6813, "verdict": "paper trade", "cagr_net_pct": 4.99, "cagr_bills_pct": 4.14, "vol_net_pct": 1.66, "vol_bills_pct": 0.29, "sharpe_record": 0.493, "sortino_record": 0.741, "max_dd_pct": -5.4, "mean_gross_exposure_pct": 56.46, "time_in_market_pct": 57.79, "daily_turnover_pct": 2.78, "dsr_record": 0.9996, "autocorr_lag1": 0.0269, "ljung_box_p": 5.3747178738e-14, "beta_market": 0.0099, "beta_market_down": 0.0067, "beta_market_up": 0.0133, "ff5_alpha_pct": 0.71, "ff5_alpha_se_pct": 0.25, "ff5_r2": 0.0241, "ff5_mkt": 0.0106, "ff5_hml": 0.0144, "ff5_mom": -0.005, "dq_total": 220, "dq_passed": 3, "bad_tick_warnings": 9621, "bad_tick_unique_dates": 2558, "lower_tail_exponent": 2.07, "lower_tail_se": 0.09, "cut_fills_bhv": 244, "cut_fills_nmt": 123}
+{"kind": "subperiod", "slug": "full_1980_2026", "label": "1980-03 to 2026-12 (full record)", "months": 562, "days": 11789, "monthly_sharpe": 0.486, "monthly_t": 3.32, "monthly_sr_ci_lo": 0.144, "monthly_sr_ci_hi": 0.806, "daily_sharpe_naive": 0.507, "daily_sharpe_lo": 0.493, "ann_excess_pct": 0.83, "comp_excess_pct": 46.65, "sum_excess_pts": 38.91, "ann_vol_pct": 1.71, "max_dd_pct": -5.4, "max_dd_excess_pct": -8.68, "pos_months": 181, "mean_exposure_pct": 56.5}
+{"kind": "subperiod", "slug": "active_1999_2026", "label": "1999-12 to 2026-12 (active span)", "months": 325, "days": 6808, "monthly_sharpe": 0.646, "monthly_t": 3.36, "monthly_sr_ci_lo": 0.213, "monthly_sr_ci_hi": 1.091, "daily_sharpe_naive": 0.671, "daily_sharpe_lo": 0.653, "ann_excess_pct": 1.45, "comp_excess_pct": 46.88, "sum_excess_pts": 39.06, "ann_vol_pct": 2.24, "max_dd_pct": -5.32, "max_dd_excess_pct": -8.41, "pos_months": 180, "mean_exposure_pct": 97.7}
+{"kind": "subperiod", "slug": "since_2004", "label": "2004-03 to 2026-12 (study span)", "months": 274, "days": 5743, "monthly_sharpe": 0.871, "monthly_t": 4.16, "monthly_sr_ci_lo": 0.441, "monthly_sr_ci_hi": 1.273, "daily_sharpe_naive": 1.008, "daily_sharpe_lo": 0.941, "ann_excess_pct": 1.85, "comp_excess_pct": 51.82, "sum_excess_pts": 42.1, "ann_vol_pct": 2.13, "max_dd_pct": -3.71, "max_dd_excess_pct": -6.54, "pos_months": 156, "mean_exposure_pct": 97.9}
+{"kind": "subperiod", "slug": "pre_pub_2004_2017", "label": "2004-03 to 2017-12 (pre-publication)", "months": 166, "days": 3485, "monthly_sharpe": 0.658, "monthly_t": 2.45, "monthly_sr_ci_lo": 0.112, "monthly_sr_ci_hi": 1.116, "daily_sharpe_naive": 0.753, "daily_sharpe_lo": 0.669, "ann_excess_pct": 1.48, "comp_excess_pct": 22.32, "sum_excess_pts": 20.41, "ann_vol_pct": 2.25, "max_dd_pct": -3.71, "max_dd_excess_pct": -6.54, "pos_months": 94, "mean_exposure_pct": 98.0}
+{"kind": "subperiod", "slug": "post_pub_2018_2026", "label": "2018-01 to 2026-12 (post-publication)", "months": 108, "days": 2258, "monthly_sharpe": 1.265, "monthly_t": 3.8, "monthly_sr_ci_lo": 0.465, "monthly_sr_ci_hi": 2.064, "daily_sharpe_naive": 1.5, "daily_sharpe_lo": 1.567, "ann_excess_pct": 2.42, "comp_excess_pct": 24.12, "sum_excess_pts": 21.69, "ann_vol_pct": 1.91, "max_dd_pct": -2.09, "max_dd_excess_pct": -3.05, "pos_months": 62, "mean_exposure_pct": 97.9}
+{"kind": "subperiod", "slug": "since_2021_07", "label": "2021-07 to 2026-12 (recent 5.5 yr)", "months": 66, "days": 1378, "monthly_sharpe": 1.362, "monthly_t": 3.19, "monthly_sr_ci_lo": 0.385, "monthly_sr_ci_hi": 2.296, "daily_sharpe_naive": 1.913, "daily_sharpe_lo": 1.759, "ann_excess_pct": 2.72, "comp_excess_pct": 16.02, "sum_excess_pts": 14.89, "ann_vol_pct": 2.0, "max_dd_pct": -0.65, "max_dd_excess_pct": -2.83, "pos_months": 36, "mean_exposure_pct": 97.7}
+{"kind": "subperiod", "slug": "since_2023", "label": "2023-01 to 2026-12 (recent 4 yr)", "months": 48, "days": 999, "monthly_sharpe": 0.52, "monthly_t": 1.04, "monthly_sr_ci_lo": -0.481, "monthly_sr_ci_hi": 1.331, "daily_sharpe_naive": 0.685, "daily_sharpe_lo": 0.665, "ann_excess_pct": 0.87, "comp_excess_pct": 3.49, "sum_excess_pts": 3.45, "ann_vol_pct": 1.68, "max_dd_pct": -0.65, "max_dd_excess_pct": -2.83, "pos_months": 20, "mean_exposure_pct": 97.8}
+{"kind": "subperiod", "slug": "pre_2023", "label": "2004-03 to 2022-12 (before 2023)", "months": 226, "days": 4744, "monthly_sharpe": 0.933, "monthly_t": 4.05, "monthly_sr_ci_lo": 0.44, "monthly_sr_ci_hi": 1.399, "daily_sharpe_naive": 1.064, "daily_sharpe_lo": 0.99, "ann_excess_pct": 2.06, "comp_excess_pct": 46.69, "sum_excess_pts": 38.66, "ann_vol_pct": 2.21, "max_dd_pct": -3.71, "max_dd_excess_pct": -6.54, "pos_months": 136, "mean_exposure_pct": 98.0}
+{"kind": "subperiod_diff", "comparison": "pre_vs_post_pub", "sr_first": 0.6582, "sr_second": 1.2652, "diff": 0.607, "ci_lo": -0.3075, "ci_hi": 1.5945, "z": 1.385, "p_asymp": 0.1661, "p_boot": 0.2058}
+{"kind": "subperiod_diff", "comparison": "pre_vs_post_2023", "sr_first": 0.9333, "sr_second": 0.5204, "diff": -0.4128, "ci_lo": -1.52, "ci_hi": 0.5542, "z": -0.744, "p_asymp": 0.4569, "p_boot": 0.4175}
+{"kind": "annual", "year": 2000, "strat_pct": 1.98, "bills_pct": 6.05, "comp_excess_pct": -3.83, "sum_excess_pts": -3.81, "mean_exposure_pct": 96.6, "total_days": 252, "flagged_days": 56, "flagged_excess_pts": 1.39}
+{"kind": "annual", "year": 2001, "strat_pct": 7.22, "bills_pct": 3.57, "comp_excess_pct": 3.52, "sum_excess_pts": 3.5, "mean_exposure_pct": 96.7, "total_days": 248, "flagged_days": 59, "flagged_excess_pts": 1.29}
+{"kind": "annual", "year": 2002, "strat_pct": 2.23, "bills_pct": 1.64, "comp_excess_pct": 0.58, "sum_excess_pts": 0.63, "mean_exposure_pct": 95.2, "total_days": 252, "flagged_days": 70, "flagged_excess_pts": 2.01}
+{"kind": "annual", "year": 2003, "strat_pct": 0.05, "bills_pct": 1.03, "comp_excess_pct": -0.97, "sum_excess_pts": -0.95, "mean_exposure_pct": 97.0, "total_days": 252, "flagged_days": 62, "flagged_excess_pts": 1.73}
+{"kind": "annual", "year": 2004, "strat_pct": 2.17, "bills_pct": 1.39, "comp_excess_pct": 0.77, "sum_excess_pts": 0.78, "mean_exposure_pct": 96.4, "total_days": 252, "flagged_days": 66, "flagged_excess_pts": 1.46}
+{"kind": "annual", "year": 2005, "strat_pct": 1.89, "bills_pct": 3.2, "comp_excess_pct": -1.27, "sum_excess_pts": -1.27, "mean_exposure_pct": 96.5, "total_days": 252, "flagged_days": 99, "flagged_excess_pts": 0.36}
+{"kind": "annual", "year": 2006, "strat_pct": 2.82, "bills_pct": 4.87, "comp_excess_pct": -1.96, "sum_excess_pts": -1.97, "mean_exposure_pct": 98.2, "total_days": 251, "flagged_days": 88, "flagged_excess_pts": -0.33}
+{"kind": "annual", "year": 2007, "strat_pct": 4.35, "bills_pct": 4.57, "comp_excess_pct": -0.22, "sum_excess_pts": -0.2, "mean_exposure_pct": 96.3, "total_days": 251, "flagged_days": 105, "flagged_excess_pts": 1.55}
+{"kind": "annual", "year": 2008, "strat_pct": 11.88, "bills_pct": 1.46, "comp_excess_pct": 10.27, "sum_excess_pts": 9.87, "mean_exposure_pct": 97.3, "total_days": 253, "flagged_days": 67, "flagged_excess_pts": 5.88}
+{"kind": "annual", "year": 2009, "strat_pct": 6.25, "bills_pct": 0.15, "comp_excess_pct": 6.08, "sum_excess_pts": 5.95, "mean_exposure_pct": 98.8, "total_days": 252, "flagged_days": 50, "flagged_excess_pts": 2.73}
+{"kind": "annual", "year": 2010, "strat_pct": 2.15, "bills_pct": 0.14, "comp_excess_pct": 2.0, "sum_excess_pts": 2.0, "mean_exposure_pct": 97.8, "total_days": 252, "flagged_days": 72, "flagged_excess_pts": 2.23}
+{"kind": "annual", "year": 2011, "strat_pct": -1.87, "bills_pct": 0.06, "comp_excess_pct": -1.93, "sum_excess_pts": -1.93, "mean_exposure_pct": 97.4, "total_days": 252, "flagged_days": 57, "flagged_excess_pts": 0.46}
+{"kind": "annual", "year": 2012, "strat_pct": 4.97, "bills_pct": 0.09, "comp_excess_pct": 4.88, "sum_excess_pts": 4.77, "mean_exposure_pct": 98.5, "total_days": 250, "flagged_days": 78, "flagged_excess_pts": 2.83}
+{"kind": "annual", "year": 2013, "strat_pct": 1.78, "bills_pct": 0.06, "comp_excess_pct": 1.72, "sum_excess_pts": 1.71, "mean_exposure_pct": 98.7, "total_days": 252, "flagged_days": 59, "flagged_excess_pts": 1.57}
+{"kind": "annual", "year": 2014, "strat_pct": 0.71, "bills_pct": 0.03, "comp_excess_pct": 0.67, "sum_excess_pts": 0.68, "mean_exposure_pct": 99.0, "total_days": 252, "flagged_days": 91, "flagged_excess_pts": 1.67}
+{"kind": "annual", "year": 2015, "strat_pct": 0.04, "bills_pct": 0.05, "comp_excess_pct": -0.01, "sum_excess_pts": 0.0, "mean_exposure_pct": 98.2, "total_days": 252, "flagged_days": 72, "flagged_excess_pts": 0.93}
+{"kind": "annual", "year": 2016, "strat_pct": 2.71, "bills_pct": 0.32, "comp_excess_pct": 2.38, "sum_excess_pts": 2.37, "mean_exposure_pct": 99.0, "total_days": 252, "flagged_days": 75, "flagged_excess_pts": -0.18}
+{"kind": "annual", "year": 2017, "strat_pct": -0.96, "bills_pct": 0.94, "comp_excess_pct": -1.88, "sum_excess_pts": -1.89, "mean_exposure_pct": 99.0, "total_days": 251, "flagged_days": 91, "flagged_excess_pts": 0.9}
+{"kind": "annual", "year": 2018, "strat_pct": 2.18, "bills_pct": 1.98, "comp_excess_pct": 0.2, "sum_excess_pts": 0.21, "mean_exposure_pct": 98.2, "total_days": 251, "flagged_days": 110, "flagged_excess_pts": 3.02}
+{"kind": "annual", "year": 2019, "strat_pct": 2.39, "bills_pct": 2.12, "comp_excess_pct": 0.27, "sum_excess_pts": 0.27, "mean_exposure_pct": 98.1, "total_days": 252, "flagged_days": 86, "flagged_excess_pts": 1.03}
+{"kind": "annual", "year": 2020, "strat_pct": 4.87, "bills_pct": 0.38, "comp_excess_pct": 4.47, "sum_excess_pts": 4.41, "mean_exposure_pct": 98.2, "total_days": 253, "flagged_days": 87, "flagged_excess_pts": 0.56}
+{"kind": "annual", "year": 2021, "strat_pct": 3.84, "bills_pct": 0.05, "comp_excess_pct": 3.8, "sum_excess_pts": 3.73, "mean_exposure_pct": 98.2, "total_days": 252, "flagged_days": 117, "flagged_excess_pts": 1.38}
+{"kind": "annual", "year": 2022, "strat_pct": 12.29, "bills_pct": 2.02, "comp_excess_pct": 10.07, "sum_excess_pts": 9.61, "mean_exposure_pct": 97.3, "total_days": 251, "flagged_days": 87, "flagged_excess_pts": 5.78}
+{"kind": "annual", "year": 2023, "strat_pct": 7.71, "bills_pct": 5.24, "comp_excess_pct": 2.34, "sum_excess_pts": 2.32, "mean_exposure_pct": 97.8, "total_days": 250, "flagged_days": 67, "flagged_excess_pts": 2.47}
+{"kind": "annual", "year": 2024, "strat_pct": 7.08, "bills_pct": 5.22, "comp_excess_pct": 1.77, "sum_excess_pts": 1.76, "mean_exposure_pct": 97.8, "total_days": 252, "flagged_days": 76, "flagged_excess_pts": 0.68}
+{"kind": "annual", "year": 2025, "strat_pct": 2.44, "bills_pct": 4.21, "comp_excess_pct": -1.7, "sum_excess_pts": -1.71, "mean_exposure_pct": 98.2, "total_days": 250, "flagged_days": 72, "flagged_excess_pts": 0.18}
+{"kind": "annual", "year": 2026, "strat_pct": 4.94, "bills_pct": 3.82, "comp_excess_pct": 1.07, "sum_excess_pts": 1.08, "mean_exposure_pct": 97.5, "total_days": 247, "flagged_days": 93, "flagged_excess_pts": 2.51}
+{"kind": "monthly_path", "month": "2000-01", "excess_wealth": 0.99218, "excess_dd_pct": -0.782, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2000-02", "excess_wealth": 0.97816, "excess_dd_pct": -2.184, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2000-03", "excess_wealth": 0.98089, "excess_dd_pct": -1.911, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2000-04", "excess_wealth": 0.9688, "excess_dd_pct": -3.12, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2000-05", "excess_wealth": 0.96234, "excess_dd_pct": -3.766, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2000-06", "excess_wealth": 0.97353, "excess_dd_pct": -2.647, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2000-07", "excess_wealth": 0.97147, "excess_dd_pct": -2.853, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2000-08", "excess_wealth": 0.972, "excess_dd_pct": -2.8, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2000-09", "excess_wealth": 0.96474, "excess_dd_pct": -3.526, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2000-10", "excess_wealth": 0.94861, "excess_dd_pct": -5.139, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2000-11", "excess_wealth": 0.95092, "excess_dd_pct": -4.908, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2000-12", "excess_wealth": 0.96147, "excess_dd_pct": -3.853, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2001-01", "excess_wealth": 0.96556, "excess_dd_pct": -3.444, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2001-02", "excess_wealth": 0.97153, "excess_dd_pct": -2.847, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2001-03", "excess_wealth": 0.98823, "excess_dd_pct": -1.177, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2001-04", "excess_wealth": 0.98435, "excess_dd_pct": -1.565, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2001-05", "excess_wealth": 0.98019, "excess_dd_pct": -1.981, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2001-06", "excess_wealth": 0.98864, "excess_dd_pct": -1.136, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2001-07", "excess_wealth": 0.9977, "excess_dd_pct": -0.23, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2001-08", "excess_wealth": 0.99817, "excess_dd_pct": -0.183, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2001-09", "excess_wealth": 1.00282, "excess_dd_pct": 0.0, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2001-10", "excess_wealth": 0.99816, "excess_dd_pct": -0.464, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2001-11", "excess_wealth": 0.99619, "excess_dd_pct": -0.661, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2001-12", "excess_wealth": 0.99541, "excess_dd_pct": -0.739, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2002-01", "excess_wealth": 0.99741, "excess_dd_pct": -0.539, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2002-02", "excess_wealth": 0.99516, "excess_dd_pct": -0.763, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2002-03", "excess_wealth": 0.99745, "excess_dd_pct": -0.535, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2002-04", "excess_wealth": 0.99542, "excess_dd_pct": -0.738, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2002-05", "excess_wealth": 1.00136, "excess_dd_pct": -0.145, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2002-06", "excess_wealth": 1.01257, "excess_dd_pct": 0.0, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2002-07", "excess_wealth": 1.0069, "excess_dd_pct": -0.56, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2002-08", "excess_wealth": 1.00828, "excess_dd_pct": -0.424, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2002-09", "excess_wealth": 1.00263, "excess_dd_pct": -0.982, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2002-10", "excess_wealth": 1.00694, "excess_dd_pct": -0.556, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2002-11", "excess_wealth": 1.00078, "excess_dd_pct": -1.164, "rolling_36m_sr": null}
+{"kind": "monthly_path", "month": "2002-12", "excess_wealth": 1.00118, "excess_dd_pct": -1.125, "rolling_36m_sr": 0.028}
+{"kind": "monthly_path", "month": "2003-01", "excess_wealth": 0.9995, "excess_dd_pct": -1.291, "rolling_36m_sr": 0.108}
+{"kind": "monthly_path", "month": "2003-02", "excess_wealth": 0.9974, "excess_dd_pct": -1.499, "rolling_36m_sr": 0.281}
+{"kind": "monthly_path", "month": "2003-03", "excess_wealth": 0.99889, "excess_dd_pct": -1.351, "rolling_36m_sr": 0.263}
+{"kind": "monthly_path", "month": "2003-04", "excess_wealth": 1.00562, "excess_dd_pct": -0.687, "rolling_36m_sr": 0.55}
+{"kind": "monthly_path", "month": "2003-05", "excess_wealth": 0.9977, "excess_dd_pct": -1.469, "rolling_36m_sr": 0.529}
+{"kind": "monthly_path", "month": "2003-06", "excess_wealth": 0.99646, "excess_dd_pct": -1.591, "rolling_36m_sr": 0.358}
+{"kind": "monthly_path", "month": "2003-07", "excess_wealth": 1.00158, "excess_dd_pct": -1.086, "rolling_36m_sr": 0.464}
+{"kind": "monthly_path", "month": "2003-08", "excess_wealth": 0.9969, "excess_dd_pct": -1.548, "rolling_36m_sr": 0.383}
+{"kind": "monthly_path", "month": "2003-09", "excess_wealth": 1.00236, "excess_dd_pct": -1.008, "rolling_36m_sr": 0.582}
+{"kind": "monthly_path", "month": "2003-10", "excess_wealth": 0.99557, "excess_dd_pct": -1.679, "rolling_36m_sr": 0.806}
+{"kind": "monthly_path", "month": "2003-11", "excess_wealth": 0.99541, "excess_dd_pct": -1.695, "rolling_36m_sr": 0.763}
+{"kind": "monthly_path", "month": "2003-12", "excess_wealth": 0.99145, "excess_dd_pct": -2.087, "rolling_36m_sr": 0.531}
+{"kind": "monthly_path", "month": "2004-01", "excess_wealth": 0.99662, "excess_dd_pct": -1.575, "rolling_36m_sr": 0.546}
+{"kind": "monthly_path", "month": "2004-02", "excess_wealth": 0.99597, "excess_dd_pct": -1.64, "rolling_36m_sr": 0.435}
+{"kind": "monthly_path", "month": "2004-03", "excess_wealth": 0.99726, "excess_dd_pct": -1.513, "rolling_36m_sr": 0.189}
+{"kind": "monthly_path", "month": "2004-04", "excess_wealth": 1.00409, "excess_dd_pct": -0.838, "rolling_36m_sr": 0.397}
+{"kind": "monthly_path", "month": "2004-05", "excess_wealth": 1.0103, "excess_dd_pct": -0.224, "rolling_36m_sr": 0.598}
+{"kind": "monthly_path", "month": "2004-06", "excess_wealth": 1.00767, "excess_dd_pct": -0.484, "rolling_36m_sr": 0.392}
+{"kind": "monthly_path", "month": "2004-07", "excess_wealth": 1.00622, "excess_dd_pct": -0.627, "rolling_36m_sr": 0.187}
+{"kind": "monthly_path", "month": "2004-08", "excess_wealth": 1.00715, "excess_dd_pct": -0.536, "rolling_36m_sr": 0.197}
+{"kind": "monthly_path", "month": "2004-09", "excess_wealth": 1.00771, "excess_dd_pct": -0.481, "rolling_36m_sr": 0.112}
+{"kind": "monthly_path", "month": "2004-10", "excess_wealth": 1.00631, "excess_dd_pct": -0.618, "rolling_36m_sr": 0.184}
+{"kind": "monthly_path", "month": "2004-11", "excess_wealth": 1.00236, "excess_dd_pct": -1.008, "rolling_36m_sr": 0.14}
+{"kind": "monthly_path", "month": "2004-12", "excess_wealth": 0.99905, "excess_dd_pct": -1.335, "rolling_36m_sr": 0.086}
+{"kind": "monthly_path", "month": "2005-01", "excess_wealth": 1.00918, "excess_dd_pct": -0.335, "rolling_36m_sr": 0.243}
+{"kind": "monthly_path", "month": "2005-02", "excess_wealth": 1.01086, "excess_dd_pct": -0.169, "rolling_36m_sr": 0.323}
+{"kind": "monthly_path", "month": "2005-03", "excess_wealth": 1.017, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.392}
+{"kind": "monthly_path", "month": "2005-04", "excess_wealth": 1.01961, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.484}
+{"kind": "monthly_path", "month": "2005-05", "excess_wealth": 1.01699, "excess_dd_pct": -0.257, "rolling_36m_sr": 0.319}
+{"kind": "monthly_path", "month": "2005-06", "excess_wealth": 1.01791, "excess_dd_pct": -0.167, "rolling_36m_sr": 0.122}
+{"kind": "monthly_path", "month": "2005-07", "excess_wealth": 1.01501, "excess_dd_pct": -0.451, "rolling_36m_sr": 0.185}
+{"kind": "monthly_path", "month": "2005-08", "excess_wealth": 1.01247, "excess_dd_pct": -0.7, "rolling_36m_sr": 0.099}
+{"kind": "monthly_path", "month": "2005-09", "excess_wealth": 1.00813, "excess_dd_pct": -1.126, "rolling_36m_sr": 0.129}
+{"kind": "monthly_path", "month": "2005-10", "excess_wealth": 1.00374, "excess_dd_pct": -1.556, "rolling_36m_sr": -0.063}
+{"kind": "monthly_path", "month": "2005-11", "excess_wealth": 0.99491, "excess_dd_pct": -2.422, "rolling_36m_sr": -0.119}
+{"kind": "monthly_path", "month": "2005-12", "excess_wealth": 0.98629, "excess_dd_pct": -3.268, "rolling_36m_sr": -0.3}
+{"kind": "monthly_path", "month": "2006-01", "excess_wealth": 0.98703, "excess_dd_pct": -3.196, "rolling_36m_sr": -0.25}
+{"kind": "monthly_path", "month": "2006-02", "excess_wealth": 0.98959, "excess_dd_pct": -2.945, "rolling_36m_sr": -0.153}
+{"kind": "monthly_path", "month": "2006-03", "excess_wealth": 0.98187, "excess_dd_pct": -3.702, "rolling_36m_sr": -0.333}
+{"kind": "monthly_path", "month": "2006-04", "excess_wealth": 0.9816, "excess_dd_pct": -3.728, "rolling_36m_sr": -0.488}
+{"kind": "monthly_path", "month": "2006-05", "excess_wealth": 0.97793, "excess_dd_pct": -4.088, "rolling_36m_sr": -0.415}
+{"kind": "monthly_path", "month": "2006-06", "excess_wealth": 0.97407, "excess_dd_pct": -4.466, "rolling_36m_sr": -0.469}
+{"kind": "monthly_path", "month": "2006-07", "excess_wealth": 0.97303, "excess_dd_pct": -4.569, "rolling_36m_sr": -0.613}
+{"kind": "monthly_path", "month": "2006-08", "excess_wealth": 0.97562, "excess_dd_pct": -4.314, "rolling_36m_sr": -0.457}
+{"kind": "monthly_path", "month": "2006-09", "excess_wealth": 0.96855, "excess_dd_pct": -5.008, "rolling_36m_sr": -0.73}
+{"kind": "monthly_path", "month": "2006-10", "excess_wealth": 0.96919, "excess_dd_pct": -4.945, "rolling_36m_sr": -0.584}
+{"kind": "monthly_path", "month": "2006-11", "excess_wealth": 0.97113, "excess_dd_pct": -4.755, "rolling_36m_sr": -0.533}
+{"kind": "monthly_path", "month": "2006-12", "excess_wealth": 0.96693, "excess_dd_pct": -5.167, "rolling_36m_sr": -0.54}
+{"kind": "monthly_path", "month": "2007-01", "excess_wealth": 0.96793, "excess_dd_pct": -5.069, "rolling_36m_sr": -0.647}
+{"kind": "monthly_path", "month": "2007-02", "excess_wealth": 0.96263, "excess_dd_pct": -5.588, "rolling_36m_sr": -0.743}
+{"kind": "monthly_path", "month": "2007-03", "excess_wealth": 0.95773, "excess_dd_pct": -6.069, "rolling_36m_sr": -0.876}
+{"kind": "monthly_path", "month": "2007-04", "excess_wealth": 0.95807, "excess_dd_pct": -6.036, "rolling_36m_sr": -1.069}
+{"kind": "monthly_path", "month": "2007-05", "excess_wealth": 0.95682, "excess_dd_pct": -6.158, "rolling_36m_sr": -1.303}
+{"kind": "monthly_path", "month": "2007-06", "excess_wealth": 0.96031, "excess_dd_pct": -5.816, "rolling_36m_sr": -1.128}
+{"kind": "monthly_path", "month": "2007-07", "excess_wealth": 0.96071, "excess_dd_pct": -5.777, "rolling_36m_sr": -1.081}
+{"kind": "monthly_path", "month": "2007-08", "excess_wealth": 0.9658, "excess_dd_pct": -5.277, "rolling_36m_sr": -0.948}
+{"kind": "monthly_path", "month": "2007-09", "excess_wealth": 0.96365, "excess_dd_pct": -5.489, "rolling_36m_sr": -1.013}
+{"kind": "monthly_path", "month": "2007-10", "excess_wealth": 0.95269, "excess_dd_pct": -6.563, "rolling_36m_sr": -1.152}
+{"kind": "monthly_path", "month": "2007-11", "excess_wealth": 0.96233, "excess_dd_pct": -5.618, "rolling_36m_sr": -0.789}
+{"kind": "monthly_path", "month": "2007-12", "excess_wealth": 0.96481, "excess_dd_pct": -5.374, "rolling_36m_sr": -0.671}
+{"kind": "monthly_path", "month": "2008-01", "excess_wealth": 0.99197, "excess_dd_pct": -2.71, "rolling_36m_sr": -0.236}
+{"kind": "monthly_path", "month": "2008-02", "excess_wealth": 0.9929, "excess_dd_pct": -2.62, "rolling_36m_sr": -0.247}
+{"kind": "monthly_path", "month": "2008-03", "excess_wealth": 0.99273, "excess_dd_pct": -2.637, "rolling_36m_sr": -0.341}
+{"kind": "monthly_path", "month": "2008-04", "excess_wealth": 0.99431, "excess_dd_pct": -2.481, "rolling_36m_sr": -0.356}
+{"kind": "monthly_path", "month": "2008-05", "excess_wealth": 0.99474, "excess_dd_pct": -2.439, "rolling_36m_sr": -0.312}
+{"kind": "monthly_path", "month": "2008-06", "excess_wealth": 0.99522, "excess_dd_pct": -2.392, "rolling_36m_sr": -0.319}
+{"kind": "monthly_path", "month": "2008-07", "excess_wealth": 0.9972, "excess_dd_pct": -2.198, "rolling_36m_sr": -0.248}
+{"kind": "monthly_path", "month": "2008-08", "excess_wealth": 0.99481, "excess_dd_pct": -2.433, "rolling_36m_sr": -0.246}
+{"kind": "monthly_path", "month": "2008-09", "excess_wealth": 1.00423, "excess_dd_pct": -1.509, "rolling_36m_sr": -0.044}
+{"kind": "monthly_path", "month": "2008-10", "excess_wealth": 1.04437, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.42}
+{"kind": "monthly_path", "month": "2008-11", "excess_wealth": 1.02857, "excess_dd_pct": -1.513, "rolling_36m_sr": 0.346}
+{"kind": "monthly_path", "month": "2008-12", "excess_wealth": 1.06404, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.68}
+{"kind": "monthly_path", "month": "2009-01", "excess_wealth": 1.07094, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.729}
+{"kind": "monthly_path", "month": "2009-02", "excess_wealth": 1.08311, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.798}
+{"kind": "monthly_path", "month": "2009-03", "excess_wealth": 1.09121, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.939}
+{"kind": "monthly_path", "month": "2009-04", "excess_wealth": 1.10196, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.023}
+{"kind": "monthly_path", "month": "2009-05", "excess_wealth": 1.10174, "excess_dd_pct": -0.021, "rolling_36m_sr": 1.059}
+{"kind": "monthly_path", "month": "2009-06", "excess_wealth": 1.10239, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.104}
+{"kind": "monthly_path", "month": "2009-07", "excess_wealth": 1.11194, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.189}
+{"kind": "monthly_path", "month": "2009-08", "excess_wealth": 1.11002, "excess_dd_pct": -0.172, "rolling_36m_sr": 1.147}
+{"kind": "monthly_path", "month": "2009-09", "excess_wealth": 1.11886, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.296}
+{"kind": "monthly_path", "month": "2009-10", "excess_wealth": 1.12005, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.3}
+{"kind": "monthly_path", "month": "2009-11", "excess_wealth": 1.11877, "excess_dd_pct": -0.115, "rolling_36m_sr": 1.268}
+{"kind": "monthly_path", "month": "2009-12", "excess_wealth": 1.12877, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.394}
+{"kind": "monthly_path", "month": "2010-01", "excess_wealth": 1.1278, "excess_dd_pct": -0.086, "rolling_36m_sr": 1.374}
+{"kind": "monthly_path", "month": "2010-02", "excess_wealth": 1.13025, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.458}
+{"kind": "monthly_path", "month": "2010-03", "excess_wealth": 1.13423, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.554}
+{"kind": "monthly_path", "month": "2010-04", "excess_wealth": 1.13181, "excess_dd_pct": -0.214, "rolling_36m_sr": 1.526}
+{"kind": "monthly_path", "month": "2010-05", "excess_wealth": 1.13723, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.588}
+{"kind": "monthly_path", "month": "2010-06", "excess_wealth": 1.13675, "excess_dd_pct": -0.042, "rolling_36m_sr": 1.546}
+{"kind": "monthly_path", "month": "2010-07", "excess_wealth": 1.14463, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.608}
+{"kind": "monthly_path", "month": "2010-08", "excess_wealth": 1.14229, "excess_dd_pct": -0.204, "rolling_36m_sr": 1.532}
+{"kind": "monthly_path", "month": "2010-09", "excess_wealth": 1.14702, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.6}
+{"kind": "monthly_path", "month": "2010-10", "excess_wealth": 1.14642, "excess_dd_pct": -0.052, "rolling_36m_sr": 1.752}
+{"kind": "monthly_path", "month": "2010-11", "excess_wealth": 1.15616, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.74}
+{"kind": "monthly_path", "month": "2010-12", "excess_wealth": 1.15139, "excess_dd_pct": -0.412, "rolling_36m_sr": 1.659}
+{"kind": "monthly_path", "month": "2011-01", "excess_wealth": 1.14884, "excess_dd_pct": -0.633, "rolling_36m_sr": 1.482}
+{"kind": "monthly_path", "month": "2011-02", "excess_wealth": 1.14127, "excess_dd_pct": -1.288, "rolling_36m_sr": 1.385}
+{"kind": "monthly_path", "month": "2011-03", "excess_wealth": 1.14092, "excess_dd_pct": -1.317, "rolling_36m_sr": 1.384}
+{"kind": "monthly_path", "month": "2011-04", "excess_wealth": 1.14362, "excess_dd_pct": -1.084, "rolling_36m_sr": 1.392}
+{"kind": "monthly_path", "month": "2011-05", "excess_wealth": 1.1441, "excess_dd_pct": -1.043, "rolling_36m_sr": 1.392}
+{"kind": "monthly_path", "month": "2011-06", "excess_wealth": 1.15402, "excess_dd_pct": -0.185, "rolling_36m_sr": 1.47}
+{"kind": "monthly_path", "month": "2011-07", "excess_wealth": 1.15354, "excess_dd_pct": -0.227, "rolling_36m_sr": 1.443}
+{"kind": "monthly_path", "month": "2011-08", "excess_wealth": 1.14472, "excess_dd_pct": -0.989, "rolling_36m_sr": 1.373}
+{"kind": "monthly_path", "month": "2011-09", "excess_wealth": 1.14188, "excess_dd_pct": -1.235, "rolling_36m_sr": 1.256}
+{"kind": "monthly_path", "month": "2011-10", "excess_wealth": 1.14343, "excess_dd_pct": -1.101, "rolling_36m_sr": 1.131}
+{"kind": "monthly_path", "month": "2011-11", "excess_wealth": 1.13825, "excess_dd_pct": -1.549, "rolling_36m_sr": 1.349}
+{"kind": "monthly_path", "month": "2011-12", "excess_wealth": 1.12921, "excess_dd_pct": -2.331, "rolling_36m_sr": 1.118}
+{"kind": "monthly_path", "month": "2012-01", "excess_wealth": 1.14288, "excess_dd_pct": -1.148, "rolling_36m_sr": 1.171}
+{"kind": "monthly_path", "month": "2012-02", "excess_wealth": 1.14796, "excess_dd_pct": -0.709, "rolling_36m_sr": 1.094}
+{"kind": "monthly_path", "month": "2012-03", "excess_wealth": 1.15807, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.108}
+{"kind": "monthly_path", "month": "2012-04", "excess_wealth": 1.16187, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.023}
+{"kind": "monthly_path", "month": "2012-05", "excess_wealth": 1.16265, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.041}
+{"kind": "monthly_path", "month": "2012-06", "excess_wealth": 1.16696, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.099}
+{"kind": "monthly_path", "month": "2012-07", "excess_wealth": 1.16743, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.968}
+{"kind": "monthly_path", "month": "2012-08", "excess_wealth": 1.17207, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.083}
+{"kind": "monthly_path", "month": "2012-09", "excess_wealth": 1.17614, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.018}
+{"kind": "monthly_path", "month": "2012-10", "excess_wealth": 1.18132, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.08}
+{"kind": "monthly_path", "month": "2012-11", "excess_wealth": 1.17968, "excess_dd_pct": -0.139, "rolling_36m_sr": 1.074}
+{"kind": "monthly_path", "month": "2012-12", "excess_wealth": 1.18431, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.005}
+{"kind": "monthly_path", "month": "2013-01", "excess_wealth": 1.18849, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.097}
+{"kind": "monthly_path", "month": "2013-02", "excess_wealth": 1.18519, "excess_dd_pct": -0.278, "rolling_36m_sr": 0.983}
+{"kind": "monthly_path", "month": "2013-03", "excess_wealth": 1.18894, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.977}
+{"kind": "monthly_path", "month": "2013-04", "excess_wealth": 1.1953, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.129}
+{"kind": "monthly_path", "month": "2013-05", "excess_wealth": 1.18795, "excess_dd_pct": -0.615, "rolling_36m_sr": 0.879}
+{"kind": "monthly_path", "month": "2013-06", "excess_wealth": 1.19967, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.041}
+{"kind": "monthly_path", "month": "2013-07", "excess_wealth": 1.19581, "excess_dd_pct": -0.322, "rolling_36m_sr": 0.851}
+{"kind": "monthly_path", "month": "2013-08", "excess_wealth": 1.19705, "excess_dd_pct": -0.218, "rolling_36m_sr": 0.916}
+{"kind": "monthly_path", "month": "2013-09", "excess_wealth": 1.20118, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.905}
+{"kind": "monthly_path", "month": "2013-10", "excess_wealth": 1.20301, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.946}
+{"kind": "monthly_path", "month": "2013-11", "excess_wealth": 1.2035, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.814}
+{"kind": "monthly_path", "month": "2013-12", "excess_wealth": 1.20465, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.933}
+{"kind": "monthly_path", "month": "2014-01", "excess_wealth": 1.20575, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.004}
+{"kind": "monthly_path", "month": "2014-02", "excess_wealth": 1.20637, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.202}
+{"kind": "monthly_path", "month": "2014-03", "excess_wealth": 1.20883, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.256}
+{"kind": "monthly_path", "month": "2014-04", "excess_wealth": 1.20715, "excess_dd_pct": -0.139, "rolling_36m_sr": 1.168}
+{"kind": "monthly_path", "month": "2014-05", "excess_wealth": 1.2034, "excess_dd_pct": -0.449, "rolling_36m_sr": 1.077}
+{"kind": "monthly_path", "month": "2014-06", "excess_wealth": 1.20236, "excess_dd_pct": -0.535, "rolling_36m_sr": 0.907}
+{"kind": "monthly_path", "month": "2014-07", "excess_wealth": 1.2032, "excess_dd_pct": -0.466, "rolling_36m_sr": 0.933}
+{"kind": "monthly_path", "month": "2014-08", "excess_wealth": 1.20029, "excess_dd_pct": -0.707, "rolling_36m_sr": 1.103}
+{"kind": "monthly_path", "month": "2014-09", "excess_wealth": 1.20578, "excess_dd_pct": -0.253, "rolling_36m_sr": 1.272}
+{"kind": "monthly_path", "month": "2014-10", "excess_wealth": 1.20331, "excess_dd_pct": -0.457, "rolling_36m_sr": 1.181}
+{"kind": "monthly_path", "month": "2014-11", "excess_wealth": 1.20074, "excess_dd_pct": -0.669, "rolling_36m_sr": 1.26}
+{"kind": "monthly_path", "month": "2014-12", "excess_wealth": 1.21273, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.718}
+{"kind": "monthly_path", "month": "2015-01", "excess_wealth": 1.20935, "excess_dd_pct": -0.279, "rolling_36m_sr": 1.478}
+{"kind": "monthly_path", "month": "2015-02", "excess_wealth": 1.21619, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.496}
+{"kind": "monthly_path", "month": "2015-03", "excess_wealth": 1.21556, "excess_dd_pct": -0.052, "rolling_36m_sr": 1.325}
+{"kind": "monthly_path", "month": "2015-04", "excess_wealth": 1.21462, "excess_dd_pct": -0.129, "rolling_36m_sr": 1.214}
+{"kind": "monthly_path", "month": "2015-05", "excess_wealth": 1.21085, "excess_dd_pct": -0.439, "rolling_36m_sr": 1.089}
+{"kind": "monthly_path", "month": "2015-06", "excess_wealth": 1.21465, "excess_dd_pct": -0.127, "rolling_36m_sr": 1.077}
+{"kind": "monthly_path", "month": "2015-07", "excess_wealth": 1.20662, "excess_dd_pct": -0.786, "rolling_36m_sr": 0.838}
+{"kind": "monthly_path", "month": "2015-08", "excess_wealth": 1.20741, "excess_dd_pct": -0.721, "rolling_36m_sr": 0.762}
+{"kind": "monthly_path", "month": "2015-09", "excess_wealth": 1.21204, "excess_dd_pct": -0.341, "rolling_36m_sr": 0.769}
+{"kind": "monthly_path", "month": "2015-10", "excess_wealth": 1.21334, "excess_dd_pct": -0.234, "rolling_36m_sr": 0.694}
+{"kind": "monthly_path", "month": "2015-11", "excess_wealth": 1.21027, "excess_dd_pct": -0.487, "rolling_36m_sr": 0.66}
+{"kind": "monthly_path", "month": "2015-12", "excess_wealth": 1.21264, "excess_dd_pct": -0.292, "rolling_36m_sr": 0.616}
+{"kind": "monthly_path", "month": "2016-01", "excess_wealth": 1.21381, "excess_dd_pct": -0.195, "rolling_36m_sr": 0.554}
+{"kind": "monthly_path", "month": "2016-02", "excess_wealth": 1.2142, "excess_dd_pct": -0.163, "rolling_36m_sr": 0.643}
+{"kind": "monthly_path", "month": "2016-03", "excess_wealth": 1.23383, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.807}
+{"kind": "monthly_path", "month": "2016-04", "excess_wealth": 1.23067, "excess_dd_pct": -0.256, "rolling_36m_sr": 0.64}
+{"kind": "monthly_path", "month": "2016-05", "excess_wealth": 1.23373, "excess_dd_pct": -0.008, "rolling_36m_sr": 0.857}
+{"kind": "monthly_path", "month": "2016-06", "excess_wealth": 1.22914, "excess_dd_pct": -0.38, "rolling_36m_sr": 0.58}
+{"kind": "monthly_path", "month": "2016-07", "excess_wealth": 1.22818, "excess_dd_pct": -0.459, "rolling_36m_sr": 0.644}
+{"kind": "monthly_path", "month": "2016-08", "excess_wealth": 1.23602, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.752}
+{"kind": "monthly_path", "month": "2016-09", "excess_wealth": 1.23738, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.701}
+{"kind": "monthly_path", "month": "2016-10", "excess_wealth": 1.23797, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.677}
+{"kind": "monthly_path", "month": "2016-11", "excess_wealth": 1.24063, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.717}
+{"kind": "monthly_path", "month": "2016-12", "excess_wealth": 1.24155, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.711}
+{"kind": "monthly_path", "month": "2017-01", "excess_wealth": 1.24363, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.729}
+{"kind": "monthly_path", "month": "2017-02", "excess_wealth": 1.24194, "excess_dd_pct": -0.136, "rolling_36m_sr": 0.682}
+{"kind": "monthly_path", "month": "2017-03", "excess_wealth": 1.24112, "excess_dd_pct": -0.202, "rolling_36m_sr": 0.619}
+{"kind": "monthly_path", "month": "2017-04", "excess_wealth": 1.23594, "excess_dd_pct": -0.619, "rolling_36m_sr": 0.546}
+{"kind": "monthly_path", "month": "2017-05", "excess_wealth": 1.23267, "excess_dd_pct": -0.882, "rolling_36m_sr": 0.558}
+{"kind": "monthly_path", "month": "2017-06", "excess_wealth": 1.23556, "excess_dd_pct": -0.649, "rolling_36m_sr": 0.632}
+{"kind": "monthly_path", "month": "2017-07", "excess_wealth": 1.23219, "excess_dd_pct": -0.92, "rolling_36m_sr": 0.548}
+{"kind": "monthly_path", "month": "2017-08", "excess_wealth": 1.23047, "excess_dd_pct": -1.059, "rolling_36m_sr": 0.573}
+{"kind": "monthly_path", "month": "2017-09", "excess_wealth": 1.22676, "excess_dd_pct": -1.357, "rolling_36m_sr": 0.401}
+{"kind": "monthly_path", "month": "2017-10", "excess_wealth": 1.21992, "excess_dd_pct": -1.907, "rolling_36m_sr": 0.313}
+{"kind": "monthly_path", "month": "2017-11", "excess_wealth": 1.21661, "excess_dd_pct": -2.173, "rolling_36m_sr": 0.3}
+{"kind": "monthly_path", "month": "2017-12", "excess_wealth": 1.21823, "excess_dd_pct": -2.043, "rolling_36m_sr": 0.115}
+{"kind": "monthly_path", "month": "2018-01", "excess_wealth": 1.21712, "excess_dd_pct": -2.132, "rolling_36m_sr": 0.162}
+{"kind": "monthly_path", "month": "2018-02", "excess_wealth": 1.22584, "excess_dd_pct": -1.431, "rolling_36m_sr": 0.195}
+{"kind": "monthly_path", "month": "2018-03", "excess_wealth": 1.2245, "excess_dd_pct": -1.539, "rolling_36m_sr": 0.181}
+{"kind": "monthly_path", "month": "2018-04", "excess_wealth": 1.21741, "excess_dd_pct": -2.109, "rolling_36m_sr": 0.06}
+{"kind": "monthly_path", "month": "2018-05", "excess_wealth": 1.20876, "excess_dd_pct": -2.804, "rolling_36m_sr": -0.031}
+{"kind": "monthly_path", "month": "2018-06", "excess_wealth": 1.20242, "excess_dd_pct": -3.314, "rolling_36m_sr": -0.216}
+{"kind": "monthly_path", "month": "2018-07", "excess_wealth": 1.19609, "excess_dd_pct": -3.823, "rolling_36m_sr": -0.189}
+{"kind": "monthly_path", "month": "2018-08", "excess_wealth": 1.19264, "excess_dd_pct": -4.101, "rolling_36m_sr": -0.267}
+{"kind": "monthly_path", "month": "2018-09", "excess_wealth": 1.19403, "excess_dd_pct": -3.989, "rolling_36m_sr": -0.33}
+{"kind": "monthly_path", "month": "2018-10", "excess_wealth": 1.20524, "excess_dd_pct": -3.087, "rolling_36m_sr": -0.133}
+{"kind": "monthly_path", "month": "2018-11", "excess_wealth": 1.20346, "excess_dd_pct": -3.231, "rolling_36m_sr": -0.112}
+{"kind": "monthly_path", "month": "2018-12", "excess_wealth": 1.22065, "excess_dd_pct": -1.848, "rolling_36m_sr": 0.132}
+{"kind": "monthly_path", "month": "2019-01", "excess_wealth": 1.22945, "excess_dd_pct": -1.14, "rolling_36m_sr": 0.242}
+{"kind": "monthly_path", "month": "2019-02", "excess_wealth": 1.2303, "excess_dd_pct": -1.072, "rolling_36m_sr": 0.249}
+{"kind": "monthly_path", "month": "2019-03", "excess_wealth": 1.22894, "excess_dd_pct": -1.182, "rolling_36m_sr": -0.077}
+{"kind": "monthly_path", "month": "2019-04", "excess_wealth": 1.23116, "excess_dd_pct": -1.003, "rolling_36m_sr": 0.016}
+{"kind": "monthly_path", "month": "2019-05", "excess_wealth": 1.22619, "excess_dd_pct": -1.402, "rolling_36m_sr": -0.122}
+{"kind": "monthly_path", "month": "2019-06", "excess_wealth": 1.22875, "excess_dd_pct": -1.197, "rolling_36m_sr": 0.001}
+{"kind": "monthly_path", "month": "2019-07", "excess_wealth": 1.22378, "excess_dd_pct": -1.597, "rolling_36m_sr": -0.068}
+{"kind": "monthly_path", "month": "2019-08", "excess_wealth": 1.22315, "excess_dd_pct": -1.647, "rolling_36m_sr": -0.22}
+{"kind": "monthly_path", "month": "2019-09", "excess_wealth": 1.22645, "excess_dd_pct": -1.382, "rolling_36m_sr": -0.184}
+{"kind": "monthly_path", "month": "2019-10", "excess_wealth": 1.22106, "excess_dd_pct": -1.815, "rolling_36m_sr": -0.286}
+{"kind": "monthly_path", "month": "2019-11", "excess_wealth": 1.22243, "excess_dd_pct": -1.705, "rolling_36m_sr": -0.309}
+{"kind": "monthly_path", "month": "2019-12", "excess_wealth": 1.22392, "excess_dd_pct": -1.585, "rolling_36m_sr": -0.298}
+{"kind": "monthly_path", "month": "2020-01", "excess_wealth": 1.22195, "excess_dd_pct": -1.743, "rolling_36m_sr": -0.369}
+{"kind": "monthly_path", "month": "2020-02", "excess_wealth": 1.22382, "excess_dd_pct": -1.593, "rolling_36m_sr": -0.307}
+{"kind": "monthly_path", "month": "2020-03", "excess_wealth": 1.21797, "excess_dd_pct": -2.064, "rolling_36m_sr": -0.39}
+{"kind": "monthly_path", "month": "2020-04", "excess_wealth": 1.23351, "excess_dd_pct": -0.814, "rolling_36m_sr": -0.029}
+{"kind": "monthly_path", "month": "2020-05", "excess_wealth": 1.24062, "excess_dd_pct": -0.243, "rolling_36m_sr": 0.13}
+{"kind": "monthly_path", "month": "2020-06", "excess_wealth": 1.25275, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.259}
+{"kind": "monthly_path", "month": "2020-07", "excess_wealth": 1.25757, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.377}
+{"kind": "monthly_path", "month": "2020-08", "excess_wealth": 1.26118, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.454}
+{"kind": "monthly_path", "month": "2020-09", "excess_wealth": 1.26119, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.512}
+{"kind": "monthly_path", "month": "2020-10", "excess_wealth": 1.26213, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.641}
+{"kind": "monthly_path", "month": "2020-11", "excess_wealth": 1.27588, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.858}
+{"kind": "monthly_path", "month": "2020-12", "excess_wealth": 1.27859, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.872}
+{"kind": "monthly_path", "month": "2021-01", "excess_wealth": 1.27781, "excess_dd_pct": -0.061, "rolling_36m_sr": 0.877}
+{"kind": "monthly_path", "month": "2021-02", "excess_wealth": 1.28825, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.89}
+{"kind": "monthly_path", "month": "2021-03", "excess_wealth": 1.29166, "excess_dd_pct": 0.0, "rolling_36m_sr": 0.959}
+{"kind": "monthly_path", "month": "2021-04", "excess_wealth": 1.29821, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.177}
+{"kind": "monthly_path", "month": "2021-05", "excess_wealth": 1.29948, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.381}
+{"kind": "monthly_path", "month": "2021-06", "excess_wealth": 1.30322, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.583}
+{"kind": "monthly_path", "month": "2021-07", "excess_wealth": 1.30252, "excess_dd_pct": -0.054, "rolling_36m_sr": 1.727}
+{"kind": "monthly_path", "month": "2021-08", "excess_wealth": 1.30692, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.886}
+{"kind": "monthly_path", "month": "2021-09", "excess_wealth": 1.3189, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.999}
+{"kind": "monthly_path", "month": "2021-10", "excess_wealth": 1.32239, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.918}
+{"kind": "monthly_path", "month": "2021-11", "excess_wealth": 1.32151, "excess_dd_pct": -0.066, "rolling_36m_sr": 1.942}
+{"kind": "monthly_path", "month": "2021-12", "excess_wealth": 1.32712, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.915}
+{"kind": "monthly_path", "month": "2022-01", "excess_wealth": 1.34341, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.919}
+{"kind": "monthly_path", "month": "2022-02", "excess_wealth": 1.34655, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.96}
+{"kind": "monthly_path", "month": "2022-03", "excess_wealth": 1.35251, "excess_dd_pct": 0.0, "rolling_36m_sr": 2.095}
+{"kind": "monthly_path", "month": "2022-04", "excess_wealth": 1.36931, "excess_dd_pct": 0.0, "rolling_36m_sr": 2.185}
+{"kind": "monthly_path", "month": "2022-05", "excess_wealth": 1.37341, "excess_dd_pct": 0.0, "rolling_36m_sr": 2.408}
+{"kind": "monthly_path", "month": "2022-06", "excess_wealth": 1.39403, "excess_dd_pct": 0.0, "rolling_36m_sr": 2.463}
+{"kind": "monthly_path", "month": "2022-07", "excess_wealth": 1.39652, "excess_dd_pct": 0.0, "rolling_36m_sr": 2.663}
+{"kind": "monthly_path", "month": "2022-08", "excess_wealth": 1.40267, "excess_dd_pct": 0.0, "rolling_36m_sr": 2.792}
+{"kind": "monthly_path", "month": "2022-09", "excess_wealth": 1.43009, "excess_dd_pct": 0.0, "rolling_36m_sr": 2.746}
+{"kind": "monthly_path", "month": "2022-10", "excess_wealth": 1.43063, "excess_dd_pct": 0.0, "rolling_36m_sr": 2.919}
+{"kind": "monthly_path", "month": "2022-11", "excess_wealth": 1.45424, "excess_dd_pct": 0.0, "rolling_36m_sr": 3.007}
+{"kind": "monthly_path", "month": "2022-12", "excess_wealth": 1.46102, "excess_dd_pct": 0.0, "rolling_36m_sr": 3.085}
+{"kind": "monthly_path", "month": "2023-01", "excess_wealth": 1.46483, "excess_dd_pct": 0.0, "rolling_36m_sr": 3.215}
+{"kind": "monthly_path", "month": "2023-02", "excess_wealth": 1.462, "excess_dd_pct": -0.193, "rolling_36m_sr": 3.101}
+{"kind": "monthly_path", "month": "2023-03", "excess_wealth": 1.47875, "excess_dd_pct": 0.0, "rolling_36m_sr": 3.481}
+{"kind": "monthly_path", "month": "2023-04", "excess_wealth": 1.47721, "excess_dd_pct": -0.104, "rolling_36m_sr": 3.263}
+{"kind": "monthly_path", "month": "2023-05", "excess_wealth": 1.48012, "excess_dd_pct": 0.0, "rolling_36m_sr": 3.181}
+{"kind": "monthly_path", "month": "2023-06", "excess_wealth": 1.48942, "excess_dd_pct": 0.0, "rolling_36m_sr": 3.153}
+{"kind": "monthly_path", "month": "2023-07", "excess_wealth": 1.48038, "excess_dd_pct": -0.607, "rolling_36m_sr": 2.814}
+{"kind": "monthly_path", "month": "2023-08", "excess_wealth": 1.47715, "excess_dd_pct": -0.824, "rolling_36m_sr": 2.677}
+{"kind": "monthly_path", "month": "2023-09", "excess_wealth": 1.46628, "excess_dd_pct": -1.554, "rolling_36m_sr": 2.431}
+{"kind": "monthly_path", "month": "2023-10", "excess_wealth": 1.47826, "excess_dd_pct": -0.749, "rolling_36m_sr": 2.548}
+{"kind": "monthly_path", "month": "2023-11", "excess_wealth": 1.4989, "excess_dd_pct": 0.0, "rolling_36m_sr": 2.548}
+{"kind": "monthly_path", "month": "2023-12", "excess_wealth": 1.49537, "excess_dd_pct": -0.236, "rolling_36m_sr": 2.44}
+{"kind": "monthly_path", "month": "2024-01", "excess_wealth": 1.50424, "excess_dd_pct": 0.0, "rolling_36m_sr": 2.563}
+{"kind": "monthly_path", "month": "2024-02", "excess_wealth": 1.50419, "excess_dd_pct": -0.004, "rolling_36m_sr": 2.43}
+{"kind": "monthly_path", "month": "2024-03", "excess_wealth": 1.51146, "excess_dd_pct": 0.0, "rolling_36m_sr": 2.466}
+{"kind": "monthly_path", "month": "2024-04", "excess_wealth": 1.51516, "excess_dd_pct": 0.0, "rolling_36m_sr": 2.423}
+{"kind": "monthly_path", "month": "2024-05", "excess_wealth": 1.52028, "excess_dd_pct": 0.0, "rolling_36m_sr": 2.47}
+{"kind": "monthly_path", "month": "2024-06", "excess_wealth": 1.51532, "excess_dd_pct": -0.326, "rolling_36m_sr": 2.326}
+{"kind": "monthly_path", "month": "2024-07", "excess_wealth": 1.51308, "excess_dd_pct": -0.474, "rolling_36m_sr": 2.303}
+{"kind": "monthly_path", "month": "2024-08", "excess_wealth": 1.5116, "excess_dd_pct": -0.571, "rolling_36m_sr": 2.216}
+{"kind": "monthly_path", "month": "2024-09", "excess_wealth": 1.50641, "excess_dd_pct": -0.912, "rolling_36m_sr": 2.007}
+{"kind": "monthly_path", "month": "2024-10", "excess_wealth": 1.51359, "excess_dd_pct": -0.44, "rolling_36m_sr": 2.039}
+{"kind": "monthly_path", "month": "2024-11", "excess_wealth": 1.52021, "excess_dd_pct": -0.005, "rolling_36m_sr": 2.13}
+{"kind": "monthly_path", "month": "2024-12", "excess_wealth": 1.5219, "excess_dd_pct": 0.0, "rolling_36m_sr": 2.077}
+{"kind": "monthly_path", "month": "2025-01", "excess_wealth": 1.52523, "excess_dd_pct": 0.0, "rolling_36m_sr": 1.975}
+{"kind": "monthly_path", "month": "2025-02", "excess_wealth": 1.52341, "excess_dd_pct": -0.12, "rolling_36m_sr": 1.906}
+{"kind": "monthly_path", "month": "2025-03", "excess_wealth": 1.52337, "excess_dd_pct": -0.122, "rolling_36m_sr": 1.831}
+{"kind": "monthly_path", "month": "2025-04", "excess_wealth": 1.51864, "excess_dd_pct": -0.432, "rolling_36m_sr": 1.622}
+{"kind": "monthly_path", "month": "2025-05", "excess_wealth": 1.50912, "excess_dd_pct": -1.056, "rolling_36m_sr": 1.435}
+{"kind": "monthly_path", "month": "2025-06", "excess_wealth": 1.50634, "excess_dd_pct": -1.239, "rolling_36m_sr": 1.244}
+{"kind": "monthly_path", "month": "2025-07", "excess_wealth": 1.50312, "excess_dd_pct": -1.45, "rolling_36m_sr": 1.173}
+{"kind": "monthly_path", "month": "2025-08", "excess_wealth": 1.50089, "excess_dd_pct": -1.596, "rolling_36m_sr": 1.077}
+{"kind": "monthly_path", "month": "2025-09", "excess_wealth": 1.49998, "excess_dd_pct": -1.655, "rolling_36m_sr": 0.873}
+{"kind": "monthly_path", "month": "2025-10", "excess_wealth": 1.49678, "excess_dd_pct": -1.865, "rolling_36m_sr": 0.823}
+{"kind": "monthly_path", "month": "2025-11", "excess_wealth": 1.49852, "excess_dd_pct": -1.751, "rolling_36m_sr": 0.627}
+{"kind": "monthly_path", "month": "2025-12", "excess_wealth": 1.49591, "excess_dd_pct": -1.922, "rolling_36m_sr": 0.498}
+{"kind": "monthly_path", "month": "2026-01", "excess_wealth": 1.49095, "excess_dd_pct": -2.247, "rolling_36m_sr": 0.372}
+{"kind": "monthly_path", "month": "2026-02", "excess_wealth": 1.48389, "excess_dd_pct": -2.71, "rolling_36m_sr": 0.31}
+{"kind": "monthly_path", "month": "2026-03", "excess_wealth": 1.50805, "excess_dd_pct": -1.127, "rolling_36m_sr": 0.378}
+{"kind": "monthly_path", "month": "2026-04", "excess_wealth": 1.5057, "excess_dd_pct": -1.281, "rolling_36m_sr": 0.368}
+{"kind": "monthly_path", "month": "2026-05", "excess_wealth": 1.50458, "excess_dd_pct": -1.354, "rolling_36m_sr": 0.317}
+{"kind": "monthly_path", "month": "2026-06", "excess_wealth": 1.50231, "excess_dd_pct": -1.503, "rolling_36m_sr": 0.174}
+{"kind": "monthly_path", "month": "2026-07", "excess_wealth": 1.50815, "excess_dd_pct": -1.12, "rolling_36m_sr": 0.37}
+{"kind": "monthly_path", "month": "2026-08", "excess_wealth": 1.50314, "excess_dd_pct": -1.448, "rolling_36m_sr": 0.347}
+{"kind": "monthly_path", "month": "2026-09", "excess_wealth": 1.50563, "excess_dd_pct": -1.285, "rolling_36m_sr": 0.542}
+{"kind": "monthly_path", "month": "2026-10", "excess_wealth": 1.50381, "excess_dd_pct": -1.404, "rolling_36m_sr": 0.365}
+{"kind": "monthly_path", "month": "2026-11", "excess_wealth": 1.51082, "excess_dd_pct": -0.945, "rolling_36m_sr": 0.194}
+{"kind": "monthly_path", "month": "2026-12", "excess_wealth": 1.51204, "excess_dd_pct": -0.865, "rolling_36m_sr": 0.271}
+{"kind": "stress_ablation", "slug": "baseline_2004", "label": "All days from March 2004", "days": 5743, "share_days_pct": 100.0, "sum_excess_pts": 42.1, "share_excess_pct": 100.0, "comp_excess_pct": 51.77, "mean_bp_day": 0.73, "daily_sharpe": 1.008, "monthly_sharpe": 0.871, "monthly_t": 4.16}
+{"kind": "stress_ablation", "slug": "ex_2008", "label": "Excluding 2008", "days": 5490, "share_days_pct": 95.6, "sum_excess_pts": 32.24, "share_excess_pct": 76.6, "comp_excess_pct": 37.63, "mean_bp_day": 0.59, "daily_sharpe": 0.903, "monthly_sharpe": 0.848, "monthly_t": 3.96}
+{"kind": "stress_ablation", "slug": "ex_2009", "label": "Excluding 2009", "days": 5491, "share_days_pct": 95.6, "sum_excess_pts": 36.16, "share_excess_pct": 85.9, "comp_excess_pct": 43.07, "mean_bp_day": 0.66, "daily_sharpe": 0.939, "monthly_sharpe": 0.781, "monthly_t": 3.65}
+{"kind": "stress_ablation", "slug": "ex_2022", "label": "Excluding 2022", "days": 5492, "share_days_pct": 95.6, "sum_excess_pts": 32.49, "share_excess_pct": 77.2, "comp_excess_pct": 37.88, "mean_bp_day": 0.59, "daily_sharpe": 0.815, "monthly_sharpe": 0.724, "monthly_t": 3.38}
+{"kind": "stress_ablation", "slug": "ex_2008_2009_2022", "label": "Excluding 2008, 2009 and 2022", "days": 4987, "share_days_pct": 86.8, "sum_excess_pts": 16.67, "share_excess_pct": 39.6, "comp_excess_pct": 17.87, "mean_bp_day": 0.33, "daily_sharpe": 0.551, "monthly_sharpe": 0.525, "monthly_t": 2.34}
+{"kind": "stress_ablation", "slug": "trim_20_20", "label": "Excluding 20 best and 20 worst days", "days": 5703, "share_days_pct": 99.3, "sum_excess_pts": 38.23, "share_excess_pct": 90.8, "comp_excess_pct": 46.15, "mean_bp_day": 0.67, "daily_sharpe": 1.074, "monthly_sharpe": null, "monthly_t": null}
+{"kind": "stress_ablation", "slug": "trim_top_10", "label": "Excluding 10 best days only", "days": 5733, "share_days_pct": 99.8, "sum_excess_pts": 32.36, "share_excess_pct": 76.8, "comp_excess_pct": 37.74, "mean_bp_day": 0.56, "daily_sharpe": 0.832, "monthly_sharpe": null, "monthly_t": null}
+{"kind": "stress_ablation", "slug": "clean_days", "label": "Clean days (0 funds flagged > 4\u03c3)", "days": 3891, "share_days_pct": 67.8, "sum_excess_pts": 2.78, "share_excess_pct": 6.6, "comp_excess_pct": 2.6, "mean_bp_day": 0.07, "daily_sharpe": 0.108, "monthly_sharpe": null, "monthly_t": null}
+{"kind": "stress_ablation", "slug": "flagged_all", "label": "All flagged days (\u22651 fund > 4\u03c3)", "days": 1852, "share_days_pct": 32.2, "sum_excess_pts": 39.32, "share_excess_pct": 93.4, "comp_excess_pct": 47.93, "mean_bp_day": 2.12, "daily_sharpe": 2.52, "monthly_sharpe": null, "monthly_t": null}
+{"kind": "stress_ablation", "slug": "flagged_1", "label": "Flagged days: 1 fund > 4\u03c3", "days": 1009, "share_days_pct": 17.6, "sum_excess_pts": 8.22, "share_excess_pct": 19.5, "comp_excess_pct": 8.5, "mean_bp_day": 0.81, "daily_sharpe": 1.195, "monthly_sharpe": null, "monthly_t": null}
+{"kind": "stress_ablation", "slug": "flagged_2_4", "label": "Flagged days: 2 to 4 funds > 4\u03c3", "days": 577, "share_days_pct": 10.0, "sum_excess_pts": 14.43, "share_excess_pct": 34.3, "comp_excess_pct": 15.47, "mean_bp_day": 2.5, "daily_sharpe": 3.291, "monthly_sharpe": null, "monthly_t": null}
+{"kind": "stress_ablation", "slug": "flagged_5plus", "label": "Flagged days: 5+ funds > 4\u03c3 (broad stress)", "days": 266, "share_days_pct": 4.6, "sum_excess_pts": 16.67, "share_excess_pct": 39.6, "comp_excess_pct": 18.07, "mean_bp_day": 6.27, "daily_sharpe": 4.62, "monthly_sharpe": null, "monthly_t": null}
+{"kind": "dsr_sensitivity", "series": "monthly_2004_2026", "trials": 1, "sr0_family_ann": 0.0, "dsr_family": 1.0, "sr0_wide_ann": 0.0, "dsr_wide": 1.0}
+{"kind": "dsr_sensitivity", "series": "monthly_2018_2026", "trials": 1, "sr0_family_ann": 0.0, "dsr_family": 0.9997, "sr0_wide_ann": 0.0, "dsr_wide": 0.9997}
+{"kind": "dsr_sensitivity", "series": "daily_2004_2026", "trials": 1, "sr0_family_ann": 0.0, "dsr_family": 1.0, "sr0_wide_ann": 0.0, "dsr_wide": 1.0}
+{"kind": "dsr_sensitivity", "series": "monthly_2004_2026", "trials": 5, "sr0_family_ann": 0.481, "dsr_family": 0.9852, "sr0_wide_ann": 0.596, "dsr_wide": 0.9423}
+{"kind": "dsr_sensitivity", "series": "monthly_2018_2026", "trials": 5, "sr0_family_ann": 0.481, "dsr_family": 0.9884, "sr0_wide_ann": 0.596, "dsr_wide": 0.9752}
+{"kind": "dsr_sensitivity", "series": "daily_2004_2026", "trials": 5, "sr0_family_ann": 0.481, "dsr_family": 0.9913, "sr0_wide_ann": 0.596, "dsr_wide": 0.9687}
+{"kind": "dsr_sensitivity", "series": "monthly_2004_2026", "trials": 10, "sr0_family_ann": 0.635, "dsr_family": 0.9134, "sr0_wide_ann": 0.787, "dsr_wide": 0.6912}
+{"kind": "dsr_sensitivity", "series": "monthly_2018_2026", "trials": 10, "sr0_family_ann": 0.635, "dsr_family": 0.9683, "sr0_wide_ann": 0.787, "dsr_wide": 0.924}
+{"kind": "dsr_sensitivity", "series": "daily_2004_2026", "trials": 10, "sr0_family_ann": 0.635, "dsr_family": 0.9542, "sr0_wide_ann": 0.787, "dsr_wide": 0.8418}
+{"kind": "dsr_sensitivity", "series": "monthly_2004_2026", "trials": 30, "sr0_family_ann": 0.837, "dsr_family": 0.5826, "sr0_wide_ann": 1.037, "dsr_wide": 0.156}
+{"kind": "dsr_sensitivity", "series": "monthly_2018_2026", "trials": 30, "sr0_family_ann": 0.837, "dsr_family": 0.9018, "sr0_wide_ann": 1.037, "dsr_wide": 0.759}
+{"kind": "dsr_sensitivity", "series": "daily_2004_2026", "trials": 30, "sr0_family_ann": 0.837, "dsr_family": 0.7819, "sr0_wide_ann": 1.037, "dsr_wide": 0.4482}
+{"kind": "dsr_sensitivity", "series": "monthly_2004_2026", "trials": 50, "sr0_family_ann": 0.918, "dsr_family": 0.3881, "sr0_wide_ann": 1.138, "dsr_wide": 0.0503}
+{"kind": "dsr_sensitivity", "series": "monthly_2018_2026", "trials": 50, "sr0_family_ann": 0.918, "dsr_family": 0.8541, "sr0_wide_ann": 1.138, "dsr_wide": 0.6535}
+{"kind": "dsr_sensitivity", "series": "daily_2004_2026", "trials": 50, "sr0_family_ann": 0.918, "dsr_family": 0.6582, "sr0_wide_ann": 1.138, "dsr_wide": 0.2767}
+{"kind": "dsr_sensitivity", "series": "monthly_2004_2026", "trials": 100, "sr0_family_ann": 1.021, "dsr_family": 0.1803, "sr0_wide_ann": 1.265, "dsr_wide": 0.0075}
+{"kind": "dsr_sensitivity", "series": "monthly_2018_2026", "trials": 100, "sr0_family_ann": 1.021, "dsr_family": 0.7734, "sr0_wide_ann": 1.265, "dsr_wide": 0.4998}
+{"kind": "dsr_sensitivity", "series": "daily_2004_2026", "trials": 100, "sr0_family_ann": 1.021, "dsr_family": 0.4765, "sr0_wide_ann": 1.265, "dsr_wide": 0.1203}
+{"kind": "survivorship_cohort", "year": 1985, "surviving_funds": 8}
+{"kind": "survivorship_cohort", "year": 1990, "surviving_funds": 36}
+{"kind": "survivorship_cohort", "year": 1995, "surviving_funds": 75}
+{"kind": "survivorship_cohort", "year": 1999, "surviving_funds": 89}
+{"kind": "survivorship_cohort", "year": 2004, "surviving_funds": 159}
+{"kind": "survivorship_cohort", "year": 2008, "surviving_funds": 188}
+{"kind": "survivorship_cohort", "year": 2012, "surviving_funds": 209}
+{"kind": "survivorship_cohort", "year": 2016, "surviving_funds": 220}
+{"kind": "survivorship_cohort", "year": 2020, "surviving_funds": 220}
+{"kind": "survivorship_cohort", "year": 2026, "surviving_funds": 220}
+{"kind": "cost_audit", "funds": 220, "spread_min_bp": 4.5, "spread_p25_bp": 14.2, "spread_median_bp": 19.9, "spread_mean_bp": 24.2, "spread_p75_bp": 30.8, "spread_p90_bp": 40.8, "spread_max_bp": 113.3, "spread_top5": [["BHV", 113.3], ["GLU", 79.2], ["SOR", 66.9], ["FMY", 63.0], ["GCV", 58.2]], "borrow_min_pct": 0.25, "borrow_p25_pct": 0.79, "borrow_median_pct": 1.36, "borrow_mean_pct": 3.63, "borrow_p75_pct": 3.8, "borrow_p90_pct": 7.33, "borrow_max_pct": 58.33, "borrow_ge_5_count": 42, "borrow_ge_10_count": 15, "borrow_ge_20_count": 6, "borrow_top5": [["MHF", 58.33], ["BHV", 54.5], ["NMI", 35.0], ["AFB", 25.72], ["BSL", 25.03]], "imputed_funds": ["EIM", "NIM", "NUW", "PMO", "VBF"], "imputed_rate_pct": 3.63}
+{"kind": "paper_trading", "scenario": "post_2018_full", "planned_sr": 1.27, "fixed_years": 3.83, "sprt_edge_median_yr": 2.08, "sprt_edge_p90_yr": 5.08, "sprt_edge_power": 0.8182, "sprt_null_median_yr": 1.38, "sprt_null_false_pos": 0.0496, "sprt_half_power": 0.3796}
+{"kind": "paper_trading", "scenario": "since_2004_full", "planned_sr": 0.87, "fixed_years": 8.17, "sprt_edge_median_yr": 4.38, "sprt_edge_p90_yr": 10.54, "sprt_edge_power": 0.8114, "sprt_null_median_yr": 2.77, "sprt_null_false_pos": 0.0446, "sprt_half_power": 0.3626}
+{"kind": "paper_trading", "scenario": "post_2018_halved", "planned_sr": 0.635, "fixed_years": 15.33, "sprt_edge_median_yr": 8.08, "sprt_edge_p90_yr": 19.38, "sprt_edge_power": 0.7948, "sprt_null_median_yr": 5.08, "sprt_null_false_pos": 0.0452, "sprt_half_power": 0.335}
+{"kind": "paper_trading", "scenario": "since_2023_full", "planned_sr": 0.52, "fixed_years": 22.86, "sprt_edge_median_yr": 11.92, "sprt_edge_p90_yr": 28.47, "sprt_edge_power": 0.7328, "sprt_null_median_yr": 7.62, "sprt_null_false_pos": 0.0424, "sprt_half_power": 0.291}
+{"kind": "paper_trading", "scenario": "since_2004_halved", "planned_sr": 0.435, "fixed_years": 32.67, "sprt_edge_median_yr": 17.08, "sprt_edge_p90_yr": 30.0, "sprt_edge_power": 0.6222, "sprt_null_median_yr": 10.85, "sprt_null_false_pos": 0.036, "sprt_half_power": 0.2264}
