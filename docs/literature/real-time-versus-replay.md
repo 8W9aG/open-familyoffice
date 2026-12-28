@@ -1,6 +1,6 @@
 # Real Time versus Replay: Measuring Lookahead Bias in AI Predictions
 
-**Citation.** Zefeng Chen and Darcy Pu (Guanghua School of Management, Peking University). `Real time versus replay: Measuring lookahead bias in AI predictions`. Working paper, 18 November 2026. [SSRN 7728739](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7728739). Preprint, no venue given. The digest (#718) gave no authors, and these come from the paper's title page. The real-time forecasts come from the authors' companion paper (Chen and Pu, 2026, "Can agentic AI predict stock returns in real time?"). The paper gives no funding disclosure and releases no data or code.
+**Citation.** Zefeng Chen and Darcy Pu (Guanghua School of Management, Peking University). `Real time versus replay: Measuring lookahead bias in AI predictions`. Working paper, 18 November 2026. [SSRN 7728739](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7728739). Preprint, no venue given. The digest (#718) gave no authors, and these come from the paper's title page. The real-time forecasts come from the authors' companion paper (Chen and Pu, 2026, "Can agentic AI predict stock returns in real time?"), reviewed in [`agentic-ai-real-time.md`](agentic-ai-real-time.md). The paper gives no funding disclosure and releases no data or code.
 
 **Status.** **Used.** `docs/soundness.md` O10 already counts, for a strategy that calls a language model, only the evidence after the model's release date. This paper measures what that rule guards against. It doesn't change the rule.
 
