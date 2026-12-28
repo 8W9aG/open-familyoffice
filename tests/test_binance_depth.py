@@ -1,11 +1,12 @@
 """Tests for the depth of Binance's perpetual futures (#4696)."""
 
-# Reads data: units
+# Reads data: units, open_familyoffice/order_books/binance.py
 
 from __future__ import annotations
 
 import io
 import json
+import runpy
 import urllib.error
 import zipfile
 from datetime import UTC, date, datetime, timedelta
@@ -307,3 +308,11 @@ def test_the_command_needs_a_folder_and_a_last_day_and_explains_each_argument(ca
                    "--root ROOT the staging store's folder", "--since SINCE the first day",
                    "--until UNTIL the last day"):  # fmt: skip
         assert wanted in lines
+
+
+def test_the_module_runs_as_a_command(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["binance", "--help"])
+    with pytest.raises(SystemExit) as done:
+        runpy.run_path(binance.__file__, run_name="__main__")
+    assert done.value.code == 0
+    assert "Pull Binance's daily depth files" in capsys.readouterr().out
