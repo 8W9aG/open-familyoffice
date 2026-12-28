@@ -22,7 +22,7 @@ Private investors hold most of these funds, and they sell in a hurry when a payo
 
 ## The rule
 
-The rule is C5 of [`closed-end-fund-discounts.md`](../../docs/analyses/closed-end-fund-discounts.md), with no change.
+The rule is C5 of the study of closed-end fund discounts in the draft [#4487](https://github.com/8W9aG/open-familyoffice/pull/4487), with no change.
 
 - **Funds:** the 220 in the basket [`closed-end-funds`](../baskets/closed-end-funds.yaml).
 - **Score:** the log of the price over the net asset value, less its mean over 252 days, over its standard deviation in those days.
