@@ -2,6 +2,12 @@
 
 Draw `draw-1228013536`: an explore draw for a quarterly strategy in real estate. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** UK property companies pay best while their own trend is up and banks do not charge more for a mortgage than six months ago.
+- **Rule:** Each quarter, hold Land Securities and British Land, each only while its 252-day return is positive and the two-year mortgage rate has not risen, else bills.
+- **Result:** Sharpe +0.01 against the benchmark's +0.18 from 1995 to 2026, with a drawdown of 61% against 86%; rejected.
+
 ## The claim
 
 Hold a UK property company only while two things are true. Its price rose over the last 12 months, and UK banks do not charge more for a new mortgage than six months ago. Hold three-month Treasury bills otherwise. The rule earns a higher Sharpe ratio than the same companies held, with a much smaller drawdown.
@@ -52,3 +58,68 @@ The thesis is refuted if one of these is true:
 - The net Sharpe ratio is at or below that of the two companies held.
 - The deflated Sharpe ratio is below the harness's level, or StepM does not reject zero alpha.
 - Among the quarters after a positive 12-month return, the companies earn no more when the mortgage rate was not rising than when it was. The rate then adds nothing to the trend.
+
+## The result
+
+The harness says **rejected**. It ran on 1995-10-02 to 2026-12-24, 7,977 daily periods, as the first trial of its family. The figures are in US dollars, net of costs and before UK tax. The payouts are net of the 20% that a REIT withholds.
+
+| Metric | Strategy, net | The two companies, held |
+| --- | --- | --- |
+| A year | +1.5% | +3.5% |
+| Volatility | 14.4% | 29.1% |
+| Sharpe ratio | +0.01 | +0.18 |
+| Max drawdown | -61.0% | -85.5% |
+
+Four deciding checks failed:
+
+- **Deflated Sharpe ratio:** 0.526 over 1 trial, against the level of 0.95.
+- **StepM:** it does not reject zero alpha at a family-wise error of 10%.
+- **Excess after costs and tax:** its monthly Sharpe ratio over bills is 0.04 below the benchmark's.
+- **Maximum drawdown:** 61.0%, over the cap of 50%.
+
+### What the companies earned after each state
+
+A scratch script put each quarter in one of four states, by the signals at its start. The figures are the return over bills in the quarter that followed, in pounds, with payouts and before costs. When both companies are in one state, the quarter counts once, as their mean. The error is one standard error.
+
+| The company's year | The mortgage rate over six months | Quarters | Over bills, a quarter |
+| --- | --- | --- | --- |
+| rose | not higher (held) | 44 | +0.9% ± 1.8% |
+| rose | higher | 32 | +1.3% ± 2.1% |
+| fell | not higher | 36 | +3.2% ± 1.9% |
+| fell | higher | 30 | -0.4% ± 2.5% |
+
+- **The rate added nothing to the trend.** After a year of gains, the companies earned a little less when the rate had not risen. The gap is far smaller than its error.
+- **The best state was one that the rule sits out:** a falling share while the rate did not rise. That is a recovery, such as the second half of 2009. I found this after the test, so it is a hypothesis for a new trial, and not a result. It is also less than two standard errors from zero.
+
+### Where the money went
+
+- **Early 2020.** The rule held the companies in the first quarter of 2020, after a good 2019 and with the mortgage rate no higher. It lost 51% in that year, and the benchmark lost 25%, because the rule then sat in bills for the rebound. A quarterly step can't leave in the middle of a crash.
+- **It did avoid the two falls that the thesis names.** It held bills in all of 2007 to 2009, and in 2022 and 2023.
+- **It also missed long rises.** It held bills in 2004, 2012 and most of 2003 and 2006, when the benchmark gained 62%, 35%, 46% and 74%.
+- **The costs were 31.5% of the capital,** summed over the 15 spells in the market. About 35 times the capital changed hands, half of it in purchases, so the stamp duty of 0.5% is only about 9%. The rest is commission and the estimated spread.
+
+### After the source
+
+The backtest is split at the end of 2009, where the sample of Moskowitz, Ooi and Pedersen (2012) ends. These ratios do not subtract the bill return. Before the split, the ratio is +0.35 against +0.31 for the benchmark. After it, it is +0.09 against +0.21. The mean excess over the benchmark is -0.020% a day on both sides. So the edge did not hold after the source.
+
+### Whether the thesis held
+
+**The thesis is refuted**, by all three of its conditions:
+
+- The Sharpe ratio is below that of the companies held.
+- The deflated Sharpe ratio is below 0.95, and StepM does not reject zero alpha.
+- After a year of gains, the companies earned no more when the mortgage rate was not rising.
+
+Two expectations about the holdings were right: 35% of the time in the market, and out of the two large falls. The third was wrong. The drawdown is 71% of the benchmark's, and not under half.
+
+## What it had to do without
+
+- **A rate for property companies.** The mortgage rate is what a household pays. A rate for loans on commercial property is under `wanted`.
+- **The asset values.** The mechanism says that reported values lag, but no registered dataset has them. So the test sees only the price.
+- **A universe as it was then.** The two companies were chosen in 2026. The benchmark shares this bias.
+- **Known release times.** To June 2026, the time at which each month's mortgage rate became public is an estimate, the 10th of the next month.
+- **An out-of-sample span.** I knew the broad history of UK property shares before I wrote the rule.
+
+## Literature issues
+
+None was opened. Each source has a page in `docs/literature/`. This was an unattended run with no web search, so I looked for no paper on UK property companies or on the lag of appraisals.
