@@ -1,0 +1,13 @@
+type: article
+title: Does the CDX High Yield Index Lead Credit Funds and the Stock Market?
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-27'
+version: '1.0'
+url: https://open-familyoffice.com/research/cdx-lead-credit-funds/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:a23c3a262b3a89808a433890a66bca6bfb5c03a25d686711aed26f1149168d3c
+  description: SHA-256 of the published text above its addenda, and of its results files
