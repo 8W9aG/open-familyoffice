@@ -27,7 +27,8 @@ tick does this, in order:
    replay's newest decision time, with its paper account's new periods
    (:func:`contract_paper.act`, #1755). A betting strategy pulls The Odds API's quotes and
    scores, bets before kick-off and settles from the scores (:mod:`paper_trading.betting`, #3252).
-   Once the tick has kept its work, it reads Kalshi's books for the new decisions (#3725).
+   Once the tick has kept its work, it reads Kalshi's books for the new decisions (#3725), and
+   a snapshot of the order books of three venues (:mod:`order_books.snapshots`, #2648).
 4. **Portfolios.** A live portfolio acts at the start of the newest closed bar in each period of
    its holdings' finest horizon (:func:`act_portfolio`, #1262). Its strategies are all live
    (:func:`units.load` checks it). It combines each strategy's targets as of that bar by its
@@ -67,6 +68,7 @@ from open_familyoffice.data.markets.fetchers import (
 )
 from open_familyoffice.data.markets.web import redact
 from open_familyoffice.graph.graphs import HORIZON, Graph, graph
+from open_familyoffice.order_books import snapshots
 from open_familyoffice.paper_trading import betting as betting_paper
 from open_familyoffice.paper_trading import history, kalshi_books, portfolio_targets
 from open_familyoffice.pooling import paper as pool_paper
@@ -404,6 +406,7 @@ def run(
     checkpoint: Callable[[], None] = lambda: None,
     books: kalshi.Get = kalshi.get,
     files: history.Files = football.fetch,
+    depth: Mapping[str, snapshots.Get] = snapshots.READS,
 ) -> Report:
     """Run one tick: plan, pull the live units' series, let them act, then pull the rest.
 
@@ -422,6 +425,7 @@ def run(
             other pulls, such as a commit of the Modal Volume.
         books: Reads Kalshi's order books of the matches just decided (:mod:`kalshi_books`).
         files: Reads one season's file of a football division, for its history (#4334, #2612).
+        depth: Reads each venue's order books (:mod:`order_books.snapshots`, #2648).
 
     Returns:
         What the tick did.
@@ -437,6 +441,7 @@ def run(
     seasons = limit.guard(atp.DATASET, atp.fetch)  # for a bet at a match's start (#3982)
     pages = limit.guard(afl.DATASET, afl.season_rows)  # for the AFL's history (#3977)
     files = limit.guard(betting.DATASET, files)  # for a football one (#4334)
+    depth = {v: limit.guard(f"{snapshots.DATASET}/{v}", get) for v, get in depth.items()}
     first, rest = live_first(registry, needs(registry))
     with store.batch():  # one write of the state, not one for each series (#2229)
         report = Report(pulls=pull(store, fetchers, first, now))
@@ -457,6 +462,7 @@ def run(
                 report.actions[f"portfolios/{p.id}"] = act_portfolio(registry, store, p.id, now)
     checkpoint()  # after the batch, so the state has the actions (#3616)
     report.pulls.update(kalshi_books.pull(registry, store, now, books))  # #3725
+    report.pulls.update(snapshots.pull(registry, store, now, depth))  # #2648
     report.pulls.update(pull(store, fetchers, rest, now))
     report.pulls.update(season_files.pull(registry, store, now, files, report.pulls))  # #2612
     return report
