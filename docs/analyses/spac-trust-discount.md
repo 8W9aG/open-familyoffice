@@ -17,3 +17,36 @@ Each source of the portfolio had a target volatility of 1% a year. From here it 
 At 1%, the sources ask for more than the full capital on 55% of the days. At 0.75%, they do so on 3% of the days. The table leaves out one cost: a smaller position pays more of the broker's minimum fee. That matters most for the closed-end funds.
 
 So the figure to beat is P18 at 0.75%, which has +1.77.
+
+## The data
+
+- **Companies:** 1,439 companies whose trust was 80% or more of their assets in at least one or two quarters, from the SEC's filings of 2010 to 2026. Dead companies are in the list.
+- **Trust value of a share:** the trust divided by the public shares, from each 10-Q and 10-K. Before December 2021, SPACs counted only a part of the public shares as redeemable. So the lowest valid figure is used there. 1,198 companies have a value.
+- **Prices:** daily closes and volumes from Alpha Vantage. A price history counts only when it covers the company's own filing dates, with a median price of USD 9 to 13.5. That stops a reused symbol from giving another company's prices.
+
+## The rule S1, fixed before any return is computed
+
+- **Trust value on a day:** the value in the latest filing, from the day after it was filed. It grows from the end of the period at 80% of the bill rate, because tax and expenses take a part. The first value of a company is at most USD 10.35. A later value is at most 4% above the one before. A value more than 200 days after its filing isn't used.
+- **Time left:** 24 months from the first trading day, and never less than 6 months. The real deadline is in the text of each filing, and this rule doesn't read it.
+- **Yield over bills:** the yearly gain from the price to the trust value over the time left, less 20% of the bill rate.
+- **Buy:** at the last close of each week, rank the shares with a yield over bills of 2% or more and a price at most 6% below the trust value. Hold up to 40, with USD 2,500 in each, on USD 100,000. A larger discount is taken for a data error.
+- **Sell** when the first of these is true, checked daily:
+  - The price is at or above the trust value.
+  - 10 trading days have passed since the merger proxy (DEFM14A) or the merger prospectus (424B3, 180 days or more after the first trading day).
+  - An 8-K reports a completed merger (item 2.01).
+  - The price is more than 10% below the trust value.
+  - The trust value is out of date.
+- **Fill:** the close of the next day with volume. A purchase needs a price within the same limits on that day.
+- **Volume cap:** an order is at most 5% of the mean volume of the past 20 days. The rest waits for the next week for a purchase, and for the next day for a sale.
+- **Costs:** USD 0.02 a share for the spread, on each side, and the broker's fee of USD 0.005 a share with a minimum of USD 1.
+- **No redemption:** the rule always sells in the market. A real holder can also redeem at the trust value, so this is the careful choice.
+- **End of a price history:** the last close is the final price, with the cost of a sale.
+- **Cash:** money not in shares earns the bill rate. The return is over bills.
+- **Pass:** all three of these, with costs: a monthly Sharpe ratio of +0.4 or more from 2018, a return above 0 by two standard errors from 2018, and a return above 0 from 2023, after the boom.
+- **P19, the headline:** P18 with S1 at 0.75% for each source, if S1 passes. S1 counts in the capital like every other source, and may be used from 2018.
+
+## Limits known before the test
+
+- **The spread is a guess.** No free source has the old quotes.
+- **One boom:** about half of the companies listed in 2020 and 2021. So most of the result comes from 2021 to 2023.
+- **Missing companies:** a company with no trust value or no matched price isn't in the test. The result gives the count.
