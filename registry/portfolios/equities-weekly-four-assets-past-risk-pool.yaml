@@ -1,0 +1,28 @@
+name: Four asset classes sized from their past risk, weekly, with idle capital in bills
+description: "A revision of inverse-volatility-four-assets, in the family of inverse-volatility. The parent gave each idle sleeve's capital to the sleeves still invested, so SPY had 68% of the weight and about 75% of the risk. This revision holds the same four sleeves in one pool: hyg-lending-standards (HYG while banks ease), volatility-managed-spy (SPY scaled by last month's variance), gold-real-yield (GLD while the real yield falls) and crypto-momentum-180d (BTC-USD and ETH-USD in an uptrend). Each has a target volatility of 2.5% a year, over its own volatility so far, and capital that a sleeve doesn't use stays in bills. The claim is a higher Sharpe ratio over bills and a much smaller drawdown than the parent's. The sleeves were chosen after their records were read. The search counts the family's five trials."
+status: prelive
+weighting: shared_pool
+chosen_by_results: 2026-12-28
+strategies:
+  - strategy: hyg-lending-standards
+  - strategy: volatility-managed-spy
+  - strategy: gold-real-yield
+  - strategy: crypto-momentum-180d
+pool:
+  budget: 1
+  risks:  # four sleeves that move apart, at 2.5% each, give 5% a year together
+    hyg-lending-standards: 0.025
+    volatility-managed-spy: 0.025
+    gold-real-yield: 0.025
+    crypto-momentum-180d: 0.025
+  warm_up: 365
+  search:  # the family: Sharpe ratios of 0.498, 0.544, 0.76 and 0.668, and this unit
+    trials: 5
+    variance: 0.0142
+wanted:
+  - dataset: ice-bofa-us-high-yield-total-return
+    provider: "ICE Data Indices"
+    access: paid
+    adds: "Daily US high-yield corporate bond total returns from 1986, before HYG's 2007 inception."
+    expected: "Gives the pool a second sleeve from 1990, so the years before 2004 no longer rest on SPY alone."
+    impact: high

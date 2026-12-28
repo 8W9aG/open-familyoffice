@@ -1,0 +1,25 @@
+name: NVDA calm-VIX regime trend
+description: "Monthly VIX-gated trend strategy on Nvidia Corporation (NVDA), grounded in Moskowitz, Ooi, and Pedersen (2012) and docs/tickers/NVDA.md. NVDA earns its highest average daily return in calm volatility regimes (+0.277%/d in Condition 1) and turns negative in stressed regimes (-0.028%/d with 5.040% daily std in Condition 4). Each month it holds NVDA scaled to a 15% annualized volatility target whenever FRED VIXCLS is below 25 and trailing 200-day return is positive, holding three-month Treasury bills otherwise. The benchmark is NVDA bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [NVDA]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  vix_cap: 25.0
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: series(fred.VIXCLS) < $vix_cap and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moskowitz, Ooi, and Pedersen (2012)
+  sample_end: 2009
+  published: 2012

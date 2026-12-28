@@ -1,0 +1,25 @@
+name: NVDA versus GLD silicon-and-gold barbell
+description: "Monthly dual-momentum switch between Nvidia Corporation (NVDA) and SPDR Gold Shares (GLD), grounded in Antonacci (2014) and docs/tickers/NVDA.md. Pairing a 59.43%-volatility AI compute leader with low-correlation gold (0.062 daily correlation) tests whether switching into a non-equity safe haven cushions multi-year semiconductor busts while preserving upside. Each month it holds the stronger of NVDA or GLD by trailing 126-day return whenever trailing 200-day return is positive, scaled to a 12% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of NVDA and GLD bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [NVDA, GLD]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.12
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Antonacci (2014)
+  sample_end: 2013
+  published: 2014
