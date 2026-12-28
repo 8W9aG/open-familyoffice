@@ -251,11 +251,13 @@ def test_a_cancelled_order_on_blur_is_not_a_sale(world, topics):
 
 
 def test_the_topics_are_read_only_when_the_data_can_not_tell():
-    def topics():
+    def topics(_):
         raise AssertionError("it read the topics")
 
     clear = [{"address": SEAPORT, "data": data(1, 2, 3)},
              {"address": events.BLUR_2, "data": blur_2(7, ETH, APES, 1)}]  # fmt: skip
-    assert chain.filled(clear, topics) == [True, True]
+    assert chain.filled(clear, pa.array([True, False, True]), topics) == [True, True]
     packed = {"address": events.BLUR_2, "data": blur_2(7, ETH)}
-    assert chain.filled([*clear, packed], lambda: [None, [], [CANCELLED]]) == [True, True, False]
+    mine = pa.array([True, False, True, True])
+    column = {"topics": pa.chunked_array([[None, [events.PACKED_SALE], [], [CANCELLED]]])}
+    assert chain.filled([*clear, packed], mine, column.get) == [True, True, False]

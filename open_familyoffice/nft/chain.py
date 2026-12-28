@@ -145,7 +145,8 @@ def groups(files: list[pq.ParquetFile], columns: list[str]
             yield file.read_row_group(number, columns=columns), more
 
 
-def filled(rows: list[dict[str, Any]], topics: Callable[[], list[list[str] | None]]) -> list[bool]:
+def filled(rows: list[dict[str, Any]], mine: pa.Array,
+           more: Callable[[str], pa.ChunkedArray]) -> list[bool]:  # fmt: skip
     """Which of the marketplaces' events can be a sale (#4800).
 
     Anyone can cancel an order of their own on Blur's second exchange, with any numbers and at no
@@ -153,8 +154,9 @@ def filled(rows: list[dict[str, Any]], topics: Callable[[], list[list[str] | Non
 
     Args:
         rows: The events, each with its ``address`` and ``data``.
-        topics: Reads the events' topics, the largest column. It is called only when the data of an
-            event can't tell (:func:`events.unclear`).
+        mine: Which rows of the row group are these events.
+        more: Reads one more column of the row group. The topics are the largest, so it reads them
+            only when the data of an event can't tell (:func:`events.unclear`).
 
     Returns:
         For each event, False when it is another event than a sale.
@@ -162,7 +164,8 @@ def filled(rows: list[dict[str, Any]], topics: Callable[[], list[list[str] | Non
     clear = [not events.unclear(row["address"], row["data"]) for row in rows]
     if all(clear):
         return clear
-    found = zip(clear, topics(), strict=True)  # pragma: no mutate, equivalent: one length
+    topics = more(TOPICS).filter(mine).to_pylist()
+    found = zip(clear, topics, strict=True)  # pragma: no mutate, equivalent: one length
     return [ok or (names or [])[:1] == [events.PACKED_SALE] for ok, names in found]
 
 
@@ -226,7 +229,7 @@ def read_logs(files: list[pq.ParquetFile], day: date,
         mine = pc.is_in(table["address"], venues)
         rows = table.filter(mine).to_pylist()
         owners = tx[mine.to_numpy()].tolist()
-        sold = filled(rows, lambda more=more, mine=mine: more(TOPICS).filter(mine).to_pylist())
+        sold = filled(rows, mine, more)
         pairs = zip(owners, rows, sold, strict=True)  # pragma: no mutate, equivalent: one length
         for owner, row, sale in pairs:
             if sale:
