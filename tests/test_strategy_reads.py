@@ -424,7 +424,7 @@ def test_backtest_fingerprints_and_missing_tickers_track_reads():
     )
 
 
-def test_harness_evaluates_reads_without_holding_costing_checking_or_benchmarking_them():
+def test_harness_evaluates_reads_without_holding_costing_or_benchmarking_them():
     ds = {
         "prices": Dataset(
             "prices", "P", "D", "P", "https://e.com", "free", ("daily",), "free", "derived"
@@ -486,10 +486,14 @@ def test_harness_evaluates_reads_without_holding_costing_checking_or_benchmarkin
     # Confirm policy holds only ZN and never GC or HG.
     ev = harness.evaluate(reg, records, s, targets, at, Settings(FREE))
     checks = {c.name: c for c in ev.checks}
-    # Venue, futures-roll, and data-quality checks must inspect ZN only, never GC or HG.
+    # Venue and futures-roll checks must inspect ZN only, never GC or HG.
     assert checks["regulated venues"].passed
     assert "futures roll" not in checks
-    assert all("GC" not in c.reason and "HG" not in c.reason for c in ev.checks)
+    # Only data quality names them, once each, because a hole in one stops the rule (#2219).
+    named = [c for c in ev.checks if "GC" in c.reason or "HG" in c.reason]
+    assert [c.name for c in named] == ["data quality", "data quality"]
+    assert ["GC (read, not held)" in c.reason for c in named] == [True, False]
+    assert ["HG (read, not held)" in c.reason for c in named] == [False, True]
     # Default benchmark has only 1 traded ticker (ZN), so no 1/N benchmark metric exists.
     assert "1/N" not in ev.metrics
     # ZN was actively held throughout (exposure near 1.0).
