@@ -180,16 +180,19 @@ def gaps(model: np.ndarray, market: np.ndarray, won: np.ndarray) -> np.ndarray:
     return ((model - won) ** 2 - (market - won) ** 2).mean(axis=1)
 
 
-def cycles_needed(mean: float, sd: float) -> float:
-    """The cycles that a one-sided z-test needs to find an edge of ``mean`` a cycle.
+def cycles_needed(mean: float, sd: float, null: float = 0.0, null_sd: float | None = None) -> float:
+    """The cycles that a one-sided z-test needs to tell a cycle's mean from a null's.
 
     Args:
-        mean: The expected gap a cycle, negative when the model is better.
-        sd: The gap's standard deviation over cycles.
+        mean: The expected value a cycle, below the null's when the forecaster has an edge.
+        sd: Its standard deviation over cycles.
+        null: The expected value when the null hypothesis holds.
+        null_sd: The standard deviation then, or None when it is the same.
     """
-    if mean >= 0:
+    if mean >= null:
         return math.inf
-    return ((norm.ppf(1 - SIZE) + norm.ppf(POWER)) * sd / -mean) ** 2
+    wide = norm.ppf(1 - SIZE) * (sd if null_sd is None else null_sd)
+    return float(((wide + norm.ppf(POWER) * sd) / (null - mean)) ** 2)
 
 
 def compare(rows: Sequence[Mapping[str, Any]], rho: float) -> dict[str, Any]:
@@ -218,7 +221,9 @@ def compare(rows: Sequence[Mapping[str, Any]], rho: float) -> dict[str, Any]:
         **{f"{name}_{k}": v for name, p in (("model", model), ("market", market))
            for k, v in em.scores(list(p), [int(w) for w in won]).items() if k != "n"},
         "expected": {name: float(p.sum()) for name, p in (("model", model), ("market", market))},
-        "wins": int(won.sum())}  # fmt: skip
+        "wins": int(won.sum()),
+        "slope": {name: slope(list(p), [int(w) for w in won])
+                  for name, p in (("model", model), ("market", market))}}  # fmt: skip
     for name, truth in (("market", market), ("model", model)):
         sim = gaps(model, market, shared_wins(truth, rho, rng))
         out[f"if_{name}"] = {"mean": float(sim.mean()), "sd": float(sim.std()),
@@ -368,24 +373,57 @@ def history(
     return out
 
 
-def power(model: np.ndarray, market: np.ndarray, rho: float) -> list[dict[str, Any]]:
-    """The cycles that would show an edge, for each part of the gap that is true.
+def profits(
+    rows: Sequence[Mapping[str, Any]], truth: np.ndarray, won: np.ndarray
+) -> tuple[int, np.ndarray]:
+    """The rule's trades and its profit in each simulated cycle, when it knows the truth.
 
     Args:
-        model: The model's chances.
-        market: The market's chances.
+        rows: The races, with their quotes.
+        truth: Each race's true chance, which the rule reads as its model.
+        won: The simulated results, a row a cycle.
+
+    Returns:
+        The number of trades, and the dollars a cycle for one contract a trade.
+    """
+    total, count = np.zeros(len(won)), 0
+    for k, row in enumerate(rows):
+        trade = bought({**row, "model": float(truth[k])})
+        if trade:
+            count += 1
+            total += (won[:, k] if trade["yes"] else 1 - won[:, k]) - trade["cost"]
+    return count, total
+
+
+def power(rows: Sequence[Mapping[str, Any]], rho: float) -> list[dict[str, Any]]:
+    """The cycles that would show an edge, for each part of the gap that is true.
+
+    Three tests are counted. "better" asks whether the forecaster's Brier score is lower than
+    the market's. "reject" asks whether the market states the true chances. "profit" asks
+    whether the trading rule earns more than nothing after its costs.
+
+    Args:
+        rows: The races, with the two chances and the quotes.
         rho: The shared part of the error variance. Each edge is also tried with none.
     """
     rng = np.random.default_rng(SEED)
+    model, market = (np.array([r[k] for r in rows]) for k in ("model", "market"))
     near, far = (logit(np.clip(p, CLIP, 1 - CLIP)) for p in (market, model))
     out = []
     for share in SHARES:
         truth = expit((1 - share) * near + share * far)
         for part in (0.0, rho):
-            sim = gaps(truth, market, shared_wins(truth, part, rng))
+            won = shared_wins(truth, part, rng)
+            sim = gaps(truth, market, won)
+            null = gaps(truth, market, shared_wins(market, part, rng))
+            trades, money = profits(rows, truth, won)
             mean, sd = float(sim.mean()), float(sim.std())
             out.append({"kind": "power", "share": share, "rho": part, "mean": mean, "sd": sd,
-                        "cycles": cycles_needed(mean, sd)})  # fmt: skip
+                        "better": cycles_needed(mean, sd),
+                        "reject": cycles_needed(mean, sd, float(null.mean()), float(null.std())),
+                        "trades": trades,
+                        "profit": cycles_needed(-float(money.mean()), float(money.std()))
+                        if trades else None})  # fmt: skip
     return out
 
 
@@ -402,8 +440,7 @@ def versus(races: Sequence[Mapping[str, Any]], rho: float) -> list[dict[str, Any
     for name, rows in (("all", kept), ("close", tight)):
         out.append({"kind": "compare", "set": name, **compare(rows, rho)})
         out.append({"kind": "trade", "set": name, **traded(rows, rho)})
-    model, market = (np.array([r[k] for r in kept]) for k in ("model", "market"))
-    return out + power(model, market, rho)
+    return out + power(kept, rho)
 
 
 def main(argv: Sequence[str] | None = None) -> None:  # pragma: no cover (local cache)

@@ -261,6 +261,17 @@ def test_shared_wins_keep_each_chance_and_move_together() -> None:
 def test_cycles_needed() -> None:
     assert study.cycles_needed(-1.0, 1.0) == pytest.approx(6.18, abs=0.01)
     assert study.cycles_needed(0.0, 1.0) == float("inf")
+    # Twice the distance needs a quarter of the cycles, and a wide null needs more.
+    assert study.cycles_needed(-1.0, 1.0, 1.0) == pytest.approx(6.18 / 4, abs=0.01)
+    assert study.cycles_needed(-1.0, 1.0, 1.0, 2.0) > study.cycles_needed(-1.0, 1.0, 1.0)
+
+
+def test_profits_trade_on_the_truth_and_pay_the_costs() -> None:
+    rows = [{"bid": 0.48, "ask": 0.5, "won": 0}] * 3
+    won = np.array([[1.0, 1.0, 0.0], [0.0, 1.0, 1.0]])
+    count, money = study.profits(rows, np.array([0.7, 0.5, 0.3]), won)
+    assert count == 2
+    assert money == pytest.approx([2 - 0.5175 - 0.5375, -0.5175 - 0.5375])
 
 
 def test_compare_scores_both_and_places_the_gap() -> None:
@@ -311,8 +322,11 @@ def test_versus_leaves_out_races_and_power_falls_with_the_edge() -> None:
     got = study.versus(races, 0.3)
     assert sum(r["kind"] == "race" for r in got) == 3
     assert [r["n"] for r in got if r["kind"] == "compare"] == [2, 1]
-    needed = [r["cycles"] for r in got if r["kind"] == "power" and r["rho"] == 0]
+    rows = [r for r in got if r["kind"] == "power" and r["rho"] == 0]
+    needed = [r["better"] for r in rows]
     assert needed == sorted(needed, reverse=True)
+    assert all(r["reject"] < r["better"] for r in rows)
+    assert study.power([races[1] | {"bid": 0.94, "ask": 0.96}], 0.3)[0]["profit"] is None
 
 
 def test_bins_and_rounded() -> None:

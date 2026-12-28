@@ -21,6 +21,9 @@ CYCLE = "9s"
 LEADS = (30, 7, 1)  # days before election day, in the order that the animation shows
 STARTS = (0.0, 33.3, 66.6)  # the percent of the loop at which each lead starts
 SHARES = {0.25: "a quarter of the way", 0.5: "half of the way", 1.0: "all the way"}
+# The three questions of Figure 3: the field, the label and the colour.
+TESTS = (("reject", "Is the price wrong?", "fc1"), ("profit", "Does the rule profit?", "fc3"),
+         ("better", "Is the forecaster better?", "fc2"))  # fmt: skip
 
 Row = dict[str, Any]
 
@@ -159,7 +162,7 @@ def errors(lines: list[Row]) -> str:
 
 
 def cycles(lines: list[Row]) -> str:
-    """Figure 3: the cycles that would show an edge, by how far the truth lies from the price.
+    """Figure 3: the cycles that would show an edge, for three questions and three sizes.
 
     Args:
         lines: The rows of ``results.jsonl``.
@@ -169,21 +172,26 @@ def cycles(lines: list[Row]) -> str:
     """
     rows = [r for r in _rows(lines, "power", lead=1) if r["rho"] > 0]
     fig = Figure(
-        ["Even an exact forecaster would need about nine elections to show an edge,",
-         "and one with a quarter of it more than a hundred"],
+        ["A large edge would show within a few elections, a small one only after decades"],
         ["The two-year cycles that give an 80% chance of a significant result, for a forecaster",
          "who knows the truth, by how far the truth lies from the price towards the model"],
-        "Bars: " + "; ".join(f"{SHARES[r['share']]}, {r['cycles']:.0f} cycles or "
-                             f"{2 * r['cycles']:.0f} years" for r in rows) + ".",
+        "Three bars for each size of edge. " + " ".join(
+            f"{SHARES[r['share']].capitalize()}: " + ", ".join(
+                f"{said.lower()} {r[key]:.0f} cycles" for key, said, _ in TESTS) + "."
+            for r in rows),
     )  # fmt: skip
-    panel = Panel(fig, (170, fig.body_top + 10, 400, 44 * len(rows)), (0, 120), (0, 1))
-    panel.grid_x([0, 20, 40, 60, 80, 100, 120], 0)
+    top = max(r[key] for r in rows for key, *_ in TESTS)
+    ticks = [float(t) for t in range(0, int(top) + 40, 40)]
+    panel = Panel(fig, (170, fig.body_top + 10, 400, 84 * len(rows)), (0, ticks[-1]), (0, 1))
+    panel.grid_x(ticks, 0)
     panel.x_title("election cycles of two years")
     for i, r in enumerate(rows):
-        y = panel.top + 44 * i + 10
-        fig.text(panel.left - 10, y + 16, SHARES[r["share"]].capitalize(), "small", "end")
-        fig.bar(panel.x(0), y, panel.x(r["cycles"]) - panel.x(0), 24, "fc1")
-        fig.text(panel.x(r["cycles"]) + 6, y + 16, f"{r['cycles']:.0f}", "small")
+        fig.text(panel.left - 10, panel.top + 84 * i + 46, SHARES[r["share"]].capitalize(),
+                 "small", "end")  # fmt: skip
+        for k, (key, said, colour) in enumerate(TESTS):
+            y = panel.top + 84 * i + 8 + 23 * k
+            fig.bar(panel.x(0), y, panel.x(r[key]) - panel.x(0), 18, colour)
+            fig.text(panel.x(r[key]) + 6, y + 13, f"{r[key]:.0f}  {said}", "small")
     fig.bottom = panel.top + panel.height + 44
     return fig.render()
 

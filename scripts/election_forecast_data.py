@@ -96,6 +96,7 @@ def _series() -> list[dict[str, Any]]:  # pragma: no cover (network)
     for category in ("Elections", "Politics"):
         page = _read(f"{kalshi.URL}/series?category={category}")
         found |= {s["ticker"] for s in page["series"]}
+    # The two categories also hold nominations, bills and other votes. Only these names are races.
     shape = re.compile(r"(KX)?(SENATE|GOV)(PARTY)?-?[A-Z]{2}S?|KXHOUSERACE")
     names = sorted(s for s in found if shape.fullmatch(s))
     bar = Progress("race series", len(names))

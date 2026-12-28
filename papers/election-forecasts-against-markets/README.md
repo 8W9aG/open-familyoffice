@@ -1,31 +1,31 @@
 # Can a Transparent Election Model Beat Kalshi's Prices?
 
-Nate Silver's election forecasts are the best-known alternative to a prediction market. We ask whether a small investor could rebuild enough of the method to trade against election prices, and how long a proof would take. We describe the method from its author's own pages and find that free, dated sources exist for its polls and its simplest fundamentals. We then build a transparent model from those parts, fit it to 11 election cycles from 2002 to 2022, and compare it with Kalshi's quotes for 53 Senate and governor races of November 2026. We fixed the test before we computed any score. A day before the election the mean squared error of the chances, the Brier score, is 0.061 for the model and 0.055 for the market. The gap of 0.006 has a 95% interval from −0.012 to 0.029, so the test shows no edge. One cycle could not have shown one, because all the races of a cycle share one error. Were the model exactly right, a test would need about 9 cycles, or 18 years, to show it with a probability of 0.80. Were the truth a quarter of the way from the price to the model, it would need more than 100. The results suggest that such a model is feasible and cheap to run, but that it is not a basis for a strategy.
+Nate Silver's election forecasts are the best-known alternative to a prediction market. We ask whether a small investor could rebuild enough of the method to trade against election prices, and how long a proof would take. We describe the method from its author's own pages and find that free, dated sources exist for its polls and its simplest fundamentals. We then build a transparent model from those parts, fit it to 11 election cycles from 2002 to 2022, and compare it with Kalshi's quotes for 53 Senate and governor races of November 2026. We fixed the test before we computed any score. A day before the election the mean squared error of the chances, the Brier score, is 0.061 for the model and 0.055 for the market. The gap of 0.006 has a 95% interval from −0.012 to 0.029, so the test shows no edge. One election says little, because the two forecasters agree in most races. Were the model exactly right, about two elections could show that the price is wrong, and about nine could show that the model scores better. Were the truth only a quarter of the way from the price to the model, those counts would be 32 and 133 two-year cycles. The results suggest that such a model is feasible and cheap to run. They give no reason to trade on it, because an edge of a realistic size would take decades to show.
 
-**Status:** Preprint. Work left: #4622 (the checks of this paper).
+**Status:** Published 2026-12-28. Changes since are in the addenda at the end.
 
 ## Introduction
 
 Election markets state a chance for each candidate, and so do election models. Both have grown. In 2026 Kalshi listed markets for 71 Senate and governor races and for most House districts. A trader who can forecast better than the price now has some hundreds of contracts on which to use the skill.
 
-Silver's models are the natural candidate for such a forecast. They have a public record since 2008, and their author explains how they work in detail. Two obstacles remain. The current race forecasts are sold to subscribers, so an outside test must rebuild the method or rely on its archive. More importantly, elections are rare. Grimmer et al. (2024) argue that presidential forecasts cannot be told apart in less than decades. Races for Congress are more numerous, and it is an open question how much that helps when the same national error moves all of them.
+Silver's models are the natural candidate for such a forecast. His presidential model has a public record since 2008, and their author explains how they work in detail. Two obstacles remain. The current race forecasts are sold to subscribers, so an outside test must rebuild the method or rely on its archive. More importantly, elections are rare. Grimmer et al. (2024) argue that presidential forecasts cannot be told apart in less than decades. Races for Congress are more numerous, and it is an open question how much that helps when their errors are correlated.
 
 This paper makes these contributions:
 
 - A description of the method in its author's own terms, with the dated source, if any, that each part needs.
 - A transparent model of Senate and governor races, whose parameters come only from cycles before 2026, and a check of it against FiveThirtyEight's archived forecasts.
 - A test against Kalshi's quotes at three times before the 2026 election, with its design published before any score was computed.
-- The number of election cycles that an edge of a given size needs, with an error that all races of a cycle share.
+- The number of election cycles that would show an edge of a given size, for three questions that a trader could ask.
 
 The paper bears on questions 1 and 13 in [`docs/research-questions.md`](../../docs/research-questions.md): how to evaluate a strategy, and what the project has found in prediction markets. It answers issue #4622.
 
 ## Related work
 
-Grimmer et al. (2024) ask how many presidential elections would separate a perfect forecaster from a weaker one. By the Brier score over states, their simulation needs 14 elections against FiveThirtyEight's 2016 forecast and 22 against the prices of PredictIt, which is 56 to 88 years. We reach a similar count of cycles for Senate and governor races, although our unit is a two-year cycle and our rival is a market. The agreement is not a replication, because the two studies define success in different ways.
+Grimmer et al. (2024) ask how many presidential elections would separate a perfect forecaster from a weaker one. Their perfect forecaster is FiveThirtyEight's 2020 model, which the simulation takes as the truth. By the Brier score over states, it needs 14 elections against FiveThirtyEight's 2016 forecast and 22 against the prices of PredictIt, which is 56 to 88 years. They hold that state results add little, in part because of "substantial within-year correlation". We find that this correlation hardly changes the count when the measure is the difference between two forecasters' scores, because it moves both scores together. The count depends far more on how much the two forecasters disagree, and on which hypothesis the test must reject.
 
 Sethi (2025) compares models and markets for one state of the 2024 election, Wisconsin. He argues that a mean daily Brier score can reward a move that "was eventually and predictably reversed", and he prefers the profit of a trader who holds the model's beliefs. We score each race at three fixed times rather than daily, which avoids that problem, and we also report what a trader would have earned.
 
-Work on market prices gives the other side. Le (2026, [review](../../docs/literature/crowd-wisdom-calibration.md)) finds that political prices on Kalshi and Polymarket sit too close to 50%. If that held, a trader could profit without a model, by moving each price away from the middle. Kampakis et al. (2026, [review](../../docs/literature/polymarket-efficiency.md)) find that a machine-learned model adds nothing to Polymarket's price, and that each taker rule they test loses after costs. Our result for a model with outside information agrees with theirs, on a much smaller sample.
+Work on market prices gives the other side. Le (2026, [review](../../docs/literature/crowd-wisdom-calibration.md)) finds that political prices on Kalshi and Polymarket sit too close to 50%. The size of the effect changes with the time to the election, and he does not test whether a trade on it pays after costs. Kampakis et al. (2026, [review](../../docs/literature/polymarket-efficiency.md)) find that a machine-learned model adds nothing to Polymarket's price, and that each taker rule they test loses after costs. Our result for a model with outside information agrees with theirs, on a much smaller sample. Bürgi et al. (2025, [review](../../docs/literature/kalshi-makers-takers.md)) show that takers on Kalshi, who trade at the quoted price as our rule does, lose more than makers. A trading rule here therefore starts from a cost.
 
 ## The method of Nate Silver's models
 
@@ -35,7 +35,7 @@ This section follows two of Silver's posts: his account of the 2026 model for Co
 
 **Fundamentals.** The simple version adds the generic ballot, which is the national poll of the vote for the House, to a state's *partisan lean*, which is how much more it votes for one party than the country does. The fuller version adds incumbency, fund-raising, experience and scandals, among others. Silver (2026) writes that the simple version "can increasingly be equally if not more predictive". The presidential model instead relies on polls almost alone by election day.
 
-**Expert ratings.** The default version also blends in the ratings of three outside groups. They have about one-sixth of the weight in a race for Congress that has polls. The post calls them "probably the least important" layer.
+**Expert ratings.** The default version also blends in the ratings of three outside groups. In races that have polls, they have about one-sixth of the weight for Congress and one-quarter for governors. The post calls them "probably the least important" layer.
 
 **Correlated error.** The model draws a national error that moves every race, an error for each state, an error for each race, and errors shared by similar places. It then runs 40,000 simulated elections. For a trader this is the most important part, because it says how far one bet's result repeats another's.
 
@@ -56,7 +56,7 @@ Table 1 sets each part beside what we found for a *point-in-time* test, which is
 | Silver's own chances in 2026 | Subscribers only | Not used | No |
 | Prices of 2026 | Kalshi's hourly bid and ask | Yes | The rival |
 
-Polymarket also listed the 2026 races: we counted events for 431 House districts and 35 governors. Its free history gives a price without a bid or an ask, so it can mark a position but cannot say what a trade would have cost. Both venues list elections abroad too. Each country needs its own polls and its own history, and we did not test any.
+Polymarket also listed the 2026 races. The history that we can read from it gives a price without a bid or an ask, so it can mark a position but cannot say what a trade would have cost. Both venues list elections abroad too. Each country needs its own polls and its own history, and we did not test any.
 
 ## Method
 
@@ -72,27 +72,27 @@ $$
 s^2 = \sigma^2 + \frac{\tau^2}{n + k}.
 $$
 
-Here $\sigma$ is the error that remains with many polls and $\tau$ is the error of one poll. The poll average keeps the newest poll of each pollster. It halves a poll's weight every 14 days and weights it by the square root of its sample size, up to 1,500. Polls paid for by a party or a campaign are left out. We chose these settings before any fit and did not vary them.
+Here $\sigma$ is the error that remains with many polls and $\tau$ is the error of one poll. The poll average keeps the newest poll of each pollster. It halves a poll's weight every 14 days and weights it by the square root of its sample size, up to 1,500. Polls paid for by a party or a campaign are left out. We chose these settings before any fit and did not vary them. The age of a 2026 poll runs from the end of its field work, whereas FiveThirtyEight's file gives one date for each poll, so the two can differ by a day or two.
 
-**The fit.** The weights $\beta$ are a least-squares fit without a constant, so the model favours neither party. The other parameters maximise the likelihood of the certified margins. The data are the Senate and governor races of even years from 2002 to 2022: 561 a day before the election, 557 at 7 days and 501 at 30 days. We leave out races that went to a runoff, and races in which the two main candidates took less than 75% of the vote. Each time before the election has a fit of its own. No parameter uses 2026.
+**The fit.** The weights $\beta$ are a least-squares fit without a constant, so the model favours neither party. The other parameters maximise the likelihood of the certified margins. The data are the Senate and governor races of even years from 2002 to 2022: 561 a day before the election, 557 at 7 days and 501 at 30 days. We leave out races that went to a runoff, and races in which the two main candidates took less than 75% of the vote. That second filter uses the result, so it slightly flatters the scores of past cycles. Each time before the election has a fit of its own. The file's polls start about two months before an election. No parameter uses 2026.
 
-**The market.** Kalshi's contract pays 1 dollar when a Republican wins the race. Its *implied probability* is the middle of the bid and the ask at the end of the last hour before the decision. The decisions are at midnight in New York, 30, 7 and 1 days before 3 November 2026. A race enters when it had a two-sided quote and at least one nonpartisan poll by then. Of 71 races, 53 qualify a day before, 52 at 7 days and 47 at 30 days, and every exclusion is for want of a poll. The median spread between bid and ask is 0.7 cents a day before.
+**The market.** Kalshi's contract pays 1 dollar when a Republican wins the race. Its *implied probability* is the middle of the bid and the ask at the end of the last hour that had both before the decision. The decisions are at midnight in New York, 30, 7 and 1 days before 3 November 2026. A race enters when it had a two-sided quote and at least one nonpartisan poll by then. We take the Times's time of entry to be New York time, which the file does not state. Of 71 races, 53 qualify a day before, 52 at 7 days and 47 at 30 days, and every exclusion is for want of a poll. The median spread between bid and ask is 0.7 cents a day before.
 
-**The scores.** The main score is the Brier score, the mean of $(p - y)^2$, where $p$ is the chance and $y$ is 1 if the Republican won and 0 if not. It is a *proper* score: a forecaster gets the best expected value only by stating an honest chance (Gneiting & Raftery, 2007, [review](../../docs/literature/proper-scoring-rules.md)). The log score is the mean of the negative logarithm of the chance given to what happened. Lower is better for both. The *calibration slope* is the coefficient of a logistic regression of the result on the logit of the chance. It is 1 for a calibrated forecaster and above 1 for one whose chances sit too close to 50%.
+**The scores.** The main score is the Brier score, the mean of $(p - y)^2$, where $p$ is the chance and $y$ is 1 if the Republican won and 0 if not. It is a *proper* score: a forecaster gets the best expected value by stating an honest chance (Gneiting & Raftery, 2007, [review](../../docs/literature/proper-scoring-rules.md)). The log score is the mean of the negative logarithm of the chance given to what happened. Lower is better for both. The *calibration slope* is the coefficient of a logistic regression of the result on the logit of the chance. It is 1 for a calibrated forecaster and above 1 for one whose chances sit too close to 50%.
 
 **The primary test.** The primary measure is the Brier score of the model less that of the market, over all races, a day before the election. The other times, the log score, the races priced between 0.10 and 0.90 and the traded return are secondary. This design was posted on issue #4622 before any score was computed. Some results of single races were visible while we listed the markets.
 
 **Uncertainty.** The races of one cycle are not independent. We therefore give two kinds of interval. The first resamples states, and holds the national error at what it was in 2026. The second simulates cycles in which either the market or the model states the true chances, and in which the races share part of their error. That part is $\rho = \nu^2 / s^2$, where $\nu$ is the standard deviation of the error that a cycle's races share, estimated from the past cycles. At one day $\nu$ is 3.0 points and $\rho$ is 0.34 for a race with three polls.
 
-**The trade.** The rule buys the side whose price is at least 5 cents below the model's chance, one contract a race, and holds it to settlement. It pays the ask, or one less the bid for the other side, and Kalshi's taker fee of $0.07\,p(1-p)$ dollars. One set of rules was tried.
+**The trade.** The rule buys the side whose price is at least 5 cents below the model's chance, 100 contracts a race, and holds them to settlement. It pays the ask, or one less the bid for the other side, and Kalshi's taker fee of $0.07\,p(1-p)$ dollars a contract ([fee schedule](https://kalshi.com/docs/kalshi-fee-schedule.pdf)), where $p$ is the price. One set of rules was tried.
 
 ## Does the model forecast past elections?
 
 A model that failed on past cycles would make a weak rival for the market. We therefore forecast each cycle from 2002 to 2022 with parameters fitted on the others. A day before the election the Brier score is 0.054 over 561 races, and it rises to 0.072 at 30 days. The calibration slope is 1.37 at one day, so the model's chances are somewhat too cautious.
 
-FiveThirtyEight's archive gives a direct comparison on the same races. Over 229 races from 2012 to 2022, its score a day before is 0.051 and ours is 0.055. At 7 days the two are 0.060 and 0.059, and at 30 days its forecast is better, with 0.065 against 0.081 over 147 races. Our fit for a cycle uses later cycles as well as earlier ones, which FiveThirtyEight could not do, so the comparison flatters our model. Even so, it suggests that simple parts give most of the method's accuracy close to an election, and that the fuller method earns its cost earlier.
+FiveThirtyEight's archive gives a direct comparison on the same races. Over 229 races from 2012 to 2022, its score a day before is 0.051 and ours is 0.055. At 7 days the two are 0.060 and 0.059, and at 30 days its forecast is better, with 0.065 against 0.081 over 147 races. Our fit for a cycle uses later cycles as well as earlier ones, which FiveThirtyEight could not do, so the comparison flatters our model. The near tie also hides large gaps in single cycles. Our score is better in 2012 (0.039 against 0.058) and 2014, and worse in the other four, most of all in 2020 (0.083 against 0.048). Six cycles cannot rank the two. We conclude only that, in races with a poll, the simple version is a fair forecaster in the last week and the fuller method is probably better a month ahead.
 
-The fit also speaks to the design. The fundamentals are worth only 0.04 of a poll at one day. Silver (2026) describes "more of an even blend between polls and fundamentals". The two do not conflict, because our sample holds only races that have a poll, and the fundamentals matter most where none exists.
+The fit also differs from Silver's design. The fundamentals are worth only 0.04 of a poll at one day, so they hardly count once a race has a single poll. Silver (2026) describes "more of an even blend between polls and fundamentals", and he raised the weight of fundamentals for 2026. Part of the difference is the sample, because ours has only races with a poll and he forecasts many without one. The rest may come from our simpler fundamentals, or from the cycles before 2016, and we did not separate these.
 
 Figure 2 shows the error that matters most to a trader. In 2020 the forecasts were too Democratic by 7.5 points on average, and in 2016 by 5.2 points. Errors of that kind do not cancel over 50 races.
 
@@ -117,6 +117,8 @@ The answer in 2026 is that no edge appears. Table 2 gives the scores. The market
 
 The simulated cycles say how to read the gap. If the market's chances were the true ones, a result at least as good for the model as the observed one would occur in 42% of cycles, so the data fit that view well. If the model's chances were the true ones, a result as poor for the model as this or poorer would occur in 6.5% of cycles, and in 2.3% at 7 days. The three times share the same races and the same winners, so they are not three separate pieces of evidence. The data therefore lean towards the market without settling the matter.
 
+Both forecasters were too cautious in 2026. The calibration slope over the 53 races is 2.15 for the market and 1.80 for the model a day before, which means that favourites won more often than either said. We give no interval, because one cycle is close to one observation of a slope.
+
 Figure 1 shows why the gap is small: the two forecasters are close to each other. Their correlation is 0.97 a day before. They differ by 5 points or more in 17 races, and the model is closer to the result in 9 of them. They also failed together. The market expected 19.5 Republican wins in the 53 races and the model expected 19.2, whereas 15 occurred. The market's House prices show the same shared miss. Of the 23 districts that it priced between 0.40 and 0.80 a day before, Republicans won 7, against about 14 expected.
 
 ![A scatter of the model's chance against Kalshi's chance, in three steps](media/races.svg)
@@ -127,29 +129,43 @@ Figure 1 shows why the gap is small: the two forecasters are close to each other
 
 A trader needs the gap to exceed the costs. A day before the election the rule makes 16 trades and wins 8, and it returns 2.1% on the money staked. At 7 days it makes 22 trades and loses 8.6%. At 30 days it makes 25 trades and earns 17.2%.
 
-None of these returns differs clearly from luck. If the market's chances were the true ones, the rule would lose 3.6% on average a day before, which is the cost of the spread and the fee, and its standard deviation over cycles would be 19%. At 30 days the figures are a loss of 4.7% and a standard deviation of 25%, and 25% of such cycles would earn 17.2% or more. The lost interest is small beside these numbers. At a bill rate of 4% a year, a stake held for 30 days gives up 0.3%.
+None of these returns differs clearly from luck. If the market's chances were the true ones, the rule would lose 3.6% on average a day before, which is the cost of the spread and the fee, and its standard deviation over cycles would be 19%. At 30 days the figures are a loss of 4.7% and a standard deviation of 25%, and 25% of such cycles would earn 17.2% or more. The lost interest is small beside these numbers. If we assume a bill rate of 4% a year, a stake held for 30 days gives up 0.3%.
 
 ## How many elections would prove an edge?
 
-The last experiment asks what any test of this kind could show. Suppose that the true chance lies some part of the way from the price to the model, in logits, and that a forecaster knows it. That forecaster has the largest edge that the disagreement allows. We simulate cycles of the same 53 races and compute how many are needed for a one-sided test at 5% to find the edge with a probability of 0.80. The calculation treats the mean gap as normal, which is rough for a few cycles.
+The last experiment asks what any test of this kind could show. Suppose that the true chance lies some part of the way from the price to the model, in logits, and that a forecaster knows it. That forecaster has the largest edge that the disagreement allows. We simulate cycles of the same 53 races and compute how many a one-sided test at 5% needs to give an answer with a probability of 0.80. The calculation treats the mean over cycles as normal, which is rough for a few cycles.
 
-Figure 3 gives the result. If the truth were the model's own chance, the test would need 9 cycles, or 18 years. Half of the way needs 34 cycles, and a quarter needs 117. The counts are similar at 7 and 30 days.
+The count depends on the question. We ask three:
 
-![Bars of the cycles needed for three sizes of edge](media/cycles.svg)
+- **Is the price wrong?** The null hypothesis is that the market states the true chances. The market then has the better expected score.
+- **Does the rule profit?** The null is that the trading rule, which reads the true chance as its model, earns nothing after its costs.
+- **Is the forecaster better?** The null is that the two have the same expected Brier score. This is the strictest question about the scores.
 
-**Figure 3.** The two-year election cycles that a test needs to find an edge, by how far the truth lies from the price towards the model.
+Figure 3 and Table 3 give the result. If the truth were the model's own chance, about 2 cycles would show that the price is wrong, 4 would show a profit, and 9 would show the better score. With half of the edge the counts are 9, 20 and 36 cycles. With a quarter they are 32, 177 and 133, and the shortest of these is 65 years. A large edge would therefore show within a few elections, whereas a small one would not show within a career.
 
-The shared error is not what makes the counts large. Without it the counts are 10, 42 and 147. A shared error moves the model's score and the market's score together, and much of it cancels in their difference. The counts are large because the two forecasters agree in most races, which leaves few races in which one can gain on the other. The shared error matters instead for the money, because a trader's bets win or lose together within a cycle.
+**Table 3.** The two-year cycles that each test needs, a day before the election. The rule trades only where the truth is 5 cents or more from the price.
+
+| The truth lies | Is the price wrong? | Does the rule profit? | Is the forecaster better? | Trades a cycle |
+| --- | --- | --- | --- | --- |
+| all the way to the model | 2.2 | 3.7 | 8.7 | 16 |
+| half of the way | 8.9 | 20 | 36 | 8 |
+| a quarter of the way | 32 | 177 | 133 | 2 |
+
+![Bars of the cycles needed for three questions and three sizes of edge](media/cycles.svg)
+
+**Figure 3.** The two-year election cycles that three tests need, by how far the truth lies from the price towards the model.
+
+The shared error is not what makes the counts large. Without it the last question needs 10, 41 and 147 cycles. A shared error moves the model's score and the market's score together, and much of it cancels in their difference. The counts are large because the two forecasters agree in most races, which leaves few races in which one can gain on the other. The shared error matters instead for the money, because a trader's bets win or lose together within a cycle.
 
 ## Discussion
 
-The question has three parts, and they have different answers. The method can be documented, and a simple version of it can be built from free sources with honest dates. The version is a fair forecaster, close to FiveThirtyEight's archive in the last week. It is testable in the sense that its scores can be computed. It is not testable in the sense that matters for capital, because no small number of elections can separate it from the price.
+The question has three parts, and they have different answers. The method can be documented, and a simple version of it can be built from free sources with honest dates. The version is a fair forecaster, close to FiveThirtyEight's archive in the last week. It is testable only if its edge is large. Were the model exactly right, two to four elections could show it. The first of them did not: the market scored better, and so good a result for the market would occur in 6.5% of cycles. If any edge exists it is thus more likely to be a small one, and a small edge takes decades to show.
 
 The result has several explanations, and the data cannot choose among them. The market may read the same polls and the same models, so its price may already hold what our model knows. Silver's own forecast was on sale through the campaign, and a trader who paid for it could act on it. The market may also know more, such as local news or the fuller fundamentals that we left out. A richer model could then close the gap without passing the price.
 
-Calibration offers another path to a profit, because a trader can adjust a price that sits too close to 50% without a model. The House prices of 2026 have a calibration slope of 1.34 a day before, in the direction that Le (2026) reports for politics. But one national error moved these districts together, so a slope from one cycle is again close to one observation. We do not propose a rule on it.
+Calibration offers another path to a profit, because a trader can adjust a price that sits too close to 50% without a model. The House prices of 2026 have a calibration slope of 1.34 a day before, and the prices of our 53 races one of 2.15, in the direction that Le (2026) reports for politics. But one national error moved these races together, so each slope is again close to one observation. We do not propose a rule on it.
 
-For the project the consequence is practical. A strategy enters paper trading after its test shows an edge, and here the test cannot. We therefore register no strategy. The inputs can be saved cheaply before each election, and the frozen model can be scored on them, which issue #4653 holds.
+For the project the consequence is practical. A strategy enters paper trading after its test shows an edge, and here the test shows none. We therefore register no strategy. The inputs can be saved cheaply before each election, and the frozen model can be scored on them, which issue #4653 holds.
 
 ## Limitations
 
@@ -158,15 +174,16 @@ For the project the consequence is practical. A strategy enters paper trading af
 - **Races with polls.** The 18 races without a poll a day before were mostly safe for one party, and House districts are not modelled.
 - **The poll file.** The Times's file gives the time when a poll was entered, but we read its text of December 2026. A later edit to a poll would not show.
 - **Fitting on field dates.** The past polls carry the dates of the field work, not of publication. The fit may thus see some polls a few days early, which would make the model slightly too confident.
-- **Size.** The trade assumes one contract at the quoted price. We did not measure how much could be bought at it.
+- **Size.** The trade assumes 100 contracts at the quoted price. We did not check that so many were on offer.
 - **Venue.** We test Kalshi only. Polymarket's free history has no bid or ask.
 
 ## Conclusion
 
-A transparent model in the style of Nate Silver's is feasible with free data, and it forecasts past Senate and governor races about as well as FiveThirtyEight did in the last week. It did not beat Kalshi's prices in 2026, and the market's score was slightly better. No single election could have proved an edge, and even an exact forecaster would need about 18 years of them. A standalone election model is therefore not a viable basis for a strategy against these prices.
+A transparent model in the style of Nate Silver's is feasible with free data, and it forecasts past Senate and governor races about as well as FiveThirtyEight did in the last week. It did not beat Kalshi's prices in 2026, and the market's score was slightly better. A large edge would show within two to four more elections, but this one gave no sign of it, and a small edge would take decades to show. We therefore find no basis for a standalone strategy against these prices.
 
 ## References
 
+- Bürgi, C., Deng, W., & Whelan, K. (2025). *Makers and takers: The economics of the Kalshi prediction market*. UCD Centre for Economic Research Working Paper WP25/19. [ucd.ie](https://www.ucd.ie/economics/t4media/WP2025_19.pdf).
 - Gneiting, T., & Raftery, A. E. (2007). *Strictly proper scoring rules, prediction, and estimation*. Journal of the American Statistical Association, 102(477), 359–378. [doi.org/10.1198/016214506000001437](https://doi.org/10.1198/016214506000001437).
 - Grimmer, J., Knox, D., & Westwood, S. J. (2024). *Assessing the reliability of probabilistic US presidential election forecasts may take decades*. OSF Preprints. [doi.org/10.31219/osf.io/6g5zq](https://doi.org/10.31219/osf.io/6g5zq).
 - Kampakis, S., Sun, J., & Firoozye, N. (2026). *How efficient are prediction markets? Evidence from 766 million Polymarket trades*. [arXiv:2612.15568](https://arxiv.org/abs/2612.15568).
@@ -192,7 +209,7 @@ The seed is 4622. The pull takes about six minutes at Kalshi's request limit, an
 
 ### Fitted parameters
 
-**Table 3.** The parameters at each time before the election. The first number of a pair is for the Senate and the second for governors.
+**Table 4.** The parameters at each time before the election. The first number of a pair is for the Senate and the second for governors.
 
 | Days before | $\beta_1$ | $\beta_2$ | $k$ | $\sigma$ | $\tau$ | $\nu$ |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -208,4 +225,4 @@ Kalshi's ticker `SENATELA-26-R` looks like the race in Louisiana. Its title and 
 
 ### How the work was done
 
-An AI agent (Claude Opus 5.6) proposed the design, wrote the code, ran the study and wrote the text. The maintainer set the question in issue #4622.
+An AI agent (Claude Opus 5.6) proposed the design, wrote the code, ran the study and wrote the text. A second agent, which did not write the paper, checked its numbers, its citations and its method. It found that our first count of cycles answered only the strictest of the three questions, and we added the other two. These two questions were not in the posted design. The maintainer set the question in issue #4622.

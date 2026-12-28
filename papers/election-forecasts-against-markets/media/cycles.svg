@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 349" width="760" height="349" role="img">
-<title>Bars: a quarter of the way, 117 cycles or 234 years; half of the way, 34 cycles or 68 years; all the way, 9 cycles or 18 years.</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 446" width="760" height="446" role="img">
+<title>Three bars for each size of edge. A quarter of the way: is the price wrong? 32 cycles, does the rule profit? 177 cycles, is the forecaster better? 133 cycles. Half of the way: is the price wrong? 9 cycles, does the rule profit? 20 cycles, is the forecaster better? 36 cycles. All the way: is the price wrong? 2 cycles, does the rule profit? 4 cycles, is the forecaster better? 9 cycles.</title>
 <style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
 .bg{fill:var(--surface)}
 text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
@@ -28,33 +28,42 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 .sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
 .sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
 </style>
-<rect class="bg" width="760" height="349" rx="10"/>
-<text x="20.0" y="30.0" class="title">Even an exact forecaster would need about nine elections to show an edge,</text>
-<text x="20.0" y="53.0" class="title">and one with a quarter of it more than a hundred</text>
-<text x="20.0" y="73.0" class="sub">The two-year cycles that give an 80% chance of a significant result, for a forecaster</text>
-<text x="20.0" y="91.0" class="sub">who knows the truth, by how far the truth lies from the price towards the model</text>
-<path class="grid" d="M170.0 125.0L170.0 257.0"/>
-<text x="170.0" y="272.0" class="small" text-anchor="middle">0</text>
-<path class="grid" d="M236.7 125.0L236.7 257.0"/>
-<text x="236.7" y="272.0" class="small" text-anchor="middle">20</text>
-<path class="grid" d="M303.3 125.0L303.3 257.0"/>
-<text x="303.3" y="272.0" class="small" text-anchor="middle">40</text>
-<path class="grid" d="M370.0 125.0L370.0 257.0"/>
-<text x="370.0" y="272.0" class="small" text-anchor="middle">60</text>
-<path class="grid" d="M436.7 125.0L436.7 257.0"/>
-<text x="436.7" y="272.0" class="small" text-anchor="middle">80</text>
-<path class="grid" d="M503.3 125.0L503.3 257.0"/>
-<text x="503.3" y="272.0" class="small" text-anchor="middle">100</text>
-<path class="grid" d="M570.0 125.0L570.0 257.0"/>
-<text x="570.0" y="272.0" class="small" text-anchor="middle">120</text>
-<text x="370.0" y="288.0" class="small" text-anchor="middle">election cycles of two years</text>
-<text x="160.0" y="151.0" class="small" text-anchor="end">A quarter of the way</text>
-<rect class="fc1" x="170.0" y="135.0" width="389.5" height="24.0" rx="1.5"/>
-<text x="565.5" y="151.0" class="small">117</text>
-<text x="160.0" y="195.0" class="small" text-anchor="end">Half of the way</text>
-<rect class="fc1" x="170.0" y="179.0" width="113.7" height="24.0" rx="1.5"/>
-<text x="289.7" y="195.0" class="small">34</text>
-<text x="160.0" y="239.0" class="small" text-anchor="end">All the way</text>
-<rect class="fc1" x="170.0" y="223.0" width="29.4" height="24.0" rx="1.5"/>
-<text x="205.4" y="239.0" class="small">9</text>
+<rect class="bg" width="760" height="446" rx="10"/>
+<text x="20.0" y="30.0" class="title">A large edge would show within a few elections, a small one only after decades</text>
+<text x="20.0" y="50.0" class="sub">The two-year cycles that give an 80% chance of a significant result, for a forecaster</text>
+<text x="20.0" y="68.0" class="sub">who knows the truth, by how far the truth lies from the price towards the model</text>
+<path class="grid" d="M170.0 102.0L170.0 354.0"/>
+<text x="170.0" y="369.0" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M250.0 102.0L250.0 354.0"/>
+<text x="250.0" y="369.0" class="small" text-anchor="middle">40</text>
+<path class="grid" d="M330.0 102.0L330.0 354.0"/>
+<text x="330.0" y="369.0" class="small" text-anchor="middle">80</text>
+<path class="grid" d="M410.0 102.0L410.0 354.0"/>
+<text x="410.0" y="369.0" class="small" text-anchor="middle">120</text>
+<path class="grid" d="M490.0 102.0L490.0 354.0"/>
+<text x="490.0" y="369.0" class="small" text-anchor="middle">160</text>
+<path class="grid" d="M570.0 102.0L570.0 354.0"/>
+<text x="570.0" y="369.0" class="small" text-anchor="middle">200</text>
+<text x="370.0" y="385.0" class="small" text-anchor="middle">election cycles of two years</text>
+<text x="160.0" y="148.0" class="small" text-anchor="end">A quarter of the way</text>
+<rect class="fc1" x="170.0" y="110.0" width="64.6" height="18.0" rx="1.5"/>
+<text x="240.6" y="123.0" class="small">32  Is the price wrong?</text>
+<rect class="fc3" x="170.0" y="133.0" width="353.0" height="18.0" rx="1.5"/>
+<text x="529.0" y="146.0" class="small">177  Does the rule profit?</text>
+<rect class="fc2" x="170.0" y="156.0" width="266.8" height="18.0" rx="1.5"/>
+<text x="442.8" y="169.0" class="small">133  Is the forecaster better?</text>
+<text x="160.0" y="232.0" class="small" text-anchor="end">Half of the way</text>
+<rect class="fc1" x="170.0" y="194.0" width="17.7" height="18.0" rx="1.5"/>
+<text x="193.7" y="207.0" class="small">9  Is the price wrong?</text>
+<rect class="fc3" x="170.0" y="217.0" width="40.2" height="18.0" rx="1.5"/>
+<text x="216.2" y="230.0" class="small">20  Does the rule profit?</text>
+<rect class="fc2" x="170.0" y="240.0" width="72.4" height="18.0" rx="1.5"/>
+<text x="248.4" y="253.0" class="small">36  Is the forecaster better?</text>
+<text x="160.0" y="316.0" class="small" text-anchor="end">All the way</text>
+<rect class="fc1" x="170.0" y="278.0" width="4.4" height="18.0" rx="1.5"/>
+<text x="180.4" y="291.0" class="small">2  Is the price wrong?</text>
+<rect class="fc3" x="170.0" y="301.0" width="7.5" height="18.0" rx="1.5"/>
+<text x="183.5" y="314.0" class="small">4  Does the rule profit?</text>
+<rect class="fc2" x="170.0" y="324.0" width="17.3" height="18.0" rx="1.5"/>
+<text x="193.3" y="337.0" class="small">9  Is the forecaster better?</text>
 </svg>
