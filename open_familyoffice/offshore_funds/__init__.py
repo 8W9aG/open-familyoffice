@@ -1,8 +1,9 @@
-"""HMRC's reporting-fund status of each US-listed fund that the registry trades (#2746).
+"""HMRC's reporting-fund status of each foreign fund that the registry trades (#2746).
 
 Part 8 of TIOPA 2010 treats a fund formed outside the UK as an offshore fund. The ETFs, the
-trusts and the commodity pools listed in the US are offshore funds. The rules are in The
-Offshore Funds (Tax) Regulations 2009, SI 2009/3001. A gain on a disposal of an offshore fund
+trusts and the commodity pools listed in the US are offshore funds. So is an Irish fund that is
+listed in London, such as IUKP.L (#4569). The rules are in The Offshore Funds (Tax) Regulations
+2009, SI 2009/3001. A gain on a disposal of an offshore fund
 is an offshore income gain unless the fund was a reporting fund for the whole holding. An
 offshore income gain is taxed as income at the holder's marginal rate. It
 gets no annual exempt amount, and capital losses don't offset it. A loss on a non-reporting
@@ -47,7 +48,7 @@ LAW = (
 
 @dataclass(frozen=True)
 class Fund:
-    """One US-listed fund's status under HMRC's reporting-fund regime.
+    """One foreign fund's status under HMRC's reporting-fund regime.
 
     Attributes:
         reporting: Each period as a reporting fund: the first day, and the last day or None
@@ -72,11 +73,13 @@ class Fund:
         return any(s <= start and (e is None or end <= e) for s, e in self.reporting)
 
 
-# Each US-listed fund that the registry trades. A fund with no periods is not on HMRC's list
+# Each foreign fund that the registry trades. A fund with no periods is not on HMRC's list
 # of 2026-12-04 (HMRC_LIST), searched by ISIN and by name. Its ISIN is in UNLISTED.
 FUNDS: dict[str, Fund] = {
     # Reporting funds, with HMRC's "with effect from" date.
     "AGG": Fund(((date(2021, 3, 1), None),), "US4642872265"),
+    "ANGL": Fund(((date(2012, 4, 11), date(2019, 4, 30)),), "US92189F4375"),
+    "BKLN": Fund(((date(2022, 9, 1), None),), "US46138G5080"),
     "DIV": Fund(((date(2013, 11, 1), None),), "US37950E2919"),
     "EEM": Fund(((date(2024, 9, 1), None),), "US4642872349"),
     "EWG": Fund(((date(2026, 9, 1), None),), "US4642868065"),
@@ -86,12 +89,15 @@ FUNDS: dict[str, Fund] = {
     "GLD": Fund(((date(2011, 10, 1), None),), "US78463V1070"),
     "GREK": Fund(((date(2018, 11, 1), None),), "US37950E3669"),
     "IEF": Fund(((date(2024, 3, 1), None),), "US4642874402"),
+    "IUKP.L": Fund(((date(2010, 7, 10), None),), "IE00B1TXLS18"),
     "IVV": Fund(((date(2022, 4, 1), None),), "US4642872000"),
     "IWM": Fund(((date(2024, 4, 1), None),), "US4642876555"),
     "IYR": Fund(((date(2024, 4, 1), None),), "US4642877397"),
+    "LQD": Fund(((date(2024, 3, 1), None),), "US4642872422"),
     "QQQ": Fund(((date(2024, 10, 1), None),), "US46090E1038"),
     "SMH": Fund(((date(2011, 12, 20), None),), "US92189F6768"),
     "SOXX": Fund(((date(2023, 4, 1), None),), "US4642875235"),
+    "SPLV": Fund(((date(2022, 9, 1), None),), "US46138E3541"),
     "VGT": Fund(((date(2010, 9, 1), None),), "US92204A7028"),
     "VHT": Fund(((date(2010, 9, 1), None),), "US92204A5048"),
     "VIG": Fund(((date(2011, 2, 1), None),), "US9219088443"),
@@ -111,6 +117,7 @@ FUNDS: dict[str, Fund] = {
     "EFNL": Fund(),
     "EIDO": Fund(),
     "EIRL": Fund(),
+    "EMB": Fund(),
     "ENOR": Fund(),
     "ENZL": Fund(),
     "EPHE": Fund(),
@@ -135,6 +142,7 @@ FUNDS: dict[str, Fund] = {
     "IHE": Fund(),
     "INDA": Fund(),
     "IYW": Fund(),
+    "JNK": Fund(),
     "KSA": Fund(),
     "KWT": Fund(),
     "MCHI": Fund(),
@@ -143,6 +151,7 @@ FUNDS: dict[str, Fund] = {
     "REM": Fund(),
     "SCHD": Fund(),
     "SCHH": Fund(),
+    "SHYG": Fund(),
     "SLV": Fund(),
     "SPHD": Fund(),
     "SPY": Fund(),
@@ -174,6 +183,7 @@ UNLISTED: dict[str, str] = {
     "EFNL": "US46429B5158",
     "EIDO": "US46429B3096",
     "EIRL": "US46429B5075",
+    "EMB": "US4642882819",
     "ENOR": "US46429B4995",
     "ENZL": "US4642891232",
     "EPHE": "US46429B4086",
@@ -198,6 +208,7 @@ UNLISTED: dict[str, str] = {
     "IHE": "US4642888360",
     "INDA": "US46429B5984",
     "IYW": "US4642877215",
+    "JNK": "US78468R6229",
     "KSA": "US46434V4234",
     "KWT": "US46436E8176",
     "MCHI": "US46429B6719",
@@ -206,6 +217,7 @@ UNLISTED: dict[str, str] = {
     "REM": "US46435G3424",
     "SCHD": "US8085247976",
     "SCHH": "US8085248479",
+    "SHYG": "US46434V4077",
     "SLV": "US46428Q1094",
     "SPHD": "US46138E3624",
     "SPY": "US78462F1030",

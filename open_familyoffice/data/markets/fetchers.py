@@ -77,6 +77,7 @@ from open_familyoffice.data.markets.alpha_vantage_prices import (
     alpha_vantage_prices as alpha_vantage_prices,
 )
 from open_familyoffice.data.markets.calendars import alpha_vantage as calendars
+from open_familyoffice.data.markets.credit import dtcc
 from open_familyoffice.data.markets.filers import holdings as filer_holdings
 from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.french_library import french
@@ -87,6 +88,7 @@ from open_familyoffice.data.markets.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACT
 from open_familyoffice.data.markets.yahoo_rows import kept as _kept
 from open_familyoffice.data.markets.yahoo_rows import utc as _utc
 from open_familyoffice.nft import collections as nft
+from open_familyoffice.property import mortgage
 from open_familyoffice.rules.bartime import HOUR
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.storage.symbol_windows import windowed
@@ -113,6 +115,7 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
             cboe_indices.DATASET: timedelta(days=1),  # out at 22:30 UTC that day (#3925)
             masterworks.DATASET: timedelta(0),  # stamped at acceptance (#1710)
+            dtcc.DATASET: timedelta(0),  # stamped when DTCC published the file (#1716)
             nft.DATASET: timedelta(days=1),  # a day's sales are all on the chain at its end (#1711)
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),  # with release times
             release_forecasts.DATASET: timedelta(0),  # stamped at cutoff or settlement (#1405)
@@ -458,9 +461,9 @@ _sec_paced = spinoffs.paced(_sec)  # shared SEC rate limiter for Form 4 and Form
 Fetcher = Callable[[str, str, str | None], list[Bar]]
 # Datasets with files beside their series: the tick passes store.root. _MARKETS keep markets.
 _MARKETS = (kalshi, polymarket, polymarket_prices, polymarket_wallets, polymarket_wallet_makers)
-# The Form 4 datasets read the closes beside their series (#4145).
-ROOTED = frozenset({filings.DATASET, narrative.DATASET, "sec-insiders", insider_owners.DATASET,
-                    calendars.DATASET, nft.DATASET, *(m.DATASET for m in _MARKETS)})  # fmt: skip
+ROOTED = frozenset({filings.DATASET, narrative.DATASET, calendars.DATASET, nft.DATASET,
+                    "sec-insiders", insider_owners.DATASET,  # these read the closes (#4145)
+                    mortgage.DATASET, *(m.DATASET for m in _MARKETS)})  # fmt: skip
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "sec-edgar": windowed(sec_edgar),
     "sec-xbrl": windowed(sec_xbrl, since=True),  # with no filing from before its window (#4329)
@@ -488,5 +491,5 @@ FETCHERS: dict[str, Fetcher] = {
     masterworks.DATASET: functools.partial(masterworks.READER.fetch,
                                            get=spinoffs.retried(_sec_paced)),  # fmt: skip
     cboe_indices.DATASET: cboe_indices.fetch, calendars.DATASET: calendars.fetch,
-    nft.DATASET: nft.fetch,
+    nft.DATASET: nft.fetch, dtcc.DATASET: dtcc.fetch, mortgage.DATASET: mortgage.fetch,
 }  # fmt: skip

@@ -20,6 +20,7 @@ from open_familyoffice.data.macro import (
 from open_familyoffice.data.markets import cups
 from open_familyoffice.data.markets.fetchers import backfill
 from open_familyoffice.evaluation import conditions
+from open_familyoffice.grammar import fund_reads
 from open_familyoffice.rules import dcf, greenwald, piotroski
 from open_familyoffice.rules.spec import (
     EARNINGS,
@@ -134,7 +135,7 @@ def _narrative_sources(strategy: Strategy, ciks: list[str]) -> list[Source]:
 
 
 def _ticker_series(registry: Registry, strategy: Strategy) -> list[Source]:
-    """Non-filing series read by ``views``, ``emotion``, ``cup``, ``carry``, ``cot`` and regimes.
+    """Non-filing series that a rule reads, such as ``views``, ``nav``, ``carry`` and ``cot``.
 
     Args:
         registry: The registry.
@@ -158,6 +159,8 @@ def _ticker_series(registry: Registry, strategy: Strategy) -> list[Source]:
     if uses(strategy.rule, "cup"):  # each ticker's national team's cup matches (#1912)
         teams = [n for t in strategy.tickers if (n := registry.tickers[t].team)]
         found += [Source(cups.DATASET, cups.slug(n)) for n in teams]
+    if uses(strategy.rule, "nav"):  # each fund's net asset value (#4585)
+        found += [Source(fund_reads.DATASET, fund_reads.symbol(t)) for t in strategy.tickers]
     if uses(strategy.rule, "carry"):
         found += fxcarry.sources(registry, strategy.tickers)
     if reports := sorted(cot.reports_in(strategy.rule)):

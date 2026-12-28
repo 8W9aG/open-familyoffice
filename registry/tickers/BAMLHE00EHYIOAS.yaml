@@ -1,0 +1,9 @@
+name: ICE BofA Euro High Yield Index option-adjusted spread
+market: bonds
+venue: FRED, Federal Reserve Bank of St. Louis
+regulated: false
+currency: EUR
+tradable: false
+sources:
+  - dataset: fred
+    symbol: BAMLHE00EHYIOAS

@@ -1,0 +1,17 @@
+{
+  "id": "draw-1227232028",
+  "drawn_at": "2026-12-27T23:20:28.278166+00:00",
+  "seed": 278166,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "real estate",
+  "horizon": "hourly",
+  "unit": "etf-rod-intraday-momentum",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-1227232028"
+}

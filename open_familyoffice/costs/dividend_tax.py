@@ -16,6 +16,11 @@ payments those are, so it withholds on every payment, which can overstate the ta
   taxpayer's band ([gov.uk](https://www.gov.uk/tax-on-dividends)). Foreign Tax Credit Relief
   gives credit for the foreign tax withheld
   ([gov.uk](https://www.gov.uk/tax-foreign-income/taxed-twice)).
+  A payout of a UK REIT is property income, and not a dividend (#4569). It is taxed at the
+  taxpayer's income rate, with no allowance, less the 20% that the REIT withheld
+  ([HMRC](https://www.gov.uk/hmrc-internal-manuals/investment-funds/ifm28005)). A REIT can also
+  pay an ordinary dividend. The data doesn't say which payouts those are, so each one is
+  taken as property income, which can overstate the tax.
 - **US**: qualified dividends take the long-term capital-gain rate (IRS Publication 550,
   2025). A dividend qualifies only when the stock was held more than 60 days of the 121 days
   around its ex-date. The harness doesn't check that, so every dividend is taken as
@@ -38,7 +43,7 @@ from datetime import date, datetime
 
 from open_familyoffice.costs.matching import Trade
 from open_familyoffice.costs.tax import REGIMES, Profile, yearly_tax
-from open_familyoffice.withholding import withheld
+from open_familyoffice.withholding import UK_PROPERTY, withheld
 
 UK_ALLOWANCE = 500.0  # GBP of dividends a year that bear no tax (2026/27)
 # The UK's dividend rate for each band, keyed by the band's income rate (2026/27).
@@ -127,9 +132,15 @@ def year_tax(regime: str, dividends: Sequence[Dividend], profile: Profile | None
     Returns:
         The tax, never below 0: the credit is capped at the tax due.
     """
-    parts = [gross_and_withheld(d, regime) for d in dividends]
-    tax = due(regime, profile or REGIMES[regime].profile, sum(g for g, _ in parts))
-    return tax - min(sum(w for _, w in parts), tax)
+    payer = profile or REGIMES[regime].profile
+    owed = 0.0
+    for rent in (False, True):  # a UK holder's property income is taxed apart (#4569)
+        parts = [gross_and_withheld(d, regime) for d in dividends
+                 if (regime == "uk" and d.source == UK_PROPERTY) is rent]  # fmt: skip
+        gross = sum(g for g, _ in parts)
+        tax = gross * payer.income if rent else due(regime, payer, gross)
+        owed += tax - min(sum(w for _, w in parts), tax)
+    return owed
 
 
 def yearly(

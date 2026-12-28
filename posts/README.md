@@ -38,3 +38,5 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-27: [The Falsification That Passed: Three StepM Survivors, a 73 Percent Hole, and Ten Systematic Tests on Kinder Morgan (KMI)](kmi-the-falsification-that-passed/README.md)
 - 2026-12-27: [Kurtosis 55 and the Low-Volatility Illusion: Why Gold Beat VIX Timing Across Ten Tests on Global X SuperDividend U.S. (DIV)](div-kurtosis-55-and-the-low-volatility-illusion/README.md)
 - 2026-12-28: [Double-Filtering a Defensive Index: Why Ten Timing Rules Lost to Buy-and-Hold on SPHD](sphd-double-filtering-a-defensive-index/README.md)
+- 2026-12-28: [Fifteen Percent Below 2021: Twenty-Two Years of VNQ, Three REIT Papers, and Why Gold Beat Treasuries Across Ten Systematic Tests](vnq-fifteen-percent-below-2021/README.md)
+- 2026-12-28: [One Hundred Quiet Stocks, Zero Sector Caps: Why SPLV Breaks Under Single-Asset Timing and Needs High-Dispersion Partners](splv-one-hundred-quiet-stocks-zero-sector-caps/README.md)

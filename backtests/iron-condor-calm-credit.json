@@ -1,0 +1,1907 @@
+{
+  "strategy": "iron-condor-calm-credit",
+  "fingerprint": "adf5c1d6dc4a4eae712196de437d8e8baa534edb13bf080b65610e1c3d05b40e",
+  "context": "38319ca8c527fa3b16f1792b30489ab694b623539600e40fc2242adb4f310aea",
+  "run": "2026-12-27T22:26:45.988342+00:00",
+  "start": "2024-05-28T00:00:00+00:00",
+  "end": "2026-12-24T00:00:00+00:00",
+  "periods": 648,
+  "verdict": "rejected",
+  "checks": [
+    {
+      "name": "look-ahead oracle",
+      "passed": true,
+      "reason": "the harness caught its planted look-ahead oracle"
+    },
+    {
+      "name": "deflated Sharpe ratio",
+      "passed": false,
+      "reason": "DSR 0.598 against the level 0.95, over 1 trial(s)"
+    },
+    {
+      "name": "StepM",
+      "passed": false,
+      "reason": "StepM on alpha at a family-wise error of 10% does not reject it against zero"
+    },
+    {
+      "name": "excess after costs and tax",
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0632, one-sided p 0.6494 over 32 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.010108 (#2948), and its mean excess over the benchmark is -0.000055"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 7.2%, at or under the cap of 50% (#3118)"
+    },
+    {
+      "name": "position",
+      "passed": true,
+      "reason": "its mean gross exposure is 61.57%, at least the least of 1%"
+    },
+    {
+      "name": "pool candidate",
+      "passed": false,
+      "reason": "does not qualify for the shared pool (399 in-market periods, null p=0.632 vs 0.05, in-market return +0.004%, in-market PSR 0.596 vs 0.95)"
+    },
+    {
+      "name": "risk-free rate",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#461): idle cash earns FRED's three-month bill rate (DTB3)"
+    },
+    {
+      "name": "tax",
+      "passed": true,
+      "reason": "after tax under uk, with open positions not sold at the end"
+    },
+    {
+      "name": "survivorship",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#231): its data keep delisted assets"
+    },
+    {
+      "name": "regulated venues",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#231): every ticker trades on a regulated venue"
+    },
+    {
+      "name": "crisis windows",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#557): it covers none of the crisis windows (LTCM and Russia, the financial crisis, the Covid crash), so its Sortino ratio, CVaR and drawdown come from a sample with no crisis"
+    },
+    {
+      "name": "trading speed",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#391): its costs take 10% of its Sharpe ratio before costs, within Carver's limit of a third"
+    },
+    {
+      "name": "tail exponent",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#455): lower tail exponent 1.41 \u00b1 0.25 is more than 2 SE below 4, so kurtosis-based errors may not hold"
+    },
+    {
+      "name": "benchmark",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +15.5%, reset daily +15.5%)"
+    },
+    {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): CBOE-CNDR, 10202 bars: 368 expected days missing in 362 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 7, 20 suspect moves, first 1987-10-19T00:00:00+00:00, 0 times revised"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1987-01-02T00:00:00+00:00 moved +1.57% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1987-01-15T00:00:00+00:00 moved -1.73% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1987-04-14T00:00:00+00:00 moved -1.88% (5.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1987-04-15T00:00:00+00:00 moved +2.25% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1987-09-01T00:00:00+00:00 moved -1.25% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1987-09-11T00:00:00+00:00 moved +2.01% (5.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1987-10-14T00:00:00+00:00 moved -2.55% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1987-10-15T00:00:00+00:00 moved -3.66% (5.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1987-10-16T00:00:00+00:00 moved -3.92% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1987-10-19T00:00:00+00:00 moved -8.47% (9.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1987-10-21T00:00:00+00:00 moved +15.24% (10.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1987-10-22T00:00:00+00:00 moved -10.21% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1988-06-08T00:00:00+00:00 moved -2.01% (5.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1988-06-16T00:00:00+00:00 moved +2.31% (5.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1988-10-20T00:00:00+00:00 moved -1.19% (4.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1988-11-11T00:00:00+00:00 moved -1.91% (6.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1988-11-16T00:00:00+00:00 moved -2.43% (6.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1989-02-24T00:00:00+00:00 moved -1.01% (5.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1989-05-19T00:00:00+00:00 moved -1.83% (5.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1989-10-13T00:00:00+00:00 moved -1.19% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1989-10-16T00:00:00+00:00 moved +1.62% (5.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1990-01-12T00:00:00+00:00 moved -1.62% (8.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1990-01-16T00:00:00+00:00 moved +1.19% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1990-05-25T00:00:00+00:00 moved +0.62% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1990-06-04T00:00:00+00:00 moved -1.02% (5.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1990-06-12T00:00:00+00:00 moved -1.18% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1990-08-06T00:00:00+00:00 moved -2.54% (5.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1990-08-16T00:00:00+00:00 moved -2.74% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1991-01-09T00:00:00+00:00 moved -0.69% (4.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1991-01-10T00:00:00+00:00 moved +0.88% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1991-01-16T00:00:00+00:00 moved +1.03% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1991-01-17T00:00:00+00:00 moved +1.16% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1991-05-10T00:00:00+00:00 moved -1.07% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1991-05-14T00:00:00+00:00 moved -1.37% (4.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1991-05-16T00:00:00+00:00 moved +1.96% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1991-11-15T00:00:00+00:00 moved -1.43% (7.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1992-04-07T00:00:00+00:00 moved -1.19% (5.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1992-04-09T00:00:00+00:00 moved +1.77% (6.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1992-10-16T00:00:00+00:00 moved +0.98% (8.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1992-12-18T00:00:00+00:00 moved -0.94% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1993-03-08T00:00:00+00:00 moved -1.95% (7.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1993-11-03T00:00:00+00:00 moved -0.56% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1993-11-04T00:00:00+00:00 moved -0.94% (6.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1994-02-04T00:00:00+00:00 moved -0.84% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1994-03-29T00:00:00+00:00 moved -1.36% (5.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1994-04-04T00:00:00+00:00 moved -2.22% (6.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1994-04-05T00:00:00+00:00 moved +3.06% (6.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1994-06-24T00:00:00+00:00 moved -2.50% (4.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1994-10-04T00:00:00+00:00 moved -1.04% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1994-11-22T00:00:00+00:00 moved -1.21% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1995-05-03T00:00:00+00:00 moved -0.76% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1995-05-18T00:00:00+00:00 moved +1.87% (8.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1995-12-14T00:00:00+00:00 moved +1.73% (5.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1996-07-11T00:00:00+00:00 moved -1.00% (7.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1996-07-15T00:00:00+00:00 moved -3.18% (16.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1996-07-18T00:00:00+00:00 moved +2.33% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1996-11-14T00:00:00+00:00 moved -0.88% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1996-11-15T00:00:00+00:00 moved -1.36% (5.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1997-03-31T00:00:00+00:00 moved -0.84% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1997-04-11T00:00:00+00:00 moved -2.63% (8.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1997-10-27T00:00:00+00:00 moved -2.96% (21.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1997-10-28T00:00:00+00:00 moved +2.53% (6.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1998-02-18T00:00:00+00:00 moved -0.80% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1998-03-20T00:00:00+00:00 moved -1.08% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1998-08-04T00:00:00+00:00 moved -2.50% (6.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1999-01-06T00:00:00+00:00 moved -1.27% (6.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 1999-08-13T00:00:00+00:00 moved +2.71% (6.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2000-01-28T00:00:00+00:00 moved -1.22% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2000-01-31T00:00:00+00:00 moved +1.18% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2000-04-14T00:00:00+00:00 moved -3.85% (9.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2000-04-17T00:00:00+00:00 moved +3.52% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2000-07-28T00:00:00+00:00 moved -1.09% (5.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2000-09-28T00:00:00+00:00 moved +1.03% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2000-10-06T00:00:00+00:00 moved -1.13% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2000-10-11T00:00:00+00:00 moved -1.62% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2000-10-12T00:00:00+00:00 moved -1.94% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2000-10-13T00:00:00+00:00 moved +2.37% (5.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2000-10-17T00:00:00+00:00 moved -2.33% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2000-10-19T00:00:00+00:00 moved +4.40% (6.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2001-03-09T00:00:00+00:00 moved -1.51% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2001-03-12T00:00:00+00:00 moved -4.10% (11.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2001-03-14T00:00:00+00:00 moved -3.01% (4.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2001-06-14T00:00:00+00:00 moved -1.45% (5.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2001-06-15T00:00:00+00:00 moved -1.30% (4.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2001-09-17T00:00:00+00:00 moved -3.19% (11.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2001-09-20T00:00:00+00:00 moved -2.28% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2002-05-08T00:00:00+00:00 moved +2.71% (6.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2002-06-17T00:00:00+00:00 moved +3.09% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2003-01-24T00:00:00+00:00 moved -0.79% (4.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2003-02-14T00:00:00+00:00 moved +1.73% (5.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2003-06-16T00:00:00+00:00 moved -2.28% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2003-06-19T00:00:00+00:00 moved +2.51% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2003-09-18T00:00:00+00:00 moved -1.15% (5.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2003-12-18T00:00:00+00:00 moved -1.40% (5.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2004-11-04T00:00:00+00:00 moved -1.05% (6.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2004-11-11T00:00:00+00:00 moved -0.94% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2005-03-30T00:00:00+00:00 moved +0.90% (4.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2005-06-28T00:00:00+00:00 moved +0.92% (4.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2005-10-05T00:00:00+00:00 moved -1.10% (6.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2005-10-14T00:00:00+00:00 moved +1.40% (5.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2005-10-18T00:00:00+00:00 moved -1.58% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2005-10-19T00:00:00+00:00 moved +2.55% (6.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2005-10-20T00:00:00+00:00 moved -2.86% (5.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2006-05-12T00:00:00+00:00 moved -0.71% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2006-05-17T00:00:00+00:00 moved -2.51% (13.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2006-05-18T00:00:00+00:00 moved -1.56% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2007-02-27T00:00:00+00:00 moved -3.93% (21.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2007-03-13T00:00:00+00:00 moved -4.13% (5.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2007-08-03T00:00:00+00:00 moved -2.34% (5.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2007-08-06T00:00:00+00:00 moved +2.26% (4.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2007-08-14T00:00:00+00:00 moved -2.68% (4.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2007-08-17T00:00:00+00:00 moved +4.04% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2007-11-13T00:00:00+00:00 moved +1.77% (7.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2008-01-15T00:00:00+00:00 moved -2.97% (5.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2008-01-17T00:00:00+00:00 moved -3.97% (6.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2008-06-06T00:00:00+00:00 moved -1.26% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2008-07-16T00:00:00+00:00 moved +2.72% (5.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2008-09-15T00:00:00+00:00 moved -2.75% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2008-09-17T00:00:00+00:00 moved -4.42% (6.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2008-09-18T00:00:00+00:00 moved +3.80% (4.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2009-03-10T00:00:00+00:00 moved +1.69% (4.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2009-08-17T00:00:00+00:00 moved +1.45% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2009-08-21T00:00:00+00:00 moved -1.69% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2010-02-04T00:00:00+00:00 moved -1.72% (7.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2010-05-10T00:00:00+00:00 moved +2.03% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2010-05-20T00:00:00+00:00 moved -4.51% (9.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2011-01-19T00:00:00+00:00 moved +1.16% (5.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2011-03-16T00:00:00+00:00 moved -1.90% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2011-03-17T00:00:00+00:00 moved +1.75% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2011-06-15T00:00:00+00:00 moved -1.05% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2011-08-04T00:00:00+00:00 moved -2.25% (5.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2011-08-08T00:00:00+00:00 moved -3.30% (6.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2011-08-18T00:00:00+00:00 moved -4.24% (4.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2012-01-18T00:00:00+00:00 moved -0.88% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2012-05-17T00:00:00+00:00 moved -1.48% (8.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2012-08-16T00:00:00+00:00 moved -0.76% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2012-09-13T00:00:00+00:00 moved -0.93% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2012-11-14T00:00:00+00:00 moved -2.08% (6.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2013-06-20T00:00:00+00:00 moved -1.38% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2013-06-21T00:00:00+00:00 moved +1.66% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2013-09-18T00:00:00+00:00 moved -1.18% (5.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2013-10-10T00:00:00+00:00 moved +1.80% (6.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2014-02-03T00:00:00+00:00 moved -1.63% (5.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2014-10-07T00:00:00+00:00 moved -1.45% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2014-10-08T00:00:00+00:00 moved +1.76% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2014-10-09T00:00:00+00:00 moved -2.01% (4.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2014-10-13T00:00:00+00:00 moved -2.64% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2015-06-29T00:00:00+00:00 moved -1.09% (8.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2015-07-08T00:00:00+00:00 moved -1.26% (6.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2015-07-10T00:00:00+00:00 moved +1.14% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2015-08-21T00:00:00+00:00 moved -1.78% (4.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2015-08-27T00:00:00+00:00 moved +3.11% (6.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2015-12-11T00:00:00+00:00 moved -1.26% (4.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2016-01-13T00:00:00+00:00 moved -2.11% (5.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2016-01-14T00:00:00+00:00 moved +2.18% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2016-01-15T00:00:00+00:00 moved -3.52% (6.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2016-06-28T00:00:00+00:00 moved +0.84% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2016-09-09T00:00:00+00:00 moved -1.18% (5.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2016-09-12T00:00:00+00:00 moved +1.14% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2016-11-01T00:00:00+00:00 moved -1.49% (5.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2017-05-12T00:00:00+00:00 moved +1.55% (6.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2017-10-20T00:00:00+00:00 moved -0.75% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2017-12-15T00:00:00+00:00 moved -1.00% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2018-02-05T00:00:00+00:00 moved -2.46% (8.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2018-02-08T00:00:00+00:00 moved -3.58% (8.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2018-09-20T00:00:00+00:00 moved -1.01% (6.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2018-10-10T00:00:00+00:00 moved -3.04% (14.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2018-10-11T00:00:00+00:00 moved -2.35% (5.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2018-10-16T00:00:00+00:00 moved +3.20% (5.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2019-05-13T00:00:00+00:00 moved -1.15% (4.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2019-08-05T00:00:00+00:00 moved -2.01% (6.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2019-08-14T00:00:00+00:00 moved -2.94% (6.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2020-02-27T00:00:00+00:00 moved -2.13% (5.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2020-03-02T00:00:00+00:00 moved +2.31% (4.7\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2020-03-09T00:00:00+00:00 moved -3.21% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2020-10-12T00:00:00+00:00 moved -1.07% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2022-03-09T00:00:00+00:00 moved +0.70% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2022-04-29T00:00:00+00:00 moved -1.26% (4.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2022-05-09T00:00:00+00:00 moved -1.94% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2022-05-18T00:00:00+00:00 moved -3.97% (6.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2022-09-13T00:00:00+00:00 moved -2.79% (5.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2023-02-16T00:00:00+00:00 moved +2.30% (6.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2023-06-15T00:00:00+00:00 moved -1.75% (7.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2023-08-18T00:00:00+00:00 moved -1.47% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2023-11-14T00:00:00+00:00 moved -1.66% (4.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2023-12-13T00:00:00+00:00 moved -1.91% (4.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2024-02-13T00:00:00+00:00 moved +1.85% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2024-05-15T00:00:00+00:00 moved -1.67% (7.4\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2024-07-17T00:00:00+00:00 moved +1.80% (4.9\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2024-12-18T00:00:00+00:00 moved +1.38% (6.3\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2025-03-10T00:00:00+00:00 moved -2.23% (5.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2025-04-04T00:00:00+00:00 moved -3.18% (4.8\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2025-04-09T00:00:00+00:00 moved +5.05% (6.5\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2025-12-12T00:00:00+00:00 moved +0.74% (5.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2026-02-06T00:00:00+00:00 moved +0.74% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2026-03-16T00:00:00+00:00 moved +0.90% (4.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2026-05-15T00:00:00+00:00 moved +1.39% (4.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2026-11-05T00:00:00+00:00 moved -1.95% (10.2\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2026-11-09T00:00:00+00:00 moved +1.45% (4.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): CBOE-CNDR bar 2026-11-19T00:00:00+00:00 moved -2.39% (6.0\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "after the source",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#1342): 648 periods after the sample end of Gilchrist and Zakraj\u0161ek (2012), 2010-09-30: Sharpe ratio +1.28 against the benchmark's +0.93, mean excess -0.004% a period"
+    }
+  ],
+  "strategy, net": {
+    "total": 0.128407760184,
+    "a year": 0.0480606484626,
+    "volatility": 0.0423685578831,
+    "sharpe": 0.154033423663,
+    "sortino": 0.197185329041,
+    "max drawdown": -0.0715101174689
+  },
+  "buy and hold": {
+    "total": 0.155421618014,
+    "a year": 0.0577394070002,
+    "volatility": 0.0737547717975,
+    "sharpe": 0.264201876761,
+    "sortino": 0.364164695515,
+    "max drawdown": -0.103348152744
+  },
+  "metrics": {
+    "costs": 0.0143141798649,
+    "turnover": 0.0154320987654,
+    "mean gross exposure": 0.615740740741,
+    "time in market": 0.615740740741,
+    "capital efficiency": 0.00933796229209,
+    "dsr": 0.59756231641,
+    "sharpe": 0.0711123592489,
+    "sharpe, excess": 0.00853831000465,
+    "autocorrelation": -0.127356424083,
+    "ljung-box p": 4.22441285088e-05,
+    "beta, benchmark": 0.329468163837,
+    "beta, market": 0.0323458381428,
+    "beta, market down": 0.0735190774817,
+    "beta, market up": -0.00750055094017,
+    "excess over exposure-matched buy and hold": -2.58701811197e-05,
+    "exposure null percentile": 0.368,
+    "exposure null p-value": 0.632367632368,
+    "in-market periods": 399.0,
+    "in-market return": 3.7109975326e-05,
+    "in-market excess over benchmark": -1.12455036764e-05,
+    "in-market sharpe": 0.0108603830878,
+    "in-market psr": 0.596374617008
+  },
+  "factors": {
+    "FF5 + momentum": {
+      "alpha": [
+        -0.00194083,
+        0.030072
+      ],
+      "loadings": {
+        "Mkt-RF": [
+          0.0359663,
+          0.0303271
+        ],
+        "SMB": [
+          -0.00713823,
+          0.0238567
+        ],
+        "HML": [
+          0.0254939,
+          0.0208644
+        ],
+        "RMW": [
+          -0.0108655,
+          0.0201923
+        ],
+        "CMA": [
+          0.0133757,
+          0.0250235
+        ],
+        "Mom": [
+          0.00423589,
+          0.0161256
+        ]
+      },
+      "r2": 0.0193179,
+      "periods": 610,
+      "left out": 38
+    },
+    "Carhart": {
+      "alpha": [
+        -0.00076133,
+        0.0302843
+      ],
+      "loadings": {
+        "Mkt-RF": [
+          0.0370651,
+          0.028721
+        ],
+        "SMB": [
+          0.000870804,
+          0.0204364
+        ],
+        "HML": [
+          0.0244902,
+          0.0180007
+        ],
+        "Mom": [
+          0.00636623,
+          0.0139035
+        ]
+      },
+      "r2": 0.0183293,
+      "periods": 610,
+      "left out": 38
+    }
+  },
+  "in_market": {
+    "periods": 399,
+    "return": [
+      3.711e-05,
+      0.000174648
+    ],
+    "benchmark_return": [
+      4.83555e-05,
+      0.000172971
+    ],
+    "excess": [
+      -1.12455e-05,
+      4.76669e-06
+    ],
+    "sharpe": [
+      0.0108604,
+      0.0500641
+    ],
+    "benchmark_sharpe": [
+      0.0141895,
+      0.0500651
+    ],
+    "sharpe_diff": [
+      -0.00332908,
+      0.00108557
+    ],
+    "psr": 0.596375,
+    "null_percentile": 0.368,
+    "null_p_value": 0.632368,
+    "pool_candidate": {
+      "passed": false,
+      "reason": "does not qualify for the shared pool (399 in-market periods, null p=0.632 vs 0.05, in-market return +0.004%, in-market PSR 0.596 vs 0.95)"
+    }
+  },
+  "out of sample": {
+    "cite": "Gilchrist and Zakraj\u0161ek (2012)",
+    "split": "2010-09-30",
+    "at": "sample end",
+    "minimum": 36,
+    "before": {
+      "periods": 0,
+      "sharpe": null,
+      "benchmark sharpe": null,
+      "mean excess": null
+    },
+    "after": {
+      "periods": 648,
+      "sharpe": 1.28120369829,
+      "benchmark sharpe": 0.92683760153,
+      "mean excess": -4.37228395062e-05
+    },
+    "too short": false
+  },
+  "bills": [0.0005833, 0.0001461, 0.0001461, 0.0001461, 0.0004383, 0.0001461, 0.0001458, 0.0001461, 0.0001458, 0.0004375, 0.0001458, 0.0001458, 0.0001461, 0.0001458, 0.0004375, 0.0001458, 0.0002917, 0.0001458, 0.0004367, 0.0001456, 0.0001453, 0.0001456, 0.0001453, 0.0004367, 0.0001453, 0.000145, 0.0002911, 0.0004367, 0.0001456, 0.0001453, 0.0001453, 0.0001453, 0.0004358, 0.0001447, 0.0001447, 0.0001444, 0.0001444, 0.0004333, 0.0001447, 0.0001444, 0.0001442, 0.0001439, 0.0004317, 0.0001436, 0.0001433, 0.0001431, 0.0001428, 0.0004292, 0.0001422, 0.0001403, 0.0001414, 0.0001414, 0.0004242, 0.0001414, 0.0001414, 0.0001408, 0.0001406, 0.0004225, 0.0001414, 0.0001411, 0.0001406, 0.00014, 0.0004183, 0.00014, 0.0001392, 0.0001383, 0.0001383, 0.0005511, 0.0001383, 0.0001383, 0.0001381, 0.0004133, 0.0001372, 0.0001369, 0.0001358, 0.0001347, 0.0004075, 0.0001347, 0.0001328, 0.0001319, 0.0001319, 0.0003875, 0.0001281, 0.0001267, 0.0001258, 0.000125, 0.0003758, 0.000125, 0.000125, 0.0001256, 0.000125, 0.0003733, 0.0001244, 0.0001258, 0.0001264, 0.0001258, 0.0003783, 0.0001261, 0.0001261, 0.0001258, 0.0001256, 0.0003758, 0.0001261, 0.0001258, 0.0001253, 0.0001253, 0.0003767, 0.000125, 0.0001256, 0.0001247, 0.0001247, 0.0003725, 0.0001233, 0.0001225, 0.0001233, 0.0001231, 0.00037, 0.0001231, 0.0001231, 0.0001231, 0.0001231, 0.0003667, 0.0001225, 0.0001225, 0.0001228, 0.0001225, 0.0003683, 0.0001231, 0.0001231, 0.0002456, 0.0003667, 0.0001222, 0.0001219, 0.0001217, 0.0001211, 0.0003625, 0.0001206, 0.0001197, 0.0001194, 0.0001192, 0.000355, 0.0001175, 0.0001175, 0.0001181, 0.0001183, 0.0003542, 0.0001175, 0.000235, 0.0001175, 0.0003567, 0.0001178, 0.0002328, 0.0001175, 0.0003525, 0.0001172, 0.0001167, 0.0002339, 0.0003508, 0.0001169, 0.0001172, 0.0001175, 0.0001172, 0.0004678, 0.0001169, 0.0001167, 0.0001172, 0.0003517, 0.0001172, 0.0001169, 0.0001167, 0.0001167, 0.00035, 0.0001164, 0.0001167, 0.0001172, 0.0001172, 0.0003517, 0.0001172, 0.0001178, 0.0001175, 0.0001175, 0.00047, 0.0001172, 0.0001172, 0.0001175, 0.0003517, 0.0001169, 0.0001169, 0.0001164, 0.0001164, 0.00035, 0.0001167, 0.0001167, 0.0001169, 0.0001167, 0.0003508, 0.0001167, 0.0001167, 0.0001164, 0.0001167, 0.0003508, 0.0001167, 0.0001167, 0.0001167, 0.0001167, 0.00035, 0.0001164, 0.0001164, 0.0001164, 0.0001164, 0.00035, 0.0001167, 0.0001167, 0.0001169, 0.0001167, 0.0003508, 0.0001167, 0.0001158, 0.0001158, 0.0001164, 0.0003533, 0.0001172, 0.0001175, 0.0001172, 0.0004689, 0.0001175, 0.0001175, 0.0001172, 0.0001172, 0.0003517, 0.0001169, 0.0001169, 0.0001167, 0.0001167, 0.00035, 0.0001167, 0.0001172, 0.0001172, 0.0001172, 0.0003517, 0.0001175, 0.0001172, 0.0001197, 0.0001192, 0.0003575, 0.0001186, 0.0001181, 0.0001189, 0.0001183, 0.0004711, 0.0001181, 0.0001178, 0.0001178, 0.0003533, 0.0001181, 0.0001181, 0.0001181, 0.0001178, 0.0003542, 0.0001181, 0.0001181, 0.0001181, 0.0001183, 0.000355, 0.0001186, 0.0001183, 0.0002356, 0.0003525, 0.0001175, 0.0001169, 0.0001164, 0.0001164, 0.0003492, 0.0001169, 0.0001167, 0.0001178, 0.0004711, 0.0001178, 0.0001183, 0.0001183, 0.0001183, 0.000355, 0.0001181, 0.0001181, 0.0001183, 0.0001181, 0.0003533, 0.0001178, 0.0001178, 0.0001178, 0.0001178, 0.0003542, 0.0001181, 0.0001181, 0.0001178, 0.0001178, 0.0003542, 0.0001178, 0.0001164, 0.0001156, 0.0001156, 0.000345, 0.000115, 0.000115, 0.0001153, 0.000115, 0.0003425, 0.0001144, 0.0001144, 0.000115, 0.0001144, 0.0003433, 0.000115, 0.0001139, 0.0001139, 0.0001139, 0.0004533, 0.0001133, 0.0001125, 0.0001125, 0.0003358, 0.0001114, 0.0001089, 0.0001097, 0.0001097, 0.0003283, 0.0001094, 0.0001094, 0.0001086, 0.0001083, 0.0003233, 0.0001081, 0.0001081, 0.0001072, 0.0001072, 0.0003225, 0.0001081, 0.0001075, 0.0001072, 0.0001072, 0.0003208, 0.0001072, 0.0001075, 0.0001072, 0.0001069, 0.0003208, 0.0001075, 0.0001075, 0.0001072, 0.0001069, 0.0003225, 0.0001072, 0.0001067, 0.0001058, 0.0001056, 0.0003167, 0.0001056, 0.0001047, 0.0001036, 0.0001036, 0.0003142, 0.0001044, 0.0001036, 0.0001061, 0.0001056, 0.0003167, 0.0001047, 0.0001047, 0.0001047, 0.0001053, 0.0003158, 0.0001056, 0.0001056, 0.0001056, 0.000105, 0.0003158, 0.000105, 0.0001042, 0.0002083, 0.0003117, 0.0001044, 0.0001036, 0.0001031, 0.0001022, 0.0003033, 0.0001008, 0.0001006, 0.0001011, 0.0001011, 0.0003, 9.94e-05, 9.83e-05, 9.89e-05, 9.89e-05, 0.0002958, 9.81e-05, 9.83e-05, 0.0001978, 0.0002967, 9.89e-05, 9.89e-05, 0.0001983, 0.0002958, 9.92e-05, 9.83e-05, 9.83e-05, 9.81e-05, 0.0002933, 9.78e-05, 9.78e-05, 9.89e-05, 9.92e-05, 0.0003967, 9.92e-05, 9.92e-05, 9.97e-05, 0.0002992, 0.0001, 9.97e-05, 9.97e-05, 9.94e-05, 0.0002992, 9.97e-05, 9.94e-05, 0.0001, 0.0001, 0.0003, 9.97e-05, 0.0001, 0.0001, 0.0001, 0.0004011, 0.0001003, 0.0001, 0.0001003, 0.0003008, 0.0001003, 0.0001, 0.0001, 0.0001, 0.0003, 0.0001, 9.97e-05, 0.0001003, 0.0001, 0.0003, 9.97e-05, 9.94e-05, 0.0001003, 0.0001, 0.0003008, 0.0001003, 0.0001003, 0.0001003, 0.0001003, 0.0003017, 0.0001006, 0.0001008, 0.0001008, 0.0001008, 0.0003025, 0.0001008, 0.0001006, 0.0001006, 0.0004011, 0.0001003, 0.0001006, 0.0001011, 0.0001006, 0.0003008, 0.0001, 0.0001, 0.0001006, 0.0001006, 0.0003017, 0.0001006, 0.0001003, 0.0001006, 0.0001, 0.0003, 0.0001, 0.0001, 0.0001, 0.0001, 0.0003, 9.97e-05, 9.97e-05, 0.0001003, 0.0001003, 0.0003008, 0.0001003, 0.0001, 0.0001003, 0.0001003, 0.0003008, 0.0001, 0.0001, 0.0001, 9.97e-05, 0.0003967, 9.97e-05, 9.97e-05, 0.0001, 0.0002992, 0.0001, 0.0001, 0.0001008, 0.0001008, 0.0003025, 0.0001008, 0.0001008, 0.0001014, 0.0001011, 0.0003033, 0.0001008, 0.0001008, 0.0001011, 0.0004044, 0.0001022, 0.0001019, 0.0001028, 0.0001028, 0.0003083, 0.0001025, 0.0001019, 0.0001039, 0.0004156, 0.0001031, 0.0001022, 0.0001039, 0.0001036, 0.0003108, 0.0001025, 0.0001031, 0.0001044, 0.0001031, 0.0003083, 0.0001028, 0.0001031, 0.0001036, 0.0001039, 0.0003125, 0.0001058, 0.0001058, 0.0001061, 0.0001047, 0.0003083, 0.0001025, 0.0001025, 0.0001042, 0.0001039, 0.0003117, 0.0001039, 0.0001033, 0.0001039, 0.0001039, 0.00031, 0.0001031, 0.0001031, 0.0001033, 0.0001031, 0.0003092, 0.0001031, 0.0001033, 0.0001033, 0.0001031, 0.0003083, 0.0001025, 0.0001039, 0.000105, 0.000105, 0.00042, 0.0001042, 0.0001047, 0.0001056, 0.0003175, 0.0001072, 0.0001089, 0.0001103, 0.0001103, 0.0003325, 0.0001103, 0.0001108, 0.0001117, 0.0001114, 0.0003367, 0.0001133, 0.0001133, 0.0001139, 0.0001131, 0.0003358, 0.0001111, 0.0001114, 0.0001125, 0.0001122, 0.0003375, 0.0001125, 0.0001125, 0.0001128, 0.0001136, 0.0003417, 0.0001139, 0.0001133, 0.0001139, 0.0001133, 0.0003392, 0.0001122, 0.0001122, 0.0001125, 0.0001125, 0.0003342, 0.0001111, 0.0001108, 0.0001119, 0.0001119, 0.0003358, 0.0001111, 0.0001114, 0.0001128, 0.0001128, 0.0003433, 0.000115, 0.0001147, 0.0001156, 0.0001153, 0.0003467, 0.0001156, 0.0001147, 0.0002322, 0.0003483, 0.0001156, 0.0001158, 0.0001169, 0.0001172, 0.0003517, 0.0001172, 0.0001175, 0.0001183, 0.0001183, 0.000355, 0.0001181, 0.0001183, 0.0001189, 0.0001189, 0.0003567, 0.0001192, 0.0001194, 0.0001206],
+  "trades": [[0, 49], [93, 198], [270, 363], [399, 440], [483, 589]],
+  "exposures": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  "series": [
+    ["2024-05-28T00:00:00+00:00", 0.0002218, 0.0002218],
+    ["2024-05-29T00:00:00+00:00", -0.0012989, -0.0012989],
+    ["2024-05-30T00:00:00+00:00", -0.0015173, -0.0015173],
+    ["2024-05-31T00:00:00+00:00", 0.0035892, 0.0035892],
+    ["2024-06-03T00:00:00+00:00", 0.0007499, 0.0007499],
+    ["2024-06-04T00:00:00+00:00", 0.0004899, 0.0004899],
+    ["2024-06-05T00:00:00+00:00", 1.44e-05, 1.44e-05],
+    ["2024-06-06T00:00:00+00:00", 0.0010658, 0.0010658],
+    ["2024-06-07T00:00:00+00:00", 0.0016258, 0.0016258],
+    ["2024-06-10T00:00:00+00:00", 0.0001724, 0.0001724],
+    ["2024-06-11T00:00:00+00:00", 0.0, 0.0],
+    ["2024-06-12T00:00:00+00:00", -0.001192, -0.001192],
+    ["2024-06-13T00:00:00+00:00", 0.0004601, 0.0004601],
+    ["2024-06-14T00:00:00+00:00", 0.0008623, 0.0008623],
+    ["2024-06-17T00:00:00+00:00", -0.0068496, -0.0068496],
+    ["2024-06-18T00:00:00+00:00", -0.0019664, -0.0019664],
+    ["2024-06-20T00:00:00+00:00", 0.0061571, 0.0061571],
+    ["2024-06-21T00:00:00+00:00", 0.003698, 0.003698],
+    ["2024-06-24T00:00:00+00:00", 0.0011614, 0.0011614],
+    ["2024-06-25T00:00:00+00:00", 0.001246, 0.001246],
+    ["2024-06-26T00:00:00+00:00", 0.0012015, 0.0012015],
+    ["2024-06-27T00:00:00+00:00", 0.0010429, 0.0010429],
+    ["2024-06-28T00:00:00+00:00", 0.0006422, 0.0006422],
+    ["2024-07-01T00:00:00+00:00", 0.0025245, 0.0025245],
+    ["2024-07-02T00:00:00+00:00", 4.27e-05, 4.27e-05],
+    ["2024-07-03T00:00:00+00:00", -0.0007825, -0.0007825],
+    ["2024-07-05T00:00:00+00:00", -0.0014665, -0.0014665],
+    ["2024-07-08T00:00:00+00:00", 0.0006416, 0.0006416],
+    ["2024-07-09T00:00:00+00:00", 0.0001852, 0.0001852],
+    ["2024-07-10T00:00:00+00:00", -0.0086904, -0.0086904],
+    ["2024-07-11T00:00:00+00:00", 0.0093415, 0.0093415],
+    ["2024-07-12T00:00:00+00:00", -0.0035881, -0.0035881],
+    ["2024-07-15T00:00:00+00:00", -0.0020577, -0.0020577],
+    ["2024-07-16T00:00:00+00:00", -0.0076178, -0.0076178],
+    ["2024-07-17T00:00:00+00:00", 0.0179932, 0.0179932],
+    ["2024-07-18T00:00:00+00:00", 0.0030191, 0.0030191],
+    ["2024-07-19T00:00:00+00:00", -0.0001934, -0.0001934],
+    ["2024-07-22T00:00:00+00:00", 0.00178, 0.00178],
+    ["2024-07-23T00:00:00+00:00", 0.0007756, 0.0007756],
+    ["2024-07-24T00:00:00+00:00", -0.0041428, -0.0041428],
+    ["2024-07-25T00:00:00+00:00", -0.0024904, -0.0024904],
+    ["2024-07-26T00:00:00+00:00", 0.0056032, 0.0056032],
+    ["2024-07-29T00:00:00+00:00", 0.0014953, 0.0014953],
+    ["2024-07-30T00:00:00+00:00", -0.001648, -0.001648],
+    ["2024-07-31T00:00:00+00:00", 0.0044159, 0.0044159],
+    ["2024-08-01T00:00:00+00:00", -0.0017417, -0.0017417],
+    ["2024-08-02T00:00:00+00:00", -0.0117632, -0.0117632],
+    ["2024-08-05T00:00:00+00:00", -0.0179403, -0.0179403],
+    ["2024-08-06T00:00:00+00:00", 0.0057269, 0.0057269],
+    ["2024-08-07T00:00:00+00:00", -0.0068187, -0.0068187],
+    ["2024-08-08T00:00:00+00:00", -0.0003587, 0.0208433],
+    ["2024-08-09T00:00:00+00:00", 0.0001414, 0.0055168],
+    ["2024-08-12T00:00:00+00:00", 0.0004242, 0.0014706],
+    ["2024-08-13T00:00:00+00:00", 0.0001414, 0.0103639],
+    ["2024-08-14T00:00:00+00:00", 0.0001414, 0.0028229],
+    ["2024-08-15T00:00:00+00:00", 0.0001408, 0.0006828],
+    ["2024-08-16T00:00:00+00:00", 0.0001406, -0.0005039],
+    ["2024-08-19T00:00:00+00:00", 0.0004225, -0.0005153],
+    ["2024-08-20T00:00:00+00:00", 0.0001414, -0.0003483],
+    ["2024-08-21T00:00:00+00:00", 0.0001411, -0.0009757],
+    ["2024-08-22T00:00:00+00:00", 0.0001406, 0.0015905],
+    ["2024-08-23T00:00:00+00:00", 0.00014, -0.0007801],
+    ["2024-08-26T00:00:00+00:00", 0.0004183, 0.0022305],
+    ["2024-08-27T00:00:00+00:00", 0.00014, 0.0005425],
+    ["2024-08-28T00:00:00+00:00", 0.0001392, 0.0008619],
+    ["2024-08-29T00:00:00+00:00", 0.0001383, 0.0020974],
+    ["2024-08-30T00:00:00+00:00", 0.0001383, -0.0012475],
+    ["2024-09-03T00:00:00+00:00", 0.0005511, 0.002623],
+    ["2024-09-04T00:00:00+00:00", 0.0001383, 0.0002492],
+    ["2024-09-05T00:00:00+00:00", 0.0001383, 0.0009133],
+    ["2024-09-06T00:00:00+00:00", 0.0001381, -0.005005],
+    ["2024-09-09T00:00:00+00:00", 0.0004133, 0.0057249],
+    ["2024-09-10T00:00:00+00:00", 0.0001372, 0.0014922],
+    ["2024-09-11T00:00:00+00:00", 0.0001369, 0.002704],
+    ["2024-09-12T00:00:00+00:00", 0.0001358, 0.0005366],
+    ["2024-09-13T00:00:00+00:00", 0.0001347, 0.0002475],
+    ["2024-09-16T00:00:00+00:00", 0.0004075, 0.0001925],
+    ["2024-09-17T00:00:00+00:00", 0.0001347, -0.0001649],
+    ["2024-09-18T00:00:00+00:00", 0.0001328, 0.0022683],
+    ["2024-09-19T00:00:00+00:00", 0.0001319, -0.0023729],
+    ["2024-09-20T00:00:00+00:00", 0.0001319, 0.0027394],
+    ["2024-09-23T00:00:00+00:00", 0.0003875, 0.0013842],
+    ["2024-09-24T00:00:00+00:00", 0.0001281, 0.0005337],
+    ["2024-09-25T00:00:00+00:00", 0.0001267, 0.0008617],
+    ["2024-09-26T00:00:00+00:00", 0.0001258, -0.0006287],
+    ["2024-09-27T00:00:00+00:00", 0.000125, -0.0003009],
+    ["2024-09-30T00:00:00+00:00", 0.0003758, 0.0003557],
+    ["2024-10-01T00:00:00+00:00", 0.000125, 0.0007658],
+    ["2024-10-02T00:00:00+00:00", 0.000125, 0.0011888],
+    ["2024-10-03T00:00:00+00:00", 0.0001256, 0.0003139],
+    ["2024-10-04T00:00:00+00:00", 0.000125, 0.0016099],
+    ["2024-10-07T00:00:00+00:00", 0.0003733, 0.0010489],
+    ["2024-10-08T00:00:00+00:00", 0.0001244, 0.0008437],
+    ["2024-10-09T00:00:00+00:00", -0.002185, -0.0016859],
+    ["2024-10-10T00:00:00+00:00", 0.0028055, 0.0028055],
+    ["2024-10-11T00:00:00+00:00", -0.0007334, -0.0007334],
+    ["2024-10-14T00:00:00+00:00", -0.0046072, -0.0046072],
+    ["2024-10-15T00:00:00+00:00", 0.0077279, 0.0077279],
+    ["2024-10-16T00:00:00+00:00", -0.0011246, -0.0011246],
+    ["2024-10-17T00:00:00+00:00", 0.0019397, 0.0019397],
+    ["2024-10-18T00:00:00+00:00", -0.0014101, -0.0014101],
+    ["2024-10-21T00:00:00+00:00", 0.0007453, 0.0007453],
+    ["2024-10-22T00:00:00+00:00", 0.000352, 0.000352],
+    ["2024-10-23T00:00:00+00:00", -0.0009204, -0.0009204],
+    ["2024-10-24T00:00:00+00:00", 0.0010025, 0.0010025],
+    ["2024-10-25T00:00:00+00:00", -0.0001489, -0.0001489],
+    ["2024-10-28T00:00:00+00:00", 0.0014349, 0.0014349],
+    ["2024-10-29T00:00:00+00:00", 0.0004866, 0.0004866],
+    ["2024-10-30T00:00:00+00:00", 0.0008241, 0.0008241],
+    ["2024-10-31T00:00:00+00:00", -0.0056157, -0.0056157],
+    ["2024-11-01T00:00:00+00:00", 0.0021449, 0.0021449],
+    ["2024-11-04T00:00:00+00:00", 0.000447, 0.000447],
+    ["2024-11-05T00:00:00+00:00", 0.004861, 0.004861],
+    ["2024-11-06T00:00:00+00:00", 0.0045141, 0.0045141],
+    ["2024-11-07T00:00:00+00:00", -0.000228, -0.000228],
+    ["2024-11-08T00:00:00+00:00", -0.0002415, -0.0002415],
+    ["2024-11-11T00:00:00+00:00", 0.0008723, 0.0008723],
+    ["2024-11-12T00:00:00+00:00", 0.0017432, 0.0017432],
+    ["2024-11-13T00:00:00+00:00", 0.0009102, 0.0009102],
+    ["2024-11-14T00:00:00+00:00", 0.0004012, 0.0004012],
+    ["2024-11-15T00:00:00+00:00", -0.0005434, -0.0005434],
+    ["2024-11-18T00:00:00+00:00", 0.0012567, 0.0012567],
+    ["2024-11-19T00:00:00+00:00", -0.0005207, -0.0005207],
+    ["2024-11-20T00:00:00+00:00", -0.000521, -0.000521],
+    ["2024-11-21T00:00:00+00:00", 0.000147, 0.000147],
+    ["2024-11-22T00:00:00+00:00", 0.0014968, 0.0014968],
+    ["2024-11-25T00:00:00+00:00", 0.0009074, 0.0009074],
+    ["2024-11-26T00:00:00+00:00", -0.0011065, -0.0011065],
+    ["2024-11-27T00:00:00+00:00", 0.0021088, 0.0021088],
+    ["2024-11-29T00:00:00+00:00", -0.0018646, -0.0018646],
+    ["2024-12-02T00:00:00+00:00", 0.0001601, 0.0001601],
+    ["2024-12-03T00:00:00+00:00", 0.0006404, 0.0006404],
+    ["2024-12-04T00:00:00+00:00", -0.0035199, -0.0035199],
+    ["2024-12-05T00:00:00+00:00", 0.0019133, 0.0019133],
+    ["2024-12-06T00:00:00+00:00", -0.0002137, -0.0002137],
+    ["2024-12-09T00:00:00+00:00", 0.0042342, 0.0042342],
+    ["2024-12-10T00:00:00+00:00", 0.002341, 0.002341],
+    ["2024-12-11T00:00:00+00:00", -0.0037421, -0.0037421],
+    ["2024-12-12T00:00:00+00:00", 0.0045553, 0.0045553],
+    ["2024-12-13T00:00:00+00:00", 0.0016707, 0.0016707],
+    ["2024-12-16T00:00:00+00:00", -0.0020253, -0.0020253],
+    ["2024-12-17T00:00:00+00:00", 0.0030375, 0.0030375],
+    ["2024-12-18T00:00:00+00:00", 0.0138189, 0.0138189],
+    ["2024-12-19T00:00:00+00:00", -0.0101088, -0.0101088],
+    ["2024-12-20T00:00:00+00:00", 0.0006426, 0.0006426],
+    ["2024-12-23T00:00:00+00:00", 0.0008687, 0.0008687],
+    ["2024-12-24T00:00:00+00:00", -1.32e-05, -1.32e-05],
+    ["2024-12-26T00:00:00+00:00", 0.0005392, 0.0005392],
+    ["2024-12-27T00:00:00+00:00", 0.0025367, 0.0025367],
+    ["2024-12-30T00:00:00+00:00", 0.0012848, 0.0012848],
+    ["2024-12-31T00:00:00+00:00", 0.0007332, 0.0007332],
+    ["2025-01-02T00:00:00+00:00", 0.0001178, 0.0001178],
+    ["2025-01-03T00:00:00+00:00", 0.0016876, 0.0016876],
+    ["2025-01-06T00:00:00+00:00", 0.000209, 0.000209],
+    ["2025-01-07T00:00:00+00:00", 0.0005484, 0.0005484],
+    ["2025-01-08T00:00:00+00:00", 0.0006917, 0.0006917],
+    ["2025-01-10T00:00:00+00:00", -0.0005999, -0.0005999],
+    ["2025-01-13T00:00:00+00:00", 0.0012005, 0.0012005],
+    ["2025-01-14T00:00:00+00:00", 0.0005083, 0.0005083],
+    ["2025-01-15T00:00:00+00:00", 0.0008207, 0.0008207],
+    ["2025-01-16T00:00:00+00:00", 0.0001432, 0.0001432],
+    ["2025-01-17T00:00:00+00:00", -0.0007762, -0.0007762],
+    ["2025-01-21T00:00:00+00:00", 0.0017184, 0.0017184],
+    ["2025-01-22T00:00:00+00:00", -0.0005718, -0.0005718],
+    ["2025-01-23T00:00:00+00:00", -0.0014434, -0.0014434],
+    ["2025-01-24T00:00:00+00:00", 0.0018231, 0.0018231],
+    ["2025-01-27T00:00:00+00:00", 0.0011439, 0.0011439],
+    ["2025-01-28T00:00:00+00:00", 0.0006362, 0.0006362],
+    ["2025-01-29T00:00:00+00:00", 0.0013105, 0.0013105],
+    ["2025-01-30T00:00:00+00:00", 0.0002332, 0.0002332],
+    ["2025-01-31T00:00:00+00:00", 0.0008162, 0.0008162],
+    ["2025-02-03T00:00:00+00:00", -0.0003236, -0.0003236],
+    ["2025-02-04T00:00:00+00:00", 0.0024085, 0.0024085],
+    ["2025-02-05T00:00:00+00:00", 0.0013305, 0.0013305],
+    ["2025-02-06T00:00:00+00:00", 0.0006837, 0.0006837],
+    ["2025-02-07T00:00:00+00:00", 0.0014181, 0.0014181],
+    ["2025-02-10T00:00:00+00:00", 0.0014676, 0.0014676],
+    ["2025-02-11T00:00:00+00:00", 0.0003342, 0.0003342],
+    ["2025-02-12T00:00:00+00:00", 0.0007068, 0.0007068],
+    ["2025-02-13T00:00:00+00:00", -0.0004623, -0.0004623],
+    ["2025-02-14T00:00:00+00:00", 0.001092, 0.001092],
+    ["2025-02-18T00:00:00+00:00", 0.00077, 0.00077],
+    ["2025-02-19T00:00:00+00:00", 6.41e-05, 6.41e-05],
+    ["2025-02-20T00:00:00+00:00", 0.0003334, 0.0003334],
+    ["2025-02-21T00:00:00+00:00", -0.0022324, -0.0022324],
+    ["2025-02-24T00:00:00+00:00", -0.0010658, -0.0010658],
+    ["2025-02-25T00:00:00+00:00", -0.001504, -0.001504],
+    ["2025-02-26T00:00:00+00:00", 2.57e-05, 2.57e-05],
+    ["2025-02-27T00:00:00+00:00", -0.0076854, -0.0076854],
+    ["2025-02-28T00:00:00+00:00", 0.0088346, 0.0088346],
+    ["2025-03-03T00:00:00+00:00", -0.0092073, -0.0092073],
+    ["2025-03-04T00:00:00+00:00", -0.0081118, -0.0081118],
+    ["2025-03-05T00:00:00+00:00", 0.0074323, 0.0074323],
+    ["2025-03-06T00:00:00+00:00", -0.0133782, -0.0133782],
+    ["2025-03-07T00:00:00+00:00", 0.0050684, 0.0050684],
+    ["2025-03-10T00:00:00+00:00", -0.0222539, -0.0222539],
+    ["2025-03-11T00:00:00+00:00", -0.0083861, -0.0083861],
+    ["2025-03-12T00:00:00+00:00", 0.0013375, 0.0013375],
+    ["2025-03-13T00:00:00+00:00", -0.0146249, -0.0146249],
+    ["2025-03-14T00:00:00+00:00", -0.0003835, 0.0181828],
+    ["2025-03-17T00:00:00+00:00", 0.0003508, 0.0086736],
+    ["2025-03-18T00:00:00+00:00", 0.0001167, -0.0154915],
+    ["2025-03-19T00:00:00+00:00", 0.0001167, 0.0142186],
+    ["2025-03-20T00:00:00+00:00", 0.0001167, -0.0045129],
+    ["2025-03-21T00:00:00+00:00", 0.0001167, -0.0125014],
+    ["2025-03-24T00:00:00+00:00", 0.00035, -0.0011132],
+    ["2025-03-25T00:00:00+00:00", 0.0001164, 0.0005164],
+    ["2025-03-26T00:00:00+00:00", 0.0001164, 0.002771],
+    ["2025-03-27T00:00:00+00:00", 0.0001164, 0.0010566],
+    ["2025-03-28T00:00:00+00:00", 0.0001164, -0.0010555],
+    ["2025-03-31T00:00:00+00:00", 0.00035, 0.0019371],
+    ["2025-04-01T00:00:00+00:00", 0.0001167, 0.0007841],
+    ["2025-04-02T00:00:00+00:00", 0.0001167, 0.0005809],
+    ["2025-04-03T00:00:00+00:00", 0.0001169, -0.0149999],
+    ["2025-04-04T00:00:00+00:00", 0.0001167, -0.0318137],
+    ["2025-04-07T00:00:00+00:00", 0.0003508, 0.0006229],
+    ["2025-04-08T00:00:00+00:00", 0.0001167, -0.0093238],
+    ["2025-04-09T00:00:00+00:00", 0.0001158, 0.050457],
+    ["2025-04-10T00:00:00+00:00", 0.0001158, -0.0196729],
+    ["2025-04-11T00:00:00+00:00", 0.0001164, 0.0112889],
+    ["2025-04-14T00:00:00+00:00", 0.0003533, 0.0119995],
+    ["2025-04-15T00:00:00+00:00", 0.0001172, 0.0040382],
+    ["2025-04-16T00:00:00+00:00", 0.0001175, -0.0226337],
+    ["2025-04-17T00:00:00+00:00", 0.0001172, 0.0079955],
+    ["2025-04-21T00:00:00+00:00", 0.0004689, -0.0014074],
+    ["2025-04-22T00:00:00+00:00", 0.0001175, 0.0023174],
+    ["2025-04-23T00:00:00+00:00", 0.0001175, 0.0001505],
+    ["2025-04-24T00:00:00+00:00", 0.0001172, -0.002681],
+    ["2025-04-25T00:00:00+00:00", 0.0001172, -0.0004937],
+    ["2025-04-28T00:00:00+00:00", 0.0003517, 0.000837],
+    ["2025-04-29T00:00:00+00:00", 0.0001169, -0.0010009],
+    ["2025-04-30T00:00:00+00:00", 0.0001169, 0.0007686],
+    ["2025-05-01T00:00:00+00:00", 0.0001167, -0.0026879],
+    ["2025-05-02T00:00:00+00:00", 0.0001167, -0.0046202],
+    ["2025-05-05T00:00:00+00:00", 0.00035, 0.0031497],
+    ["2025-05-06T00:00:00+00:00", 0.0001167, 0.0038421],
+    ["2025-05-07T00:00:00+00:00", 0.0001172, -0.0011661],
+    ["2025-05-08T00:00:00+00:00", 0.0001172, -0.0022662],
+    ["2025-05-09T00:00:00+00:00", 0.0001172, 0.0015693],
+    ["2025-05-12T00:00:00+00:00", 0.0003517, -0.0145274],
+    ["2025-05-13T00:00:00+00:00", 0.0001175, -0.0022733],
+    ["2025-05-14T00:00:00+00:00", 0.0001172, -0.0007409],
+    ["2025-05-15T00:00:00+00:00", 0.0001197, 8.39e-05],
+    ["2025-05-16T00:00:00+00:00", 0.0001192, -0.0013009],
+    ["2025-05-19T00:00:00+00:00", 0.0003575, 8.4e-05],
+    ["2025-05-20T00:00:00+00:00", 0.0001186, 0.0011478],
+    ["2025-05-21T00:00:00+00:00", 0.0001181, -0.0014681],
+    ["2025-05-22T00:00:00+00:00", 0.0001189, 0.0007421],
+    ["2025-05-23T00:00:00+00:00", 0.0001183, -0.0018609],
+    ["2025-05-27T00:00:00+00:00", 0.0004711, 0.0057614],
+    ["2025-05-28T00:00:00+00:00", 0.0001181, 0.0004739],
+    ["2025-05-29T00:00:00+00:00", 0.0001178, 0.000808],
+    ["2025-05-30T00:00:00+00:00", 0.0001178, 0.0007099],
+    ["2025-06-02T00:00:00+00:00", 0.0003533, 0.0016831],
+    ["2025-06-03T00:00:00+00:00", 0.0001181, 0.0007221],
+    ["2025-06-04T00:00:00+00:00", 0.0001181, 0.0008048],
+    ["2025-06-05T00:00:00+00:00", 0.0001181, 0.0004437],
+    ["2025-06-06T00:00:00+00:00", 0.0001178, 0.0007484],
+    ["2025-06-09T00:00:00+00:00", 0.0003542, 0.0010802],
+    ["2025-06-10T00:00:00+00:00", 0.0001181, -0.000581],
+    ["2025-06-11T00:00:00+00:00", 0.0001181, 0.0010797],
+    ["2025-06-12T00:00:00+00:00", 0.0001181, -2.77e-05],
+    ["2025-06-13T00:00:00+00:00", 0.0001183, 0.0013827],
+    ["2025-06-16T00:00:00+00:00", 0.000355, 0.0008975],
+    ["2025-06-17T00:00:00+00:00", 0.0001186, 9.66e-05],
+    ["2025-06-18T00:00:00+00:00", 0.0001183, 0.0006621],
+    ["2025-06-20T00:00:00+00:00", 0.0002356, -4.91e-05],
+    ["2025-06-23T00:00:00+00:00", 0.0003525, 0.0012126],
+    ["2025-06-24T00:00:00+00:00", 0.0001175, -0.0007707],
+    ["2025-06-25T00:00:00+00:00", 0.0001169, 0.00073],
+    ["2025-06-26T00:00:00+00:00", -0.0026322, -0.0021333],
+    ["2025-06-27T00:00:00+00:00", -0.0014482, -0.0014482],
+    ["2025-06-30T00:00:00+00:00", -0.0011465, -0.0011465],
+    ["2025-07-01T00:00:00+00:00", 0.0002351, 0.0002351],
+    ["2025-07-02T00:00:00+00:00", -0.001977, -0.001977],
+    ["2025-07-03T00:00:00+00:00", -0.0036848, -0.0036848],
+    ["2025-07-07T00:00:00+00:00", 0.004491, 0.004491],
+    ["2025-07-08T00:00:00+00:00", 0.0014257, 0.0014257],
+    ["2025-07-09T00:00:00+00:00", -0.0035385, -0.0035385],
+    ["2025-07-10T00:00:00+00:00", -0.0017339, -0.0017339],
+    ["2025-07-11T00:00:00+00:00", 0.0027513, 0.0027513],
+    ["2025-07-14T00:00:00+00:00", -0.00097, -0.00097],
+    ["2025-07-15T00:00:00+00:00", 0.0041889, 0.0041889],
+    ["2025-07-16T00:00:00+00:00", -0.0027487, -0.0027487],
+    ["2025-07-17T00:00:00+00:00", -0.0072163, -0.0072163],
+    ["2025-07-18T00:00:00+00:00", -0.0053846, -0.0053846],
+    ["2025-07-21T00:00:00+00:00", 0.0012618, 0.0012618],
+    ["2025-07-22T00:00:00+00:00", 0.0008121, 0.0008121],
+    ["2025-07-23T00:00:00+00:00", 0.0002099, 0.0002099],
+    ["2025-07-24T00:00:00+00:00", 0.0001679, 0.0001679],
+    ["2025-07-25T00:00:00+00:00", 0.0002797, 0.0002797],
+    ["2025-07-28T00:00:00+00:00", 0.0017198, 0.0017198],
+    ["2025-07-29T00:00:00+00:00", 0.0008375, 0.0008375],
+    ["2025-07-30T00:00:00+00:00", 0.0009483, 0.0009483],
+    ["2025-07-31T00:00:00+00:00", 0.0007384, 0.0007384],
+    ["2025-08-01T00:00:00+00:00", -0.0018796, -0.0018796],
+    ["2025-08-04T00:00:00+00:00", 0.0046589, 0.0046589],
+    ["2025-08-05T00:00:00+00:00", 0.0004304, 0.0004304],
+    ["2025-08-06T00:00:00+00:00", 0.0009715, 0.0009715],
+    ["2025-08-07T00:00:00+00:00", 0.000513, 0.000513],
+    ["2025-08-08T00:00:00+00:00", 0.000194, 0.000194],
+    ["2025-08-11T00:00:00+00:00", 0.0009976, 0.0009976],
+    ["2025-08-12T00:00:00+00:00", -0.0007336, -0.0007336],
+    ["2025-08-13T00:00:00+00:00", -0.0004571, -0.0004571],
+    ["2025-08-14T00:00:00+00:00", 0.0013165, 0.0013165],
+    ["2025-08-15T00:00:00+00:00", 0.0002708, 0.0002708],
+    ["2025-08-18T00:00:00+00:00", 0.0014382, 0.0014382],
+    ["2025-08-19T00:00:00+00:00", 0.0001105, 0.0001105],
+    ["2025-08-20T00:00:00+00:00", -0.0001243, -0.0001243],
+    ["2025-08-21T00:00:00+00:00", -0.0010495, -0.0010495],
+    ["2025-08-22T00:00:00+00:00", 0.0033592, 0.0033592],
+    ["2025-08-25T00:00:00+00:00", 0.0012951, 0.0012951],
+    ["2025-08-26T00:00:00+00:00", 0.0003578, 0.0003578],
+    ["2025-08-27T00:00:00+00:00", -0.0001651, -0.0001651],
+    ["2025-08-28T00:00:00+00:00", 0.0009492, 0.0009492],
+    ["2025-08-29T00:00:00+00:00", 0.0005085, 0.0005085],
+    ["2025-09-02T00:00:00+00:00", -0.0001099, -0.0001099],
+    ["2025-09-03T00:00:00+00:00", 0.0016349, 0.0016349],
+    ["2025-09-04T00:00:00+00:00", 0.0007955, 0.0007955],
+    ["2025-09-05T00:00:00+00:00", 0.0012335, 0.0012335],
+    ["2025-09-08T00:00:00+00:00", 0.0008761, 0.0008761],
+    ["2025-09-09T00:00:00+00:00", 0.0002872, 0.0002872],
+    ["2025-09-10T00:00:00+00:00", -0.0001641, -0.0001641],
+    ["2025-09-11T00:00:00+00:00", -0.0013948, -0.0013948],
+    ["2025-09-12T00:00:00+00:00", 0.0010133, 0.0010133],
+    ["2025-09-15T00:00:00+00:00", -0.0014774, -0.0014774],
+    ["2025-09-16T00:00:00+00:00", 0.0008083, 0.0008083],
+    ["2025-09-17T00:00:00+00:00", 0.0022724, 0.0022724],
+    ["2025-09-18T00:00:00+00:00", 0.0004644, 0.0004644],
+    ["2025-09-19T00:00:00+00:00", -0.0013087, -0.0013087],
+    ["2025-09-22T00:00:00+00:00", -0.0004645, -0.0004645],
+    ["2025-09-23T00:00:00+00:00", 0.0009432, 0.0009432],
+    ["2025-09-24T00:00:00+00:00", 0.0014476, 0.0014476],
+    ["2025-09-25T00:00:00+00:00", 0.0006682, 0.0006682],
+    ["2025-09-26T00:00:00+00:00", 0.0018125, 0.0018125],
+    ["2025-09-29T00:00:00+00:00", 0.0010882, 0.0010882],
+    ["2025-09-30T00:00:00+00:00", -1.36e-05, -1.36e-05],
+    ["2025-10-01T00:00:00+00:00", -0.0001766, -0.0001766],
+    ["2025-10-02T00:00:00+00:00", 0.0003126, 0.0003126],
+    ["2025-10-03T00:00:00+00:00", 0.0009646, 0.0009646],
+    ["2025-10-06T00:00:00+00:00", 0.0007601, 0.0007601],
+    ["2025-10-07T00:00:00+00:00", 0.00118, 0.00118],
+    ["2025-10-08T00:00:00+00:00", 5.42e-05, 5.42e-05],
+    ["2025-10-09T00:00:00+00:00", 0.0013004, 0.0013004],
+    ["2025-10-10T00:00:00+00:00", -0.0033416, -0.0033416],
+    ["2025-10-13T00:00:00+00:00", 0.005321, 0.005321],
+    ["2025-10-14T00:00:00+00:00", 6.75e-05, 6.75e-05],
+    ["2025-10-15T00:00:00+00:00", 0.0007156, 0.0007156],
+    ["2025-10-16T00:00:00+00:00", 0.0002428, 0.0002428],
+    ["2025-10-17T00:00:00+00:00", 0.0011008, 0.0011008],
+    ["2025-10-20T00:00:00+00:00", 0.0014006, 0.0014006],
+    ["2025-10-21T00:00:00+00:00", 0.0006724, 0.0006724],
+    ["2025-10-22T00:00:00+00:00", 0.0009004, 0.0009004],
+    ["2025-10-23T00:00:00+00:00", 0.0001746, 0.0001746],
+    ["2025-10-24T00:00:00+00:00", -0.0010605, -0.0010605],
+    ["2025-10-27T00:00:00+00:00", -0.0027684, -0.0027684],
+    ["2025-10-28T00:00:00+00:00", -0.0009433, -0.0009433],
+    ["2025-10-29T00:00:00+00:00", -0.0002968, -0.0002968],
+    ["2025-10-30T00:00:00+00:00", 0.003778, 0.003778],
+    ["2025-10-31T00:00:00+00:00", -0.0004705, -0.0004705],
+    ["2025-11-03T00:00:00+00:00", 0.0006455, 0.0006455],
+    ["2025-11-04T00:00:00+00:00", 0.0031987, 0.0031987],
+    ["2025-11-05T00:00:00+00:00", 0.0003483, 0.0003483],
+    ["2025-11-06T00:00:00+00:00", 0.0018347, 0.0018347],
+    ["2025-11-07T00:00:00+00:00", -0.0003942, 0.000762],
+    ["2025-11-10T00:00:00+00:00", 0.0003167, -0.001643],
+    ["2025-11-11T00:00:00+00:00", 0.0001047, 5.35e-05],
+    ["2025-11-12T00:00:00+00:00", 0.0001047, 8.03e-05],
+    ["2025-11-13T00:00:00+00:00", 0.0001047, 0.0031036],
+    ["2025-11-14T00:00:00+00:00", 0.0001053, 0.0008802],
+    ["2025-11-17T00:00:00+00:00", 0.0003158, 0.0008128],
+    ["2025-11-18T00:00:00+00:00", 0.0001056, 0.0002263],
+    ["2025-11-19T00:00:00+00:00", 0.0001056, 0.0003461],
+    ["2025-11-20T00:00:00+00:00", 0.0001056, 0.0001331],
+    ["2025-11-21T00:00:00+00:00", 0.000105, 0.0007334],
+    ["2025-11-24T00:00:00+00:00", 0.0003158, 0.0003588],
+    ["2025-11-25T00:00:00+00:00", 0.000105, -0.0009033],
+    ["2025-11-26T00:00:00+00:00", 0.0001042, -0.001622],
+    ["2025-11-28T00:00:00+00:00", 0.0002083, -0.0012118],
+    ["2025-12-01T00:00:00+00:00", 0.0003117, 0.0026],
+    ["2025-12-02T00:00:00+00:00", 0.0001044, -0.000133],
+    ["2025-12-03T00:00:00+00:00", 0.0001036, -0.0008113],
+    ["2025-12-04T00:00:00+00:00", 0.0001031, 0.0001198],
+    ["2025-12-05T00:00:00+00:00", 0.0001022, -0.0001464],
+    ["2025-12-08T00:00:00+00:00", 0.0003033, 0.0019834],
+    ["2025-12-09T00:00:00+00:00", 0.0001008, 0.0009831],
+    ["2025-12-10T00:00:00+00:00", 0.0001006, -0.0028402],
+    ["2025-12-11T00:00:00+00:00", 0.0001011, -0.0004792],
+    ["2025-12-12T00:00:00+00:00", 0.0001011, 0.0073905],
+    ["2025-12-15T00:00:00+00:00", 0.0003, 0.0019299],
+    ["2025-12-16T00:00:00+00:00", 9.94e-05, 0.0025199],
+    ["2025-12-17T00:00:00+00:00", 9.83e-05, 0.0022898],
+    ["2025-12-18T00:00:00+00:00", 9.89e-05, 0.0004202],
+    ["2025-12-19T00:00:00+00:00", 9.89e-05, -1.78e-05],
+    ["2025-12-22T00:00:00+00:00", 0.0002958, 0.0013643],
+    ["2025-12-23T00:00:00+00:00", 9.81e-05, -0.000655],
+    ["2025-12-24T00:00:00+00:00", 9.83e-05, -0.0006686],
+    ["2025-12-26T00:00:00+00:00", 0.0001978, 0.0012068],
+    ["2025-12-29T00:00:00+00:00", 0.0002967, 0.00245],
+    ["2025-12-30T00:00:00+00:00", 0.0004801, 0.0009802],
+    ["2025-12-31T00:00:00+00:00", 0.001606, 0.001606],
+    ["2026-01-02T00:00:00+00:00", 0.0013036, 0.0013036],
+    ["2026-01-05T00:00:00+00:00", -6.51e-05, -6.51e-05],
+    ["2026-01-06T00:00:00+00:00", -0.0016405, -0.0016405],
+    ["2026-01-07T00:00:00+00:00", 0.0019301, 0.0019301],
+    ["2026-01-08T00:00:00+00:00", 0.0006768, 0.0006768],
+    ["2026-01-09T00:00:00+00:00", -0.0010796, -0.0010796],
+    ["2026-01-12T00:00:00+00:00", 9.12e-05, 9.12e-05],
+    ["2026-01-13T00:00:00+00:00", 0.0022916, 0.0022916],
+    ["2026-01-14T00:00:00+00:00", 0.0020395, 0.0020395],
+    ["2026-01-15T00:00:00+00:00", 0.000363, 0.000363],
+    ["2026-01-16T00:00:00+00:00", -0.0003475, -0.0003475],
+    ["2026-01-20T00:00:00+00:00", -0.0032653, -0.0032653],
+    ["2026-01-21T00:00:00+00:00", 0.004017, 0.004017],
+    ["2026-01-22T00:00:00+00:00", 0.0015797, 0.0015797],
+    ["2026-01-23T00:00:00+00:00", 0.0005171, 0.0005171],
+    ["2026-01-26T00:00:00+00:00", 0.0010595, 0.0010595],
+    ["2026-01-27T00:00:00+00:00", 2.58e-05, 2.58e-05],
+    ["2026-01-28T00:00:00+00:00", 9.03e-05, 9.03e-05],
+    ["2026-01-29T00:00:00+00:00", 0.0006066, 0.0006066],
+    ["2026-01-30T00:00:00+00:00", 0.0002838, 0.0002838],
+    ["2026-02-02T00:00:00+00:00", 0.0019986, 0.0019986],
+    ["2026-02-03T00:00:00+00:00", -0.0005276, -0.0005276],
+    ["2026-02-04T00:00:00+00:00", -0.0013262, -0.0013262],
+    ["2026-02-05T00:00:00+00:00", -0.0039322, -0.0039322],
+    ["2026-02-06T00:00:00+00:00", 0.0074165, 0.0074165],
+    ["2026-02-09T00:00:00+00:00", 0.0016831, 0.0016831],
+    ["2026-02-10T00:00:00+00:00", 0.0001283, 0.0001283],
+    ["2026-02-11T00:00:00+00:00", 0.000513, 0.000513],
+    ["2026-02-12T00:00:00+00:00", -0.0031661, -0.0031661],
+    ["2026-02-13T00:00:00+00:00", 0.0014788, 0.0014788],
+    ["2026-02-17T00:00:00+00:00", 0.0026065, 0.0026065],
+    ["2026-02-18T00:00:00+00:00", 0.0010501, 0.0010501],
+    ["2026-02-19T00:00:00+00:00", 0.0002687, 0.0002687],
+    ["2026-02-20T00:00:00+00:00", -0.000311, -0.000311],
+    ["2026-02-23T00:00:00+00:00", -0.0005115, -0.0005115],
+    ["2026-02-24T00:00:00+00:00", 0.0022261, 0.0022261],
+    ["2026-02-25T00:00:00+00:00", 0.0012893, 0.0012893],
+    ["2026-02-26T00:00:00+00:00", 0.0010709, 0.0010709],
+    ["2026-02-27T00:00:00+00:00", -0.0004203, -0.0004203],
+    ["2026-03-02T00:00:00+00:00", 0.0004077, 0.0004077],
+    ["2026-03-03T00:00:00+00:00", -0.0003995, -0.0014901],
+    ["2026-03-04T00:00:00+00:00", 9.97e-05, 0.002755],
+    ["2026-03-05T00:00:00+00:00", 0.0001003, -0.0009921],
+    ["2026-03-06T00:00:00+00:00", 0.0001, -0.0048255],
+    ["2026-03-09T00:00:00+00:00", 0.0003, 0.0053479],
+    ["2026-03-10T00:00:00+00:00", 9.97e-05, -0.0003181],
+    ["2026-03-11T00:00:00+00:00", 9.94e-05, 0.0013876],
+    ["2026-03-12T00:00:00+00:00", 0.0001003, -0.0060511],
+    ["2026-03-13T00:00:00+00:00", 0.0001, -0.0009081],
+    ["2026-03-16T00:00:00+00:00", 0.0003008, 0.0090249],
+    ["2026-03-17T00:00:00+00:00", 0.0001003, 0.002753],
+    ["2026-03-18T00:00:00+00:00", 0.0001003, -0.003707],
+    ["2026-03-19T00:00:00+00:00", 0.0001003, 0.0029716],
+    ["2026-03-20T00:00:00+00:00", 0.0001003, 0.0015981],
+    ["2026-03-23T00:00:00+00:00", 0.0003017, 0.0017689],
+    ["2026-03-24T00:00:00+00:00", 0.0001006, 0.0006937],
+    ["2026-03-25T00:00:00+00:00", 0.0001008, 0.001147],
+    ["2026-03-26T00:00:00+00:00", 0.0001008, -0.0006421],
+    ["2026-03-27T00:00:00+00:00", 0.0001008, -0.0028597],
+    ["2026-03-30T00:00:00+00:00", 0.0003025, 0.0018698],
+    ["2026-03-31T00:00:00+00:00", 0.0001008, 0.0056494],
+    ["2026-04-01T00:00:00+00:00", 0.0001006, 0.0011536],
+    ["2026-04-02T00:00:00+00:00", 0.0001006, 0.0013652],
+    ["2026-04-06T00:00:00+00:00", 0.0004011, 0.0012133],
+    ["2026-04-07T00:00:00+00:00", 0.0001003, -0.0010369],
+    ["2026-04-08T00:00:00+00:00", 0.0001006, -0.0027262],
+    ["2026-04-09T00:00:00+00:00", 0.0001011, -0.0009029],
+    ["2026-04-10T00:00:00+00:00", 0.0001006, 0.0013304],
+    ["2026-04-13T00:00:00+00:00", 0.0003008, -0.0043745],
+    ["2026-04-14T00:00:00+00:00", 0.0001, -0.009354],
+    ["2026-04-15T00:00:00+00:00", 0.0001, -0.0053884],
+    ["2026-04-16T00:00:00+00:00", 0.0001006, -0.0026321],
+    ["2026-04-17T00:00:00+00:00", 0.0001006, -0.0021674],
+    ["2026-04-20T00:00:00+00:00", 0.0003017, 0.0001412],
+    ["2026-04-21T00:00:00+00:00", 0.0001006, -0.0008981],
+    ["2026-04-22T00:00:00+00:00", 0.0001003, 0.002196],
+    ["2026-04-23T00:00:00+00:00", 0.0001006, 0.000141],
+    ["2026-04-24T00:00:00+00:00", 0.0001, 8.97e-05],
+    ["2026-04-27T00:00:00+00:00", 0.0003, 0.0018832],
+    ["2026-04-28T00:00:00+00:00", 0.0001, 0.0016112],
+    ["2026-04-29T00:00:00+00:00", 0.0001, 0.0001532],
+    ["2026-04-30T00:00:00+00:00", 0.0001, 0.0010722],
+    ["2026-05-01T00:00:00+00:00", -0.000168, 0.0003315],
+    ["2026-05-04T00:00:00+00:00", 0.0018228, 0.0018228],
+    ["2026-05-05T00:00:00+00:00", -0.0007125, -0.0007125],
+    ["2026-05-06T00:00:00+00:00", -0.0076522, -0.0076522],
+    ["2026-05-07T00:00:00+00:00", 0.0035028, 0.0035028],
+    ["2026-05-08T00:00:00+00:00", -0.0053957, -0.0053957],
+    ["2026-05-11T00:00:00+00:00", -0.0015041, -0.0015041],
+    ["2026-05-12T00:00:00+00:00", 0.0032959, 0.0032959],
+    ["2026-05-13T00:00:00+00:00", -0.0062237, -0.0062237],
+    ["2026-05-14T00:00:00+00:00", -0.0103818, -0.0103818],
+    ["2026-05-15T00:00:00+00:00", 0.0134126, 0.0134126],
+    ["2026-05-18T00:00:00+00:00", 0.0017759, 0.0017759],
+    ["2026-05-19T00:00:00+00:00", -0.0001028, -0.0001028],
+    ["2026-05-20T00:00:00+00:00", 0.0008094, 0.0008094],
+    ["2026-05-21T00:00:00+00:00", 0.0012195, 0.0012195],
+    ["2026-05-22T00:00:00+00:00", 8.98e-05, 8.98e-05],
+    ["2026-05-26T00:00:00+00:00", 0.0006026, 0.0006026],
+    ["2026-05-27T00:00:00+00:00", 0.0011403, 0.0011403],
+    ["2026-05-28T00:00:00+00:00", -0.00032, -0.00032],
+    ["2026-05-29T00:00:00+00:00", 0.0003457, 0.0003457],
+    ["2026-06-01T00:00:00+00:00", 0.0, 0.0],
+    ["2026-06-02T00:00:00+00:00", 0.0002688, 0.0002688],
+    ["2026-06-03T00:00:00+00:00", 0.0027508, 0.0027508],
+    ["2026-06-04T00:00:00+00:00", 0.0001404, 0.0001404],
+    ["2026-06-05T00:00:00+00:00", -6.38e-05, -6.38e-05],
+    ["2026-06-08T00:00:00+00:00", 0.0020541, 0.0020541],
+    ["2026-06-09T00:00:00+00:00", -0.0006239, -0.0006239],
+    ["2026-06-10T00:00:00+00:00", -0.0029939, -0.0029939],
+    ["2026-06-11T00:00:00+00:00", 0.0044597, 0.0044597],
+    ["2026-06-12T00:00:00+00:00", 0.0013358, 0.0013358],
+    ["2026-06-15T00:00:00+00:00", 0.0004955, 0.0004955],
+    ["2026-06-16T00:00:00+00:00", 0.000381, 0.000381],
+    ["2026-06-17T00:00:00+00:00", 8.89e-05, 8.89e-05],
+    ["2026-06-18T00:00:00+00:00", 0.0004569, 0.0004569],
+    ["2026-06-22T00:00:00+00:00", 0.0008414, 0.0008414],
+    ["2026-06-23T00:00:00+00:00", -0.0028127, -0.0028127],
+    ["2026-06-24T00:00:00+00:00", 0.0005209, 0.0005209],
+    ["2026-06-25T00:00:00+00:00", 0.000127, 0.000127],
+    ["2026-06-26T00:00:00+00:00", -0.0011808, -0.0011808],
+    ["2026-06-29T00:00:00+00:00", 0.0072714, 0.0072714],
+    ["2026-06-30T00:00:00+00:00", 0.0021834, 0.0021834],
+    ["2026-07-01T00:00:00+00:00", 0.0008437, 0.0008437],
+    ["2026-07-02T00:00:00+00:00", 0.0006543, 0.0006543],
+    ["2026-07-06T00:00:00+00:00", 0.0019993, 0.0019993],
+    ["2026-07-07T00:00:00+00:00", -1.25e-05, -1.25e-05],
+    ["2026-07-08T00:00:00+00:00", -8.78e-05, -8.78e-05],
+    ["2026-07-09T00:00:00+00:00", 0.0011044, 0.0011044],
+    ["2026-07-10T00:00:00+00:00", 0.0004388, 0.0004388],
+    ["2026-07-13T00:00:00+00:00", 0.0001504, 0.0001504],
+    ["2026-07-14T00:00:00+00:00", 0.0004009, 0.0004009],
+    ["2026-07-15T00:00:00+00:00", 0.0001628, 0.0001628],
+    ["2026-07-16T00:00:00+00:00", 0.0001252, 0.0001252],
+    ["2026-07-17T00:00:00+00:00", -0.0003649, -0.0003649],
+    ["2026-07-20T00:00:00+00:00", 0.0013395, 0.0013395],
+    ["2026-07-21T00:00:00+00:00", 0.0010627, 0.0010627],
+    ["2026-07-22T00:00:00+00:00", 0.000562, 0.000562],
+    ["2026-07-23T00:00:00+00:00", -0.0008488, -0.0008488],
+    ["2026-07-24T00:00:00+00:00", 0.0010119, 0.0010119],
+    ["2026-07-27T00:00:00+00:00", 0.0009734, 0.0009734],
+    ["2026-07-28T00:00:00+00:00", 0.0007855, 0.0007855],
+    ["2026-07-29T00:00:00+00:00", -0.0033512, -0.0033512],
+    ["2026-07-30T00:00:00+00:00", 0.0056124, 0.0056124],
+    ["2026-07-31T00:00:00+00:00", 0.0008701, 0.0008701],
+    ["2026-08-03T00:00:00+00:00", -0.0007203, -0.0007203],
+    ["2026-08-04T00:00:00+00:00", -0.0071089, -0.0071089],
+    ["2026-08-05T00:00:00+00:00", 0.001452, 0.001452],
+    ["2026-08-06T00:00:00+00:00", 0.0015374, 0.0015374],
+    ["2026-08-07T00:00:00+00:00", -0.0019593, -0.0019593],
+    ["2026-08-10T00:00:00+00:00", 0.0007378, 0.0007378],
+    ["2026-08-11T00:00:00+00:00", 0.0027739, 0.0027739],
+    ["2026-08-12T00:00:00+00:00", -0.0004735, -0.0004735],
+    ["2026-08-13T00:00:00+00:00", -0.0046749, -0.0046749],
+    ["2026-08-14T00:00:00+00:00", 0.0028181, 0.0028181],
+    ["2026-08-17T00:00:00+00:00", 0.004971, 0.004971],
+    ["2026-08-18T00:00:00+00:00", 0.0043871, 0.0043871],
+    ["2026-08-19T00:00:00+00:00", 0.0003465, 0.0003465],
+    ["2026-08-20T00:00:00+00:00", 0.0013978, 0.0013978],
+    ["2026-08-21T00:00:00+00:00", -0.0003665, -0.0003665],
+    ["2026-08-24T00:00:00+00:00", 0.0011363, 0.0011363],
+    ["2026-08-25T00:00:00+00:00", 0.0006045, 0.0006045],
+    ["2026-08-26T00:00:00+00:00", 0.0005918, 0.0005918],
+    ["2026-08-27T00:00:00+00:00", 0.0007024, 0.0007024],
+    ["2026-08-28T00:00:00+00:00", 0.0015022, 0.0015022],
+    ["2026-08-31T00:00:00+00:00", 0.0009713, 0.0009713],
+    ["2026-09-01T00:00:00+00:00", -0.0004668, -0.0004668],
+    ["2026-09-02T00:00:00+00:00", 0.0014009, 0.0014009],
+    ["2026-09-03T00:00:00+00:00", 6.14e-05, 6.14e-05],
+    ["2026-09-04T00:00:00+00:00", 0.0015829, 0.0015829],
+    ["2026-09-08T00:00:00+00:00", 0.0010291, 0.0010291],
+    ["2026-09-09T00:00:00+00:00", -0.0003182, -0.0003182],
+    ["2026-09-10T00:00:00+00:00", -0.0013712, -0.0013712],
+    ["2026-09-11T00:00:00+00:00", 0.0030403, 0.0030403],
+    ["2026-09-14T00:00:00+00:00", 0.0001833, 0.0001833],
+    ["2026-09-15T00:00:00+00:00", -2.44e-05, -2.44e-05],
+    ["2026-09-16T00:00:00+00:00", 0.0005377, 0.0005377],
+    ["2026-09-17T00:00:00+00:00", 0.0012214, 0.0012214],
+    ["2026-09-18T00:00:00+00:00", -0.0003193, -0.0003193],
+    ["2026-09-21T00:00:00+00:00", -0.0030126, -0.0030126],
+    ["2026-09-22T00:00:00+00:00", 0.0009053, 0.0009053],
+    ["2026-09-23T00:00:00+00:00", 0.0018945, 0.0018945],
+    ["2026-09-24T00:00:00+00:00", 0.0009272, 0.0009272],
+    ["2026-09-25T00:00:00+00:00", -0.0002925, -0.0002925],
+    ["2026-09-28T00:00:00+00:00", 0.0027309, 0.0027309],
+    ["2026-09-29T00:00:00+00:00", 0.0005471, 0.0005471],
+    ["2026-09-30T00:00:00+00:00", 0.0008142, 0.0008142],
+    ["2026-10-01T00:00:00+00:00", 0.0008499, 0.0008499],
+    ["2026-10-02T00:00:00+00:00", 0.0004003, 0.0004003],
+    ["2026-10-05T00:00:00+00:00", -0.0001633, -0.0013946],
+    ["2026-10-06T00:00:00+00:00", 0.0001111, -0.0022952],
+    ["2026-10-07T00:00:00+00:00", 0.0001114, 0.0025804],
+    ["2026-10-08T00:00:00+00:00", 0.0001125, 0.0030472],
+    ["2026-10-09T00:00:00+00:00", 0.0001122, -0.0015492],
+    ["2026-10-12T00:00:00+00:00", 0.0003375, 0.0018305],
+    ["2026-10-13T00:00:00+00:00", 0.0001125, 0.0007018],
+    ["2026-10-14T00:00:00+00:00", 0.0001125, 0.0033252],
+    ["2026-10-15T00:00:00+00:00", 0.0001128, 0.0002651],
+    ["2026-10-16T00:00:00+00:00", 0.0001136, -0.0018147],
+    ["2026-10-19T00:00:00+00:00", 0.0003417, 0.0015804],
+    ["2026-10-20T00:00:00+00:00", 0.0001139, 0.0006745],
+    ["2026-10-21T00:00:00+00:00", 0.0001133, 6.02e-05],
+    ["2026-10-22T00:00:00+00:00", 0.0001139, -0.0009509],
+    ["2026-10-23T00:00:00+00:00", 0.0001133, -0.000506],
+    ["2026-10-26T00:00:00+00:00", 0.0003392, 0.0024831],
+    ["2026-10-27T00:00:00+00:00", 0.0001122, 0.000986],
+    ["2026-10-28T00:00:00+00:00", 0.0001122, 0.000973],
+    ["2026-10-29T00:00:00+00:00", 0.0001125, 0.0010201],
+    ["2026-10-30T00:00:00+00:00", 0.0001125, -0.0042439],
+    ["2026-11-02T00:00:00+00:00", 0.0003342, -0.0013845],
+    ["2026-11-03T00:00:00+00:00", 0.0001111, 0.0014467],
+    ["2026-11-04T00:00:00+00:00", 0.0001108, 0.006525],
+    ["2026-11-05T00:00:00+00:00", 0.0001119, -0.019484],
+    ["2026-11-06T00:00:00+00:00", 0.0001119, 0.0022201],
+    ["2026-11-09T00:00:00+00:00", 0.0003358, 0.0144596],
+    ["2026-11-10T00:00:00+00:00", 0.0001111, 6e-05],
+    ["2026-11-11T00:00:00+00:00", 0.0001114, 0.0050148],
+    ["2026-11-12T00:00:00+00:00", 0.0001128, -0.0008117],
+    ["2026-11-13T00:00:00+00:00", 0.0001128, -3.58e-05],
+    ["2026-11-16T00:00:00+00:00", 0.0003433, -0.0095221],
+    ["2026-11-17T00:00:00+00:00", 0.000115, -0.0081059],
+    ["2026-11-18T00:00:00+00:00", 0.0001147, -0.0012647],
+    ["2026-11-19T00:00:00+00:00", 0.0001156, -0.0238898],
+    ["2026-11-20T00:00:00+00:00", 0.0001153, -0.0094421],
+    ["2026-11-23T00:00:00+00:00", 0.0003467, 0.0055257],
+    ["2026-11-24T00:00:00+00:00", 0.0001156, 0.002466],
+    ["2026-11-25T00:00:00+00:00", 0.0001147, -0.0003746],
+    ["2026-11-27T00:00:00+00:00", 0.0002322, 0.0002249],
+    ["2026-11-30T00:00:00+00:00", 0.0003483, 0.0015236],
+    ["2026-12-01T00:00:00+00:00", 0.0001156, -0.0007981],
+    ["2026-12-02T00:00:00+00:00", 0.0001158, 0.0012979],
+    ["2026-12-03T00:00:00+00:00", 0.0001169, 0.0002742],
+    ["2026-12-04T00:00:00+00:00", 0.0001172, 0.0032895],
+    ["2026-12-07T00:00:00+00:00", 0.0003517, 0.0020492],
+    ["2026-12-08T00:00:00+00:00", 0.0001172, 0.0005453],
+    ["2026-12-09T00:00:00+00:00", 0.0001175, 0.0007804],
+    ["2026-12-10T00:00:00+00:00", 0.0001183, 1.24e-05],
+    ["2026-12-11T00:00:00+00:00", 0.0001183, 0.0013368],
+    ["2026-12-14T00:00:00+00:00", 0.000355, 0.0003461],
+    ["2026-12-15T00:00:00+00:00", 0.0001181, -1.24e-05],
+    ["2026-12-16T00:00:00+00:00", 0.0001183, 0.0007661],
+    ["2026-12-17T00:00:00+00:00", 0.0001189, 0.0002963],
+    ["2026-12-18T00:00:00+00:00", 0.0001189, 0.0013483],
+    ["2026-12-21T00:00:00+00:00", 0.0003567, 0.0008871],
+    ["2026-12-22T00:00:00+00:00", 0.0001192, 0.0009602],
+    ["2026-12-23T00:00:00+00:00", 0.0001194, 0.0006149],
+    ["2026-12-24T00:00:00+00:00", 0.0001206, -0.0011553]
+  ]
+}

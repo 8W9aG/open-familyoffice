@@ -16,6 +16,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice.costs import uk_reits
 from open_familyoffice.costs.capital import SCALED_DOWN
 from open_familyoffice.costs.contracts import hashed, moving_rolls, reads_future
 from open_familyoffice.costs.quotes import hourly_key
@@ -139,8 +140,12 @@ def _own_terms(ticker: Any) -> dict[str, Any]:
         terms["events"] = ticker.events
     if ticker.a_share is not None:  # its limits, its fees and its currency (#1547)
         terms["a_share"] = [ticker.a_share, ticker.fees, ticker.currency]
+    if ticker.currency == uk_reits.CURRENCY:  # its fees, its tax and its currency (#4569)
+        terms["london"] = [ticker.uk_reit, ticker.fees, ticker.currency]
     if ticker.replication is not None:  # an options index's roll cost (#3925)
         terms["roll_bps"] = ticker.replication.roll_bps
+    if ticker.borrow is not None:  # its own fee to borrow (#4585)
+        terms["borrow"] = ticker.borrow.rate
     return terms
 
 
