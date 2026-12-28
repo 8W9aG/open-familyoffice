@@ -1,0 +1,17 @@
+{
+  "id": "draw-1228034701",
+  "drawn_at": "2026-12-28T03:47:01.887935+00:00",
+  "seed": 887935,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "quarterly",
+  "unit": "futures-monthly-trend-crypto-equity-invvol",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": null,
+  "branch": "experiment/draw-1228034701"
+}
