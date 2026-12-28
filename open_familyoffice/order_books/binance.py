@@ -2,7 +2,8 @@
 
 Binance puts one file a day for each USD-M future on ``data.binance.vision``, from 2023-01-01. A
 file has a snapshot about every 30 seconds. It gives the size and the value in dollars of all
-orders within 1%, 2%, 3%, 4% and 5% of the price, on each side. Some newer files have 0.2% too.
+orders within 1%, 2%, 3%, 4% and 5% of the price, on each side. The
+files from 2026-01-15 have 0.2% too.
 
 - **Which futures.** :func:`products` gives each registered Coinbase product that has a future
   whose files still come. The history of a product of :data:`ENDED` is in the store, but the tick
@@ -224,7 +225,10 @@ def save(root: Path, product: str, rows: Iterable[Row]) -> None:
     for month, new in months.items():
         merged = {row["at"]: row for row in (*new, *read_rows(root, product, month))}
         lines = [json.dumps(merged[at], separators=(",", ":")) + "\n" for at in sorted(merged)]
-        write_atomic(_file(root, product, month), gzip.compress("".join(lines).encode(), mtime=0))
+        # The same rows give the same bytes, as the header has a fixed time.
+        text = "".join(lines).encode()
+        packed = gzip.compress(text, mtime=0)  # pragma: no mutate, equivalent: any fixed time
+        write_atomic(_file(root, product, month), packed)
 
 
 def missing(root: Path, product: str, days: Sequence[date]) -> list[date]:
@@ -324,8 +328,7 @@ def history(root: Path, product: str, days: Sequence[date], read: dtcc.Read) -> 
     with ThreadPoolExecutor(JOBS) as pool:
         for part in wanted.values():  # a month at a time, so its file is written once
             kept: list[Row] = []
-            for day, rows in zip(part, pool.map(lambda d: fetch_day(product, d, read), part),
-                                 strict=True):  # fmt: skip
+            for day, rows in pool.map(lambda d: (d, fetch_day(product, d, read)), part):
                 progress.step()
                 kept += rows
                 if not rows:

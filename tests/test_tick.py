@@ -768,6 +768,7 @@ def test_the_order_books_are_read_once_the_live_units_work_is_kept(root, tmp_pat
         return {"order-books/kalshi": "ok"}
 
     def files(registry, store, now, read):  # Binance's daily files come after them (#4696)
+        assert store.root == tmp_path
         order.append((now, read))
         return {"binance-book-depth/BTC-USD": "ok"}
 

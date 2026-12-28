@@ -288,3 +288,22 @@ def test_the_command_starts_with_the_oldest_file(tmp_path, monkeypatch):
     monkeypatch.setattr(binance, "history", lambda *a: asked.append(a) or [])
     binance.main(["BTC-USD", "--root", str(tmp_path), "--until", "2023-01-02"])
     assert asked == [(tmp_path, "BTC-USD", [date(2023, 1, 1), date(2023, 1, 2)], binance.dtcc.read)]
+
+
+def test_the_command_needs_a_folder_and_a_last_day_and_explains_each_argument(capsys, monkeypatch):
+    for missing_one in (["--root", "x"], ["--until", "2026-12-01"]):
+        with pytest.raises(SystemExit):
+            binance.main(["BTC-USD", *missing_one])
+        assert "the following arguments are required" in capsys.readouterr().err
+    with pytest.raises(SystemExit):
+        binance.main(["--root", "x", "--until", "2026-12-01"])
+    capsys.readouterr()
+    monkeypatch.setenv("COLUMNS", "200")
+    with pytest.raises(SystemExit):
+        binance.main(["--help"])
+    lines = [" ".join(line.split()) for line in capsys.readouterr().out.splitlines()]
+    for wanted in ("Pull Binance's daily depth files (#4696).",
+                   "products Coinbase products, such as BTC-USD",
+                   "--root ROOT the staging store's folder", "--since SINCE the first day",
+                   "--until UNTIL the last day"):  # fmt: skip
+        assert wanted in lines
