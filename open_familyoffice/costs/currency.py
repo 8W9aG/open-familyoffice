@@ -17,8 +17,8 @@ future post no capital here, and a bet is in its bookmaker's currency.
 from __future__ import annotations
 
 import bisect
-from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import replace
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, replace
 from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 
@@ -30,8 +30,29 @@ if TYPE_CHECKING:  # the harness imports this module, so its types come in only 
     from open_familyoffice.units import Registry, Source, Strategy, Ticker
 
 BASE = "USD"  # the currency of a run's capital, unless its settings name another
-# Each other currency's ticker, whose series gives the units of the currency to one US dollar.
-RATES = {"CNY": "DEXCHUS"}
+
+
+@dataclass(frozen=True)
+class Rate:
+    """Where a currency's rate comes from.
+
+    Attributes:
+        ticker: The ticker of the Federal Reserve's rate.
+        per_dollar: From a value of that series, the units of the currency to one US dollar.
+    """
+
+    ticker: str
+    per_dollar: Callable[[float], float]
+
+
+# Each other currency's rate. The Fed quotes the yuan to one dollar, but the dollars to one pound.
+# London quotes a share in pence, which its exchange calls GBX (#4569).
+RATES = {
+    "CNY": Rate("DEXCHUS", lambda yuan: yuan),
+    "GBP": Rate("DEXUSUK", lambda dollars: 1 / dollars),
+    "GBX": Rate("DEXUSUK", lambda dollars: 100 / dollars),
+}
+CAPITAL = ("CNY", "GBP")  # the currencies that a run's capital can have, beside BASE
 # The markets whose assets cost cash.
 FUNDED = ("equities", "bonds", "commodities", "real estate", "crypto")
 
@@ -59,7 +80,7 @@ def sources(registry: Registry, tickers: Iterable[str]) -> list[Source]:
         The first source of each currency's rate ticker, in the tickers' order.
     """
     named = [registry.tickers[t] for t in tickers]
-    found = [registry.tickers[RATES[t.currency]].sources[0] for t in named if foreign(t)]
+    found = [registry.tickers[RATES[t.currency].ticker].sources[0] for t in named if foreign(t)]
     return list(dict.fromkeys(found))
 
 
@@ -104,12 +125,13 @@ def _per_dollar(registry: Registry, records: Mapping[Source, Sequence[dict[str, 
     """
     from open_familyoffice.store.records import known_lines  # the store reads units
 
-    source = registry.tickers[RATES[currency]].sources[0]
+    rate = RATES[currency]
+    source = registry.tickers[rate.ticker].sources[0]
     known = sorted(known_lines(list(records.get(source, ())), at).items())
     if not known:
         raise ValueError(f"no {currency} rate: {source.dataset}/{source.symbol} has no bars")
     return ([datetime.fromisoformat(t).date() for t, _ in known],
-            [float(line["values"]["value"]) for _, line in known])  # fmt: skip
+            [rate.per_dollar(float(line["values"]["value"])) for _, line in known])  # fmt: skip
 
 
 def _units(rates: Mapping[str, tuple[list[date], list[float]]], currency: str, day: date) -> float:
@@ -138,6 +160,10 @@ def _units(rates: Mapping[str, tuple[list[date], list[float]]], currency: str, d
 def converted(m: Market, registry: Registry, records: Mapping[Source, Sequence[dict[str, Any]]],
               at: datetime, base: str = BASE) -> Market:  # fmt: skip
     """The market with each funded ticker's prices and dividends in one currency.
+
+    It also puts the volume of each ticker that it converts on the run's times. Beside a US
+    ticker, a date's time is New York's stamp (``align.by_day``). The ticker's own volume is at
+    its exchange's stamp. The cap on a fill's share of the volume reads the run's time.
 
     Args:
         m: The market, with each ticker's prices in its own currency.
@@ -173,5 +199,10 @@ def converted(m: Market, registry: Registry, records: Mapping[Source, Sequence[d
                 for t, v in series[ticker].items() for day in (trading_date(t),)}  # fmt: skip
         return out
 
+    at_time = {trading_date(t): t for t in m.times}
+    volumes = {**m.volumes, **{
+        ticker: {t if t in m.closes[ticker] else at_time.get(trading_date(t), t): v
+                 for t, v in m.volumes[ticker].items()}
+        for ticker in moved.keys() & m.volumes.keys()}}  # fmt: skip
     return replace(m, closes=put(m.closes), dividends=put(m.dividends), highs=put(m.highs),
-                   lows=put(m.lows))  # fmt: skip
+                   lows=put(m.lows), volumes=volumes)  # fmt: skip

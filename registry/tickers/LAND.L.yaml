@@ -1,0 +1,9 @@
+name: Land Securities
+market: real estate
+venue: London Stock Exchange
+regulated: true
+currency: GBX
+uk_reit: true
+sources:
+  - dataset: yahoo-finance
+    symbol: LAND.L

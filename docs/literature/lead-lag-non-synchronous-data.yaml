@@ -1,0 +1,4 @@
+credit: Hoffmann, Rosenbaum & Yoshida, 2013
+section: Market microstructure & costs
+status: used
+why: Estimates which of two markets moves first from trades at different times, with no common clock. It gives no test, and names a lead even for unrelated prices. On the CDX paper's data it peaks at zero and leans towards the funds within a minute.

@@ -22,7 +22,8 @@ class Withholding:
     """The tax that one country withholds on the dividends of its companies (#274, #2475).
 
     Attributes:
-        country: The source country, as an ISO 3166 code, such as "US" or "CH".
+        country: The source country, as an ISO 3166 code, such as "US" or "CH", or
+            :data:`UK_PROPERTY`.
         statutory: The rate that the country's law withholds when no treaty applies.
         borne: The rate that a resident of each regime bears after treaty relief, by regime
             code. A portfolio holder: an individual with less than 10% of the company.
@@ -45,6 +46,13 @@ FEDLEX = "https://www.fedlex.admin.ch/eli/cc/"
 US = "US"
 SWITZERLAND = "CH"
 CHINA = "CN"
+# The payouts of a UK REIT, which are property income and not dividends (#4569).
+UK_PROPERTY = "GB property income"
+REIT_MANUAL = "https://www.gov.uk/hmrc-internal-manuals/investment-funds/ifm28005"
+HMRC_DIGEST = (  # the "Property income dividends" column of its Table of Territories
+    "https://assets.publishing.service.gov.uk/media/5b05425fed915d1317445ed2/"
+    "DT_Digest_April_2018.pdf"
+)
 # A firm's note on Caishui [2014] No. 81: 10% on dividends paid through Stock Connect, and a
 # resident of a country with a lower treaty rate can claim a refund.
 STOCK_CONNECT = (
@@ -100,6 +108,17 @@ WITHHOLDING: dict[str, Withholding] = {
                 "https://taxsummaries.pwc.com/peoples-republic-of-china/corporate/withholding-taxes",
             ),
         ),  # fmt: skip
+        # A UK REIT pays property income less the basic rate of income tax, 20%. A UK holder's
+        # own tax is less that 20% (``dividend_tax``). A holder in each other regime reclaims
+        # the part above the treaty's 15% from HMRC.
+        Withholding(
+            UK_PROPERTY,
+            0.20,
+            {"uk": 0.20, "us": 0.15, "au": 0.15, "nz": 0.15, "ae": 0.15},
+            True,
+            REIT_MANUAL,
+            {**dict.fromkeys(REGIME_CODES, HMRC_DIGEST), "uk": REIT_MANUAL},
+        ),  # fmt: skip
     )
 }
 # The country a ticker's dividends come from when its registry entry names none, by the
@@ -121,15 +140,17 @@ def sources(code: str) -> tuple[str, ...]:
 
 
 def source_of(ticker: Ticker) -> str:
-    """The country that a ticker's dividends come from (#2475).
+    """The country that a ticker's dividends come from (#2475), or :data:`UK_PROPERTY`.
 
     Args:
         ticker: The ticker.
 
     Returns:
-        Its registry entry's ``dividend_source``, else the default for its currency
-        (:data:`DEFAULT_SOURCES`), else "".
+        :data:`UK_PROPERTY` for a UK REIT. Else its registry entry's ``dividend_source``, else
+        the default for its currency (:data:`DEFAULT_SOURCES`), else "".
     """
+    if ticker.uk_reit:
+        return UK_PROPERTY
     return ticker.dividend_source or DEFAULT_SOURCES.get(ticker.currency, "")
 
 

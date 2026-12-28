@@ -54,7 +54,7 @@ def test_every_fund_is_a_registry_ticker_with_its_own_isin():
     isins = listed | UNLISTED
     assert len(set(isins.values())) == len(isins)
     for code, isin in isins.items():
-        assert re.fullmatch(r"US[0-9A-Z]{9}[0-9]", isin), code
+        assert re.fullmatch(r"(US|IE)[0-9A-Z]{9}[0-9]", isin), code
         assert isin[-1] == check_digit(isin), code
     assert FUNDS["GLD"].reporting == ((D(2011, 10, 1), None),)  # HMRC lists SPDR Gold Trust
     assert FUNDS["SPY"].reporting == ()

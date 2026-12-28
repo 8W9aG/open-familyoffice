@@ -1,0 +1,4 @@
+credit: Collin-Dufresne, Junge & Trolle, 2020
+section: Market microstructure & costs
+status: used
+why: A client pays 0.68 bp of spread, about 3 cents per $100, to trade CDX high yield, and its price impact lasts. The CDX paper cites both. Our DTCC prints are 94% from client platforms, and 14% of high yield prints are blocks (#4613).

@@ -1,0 +1,8 @@
+name: VanEck Fallen Angel High Yield Bond ETF
+market: bonds
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: ANGL

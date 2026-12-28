@@ -19,6 +19,8 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import property_pull as pull  # noqa: E402
 
+from open_familyoffice.property import files  # noqa: E402
+
 LAST = date(2015, 9, 30)
 MONTHS = 249
 
@@ -104,7 +106,7 @@ def test_every_sale_is_kept_as_it_was_published(root):
 
 
 def test_each_county_is_in_one_region():
-    names = [c for group in pull.COUNTIES.values() for c in group.split("|")]
+    names = [c for group in files.COUNTIES.values() for c in group.split("|")]
     assert len(names) == len(set(names)) == 132
     assert len(pull.CODES) == len(pull.REGIONS) == 10
 
@@ -172,20 +174,21 @@ def test_a_file_that_came_in_part_is_not_kept(tmp_path):
     path = tmp_path / "a.csv"
     note = pull.download("https://x", path, lambda url: _Reply(b"abc", 3))
     assert path.read_bytes() == b"abc" and (note["url"], note["bytes"]) == ("https://x", 3)
+    assert datetime.fromisoformat(note["pulled"]).tzinfo == UTC
     assert pull.download("https://x", path, lambda url: _Reply(b"abcd"))["bytes"] == 4
     other = tmp_path / "b.csv"
     with pytest.raises(ValueError, match=r"b.csv: 3 bytes came of 5"):
         pull.download("https://x", other, lambda url: _Reply(b"abc", 5))
-    assert not other.exists()
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["a.csv", "b.part"]
 
 
 def test_a_page_is_opened_with_a_browser_s_name(monkeypatch):
     seen = []
-    monkeypatch.setattr(pull.urllib.request, "urlopen",
+    monkeypatch.setattr(files.urllib.request, "urlopen",
                         lambda request, timeout: seen.append((request, timeout)))  # fmt: skip
-    pull._open("https://example.com/a")
+    files.opened("https://example.com/a")
     ((request, timeout),) = seen
-    assert request.get_header("User-agent") == "Mozilla/5.0" and timeout == pull.PAUSE
+    assert request.get_header("User-agent") == "Mozilla/5.0" and timeout == files.PAUSE
 
 
 def test_the_pull_skips_the_files_that_it_has(tmp_path, monkeypatch):
@@ -355,3 +358,24 @@ def test_a_listed_fund_counts_from_its_first_dividend(study):
 def test_the_months_are_those_of_the_taxes():
     assert pull.first_of(0) == date(1995, 1, 1) and pull.first_of(243) == date(2015, 4, 1)
     assert taxes.number(LAST) + 1 == MONTHS
+
+
+def test_the_buying_rules_script_runs_and_caches_vintages(root, patched, tmp_path):
+    spec = importlib.util.spec_from_file_location("property_rules", SCRIPTS / "property_rules.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    patched.setattr(module, "HOLDS", (1,))
+    patched.setattr(module, "ERAS", {"all": slice(None)})
+    out = tmp_path / "rules.jsonl"
+    module.main(["--root", str(root), "--out", str(out), "--workers", "1"])
+    assert (root / "vintages.npz").exists()
+    module.main(["--root", str(root), "--out", str(out), "--workers", "1"])
+    rows = [json.loads(line) for line in out.read_text().splitlines()]
+    assert {r["rule"] for r in rows if r["kind"] == "trial"} == {
+        "yield-spread",
+        "regional-fall",
+        "reits-up",
+    }
+    assert any(r["kind"] == "revision_summary" for r in rows)
+    assert any(r["kind"] == "diagnostic" for r in rows)
