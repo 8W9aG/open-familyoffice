@@ -42,6 +42,7 @@ TASKS = (
     "pull-congress",
     "pull-polymarket-wallets",
     "pull-polymarket-wallet-makers",
+    "pull-property",
 )
 
 
