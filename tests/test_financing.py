@@ -56,7 +56,10 @@ def test_the_simulator_and_the_record_read_each_ticker_s_own_fee():
     before = backtests.context_fingerprint(registry, strategy)
     fee = Borrow(0.02, "https://example.com/", date(2026, 12, 27))
     registry.tickers["BBB"].borrow = fee
-    assert backtests.context_fingerprint(registry, strategy) != before
+    cheap = backtests.context_fingerprint(registry, strategy)
+    registry.tickers["BBB"].borrow = replace(fee, rate=0.03)
+    assert len({before, cheap, backtests.context_fingerprint(registry, strategy)}) == 3
+    registry.tickers["BBB"].borrow = fee
     dear = evaluate(registry, records, strategy, _half_short, AT, Settings(PRICED))
     ratio = dear.metrics["financing"].value / default.metrics["financing"].value
     assert ratio == pytest.approx(10, rel=0.01)
@@ -77,6 +80,10 @@ def test_a_ticker_file_states_its_fee_in_percent(tmp_path):
         borrow(path, block | {"percent": -1})
     with pytest.raises(RegistryError, match="since"):
         borrow(path, block | {"since": 1})
+    assert borrow(path, block | {"source": "ftp://example.com/a"}).source == "ftp://example.com/a"
+    why = r"borrow\.source 'http://example\.com/' must start with https:// or ftp://$"
+    with pytest.raises(RegistryError, match=why):
+        borrow(path, block | {"source": "http://example.com/"})
 
 
 def test_the_simulator_charges_financing_and_reports_its_total():

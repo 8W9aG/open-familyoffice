@@ -209,8 +209,9 @@ def financing(target: Mapping[str, float], length: float, model: CostModel,
     cost = model.carry(borrowed, length, model.margin_spread) + model.carry(
         shorts, length, model.borrow_fee
     )
-    return cost + sum(model.carry(-w, length, own[t]) for t, w in target.items()
-                      if w < 0 and t in own)  # fmt: skip
+    return cost + sum(
+        model.carry(max(-w, 0.0), length, own[t]) for t, w in target.items() if t in own
+    )
 
 
 def vol_targeted(

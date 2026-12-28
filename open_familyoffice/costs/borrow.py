@@ -13,7 +13,9 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice.fields import RegistryError, https, positive, read_fields
+from open_familyoffice.fields import RegistryError, positive, read_fields
+
+SCHEMES = ("https://", "ftp://")  # a broker can list its fees only on an FTP server
 
 
 @dataclass(frozen=True)
@@ -42,10 +44,14 @@ def borrow(path: Path, value: Any) -> Borrow:
         The fee.
 
     Raises:
-        RegistryError: A field is missing or unknown, or ``checked`` is not a date.
+        RegistryError: A field is missing or unknown, ``checked`` is not a date, or ``source``
+            starts with none of :data:`SCHEMES`.
     """
     f = read_fields(path, value, {"percent", "source", "checked"}, set())
     if not isinstance(f["checked"], date):
         raise RegistryError(f"{path}: borrow.checked {f['checked']!r} is not a date")
-    return Borrow(positive(path, "borrow.percent", f["percent"]) / 100, https(path, f["source"]),
-                  f["checked"])  # fmt: skip
+    source = str(f["source"])
+    if not source.startswith(SCHEMES):
+        raise RegistryError(f"{path}: borrow.source {source!r} must start with "
+                            + " or ".join(SCHEMES))  # fmt: skip
+    return Borrow(positive(path, "borrow.percent", f["percent"]) / 100, source, f["checked"])

@@ -86,7 +86,7 @@ def on_bars(ctx: Context, field: str) -> list[float]:
         The values, oldest first. The last one is at the ticker's newest bar. The bars before
         the first true value are left out.
     """
-    key = ("nav", ctx.ticker, field)
+    key = ("nav", ctx.ticker, field)  # pragma: no mutate, equivalent: any key of its own works
     found = ctx.cache.get(key)  # pragma: no mutate, equivalent: a miss works it out again
     if found is not None:
         return found

@@ -139,7 +139,9 @@ def kin(args: Mapping[str, Any], ctx: Context, back: int, read: Read) -> float:
     anchor = month_anchor(stamps, i)
     # A group depends only on the bars up to its anchor, so the whole run can keep it.
     kept = cast(dict[Any, Any], ctx.history)  # pragma: no mutate, equivalent: no-op
-    key = ("kin", id(args), ctx.ticker, stamps[anchor])
+    # Any name works in the key, if no other operator uses it.
+    name = "kin"  # pragma: no mutate, equivalent: see above
+    key = (name, id(args), ctx.ticker, stamps[anchor])
     if key not in kept:
         samples, least, span = (int(ctx.number(args[k])) for k in ("samples", "least", "span"))
         start = back + i - anchor
@@ -265,7 +267,8 @@ def within(args: Mapping[str, Any], ctx: Context, back: int, read: Read) -> floa
     """
     if back:
         raise Short
-    key: Any = ("within", id(args))
+    # Any key of its own works.
+    key: Any = ("within", id(args))  # pragma: no mutate, equivalent: see above
     found = ctx.arrays.get(key)  # pragma: no mutate, equivalent: a miss works it out again
     if found is None:
         # The ticker with the most bars gives the calendar.

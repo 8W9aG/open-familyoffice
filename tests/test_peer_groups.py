@@ -1,5 +1,6 @@
 """The ``nav``, ``kin`` and ``within`` operators, and the balanced side (#4585)."""
 
+import warnings
 from datetime import UTC, datetime, timedelta
 
 import numpy as np
@@ -67,6 +68,14 @@ def test_a_missing_or_false_value_takes_the_last_true_one():
     assert got == [11, 12, 12, 12, 12]
 
 
+def test_a_false_value_gives_no_warning():
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        price, nav = fund_reads.matched([0.0] * 3, [1.0, 0.0, 1.0], [0.0], [0.0])
+        assert len(price) == len(nav) == 0
+        assert len(fund_reads.matched([0.0], [1.0], [0.0], [-1.0])[0]) == 0
+
+
 def test_the_bars_before_the_first_true_value_are_left_out():
     feed = Feed({"A": bars([10, 10, 10])}, {"A": bars([30, 11], days=[1, 2])})
     assert read({"nav": {"field": "value"}}, "A", feed) == 11
@@ -129,6 +138,14 @@ def test_a_ticker_s_group_is_the_node_it_moves_with():
     assert (read(kin(), "A", feed), read(kin(), "B", feed)) == (1.0, 0.0)
     # On a tie, the first node wins.
     assert read(kin(("Y", "Y")), "A", feed) == 0.0
+
+
+def test_a_group_reads_no_more_changes_than_its_samples():
+    # Over the newest three changes A moves as X does. The change before them is Y's.
+    feed = Feed({"A": bars([10, 100, 110, 100, 120]), "X": bars([100, 100, 110, 100, 120]),
+                 "Y": bars([10, 100, 95, 101, 90])})  # fmt: skip
+    assert read(kin(), "A", feed) == 0.0
+    assert read(kin(), "A", feed, samples=4) == 1.0
 
 
 def test_a_group_reads_changes_over_spans_that_do_not_overlap():
@@ -253,6 +270,12 @@ def test_within_leaves_out_a_ticker_with_no_bar_value_or_group_that_week():
     # In week 1, E ties with A, so neither is in the lowest quarter. In week 2, E has no bar.
     assert got["E"] == got["F"] == got["G"] == 0.0
     assert (got["A"], got["D"]) == (0.0, 1.0)
+    # A ticker that is left out doesn't hide the ones after it.
+    first = Feed(odd | BOOK)
+    assert {t: read(WITHIN, t, first) for t in feed.closes} == got
+    of = {"within": {**WITHIN["within"], "of": {"nav": {"field": "value"}}}}
+    funds = Feed({"H": weekly(1, 1)} | BOOK, BOOK)  # H has no net asset value
+    assert [read(of, t, funds) for t in "HABCD"] == [0.0, 0.5, 0.0, -1.0, 0.5]
     by = {"within": {**WITHIN["within"], "by": GAP}}  # no ticker has a value, so none has a group
     assert read(by, "A", feed) == 0.0
 
