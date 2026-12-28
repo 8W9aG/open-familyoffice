@@ -293,6 +293,9 @@ def render_html(p: Profile) -> Markup:
 
 UNIT_KINDS = ("strategies", "portfolios", "tickers", "datasets")  # the units a report links
 RAW = PUBLISH[0]  # "raw": a dataset whose raw values the site may show (#340)
+# FRED's own data may be shown, but it also carries ICE's bond indices. ICE's notice on each series
+# forbids any reproduction without its written permission (#1716). Their ids start like this.
+ICE = "BAML"
 VERDICT_ORDER = ("paper trade", "candidate", "rejected", "reference")  # best first
 
 
@@ -426,7 +429,7 @@ def shows_history(card: tuple[Any, Path] | None, unit: Any, series_kind: str) ->
 
     The growth of 1 in total return is a derived result, as the tearsheets' buy-and-hold line
     is. A level is the series' raw values, so the page shows it only when the dataset's
-    ``publish`` is ``raw`` (#340).
+    ``publish`` is ``raw`` (#340). It never shows the level of an index of ICE's (:data:`ICE`).
 
     Args:
         card: The registry and the backtests' folder, as :func:`ticker_extras` has it, or None.
@@ -435,13 +438,14 @@ def shows_history(card: tuple[Any, Path] | None, unit: Any, series_kind: str) ->
 
     Returns:
         True for ``"returns"``. For ``"changes"``, True when the registry says that the
-        dataset of the ticker's daily price publishes raw values.
+        dataset of the ticker's daily price publishes raw values, and the series isn't ICE's.
     """
     if series_kind == "returns":
         return True
     if card is None:
         return False
-    return bool(card[0].datasets[unit.price(DAILY).dataset].publish == RAW)
+    price = unit.price(DAILY)
+    return bool(card[0].datasets[price.dataset].publish == RAW and not price.symbol.startswith(ICE))
 
 
 def verdict_counts(verdicts: list[tuple[str, str | None]]) -> list[tuple[str | None, int]]:

@@ -1,0 +1,13 @@
+name: Invesco Senior Loan ETF
+market: bonds
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: BKLN
+spread:
+  bps: 5
+  since: 2024-01-01
+  source: https://www.invesco.com/us/financial-products/etfs/product-detail?audienceType=Investor&ticker=BKLN
+  checked: 2026-12-27

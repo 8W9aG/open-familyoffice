@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import causal_filters_figures as causal_filters
+import cdx_lead_figures as cdx_lead
 import coherent_ladders_figures as coherent_ladders
 import industry_links_figures as industry_links
 import matrix_profile_figures as matrix_profile
@@ -26,6 +27,7 @@ FIGURES = {
     **matrix_profile.FIGURES,
     **coherent_ladders.FIGURES,
     **causal_filters.FIGURES,
+    **cdx_lead.FIGURES,
     **industry_links.FIGURES,
     **metric_trial.FIGURES,
 }

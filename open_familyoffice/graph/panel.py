@@ -106,6 +106,9 @@ MACRO = Graph("macro", (
 # takes a plain difference.
 FRED = {
     "BAMLH0A0HYM2": ("daily", "diff"), "BAA10Y": ("daily", "diff"),
+    **{f"BAML{c}": ("daily", "diff") for c in (
+        "C0A0CM", "C0A1CAAA", "C0A2CAA", "C0A3CA", "C0A4CBBB", "H0A1HYBB", "H0A2HYB", "H0A3HYC",
+        "HE00EHYIOAS")},
     "CP0000EZ19M086NEST": ("monthly", "log"),
     "CPIAUCSL": ("monthly", "log"), "DCOILWTICO": ("daily", "diff"),
     "DGS1MO": ("daily", "diff"), "DGS3MO": ("daily", "diff"),
