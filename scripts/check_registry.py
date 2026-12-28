@@ -8,7 +8,8 @@ fails on the units on ``main``, would break the next tick. This check finds both
 2. **Dry run.** :func:`tick.run` runs once on the real registry, at a fixed time. Its
    store is in a temporary folder. Each dataset gets a fake fetcher, which returns one
    fixed bar. The Odds API's fake request returns no match (:func:`no_odds`), so the check
-   spends no credit. A pull or an action that reports an error fails the check.
+   spends no credit. A football season's file has no match either (:func:`no_matches`). A pull
+   or an action that reports an error fails the check.
 
 ``make project-lint`` runs it:
 
@@ -25,6 +26,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from open_familyoffice import tick
+from open_familyoffice.data.markets import football
 from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import REGISTRY, Registry, RegistryError, load
 
@@ -75,6 +77,20 @@ def no_odds(url: str, query: object) -> list:
     return []
 
 
+def no_matches(division: str, season: str) -> str:
+    """A fake season file of football-data: its header and no match, with no network (#2612).
+
+    Args:
+        division: The division's code: unused.
+        season: The season: unused.
+
+    Returns:
+        The file's text.
+    """
+    del division, season  # every file has no match
+    return ",".join(football.NEEDED)
+
+
 def errors(report: tick.Report) -> list[str]:
     """The pulls and actions of a tick that report an error.
 
@@ -113,7 +129,7 @@ def check(root: Path = REGISTRY, implementation=tick.code.implementation) -> lis
         contextlib.redirect_stderr(io.StringIO()),
     ):
         report = tick.run(registry, Store(Path(folder)), NOW, fake_fetchers(registry),
-                          implementation, no_odds)  # fmt: skip
+                          implementation, no_odds, files=no_matches)  # fmt: skip
     return problems + errors(report)
 
 

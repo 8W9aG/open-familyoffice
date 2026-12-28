@@ -1,0 +1,72 @@
+name: US property shares, half on a wide dividend yield spread and half on their own momentum
+description: "At the start of each month it puts half of the book in IYR (iShares U.S. Real Estate ETF) while the fund's dividend yield less the ten-year Treasury yield (FRED DGS10, as known then) is above its own mean over 1,260 bars. The dividend yield is the dividends of the last 252 bars over the close. It puts the other half in IYR while the fund's return with dividends from 252 to 21 bars back is above zero. Each half that is off holds three-month Treasury bills. It applies the value and momentum of Asness, Moskowitz and Pedersen (2013) to one asset over time. The benchmark is IYR bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [IYR]
+datasets:
+  - {dataset: fred, symbol: DGS10}
+parameters:
+  day: 1
+  year: 252
+  spread_window: 1260
+  lookback: 231
+  skip: 21
+  zero: 0
+  one: 1
+  two: 2
+  hundred: 100
+rule:
+  score: price
+  scale:
+    difference:
+      a:
+        ratio:
+          a:
+            gt:
+              a: &spread
+                difference:
+                  a:
+                    ratio:
+                      a:
+                        sum:
+                          of:
+                            ratio:
+                              a:
+                                difference:
+                                  a: {return: {of: {price: {dividends: reinvested}}, window: day}}
+                                  b: {return: {of: {price: {}}, window: day}}
+                              b: {ratio: {a: {value: {name: one}}, b: {lag: {of: {price: {}}, bars: day}}}}
+                          window: year
+                      b: {price: {}}
+                  b: {ratio: {a: {series: {dataset: fred, symbol: DGS10}}, b: {value: {name: hundred}}}}
+              b: {mean: {of: *spread, window: spread_window}}
+          b: {value: {name: two}}
+      b:
+        ratio:
+          a:
+            difference:
+              a:
+                not:
+                  of:
+                    gt:
+                      a:
+                        lag:
+                          of: {return: {of: {price: {dividends: reinvested}}, window: lookback}}
+                          bars: skip
+                      b: {value: {name: zero}}
+              b: {value: {name: one}}
+          b: {value: {name: two}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011-07-31
+  published: 2013-06-01
+wanted:
+  - dataset: dividend yields and total returns of the FTSE Nareit US real estate indices, monthly from 1972
+    provider: Nareit
+    access: free
+    adds: "The dividend yield and the total return of US REITs for three decades before IYR has a five-year mean."
+    expected: "More than twice the history, with the falls of 1973, 1990 and 1998. The test here holds only seven spells of a wide yield spread."
+    impact: medium

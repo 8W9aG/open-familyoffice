@@ -71,6 +71,9 @@ Its faults, as the store and the two dataset files show them:
 - **Some prices are wrong.** In 14 of Pinnacle's matches, the two inverse prices sum to less
   than 1, so a bet on both players would always win. The worst is Moya against Granollers on
   24 April 2007, at 1.90 and 4.15. bet365 has one such match. Section 4 leaves these out.
+  A price above Odds Portal's highest is another sign. bet365 has 70 of them in 83,766, and
+  Pinnacle 853 in 78,558. In the largest gaps, Odds Portal's price is more often the wrong one
+  ([the review that counts them](../literature/not-feeling-the-buzz.md)).
 - **The average and the highest price aren't bets.** `Avg` and `Max` come from Odds Portal. In
   17,838 of 42,074 matches, the two highest prices sum to less than 1 in inverse. Some are plain
   errors, such as 5.05 and 17.0 for one match on 20 September 2020. A test at `Max` would find

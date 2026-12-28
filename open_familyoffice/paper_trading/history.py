@@ -8,6 +8,7 @@ since each team's last match. This module does two things about that:
 - **The pull.** The odds table has the matches that the tick quoted. So it says which matches the
   history must have. :func:`pull` pulls a season when one of its matches has finished and has no
   result. It does so only for a division that a live strategy holds.
+  :mod:`sports.season_files` reads the other registered football divisions once a day (#2612).
 - **The report.** A source can be late, or a pull can fail. football-data posts a result some days
   after the match. The strategy still decides, and :func:`note` counts the matches that it decided
   on a history with a gap. It also counts those with a team that has no result in the history.

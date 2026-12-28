@@ -19,7 +19,8 @@ tick does this, in order:
    can't stop a live strategy. A source that hangs or fails may take at most
    ``time_limit.LIMIT`` seconds of one tick (#3624). The tick pulls each due series, records
    each value that is new or revised (:class:`store.Store`), and logs the pull. A pull that
-   fails is logged, and the tick goes on.
+   fails is logged, and the tick goes on. Last, it reads the current season of each football
+   division that had no pull on that day (:mod:`season_files`, #2612).
 3. **Strategies.** Each live strategy acts on its newest closed bar in a due period. It records a
    backtest's decision at that bar's start and fills at its close (:func:`act_strategy`, #1235,
    #1262). A prediction-market strategy records its orders instead. It records them at the
@@ -27,6 +28,7 @@ tick does this, in order:
    (:func:`contract_paper.act`, #1755). A betting strategy pulls The Odds API's quotes and
    scores, bets before kick-off and settles from the scores (:mod:`paper_trading.betting`, #3252).
    Once the tick has kept its work, it reads Kalshi's books for the new decisions (#3725).
+   Then it records the order books of three venues (:mod:`order_books.snapshots`, #2648).
 4. **Portfolios.** A live portfolio acts at the start of the newest closed bar in each period of
    its holdings' finest horizon (:func:`act_portfolio`, #1262). Its strategies are all live
    (:func:`units.load` checks it). It combines each strategy's targets as of that bar by its
@@ -66,11 +68,13 @@ from open_familyoffice.data.markets.fetchers import (
 )
 from open_familyoffice.data.markets.web import redact
 from open_familyoffice.graph.graphs import HORIZON, Graph, graph
+from open_familyoffice.order_books import snapshots
 from open_familyoffice.paper_trading import betting as betting_paper
-from open_familyoffice.paper_trading import kalshi_books, portfolio_targets
+from open_familyoffice.paper_trading import history, kalshi_books, portfolio_targets
 from open_familyoffice.pooling import paper as pool_paper
 from open_familyoffice.schedule import DAILY, bar_horizon, due, finest
 from open_familyoffice.sizing.book import booked, reads_book
+from open_familyoffice.sports import season_files
 from open_familyoffice.storage.pull_holes import FAILED as FAILED
 from open_familyoffice.storage.pull_holes import PASSED as PASSED
 from open_familyoffice.storage.pull_holes import STALE_AFTER as STALE_AFTER
@@ -401,6 +405,8 @@ def run(
     odds: odds_api.Get = odds_api.request,
     checkpoint: Callable[[], None] = lambda: None,
     books: kalshi.Get = kalshi.get,
+    files: history.Files = football.fetch,
+    depth: Mapping[str, kalshi.Get] = snapshots.READS,
 ) -> Report:
     """Run one tick: plan, pull the live units' series, let them act, then pull the rest.
 
@@ -418,6 +424,8 @@ def run(
         checkpoint: Keeps what the tick wrote so far, after the units act and before the
             other pulls, such as a commit of the Modal Volume.
         books: Reads Kalshi's order books of the matches just decided (:mod:`kalshi_books`).
+        files: Reads one season's file of a football division, for its history (#4334, #2612).
+        depth: Reads each venue's order books (:mod:`order_books.snapshots`, #2648).
 
     Returns:
         What the tick did.
@@ -432,7 +440,8 @@ def run(
     odds, books = limit.guard(odds_api.DATASET, odds), limit.guard(kalshi.DATASET, books)
     seasons = limit.guard(atp.DATASET, atp.fetch)  # for a bet at a match's start (#3982)
     pages = limit.guard(afl.DATASET, afl.season_rows)  # for the AFL's history (#3977)
-    files = limit.guard(betting.DATASET, football.fetch)  # for a football one (#4334)
+    files = limit.guard(betting.DATASET, files)  # for a football one (#4334)
+    depth = {v: limit.guard(f"{snapshots.DATASET}/{v}", get) for v, get in depth.items()}
     first, rest = live_first(registry, needs(registry))
     with store.batch():  # one write of the state, not one for each series (#2229)
         report = Report(pulls=pull(store, fetchers, first, now))
@@ -453,7 +462,9 @@ def run(
                 report.actions[f"portfolios/{p.id}"] = act_portfolio(registry, store, p.id, now)
     checkpoint()  # after the batch, so the state has the actions (#3616)
     report.pulls.update(kalshi_books.pull(registry, store, now, books))  # #3725
+    report.pulls.update(snapshots.pull(registry, store, now, depth))  # #2648
     report.pulls.update(pull(store, fetchers, rest, now))
+    report.pulls.update(season_files.pull(registry, store, now, files, report.pulls))  # #2612
     return report
 
 

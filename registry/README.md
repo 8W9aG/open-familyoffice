@@ -145,6 +145,8 @@ The universe stays survivor-biased until those are in: the stocks that failed or
 - **The history.** Yahoo has some prices from years before its dividends, so the reads leave those years out (`open_familyoffice/storage/false_bars.py`). `IUKP.L` starts in January 2013, and `LAND.L`, `BLND.L` and `SGRO.L` in January 1993. `BBOX.L` starts at its listing in December 2013.
 - **Who can hold one.** A daily or an hourly strategy can, but a live one can't, because the paper ledger doesn't convert currencies.
 
+**London bond funds (#4599).** `SLXX.L` (sterling investment-grade corporate bonds, in GBP) and `IHYG.L` (euro high-yield corporate bonds, in EUR) are Irish UCITS ETFs listed in London. Yahoo quotes both in full units (pounds and euros, not pence). Both are HMRC reporting funds since 2010 (`open_familyoffice/offshore_funds/__init__.py`), pay `ibkr-lse-funds` with no stamp duty, and convert via FRED's `DEXUSUK` and `DEXUSEU`. Their reads start on 2013-01-01 because Yahoo has no distributions before February 2013 (`open_familyoffice/storage/false_bars.py`).
+
 ## Baskets
 
 `registry/baskets/<id>.yaml` is a named group of tickers that strategies share, such as the S&P 100 (#3327). A strategy says `basket: sp100` in place of a list of tickers. `open_familyoffice/baskets/__init__.py` reads the files.

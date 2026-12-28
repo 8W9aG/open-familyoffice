@@ -12,7 +12,7 @@ from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import afl, football
 from open_familyoffice.paper_trading import betting as betting_paper
 from open_familyoffice.paper_trading import closing, fixtures, history, odds_schedule
-from open_familyoffice.sports import matches
+from open_familyoffice.sports import matches, season_files
 from open_familyoffice.store.store import Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
@@ -100,6 +100,8 @@ NOT_DUE = {**EVENTS_OK, "the-odds-api/P1/odds": "not due"}
 
 def _run(registry, store, now, api, monkeypatch):
     monkeypatch.setattr(betting, "step_for", lambda s: step)
+    # The daily pull of each division has its own tests (test_season_files.py).
+    monkeypatch.setattr(season_files, "divisions", lambda registry: [])
     return tick.run(registry, store, now, {}, odds=api)
 
 
