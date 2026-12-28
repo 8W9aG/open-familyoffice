@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.710 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.718 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -1784,6 +1784,16 @@
       "reason": "a warning that doesn't change the verdict (#439): CC bar 2026-01-09T05:00:00+00:00 moved -12.05% (4.1\u03c3, over 4\u03c3)"
     },
     {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#2219): PL, 13 gaps of more than 31 days between two bars, the first after 2002-01-28, the longest 78 days. 31 days into a gap, a rule reads the ticker as ended"
+    },
+    {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#2219): LE, 1 gaps of more than 31 days between two bars, the first after 2005-12-30, the longest 33 days. 31 days into a gap, a rule reads the ticker as ended"
+    },
+    {
       "name": "after the source",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#1342): 5536 periods after the sample end of Gorton and Rouwenhorst (2006), 2004-12-31: Sharpe ratio +0.22 against the benchmark's +6.77, mean excess +0.005% a period"
@@ -1811,7 +1821,7 @@
     "mean gross exposure": 0.999134416238,
     "time in market": 1.0,
     "capital efficiency": 0.0194225126093,
-    "dsr": 0.709737169126,
+    "dsr": 0.717573433657,
     "sharpe": 0.0178827262521,
     "sharpe, excess": 0.00838531469263,
     "autocorrelation": 0.0172039581926,

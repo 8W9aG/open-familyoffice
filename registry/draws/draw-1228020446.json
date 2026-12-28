@@ -1,0 +1,17 @@
+{
+  "id": "draw-1228020446",
+  "drawn_at": "2026-12-28T02:04:46.243285+00:00",
+  "seed": 243285,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "real estate",
+  "horizon": "weekly",
+  "unit": "vnq-vix-calm-regime-trend",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-1228020446"
+}
