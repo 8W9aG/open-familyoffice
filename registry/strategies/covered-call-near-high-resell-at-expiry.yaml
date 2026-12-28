@@ -1,0 +1,48 @@
+name: Buy the call back after a fall, resell at an expiry
+description: "Sells a call on the S&P 500 near the high, buys it back after a fall, and sells the next one only on a monthly expiry. Each day, it holds CBOE-BXM, the S&P 500 with a one-month at-the-money call sold each month, until SPY's last close is at or below 90% of its highest close of the last 252 trading days. Then it holds SPY at 62% and three-month Treasury bills with the rest, with no call sold. It goes back to CBOE-BXM only on the day of a monthly expiry on which SPY is above that line, because the index sells a new call that day. The 62% is the covered call's beta to the S&P 500 in Israelov and Nielsen (2015), and it is not tuned. Revises covered-call-near-high-level-beta, which went back to the call on any day. CBOE-BXM is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is CBOE-BXM bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: covered-call-near-high
+tickers: [CBOE-BXM, SPY]
+benchmark: CBOE-BXM
+datasets:
+  - {dataset: macro-calendar, symbol: market.expiry}
+  - {dataset: macro-calendar, symbol: market.ahead}
+parameters:
+  year: 252
+  floor: 0.9
+  beta: 0.62
+  day: 24
+  before: 1
+  sold: 1.5
+  holdings: 1
+  two: 2
+  zero: 0
+rule:
+  # SPY scores 1 while no call is sold, else 0. CBOE-BXM always scores 0.5, and the rule holds the
+  # best one. So only SPY's own bars decide the switch: Cboe's bars start some hours earlier.
+  # CBOE-BXM's level is above SPY's price, so the first comparison is 1 for SPY and 0 for CBOE-BXM.
+  # The call is sold today if today is an expiry and the last close is near the high. The countdown
+  # is 0 then: at 00:00 in New York the rule already sees today's value.
+  # On later days, the band remembers that sale. Its signal is SPY over its one-year high, from 0
+  # to 1. At the bar of an expiry on which the call was sold it is 1 more, and only then is it above
+  # sold. The lag reads the close that the rule saw on the expiry. The band closes at floor.
+  score: >-
+    difference(
+    price < ticker(CBOE-BXM) and not (
+      (series(macro-calendar.market.ahead, expiry) <= $zero and ratio(price, max(price, year)) > $floor)
+      or band(difference(ratio(price, max(price, year)),
+        difference($zero, during(macro-calendar, market.expiry, day) > $zero and ratio(price, max(price, year)) > $floor
+          and lag(ratio(price, max(price, year)), before) > $floor)),
+        sold, floor, year) > $zero),
+    difference($zero, ratio(price >= ticker(CBOE-BXM), $two)))
+  # CBOE-BXM's level is several times SPY's price, so its scale clips to 1. SPY's scale is beta.
+  scale: ratio($beta, ratio(ticker(SPY), price))
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
+source:
+  cite: Israelov and Nielsen (2015)
+  sample_end: 2014-12-31
+  published: 2015
