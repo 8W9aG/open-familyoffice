@@ -25,3 +25,5 @@ Expected: lower drawdown than `VNQ`, with ambiguous Sharpe impact if the cap mis
 ## Results
 
 Backtested `2005-04-05` to `2026-12-24` (5,467 periods; `backtests/vnq-rate-cap-trend.json`). Net return `+4.19%/yr` at `9.03%` volatility, Sharpe `+0.292`, Sortino `+0.396`, maximum drawdown `-21.20%`, mean gross exposure `41.47%`. Buy-and-hold `VNQ` earned `+6.76%/yr`, Sharpe `+0.362`, maximum drawdown `-73.49%`. DSR `0.913` (below `0.95`), StepM does not reject zero alpha, FF5+Mom alpha `+0.70% ± 1.85%` ($R^2 = 15.8\%$). Verdict: **rejected**.
+
+**2026-12-29:** [`vnq-yield-over-treasury`](vnq-yield-over-treasury.md) is trial 2 in this family. With two trials, the deflated Sharpe ratio of this rule is 0.887, and its verdict is still **rejected**.
