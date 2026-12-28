@@ -4,13 +4,18 @@ Its records also test `open_familyoffice.evaluation.harness_checks.with_checks`:
 financing metric, as a share of capital, and the survivorship check's wording.
 """
 
+import re
 from dataclasses import replace
+from datetime import date
 
 import pytest
 
+from open_familyoffice import backtests
 from open_familyoffice.costs import cash
+from open_familyoffice.costs.borrow import Borrow, borrow
 from open_familyoffice.costs.costs import VENUES
 from open_familyoffice.evaluation.harness import Settings, evaluate, simulate
+from open_familyoffice.fields import RegistryError
 from open_familyoffice.units import Source
 from tests.test_cash import _market
 from tests.test_harness import AT, FREE, _registry, _walk
@@ -36,6 +41,51 @@ def test_financing_charges_the_spread_on_borrowed_cash_and_the_fee_on_shorts(
     want = borrowed * 0.015 * days / 360 + shorts * 0.002 * days / 360
     assert cash.financing(target, days, PRICED) == pytest.approx(want)
     assert cash.financing(target, days, FREE) == 0.0  # a venue with no rates charges nothing
+
+
+def test_a_short_pays_its_ticker_s_own_fee_and_the_rest_pay_the_venue_s():
+    own = {"B": 0.05, "C": 0.03}  # C is long, so it pays nothing
+    target = {"A": -0.25, "B": -0.5, "C": 0.75}
+    want = (0.25 * 0.002 + 0.5 * 0.05) * 36 / 360
+    assert cash.financing(target, 36.0, PRICED, own) == pytest.approx(want)
+
+
+def test_the_simulator_and_the_record_read_each_ticker_s_own_fee():
+    registry, strategy = _registry(["AAA", "BBB"])
+    records = {Source("prices", "AAA"): _walk(120, 1), Source("prices", "BBB"): _walk(120, 2)}
+    default = evaluate(registry, records, strategy, _half_short, AT, Settings(PRICED))
+    before = backtests.context_fingerprint(registry, strategy)
+    fee = Borrow(0.02, "https://example.com/", date(2026, 12, 27))
+    registry.tickers["BBB"].borrow = fee
+    cheap = backtests.context_fingerprint(registry, strategy)
+    registry.tickers["BBB"].borrow = replace(fee, rate=0.03)
+    assert len({before, cheap, backtests.context_fingerprint(registry, strategy)}) == 3
+    registry.tickers["BBB"].borrow = fee
+    dear = evaluate(registry, records, strategy, _half_short, AT, Settings(PRICED))
+    ratio = dear.metrics["financing"].value / default.metrics["financing"].value
+    assert ratio == pytest.approx(10, rel=0.01)
+    # AAA has no fee of its own, so the record still warns. With both, it doesn't.
+    assert any(c.name == "borrow fee" for c in dear.checks)
+    registry.tickers["AAA"].borrow = fee
+    both = evaluate(registry, records, strategy, _half_short, AT, Settings(PRICED))
+    assert not any(c.name == "borrow fee" for c in both.checks)
+
+
+def test_a_ticker_file_states_its_fee_in_percent(tmp_path):
+    path = tmp_path / "PDI.yaml"
+    at = re.escape(str(path))
+    block = {"percent": 2.5, "source": "https://example.com/", "checked": date(2026, 12, 27)}
+    assert borrow(path, block) == Borrow(0.025, "https://example.com/", date(2026, 12, 27))
+    with pytest.raises(RegistryError, match=rf"^{at}: borrow\.checked 'today' is not a date$"):
+        borrow(path, block | {"checked": "today"})
+    with pytest.raises(RegistryError, match=rf"^{at}: borrow\.percent "):
+        borrow(path, block | {"percent": -1})
+    with pytest.raises(RegistryError, match=rf"^{at}: .*since"):
+        borrow(path, block | {"since": 1})
+    assert borrow(path, block | {"source": "ftp://example.com/a"}).source == "ftp://example.com/a"
+    why = rf"^{at}: borrow\.source 'http://example\.com/' must start with https:// or ftp://$"
+    with pytest.raises(RegistryError, match=why):
+        borrow(path, block | {"source": "http://example.com/"})
 
 
 def test_the_simulator_charges_financing_and_reports_its_total():

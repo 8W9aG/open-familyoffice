@@ -90,7 +90,7 @@ def _sides(
 
     Args:
         scores: Each held ticker's score.
-        side: ``long``, ``long_short`` or ``sign``.
+        side: One of :data:`rules.SIDES`.
         top: How many to hold on each side, or None for all.
         gross: The gross exposure budget.
 
@@ -100,9 +100,11 @@ def _sides(
     order = sorted(scores, key=lambda t: (-scores[t], t))
     if side == "long":
         return [(order[:top], gross)], 0.0
-    if side == "sign":
+    if side in ("sign", "balanced"):
         longs = [t for t in order if scores[t] > 0][:top]
         shorts = [t for t in order if scores[t] < 0][::-1][:top]
+        if side == "balanced":  # each side has half, however many tickers it holds (#4585)
+            return [(longs, gross / 2), (shorts, -gross / 2)], 0.0
         held = len(longs) + len(shorts)
         if not held:
             return [], 0.0

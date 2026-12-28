@@ -56,6 +56,7 @@ class Market:
             fill pays in place of the month's (``quotes.own_spreads``, #3296).
         replications: The cost of a monthly roll of each options index, as a share of the
             position's value (``rolls.replicated``, #3925).
+        borrow: The yearly fee to borrow each ticker that has its own (#4585).
         halts: The sides that can't trade at each time, for each A share (``a_shares``, #1547).
     """
 
@@ -78,6 +79,7 @@ class Market:
     fill: str = opens.AT_CLOSE
     bar_spreads: dict[str, dict[datetime, float]] = field(default_factory=dict)
     replications: dict[str, float] = field(default_factory=dict)
+    borrow: dict[str, float] = field(default_factory=dict)
     halts: dict[str, a_shares.Halts] = field(default_factory=dict)
 
     def spread(self, ticker: str, at: datetime) -> float:

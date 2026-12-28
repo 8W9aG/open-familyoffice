@@ -78,7 +78,8 @@ def _warnings(
                             f"(#464): {', '.join(unadjusted)} put one contract after another, "
                             "unadjusted, so each roll is a price jump in the returns that no one "
                             "could trade"))  # fmt: skip
-    if run.short:  # a default fee, not each stock's: a warning that doesn't change the verdict
+    # A default fee, not each stock's: a warning that doesn't change the verdict.
+    if run.short and any(registry.tickers[t].borrow is None for t in tickers):
         checks.append(Check("borrow fee", False, f"{WARNING} (#554):"
                             f" shorts pay a default fee of {settings.venue.borrow_fee:.2%} a year,"
                             " not each stock's own rate"))  # fmt: skip

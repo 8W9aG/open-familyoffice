@@ -144,6 +144,8 @@ def _own_terms(ticker: Any) -> dict[str, Any]:
         terms["london"] = [ticker.uk_reit, ticker.fees, ticker.currency]
     if ticker.replication is not None:  # an options index's roll cost (#3925)
         terms["roll_bps"] = ticker.replication.roll_bps
+    if ticker.borrow is not None:  # its own fee to borrow (#4585)
+        terms["borrow"] = ticker.borrow.rate
     return terms
 
 
