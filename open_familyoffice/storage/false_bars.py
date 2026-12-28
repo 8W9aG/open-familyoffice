@@ -125,11 +125,14 @@ FALSE_BARS: Mapping[str, tuple[FalseBar, ...]] = {
 }
 _DAYS = {symbol: frozenset(b.day for b in bars) for symbol, bars in FALSE_BARS.items()}
 # The first daily bar to read, by Yahoo symbol. The earlier bars are false or have no dividends.
-# Yahoo's first dividend of IUKP.L is on 2013-01-23. Those of the other London shares are from
-# November 1992 to April 1993. The bars of SGRO.L before 1990 are also on a false scale.
+# Yahoo's first dividend of IUKP.L is on 2013-01-23, and of SLXX.L and IHYG.L on 2013-02-20
+# (#4599). Those of the other London shares are from November 1992 to April 1993. The bars of
+# SGRO.L before 1990 are also on a false scale.
 FIRST_DAYS: Mapping[str, date] = {
     "MGC=F": date(2012, 4, 27),  # a tenth of the scale before
     "IUKP.L": date(2013, 1, 1),
+    "IHYG.L": date(2013, 1, 1),
+    "SLXX.L": date(2013, 1, 1),
     "LAND.L": date(1993, 1, 1),
     "BLND.L": date(1993, 1, 1),
     "SGRO.L": date(1993, 1, 1),

@@ -1,0 +1,9 @@
+name: iShares EUR High Yield Corp Bond UCITS ETF
+market: bonds
+venue: London Stock Exchange
+regulated: true
+currency: EUR
+fees: ibkr-lse-funds
+sources:
+  - dataset: yahoo-finance
+    symbol: IHYG.L
