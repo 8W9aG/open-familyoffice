@@ -1,0 +1,37 @@
+name: From stocks into REITs for a week after REITs alone fall hard, hourly
+description: "A revision of vnq-late-selloff-rebound-hourly that measures the day's fall of VNQ (US real estate investment trusts) against SPY (the S&P 500), and holds SPY, not bills, when there is no signal. At 15:30 New York time it reads the total return of VNQ since the previous 16:00 close, less the price return of SPY. When that gap is below -1.5 points, it moves from SPY to VNQ at the 16:00 close and holds VNQ for 35 hourly bars (five sessions). A new signal in that time starts the count again. Either fund gets half of the book, and three-month Treasury bills the rest. The idea is that forced selling in REITs alone passes in the days after, while a fall that all stocks share is news. The parameters are round numbers, not tuned. The hourly bars come from Alpha Vantage. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: etf-rod-intraday-momentum
+tickers: [VNQ, SPY]
+benchmark: SPY
+parameters:
+  rod_bars: 6
+  gap: -0.015
+  entry_start: 15.5
+  entry_end: 16
+  hold: 35
+  zero: 0
+  one: 1
+  held: 1
+  cap: 0.5
+  buffer: 0.1
+rule:
+  score: sum(difference(return(price(all, reinvested), rod_bars), return(ticker(SPY), rod_bars)) < $gap and clock(America/New_York) >= $entry_start and clock(America/New_York) < $entry_end, hold)
+  when: ratio(price, ticker(SPY)) >= $one or sum(difference(return(price(all, reinvested), rod_bars), return(ticker(SPY), rod_bars)) < $gap and clock(America/New_York) >= $entry_start and clock(America/New_York) < $entry_end, hold) > $zero
+  sizing:
+    weights: equal
+    side: long
+    top: held
+    cap: cap
+    buffer: buffer
+source:
+  cite: Baltussen, Da, Lammers and Martens (2021)
+  published: 2021
+wanted:
+  - dataset: DRN and DRV daily shares outstanding and net assets
+    provider: Direxion
+    access: free
+    adds: "The assets of the leveraged real estate funds each day, which give the size of the trade that they must do at the close after a move."
+    expected: "A direct measure of forced selling in REITs, in place of the gap between two prices, which also holds news about rates and rents."
+    impact: medium
