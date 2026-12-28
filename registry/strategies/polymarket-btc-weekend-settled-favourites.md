@@ -95,3 +95,7 @@ The source has no sample end, so the spec has no `source`, and there is no after
 - **A longer sample.** The series starts in March 2025, so it has about 90 weekends. At this rate of about 1.5 positions a weekend, a t-statistic of 2 at the same mean return would need about three times the sample.
 
 The `wanted` entry in the spec gives the data that would help. No new source was cited, so no literature issue was opened. Each source is already in `docs/literature/`.
+
+## Note, 2026-12-29 (draw-1228204635)
+
+`polymarket-btc-daily-settled-favourites` is a new trial in this family, so this unit was rerun to count it. The record now reads: DSR 0.722 against the level 0.95, over 8 trial(s). The verdict stays rejected. The new unit runs the same rule on every day of the week. Its positions decided from Monday to Friday lost 1.3% a dollar, so the settled price alone has no edge on weekdays.
