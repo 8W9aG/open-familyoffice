@@ -2,6 +2,12 @@
 
 Draw `draw-1228053919`: an explore draw for a daily strategy in the sports betting market. This thesis was written before any test on prices. The rule's clock is the day: on each match date it reads only that day's prices.
 
+## In brief
+
+- **Claim:** The mean of many bookmakers' closing odds is a good forecast of an ATP match, so a named price far above it returns more than its cost.
+- **Rule:** Bet one unit at the best named price when it is above 1 over the consensus probability less 0.05, but not above the market's recorded highest.
+- **Result:** Sharpe +0.13 and +2.5% a year, against bills' +1.6% a year, from 2010 to 2026, with a drawdown of 28.5%; rejected.
+
 ## The claim
 
 The mean of many bookmakers' closing odds is a good forecast of an ATP match. When one named bookmaker's price on a player is far above that mean, a bet at that price returns more than 0 per unit staked.
@@ -49,3 +55,60 @@ The claim is refuted if the return per unit staked is at or below 0, or if the d
 
 - **The bets that the guard removes,** about 2,700 at a price above `Max`. If they return much more than the rule's own bets, prices that were not on offer are the likely cause, and the guard matters.
 - **Pinnacle against the other bookmakers.** If slow bookmakers are the mechanism, the bets at the others return more than the bets at Pinnacle.
+
+## The result
+
+Rejected. Run on 2010-04-19 to 2026-12-13, 4,750 match dates, with 1,230 bets. The returns, the Sharpe ratio and the drawdown are net of the bookmaker's margin and before UK tax.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | +1.9%, standard error 3.3 points | Harness's random bets: -7.8%, p = 0.001; the favourite: -4.1% |
+| Bankroll Sharpe ratio | +0.13 | — |
+| Return a year | +2.5% | Bills: +1.6% |
+| Max drawdown | -28.5% | Cap: 50% |
+| Deflated Sharpe ratio | 0.706 | Level 0.95, over 1 trial |
+| Monthly Sharpe ratio over bills, against the benchmark's | +0.04, p = 0.31 | Level 0.10 |
+
+- **The claim is refuted by the test set before the run.** The return is above 0, but the deflated Sharpe ratio is below the level. The return is only 0.6 standard errors above 0, so the test can't tell the rule from one that earns nothing.
+- **The consensus isn't the better forecast here.** On the 1,221 bets that stood, the players won 48.9%. The mean odds, with the margin removed by Shin's method, gave them 50.3%, and the bet's own bookmaker gave them 45.4%. So the truth lay between the two, and nearer to the consensus. The rule needs it to lie at the consensus.
+- **After the source.** From 2016 to 2026, 282 bets return +3.5% (standard error 6.6 points). Up to 2015, 948 bets return +1.4% (3.9). Neither span differs from 0. The harness's Sharpe ratio is higher after the source (+0.56, against +0.15), but the bets are few, and most of the bankroll earns bills.
+- **The bets have nearly gone.** The rule placed 244 bets in 2012, and fewer than 20 a year from 2023.
+- **There is no closing line value.** The bets are at the closing price, so that measure isn't available.
+- **The forecast.** The consensus scores worse than the closing prices (log loss 0.5763 against 0.5751).
+
+**The two checks that the thesis fixed.** They ran outside the harness. Each random bet is drawn from at least 200 outcomes nearest in price at the same bookmaker, 2,000 times.
+
+| Bets | Number | Return per unit staked | Random bets at the same prices |
+| --- | --- | --- | --- |
+| The rule | 1,230 | +1.9% ± 3.3 | -4.6%, p = 0.03 |
+| At Pinnacle | 932 | -0.8% ± 3.8 | -3.0%, p = 0.28 |
+| At the other bookmakers | 298 | +10.3% ± 7.0 | -9.7%, p = 0.002 |
+| Removed by the guard | 125 | +15.5% ± 13.0 | -6.4%, p = 0.03 |
+
+- **The guard.** The bets above `Max` returned more than the rule's own, in the direction of prices that were not on offer. But the gap is about one standard error. The thesis says that the guard removes about 2,700 bets. That was my error in reading the count: it removes 125. The rule was not changed.
+- **Pinnacle against the others.** The order is the one that the mechanism predicts: a high price at a slow bookmaker returned more than one at Pinnacle. The gap is 11 points, with a standard error of 8, so it could be chance. The other bookmakers' own prices, with the margin removed, gave these players 44.6%, and they won 53.9%. Those prices were wrong, or old.
+
+**Splits read after the test.** No rule was changed for them, and each is a hint at most.
+
+| Bets | Number | Return per unit staked |
+| --- | --- | --- |
+| At Stan James | 179 | +8.6% ± 9.0 |
+| At Ladbrokes | 63 | +15.6% ± 15.5 |
+| At bet365 | 35 | +9.0% ± 22.3 |
+| At Expekt | 21 | +10.5% ± 24.0 |
+| At odds below 2 | 519 | +4.3% ± 3.4 |
+| At odds from 2 to 5 | 645 | +5.0% ± 5.4 |
+| At odds of 5 or more | 66 | -47.7% ± 20.3 |
+
+A rule without Pinnacle is the natural revision, but it would be fitted to this table. Three of the four other bookmakers left the files by 2018, so such a rule could hardly be tested on new matches. The thesis did not hold.
+
+## What it did without
+
+- **The time of each quote.** The files don't say when each price or the mean was taken. So a price that looks high may only be old. Timed quotes are under `wanted` in the spec.
+- **An early price.** Bookmakers agree most at the close. The gaps should be wider when the first prices are quoted.
+- **Many bookmakers.** From 2010, tennis-data has at most five of the seven that the rule reads. Since 2019 it has bet365 and Pinnacle only, and Pinnacle has few prices in 2026.
+
+## Literature
+
+- Clegg and Cartlidge (2025) is #4676. Only the first part of the arXiv page was read in full.
+- Kaunitz, Zhong and Kreiner (2017) is reviewed in `docs/literature/beating-the-bookies.md`.
