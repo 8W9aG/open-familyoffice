@@ -270,7 +270,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         bills.append(m.cash.get(end, 0.0))
         invested = sum(w * (moves[t] + m.carry.get(t, {}).get(end, 0.0)) for t, w in target.items())
         gross = invested + idle * bills[-1]
-        fee = cash.financing(funded, cash.days(start, end), model) * capital
+        fee = cash.financing(funded, cash.days(start, end), model, m.borrow) * capital
         after = (capital - cost) * (1 + gross) - fee
         returns.append(max(after, 0.0) / capital - 1)  # a loss stops at all the capital
         drags.append(cost * (1 + gross) / capital)  # the return that the costs took (#1873)

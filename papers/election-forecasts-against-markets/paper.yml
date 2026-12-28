@@ -1,0 +1,13 @@
+type: article
+title: Can a Transparent Election Model Beat Kalshi's Prices?
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-28'
+version: '1.0'
+url: https://open-familyoffice.com/research/election-forecasts-against-markets/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:d0d78e5b44e400c0621a05f782a189ca0e5f9494c2b9ff4304c392de46fafe18
+  description: SHA-256 of the published text above its addenda, and of its results files

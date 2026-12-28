@@ -24,6 +24,7 @@ from typing import Any
 from open_familyoffice import baskets, families, fields, model_spec
 from open_familyoffice.baskets import Basket
 from open_familyoffice.costs import a_shares, contracts, uk_reits
+from open_familyoffice.costs.borrow import Borrow, borrow
 from open_familyoffice.costs.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
 from open_familyoffice.costs.pairs import FX, Rates, rates
 from open_familyoffice.costs.quotes import Spread, spread
@@ -147,6 +148,7 @@ class Ticker:
     value_field: str | None = None  # the field its research profile reads, if not "value"
     replication: contracts.Replication | None = None  # an options index's cost to copy (#3925)
     a_share: str | None = None  # an A share's board, one of a_shares.BOARDS (#1547)
+    borrow: Borrow | None = None  # its own yearly fee to borrow, for a short (#4585)
     uk_reit: bool = False  # a UK REIT: its stamp duty and its tax (costs.uk_reits, #4569)
     strategies: list[str] = field(default_factory=list)  # the strategies that trade it
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold them
@@ -311,7 +313,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
     optional = {
         "contract", "chain", "tradable", "spread", "wikipedia", "aliases", "title_names",
         "exact_aliases", "rates", "fees", "hourly", "team", "dividend_source", "value_field",
-        "events", "replication", "a_share", "uk_reit"}  # fmt: skip
+        "events", "replication", "a_share", "borrow", "uk_reit"}  # fmt: skip
     f = read_fields(path, data, required, optional)
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
@@ -342,7 +344,8 @@ def _ticker(path: Path, data: Any) -> Ticker:
                   team=fields.team(path, f["team"]) if "team" in f else None, hourly=hourly,
                   dividend_source=fields.country(path, "dividend_source", f),
                   value_field=fields.key(path, "value_field", f),
-                  replication=contracts.replication(path, f.get("replication")))  # fmt: skip
+                  replication=contracts.replication(path, f.get("replication")),
+                  borrow=borrow(path, f["borrow"]) if "borrow" in f else None)  # fmt: skip
 
 
 def _strategy(path: Path, data: Any) -> Strategy:

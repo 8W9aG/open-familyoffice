@@ -1,0 +1,25 @@
+name: SPLV VIX calm-regime trend
+description: "Weekly VIX calm-regime filter on Invesco S&P 500 Low Volatility ETF (SPLV), grounded in Moreira and Muir (2017) and docs/tickers/SPLV.md. Across 15.6 years, SPLV averaged +0.068% per day at 0.649% daily std in calm VIX conditions versus -0.864% per day at 2.707% daily std in high-stress spikes. Each week it holds SPLV scaled to a 10% annualized volatility target whenever FRED VIXCLS is below 25 and trailing 126-day return is positive, holding three-month Treasury bills otherwise. The benchmark is SPLV bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [SPLV]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.10
+  vix_cap: 25.0
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: series(fred.VIXCLS) < $vix_cap and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017
