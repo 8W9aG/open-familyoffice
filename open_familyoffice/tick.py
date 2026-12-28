@@ -28,8 +28,8 @@ tick does this, in order:
    (:func:`contract_paper.act`, #1755). A betting strategy pulls The Odds API's quotes and
    scores, bets before kick-off and settles from the scores (:mod:`paper_trading.betting`, #3252).
    Once the tick has kept its work, it reads Kalshi's books for the new decisions (#3725).
-   Then it records the order books of three venues (:mod:`order_books.snapshots`, #2648), and
-   pulls the newest files of Binance's depth (:mod:`order_books.binance`, #4696).
+   Then it records the order books of three venues (:mod:`order_books.snapshots`, #2648).
+   Last, it pulls the newest files of Binance's depth (:mod:`order_books.binance`, #4696).
 4. **Portfolios.** A live portfolio acts at the start of the newest closed bar in each period of
    its holdings' finest horizon (:func:`act_portfolio`, #1262). Its strategies are all live
    (:func:`units.load` checks it). It combines each strategy's targets as of that bar by its

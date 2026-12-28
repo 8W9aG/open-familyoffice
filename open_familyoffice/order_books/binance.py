@@ -1,8 +1,8 @@
 """The depth of Binance's perpetual futures near the price, from its free daily files (#4696).
 
 Binance puts one file a day for each USD-M future on ``data.binance.vision``, from 2023-01-01. A
-file has a snapshot about every 30 seconds: the size and the value in dollars of all orders within
-1%, 2%, 3%, 4% and 5% of the price, on each side. Some newer files have 0.2% too.
+file has a snapshot about every 30 seconds. It gives the size and the value in dollars of all
+orders within 1%, 2%, 3%, 4% and 5% of the price, on each side. Some newer files have 0.2% too.
 
 - **Which futures.** :func:`products` gives each registered Coinbase product that has a future
   whose files still come. The history of a product of :data:`ENDED` is in the store, but the tick
@@ -121,8 +121,8 @@ def _lines(data: bytes, what: str) -> list[str]:
 def read_snapshots(data: bytes, day: date, what: str, span: int = HOUR) -> list[Row]:
     """The snapshots of a day's file, with no ``known``.
 
-    Only the lines of the snapshots that are kept are parsed, because a file has about 28,000
-    lines, and the history has about 20,000 files.
+    It parses only the lines of the snapshots that it keeps. A file has about 28,000 lines, and
+    the history has about 20,000 files.
 
     Args:
         data: The zip file.
@@ -159,7 +159,7 @@ def read_snapshots(data: bytes, day: date, what: str, span: int = HOUR) -> list[
 
 
 def fetch_day(product: str, day: date, read: dtcc.Read) -> list[Row]:
-    """The hourly rows of one product's file of one day.
+    """The hourly rows of one product's file of one day. An HTTP error but a 404 goes through.
 
     Args:
         product: The Coinbase product.
@@ -168,9 +168,6 @@ def fetch_day(product: str, day: date, read: dtcc.Read) -> list[Row]:
 
     Returns:
         The rows, or none when there is no file.
-
-    Raises:
-        urllib.error.HTTPError: Binance answered with an error other than :data:`ABSENT`.
     """
     where = url(product, day)
     try:
