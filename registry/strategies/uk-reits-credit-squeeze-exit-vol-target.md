@@ -2,6 +2,12 @@
 
 Draw `draw-1228194916`: a revise draw for a quarterly strategy in real estate. This is trial 2 in the family of [`uk-reits-mortgage-easing-trend`](uk-reits-mortgage-easing-trend.md). This thesis was written before any test of this rule.
 
+## In brief
+
+- **Claim:** UK property companies lose money only when their price falls while mortgages get dearer, and a volatility target limits the losses that the exit misses.
+- **Rule:** Each quarter, hold Land Securities and British Land at 12% volatility, but leave one while its year is negative and the two-year mortgage rate has risen, else bills.
+- **Result:** Sharpe +0.23 against the benchmark's +0.18 from 1995 to 2026, with a drawdown of 54% against 86%; rejected.
+
 ## What failed in `uk-reits-mortgage-easing-trend`
 
 The first rule held Land Securities and British Land, each only while its 252-day return was positive **and** the two-year mortgage rate was no higher than six months before. It was rejected for two reasons:
@@ -60,3 +66,71 @@ The thesis is refuted if one of these is true:
 - The net Sharpe ratio is at or below that of the two companies held.
 - The maximum drawdown is over 50%.
 - **On a company that neither trial read:** the quarters of `SGRO.L` (Segro) with both signals bad did not earn less than its other quarters. The first trial's table did not include it. It is not an independent sample, because UK property companies move together, but no result of its states is known to me.
+
+## The result
+
+The harness says **rejected**. It ran on 1995-10-02 to 2026-12-24, 7,977 daily periods, as the second trial of its family. The figures are in US dollars, net of costs and before UK tax. The payouts are net of the 20% that a REIT withholds.
+
+| Metric | Strategy, net | The two companies, held | Trial 1, net |
+| --- | --- | --- | --- |
+| A year | +4.7% | +3.5% | +1.5% |
+| Volatility | 13.3% | 29.1% | 14.4% |
+| Sharpe ratio | +0.23 | +0.18 | +0.01 |
+| Max drawdown | -54.1% | -85.5% | -61.0% |
+
+Four deciding checks failed:
+
+- **Deflated Sharpe ratio:** 0.798 over 2 trials, against the level of 0.95.
+- **StepM:** it does not reject zero alpha at a family-wise error of 10%.
+- **Excess after costs and tax:** its monthly Sharpe ratio over bills is 0.006 above the benchmark's, with a one-sided p of 0.43.
+- **Maximum drawdown:** 54.1%, over the cap of 50%.
+
+It had some position for 82% of the time, with a mean of 51% of the capital in the companies. Its return is no better than chance for that much exposure: the harness's null gives a p of 0.38. The costs took 9% of the Sharpe ratio before costs, against 22% for trial 1.
+
+### Where the money went
+
+- **It earned everything before 2016.** The book's highest value was on 2015-05-18. It then fell 54% to 2022-07-04, and it has not recovered.
+- **The slow fall did the damage, not a crash.** It lost 15% in 2016, 23% in 2018, 18% in 2020 and 9% in 2022. In 2018 the volatility was low, so the mean position was 88% of the book, and the target gave no protection.
+- **It avoided most of the financial crisis.** It lost 17% in 2007 and 7% in 2008, when the benchmark lost 38% and 54%.
+- **It lost less than trial 1 in 2020,** 18% against 51%. It held 41% of the book in the first quarter. It then sat in bills from July, and missed the rebound.
+- **The recovery of 2009 was small for it.** The target left 15% of the book in the companies on average, so it lost 1% in a year when the benchmark gained 12%.
+
+### The state that the rule leaves
+
+A scratch script put each quarter in one of four states, by the signals at its start, as in trial 1. The figures are the return over bills in the quarter that followed, in pounds, with payouts and before costs. The error is one standard error. `SGRO.L` is the company that neither trial read.
+
+| The company's year | The mortgage rate over six months | Land Securities and British Land | Segro |
+| --- | --- | --- | --- |
+| rose | not higher | +0.8% ± 1.7% (44) | +2.3% ± 1.7% (43) |
+| rose | higher | +1.5% ± 2.1% (32) | +2.3% ± 1.8% (41) |
+| fell | not higher | +3.4% ± 1.9% (36) | +4.8% ± 3.4% (28) |
+| fell | higher (left) | -1.1% ± 2.6% (30) | -5.7% ± 4.0% (13) |
+
+The number of quarters is in brackets. The first column differs a little from trial 1's table, because I wrote the script again and it takes each quarter's return from the last close before it.
+
+Segro has the same pattern. Its quarters with both signals bad earned 8.6 points less than the others, with an error of 4.1 points. The sign is the same to 2015 and from 2016. This is weak support for the exit, for two reasons. There are only 13 such quarters, and they fall in the same crises as the quarters of the other two companies.
+
+### After the source
+
+The backtest is split at the end of 2015, where the sample of Moreira and Muir (2017) ends. These ratios do not subtract the bill return. Before the split, the ratio is +0.73 against +0.37 for the benchmark. After it, it is -0.16 against +0.08. So the edge did not hold after the source.
+
+### Whether the thesis held
+
+**The thesis is refuted**, by one of its three conditions:
+
+- **The Sharpe ratio** is above that of the companies held, by 0.05. That is far too small a gap to tell from luck.
+- **The drawdown** is 54%, over 50%. I expected 30% to 45%. This condition fails.
+- **Segro's quarters** with both signals bad did earn less than its others.
+
+A volatility target limits the loss in one quarter. It does not limit a loss that builds over seven years, and that is how these companies fell from 2015. No further change to the entry or the size is likely to rescue the rule, because after 2015 the companies themselves earned almost nothing.
+
+## What it had to do without
+
+- **A rate for property companies.** The mortgage rate is what a household pays. A rate for loans on commercial property is under `wanted`.
+- **A universe as it was then.** The two companies were chosen in 2026. The benchmark shares this bias, and so does Segro.
+- **Known release times.** To June 2026, the time at which each month's mortgage rate became public is an estimate, the 10th of the next month.
+- **An out-of-sample span for the exit.** The condition came from trial 1's results over the whole backtest.
+
+## Literature issues
+
+None was opened. Each source has a page in `docs/literature/`. This was an unattended run with no web search.
