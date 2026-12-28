@@ -1,0 +1,22 @@
+name: ROBT weekly short-term momentum
+description: "Weekly short-term momentum strategy on First Trust Nasdaq Artificial Intelligence and Robotics ETF (ROBT), grounded in Moskowitz, Ooi, and Pedersen (2012) and docs/tickers/ROBT.md. ROBT combines negative daily lag-1 autocorrelation (-0.050) with a wide 19 bps median bid-ask spread, creating a direct test of whether fast momentum survives thematic ETF trading frictions. Each week it holds ROBT scaled to a 15% annualized volatility target whenever trailing 21-day return is positive, holding three-month Treasury bills otherwise. The benchmark is ROBT bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [ROBT]
+parameters:
+  trend_window: 21
+  vol_window: 63
+  target_vol: 0.15
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moskowitz, Ooi, and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
