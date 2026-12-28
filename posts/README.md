@@ -43,3 +43,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-28: [The Fortress Balance Sheet and the Positive-Skew Trap: Forty-Six Years of JPMorgan Chase Across Ten Systematic Tests](jpm-fortress-balance-sheet-positive-skew-trap/README.md)
 - 2026-12-28: [Turbines, Missiles, and Sixty-Four Years of Gravity: Stress-Testing RTX Across Ten Systematic Rules](rtx-turbines-missiles-sixty-four-years/README.md)
 - 2026-12-28: [One Hundred Ten Robots, Nineteen Basis Points Wide: Stress-Testing ROBT Through the AI Boom](robt-equal-weight-drag-ai-boom/README.md)
+- 2026-12-28: [Copper Wires, European Transformers, and Gold Bars: Seventeen Years of GRID Under Stress](grid-copper-wires-and-gold-bars/README.md)

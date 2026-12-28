@@ -1,0 +1,13 @@
+name: First Trust NASDAQ Clean Edge Smart Grid Infrastructure Index Fund
+market: equities
+venue: Nasdaq
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: GRID
+spread:
+  bps: 13
+  since: 2024-01-01
+  source: https://www.ftportfolios.com/Retail/Etf/EtfSummary.aspx?Ticker=GRID
+  checked: 2026-12-28
