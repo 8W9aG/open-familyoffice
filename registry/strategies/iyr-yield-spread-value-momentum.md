@@ -2,6 +2,12 @@
 
 Draw `draw-1228064000`: an explore draw for a monthly strategy in the real estate market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Property shares pay best when their dividend yield is wide against Treasuries or their own trend is up.
+- **Rule:** Each month, hold half in `IYR` while its yield spread over the ten-year Treasury exceeds its five-year mean, and half while its 12-1 month return is positive, else bills.
+- **Result:** Sharpe +0.30 against `IYR`'s +0.29 from 2006 to 2026, with a drawdown of 44% against 74%; rejected.
+
 ## The claim
 
 Put half of the book in `IYR` while its dividend yield is high against the ten-year Treasury yield, compared with the last five years. Put the other half in `IYR` while its own return over 12 months, without the last month, is above zero. Each half that is off holds three-month Treasury bills. After costs, this rule earns a higher Sharpe ratio than `IYR` held, with a much smaller drawdown.
@@ -59,3 +65,88 @@ The thesis is refuted if one of these is true:
 - The deflated Sharpe ratio is below 0.95, or StepM does not reject zero alpha.
 - After months with a wide yield spread, `IYR` earned no more over bills than after months with a narrow one. The value half then adds nothing.
 - The two halves are on together more often than chance gives. Then they do not offset each other.
+
+## The result
+
+**Verdict: `rejected`.** Three checks that decide the verdict fail:
+
+- The deflated Sharpe ratio is 0.911 over 1 trial, below the level of 0.95.
+- StepM does not reject a zero alpha at a family-wise error of 10%.
+- After costs and UK tax, the monthly Sharpe ratio over bills is 0.012 below that of `IYR` held (one-sided p = 0.65).
+
+The table is from the record, on 5,152 daily periods from 2006-07-05 to 2026-12-24. It is net of costs and before UK tax. Dividends are net of the tax withheld at source.
+
+| Metric | The rule | `IYR` held |
+| --- | ---: | ---: |
+| Total | +148.8% | +167.6% |
+| Return a year | +4.6% | +4.9% |
+| Volatility | 16.1% | 28.1% |
+| Sharpe ratio | +0.30 | +0.29 |
+| Max drawdown | −44.3% | −74.5% |
+| Mean exposure | 53% | 100% |
+
+- **Costs:** they take 6% of the Sharpe ratio before costs.
+- **Factors:** the alpha after the Fama–French five factors and momentum is −2.2% a year (standard error 2.5%).
+- **Random dates:** the rule lands at the 63rd percentile of random holdings with the same exposure (p = 0.37).
+- **Shared pool:** it doesn't qualify.
+- **After the source:** after July 2011 the Sharpe ratio is +0.45, the same as that of `IYR`. The mean excess is −0.011% a period. So the source's date shows no edge on either side.
+
+## Did the thesis hold?
+
+**No. The second of its four refutations came true, and the first and the third escaped by less than their errors.**
+
+| Refutation fixed in the thesis | What happened |
+| --- | --- |
+| The Sharpe ratio is at or below that of `IYR` | Not met, by 0.01. After tax, the harness's monthly comparison has the opposite sign |
+| The deflated Sharpe ratio is below 0.95, or StepM does not reject zero alpha | **Met**, both parts |
+| `IYR` earned no more after a wide yield spread | Not met, but the gap is +0.5 points a month with a standard error of 1.1 |
+| The halves are on together more often than chance gives | Not met. They were on together in 20% of the months, and chance gives 25% |
+
+The expectations about the holdings were right: the exposure, the drawdown and the costs are all in their stated ranges.
+
+**The rule is a constant half position in `IYR`.** From the record's daily returns, I compared it with a fixed share of 53% in `IYR` and the rest in bills. That share is reset each day and pays no cost for it. These Sharpe ratios are over the bills with no adjustment for autocorrelation, so they are lower than the harness's.
+
+| Span | The rule | Constant 53% | `IYR` held |
+| --- | --- | --- | --- |
+| All | +0.25, −44.3% | +0.25, −46.1% | +0.25, −74.5% |
+| To the end of 2009 | +0.07, −44.3% | +0.05, −46.1% | +0.05, −74.5% |
+| 2010 to 2019 | +0.66, −18.5% | +0.65, −12.4% | +0.65, −22.7% |
+| From 2020 | 0.00, −39.7% | +0.15, −24.6% | +0.15, −42.3% |
+
+Each cell gives the Sharpe ratio, then the maximum drawdown. In a circular block bootstrap with blocks of 21 days and 2,000 draws, the 95% interval of the gap in Sharpe ratio is −0.16 to +0.18 against either comparison. So the smaller drawdown comes from the smaller position, and not from the timing.
+
+### What `IYR` earned after each state
+
+A scratch script worked out both signals again from the cached prices and yields, for 245 months to November 2026. The figures are the return over bills in the month that followed, before costs and tax. The error is one standard error.
+
+| Yield spread | Momentum | Months | Over bills, a month |
+| --- | --- | ---: | --- |
+| Wide | up | 48 | +1.2% ± 1.0% |
+| Wide | down | 39 | +0.4% ± 2.1% |
+| Narrow | up | 127 | +0.4% ± 0.4% |
+| Narrow | down | 31 | +0.4% ± 1.1% |
+
+- **Three of the four states paid the same.** The fourth, with both halves on, paid more, but less than one and a half standard errors above zero.
+- **The value half bought volatility.** After a wide spread, the monthly standard deviation was 10.0%, against 5.0% after a narrow one. So the higher mean came with a lower Sharpe ratio.
+- **There are few bets.** The wide spells number seven, and two of them lasted two months or less.
+
+### Where the two halves helped and hurt
+
+- **2007 to 2009.** Momentum left during 2007, and value came in at the start of December 2007. So the book held half of `IYR` through the whole of 2008 and lost 17.5%, against 40.4% for `IYR`. The two halves did offset each other, as the thesis said. But the sum was a half position in the worst year.
+- **2020.** The momentum half was on when the crash started. Value came in on 2 March 2020, after the first fall and before the worst of it. The rule lost 31.4% from 14 February to 1 April, against 34.1% for `IYR`. Momentum then went off and the rule held about half for the rebound. It lost 12.8% in the year, against 5.7% for `IYR`.
+- **2022 and 2023.** Both signals were off for much of the fall of 2022, and the rule lost 8.1% against 25.8%. It then sat in bills for nearly all of 2023, and earned 4.2% against 11.4%.
+
+The value signal was off from February 2021 to the end of the test, because the Treasury yield rose against the fund's dividend yield. So from 2021 the rule is only the momentum half.
+
+## What it had to do without
+
+- **A longer history.** The five-year mean and `IYR`'s listing in 2000 leave a test from July 2006. It holds seven wide spells. REIT index yields from the 1970s are under `wanted`.
+- **Forward dividends.** The yield uses the past year's payments, so it is too high after REITs start to cut them. This test did not measure that error.
+- **A quoted spread for `IYR`.** The harness estimates the spread from daily ranges. The costs are small here, so a quote would not change the verdict.
+- **An out-of-sample span.** I knew the broad history of REITs and of yields before I wrote the rule.
+
+A new trial with another window would add little evidence, because the number of wide spells is so small. A test on REITs against each other, where each month gives many bets, is closer to the source.
+
+## Literature
+
+Each source has its page in `docs/literature/`, so this draw opens no literature issue. The run was unattended and read no new source.
