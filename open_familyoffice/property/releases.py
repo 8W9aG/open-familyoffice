@@ -363,7 +363,7 @@ def pull(root: Path, now: datetime, get: Get = files.opened) -> tuple[dict[str, 
         Returns:
             The fetcher.
         """
-        return lambda *_: make()
+        return lambda *_, **_rooted: make()  # the tick passes a root to the rate's
 
     store = Store(root)
     fetchers = {source.dataset: fetcher(make) for source, make in work.items()}

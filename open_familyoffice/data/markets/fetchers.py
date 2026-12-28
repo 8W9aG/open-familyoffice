@@ -87,6 +87,7 @@ from open_familyoffice.data.markets.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACT
 from open_familyoffice.data.markets.yahoo_rows import kept as _kept
 from open_familyoffice.data.markets.yahoo_rows import utc as _utc
 from open_familyoffice.nft import collections as nft
+from open_familyoffice.property import mortgage
 from open_familyoffice.rules.bartime import HOUR
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.storage.symbol_windows import windowed
@@ -465,9 +466,9 @@ _sec_paced = spinoffs.paced(_sec)  # shared SEC rate limiter for Form 4 and Form
 Fetcher = Callable[[str, str, str | None], list[Bar]]
 # Datasets with files beside their series: the tick passes store.root. _MARKETS keep markets.
 _MARKETS = (kalshi, polymarket, polymarket_prices, polymarket_wallets, polymarket_wallet_makers)
-# The Form 4 datasets read the closes beside their series (#4145).
-ROOTED = frozenset({filings.DATASET, narrative.DATASET, "sec-insiders", insider_owners.DATASET,
-                    calendars.DATASET, nft.DATASET, *(m.DATASET for m in _MARKETS)})  # fmt: skip
+ROOTED = frozenset({filings.DATASET, narrative.DATASET, calendars.DATASET, nft.DATASET,
+                    "sec-insiders", insider_owners.DATASET,  # these read the closes (#4145)
+                    mortgage.DATASET, *(m.DATASET for m in _MARKETS)})  # fmt: skip
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "sec-edgar": windowed(sec_edgar),
     "sec-xbrl": windowed(sec_xbrl, since=True),  # with no filing from before its window (#4329)
@@ -495,5 +496,5 @@ FETCHERS: dict[str, Fetcher] = {
     masterworks.DATASET: functools.partial(masterworks.READER.fetch,
                                            get=spinoffs.retried(_sec_paced)),  # fmt: skip
     cboe_indices.DATASET: cboe_indices.fetch, calendars.DATASET: calendars.fetch,
-    nft.DATASET: nft.fetch, dtcc.DATASET: dtcc.fetch,
+    nft.DATASET: nft.fetch, dtcc.DATASET: dtcc.fetch, mortgage.DATASET: mortgage.fetch,
 }  # fmt: skip
