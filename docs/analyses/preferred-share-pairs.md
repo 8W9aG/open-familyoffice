@@ -56,3 +56,14 @@ R2P is R1P with one change. A trade must pay for itself.
 - **Pass:** a monthly Sharpe ratio of +0.4 or more from 2018, a return above 0 from 2023, and a return above 0 by **2.24** standard errors from 2018. The last bar is higher because this is the second trial.
 - **No third version.** If R2P fails, the idea ends here.
 - **Limit:** the borrow fees are those of December 2026, for all years. Spreads between the reports are interpolated, so the rule knows a spread a little early.
+
+## Result of R2P: fails
+
+| Version | From 2015 | From 2018 | t | From 2023 | Return a year from 2018 |
+| --- | --- | --- | --- | --- | --- |
+| **R2P** | **-0.48** | **-0.45** | **-1.3** | **-0.10** | **-1.6%** |
+| R2P, long side with `PFF` | -0.12 | -0.14 | -0.4 | +0.85 | -0.5% |
+
+All three conditions fail. The higher bar for a trade removed only 9% of the trades, because large signals are common in the shares that cost the most. The short side lost USD 50,220 and the long side made USD 33,729.
+
+The long side has done better since 2023, but that was seen after the test, and its t is 1.7. So the idea ends here, and P18 at 0.75% stands at +1.77.
