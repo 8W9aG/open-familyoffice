@@ -1,0 +1,4 @@
+credit: Chen & Pu, 2026
+section: Forecasts, calibration and scoring
+status: used
+why: A web-searching model's live top 20 of the Russell 1000 returned 52.3% against 24.8% in 19 months. Its excess is not significant (t = 1.65), its beta is 1.25, and the headline alpha has a timing fault that also gives the index an alpha. It supports O10.
