@@ -27,3 +27,5 @@ Expected: higher net Sharpe and smaller drawdown than `1/N` buy-and-hold. Refute
 Backtested `2003-06-03` to `2026-12-24` (5,930 periods; `backtests/vnq-tlt-property-duration-barbell.json`). Net return `+2.45%/yr` at `11.18%` volatility, Sharpe `+0.112`, Sortino `+0.156`, maximum drawdown `-32.06%`, mean gross exposure `59.56%`. Equal-weight `1/N` benchmark earned `+5.11%/yr`, Sharpe `+0.320`, maximum drawdown `-37.84%`. DSR `0.706` (below `0.95`), StepM does not reject zero alpha, FF5+Mom alpha `+0.07% ± 2.23%` ($R^2 = 5.0\%$). Verdict: **rejected**.
 
 **Note, 2026-12-28.** [`vnq-tlt-property-duration-equal-risk`](vnq-tlt-property-duration-equal-risk.md) revises this unit, so the family now has two trials. This unit's deflated Sharpe ratio falls from 0.706 to 0.579. Its verdict stays **rejected**.
+
+**Note, 2026-12-29.** [`vnq-tlt-while-treasuries-hedge`](vnq-tlt-while-treasuries-hedge.md) revises `vnq-tlt-property-duration-equal-risk`, so the family now has three trials. This unit's deflated Sharpe ratio falls from 0.579 to 0.533. Its verdict stays **rejected**.

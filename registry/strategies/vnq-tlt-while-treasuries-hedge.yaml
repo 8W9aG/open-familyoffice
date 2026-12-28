@@ -1,0 +1,29 @@
+name: Half VNQ, and half TLT only while it hedges VNQ
+description: "A revision of vnq-tlt-property-duration-equal-risk, which lost to equal shares and had no defence when both funds fell together. Each month it holds half in Vanguard Real Estate ETF (VNQ). It holds the other half in iShares 20+ Year Treasury Bond ETF (TLT) while the daily changes of the two funds moved against each other over the last 63 trading days, and in bills otherwise. The grammar has no correlation operator, so the rule compares the volatility of VNQ divided by TLT with that of VNQ times TLT: the first is larger exactly when the correlation is below zero. Campbell, Sunderam and Viceira (2017) show that the covariance of Treasuries with stocks changes sign; they test no trading rule and no property fund. The benchmark is the two funds bought and held, and 1/N of them. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: vnq-tlt-property-duration-barbell
+tickers: [VNQ, TLT]
+parameters:
+  window: 63
+  half: 0.5
+  zero: 0
+  one: 1
+rule:
+  score: price
+  when: volatility(ratio(ticker(VNQ), price), window) <= $zero or volatility(ratio(ticker(VNQ), price), window) > volatility(ratio(ticker(VNQ), ratio($one, price)), window)
+  sizing:
+    weights: equal
+    side: long
+    cap: half
+source:
+  cite: Campbell, Sunderam and Viceira (2017)
+  sample_end: 2014-12-31
+  published: 2017-09-05
+wanted:
+  - dataset: fed-gsw-treasury-curve
+    provider: Federal Reserve Board (Gürkaynak, Sack and Wright)
+    access: free
+    adds: "Zero-coupon Treasury yields from 1961, which give long-bond returns before TLT's first bar in 2002."
+    expected: "Joined with daily returns on a REIT index from before 2004, it puts the positive stock-bond correlation of the 1980s and 1990s in the sample, so the switch is tested on more long spells."
+    impact: high
