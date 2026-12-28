@@ -24,6 +24,9 @@ reporting funds. :func:`relabelled` marks the UK gains that are offshore income 
 - A commodity pool, such as USO or DBA, is a partnership for US tax. It is taken as an
   offshore fund, as HMRC takes SPDR Gold Trust, a grantor trust. This is the reading that
   charges the most tax. None of these pools is on HMRC's list.
+- A US closed-end fund is a company with a fixed number of shares and, for most, no end date.
+  HMRC doesn't take its ordinary shares as an offshore fund (its manual, IFM12244). So none of
+  them is in :data:`FUNDS`, not even the few that have a planned end date (#4585).
 - A fund's status is the status that HMRC's list gives for its period of account from the
   "with effect from" date. The list doesn't give the end of a period that has not ceased.
 """
@@ -95,6 +98,7 @@ FUNDS: dict[str, Fund] = {
     "IWM": Fund(((date(2024, 4, 1), None),), "US4642876555"),
     "IYR": Fund(((date(2024, 4, 1), None),), "US4642877397"),
     "LQD": Fund(((date(2024, 3, 1), None),), "US4642872422"),
+    "PFF": Fund(((date(2024, 4, 1), None),), "US4642886877"),
     "QQQ": Fund(((date(2024, 10, 1), None),), "US46090E1038"),
     "ROBT": Fund(((date(2020, 10, 1), None),), "US33738R7200"),
     "SLXX.L": Fund(((date(2010, 6, 12), None),), "IE00B00FV011"),
@@ -149,6 +153,7 @@ FUNDS: dict[str, Fund] = {
     "KSA": Fund(),
     "KWT": Fund(),
     "MCHI": Fund(),
+    "MUB": Fund(),
     "QAT": Fund(),
     "REET": Fund(),
     "REM": Fund(),
@@ -166,6 +171,7 @@ FUNDS: dict[str, Fund] = {
     "USO": Fund(),
     "VWEHX": Fund(),
     "XBI": Fund(),
+    "XLE": Fund(),
     "XLRE": Fund(),
 }
 
@@ -215,6 +221,7 @@ UNLISTED: dict[str, str] = {
     "KSA": "US46434V4234",
     "KWT": "US46436E8176",
     "MCHI": "US46429B6719",
+    "MUB": "US4642884146",
     "QAT": "US46434V7799",
     "REET": "US46434V6478",
     "REM": "US46435G3424",
@@ -232,6 +239,7 @@ UNLISTED: dict[str, str] = {
     "USO": "US91232N2071",
     "VWEHX": "US9220312089",
     "XBI": "US78464A8707",
+    "XLE": "US81369Y5069",
     "XLRE": "US81369Y8600",
 }
 

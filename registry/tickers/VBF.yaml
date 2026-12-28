@@ -1,0 +1,18 @@
+name: "Invesco Bond Fund"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "VBF"
+spread:
+  bps: 35.5
+  since: 2011-12-01
+  source: https://www.cboe.com/us/equities/market_statistics/rule605/
+  checked: 2026-12-28
+# The broker's list has no fee for this fund. This is the mean of the 215 funds on it.
+borrow:
+  percent: 3.63
+  source: ftp://ftp3.interactivebrokers.com/usa.txt
+  checked: 2026-12-27
