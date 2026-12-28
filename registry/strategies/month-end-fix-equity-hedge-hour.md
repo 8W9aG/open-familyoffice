@@ -1,5 +1,11 @@
 # The hour before the month-end London fix, on the equity hedgers' side
 
+## In brief
+
+- **Claim:** In the hour before the month-end London fix, the euro and the pound rise when US equities beat foreign ones over the month, and fall when they lag.
+- **Rule:** On the month's last weekday, hold EURUSD and GBPUSD from 15:00 to 16:00 London time, long if SPY beat EFA over the month and short if not, else bills.
+- **Result:** +1.2% a year against bills' +1.8% a year from 2003 to 2026, Sharpe -0.75, with a drawdown of 4.3%; rejected.
+
 ## The claim
 
 When US equities beat foreign equities over a month, the euro and the pound rise against the dollar in the hour before the London 4 p.m. fix on the month's last weekday. When US equities lag, they fall. So a position in EURUSD and GBPUSD on the side of the month's relative equity return, held only from 15:00 to 16:00 London time on that day, earns more than its two fills cost, and more than bills.
@@ -64,3 +70,73 @@ Nothing that bears on the rule. The graph is built from daily closes, and sectio
 Expected: 1 to 4 bp a month before costs, against about 2.7 bp of costs. So the return is near that of bills. The rule holds a position for one hour a month, so a DSR of 0.95 over the family's five trials is unlikely. The most likely label is rejected.
 
 Refuted: a mean return before costs on the hours held that isn't positive. That says that the hedgers' side, as SPY and EFA measure it, doesn't move the two pairs before the fix. A positive move that is smaller than the costs supports the mechanism and rejects the trade. A mean excess after 2012-12-31 that isn't above 0 says that the edge didn't last after the source.
+
+## The test
+
+`uv run python scripts/backtest.py month-end-fix-equity-hedge-hour`, on Dukascopy's hourly `EURUSD` and `GBPUSD` mid bars from 2003-05-04 to 2026-12-28 (147,676 periods). Idle cash earned the three-month bill rate, a held pair earned or paid its carry, and a fill paid half of the bar's quoted spread or of 1 bp, whichever is wider, and IBKR's spot-FX commission. The unit was run once, and the rule did not change after the thesis. The record is `backtests/month-end-fix-equity-hedge-hour.json`.
+
+`EFA` now has hourly bars from Alpha Vantage, 44,468 of them from 2001-08-27 to 2026-12-24. No day of `SPY`'s is missing, and the last close of a day is within 0.02% of Yahoo's at the median. The file was uploaded to the Volume at `observations/alpha-vantage-intraday/EFA@hourly.jsonl` on 2026-12-28 at 16:22 UTC.
+
+## The result
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over the family's five trials. StepM doesn't reject a zero alpha.
+
+| Metric | This revision, net | Bills |
+| --- | --- | --- |
+| Total | +33.5% | +52.6% |
+| A year | +1.2% | +1.8% |
+| Volatility | 0.8% | 0.1% |
+| Sharpe ratio over bills | −0.75 | n/a |
+| Max drawdown | −4.3% | 0.0% |
+| Costs, share of capital | 5.6% | |
+
+These figures are net of costs and before UK tax. The rule held a position for 283 hours, one on each month-end.
+
+**The thesis is refuted.** It said that a mean return before costs that isn't positive refutes it. The record gives −4.7 bp a month over bills after costs, and costs are 2.0 bp of that. So the pairs moved about 2.7 bp a month against the rule. A separate check on the same bars, outside the harness, finds the same (282 month-ends from June 2003 to November 2026, before costs):
+
+| Month-ends | EURUSD | GBPUSD | The book |
+| --- | --- | --- | --- |
+| All 282 | −3.6 bp (t = −2.5) | −2.0 bp (t = −1.1) | −2.8 bp (t = −2.1) |
+| To 2012 (115) | −6.8 bp (t = −2.9) | −4.4 bp (t = −1.4) | −5.6 bp (t = −2.8) |
+| After 2012 (167) | −1.4 bp (t = −0.8) | −0.3 bp (t = −0.1) | −0.8 bp (t = −0.5) |
+
+- **The loss is largest inside the source's own sample.** So the failure isn't a pattern that decayed after it was published. The signal here doesn't measure what the source measures.
+- **The size of the gap says nothing clear either.** The slope of the hour's return on the gap is −0.009 for EURUSD (t = −1.5) and +0.011 for GBPUSD (t = +1.8). The source's coefficient implies about +0.014.
+- **Costs didn't decide it.** Two fills cost 2.0 bp, less than the 2.7 bp expected.
+
+**After the source.** The mean excess over bills is below 0 on both sides of 2012-12-31, so the `after the source` check fails.
+
+**The likely fault is the foreign leg.** The source compares each country with ten others. This rule subtracts EFA from SPY, and the two funds move together. Their gap is about 2% in a usual month, and a part of it comes from Japan's and Australasia's stocks, which have no part in a euro or pound hedge. This is a guess made after the test, and nothing here tests it.
+
+### A lead found after the test
+
+The same check also read the sign of SPY's month alone, which is close to Serfaty's rule:
+
+| Side | EURUSD | GBPUSD |
+| --- | --- | --- |
+| The sign of SPY's month, all 282 | +3.6 bp (t = 2.5) | +8.6 bp (t = 5.1) |
+| To 2012 (115) | +5.9 bp (t = 2.5) | +9.2 bp (t = 3.2) |
+| After 2012 (167) | +1.9 bp (t = 1.1) | +8.1 bp (t = 4.1) |
+| Always long, all 282 | −0.1 bp (t = −0.1) | +5.9 bp (t = 3.5) |
+
+These are before costs, against 2.0 bp for two fills. It agrees with Serfaty on both points: the pound is strong and the euro weak, and being always long the pound earns most of the effect.
+
+It is **not evidence for a trade yet**. It was seen on the full history, after this rule had failed, beside two other signals (the gap with EFA in dollars, and always long). A unit that trades it must join this family, count this look as hindsight, and set `source.sample_end` to 2026-12-28. Only month-ends after that date can test it. #4768 asks for it.
+
+**The family.** It now counts five trials. The other four members were rerun as of their records' own times, and all stay rejected.
+
+## What it had to do without
+
+- **Each country's own equity index.** EFA is one fund for all developed markets outside North America. Dividing it by the pair puts it in the right currency for only a part of its stocks.
+- **Dividends.** The rule reads the funds' prices. EFA pays twice a year and SPY four times, so in a payment month the gap is off by the payout.
+- **Minutes.** Evans finds the largest moves from 15:45 to 16:00. An hourly bar can't separate them.
+- **A holiday calendar.** `month_end(weekdays)` counts an exchange holiday as a weekday.
+- **The newest EURUSD bars.** Dukascopy timed out when the run asked for them, so EURUSD ends with the cache's last bar, a few days before the end of the test. No month-end falls in those days.
+
+## Datasets wanted
+
+Daily total-market indices of the euro area and the UK, each in its own currency (in the YAML's `wanted`).
+
+## Literature issues opened
+
+None. The follow-up test of the lead is #4768. Issues #1857 (Melvin and Prins), #1858 (Evans) and #1740 (Krohn, Mueller and Whelan) already ask for their reviews, and Serfaty (2026) has its page.
