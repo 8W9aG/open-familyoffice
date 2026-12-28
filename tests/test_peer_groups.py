@@ -204,10 +204,13 @@ def test_a_group_reads_no_bar_after_its_week_end():
     assert read(kin(), "A", feed) == 0.0
 
 
-def test_a_run_keeps_a_group_for_each_ticker_and_each_node():
+def test_a_run_keeps_a_group_for_each_ticker_and_each_node(monkeypatch):
     feed = Feed({"A": bars(UP), "B": bars(DOWN), "X": bars(DOWN), "Y": bars(UP)})
     kept = {}
     one, two = kin(), kin(("Y", "X"))
+    assert [read(n, t, feed, history=kept) for n in (one, two) for t in "AB"] == [1, 0, 0, 1]
+    # The next reading takes the group that is kept, and doesn't read the bars again.
+    monkeypatch.setattr(peer_groups, "_changes", None)
     assert [read(n, t, feed, history=kept) for n in (one, two) for t in "AB"] == [1, 0, 0, 1]
 
 
