@@ -26,3 +26,25 @@ The rule is that of the paper's Section 4 and Appendix B. The funds SPY and IEF 
 - **Lost hours:** the price can move between the close and the next open. The paper finds the largest effect on the first day.
 - **Crises:** the paper's gains are largest in 2008 and March 2020. The result without September 2008 to March 2009 and without March 2020 is shown too.
 - **The years are not new:** the authors chose the rule on data up to 2023.
+
+## Result: fails
+
+These are monthly Sharpe ratios. The first row is B1 as fixed above.
+
+| Version | From 2002 | t | From 2018 | t | Out of sample | Without the crises |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Next open, with costs** | **+0.32** | **1.6** | **+0.10** | **0.3** | **+0.41** | **+0.11** |
+| Next open, no costs | +0.55 | 2.7 | +0.36 | 1.1 | +0.71 | +0.38 |
+| Next open, double costs | +0.09 | 0.4 | -0.17 | -0.5 | +0.11 | -0.15 |
+| Paper's timing, with costs | +0.50 | 2.5 | +0.31 | 0.9 | +0.08 | +0.37 |
+| Paper's timing, no costs | +0.66 | 3.2 | +0.42 | 1.3 | +0.47 | +0.63 |
+
+- **Two of the three conditions fail.** The ratio from 2018 is +0.10, and the pass needs +0.4. The return since 2002 is 1.6 standard errors above 0, and the pass needs 2. The return out of sample is above 0, but by only 0.8 standard errors.
+- **One year makes most of the gain.** The sum of the returns is about 62 points since 2002, and 2008 gives 46 of them. In 2026, the year that the authors had not seen, B1 lost 6.2%.
+- **Costs take a large part.** The position changes on most days, so costs lower the ratio from +0.55 to +0.32.
+- **The code agrees with the paper.** At the paper's timing, with no costs and to March 2023, the daily ratio is 0.94, the volatility is 9.0% and the signals have a correlation of 0.60. The paper gives 1.11, 9.2% and 0.605, from 1997 and on futures.
+- **A daily ratio is kinder here.** The same version has a monthly ratio of +0.66 over all years.
+
+The script's first run gave no number, because the price records leave the dividend field blank on days with no payout. The repair changed no part of the rule.
+
+P19 is not built, and P18 stands at +1.76.
