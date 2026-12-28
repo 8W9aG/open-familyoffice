@@ -1,0 +1,25 @@
+name: JPM versus SPY bank-cycle duel
+description: "Monthly dual-momentum switch between JPMorgan Chase (JPM) and SPDR S&P 500 ETF Trust (SPY), grounded in Gandhi and Lustig (2015) and docs/tickers/JPM.md. JPM carries a 1.34 beta to SPY and alternates between multi-year outperformance during credit expansions and deep crisis drawdowns. Each month it selects the stronger of JPM or SPY by trailing 126-day return whenever trailing 200-day return is positive, scaled to a 12% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of JPM and SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [JPM, SPY]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.12
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Gandhi and Lustig (2015)
+  sample_end: 2005
+  published: 2015

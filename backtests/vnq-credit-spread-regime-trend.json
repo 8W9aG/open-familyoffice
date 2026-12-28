@@ -2,7 +2,7 @@
   "strategy": "vnq-credit-spread-regime-trend",
   "fingerprint": "6095f04cd5cc3da40cce21b9fc482135ae26b3564a0610de51aea9999bfe9cd8",
   "context": "9e831f8dc737339abbd46ae7dc5abce9a2c7da092142c146cf99248c46c272f7",
-  "run": "2026-12-27T22:54:27.903201+00:00",
+  "run": "2026-12-28T04:20:01.257174+00:00",
   "start": "2023-12-05T05:00:00+00:00",
   "end": "2026-12-24T05:00:00+00:00",
   "periods": 767,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.153 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.072 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -231,7 +231,7 @@
     "mean gross exposure": 0.531054748478,
     "time in market": 0.683181225554,
     "capital efficiency": -0.102817355091,
-    "dsr": 0.153127815052,
+    "dsr": 0.0716668250559,
     "sharpe": -0.00716226570295,
     "sharpe, excess": -0.0358257880458,
     "autocorrelation": -0.030681715359,

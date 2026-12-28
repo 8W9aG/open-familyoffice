@@ -1,0 +1,9 @@
+name: Weekdays to the next CME futures expiry, notice day and roll, and SPY weekly expiry
+market: economic
+venue: CME Group
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: market.ahead3

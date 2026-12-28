@@ -3,6 +3,7 @@ market: equities
 venue: NYSE
 regulated: true
 currency: USD
+share_class: B
 sources:
   - dataset: yahoo-finance
     symbol: BRK-B

@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 
+from open_familyoffice.data.filings import xbrl
 from open_familyoffice.rules.spec import GREENWALD_FIELDS as FIELDS
 from open_familyoffice.rules.spec import Parameters, SpecError
 from open_familyoffice.storage.symbol_windows import joined, symbols
@@ -431,8 +432,11 @@ def screen(
         ciks = symbols(info, "sec-xbrl")  # a CIK for each dated window (#2531)
         if not ciks:
             continue
-        by_field = {fld: joined([store.as_of(Source("sec-xbrl", f"{cik}.{fld}"), at)
-                                 for cik in ciks]) for fld in XBRL_FIELDS}  # fmt: skip
+        by_field = {
+            fld: joined([store.as_of(Source("sec-xbrl", xbrl.symbol(cik, fld, info.share_class)),
+                                     at) for cik in ciks])
+            for fld in XBRL_FIELDS
+        }  # fmt: skip
         price_bars = store.as_of(info.sources[0], at) if info.sources else []
         price = next(
             (float(b.values["Close"]) for b in reversed(price_bars) if "Close" in b.values), None

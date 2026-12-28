@@ -308,7 +308,7 @@ def test_the_annual_series_ignores_quarters_and_the_names_list_every_field():
     assert xbrl.series(QUARTERS, "revenue") == [("2022-12-31", "2023-02-15", 40.0),
                                                 ("2023-12-31", "2024-02-15", 50.0)]  # fmt: skip
     quarterly = ("revenue_q", "eps_diluted_q", "dividends_per_share_q")
-    assert xbrl.NAMES[-3:] == quarterly and xbrl.NAMES[:-3] == tuple(xbrl.FIELDS)
+    assert (*xbrl.FIELDS, *quarterly, *xbrl.DERIVED) == xbrl.NAMES
     assert xbrl.ADDITIVE == ("revenue_q", "dividends_per_share_q")
 
 

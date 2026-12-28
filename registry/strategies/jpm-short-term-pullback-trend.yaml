@@ -1,0 +1,23 @@
+name: JPM short-term pullback in uptrend
+description: "Daily short-term mean-reversion strategy on JPMorgan Chase (JPM), grounded in docs/tickers/JPM.md. JPM displays mildly negative lag-1 daily return autocorrelation (-0.034 vs. 0.009 SE) over 46.8 years. Each day it holds JPM scaled to a 15% annualized volatility target only when trailing 5-day return is negative while trailing 200-day return remains positive, holding three-month Treasury bills otherwise. The benchmark is JPM bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [JPM]
+parameters:
+  pullback_window: 5
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, pullback_window) < $zero and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Jegadeesh (1990)
+  sample_end: 1987
+  published: 1990
