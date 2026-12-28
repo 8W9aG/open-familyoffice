@@ -50,3 +50,26 @@ So the figure to beat is P18 at 0.75%, which has +1.77.
 - **The spread is a guess.** No free source has the old quotes.
 - **One boom:** about half of the companies listed in 2020 and 2021. So most of the result comes from 2021 to 2023.
 - **Missing companies:** a company with no trust value or no matched price isn't in the test. The result gives the count.
+
+## Result: fails
+
+These are monthly results over bills, with costs unless the column says otherwise.
+
+| Period | Sharpe ratio | t | Return a year | Before costs |
+| --- | --- | --- | --- | --- |
+| **From 2018** | **+0.58** | **1.7** | **0.69%** | +0.91 |
+| 2018 to 2020 | +0.93 | 1.6 | 1.22% | +1.04 |
+| 2021 and 2022 | +0.04 | 0.1 | 0.04% | +0.45 |
+| **From 2023** | **+0.52** | **1.0** | **0.62%** | +1.01 |
+| 2011 to 2017 | -0.54 | -1.4 | -0.08% | -0.38 |
+
+- **One of the three conditions fails.** The ratio from 2018 is above +0.4, and the return from 2023 is above 0. But the return from 2018 is 1.7 standard errors above 0, and the pass needs 2.
+- **The return is small.** It is 0.69% a year on the full capital. The largest drawdown is 2.2%.
+- **The best years for the idea gave nothing.** In 2022, 162 shares a week met the rule, and it was almost fully invested. The return was 0.02%. Bill rates rose fast, and the discounts grew with them.
+- **Costs take about 40% of the gain from 2018.** The spread in the costs is a guess.
+- **One share gives a large part.** GNOG gave 1.7 points in 2020, when its price rose on a merger. That isn't the discount closing.
+- **Missing companies:** 969 of the 1,198 companies with a trust value were priced.
+
+**The data was repaired once.** The first run gave a return of 813% in 2025, which was an error in the data. PMVC wound up, but its symbol traded on and had reverse splits. Also, 141 histories were of units, which hold a warrant too. The second run ends each history 210 days after the company's last trust filing. It uses the share for 96 of the 141, and drops the other 45. No part of the rule changed. The table shows the second run.
+
+P19 is not built. P18 at 0.75% stands at +1.77.
