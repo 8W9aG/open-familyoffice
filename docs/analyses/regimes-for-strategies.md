@@ -17,7 +17,7 @@ The decision for each strategy is in the last columns of [Each strategy](#each-s
 
 ## The model had a fault (2026-12-28, #4620)
 
-The Markov model kept its probabilities as plain floats, and a small transition became exactly 0 for good. So 14% of the days had the wrong condition. The tables below are from the model with the fault, and the study's full evaluations are not run again. The 49 strategies' variants A to E are run again without tax or verdicts, for the paper [Regime Timing That Random Timing Beats](../../papers/regime-gates-random/README.md) (its addendum of 2026-12-28).
+The Markov model kept its probabilities as plain floats, and a small transition became exactly 0 for good. So 14% of the days had the wrong condition. The tables below are from the model with the fault, and the study's full evaluations are not run again. The paper [Regime Timing That Random Timing Beats](../../papers/regime-gates-random/README.md) runs the variants A to E again. Its addendum of 2026-12-28 gives the results, without tax or verdicts.
 
 **The decisions stand.** With the fixed model, no regime variant beats D by the paired test in any strategy. The mean Sharpe ratio less D's is −0.47 under B, −0.55 under C and −0.59 under E. So the gate B is worse than the −0.33 below, and C and E are about the same. The variant G and the two strategies outside the set (#2345) are not run again.
 
