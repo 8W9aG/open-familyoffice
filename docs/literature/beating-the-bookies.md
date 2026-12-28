@@ -70,6 +70,8 @@ My recomputation agrees for four of the five returns. For real money, $957.50 ov
 
 **Paper trading can't model the counterparty.** The bookmakers limited the accounts that won. Paper trading on such venues will overstate the capacity of an edge. The cost model (#9) should hold each venue's limits and its treatment of winning accounts.
 
+**Check that the best price was real.** One wrong bet365 price made most of a published profit on women's tennis. Our own counts for men's tennis are in [the review of that correction](not-feeling-the-buzz.md).
+
 **Hold out the parameters.** The repo shouldn't copy α = 0.05. Any threshold should come from data before the test period, and the trial ledger (#7) should record the values tried.
 
 **A question for the maintainer.** Take a betting or prediction-market strategy. Should the verdict (#12) require a minimum number of settled bets before it passes, rather than a minimum time?

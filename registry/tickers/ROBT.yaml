@@ -1,0 +1,13 @@
+name: First Trust Nasdaq Artificial Intelligence and Robotics ETF
+market: equities
+venue: Nasdaq
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: ROBT
+spread:
+  bps: 19
+  since: 2024-01-01
+  source: https://www.ftportfolios.com/Retail/Etf/EtfSummary.aspx?Ticker=ROBT
+  checked: 2026-12-28

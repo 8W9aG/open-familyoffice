@@ -41,3 +41,5 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-28: [Fifteen Percent Below 2021: Twenty-Two Years of VNQ, Three REIT Papers, and Why Gold Beat Treasuries Across Ten Systematic Tests](vnq-fifteen-percent-below-2021/README.md)
 - 2026-12-28: [One Hundred Quiet Stocks, Zero Sector Caps: Why SPLV Breaks Under Single-Asset Timing and Needs High-Dispersion Partners](splv-one-hundred-quiet-stocks-zero-sector-caps/README.md)
 - 2026-12-28: [The Fortress Balance Sheet and the Positive-Skew Trap: Forty-Six Years of JPMorgan Chase Across Ten Systematic Tests](jpm-fortress-balance-sheet-positive-skew-trap/README.md)
+- 2026-12-28: [Turbines, Missiles, and Sixty-Four Years of Gravity: Stress-Testing RTX Across Ten Systematic Rules](rtx-turbines-missiles-sixty-four-years/README.md)
+- 2026-12-28: [One Hundred Ten Robots, Nineteen Basis Points Wide: Stress-Testing ROBT Through the AI Boom](robt-equal-weight-drag-ai-boom/README.md)

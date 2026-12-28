@@ -3,7 +3,7 @@
   "fingerprint": "a2fa04ef8a6f0cd0e9e9d2ae477f6b1d2cf2111392030e2499f5597f27e6fb1c",
   "family": "cboe-cndr-variance-premium",
   "context": "3136e805c1c05a3c2091b7a40d01d27fd65dc337d02d94130aacf19ed4f13690",
-  "run": "2026-12-27T13:06:13.812599+00:00",
+  "run": "2026-12-28T06:21:39.175019+00:00",
   "start": "1998-04-02T05:00:00+00:00",
   "end": "2026-12-24T05:00:00+00:00",
   "periods": 7228,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.699 against the level 0.95, over 7 trial(s)"
+      "reason": "DSR 0.691 against the level 0.95, over 8 trial(s)"
     },
     {
       "name": "StepM",
@@ -672,7 +672,7 @@
     "mean gross exposure": 0.999665432204,
     "time in market": 1.0,
     "capital efficiency": 0.076393544468,
-    "dsr": 0.698861023481,
+    "dsr": 0.690746670909,
     "sharpe": 0.0331895411263,
     "sharpe, excess": 0.0258812508026,
     "autocorrelation": -0.0946148150616,

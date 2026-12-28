@@ -2,7 +2,7 @@
   "strategy": "etf-rod-intraday-momentum",
   "fingerprint": "404a57061e372a9d99616793eadd3ea4c481adf3f7600467c1e8faa032265316",
   "context": "26a2e81f51b5bdc352596a8a620174c645bcb98d5e15cee7f9e9a85363060660",
-  "run": "2026-12-28T00:10:06.960226+00:00",
+  "run": "2026-12-28T05:48:55.339904+00:00",
   "start": "2000-06-06T14:30:00+00:00",
   "end": "2026-12-24T17:30:00+00:00",
   "periods": 46638,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.000 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.000 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",

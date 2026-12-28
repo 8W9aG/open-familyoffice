@@ -2,7 +2,7 @@
   "strategy": "vnq-vix-calm-regime-trend",
   "fingerprint": "e862f452fb5fff5bd8cc24864a22c41c5134512935379ce8a160dcef3d02a9fd",
   "context": "9e831f8dc737339abbd46ae7dc5abce9a2c7da092142c146cf99248c46c272f7",
-  "run": "2026-12-27T22:55:50.449031+00:00",
+  "run": "2026-12-28T02:12:28.456734+00:00",
   "start": "2005-04-05T04:00:00+00:00",
   "end": "2026-12-24T05:00:00+00:00",
   "periods": 5467,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.840 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.833 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -236,7 +236,7 @@
     "mean gross exposure": 0.463460821972,
     "time in market": 0.58734223523,
     "capital efficiency": 0.0439315414851,
-    "dsr": 0.839966616754,
+    "dsr": 0.832598022475,
     "sharpe": 0.0258629397853,
     "sharpe, excess": 0.0136485970783,
     "autocorrelation": 0.0148185234996,
