@@ -1,0 +1,1 @@
+- Register `SPLV` (HMRC reporting fund since 2022-09-01) and add `docs/tickers/SPLV.md` plus three low-volatility literature reviews. Backtest ten `splv-*` strategies (3 candidates, 2 StepM passes) and publish the full deep-dive post.

@@ -10,7 +10,7 @@ import pytest
 
 from open_familyoffice import regimes, strategies
 from open_familyoffice.data.macro.cot import DATASET as COT
-from open_familyoffice.grammar import copy_reads, filer_reads
+from open_familyoffice.grammar import copy_reads, filer_reads, fund_reads
 from open_familyoffice.overnight import reads as nights
 from open_familyoffice.rules import dcf_reads, greenwald, piotroski, piotroski_reads
 from open_familyoffice.rules.interpreter_context import Context
@@ -58,6 +58,15 @@ def test_the_market_s_condition_is_read_with_its_model(monkeypatch, op):
     ctx = _ctx()
     assert ctx.input(op, {"model": "m"}) == ([0.5], 1)
     assert seen == [(ctx, op, "m")]
+
+
+def test_a_fund_s_net_asset_value_is_read_with_its_field(monkeypatch):
+    seen = []
+    monkeypatch.setattr(fund_reads, "on_bars",
+                        lambda ctx, field: seen.append((ctx, field)) or [0.1])  # fmt: skip
+    ctx = _ctx()
+    assert ctx.input("nav", {"field": "gap"}) == ([0.1], 1)
+    assert seen == [(ctx, "gap")]
 
 
 def test_an_overnight_input_gets_its_name_and_fields(monkeypatch):

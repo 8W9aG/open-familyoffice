@@ -11,8 +11,12 @@ import numpy as np
 import property_files as made
 import pytest
 
-from open_familyoffice.property import files, releases
+from open_familyoffice import tick
+from open_familyoffice.data.markets.fetchers import FETCHERS
+from open_familyoffice.property import files, mortgage, releases
+from open_familyoffice.schedule import DAILY
 from open_familyoffice.store.store import KNOWN, Store
+from open_familyoffice.units import Source
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import property_pull as script  # noqa: E402
@@ -305,6 +309,37 @@ def test_the_rate_of_a_month_is_read_in_the_next_one(root, web):
     web.bank = made.bank(MONTHS + 1)
     bars = releases.rate(root, datetime(2015, 12, 2, tzinfo=UTC), web)
     assert _ends(bars) == ["2015-10-31", "2015-11-30"]
+
+
+def test_the_tick_pulls_the_rate_as_the_daily_pull_does(root, web, monkeypatch):
+    monkeypatch.setattr(files, "opened", web)
+    web.bank = made.bank(MONTHS + 1)
+    before = datetime.now(UTC)
+    statuses = tick.pull(Store(root), FETCHERS, {(files.RATE, DAILY): DAILY}, before)
+    assert statuses == {"bank-of-england-rates/IUMBV34": "ok"}
+    bars = Store(root).bars(files.RATE)[-2:]
+    assert _ends(bars) == ["2015-10-31", "2015-11-30"]
+    # A month's rate is public from the pull that first saw it.
+    assert all(before <= _known(bar) <= datetime.now(UTC) for bar in bars)
+    (note,) = releases.kept(root, "bank-of-england").values()  # the file is kept too
+    assert note["pulled"].endswith("+00:00")
+    web.asked.clear()
+    assert releases.pull(root, before, web)[0]["bank-of-england-rates/IUMBV34"] == "not due"
+    assert files.BANK not in web.asked
+
+
+def test_the_bank_has_no_other_series_here(root, web, monkeypatch):
+    monkeypatch.setattr(files, "opened", web)
+    with pytest.raises(ValueError, match="no series 'IUMBEDR', only IUMBV34"):
+        mortgage.fetch("IUMBEDR", DAILY, None, root)
+    assert web.asked == []
+
+
+def test_a_store_with_no_first_history_says_how_to_make_it(tmp_path, web, monkeypatch):
+    monkeypatch.setattr(files, "opened", web)
+    source = Source(mortgage.DATASET, files.MORTGAGE)
+    statuses = tick.pull(Store(tmp_path), FETCHERS, {(source, DAILY): DAILY}, NOW)
+    assert "run scripts/property_pull.py" in statuses["bank-of-england-rates/IUMBV34"]
 
 
 def test_a_row_of_rates_that_was_cut_is_an_error():

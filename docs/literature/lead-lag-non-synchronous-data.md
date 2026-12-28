@@ -92,6 +92,6 @@ The grid shows a false lead that grows with the gap. The estimator stays even on
 - Report the correlation. Below about 0.25 with a few hundred trades, don't report a shift.
 - Pool the days. On single days, the peak for HYG lay more than 10 minutes from zero on 14% of days outside April 2025.
 
-**A later work names the missing test.** The abstract of Koike (2019) lists a test for the absence of a lead as an application. #4618 asks for its review.
+**A later work doesn't fill the gap.** The abstract of Koike (2019) names a test for the absence of a lead. [Its review](maxima-wiener-functionals-lead-lag-test.md) finds that the null is no correlation at any shift. Two markets that move together with no lead are rejected too, so the rules above stand.
 
 **No qualitative rule to test.** The paper has no judgement or forecast that a checklist or a scored probability would fit.

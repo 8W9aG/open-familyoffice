@@ -51,7 +51,7 @@ One counter-mechanism can break the rule. Mortgage rates can rise during healthy
 
 ## Result
 
-We ran `scripts/backtest.py iukp-uk-mortgage-rate-easing` on Yahoo Finance daily `IUKP.L` bars (priced in GBX, converted to USD, dividends reinvested) and Bank of England monthly `IUMBV34` rates. The test spans 2013-04-02 to 2026-12-24 (3,470 daily periods). Idle cash earns FRED's three-month Treasury bill rate (`DTB3`). Fills pay IBKR London fund costs and UK tax. To let the backtest read the Modal Volume series written daily by `property.releases`, we added a `kept` fetcher in `open_familyoffice/property/files.py` and registered the three UK property datasets in `FETCHERS`.
+We ran `scripts/backtest.py iukp-uk-mortgage-rate-easing` on Yahoo Finance daily `IUKP.L` bars (priced in GBX, converted to USD, dividends reinvested) and Bank of England monthly `IUMBV34` rates. The test spans 2013-04-02 to 2026-12-24 (3,470 daily periods). Idle cash earns FRED's three-month Treasury bill rate (`DTB3`). Fills pay IBKR London fund costs and UK tax.
 
 The verdict is **rejected**. The thesis did not hold.
 
