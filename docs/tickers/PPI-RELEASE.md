@@ -258,8 +258,8 @@ premium, so the prior is against the second and third ideas.
   settle more doubt than the second, so its premium should be larger. Hold `TLT` over a PPI day only
   when no CPI has come out since the last PPI, else bills. Source: Jones, Lamont and Lumsdaine
   (1998), #1578, and the order in section 4. It is a new trial in the `ief-announcement-day` family.
-  Refuted if `TLT`'s mean excess return on those days is not above its mean on the other PPI days, or
-  if the deflated Sharpe ratio fails. Few such days are left since 2020, so the test rests on older
+  Refuted if `TLT`'s mean excess return on those days is not above its mean on the other PPI days.
+  Also refuted if the deflated Sharpe ratio fails. Few such days are left since 2020, so the test rests on older
   years. data_through: 2026-12-15.
 - **Leave out the release days.** The same paper finds that bonds are more volatile on release days,
   and the project found almost no premium for it. So hold `TLT` on every day except payroll and PPI
