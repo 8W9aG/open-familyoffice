@@ -660,7 +660,9 @@
                     "share_based_compensation",
                     "revenue_q",
                     "eps_diluted_q",
-                    "dividends_per_share_q"
+                    "dividends_per_share_q",
+                    "gross_profit",
+                    "gross_profit_complete"
                   ]
                 }
               },

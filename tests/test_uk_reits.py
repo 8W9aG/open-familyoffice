@@ -69,7 +69,26 @@ def test_pence_become_dollars_or_pounds_at_each_date_s_rate(registry, base, firs
 
 
 def test_a_run_s_capital_is_not_in_pence():
-    assert currency.CAPITAL == ("CNY", "GBP") and set(currency.CAPITAL) < set(currency.RATES)
+    assert currency.CAPITAL == ("CNY", "EUR", "GBP") and set(currency.CAPITAL) < set(currency.RATES)
+
+
+@pytest.mark.parametrize(("base", "first", "last"), [("USD", 125.0, 100.0), ("EUR", 100.0, 100.0)])
+def test_euros_become_dollars_or_stay_euros_at_each_date_s_rate(registry, base, first, last):
+    euro = Source("fred", "DEXUSEU")
+    m = _market("IHYG.L", [100.0, 100.0])
+    m = replace(m, dividends={"IHYG.L": {m.times[1]: 2.0}})
+    records = {euro: _rates((date(2024, 7, 1), 1.25), (date(2024, 7, 2), 1.0))}
+    out = currency.converted(m, registry, records, AT, base)
+    assert list(out.closes["IHYG.L"].values()) == pytest.approx([first, last])
+    assert out.dividends["IHYG.L"][m.times[1]] == pytest.approx(2.0)
+
+
+@pytest.mark.parametrize(("base", "first", "last"), [("USD", 150.0, 120.0), ("GBP", 120.0, 120.0)])
+def test_pounds_become_dollars_or_stay_pounds_at_each_date_s_rate(registry, base, first, last):
+    m = _market("SLXX.L", [120.0, 120.0])
+    records = {POUND: _rates((date(2024, 7, 1), 1.25), (date(2024, 7, 2), 1.0))}
+    out = currency.converted(m, registry, records, AT, base)
+    assert list(out.closes["SLXX.L"].values()) == pytest.approx([first, last])
 
 
 def test_the_volume_moves_to_the_run_s_time_so_that_it_caps_a_fill(registry):
@@ -159,8 +178,8 @@ def test_a_fund_s_distribution_is_a_dividend_with_nothing_withheld(registry):
 
 
 @pytest.mark.parametrize(("ticker", "first"), [
-    (FUND, date(2013, 1, 1)), (LAND, date(1993, 1, 1)), ("BLND.L", date(1993, 1, 1)),
-    ("SGRO.L", date(1993, 1, 1)),
+    (FUND, date(2013, 1, 1)), ("SLXX.L", date(2013, 1, 1)), ("IHYG.L", date(2013, 1, 1)),
+    (LAND, date(1993, 1, 1)), ("BLND.L", date(1993, 1, 1)), ("SGRO.L", date(1993, 1, 1)),
 ])  # fmt: skip
 def test_a_read_starts_when_the_dividends_do(tmp_path, ticker, first):
     source, store = Source("yahoo-finance", ticker), Store(tmp_path)
@@ -241,3 +260,33 @@ def test_a_changed_tax_status_makes_the_record_stale(registry):
     other = replace(registry.tickers[LAND], uk_reit=False)
     moved = replace(registry, tickers={**registry.tickers, LAND: other})
     assert context_fingerprint(registry, held) != context_fingerprint(moved, held)
+
+
+def test_the_registered_london_bond_funds_have_currency_fees_and_hmrc_status(registry):
+    slxx, ihyg = registry.tickers["SLXX.L"], registry.tickers["IHYG.L"]
+    assert (slxx.market, slxx.currency, slxx.fees) == ("bonds", "GBP", "ibkr-lse-funds")
+    assert (ihyg.market, ihyg.currency, ihyg.fees) == ("bonds", "EUR", "ibkr-lse-funds")
+    assert source_of(slxx) == "" and source_of(ihyg) == ""
+    assert FUNDS["SLXX.L"].reporting == ((date(2010, 6, 12), None),)
+    assert FUNDS["SLXX.L"].isin == "IE00B00FV011"
+    assert FUNDS["IHYG.L"].reporting == ((date(2010, 9, 6), None),)
+    assert FUNDS["IHYG.L"].isin == "IE00B66F4759"
+
+
+def test_a_changed_foreign_fund_fee_or_currency_makes_the_record_stale(registry):
+    from open_familyoffice.backtests import _own_terms
+
+    held = registry.strategies["passive-slxx"]
+    slxx = registry.tickers["SLXX.L"]
+    assert _own_terms(slxx) == {"foreign": ["ibkr-lse-funds", "GBP"]}
+    assert "foreign" not in _own_terms(registry.tickers["SPY"])
+    assert "foreign" not in _own_terms(registry.tickers["600519.SS"])
+    assert "foreign" not in _own_terms(registry.tickers[LAND])
+    other_fee = replace(
+        registry, tickers={**registry.tickers, "SLXX.L": replace(slxx, fees="ibkr-lse")}
+    )
+    other_ccy = replace(
+        registry, tickers={**registry.tickers, "SLXX.L": replace(slxx, currency="EUR")}
+    )
+    assert context_fingerprint(registry, held) != context_fingerprint(other_fee, held)
+    assert context_fingerprint(registry, held) != context_fingerprint(other_ccy, held)

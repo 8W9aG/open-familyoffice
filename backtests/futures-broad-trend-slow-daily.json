@@ -2499,6 +2499,16 @@
       "reason": "a warning that doesn't change the verdict (#439): LE bar 2024-10-31T04:00:00+00:00 moved +2.44% (4.1\u03c3, over 4\u03c3)"
     },
     {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#2219): PL, 13 gaps of more than 31 days between two bars, the first after 2002-01-28, the longest 78 days. 31 days into a gap, a rule reads the ticker as ended"
+    },
+    {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#2219): LE, 1 gaps of more than 31 days between two bars, the first after 2005-12-30, the longest 33 days. 31 days into a gap, a rule reads the ticker as ended"
+    },
+    {
       "name": "after the source",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#1342): 749 periods after the publication of Carver (2023), 2023-12-31: Sharpe ratio +1.22 against the benchmark's +30.78, mean excess +0.021% a period"

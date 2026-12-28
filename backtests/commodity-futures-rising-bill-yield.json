@@ -1115,6 +1115,11 @@
       "reason": "a warning that doesn't change the verdict (#439): HG bar 2025-07-31T04:00:00+00:00 moved -22.25% (9.9\u03c3, over 4\u03c3)"
     },
     {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#2219): LE, 1 gaps of more than 31 days between two bars, the first after 2005-12-30, the longest 33 days. 31 days into a gap, a rule reads the ticker as ended"
+    },
+    {
       "name": "after the source",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#1342): 6600 periods after the sample end of Jensen, Johnson and Mercer (2000), 1997-12-31: Sharpe ratio +0.06 against the benchmark's +0.37, mean excess -0.021% a period"

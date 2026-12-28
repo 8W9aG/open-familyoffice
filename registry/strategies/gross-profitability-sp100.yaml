@@ -13,12 +13,6 @@ wanted:
     adds: "Prices of the past members that were delisted or whose symbol now names another company (#830)."
     expected: "Removes the survivorship bias in the universe, which flatters both this unit and its 1/N benchmark."
     impact: high
-  - dataset: sec-xbrl gross profit
-    provider: SEC EDGAR
-    access: free
-    adds: "The GrossProfit concept where it is filed, and cost of services for service companies, so that gross profit isn't most of revenue for companies such as UNH, FDX and HAL (#1886)."
-    expected: "Removes names that score high only because their cost of goods sold is partial, so the book holds the companies that are truly the most profitable."
-    impact: high
 parameters:
   zero: 0
   holdings: 10

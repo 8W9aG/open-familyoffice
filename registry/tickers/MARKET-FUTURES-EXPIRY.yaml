@@ -1,0 +1,9 @@
+name: "CME futures' last trading days: ES, NQ, ZN, CL, GC, SI, HG, ZC, ZW, LE and 6E"
+market: economic
+venue: CME Group
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: market.futures_expiry

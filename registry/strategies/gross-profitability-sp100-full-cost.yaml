@@ -1,0 +1,26 @@
+name: Gross profitability after the full cost, top 10 of the S&P 100
+description: "A revision of gross-profitability-sp100 (#1886). It keeps that rule and changes only the measure. The first rule takes revenue less the first cost concept that a company files. For companies such as UNH, FDX and HAL, that concept is only a part of their cost, so they scored high by an error. This one reads the sec-xbrl field gross_profit: the filed gross profit, or else revenue less the full cost of sales, both from one filing. Each quarter it scores each member of the S&P 100 by its latest annual gross profit over its latest total assets. It holds the 10 highest scores in equal shares, long only. A member whose newest fiscal year has no complete gross profit isn't held. The universe is asset-growth-sp100's, with 17 departed members on Alpha Vantage's prices (#1352), so a little survivorship bias remains. The benchmark is buy-and-hold and 1/N of the universe."
+horizon: quarterly
+status: prelive
+family: gross-profitability-sp100
+source:
+  cite: Novy-Marx (2013)
+  published: 2013
+basket: sp100
+wanted:
+  - dataset: delisted S&P 100 members' prices
+    provider: CRSP or Norgate Data
+    access: paid
+    adds: "Prices of the past members that were delisted or whose symbol now names another company (#830)."
+    expected: "Removes the survivorship bias in the universe, which flatters both this unit and its 1/N benchmark."
+    impact: high
+parameters:
+  zero: 0
+  holdings: 10
+rule:
+  score: ratio(filed(gross_profit), filed(assets))
+  when: member(sp100) > $zero and filed(gross_profit_complete) > $zero
+  sizing:
+    weights: equal
+    side: long
+    top: holdings

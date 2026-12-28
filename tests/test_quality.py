@@ -256,3 +256,89 @@ def test_bad_tick_checks_names_each_bar_and_emits_below_jump_threshold():
         _registry("equities"), {src: _lines(bumped)}, {"AAA": src}, AT, "daily", sigmas=6.0
     )
     assert [c.name for c in quiet] == ["data quality"]
+
+
+def _strategy(tickers, reads=(), horizon="monthly"):
+    return SimpleNamespace(tickers=tickers, reads=reads, horizon=horizon)
+
+
+def _read_registry(**markets):
+    """Tickers whose series is ``prices.<id>``, by their market."""
+    return SimpleNamespace(tickers={
+        t: SimpleNamespace(market=m, price_in=lambda _s, t=t: Source("prices", t))
+        for t, m in markets.items()})  # fmt: skip
+
+
+def test_a_hole_is_longer_than_the_limit_and_has_a_bar_after_it():
+    days = [START + timedelta(days=d) for d in (0, 31, 63, 64, 104)]
+    limit = timedelta(days=31)
+    assert quality.holes(days, limit) == [
+        (days[1], timedelta(days=32)), (days[3], timedelta(days=40))]  # fmt: skip
+    assert quality.holes(days[:1], limit) == quality.holes([], limit) == []
+
+
+def test_read_checks_report_a_read_ticker_and_warn_of_each_ticker_with_holes():
+    ended = timedelta(days=31)
+    reg = _read_registry(AAA="equities", BBB="futures")
+    clean = [_line(d, 100.0 + d % 7) for d in range(200)]
+    holed = [_line(d, 100.0 + d % 7) for d in range(200) if not (20 <= d < 60 or 90 <= d < 150)]
+    records = {Source("prices", "AAA"): clean, Source("prices", "BBB"): holed}
+    warning = (
+        "a warning that doesn't change the verdict (#2219): {}, 2 gaps of more than 31 days "
+        "between two bars, the first after 2024-01-20, the longest 61 days. 31 days into a gap, "
+        "a rule reads the ticker as ended"
+    )
+    report, hole = quality.read_checks(reg, records, _strategy(("AAA",), ("BBB",)), AT, ended)
+    assert (report.name, hole.name) == ("data quality", "data quality")
+    assert "(#441): BBB (read, not held), 100 bars: gaps not counted" in report.reason
+    assert hole.passed is False
+    assert hole.reason == warning.format("BBB (read, not held)")
+    # A held ticker already has its report, so only its holes are new, at any horizon.
+    (held,) = quality.read_checks(reg, records, _strategy(("BBB", "AAA")), AT, ended)
+    assert held.reason == warning.format("BBB")
+    # A clean ticker that is held gives nothing, and one that is read gives its report alone.
+    assert quality.read_checks(reg, records, _strategy(("AAA",)), AT, ended) == ()
+    (read,) = quality.read_checks(reg, records, _strategy((), ("AAA",)), AT, ended)
+    assert read.passed and "AAA (read, not held), 200 bars" in read.reason
+
+
+def test_read_checks_count_a_daily_strategys_gaps_on_the_read_tickers_calendar():
+    records = {Source("prices", t): _lines(_weekdays(10)) for t in ("AAA", "BBB")}
+    reg = _read_registry(AAA="equities", BBB="crypto")
+    found = quality.read_checks(reg, records, _strategy((), ("AAA", "BBB"), "daily"), AT,
+                                timedelta(days=31))  # fmt: skip
+    assert "0 expected days missing" in found[0].reason
+    assert "2 expected days missing" in found[1].reason  # the one weekend inside
+
+
+def test_read_checks_use_only_bars_known_at_the_read_with_a_positive_close():
+    src = Source("yahoo-finance", "AAA")
+    reg = SimpleNamespace(tickers={"AAA": SimpleNamespace(market="equities",
+                                                          price_in=lambda _s: src)})  # fmt: skip
+    # Pulled late, so each bar is known a day after its own time by the back-fill rule.
+    late = [dict(_line(d, c), seen_at="2025-12-31T00:00:00+00:00")
+            for d, c in ((0, 1.0), (1, 0.5), (2, 0.0), (3, None), (80, 1.0))]  # fmt: skip
+    strategy, ended = _strategy((), ("AAA",)), timedelta(days=31)
+    (early,) = quality.read_checks(reg, {src: late}, strategy, START + timedelta(days=60), ended)
+    assert "2 bars" in early.reason  # the hole's later bar is not known yet
+    report, hole = quality.read_checks(reg, {src: late}, strategy, AT, ended)
+    assert "3 bars" in report.reason
+    assert "first after 2024-01-02, the longest 79 days" in hole.reason
+
+
+def test_read_checks_take_the_backfill_delay_of_the_strategys_bars():
+    src = Source("yahoo-finance", "AAA")
+    reg = SimpleNamespace(tickers={"AAA": SimpleNamespace(market="equities",
+                                                          price_in=lambda _s: src)})  # fmt: skip
+    # Pulled late. The third close is half the second, as in a split that no event records.
+    late = [dict(_line(d, c), seen_at="2025-12-31T00:00:00+00:00")
+            for d, c in ((0, 100.0), (1, 101.0), (2, 50.5))]  # fmt: skip
+    ended, read = timedelta(days=31), START + timedelta(days=2, hours=2)
+    (hourly,) = quality.read_checks(
+        reg, {src: late}, _strategy((), ("AAA",), "hourly"), read, ended
+    )
+    assert "3 bars" in hourly.reason  # an hourly bar is known an hour after its time
+    assert "1 suspect moves" in hourly.reason
+    (daily,) = quality.read_checks(reg, {src: late}, _strategy((), ("AAA",), "daily"), read, ended)
+    assert "2 bars" in daily.reason  # a daily bar is known a day after it
+    assert "0 suspect moves" in daily.reason
