@@ -69,6 +69,11 @@ def test_in_doubt_takes_the_market_nearest_50c_at_the_statement_in_each_meeting(
     assert [c.market for c in m.in_doubt(ladder, AT, SAID, 1, BASE)] == ["KXFED-25JUN-T4.00"]
 
 
+def test_in_doubt_measures_from_50c_on_either_side():
+    under, over = _contract("X-T4.50", 0.49, 0.5), _contract("X-T4.25", 0.52, 0.5)
+    assert m.in_doubt([over, under], AT, SAID, 1, BASE) == [under]
+
+
 def test_in_doubt_leaves_out_an_old_price_and_a_closed_market():
     old = _contract("KXFED-25JUN-T4.25", 0.50, 0.6, age=73)
     kept = _contract("KXFED-25JUN-T4.50", 0.20, 0.3, age=72)
@@ -108,6 +113,7 @@ def test_step_acts_only_inside_the_window_after_a_statement():
 
 def test_step_keeps_the_side_inside_the_band():
     assert _bought(_contract("X-T4.25", 0.80, 0.90))
+    assert _bought(_contract("X-T4.25", 0.80, 0.904))  # rounded to the cent
     assert not _bought(_contract("X-T4.25", 0.80, 0.91))
     assert _bought(_contract("X-T4.25", 0.03, 0.10))
     assert not _bought(_contract("X-T4.25", 0.03, 0.09))

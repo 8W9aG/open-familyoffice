@@ -85,10 +85,10 @@ def in_doubt(open_: Sequence[Contract], at: datetime, said: datetime, meetings: 
     chosen = []
     for day in sorted({c.closes.date() for c in ladder})[:meetings]:
         priced = [(c, c.last(said)) for c in ladder if c.closes.date() == day]
-        near = [(abs(round(t.price * 100) - 50), c.market, c) for c, t in priced
-                if t is not None and said - t.time <= base]  # fmt: skip
+        near = {c.market: (abs(round(t.price * 100) - 50), c) for c, t in priced
+                if t is not None and said - t.time <= base}  # fmt: skip
         if near:
-            chosen.append(min(near, key=lambda n: n[:2])[2])
+            chosen.append(near[min(near, key=lambda m: (near[m][0], m))][1])
     return chosen
 
 
