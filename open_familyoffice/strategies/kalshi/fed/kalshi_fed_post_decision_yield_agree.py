@@ -4,14 +4,16 @@ This revises :mod:`kalshi_fed_post_decision_follow` (draw-1227235646). Each hour
 last FOMC statement at or before the decision, from the contracts' ``events``. It acts only
 less than ``window`` hours after that statement. It reads the 2-year Treasury yield (FRED's
 ``DGS2``) from ``params["signals"]``, as known at the decision. The yield's change on the day
-of the statement gives the side: yes, the side of a higher rate, after a rise of
-``yield_move`` or more, and no after such a fall. For each of the next ``meetings`` meetings,
-the threshold in doubt is the market whose last trade by the statement was nearest 50c, among
-those with a trade at most ``base`` hours old then. The rule buys the side when that market's
-price moved ``move`` or more the same way since the statement, and its last trade is at most
-``fresh`` hours old. It buys only a side priced from ``low`` to ``high``, with ``stake`` of the
-bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker for ``rest`` hours
-and holds it to its payout. The replay buys a market at most once.
+of the statement gives the side. A rise of ``yield_move`` or more gives yes, the side of a
+higher rate, and such a fall gives no.
+
+The rule then reads the next ``meetings`` meetings. In each one, it takes the markets that
+traded in the ``base`` hours before the statement. The threshold in doubt is the one whose
+last trade by the statement was nearest 50c. That market's last trade must be at most
+``fresh`` hours old. The rule buys the side when the price moved ``move`` or more the same way
+since the statement. It buys only a side priced from ``low`` to ``high``, with ``stake`` of
+the bankroll. :mod:`open_familyoffice.betting.event_replay` fills it as a taker for ``rest``
+hours and holds it to its payout. The replay buys a market at most once.
 """
 
 from __future__ import annotations
