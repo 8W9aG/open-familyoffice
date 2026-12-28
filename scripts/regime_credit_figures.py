@@ -96,6 +96,43 @@ def gaps(lines: list[Row]) -> str:
     return fig.render()
 
 
+def _quarters(row: Row) -> dict[float, dict[str, float]]:
+    """The share of each quarter's days on which each gate is open.
+
+    Args:
+        row: The shares by month.
+
+    Returns:
+        The shares under V and P, by the quarter's start in years.
+    """
+    months: dict[float, list[int]] = {}
+    for i, month in enumerate(row["months"]):
+        months.setdefault(int(month[:4]) + (int(month[5:]) - 1) // 3 / 4, []).append(i)
+    return {at: {n: sum(row[n][i] for i in found) / len(found) for n in ("V", "P")}
+            for at, found in months.items()}  # fmt: skip
+
+
+def _bars(fig: Figure, panel: Panel, shares: dict[float, float], first: int,
+          colour: str) -> None:  # fmt: skip
+    """Draw a gate's quarters, in groups of :data:`STEP` years that appear in turn.
+
+    Args:
+        fig: The figure.
+        panel: The gate's panel.
+        shares: The share of days open, by quarter.
+        first: The first year.
+        colour: The bars' class.
+    """
+    for e in range(int((max(shares) - first) // STEP) + 1):
+        fig.marks.append(f'<g class="y{e}">')
+        for at, share in shares.items():
+            if int((at - first) // STEP) == e and share > 0:
+                x = panel.x(at)
+                fig.bar(x + 0.3, panel.y(share), panel.x(at + 0.25) - x - 0.6,
+                        panel.y(0) - panel.y(share), colour)  # fmt: skip
+        fig.marks.append("</g>")
+
+
 def gates(lines: list[Row]) -> str:
     """Figure 2, animated: when each model's gate is open, from 1991 on.
 
@@ -105,13 +142,8 @@ def gates(lines: list[Row]) -> str:
     Returns:
         The SVG.
     """
-    row = _kind(lines, "gate by month")[0]
+    quarters = _quarters(_kind(lines, "gate by month")[0])
     models = {m["model"]: m for m in _kind(lines, "model")}
-    quarters: dict[float, dict[str, list[float]]] = {}
-    for i, month in enumerate(row["months"]):
-        at = int(month[:4]) + (int(month[5:]) - 1) // 3 / 4
-        for name in ("V", "P"):
-            quarters.setdefault(at, {}).setdefault(name, []).append(row[name][i])
     v, p = models["V"], models["P"]
     fig = Figure(
         [f"With credit, the gate moves {p['gate switches']} times in 36 years, "
@@ -138,15 +170,7 @@ def gates(lines: list[Row]) -> str:
                         (right, panel.y(0)), (left, panel.y(0))], "fneutral", 0.2)  # fmt: skip
         panel.grid_y([0.0, 0.5, 1.0], 1)
         panel.head(f"{title}, share of days open")
-        for e in eras:
-            fig.marks.append(f'<g class="y{e}">')
-            for at, got in quarters.items():
-                share = sum(got[name]) / len(got[name])
-                if int((at - first) // STEP) == e and share > 0:
-                    x = panel.x(at)
-                    fig.bar(x + 0.3, panel.y(share), panel.x(at + 0.25) - x - 0.6,
-                            panel.y(0) - panel.y(share), f"f{colour}")  # fmt: skip
-            fig.marks.append("</g>")
+        _bars(fig, panel, {at: got[name] for at, got in quarters.items()}, first, f"f{colour}")
         for year in range(1995, last, 5):
             fig.text(panel.x(year), panel.top + panel.height + 16, str(year), "small", "middle")
     fig.bottom = panel.top + panel.height + 26

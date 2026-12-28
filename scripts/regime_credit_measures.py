@@ -61,7 +61,7 @@ def trailing(returns: Array, window: int) -> Array:
 def by_state(probs: Array, y: Array, warm: int = WARM) -> Array:
     """Each block's forecast: the past mean outcome of each condition, weighted by probability.
 
-    A condition's mean has one more block at the mean of all past blocks, so a condition that
+    A condition's mean has one more block at the mean of all past blocks. So a condition that
     has not come yet forecasts that mean.
 
     Args:
