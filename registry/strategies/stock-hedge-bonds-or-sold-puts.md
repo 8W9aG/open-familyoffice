@@ -66,7 +66,7 @@ The comparisons use fixed books with the same costs, on the same days, rebalance
 
 ## The result
 
-The test: `scripts/backtest.py stock-hedge-bonds-or-sold-puts`, on Cboe's daily index values and Yahoo Finance's daily bars, from 2007-02-02 to 2026-12-24 (5,006 periods). The stored bars of `CBOE-PUT` start in 2007, so the sample is more than three years shorter than the revised unit's. It is the second trial in the family.
+The test: `scripts/backtest.py stock-hedge-bonds-or-sold-puts`, on Cboe's daily index values and Yahoo Finance's daily bars, from 2007-02-02 to 2026-12-24 (5,006 periods). The stored bars of `CBOE-PUT` start on 2007-01-03, because Cboe's file has only 7 rows before then. So the sample is more than three years shorter than the revised unit's. It is the second trial in the family.
 
 **Verdict label: candidate.** The deflated Sharpe ratio is 0.999 against the level 0.95, over two trials. That tests the return against bills, and most books that hold stocks for 20 years would pass it. The check against the benchmark fails: after costs and tax, the monthly Sharpe ratio over the bills is 0.047 below `SPY`'s (one-sided p 0.84).
 
@@ -126,7 +126,7 @@ So the four tests that passed are weak evidence too, and the revision isn't show
 
 ## What it did without
 
-- **A crash with a positive correlation.** The `wanted` entry would add the crash of 1987 and the 1990s, but only if older values of `CBOE-PUT` are stored too.
+- **A crash with a positive correlation.** The 1990s would add more positive spells, but only with both `wanted` entries: older values of the PutWrite index, and Treasury returns from before `IEF`.
 - **The years before 2007.** The positive spells of 2005 and 2006 are in the revised unit's sample, and not in this one.
 - **A separate test of each change.** The put's side and the window changed together. The table of put days compares the books on one signal, but no run tests the new window with the old put. That would be another trial.
 - **Costs by year.** The roll cost of `CBOE-PUT` is a mean of 2008 to 2026, so it is too low for a crisis.

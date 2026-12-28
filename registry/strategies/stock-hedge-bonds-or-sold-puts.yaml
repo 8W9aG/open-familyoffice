@@ -19,9 +19,15 @@ source:
   sample_end: 2014-12-31
   published: 2017-09-05
 wanted:
+  - dataset: cboe-put-index-pre-2007
+    provider: Cboe Global Indices or Cboe DataShop (daily values of the PutWrite index before 2007)
+    access: paid
+    adds: "Daily values of the index that CBOE-PUT copies, before 2007-01-03, where the stored file starts."
+    expected: "Adds the positive stock-bond correlation of 2005 and 2006 at once, and that of the 1990s with a longer Treasury series, so the switch is tested on more spells."
+    impact: high
   - dataset: treasury-total-return-history
     provider: FRED (DGS10 from 1962) with a duration model, or a 10-year Treasury total return index
     access: free
-    adds: "Daily returns on a 7-10 year Treasury from 1986, when CBOE-PUT starts, to IEF's start in 2002."
-    expected: "Puts the positive stock-bond correlation of the late 1980s and the 1990s in the sample, so the switch is tested on more spells and on the crash of 1987."
-    impact: high
+    adds: "Daily returns on a 7-10 year Treasury before IEF's start in 2002."
+    expected: "Puts the positive stock-bond correlation of the 1990s in the sample, once the put index has values before 2007 too."
+    impact: medium
