@@ -85,7 +85,7 @@ Rejected. Run on 2010-04-19 to 2026-12-13, 4,750 match dates, with 1,230 bets. T
 | At the other bookmakers | 298 | +10.3% ± 7.0 | -9.7%, p = 0.002 |
 | Removed by the guard | 125 | +15.5% ± 13.0 | -6.4%, p = 0.03 |
 
-- **The guard.** The bets above `Max` returned more than the rule's own, in the direction of prices that were not on offer. But the gap is about one standard error. The thesis says that the guard removes about 2,700 bets. That was my error in reading the count: it removes 125. The rule was not changed.
+- **The guard.** The bets above `Max` returned more than the rule's own, in the direction of prices that were not on offer. But the gap is about one standard error. A review that landed after this test found that Odds Portal's highest price is often the wrong one when the gap is large (`docs/literature/not-feeling-the-buzz.md`). So some of these bets may have been on offer. The thesis says that the guard removes about 2,700 bets. That was my error in reading the count: it removes 125. The rule was not changed.
 - **Pinnacle against the others.** The order is the one that the mechanism predicts: a high price at a slow bookmaker returned more than one at Pinnacle. The gap is 11 points, with a standard error of 8, so it could be chance. The other bookmakers' own prices, with the margin removed, gave these players 44.6%, and they won 53.9%. Those prices were wrong, or old.
 
 **Splits read after the test.** No rule was changed for them, and each is a hint at most.
@@ -110,5 +110,5 @@ A rule without Pinnacle is the natural revision, but it would be fitted to this 
 
 ## Literature
 
-- Clegg and Cartlidge (2025) is #4676. Only the first part of the arXiv page was read in full.
+- Clegg and Cartlidge (2025) was #4676, opened by this draw. It is reviewed in `docs/literature/not-feeling-the-buzz.md`.
 - Kaunitz, Zhong and Kreiner (2017) is reviewed in `docs/literature/beating-the-bookies.md`.
