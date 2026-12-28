@@ -45,3 +45,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-28: [One Hundred Ten Robots, Nineteen Basis Points Wide: Stress-Testing ROBT Through the AI Boom](robt-equal-weight-drag-ai-boom/README.md)
 - 2026-12-28: [Copper Wires, European Transformers, and Gold Bars: Seventeen Years of GRID Under Stress](grid-copper-wires-and-gold-bars/README.md)
 - 2026-12-28: [The Right-Tail Tax: Twenty-Eight Years of Nvidia, Positive Skewness, and Five StepM Survivors](nvda-the-right-tail-tax/README.md)
+- 2026-12-28: [Minus Zero Point Ten Alone, Shared-Pool Gold Paired: Seventeen Years of VGSH Across Ten Systematic Tests](vgsh-the-convenience-yield-sanctuary/README.md)

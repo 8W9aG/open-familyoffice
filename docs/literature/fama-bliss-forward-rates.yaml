@@ -1,0 +1,4 @@
+credit: Fama & Bliss, 1987
+section: Bonds, FX and commodities
+status: used
+why: Shows forward-spot spreads predict excess returns on 2- to 5-year Treasuries through time-varying term premiums; motivates docs/tickers/VGSH.md and curve-gated bond strategies.

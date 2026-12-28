@@ -1,0 +1,25 @@
+name: VGSH versus TLT Treasury curve duration switch
+description: "Monthly dual-momentum switch between iShares 20+ Year Treasury Bond ETF (TLT) and Vanguard Short-Term Treasury ETF (VGSH), grounded in Fama and Bliss (1987), Gurkaynak, Sack, and Swanson (2005), Antonacci (2014), and docs/tickers/VGSH.md. Rotates between 20+ year duration and 1- to 3-year notes to capture rate-cutting rallies while parking at the front end during hiking cycles. Each month it holds the stronger of TLT or VGSH by trailing 126-day return whenever trailing 200-day return is positive, scaled to an 8% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of TLT and VGSH bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [TLT, VGSH]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.08
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Antonacci (2014)
+  sample_end: 2013
+  published: 2014
