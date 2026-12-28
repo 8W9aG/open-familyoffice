@@ -131,7 +131,7 @@ It is **not evidence for a trade yet**. It was seen on the full history, after t
 - **Dividends.** The rule reads the funds' prices. EFA pays twice a year and SPY four times, so in a payment month the gap is off by the payout.
 - **Minutes.** Evans finds the largest moves from 15:45 to 16:00. An hourly bar can't separate them.
 - **A holiday calendar.** `month_end(weekdays)` counts an exchange holiday as a weekday.
-- **The newest EURUSD bars.** Dukascopy timed out when the run asked for them, so EURUSD ends with the cache's last bar, a few days before the end of the test. No month-end falls in those days.
+- **The newest EURUSD bars.** Dukascopy timed out when the run asked for them, so EURUSD ends at 13:00 UTC on 2026-12-28, two hours before the end of the test.
 
 ## Datasets wanted
 
