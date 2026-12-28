@@ -145,6 +145,7 @@ class Ticker:
     hourly: Source | None = None  # hourly bars source when not the first (#1360)
     team: str | None = None  # its country's national team, as cups names it (#1912)
     dividend_source: str | None = None  # its dividends' country, if not its currency's (#2475)
+    share_class: str | None = None  # its traded share class for multi-class XBRL filings (#4565)
     value_field: str | None = None  # the field its research profile reads, if not "value"
     replication: contracts.Replication | None = None  # an options index's cost to copy (#3925)
     a_share: str | None = None  # an A share's board, one of a_shares.BOARDS (#1547)
@@ -312,8 +313,8 @@ def _ticker(path: Path, data: Any) -> Ticker:
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
     optional = {
         "contract", "chain", "tradable", "spread", "wikipedia", "aliases", "title_names",
-        "exact_aliases", "rates", "fees", "hourly", "team", "dividend_source", "value_field",
-        "events", "replication", "a_share", "borrow", "uk_reit"}  # fmt: skip
+        "exact_aliases", "rates", "fees", "hourly", "team", "dividend_source", "share_class",
+        "value_field", "events", "replication", "a_share", "borrow", "uk_reit"}  # fmt: skip
     f = read_fields(path, data, required, optional)
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
@@ -343,6 +344,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
                   fees=uk_reits.fees(f) or a_shares.fees(f), events=f.get("events"),
                   team=fields.team(path, f["team"]) if "team" in f else None, hourly=hourly,
                   dividend_source=fields.country(path, "dividend_source", f),
+                  share_class=fields.share_class(path, f),
                   value_field=fields.key(path, "value_field", f),
                   replication=contracts.replication(path, f.get("replication")),
                   borrow=borrow(path, f["borrow"]) if "borrow" in f else None)  # fmt: skip

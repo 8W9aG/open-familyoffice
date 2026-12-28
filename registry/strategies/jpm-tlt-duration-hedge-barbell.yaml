@@ -1,0 +1,25 @@
+name: JPM versus TLT duration-hedge barbell
+description: "Monthly dual-momentum switch between JPMorgan Chase (JPM) and iShares 20+ Year Treasury Bond ETF (TLT), grounded in Drechsler, Savov and Schnabl (2021) and docs/tickers/JPM.md. JPM's deposit franchise hedges asset duration and yields a -0.85 beta to AGG, creating natural rate diversification against long-duration Treasuries. Each month it holds the stronger of JPM or TLT by trailing 126-day return whenever trailing 200-day return is positive, scaled to a 12% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of JPM and TLT bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [JPM, TLT]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.12
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Drechsler, Savov and Schnabl (2021)
+  sample_end: 2015
+  published: 2021

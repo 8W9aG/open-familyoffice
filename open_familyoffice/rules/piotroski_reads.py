@@ -8,6 +8,7 @@ from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
+from open_familyoffice.data.filings import xbrl
 from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.rules import piotroski
 from open_familyoffice.rules.spec import PIOTROSKI_FIELDS as FIELDS
@@ -209,8 +210,8 @@ def screen(
         if not ciks:
             continue
         by_field = {
-            f: joined([bars_as_of(store, Source("sec-xbrl", f"{cik}.{f}"), at, cache)
-                       for cik in ciks])  # pragma: no mutate
+            f: joined([bars_as_of(store, Source("sec-xbrl", xbrl.symbol(cik, f, info.share_class)),
+                                  at, cache) for cik in ciks])  # pragma: no mutate
             for f in piotroski.XBRL_FIELDS
         }  # fmt: skip
         p_src = info.sources[0] if info.sources else None  # pragma: no mutate, units needs one

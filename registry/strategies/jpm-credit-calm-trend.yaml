@@ -1,0 +1,25 @@
+name: JPM high-yield credit calm trend
+description: "Weekly credit-spread gated trend strategy on JPMorgan Chase (JPM), grounded in Gandhi and Lustig (2015) and docs/tickers/JPM.md. JPM suffered its deepest drawdowns during credit-cycle contractions (74.02% in 2000-2002 and 68.15% in 2007-2009). Each week it holds JPM scaled to a 15% annualized volatility target whenever the ICE BofA U.S. High Yield OAS (FRED BAMLH0A0HYM2) sits below 5.0% and trailing 126-day return is positive, holding three-month Treasury bills otherwise. The benchmark is JPM bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [JPM]
+datasets:
+  - {dataset: fred, symbol: BAMLH0A0HYM2}
+parameters:
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.15
+  spread_cap: 5.0
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: series(fred.BAMLH0A0HYM2) < $spread_cap and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Gandhi and Lustig (2015)
+  sample_end: 2005
+  published: 2015

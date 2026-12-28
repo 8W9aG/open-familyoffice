@@ -1,0 +1,13 @@
+name: Invesco S&P 500 Low Volatility ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: SPLV
+spread:
+  bps: 2
+  since: 2024-01-01
+  source: https://www.invesco.com/us/financial-products/etfs/product-detail?audienceType=Investor&ticker=SPLV
+  checked: 2026-12-28

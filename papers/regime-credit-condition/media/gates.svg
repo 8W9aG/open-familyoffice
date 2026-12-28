@@ -1,0 +1,223 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 479" width="760" height="479" role="img">
+<title>Two rows of bars by quarter from 1991 to 2026. The gate without credit is open on 27% of days, and with credit on 23%. In the credit cycles, the shares without and with credit are 0% and 0% in 1990–1992, 17% and 10% in 1998–2002, 15% and 4% in 2007–2009, 67% and 25% in 2020, 47% and 27% in 2022–2023.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes y0{0%{opacity:0}0.0%{opacity:1}100%{opacity:1}}.y0{animation:y0 10s step-end infinite;opacity:1}@keyframes y1{0%{opacity:0}7.3%{opacity:1}100%{opacity:1}}.y1{animation:y1 10s step-end infinite;opacity:1}@keyframes y2{0%{opacity:0}14.5%{opacity:1}100%{opacity:1}}.y2{animation:y2 10s step-end infinite;opacity:1}@keyframes y3{0%{opacity:0}21.8%{opacity:1}100%{opacity:1}}.y3{animation:y3 10s step-end infinite;opacity:1}@keyframes y4{0%{opacity:0}29.1%{opacity:1}100%{opacity:1}}.y4{animation:y4 10s step-end infinite;opacity:1}@keyframes y5{0%{opacity:0}36.4%{opacity:1}100%{opacity:1}}.y5{animation:y5 10s step-end infinite;opacity:1}@keyframes y6{0%{opacity:0}43.6%{opacity:1}100%{opacity:1}}.y6{animation:y6 10s step-end infinite;opacity:1}@keyframes y7{0%{opacity:0}50.9%{opacity:1}100%{opacity:1}}.y7{animation:y7 10s step-end infinite;opacity:1}@keyframes y8{0%{opacity:0}58.2%{opacity:1}100%{opacity:1}}.y8{animation:y8 10s step-end infinite;opacity:1}@keyframes y9{0%{opacity:0}65.5%{opacity:1}100%{opacity:1}}.y9{animation:y9 10s step-end infinite;opacity:1}@keyframes y10{0%{opacity:0}72.7%{opacity:1}100%{opacity:1}}.y10{animation:y10 10s step-end infinite;opacity:1}@keyframes y11{0%{opacity:0}80.0%{opacity:1}100%{opacity:1}}.y11{animation:y11 10s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="479" rx="10"/>
+<text x="20.0" y="30.0" class="title">With credit, the gate moves 33 times in 36 years, not 68,</text>
+<text x="20.0" y="53.0" class="title">but the two gates still agree on 79% of days</text>
+<text x="20.0" y="73.0" class="sub">The share of each quarter&#x27;s days on which the gate is open, for the model without credit (V)</text>
+<text x="20.0" y="91.0" class="sub">and with it (P). The years appear in order. The bands are the five credit cycles</text>
+<path class="fneutral" fill-opacity="0.20" d="M51.4 145.0L86.1 145.0L86.1 245.0L51.4 245.0Z"/>
+<path class="fneutral" fill-opacity="0.20" d="M176.4 145.0L266.7 145.0L266.7 245.0L176.4 245.0Z"/>
+<path class="fneutral" fill-opacity="0.20" d="M347.9 145.0L393.1 145.0L393.1 245.0L347.9 245.0Z"/>
+<path class="fneutral" fill-opacity="0.20" d="M573.6 145.0L591.7 145.0L591.7 245.0L573.6 245.0Z"/>
+<path class="fneutral" fill-opacity="0.20" d="M609.7 145.0L645.8 145.0L645.8 245.0L609.7 245.0Z"/>
+<path class="grid" d="M50.0 245.0L700.0 245.0"/>
+<text x="43.0" y="249.0" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M50.0 195.0L700.0 195.0"/>
+<text x="43.0" y="199.0" class="small" text-anchor="end">0.5</text>
+<path class="grid" d="M50.0 145.0L700.0 145.0"/>
+<text x="43.0" y="149.0" class="small" text-anchor="end">1.0</text>
+<text x="50.0" y="137.0" class="head">V: without credit, share of days open</text>
+<g class="y0">
+</g>
+<g class="y1">
+</g>
+<g class="y2">
+<rect class="fc2" x="163.1" y="222.3" width="3.9" height="22.7" rx="1.5"/>
+<rect class="fc2" x="176.7" y="211.1" width="3.9" height="33.9" rx="1.5"/>
+<rect class="fc2" x="190.2" y="234.9" width="3.9" height="10.1" rx="1.5"/>
+<rect class="fc2" x="194.7" y="227.5" width="3.9" height="17.5" rx="1.5"/>
+<rect class="fc2" x="208.3" y="205.3" width="3.9" height="39.7" rx="1.5"/>
+</g>
+<g class="y3">
+<rect class="fc2" x="212.8" y="193.0" width="3.9" height="52.0" rx="1.5"/>
+<rect class="fc2" x="248.9" y="160.8" width="3.9" height="84.2" rx="1.5"/>
+<rect class="fc2" x="253.4" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="257.9" y="233.4" width="3.9" height="11.6" rx="1.5"/>
+</g>
+<g class="y4">
+<rect class="fc2" x="303.1" y="195.0" width="3.9" height="50.0" rx="1.5"/>
+<rect class="fc2" x="307.6" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="312.1" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="316.6" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+</g>
+<g class="y5">
+<rect class="fc2" x="321.1" y="150.0" width="3.9" height="95.0" rx="1.5"/>
+<rect class="fc2" x="325.6" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="330.2" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="334.7" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="339.2" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="343.7" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="348.2" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="352.7" y="201.1" width="3.9" height="43.9" rx="1.5"/>
+</g>
+<g class="y6">
+</g>
+<g class="y7">
+</g>
+<g class="y8">
+<rect class="fc2" x="510.7" y="154.5" width="3.9" height="90.5" rx="1.5"/>
+<rect class="fc2" x="515.2" y="204.1" width="3.9" height="40.9" rx="1.5"/>
+<rect class="fc2" x="524.3" y="211.7" width="3.9" height="33.3" rx="1.5"/>
+<rect class="fc2" x="528.8" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="533.3" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+</g>
+<g class="y9">
+<rect class="fc2" x="537.8" y="148.3" width="3.9" height="96.7" rx="1.5"/>
+<rect class="fc2" x="542.3" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="546.8" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="551.3" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="555.9" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="560.4" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="564.9" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="569.4" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="573.9" y="178.3" width="3.9" height="66.7" rx="1.5"/>
+<rect class="fc2" x="578.4" y="220.3" width="3.9" height="24.7" rx="1.5"/>
+<rect class="fc2" x="582.9" y="150.8" width="3.9" height="94.2" rx="1.5"/>
+<rect class="fc2" x="587.5" y="162.3" width="3.9" height="82.7" rx="1.5"/>
+</g>
+<g class="y10">
+<rect class="fc2" x="592.0" y="226.0" width="3.9" height="19.0" rx="1.5"/>
+<rect class="fc2" x="605.5" y="223.3" width="3.9" height="21.7" rx="1.5"/>
+<rect class="fc2" x="610.0" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="614.5" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="619.0" y="226.0" width="3.9" height="19.0" rx="1.5"/>
+<rect class="fc2" x="632.6" y="222.3" width="3.9" height="22.7" rx="1.5"/>
+<rect class="fc2" x="637.1" y="165.8" width="3.9" height="79.2" rx="1.5"/>
+<rect class="fc2" x="641.6" y="185.9" width="3.9" height="59.1" rx="1.5"/>
+</g>
+<g class="y11">
+<rect class="fc2" x="646.1" y="145.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc2" x="650.6" y="158.6" width="3.9" height="86.4" rx="1.5"/>
+<rect class="fc2" x="655.2" y="195.9" width="3.9" height="49.1" rx="1.5"/>
+<rect class="fc2" x="659.7" y="200.2" width="3.9" height="44.8" rx="1.5"/>
+<rect class="fc2" x="664.2" y="213.2" width="3.9" height="31.8" rx="1.5"/>
+<rect class="fc2" x="673.2" y="179.3" width="3.9" height="65.7" rx="1.5"/>
+<rect class="fc2" x="677.7" y="204.4" width="3.9" height="40.6" rx="1.5"/>
+<rect class="fc2" x="682.2" y="208.0" width="3.9" height="37.0" rx="1.5"/>
+<rect class="fc2" x="686.8" y="235.8" width="3.9" height="9.2" rx="1.5"/>
+<rect class="fc2" x="691.3" y="170.1" width="3.9" height="74.9" rx="1.5"/>
+<rect class="fc2" x="695.8" y="226.8" width="3.9" height="18.2" rx="1.5"/>
+</g>
+<text x="122.2" y="261.0" class="small" text-anchor="middle">1995</text>
+<text x="212.5" y="261.0" class="small" text-anchor="middle">2000</text>
+<text x="302.8" y="261.0" class="small" text-anchor="middle">2005</text>
+<text x="393.1" y="261.0" class="small" text-anchor="middle">2010</text>
+<text x="483.3" y="261.0" class="small" text-anchor="middle">2015</text>
+<text x="573.6" y="261.0" class="small" text-anchor="middle">2020</text>
+<text x="663.9" y="261.0" class="small" text-anchor="middle">2025</text>
+<path class="fneutral" fill-opacity="0.20" d="M51.4 305.0L86.1 305.0L86.1 405.0L51.4 405.0Z"/>
+<path class="fneutral" fill-opacity="0.20" d="M176.4 305.0L266.7 305.0L266.7 405.0L176.4 405.0Z"/>
+<path class="fneutral" fill-opacity="0.20" d="M347.9 305.0L393.1 305.0L393.1 405.0L347.9 405.0Z"/>
+<path class="fneutral" fill-opacity="0.20" d="M573.6 305.0L591.7 305.0L591.7 405.0L573.6 405.0Z"/>
+<path class="fneutral" fill-opacity="0.20" d="M609.7 305.0L645.8 305.0L645.8 405.0L609.7 405.0Z"/>
+<path class="grid" d="M50.0 405.0L700.0 405.0"/>
+<text x="43.0" y="409.0" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M50.0 355.0L700.0 355.0"/>
+<text x="43.0" y="359.0" class="small" text-anchor="end">0.5</text>
+<path class="grid" d="M50.0 305.0L700.0 305.0"/>
+<text x="43.0" y="309.0" class="small" text-anchor="end">1.0</text>
+<text x="50.0" y="297.0" class="head">P: with credit, share of days open</text>
+<g class="y0">
+</g>
+<g class="y1">
+</g>
+<g class="y2">
+<rect class="fc1" x="181.2" y="338.3" width="3.9" height="66.7" rx="1.5"/>
+<rect class="fc1" x="185.7" y="324.7" width="3.9" height="80.3" rx="1.5"/>
+</g>
+<g class="y3">
+<rect class="fc1" x="212.8" y="349.5" width="3.9" height="55.5" rx="1.5"/>
+</g>
+<g class="y4">
+<rect class="fc1" x="303.1" y="348.3" width="3.9" height="56.7" rx="1.5"/>
+<rect class="fc1" x="307.6" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="312.1" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="316.6" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+</g>
+<g class="y5">
+<rect class="fc1" x="321.1" y="338.3" width="3.9" height="66.7" rx="1.5"/>
+<rect class="fc1" x="352.7" y="368.6" width="3.9" height="36.4" rx="1.5"/>
+</g>
+<g class="y6">
+<rect class="fc1" x="397.9" y="380.6" width="3.9" height="24.4" rx="1.5"/>
+</g>
+<g class="y7">
+<rect class="fc1" x="461.1" y="395.9" width="3.9" height="9.1" rx="1.5"/>
+<rect class="fc1" x="465.6" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="470.1" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="474.6" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="479.1" y="309.3" width="3.9" height="95.7" rx="1.5"/>
+</g>
+<g class="y8">
+<rect class="fc1" x="533.3" y="341.4" width="3.9" height="63.6" rx="1.5"/>
+</g>
+<g class="y9">
+<rect class="fc1" x="537.8" y="318.3" width="3.9" height="86.7" rx="1.5"/>
+<rect class="fc1" x="542.3" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="546.8" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="551.3" y="339.8" width="3.9" height="65.2" rx="1.5"/>
+<rect class="fc1" x="555.9" y="363.3" width="3.9" height="41.7" rx="1.5"/>
+<rect class="fc1" x="560.4" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="564.9" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="569.4" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="573.9" y="340.0" width="3.9" height="65.0" rx="1.5"/>
+<rect class="fc1" x="587.5" y="371.7" width="3.9" height="33.3" rx="1.5"/>
+</g>
+<g class="y10">
+<rect class="fc1" x="592.0" y="395.5" width="3.9" height="9.5" rx="1.5"/>
+<rect class="fc1" x="605.5" y="380.4" width="3.9" height="24.6" rx="1.5"/>
+<rect class="fc1" x="610.0" y="320.9" width="3.9" height="84.1" rx="1.5"/>
+<rect class="fc1" x="614.5" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="619.0" y="387.5" width="3.9" height="17.5" rx="1.5"/>
+<rect class="fc1" x="641.6" y="385.3" width="3.9" height="19.7" rx="1.5"/>
+</g>
+<g class="y11">
+<rect class="fc1" x="646.1" y="318.0" width="3.9" height="87.0" rx="1.5"/>
+<rect class="fc1" x="650.6" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="655.2" y="306.5" width="3.9" height="98.5" rx="1.5"/>
+<rect class="fc1" x="659.7" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="664.2" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="668.7" y="318.6" width="3.9" height="86.4" rx="1.5"/>
+<rect class="fc1" x="673.2" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="677.7" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="682.2" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="686.8" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="691.3" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+<rect class="fc1" x="695.8" y="305.0" width="3.9" height="100.0" rx="1.5"/>
+</g>
+<text x="122.2" y="421.0" class="small" text-anchor="middle">1995</text>
+<text x="212.5" y="421.0" class="small" text-anchor="middle">2000</text>
+<text x="302.8" y="421.0" class="small" text-anchor="middle">2005</text>
+<text x="393.1" y="421.0" class="small" text-anchor="middle">2010</text>
+<text x="483.3" y="421.0" class="small" text-anchor="middle">2015</text>
+<text x="573.6" y="421.0" class="small" text-anchor="middle">2020</text>
+<text x="663.9" y="421.0" class="small" text-anchor="middle">2025</text>
+</svg>

@@ -1,0 +1,4 @@
+credit: Koike, 2019
+section: Market microstructure & costs
+status: not applicable
+why: Tests whether two prices are correlated at any shift, from trades at different times. Markets that move together with no lead also fail its null, so it can't show a lead. A bootstrap over whole sessions of the difference between opposite shifts can.

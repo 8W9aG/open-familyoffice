@@ -1,0 +1,17 @@
+name: Commodity futures trend, sized crypto and equity timing, quarterly, with equal weights
+description: "A revision of futures-monthly-trend-crypto-equity-invvol, in the family of fx-daily-cross-asset-invvol. The parent did not beat its best sleeve: inverse volatility gave crypto 9% of the weight, its futures sleeve held index futures that moved with the equity sleeve, and its moving weights cost Sharpe ratio. This revision gives each sleeve a fixed third. It replaces the futures sleeve with commodity-momentum-tsmom (long each of seven commodity futures with a positive 252-day return, scaled to a 10% volatility), and the crypto sleeve with crypto-vol-managed (BTC-USD and ETH-USD, scaled down to a 40% volatility). It keeps equity-premium-timing (SPY when a term-spread forecast beats bills). All three act once a quarter. The claim is that the mix's net Sharpe ratio is above that of each sleeve. The sleeves were chosen after their own records were read. Orders are netted across sleeves before costs."
+status: prelive
+weighting: equal
+chosen_by_results: 2026-12-28
+strategies:
+  - strategy: commodity-momentum-tsmom
+  - strategy: crypto-vol-managed
+  - strategy: equity-premium-timing
+wanted:
+  - dataset: databento-cme-globex
+    provider: Databento
+    access: paid
+    cost: "$179/month"
+    adds: "Contract-level CME, CBOT and COMEX prices and quoted spreads for the futures sleeve's seven contracts, to build series without roll jumps (#464)."
+    expected: "Shows how much of the futures sleeve's return comes from the unadjusted rolls of corn, wheat, soybeans and live cattle."
+    impact: medium
