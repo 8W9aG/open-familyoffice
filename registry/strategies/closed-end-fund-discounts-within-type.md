@@ -41,41 +41,50 @@ This part was committed before the harness ran the rule.
 
 ## The result
 
-The harness ran the rule once, at USD 100,000. The verdict is **paper trade**: the record lists each check. The record starts in 1980, but the first position is in November 1999. The years before it are bills, so they pull the record's ratio down.
+The harness ran the rule at USD 100,000. It ran twice, with the same rule. The first run had faulty data for nine funds, as the section below explains. These are the figures of the second run. The verdict is **paper trade**: the record lists each check. The record starts in 1980, but the first position is in November 1999. The years before it are bills, so they pull the record's ratio down.
 
 | | Record | Bills |
 | --- | --- | --- |
 | Return a year | 5.0% | 4.1% |
 | Volatility | 1.7% | 0.3% |
-| Sharpe ratio over bills, from 1980 | +0.50 | |
+| Sharpe ratio over bills, from 1980 | +0.49 | |
 | Maximum drawdown | 5.4% | 0.0% |
 
-These are the monthly figures over bills, beside those of the study's own model at the same size.
+These are the monthly figures over bills, beside those of the study's own model at the same size, on the same corrected data.
 
 | Monthly Sharpe ratio | Harness | t | Return over bills, a year | Study's model |
 | --- | --- | --- | --- | --- |
-| From March 2004 | +0.85 | 4.1 | 1.8% | +1.02 |
-| From 2018 | +1.14 | 3.4 | 2.3% | +1.09 |
-| From July 2021 | +1.29 | 3.0 | 2.7% | +0.99 |
-| From 2023 | +0.52 | 1.0 | 0.9% | +0.06 |
+| From March 2004 | +0.87 | 4.2 | 1.8% | +1.02 |
+| From 2018 | +1.27 | 3.8 | 2.4% | +1.11 |
+| From July 2021 | +1.36 | 3.2 | 2.7% | +1.03 |
+| From 2023 | +0.52 | 1.0 | 0.9% | +0.18 |
 
-**The thesis is not refuted.** The return over bills is above 0 by more than two standard errors. The figure since 2004 is a little under the one expected, and the figure from 2023 is above it. The two series have a monthly correlation of 0.81. What makes the difference between them was not traced.
+**The thesis is not refuted.** The return over bills is above 0 by more than two standard errors. The figure since 2004 is a little under the one expected, and the figure from 2023 is above it. The two series have a monthly correlation of 0.87. What makes the difference between them was not traced.
 
-- **After the source:** the monthly ratio is +0.67 from March 2004 to the end of 2017, and +1.14 after it. The record's own split starts in 1980, so its first part has 20 years with no position.
-- **Costs:** they take 31% of the Sharpe ratio before costs.
-- **Three years matter:** 2008, 2009 and 2022 give 25 of the 41 points of return over bills since 2004. The rule lost money in 2005, 2006, 2011, 2017 and 2025.
+- **After the source:** the monthly ratio is +0.66 from March 2004 to the end of 2017, and +1.27 after it. The record's own split starts in 1980, so its first part has 20 years with no position.
+- **Costs:** they take 30% of the Sharpe ratio before costs.
+- **Three years matter:** 2008, 2009 and 2022 give 25 of the 42 points of return over bills since 2004. The rule lost money in 2005, 2006, 2011, 2017 and 2025.
 - **The market explains little of it:** the loading on the stock market is 0.01, and the alpha is 0.7% a year on six factors, over the whole record.
+
+## The correction between the two runs
+
+Some funds consolidated their shares, for example one new share for ten old ones. Yahoo then put only part of the fund's history on the new share basis.
+
+- **Prices:** those of DHY and IGR before 2026 were on the old basis. This gave them false gains of 905% and 201% on 2 January 2026.
+- **Net asset values:** those of nine funds, with DHY and IGR among them, were on the old basis before the consolidation.
+
+The correction puts each series on one basis. The first run had a monthly ratio of +0.85 from March 2004 and +1.14 from 2018, with the same verdict. So the correction changes the result little.
 
 ## What weakens it
 
 - **The years are not new.** Four other rules were tried on them first. The record's deflated Sharpe ratio counts one trial, so it is too kind.
 - **From 2023 it is not above 0 by two standard errors.**
 - **Survivorship:** the funds are those that still trade in December 2026. The record's own check passes, because it looks only for a ticker that leaves the list.
-- **Share consolidations:** seven funds join the book only after a later consolidation, because Yahoo changed their past prices and not their past net asset values.
+- **Days with large moves:** about a third of the days have a price move that the data check flags in at least one fund. Those days give 39 of the 42 points since 2004. Many of them are days of market stress, such as March 2020. The largest gains are not the whole of it: without the 20 best and the 20 worst days, the ratio since 2004 is +0.90.
 - **Borrow fees:** one day's fees stand in for every year. Five funds were not on the broker's list, so they have the mean of the others. Their shares may not have been there to borrow.
 - **Tax:** the record is before tax, because the tax rules here don't cover short positions. Gains on these funds are taken as capital gains. A few funds have a planned end date, and that could make them offshore funds for UK tax.
 - **Fills:** the volume cap cut many orders in BHV and NMT.
 
 ## What it means for the portfolio
 
-The study's best portfolio, P18, had a monthly Sharpe ratio of +1.82 from 2018 with its own model of this rule at USD 100,000. With the harness's record in its place, it has **+1.75**. So the portfolio is still below its goal of 2.0. The rule's own ratio from 2018 is a little higher here. But its months are less opposed to those of the other members (a correlation of -0.13, not -0.23), and its past volatility gives it a smaller size.
+The study's best portfolio, P18, had a monthly Sharpe ratio of +1.82 from 2018 with its own model of this rule at USD 100,000. With the harness's record in its place, it has **+1.76**. So the portfolio is still below its goal of 2.0. The rule's own ratio from 2018 is a little higher here. But its months are less opposed to those of the other members (a correlation of -0.13, not -0.23), and its past volatility gives it a smaller size.
