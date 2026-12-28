@@ -1,0 +1,4 @@
+credit: Fisher & Peters, 2010
+section: Macro & regimes
+status: used
+why: Uses accumulated excess returns of US military contractors to identify unanticipated government spending shocks; informs docs/tickers/PPA.md and ppa-* strategies.

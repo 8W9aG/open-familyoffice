@@ -1,0 +1,22 @@
+name: PPA short-term weekly momentum
+description: "Weekly short-term momentum strategy on Invesco Aerospace & Defense ETF (PPA), grounded in Jegadeesh and Titman (1993) and docs/tickers/PPA.md. Acts as a deliberate falsification test because PPA displays negative raw return autocorrelation at lag 1 (-0.028), lag 5 (-0.014), and lag 21 (-0.033), suggesting high-frequency trend chasing should suffer whipsaw and transaction-cost drag. Each week it holds PPA scaled to a 15% annualized volatility target whenever trailing 21-day return is positive, holding three-month Treasury bills otherwise. The benchmark is PPA bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [PPA]
+parameters:
+  lookback: 21
+  vol_window: 63
+  target_vol: 0.15
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, lookback) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Jegadeesh and Titman (1993)
+  sample_end: 1989
+  published: 1993

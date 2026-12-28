@@ -1,0 +1,13 @@
+name: Invesco Aerospace & Defense ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: PPA
+spread:
+  bps: 5
+  since: 2024-01-01
+  source: https://www.invesco.com/us/financial-products/etfs/product-detail?audienceType=Investor&ticker=PPA
+  checked: 2026-12-28
