@@ -15,7 +15,7 @@ week's ranks are kept for the rest of the run, and worked out once.
 from __future__ import annotations
 
 import math
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -44,7 +44,7 @@ def week_of(stamp: float) -> int:
         >>> [week_of(d * 86_400) for d in (0, 3, 4, 10, 11)]
         [0, 0, 1, 1, 2]
     """
-    return int((stamp // DAY + MONDAY) // 7)
+    return math.floor((stamp / DAY + MONDAY) / 7)
 
 
 def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: str) -> None:
@@ -86,11 +86,9 @@ def month_anchor(stamps: Sequence[float], i: int) -> int:
         the month has no such bar yet. The bars after ``i`` are not read.
     """
     now = datetime.fromtimestamp(stamps[i], UTC)
-    first = bisect_right(stamps, datetime(now.year, now.month, 1, tzinfo=UTC).timestamp() - 1)
+    first = bisect_left(stamps, datetime(now.year, now.month, 1, tzinfo=UTC).timestamp())
     week = week_of(stamps[first])
-    while first < i and week_of(stamps[first + 1]) == week:
-        first += 1
-    return first
+    return next((k for k in range(first, i) if week_of(stamps[k + 1]) != week), i)
 
 
 def _changes(n: Node, ctx: Context, back: int, span: int, samples: int, read: Read) -> Any:
@@ -105,7 +103,8 @@ def _changes(n: Node, ctx: Context, back: int, span: int, samples: int, read: Re
         read: The interpreter's ``value``.
 
     Returns:
-        The changes, as an array. It is shorter when the node has no value further back.
+        Each change as a ratio of two values, in an array. It is shorter when the node has no
+        value further back.
     """
     levels = []
     for k in range(samples + 1):
@@ -114,7 +113,7 @@ def _changes(n: Node, ctx: Context, back: int, span: int, samples: int, read: Re
         except Short:
             break
     xs = np.array(levels)
-    return xs[:-1] / xs[1:] - 1
+    return xs[:-1] / xs[1:]
 
 
 def kin(args: Mapping[str, Any], ctx: Context, back: int, read: Read) -> float:
@@ -146,7 +145,7 @@ def kin(args: Mapping[str, Any], ctx: Context, back: int, read: Read) -> float:
         samples, least, span = (int(ctx.number(args[k])) for k in ("samples", "least", "span"))
         start = back + i - anchor
         mine = _changes(args["of"], ctx, start, span, samples, read)
-        best = (-math.inf, -1)
+        best: tuple[float, int | None] = (-math.inf, None)
         for place, other in enumerate(args["to"]):
             theirs = _changes(other, ctx, start, span, samples, read)
             both = min(len(mine), len(theirs))
@@ -156,7 +155,7 @@ def kin(args: Mapping[str, Any], ctx: Context, back: int, read: Read) -> float:
             if fit > best[0]:
                 best = (fit, place)
         kept[key] = best[1]
-    if kept[key] < 0:
+    if kept[key] is None:
         raise Short
     return float(kept[key])
 
@@ -208,7 +207,7 @@ def _week(args: Mapping[str, Any], ctx: Context, week: int, read: Read) -> Ranks
     for ticker in ctx.tickers:
         mine = replace(ctx, ticker=ticker)
         stamps = mine.priced_stamps()
-        i = bisect_right(stamps, end - 1) - 1
+        i = bisect_left(stamps, end) - 1
         if i < 0 or week_of(stamps[i]) != week:
             continue
         back = len(stamps) - 1 - i
@@ -283,5 +282,5 @@ def within(args: Mapping[str, Any], ctx: Context, back: int, read: Read) -> floa
                 kept[at] = _week(args, ctx, week, read)
             weeks.append(kept[at])
         found = book(weeks, ctx.number(args["open"]), ctx.number(args["close"]))
-        ctx.arrays[key] = found
+        ctx.arrays[key] = found  # pragma: no mutate, equivalent: a miss works it out again
     return float(found.get(ctx.ticker, 0.0))

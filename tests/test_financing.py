@@ -4,6 +4,7 @@ Its records also test `open_familyoffice.evaluation.harness_checks.with_checks`:
 financing metric, as a share of capital, and the survivorship check's wording.
 """
 
+import re
 from dataclasses import replace
 from datetime import date
 
@@ -72,16 +73,17 @@ def test_the_simulator_and_the_record_read_each_ticker_s_own_fee():
 
 def test_a_ticker_file_states_its_fee_in_percent(tmp_path):
     path = tmp_path / "PDI.yaml"
+    at = re.escape(str(path))
     block = {"percent": 2.5, "source": "https://example.com/", "checked": date(2026, 12, 27)}
     assert borrow(path, block) == Borrow(0.025, "https://example.com/", date(2026, 12, 27))
-    with pytest.raises(RegistryError, match=r"borrow\.checked 'today' is not a date$"):
+    with pytest.raises(RegistryError, match=rf"^{at}: borrow\.checked 'today' is not a date$"):
         borrow(path, block | {"checked": "today"})
-    with pytest.raises(RegistryError, match=r"borrow\.percent"):
+    with pytest.raises(RegistryError, match=rf"^{at}: borrow\.percent "):
         borrow(path, block | {"percent": -1})
-    with pytest.raises(RegistryError, match="since"):
+    with pytest.raises(RegistryError, match=rf"^{at}: .*since"):
         borrow(path, block | {"since": 1})
     assert borrow(path, block | {"source": "ftp://example.com/a"}).source == "ftp://example.com/a"
-    why = r"borrow\.source 'http://example\.com/' must start with https:// or ftp://$"
+    why = rf"^{at}: borrow\.source 'http://example\.com/' must start with https:// or ftp://$"
     with pytest.raises(RegistryError, match=why):
         borrow(path, block | {"source": "http://example.com/"})
 

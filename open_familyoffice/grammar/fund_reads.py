@@ -65,13 +65,16 @@ def matched(
     if not len(stamps) or not len(days):
         return empty, empty
     price, value = np.asarray(closes), np.asarray(navs)
-    at = np.searchsorted(np.asarray(days) // DAY, np.asarray(stamps) // DAY, side="right") - 1
+    midnights = np.asarray(days) // DAY * DAY
+    at = np.searchsorted(midnights, np.asarray(stamps), side="right") - 1
     near = np.where(at >= 0, value[at], math.nan)
     with np.errstate(divide="ignore", invalid="ignore"):  # a false value can be 0 or missing
         true = np.abs(np.log(price / near)) <= WIDEST
-    # Each bar points to the newest bar, up to itself, with a true value: -1 before the first.
-    last = np.maximum.accumulate(np.where(true, np.arange(len(price)), -1))
-    start = int(np.searchsorted(last, 0))
+    if not true.any():
+        return empty, empty
+    start = int(np.argmax(true))  # the first true value
+    # From there, each bar points to the newest bar, up to itself, with a true value.
+    last = np.maximum.accumulate(np.where(true, np.arange(len(price)), 0))
     return price[start:], near[last[start:]]
 
 
@@ -98,7 +101,8 @@ def on_bars(ctx: Context, field: str) -> list[float]:
         ctx._series_bars(DATASET, own),
         lambda bs: [datetime.fromisoformat(b.time).timestamp() for b in bs if CLOSE in b.values],
     )
-    price, value = matched(ctx.priced_stamps(), ctx.values("price", {}), days, navs)
+    closes = ctx.values("price", {})  # pragma: no mutate, equivalent: price has no fields
+    price, value = matched(ctx.priced_stamps(), closes, days, navs)
     out: list[float] = (np.log(price / value) if field == "gap" else value).tolist()
     ctx.cache[key] = out  # pragma: no mutate, equivalent: a miss works it out again
     return out

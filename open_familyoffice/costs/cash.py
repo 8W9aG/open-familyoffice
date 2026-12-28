@@ -205,7 +205,7 @@ def financing(target: Mapping[str, float], length: float, model: CostModel,
     """
     borrowed = max(sum(target.values()) - 1.0, 0.0)
     own = borrow or {}
-    shorts = sum(-w for t, w in target.items() if w < 0 and t not in own)
+    shorts = sum(max(-w, 0.0) for t, w in target.items() if t not in own)
     cost = model.carry(borrowed, length, model.margin_spread) + model.carry(
         shorts, length, model.borrow_fee
     )

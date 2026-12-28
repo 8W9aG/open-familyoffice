@@ -45,10 +45,12 @@ class Feed:
         return self.closes.get(ticker, [])
 
 
-def read(node, ticker, feed, back=0, **more):
+def read(node, ticker, feed, back=0, history=None, **more):
     parameters = P | more
     spec.node(node, parameters, "test")
-    return value(node, Context(feed, tuple(feed.closes), parameters, ticker), back)
+    kept = {} if history is None else history
+    ctx = Context(feed, tuple(feed.closes), parameters, ticker, history=kept)
+    return value(node, ctx, back)
 
 
 # The net asset value
@@ -75,6 +77,12 @@ def test_a_false_value_gives_no_warning():
         price, nav = fund_reads.matched([0.0] * 3, [1.0, 0.0, 1.0], [0.0], [0.0])
         assert len(price) == len(nav) == 0
         assert len(fund_reads.matched([0.0], [1.0], [0.0], [-1.0])[0]) == 0
+
+
+def test_a_false_value_after_the_first_bar_takes_the_first_one():
+    day = fund_reads.DAY
+    price, nav = fund_reads.matched([0.0, day], [1.0, 1.1], [0.0, day], [1.0, 9.0])
+    assert (price.tolist(), nav.tolist()) == ([1.0, 1.1], [1.0, 1.0])
 
 
 def test_the_bars_before_the_first_true_value_are_left_out():
@@ -133,8 +141,10 @@ def test_a_month_starts_at_midnight_utc_wherever_the_machine_is(monkeypatch):
         m.setenv("TZ", "Australia/Sydney")
         time.tzset()
         got = month_anchor(stamps, 1)
+        late = [datetime(2024, m, d, 20, tzinfo=UTC).timestamp() for m, d in ((1, 31), (2, 5))]
+        after = month_anchor(late, 1)
     time.tzset()
-    assert got == 0
+    assert (got, after) == (0, 1)
 
 
 def kin(to=("X", "Y"), of=PRICE):
@@ -143,6 +153,8 @@ def kin(to=("X", "Y"), of=PRICE):
 
 
 UP, DOWN = [100, 110, 100, 120, 110], [100, 95, 101, 90, 99]
+LEVELS = {"A": [99, 85, 99, 109, 129, 112], "X": [123, 102, 103, 93, 98, 85],
+          "Y": [86, 98, 86, 124, 116, 103]}  # fmt: skip
 
 
 def test_a_ticker_s_group_is_the_node_it_moves_with():
@@ -170,6 +182,28 @@ def test_a_group_reads_changes_over_spans_that_do_not_overlap():
     assert read(kin(), "A", feed, span=2) == 1.0
 
 
+def test_a_group_compares_changes_and_not_levels():
+    # A's changes are X's. A's level is close to Y's.
+    feed = Feed({"A": bars(LEVELS["A"]), "X": bars(LEVELS["X"]), "Y": bars(LEVELS["Y"])})
+    assert read(kin(), "A", feed, samples=5) == 0.0
+
+
+def test_a_group_reads_no_bar_after_its_week_end():
+    # The jump on the next Monday is in A and in Y, but the group was set on Friday.
+    days = [0, 1, 2, 3, 4, 7]
+    feed = Feed({"A": bars([*UP, 1000], days=days), "X": bars([*UP, 100], days=days),
+                 "Y": bars([*DOWN, 1000], days=days)})  # fmt: skip
+    assert read(kin(), "A", feed) == 0.0
+
+
+def test_a_run_keeps_a_group_for_each_ticker_and_each_node():
+    feed = Feed({"A": bars(UP), "B": bars(DOWN), "X": bars(DOWN), "Y": bars(UP)})
+    kept = {}
+    one, two = kin(), kin(("Y", "X"))
+    assert [read(n, t, feed, history=kept) for n in (one, two) for t in "AB"] == [1, 0, 0, 1]
+
+
+@pytest.mark.filterwarnings("error")
 def test_a_node_with_too_few_or_flat_changes_is_not_a_group():
     feed = Feed({"A": bars(UP), "X": bars(UP[2:], MON + 2 * DAY), "Y": bars(DOWN),
                  "Z": bars([5] * 5)})  # fmt: skip
@@ -290,6 +324,19 @@ def test_within_leaves_out_a_ticker_with_no_bar_value_or_group_that_week():
     assert [read(of, t, funds) for t in "HABCD"] == [0.0, 0.5, 0.0, -1.0, 0.5]
     by = {"within": {**WITHIN["within"], "by": GAP}}  # no ticker has a value, so none has a group
     assert read(by, "A", feed) == 0.0
+
+
+def test_within_ranks_a_ticker_on_its_first_bar():
+    feed = Feed({t: bars([k]) for k, t in enumerate("ABCD", 1)})
+    assert [read(WITHIN, t, feed) for t in "ABCD"] == [1.0, 0.0, 0.0, -1.0]
+
+
+def test_the_ticker_with_the_most_bars_gives_the_weeks():
+    new = {"N": bars([float("nan")], MON + 7 * DAY)}  # it starts in week 2, with no value
+    rule = {"score": WITHIN, "sizing": {"weights": "score", "side": "balanced"}}
+    for closes in (new | BOOK, BOOK | new):
+        got = interpret(rule, tuple(closes), P)(Feed(closes), MON + 14 * DAY)
+        assert got == {"A": 0.25, "C": -0.5, "D": 0.25}
 
 
 def test_within_reads_each_week_s_own_groups():
