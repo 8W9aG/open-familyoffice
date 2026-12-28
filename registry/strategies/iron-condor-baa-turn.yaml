@@ -1,0 +1,41 @@
+name: Sell the S&P 500 iron condor while the Baa credit spread is calm or tightening
+description: "Revision of iron-condor-calm-credit (trial 2 of the iron-condor-calm-credit family). Each trading day, holds CBOE-CNDR (the copied rule of Cboe's Iron Condor index: three-month Treasury bills, with a one-month 20-delta put and call sold on the S&P 500 and a 5-delta put and call bought) while the 21-trading-day mean of Moody's Baa corporate bond yield minus the 10-year Treasury yield (FRED BAA10Y, as known then) is at or below its 126-trading-day mean, or at or below its own value 21 trading days earlier, and three-month Treasury bills otherwise. Replacing FRED BAMLH0A0HYM2 with BAA10Y extends the sample from 2.6 years to four decades covering 1998, 2008, and 2020, and the tightening clause lets the rule re-enter once credit stress peaks. Gilchrist and Zakrajšek (2012) show that widening corporate credit spreads precede economic stress, while Carr and Wu (2009) measure the index variance risk premium. The ticker is a Cboe index copied with listed options, and the harness charges its rolls and entry spread. The benchmark is CBOE-CNDR bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: iron-condor-calm-credit
+tickers: [CBOE-CNDR]
+benchmark: CBOE-CNDR
+datasets:
+  - {dataset: fred, symbol: BAA10Y}
+parameters:
+  month: 21
+  half: 126
+rule:
+  score: price
+  when: mean(series(fred.BAA10Y), month) <= mean(series(fred.BAA10Y), half) or mean(series(fred.BAA10Y), month) <= lag(mean(series(fred.BAA10Y), month), month)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Gilchrist and Zakrajšek (2012)
+  sample_end: 2010-09-30
+  published: 2012-06-01
+wanted:
+  - dataset: spx-option-quotes-before-2008
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of S&P 500 index options from 1996 to 2007 at each monthly roll of the condor's four options, plus crisis bid-ask spreads."
+    expected: "Replaces the fixed 2008 to 2026 mean roll cost (4.9 bps) and entry spread (9.8 bps) with actual time-varying option spreads across the full sample."
+    impact: medium
+  - dataset: ice-bofa-high-yield-oas-history
+    provider: ICE Data Indices
+    access: paid
+    adds: "Full daily point-in-time history of the ICE BofA US High Yield Index option-adjusted spread back to December 1996."
+    expected: "Tests whether high-yield spreads time equity-option stress better than Moody's investment-grade Baa spread across 1998, 2008, and 2020."
+    impact: medium
+  - dataset: gilchrist-zakrajsek-excess-bond-premium
+    provider: Federal Reserve Board
+    access: free
+    adds: "Daily or higher-frequency decomposition of corporate credit spreads into expected default risk and the excess bond premium."
+    expected: "Isolates intermediary risk-bearing capacity from gradual changes in default expectations, reducing false exits during quiet credit repricings."
+    impact: medium
