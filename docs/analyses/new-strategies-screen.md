@@ -31,3 +31,23 @@ P18 plus the new strategies that pass the same rules on data to today. H uses th
 
 - **W still has hindsight in it.** Most strategies were designed in 2026 by people and agents who know the history. A rule chosen in 2026 that did well to 2018 isn't the same as one known in 2018.
 - Costs of moving money between members aren't charged.
+
+## Result: the new strategies lower the ratio
+
+Run once on 1,506 strategies, 206 of them new.
+
+| Portfolio, monthly | From 2018 | t | From July 2021 | From 2023 | Without 2020 | Drawdown |
+| --- | --- | --- | --- | --- | --- | --- |
+| P18, old records | +1.77 | 5.3 | +1.66 | +1.77 | +1.65 | 3.6% |
+| **P18, refreshed: the one to beat** | **+1.79** | 5.4 | +1.69 | +1.74 | +1.68 | 3.7% |
+| W-all, chosen from the past | +1.52 | 4.6 | +1.39 | +1.75 | +1.32 | 9.2% |
+| W-new, chosen from the past | +1.53 | 4.6 | +1.36 | +1.61 | +1.41 | 5.4% |
+| H, chosen with hindsight | +1.60 | 4.8 | +1.47 | +1.72 | +1.46 | 6.4% |
+
+- **The goal isn't met, and neither choice beats P18.** Even the choice that sees every year loses to it.
+- **Why:** a member needs a high ratio of its own, not only a low correlation. H's five members give +0.61, +0.29, +0.89, +0.46 and -0.17 from 2018. At equal risk, members that weak dilute the better ones.
+- **What the rule picks most** is long positions in one winner of the past, such as Apple, ASML and Lockheed Martin. Such a strategy was written by someone who knew that the company would win.
+- **The refresh of P18** changes little. The closed-end fund rule is on `main` now, as a paper trade.
+- **The checks:** with nothing added, the code gives P18 again exactly. A made-up strategy that turns good in 2022 is chosen for 2024 and later, not before.
+
+The figure to beat is now +1.79. No new strategy joins the portfolio.
