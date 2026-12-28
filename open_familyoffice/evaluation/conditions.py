@@ -119,7 +119,7 @@ def _ahead(log_alpha: np.ndarray, log_transitions: np.ndarray) -> np.ndarray:
     Returns:
         One log probability per condition.
     """
-    out: np.ndarray = np.logaddexp.reduce(log_alpha[:, None] + log_transitions, axis=0)
+    out: np.ndarray = np.logaddexp.reduce(log_alpha[:, None] + log_transitions)
     return out
 
 
@@ -355,7 +355,8 @@ class Expanding:
         self.model = fit(self.rows, self.k, self.memory, self.model)
         moves = self.model.log_transitions
         if moves is not None:
-            logs = _log_densities(self.model, np.asarray(self.rows, dtype=float))
+            x = np.asarray(self.rows, dtype=float)  # pragma: no mutate, equivalent: casts
+            logs = _log_densities(self.model, x)
             self.prior = _ahead(_forward(self.model.weights, moves, logs)[0][-1], moves)
 
     def add(self, row: Sequence[float]) -> np.ndarray | None:
