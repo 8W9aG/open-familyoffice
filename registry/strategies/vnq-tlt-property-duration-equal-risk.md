@@ -83,3 +83,5 @@ The largest drawdown moved from the property crash to the rise in yields after 2
 - **Years of rising yields.** The sample has one such period, from 2021. Treasury yields from 1961 and a REIT index from before 2004 would add more. The first is under `wanted` in the spec.
 
 No literature issue was opened, because `docs/literature/` already reviews each source.
+
+**Note, 2026-12-29.** [`vnq-tlt-while-treasuries-hedge`](vnq-tlt-while-treasuries-hedge.md) revises this unit, so the family now has three trials. This unit's deflated Sharpe ratio falls from 0.888 to 0.871. Its verdict stays **rejected**.
