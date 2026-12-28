@@ -1,0 +1,17 @@
+name: "DoubleLine Opportunistic Credit Fund"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "DBL"
+spread:
+  bps: 24.0
+  since: 2018-10-01
+  source: https://www.cboe.com/us/equities/market_statistics/rule605/
+  checked: 2026-12-28
+borrow:
+  percent: 0.8289
+  source: ftp://ftp3.interactivebrokers.com/usa.txt
+  checked: 2026-12-27

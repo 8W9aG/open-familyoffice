@@ -1,0 +1,17 @@
+name: "BlackRock Multi-Sector Income Trust"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "BIT"
+spread:
+  bps: 14.2
+  since: 2018-10-01
+  source: https://www.cboe.com/us/equities/market_statistics/rule605/
+  checked: 2026-12-28
+borrow:
+  percent: 1.2525
+  source: ftp://ftp3.interactivebrokers.com/usa.txt
+  checked: 2026-12-27

@@ -1,0 +1,17 @@
+name: "John Hancock Preferred Income Fund III"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "HPS"
+spread:
+  bps: 25.1
+  since: 2011-12-01
+  source: https://www.cboe.com/us/equities/market_statistics/rule605/
+  checked: 2026-12-28
+borrow:
+  percent: 0.8352
+  source: ftp://ftp3.interactivebrokers.com/usa.txt
+  checked: 2026-12-27

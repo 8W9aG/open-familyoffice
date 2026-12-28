@@ -1,0 +1,17 @@
+name: "220 US closed-end funds"
+description: "The US-listed closed-end funds that trade in December 2026 and have a daily net asset value on Yahoo Finance. Funds that closed or merged before then are not here, so a backtest on this basket has survivorship bias."
+kind: set
+members: [
+  ACP, ACV, AFB, ASG, AVK, AWF, BBN, BCV, BDJ, BGB, BGR, BGT, BGY, BHK, BHV, BIT, BKT, BLW, BME,
+  BOE, BSL, BST, BTO, BTT, BTZ, BUI, BWG, CAF, CCD, CEV, CGO, CHI, CHW, CHY, CII, CIK, CLM, CRF,
+  CSQ, DBL, DFP, DHF, DHY, DMO, DNP, DPG, DSL, DSM, DSU, EAD, ECF, EDD, EDF, EFR, EFT, EHI, EIM,
+  EMD, EMF, EOI, EOS, EOT, ERC, ERH, ETB, ETG, ETJ, ETO, ETV, ETW, ETY, EVF, EVG, EVN, EVT, EVV,
+  EXG, FFC, FLC, FMY, FRA, FTF, GAB, GAM, GCV, GDO, GDV, GGN, GGT, GGZ, GLO, GLQ, GLU, GLV, GNT,
+  GOF, GUT, HIO, HPF, HPI, HPS, HQH, HQL, HTD, HYT, IDE, IFN, IGA, IGD, IGR, IIF, IIM, IQI, JCE,
+  JFR, JHI, JHS, JPC, JQC, JRI, KIO, KYN, LDP, LEO, LGI, MCN, MFM, MGF, MHD, MHF, MIN, MIY, MMT,
+  MMU, MPA, MQY, MSD, MUA, MUC, MUJ, MYI, MYN, NAC, NAD, NAN, NAZ, NBH, NCV, NCZ, NEA, NFJ, NHS,
+  NIE, NIM, NMI, NML, NMT, NMZ, NRK, NRO, NUV, NUW, NVG, NXP, NZF, OIA, PAI, PCM, PCN, PCQ, PDI,
+  PDT, PEO, PFD, PFL, PFN, PFO, PHK, PIM, PML, PMM, PMO, PNI, PPT, PSF, PTY, RCS, RFI, RNP, RQI,
+  RVT, SBI, SCD, SOR, SPE, SRV, SWZ, TDF, TEI, THQ, THW, TYG, USA, UTF, UTG, VBF, VCV, VGI, VGM,
+  VKI, VKQ, VLT, VMO, VPV, VTN, VVR, WEA, WIA, WIW, ZTR
+]
