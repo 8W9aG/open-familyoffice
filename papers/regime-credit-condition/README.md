@@ -270,3 +270,9 @@ Among the five models and two uses, at least one variant has a higher Sharpe rat
 ### How the work was done
 
 An AI agent (Claude Opus 5.6) proposed the design, wrote the code, ran the study and wrote the text. A second agent, which did not write the paper, checked its numbers and its citations. It found the fault in the first forecasts. The maintainer set the question in issue #4608.
+
+## Addenda
+
+### 2026-12-28
+
+**The repository's model is now V (#4620).** The paper reports V0, the model as the repository's code fitted it, with underflow. That code now fits with logarithms, and gives V's condition on each of the 8,982 days. So V0 is no longer in use, and only a commit before the fix, such as `7ca60916f`, can make its rows again. No number in this paper changes, and its comparison of P with V is the one that applies to the repository's model.

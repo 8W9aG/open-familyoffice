@@ -16,7 +16,7 @@ from typing import Any
 import numpy as np
 import regime_random as rr
 import regime_study as rs
-from regime_conditions import Reading, factor_rows, read_at, readings
+from regime_conditions import Reading, factor_rows, read_at, readings, shared_refits
 from regime_study_stats import per_year, sharpe
 
 Transform = Callable[[Mapping[str, float], Any], dict[str, float]]
@@ -347,8 +347,8 @@ def _test(letter: str, got: Mapping[str, Any], values: Mapping[str, Any], shared
                          "random": float(np.mean(shares)) if shares else None}}  # fmt: skip
 
 
-def run_one(base_id: str, root: Path, sets: Sequence[Reading],
-            draws: int = rr.DRAWS) -> dict[str, Any]:  # pragma: no cover (harness)  # fmt: skip
+def run_one(base_id: str, root: Path, sets: Sequence[Reading], draws: int = rr.DRAWS,
+            pull: Pull | None = None) -> dict[str, Any]:  # pragma: no cover  # fmt: skip
     """One strategy's variants, its random gates and the checks of the wrappers.
 
     Args:
@@ -356,11 +356,12 @@ def run_one(base_id: str, root: Path, sets: Sequence[Reading],
         root: The backtests' local store.
         sets: The factor rows that the rule reads over time (:func:`_factors`).
         draws: The random gates for each variant.
+        pull: Fills each variant's store, or None to pull from the providers.
 
     Returns:
         What :func:`regime_random.strategy_row` reads.
     """
-    got = _variants(base_id, root)
+    got = _variants(base_id, root, pull=pull)
     runs, markets = got["runs"], got["markets"]
     shared = sorted(set.intersection(*(set(r.times) for r in runs.values())))
     bills = rr.at_times(list(runs["A"].bills), list(runs["A"].times), shared)
@@ -422,6 +423,7 @@ def run_all(
     shard: int = 0,
     shards: int = 1,
     draws: int = rr.DRAWS,
+    stored: bool = False,
 ) -> None:  # pragma: no cover (harness)
     """Run each strategy's variants and random gates, skipping those already saved.
 
@@ -432,19 +434,22 @@ def run_all(
         shard: Which share of the strategies this process runs, from 0.
         shards: How many processes share them.
         draws: The random gates for each variant.
+        stored: Whether to read each variant's store as it is, with no pull.
     """
     from labinacan.progress import Progress
 
     cache.mkdir(parents=True, exist_ok=True)
-    sets = _factors()
     jobs = list(ids)[shard::shards]
+    pull: Pull | None = (lambda _registry, _unit, _root: None) if stored else None
     progress = Progress(f"regime random gates, shard {shard + 1} of {shards}", len(jobs))
-    for base in jobs:
-        path = cache / f"{base}.json"
-        if not path.exists():
-            try:
-                saved = run_one(base, root, sets, draws)
-            except (SystemExit, ValueError) as error:  # a strategy with no run is reported
-                saved = {"error": str(error)}
-            path.write_text(json.dumps(saved))
-        progress.step()
+    with shared_refits():
+        sets = _factors()
+        for base in jobs:
+            path = cache / f"{base}.json"
+            if not path.exists():
+                try:
+                    saved = run_one(base, root, sets, draws, pull)
+                except (SystemExit, ValueError) as error:  # a strategy with no run is reported
+                    saved = {"error": str(error)}
+                path.write_text(json.dumps(saved))
+            progress.step()

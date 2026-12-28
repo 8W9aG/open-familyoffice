@@ -264,3 +264,31 @@ Claude models, working as agents in this repository, wrote the code, ran the tes
 **The returns are before UK tax on gains and dividends (#3949).** The Method (*Terms*) says that all returns are net of UK tax. That is wrong. The runs come from the harness's simulation, which charges fees, spreads and financing. The harness charges UK tax in a later step, when it judges a run, and this study did not use that step. One tax is in the returns. The simulation receives each dividend net of the tax withheld at source, which is 15% on a US dividend for a UK holder.
 
 No number in this paper changes. Each regime variant, its random gates and the volatility target come from the same simulation, so every comparison has the same basis on both sides. The paper does not test whether the results hold after UK tax. A gate that trades more often realises its gains sooner, so tax could change the gaps.
+
+### 2026-12-28
+
+**The Markov model had a numerical fault, and the whole test is run again (#4620).** The model kept its probabilities as plain floats, so a small transition between two conditions became exactly 0 and could never grow again. With the fault fixed, 1,264 of the 8,982 days from 1990 (14%) are in another condition. We ran the five variants and the random gates again for the 49 strategies, with the same settings and seed, on the stored data of the backtests.
+
+**Table 5.** Table 1 with the fixed model. Each cell gives the paper's number, then the new one.
+
+| Variant | Mean Sharpe ratio | Mean median of random gates | Mean gap | New 90% interval | Below the median | $p < 0.05/3$ | Median $p$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B, the regime gate | 0.39, 0.26 | 0.53, 0.52 | −0.14, −0.26 | −0.31 to −0.21 | 37, 43 | 1, 0 | 0.78, 0.92 |
+| C, scaled by calm | 0.17, 0.17 | 0.42, 0.41 | −0.26, −0.24 | −0.29 to −0.19 | 39, 43 | 1, 1 | 0.89, 0.87 |
+| E, D scaled by calm | 0.13, 0.13 | 0.39, 0.37 | −0.25, −0.24 | −0.29 to −0.19 | 40, 42 | 1, 1 | 0.88, 0.86 |
+
+**The conclusion does not change, and it is stronger for the gate.** Random gates that hold as much still do better than each regime variant, and no variant beats the volatility target D in any strategy by the paired test. The gap of the gate B is almost twice as large as in the paper. C and E hardly change. These statements of the paper do change:
+
+- **Outside crypto.** The paper says that the gate is close to a random gate there, with a mean gap of −0.04. The gap is now −0.24 in those 23 strategies, and B is below its median random gate in 20 of them, not 13. In the 26 crypto strategies, it is −0.28, from −0.22. So the loss is no longer mostly in crypto.
+- **The strategies where the gate looked useful.** The paper names the two futures risk-parity strategies and `us-intl-dual-momentum-daily`, with p-values between 0.02 and 0.06, as a sign that a gate could help where the factors describe the strategy's own risk. No strategy has a p-value below 0.07 for B now, so that sign is gone.
+- **`greenwald-epv-sp100`.** Its gate B no longer beats its random gates (p = 0.18, from 0.01). Its C and E still do, and still don't beat D.
+- **The conditions (Table 2).** As they are, the strategies now earn most in condition 2, at 48.5% a year over bills, and not in condition 1. Conditions 0 to 3 give 14.6%, 37.3%, 48.5% and 30.9%. They still earn least in the calmest one. The gate B no longer loses 17.6% a year in condition 3: it earns about nothing in conditions 2 and 3. So it gives up more than the paper says, the returns of both turbulent conditions.
+
+**The check of the cause.** The data and the code also changed a little since the paper. A and D don't read the model, so they show that change: their mean Sharpe ratios are 0.78 and 0.72, as in the paper. In nine strategies, A or D moved by more than 0.03. For eight of them, we also ran the variants under the old fit on the same data. A and D are the same under both fits, and B falls by 0.21 on average, so the fit is the cause. The ninth is `pead-sp100-sue`, whose A moved by 0.07. One variant, E of `crypto-vix-calm`, has only 41 random gates that match its exposure, and each other one has 100.
+
+The rows are in [`rerun.jsonl`](rerun.jsonl), and these commands make them:
+
+```bash
+uv run python scripts/regime_random.py run --stored --cache runs
+uv run python scripts/regime_random.py report --cache runs --results after.jsonl
+```

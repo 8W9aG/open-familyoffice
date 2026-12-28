@@ -105,18 +105,19 @@ def period_states(times: Sequence[str], acts: Sequence[str], states: Sequence[bo
     return np.where(idx >= 0, flags, False)
 
 
-def _run_rows(runs: Mapping[str, Any]) -> list[dict[str, Any]]:
+def _run_rows(runs: Mapping[str, Any], regimes: Sequence[str] = REGIMES) -> list[dict[str, Any]]:
     """The ``run`` rows: each regime portfolio, static mix and sleeve alone.
 
     Args:
         runs: The saved runs.
+        regimes: The regime portfolios that ran.
 
     Returns:
         The rows.
     """
     rows = []
     for pair in PAIRS:
-        names = [*REGIMES, *(f"{c} matched" for c in REGIMES), "equal",
+        names = [*regimes, *(f"{c} matched" for c in regimes), "equal",
                  "inverse volatility", "offence", "defence"]  # fmt: skip
         for name in names:
             r = runs[f"{pair} {name}"]
@@ -131,18 +132,19 @@ def _run_rows(runs: Mapping[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
-def _versus_rows(runs: Mapping[str, Any]) -> list[dict[str, Any]]:
+def _versus_rows(runs: Mapping[str, Any], regimes: Sequence[str] = REGIMES) -> list[dict[str, Any]]:
     """The ``versus`` rows: each regime portfolio against each static mix of its pair.
 
     Args:
         runs: The saved runs.
+        regimes: The regime portfolios that ran.
 
     Returns:
         The rows.
     """
     rows = []
     for pair in PAIRS:
-        for c in REGIMES:
+        for c in regimes:
             real = runs[f"{pair} {c}"]
             mixes = (*STATIC, "switch") if c.endswith(BLEND) else STATIC
             for mix in mixes:
@@ -157,18 +159,19 @@ def _versus_rows(runs: Mapping[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
-def _random_rows(runs: Mapping[str, Any]) -> list[dict[str, Any]]:
+def _random_rows(runs: Mapping[str, Any], regimes: Sequence[str] = REGIMES) -> list[dict[str, Any]]:
     """The ``random`` rows: each regime portfolio's Sharpe ratio against its random shifts.
 
     Args:
         runs: The saved runs.
+        regimes: The regime portfolios that ran.
 
     Returns:
         The rows, with each shift's ratio for the figures.
     """
     rows = []
     for pair in PAIRS:
-        for c in REGIMES:
+        for c in regimes:
             real = runs[f"{pair} {c}"]
             bills = np.asarray(real["bills"])
             own = sharpe(np.asarray(real["returns"]) - bills)
@@ -183,8 +186,9 @@ def _random_rows(runs: Mapping[str, Any]) -> list[dict[str, Any]]:
                          "costs": float(np.mean([v["costs"] for v in moved]))
                          * PPY / len(real["returns"]),
                          "ratios": [round(x, 4) for x in ratios]})  # fmt: skip
-    for row, adjusted in zip(rows, holm([r["p"] for r in rows]), strict=True):
-        row["holm"] = adjusted  # over the twelve regime portfolios (#3274)
+    if len(rows) == TRIALS:  # Holm's adjustment is over the twelve regime portfolios (#3274)
+        for row, adjusted in zip(rows, holm([r["p"] for r in rows]), strict=True):
+            row["holm"] = adjusted
     return rows
 
 
@@ -209,11 +213,12 @@ def holm(ps: Sequence[float]) -> list[float]:
     return out
 
 
-def _state_rows(runs: Mapping[str, Any]) -> list[dict[str, Any]]:
+def _state_rows(runs: Mapping[str, Any], regimes: Sequence[str] = REGIMES) -> list[dict[str, Any]]:
     """The ``states`` rows: each sleeve's return over the bills in each state, a year.
 
     Args:
         runs: The saved runs.
+        regimes: The regime portfolios that ran.
 
     Returns:
         One row per regime portfolio, with each sleeve's mean in each state and its share
@@ -222,7 +227,7 @@ def _state_rows(runs: Mapping[str, Any]) -> list[dict[str, Any]]:
     rows = []
     for pair in PAIRS:
         alone = {s: runs[f"{pair} {s}"] for s in ("offence", "defence")}
-        for c in CONDITIONS:
+        for c in (r for r in regimes if r in CONDITIONS):
             real = runs[f"{pair} {c}"]
             on = period_states(real["times"], real["acts"], real["states"])
             bills = np.asarray(real["bills"])
@@ -256,34 +261,41 @@ def _dsr_row(runs: Mapping[str, Any]) -> dict[str, Any]:
             "dsr": metrics.dsr(excess[best].tolist(), TRIALS, variance)}  # fmt: skip
 
 
-def _check_row(runs: Mapping[str, Any]) -> dict[str, Any]:
+def _check_row(runs: Mapping[str, Any], regimes: Sequence[str] = REGIMES) -> dict[str, Any]:
     """The ``check`` row: each regime run against the same run with its own states forced.
 
     Args:
         runs: The saved runs.
+        regimes: The regime portfolios that ran.
 
     Returns:
         The largest absolute gap in a day's return, over the twelve.
     """
     gaps = [max(abs(a - b) for a, b in zip(runs[f"{p} {c}"]["returns"],
                                             runs[f"{p} {c} forced"]["returns"], strict=True))
-            for p in PAIRS for c in REGIMES]  # fmt: skip
+            for p in PAIRS for c in regimes]  # fmt: skip
     return {"kind": "check", "largest": max(gaps)}
 
 
-def write(runs: Mapping[str, Any], paper: Path) -> None:
+def write(runs: Mapping[str, Any], path: Path, regimes: Sequence[str] = REGIMES) -> None:
     """Write the results file from the saved runs.
+
+    With some of the regime portfolios only, it leaves out the two figures that need all
+    twelve: Holm's adjustment and the deflated Sharpe ratio.
 
     Args:
         runs: The saved runs (``regime_switching_study.run_all``).
-        paper: The paper's folder.
+        path: The file.
+        regimes: The regime portfolios that ran.
     """
-    first = runs[f"{next(iter(PAIRS))} {next(iter(CONDITIONS))}"]
+    first = runs[f"{next(iter(PAIRS))} {regimes[0]}"]
     head = {"kind": "span", "start": first["times"][0], "end": first["times"][-1],
             "periods": len(first["times"])}  # fmt: skip
-    rows = [head, *_run_rows(runs), *_versus_rows(runs), *_random_rows(runs),
-            *_state_rows(runs), _dsr_row(runs), _check_row(runs)]  # fmt: skip
-    paper.mkdir(parents=True, exist_ok=True)
+    rows = [head, *_run_rows(runs, regimes), *_versus_rows(runs, regimes),
+            *_random_rows(runs, regimes), *_state_rows(runs, regimes),
+            *([_dsr_row(runs)] if len(regimes) == len(REGIMES) else []),
+            _check_row(runs, regimes)]  # fmt: skip
+    path.parent.mkdir(parents=True, exist_ok=True)
     text = "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows)
-    (paper / "results.jsonl").write_text(text, encoding="utf-8")
-    print(f"wrote {len(rows)} rows to {paper / 'results.jsonl'}")
+    path.write_text(text, encoding="utf-8")
+    print(f"wrote {len(rows)} rows to {path}")
