@@ -66,3 +66,20 @@ Costs are about 9% a year. The rule makes 1.4% a year before them, which is 0.5 
 ### What this doesn't cover
 
 The shapes were not chosen for what follows them. A learned shapelet is, so it can find a shape that this test blurs with its neighbours. It also needs a larger correction for its search. Small stocks, days inside the week and other markets weren't tested either.
+
+# Second test: shapes chosen because they predict (2026-12-29)
+
+The first test found its shapes without seeing what followed. A shapelet is chosen because of what followed. This test does that, and pays for the search. It is fixed here before it is run. The first test read the same prices, so its test years aren't new, but it found nothing that could guide this one.
+
+- **Stocks:** the 3,000 with the highest mean dollar volume over the past 60 days, with the same limits as before. So small stocks are in it.
+- **Candidates (X):** 4,000 real paths of price, drawn at random from the stocks and weeks of 2010 to 2014. 1,000 have each length: 5, 10, 20 and 40 days. Each is scaled as before, and each ends on the last day of the week. So a match is always current.
+- **A match:** in each week, the 2% of stocks (60) whose path is closest to the candidate.
+- **The result (Y):** the return from the next open to the open five trading days later, less the mean of the week. It is taken after the weekly regression on the past returns of 5, 20 and 60 days, volatility and dollar volume. So a shape must add to these known effects.
+- **Three separate spans:**
+  1. **Search, 2010 to 2014:** keep the candidates whose t is larger in size than luck gives. Luck is the largest t among all 4,000 when the results are shuffled among the stocks of each week, at its 95th percentile over 40 shuffles.
+  2. **If none passes that bar,** the 40 with the largest t still go on, so that the search gets a fair chance.
+  3. **Confirm, 2015 to 2017:** the same sign, and a one-sided t above the Bonferroni bar for the number that went on.
+  4. **Proof, 2018 to 2026:** the same sign, and a one-sided t above the Bonferroni bar for the number confirmed.
+- **Also reported:** the correlation of the 4,000 effects between the spans. It shows whether shapes carry any information, even when no single one passes.
+- **Checks on the method:** a planted effect of 0.2% a week on one candidate must reach the proof. Shuffled results must confirm none.
+- **Trading:** only if a shape is proved. The rule then gets its own commit, with real spreads and borrow fees.
