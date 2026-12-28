@@ -127,7 +127,7 @@ Each row below gives the return over a span. I chose the spans after the test, f
 | 20 February to 8 April 2025 | −8.6% | −9.5% | −18.8% | 35% |
 
 - **March 2020 went against my guess.** The rule did hold the calls into the fall, as I expected. But the first days of the fall made the VIX jump, so its 63-day volatility passed the median. The rule sold the calls at the end of February, and they paid most in March.
-- **This is a fault of the design, not bad luck.** The signal reads the jump that the calls are there to pay for. So it leaves them early in every large shock.
+- **This is a fault of the design, not bad luck.** The signal reads the jump that the calls are there to pay for. So a large shock can make it sell them early.
 - **2025 was a short fall with one sharp week.** There the rule lost less than half of what `SPY` lost.
 
 **After the source.** The harness splits at the end of 2019, because the paper was published in that year. Before the split, the Sharpe ratio was +0.44 against `SPY`'s +0.58. After it, the figures are +0.89 and +0.87, with a mean excess of just below zero. So the `after the source` check fails. These split figures do not subtract the bill rate.
