@@ -2,6 +2,12 @@
 
 Draw `draw-1228175032`: a revise draw for a daily portfolio in the real estate market. It revises `equities-daily-four-rules-hrp`. This thesis was written before any test of this portfolio.
 
+## In brief
+
+- **Claim:** A REIT rule and two stock calendar rules, each at a fixed share, beat each rule alone and earn an alpha to both funds.
+- **Rule:** Hold VNQ with half of the capital except after a real-yield shock, and SPY with a quarter for each of two calendar rules; the rest stays in bills.
+- **Result:** Sharpe +0.57 against buy and hold's +0.46 from 1993 to 2026, with a drawdown of 26% against 64%; candidate.
+
 ## What failed in `equities-daily-four-rules-hrp`
 
 That portfolio held two calendar rules on SPY, an earnings rule on the S&P 100 and `vnq-real-yield`, by hierarchical risk parity over 63 days. Its verdict is `rejected`, with a Sharpe ratio of +0.11 and a drawdown of 65%. Three things failed:
@@ -71,3 +77,73 @@ Refuted if one of these is true:
 - Costs take a third or more of the Sharpe ratio before costs. Then the revision didn't fix the trading of the first portfolio.
 
 I also report the figures without 2008 and 2022, the two years that made the REIT rule's record.
+
+## The result
+
+The harness says **candidate**. The run covers 1993-02-01 to 2026-12-24, 8,534 daily periods, on Yahoo Finance's daily bars of `SPY` and `VNQ`, FRED's `DFII10` and bill rate, and the FOMC calendar. It was the only run, and nothing changed after it. All returns here are net of costs and before UK tax, with dividends net of the tax withheld at source.
+
+The deflated Sharpe ratio is 1.000 over 1 trial. StepM rejects a zero alpha at a family-wise error of 10%. The pool check passes: against random timing at the same exposure, the p-value is 0.009. None of these three figures counts the hindsight in the choice of the sleeves. Two checks that decide the verdict fail:
+
+- **Excess after costs and tax.** The monthly Sharpe ratio over bills is below the benchmark's by 0.113.
+- **Member selection.** No period ends after the day when I chose the sleeves by their results.
+
+One warning also fails: the lower tail exponent is 1.92 ± 0.09, so large losses are more frequent than the error estimates assume.
+
+The claim is judged from 2004-10-01, over 5,594 days. I computed this table from the daily returns in the records. The Sharpe ratios are over bills, which earned 1.9% a year. The alpha is to `SPY` and `VNQ` together, both bought and held.
+
+| From 2004-10-01 | A year | Volatility | Sharpe | Max drawdown | Alpha a year (t) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **This portfolio** | +9.1% | 13.7% | +0.57 | 26.3% | +3.3% (2.03) |
+| `fomc-cycle-even-weeks` alone | +8.4% | 13.9% | +0.52 | 27.0% | +1.8% (0.93) |
+| `vnq-real-yield-shock-band` alone | +11.1% | 22.3% | +0.50 | 42.5% | +5.6% (2.08) |
+| `equity-turn-of-month` alone | +3.9% | 7.6% | +0.30 | 14.8% | +0.6% (0.44) |
+| `SPY` | +10.6% | 18.9% | +0.53 | 55.4% | |
+| `VNQ` | +6.9% | 28.1% | +0.31 | 73.5% | |
+
+## Did the thesis hold?
+
+**On its own tests, yes, but by small margins. It rests on 2008 and 2022.** None of the three refutations came true:
+
+| Test | Limit | Result | Refuted |
+| --- | --- | --- | --- |
+| Sharpe ratio | above the best member's +0.52 | +0.57 | no |
+| t-statistic of the alpha to `SPY` and `VNQ` | at least 2 | 2.03 | no |
+| Share of the Sharpe ratio before costs that costs take | below a third | 11% | no |
+
+The figures were also close to those expected: a Sharpe ratio of about +0.6, a volatility of about 14% and a drawdown of 25% to 35%.
+
+**The gap to the best member can be chance.** A block bootstrap of the daily returns (21-day blocks, 2,000 draws) gives a 90% interval of −0.19 to +0.29 for the gap of 0.05. The gap is at or below 0 in 35% of the draws.
+
+**The alpha comes from the two years that I knew about.** The next table leaves out whole calendar years:
+
+| Years | Portfolio | Best member | `SPY` | Alpha a year (t) |
+| --- | ---: | ---: | ---: | ---: |
+| All | +0.57 | +0.52 | +0.53 | +3.3% (2.03) |
+| Without 2008 and 2022 | +0.63 | +0.60 | +0.84 | +0.7% (0.67) |
+| Without 2008, 2009 and 2022 | +0.62 | +0.57 | +0.83 | +0.2% (0.20) |
+
+In 2008 the portfolio made 4.4%, while `SPY` and `VNQ` bought and held lost 37.3%. In 2022 it lost 1.8%, and they lost 22.0%. The REIT rule was chosen because it had left the market in those two years. In all other years together, `SPY` alone did better for its risk, and the alpha is close to zero.
+
+**It has been weaker lately.** To 2014 the Sharpe ratio was +0.72, against +0.39 for the benchmark. From 2015 it was +0.40, against +0.49.
+
+## What the revision fixed
+
+Over the 5,587 days that both records share from 2004-10-01, the first portfolio had a Sharpe ratio over bills of +0.06, a volatility of 20.4% and a drawdown of 65.4%. This one had +0.57, 13.7% and 26.3%.
+
+- **The clock is gone.** The volatility is below that of the largest sleeve, because a rule that holds alone keeps only its own share.
+- **The costs fell** from 45% of the Sharpe ratio before costs to 11%.
+- **The sleeves do add up.** Their daily returns over bills have correlations of 0.22 to 0.47.
+
+The weights, the REIT rule, the earnings rule and the buffer all changed in one step. So this test can't say how much each change gave.
+
+The turn-of-month rule adds nothing here. With no costs of the mix itself, half in the REIT rule and half in the FOMC rule has a Sharpe ratio of +0.59, against +0.58 for the three sleeves without the buffer. I found that after the test, so it is not a reason to drop the rule in a new trial on the same data.
+
+## What it did without
+
+- **Returns after the choice.** Only later returns can show that the REIT rule works outside 2008 and 2022. It needs a new real-yield shock.
+- **More property crashes.** `DFII10` starts in 2003 and `VNQ` in 2004, so the sample has one property crash and one large rise in yields.
+- **A trial count for a portfolio's family.** The harness judges this as one trial, though it is the second portfolio of its line. A portfolio spec has no `family` field.
+
+## Literature issues opened
+
+None. The sources above have reviews. The `SPY` rules' sources are in open issues: Cieslak, Morse and Vissing-Jorgensen (2019) in #1298, Lakonishok and Smidt (1988) in #1313, and McConnell and Xu (2008) in #1314.

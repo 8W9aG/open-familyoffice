@@ -1,0 +1,12 @@
+name: REITs with a real-yield exit, and SPY on calendar days, half each
+description: "Half of the capital is in vnq-real-yield-shock-band, which holds the REIT fund VNQ except after a rise of more than 0.5 points in the 10-year TIPS yield over 126 days. A quarter is in equity-turn-of-month and a quarter in fomc-cycle-even-weeks, which hold SPY on calendar days. A rule that is out of the market keeps its share in bills. A position is left alone when its target is within a tenth of its size. It revises equities-daily-four-rules-hrp, whose windowed weights gave the whole book to any rule that held alone. The claim is a higher Sharpe ratio over bills than each rule alone, and an alpha to SPY and VNQ. The sleeves were chosen after their own records were read. It is prelive: it trades nothing until promoted."
+status: prelive
+buffer: 0.1
+chosen_by_results: 2026-12-29
+strategies:
+  - strategy: vnq-real-yield-shock-band
+    weight: 0.5
+  - strategy: equity-turn-of-month
+    weight: 0.25
+  - strategy: fomc-cycle-even-weeks
+    weight: 0.25
