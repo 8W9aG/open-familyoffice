@@ -1351,6 +1351,21 @@ def test_gaps_in_the_data_are_counted_for_a_daily_strategy_only():
     assert len(reason) == 2  # the daily one names the gap, the weekly one doesn't count it
 
 
+def test_a_hole_in_a_ticker_that_the_rule_only_reads_is_in_the_record():
+    reg, s = _registry(["AAA", "GATE"])
+    s = replace(s, tickers=("AAA",), reads=("GATE",), horizon="monthly")
+    walk = _walk(120, seed=2)
+    records = {Source("prices", "AAA"): walk, Source("prices", "GATE"): walk[:20] + walk[60:]}
+    sim, holed = harness.evaluated(reg, records, s, _hold, AT, Settings(FREE))
+    whole = evaluate(reg, {**records, Source("prices", "GATE"): walk}, s, _hold, AT, Settings(FREE))
+    reasons = [c.reason for c in holed.checks if "GATE (read, not held)" in c.reason]
+    assert len(reasons) == 2 and "1 gaps of more than 31 days" in reasons[1]
+    assert sum("GATE (read, not held)" in c.reason for c in whole.checks) == 1
+    assert holed.verdict == whole.verdict
+    assert [c.reason for c in sim.checks][-2:] == reasons  # the cached bundle keeps them
+    assert sim.used and not any("read_checks" in name for name in sim.used)  # its key does not
+
+
 @pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf, True])
 def test_simulate_rejects_non_finite_policy_weights_with_time_and_ticker(bad):
     m = _two()

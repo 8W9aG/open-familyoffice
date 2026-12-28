@@ -66,6 +66,7 @@ from open_familyoffice.store import quality
 from open_familyoffice.store.pointintime import Feature
 from open_familyoffice.store.vintages import releases
 from open_familyoffice.strategies import (
+    ENDED,
     Data,
     EarningsCache,
     Targets,
@@ -466,6 +467,9 @@ def evaluated(registry: Registry, records: Records, strategy: Strategy, targets:
         with used_sources() as more:
             sim = phases.with_reruns(sim, registry, records, strategy, targets, at, settings)
     sim = replace(sim, used=watched(used, more))
+    # Outside the watched blocks, so these checks don't change the cache's key (#2219).
+    read = quality.read_checks(registry, records, strategy, at, ENDED)
+    sim = replace(sim, checks=sim.checks + read)
     stages.next(f"{strategy.id}: {STAGES[4]}")
     return sim, phases.judged_strategy(sim, registry, strategy, at, settings, family)
 

@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.746 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.742 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -714,6 +714,11 @@
       "reason": "a warning that doesn't change the verdict (#439): MGC bar 2026-01-30T05:00:00+00:00 moved -11.37% (8.3\u03c3, over 4\u03c3)"
     },
     {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#2219): PL, 13 gaps of more than 31 days between two bars, the first after 2002-01-28, the longest 78 days. 31 days into a gap, a rule reads the ticker as ended"
+    },
+    {
       "name": "after the source",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#1342): 2754 periods after the sample end of Moreira and Muir (2017), 2015-12-31: Sharpe ratio +0.48 against the benchmark's +0.58, mean excess -0.000% a period"
@@ -746,7 +751,7 @@
     "mean gross exposure": 1.06946922449,
     "time in market": 0.995046780407,
     "capital efficiency": 0.0236507171175,
-    "dsr": 0.745683288458,
+    "dsr": 0.741674098401,
     "sharpe": 0.016881406054,
     "sharpe, excess": 0.00906941910101,
     "autocorrelation": 0.0319189778553,
