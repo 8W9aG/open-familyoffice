@@ -79,6 +79,11 @@ def test_a_false_value_gives_no_warning():
         assert len(fund_reads.matched([0.0], [1.0], [0.0], [-1.0])[0]) == 0
 
 
+def test_a_value_stamped_later_in_the_day_than_the_bar_still_counts():
+    price, nav = fund_reads.matched([3600.0], [1.0], [7200.0], [1.1])
+    assert (price.tolist(), nav.tolist()) == ([1.0], [1.1])
+
+
 def test_a_false_value_after_the_first_bar_takes_the_first_one():
     day = fund_reads.DAY
     price, nav = fund_reads.matched([0.0, day], [1.0, 1.1], [0.0, day], [1.0, 9.0])
@@ -129,6 +134,9 @@ def test_the_month_s_first_week_end_sets_the_group():
     assert got["Jan26"] == "Jan26" and got["Jan31"] == "Jan26"
     assert got["Feb01"] == "Feb01"  # no week has ended yet in February
     assert got["Feb02"] == got["Feb05"] == got["Feb12"] == "Feb02"
+    # The weeks of the month before don't count.
+    more = [datetime(2024, m, d, tzinfo=UTC) for m, d in ((1, 8), (1, 15), (2, 2), (2, 5))]
+    assert month_anchor([d.timestamp() for d in more], 3) == 2
     # A bar at the very start of the month belongs to it.
     assert month_anchor([datetime(2024, 1, 31, tzinfo=UTC).timestamp(),
                          datetime(2024, 2, 1, tzinfo=UTC).timestamp()], 1) == 1  # fmt: skip
