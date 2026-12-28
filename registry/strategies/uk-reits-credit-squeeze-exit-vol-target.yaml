@@ -1,0 +1,33 @@
+name: UK property companies at 12% volatility, out in a credit squeeze
+description: "Revision of uk-reits-mortgage-easing-trend, trial 2 in its family. The first rule held UK property companies only when their year was good and mortgage rates had not risen, so it was out for most of the time, and it held a full position in the crash of 2020. This rule holds Land Securities (LAND.L) and British Land (BLND.L) in equal shares by default. At the start of each quarter, it leaves a company only when its return over the last 252 daily bars is at or below 0 and the Bank of England's quoted rate for a two-year fixed mortgage (IUMBV34, as known then) is above its value six months before. It scales the book down to 12% annual volatility over the last 63 bars, and holds three-month Treasury bills with the rest. The condition came after a read of the first trial's quarters, so it carries hindsight. Both companies were chosen in 2026, so the set is survivor-biased. The benchmark is the two companies in equal shares, bought and held, and 1/N. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: uk-reits-mortgage-easing-trend
+tickers: [LAND.L, BLND.L]
+datasets:
+  - {dataset: bank-of-england-rates, symbol: IUMBV34}
+parameters:
+  lookback: 252
+  half_year: 6
+  vol_window: 63
+  target_vol: 0.12
+  zero: 0
+rule:
+  score: price
+  when: return(price, lookback) > $zero or series(bank-of-england-rates.IUMBV34) <= lag(series(bank-of-england-rates.IUMBV34), half_year)
+  sizing:
+    weights: equal
+    side: long
+    window: vol_window
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017
+wanted:
+  - dataset: interest rates on new bank loans to UK businesses and commercial property
+    provider: Bank of England
+    access: free
+    adds: "The rate that a company pays on a new loan, in place of the rate that a household pays on its home."
+    expected: "A signal closer to the cost of the debt of Land Securities and British Land, so the test of a credit squeeze is a fair one."
+    impact: medium

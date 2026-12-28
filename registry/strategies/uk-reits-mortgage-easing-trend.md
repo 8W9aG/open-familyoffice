@@ -123,3 +123,7 @@ Two expectations about the holdings were right: 35% of the time in the market, a
 ## Literature issues
 
 None was opened. Each source has a page in `docs/literature/`. This was an unattended run with no web search, so I looked for no paper on UK property companies or on the lag of appraisals.
+
+## Later trials
+
+**2026-12-29:** [`uk-reits-credit-squeeze-exit-vol-target`](uk-reits-credit-squeeze-exit-vol-target.md) is trial 2 of this family. It holds the companies unless both signals are bad, at 12% volatility. With two trials, this rule's deflated Sharpe ratio is 0.341. Its verdict is still `rejected`.
