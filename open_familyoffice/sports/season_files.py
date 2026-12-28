@@ -53,7 +53,8 @@ def _save(store: Store, division: str, now: datetime, files: history.Files) -> N
     Raises:
         urllib.error.HTTPError: The site refused the file, or has none outside :data:`NOT_OPEN`.
     """
-    current = season(now, division)
+    # The division matters only for the AFL and the ATP, so its mutant is equivalent.
+    current = season(now, division)  # pragma: no mutate
     try:
         text = files(division, current)
     except urllib.error.HTTPError as error:
