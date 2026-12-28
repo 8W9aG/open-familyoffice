@@ -40,3 +40,29 @@ A search of shapes is a search of many rules, so some look good by luck. This pa
 - Published work finds that chart images predict returns best in small stocks, where trading costs the most. This universe is of large stocks.
 - The spread is a guess.
 - A symbol can be used again by another company. A price history counts only for the weeks between the first and last list that hold the symbol, with 200 days on each side.
+
+## Result: no shape passes
+
+Run once on 9,217 stocks and 882 weeks, with 1,000 stocks in each week. Two symbols had bad names, and 33 were unknown to the provider.
+
+- **Found: 0 of 150.** The largest t of the learning years is 2.6 in size, and the bar is 3.6. Luck alone gives about 2.7 as the largest of 150.
+- **After the simple rules: 0 of 150.** The largest is 3.0.
+- **Nothing carries over.** The 150 effects of the learning years have a correlation of +0.05 with those of the test years, and -0.01 after the simple rules. 54% keep their sign.
+- **Shuffled results:** no shape found in five tries, as it should be.
+- **One check of the method failed.** A planted effect of 0.2% a week was to be found, and it wasn't. It raised the t of its shape from -0.5 to 1.9. So the test is weaker than planned. It finds an effect of about 0.5% a week in 80% of cases.
+
+**So the test rejects large effects, and not small ones.** A shape whose stocks gain 0.2% a week can still exist. This rule couldn't trade it, because its costs are about 0.18% a week.
+
+### The trading rule T1: fails
+
+| Period | Sharpe ratio, with costs | t | Return a year | Before costs |
+| --- | --- | --- | --- | --- |
+| From 2018 | -0.99 | -3.0 | -7.8% | +0.17 |
+| From July 2021 | -0.77 | -1.8 | -6.5% | +0.31 |
+| From 2023 | -0.78 | -1.6 | -7.1% | +0.22 |
+
+Costs are about 9% a year. The rule makes 1.4% a year before them, which is 0.5 standard errors above 0.
+
+### What this doesn't cover
+
+The shapes were not chosen for what follows them. A learned shapelet is, so it can find a shape that this test blurs with its neighbours. It also needs a larger correction for its search. Small stocks, days inside the week and other markets weren't tested either.
