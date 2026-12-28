@@ -32,4 +32,5 @@
 ## Use in this repo
 
 - **Direct XBRL support:** `sec-xbrl` already tracks `revenue`, `cogs`, and `assets` point-in-time across the S&P 100 and `MU`.
+- **The full cost of sales:** `cogs` is only a part of the cost for companies such as UNH. The field `gross_profit` uses the whole (#1886), and `gross-profitability-sp100-full-cost` ranks the S&P 100 on it.
 - **Two causal tests:** We test gross profitability both as a time-series cycle filter on `MU` (`mu-gross-profitability-cycle`) and paired with capex discipline on the S&P 100 (`sp100-gross-profitability-capex`).
