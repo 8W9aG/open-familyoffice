@@ -1,0 +1,25 @@
+name: PPA versus VGSH defense safe-harbor barbell
+description: "Monthly dual-momentum switch between Invesco Aerospace & Defense ETF (PPA) and Vanguard Short-Term Treasury ETF (VGSH), grounded in Antonacci (2014), Berndt, Lustig, and Yeltekin (2012), and docs/tickers/PPA.md. Contrasts short-duration sovereign debt (VGSH) against long-duration Treasuries (TLT) as a defensive partner for aerospace and defense equities. Each month it holds the stronger of PPA or VGSH by trailing 126-day return whenever trailing 200-day return is positive, scaled to a 12% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of PPA and VGSH bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [PPA, VGSH]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.12
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Antonacci (2014)
+  sample_end: 2013
+  published: 2014

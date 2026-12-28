@@ -1,0 +1,4 @@
+credit: Apergis, Bonato, Gupta & Kyei, 2018
+section: Macro & regimes
+status: used
+why: Shows geopolitical risk fails to predict returns across 24 leading defense companies (1985-2016) but predicts realized volatility in 50% of them; informs docs/tickers/PPA.md and volatility-managed ppa-* strategies.
