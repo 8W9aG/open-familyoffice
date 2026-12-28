@@ -64,7 +64,7 @@ The 173 are in relative strength (70), overnight less daytime (54), MACD (44), r
 | Check | Links that still hold |
 | --- | --- |
 | Y's window starts 20 days later | 0 of 173 |
-| Y's last 40 daily returns are also removed | 163 of 173 |
+| Y's last 40 daily returns are also removed | 162 of 173 |
 | Relative strength only: Y keeps its past, but its **future returns are those of a random stock** | **70 of 70** |
 
 The last check decides it. The future there is made up, and the links stay, so they come from the past. The second check failed to show this, because each path is scaled, and a linear regression doesn't remove that. The third check was run only for relative strength. For the other indicators, the cause is inferred from the first check. The random links couldn't show the fault, because random stocks don't share a past.
