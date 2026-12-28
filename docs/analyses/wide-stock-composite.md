@@ -26,3 +26,20 @@ This page fixes the rule before it is run. The same prices were read once before
 - All five effects are published, and some have been weaker since. The years from 2018 are after the publication of each.
 - The borrow fees are those of December 2026.
 - The spread is a guess. It is checked against the execution reports before any pass is accepted.
+
+## Result: fails
+
+| Version | From 2011 | From 2018 | t | From 2023 | Return a year from 2018 | Before costs from 2018 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **M5** | **+0.03** | **-0.08** | **-0.3** | **-0.18** | **-1.5%** | +0.07 |
+| Residual momentum alone | | +0.38 | 1.1 | | 6.1% | +0.45 |
+| Low own risk alone | | +0.14 | 0.4 | | 5.5% | +0.20 |
+| No lottery alone | | +0.03 | 0.1 | | 1.3% | +0.11 |
+| Residual reversal alone | | -0.15 | -0.4 | | -2.8% | +0.04 |
+| Same month alone | | -0.88 | -2.6 | | -9.6% | -0.58 |
+
+- **All three conditions fail,** and no single effect has a t of 2.
+- **Costs aren't the reason.** They take 2.7% a year, and there is almost nothing before them.
+- **One day shows the risk.** The rule lost 21.5% on 27 January 2021, when small investors drove up the stocks that it had sold short.
+
+P18 at 0.75% stands at +1.77.
