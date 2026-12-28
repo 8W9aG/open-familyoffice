@@ -4,9 +4,9 @@ This takes the rule of Kaunitz, Zhong and Kreiner (2017) from football to tennis
 the consensus probability is 1 over the mean of the bookmakers' closing odds (``Avg``). The bet
 price is the highest price on the player among the bookmakers in ``BOOKS``. A unit bet is placed
 at that price, with that bookmaker, when it is above ``1 / (pcons - alpha)``. No bet is placed at
-a price above the market's highest recorded odds (``Max``), which is a sign of a wrong or old
-quote (Clegg and Cartlidge 2025). The forecast for the scoring checks is the consensus, scaled to
-sum to 1. No state is kept between match dates.
+a price above the market's highest recorded odds (``Max``). Such a price can be a wrong or old
+quote (Clegg and Cartlidge 2025). The forecast for the scoring checks is the
+consensus, scaled to sum to 1. No state is kept between match dates.
 """
 
 from __future__ import annotations
