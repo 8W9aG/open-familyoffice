@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 497" width="760" height="497" role="img">
+<title>Two panels, each a histogram of 100 placebo gaps with the real gap above it. B, the gate: real gap +0.033, from -0.117 to +0.184; placebos from -0.180 to +0.331. C, the scale: real gap -0.021, from -0.215 to +0.168; placebos from -0.262 to +0.325.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="497" rx="10"/>
+<text x="20.0" y="30.0" class="title">A real credit spread does not make the regime model&#x27;s gate or scale</text>
+<text x="20.0" y="53.0" class="title">reliably better than the same model without it</text>
+<text x="20.0" y="73.0" class="sub">The mean Sharpe ratio of 16 strategies with credit in the model, less that without.</text>
+<text x="20.0" y="91.0" class="sub">Bars: 100 placebos, whose credit is shifted in time; dot and line: the real spread, with its 90% interval</text>
+<path class="grid" d="M50.0 385.0L350.0 385.0"/>
+<text x="43.0" y="389.0" class="small" text-anchor="end">0</text>
+<path class="grid" d="M50.0 285.0L350.0 285.0"/>
+<text x="43.0" y="289.0" class="small" text-anchor="end">5</text>
+<path class="grid" d="M50.0 185.0L350.0 185.0"/>
+<text x="43.0" y="189.0" class="small" text-anchor="end">10</text>
+<path class="grid" d="M50.0 185.0L50.0 385.0"/>
+<text x="50.0" y="400.0" class="small" text-anchor="middle">−0.3</text>
+<path class="grid" d="M92.9 185.0L92.9 385.0"/>
+<text x="92.9" y="400.0" class="small" text-anchor="middle">−0.2</text>
+<path class="grid" d="M135.7 185.0L135.7 385.0"/>
+<text x="135.7" y="400.0" class="small" text-anchor="middle">−0.1</text>
+<path class="grid" d="M178.6 185.0L178.6 385.0"/>
+<text x="178.6" y="400.0" class="small" text-anchor="middle">0.0</text>
+<path class="grid" d="M221.4 185.0L221.4 385.0"/>
+<text x="221.4" y="400.0" class="small" text-anchor="middle">0.1</text>
+<path class="grid" d="M264.3 185.0L264.3 385.0"/>
+<text x="264.3" y="400.0" class="small" text-anchor="middle">0.2</text>
+<path class="grid" d="M307.1 185.0L307.1 385.0"/>
+<text x="307.1" y="400.0" class="small" text-anchor="middle">0.3</text>
+<path class="grid" d="M350.0 185.0L350.0 385.0"/>
+<text x="350.0" y="400.0" class="small" text-anchor="middle">0.4</text>
+<text x="50.0" y="137.0" class="head">B, the gate: placebos</text>
+<rect class="fneutral" x="136.2" y="285.0" width="7.6" height="100.0" rx="1.5"/>
+<rect class="fneutral" x="239.1" y="305.0" width="7.6" height="80.0" rx="1.5"/>
+<rect class="fneutral" x="247.6" y="265.0" width="7.6" height="120.0" rx="1.5"/>
+<rect class="fneutral" x="221.9" y="245.0" width="7.6" height="140.0" rx="1.5"/>
+<rect class="fneutral" x="196.2" y="285.0" width="7.6" height="100.0" rx="1.5"/>
+<rect class="fneutral" x="161.9" y="245.0" width="7.6" height="140.0" rx="1.5"/>
+<rect class="fneutral" x="170.5" y="245.0" width="7.6" height="140.0" rx="1.5"/>
+<rect class="fneutral" x="213.4" y="245.0" width="7.6" height="140.0" rx="1.5"/>
+<rect class="fneutral" x="179.1" y="245.0" width="7.6" height="140.0" rx="1.5"/>
+<rect class="fneutral" x="153.4" y="285.0" width="7.6" height="100.0" rx="1.5"/>
+<rect class="fneutral" x="110.5" y="345.0" width="7.6" height="40.0" rx="1.5"/>
+<rect class="fneutral" x="256.2" y="325.0" width="7.6" height="60.0" rx="1.5"/>
+<rect class="fneutral" x="187.6" y="245.0" width="7.6" height="140.0" rx="1.5"/>
+<rect class="fneutral" x="204.8" y="285.0" width="7.6" height="100.0" rx="1.5"/>
+<rect class="fneutral" x="127.6" y="285.0" width="7.6" height="100.0" rx="1.5"/>
+<rect class="fneutral" x="230.5" y="285.0" width="7.6" height="100.0" rx="1.5"/>
+<rect class="fneutral" x="290.5" y="345.0" width="7.6" height="40.0" rx="1.5"/>
+<rect class="fneutral" x="307.6" y="365.0" width="7.6" height="20.0" rx="1.5"/>
+<rect class="fneutral" x="144.8" y="345.0" width="7.6" height="40.0" rx="1.5"/>
+<rect class="fneutral" x="281.9" y="365.0" width="7.6" height="20.0" rx="1.5"/>
+<rect class="fneutral" x="316.2" y="345.0" width="7.6" height="40.0" rx="1.5"/>
+<rect class="fneutral" x="273.4" y="365.0" width="7.6" height="20.0" rx="1.5"/>
+<rect class="fneutral" x="264.8" y="365.0" width="7.6" height="20.0" rx="1.5"/>
+<rect class="fneutral" x="299.1" y="345.0" width="7.6" height="40.0" rx="1.5"/>
+<rect class="fneutral" x="93.4" y="365.0" width="7.6" height="20.0" rx="1.5"/>
+<path class="curve" d="M178.6 185.0L178.6 385.0"/>
+<path class="range sc1" d="M128.5 165.0L257.4 165.0"/>
+<circle class="fc1" cx="192.9" cy="165.0" r="5"/>
+<text x="200.0" y="416.0" class="small" text-anchor="middle">Change of the mean Sharpe ratio</text>
+<path class="grid" d="M400.0 385.0L700.0 385.0"/>
+<text x="393.0" y="389.0" class="small" text-anchor="end">0</text>
+<path class="grid" d="M400.0 335.0L700.0 335.0"/>
+<text x="393.0" y="339.0" class="small" text-anchor="end">5</text>
+<path class="grid" d="M400.0 285.0L700.0 285.0"/>
+<text x="393.0" y="289.0" class="small" text-anchor="end">10</text>
+<path class="grid" d="M400.0 235.0L700.0 235.0"/>
+<text x="393.0" y="239.0" class="small" text-anchor="end">15</text>
+<path class="grid" d="M400.0 185.0L700.0 185.0"/>
+<text x="393.0" y="189.0" class="small" text-anchor="end">20</text>
+<path class="grid" d="M400.0 185.0L400.0 385.0"/>
+<text x="400.0" y="400.0" class="small" text-anchor="middle">−0.3</text>
+<path class="grid" d="M442.9 185.0L442.9 385.0"/>
+<text x="442.9" y="400.0" class="small" text-anchor="middle">−0.2</text>
+<path class="grid" d="M485.7 185.0L485.7 385.0"/>
+<text x="485.7" y="400.0" class="small" text-anchor="middle">−0.1</text>
+<path class="grid" d="M528.6 185.0L528.6 385.0"/>
+<text x="528.6" y="400.0" class="small" text-anchor="middle">0.0</text>
+<path class="grid" d="M571.4 185.0L571.4 385.0"/>
+<text x="571.4" y="400.0" class="small" text-anchor="middle">0.1</text>
+<path class="grid" d="M614.3 185.0L614.3 385.0"/>
+<text x="614.3" y="400.0" class="small" text-anchor="middle">0.2</text>
+<path class="grid" d="M657.1 185.0L657.1 385.0"/>
+<text x="657.1" y="400.0" class="small" text-anchor="middle">0.3</text>
+<path class="grid" d="M700.0 185.0L700.0 385.0"/>
+<text x="700.0" y="400.0" class="small" text-anchor="middle">0.4</text>
+<text x="400.0" y="137.0" class="head">C, the scale: placebos</text>
+<rect class="fneutral" x="409.1" y="375.0" width="7.6" height="10.0" rx="1.5"/>
+<rect class="fneutral" x="580.5" y="345.0" width="7.6" height="40.0" rx="1.5"/>
+<rect class="fneutral" x="529.1" y="335.0" width="7.6" height="50.0" rx="1.5"/>
+<rect class="fneutral" x="494.8" y="205.0" width="7.6" height="180.0" rx="1.5"/>
+<rect class="fneutral" x="443.4" y="335.0" width="7.6" height="50.0" rx="1.5"/>
+<rect class="fneutral" x="571.9" y="345.0" width="7.6" height="40.0" rx="1.5"/>
+<rect class="fneutral" x="511.9" y="315.0" width="7.6" height="70.0" rx="1.5"/>
+<rect class="fneutral" x="460.5" y="355.0" width="7.6" height="30.0" rx="1.5"/>
+<rect class="fneutral" x="563.4" y="335.0" width="7.6" height="50.0" rx="1.5"/>
+<rect class="fneutral" x="469.1" y="345.0" width="7.6" height="40.0" rx="1.5"/>
+<rect class="fneutral" x="520.5" y="355.0" width="7.6" height="30.0" rx="1.5"/>
+<rect class="fneutral" x="503.4" y="335.0" width="7.6" height="50.0" rx="1.5"/>
+<rect class="fneutral" x="546.2" y="325.0" width="7.6" height="60.0" rx="1.5"/>
+<rect class="fneutral" x="451.9" y="375.0" width="7.6" height="10.0" rx="1.5"/>
+<rect class="fneutral" x="554.8" y="365.0" width="7.6" height="20.0" rx="1.5"/>
+<rect class="fneutral" x="417.6" y="355.0" width="7.6" height="30.0" rx="1.5"/>
+<rect class="fneutral" x="537.6" y="305.0" width="7.6" height="80.0" rx="1.5"/>
+<rect class="fneutral" x="434.8" y="375.0" width="7.6" height="10.0" rx="1.5"/>
+<rect class="fneutral" x="614.8" y="365.0" width="7.6" height="20.0" rx="1.5"/>
+<rect class="fneutral" x="649.1" y="375.0" width="7.6" height="10.0" rx="1.5"/>
+<rect class="fneutral" x="606.2" y="365.0" width="7.6" height="20.0" rx="1.5"/>
+<rect class="fneutral" x="477.6" y="355.0" width="7.6" height="30.0" rx="1.5"/>
+<rect class="fneutral" x="426.2" y="375.0" width="7.6" height="10.0" rx="1.5"/>
+<rect class="fneutral" x="589.1" y="365.0" width="7.6" height="20.0" rx="1.5"/>
+<rect class="fneutral" x="486.2" y="365.0" width="7.6" height="20.0" rx="1.5"/>
+<rect class="fneutral" x="623.4" y="375.0" width="7.6" height="10.0" rx="1.5"/>
+<rect class="fneutral" x="666.2" y="375.0" width="7.6" height="10.0" rx="1.5"/>
+<path class="curve" d="M528.6 185.0L528.6 385.0"/>
+<path class="range sc1" d="M436.4 165.0L600.4 165.0"/>
+<circle class="fc1" cx="519.6" cy="165.0" r="5"/>
+<text x="550.0" y="416.0" class="small" text-anchor="middle">Change of the mean Sharpe ratio</text>
+<circle class="fc1" cx="25.0" cy="437.0" r="5"/>
+<text x="35.0" y="441.0">real credit spread</text>
+<circle class="fneutral" cx="169.8" cy="437.0" r="5"/>
+<text x="179.8" y="441.0">placebos</text>
+</svg>

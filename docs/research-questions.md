@@ -26,6 +26,8 @@ Which evaluation protocol gives a low rate of false discoveries and still finds 
 
 *So far* (2026-12-27), on what a backtest's metrics foretell: [Which Backtest Metrics Outlive the Source's Date?](../papers/metrics-after-publication/README.md) tests seven metrics on 738 recorded strategies (#4412). It splits each at its source's date. Six of them rank the later Sharpe ratio, with rank correlations of 0.27 to 0.46. Drawdown doesn't (0.10), and it ranks only the later drawdown (0.56). Among the 176 strategies with a Sharpe ratio of at least 0.5 before the date, no metric passes StepM. Before trading costs, the correlation of cost drag falls from 0.38 to 0.03. So these metrics help to discard poor strategies, not to choose among good ones.
 
+*So far* (2026-12-28), on inputs to a regime model. [Does a Credit Spread Improve a Market Regime Model That Already Reads the VIX?](../papers/regime-credit-condition/README.md) covers five credit cycles (#4608). The model reads Moody's Baa spread as a third input. Credit changes the mean Sharpe ratio of a regime gate on 16 strategies by +0.03, with a 90% interval of −0.12 to +0.18. About half of 100 spreads with the wrong dates do as well, and they move it by −0.18 to +0.33. So a gain from a new input to a model with hidden states needs a placebo of that input. Credit also makes the model's forecast of SPY's variance worse, with a loss of 0.51 against 0.42.
+
 ## 2. Inference for the Sortino ratio
 
 Confidence intervals for the Sortino ratio, and a deflated Sortino ratio that corrects for the number of trials. Issue #29.

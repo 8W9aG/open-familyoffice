@@ -9,6 +9,7 @@ import industry_links_figures as industry_links
 import matrix_profile_figures as matrix_profile
 import metric_trial_figures as metric_trial
 import orb_figures
+import regime_credit_figures as regime_credit
 import retinal_biotech_figures as retinal_biotech
 import retirement_rules_figures as retirement_rules
 import skill_rating_figures as wallets
@@ -30,4 +31,5 @@ FIGURES = {
     **cdx_lead.FIGURES,
     **industry_links.FIGURES,
     **metric_trial.FIGURES,
+    **regime_credit.FIGURES,
 }
