@@ -185,25 +185,32 @@ def check(bills: Sequence[float], missing: tuple[int, int] = (0, 0)) -> Check:
     return Check("risk-free rate", bool(bills) and not interior, f"{WARNING} (#461): {reason}")
 
 
-def financing(target: Mapping[str, float], length: float, model: CostModel) -> float:
+def financing(target: Mapping[str, float], length: float, model: CostModel,
+              borrow: Mapping[str, float] | None = None) -> float:  # fmt: skip
     """One period's cost of financing the weights, as a share of capital (#554).
 
     Borrowed cash is the share by which the weights sum above 1. It pays the bill rate in
     :func:`harness.simulate`, and here the venue's margin spread on top. Each short position
-    pays the venue's borrow fee on its value. Both go through ``CostModel.carry``.
+    pays its ticker's own borrow fee on its value, or else the venue's (#4585). Both go through
+    ``CostModel.carry``.
 
     Args:
         target: The weights held over the period, short ones below 0.
         length: The period's length, in days.
         model: The venue's cost model.
+        borrow: The yearly fee of each ticker that has its own, or None.
 
     Returns:
         The cost, as a share of capital at the period's start.
     """
     borrowed = max(sum(target.values()) - 1.0, 0.0)
-    shorts = sum(-w for w in target.values() if w < 0)
-    return model.carry(borrowed, length, model.margin_spread) + model.carry(
+    own = borrow or {}
+    shorts = sum(max(-w, 0.0) for t, w in target.items() if t not in own)
+    cost = model.carry(borrowed, length, model.margin_spread) + model.carry(
         shorts, length, model.borrow_fee
+    )
+    return cost + sum(
+        model.carry(max(-w, 0.0), length, own[t]) for t, w in target.items() if t in own
     )
 
 
