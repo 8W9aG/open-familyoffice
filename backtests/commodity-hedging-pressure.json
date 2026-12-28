@@ -1110,6 +1110,11 @@
       "reason": "a warning that doesn't change the verdict (#439): ZW bar 2022-03-03T05:00:00+00:00 moved +21.78% (7.4\u03c3, over 4\u03c3)"
     },
     {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#2219): LE, 1 gaps of more than 31 days between two bars, the first after 2005-12-30, the longest 33 days. 31 days into a gap, a rule reads the ticker as ended"
+    },
+    {
       "name": "after the source",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#1342): 3047 periods after the sample end of Kang, Rouwenhorst and Tang (2020), 2014-11-01: Sharpe ratio +0.08 against the benchmark's +8.16, mean excess -0.004% a period"

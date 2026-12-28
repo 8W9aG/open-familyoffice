@@ -459,6 +459,11 @@
       "reason": "a warning that doesn't change the verdict (#439): PL bar 2026-01-30T05:00:00+00:00 moved -19.04% (4.4\u03c3, over 4\u03c3)"
     },
     {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#2219): PL, 13 gaps of more than 31 days between two bars, the first after 2002-01-28, the longest 78 days. 31 days into a gap, a rule reads the ticker as ended"
+    },
+    {
       "name": "after the source",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#1342): 743 periods after the publication of Carver (2023), 2023-12-31: Sharpe ratio +0.49 against the benchmark's +30.63, mean excess +0.017% a period"

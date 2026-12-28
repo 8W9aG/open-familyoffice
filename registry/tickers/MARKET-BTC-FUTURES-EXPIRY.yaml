@@ -1,0 +1,9 @@
+name: CME bitcoin futures' expiries, the last Friday of each month at 16:00 London time
+market: economic
+venue: CME Group
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: market.btc_futures_expiry

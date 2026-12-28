@@ -1,0 +1,9 @@
+name: SPY weekly option expiries, Monday to Friday, from when each started
+market: economic
+venue: Cboe Options Exchange
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: market.spy_weekly

@@ -1,0 +1,9 @@
+name: CME futures' first position days, the business day before first notice
+market: economic
+venue: CME Group
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: market.futures_position

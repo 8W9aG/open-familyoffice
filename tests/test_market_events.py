@@ -155,7 +155,7 @@ def test_each_weekday_s_weekly_counts_from_its_first_expiry():
     first = found[0]
     assert first.at == _et(date(2005, 11, 4), mc.CLOSE)
     assert first.known == _et(date(2005, 10, 28))  # listed, later than 1 January 2004
-    assert first.values == dict.fromkeys(me.WEEKDAYS, 0.0) | {"friday": 1.0, "moved": 0.0}
+    assert first.values == dict.fromkeys(mr.WEEKDAYS, 0.0) | {"friday": 1.0, "moved": 0.0}
     days = set(_days(found))
     assert date(2016, 2, 24) not in days and date(2016, 3, 2) in days  # Wednesday
     assert date(2016, 8, 15) not in days and date(2016, 8, 22) in days  # Monday
@@ -167,7 +167,7 @@ def test_each_weekday_s_weekly_counts_from_its_first_expiry():
 
 def test_a_monday_holiday_moves_its_weekly_to_tuesday_and_merges():
     tuesday = _on(me.spx_weeklies(CAL), date(2026, 1, 20))
-    assert tuesday.values == dict.fromkeys(me.WEEKDAYS, 0.0) | {
+    assert tuesday.values == dict.fromkeys(mr.WEEKDAYS, 0.0) | {
         "monday": 1.0, "tuesday": 1.0, "moved": 1.0}  # fmt: skip
     assert tuesday.known == _et(date(2026, 1, 1))  # the holiday's rule starts in 2026 here
 

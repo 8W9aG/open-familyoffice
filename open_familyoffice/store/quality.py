@@ -31,7 +31,7 @@ from open_familyoffice.schedule import bar_horizon
 from open_familyoffice.store.store import known_times
 
 if TYPE_CHECKING:
-    from open_familyoffice.units import Registry, Source
+    from open_familyoffice.units import Registry, Source, Strategy
 
 GAP = 3  # the longest run of missing expected days that passes: a holiday is one
 STALE = 5  # the shortest run of the same close that counts as stale
@@ -329,3 +329,66 @@ def checks(registry: Registry, records: Mapping[Source, Sequence[dict[str, Any]]
                                                   every_day)))  # fmt: skip
         tick_out.extend(bad_tick_checks(ticker, bad_ticks(times, closes, sigmas), sigmas))
     return tuple(quality_out + tick_out)
+
+
+def holes(times: Sequence[datetime], limit: timedelta) -> list[tuple[datetime, timedelta]]:
+    """The bars after which no bar comes for longer than ``limit``, though a later one does.
+
+    Args:
+        times: The bars' times, in order.
+        limit: The longest time between two bars that is not a hole.
+
+    Returns:
+        The last bar's time before each hole, and the time from it to the next bar.
+    """
+    return [(a, b - a) for a, b in pairwise(times) if b - a > limit]
+
+
+def read_checks(
+    registry: Registry,
+    records: Mapping[Source, Sequence[dict[str, Any]]],
+    strategy: Strategy,
+    at: datetime,
+    ended: timedelta,
+) -> tuple[Check, ...]:
+    """Quality checks of the tickers that a rule only reads, and of each ticker's holes (#2219).
+
+    A rule reads a ticker as ended once its last bar is older than ``ended``. So inside a hole
+    in the data it has no value, and a gate on it closes. These checks run after the simulate
+    phase, so that they don't change the key of its cached bundle.
+
+    Args:
+        registry: The registry.
+        records: Each series' stored lines.
+        strategy: The strategy.
+        at: When the evaluation is made. Only what was known by then is used.
+        ended: How old a ticker's last bar can be before a rule reads it as ended
+            (``strategies.ENDED``).
+
+    Returns:
+        A report for each ticker in ``strategy.reads``, then a warning for each ticker, held
+        or read, that has a hole. None changes the verdict.
+    """
+    reports: list[Check] = []
+    warnings: list[Check] = []
+    delays = backfill(bar_horizon(strategy.horizon))
+    for ticker in dict.fromkeys((*strategy.tickers, *strategy.reads)):
+        src = registry.tickers[ticker].price_in(records)
+        delay = delays.get(src.dataset)
+        name = ticker if ticker in strategy.tickers else f"{ticker} (read, not held)"
+        bars = [(b.time, b.close) for b in consistent(records[src], at, delay)
+                if b.close is not None and b.close > 0]  # fmt: skip
+        times, closes = [time for time, _ in bars], [close for _, close in bars]
+        if ticker not in strategy.tickers:
+            every_day = (None if strategy.horizon != "daily"
+                         else registry.tickers[ticker].market == "crypto")  # fmt: skip
+            reports.append(check(name, _quality(times, closes, records[src], at, delay,
+                                                every_day)))  # fmt: skip
+        if found := holes(times, ended):
+            longest = max(gap for _, gap in found)
+            warnings.append(Check("data quality", False, (
+                f"{evaluation.WARNING} (#2219): {name}, {len(found)} gaps of more than "
+                f"{ended.days} days between two bars, the first after "
+                f"{found[0][0].date().isoformat()}, the longest {longest.days} days. "
+                f"{ended.days} days into a gap, a rule reads the ticker as ended")))  # fmt: skip
+    return tuple(reports + warnings)

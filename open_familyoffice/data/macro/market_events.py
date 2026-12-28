@@ -48,6 +48,7 @@ from collections.abc import Callable, Mapping
 from datetime import UTC, date, datetime, time, timedelta
 
 from open_familyoffice.data.macro import market_calendar
+from open_familyoffice.data.macro.futures import cme_calendar
 from open_familyoffice.data.macro.market_calendar import (
     QUARTER_ENDS,
     Event,
@@ -67,7 +68,7 @@ from open_familyoffice.data.macro.market_rules import (
     at_close,
     last_friday,
     months,
-    session_on_or_after,
+    weeklies,
 )
 from open_familyoffice.data.macro.nyse_calendar import ET, Calendar, read
 from open_familyoffice.data.macro.russell_calendar import russell
@@ -81,7 +82,6 @@ SERIES = ("sp_rebalance", "msci_review", "vix_expiry", "spx_weekly", "russell",
 AHEAD = ("sp_rebalance", "msci_review", "vix_expiry", "spx_weekly", "russell_rank",
          "russell_preliminary", "russell_recon", "russell_ipo", "deribit_monthly",
          "deribit_quarterly")  # fmt: skip
-WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday")
 
 SP_FIRST = date(2016, 9, 1)  # the first month of S&P's rebalance in this series
 MSCI_FIRST = date(2007, 11, 1)  # the GIMI methodology's first review
@@ -187,30 +187,9 @@ def spx_weeklies(cal: Calendar) -> list[Event]:
         cal: The calendar.
 
     Returns:
-        The events, in time order, with ``monday`` to ``friday`` and ``moved``.
+        The events (:func:`market_rules.weeklies`), from :data:`WEEKLY`.
     """
-    firsts = Firsts.of(cal)
-    found: dict[date, Event] = {}
-    day = min(first for first, _ in WEEKLY.values())
-    while day <= cal.end:
-        weekday = day.weekday()
-        if weekday in WEEKLY and day >= WEEKLY[weekday][0] and day != third_friday(
-                day.year, day.month):  # fmt: skip
-            move = session_on_or_after if weekday == 0 else session_on_or_before
-            session = move(cal, day)
-            base = max(rule_known(day), moment(WEEKLY[weekday][1], time(0)))
-            values = dict.fromkeys(WEEKDAYS, 0.0) | {
-                WEEKDAYS[weekday]: 1.0,
-                "moved": float(session != day),
-            }
-            event = at_close(cal, firsts, day, session, base, values)
-            if session in found:  # two expiries on one session are one
-                was = found[session]
-                values = {k: max(v, was.values[k]) for k, v in event.values.items()}
-                event = Event(event.at, max(event.known, was.known), values)
-            found[session] = event
-        day += timedelta(days=1)
-    return [found[d] for d in sorted(found) if d <= cal.end]
+    return weeklies(cal, WEEKLY)
 
 
 def deribit_expiries(cal: Calendar) -> list[Event]:
@@ -283,7 +262,7 @@ def bars(series: str, cal: Calendar, now: datetime) -> list[Bar]:
     """One series' bars: its events that have passed, or the countdown to the next ones.
 
     Args:
-        series: One of :data:`SERIES`.
+        series: One of :data:`SERIES`, or of #1723's (:data:`cme_calendar.SERIES`).
         cal: The calendar.
         now: The time of the pull.
 
@@ -293,6 +272,8 @@ def bars(series: str, cal: Calendar, now: datetime) -> list[Bar]:
     Raises:
         ValueError: The series isn't one of :data:`SERIES`.
     """
+    if series in cme_calendar.SERIES:
+        return cme_calendar.bars(series, cal, now)
     if series not in SERIES:
         names = ", ".join(f"{FAMILY}.{s}" for s in SERIES)
         raise ValueError(f"{FAMILY}.{series} is not one of {names}")
@@ -303,10 +284,10 @@ def bars(series: str, cal: Calendar, now: datetime) -> list[Bar]:
 
 def pull(series: str, now: datetime | None = None,
          reader: Callable[[date], Calendar] = read) -> list[Bar]:  # fmt: skip
-    """One series of the market family now, this module's or #1394's.
+    """One series of the market family now, this module's, #1723's or #1394's.
 
     Args:
-        series: One of :data:`SERIES` (:func:`market_calendar.load`, :func:`bars`), or of
+        series: One that :func:`bars` gives (:func:`market_calendar.load`), or one of
             :data:`market_calendar.SERIES` (:func:`market_calendar.pull`).
         now: The time of the pull. The default is now.
         reader: Reads the calendar (:func:`market_calendar.read`).
@@ -314,7 +295,7 @@ def pull(series: str, now: datetime | None = None,
     Returns:
         The bars. :func:`market_calendar.pull` refuses a series that is in neither.
     """
-    if series not in SERIES:
+    if series not in (*SERIES, *cme_calendar.SERIES):
         return market_calendar.pull(series, now, reader)
     now = now or datetime.now(UTC)
     return bars(series, load(now, reader), now)
