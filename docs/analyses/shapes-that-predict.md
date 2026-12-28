@@ -140,3 +140,15 @@ Run once on 9,198 stocks. The t of the shuffled results was never above 1.4 in s
 - **Question 1 is proved by the bar set before the test, and only just.** It is the first result on shapes in this search that is. It is also the third test on the same years, so a t of 2.1 is weak evidence.
 - **Question 2: no single stock is proved.** Of 1,924 stocks, none passed the search. The spread of their t values is 1.02, which is what luck gives.
 - **No trading rule is made, which departs from the plan.** The plan gave a proved question its own trading rule. A gain of 3.3 basis points a week can't pay for weekly trades, because T1 paid about 18. A test of it would only add a trial.
+
+# Fourth test: shapes that count only when the move is large (2026-12-29)
+
+Each test above scaled every path to the same spread, so a quiet drift and a crash with one outline were the same shape. This test keeps only large moves. It is fixed here before it is run.
+
+- **Stocks and weeks:** those of the second test, about 3,000 a week.
+- **Large:** the range of the log price over the past L days, divided by the stock's daily volatility over the 60 days before those, times the root of L. The 10% of stocks with the highest value in each week count. L is 5 and 20.
+- **Shapes (X):** 24 for each L, by k-means on the scaled paths of large moves to 2017. The step doesn't see what followed. That makes 48 tests.
+- **Result (Y):** the return from the next open over five sessions, less the mean of the week, after the regression on the known effects.
+- **Found:** to 2017, a t above the Bonferroni bar for 48, with the correction of 4 weeks. **Proved:** from 2018, the same sign and the one-sided bar for the number found.
+- **Checks:** shuffled results must prove nothing. A planted effect of 0.3% a week on one shape must be found. That is about the size that could pay for weekly trades.
+- **Trading:** only if a shape is proved with an effect above 0.18% a week, which is what T1's trades cost.
