@@ -34,6 +34,8 @@ T0 = datetime(2024, 1, 1, tzinfo=UTC)
 SERIES = Source("kalshi", "KXCPI")
 TICK = timedelta(minutes=7)  # the tick runs at minute 7 of each hour
 
+NO_MARKETS = {"kalshi": lambda _url: {"markets": []}}  # the order books' reader, offline (#2648)
+
 
 def _at(days: float) -> datetime:
     return T0 + timedelta(days=days)
@@ -298,7 +300,8 @@ def test_the_tick_acts_a_live_contract_strategy_and_a_portfolio_says_it_cant_hol
                     portfolios={p.id: p})  # fmt: skip
     step = _buy()
     monkeypatch.setattr(event_replay, "step_for", lambda _s: step)
-    report = tick.run(reg, store, _at(3) + TICK, fetchers={"kalshi": lambda *a, **k: []})
+    report = tick.run(reg, store, _at(3) + TICK, fetchers={"kalshi": lambda *a, **k: []},
+                      depth=NO_MARKETS)  # fmt: skip
     assert report.actions == {
         "strategies/test-contracts": "acted",
         "portfolios/test-pool": "test-contracts trades contracts, which a paper portfolio "
@@ -367,7 +370,8 @@ def test_the_tick_acts_a_live_contract_strategy_after_a_prelive_one(
     _record(store)
     reg = _registry(replace(s, id="a-prelive", status="prelive"), s)
     monkeypatch.setattr(event_replay, "step_for", lambda _s: _buy())
-    report = tick.run(reg, store, _at(3) + TICK, fetchers={"kalshi": lambda *a, **k: []})
+    report = tick.run(reg, store, _at(3) + TICK, fetchers={"kalshi": lambda *a, **k: []},
+                      depth=NO_MARKETS)  # fmt: skip
     assert report.actions == {"strategies/test-contracts": "acted"}
 
 
@@ -401,8 +405,9 @@ def test_an_hourly_contract_strategy_pulls_its_series_each_hour_and_decides_on_t
     for hour in (5, 6):
         at = _at(3) + timedelta(hours=hour)
         pulled.append(at)
-        report = tick.run(_registry(s), store, at + TICK, fetchers={"kalshi": fetch})
-        assert report.pulls == {"kalshi/KXCPI": "ok"}
+        report = tick.run(_registry(s), store, at + TICK, fetchers={"kalshi": fetch},
+                          depth=NO_MARKETS)  # fmt: skip
+        assert report.pulls == {"kalshi/KXCPI": "ok", "order-books/kalshi": "ok"}
         assert report.actions == {"strategies/test-contracts": "acted"}
     (first, _), (second, seen) = step.calls
     assert (first, second) == (_at(3) + timedelta(hours=5), _at(3) + timedelta(hours=6))

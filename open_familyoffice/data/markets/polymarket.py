@@ -298,13 +298,15 @@ def series_filter(symbol: str, read: Get) -> tuple[str, str] | None:
     return SERIES[kind], str(found[0]["id"])
 
 
-def series_markets(name: str, value: str, read: Get) -> dict[str, dict[str, Any]]:
+def series_markets(name: str, value: str, read: Get,
+                   only_open: bool = False) -> dict[str, dict[str, Any]]:  # fmt: skip
     """Every market of a series' events, closed and open, each once, by its condition id.
 
     Args:
         name: The events filter, such as "tag_slug".
         value: Its value.
         read: Reads a URL as JSON.
+        only_open: Whether to list only the events that are not closed.
 
     Returns:
         Each market's Gamma record, with its event's start and end where it has none. A
@@ -314,7 +316,7 @@ def series_markets(name: str, value: str, read: Get) -> dict[str, dict[str, Any]
         RuntimeError: There were still pages after :data:`web.MAX_PAGES`.
     """
     found: dict[str, dict[str, Any]] = {}
-    for closed in ("true", "false"):
+    for closed in ("false",) if only_open else ("true", "false"):
         query = {name: value, "limit": EVENTS_PAGE, "closed": closed}
         for _ in range(web.MAX_PAGES):
             page = read(f"{EVENTS_URL}?" + urllib.parse.urlencode(query))
