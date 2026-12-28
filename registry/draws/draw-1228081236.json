@@ -1,0 +1,18 @@
+{
+  "id": "draw-1228081236",
+  "drawn_at": "2026-12-28T08:12:36.571764+00:00",
+  "seed": 571764,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "options",
+  "horizon": "daily",
+  "unit": "covered-call-near-high-level-beta",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices options at it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-1228081236"
+}
