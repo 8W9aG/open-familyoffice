@@ -104,3 +104,26 @@ Run on 9,198 stocks and 882 weeks, with about 2,970 stocks in each week.
 **The data was repaired once.** The first run gave -1,066 basis points a week in the last span. `ZBZZT`, a symbol that Nasdaq uses for tests, was in the list as a stock and rose 14,285 times in a week. The table shows the run without 19 test symbols and warrants. In the first run, one shape passed the luck bar, and it wasn't confirmed either. The first test of this page also had a warrant in it, `STI-WS-B`.
 
 No trading rule follows. P18 at 0.75% stands at +1.77.
+
+# Third test: does a stock repeat its own shapes? (2026-12-29)
+
+The first two tests looked for shapes that mean the same in every stock. The maintainer asked whether they looked for shapes that repeat in a single stock. They didn't. This test does. It is fixed here before it is run.
+
+`papers/matrix-profile-novelty/` made a near test on 13 tickers. It matched windows without scaling each one, and the matches told only the volatility. This test scales each window, as STUMPY does by default, and it uses thousands of stocks.
+
+- **Stocks and weeks:** those of the second test, 3,000 a week, for a stock with 500 days of history or more.
+- **Match:** the path of log prices over the past 10, 20 and 40 days, each scaled to a mean of 0 and a standard deviation of 1. It is compared with every earlier window of **the same stock**. A match can't overlap the window of today, and what followed it must be known today. Two matches can't be closer than a quarter of the length. The 10 closest count.
+- **Forecast:** the mean of what followed the 10 matches, less the mean of what followed all of the stock's earlier windows. What followed is the return from the next open to the open five days later, less that of the universe, cut at 30% either way. The forecasts of the three lengths are ranked in each week, and the mean of the ranks is the score.
+- **Result:** the return over the next five days, after the weekly regression on the known effects, as in the second test.
+
+**Question 1, all stocks together:** the rank correlation of score and result in each week. It is proved when its mean from 2018 is above 0 with a t of 2 or more, and its mean from 2012 to 2017 is above 0 too.
+
+**Question 2, one stock at a time:** for each stock with 150 weeks or more in both spans, the correlation over time of its score and result.
+
+- **Search:** the stocks that pass at a false discovery rate of 5% in 2012 to 2017, one-sided.
+- **Proof:** those that pass the Bonferroni bar for that number from 2018.
+- **Also reported:** the spread of all the t values, which is 1 when there is only luck, and the correlation of the t values between the two spans.
+
+**Checks on the method:** results shuffled among the stocks of each week must prove nothing. A planted effect must be found: each stock gets its own secret shape of 20 days, and gains 1% in the five days after the 5% of days that look most like it.
+
+**Trading:** only if question 1 or 2 is proved. The rule then gets its own commit, with real spreads and borrow fees.
