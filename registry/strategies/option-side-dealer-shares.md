@@ -134,4 +134,4 @@ The rule is below equal shares in each span.
 
 ## Literature issues opened
 
-#4655 asks for a review of Chen, Joslin and Ni (2019). #4280 and #3793 already ask for Gârleanu, Pedersen and Poteshman (2009) and He, Kelly and Manela (2017). No new source was read: this was an unattended run.
+Issue #4655 asks for a review of Chen, Joslin and Ni (2019). Issues #4280 and #3793 already ask for Gârleanu, Pedersen and Poteshman (2009) and He, Kelly and Manela (2017). No new source was read: this was an unattended run.
