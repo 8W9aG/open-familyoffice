@@ -321,7 +321,8 @@ def test_the_tick_pulls_the_rate_as_the_daily_pull_does(root, web, monkeypatch):
     assert _ends(bars) == ["2015-10-31", "2015-11-30"]
     # A month's rate is public from the pull that first saw it.
     assert all(before <= _known(bar) <= datetime.now(UTC) for bar in bars)
-    assert len(releases.kept(root, "bank-of-england")) == 1  # the file is kept too
+    (note,) = releases.kept(root, "bank-of-england").values()  # the file is kept too
+    assert note["pulled"].endswith("+00:00")
     web.asked.clear()
     assert releases.pull(root, before, web)[0]["bank-of-england-rates/IUMBV34"] == "not due"
     assert files.BANK not in web.asked
