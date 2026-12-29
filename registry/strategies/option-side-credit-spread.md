@@ -154,3 +154,7 @@ The rule is ahead of equal shares in three spans of six. Up to the end of 2019 i
 ## Literature issues opened
 
 None. Merton (1974) already has the open issue #3898. The other two sources have reviews in `docs/literature/`. No new source was read: this was an unattended run.
+
+## Family updates
+
+- **2026-12-29 (2 trials):** Rerun alongside Trial 2 (`option-side-credit-spread-calm-vix`) through 2026-12-28 (10,192 periods). Verdict stays `candidate` (DSR 1.000 over 2 trials, StepM passes, Sharpe +0.55, max drawdown −39.9%, excess after costs and tax fails at p = 0.8240, pool candidate fails at p = 0.200).
