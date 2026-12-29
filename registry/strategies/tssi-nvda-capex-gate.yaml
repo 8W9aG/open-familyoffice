@@ -1,0 +1,23 @@
+name: TSSI upstream AI hardware-cycle gate
+description: "Monthly supply-chain gate on TSS, Inc. (TSSI) conditioned on NVIDIA (NVDA) and VanEck Semiconductor ETF (SMH) momentum, grounded in Hertzel et al. (2008), Cohen and Frazzini (2008), and docs/tickers/TSSI.md. TSSI's dedicated Georgetown integration lines depend on upstream AI GPU shipments and semiconductor capex; gating entry on positive NVDA and SMH trends tests whether upstream hardware momentum shields TSSI from capex digestion cliffs. Each month it holds TSSI only when both NVDA and SMH posted positive trailing 63-day returns, scaled to a 20% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is TSSI bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [TSSI]
+reads: [NVDA, SMH]
+parameters:
+  lead_window: 63
+  vol_window: 63
+  target_vol: 0.20
+  zero: 0.0
+rule:
+  score: price
+  when: return(ticker(NVDA), lead_window) > $zero and return(ticker(SMH), lead_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Hertzel, Li, Officer, and Rodgers (2008); Cohen and Frazzini (2008)
+  sample_end: 2004
+  published: 2008
