@@ -157,6 +157,8 @@ A next trial in this family should not add a price trend. A measure of growth th
 
 This trial raises the family's count to three. Both earlier members were run again as of their own records. The deflated Sharpe ratio of `vnq-real-yield` goes from 0.010 to 0.005, and that of `vnq-real-yield-shock-band` from 0.918 to 0.877. Both stay `rejected`.
 
+*2026-12-29 note:* Trial 4 (`vnq-real-yield-shock-claims`) raised the family count to four. Rerun through 2026-12-28, this unit's deflated Sharpe ratio updated from 0.409 to 0.332; its verdict stays `rejected`.
+
 ## Literature issues
 
 - Reid (2018), MSCI: issue #4747.
