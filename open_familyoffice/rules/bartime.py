@@ -121,8 +121,9 @@ def session(day: datetime) -> datetime:
         >>> session(datetime(2026, 11, 30, tzinfo=UTC)).date()
         datetime.date(2026, 11, 30)
     """
-    weekend_days = day.weekday() - FRIDAY  # 1 on a Saturday and 2 on a Sunday
-    return day - timedelta(days=weekend_days) if weekend_days > 0 and day.hour == 0 else day
+    if day.weekday() < SATURDAY or day.hour != 0:
+        return day
+    return day - timedelta(days=day.weekday() - FRIDAY)
 
 
 def month_days(time: str, *, weekdays: bool, end: bool, pair: bool = False) -> float:

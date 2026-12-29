@@ -79,6 +79,7 @@ def test_other_markets_and_hourly_bars_keep_their_date():
     evening = sunday.replace(hour=22)  # the pair's week opens, in the new month
     assert counts("month_start", [evening]) == {evening: 0.0}
     assert month_days(sunday.isoformat(), weekdays=True, end=False, pair=True) == 22.0  # Oct 30
+    assert month_days(sunday.isoformat(), weekdays=True, end=False) == 0.0  # no pair by default
 
 
 def test_a_session_moves_only_a_daily_bar_of_a_weekend():
@@ -129,3 +130,8 @@ def test_an_hourly_pair_starts_its_block_on_sunday_evening():
     friday = datetime(2026, 7, 31, 20, tzinfo=UTC)
     times = [friday, *(sunday + timedelta(hours=k) for k in (0, 1, 2))]
     assert back_to_first(times, sunday + timedelta(hours=3)) == 3  # the Friday bar acts on Sunday
+
+
+def test_a_pair_s_only_bar_starts_its_block():
+    thursday = datetime(2026, 7, 30, tzinfo=UTC)
+    assert back_to_first([thursday], thursday + timedelta(days=3, hours=9)) == 0
