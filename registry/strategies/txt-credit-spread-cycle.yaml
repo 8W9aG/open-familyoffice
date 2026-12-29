@@ -1,0 +1,26 @@
+name: TXT durable-goods credit-spread regime filter
+description: "Weekly macro credit-spread and trend filter on Textron (TXT), grounded in Gomes, Kogan, and Yogo (2009) and docs/tickers/TXT.md. Business-jet, helicopter, and finance-arm cash flows collapse when corporate credit spreads widen during recessions. Each week it holds TXT only when the 21-day mean of ICE BofA U.S. High Yield OAS (FRED BAMLH0A0HYM2) is at or below its 252-day median and TXT's trailing 200-day return is positive, scaled to a 20% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is TXT bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [TXT]
+datasets:
+  - {dataset: fred, symbol: BAMLH0A0HYM2}
+parameters:
+  short_win: 21
+  long_win: 252
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.20
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: mean(series(fred.BAMLH0A0HYM2), short_win) <= median(series(fred.BAMLH0A0HYM2), long_win) and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Gomes, Kogan, and Yogo (2009)
+  sample_end: 2007
+  published: 2009

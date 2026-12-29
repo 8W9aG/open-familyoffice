@@ -1,0 +1,23 @@
+name: TSSI weekly trend-filtered short-term reversal
+description: "Weekly short-term reversal strategy on TSS, Inc. (TSSI) conditioned on a positive long-term trend, grounded in Bruggemann et al. (2018) and docs/tickers/TSSI.md. TSSI exhibits strong negative lag-1 daily return autocorrelation (-0.179) driven by OTC bid-ask bounce and micro-cap mean reversion. Each week it holds TSSI only when its trailing 5-day return is negative and its trailing 200-day return is positive, scaled to a 20% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is TSSI bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [TSSI]
+parameters:
+  short_window: 5
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.20
+  zero: 0.0
+rule:
+  score: price
+  when: return(price, short_window) < $zero and return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Bruggemann, Kaul, Leuz, and Werner (2018)
+  sample_end: 2012
+  published: 2018

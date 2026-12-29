@@ -49,3 +49,6 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-28: [Short Bonds Beat Long Bonds in the Arsenal: Twenty-One Years of PPA Across Ten Systematic Tests](ppa-short-bonds-beat-long-bonds-in-the-arsenal/README.md)
 - 2026-12-28: [Paper Promises Need a Partner: Fourteen Years of GOVT Across Ten Systematic Tests](govt-paper-promises-need-a-partner/README.md)
 - 2026-12-29: [The Royalty Engine and the Customer Switch: Thirty-Five Years of Qualcomm Under Ten Systematic Tests](qcom-the-royalty-engine-and-the-customer-switch/README.md)
+- 2026-12-29: [Sixteen Percent Underwater, Five Percent Alpha Paired: Stress-Testing the Treasury Curve's Belly (VGIT)](vgit-the-belly-of-the-curve-under-stress/README.md)
+- 2026-12-29: [Shedding the Conglomerate Skin: Fifty-Three Years of Textron Under the Microscope](txt-shedding-the-conglomerate-skin/README.md)
+- 2026-12-29: [One Customer, Two Hundred Percent Volatility, and Three Pennies to Thirty-One Dollars: Stress-Testing TSS, Inc. (TSSI)](tssi-one-customer-two-hundred-vol/README.md)

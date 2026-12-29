@@ -38,7 +38,8 @@ def undone(closes: Sequence[float], stamps: Sequence[float], splits: Splits) -> 
     out, days = np.array(closes, dtype=float), np.asarray(stamps)
     for ex, ratio in splits:
         out[days < ex.timestamp()] *= ratio
-    return out.tolist()
+    traded: list[float] = out.tolist()
+    return traded
 
 
 def on_bars(ctx: Context) -> list[float]:
@@ -50,7 +51,7 @@ def on_bars(ctx: Context) -> list[float]:
     Returns:
         The closes, oldest first. They are the stored closes when the data gives no splits.
     """
-    closes, data = ctx.values("price", {}), ctx.data
+    closes, data = ctx.values("price", {}), ctx.data  # pragma: no mutate, equivalent
     if data.splits is None:
         return closes
     source = data.registry.tickers[ctx.ticker].price_in(data.series)
