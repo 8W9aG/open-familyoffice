@@ -228,11 +228,11 @@ def seed(volume: Volume, shared: Store, needed: Iterable[tuple[Source, str]],
          now: datetime | None = None) -> dict[str, str]:  # fmt: skip
     """Copy each needed series from the Volume when the local cache lacks it or holds an older copy.
 
-    A local series is refreshed only when it is due at ``now``. The Volume's last pull of it must
-    also be later than the local one (#2426), or the Volume must have a correction that the local
-    cache hasn't taken (#4892). A refresh keeps the lines that this machine pulled
+    A local series is refreshed only when it is due at ``now`` and the Volume has something newer.
+    That is a later last pull than the local one (#2426), or a correction that the local cache
+    hasn't taken (#4892). A refresh keeps the lines that this machine pulled
     (:func:`merged`, #2841). The series takes the Volume's last pull with it, unless the local one
-    is later, and the time of the Volume's last correction.
+    is later. It also takes the time of the Volume's last correction.
 
     Args:
         volume: The Volume.
