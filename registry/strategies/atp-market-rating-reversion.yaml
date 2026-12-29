@@ -1,0 +1,26 @@
+name: Back the ATP player whom the closing price has just marked down
+description: "On the ATP tour's men's singles. Each Monday, a ridge regression rates each player from the closing prices of the last 365 days, with the margin removed. A match's weight halves every 90 days, and a player needs 15 priced matches. In the week that follows, when the price on a match puts a player at least 0.5 log-odds below what the two ratings expect, it bets one unit, 1% of the bankroll, on him. The rule reads prices only, never a result. The price is Pinnacle's closing price, or bet365's when Pinnacle has none, so the rule decides at the start of the match. It places no bet at a price above Odds Portal's highest odds, because such a price may be wrong or old. A bet that the bookmaker voids gets its stake back. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [ATP]
+benchmark: cash
+parameters:
+  window: 365
+  half_life: 90
+  shrink: 1
+  min_matches: 15
+  gap: 0.5
+  unit_stake: 0.01
+wanted:
+  - dataset: atp-timed-opening-odds
+    provider: The Odds API (historical odds)
+    access: paid
+    adds: ATP match prices of each bookmaker with the time of each quote, from the first one
+    expected: Lets the rule bet at the first price after the draw, where an overreaction should be larger than at the close, and gives its bets a closing line value
+    impact: medium
+  - dataset: atp-injury-news
+    provider: A paid tennis feed, or dated news of withdrawals and medical time-outs
+    access: paid
+    adds: The date and the kind of each injury report on a player
+    expected: Separates a player who was marked down for an injury from one who was marked down for his last results
+    impact: medium
