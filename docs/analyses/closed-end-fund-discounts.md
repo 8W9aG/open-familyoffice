@@ -184,3 +184,13 @@ This is arithmetic on known results. It isn't a trial, and it doesn't meet the g
 - **Neither is shown to be possible.** A minimum of USD 0.35 is what the author remembers of the broker's Tiered plan. The broker's page refuses automated requests, and that plan adds exchange fees that aren't in the table. `costs.py` leaves the plan out for the same reason.
 - **A limit order isn't free.** It fills most often when the price goes against it, and some orders never fill. A backtest on daily prices can't show this. Only orders in a paper account can.
 - **From July 2021, no row reaches 2.0.**
+
+# An idea for later: the same rule on UK investment trusts (2026-12-30)
+
+No return was computed, and no rule is fixed yet.
+
+- **Why:** the fund rule is one of the pool's best members. London has a few hundred listed trusts of the same kind, with other holders, so its result may be unrelated.
+- **The data:** the Association of Investment Companies (AIC) publishes a monthly file with the price, net asset value, discount and sector of each trust. A sample of March 2019 was read. Files for some months of 2018 to 2021 exist. A trust that closed later is in the files of its time.
+- **What stops it:** the AIC's terms allow personal and non-commercial use. They forbid robots, scraping and data mining without its written consent. The search for the files' dates was a script, so it was stopped when the terms were read, and the sample was deleted.
+- **What it needs:** written consent from the AIC, or another source.
+- **Known costs:** a buyer of UK shares pays a stamp duty of 0.5%, which a rule with frequent trades may not earn back. Shorts in small trusts may be hard to borrow.
