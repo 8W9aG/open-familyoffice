@@ -1,0 +1,18 @@
+name: "Back any outcome at a price above Pinnacle's fair odds, staked by half Kelly"
+description: "A revision of football-favourites-pinnacle-value-kelly, which backs only favourites in twelve divisions. This rule backs the home win, the draw and the away win alike, in 22 divisions. Pinnacle's pre-closing odds, scaled to sum to 1, give the fair probability of each outcome. The rule bets when the best price among the other named bookmakers is above the fair odds. The stake is half the Kelly stake, and at most 5% of the bankroll. There is no bet from 23 July 2025, when Pinnacle's prices in these files became out of date. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-favourites-best-price
+horizon: daily
+status: prelive
+basket: football-all-divisions
+benchmark: cash
+parameters:
+  min_edge: 0.0
+  kelly_fraction: 0.5
+  unit_stake: 0.01
+wanted:
+  - dataset: betfair-exchange-historical-odds
+    provider: Betfair Historical Data
+    access: paid
+    adds: "Exchange prices with matched volume and commission, at which a winning bettor is not limited."
+    expected: "Tests whether the large Kelly stakes on prices far above Pinnacle's fair odds could be placed, since a soft bookmaker may void a stale quote or cap the stake."
+    impact: high

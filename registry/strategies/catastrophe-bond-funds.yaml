@@ -1,0 +1,17 @@
+name: Two funds of catastrophe bonds
+description: "Holds two US mutual funds of catastrophe bonds, SHRIX (Stone Ridge) and CBYYX (Pioneer), in equal weights. A catastrophe bond pays a high coupon, and its holder loses the capital when a named hurricane or earthquake happens. A fund joins on its first price. The weights are set back to equal once a quarter, and only when a fund is more than a quarter of its target away from it. There is no signal. The benchmark is Treasury bills. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [SHRIX, CBYYX]
+benchmark: cash
+parameters:
+  buffer: 0.25
+rule:
+  score: price
+  sizing:
+    weights: equal
+    side: long
+    buffer: buffer
+source:
+  cite: Froot (2001)
+  published: 2001
