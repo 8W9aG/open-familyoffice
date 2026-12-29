@@ -151,6 +151,7 @@ def test_corrections_are_appended_as_revisions_and_change_no_stored_line(tmp_pat
         "sec-insiders/2": {"to append": 1},
     }
     assert {s: _text(store, s) for s in (one, two)} == before
+    assert store.last_action("corrections", "sec-insiders/1") is None  # a dry run
     assert migrations.append_revisions(store, path, now, apply=True) == {
         "sec-insiders/1": {"appended": 2, "skipped": 2},
         "sec-insiders/2": {"appended": 1},
@@ -161,8 +162,14 @@ def test_corrections_are_appended_as_revisions_and_change_no_stored_line(tmp_pat
         {"time": "2025-01-02", "values": {"sells": 1.0}, "seen_at": now.isoformat()},
     ]
     after = _text(store, one)
-    assert migrations.append_revisions(store, path, now, apply=True) == {
+    # The state notes the correction, which isn't a pull (#4892).
+    assert store.last_action("corrections", "sec-insiders/1") == now
+    assert store.last_action("corrections", "sec-insiders/2") == now
+    assert store.last_pull(one) is None
+    later = datetime(2026, 12, 25, tzinfo=UTC)  # this run appends nothing, so it notes nothing
+    assert migrations.append_revisions(store, path, later, apply=True) == {
         "sec-insiders/1": {"already there": 2, "skipped": 2},
         "sec-insiders/2": {"already there": 1},
     }
     assert _text(store, one) == after
+    assert store.last_action("corrections", "sec-insiders/1") == now
