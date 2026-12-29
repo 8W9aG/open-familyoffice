@@ -15,7 +15,7 @@ Each step skips the files that it already has, so a stopped run goes on from whe
 files go to :data:`STAGING`, outside the repository.
 """
 
-# ruff: noqa: S608  # the queries hold only this file's constants and local paths
+# ruff: noqa: S608  # the queries hold this file's constants, local paths and SQL literals
 
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ import argparse
 import base64
 import functools
 import json
+import re
 import struct
 import time
 import urllib.request
@@ -34,6 +35,7 @@ from typing import Any, TypeVar
 
 import duckdb
 from labinacan.progress import Progress
+from sql_text import literal
 
 STAGING = Path.home() / ".cache/open-familyoffice/volume-staging/pumpfun/memecoins/pumpfun"
 REPO = "Slinky21/Pumpfun_v2_dataset"
@@ -254,10 +256,10 @@ def listed(kind: str, tree: list[dict[str, Any]]) -> list[str]:
         tree: Hugging Face's list of the files.
 
     Returns:
-        The paths, oldest first.
+        The paths, oldest first. A path with another character than a plain one is left out.
     """
     paths = {closed(i["path"]): i["path"] for i in tree
-             if i["path"].endswith(".parquet") and Path(i["path"]).parent.name == kind}  # fmt: skip
+             if re.fullmatch(rf"(?a:[\w-]+/)*{kind}/(?a:[\w-]+)\.parquet", i["path"])}  # fmt: skip
     late = END + FOLLOW + timedelta(days=1)  # a file can be closed a day after its rows
     return [paths[at] for at in sorted(paths) if at <= late]
 
@@ -293,7 +295,7 @@ def query(kind: str, path: str, root: Path, url: str) -> str:
         The query.
     """
     wallet = ", trader" if closed(path) <= EARNERS + EARNED + timedelta(days=1) else ""
-    return TABLES[kind].format(file=f"read_parquet('{url}')", root=root, wallet=wallet)
+    return TABLES[kind].format(file=f"read_parquet({literal(url)})", root=root, wallet=wallet)
 
 
 def each(what: str, work: Callable[[T], R], todo: Sequence[T], workers: int = WORKERS

@@ -330,15 +330,15 @@ def test_a_pull_without_a_day_ends_yesterday():
 
 
 def test_a_zip_file_must_hold_one_csv():
-    assert dtcc.rows(_zip([_row(1)]), "x")[0]["Expiration Date"] == NEW
+    assert next(dtcc.rows(_zip([_row(1)]), "x"))["Expiration Date"] == NEW
     with pytest.raises(ValueError, match="^x: the zip file has 2 files, not 1$"):
-        dtcc.rows(_zip([], ("a.csv", "b.csv")), "x")
+        list(dtcc.rows(_zip([], ("a.csv", "b.csv")), "x"))
 
 
 def test_a_file_over_the_limit_is_refused(monkeypatch):
     monkeypatch.setattr(dtcc, "MAX", 100)
     with pytest.raises(ValueError, match="^x is over 100 bytes"):
-        dtcc.rows(_zip([_row(1)]), "x")
+        list(dtcc.rows(_zip([_row(1)]), "x"))
 
 
 def test_a_read_gives_the_bytes_and_the_time_and_keeps_them(monkeypatch):
@@ -375,3 +375,45 @@ def test_the_registry_has_the_two_indices_as_signals():
         unit = registry.tickers[ticker]
         assert (unit.market, unit.tradable, unit.value_field) == ("bonds", False, "spread")
         assert unit.sources[0].symbol == index
+
+
+# One wrong trade or file (#4800).
+
+
+@pytest.mark.parametrize("maturity", ["", "2031-12", "20311220", "x"])
+def test_a_maturity_that_is_not_a_date_does_not_count(maturity):
+    trades = _trades([58.0] * 5)
+    want = dtcc.summary(trades, DAY, IG)
+    assert dtcc.summary([*trades, *_trades([90.0], maturity)], DAY, IG) == want
+
+
+def test_a_factor_that_cannot_be_read_does_not_count():
+    trades = _trades([58.0] * 4, factor=math.nan) + _trades([58.0, 58.0], factor=0.99)
+    assert dtcc.summary(trades, DAY, IG)["factor"] == 0.99
+    values = dtcc.summary(_trades([58.0] * 5, factor=math.nan), DAY, IG)
+    assert "factor" not in values and values["spread"] == 58.0
+    assert dtcc.change(values, values) is None  # nothing says that the version is the same
+
+
+def test_a_file_that_is_too_wide_is_refused(monkeypatch):
+    data = _zip([_row(1)])
+    monkeypatch.setattr(dtcc, "COLUMNS", len(BASE))
+    assert len(list(dtcc.rows(data, "x.zip"))) == 1
+    monkeypatch.setattr(dtcc, "COLUMNS", len(BASE) - 1)
+    with pytest.raises(ValueError, match=f"^x.zip: the file has more than {len(BASE) - 1} col"):
+        list(dtcc.rows(data, "x.zip"))
+
+
+def test_an_empty_file_has_no_rows():
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as archive:
+        archive.writestr("a.csv", "")
+    assert list(dtcc.rows(out.getvalue(), "x.zip")) == []
+
+
+def test_a_zip_file_with_another_compression_is_refused():
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_BZIP2) as archive:
+        archive.writestr("a.csv", "a,b")
+    with pytest.raises(ValueError, match="^x.zip: unsupported zip compression 12"):
+        list(dtcc.rows(out.getvalue(), "x.zip"))

@@ -93,9 +93,9 @@ UNSCHEDULED = {
 _ECB_ITEM = re.compile(r"<dt\b", re.I)
 _ECB_DAY = re.compile(r'isoDate="(\d{4}-\d{2}-\d{2})"', re.I)
 _ECB_TEXT = re.compile(r"</dt>\s*<dd>", re.I)
-ECB_DECISION = re.compile(
-    r'href="(/press/pr/date/[^"]+)"[^>]*>\s*Monetary policy decisions\s*<', re.I
-)  # 2016's December item says "Monetary Policy Decisions"
+_ECB_LINK = re.compile(r'href="(/press/pr/date/[^"]+)"', re.I)
+# 2016's December item says "Monetary Policy Decisions".
+_ECB_DECISION = re.compile(r"\s*Monetary policy decisions\s*<", re.I)
 _ECB_MEETING = re.compile(r"(\d{2})/(\d{2})/(\d{4}) Governing Council of the ECB: monetary "
                           r"policy meeting[^/]*?followed by press conference")  # fmt: skip
 _BOE_YEAR = re.compile(r"(\d{4}) (?:confirmed|provisional) dates")
@@ -132,6 +132,22 @@ def ecb_items(page: str) -> list[tuple[date, str]]:
     return out
 
 
+def ecb_link(item: str) -> str | None:
+    """The link to a decision's press release in an item of the ECB's list.
+
+    Args:
+        item: The item's HTML (:func:`ecb_items`).
+
+    Returns:
+        The path of the release called "Monetary policy decisions", in any case, or None. The time
+        grows linearly with the item (:mod:`markup`).
+    """
+    for tag in markup.tags(item):
+        if (link := _ECB_LINK.search(tag[0])) and _ECB_DECISION.match(item, tag.end()):
+            return link[1]
+    return None
+
+
 def ecb_decisions(page: str) -> list[date]:
     """The days of the decisions on one year's list of the ECB.
 
@@ -142,7 +158,7 @@ def ecb_decisions(page: str) -> list[date]:
         The days of the items with a press release called "Monetary policy decisions", in
         any case.
     """
-    return sorted({day for day, item in ecb_items(page) if ECB_DECISION.search(item)})
+    return sorted({day for day, item in ecb_items(page) if ecb_link(item)})
 
 
 def ecb_meetings(page: str) -> list[date]:

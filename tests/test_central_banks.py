@@ -191,6 +191,19 @@ def test_the_ecb_s_list_gives_the_days_of_its_decisions():
     assert pages.ecb_decisions(page) == [date(2016, 12, 8), date(2026, 10, 29)]
 
 
+def test_an_ecb_item_gives_the_link_beside_the_decision_s_name():
+    other = '<a href="/press/pr/date/a.html">ECB adjusts</a>'
+    link = '<a class="x" href="/press/pr/date/b.html" lang="en">\n Monetary policy decisions </a>'
+    assert pages.ecb_link(other + link) == "/press/pr/date/b.html"
+    assert pages.ecb_link(other) is None
+    assert pages.ecb_link('<a href="/press/pr/date/b.html"') is None  # a tag with no end
+
+
+def test_an_ecb_item_with_many_links_and_no_end_is_read_in_linear_time():
+    item = 'href="/press/pr/date/a"' * 200_000  # hours, if each link reads to the item's end
+    assert pages.ecb_link(item) is None
+
+
 def test_an_ecb_item_can_hold_a_list_of_its_own():
     # As on the page of 2026: the statement's list is inside the decision's item.
     link = '<a href="/press/pr/date/2026/html/a.html"  >Monetary policy decisions</a>'
