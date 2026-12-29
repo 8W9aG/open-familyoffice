@@ -114,6 +114,7 @@ The spec has no `source` dates, so there is no after-the-source check.
 ## What it had to do without
 
 - **The quote at the decision.** There is no historical order book here, so the prices are last trades. The band is on the last trade, and the fills are at later trades. So 22 of the 174 positions cost more than 95c with the fee. The `wanted` entry in the spec names the order book.
+- **The volume as first published.** Coinbase revises some hourly bars, and the replay reads the last value stored. The store has 656 bars that were pulled within 30 hours of their hour, from December 2026. Coinbase later revised the volume of 26 of them, and one revision changes whether the hour is a surge. The rule bought nothing after that hour. Bars from before December 2026 were pulled once, so their first values are not known.
 - **A direct measure of attention.** Bitcoin's volume mixes the public's attention with the trades of professionals. The parent's `wanted` entry for a count of the articles that name Bitcoin still stands.
 
 I opened no literature issue, because the thesis cites no new source. Each one is already in `docs/literature/`.
