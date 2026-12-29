@@ -5,10 +5,10 @@ a few weeks. Its final prospectus is a 424B form, or a 497 form for a fund. One 
 misses offers, because issuers name the same parts of an offer in different ways. So the search
 uses each of :data:`QUERIES`, and the text of each filing found is read.
 
-Each prospectus of an offer is a bar at its acceptance time. It holds the issuer's CIK, the record
-date and the expiry date of the rights, and the subscription price in dollars where the text states
-it. A strategy sees only what was filed by its time. A later prospectus of the same offer, such as
-one that extends it, is another bar.
+Each prospectus of an offer is a bar at its acceptance time. It holds the issuer's CIK, and the
+rights' record date and expiry date. It also holds the subscription price in dollars, where the
+text states it. A strategy sees only what was filed by its time. A later prospectus of the same
+offer, such as one that extends it, is another bar.
 """
 
 from __future__ import annotations
@@ -86,7 +86,14 @@ PRICED = re.compile(r"(?:subscription price (?:of|is|equal to|will be)[^.]{0,25}
 
 
 def _day(words: str) -> date | None:
-    """A date such as "February 12, 2025", or None when the calendar has no such day."""
+    """The day that a date's words name.
+
+    Args:
+        words: A date such as "February 12, 2025".
+
+    Returns:
+        The day, or None when the calendar has no such day.
+    """
     try:
         day = datetime.strptime(words, "%B %d, %Y")
         return day.replace(tzinfo=UTC).date()  # pragma: no mutate, equivalent: only the day counts
@@ -95,7 +102,14 @@ def _day(words: str) -> date | None:
 
 
 def _seconds(day: date) -> float:
-    """A day at 00:00 UTC, in seconds since 1970."""
+    """A day's start in seconds, for a bar's field.
+
+    Args:
+        day: The day.
+
+    Returns:
+        The seconds from 1970 to 00:00 UTC on that day.
+    """
     return datetime(day.year, day.month, day.day, tzinfo=UTC).timestamp()
 
 
@@ -204,7 +218,15 @@ def discover(get: Get, start: date, end: date) -> dict[int, dict[str, str]]:
 
 
 def _pages(cik: int, get: Get) -> Iterator[dict[str, Any]]:
-    """The pages of a filer's submissions, the newest first."""
+    """The pages of a filer's submissions, the newest first.
+
+    Args:
+        cik: The filer's CIK.
+        get: Reads one URL.
+
+    Yields:
+        Each page's columns, by the column's name.
+    """
     main = json.loads(get(SUBMISSIONS_URL.format(name=f"CIK{cik:010d}.json")))
     yield main["filings"]["recent"]
     for page in main["filings"].get("files", []):

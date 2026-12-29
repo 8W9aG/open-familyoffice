@@ -327,14 +327,11 @@ def sec_edgar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         isn't set.
     """
     del horizon  # a filing has no horizon
-    if symbol == spinoffs.SYMBOL:
-        start = _start(last)
-        first = date.fromisoformat(start) if start else spinoffs.FIRST
-        return spinoffs.bars(spinoffs.paced(_sec), first, datetime.now(UTC).date())
-    if symbol == rights_offerings.SYMBOL:
-        start = _start(last)
-        first = date.fromisoformat(start) if start else rights_offerings.FIRST
-        return rights_offerings.bars(spinoffs.paced(_sec), first, datetime.now(UTC).date())
+    for events in (spinoffs, rights_offerings):
+        if symbol == events.SYMBOL:
+            first = date.fromisoformat(_start(last) or events.FIRST.isoformat())
+            found: list[Bar] = events.bars(spinoffs.paced(_sec), first, datetime.now(UTC).date())
+            return found
     return edgar_events(json.loads(_sec(EDGAR_URL.format(cik=int(symbol)))))
 
 
