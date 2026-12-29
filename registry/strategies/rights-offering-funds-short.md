@@ -4,7 +4,7 @@
 
 - **Claim:** the price of a fund falls while it sells rights to its holders.
 - **Rule:** it sells the fund short from two sessions after the record date until the rights expire, with a long hedge in four ETFs.
-- **Result:** 5.1% a year against bills' 4.1% from 1980 to 2026, with a drawdown of 9.1%, and no positions before March 2008; paper trade.
+- **Result:** 5.1% a year against bills' 4.1% from 1980 to 2026, with a drawdown of 9.0%, and no positions before March 2008; paper trade.
 
 ## The claim
 
