@@ -132,6 +132,30 @@ def _utc() -> datetime:
     return datetime.now(UTC)
 
 
+def _status(asked: int, kept: int, bad: Sequence[tuple[str, Exception]]) -> str:
+    """The status of a venue's pull that came to its end.
+
+    Args:
+        asked: How many books it asked for.
+        kept: How many it kept.
+        bad: The symbol and the error of each malformed book.
+
+    Returns:
+        "ok", or how many books are missing or malformed. An error when it kept none of them.
+    """
+    said = []
+    if lost := asked - kept - len(bad):
+        said.append(f"no order book for {lost} of {asked} markets")
+    if bad:
+        symbol, error = bad[0]
+        said.append(f"malformed order book for {len(bad)} of {asked} markets, such as {symbol}: "
+                    f"{type(error).__name__}: {error}")  # fmt: skip
+    text = redact("; ".join(said))[:290]  # with "error: ", at most 300 characters
+    if not text:
+        return "ok"
+    return text if kept else f"error: {text}"
+
+
 def pull(registry: Registry, store: Store, now: datetime, reads: Mapping[str, Get],
          clock: Clock = _utc) -> dict[str, str]:  # fmt: skip
     """Read and keep the order books of each venue, and log each venue's pull.
@@ -145,21 +169,22 @@ def pull(registry: Registry, store: Store, now: datetime, reads: Mapping[str, Ge
 
     Returns:
         Each venue's status, by its key (``store.series_key``): "ok", how many markets have no
-        book, or why the pull failed. A pull that finds markets but no book at all has failed.
+        book or a malformed one, or why the pull failed. A pull that finds markets but no book
+        at all has failed.
     """
     statuses = {}
     for venue, symbols in wanted(registry).items():
         rows: list[Row] = []
+        bad: list[tuple[str, Exception]] = []
         asked = 0
         try:
-            for _, row in BOOKS[venue](symbols, reads[venue], clock):
+            for symbol, row in BOOKS[venue](symbols, reads[venue], clock):
                 asked += 1
-                if row is not None:
+                if isinstance(row, Exception):
+                    bad.append((symbol, row))
+                elif row is not None:
                     rows.append(row)
-            lost = asked - len(rows)
-            status = f"no order book for {lost} of {asked} markets" if lost else "ok"
-            if lost and not rows:
-                status = f"error: {status}"
+            status = _status(asked, len(rows), bad)
         except Exception as error:  # noqa: BLE001 (one failed venue mustn't stop the tick)
             status = redact(f"error: {type(error).__name__}: {error}")[:300]
         if rows:

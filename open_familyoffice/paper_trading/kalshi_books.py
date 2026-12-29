@@ -182,11 +182,12 @@ def raw_books(tickers: Sequence[str], read: kalshi.Get) -> dict[str, dict[str, A
         read: Reads a URL as JSON.
 
     Returns:
-        Each contract's bids on each side, by its ticker. A contract that the reply lacks has none.
+        Each contract's bids on each side, by its ticker. A contract whose book the reply lacks
+        has none.
     """
     query = urllib.parse.urlencode([("tickers", t) for t in tickers])
     found = read(f"{kalshi.URL}/markets/orderbooks?{query}")["orderbooks"]
-    return {b["ticker"]: b["orderbook_fp"] for b in found}
+    return {b["ticker"]: b["orderbook_fp"] for b in found if "orderbook_fp" in b}
 
 
 def books(tickers: Sequence[str], read: kalshi.Get) -> dict[str, dict[str, Any]]:

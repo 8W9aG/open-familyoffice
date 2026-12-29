@@ -32,10 +32,10 @@ import numpy as np
 from labinacan.progress import Stages
 
 from open_familyoffice import tick
-from open_familyoffice.data.markets.fetchers import Fetcher, fred_known
+from open_familyoffice.data.markets.fetchers import PARTIAL, Fetcher, FetchSkipped, fred_known
 from open_familyoffice.property import files
 from open_familyoffice.property.files import HOMES, MORTGAGE, NAMES, RATE, RENTS
-from open_familyoffice.property.taxes import number
+from open_familyoffice.property.taxes import Floats, number
 from open_familyoffice.schedule import DAILY
 from open_familyoffice.storage.pull_holes import stale
 from open_familyoffice.store.store import KNOWN, Bar, Store
@@ -288,6 +288,24 @@ def _editions(get: Get) -> dict[date, str]:
     return dict(sorted(out.items()))
 
 
+def _gap(levels: Floats, month: int) -> str:
+    """What a month of the rents lacks, when it has only some of them.
+
+    Args:
+        levels: The rents (:func:`files.rent_levels`).
+        month: The month, since January 1995. It can be after the last one.
+
+    Returns:
+        A text that names the first missing rent. "" when the month has every rent, or none.
+    """
+    missing = [name for name, path in zip(NAMES, levels, strict=True)
+               if not np.isfinite(path[month : month + 1]).all()]  # fmt: skip
+    if not missing or len(missing) == len(NAMES):
+        return ""
+    return (f"the rents of {files.first_of(month):%B %Y} lack {len(missing)} of {len(NAMES)}, "
+            f"such as {missing[0]}")  # fmt: skip
+
+
 def rents(root: Path, get: Get) -> list[Bar]:
     """Keep each edition of the rents since the last bar, and make the bars that it adds.
 
@@ -297,9 +315,15 @@ def rents(root: Path, get: Get) -> list[Bar]:
 
     Returns:
         The new bars of ``UK-RENTS``.
+
+    Raises:
+        ValueError: The newest edition's next month lacks some rents. Its bar waits for an edition
+            that has them all, because a bar never changes.
+        FetchSkipped: The same, after some new bars, which it holds.
     """
     last = _last(root, RENTS)
     month, have, out = _month(last.time), kept(root, ONS_RENTS), []
+    gap = ""
     with np.load(root / FOLDER / PATHS) as paths:
         weights = paths["pairs"] / paths["pairs"].sum()  # as in the first history
     new = {d: p for d, p in _editions(get).items() if _known(d) > last.values[KNOWN]}
@@ -311,12 +335,17 @@ def rents(root: Path, get: Get) -> list[Bar]:
             _folder(root, ONS_RENTS, day)
             _note(file, files.download(f"{files.ONS}file?uri={path}/{name}", file, get))
         levels = files.rent_levels(file.read_bytes(), number(day))
-        while month + 1 < number(day) and np.isfinite(levels[:, month + 1]).any():
+        while month + 1 < number(day) and np.isfinite(levels[:, month + 1]).all():
             month += 1
             rents_of = levels[:, month].tolist()
             values = dict(zip(NAMES, rents_of, strict=True))  # pragma: no mutate, equivalent
             mean = float(weights @ levels[:, month])
             out.append(files.month_bar(month, _known(day), {"value": mean, **values}))
+        gap = _gap(levels, month + 1)
+    if gap and out:
+        raise FetchSkipped(f"{PARTIAL}{gap}", out)
+    if gap:
+        raise ValueError(gap)
     return out
 
 

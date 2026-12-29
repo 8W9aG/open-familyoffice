@@ -48,6 +48,11 @@ START, END = datetime(2026, 8, 9, tzinfo=UTC), datetime(2026, 9, 2, tzinfo=UTC) 
 FOLLOW = timedelta(days=31)  # how long the trades are kept after the last launch
 SHARD = timedelta(hours=6)
 PAGE = 1000  # the most signatures that one request gives
+# These two limits are here, and not from data/markets/web.py. That module makes urllib refuse a
+# redirect to another host, and :func:`stored` needs Hugging Face's.
+PAGES = 1000  # the most requests for one span: the longest had 21
+LISTING = 16 * 1024 * 1024  # the most bytes of the list of files, which has 0.3 MB
+PROGRAM = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"  # pump.fun's program
 WORKERS = 4  # the public RPC refuses more requests at once
 MISSED, CHECKED = 1_500, 6_000  # how many missed and archived launches are read from the chain
 ACCOUNTS = 100  # the most accounts that one request gives
@@ -159,8 +164,11 @@ def signatures(before: str, until: str, call: Call = rpc) -> Iterator[dict[str, 
 
     Yields:
         Each one's signature, slot, block time and whether it succeeded.
+
+    Raises:
+        ValueError: The RPC gave no short page in :data:`PAGES` requests.
     """
-    while True:
+    for _ in range(PAGES):
         span = {"limit": PAGE, "before": before, "until": until}
         page = call("getSignaturesForAddress", [MINT_AUTHORITY, span])
         for row in page:
@@ -169,10 +177,14 @@ def signatures(before: str, until: str, call: Call = rpc) -> Iterator[dict[str, 
         if len(page) < PAGE:
             return
         before = page[-1]["signature"]
+    raise ValueError(f"the signatures before {before} have no end in {PAGES} pages")
 
 
 def launches(transaction: dict[str, Any]) -> list[dict[str, Any]]:
     """The launches in one transaction, from the events that pump.fun's program writes.
+
+    Any program can call another with the bytes of such an event, so the instruction must be to
+    :data:`PROGRAM` itself. That program takes an event from no other (#4805).
 
     Args:
         transaction: The RPC's answer to ``getTransaction``.
@@ -181,8 +193,14 @@ def launches(transaction: dict[str, Any]) -> list[dict[str, Any]]:
         One row for each launch, with the archive's column names.
     """
     found = []
+    # An instruction names its program by its place in the message's accounts, then the loaded ones.
+    loaded = transaction["meta"].get("loadedAddresses") or {}
+    accounts = [*transaction["transaction"]["message"]["accountKeys"],
+                *loaded.get("writable", ()), *loaded.get("readonly", ())]  # fmt: skip
     for group in transaction["meta"]["innerInstructions"]:
         for instruction in group["instructions"]:
+            if accounts[instruction["programIdIndex"]] != PROGRAM:
+                continue
             data = b58decode(instruction.get("data", ""))
             if not data.startswith(EVENT):
                 continue
@@ -353,9 +371,15 @@ def archive(root: Path) -> None:
 
     Args:
         root: The staging folder.
+
+    Raises:
+        ValueError: The list of files is larger than :data:`LISTING`.
     """
     with urllib.request.urlopen(TREE, timeout=60) as reply:  # noqa: S310
-        tree = json.load(reply)
+        text = reply.read(LISTING + 1)
+    if len(text) > LISTING:
+        raise ValueError(f"the archive's list of files is over {LISTING} bytes")
+    tree = json.loads(text)
     for kind in TABLES:  # the swaps come last, because their query reads the graduations
         (root / kind).mkdir(parents=True, exist_ok=True)
         todo = [p for p in listed(kind, tree) if not (root / kind / Path(p).name).exists()]

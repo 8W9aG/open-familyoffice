@@ -1,7 +1,8 @@
 """The order books of Coinbase, Kalshi and Polymarket, as they are now (#2648).
 
 Each reader yields one ``(symbol, row)`` for each book that it asked for. The row is None when
-the venue has no such book. A row has:
+the venue has no such book. For a book that can't be read, it is the error, so that one malformed
+book doesn't end the others' snapshot (#4805). A row has:
 
 - ``symbol``: the product, the contract's ticker, or the market's condition id.
 - ``read``: the time that the reply came. ``at`` is the venue's own time of the book, or None.
@@ -24,7 +25,7 @@ import math
 import urllib.error
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, ParamSpec
 
 from labinacan.progress import Progress
 
@@ -41,7 +42,10 @@ Get = Callable[[str], Any]  # reads one URL as JSON
 Clock = Callable[[], datetime]  # gives the time now
 Level = list[float]  # a price and a size
 Row = dict[str, Any]
-Read = Iterator[tuple[str, Row | None]]  # each book's symbol, and its row
+Read = Iterator[tuple[str, Row | None | Exception]]  # each book's symbol, and its row or error
+# What a reply of another form raises. A failed request is an OSError, which ends the snapshot.
+MALFORMED = (ArithmeticError, AttributeError, LookupError, TypeError, ValueError)
+P = ParamSpec("P")
 
 
 def _row(symbol: str, read: datetime, at: str | None, bids: Iterable[Level],
@@ -82,6 +86,25 @@ def _one(url: str, read: Get) -> Any:
         if error.code != NO_BOOK:
             raise
     return None
+
+
+def _tried(
+    make: Callable[P, Row | None], *args: P.args, **kwargs: P.kwargs
+) -> Row | None | Exception:
+    """A book's row, or why it can't be read.
+
+    Args:
+        make: Makes the row.
+        args: Its arguments.
+        kwargs: Its named arguments.
+
+    Returns:
+        What ``make`` returns, or its error when that is one of :data:`MALFORMED`.
+    """
+    try:
+        return make(*args, **kwargs)
+    except MALFORMED as error:
+        return error
 
 
 def _coins(found: Iterable[Sequence[Any]]) -> list[Level]:
@@ -135,17 +158,42 @@ def coinbase_books(products: Sequence[str], read: Get, clock: Clock) -> Read:
     states = coinbase.statuses(read)
     listed = [p for p in products if states.get(p) != "delisted"]
     progress = Progress("Coinbase order books", len(listed))
-    for product in listed:
-        progress.step()
+
+    def one(product: str) -> Row | None:
+        """Read one product's book.
+
+        Args:
+            product: The product id.
+
+        Returns:
+            Its row, or None when it has no book.
+        """
         book = _one(f"{coinbase.API}/products/{product}/book?level=2", read)
         if book is None:
-            yield product, None
-            continue
+            return None
         bids, asks = _coins(book["bids"]), _coins(book["asks"])
-        yield (
-            product,
-            _row(product, clock(), book["time"], bids, asks) | {"depth": depth(bids, asks)},
-        )
+        return _row(product, clock(), book["time"], bids, asks) | {"depth": depth(bids, asks)}
+
+    for product in listed:
+        progress.step()
+        yield product, _tried(one, product)
+
+
+def _kalshi_row(ticker: str, book: Any, now: datetime) -> Row | None:
+    """One Kalshi contract's row.
+
+    Args:
+        ticker: The contract's ticker.
+        book: Its book as Kalshi gives it, or None.
+        now: The time that the reply came.
+
+    Returns:
+        The row, or None when there is no book.
+    """
+    if book is None:
+        return None
+    return _row(ticker, now, None, levels(book.get("yes_dollars")),
+                levels(book.get("no_dollars"), ask=True))  # fmt: skip
 
 
 def kalshi_books(series: Sequence[str], read: Get, clock: Clock) -> Read:
@@ -170,10 +218,7 @@ def kalshi_books(series: Sequence[str], read: Get, clock: Clock) -> Read:
         found = raw_books(part, read)
         now = clock()
         for ticker in part:
-            book = found.get(ticker)
-            yield ticker, None if book is None else _row(
-                ticker, now, None, levels(book.get("yes_dollars")),
-                levels(book.get("no_dollars"), ask=True))  # fmt: skip
+            yield ticker, _tried(_kalshi_row, ticker, found.get(ticker), now)
 
 
 def polymarket_books(series: Sequence[str], read: Get, clock: Clock) -> Read:
@@ -190,21 +235,33 @@ def polymarket_books(series: Sequence[str], read: Get, clock: Clock) -> Read:
     Raises:
         ValueError: A symbol is one market's condition id, not a series.
     """
-    tokens: dict[str, str] = {}
+    records: dict[str, dict[str, Any]] = {}
     for symbol in series:
         which = polymarket.series_filter(symbol, read)
         if which is None:
             raise ValueError(f"{symbol!r} is not a Polymarket series")
         for market, record in polymarket.series_markets(*which, read, only_open=True).items():
             if record.get("acceptingOrders"):
-                tokens[market] = json.loads(record["clobTokenIds"])[0]
-    progress = Progress("Polymarket order books", len(tokens))
-    for market, token in tokens.items():
-        progress.step()
+                records[market] = record
+    progress = Progress("Polymarket order books", len(records))
+
+    def one(market: str) -> Row | None:
+        """Read one market's book.
+
+        Args:
+            market: The condition id.
+
+        Returns:
+            Its row, or None when it has no book.
+        """
+        token = json.loads(records[market]["clobTokenIds"])[0]
         book = _one(f"{CLOB_URL}?token_id={token}", read)
         if book is None:
-            yield market, None
-            continue
+            return None
         at = datetime.fromtimestamp(int(book["timestamp"]) / 1000, UTC).isoformat()
         bids, asks = (levels([(x["price"], x["size"]) for x in book[k]]) for k in ("bids", "asks"))
-        yield market, _row(market, clock(), at, bids, asks)
+        return _row(market, clock(), at, bids, asks)
+
+    for market in records:
+        progress.step()
+        yield market, _tried(one, market)

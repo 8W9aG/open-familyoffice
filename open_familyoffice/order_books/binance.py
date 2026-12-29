@@ -119,6 +119,21 @@ def _lines(data: bytes, what: str) -> list[str]:
     return lines
 
 
+def _is_time(stamp: str) -> bool:
+    """Whether a row's time is a real one, such as "2026-12-27 09:00:07".
+
+    Args:
+        stamp: The time, as the file writes it.
+
+    Returns:
+        False for another form, or for an hour such as 24.
+    """
+    try:
+        return f"{datetime.fromisoformat(stamp):%Y-%m-%d %H:%M:%S}" == stamp
+    except ValueError:
+        return False
+
+
 def read_snapshots(data: bytes, day: date, what: str, span: int = HOUR) -> list[Row]:
     """The snapshots of a day's file, with no ``known``.
 
@@ -135,8 +150,8 @@ def read_snapshots(data: bytes, day: date, what: str, span: int = HOUR) -> list[
         The snapshots, oldest first, as the module describes a row.
 
     Raises:
-        ValueError: The file has no snapshot, one of another day, or a value that is not a finite
-            number of 0 or more.
+        ValueError: The file has no snapshot, one of another day or with no real time, a percentage
+            that is not a finite number, or a value that is not one of 0 or more.
     """
     lines = _lines(data, what)
     first: dict[str, str] = {}
@@ -153,7 +168,8 @@ def read_snapshots(data: bytes, day: date, what: str, span: int = HOUR) -> list[
         if row is None:
             continue
         percent, *pair = map(float, line[SECOND + 1 :].split(","))
-        if line[:DAY] != day.isoformat() or not all(0 <= x < math.inf for x in pair):
+        good = math.isfinite(percent) and all(0 <= x < math.inf for x in pair)
+        if line[:DAY] != day.isoformat() or not _is_time(line[:SECOND]) or not good:
             raise ValueError(f"{what}: a bad row, {line}")
         row["bids" if percent < 0 else "asks"][f"{abs(percent):g}"] = pair
     return list(found.values())

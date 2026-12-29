@@ -28,9 +28,13 @@ def _event(mayhem=True, name="Doge é"):
     return data + bytes([5]) * 32 + bytes([mayhem])
 
 
-def _transaction(*datas):
-    found = [{"data": pp.b58encode(d)} for d in datas]
-    return {"slot": 7, "meta": {"innerInstructions": [{"instructions": [*found, {"parsed": {}}]}]}}
+def _transaction(*datas, program=2, loaded=None):
+    """A transaction whose accounts are the payer, another program and, last, pump.fun's."""
+    found = [{"data": pp.b58encode(d), "programIdIndex": program} for d in datas]
+    inner = [{"instructions": [*found, {"programIdIndex": 2}]}]
+    keys = ["payer", "other", *([] if loaded else [pp.PROGRAM])]
+    return {"slot": 7, "transaction": {"message": {"accountKeys": keys}},
+            "meta": {"innerInstructions": inner, "loadedAddresses": loaded}}  # fmt: skip
 
 
 @pytest.mark.parametrize("data", [b"", b"\0\0\1", bytes(range(40))])
@@ -56,6 +60,37 @@ def test_an_event_with_no_flag_or_a_false_one_is_not_mayhem():
     found = pp.launches(_transaction(_event(mayhem=False), _event()[:-33]))
     assert [f["is_mayhem_mode"] for f in found] == [False, False]
     assert pp.launches(_transaction(b"other")) == []
+
+
+def test_an_event_that_another_program_was_sent_is_not_a_launch():  # #4805
+    assert pp.launches(_transaction(_event(), program=1)) == []
+    loaded = {"writable": ["pool"], "readonly": ["x", pp.PROGRAM]}
+    assert [len(pp.launches(_transaction(_event(), program=n, loaded=loaded)))
+            for n in (2, 3, 4)] == [0, 0, 1]  # fmt: skip
+
+
+def test_the_signatures_must_end(monkeypatch):  # #4805
+    monkeypatch.setattr(pp, "PAGE", 1)
+    monkeypatch.setattr(pp, "PAGES", 3)
+    asked = []
+
+    def call(method, params):
+        asked.append(params[1]["before"])
+        return [{"signature": f"s{len(asked)}", "slot": 1, "blockTime": 2, "err": None}]
+
+    with pytest.raises(ValueError, match="^the signatures before s3 have no end in 3 pages$"):
+        list(pp.signatures("e", "a", call))
+    assert asked == ["e", "s1", "s2"]
+
+
+def test_a_list_of_files_that_is_too_large_is_refused(tmp_path, monkeypatch):  # #4805
+    monkeypatch.setattr(pp.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(b"[ ]"))
+    monkeypatch.setattr(pp, "LISTING", 3)
+    pp.archive(tmp_path)
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(pp.TABLES)
+    monkeypatch.setattr(pp, "LISTING", 2)
+    with pytest.raises(ValueError, match="^the archive's list of files is over 2 bytes$"):
+        pp.archive(tmp_path)
 
 
 def test_the_pages_of_signatures_follow_each_other(monkeypatch):

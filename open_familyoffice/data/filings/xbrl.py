@@ -203,6 +203,41 @@ def _proxy(fact: Mapping[str, Any]) -> bool:
     return str(fact.get("form")).endswith(PROXY_FORMS)
 
 
+def reported(end: str, filed: str) -> bool:
+    """Whether a period had ended when its filing came (#4800).
+
+    A filer can write a wrong year. A rule that reads the newest period would then keep that one,
+    and a pull that starts at the newest bar would miss every later filing.
+
+    Args:
+        end: The period's end, as the filing writes it.
+        filed: The filing date, YYYY-MM-DD.
+
+    Returns:
+        False for a day after ``filed``, or for a text that isn't a date.
+    """
+    try:
+        day = date.fromisoformat(end[:10]).isoformat()
+    except ValueError:
+        return False
+    return day == end[:10] and day <= filed  # Python also reads a date with no hyphens
+
+
+def _counts(fact: Mapping[str, Any], since: str) -> bool:
+    """Whether a fact is one to read, whatever its period.
+
+    Args:
+        fact: One fact of the company-facts file.
+        since: The first filing date to read, YYYY-MM-DD, or "" for every filing.
+
+    Returns:
+        False for a proxy statement's fact, one filed before ``since``, and one whose period ends
+        after its filing (:func:`reported`).
+    """
+    filed: str = fact["filed"]
+    return not _proxy(fact) and filed >= since and reported(fact["end"], filed)
+
+
 def flows_of(document: Mapping[str, Any], concepts: Iterable[str], since: str) -> list[Flow]:
     """Every flow of some concepts, whatever its period. The first concept wins a tie.
 
@@ -219,7 +254,7 @@ def flows_of(document: Mapping[str, Any], concepts: Iterable[str], since: str) -
         units = _units(document, concept)
         for unit in UNITS:
             for fact in units.get(unit, []):
-                if "start" in fact and not _proxy(fact) and fact["filed"] >= since:
+                if "start" in fact and _counts(fact, since):
                     key = (fact["start"], fact["end"], fact["filed"])
                     found.setdefault(key, float(fact["val"]))
     return [(start, end, filed, v) for (start, end, filed), v in found.items()]
@@ -265,7 +300,7 @@ def facts(document: Mapping[str, Any], field: str, since: str = "") -> list[tupl
     :data:`FIELDS` wins. A later filing that repeats a period's value unchanged, as each
     10-K repeats last year's, is left out. So each value after a period's first is a
     restatement. A share count below :data:`MIN_SHARES` is left out (#2532), and so is a
-    proxy statement's fact (:data:`PROXY_FORMS`, #2695).
+    proxy statement's fact (:data:`PROXY_FORMS`, #2695) or one that isn't :func:`reported`.
 
     Args:
         document: The parsed JSON of ``data.sec.gov/api/xbrl/companyfacts/CIK##########.json``.
@@ -287,7 +322,7 @@ def facts(document: Mapping[str, Any], field: str, since: str = "") -> list[tupl
         units = _units(document, concept)
         for unit in UNITS:
             for fact in units.get(unit, []):
-                if flow != ("start" in fact) or _proxy(fact) or fact["filed"] < since:
+                if flow != ("start" in fact) or not _counts(fact, since):
                     continue  # a flow needs a period, a balance a single date
                 if flow:
                     days = (

@@ -53,7 +53,10 @@ ROLLS = {"CDX.NA.IG": 20, HIGH_YIELD: 27}
 FIRST = date(2024, 9, 2)  # the oldest file that could be read on 2026-12-27
 OVERLAP = timedelta(days=7)  # how far back a later pull starts, for a file that came late
 ABSENT = (403, 404)  # the store's answers for a file that is archived or not there yet
-MAX = 32 * 1024 * 1024  # the most bytes of one file, zipped or not: the largest has 4 MB
+MAX = 32 * 1024 * 1024  # the most bytes of one file, not zipped: the largest has 4 MB
+# The most bytes of a zipped file, so that the KEPT ones take at most 64 MB. DTCC's have up to
+# 0.3 MB, and those of Binance, which binance.py reads with :func:`read`, 0.6 MB.
+ZIPPED = 4 * 1024 * 1024
 COLUMNS = 1000  # the most columns of a file, about ten times what DTCC's have
 KEPT = 16  # the files that a process keeps, so that the second index reads none again
 
@@ -283,13 +286,13 @@ def read(url: str) -> tuple[bytes, float]:
         url: The file's URL.
 
     Returns:
-        Its bytes, at most :data:`MAX`, and its ``Last-Modified`` time in seconds since 1970.
+        Its bytes, at most :data:`ZIPPED`, and its ``Last-Modified`` time in seconds since 1970.
     """
     headers = {"User-Agent": web.AGENT}  # pragma: no mutate, equivalent: urllib normalises case
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (a fixed https URL)
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
         published = parsedate_to_datetime(response.headers["Last-Modified"]).timestamp()
-        return web.read(response, url, MAX), published
+        return web.read(response, url, ZIPPED), published
 
 
 def rows(data: bytes, what: str) -> Iterator[dict[str, Any]]:

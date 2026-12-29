@@ -12,7 +12,7 @@ import property_files as made
 import pytest
 
 from open_familyoffice import tick
-from open_familyoffice.data.markets.fetchers import FETCHERS
+from open_familyoffice.data.markets.fetchers import FETCHERS, PARTIAL, FetchSkipped
 from open_familyoffice.property import files, mortgage, releases
 from open_familyoffice.schedule import DAILY
 from open_familyoffice.store.store import KNOWN, Store
@@ -450,3 +450,53 @@ def test_the_fit_says_how_far_it_is(root, capsys):
 def test_the_last_day_of_a_month():
     assert files.last_of(0) == date(1995, 1, 31) and files.last_of(253) == date(2016, 2, 29)
     assert np.array(files.CELLS).shape == (40, 2) and files.NAMES[27] == "london_flat"
+
+
+def _marked(months, *gaps):
+    """The rents with a marker in the first type's cell of a region, or with no cell there."""
+    data = made.rents(months)
+    rows = files.aqr.cells(data, "Table 1")
+    for month, code, text in gaps:
+        for row in rows:
+            if row.get("A") == made._serial(month) and row.get("B") == code:
+                row.pop("AB") if text is None else row.update(AB=text)
+    cells = [[(f"{c}{n}", t, not t.replace(".", "").isdigit()) for c, t in row.items()]
+             for n, row in enumerate(rows, 1)]  # fmt: skip
+    return made.workbook(cells, sheet="Table 1")
+
+
+@pytest.mark.parametrize("text", ["[x]", "..", None])
+def test_a_marker_in_the_rents_reads_as_no_value(text):  # #4805
+    whole = files.rent_levels(made.rents(250), 250)
+    levels = files.rent_levels(_marked(250, (245, made.CODES[1], text)), 250)
+    assert np.isnan(levels[4, 245])
+    levels[4, 245] = whole[4, 245]
+    np.testing.assert_array_equal(levels, whole)
+
+
+def test_a_marker_in_an_old_month_does_not_stop_the_rents(root, web):
+    web.edition("18november2015", 250)
+    path = f"{RENTS}/18november2015"
+    web.editions[path] = ("rents.xlsx", _marked(250, (240, made.CODES[0], "[x]")))
+    assert _ends(releases.rents(root, web)) == ["2015-10-31"]
+
+
+def test_a_new_month_that_lacks_a_rent_waits_for_an_edition_that_has_it(root, web):
+    why = "the rents of October 2015 lack 1 of 40, such as north_east_detached"
+    path = f"{RENTS}/18november2015"
+    web.editions[path] = ("rents.xlsx", _marked(250, (249, made.CODES[0], "[x]")))
+    with pytest.raises(ValueError, match=f"^{why}$"):
+        releases.rents(root, web)
+    web.edition("16december2015", 251)  # the next edition has both months
+    bars = releases.rents(root, web)
+    assert _ends(bars) == ["2015-10-31", "2015-11-30"]
+    assert {_known(b) for b in bars} == {datetime(2015, 12, 17, tzinfo=UTC)}
+
+
+def test_the_months_before_a_gap_are_kept(root, web):
+    web.edition("18november2015", 250)
+    gap = _marked(251, (250, made.CODES[0], None))
+    web.editions[f"{RENTS}/16december2015"] = ("rents.xlsx", gap)
+    with pytest.raises(FetchSkipped, match=f"^{PARTIAL}the rents of November 2015 lack 1") as why:
+        releases.rents(root, web)
+    assert _ends(why.value.bars) == ["2015-10-31"]

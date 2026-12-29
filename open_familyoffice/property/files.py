@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import io
+import math
 import urllib.request
 from collections.abc import Callable, Mapping
 from datetime import UTC, date, datetime, time, timedelta
@@ -28,7 +29,7 @@ from open_familyoffice.units import Source
 if TYPE_CHECKING:
     import duckdb
 
-SALES = "http://prod1.publicdata.landregistry.gov.uk.s3-website-eu-west-1.amazonaws.com/"
+SALES = "https://s3-eu-west-1.amazonaws.com/prod1.publicdata.landregistry.gov.uk/"
 ONS = "https://www.ons.gov.uk/"
 _BANK = (
     "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&"
@@ -37,6 +38,7 @@ _BANK = (
 MORTGAGE, BILLS, GILT, DOLLARS = "IUMBV34", "IUMBEDR", "IUMAMNPY", "XUMLUSS"
 BANK = _BANK + ",".join((MORTGAGE, BILLS, GILT, DOLLARS))
 PAUSE = 60  # seconds without a byte before a download fails
+LARGEST = 1024 * 1024 * 1024  # the most bytes of one file: a year of sales has about 0.2 GB
 BOOK = 512 * 1024 * 1024  # the most bytes of a workbook's sheet
 REGIONS = tuple(COUNTIES)
 CODES = (*(f"E1200000{n}" for n in range(1, 10)), "W92000004")  # the ONS's, in the same order
@@ -109,11 +111,14 @@ def download(url: str, path: Path, get: Callable[[str], Any] = opened) -> dict[s
         The address, the size and the time of the pull.
 
     Raises:
-        ValueError: Fewer bytes came than the server said.
+        ValueError: Fewer bytes came than the server said, or more than :data:`LARGEST`.
     """
     part = path.with_suffix(".part")
     with get(url) as response, part.open("wb") as file:
         while piece := response.read(1 << 20):  # pragma: no mutate, equivalent: any size
+            if file.tell() + len(piece) > LARGEST:
+                part.unlink()
+                raise ValueError(f"{path.name}: more than {LARGEST} bytes came")
             file.write(piece)
         said = response.headers.get("Content-Length")
     size = part.stat().st_size
@@ -260,6 +265,21 @@ def sheet(data: bytes, code: str) -> list[dict[str, str]]:
     return [row for row in rows if "A" in row and row["A"].isdigit() and code in row]
 
 
+def _level(text: str) -> float:
+    """The number in a cell of the rents.
+
+    Args:
+        text: The cell's text. The ONS writes a marker such as "[x]" where it has no value.
+
+    Returns:
+        The number, or nan when there is none.
+    """
+    try:
+        return float(text)
+    except ValueError:
+        return math.nan
+
+
 def rent_levels(data: bytes, months: int) -> Floats:
     """The rents in pounds of the Price Index of Private Rents.
 
@@ -276,5 +296,5 @@ def rent_levels(data: bytes, months: int) -> Floats:
         if row["B"] in CODES and month < months:
             first = CODES.index(row["B"]) * len(TYPES)
             for n, (_, _, column) in enumerate(TYPES.values()):
-                out[first + n, month] = float(row[column])
+                out[first + n, month] = _level(row.get(column, ""))
     return out
