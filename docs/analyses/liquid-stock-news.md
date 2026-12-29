@@ -36,3 +36,31 @@ No return of these eight rules was computed before this section was committed. `
 - Eight rules at a t of 2 can give a false pass in discovery. The confirmation is there for that.
 - The spreads are fitted and not quoted.
 - The peers' reports are matched by returns and not by industry.
+
+## Result of EQ1: nothing goes on
+
+Two data faults were repaired after a first run that gave no net numbers: missing spreads, and 1,101 opening prices more than 50% from the last close. The rules didn't change. The years are 2009 to 2017.
+
+| Rule | After costs | t | Before costs | t |
+| --- | --- | --- | --- | --- |
+| Q1 drift | -0.44 | -1.3 | +0.37 | 1.1 |
+| **Q2 before the report** | **+0.37** | **1.1** | **+1.25** | **3.8** |
+| Q3 quiet reversal | -1.00 | -3.0 | +0.34 | 1.0 |
+| Q4 news goes on | -0.20 | -0.6 | +0.64 | 1.9 |
+| Q5 peers lead | -0.13 | -0.4 | +0.18 | 0.5 |
+| Q6 peers report first | -0.08 | -0.2 | +0.81 | 2.4 |
+| Q7 four reports | -0.06 | -0.2 | +0.16 | 0.5 |
+| Q8 apart from its peers | -0.90 | -2.7 | +0.81 | 2.4 |
+
+The years from 2018 weren't read.
+
+## EQ2, fixed before its test
+
+Q2 has a gain before costs that is too large for chance. So its 26,840 expected reports were split six ways, in the years to 2017 only. The gain is in the seven sessions around the report, with nothing on the days before and after them. It is also a habit of the stock: stocks that rose before their own past reports rise again. The top two fifths gained 36 basis points a report, with t of 3.8 and 4.0. A stock that fell in the week before gained more too.
+
+**This is a choice made after seeing the discovery years.** Only the years from 2018 can prove it.
+
+- **Q9:** as Q2, but only stocks whose own **past gain** is in the top two fifths. The past gain is the mean hedged return over the seven sessions to the one after the filing's date, over the last 4 to 8 reports. The fifths are those of the past year's expected reports.
+- **Q10:** as Q9, and the stock's return in sessions 11 to 7 before the expected report, over its volatility, is in the lower half of the past year's.
+- **Discovery:** a t-statistic of 2 or more after costs, on 2009 to 2017.
+- **Confirmation, from 2018, one time:** a monthly Sharpe ratio of +0.6 or more, a t-statistic of **2.3** or more, because there are two rules, and a ratio above 0 from 2023.
