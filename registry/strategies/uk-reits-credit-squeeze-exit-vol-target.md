@@ -134,3 +134,7 @@ A volatility target limits the loss in one quarter. It does not limit a loss tha
 ## Literature issues
 
 None was opened. Each source has a page in `docs/literature/`. This was an unattended run with no web search.
+
+## Later trials
+
+**2026-12-29:** [`uk-reits-strongest-squeeze-exit-vol-target`](uk-reits-strongest-squeeze-exit-vol-target.md) is trial 3 of this family. It adds Segro and holds the strongest of the three companies, with the same exit and volatility target. With three trials, this rule's deflated Sharpe ratio is 0.741. Its verdict is still `rejected`.
