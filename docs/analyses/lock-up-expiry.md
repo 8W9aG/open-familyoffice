@@ -129,3 +129,17 @@ The rule is now in the registry (#4865), and the harness gives less than the stu
 | **The pool of fifteen, with the drift rule** | **+1.86** | **+1.85** | **5.5** | **+1.65** | **paper trade** |
 
 The estimate for the pool was +1.96. **The goal of 2.0 is not met.**
+
+## Would a larger account help? No (2026-12-30)
+
+The harness trades with USD 100,000. The author expected the minimum commission of USD 1 to explain why the pool gave +1.85 and not the +1.96 of the estimate. So the same pool ran one time with USD 1,000,000, on the same data. This run is not official, and its record isn't in the registry.
+
+| Monthly, after costs | USD 100,000 (official) | USD 1,000,000 |
+| --- | --- | --- |
+| From 1991 | +1.45 | +1.34 |
+| From 2010 | +1.86 | +1.73 |
+| **From 2018** | **+1.85** | **+1.68** |
+| From July 2021 | +1.42 | +1.22 |
+| From 2023 | +1.65 | +1.47 |
+
+**The guess was wrong for this size.** The larger account earns about 0.5% a year less from 2018. A larger order pays the minimum commission less often, but it moves the price more, and the members trade small funds and stocks. The run doesn't split the costs, so the cause is likely and not measured. Sizes between the two were not tried.
