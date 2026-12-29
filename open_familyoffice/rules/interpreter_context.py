@@ -23,6 +23,7 @@ from open_familyoffice.data.macro import wikipedia as wikipedia
 from open_familyoffice.data.macro.cot import DATASET as COT_DATASET
 from open_familyoffice.data.markets.actions import DIVIDEND, total_index
 from open_familyoffice.data.markets.fetchers import BACKFILL
+from open_familyoffice.grammar import traded
 from open_familyoffice.overnight import reads as nights
 from open_familyoffice.rules import cup_reads, dcf_reads, emotion_reads, greenwald, pair_reads
 from open_familyoffice.rules.bartime import acting, hours, month_days, weekend
@@ -38,7 +39,7 @@ VOLUMES = ("traded", "quote")  # what volume counts: the units traded, or their 
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
 BAR_INPUTS = ("price", "volume", "clock", *MONTH_DAYS, "insider", "copied", "followed", "views",
               "carry", "since", "ticker", *EVENT_WINDOWS, "emotion", "cup", "regime", "calm", "nav",
-              *nights.INPUTS)  # fmt: skip
+              "traded", *nights.INPUTS)  # fmt: skip
 INPUTS = ("series", "filed", "text", "cot", "earnings", "greenwald", "narrative", "piotroski",
           "member", *(op for op in BAR_INPUTS if op not in EVENT_WINDOWS))  # fmt: skip
 # Seconds after its time, the day's end, that a views bar with no known release is public.
@@ -309,6 +310,8 @@ class Context:
         """
         if op == "ticker":  # another ticker's close, on this ticker's bars (#1188)
             return pair_reads.aligned(self, args["id"])
+        if op == "traded":  # the close with the later splits undone (#4813)
+            return (xs := traded.on_bars(self)), len(xs)
         if op == "cot":  # the ticker's own CFTC COT report, read as a series
             args = {"dataset": COT_DATASET, "symbol": f"{args['report']}.{self.ticker}",
                     "field": args["field"]}  # fmt: skip
@@ -364,12 +367,9 @@ class Context:
             )
         if op in MONTH_DAYS:
             weekdays, end = key[3] == "weekdays", op == "month_end"
-            return (
-                self.data.ticker(self.ticker),
-                lambda bs: [
-                    month_days(b.time, weekdays=weekdays, end=end) for b in bs if CLOSE in b.values
-                ],
-            )
+            return self.data.ticker(self.ticker), lambda bs: [
+                month_days(b.time, weekdays=weekdays, end=end)
+                for b in bs if CLOSE in b.values]  # fmt: skip
         if op == "volume":
             return self.data.ticker(self.ticker), lambda bs: _volumes(bs, key[2] == "quote")
         if op == "price":

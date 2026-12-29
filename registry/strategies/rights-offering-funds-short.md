@@ -1,5 +1,11 @@
 # Funds that sell rights to their holders, sold short
 
+## In brief
+
+- **Claim:** the price of a fund falls while it sells rights to its holders.
+- **Rule:** it sells the fund short from two sessions after the record date until the rights expire, with a long hedge in four ETFs.
+- **Result:** 5.1% a year against bills' 4.1% from 1980 to 2026, with a drawdown of 9.1%, and no positions before March 2008; paper trade.
+
 ## The claim
 
 A closed-end fund or a business development company that sells rights gives its holders the right to buy new shares below the market price. The price of the fund should fall from the start of the offer until the rights expire.
@@ -32,3 +38,25 @@ This part was committed before the harness ran the rule.
 - **Refuted:** when the return over bills is not above 0 by two standard errors.
 - **The years are not new.** The study first tested a rule with two legs, and it failed. This rule is its short leg, chosen after the result was seen. So a pass here confirms the arithmetic and the costs. It is not fresh evidence for the idea.
 - **A warning is known already.** The study found 29 more trades after it chose the rule. They gained 3.3% each on average, but the 14 of them since 2018 lost 2.1% each.
+
+## The result
+
+The harness ran the rule once. The verdict is **paper trade**.
+
+| Monthly, over the bills | From the first position | t | From 2018 | t | From July 2021 | From 2023 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sharpe ratio | +0.57 | 2.5 | +0.68 | 2.0 | +0.43 | +0.83 |
+
+**The thesis is not refuted, but the ratio is under the one expected.** The return over the bills is above 0 by more than two standard errors. The study expected +0.92 from 2018, and the harness gives +0.68.
+
+- **The trades are the same.** The harness makes 166 of the study's 171 trades, and two more.
+- **The account's size makes the difference.** The account starts in 1980 with USD 100,000, and has grown to about USD 626,000 by 2018. Its orders reach the volume cap in small funds. So it takes part of a position, and leaves it days late. A diagnostic run with an account of USD 85,000 in 2018 gives +0.90. It is not a result of its own.
+- **Five trades are missing.** The reader of the filings finds no terms for TYG in 2026 and GECC in 2022, and the basket leaves out one more fund. It was not changed, because the returns of those trades had been seen.
+
+## What weakens it
+
+- **The rule was chosen after its result was seen.** It is one leg of a rule that failed.
+- **The fee to borrow is an assumption.** At 20% a year in place of 10%, the study's ratio from 2018 falls by half.
+- **Whether the shares can be borrowed isn't known.** Only one offer was checked. Its shares were there on each day.
+- **Survivorship:** most of the funds are those that a free source still has prices for.
+- **Tax:** the record is before tax, because the tax rules here don't cover short positions.

@@ -25,7 +25,7 @@ parameters:
 rule:
   score: >-
     offering(price(all, reinvested), [ticker(SPY), ticker(MUB), ticker(HYG), ticker(LQD)],
-    price >= $floor and mean(volume(quote), days) >= $traded,
+    traded >= $floor and mean(volume(quote), days) >= $traded,
     wait, least, slots, share, samples, few, span, fee)
   sizing:
     weights: share
