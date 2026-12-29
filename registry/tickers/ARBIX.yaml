@@ -1,0 +1,8 @@
+name: Absolute Convertible Arbitrage Fund, Institutional Shares
+market: bonds
+venue: Absolute Advisers (mutual fund)
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: ARBIX

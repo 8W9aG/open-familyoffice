@@ -1,0 +1,8 @@
+name: Scottish League Two (SC3)
+market: sports betting
+venue: football-data.co.uk
+regulated: true
+currency: GBP
+sources:
+  - dataset: football-data
+    symbol: SC3

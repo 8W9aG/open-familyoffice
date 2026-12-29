@@ -1,0 +1,8 @@
+name: Scottish Premiership (SC0)
+market: sports betting
+venue: football-data.co.uk
+regulated: true
+currency: GBP
+sources:
+  - dataset: football-data
+    symbol: SC0
