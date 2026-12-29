@@ -1,0 +1,10 @@
+name: "China Fund Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CHN"
+  - dataset: sec-edgar
+    symbol: "845379"

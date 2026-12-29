@@ -1,0 +1,42 @@
+name: Companies that sell rights to their holders, sold short
+description: "A company that sells rights gives its holders new shares below the market price, and its price tends to fall until the rights expire. The rule sells the stock short at the close of the second session after the later of the final prospectus and the record date. It buys it back at the close of the expiry date. It trades only a stock at USD 3 or more that trades USD 1 million a day. Each short is 10% of the capital, with at most five open. A regression of the stock's returns on SPY, MUB, HYG and LQD sizes a long hedge for each. A fee of 20% a year to borrow is an assumption."
+horizon: daily
+status: prelive
+family: rights-offering-funds-short
+basket: rights-offering-companies
+benchmark: cash
+leverage: 2
+datasets:
+  - {dataset: sec-edgar, symbol: rights-offerings}
+parameters:
+  wait: 2
+  least: 3
+  slots: 5
+  share: 0.1
+  samples: 50
+  few: 24
+  span: 5
+  fee: 0.20
+  floor: 3
+  days: 60
+  traded: 1000000
+  gross: 2
+  buffer: 0.1
+rule:
+  score: >-
+    offering(price(all, reinvested), [ticker(SPY), ticker(MUB), ticker(HYG), ticker(LQD)],
+    price >= $floor and mean(volume(quote), days) >= $traded,
+    wait, least, slots, share, samples, few, span, fee)
+  sizing:
+    weights: share
+    side: sign
+    gross: gross
+    buffer: buffer
+wanted:
+  - dataset: stock-borrow-fees
+    provider: iBorrowDesk, from Interactive Brokers' daily list
+    access: paid
+    cost: USD 29 a month
+    adds: "The fee to borrow each share on each day since 2015, and how many shares could be borrowed."
+    expected: "A true cost for each short. Today the fee is an assumption, and a share that no one lends can't be sold short."
+    impact: high

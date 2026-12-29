@@ -1,0 +1,10 @@
+name: "Anixa Biosciences Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ANIX"
+  - dataset: sec-edgar
+    symbol: "715446"

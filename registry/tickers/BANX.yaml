@@ -1,0 +1,10 @@
+name: "ArrowMark Financial Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BANX"
+  - dataset: sec-edgar
+    symbol: "1578987"

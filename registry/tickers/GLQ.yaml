@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "GLQ"
+  - dataset: sec-edgar
+    symbol: "1316463"
 spread:
   bps: 29.2
   since: 2011-12-01

@@ -1,0 +1,10 @@
+name: "Brookfield Glbl Lstd Infrstr Incm Fd Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "INF"
+  - dataset: sec-edgar
+    symbol: "1522807"

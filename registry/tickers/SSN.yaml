@@ -1,0 +1,10 @@
+name: "Samson Oil & Gas Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SSN"
+  - dataset: sec-edgar
+    symbol: "1404079"

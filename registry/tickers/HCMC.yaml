@@ -1,0 +1,10 @@
+name: "Healthier Choices Management Corp."
+market: equities
+venue: OTC Markets
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HCMC"
+  - dataset: sec-edgar
+    symbol: "844856"

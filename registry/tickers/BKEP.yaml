@@ -1,0 +1,10 @@
+name: "Blueknight Energy Partners, L.p."
+market: equities
+venue: OTC Markets
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BKEP"
+  - dataset: sec-edgar
+    symbol: "1392091"

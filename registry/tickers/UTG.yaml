@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "UTG"
+  - dataset: sec-edgar
+    symbol: "1263994"
 spread:
   bps: 15.5
   since: 2011-12-01

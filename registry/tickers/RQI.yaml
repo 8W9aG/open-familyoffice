@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "RQI"
+  - dataset: sec-edgar
+    symbol: "1157842"
 spread:
   bps: 13.4
   since: 2011-12-01

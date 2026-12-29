@@ -1,0 +1,10 @@
+name: "Attunity Ltd"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ATTU"
+  - dataset: sec-edgar
+    symbol: "893821"

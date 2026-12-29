@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "BUI"
+  - dataset: sec-edgar
+    symbol: "1528988"
 spread:
   bps: 31.8
   since: 2011-12-01

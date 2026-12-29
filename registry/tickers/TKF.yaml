@@ -1,0 +1,10 @@
+name: "Turkish Investment Fund Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TKF"
+  - dataset: sec-edgar
+    symbol: "856218"

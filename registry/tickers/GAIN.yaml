@@ -1,0 +1,10 @@
+name: "Gladstone Investment Corporation"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "GAIN"
+  - dataset: sec-edgar
+    symbol: "1321741"

@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "UTF"
+  - dataset: sec-edgar
+    symbol: "1275617"
 spread:
   bps: 13.6
   since: 2011-12-01

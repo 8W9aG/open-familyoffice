@@ -1,0 +1,10 @@
+name: "Security Bank Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SBKC"
+  - dataset: sec-edgar
+    symbol: "925464"

@@ -1,0 +1,10 @@
+name: "Williams Industrial Services Group Inc."
+market: equities
+venue: OTC Markets
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "WLMSQ"
+  - dataset: sec-edgar
+    symbol: "1136294"

@@ -1,0 +1,15 @@
+name: "CTI BioPharma Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CTIC"
+  - dataset: sec-edgar
+    symbol: "891293"
+spread:
+  bps: 78.87
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-29

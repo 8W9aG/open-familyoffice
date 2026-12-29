@@ -1,0 +1,10 @@
+name: "AC Immune SA"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ACIU"
+  - dataset: sec-edgar
+    symbol: "1651625"

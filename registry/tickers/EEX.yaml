@@ -1,0 +1,10 @@
+name: "Emerald Holding Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "EEX"
+  - dataset: sec-edgar
+    symbol: "1579214"

@@ -1,0 +1,10 @@
+name: "DWS Strategic Income Trust"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "KST"
+  - dataset: sec-edgar
+    symbol: "919708"

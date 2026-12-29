@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "SWZ"
+  - dataset: sec-edgar
+    symbol: "813623"
 spread:
   bps: 30.1
   since: 2011-12-01

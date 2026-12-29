@@ -1,0 +1,10 @@
+name: "Tata Motors Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TTM"
+  - dataset: sec-edgar
+    symbol: "926042"

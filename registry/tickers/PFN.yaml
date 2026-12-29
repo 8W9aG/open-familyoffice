@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "PFN"
+  - dataset: sec-edgar
+    symbol: "1296250"
 spread:
   bps: 15.1
   since: 2011-12-01

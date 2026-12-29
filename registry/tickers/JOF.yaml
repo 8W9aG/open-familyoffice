@@ -1,0 +1,10 @@
+name: "Japan Smaller Capitalization Fund Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "JOF"
+  - dataset: sec-edgar
+    symbol: "859796"

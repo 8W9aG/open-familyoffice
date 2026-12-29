@@ -1,0 +1,10 @@
+name: "Euroseas Ltd"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ESEA"
+  - dataset: sec-edgar
+    symbol: "1341170"

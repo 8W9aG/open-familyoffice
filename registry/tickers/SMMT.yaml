@@ -1,0 +1,10 @@
+name: "Summit Therapeutics Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SMMT"
+  - dataset: sec-edgar
+    symbol: "1599298"

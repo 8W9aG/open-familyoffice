@@ -1,0 +1,10 @@
+name: "Option Care Health Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OPCH"
+  - dataset: sec-edgar
+    symbol: "1014739"

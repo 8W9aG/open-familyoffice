@@ -1,0 +1,15 @@
+name: "ConnectOne Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CNOB"
+  - dataset: sec-edgar
+    symbol: "712771"
+spread:
+  bps: 107.99
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-29

@@ -1,0 +1,10 @@
+name: "Western Capital Resources, Inc."
+market: equities
+venue: OTC Markets
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "WCRS"
+  - dataset: sec-edgar
+    symbol: "1363958"

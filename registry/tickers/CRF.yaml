@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "CRF"
+  - dataset: sec-edgar
+    symbol: "33934"
 spread:
   bps: 13.0
   since: 2011-12-01
