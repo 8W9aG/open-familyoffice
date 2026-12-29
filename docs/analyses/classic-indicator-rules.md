@@ -71,3 +71,17 @@ The maintainer asked for single stocks as well. This part is fixed before it is 
 - **Time and costs:** a signal at the close of day t trades at the close of day t+1. A trade costs 5 basis points one way. Shorts pay 0.5% a year.
 - **A pass:** a t above 2.4 on monthly returns since 2011, the bar for three tests at 5%, and a monthly Sharpe ratio of 0.5 or more since 2018.
 - **Expected:** TS near 0. RS above 0 before costs, because short-term reversal is known, and near 0 after them.
+
+## Result for single stocks: RSI(2) is real before costs, and loses after them
+
+Run once. Sharpe ratios are of monthly returns since 2011.
+
+| Rule | Before costs | t | After costs | t | After costs since 2018 | Turnover a year |
+| --- | --- | --- | --- | --- | --- | --- |
+| TS, trend | -0.11 | -0.4 | -0.34 | -1.4 | -0.31 | 22 times |
+| RS, RSI(2) both sides | **+0.67** | **2.7** | -0.29 | -1.2 | -0.26 | 156 times |
+| RL, RSI(2) long only | +0.26 | 1.0 | -0.79 | -3.1 | -0.64 | 91 times |
+
+- **RS** earns 5.6% a year before the costs of its trades and its borrowing. It pays for itself only when a trade costs under about 3.6 basis points. The test assumes 5.
+- **No rule passes.** None goes to the harness, and the same rules aren't run on futures or crypto. Three crossover rules on futures have records already, and a trade in a coin costs 90 basis points here.
+- **A small fault:** a filter to save memory left out the stocks that never traded USD 20 million a day. The 1,000th stock traded USD 15 million a day in 2010. So a few small stocks are missing in the first years.
