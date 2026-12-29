@@ -261,7 +261,7 @@ Bitcoin moves the reported profit, but little of the value: 11,509 coins are a s
 | `crypto-monthly-paper-trades-hrp` | 0.71 | candidate |
 | `equities-quarterly-invvol` | 0.35 | candidate |
 | `bonds-daily-curve-carry-two-equity-rules-hrp` | 0.35 | candidate |
-| `equities-weekly-four-sources-minvar` | 0.29 | candidate |
+| `equities-weekly-four-sources-minvar` | 0.30 | candidate |
 | `all-kinds-climbed-pool` | 0.63 | **rejected** |
 | `equities-daily-four-rules-hrp` | 0.12 | **rejected** |
 

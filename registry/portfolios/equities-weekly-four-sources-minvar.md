@@ -2,7 +2,7 @@
 
 - **Claim:** Shrunk minimum variance over four weekly equity sleeves, each from its own data, beats its best member's Sharpe ratio of +0.72.
 - **Rule:** Hold the attention, insider-buying, euro-rate EFA and REIT-lead IVV sleeves, with Ledoit-Wolf shrunk minimum-variance weights over 126 bars.
-- **Result:** Sharpe +0.29 against buy-and-hold's +0.70 from 1962 to 2026, with a drawdown of 45% against 52%; candidate.
+- **Result:** Sharpe +0.30 against buy-and-hold's +0.70 from 1962 to 2026, with a drawdown of 45% against 52%; candidate.
 
 ## The draw
 
@@ -88,6 +88,19 @@ The same daily series, from the record, on the spans when the sleeves trade (Sha
 | 2016-07-06 (all four trade) | +0.48 | +0.71 | +0.62 | +0.17 | +0.10 | +0.84 |
 
 **Rerun after a data fix (#3904).** `sec-insiders` counted some trades twice. The sleeve `insider-open-market-buyers` reads it. On the corrected sums, the portfolio earns 7.20% a year, against 7.19% before the fix. The verdict is the same. The other numbers on this page are from the first run.
+
+**Rerun on the corrected Form 4 history (2026-12-30, #4884).** #4868 removed false insider purchases, such as Alphabet's on 2017-02-01, and reran `insider-open-market-buyers`, but not this portfolio. This run is as of the same time as the earlier record. The sleeve now differs from the strategy's own record on 42 of 4,532 days by more than 0.02 points, against 299 before. It differs from the earlier sleeve by that much on 262 days, by at most 0.3 points a day, in 2009, 2010, 2016 to 2018 and 2022. The other three sleeves are the same on every day. No check changes its result, and the claim is still refuted.
+
+| | Before | After |
+| --- | ---: | ---: |
+| Verdict | candidate | candidate |
+| Return a year, net | +7.01% | +7.03% |
+| Sharpe ratio, net | +0.294 | +0.296 |
+| Maximum drawdown | −44.8% | −44.8% |
+| Deflated Sharpe ratio | 0.991 | 0.991 |
+| Sharpe ratio over cash since 2016-07-06, when all four trade | +0.44 | +0.45 |
+
+On that last span, `sp100-attention` alone has +0.67. On the whole record, the portfolio has +0.27 over cash and `1/N` of the same four has +0.31. The mean weights change by at most 0.03 points. The numbers below are from the first run.
 
 **Verdict label: candidate.** The look-ahead oracle, the deflated Sharpe ratio (**DSR 0.994** against 0.95, over 1 trial) and position (35% mean gross exposure) passed. **StepM** failed: it doesn't reject zero alpha at a family-wise error of 10%. The **excess after costs and tax** failed: the mean excess over buy and hold is **−0.000361** a period. The book doesn't qualify for the shared pool (exposure null p = 0.873). Warnings: survivorship (on 2008-12-03 only 79 of the S&P 100's members have prices here), a lower tail exponent of 1.77 ± 0.06 (#455). Costs take 8% of the Sharpe ratio before costs.
 
