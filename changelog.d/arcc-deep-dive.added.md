@@ -1,0 +1,1 @@
+- Add `ARCC` deep dive with three private-credit literature reviews, quarterly ticker report `docs/tickers/ARCC.md`, ten backtested `arcc-*` strategies, and post-test analysis post.
