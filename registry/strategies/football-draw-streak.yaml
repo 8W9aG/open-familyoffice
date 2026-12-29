@@ -1,0 +1,22 @@
+name: Back the draw when a team has drawn its last three matches
+description: "On the Turkish Süper Lig (T1), the English National League (EC), the Scottish Championship (SC1), the Scottish Premiership (SC0) and the Dutch Eredivisie (N1). A team's draw streak is the number of its last league matches in the same division and season, before the match date, that ended in a draw. When at least one team of a match drew each of its last 3 such matches, it bets one unit, 1% of the bankroll, on the draw, at the best pre-match draw price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Home and away wins and other matches aren't bet. The rule is this unit's own, after Tversky and Kahneman (1971) and Terrell (1994) on the gambler's fallacy. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [T1, EC, SC1, SC0, N1]
+benchmark: cash
+parameters:
+  min_draws: 3
+  unit_stake: 0.01
+wanted:
+  - dataset: football-data-totals
+    provider: football-data.co.uk (the over and under 2.5 goals columns of its match files)
+    access: free
+    adds: Each match's pre-match and closing odds on over and under 2.5 goals across T1, EC, SC1, SC0 and N1
+    expected: Separates low-scoring tactical draw streaks, which totals odds already price, from draw streaks driven by chance
+    impact: medium
+  - dataset: football-betting-volumes
+    provider: Betfair Exchange historical market volume files
+    access: paid
+    adds: Traded volume on home, draw and away outcomes before kick-off for each match
+    expected: Tests directly whether recreational money avoids the draw after a three-draw streak
+    impact: low
