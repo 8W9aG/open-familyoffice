@@ -4,7 +4,7 @@
 
 - **Claim:** Holding the single strongest US mega-cap technology platform each month with a 200-day trend filter captures secular regime leaders while capping drawdown.
 - **Rule:** Monthly, hold the top-1 stock among `AAPL`, `MSFT`, `GOOG`, `AMZN`, and `NVDA` by 126-day return if its 200-day return is positive, scaled to 18% volatility, else bills.
-- **Result:** +19.15%/yr, Sharpe +0.813, DD −32.97%, DSR 1.000 over 11,399 days; candidate.
+- **Result:** +19.16%/yr, Sharpe +0.813, DD −32.97%, DSR 1.000 over 11,399 days; candidate.
 
 ## The claim and mechanism
 

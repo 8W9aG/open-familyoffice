@@ -100,6 +100,13 @@
   reason: >-
     The sleeve has 14 times the capital in 2016, so the volume cap cuts more fills. The clock has
     other markets' bars too. A replay leaves 190 days, and #4885 reruns the portfolio.
+- strategy: crypto-beat-bitcoin-quarterly
+  portfolios: [crypto-monthly-paper-trades-hrp]
+  opposite: 0
+  differing: 0.36
+  reason: >-
+    The sleeve has 14 times the capital in 2016, so the volume cap cuts more fills. The clock has
+    other markets' bars too. A replay leaves 79 days, and #4885 reruns the portfolio.
 
 # One of the two records is stale, and an issue reruns it.
 - strategy: accruals-sp100
@@ -112,19 +119,3 @@
   opposite: 0
   differing: 0.07
   reason: "The portfolio is stale: it predates the corrected Form 4 history (#4884)."
-- strategy: crypto-52-week-high-monthly
-  portfolios: [crypto-monthly-founders-invvol, crypto-weekly-founders-hrp]
-  opposite: 0
-  differing: 0.13
-  reason: "The strategy's record is stale: it predates the purchase budget of #4243 (#4883)."
-- strategy: crypto-beat-bitcoin-quarterly
-  portfolios: [crypto-weekly-founders-hrp]
-  opposite: 0
-  differing: 0.26
-  reason: "The strategy's record is stale: it predates the purchase budget of #4243 (#4883)."
-- strategy: crypto-beat-bitcoin-quarterly
-  portfolios: [crypto-monthly-paper-trades-hrp]
-  opposite: 0
-  differing: 0.33
-  reason: >-
-    The strategy's record is stale (#4883), and the sleeve has 14 times the capital in 2016.

@@ -4,7 +4,7 @@
 
 - **Claim:** Pairing buyback-driven `AAPL` with high-dividend value `SCHD` in a monthly momentum switch cushions tech drawdowns and improves risk-adjusted returns.
 - **Rule:** Monthly, hold the stronger of `AAPL` or `SCHD` by 126-day return if its 200-day return is positive, scaled to 15% volatility, else Treasury bills.
-- **Result:** +12.08%/yr, Sharpe +0.628, DD −29.75%, DSR 1.000 over 11,399 days; candidate.
+- **Result:** +12.07%/yr, Sharpe +0.627, DD −29.75%, DSR 1.000 over 11,399 days; candidate.
 
 ## The claim and mechanism
 
