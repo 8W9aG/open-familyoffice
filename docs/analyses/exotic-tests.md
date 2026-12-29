@@ -46,3 +46,33 @@
 - **Trade, each month:** sell short those with a premium above 1.5, and buy those below 0.9, in equal weights. At most 10% of the capital each.
 - **Hedge:** bitcoin through IBIT, with the beta of the last 60 sessions. **Borrow fee:** 10% a year.
 - **Limit known before the test:** the tag exists only from late 2024. Two years can't reach the t-statistic unless the ratio is over 1.8. A good result is a reason to watch it, and not a pass.
+
+## Result of BK1: fails
+
+75 companies passed the limits. On average the shares **rose** 26% in the 126 sessions, and the median change was +4%.
+
+| Borrow fee | From 2018 | t | From 2023 | Worst month |
+| --- | --- | --- | --- | --- |
+| None | -0.37 | -1.1 | -0.08 | -9.1% |
+| **50% a year** | **-0.76** | **-2.3** | **-0.40** | -9.5% |
+| 100% a year | -1.11 | -3.3 | -0.71 | -9.9% |
+| 200% a year | -1.67 | -5.0 | -1.29 | -10.7% |
+
+- **A few shares rise many times over.** General Growth went up eight times, and 12 of the 75 doubled at some point.
+- **A limit of the data:** of 399 companies, only 148 have prices after the filing. The others may be the ones that fell most.
+
+## Result of TH1 and TH2: both fail
+
+The list has 211 banks, and 159 of them have prices at the time.
+
+| Rule | From 2018 | t | From 2023 | 2008 to 2017 | Mean open |
+| --- | --- | --- | --- | --- | --- |
+| TH1, the first year | -0.03 | -0.1 | +0.44 | +0.99 | 6 |
+| **TH2, after three years** | **+0.74** | **2.2** | **+1.33** | +1.34 | 13 |
+| TH2, only banks that trade USD 50,000 a day | +0.35 | 1.0 | +0.58 | +0.64 | 6 |
+| TH2, only banks that trade USD 200,000 a day | +0.38 | 1.1 | +0.93 | +0.10 | 3 |
+
+- **TH2 misses the t-statistic of 2.6,** and a check that came after the result takes away most of it.
+- **The check:** the price of the middle bank doesn't change on a fifth of the days. Such prices are old, so the risk looks too small and the trade may not be possible at them. The last two rows keep only banks with a median trade of that size, and no more than 30% of days without a change.
+- **One repair of the data:** the prices of CHEV, UBNK and ACFC jump by more than 40% and come back. They are left out. TH2 from 2018 is the same without them.
+- **The first year no longer pays.** The gain of the older studies is there to 2017, and not after.
