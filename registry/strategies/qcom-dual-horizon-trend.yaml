@@ -1,0 +1,19 @@
+name: QCOM dual-horizon trend breakout
+description: "Daily dual-horizon time-series momentum filter on Qualcomm (QCOM), grounded in Moskowitz, Ooi, and Pedersen (2012), Hirshleifer, Hsu, and Li (2018), and docs/tickers/QCOM.md. Holds QCOM unlevered whenever both trailing 63-day and 200-day returns are positive, moving to three-month Treasury bills when either horizon turns negative to sidestep multi-year semiconductor busts. The benchmark is QCOM bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [QCOM]
+parameters:
+  fast_window: 63
+  slow_window: 200
+  zero: 0.0
+rule:
+  score: return(price, fast_window)
+  when: return(price, fast_window) > $zero and return(price, slow_window) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Moskowitz, Ooi, and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
