@@ -1,0 +1,15 @@
+{
+  "id": "draw-1229071033",
+  "drawn_at": "2026-12-29T07:10:33.500497+00:00",
+  "seed": 500497,
+  "kind": "research",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "",
+  "unit": "CBOE-CNDR",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "need": null,
+  "branch": "experiment/draw-1229071033"
+}
