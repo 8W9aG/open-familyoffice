@@ -1,0 +1,38 @@
+name: US property shares while banks lend, Treasuries while banks tighten
+description: "At the start of each quarter, holds IEF (iShares 7-10 Year Treasury Bond ETF) when banks squeeze credit, and IYR (iShares U.S. Real Estate ETF) otherwise. Banks squeeze when the net share of US banks that tightened standards on business loans to large and middle-market firms (the Federal Reserve's Senior Loan Officer Opinion Survey, FRED DRTSCILM, read as it was public then) is above zero and no lower than in the survey before. It rests on Lown and Morgan (2006), Pierzak (2025) and the project's research report on DRTSCILM. The benchmark is the two funds in equal shares, bought and held, and 1/N. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [IYR, IEF]
+datasets:
+  - {dataset: fred, symbol: DRTSCILM}
+parameters:
+  zero: 0
+  surveys: 1
+  one: 1
+rule:
+  score: price
+  when: >-
+    ((series(fred.DRTSCILM) <= $zero or series(fred.DRTSCILM) < lag(series(fred.DRTSCILM), surveys))
+    and ratio(price, ticker(IYR)) >= $one and ratio(price, ticker(IYR)) <= $one)
+    or (series(fred.DRTSCILM) > $zero and series(fred.DRTSCILM) >= lag(series(fred.DRTSCILM), surveys)
+    and ratio(price, ticker(IEF)) >= $one and ratio(price, ticker(IEF)) <= $one)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: The DRTSCILM research report (2026)
+  sample_end: 2026-10-01
+  published: 2026-12-09
+wanted:
+  - dataset: sloos-commercial-real-estate-standards
+    provider: "Board of Governors of the Federal Reserve System, through FRED"
+    access: free
+    adds: "The net share of banks that tightened standards on loans for commercial real estate, from the same survey, in place of business loans."
+    expected: "A direct test of the mechanism: whether less credit for buildings comes before a fall in property shares."
+    impact: high
+  - dataset: sloos-release-dates
+    provider: "Board of Governors of the Federal Reserve System"
+    access: free
+    adds: "The day each Senior Loan Officer Opinion Survey was published since 1990, where ALFRED's vintages of DRTSCILM start only in 2010."
+    expected: "Reads each survey from 2002 to 2010 at its real release, not an estimate."
+    impact: medium
