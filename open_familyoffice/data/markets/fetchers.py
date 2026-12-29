@@ -23,6 +23,7 @@ from open_familyoffice.data.filings import (
     filings,
     insiders,
     narrative,
+    rights_offerings,
     spincos,
     spinoffs,
     xbrl,
@@ -311,22 +312,31 @@ def sec_edgar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     ``last`` is, because the one document holds them all. So the store adds an event that an
     earlier pull missed, such as an item added to :data:`EDGAR_ITEMS` later (#2722). The
     symbol ``spin-offs`` reads every spinco's Form 10 filings instead
-    (:func:`spinoffs.bars`), from the quarter of ``last``.
+    (:func:`spinoffs.bars`), from the quarter of ``last``. The symbol ``rights-offerings`` reads
+    the final prospectuses of rights offerings (:func:`rights_offerings.bars`, #4813).
 
     Args:
-        symbol: The company's central index key (CIK), such as "320193", or ``spin-offs``.
+        symbol: The company's central index key (CIK), such as "320193", ``spin-offs`` or
+            ``rights-offerings``.
         horizon: Unused: a filing has no horizon.
         last: The time of the series' last known value, or None.
 
     Returns:
-        A company's events, merged by time. The spin-offs from a week before ``last``, or
-        all of them. :func:`_sec` raises FetchSkipped when SEC_USER_AGENT isn't set.
+        A company's events, merged by time. The spin-offs or the rights offerings from a week
+        before ``last``, or all of them. :func:`_sec` raises FetchSkipped when SEC_USER_AGENT
+        isn't set.
     """
     del horizon  # a filing has no horizon
     if symbol == spinoffs.SYMBOL:
         start = _start(last)
         first = date.fromisoformat(start) if start else spinoffs.FIRST
         return spinoffs.bars(spinoffs.paced(_sec), first, datetime.now(UTC).date())
+    if symbol == rights_offerings.SYMBOL:
+        start = _start(last)
+        first = date.fromisoformat(start) if start else rights_offerings.FIRST
+        return rights_offerings.bars(
+            spinoffs.retried(spinoffs.paced(_sec)), first, datetime.now(UTC).date()
+        )
     return edgar_events(json.loads(_sec(EDGAR_URL.format(cik=int(symbol)))))
 
 
