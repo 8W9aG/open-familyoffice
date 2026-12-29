@@ -23,7 +23,7 @@ Segro (`SGRO.L`) and Tritax Big Box (`BBOX.L`) are the two large listed owners o
 
 ## The sources
 
-- [Do and Faff (2010)](../../docs/literature/simple-pairs-trading.md) is the main source. Pairs matched within an industry did better than others, and financials, which included property companies in most codes of the time, earned 0.75% a month before costs. Its data end in June 2009, and it was published in July/August 2010. After 2002, its plain rule earned 0.24% a month before costs.
+- [Do and Faff (2010)](../../docs/literature/simple-pairs-trading.md) is the main source. Matching pairs within an industry improved the profit, and pairs of financials earned 0.75% a month before costs. Our page on the paper doesn't say whether its financials include property companies. Its data end in June 2009, and it was published in July/August 2010. After 2002, its plain rule earned 0.24% a month before costs.
 - [Gatev, Goetzmann and Rouwenhorst (2006)](../../docs/literature/pairs-trading.md) gives the rule: one year to set the mean, a threshold of two standard deviations, a close when the prices meet, and six months at most.
 
 Neither source tests UK companies. `BBOX.L` listed in December 2013, so all of this test is after both papers.
