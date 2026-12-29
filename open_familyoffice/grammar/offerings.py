@@ -231,7 +231,9 @@ def hedge(args: Mapping[str, Any], ctx: Context, back: int, read: Read) -> list[
         return None
     y = np.clip(mine[:n] - 1, -CLIP, CLIP)
     x = np.column_stack([fund[:n] for fund in funds])
-    sizes: list[float] = nnls(x - x.mean(axis=0), y - y.mean())[0].tolist()
+    # Each column of x has a mean of 0, so a constant that is added to y changes no size.
+    level = y.mean()  # pragma: no mutate, equivalent: a constant
+    sizes: list[float] = nnls(x - x.mean(axis=0), y - level)[0].tolist()  # pragma: no mutate
     return sizes
 
 

@@ -141,6 +141,13 @@ def test_a_full_book_leaves_out_the_next_offer():
     assert open_days(offers, "A") == [5, 6, 7, 8]
 
 
+def test_an_offer_after_a_refused_one_can_still_open():
+    offers = [_offer(2, AT, AT, AT + 5), _offer(3, AT + 1, AT, AT + 9),
+              _offer(1, AT + 5, AT, AT + 12)]  # fmt: skip
+    assert open_days(offers, "C", slots=1) == []
+    assert open_days(offers, "A", slots=1) == [7, 8, 9, 10, 11]
+
+
 def test_the_first_ticker_in_the_alphabet_gets_the_last_place():
     offers = [_offer(2, AT, AT, AT + 9), _offer(1, AT, AT, AT + 9)]
     assert open_days(offers, "A", slots=1) == [2, 3, 4, 5, 6, 7, 8]
@@ -207,6 +214,15 @@ def test_the_book_is_read_only_at_the_newest_bar():
     assert value(NODE, ctx) == pytest.approx(-0.2)
     with pytest.raises(Short):
         value(NODE, ctx, 1)
+
+
+def test_two_books_in_one_rule_keep_their_own_shares_and_hedges():
+    prices, now = _prices(), SPAN[AT + 2]
+    ctx = Context(Feed(prices, [_offer(1, AT, AT, AT + 9)], now), tuple(prices), P, "SPY", now=now)
+    swapped = SOURCE.replace("[ticker(SPY), ticker(HYG)]", "[ticker(HYG), ticker(SPY)]")
+    other = expr.parse(swapped.replace("slots, share", "slots, one"))
+    assert value(NODE, ctx) == pytest.approx(0.1, abs=0.004)
+    assert value(other, ctx) == pytest.approx(0.5, abs=0.02)
 
 
 def test_a_run_reads_each_prospectus_and_each_hedge_once(monkeypatch):
