@@ -137,7 +137,7 @@ The price source is `yahoo-finance`, symbol `GOOGL`: 5,624 daily bars from 2004-
 | `alpha-vantage-earnings` | 89 quarters of EPS and consensus | Early dates are one session early |
 | `sec-xbrl` | Fundamentals as filed | Diluted shares only from 2022, and no shares outstanding |
 | `sec-text` | The text of 10-K, 10-Q and S-1 filings | No tables, 8-K or proxy text |
-| `sec-insiders`, `sec-insider-owners` | Form 4 trades, by day and by owner | Two false-looking rows (#4765) |
+| `sec-insiders`, `sec-insider-owners` | Form 4 trades, by day and by owner | Two false 2017 rows dropped by parser (#4765) |
 | `index-history` | S&P 100 membership | A member only from 2016-08-16 |
 | `sec-13f-filers`, `sec-13f-filer-sizes` | Funds' positions, under two CUSIPs | Only quarterly, and known weeks later |
 | `gdelt` | News mentions and emotions, from 2023Q1 | "Google" is also a word for a tool (section 7) |
@@ -146,7 +146,7 @@ The price source is `yahoo-finance`, symbol `GOOGL`: 5,624 daily bars from 2004-
 - **Look-ahead: early earnings dates are one session too soon.** Seven of our 25 8-Ks disagree with `alpha-vantage-earnings`. They are all of those from January 2013 to July 2014, and each stamp is one session before the 8-K's. For the 37 reports to the end of 2013, the average move less SPY's is 1.5% on the stamped session and 6.3% on the next. This report moves those stamps by one session, except that of 2012-10-18, which matches its 8-K. A rule that reads the stamps would see the results before the market did (#3380).
 - **The symbol `GOOG` has two meanings.** Until April 2014 it was the symbol of Class A (the 10-K for 2010). Since 2014-04-03 it is the symbol of the new Class C, and Class A trades as `GOOGL` (the 10-K). `index-history` follows the symbol. So `GOOG` is a member from 2008-12-02, and `GOOGL` only from 2016-08-16.
 - **Alphabet is in our universe twice.** `GOOG` and `GOOGL` are both in the `sp100` basket, with the same accounts. A rule that ranks on accounts can hold both, so it puts a double share in one company. `accruals-sp100` and `quality-profit-safety-sp100` record that it did.
-- **Two purchases can't be right.** A filing of 2017-02-01 shows 4.51 billion shares bought for $0, which is more shares than there were. The next day shows $6.0 billion bought by the same owner, who has no role (#4765).
+- **Two false purchases fixed (#4765).** The 2017-02-01 filing (4.51 billion shares at $0) had `equitySwapInvolved=1`, and the 2017-02-02 filing (7.37 million shares, $6.0 billion) had `transactionAcquiredDisposedCode=D`. Both had `TenPercentOwnerOther`, which the quarterly TSV parser dropped. The parser now excludes equity swaps and code/direction mismatches, and strips glued `Other` role suffixes.
 - **Gaps:** none longer than five days.
 - **Survivorship:** `GOOGL` is in the registry because it is an S&P 100 member. A study of its whole history picks a winner.
 
@@ -320,7 +320,7 @@ The table gives the strategies' results in `backtests/`, net of costs and before
 - **`quality-profit-safety-sp100`** held `GOOG` in 64 and `GOOGL` in 37 of 69 quarterly books, so it often held Alphabet twice. Its write-up calls this a fault of the universe.
 - **`share-count-shrink-sp100`** and `sp100-buyback-capex-discipline` favour a falling share count. They read `shares_diluted`, which our copy has for Alphabet only from the filing of February 2025. The new shares of 2026 reach it only with the next 10-K.
 - **`asset-growth-sp100`** avoids members whose assets grow fast. Alphabet's assets rose from $595 billion to $1,003 billion in nine months of 2026, partly from gains on holdings. The rule compares each quarter's balance with that of a year before, so it already sees this growth.
-- **`insider-open-market-buyers`** holds members whose insiders bought any shares in 126 days. As the rule is written, the two rows of 2017 (#4765) count.
+- **`insider-open-market-buyers`** holds members whose insiders bought any shares in 126 days. Dropping the two false 2017 rows (#4765) leaves its 2008–2026 candidate result unchanged (13.0% a year, Sharpe 0.69).
 
 **Portfolios.** Nine hold one of these strategies. `eight-sources-equal-risk` and `eight-sources-past-risk` are paper trades and hold `gross-profitability-sp100`. `eight-sources-traded-bonds`, `equities-weekly-four-sources-minvar`, `equities-quarterly-invvol`, `crypto-monthly-paper-trades-hrp` and `bonds-daily-curve-carry-two-equity-rules-hrp` are candidates. `equities-daily-four-rules-hrp` and `all-kinds-climbed-pool` are **rejected**.
 
