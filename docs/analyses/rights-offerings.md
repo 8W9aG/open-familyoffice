@@ -88,3 +88,18 @@ If the fall comes from holders who sell to pay for new shares, it must also show
 - **Costs:** 25 bp for each stock trade, 2 bp for each ETF trade, and a borrow fee of 20% a year. The stress is 50%.
 - **Check:** the same trade 60 and 120 sessions earlier must gain less than half as much.
 - **Pass, all needed:** a monthly Sharpe ratio from 2018 of +0.6 or more, a t-statistic of 2 or more on the whole sample, and a ratio above 0 from 2023. This is the third trial of the family.
+
+## First result of RO3: it passes, and a check for missed offers follows
+
+307 offers with a symbol were found, including companies that have left the market. 45 pass the limits on price and volume and have a trade. 30 offers have no prices.
+
+| Monthly, after costs | From 2008 | t | From 2018 | From July 2021 | From 2023 | Mean trade | Trades that gain |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **RO3, fee of 20%** | **+0.65** | **2.8** | **+0.71** | **+0.51** | **+0.36** | +5.9% | 71% |
+| Fee of 50% | +0.49 | 2.1 | +0.56 | +0.40 | +0.24 | +4.3% | 62% |
+
+Before costs, the mean trade is +8.0% (t = 5.0). The same trade 60 and 120 sessions earlier is -0.3% and -0.5%.
+
+P20 is P19 with RO3 at the same 0.75% risk and past-only sizes: +2.09 from 2018, +1.85 from July 2021 and +2.01 from 2023.
+
+**This isn't the final figure.** The first list of fund offers missed some, and the figure fell when they were added. So the search for companies is run again with four other wordings: "non-transferable subscription rights", "transferable subscription rights", "basic subscription right", and "rights offering" with "subscription agent". Each new offer that fits RO3 is added, with the same limits and costs, whatever it does to the result. The figure with all offers is the one that counts. This was fixed before the second search.
