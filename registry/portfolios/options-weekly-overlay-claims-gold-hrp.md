@@ -139,6 +139,8 @@ The five expectations:
 
 **The weights jump with the claims signal.** The Treasury rule went in or out of the market 110 times on the span. While it was in, on 35% of the days, it had 0.70 of the capital on average and the option rule had 0.20. While it was out, the option rule had 0.70. Those days of change carry 64% of the trading costs. The buffer can't stop these trades, because they are far larger than a quarter of a position.
 
+**The costs are probably too high, but they do not decide the result.** `IEF` has no registered spread, so the harness estimates one from daily price ranges. #1838 plans to register the quoted spread. After I saw the result, I ran the portfolio again with `TLT`'s registered spread of 1 bp on `IEF`. On the shared span, costs fall from 0.98% to 0.73% a year and the Sharpe ratio rises from +0.81 to +0.83. The drawdown is 19.5%, still above the 18.5% that the claim needed. This run changes no record and no verdict.
+
 **A limit of the weighting in 2006 and 2007.** HRP reads the last 252 closes of each index that a member holds now. `CBOE-VXTH` starts on 2006-03-31. So in its first year, the option rule had weight 0 whenever it held that index: 147 days, the last on 2007-04-09. The portfolio was then in gold and Treasuries alone. In the longest such spell, from 2006-09-06 to 2007-03-05, it lost 3.0% and the option rule gained 6.3%. The refutation does not depend on this. From 2007-06-01 the Sharpe ratio is +0.82 against +0.56, and the two drawdowns are the same as in the table.
 
 **Before the shared span** the portfolio is mostly the option rule alone, so the record's drawdown of 32% is not a test of the mix.
@@ -150,6 +152,7 @@ The five expectations:
 
 ## What it had to do without
 
+- **A quoted spread for `IEF` (#1838).** The recorded costs use an estimate.
 - **Options data before 1986, and VIX calls before 2006.** The shared span has one long bear market in stocks, and the result rests on it. `option-overlay-momentum-one-month` lists VIX option quotes under `wanted`.
 
 The portfolio adds no `wanted` entry of its own. The thesis cites no source without a review here. The search for ideas found one work to review: Devanathan, Tzikas and Boyd (2026), on simple stock, bond and gold portfolios (#4920).
