@@ -9,6 +9,12 @@ What I read before it, and so what this thesis may have seen:
 - The one-line results of the family's other members and of the other daily Bitcoin units. Each was rejected.
 - Coinbase's hourly volume of Bitcoin, to choose the size of a surge. I counted hours only. I read no price or payout of a market in a surge.
 
+## In brief
+
+- **Claim:** In an hour of heavy Bitcoin trading, the settled favourite of Polymarket's daily Bitcoin market is too cheap.
+- **Rule:** In an hour with twice Bitcoin's usual volume, buy a side at 70c to 95c now and three hours before, with 5% of the bankroll, and hold it.
+- **Result:** Sharpe +0.04 and +3.7% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 19.9%; rejected.
+
 ## The claim
 
 In an hour when Bitcoin trades at least twice its usual volume for that hour of the week, the side of Polymarket's daily Bitcoin market that was already the favourite three hours before is too cheap. Buying it at 70c to 95c, as a taker, and holding it to resolution earns more than bills after Polymarket's fee.
@@ -63,3 +69,51 @@ No other value of these parameters will be tried.
 - **Expected:** 100 to 350 positions, a return on each dollar staked above 0 after the fee, and above the +2.8% of `polymarket-btc-daily-settled-favourites`, which buys the same kind of favourite with no surge.
 - **Refuted:** a return on each dollar staked at or below 0 after the fee. If it is above 0 but at or below +2.8%, the surge adds nothing to the settled favourite, and the claim about attention fails too.
 - **Not shown:** a return above +2.8% with a t-statistic under 2.
+
+## The test
+
+The thesis above was committed before any test, and no parameter changed after it. `uv run python scripts/backtest.py polymarket-btc-daily-volume-surge-favourites` replayed the rule on the 654 days from 2025-03-16 to 2026-12-29. The rule is `open_familyoffice/strategies/polymarket/polymarket_btc_daily_volume_surge_favourites.py`, with its tests in `tests/test_polymarket_btc_daily_volume_surge_favourites.py`. The run read a fresh copy of the Polymarket series from the Volume.
+
+It is the ninth trial of the family `polymarket-btc-daily-favourites`. The other eight members were rerun at their own run times, so that each record counts 9 trials. The rule gave 449 orders, because an order that doesn't fill is offered again at the next hour in a surge, and 174 markets filled. The fees were 0.20% of the starting capital.
+
+## The result
+
+The verdict is **rejected**. The bankroll made 3.7% a year, against bills' 4.0% a year, with a Sharpe of +0.04, a Sortino of +0.05 and a drawdown of 19.9%. These figures are net of costs and before UK tax. The drawdown and position checks passed. Three checks failed:
+
+- **Deflated Sharpe ratio:** 0.081, under the level of 0.95, over 9 trials.
+- **StepM:** at a family-wise error of 10%, it doesn't reject a zero alpha.
+- **Excess after costs and tax:** the monthly Sharpe ratio's gap over bills has a one-sided p of 0.476 over 22 months, over the level of 10%.
+
+A scratch script ran the harness's `event_replay.replay` again, with the same bills, and read each position's cost and payout. Its total return equals the record's. The weekday is the UTC day of the decision that filled:
+
+| | Positions | Won | Mean cost, with fee | Return a position | t | Money staked | Profit | Return a dollar | t | Bootstrap 95% |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **All** | 174 | 83.3% | 87.2c | -4.7% | -1.40 | $509,915 | -$369 | **-0.1%** | -0.02 | -6.8% to +5.8% |
+| Monday to Friday | 129 | 82.9% | 87.9c | -5.8% | -1.49 | $389,842 | -$14,220 | -3.6% | -0.89 | -11.9% to +3.6% |
+| Saturday or Sunday | 45 | 84.4% | 85.2c | -1.5% | -0.23 | $120,073 | +$13,851 | +11.5% | 2.96 | +2.8% to +18.3% |
+
+The bootstrap interval is for the return a dollar.
+
+**The thesis is refuted.** Its test was the return on each dollar staked, after the fee. That return is -0.1%, so it is not above 0, and it is under the +2.8% of the settled favourite with no surge. The count of 174 positions is in the range that the thesis expected. So this revision repaired the sample, which had 31 positions in the earlier unit, but not the edge. Nearly all of the bankroll's return is the bill rate on its idle cash.
+
+**The favourite was not cheap in a surge.** These positions won 83.3% of the time and cost 87.2c. The settled unit's 491 positions won 82.5% of the time and cost 81.9c. So the favourites won about as often, and the buyer in a surge paid about 5c more.
+
+**The settled unit's own purchases say the same.** After the test, I split them by whether this rule's surge was on at the decision. This split was not planned, and it shares markets with this unit, so it is not a separate test:
+
+| Settled unit's purchases | Positions | Won | Mean cost, with fee | Return a dollar | t |
+|---|---|---|---|---|---|
+| In a surge | 92 | 79.3% | 86.7c | -3.7% | -0.66 |
+| Not in a surge | 399 | 83.2% | 80.8c | +4.6% | 1.70 |
+
+The sign is the opposite of the thesis: the profit came from the hours with no surge. The gap may be chance, because each interval holds 0. A rule that buys only in hours with no surge would be fitted to this table. It would be a new trial in the family, and only days after 2026-12-29 could test it fairly.
+
+**The weekend row is not new evidence.** It is 45 positions from the same weekends that the family's weekend units bought. By position, its return is below 0.
+
+The spec has no `source` dates, so there is no after-the-source check.
+
+## What it had to do without
+
+- **The quote at the decision.** There is no historical order book here, so the prices are last trades. The band is on the last trade, and the fills are at later trades. So 22 of the 174 positions cost more than 95c with the fee. The `wanted` entry in the spec names the order book.
+- **A direct measure of attention.** Bitcoin's volume mixes the public's attention with the trades of professionals. The parent's `wanted` entry for a count of the articles that name Bitcoin still stands.
+
+I opened no literature issue, because the thesis cites no new source. Each one is already in `docs/literature/`.

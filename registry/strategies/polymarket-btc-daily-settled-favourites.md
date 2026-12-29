@@ -112,3 +112,7 @@ The spec has no `source` dates, so there is no after-the-source check.
 - **A longer sample.** The weekday interval still holds small gains, up to +3.5% a position. So a small weekday edge is possible, but this sample shows none.
 
 I opened no literature issue, because the thesis cites no new source. Each one is already in `docs/literature/`.
+
+## Note, 2026-12-29 (draw-1229134641)
+
+`polymarket-btc-daily-volume-surge-favourites` is a new trial in this family, so this unit was rerun to count it. The record now reads: DSR 0.373 against the level 0.95, over 9 trial(s). The verdict stays rejected. The new unit runs this unit's rule only in an hour when Bitcoin trades at least twice its usual volume. Its 174 positions made -0.1% a dollar staked, against +2.8% here, so heavy trading didn't make the favourite cheaper.
