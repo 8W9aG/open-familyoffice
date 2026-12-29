@@ -78,6 +78,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "price": {"days?": "text", "dividends?": "text"},
     "ticker": {"id": "text"},  # another of the strategy's tickers' close (#1188)
     "volume": {"units?": "text"},  # the ticker's traded volume on each bar with a close
+    "traded": {},  # the ticker's close before any later split (grammar/traded.py)
     "series": {"dataset": "text", "symbol": "text", "field?": "text"},
     "clock": {"zone": "text"},
     **{op: {"days": "text"} for op in MONTH_DAYS},
@@ -108,8 +109,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "not": {"of": "node"},
     "and": {"of": "nodes"},
     "or": {"of": "nodes"},
-    "rank": {"of": "node"},
-    "percentile": {"of": "node"},
+    **{op: {"of": "node"} for op in ("rank", "percentile")},
     **{op: {"of": "node", "window": "param"} for op in WINDOWED},
     **{op: {"a": "node", "b": "node"} for op in PAIRS},
     "exp": {"of": "node"},
