@@ -6,7 +6,7 @@ Issues #3481 and #3485. The sections before *The result* were written before the
 
 - **Claim:** Strategies of every kind, sharing one pool of capital and each held only in its market regime, beat the best of them alone.
 - **Rule:** Hold ten strategies at the sizes that the climb found, each only while its regime holds, and use at most 87% of the capital.
-- **Result:** Sharpe +1.10 from 2000 to 2026, but far less in the five years before those that the climb chose from; rejected.
+- **Result:** Sharpe +0.63 from 2000 to 2026, below its best member's, with a drawdown of 48%, and a loss against bills in the five years before those that the climb chose from; rejected.
 
 ## The claim
 
@@ -90,3 +90,31 @@ Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so t
 The verdict does not change.
 
 Three members changed in this rerun. `cad-decision-days-gap-trend` holds the pair. `crypto-dollar-falling` and `crypto-range-breakout` hold none: their returns moved on 477 and 195 of 60,190 bars, by at most 0.25 points, for a reason that this rerun did not trace.
+
+## Rerun on the corrected SEC filings (2026-12-30, #4857)
+
+**The claim is now refuted.** The pool's Sharpe ratio over the bills is below its best member's on the same periods.
+
+`piotroski-f-score-sp100` reads the SEC filings of its companies. #4659 corrected how they are read and reran that strategy, but not this pool. So the pool's sleeve sat in bills on days when the strategy held stocks, such as in March 2020. This run is as of the same time as the earlier record. The sleeve now agrees with the strategy's own record on each of their 4,142 shared days. It differs from the earlier sleeve on 184 days, in 2011, 2012, 2019 and 2020. No other member's returns alone moved by more than 0.02 points on a day.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +10.41% | +8.37% |
+| Volatility a year | 7.4% | 10.4% |
+| Sharpe ratio, net | +1.105 | +0.633 |
+| Maximum drawdown | -13.0% | -47.9% |
+| Excess after costs and tax | pass (p = 0.059) | fail (p = 0.322) |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+This table splits the returns over bills by day, as *The result* does.
+
+| Period | Sharpe ratio before | Sharpe ratio after | `crypto-dollar-falling` alone |
+|---|---:|---:|---:|
+| 2000-01-03 to 2026-12-18 | +1.12 | +0.64 | +0.94 |
+| 2010-11-23 to 2015-12-31 | +0.20 | -0.15 | not a full history |
+| 2016-01-01 to 2026-12-18 | +1.91 | +1.06 | +1.49 |
+
+- **March 2020 makes the drawdown.** The pool fell 47.9% from 2020-02-14 to 2020-03-18, and lost 18.4% on the last day alone. The `fear` gate lets this sleeve ask for capital only while the VIX is far above its usual level, as it was then. The sleeve's size is 1.38 times its own weights. The drawdown is just inside the cap of 50%.
+- **The climb chose on the wrong returns.** It read the strategy's record from before the correction, in which the sleeve missed these losses. So the choice of this member, its size and its gate rests partly on an error in the data. This rerun doesn't climb again, and the spec doesn't change.
+- **What the earlier sections say is out of date** where they give the pool's returns, its split by period, the shares of its members and the comparison with its best member.
