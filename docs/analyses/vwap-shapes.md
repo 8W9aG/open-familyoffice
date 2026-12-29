@@ -67,3 +67,24 @@ Run once, on 5,279 days from January 2006 to December 2026. Sharpe ratios are of
 - **A tick was a large cost when the indexes were low.** One side cost 3 to 4 basis points in 2008, and 0.2 to 0.5 in 2026.
 - **QQQ alone has +0.70 since 2018.** It is the best of three, chosen after the result, so it isn't a pass. Its ratio since 2023 is +0.39.
 - **So the rule doesn't join the pool.** Its ratio with the pool isn't reported, because the rule failed first.
+
+# VWAP and shapes on single stocks (2026-12-30)
+
+The maintainer asked for the same on single stocks. This test is fixed before its prices are pulled.
+
+- **Stocks:** at each year's start from 2018, the 50 with the highest mean dollar volume over the past 60 days, at USD 5 or more. Stocks that later left the market are in it.
+- **Data:** Alpha Vantage's 5-minute bars in market hours, not adjusted. Every trade opens and closes on the same day, so splits and dividends change nothing.
+- **Costs, one way:** 2 basis points for the spread and the slippage, and USD 0.005 a share. The fill is five minutes after the signal.
+- **The book:** the sum of the positions is at most the capital on each side. The hedge is the other side of the book, or SPY for a rule with one side.
+
+| Rule | Signal | Position |
+| --- | --- | --- |
+| **S1** | At 10:30, the gap of the price from VWAP over the past 20 days' volatility | Long the 10 highest, short the 10 lowest, until the close |
+| **S2** | The same at 14:30 | The same |
+| **S3** | At 10:00, the volume since the open over its mean on the past 20 days | The 10 highest, each in the direction of its move since the open, hedged with SPY, until the close |
+
+- **The shapes:** the path of the gap at 10:30, 11:30, 12:30, 13:30 and 14:30, less the mean path of the 50 stocks. K-means makes 10 clusters on 2018 to 2020. The return that follows is from 14:35 to the close, less the mean of the 50.
+- **Three spans for a shape:** 2018 to 2020 with a t over 2, 2021 to 2022 with the same sign and a t over 1.3, and 2023 to 2026 over the Bonferroni bar. The t is over days.
+- **A pass for a rule:** after costs, a t over 2.4 on monthly returns, a Sharpe ratio of 0.5 or more, and a return above 0 from 2023. The bar is for three tests. A rule that passes must also pass with double costs before it goes to the harness.
+- **Reported, not tested:** the opposite sign of each rule, before costs.
+- **Expected:** no rule passes. S1 and S2 pay about 20% a year in costs, and the funds showed no edge after costs.
