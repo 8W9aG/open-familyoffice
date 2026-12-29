@@ -8,3 +8,5 @@ sources:
     symbol: "KLXE"
   - dataset: sec-edgar
     symbol: "1738827"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "KLXE"

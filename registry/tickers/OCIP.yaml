@@ -1,0 +1,16 @@
+name: "OCI Partners LP"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OCIP"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "OCIP"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 35.74
+  since: 2013-10-04
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

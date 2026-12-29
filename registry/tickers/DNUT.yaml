@@ -1,0 +1,16 @@
+name: "Krispy Kreme Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "DNUT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "DNUT"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 17.52
+  since: 2021-07-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

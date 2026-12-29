@@ -1,0 +1,16 @@
+name: "Rubrik Inc - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RBRK"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "RBRK"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 15.38
+  since: 2024-04-25
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

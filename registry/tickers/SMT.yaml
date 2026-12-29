@@ -1,0 +1,16 @@
+name: "SMART Technologies Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SMT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SMT"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 36.84
+  since: 2010-07-15
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

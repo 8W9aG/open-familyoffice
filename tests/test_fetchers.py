@@ -397,6 +397,7 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "release-forecasts": release_forecasts.fetch,
                 "cboe-indices": fetchers.cboe_indices.fetch,
             "alpha-vantage-options": fetchers.alpha_vantage_options.fetch,
+            "alpha-vantage-listing-fees": fetchers.listing_fees.fetch,
             "dtcc-swaps": fetchers.dtcc.fetch,  # tests/test_dtcc.py
             "bank-of-england-rates": fetchers.mortgage.fetch,  # tests/test_property_releases.py
             "ethereum-nft-sales": fetchers.nft.fetch,  # tests/test_nft_collections.py

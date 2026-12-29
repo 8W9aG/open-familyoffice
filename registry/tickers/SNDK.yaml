@@ -22,6 +22,8 @@ sources:
     symbol: "80004C200"
   - dataset: alpha-vantage-options
     symbol: SNDK
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SNDK"
 wikipedia: "Sandisk"
 spread:
   bps: 9.13

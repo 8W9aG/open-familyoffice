@@ -1,0 +1,16 @@
+name: "Apollo Global Management Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "APO"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "APO"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 25
+  since: 2011-03-30
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

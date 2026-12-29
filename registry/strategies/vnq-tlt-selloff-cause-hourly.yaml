@@ -1,0 +1,35 @@
+name: REITs until stocks fall for a quarter, then long Treasuries if they rose, hourly
+description: "A revision of vnq-bill-yield-hourly, which read a late yield, traded too often and took each rise in yields as bad for REITs. Each hour, it reads the change in SPY and in TLT (long-term Treasuries) over the last 441 hourly bars (a quarter). Stocks are falling from when SPY's change is below -3% until it is back at 0. Treasuries are rising from when TLT's change is above 3% until it is back at 0. Each state also ends when the last bar past its 3% line is a quarter old. The strategy holds VNQ (US real estate investment trusts) while stocks aren't falling. While they are, it holds TLT if Treasuries are rising, and three-month Treasury bills if not. The idea is that yields that rise while stocks fall hurt REITs and Treasuries alike, and that a fear of recession helps Treasuries. A clause on the volatility of each ticker's price over VNQ's, which is exactly 0 for VNQ only, tells the tickers apart. It reads SPY and never holds it. The hourly bars come from Alpha Vantage (#1360). The benchmark is VNQ and TLT bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: vnq-bill-yield-hourly
+tickers: [VNQ, TLT]
+reads: [SPY]
+parameters:
+  zero: 0
+  quarter: 441
+  open: 0.03
+  close: 0
+rule:
+  score: price
+  when: (volatility(ratio(price, ticker(VNQ)), quarter) <= $zero and band(return(ticker(SPY), quarter), open, close, quarter) >= $zero) or (volatility(ratio(price, ticker(VNQ)), quarter) > $zero and band(return(ticker(SPY), quarter), open, close, quarter) < $zero and band(return(price, quarter), open, close, quarter) > $zero)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Campbell, Sunderam and Viceira (2017)
+  sample_end: 2014-12-31
+  published: 2017-09-05
+wanted:
+  - dataset: Hourly bars of SHY or SHV (short-term Treasury funds)
+    provider: Alpha Vantage
+    access: paid
+    adds: "A prompt hourly price of short-term yields, which the revised unit read from FRED 2 to 3 days late."
+    expected: "A test of the short rate itself. TLT moves with long yields, which can fall while the central bank raises its rate."
+    impact: medium
+  - dataset: VNQ quoted bid/ask spreads
+    provider: Polygon.io
+    access: paid
+    adds: "VNQ's quoted spread, in place of the harness's estimate from hourly ranges."
+    expected: "A truer cost for each switch."
+    impact: low

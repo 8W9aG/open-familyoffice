@@ -1,0 +1,16 @@
+name: "Once Upon a Farm"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OFRM"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "OFRM"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 30.11
+  since: 2026-02-06
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

@@ -4,16 +4,22 @@ Many traders sell such a share short, so its fee rises until the rights expire. 
 past fee for each share. So a rule that shorts these issuers states one yearly fee, the ``fee`` of
 its ``offering`` node. The harness charges it from the day that an offer's terms are known to
 the expiry, on each short in the issuer's shares.
+
+A new stock has options, and they show its own fee (#4865). So the harness charges a short of the
+``listing`` operator that fee, and at least the ``fee`` of its node.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from datetime import datetime
+from itertools import product
 from typing import TYPE_CHECKING, Any
 
 from open_familyoffice.data.filings import rights_offerings
 from open_familyoffice.data.markets.fetchers import BACKFILL
+from open_familyoffice.data.markets.options import listing_fees
+from open_familyoffice.grammar import listings
 from open_familyoffice.grammar.offerings import DATASET, grouped, issuers, terms
 from open_familyoffice.grammar.peer_groups import DAY
 from open_familyoffice.rules.spec import _found
@@ -33,11 +39,13 @@ def loans(registry: Registry, records: Mapping[Source, Sequence[dict[str, Any]]]
     Args:
         registry: The registry.
         records: Each series' stored lines.
-        strategies: The strategies of the run. One whose rule reads no offers adds nothing.
+        strategies: The strategies of the run. One whose rule reads no offers and no new listings
+            adds nothing.
         at: When the evaluation is made. Only what was known by then is used.
 
     Returns:
-        The offers of each ticker, with the fee of the strategy that shorts it.
+        The offers of each ticker, with the fee of the strategy that shorts it, and the new
+        listings, with their own fees.
     """
     found: dict[str, list[Loan]] = {}
     for strategy in strategies:
@@ -49,7 +57,37 @@ def loans(registry: Registry, records: Mapping[Source, Sequence[dict[str, Any]]]
             for offer in grouped(filed, issuers(registry, strategy.tickers)):
                 loan = (offer.known, offer.expiry, float(strategy.parameters[name]))
                 found.setdefault(offer.ticker, []).append(loan)
+        for ticker, loan in listed(registry, records, strategy, at):
+            found.setdefault(ticker, []).append(loan)
     return found
+
+
+def listed(registry: Registry, records: Mapping[Source, Sequence[dict[str, Any]]],
+           strategy: Strategy, at: datetime) -> Iterator[tuple[str, Loan]]:  # fmt: skip
+    """What each new stock costs to borrow while a ``listing`` rule can be short in it.
+
+    Args:
+        registry: The registry.
+        records: Each series' stored lines.
+        strategy: The strategy. One whose rule reads no new listings gives nothing.
+        at: When the evaluation is made.
+
+    Yields:
+        Each ticker and its loan.
+    """
+    lines = {source.symbol: own for source, own in records.items()
+             if source.dataset == listing_fees.DATASET}  # fmt: skip
+    for least, until in product(*(sorted(_found(strategy.rule, "listing", field))
+                                  for field in ("fee", "until"))):  # fmt: skip
+        floor, last = float(strategy.parameters[least]), int(strategy.parameters[until])
+        for ticker in strategy.tickers:
+            for symbol in listings.sources(registry, ticker):
+                known = known_lines(list(lines[symbol]), at, listing_fees.DELAY)
+                for time, line in known.items():
+                    seconds = datetime.fromisoformat(time).timestamp()
+                    span = listings.offer(ticker, seconds, line["values"], last)
+                    fee = max(floor, line["values"][listing_fees.FEE])
+                    yield ticker, (span.known, span.expiry, fee)
 
 
 def fees(own: Mapping[str, float], hard: Mapping[str, Sequence[Loan]],

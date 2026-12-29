@@ -1,0 +1,16 @@
+name: "InterXion Holding NV"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "INXN"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "INXN"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 42.64
+  since: 2011-01-28
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

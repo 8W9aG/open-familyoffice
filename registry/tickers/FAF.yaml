@@ -1,0 +1,16 @@
+name: "First American Financial Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FAF"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "FAF"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 21.59
+  since: 2010-05-28
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

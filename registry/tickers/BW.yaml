@@ -8,3 +8,5 @@ sources:
     symbol: "BW"
   - dataset: sec-edgar
     symbol: "1630805"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "BW"

@@ -1,0 +1,16 @@
+name: "Covetrus Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CVET"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "CVET"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 11.63
+  since: 2019-02-05
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

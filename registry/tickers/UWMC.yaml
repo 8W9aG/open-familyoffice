@@ -8,3 +8,5 @@ sources:
     symbol: "UWMC"
   - dataset: sec-edgar
     symbol: "1783398"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "UWMC"

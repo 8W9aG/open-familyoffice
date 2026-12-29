@@ -20,6 +20,8 @@ sources:
     symbol: "90353T100"
   - dataset: sec-13f-filer-sizes
     symbol: "90353T100"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "UBER"
 wikipedia: "Uber"
 aliases: ["uber technologies"]  # news names it so (#3425)
 title_names: ["uber"]  # page-title match (#3447)
