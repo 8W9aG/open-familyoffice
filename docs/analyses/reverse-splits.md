@@ -51,3 +51,18 @@ The stocks left out tell more than the stocks traded.
 - **The shares with no options fall by 41% in 100 days.** Their fee isn't known here. This is what Kim, Klein and Rosenfeld found: the fall is there where the short is hard.
 - **A daily record of the broker's fees would decide it.** At a fee of 100% a year, 100 days cost about 27%, so some gain could be left. Such a record is the `stock-borrow-fees` dataset that `new-listings-short` lists as wanted.
 - **The gain above can't be earned as it stands.** It assumes a share that can be borrowed, at no fee.
+
+## Would a paid record of fees save this? Probably not (2026-12-30)
+
+RS1 was run again with one assumed fee for each stock that shows none. It is a sensitivity check and not a trial. The estimate adds the rule to the pool of fourteen, which has 1.75.
+
+| Assumed fee a year | RS1 from 2018 | The pool from 2018, estimate |
+| --- | --- | --- |
+| 20% | +0.89 | 1.99 |
+| 50% | +0.67 | 1.89 |
+| 100% | +0.28 | 1.73 |
+| 150% | -0.11 | 1.57 |
+
+So the rule helps only when the fee is under about 90%. The broker's public list of 29 December 2026 has 24 of the 25 such stocks that split since July. **Their median fee is 98%, a quarter pay 391% or more, and several have only 1,000 to 3,000 shares to lend.** Some have a fee under 50%, but the shares that were cheap to borrow didn't fall in RS1. These are fees of one day, and the past can differ.
+
+The same check on LU3's new listings with no fee gives no gain either. At an assumed fee of 3%, the pool's estimate is 1.90 with them and 2.03 without them. **So a paid record of fees isn't worth its price for this search.**
