@@ -79,3 +79,5 @@ The verdict is **rejected**. The thesis did not hold.
 
 - Opened `#4633` for Charles Goodhart and Boris Hofmann (2008), "House prices, money, credit, and the macroeconomy".
 - Hoesli and Oikarinen (2012), Banati et al. (2015), and Pierzak (2025) already have literature pages in `docs/literature/`.
+
+**Note, 2026-12-29 (`draw-1229051158`): the family now has two trials.** [`iukp-mortgage-easing-trend-vol-target`](iukp-mortgage-easing-trend-vol-target.md) adds a 252-day trend filter and 12% 63-day volatility scaling to this rule and was `rejected` (Sharpe `-0.11` against `+0.05`, drawdown `30.8%` against `52.2%`). The family rerun updates this unit's deflated Sharpe ratio from `0.656` over `1` trial to `0.543` over `2` trials. Its returns and its `rejected` verdict did not change.

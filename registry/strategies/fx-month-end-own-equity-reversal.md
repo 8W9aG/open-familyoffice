@@ -134,7 +134,9 @@ The spec's `wanted` lists country total-market indices, each in its own currency
 
 ## The earlier members' dates
 
-`fx-month-end-equity-hedge` and `fx-month-end-hedge-reversal` use `month_end(weekdays)` alone, so the missing Friday bar affects them as well from August 2010. The second skips the months that end on a Monday, and holds two bars in those that end on a Tuesday. #4811 asks for the fix and their rerun.
+`fx-month-end-equity-hedge` and `fx-month-end-hedge-reversal` use `month_end(weekdays)` alone, so the missing Friday bar affects them as well from August 2010. The second skips the months that end on a Monday, and holds two bars in those that end on a Tuesday. #4811 asked for the fix and their rerun.
+
+**Fixed on 2026-12-29 (#4811).** `month_end(weekdays)` now counts a pair's Sunday bar as its Friday, and both units were rerun. They stay rejected. This unit's spec picks the same bars under the new count, so its returns are the same. Its deflated Sharpe ratio is now 0.204, not 0.198, because the returns of the family's other two trials changed.
 
 ## Literature
 
