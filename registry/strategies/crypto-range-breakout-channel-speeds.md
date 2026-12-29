@@ -2,6 +2,12 @@
 
 Draw `draw-1229122825`: a revise draw for `crypto-range-breakout-channel` (daily, crypto). This unit is trial 4 in `family: crypto-range-breakout`. The three earlier trials stay published. This thesis was written and committed before any test.
 
+## In brief
+
+- **Claim:** The mean of the channel signal at three look-backs earns a higher Sharpe ratio after costs than the 60-day signal alone.
+- **Rule:** Daily, hold BTC-USD and ETH-USD while the sum of their smoothed 40-, 80- and 160-day channel positions is above zero, sized to 25% volatility, else bills.
+- **Result:** Sharpe +1.35 against buy-and-hold's +1.00 from 2016 to 2026, with a drawdown of 26% against 91%; candidate.
+
 ## What failed in `crypto-range-breakout-channel`
 
 `crypto-range-breakout-channel` holds BTC-USD and ETH-USD at 50% each while the 15-day mean of the coin's place in its 60-day price range is above the middle, else bills. Its record to 2026-12-15 is a candidate, and it fails two gating checks:
@@ -50,3 +56,59 @@ The look-backs are set before the test, and no other set is tried. Each is doubl
 
 - **Expected:** a Sharpe ratio after costs above trial 3's on the same days, a drawdown under 50%, and turnover under trial 3's 1.11% a day. The monthly gap over buy and hold should grow from +0.0071. I don't expect it to reach p 0.10 with confidence, because 135 months give a wide error.
 - **Refuted if** the Sharpe ratio after costs isn't above trial 3's on the same days, or if the drawdown is over 50%.
+
+## The test
+
+`scripts/backtest.py crypto-range-breakout-channel-speeds`, on Coinbase Exchange's daily bars from 2016-02-05 to 2026-12-28 (3,980 days). Idle cash earns the three-month bill rate. Fills pay Coinbase's fee and half the spread estimated from each day's range. The rule was run once, with the values that the thesis gives. The returns, Sharpe ratios and drawdowns are net of costs and before UK tax. Only the verdict's gap over the benchmark is after UK tax.
+
+## The result
+
+**Candidate.** It passes every gating check but one. The deflated Sharpe ratio is 1.000 over the family's 4 trials, StepM rejects zero alpha, and the drawdown is 26.2%, under the cap of 50%. The excess after costs and tax fails: the monthly Sharpe ratio over bills beats buy and hold's by 0.0076, with a one-sided p of 0.44, and the check needs 0.10.
+
+| Metric | This rule | Buy and hold |
+| --- | --- | --- |
+| Return a year | +33.3% | +56.8% |
+| Volatility | 21.4% | 75.8% |
+| Sharpe ratio | +1.35 | +1.00 |
+| Maximum drawdown | −26.2% | −90.5% |
+| Turnover a day | 1.04% | – |
+| Costs' share of the Sharpe ratio before costs | 15% | – |
+| Mean gross exposure | 23.1% | – |
+
+### Against the family, on the same days
+
+The records start and end on different days. So this table takes the 3,967 days that all four share, 2016-02-05 to 2026-12-15. It gives the mean daily return over bills, divided by its standard deviation, for a year of 365 days. That is a little below the record's own figure.
+
+| Rule | Sharpe ratio, all days | To 2023-04-17 | From 2023-04-18 | Maximum drawdown |
+| --- | --- | --- | --- | --- |
+| Three speeds (this rule) | 1.34 | 1.82 | 0.30 | −26.2% |
+| `crypto-range-breakout-channel-sized` (trial 3) | 1.30 | 1.65 | 0.57 | −26.0% |
+| `crypto-range-breakout-channel` (trial 2) | 1.05 | 1.35 | 0.20 | −61.4% |
+| `crypto-range-breakout` (trial 1) | 0.91 | 1.27 | −0.26 | −68.7% |
+| Buy and hold | 0.93 | 1.22 | 0.13 | – |
+
+## Did the thesis hold?
+
+**By its own test, yes. As evidence, no.** The Sharpe ratio is above trial 3's on the same days, the drawdown is under 50%, and turnover fell from 1.11% to 1.04% a day. So the result that would refute the thesis didn't occur. But the gain is too small to tell from chance:
+
+- **The gap is noise.** It is +0.035, and a paired bootstrap with blocks of 60 days gives a 95% range of −0.18 to +0.25. The two rules' daily returns have a correlation of 0.94, so three speeds of one price add little that the 60-day channel didn't have.
+- **The gain is all before the source.** To 2023-04-17 the three speeds lead by 0.17. From 2023-04-18 they trail by 0.27 (95% range −0.76 to +0.15). In 2026 to 15 December this rule lost 1.6%, and trial 3 gained 8.9%.
+- **It didn't fix the check that it set out to fix.** The monthly gap over buy and hold moved from +0.0071 to +0.0076.
+
+Against the unit that the draw named, `crypto-range-breakout-channel`, the rule does better: the drawdown fell from 61% to 26%. But trial 3's sizing had already done that. The number of look-backs didn't.
+
+**After the source.** In the record, the Sharpe ratio after 2023-04-18 is +0.55 against the benchmark's +0.27, and the mean excess is −0.011% a day. That figure doesn't take off the bill rate, so it is above the +0.30 in the table. The edge over buy and hold is much smaller than before the date (+1.85 against +1.31).
+
+## Its family's trials
+
+This is the family's fourth trial, so the three earlier members were rerun as of their own records' times, and their records now count 4 trials. Each keeps its verdict, candidate.
+
+## What it had to do without
+
+- **Quoted spreads.** The spread is estimated from each day's range (`wanted: crypto-quoted-spreads`). Costs take only 15% of the Sharpe ratio before costs, so better spreads can't change the verdict.
+- **More markets.** Carver's gain from blending comes with about 100 instruments. This rule holds two coins that move together, and both are survivors (#663).
+- **More time.** With 131 months, the monthly check needs a much larger gap than this family has shown.
+
+## Literature
+
+No new issue is needed. `docs/literature/advanced-futures-trading-strategies.md` covers Carver (2023). Brock, Lakonishok and LeBaron (1992) is #1269, and Liu and Tsyvinski (2021) is #1158.
