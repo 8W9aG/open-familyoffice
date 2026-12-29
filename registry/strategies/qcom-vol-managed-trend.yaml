@@ -1,0 +1,22 @@
+name: QCOM volatility-managed trend
+description: "Weekly volatility-managed time-series momentum strategy on Qualcomm (QCOM), grounded in Moreira and Muir (2017), Moskowitz, Ooi, and Pedersen (2012), and docs/tickers/QCOM.md. QCOM exhibits 48.53% annualized volatility, 0.272 lag-1 absolute autocorrelation, and an 86.75% historical drawdown. Each week it holds QCOM when trailing 200-day return is positive, scaled to a 25% annualized volatility target over a 21-day window, with idle cash in three-month Treasury bills. The benchmark is QCOM bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [QCOM]
+parameters:
+  trend_window: 200
+  vol_window: 21
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: return(price, trend_window)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017

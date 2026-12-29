@@ -48,3 +48,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-28: [Minus Zero Point Ten Alone, Shared-Pool Gold Paired: Seventeen Years of VGSH Across Ten Systematic Tests](vgsh-the-convenience-yield-sanctuary/README.md)
 - 2026-12-28: [Short Bonds Beat Long Bonds in the Arsenal: Twenty-One Years of PPA Across Ten Systematic Tests](ppa-short-bonds-beat-long-bonds-in-the-arsenal/README.md)
 - 2026-12-28: [Paper Promises Need a Partner: Fourteen Years of GOVT Across Ten Systematic Tests](govt-paper-promises-need-a-partner/README.md)
+- 2026-12-29: [The Royalty Engine and the Customer Switch: Thirty-Five Years of Qualcomm Under Ten Systematic Tests](qcom-the-royalty-engine-and-the-customer-switch/README.md)
