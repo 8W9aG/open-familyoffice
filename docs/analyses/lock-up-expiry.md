@@ -115,3 +115,17 @@ So the stocks left out fell more, and leaving them out does not flatter the resu
 - The study assumes that the shares can be borrowed at all.
 
 **In the pool, an estimate only.** The monthly returns have a correlation of -0.04 with the pool. At the risk of 0.75% that most members have, the pool's ratio from 2018 goes from 1.67 to 1.93. With the closed-end fund rule served first, it goes from 1.75 to 2.03. These numbers leave out what the pool pays to resize this member. The project's own backtest decides, and it gave lower numbers than the study for the rights offerings.
+
+## LU3 in the harness (2026-12-30)
+
+The rule is now in the registry (#4865), and the harness gives less than the study.
+
+| Monthly, after costs | From 2010 | From 2018 | t | From 2023 | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| First run, with the default spreads of about 80 basis points | | +0.37 | | | rejected |
+| `new-listings-short`, with fitted spreads | +0.47 | +0.67 | 2.0 | +0.26 | candidate |
+| `new-listings-short-drift`, which trades each position twice | +0.50 | +0.72 | 2.2 | +0.25 | candidate |
+| The pool of fourteen | +1.81 | +1.75 | 5.3 | +1.73 | paper trade |
+| **The pool of fifteen, with the drift rule** | **+1.86** | **+1.85** | **5.5** | **+1.65** | **paper trade** |
+
+The estimate for the pool was +1.96. **The goal of 2.0 is not met.**
