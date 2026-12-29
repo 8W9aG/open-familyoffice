@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "SOR"
+  - dataset: sec-edgar
+    symbol: "91847"
 spread:
   bps: 66.9
   since: 2011-12-01

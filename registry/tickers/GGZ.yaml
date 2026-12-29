@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "GGZ"
+  - dataset: sec-edgar
+    symbol: "1585855"
 spread:
   bps: 39.7
   since: 2018-10-01

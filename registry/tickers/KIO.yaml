@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "KIO"
+  - dataset: sec-edgar
+    symbol: "1515940"
 spread:
   bps: 16.6
   since: 2018-10-01

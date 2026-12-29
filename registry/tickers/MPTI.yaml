@@ -1,0 +1,10 @@
+name: "M-tron Industries Inc"
+market: equities
+venue: NYSE American
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MPTI"
+  - dataset: sec-edgar
+    symbol: "1902314"

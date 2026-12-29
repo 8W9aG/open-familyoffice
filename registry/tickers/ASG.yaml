@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "ASG"
+  - dataset: sec-edgar
+    symbol: "786035"
 spread:
   bps: 24.5
   since: 2011-12-01

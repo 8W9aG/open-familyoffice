@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.307 against the level 0.95, over 40 trial(s)"
+      "reason": "DSR 0.303 against the level 0.95, over 40 trial(s)"
     },
     {
       "name": "StepM",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0684, one-sided p 0.9006 over 395 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.015336 (#2948), and its mean excess over the benchmark is -0.000465"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0684, one-sided p 0.9007 over 395 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.015342 (#2948), and its mean excess over the benchmark is -0.000465"
     },
     {
       "name": "maximum drawdown",
@@ -82,7 +82,7 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +11030.0%, reset monthly +2178.7%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +11043.7%, reset monthly +2181.0%)"
     },
     {
       "name": "benchmark tickers",
@@ -112,7 +112,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5973 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 18 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5972 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 18 times revised"
     },
     {
       "name": "data quality",
@@ -929,16 +929,16 @@
     "max drawdown": -0.379745369104
   },
   "buy and hold": {
-    "total": 110.299921078,
-    "a year": 0.154127720891,
-    "volatility": 0.349953979966,
-    "sharpe": 0.532178521954,
-    "sortino": 0.777905259758,
+    "total": 110.436994946,
+    "a year": 0.154170933474,
+    "volatility": 0.349956033555,
+    "sharpe": 0.532285084246,
+    "sortino": 0.778065582967,
     "max drawdown": -0.781426206057
   },
   "1/N": {
-    "a year": 0.0888803606349,
-    "sharpe": 0.49786767473,
+    "a year": 0.0889120135559,
+    "sharpe": 0.498062158332,
     "max drawdown": -0.467261167111
   },
   "metrics": {
@@ -947,12 +947,12 @@
     "mean gross exposure": 0.914799554908,
     "time in market": 0.915013593797,
     "capital efficiency": 0.0608975075842,
-    "dsr": 0.30723078587,
+    "dsr": 0.303375173726,
     "sharpe": 0.0355161616229,
     "sharpe, excess": 0.0244518508155,
     "autocorrelation": 0.000209571489515,
     "ljung-box p": 0.00267359718003,
-    "beta, benchmark": 0.156575147904,
+    "beta, benchmark": 0.156576306845,
     "beta, market": 0.293874245585,
     "beta, market down": 0.292198965703,
     "beta, market up": 0.295660104592,
@@ -961,7 +961,7 @@
     "exposure null p-value": 1.0,
     "in-market periods": 9087.0,
     "in-market return": 0.000201536932988,
-    "in-market excess over benchmark": -0.000460572654876,
+    "in-market excess over benchmark": -0.000460710744661,
     "in-market sharpe": 0.0255624986759,
     "in-market psr": 0.992572104382
   },
@@ -1036,24 +1036,24 @@
       8.07861e-05
     ],
     "benchmark_return": [
-      0.00066211,
+      0.000662248,
       0.000216888
     ],
     "excess": [
-      -0.000460573,
-      0.000197491
+      -0.000460711,
+      0.000197488
     ],
     "sharpe": [
       0.0255625,
       0.0104921
     ],
     "benchmark_sharpe": [
-      0.0319361,
+      0.0319426,
       0.010493
     ],
     "sharpe_diff": [
-      -0.0063736,
-      0.0112588
+      -0.00638007,
+      0.0112587
     ],
     "psr": 0.992572,
     "null_percentile": 0.0,
@@ -1077,8 +1077,8 @@
     "after": {
       "periods": 2178,
       "sharpe": 0.186736979526,
-      "benchmark sharpe": 0.378017816288,
-      "mean excess": -0.000519506198347
+      "benchmark sharpe": 0.378358787586,
+      "mean excess": -0.000520082323232
     },
     "too short": false
   },
@@ -11016,6 +11016,6 @@
     ["2026-12-15T05:00:00+00:00", -0.0136049, -0.0311769],
     ["2026-12-16T05:00:00+00:00", 0.0170776, -0.00731],
     ["2026-12-17T05:00:00+00:00", 0.0318631, 0.0197709],
-    ["2026-12-18T05:00:00+00:00", 0.0099064, 0.0188782]
+    ["2026-12-18T05:00:00+00:00", 0.0099064, 0.020133]
   ]
 }

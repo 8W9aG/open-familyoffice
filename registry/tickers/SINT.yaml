@@ -1,0 +1,10 @@
+name: "SINTX Technologies Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SINT"
+  - dataset: sec-edgar
+    symbol: "1269026"

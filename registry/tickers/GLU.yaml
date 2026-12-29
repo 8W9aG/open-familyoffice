@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "GLU"
+  - dataset: sec-edgar
+    symbol: "1282957"
 spread:
   bps: 79.2
   since: 2011-12-01

@@ -26,7 +26,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice.grammar import comps, peer_groups, periods
+from open_familyoffice.grammar import comps, offerings, peer_groups, periods
 from open_familyoffice.grammar.event_windows import event_window
 from open_familyoffice.grammar.window_slices import SLICED, sliceable, sliced
 from open_familyoffice.overnight import panel
@@ -70,7 +70,7 @@ __all__ = [
 # The operators whose own modules read them, each as read(args, ctx, back, value).
 _DELEGATED: dict[str, Callable[[Mapping[str, Any], Context, int, Callable[..., float]], float]] = {
     "panel_forecast": panel.forecast, "band": band.state, "comps": comps.read,
-    "kin": peer_groups.kin, "within": peer_groups.within,
+    "kin": peer_groups.kin, "within": peer_groups.within, "offering": offerings.offering,
 }  # fmt: skip
 
 

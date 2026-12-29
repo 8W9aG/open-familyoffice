@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "DHY"
+  - dataset: sec-edgar
+    symbol: "1061353"
 spread:
   bps: 37.3
   since: 2011-12-01

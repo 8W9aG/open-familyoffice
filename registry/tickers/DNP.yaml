@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "DNP"
+  - dataset: sec-edgar
+    symbol: "806628"
 spread:
   bps: 11.5
   since: 2011-12-01

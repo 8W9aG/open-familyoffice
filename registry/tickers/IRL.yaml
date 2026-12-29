@@ -1,0 +1,10 @@
+name: "New Ireland Fund Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "IRL"
+  - dataset: sec-edgar
+    symbol: "858707"

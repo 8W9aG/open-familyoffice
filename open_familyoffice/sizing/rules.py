@@ -32,7 +32,7 @@ SIZING: dict[str, str] = {
     "sprt_mode?": "text",
     "sprt_start?": "text",
 }
-WEIGHTS = ("equal", "score", "inverse_volatility", "forecast")
+WEIGHTS = ("equal", "score", "inverse_volatility", "forecast", "share")
 SIDES = ("long", "long_short", "sign", "balanced")
 SCALERS = ("target_volatility", "target_variance", "kelly")
 MAX_LEVERAGE = 10.0  # upper bound on a strategy's declared gross exposure cap (#962)
@@ -79,6 +79,8 @@ def _check_bounds(
     Raises:
         Exception: A sizing parameter lies outside its allowed range.
     """
+    if sizing["weights"] == "share" and (sizing["side"] != "sign" or "top" in sizing):
+        raise error("rule.sizing: weights: share needs side: sign, and no top")
     # Enforce strict positivity and upper-bound invariants on each declared sizing parameter.
     if "gross" in sizing and not 0 < float(parameters[sizing["gross"]]) <= MAX_LEVERAGE:
         raise error(f"rule.sizing.gross: {sizing['gross']} must be in (0, {MAX_LEVERAGE:g}]")

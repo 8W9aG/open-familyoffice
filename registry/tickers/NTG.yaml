@@ -1,0 +1,10 @@
+name: "Tortoise Midstream Energy Fund Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "NTG"
+  - dataset: sec-edgar
+    symbol: "1490286"

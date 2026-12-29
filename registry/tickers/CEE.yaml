@@ -1,0 +1,10 @@
+name: "Central and Eastern Europe Fund Inc (The)"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CEE"
+  - dataset: sec-edgar
+    symbol: "860489"

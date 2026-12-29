@@ -1,0 +1,10 @@
+name: "Asia Pacific Wire & Cable"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "APWC"
+  - dataset: sec-edgar
+    symbol: "1026980"

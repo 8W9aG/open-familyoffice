@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "BHK"
+  - dataset: sec-edgar
+    symbol: "1160864"
 spread:
   bps: 12.5
   since: 2011-12-01

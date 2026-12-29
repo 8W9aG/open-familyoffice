@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "BIT"
+  - dataset: sec-edgar
+    symbol: "1562818"
 spread:
   bps: 14.2
   since: 2018-10-01

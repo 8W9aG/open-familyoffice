@@ -26,11 +26,15 @@ OWNERS = ["ACCESSION_NUMBER\tRPTOWNERCIK\tRPTOWNER_RELATIONSHIP",
           "a1\t1\tOfficer", "a1\t2\tOfficer",  # two officers: the role counts once
           "a2\t3\tDirector,TenPercentOwner", "a3\t4\tOther", "a4\t5\tDirector",
           "a5\t6\tDirector"]  # fmt: skip
-TRADES = ["ACCESSION_NUMBER\tTRANS_CODE\tTRANS_SHARES\tTRANS_PRICEPERSHARE\tTRANS_DATE"
+TRADES = ["ACCESSION_NUMBER\tTRANS_CODE\tTRANS_ACQUIRED_DISP_CD\tEQUITY_SWAP_INVOLVED"
+          "\tTRANS_SHARES\tTRANS_PRICEPERSHARE\tTRANS_DATE"
           "\tSHRS_OWND_FOLWNG_TRANS\tDIRECT_INDIRECT_OWNERSHIP\tSECURITY_TITLE",
-          "a1\tS\t100.0\t10.0\t11-AUG-2025\t60\tD", "a1\tS\t50\t\t11-AUG-2025\t10\tI",
-          "a2\tP\t20\t5.5\t12-AUG-2025\t \tD", "a3\tA\t1000\t0\t12-AUG-2025\t\tD",
-          "a4\tP\t999\t1\t\t\tD", "a5\tP\t7\tx\t29-AUG-2025\t7\tD"]  # fmt: skip
+          "a1\tS\tD\t0\t100.0\t10.0\t11-AUG-2025\t60\tD",
+          "a1\tS\tD\tfalse\t50\t\t11-AUG-2025\t10\tI",
+          "a2\tP\tA\t0\t20\t5.5\t12-AUG-2025\t \tD",
+          "a3\tA\tA\t0\t1000\t0\t12-AUG-2025\t\tD",
+          "a4\tP\tA\t0\t999\t1\t\t\tD",
+          "a5\tP\tA\t\t7\tx\t29-AUG-2025\t7\tD"]  # fmt: skip
 
 
 def _zip(submission=SUBMISSION, owners=OWNERS, trades=TRADES):
@@ -204,7 +208,7 @@ def _form4_xml(
     doc_type: str = "4",
     planned: str | None = None,
     owners: tuple[tuple[str, ...], ...] = (),
-    trades: tuple[tuple[str, str, str], ...] = (),
+    trades: tuple[tuple[str, ...], ...] = (),
 ) -> bytes:
     """Build a Form 4 XML document matching EDGAR's ownershipDocument schema."""
     aff = f"<aff10b5One>{planned}</aff10b5One>" if planned is not None else ""
@@ -214,19 +218,27 @@ def _form4_xml(
         + "</reportingOwnerRelationship></reportingOwner>"
         for roles in owners
     )
-    tx_xml = "".join(
-        "<nonDerivativeTransaction><transactionDate><value>2025-08-11</value></transactionDate>"
-        f"<transactionCoding><transactionCode>{code}</transactionCode></transactionCoding>"
-        "<transactionAmounts>"
-        f"<transactionShares><value>{shares}</value></transactionShares>"
-        + (
-            f"<transactionPricePerShare><value>{price}</value></transactionPricePerShare>"
-            if price
-            else ""
+    tx_parts = []
+    for row in trades:
+        code, shares, price = row[:3]
+        direction = row[3] if len(row) > 3 else insiders.DIRECTIONS.get(code, "A")
+        swap = row[4] if len(row) > 4 else "0"
+        tx_parts.append(
+            "<nonDerivativeTransaction><transactionDate><value>2025-08-11</value></transactionDate>"
+            f"<transactionCoding><transactionCode>{code}</transactionCode>"
+            f"<equitySwapInvolved>{swap}</equitySwapInvolved></transactionCoding>"
+            "<transactionAmounts>"
+            f"<transactionShares><value>{shares}</value></transactionShares>"
+            + (
+                f"<transactionPricePerShare><value>{price}</value></transactionPricePerShare>"
+                if price
+                else ""
+            )
+            + f"<transactionAcquiredDisposedCode><value>{direction}</value>"
+            "</transactionAcquiredDisposedCode>"
+            "</transactionAmounts></nonDerivativeTransaction>"
         )
-        + "</transactionAmounts></nonDerivativeTransaction>"
-        for code, shares, price in trades
-    )
+    tx_xml = "".join(tx_parts)
     return (
         f"<?xml version='1.0'?><ownershipDocument>"
         f"<documentType>{doc_type}</documentType>"
@@ -490,7 +502,8 @@ def _late(url):
             ["ACCESSION_NUMBER\tFILING_DATE\tDOCUMENT_TYPE\tISSUERCIK",
              f"{accession}\t26-JUN-2025\t{form}\t320193"],
             [OWNERS[0], f"{accession}\t{owner}\tDirector"],
-            [TRADES[0], f"{accession}\t{code}\t{shares}\t10\t25-JUN-2025\t{after}\tD"])  # fmt: skip
+            [TRADES[0], f"{accession}\t{code}\t{insiders.DIRECTIONS[code]}\t0"
+                        f"\t{shares}\t10\t25-JUN-2025\t{after}\tD"])  # fmt: skip
     if url.endswith("2025q3_form345.zip"):
         raise _error(404)
     if url.endswith(".zip"):
@@ -512,7 +525,9 @@ def _late(url):
         f"{day}-05:00</value></transactionDate><transactionCoding><transactionCode>{code}"
         "</transactionCode></transactionCoding><transactionAmounts><transactionShares><value>"
         f"{shares}</value></transactionShares><transactionPricePerShare><value>10</value>"
-        "</transactionPricePerShare></transactionAmounts><postTransactionAmounts>"
+        "</transactionPricePerShare><transactionAcquiredDisposedCode><value>"
+        f"{insiders.DIRECTIONS[code]}</value></transactionAcquiredDisposedCode>"
+        "</transactionAmounts><postTransactionAmounts>"
         f"<sharesOwnedFollowingTransaction><value>{after}</value>"
         "</sharesOwnedFollowingTransaction></postTransactionAmounts><ownershipNature>"
         "<directOrIndirectOwnership><value>D</value></directOrIndirectOwnership>"
@@ -552,7 +567,8 @@ def test_the_tables_and_the_xml_give_the_same_trade():
 
 def test_a_table_s_empty_cells_and_an_owner_with_no_cik_are_read_as_none():
     data = _zip(SUBMISSION[:2], [OWNERS[0], "a1\tnone\tOfficer", "a1\t 9\tOther"],
-                [TRADES[0], "a1\tS\t5\t2\t\t\tI", "a1\tS\t5\t2\t11-AUG-2025\t0\t"])  # fmt: skip
+                [TRADES[0], "a1\tS\tD\t0\t5\t2\t\t\tI",
+                 "a1\tS\tD\t0\t5\t2\t11-AUG-2025\t0\t"])  # fmt: skip
     [filing] = insiders.filings(data)[320193]
     assert filing.owners == (9,) and not filing.large
     assert filing.trades == (
@@ -572,6 +588,7 @@ def test_an_indirect_holding_of_a_ten_percent_holder_reads_the_same_in_the_xml_a
         b"<transactionDate><value>2025-08-11</value></transactionDate>"
         b"<transactionCoding><transactionCode>S</transactionCode></transactionCoding>"
         b"<transactionAmounts><transactionShares><value>5</value></transactionShares>"
+        b"<transactionAcquiredDisposedCode><value>D</value></transactionAcquiredDisposedCode>"
         b"</transactionAmounts><ownershipNature><directOrIndirectOwnership><value>I</value>"
         b"</directOrIndirectOwnership></ownershipNature></nonDerivativeTransaction>"
         b"</nonDerivativeTable></ownershipDocument>"
@@ -609,7 +626,7 @@ def test_non_decimal_digit_ciks_are_refused():
     with pytest.raises(ValueError, match="not a CIK"):
         insiders.fetch("²", "daily", None, lambda _: b"")
     data = _zip(SUBMISSION[:2], [OWNERS[0], "a1\t²\tOfficer", "a1\t9\tDirector"],
-                [TRADES[0], "a1\tP\t5\t2\t11-AUG-2025\t5\tD"])  # fmt: skip
+                [TRADES[0], "a1\tP\tA\t0\t5\t2\t11-AUG-2025\t5\tD"])  # fmt: skip
     [filing] = insiders.filings(data)[320193]
     assert filing.owners == (9,)
     bad_issuer = (
@@ -642,8 +659,8 @@ def _closes_at_ten(monkeypatch):
 def test_both_datasets_correct_a_price_in_the_wrong_unit(monkeypatch, tmp_path, dataset):
     monkeypatch.setattr(insiders, "datetime", _Now)
     zipped = _zip(SUBMISSION[:2], OWNERS[:2],
-                  [TRADES[0], "a1\tS\t5\t10010\t11-AUG-2025\t60\tD\tCommon Stock",
-                   "a1\tS\t5\t10.5\t11-AUG-2025\t55\tD\tCommon Stock"])  # fmt: skip
+                  [TRADES[0], "a1\tS\tD\t0\t5\t10010\t11-AUG-2025\t60\tD\tCommon Stock",
+                   "a1\tS\tD\t0\t5\t10.5\t11-AUG-2025\t55\tD\tCommon Stock"])  # fmt: skip
 
     def pull(root):
         monkeypatch.setattr(insiders, "_read", {})
@@ -683,7 +700,8 @@ def test_a_bad_name_of_a_filing_is_refused(accession, document, what):
 
 
 def test_the_table_gives_the_title_of_the_security():
-    data = _zip(SUBMISSION[:2], OWNERS[:2], [TRADES[0], "a1\tS\t5\t2\t\t\tD\tPreferred Stock"])
+    data = _zip(SUBMISSION[:2], OWNERS[:2],
+                [TRADES[0], "a1\tS\tD\t0\t5\t2\t\t\tD\tPreferred Stock"])  # fmt: skip
     [filing] = insiders.filings(data)[320193]
     assert filing.trades[0].title == "Preferred Stock"
 
@@ -697,3 +715,52 @@ def test_the_filings_read_run_from_the_first_day_to_the_day_before_the_last():
                                   lambda u: page if "submissions" in u else form,
                                   "2025-10-02", "2025-10-04")  # fmt: skip
     assert [f.filed for f in found] == ["2025-10-02", "2025-10-03"]
+
+
+def test_mismatched_directions_and_equity_swaps_are_not_counted():
+    # Quarterly TSV: P+D, S+A, blank direction, and equitySwapInvolved (1 or True) are skipped.
+    rows = [
+        TRADES[0],
+        "a1\tP\tD\t0\t7371008\t817\t11-AUG-2025\t0\tI\tClass A Common Stock",
+        "a1\tS\tA\t0\t500\t10\t11-AUG-2025\t500\tD\tCommon Stock",
+        "a1\tP\t\t0\t100\t10\t11-AUG-2025\t100\tD\tCommon Stock",
+        "a1\tP\tA\t1\t4500000000\t0.001\t11-AUG-2025\t4500000000\tI\tCommon Stock",
+        "a1\tS\tD\tTrue\t200\t10\t11-AUG-2025\t0\tD\tCommon Stock",
+        "a1\tP\tA\t0\t25\t10\t11-AUG-2025\t25\tD\tCommon Stock",
+    ]
+    [filing] = insiders.filings(_zip(SUBMISSION[:2], OWNERS[:2], rows))[320193]
+    assert [(t.code, t.shares) for t in filing.trades] == [("P", 25.0)]
+
+    # Individual XML follows the same rules.
+    xml = _form4_xml(
+        "0000320193",
+        "4",
+        owners=(("isTenPercentOwner",),),
+        trades=(
+            ("P", "7371008", "817", "D", "0"),
+            ("S", "500", "10", "A", "0"),
+            ("P", "100", "10", "", "0"),
+            ("P", "4500000000", "0.001", "A", "1"),
+            ("S", "200", "10", "D", "True"),
+            ("P", "25", "10", "A", "0"),
+            ("S", "10", "12", "D", "false"),
+        ),
+    )
+    _, parsed = insiders.parse_filing(xml, "a1", "2025-08-12", 1.0)
+    assert [(t.code, t.shares) for t in parsed.trades] == [("P", 25.0), ("S", 10.0)]
+
+
+def test_glued_other_suffix_keeps_the_owner_s_roles():
+    owners = [
+        OWNERS[0],
+        "a1\t1\tTenPercentOwnerOther",
+        "a1\t2\tDirector,OfficerOther",
+        "a1\t3\tOther",
+    ]
+    [filing] = insiders.filings(_zip(SUBMISSION[:2], owners, [TRADES[0]]))[320193]
+    assert filing.owners == (1, 2, 3)
+    assert filing.roles == (("ten_percent",), ("director", "officer"), ())
+    assert filing.large is True
+    assert filing.fields["ten_percent"] == 1.0
+    assert filing.fields["director"] == 1.0
+    assert filing.fields["officer"] == 1.0

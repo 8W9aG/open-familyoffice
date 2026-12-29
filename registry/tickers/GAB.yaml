@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "GAB"
+  - dataset: sec-edgar
+    symbol: "794685"
 spread:
   bps: 17.1
   since: 2011-12-01

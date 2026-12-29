@@ -1,0 +1,23 @@
+name: TSSI Dell anchor-customer lead-lag
+description: "Monthly customer-momentum lead-lag strategy on TSS, Inc. (TSSI) driven by its anchor OEM customer Dell Technologies (DELL), grounded in Cohen and Frazzini (2008), Patatoukas (2012), and docs/tickers/TSSI.md. Because roughly 99% of TSSI revenue derives from one U.S. IT OEM customer, positive momentum in DELL's enterprise server business should lead TSSI's rack-integration demand. Each month it holds TSSI only when DELL posted a positive trailing 63-day return, scaled to a 20% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is TSSI bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [TSSI]
+reads: [DELL]
+parameters:
+  lead_window: 63
+  vol_window: 63
+  target_vol: 0.20
+  zero: 0.0
+rule:
+  score: price
+  when: return(ticker(DELL), lead_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Cohen and Frazzini (2008); Patatoukas (2012)
+  sample_end: 2006
+  published: 2012

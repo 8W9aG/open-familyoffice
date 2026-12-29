@@ -1,0 +1,10 @@
+name: "Majesco"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MJCO"
+  - dataset: sec-edgar
+    symbol: "1626853"

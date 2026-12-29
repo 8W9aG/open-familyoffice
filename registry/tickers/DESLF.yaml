@@ -1,0 +1,10 @@
+name: "Dirtt Environmental Solutions Ltd"
+market: equities
+venue: OTC Markets
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "DESLF"
+  - dataset: sec-edgar
+    symbol: "1340476"

@@ -1,0 +1,10 @@
+name: "Grupo Financiero Galicia"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "GGAL"
+  - dataset: sec-edgar
+    symbol: "1114700"

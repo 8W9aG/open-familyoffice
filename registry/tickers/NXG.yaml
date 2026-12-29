@@ -1,0 +1,10 @@
+name: "Cushing NextGen Infrastructure Income Fund"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "NXG"
+  - dataset: sec-edgar
+    symbol: "1506488"

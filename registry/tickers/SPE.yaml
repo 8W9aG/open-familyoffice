@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "SPE"
+  - dataset: sec-edgar
+    symbol: "897802"
 spread:
   bps: 39.2
   since: 2011-12-01

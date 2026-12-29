@@ -116,6 +116,7 @@ OPERATOR_CASES = [
     ("calm(mixture)", {"calm": {"model": "mixture"}}),
     ("cup(plays)", {"cup": {"field": "plays"}}),
     ("views", {"views": {}}),
+    ("traded", {"traded": {}}),
     ("mean(views(), w)", {"mean": {"of": {"views": {}}, "window": "w"}}),
     ("carry", {"carry": {}}),
     ("mean(carry(), w)", {"mean": {"of": {"carry": {}}, "window": "w"}}),
@@ -159,6 +160,24 @@ OPERATOR_CASES = [
                 "open": "fifth",
                 "close": "middle",
                 "weeks": "w",
+            }
+        },
+    ),
+    (
+        "offering(price, [ticker(SPY)], price, n, few, many, fifth, many, few, w, cost)",
+        {
+            "offering": {
+                "of": {"price": {}},
+                "to": [{"ticker": {"id": "SPY"}}],
+                "where": {"price": {}},
+                "wait": "n",
+                "least": "few",
+                "slots": "many",
+                "share": "fifth",
+                "samples": "many",
+                "few": "few",
+                "span": "w",
+                "fee": "cost",
             }
         },
     ),

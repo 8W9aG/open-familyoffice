@@ -361,7 +361,8 @@
                 "equal",
                 "score",
                 "inverse_volatility",
-                "forecast"
+                "forecast",
+                "share"
               ]
             },
             "side": {
@@ -516,6 +517,27 @@
           },
           "required": [
             "volume"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "traded": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "traded"
           ],
           "additionalProperties": false
         },
@@ -2219,6 +2241,79 @@
           },
           "required": [
             "within"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "offering": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "to": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/node"
+                  }
+                },
+                "where": {
+                  "$ref": "#/$defs/node"
+                },
+                "wait": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "least": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "slots": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "share": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "samples": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "few": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "span": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "fee": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "to",
+                "where",
+                "wait",
+                "least",
+                "slots",
+                "share",
+                "samples",
+                "few",
+                "span",
+                "fee"
+              ]
+            }
+          },
+          "required": [
+            "offering"
           ],
           "additionalProperties": false
         },

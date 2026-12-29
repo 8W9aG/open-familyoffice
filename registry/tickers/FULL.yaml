@@ -1,0 +1,10 @@
+name: "Full Circle Capital Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FULL"
+  - dataset: sec-edgar
+    symbol: "1490013"

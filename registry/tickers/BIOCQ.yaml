@@ -1,0 +1,10 @@
+name: "Biocept Inc"
+market: equities
+venue: OTC Markets
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BIOCQ"
+  - dataset: sec-edgar
+    symbol: "1044378"

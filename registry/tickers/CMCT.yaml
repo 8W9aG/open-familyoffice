@@ -1,0 +1,10 @@
+name: "Creative Media & Community Trust"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CMCT"
+  - dataset: sec-edgar
+    symbol: "908311"

@@ -1,0 +1,10 @@
+name: "Enel Chile S.A."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ENIC"
+  - dataset: sec-edgar
+    symbol: "1659939"

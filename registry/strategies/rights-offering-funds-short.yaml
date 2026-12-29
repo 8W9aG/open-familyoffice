@@ -1,0 +1,38 @@
+name: Funds that sell rights to their holders, sold short
+description: "A closed-end fund or a business development company that sells rights gives its holders new shares below the market price, and its price tends to fall until the rights expire. The rule sells the fund short at the close of the second session after the later of the final prospectus and the record date. It buys it back at the close of the expiry date. Each short is 20% of the capital, with at most five open. A regression of the fund's returns on SPY, MUB, HYG and LQD sizes a long hedge for each. A fee of 10% a year to borrow is an assumption."
+horizon: daily
+status: prelive
+basket: rights-offering-funds
+benchmark: cash
+leverage: 2
+datasets:
+  - {dataset: sec-edgar, symbol: rights-offerings}
+parameters:
+  wait: 2
+  least: 3
+  slots: 5
+  share: 0.2
+  samples: 50
+  few: 24
+  span: 5
+  fee: 0.10
+  zero: 0
+  gross: 2
+  buffer: 0.1
+rule:
+  score: >-
+    offering(price(all, reinvested), [ticker(SPY), ticker(MUB), ticker(HYG), ticker(LQD)], price > $zero,
+    wait, least, slots, share, samples, few, span, fee)
+  sizing:
+    weights: share
+    side: sign
+    gross: gross
+    buffer: buffer
+wanted:
+  - dataset: stock-borrow-fees
+    provider: iBorrowDesk, from Interactive Brokers' daily list
+    access: paid
+    cost: USD 29 a month
+    adds: "The fee to borrow each share on each day since 2015, and how many shares could be borrowed."
+    expected: "A true cost for each short. Today the fee is an assumption, and a share that no one lends can't be sold short."
+    impact: high

@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "IIF"
+  - dataset: sec-edgar
+    symbol: "916618"
 spread:
   bps: 25.2
   since: 2011-12-01

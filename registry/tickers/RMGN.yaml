@@ -1,0 +1,15 @@
+name: "Rmg Networks Holding Corporation"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RMGN"
+  - dataset: sec-edgar
+    symbol: "1512074"
+spread:
+  bps: 276.62
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-29

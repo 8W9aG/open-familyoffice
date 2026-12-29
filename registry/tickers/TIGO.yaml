@@ -1,0 +1,10 @@
+name: "Millicom International Cellular S.A."
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TIGO"
+  - dataset: sec-edgar
+    symbol: "912958"

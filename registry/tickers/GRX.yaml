@@ -1,0 +1,15 @@
+name: "Gabelli Healthcare & WellnessRx Trust"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "GRX"
+  - dataset: sec-edgar
+    symbol: "1391437"
+spread:
+  bps: 29.9
+  since: 2011-12-01
+  source: https://www.cboe.com/us/equities/market_statistics/rule605/
+  checked: 2026-12-28

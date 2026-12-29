@@ -1,0 +1,10 @@
+name: "Rent the Runway Inc - Class A"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RENT"
+  - dataset: sec-edgar
+    symbol: "1468327"

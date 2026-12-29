@@ -1,0 +1,10 @@
+name: "Trans Lux Corp"
+market: equities
+venue: OTC Markets
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TNLX"
+  - dataset: sec-edgar
+    symbol: "99106"

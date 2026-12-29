@@ -1,0 +1,10 @@
+name: "Genius Group Ltd"
+market: equities
+venue: NYSE American
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "GNS"
+  - dataset: sec-edgar
+    symbol: "1847806"

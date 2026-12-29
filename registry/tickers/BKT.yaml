@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "BKT"
+  - dataset: sec-edgar
+    symbol: "832327"
 spread:
   bps: 10.4
   since: 2011-12-01

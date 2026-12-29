@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "IGR"
+  - dataset: sec-edgar
+    symbol: "1268884"
 spread:
   bps: 14.8
   since: 2011-12-01

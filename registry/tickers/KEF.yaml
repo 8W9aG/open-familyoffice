@@ -1,0 +1,10 @@
+name: "Korea Equity Fund Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "KEF"
+  - dataset: sec-edgar
+    symbol: "912023"

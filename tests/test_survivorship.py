@@ -229,12 +229,16 @@ def test_a_portfolio_is_checked_holding_by_holding(monkeypatch):
 
 def test_each_registered_equity_is_a_company_or_a_fund():
     reg = units.load()
-    closed_end = reg.baskets["closed-end-funds"].members  # funds, whatever their names (#4585)
+    # Funds, whatever their names (#4585, #4813).
+    closed_end = {t for name in ("closed-end-funds", "rights-offering-funds")
+                  for t in reg.baskets[name].members}  # fmt: skip
     others = [i.name for t, i in reg.tickers.items()
               if i.market == "equities" and i.tradable and not stock(reg, t)
               and t not in closed_end]  # fmt: skip
     assert others and [n for n in others if not {"ETF", "Trust", "Fund"} & set(n.split())] == []
     assert stock(reg, "AAPL") and not stock(reg, "SPY")
+    # A company that sold rights is a stock. The funds that hedge it, in the same list, aren't.
+    assert stock(reg, "AMPG") and "SPY" in reg.baskets["rights-offering-companies"].members
 
 
 # A chosen list of coins (#3684)

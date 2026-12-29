@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "IFN"
+  - dataset: sec-edgar
+    symbol: "917100"
 spread:
   bps: 15.0
   since: 2011-12-01

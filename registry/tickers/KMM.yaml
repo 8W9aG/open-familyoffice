@@ -1,0 +1,10 @@
+name: "DWS Multi-Market Income Common"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "KMM"
+  - dataset: sec-edgar
+    symbol: "842905"

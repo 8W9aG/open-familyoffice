@@ -1,0 +1,10 @@
+name: "Icahn Enterprises L P"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "IEP"
+  - dataset: sec-edgar
+    symbol: "813762"
