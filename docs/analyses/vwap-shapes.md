@@ -88,3 +88,17 @@ The maintainer asked for the same on single stocks. This test is fixed before it
 - **A pass for a rule:** after costs, a t over 2.4 on monthly returns, a Sharpe ratio of 0.5 or more, and a return above 0 from 2023. The bar is for three tests. A rule that passes must also pass with double costs before it goes to the harness.
 - **Reported, not tested:** the opposite sign of each rule, before costs.
 - **Expected:** no rule passes. S1 and S2 pay about 20% a year in costs, and the funds showed no edge after costs.
+
+## Result: nothing on single stocks (2026-12-30)
+
+Run once, on 113,000 stock-days over 2,259 days, from January 2018 to December 2026. Five stocks have no 5-minute bars in the years that they were chosen: AABA, AGN, CELG, TWTR and TWX. The same code on returns shuffled between the stocks of each day also found nothing.
+
+| Rule | Before costs | t | After costs | From 2023, after costs | The opposite, after costs | Costs a year |
+| --- | --- | --- | --- | --- | --- | --- |
+| S1, gap from VWAP at 10:30 | +0.04 | 0.1 | -1.51 | -1.73 | -1.60 | 26% |
+| S2, gap from VWAP at 14:30 | **-1.07** | -3.2 | -4.63 | -4.74 | -2.57 | 26% |
+| S3, high volume at the open | +0.23 | 0.7 | -0.98 | -0.82 | -1.44 | 15% |
+
+- **No rule passes, and no shape passes the search.** The largest t of the ten shapes in 2018 to 2020 is 1.3, and the search needs 2.
+- **One effect is real but too small.** Stocks far from VWAP at 14:30 move back towards it by the close, at 7.6% a year for the whole book. The trades to earn it cost 26% a year.
+- **So VWAP and its shapes add nothing here:** not on funds, not on index futures, and not on large stocks. Smaller stocks cost more to trade, so a rule that trades each day has a harder test there.
