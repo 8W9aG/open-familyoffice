@@ -79,6 +79,12 @@ def test_every_us_listed_fund_in_the_registry_has_a_status():
     # HMRC doesn't take its ordinary shares as an offshore fund (its manual, IFM12244, #4585).
     registry = load()
     closed_end = set(registry.baskets["closed-end-funds"].members)
+    # The other funds that sold rights are closed-end too, but not the ETFs that hedge them (#4813).
+    closed_end |= {t for t in registry.baskets["rights-offering-funds"].members
+                   if any(s.dataset == "sec-edgar" for s in registry.tickers[t].sources)
+                   }  # fmt: skip
+    # Two real estate companies that sold rights, whose names have the word Trust.
+    closed_end |= {"LFT", "CMCT"}
     assert not closed_end & set(FUNDS)
     funds = {code for code, t in registry.tickers.items()
              if t.tradable and (t.venue in US_VENUES or t.venue.startswith("Vanguard"))

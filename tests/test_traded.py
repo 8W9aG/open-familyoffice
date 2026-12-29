@@ -19,7 +19,7 @@ SPLITS = [(MON + DAY, 0.01), (MON + 3 * DAY, 2.0)]  # 1 for 100, then 2 for 1
 def _context(splits):
     bars = [Bar((MON + k * DAY).isoformat(), {"Close": x})
             for k, x in enumerate([200.0, 210.0, 220.0, 230.0])]  # fmt: skip
-    ticker = SimpleNamespace(price_in=lambda series: PRICE)
+    ticker = SimpleNamespace(price_in=lambda series: next(iter(series)))
     data = SimpleNamespace(ticker=lambda t: bars, series={PRICE: bars}, splits=splits,
                            registry=SimpleNamespace(tickers={"A": ticker}))  # fmt: skip
     return Context(data, ("A",), {"floor": 3}, "A", now=MON + 4 * DAY)
@@ -49,6 +49,6 @@ def test_with_no_splits_it_is_the_close():
 
 
 def test_the_closes_given_stay_as_they_are():
-    closes = [200.0, 210.0]
+    closes = [200, 210]  # whole numbers, which a split can still make a fraction
     assert undone(closes, [0.0, 86_400.0], [(datetime(1970, 1, 2, tzinfo=UTC), 0.01)]) == [2, 210]
-    assert closes == [200.0, 210.0]
+    assert closes == [200, 210]

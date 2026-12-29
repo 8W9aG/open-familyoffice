@@ -127,3 +127,5 @@ None was opened. Each source has a page in `docs/literature/`. This was an unatt
 ## Later trials
 
 **2026-12-29:** [`uk-reits-credit-squeeze-exit-vol-target`](uk-reits-credit-squeeze-exit-vol-target.md) is trial 2 of this family. It holds the companies unless both signals are bad, at 12% volatility. With two trials, this rule's deflated Sharpe ratio is 0.341. Its verdict is still `rejected`.
+
+**2026-12-29:** [`uk-reits-strongest-squeeze-exit-vol-target`](uk-reits-strongest-squeeze-exit-vol-target.md) is trial 3. It holds the strongest of three companies, with Segro, and keeps the exit and the volatility target of trial 2. With three trials, this rule's deflated Sharpe ratio is 0.271. Its verdict is still `rejected`.
