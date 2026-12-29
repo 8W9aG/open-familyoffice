@@ -50,3 +50,18 @@ In a tender offer for its own shares, a company names a price, or a range for an
 - **It doesn't grow.** At 99 shares an offer, a book of USD 1,000,000 earns the same dollars. So it can only help a small portfolio.
 - **The account of the maintainer may treat tenders differently.** The broker's terms weren't read.
 - **One account, one odd lot.** The rule assumes one.
+
+# Rank 3: fallen angels
+
+It comes before rank 2, because its test needs only four funds. The registry has no strategy on it.
+
+A bond cut from investment grade to junk must be sold by many funds and insurers, whatever its price. Ellul, Jotikasthira and Lundblad (2011) show that this pushes prices down, and that they recover. A fund that buys only such bonds collects the recovery with almost no trades of our own.
+
+## The rule R10, fixed before its prices are pulled
+
+- **Long:** ANGL (VanEck) and FALN (iShares) in equal weights, reset each January. FALN joins on its first price.
+- **Short:** HYG and IEF. Each month, a regression of the weekly returns over bills on those of HYG and IEF, over the last 104 weeks, gives the two sizes. They start in the next session. So what is left is the gain over other junk bonds with the same risk.
+- **Costs:** 2 basis points on each trade of a hedge, and a borrow fee of 1% a year on HYG and 0.5% on IEF.
+- **Capital:** the long side plus both hedges.
+- **Pass, all needed:** from 2018, a monthly Sharpe ratio of +0.6 or more and a return above 0 by two standard errors, and a return above 0 from 2023. The ratio must be 0.6 and not 0.4, because a weaker member lowers P18.
+- **Known before the test:** these funds are known to have beaten HYG over their lives. It isn't a blind test.
