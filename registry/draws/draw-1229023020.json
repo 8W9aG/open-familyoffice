@@ -1,0 +1,18 @@
+{
+  "id": "draw-1229023020",
+  "drawn_at": "2026-12-29T02:30:20.028382+00:00",
+  "seed": 28382,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "options",
+  "horizon": "daily",
+  "unit": "put-write-vix-curve-week-mean",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices options at it"
+  ],
+  "suggestions": {},
+  "need": 0.7071067811865475,
+  "branch": "experiment/draw-1229023020"
+}
