@@ -2,6 +2,12 @@
 
 Issue #4865. This portfolio revises [`fourteen-sources-serve-first`](fourteen-sources-serve-first.md). The sections before *The result* were written and committed before the portfolio's one test here.
 
+## In brief
+
+- **Claim:** A pool that adds new listings sold short has a monthly Sharpe ratio of 2.0 or more from 2018.
+- **Rule:** Hold the parent's fourteen strategies, and add a short position in each new stock from day 100 to day 200.
+- **Result:** Sharpe +1.39 from 1980 to 2026, with a drawdown of 3.8%. From 2018 the monthly ratio is 1.85, under the 2.0 claimed; paper trade.
+
 ## The claim
 
 The pool has a monthly Sharpe ratio over the bills of 2.0 or more from 2018, after costs.
@@ -26,3 +32,32 @@ The pool has a monthly Sharpe ratio over the bills of 2.0 or more from 2018, aft
 ## The result expected, and what refutes it
 
 Expected: a little less than the estimate, because the harness gave less than the study for the rights offerings. The claim is refuted if the monthly ratio from 2018 is under 2.0. The rules don't change after the test, whatever the result.
+
+## The result
+
+**The claim is refuted.** The monthly Sharpe ratio over the bills is +1.85 from 2018, and the claim needs 2.0. The parent has +1.75. The verdict is paper trade, as the parent's is.
+
+| Monthly returns over the bills, after costs | This pool | The parent |
+| --- | --- | --- |
+| From 1991 | +1.45 | +1.42 |
+| From 2010 | +1.86 | +1.81 |
+| From 2016 | +1.94 | +1.85 |
+| **From 2018** | **+1.85** (t 5.5) | **+1.75** (t 5.3) |
+| From July 2021 | +1.42 | +1.45 |
+| From 2023 | +1.65 | +1.73 |
+
+| Whole record, daily returns | This pool | The parent |
+| --- | --- | --- |
+| Return a year | 6.8% | 6.8% |
+| Volatility | 1.8% | 1.7% |
+| Sharpe ratio | +1.39 | +1.43 |
+| Maximum drawdown | 3.8% | 3.2% |
+
+- **The gain is small and isn't steady.** It is 0.10 from 2018, but the pool is behind its parent from July 2021 and from 2023. The daily ratio and the drawdown are also worse. The gain is far inside the error of one ratio over nine years.
+- **2026 paid almost nothing.** The pool made 0.1% over the bills in 2026, and its parent lost 1.4%.
+- **The harness gave less than the estimate.** With the returns of the member's own run, the estimate was +1.96. The estimate left out what the pool pays to resize the member. It also left out the minimum commission of USD 1, which is dear for a position of about USD 250.
+- **The deflated Sharpe ratio is 1.00,** over 250 trials.
+
+## What it can't show
+
+It has the limits of its parent. The fee to borrow a new stock is an estimate from option prices, and a stock with no options is left out. The spread of each new stock is fitted to the SEC's spreads of 2013. The members were chosen on these years, so the ratio to expect from here is lower.
