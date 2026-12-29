@@ -121,16 +121,16 @@ Eleven calendar years lost money, and nine of them are among the 19 years from 2
 | +1% to +3% | 1,085 | +0.146% |
 | Above +3% | 102 | +0.513% |
 
-A fall usually raises implied volatility, which marks down all that the index has sold. A rise usually lowers it. So a rise of one day helps, and a long climb through the sold call is what hurts on that side.
+A fall usually raises implied volatility, which raises the cost of the options that the index sold. A rise usually lowers it. So a rise of one day helps, and a long climb through the sold call is what hurts on that side.
 
 **The largest moves outside 1987.** The worst days were 1986-09-11 (−4.97%), 2010-05-20 (−4.51%), 2008-09-17 (−4.42%), 2011-08-18 (−4.24%) and 2007-03-13 (−4.13%). `SPY` fell on each one that it covers. The best were 2025-04-09 (+5.05%, with `SPY` up 10.50%) and 2000-10-19 (+4.40%).
 
 ## 5. What drives it
 
-1. **The variance risk premium.** Option prices build in more variance than stocks then deliver, and the seller earns the gap. Carr and Wu measure a mean variance swap rate of 6.81 against a realised variance of 4.07 on the S&P 500, from 1996 to February 2003 ([Variance Risk Premiums](../literature/variance-risk-premiums.md)). That sample ends before the years in which this index stopped paying.
+1. **The variance risk premium.** Option prices build in more variance than stocks then deliver, and the seller earns the gap. Carr and Wu measure it on the S&P 500, from 1996 to February 2003. The mean variance swap rate was 6.81, against a realised variance of 4.07 ([Variance Risk Premiums](../literature/variance-risk-premiums.md)). That sample ends before the years in which this index stopped paying.
 2. **What the wings cost.** Far puts are dear relative to near ones, because an equity index has a steep volatility skew ([The Volatility Smile](../literature/volatility-smile.md)). The index sells the 20-delta put and buys the 5-delta one, which has the higher implied volatility. So it gives back part of the premium for its cap on the loss.
 3. **Equity timing that it isn't paid for.** Israelov and Nielsen split a covered call into equity, short volatility and equity timing ([Covered Calls Uncovered](../literature/covered-calls-uncovered.md)). The timing comes from the option's changing delta, and it adds risk with no reliable return. The condor's delta changes in the same way, and nothing in the rule hedges it. A sold put gains delta as the market falls. This fits the asymmetry in section 4.
-4. **The level of the premium.** Bollerslev, Tauchen and Zhou find that a wide premium predicts higher stock returns over the next quarter ([Expected Stock Returns and Variance Risk Premia](../literature/expected-stock-returns-variance-risk-premia.md)). That is a result about stocks. The project's own tests did not find that a wider premium pays the condor more (section 6).
+4. **The level of the premium.** Bollerslev, Tauchen and Zhou find that a wide premium predicts higher stock returns over the next quarter. The review is [Expected Stock Returns and Variance Risk Premia](../literature/expected-stock-returns-variance-risk-premia.md). That is a result about stocks. The project's own tests did not find that a wider premium pays the condor more (section 6).
 5. **Credit stress.** The two credit rules in section 6 rest on Gilchrist and Zakrajšek (2012), whose review is still open (#1896).
 6. **The bill rate.** Most of the capital sits in bills, so `DTB3` sets the floor of the return. In years of low rates the options had to earn nearly all of it.
 
@@ -153,12 +153,12 @@ Six strategies hold `CBOE-CNDR`, in two families. No portfolio in the registry h
 
 - **A filter cuts the loss more easily than it adds return.** The four variance-premium rules held smaller drawdowns than the condor, whose own was 24.5% after costs. None passed the deflated Sharpe ratio, which now counts eight trials in that family.
 - **A wider premium did not pay more.** In `iron-condor-premium-above-normal`, the condor returned less over bills on the days with a premium above its median than on the other days. The gap is well inside its error.
-- **The candidate is not proven.** `iron-condor-baa-turn` passes the deflated Sharpe ratio, at 0.968 over two trials. It fails the test of its monthly Sharpe ratio against the condor held (p = 0.5563). It also narrowly misses the shared pool (p = 0.052). Its sample starts in 1986, so it includes the good years of Cboe's back-test.
+- **The candidate is not proven.** `iron-condor-baa-turn` passes the deflated Sharpe ratio, at 0.968 over two trials. It fails the test of its monthly Sharpe ratio against the condor held (p = 0.5563). It also narrowly misses the shared pool (p = 0.052). Its sample goes back to 1986, so it includes the good years of Cboe's back-test.
 - **Copying costs matter here.** The contango rule's costs took 35% of its gross Sharpe ratio, above the harness's limit of a third.
 
-**Related units.** Four more trials in the variance-premium family moved to other Cboe indices: `option-side-variance-premium`, `put-write-or-half-stocks`, `sell-calls-ordinary-premium` and `covered-call-premium-over-variance`. All four are rejected. So are the two rules on the sister index `CBOE-BFLY`, `iron-butterfly-when-wings-are-wide` and `iron-butterfly-wide-wings-rich-vol`.
+**Related units.** Four more trials in the variance-premium family moved to other Cboe indices: `option-side-variance-premium`, `put-write-or-half-stocks`, `sell-calls-ordinary-premium` and `covered-call-premium-over-variance`. The harness rejected all four. It also rejected the two rules on the sister index `CBOE-BFLY`, `iron-butterfly-when-wings-are-wide` and `iron-butterfly-wide-wings-rich-vol`.
 
-**Earlier draws.** `draw-1229071033` is the first draw to choose this ticker itself. Draws for the options market have offered it as a suggestion since 2026-12-24. Seven later draws revised a unit in the two families, and one of them gave the candidate.
+**Earlier draws.** `draw-1229071033` is the first draw to choose this ticker itself. From 2026-12-24, draws for the options market listed it as a suggestion. Seven later draws revised a unit in the two families, and one of them gave the candidate.
 
 ## 7. This quarter
 
@@ -201,7 +201,7 @@ From 2026-12-29 to the end of 2027Q1 (2027-03-31):
 
 None of these is evidence of an edge. Each comes from a read of the full history, so a test of one counts as a trial in its family and splits at `data_through`.
 
-- **Leave before expiry week.** Hold the condor from each third Friday until about five sessions before the next, then hold bills. The source is the loss of 2026-11-19 in section 7, and the timing risk in [Covered Calls Uncovered](../literature/covered-calls-uncovered.md). It would add a switch each month at 9.8 basis points. Refuted if the net Sharpe ratio is not above that of `CBOE-CNDR` held, or if the condor's mean excess over bills is as high in the week before expiry as in the other weeks. `data_through: 2026-12-28`.
+- **Leave before expiry week.** Hold the condor from each third Friday until about five sessions before the next, then hold bills. The source is the loss of 2026-11-19 in section 7, and the timing risk in [Covered Calls Uncovered](../literature/covered-calls-uncovered.md). It would add a switch each month at 9.8 basis points. Refuted if the net Sharpe ratio is not above that of `CBOE-CNDR` held. Also refuted if the condor's mean excess over bills is as high in expiry week as in other weeks. `data_through: 2026-12-28`.
 - **Hedge the condor's equity exposure.** Hold `CBOE-CNDR` with a short position in `SPY` sized by a trailing beta, to leave the short volatility alone. The source is the hedged covered call in [Covered Calls Uncovered](../literature/covered-calls-uncovered.md), and the beta of 0.14 in section 4. Refuted if the net return over bills is at or below zero after 2008, or if the hedge doesn't cut the drawdown. `data_through: 2026-12-28`.
 - **Size by the condor's own volatility.** Scale the position down after a run of large daily moves. The source is [Volatility-Managed Portfolios](../literature/volatility-managed-portfolios.md), and the absolute autocorrelation of 0.423 at one day. The clustering is almost gone after 21 days, so a monthly rule would probably be too slow. Refuted if the net Sharpe ratio is not above that of the condor held at the same mean exposure. `data_through: 2026-12-28`.
 - **Test the candidate on the live years alone.** Run the rule of `iron-condor-baa-turn` from 2015, when Cboe launched the index. The source is that unit's record and the split in section 4. Refuted if its net return over bills since 2015 is at or below zero. `data_through: 2026-12-28`.
