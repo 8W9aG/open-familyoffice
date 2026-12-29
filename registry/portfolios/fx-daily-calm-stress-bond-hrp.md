@@ -2,6 +2,12 @@
 
 Draw `draw-1229050558`: an explore draw for a daily portfolio in the fx market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Two calm-market currency rules and a stress-market Treasury rule earn in different states, so an HRP mix beats each of them alone.
+- **Rule:** Hold `cad-out-in-turbulent`, `fx-liquidity-spread-stock-uptrend` and `govt-vix-stress-flight-to-safety`, reweighted each day by HRP over 252 daily returns, with a 10% buffer.
+- **Result:** Sharpe +0.01 against buy and hold's -0.04 from 1996 to 2026, with a drawdown of 26% against 27%; rejected.
+
 ## The claim
 
 Two currency rules hold risky currencies in calm markets, and one bond rule holds Treasuries in stressed ones. They earn in different states of the market. So a mix of the three, weighted by hierarchical risk parity (HRP), has a higher Sharpe ratio over bills than each of them alone in the same run.
@@ -61,3 +67,52 @@ The claim is refuted if either of these is true:
 2. The same comparison fails from the first day that `GOVT` can be held, 2012-06-04. Before it the portfolio has no stress member, so this span is the real test of the mechanism.
 
 I will also report the daily correlation of the bond rule with each currency rule. The mechanism needs it to be below zero. The rule will not change after the test, whatever the result.
+
+## The test
+
+`uv run python scripts/backtest_portfolios.py --only fx-daily-calm-stress-bond-hrp`, once, on 2026-12-29, on a store of its own. The run covers 1996-11-01 to 2026-12-28 (8,595 daily periods). The record is `backtests/portfolios/fx-daily-calm-stress-bond-hrp.json`, and it counts 1 trial. The returns, Sharpe ratios and drawdowns below are net of costs and before UK tax.
+
+## The result
+
+**Rejected.** The deflated Sharpe ratio is 0.518 against the level of 0.95. StepM at a family-wise error of 10% does not reject a zero alpha. The monthly Sharpe ratio over bills beats the benchmark's by only 0.012 (one-sided p 0.38). Random exposure of the same size did as well on 19% of draws.
+
+The table comes from the record's daily series. Each member runs alone on the same days. The Sharpe ratios are over bills.
+
+| | Whole run: a year | Sharpe | Max drawdown | From 2012-06-04: a year | Sharpe | Max drawdown |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **The portfolio** | **+2.2%** | **+0.01** | **−25.5%** | **+2.3%** | **+0.13** | **−9.3%** |
+| `cad-out-in-turbulent` alone | +2.9% | +0.16 | −10.6% | +1.5% | −0.06 | −10.6% |
+| `fx-liquidity-spread-stock-uptrend` alone | +2.7% | +0.08 | −26.6% | +2.6% | +0.20 | −9.7% |
+| `govt-vix-stress-flight-to-safety` alone | +2.2% | −0.10 | −5.1% | +1.5% | −0.14 | −5.1% |
+| Buy and hold | +1.8% | −0.04 | −27.1% | +0.3% | −0.37 | −17.3% |
+| Bills | +2.3% | | | +1.8% | | |
+
+**The claim is refuted, by both of its tests.**
+
+1. Over the whole run, the portfolio's Sharpe ratio is +0.01. Two of the three members do better alone.
+2. From 2012-06-04, when all three can trade, it is +0.13, below the liquidity rule's +0.20.
+
+The other expectations held: a Sharpe ratio between 0 and +0.3, a drawdown near 27%, and the verdict.
+
+**Why it failed:**
+
+- **There was little to diversify.** The portfolio held one member alone on 51% of days, none on 18%, and all three on 1.2%. HRP needs at least two active members to do anything. The result is mostly the liquidity rule, which had a mean weight of 0.68.
+- **The hedge was too weak and too rare.** Over the whole run, the bond rule's daily correlation with each currency rule is −0.01, because it is seldom in the market. On the days when both hold positions, it is −0.18 with the Canadian dollar rule (138 days) and −0.05 with the liquidity rule (225 days). The sign is the one that the mechanism needs, but the size is close to zero.
+- **The two currency rules are one bet in part.** Their correlation is +0.40 from 2012 on the days when both hold positions.
+- **Full size for a lone member costs return for risk.** Before September 2003 the portfolio could hold only `USDJPY`. The whole drawdown of 25.5% comes from there, from August 1998 to November 1999. Alone, the Canadian dollar rule was in bills in those years. That is a large part of its higher Sharpe ratio over the whole run, so the span from 2012 is the fairer comparison.
+
+**The two crises since 2008.** From August 2008 to March 2009 every member was in bills, so the portfolio lost nothing while the benchmark lost 18%. `GOVT` did not exist yet, so the signals did this and not the hedge. From mid-February to April 2020 the bond rule gained, but the liquidity rule was still in the market and lost up to 6.8%. The portfolio's drawdown was 4.8%, against the benchmark's 5.8%.
+
+**Costs** took 5% of the Sharpe ratio before costs, and the turnover was 1.0% a day. So the buffer did its work, and costs are not the reason for the result.
+
+## What it had to do without
+
+- **Treasuries before 2012.** `GOVT` lists in 2012, so the stress member missed 2008, the largest flight to safety in the sample.
+- **Every currency pair but `USDJPY` before September 2003, and `AUDUSD` before May 2006.** So the liquidity rule was not dollar-neutral until then.
+- **The yen's short rate** in 1,074 of the 6,510 held periods of `USDJPY`, before the rate was known (#1081).
+
+The members' own specs list the datasets that would make them better. The portfolio adds no `wanted` entry, because its failure is one of design: three members that are seldom in the market together.
+
+## Literature
+
+No new issue. All four sources have reviews in `docs/literature/`.
