@@ -6,7 +6,7 @@ Issue #4859. This portfolio revises [`fourteen-sources-past-risk`](fourteen-sour
 
 - **Claim:** A pool that serves its dearest member first has a higher monthly Sharpe ratio from 2018 than its parent's 1.67.
 - **Rule:** Hold the parent's fourteen strategies at the parent's sizes, and give capital to the closed-end fund rule before the others.
-- **Result:** Monthly Sharpe +1.75 from 2018, against the parent's +1.67, with a maximum drawdown of 3.2%; paper trade.
+- **Result:** Sharpe +1.43 from 1980 to 2026, with a drawdown of 3.2%. From 2018 the monthly ratio is 1.75, against the parent's 1.67; paper trade.
 
 ## The claim
 
