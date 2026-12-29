@@ -44,3 +44,26 @@ A trade in an index future costs much less than one in a fund. SPY was chosen af
 - **A pass:** on QQQ and DIA together, a t over 2 on monthly returns since 2006, and a Sharpe ratio of 0.5 or more since 2018, both after costs.
 - **Also reported:** a fill with no delay and one of 15 minutes, half and double the costs, and the ratio of all three with the pool of fourteen sources.
 - **Expected:** about +0.6 after costs since 2018.
+
+## Result: it fails after costs
+
+Run once, on 5,279 days from January 2006 to December 2026. Sharpe ratios are of monthly returns.
+
+| Markets | Before costs | Before costs since 2018 | After costs | After costs since 2018 | Since July 2021 | Since 2023 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **QQQ and DIA, the test** | +0.63 | +0.85 | **-1.30** (t -6.0) | **+0.10** | +0.22 | -0.22 |
+| QQQ | +0.71 | +1.15 | -0.82 | +0.70 | +0.89 | +0.39 |
+| DIA | +0.40 | +0.40 | -1.50 | -0.45 | -0.43 | -0.73 |
+| SPY, seen before | +0.87 | +0.65 | -1.69 | -0.45 | -0.00 | -0.26 |
+
+| The test with | After costs | Since 2018 |
+| --- | --- | --- |
+| No delay | -1.10 | +0.43 |
+| A delay of 15 minutes | -1.37 | +0.02 |
+| Half the costs | -0.42 | +0.47 |
+| Double the costs | -2.50 | -0.61 |
+
+- **The signal is real before costs,** also on two indexes that weren't looked at: +0.63 has a t of 2.9. But the rule trades 4.3 times a day, counting each side.
+- **A tick was a large cost when the indexes were low.** One side cost 3 to 4 basis points in 2008, and 0.2 to 0.5 in 2026.
+- **QQQ alone has +0.70 since 2018.** It is the best of three, chosen after the result, so it isn't a pass. Its ratio since 2023 is +0.39.
+- **So the rule doesn't join the pool.** Its ratio with the pool isn't reported, because the rule failed first.

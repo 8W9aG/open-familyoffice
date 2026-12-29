@@ -50,3 +50,18 @@ The maintainer asked whether VWAP must be inside a day. Over many days, it estim
 - **All else is as above:** the monthly trade, the band of 100, the hedge and the costs. The large stocks have the same formula, with a least spread of 2 basis points and an impact of 2.
 - **A pass:** a t over 2.5, the bar for four tests, and a Sharpe ratio of 0.5 since 2018, after costs.
 - **Is it only momentum?** M1 runs on both groups beside them. W must have a t over 2 on its months after a regression on M1's.
+
+## Result: VWAP over many days fails, and is mostly momentum
+
+Run once, since 2011. The large group is the 1,000 most-traded stocks a month.
+
+| Rule | Group | Before costs | After costs | t | Since 2018 | Extra return over M1 a year | t |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| W1 | Micro | +0.30 | -0.12 | -0.5 | -0.23 | -2.7% | -0.8 |
+| W2 | Micro | -0.10 | -0.90 | -3.6 | -1.10 | -15.6% | -4.4 |
+| W1 | Large | +0.49 | +0.40 | 1.6 | **+0.57** | +4.5% | 1.3 |
+| W2 | Large | +0.11 | -0.10 | -0.4 | +0.04 | -4.5% | -1.1 |
+| M1, momentum | Large | +0.33 | +0.24 | 1.0 | +0.37 | | |
+
+- **W1 on large stocks passes one part of three.** It has more than 0.5 since 2018. But its t of 1.6 is under the bar of 2.5, and its extra return over momentum isn't proved.
+- **W1 moves with momentum:** their correlation is 0.77 on large stocks and 0.61 on micro-caps.
