@@ -134,7 +134,7 @@ A fall usually raises implied volatility, which marks down all that the index ha
 5. **Credit stress.** The two credit rules in section 6 rest on Gilchrist and Zakrajšek (2012), whose review is still open (#1896).
 6. **The bill rate.** Most of the capital sits in bills, so `DTB3` sets the floor of the return. In years of low rates the options had to earn nearly all of it.
 
-#2870 is an open review of a condor with other strikes and a claimed win rate of 92%. A high win rate is what this payoff gives by design, so it says little about the return.
+An open review, #2870, covers a condor with other strikes and a claimed win rate of 92%. A high win rate is what this payoff gives by design, so it says little about the return.
 
 ## 6. What the project knows
 
