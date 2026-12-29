@@ -111,7 +111,7 @@ def session(days: Sequence[date]) -> date | None:
     return max(day for day in days if day < due) if days[-1] >= due else None
 
 
-def _read(url: str) -> bytes:  # pragma: no cover (network)
+def _read(url: str) -> bytes:
     """Read one page after a pause.
 
     Args:

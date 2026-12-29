@@ -1,5 +1,6 @@
 """The fee to borrow a new stock, from its options (#4865), on made-up quotes."""
 
+import io
 import json
 import math
 from datetime import UTC, date, datetime, timedelta
@@ -7,6 +8,7 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 
+from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import BACKFILL, FETCHERS, FetchSkipped
 from open_familyoffice.data.markets.options import listing_fees
 from open_familyoffice.data.markets.options.listing_fees import fetch, implied, parity, session
@@ -61,7 +63,7 @@ def test_the_fee_is_the_one_that_the_quotes_hold(fee):
 
 
 def test_the_four_strikes_nearest_to_the_close_give_the_median():
-    chain = [r for strike, fee in ((14, 0.9), (18, 0.1), (19, 0.2), (21, 0.4), (22, 0.8), (26, 0.9))
+    chain = [r for strike, fee in ((14, 0.0), (18, 0.1), (19, 0.2), (21, 0.4), (22, 0.8), (26, 0.9))
              for r in _pair(strike, fee)]  # fmt: skip
     assert implied(chain, D0, 20.0, RATE) == pytest.approx(0.3)
 
@@ -171,6 +173,22 @@ def test_a_reply_with_no_rows_is_skipped_with_its_note(key, function, field):
     replies[function] = {"Note": "too fast", field: []}
     with pytest.raises(FetchSkipped, match=f"^no {function}: .*too fast"):
         fetch("NEW", "daily", None, get=_get(replies))
+
+
+def test_a_page_is_read_after_a_pause(monkeypatch):
+    waits, asked = [], []
+
+    def urlopen(url, timeout):
+        asked.append((url, timeout))
+        return io.BytesIO(b"abc")
+
+    monkeypatch.setattr(listing_fees.time, "sleep", waits.append)
+    monkeypatch.setattr(listing_fees.urllib.request, "urlopen", urlopen)
+    assert listing_fees._read("https://a.test") == b"abc"
+    assert (waits, asked) == ([0.85], [("https://a.test", 60)])
+    monkeypatch.setattr(web, "MAX_BYTES", 2)
+    with pytest.raises(ValueError, match="^alpha-vantage-listing-fees: the reply is over 2 bytes$"):
+        listing_fees._read("https://a.test")
 
 
 def test_the_series_is_public_a_day_after_its_session():
