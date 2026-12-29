@@ -248,10 +248,29 @@ def test_efficiency_ratio_matches_kaufman_and_edge_cases():
     ) == pytest.approx(1 / 5)
 
 
+def test_downside_counts_only_the_falls_and_divides_by_every_change():
+    def downside(window, prices, back=0):
+        return read({"downside": {"of": PRICE, "window": window}}, {"A": prices}, back=back)
+
+    # The changes are -20%, +25% and -40%: two falls, over three changes.
+    prices = [10.0, 8.0, 10.0, 6.0]
+    assert downside("k", prices) == pytest.approx(((0.2**2 + 0.4**2) / 3) ** 0.5)
+    assert downside("w", prices, back=1) == pytest.approx((0.2**2 / 2) ** 0.5)
+    # A larger rise changes nothing, and a window with no fall has a downside of 0.
+    assert downside("w", [10.0, 8.0, 80.0]) == pytest.approx(downside("w", [10.0, 8.0, 8.0]))
+    assert downside("w", [1.0, 2.0, 2.0]) == 0.0
+    # The reference is 0, not the mean, so a steady fall isn't 0, and one change is enough.
+    assert downside("k", [8.0, 4.0, 2.0, 1.0]) == pytest.approx(0.5)
+    assert downside("one", [10.0, 9.0]) == pytest.approx(0.1)
+
+
 @pytest.mark.parametrize(
     ("node", "prices"),
     [
         ({"return": {"of": PRICE, "window": "one"}}, [0.0, 1.0]),  # a start of 0
+        ({"downside": {"of": PRICE, "window": "zero"}}, [1.0, 2.0]),  # a window of 0
+        ({"downside": {"of": PRICE, "window": "w"}}, [1.0, 0.0, 2.0]),  # a level of 0
+        ({"downside": {"of": PRICE, "window": "w"}}, [1.0, 2.0]),  # too few bars
         ({"zscore": {"of": PRICE, "window": "w"}}, [3.0, 3.0]),  # no spread
         ({"zscore": {"of": PRICE, "window": "one"}}, [3.0]),  # one bar has no spread
         ({"volatility": {"of": PRICE, "window": "one"}}, [1.0, 2.0]),  # a window under 2
