@@ -131,3 +131,14 @@ No return of this rule was computed before this section was committed. The fund 
 - **Costs:** the real spreads of C5 plus the commission, 2 bp for each ETF trade, and a borrow fee of 1% a year on the hedge. The first trade is in December 2008, when all four ETFs have a year of prices.
 - **Control:** the same rule, with the decision on the 14th of each other month from February to November, held as long. The December trade must earn more than the mean of these.
 - **Pass:** a monthly Sharpe ratio from 2018 of +0.6 or more over all months, a t-statistic of 2 or more on the whole sample, and a ratio above 0 from 2023. The rule holds funds for seven weeks a year, so one year is one trial.
+
+## Result of T1: real, but fails
+
+| Monthly, after costs | From December 2008 | t | From 2018 | From 2023 |
+| --- | --- | --- | --- | --- |
+| **T1** | **+0.57** | **2.4** | **+0.44** | **+0.77** |
+
+- **The effect is real in these years.** The rule traded in 16 of 18 years, and 14 of the 16 gained. The mean trade made 3.8%, but December 2008 alone made 30.9%. The control trades of the other months made -0.27% on average.
+- **It misses the bar of +0.6 from 2018.** It holds funds for seven weeks a year.
+- **P18 already earns it.** In T1's own months, its correlation with C4 is +0.61, and with P18 it is +0.72. P18 with T1 at the same risk is +1.79, and +1.79 without. It isn't added.
+- **The funds are ones that still existed in 2026,** which makes the result look better than it was.
