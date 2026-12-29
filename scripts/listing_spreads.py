@@ -7,8 +7,8 @@ of its dollar volume, volatility and price in 2013. Its R² is 0.88.
 
 A stock's spread uses only the bars up to the session of its fee, its last before day 100 from
 its listing. So no later price can change it. A stock whose file has a spread keeps that one. A
-stock that another strategy trades gets none, because a new cost would make that strategy's
-published record, and each portfolio that holds it, out of date.
+stock that another strategy trades gets none. A new cost would make that strategy's published
+record out of date, and also each portfolio that holds the strategy.
 
     uv run python scripts/listing_spreads.py <a store with the stocks' prices and fees>
 """

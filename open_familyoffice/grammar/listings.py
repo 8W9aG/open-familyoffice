@@ -1,17 +1,16 @@
 """The ``listing`` operator: a book of hedged shorts in newly listed stocks (#4865).
 
 A new stock tends to fall in its second hundred days, when the first hopes for its growth meet its
-first reports. This operator sells such a stock short
-at the close of the first session after its bar in ``alpha-vantage-listing-fees``, which is on
-its last session before day 100. It buys the stock back at the close of the first weekday on or
-after day ``until`` from the listing.
+first reports. The dataset ``alpha-vantage-listing-fees`` has one bar for each stock, on its last
+session before day 100. This operator sells the stock short at the close of the next session. It
+buys the stock back at the close of the first weekday on or after day ``until`` from the listing.
 
 The bar also gives the fee to borrow the share that its options show. The operator leaves out a
 stock whose fee is over ``most``, as a trader does who sees the fee before the trade. The harness
 charges each short its own fee, and at least ``fee`` a year (:mod:`costs.offer_fees`).
 
-With ``size: drift``, each position moves with its price after it opens, as in the study of
-#4487. With ``size: fixed``, the default, the rule trades it back to ``share``.
+With ``size: drift``, each position moves with its price after it opens, as in the first study
+(#4487). With ``size: fixed``, the default, the rule trades it back to ``share``.
 
 The book, its places and its shares are those of ``offering`` (:func:`offerings.played`). The
 hedge differs, because a new stock has few bars: it reads changes that overlap.

@@ -1,9 +1,9 @@
 """The fee to borrow a newly listed share, from the prices of its options (#4865).
 
-A trader who sells a share short pays a fee to borrow it. A share that is dear to borrow has puts
-that are dear against its calls, because a buyer of puts also earns from a fall and pays no fee.
-So put-call parity gives the fee: the forward price that the options imply grows more slowly than
-the riskless rate, and the difference is the fee and the dividends. A new stock pays a dividend
+A trader who sells a share short pays a fee to borrow it. When a share is dear to borrow, its puts
+are dear against its calls. The reason is that a buyer of puts earns from a fall and pays no fee.
+So put-call parity gives the fee. The options imply a forward price that grows more slowly than
+the riskless rate. The difference is the fee and the dividends. A new stock pays a dividend
 rarely, so the whole difference counts as the fee.
 
 Each stock has one bar, on its last session before day :data:`DAY` from its listing. The listing
@@ -20,6 +20,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, date, datetime, timedelta
+from functools import partial
 from statistics import median
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -124,6 +125,31 @@ def _read(url: str) -> bytes:  # pragma: no cover (network)
         return web.read(response, DATASET)
 
 
+def _rows(get: Get, key: str, name: str, query: dict[str, str]) -> Any:
+    """The rows of one reply.
+
+    Args:
+        get: Reads one address.
+        key: The key at Alpha Vantage.
+        name: The reply's field that holds the rows.
+        query: The query, without the key.
+
+    Returns:
+        The rows.
+
+    Raises:
+        FetchSkipped: The reply has no rows. The message gives the reply's note.
+    """
+    from open_familyoffice.data.markets.fetchers import ALPHA_VANTAGE_URL, FetchSkipped
+
+    reply = json.loads(
+        get(f"{ALPHA_VANTAGE_URL}?{urllib.parse.urlencode(query | {'apikey': key})}")
+    )
+    if not reply.get(name):
+        raise FetchSkipped(f"no {query['function']}: {web.note(reply)}")
+    return reply[name]
+
+
 def fetch(symbol: str, horizon: str, last: str | None, *, get: Get = _read) -> list[Bar]:
     """Pull the fee that a new stock's options show.
 
@@ -141,7 +167,7 @@ def fetch(symbol: str, horizon: str, last: str | None, *, get: Get = _read) -> l
         FetchSkipped: ``ALPHA_VANTAGE_API_KEY`` isn't set, or a reply has no rows. The message
             gives the reply's note.
     """
-    from open_familyoffice.data.markets.fetchers import ALPHA_VANTAGE_URL, FetchSkipped
+    from open_familyoffice.data.markets.fetchers import FetchSkipped
 
     del horizon
     if last is not None:
@@ -149,22 +175,7 @@ def fetch(symbol: str, horizon: str, last: str | None, *, get: Get = _read) -> l
     key = os.environ.get("ALPHA_VANTAGE_API_KEY")
     if not key:
         raise FetchSkipped("no key: set ALPHA_VANTAGE_API_KEY")
-
-    def rows(name: str, query: dict[str, str]) -> Any:
-        """The rows of one reply.
-
-        Args:
-            name: The reply's field that holds them.
-            query: The query, without the key.
-
-        Returns:
-            The rows.
-        """
-        url = f"{ALPHA_VANTAGE_URL}?{urllib.parse.urlencode(query | {'apikey': key})}"
-        reply = json.loads(get(url))
-        if not reply.get(name):
-            raise FetchSkipped(f"no {query['function']}: {web.note(reply)}")
-        return reply[name]
+    rows = partial(_rows, get, key)
 
     prices = rows("Time Series (Daily)", {"function": "TIME_SERIES_DAILY_ADJUSTED",
                                           "symbol": symbol, "outputsize": "full"})  # fmt: skip
