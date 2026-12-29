@@ -1,0 +1,33 @@
+name: Buy puts while credit spreads widen and the VIX stays calm, else sell calls
+description: "Always holds the S&P 500 with one option trade, and buys puts only when corporate credit widens before equity implied volatility rises. Each day, while the 21-day mean of Moody's Baa yield less the 10-year Treasury yield (FRED BAA10Y, as known then) is above its 126-day mean and the 21-day mean of the VIX (FRED VIXCLS, as known then) is at or below its 126-day mean, it holds CBOE-PPUT, the S&P 500 with a one-month 95% put bought each month. Otherwise it holds CBOE-BXMD, the S&P 500 with a one-month 30-delta call sold each month. It revises option-side-credit-spread as trial 2 of its family. Both tickers are Cboe indices copied with listed options, and the harness charges their rolls. The benchmark is CBOE-BXMD bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: option-side-credit-spread
+tickers: [CBOE-BXMD, CBOE-PPUT]
+benchmark: CBOE-BXMD
+datasets:
+  - {dataset: fred, symbol: BAA10Y}
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  one: 1
+  month: 21
+  half: 126
+rule:
+  score: price
+  when: (ratio(price, ticker(CBOE-PPUT)) >= $one and ratio(price, ticker(CBOE-PPUT)) <= $one and mean(series(fred.BAA10Y), month) > mean(series(fred.BAA10Y), half) and mean(series(fred.VIXCLS), month) <= mean(series(fred.VIXCLS), half)) or (ratio(price, ticker(CBOE-BXMD)) >= $one and ratio(price, ticker(CBOE-BXMD)) <= $one and (mean(series(fred.BAA10Y), month) <= mean(series(fred.BAA10Y), half) or mean(series(fred.VIXCLS), month) > mean(series(fred.VIXCLS), half)))
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: spx-option-quotes-before-2008
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of S&P 500 index options from before 2008, at each monthly roll of the two indices."
+    expected: "Gives the cost of the rolls and switches from 1990 to 2007, where the registry's cost from later quotes is likely too low."
+    impact: low
+  - dataset: spx-option-quotes-by-strike
+    provider: Cboe DataShop
+    access: paid
+    adds: "Daily implied volatility and bid-ask quotes for the one-month 95% S&P 500 put and 30-delta call."
+    expected: "Directly prices the specific 95% put bought by CBOE-PPUT instead of relying on the broad VIX index across all strikes."
+    impact: low
