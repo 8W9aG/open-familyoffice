@@ -30,7 +30,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 </style>
 <rect class="bg" width="760" height="411" rx="10"/>
 <text x="20.0" y="30.0" class="title">Outside the two episodes, IYR earned 2.7% a quarter over bills while banks squeezed,</text>
-<text x="20.0" y="53.0" class="title">the same as while they did not (2.9%)</text>
+<text x="20.0" y="53.0" class="title">close to what it earned while they did not (2.9%)</text>
 <text x="20.0" y="73.0" class="sub">Mean return over bills in a quarter, %, before costs, with one standard error;</text>
 <text x="20.0" y="91.0" class="sub">the count of quarters is under each pair</text>
 <path class="grid" d="M60.0 336.8L378.0 336.8"/>

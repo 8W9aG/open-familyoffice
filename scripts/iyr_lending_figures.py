@@ -176,7 +176,7 @@ def states(lines: list[dict[str, Any]]) -> str:
     fig = Figure(
         [f"Outside the two episodes, IYR earned {quiet['squeeze']['iyr']['mean']:.1%} a quarter "
          "over bills while banks squeezed,",
-         f"the same as while they did not ({quiet['calm']['iyr']['mean']:.1%})"],
+         f"close to what it earned while they did not ({quiet['calm']['iyr']['mean']:.1%})"],
         ["Mean return over bills in a quarter, %, before costs, with one standard error;",
          "the count of quarters is under each pair"],
         "Two panels of bars. "
