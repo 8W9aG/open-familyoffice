@@ -1,6 +1,6 @@
-# Tests of five exotic ideas (2026-12-30)
+# Tests of six exotic ideas (2026-12-30)
 
-`exotic-ideas.md` ranks six ideas, and the maintainer asked for all of them. This page fixes five rules. No return of any of them was computed before this section was committed. The sixth, parent companies in Korea and Japan, has no permitted source of prices. Yahoo's terms forbid automated collection, and Alpha Vantage doesn't list Tokyo or Korea. Parent companies in the United States take its place, with rules of their own.
+`exotic-ideas.md` ranks six ideas, and the maintainer asked for all of them. This page fixes their rules. No return of any of them was computed before this section was committed. The sixth, parent companies in Korea and Japan, has no permitted source of prices. Yahoo's terms forbid automated collection, and Alpha Vantage doesn't list Tokyo or Korea. Parent companies in the United States take its place, with rules of their own.
 
 ## Shared rules
 
@@ -132,3 +132,20 @@ These rules were fixed after the five results above, and before any return of a 
 - **Costs:** as in the shared rules, plus a fee of 2% a year on each short share.
 - **Pass:** as in the shared rules, with a t-statistic of 2.6 or more.
 - **Limit known before the test:** 5 to 14 pairs qualify at a time, and 219 pairs have no prices.
+
+## Result of PS1 and PS2: both fail
+
+| Rule | From 2018 | t | From 2023 | 2010 to 2017 | Before costs, from 2018 | Trades |
+| --- | --- | --- | --- | --- | --- | --- |
+| **PS1, a wide gap** | **+0.34** | **1.0** | +0.48 | -0.21 | +0.46 | 195 |
+| **PS2, a closing event** | **-0.02** | **-0.1** | -0.19 | -0.31 | +0.14 | 39 |
+
+- **Costs aren't the reason.** Both miss the bar before any cost.
+- **An event doesn't close the gap for the owner.** The median trade of PS2 loses 1.8%.
+- **PS1 is unrelated to the pool** (correlation -0.05), but too weak to help it.
+- **A check that came after the result:** Liberty Media's price falls by half on two days when it gave shares to its owners, and the prices don't adjust for that. The price of Oasis Petroleum has one false jump in March 2020. Without both pairs, PS1 is +0.36 from 2018 and PS2 is -0.02.
+- **Limits:** other gifts of shares can be missing too. The number of shares comes from the last accounts, and the owner's debt isn't counted.
+
+## What the six ideas say together
+
+Eight rules ran, and none passes. TH2, the savings banks after three years, is the nearest, and it relies on banks that hardly trade.
