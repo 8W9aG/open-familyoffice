@@ -84,3 +84,34 @@ A share that is dear to borrow has puts that are dear against its calls. So the 
 - **Pass, all needed:** a monthly Sharpe ratio from 2018 of +0.6 or more, a t of 2.39 or more from 2010, the bar for three trials, and a ratio above 0 from 2023.
 - **Also reported:** the stocks left out, with their mean fall. Twice the fees. The fee that the options show for the stocks that are on the broker's list today, as a check of the method.
 - **Limits:** the fee can rise during the trade. An early exercise of a put makes the fee look a little higher than it is. Stocks that changed their ticker may have no chain.
+
+## The result of LU3: it passes (2026-12-29)
+
+| | From 2010 | 2010 to 2017 | From 2018 | From July 2021 | From 2023 |
+|---|---|---|---|---|---|
+| LU3 | +0.68 (t 2.8) | +0.24 | **+0.94** | +0.73 | +0.49 |
+| Twice the fees | +0.57 (t 2.4) | +0.08 | +0.84 | +0.64 | +0.41 |
+| Twice the spreads | +0.63 (t 2.6) | +0.17 | +0.90 | +0.69 | +0.46 |
+
+The ratios are of monthly returns after costs. All three conditions hold: +0.94 from 2018 against +0.6, a t of 2.8 against 2.39, and +0.49 from 2023 against 0. The rule made 639 trades with a mean gain of 5.74% (standard error 1.18%) before costs. The volatility is 15.7% a year.
+
+**The stocks left out.** Of 1,664 candidates, 832 had a fee, and 54 of those were over 20%.
+
+| Group | Stocks | Mean gain of the short, before costs |
+|---|---|---|
+| Fee of 20% or less | 778 | 6.7% |
+| No fee | 832 | 9.9% |
+| Fee over 20% | 54 | 22.0% |
+
+So the stocks left out fell more, and leaving them out does not flatter the result. Of the stocks with no fee, 756 have no chain at the provider and 76 have too few quotes. A second request for ten of the missing chains was empty again. Five of six old tickers of renamed stocks gave a chain. So a part of the gap is renamed stocks, and another part is stocks whose option history starts late at the provider. The rule was not run again with the old tickers.
+
+**The check on the broker's list.** For 43 young stocks with a price of USD 5 or more and USD 5 million traded a day, both fees exist today. The rank correlation is 0.47. Among the 40 with an option fee of 20% or less, the mean fee is 3.1% from the options and 3.4% from the broker. One of the 40, SECZ, shows 0.8% in the options and 67% at the broker. So the average charge is about right, and a single stock's fee can be far wrong.
+
+**Limits.**
+
+- The result rests on a few years. 2021 gave +73%, and 2020, 2022, 2023 and 2024 lost money.
+- It is weak before 2018.
+- LU3 is the third trial on this data, and the days 100 to 200 came from the control of LU1. The bar of 2.39 counts the three trials.
+- The study assumes that the shares can be borrowed at all.
+
+**In the pool, an estimate only.** The monthly returns have a correlation of -0.04 with the pool. At the risk of 0.75% that most members have, the pool's ratio from 2018 goes from 1.67 to 1.93. With the closed-end fund rule served first, it goes from 1.75 to 2.03. These numbers leave out what the pool pays to resize this member. The project's own backtest decides, and it gave lower numbers than the study for the rights offerings.
