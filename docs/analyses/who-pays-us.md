@@ -104,3 +104,17 @@ No return of this rule was computed before this section was committed. Only the 
 - **Costs:** 15 bp for each fund trade, 2 bp for each ETF trade, and a borrow fee of 0.5% a year on IEF and 1% on HYG and MUB. Double fund costs are the stress.
 - **Pass:** a monthly Sharpe ratio from 2018 of +0.6 or more, a t-statistic of 2 or more on the whole sample, and a ratio above 0 from 2023. A pass adds it to P18 with the same past-only sizes.
 - **Weak point, known now:** few funds are held at one time, and most of them hold high-yield or municipal bonds.
+
+## Result of E1: fails
+
+33 of the 41 funds have a NAV. The rule bought 27 of them. BGIO, JHAA, JEMD, ETX, FIV, FTHY, IHIT and IHTA are left out.
+
+| Monthly, after costs | From 2015 | t | From 2018 | From 2023 |
+| --- | --- | --- | --- | --- |
+| **E1** | **+0.25** | **0.9** | **+0.11** | **+0.12** |
+| Double fund costs | +0.22 | 0.8 | +0.08 | +0.09 |
+| No fund costs | +0.27 | 0.9 | +0.13 | +0.14 |
+
+- **The gap closes when the fund keeps its date.** 14 of the 27 funds ended within 0.5% of their NAV. The funds whose holders dropped or moved the date kept a gap of 2% to 11%.
+- **The gain is too small for its risk.** The rule earns 1.0% a year, with a volatility of 4.7%. The three ETFs don't hedge the holdings well enough, above all in March 2020.
+- **Trading costs aren't the cause.** With no fund costs, the result is almost the same.
