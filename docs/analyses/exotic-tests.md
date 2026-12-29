@@ -76,3 +76,12 @@ The list has 211 banks, and 159 of them have prices at the time.
 - **The check:** the price of the middle bank doesn't change on a fifth of the days. Such prices are old, so the risk looks too small and the trade may not be possible at them. The last two rows keep only banks with a median trade of that size, and no more than 30% of days without a change.
 - **One repair of the data:** the prices of CHEV, UBNK and ACFC jump by more than 40% and come back. They are left out. TH2 from 2018 is the same without them.
 - **The first year no longer pays.** The gain of the older studies is there to 2017, and not after.
+
+## Result of BC1: fails
+
+From September 2024 to December 2026, the ratio is **-0.97** after costs (t -1.5) and -0.90 before them. The worst month lost 70% of the capital.
+
+- **The cheap side is the problem.** By December 2025, 17 of the 25 companies that qualified were worth less than 90% of their coins, and the rule bought them all. They went on falling.
+- **The premium that the idea wanted to sell is mostly gone.** From December 2025, the rule rarely had more than four companies to sell short.
+- **Limits of the data:** the number of shares is the last one filed, so it misses new shares sold since then. That makes some companies look cheaper than they are. Coins other than bitcoin and ether are marked with bitcoin's price.
+- **What it means:** a gap to a known value isn't enough. Closed-end funds have fixed assets and a way back to their value. These companies sell new shares and spend the money.
