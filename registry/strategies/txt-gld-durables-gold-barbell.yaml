@@ -1,0 +1,25 @@
+name: TXT versus GLD durables and gold barbell
+description: "Monthly dual-momentum rotation between Textron (TXT) and SPDR Gold Shares (GLD), grounded in Gomes, Kogan, and Yogo (2009), Antonacci (2014), and docs/tickers/TXT.md. TXT and GLD exhibit near-zero daily return correlation (0.032) because TXT thrives in credit-fueled durable-goods expansions while GLD hedges monetary stress and crisis drawdowns. Each month it holds the stronger of TXT or GLD by trailing 126-day return whenever its trailing 200-day return is positive, scaled to a 15% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of TXT and GLD bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [TXT, GLD]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Gomes, Kogan, and Yogo (2009); Antonacci (2014)
+  sample_end: 2013
+  published: 2014
