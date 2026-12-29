@@ -15,7 +15,11 @@ ROOT = Path(__file__).parents[1]
 CODE = ROOT / "open_familyoffice" / "strategies"
 SPECS = ROOT / "registry" / "strategies"
 # A strategy's file name, and why the delay of a future's Volume does it no harm.
-HANDLED: dict[str, str] = {}
+HANDLED: dict[str, str] = {
+    "polymarket_btc_daily_volume_surge_favourites.py": (
+        "It reads Coinbase's spot bars, not a future's. The pull leaves out the bar still open."
+    ),
+}
 READS = re.compile(r"""["']Volume["']|\bfield:\s*Volume\b""")  # in code, or a spec's series
 
 

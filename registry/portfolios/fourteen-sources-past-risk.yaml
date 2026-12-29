@@ -1,0 +1,40 @@
+name: Fourteen sources of return, sized from the past
+description: "A revision of eight-sources-past-risk (#4813). It keeps seven of the eight strategies, and runs the football rule on 22 divisions in place of 12. It adds six more sources: a bet above Pinnacle's fair odds, closed-end funds cheap and dear within their type, funds of catastrophe bonds, funds of convertible arbitrage, and shorts of funds and of companies that sell rights to their holders. Each size reads only the days before: 0.75% a year over the volatility of the member's daily returns over the bills so far. Company quality, futures and gold have two-thirds of that. A member waits 365 days after its first position before it has a size. All members share one pool of capital with a budget of 1. The claim is a Sharpe ratio over the bills of 2.0 or more on monthly returns from 2018, after costs. The search counts 200 trials. The benchmark is Treasury bills. It is prelive: it trades nothing until promoted."
+status: prelive
+weighting: shared_pool
+strategies:
+  - strategy: crypto-dollar-falling
+  - strategy: kalshi-gdp-stock-quarter
+  - strategy: gross-profitability-sp100
+  - strategy: pre-fomc-drift-hourly
+  - strategy: vwehx-lending-standards
+  - strategy: futures-risk-parity-commodities-vol-target
+  - strategy: gold-real-yield-shock-exit
+  - strategy: football-odds-dispersion-22-divisions
+  - strategy: football-pinnacle-value-all-outcomes
+  - strategy: closed-end-fund-discounts-within-type
+  - strategy: catastrophe-bond-funds
+  - strategy: convertible-arbitrage-funds
+  - strategy: rights-offering-funds-short
+  - strategy: rights-offering-companies-short
+pool:
+  budget: 1
+  risks:  # a volatility of 0.75% a year; two-thirds of that for the three that overlap
+    crypto-dollar-falling: 0.0075
+    kalshi-gdp-stock-quarter: 0.0075
+    gross-profitability-sp100: 0.005
+    pre-fomc-drift-hourly: 0.0075
+    vwehx-lending-standards: 0.0075
+    futures-risk-parity-commodities-vol-target: 0.005
+    gold-real-yield-shock-exit: 0.005
+    football-odds-dispersion-22-divisions: 0.0075
+    football-pinnacle-value-all-outcomes: 0.0075
+    closed-end-fund-discounts-within-type: 0.0075
+    catastrophe-bond-funds: 0.0075
+    convertible-arbitrage-funds: 0.0075
+    rights-offering-funds-short: 0.0075
+    rights-offering-companies-short: 0.0075
+  warm_up: 365
+  search:
+    trials: 200
+    variance: 0.08467

@@ -1,0 +1,8 @@
+name: Calamos Market Neutral Income Fund, Class I
+market: bonds
+venue: Calamos (mutual fund)
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: CMNIX

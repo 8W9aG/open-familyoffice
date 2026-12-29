@@ -1,0 +1,8 @@
+name: Turkish Süper Lig (T1)
+market: sports betting
+venue: football-data.co.uk
+regulated: true
+currency: TRY
+sources:
+  - dataset: football-data
+    symbol: T1

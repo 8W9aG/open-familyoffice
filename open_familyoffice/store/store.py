@@ -49,6 +49,7 @@ from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.storage.state import STATE as STATE
 from open_familyoffice.storage.state import TickState
 from open_familyoffice.storage.time_limit import held
+from open_familyoffice.store import filed_payouts
 from open_familyoffice.store.records import (
     KNOWN as KNOWN,
 )
@@ -231,7 +232,8 @@ class Store(GraphVersions, TickState):
         one Commitments of Traders report a week (:mod:`storage.cot_weeks`, #3979). It leaves
         out a surprise against a lapsed forecast (:mod:`storage.lapsed_forecasts`, #4342). It
         leaves out the lines of EIA's gas report that count too early (:mod:`energy.early_gas`,
-        #4478).
+        #4478). It adds the payments of a fund that Yahoo doesn't list
+        (:mod:`store.filed_payouts`, #4813).
 
         Args:
             source: The series.
@@ -246,7 +248,8 @@ class Store(GraphVersions, TickState):
         lines = early_gas.without(source, lines)
         if horizon != DAILY:
             return lines
-        return settled_bars.settled(source, false_bars.without(source, lines))
+        lines = filed_payouts.added(source, false_bars.without(source, lines))
+        return settled_bars.settled(source, lines)
 
     def raw_records(self, source: Source, horizon: str = DAILY) -> list[dict[str, Any]]:
         """Every line of a series' file as the fetcher made it, for code that writes a file.
