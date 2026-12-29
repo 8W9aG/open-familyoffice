@@ -27,7 +27,7 @@ An insurer sells a catastrophe bond to pass on the risk of one rare event. Few i
 
 ## A correction to the prices
 
-Yahoo lists no distribution of SHRIX before March 2019, although the fund paid them. So each payment shows as a loss. [`filed_payouts.py`](../../open_familyoffice/storage/filed_payouts.py) adds the payments, with the yearly totals of the fund's own reports. The study chose this correction and its checks after it saw the first result, and before it saw the second.
+Yahoo lists no distribution of SHRIX before March 2019, although the fund paid them. So each payment shows as a loss. [`filed_payouts.py`](../../open_familyoffice/store/filed_payouts.py) adds the payments, with the yearly totals of the fund's own reports. The study chose this correction and its checks after it saw the first result, and before it saw the second.
 
 ## What is expected, and what would refute it
 

@@ -56,7 +56,7 @@ def test_the_script_writes_only_the_missing_spreads(tmp_path, monkeypatch, capsy
     store, now = Store(tmp_path / "store"), START + timedelta(days=100)
     tickers = {"IWM": SimpleNamespace(sources=[], spread=None)}
     for name, bars, spread in (("A", _bars(), None), ("B", _bars(), 1), ("C", _bars(9), None),
-                               ("D", None, None)):  # fmt: skip
+                               ("D", None, None), ("E", _bars(), None)):  # fmt: skip
         prices = Source("alpha-vantage-prices", name)
         fees = Source(script.listing_fees.DATASET, name)
         tickers[name] = SimpleNamespace(sources=[prices, fees], spread=spread)
@@ -65,7 +65,10 @@ def test_the_script_writes_only_the_missing_spreads(tmp_path, monkeypatch, capsy
             store.record(prices, bars, now)
             store.record(fees, [FEE], now)
     basket = SimpleNamespace(members=tuple(tickers))
-    registry = SimpleNamespace(tickers=tickers, baskets={"new-listings": basket})
+    strategies = {"new": SimpleNamespace(baskets=("new-listings",), tickers=tuple(tickers)),
+                  "old": SimpleNamespace(baskets=(), tickers=("E",))}  # fmt: skip
+    registry = SimpleNamespace(tickers=tickers, baskets={"new-listings": basket},
+                               strategies=strategies)  # fmt: skip
     monkeypatch.setattr(script.units, "load", lambda _: registry)
     monkeypatch.setattr(sys, "argv", ["x", str(store.root), "--registry", str(tmp_path)])
     assert script.main() == 0
@@ -74,5 +77,5 @@ def test_the_script_writes_only_the_missing_spreads(tmp_path, monkeypatch, capsy
     assert wrote == {"name": "A", "spread": {
         "bps": script.measured(_bars(), FEE)[0], "since": date(2020, 1, 1),
         "source": script.SEC_PAGE, "checked": date(2026, 12, 30)}}  # fmt: skip
-    for name in "BCD":
+    for name in "BCDE":
         assert (tmp_path / "tickers" / f"{name}.yaml").read_text() == f"name: {name}\n"

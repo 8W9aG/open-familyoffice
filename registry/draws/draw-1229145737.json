@@ -1,0 +1,42 @@
+{
+  "id": "draw-1229145737",
+  "drawn_at": "2026-12-29T14:57:37.391006+00:00",
+  "seed": 391006,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "real estate",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "SCHH",
+      "BBOX.L",
+      "XLRE",
+      "REET",
+      "REM"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "order-books",
+      "spinco-prices-av",
+      "squiggle",
+      "tennis-data",
+      "cboe-indices"
+    ],
+    "ideas": [
+      "VNQ (data_through 2026-12-24): **Volatility-managed `VNQ` trend (`data_through: 2026-12-24`):** Motivated by `VNQ`'s extreme volatility clustering (absolute lag-1 autocorrelation 0.459, stress-regime daily std 3.818%) and [Moreira and Muir (2017)](../literature/volatility-managed-portfolios.md). Scale `VNQ` exposure inversely to 20-day realized volatility while holding a long-term trend filter. Refuted if net Sharpe fails to beat buy-and-hold `VNQ` or fails DSR/StepM.",
+      "VNQ (data_through 2026-12-24): **Credit-spread growth filter on `VNQ` (`data_through: 2026-12-24`):** Motivated by [Pierzak (2025)](../literature/reits-rising-falling-rates.md) showing Quadrant III recessions drive REIT crashes. Hold `VNQ` when `HYG`/`IEF` credit momentum is positive and `VNQ` trends up, else bills. Refuted if net Sharpe or max drawdown fails to improve on `VNQ` after costs.",
+      "VNQ (data_through 2026-12-24): **`VNQ` + `GLD` real-asset barbell (`data_through: 2026-12-24`):** Motivated by `VNQ`'s 0.062 correlation to `GLD` and [Hoesli and Oikarinen (2012)](../literature/reits-real-estate-or-stocks.md). Combine `VNQ` and `GLD` via inverse-volatility weighting or trend-filtered allocation. Refuted if net Sharpe fails to beat a 50/50 `1/N` benchmark.",
+      "VNQ (data_through 2026-12-24): **Short-term mean reversion on `VNQ` (`data_through: 2026-12-24`):** Motivated by `VNQ`'s -0.157 lag-1 daily autocorrelation. Buy `VNQ` after sharp multi-day pullbacks within an uptrend. Refuted if transaction costs and crisis-period catching-a-falling-knife losses erase gross gains.",
+      "VNQ (data_through 2026-12-24): **REIT versus broad equity or dividend relative-strength duel (`data_through: 2026-12-24`):** Motivated by [Banati et al. (2015)](../literature/reit-interest-rate-risk.md) and [Hoesli and Oikarinen (2012)](../literature/reits-real-estate-or-stocks.md). Rotate between `VNQ` and `SPY`, `VIG`, or `SCHD` on medium-term relative momentum with an absolute trend gate. Refuted if net Sharpe falls below the `1/N` buy-and-hold pair."
+    ]
+  },
+  "need": 1.0,
+  "branch": "experiment/draw-1229145737"
+}

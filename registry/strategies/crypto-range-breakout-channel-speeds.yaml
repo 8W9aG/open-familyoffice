@@ -1,0 +1,40 @@
+name: Crypto Donchian channel at three speeds, forecast-sized with a buffer
+description: "A revision of crypto-range-breakout-channel (draw-1229122825, trial 4 in the family crypto-range-breakout). It replaces the one 60-day channel with the sum of three smoothed Donchian channel positions, over 40, 80 and 160 days, each smoothed over a quarter of its look-back (Carver 2023). It keeps the sizing of crypto-range-breakout-channel-sized: 25% volatility target, forecast cap of 2, at most half the book in a coin, and a 10% buffer. It holds BTC-USD and ETH-USD while the sum is above zero, and three-month Treasury bills with the rest. Both coins trade on Coinbase Exchange, and both are survivors. The benchmark is buy and hold of the two coins. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: crypto-range-breakout
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  fast: 40
+  fast_smooth: 10
+  middle: 80
+  middle_smooth: 20
+  slow: 160
+  slow_smooth: 40
+  window: 60
+  zero: 0
+  target_vol: 0.25
+  forecast_cap: 2.0
+  half: 0.5
+  buffer: 0.10
+rule:
+  score: difference(mean(ratio(difference(difference(price, min(price, fast)), difference(max(price, fast), price)), difference(max(price, fast), min(price, fast))), fast_smooth), difference(difference($zero, mean(ratio(difference(difference(price, min(price, middle)), difference(max(price, middle), price)), difference(max(price, middle), min(price, middle))), middle_smooth)), mean(ratio(difference(difference(price, min(price, slow)), difference(max(price, slow), price)), difference(max(price, slow), min(price, slow))), slow_smooth)))
+  when: difference(mean(ratio(difference(difference(price, min(price, fast)), difference(max(price, fast), price)), difference(max(price, fast), min(price, fast))), fast_smooth), difference(difference($zero, mean(ratio(difference(difference(price, min(price, middle)), difference(max(price, middle), price)), difference(max(price, middle), min(price, middle))), middle_smooth)), mean(ratio(difference(difference(price, min(price, slow)), difference(max(price, slow), price)), difference(max(price, slow), min(price, slow))), slow_smooth))) > $zero
+  sizing:
+    weights: forecast
+    side: long
+    window: window
+    target_volatility: target_vol
+    forecast_cap: forecast_cap
+    cap: half
+    buffer: buffer
+source:
+  cite: Carver (2023)
+  published: 2023-04-18
+wanted:
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical quoted bid-ask spreads for BTC-USD and ETH-USD on regulated venues, day by day."
+    expected: "Replaces the range-based spread estimate, so the cost of each change in the forecast is measured and not estimated."
+    impact: low

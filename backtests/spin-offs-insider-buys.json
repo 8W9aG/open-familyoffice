@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0289, one-sided p 0.7258 over 245 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.004901 (#2948), and its mean excess over the benchmark is -0.000040"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0289, one-sided p 0.7257 over 245 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.004901 (#2948), and its mean excess over the benchmark is -0.000040"
     },
     {
       "name": "maximum drawdown",
@@ -512,7 +512,7 @@
     {
       "name": "data quality",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-2023554, 462 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-2023554, 458 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
@@ -6595,6 +6595,11 @@
       "reason": "a warning that doesn't change the verdict (#439): SPINCO-2105139 bar 2026-11-12T05:00:00+00:00 moved -49.85% (15.2\u03c3, over 4\u03c3)"
     },
     {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#2219): SPINCO-1722992, 1 gaps of more than 31 days between two bars, the first after 2019-12-31, the longest 203 days. 31 days into a gap, a rule reads the ticker as ended"
+    },
+    {
       "name": "after the source",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#1342): 5127 periods after the publication of Greenblatt (1997), 1997-12-31: Sharpe ratio +0.33 against the benchmark's +0.45, mean excess -0.007% a period"
@@ -6611,14 +6616,14 @@
   "buy and hold": {
     "total": 4.1890689216,
     "a year": 0.0841672066314,
-    "volatility": 0.263992881808,
-    "sharpe": 0.386565317981,
-    "sortino": 0.593096581116,
+    "volatility": 0.263993458625,
+    "sharpe": 0.386561602371,
+    "sortino": 0.593092176312,
     "max drawdown": -0.585078844344
   },
   "1/N": {
-    "a year": 0.0664358377949,
-    "sharpe": 0.322424777098,
+    "a year": 0.0664212033776,
+    "sharpe": 0.3223724071,
     "max drawdown": -0.581969974491
   },
   "metrics": {
@@ -6632,7 +6637,7 @@
     "sharpe, excess": 0.0164733435763,
     "autocorrelation": -0.0392560071118,
     "ljung-box p": 0.000825077389901,
-    "beta, benchmark": 0.780320567489,
+    "beta, benchmark": 0.780288095768,
     "beta, market": 0.995173768594,
     "beta, market down": 0.966706301765,
     "beta, market up": 1.02635881016,
@@ -6642,7 +6647,7 @@
     "exposure null p-value": 0.774225774226,
     "in-market periods": 4625.0,
     "in-market return": 0.000356433644411,
-    "in-market excess over benchmark": -3.11537462213e-05,
+    "in-market excess over benchmark": -3.11543729818e-05,
     "in-market sharpe": 0.0173444914611,
     "in-market psr": 0.890015446229
   },
@@ -6717,12 +6722,12 @@
       0.000282087
     ],
     "benchmark_return": [
-      0.000387587,
-      0.000235572
+      0.000387588,
+      0.000235568
     ],
     "excess": [
-      -3.11537e-05,
-      0.000202958
+      -3.11544e-05,
+      0.000202968
     ],
     "sharpe": [
       0.0173445,
@@ -6733,8 +6738,8 @@
       0.0147062
     ],
     "sharpe_diff": [
-      -0.00543894,
-      0.0116649
+      -0.00543893,
+      0.0116654
     ],
     "psr": 0.890015,
     "null_percentile": 0.226,
@@ -6758,8 +6763,8 @@
     "after": {
       "periods": 5127,
       "sharpe": 0.328304799962,
-      "benchmark sharpe": 0.453262661821,
-      "mean excess": -6.62530719719e-05
+      "benchmark sharpe": 0.453258244897,
+      "mean excess": -6.62536376048e-05
     },
     "too short": false
   },
@@ -11876,12 +11881,12 @@
     ["2026-11-18T05:00:00+00:00", 0.0104734, 0.0060219],
     ["2026-11-19T05:00:00+00:00", -0.0156444, -0.0229518],
     ["2026-11-20T05:00:00+00:00", -0.0690052, -0.0283221],
-    ["2026-11-23T05:00:00+00:00", 0.0610399, 0.0286275],
-    ["2026-11-24T05:00:00+00:00", -0.0404234, 0.0031811],
-    ["2026-11-25T05:00:00+00:00", 0.0287355, 0.0156932],
-    ["2026-11-27T05:00:00+00:00", 0.0413738, 0.0166469],
-    ["2026-11-30T05:00:00+00:00", 0.0049519, -0.0030626],
-    ["2026-12-01T05:00:00+00:00", 0.0349921, 0.0064473],
+    ["2026-11-23T05:00:00+00:00", 0.0610399, 0.0290606],
+    ["2026-11-24T05:00:00+00:00", -0.0404234, 0.0037942],
+    ["2026-11-25T05:00:00+00:00", 0.0287355, 0.0159493],
+    ["2026-11-27T05:00:00+00:00", 0.0413738, 0.0159001],
+    ["2026-11-30T05:00:00+00:00", 0.0049519, -0.0030609],
+    ["2026-12-01T05:00:00+00:00", 0.0349921, 0.005893],
     ["2026-12-02T05:00:00+00:00", -0.0032247, 0.0029711],
     ["2026-12-03T05:00:00+00:00", -0.002065, -0.000507],
     ["2026-12-04T05:00:00+00:00", 0.0170488, 0.0031703],

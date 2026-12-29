@@ -10,9 +10,3 @@ sources:
     symbol: "1719395"
   - dataset: alpha-vantage-listing-fees
     symbol: "EAR"
-# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
-spread:
-  bps: 47.06
-  since: 2020-10-16
-  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
-  checked: 2026-12-30

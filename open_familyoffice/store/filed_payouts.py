@@ -7,8 +7,8 @@ first distribution is of March 2019. So each earlier payment shows as a loss: Ya
 The amounts come from two filed sources:
 
 - **The total of each fiscal year, to October.** The annual reports give 0.14 dollars a share for
-  2013, 0.61 for 2014, 0.88 for 2015 and 0.55 for 2016. For 2017 and 2018, the total follows from
-  the filed net asset values and the filed income.
+  2013 and 0.61 for 2014. They give 0.88 for 2015 and 0.55 for 2016. For 2017
+  and 2018, the total follows from the filed net asset values and the filed income.
 - **The days.** The reports don't give them. A payment's day is a day in the fund's usual payment
   weeks on which the price dropped. Each year's filed total is shared between its days in
   proportion to the drops. A drop in a week with a hurricane stays a loss: October 2016, and

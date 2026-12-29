@@ -10,9 +10,3 @@ sources:
     symbol: "2057463"
   - dataset: alpha-vantage-listing-fees
     symbol: "GLIBA"
-# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
-spread:
-  bps: 12.1
-  since: 2018-03-12
-  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
-  checked: 2026-12-30

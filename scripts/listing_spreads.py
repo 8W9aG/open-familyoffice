@@ -6,7 +6,9 @@ traded over USD 100,000 a day. It explains the log of a stock's mean quoted spre
 of its dollar volume, volatility and price in 2013. Its R² is 0.88.
 
 A stock's spread uses only the bars up to the session of its fee, its last before day 100 from
-its listing. So no later price can change it. A stock whose file has a spread keeps that one.
+its listing. So no later price can change it. A stock whose file has a spread keeps that one. A
+stock that another strategy trades gets none, because a new cost would make that strategy's
+published record, and each portfolio that holds it, out of date.
 
     uv run python scripts/listing_spreads.py <a store with the stocks' prices and fees>
 """
@@ -103,10 +105,13 @@ def main() -> int:
     parser.add_argument("--registry", type=Path, default=Path("registry"))
     args = parser.parse_args()
     store, registry = Store(args.store), units.load(args.registry)
+    others = {t for s in registry.strategies.values() if BASKET not in s.baskets
+              for t in s.tickers}  # fmt: skip
     wrote, missing = 0, []
     for name in registry.baskets[BASKET].members:
         sources = {source.dataset: source for source in registry.tickers[name].sources}
-        if registry.tickers[name].spread or listing_fees.DATASET not in sources:
+        if (registry.tickers[name].spread or name in others
+                or listing_fees.DATASET not in sources):  # fmt: skip
             continue
         fees = store.bars(sources[listing_fees.DATASET])
         found = measured(store.bars(sources[PRICES]), fees[0]) if fees else None

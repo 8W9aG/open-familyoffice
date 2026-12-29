@@ -45,7 +45,7 @@ The claim is refuted if the monthly ratio from 2018 is under 2.0. The rules don'
 
 | Monthly returns over the bills, after costs | Sharpe ratio |
 | --- | --- |
-| From 1991, the whole record | +1.40 |
+| From 1991, the whole record | +1.38 |
 | From 2016 | +1.75 |
 | **From 2018** | **+1.67** (t 5.0) |
 | From July 2021 | +1.36 |
