@@ -40,3 +40,21 @@ The numbers are the ones that the books use, and none is fitted here.
 - Only T, R1 and R2 can go to the harness. S1 to D2 are its parts, shown to explain it.
 
 **Expected:** T at about +0.3, because published trend returns have been low since 2009. R1 at about +0.3, because it is widely known and is long shares.
+
+## Result: no rule passes
+
+Run once. Sharpe ratios are of monthly returns over the bills, after costs.
+
+| Rule | Since 2007 | t | Before costs | 2007 to 2017 | Since 2018 | Beats this share of the moved runs |
+| --- | --- | --- | --- | --- | --- | --- |
+| S1, 50/200 | +0.32 | 1.4 | +0.38 | +0.64 | -0.01 | |
+| S2, 20/100 | +0.19 | 0.9 | +0.29 | +0.52 | -0.16 | |
+| D1, 20/10 | -0.34 | -1.5 | -0.08 | -0.34 | -0.34 | |
+| D2, 55/20 | -0.03 | -0.1 | +0.10 | +0.06 | -0.13 | |
+| **T, all four** | +0.10 | 0.5 | +0.25 | +0.35 | -0.16 | 23% |
+| **R1, RSI(2)** | +0.29 | 1.3 | +0.61 | +0.43 | +0.09 | 86% |
+| **R2, RSI(14)** | +0.21 | 0.9 | +0.28 | +0.09 | +0.32 | 62% |
+
+- **Trend:** the crossovers earned before 2018 and lost after it. The channels never earned after costs.
+- **RSI(2):** it has the best return before costs, and trades take half of it. Even before costs, it isn't proved.
+- None goes to the harness.
