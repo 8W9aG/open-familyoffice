@@ -112,7 +112,14 @@ def test_the_record_date_comes_before_the_expiry():
 
 def test_the_date_named_most_often_counts():
     text = COMPANY_TEXT + (GAP + "The rights expire on June 28, 2024.") * 2
-    assert rights.terms(text, FILED, "424B3")["expiry"] == _at("2024-06-28")
+    text += (GAP + "The record date is June 5, 2024.") * 2
+    found = rights.terms(text, FILED, "424B3")
+    assert (found["expiry"], found["record"]) == (_at("2024-06-28"), _at("2024-06-05"))
+
+
+def test_a_record_date_thirty_days_after_the_filing_counts():
+    text = COMPANY_TEXT.replace("May 31, 2024", "July 4, 2024").replace("June 26", "July 20")
+    assert rights.terms(text, FILED, "424B3")["record"] == _at("2024-07-04")
 
 
 def test_only_the_start_of_the_text_is_read(monkeypatch):
@@ -169,14 +176,15 @@ def test_a_window_reads_every_page_of_the_search():
 
 def test_a_window_at_the_searchs_limit_is_split(monkeypatch):
     monkeypatch.setattr(spinoffs, "EFTS_CAP", 2)
-    days = {"a": "2024-01-01", "b": "2024-01-02", "c": "2024-01-04"}
+    days = {"a:1": "2024-01-01", "b": "2024-01-02", "c": "2024-01-04"}
 
     def hits(query):
+        assert (query["q"], query["forms"]) == ("words", "497")
         return [_hit(ACCESSION, name) for name, day in days.items()
                 if query["startdt"] <= day <= query["enddt"]]  # fmt: skip
 
     found = rights._window(Sec({}, hits), "words", "497", date(2024, 1, 1), date(2024, 1, 4))
-    assert {name for _, _, name in found} == {"a", "b", "c"}
+    assert {name for _, _, name in found} == {"a:1", "b", "c"}
 
 
 def test_a_single_day_at_the_limit_is_read_as_it_is(monkeypatch):
@@ -241,11 +249,21 @@ def test_older_pages_are_read_only_when_needed():
     assert len(sec.asked) == 2
 
 
-@pytest.mark.parametrize(("accession", "name"), [("../x", "a.htm"), (ACCESSION, "../a.htm")])
-def test_a_name_that_could_leave_the_folder_is_refused(accession, name):
+@pytest.mark.parametrize(
+    ("accession", "name", "kind"),
+    [("../x", "a.htm", "accession"), (ACCESSION, "../a.htm", "document")],
+)
+def test_a_name_that_could_leave_the_folder_is_refused(accession, name, kind):
     sec = Sec({}, None, _filer([(accession, "2024-06-04T20:05:00.000Z", "424B3")]))
-    with pytest.raises(ValueError, match="unexpected SEC"):
+    with pytest.raises(ValueError, match=f"unexpected SEC {kind}"):
         rights.offers(7, {accession: name}, sec)
+
+
+def test_an_older_page_that_could_leave_the_folder_is_refused():
+    pages = _filer([("x", "", "8-K")], [("y", "", "8-K")])
+    pages["CIK0000000007.json"]["filings"]["files"][0]["name"] = "../older.json"
+    with pytest.raises(ValueError, match="unexpected SEC submissions"):
+        rights.offers(7, {ACCESSION: "a.htm"}, Sec({}, None, pages))
 
 
 def test_only_the_documents_start_is_downloaded_into_the_text(monkeypatch):
@@ -257,7 +275,7 @@ def test_only_the_documents_start_is_downloaded_into_the_text(monkeypatch):
 
 def test_bars_keep_the_offers_from_the_start_and_skip_a_bad_filer(capsys):
     def hits(query):
-        return [_hit(ACCESSION, "a.htm"), _hit(OTHER, "c.htm"), _hit(ACCESSION, "b.htm", "9")]
+        return [_hit(ACCESSION, "a.htm"), _hit(OTHER, "c.htm"), _hit(ACCESSION, "b.htm", "5")]
 
     rows = [(ACCESSION, "2024-06-04T20:05:00.000Z", "424B3"),
             (OTHER, "2024-06-03T20:05:00.000Z", "424B3")]  # fmt: skip
@@ -266,17 +284,26 @@ def test_bars_keep_the_offers_from_the_start_and_skip_a_bad_filer(capsys):
     assert [(bar.time, bar.values["price"]) for bar in found] == [
         ("2024-06-04T20:05:00+00:00", 10.5)
     ]
-    assert "rights-offerings: skipped the filer 9" in capsys.readouterr().err
+    assert "rights-offerings: skipped the filer 5" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
     ("last", "first"), [(None, rights.FIRST), ("2024-06-11T00:00:00+00:00", FILED)]
 )
 def test_the_edgar_fetcher_reads_the_rights_offerings(monkeypatch, last, first):
+    class Clock(datetime):
+        """A clock that knows the time only in UTC."""
+
+        @classmethod
+        def now(cls, tz=None):
+            assert tz is UTC
+            return cls(2024, 6, 20, tzinfo=tz)
+
     asked = []
+    monkeypatch.setattr(fetchers, "datetime", Clock)
     monkeypatch.setattr(rights, "bars", lambda get, start, end: asked.append((start, end)) or [])
     assert fetchers.sec_edgar("rights-offerings", "daily", last) == []
-    assert asked == [(first, datetime.now(UTC).date())]
+    assert asked == [(first, date(2024, 6, 20))]
 
 
 def test_a_filing_that_no_page_lists_is_left_out():

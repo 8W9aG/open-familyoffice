@@ -88,7 +88,8 @@ PRICED = re.compile(r"(?:subscription price (?:of|is|equal to|will be)[^.]{0,25}
 def _day(words: str) -> date | None:
     """A date such as "February 12, 2025", or None when the calendar has no such day."""
     try:
-        return datetime.strptime(words, "%B %d, %Y").replace(tzinfo=UTC).date()
+        day = datetime.strptime(words, "%B %d, %Y")
+        return day.replace(tzinfo=UTC).date()  # pragma: no mutate, equivalent: only the day counts
     except ValueError:
         return None
 
@@ -130,7 +131,7 @@ def terms(words: str, filed: date, form: str) -> dict[str, float]:
             records[day] += 1
     if not expiries or not records:
         return {}
-    expiry, record = expiries.most_common(1)[0][0], records.most_common(1)[0][0]
+    [(expiry, _)], [(record, _)] = expiries.most_common(1), records.most_common(1)
     price = PRICED.search(words)
     if record >= expiry or not (price or RATIO.search(words)):
         return {}
