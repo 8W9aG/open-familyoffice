@@ -1,0 +1,1 @@
+- Onboarded `TXT` (Textron Inc., CIK `217346`), added three literature reviews (`complicated-firms`, `durability-output-stock-returns`, `cost-of-diversity-inefficient-investment`), published `docs/tickers/TXT.md`, backtested ten `txt-*` strategies (two candidates, eight rejected), and published `posts/txt-shedding-the-conglomerate-skin/README.md`.

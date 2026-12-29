@@ -57,6 +57,13 @@ def test_the_revision_has_the_same_strategies_and_gates_and_no_fixed_size():
     assert set(found) == {"mine", "mixed"}  # a pool with one fixed size uses hindsight too
 
 
+def test_a_pool_with_another_measure_of_risk_is_no_revision():
+    longer = PoolSpec(risks=RISKS.risks, warm_up=365, risk_days=30)
+    mine, past, other = _row("mine", 1.6, SIZES), _row("past", 1.4, RISKS), _row("m", 1.2, longer)
+    assert hindsight.past_only([mine, other])["mine"] is None
+    assert hindsight.past_only([mine, other, past])["mine"] is past  # not the lowest figure
+
+
 def test_with_two_revisions_the_lowest_figure_counts():
     rows = [_row("mine", 1.6, SIZES), _row("p2", 1.4, RISKS), _row("p1", 1.2, RISKS),
             _row("p0", 1.2, RISKS)]  # fmt: skip

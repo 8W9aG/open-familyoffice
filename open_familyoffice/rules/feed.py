@@ -376,6 +376,7 @@ class Readings(Protocol):
 
     registry: Any  # the registry, whose currency pairs name their rates for ``carry`` (#1415)
     series: Mapping[Any, list[Any]]
+    splits: Any  # gives the splits that a price series carries, or None (storage.split_basis)
 
     def ticker(self, ticker: str) -> list[Any]:
         """The bars of a ticker's first source.
