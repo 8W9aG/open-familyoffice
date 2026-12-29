@@ -9,7 +9,9 @@ from open_familyoffice.strategies.football.pricing import (
     football_odds_dispersion_22_divisions as dispersion,
 )
 from open_familyoffice.strategies.football.pricing import football_odds_dispersion_named_books
-from open_familyoffice.strategies.football.pricing import football_pinnacle_value_all_outcomes as fpa
+from open_familyoffice.strategies.football.pricing import (
+    football_pinnacle_value_all_outcomes as fpa,
+)
 
 # Pinnacle's prices with a margin: the scaled probabilities are 0.5, 0.3 and 0.2.
 PINNACLE = (1 / 0.5 / 1.02, 1 / 0.3 / 1.02, 1 / 0.2 / 1.02)
