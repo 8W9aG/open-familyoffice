@@ -1,1 +1,0 @@
-- Add `VNQ` deep dive: three REIT literature reviews (closing `#1635` and `#1636`), `docs/tickers/VNQ.md`, ten backtested `vnq-*` strategies, and post-test analysis post.

@@ -1,1 +1,0 @@
-- Onboard `SPHD` (Invesco S&P 500 High Dividend Low Volatility ETF), add three defensive-equity literature reviews (`understanding-defensive-equity`, `low-risk-micro-macro`, `betting-against-correlation`), publish `docs/tickers/SPHD.md`, backtest ten `sphd-*` strategies, and publish `posts/sphd-double-filtering-a-defensive-index/README.md`.

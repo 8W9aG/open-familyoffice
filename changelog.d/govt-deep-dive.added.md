@@ -1,3 +1,0 @@
-- Onboard `GOVT` (iShares U.S. Treasury Bond ETF), record its HMRC non-reporting status, and upload its history to the Modal Volume.
-- Add three Treasury literature reviews (Ludvigson & Ng 2009, Baele et al. 2020, and Adrian, Crump & Moench 2013) and the `GOVT` quarterly research report.
-- Backtest ten `govt-*` strategies and publish the full post-test deep dive in `posts/govt-paper-promises-need-a-partner/README.md`.
