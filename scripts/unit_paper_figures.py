@@ -23,6 +23,7 @@ import futures_three_sources_figures as three_sources  # noqa: E402
 import fx_positive_rules_figures as fx_positive_rules  # noqa: E402
 import half_put_write_figures as half_put_write  # noqa: E402
 import idle_capital_figures as idle_capital  # noqa: E402
+import iyr_lending_figures as iyr_lending  # noqa: E402
 import kalshi_pool_figures as kalshi_pool  # noqa: E402
 import odds_named_books_figures as named_books  # noqa: E402
 import past_risk_figures as past_risk  # noqa: E402
@@ -47,4 +48,5 @@ FIGURES = {
     **half_put_write.FIGURES,
     **buy_write_fomc.FIGURES,
     **fx_positive_rules.FIGURES,
+    **iyr_lending.FIGURES,
 }
