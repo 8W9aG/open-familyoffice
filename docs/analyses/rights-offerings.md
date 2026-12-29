@@ -76,3 +76,15 @@ The mean is above 0, so the check passes as it was written. But the unseen offer
 - **The gap is small.** 4.00 less 3.84 is 0.16, so one more independent source with a ratio of about 0.4 would close it, if it gets its best size.
 - **The borrow fee decides it.** One offer was checked, NMZ in November 2026. Shares were available on each day, at 5% to 17% a year until the day before the expiry, and 25% on the last day. A history of the broker's fees since 2015 is sold for USD 29 a month (iborrowdesk.com). Without it, the fee of 10% is a guess.
 - **Not in the harness.** All figures here are from this search's own model.
+
+# RO3: the same short in ordinary companies, fixed before its test (2026-12-29)
+
+If the fall comes from holders who sell to pay for new shares, it must also show in companies that aren't funds. No price of these companies was read around their offers.
+
+- **Offers:** each final prospectus (424B forms) since 2008 for a rights offering by a US-listed company that isn't a fund or a business development company, with stated terms, a record date and an expiry date within 90 days.
+- **Trade:** as RO2. Sell short at the close of the second session after the later of the filing date and the record date, and buy back at the close of the expiry date.
+- **Only shares that could be borrowed:** a price of USD 3 or more, and a mean dollar volume of USD 1 million a day over the 60 sessions before the entry.
+- **Hedge:** SPY, HYG, LQD and MUB, as RO2. **Size:** 10% of the capital a trade, because single companies move more, with at most five at a time.
+- **Costs:** 25 bp for each stock trade, 2 bp for each ETF trade, and a borrow fee of 20% a year. The stress is 50%.
+- **Check:** the same trade 60 and 120 sessions earlier must gain less than half as much.
+- **Pass, all needed:** a monthly Sharpe ratio from 2018 of +0.6 or more, a t-statistic of 2 or more on the whole sample, and a ratio above 0 from 2023. This is the third trial of the family.
