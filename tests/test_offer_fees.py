@@ -5,7 +5,7 @@ from datetime import timedelta
 
 import pytest
 
-from open_familyoffice.costs import offer_fees
+from open_familyoffice.costs import fxcarry, offer_fees
 from open_familyoffice.evaluation.harness import Settings, evaluate, strategy_market
 from open_familyoffice.portfolios import portfolio_market
 from open_familyoffice.rules import expr
@@ -97,3 +97,12 @@ def test_a_strategy_and_a_portfolio_trade_on_the_same_loans():
     assert strategy_market(registry, records, strategy, AT, Settings(FREE)).loans == want
     book = Portfolio("p", "P", "D", "prelive", (Holding("s", 1.0),))
     assert portfolio_market(registry, records, book, AT, Settings(FREE))[0].loans == want
+
+
+def test_a_portfolio_s_currency_pairs_read_their_carry_from_the_records(monkeypatch):
+    registry, _, records = _setup([_filed(7, 50, 50, 59)])
+    read = []
+    monkeypatch.setattr(fxcarry, "carried", lambda m, _, found: read.append(found) or m)
+    book = Portfolio("p", "P", "D", "prelive", (Holding("s", 1.0),))
+    portfolio_market(registry, records, book, AT, Settings(FREE))
+    assert SERIES in read[0]
