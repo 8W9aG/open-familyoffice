@@ -41,3 +41,18 @@ The rule ran once, on 1,497 trades from 2010. Then the costs were checked. The s
 - **The lock-up isn't the cause.** The same trade two months before earns as much. New stocks fall for some months after they list, and stop by about the eighth month. Ritter (1991) reports the long fall of new stocks.
 - **The fee to borrow decides the size of the gain.** It was assumed to be 10% a year.
 - **The same estimate of the spread was used for the micro-caps.** Their result doesn't change. None of the six rules had a t above its bar even before costs.
+
+# LU2: one longer short in new stocks, fixed before its test (2026-12-29)
+
+LU1 paid for a round trip to hold for 11 sessions. The fall seems to last from about the fourth month to the seventh. So this rule holds one short through that time. It was chosen after LU1 and its two controls, so it is the second trial of this family, and part of its days were seen.
+
+- **Open:** at the close of the first session on or after day 100 from the first trading day, with LU1's limits on price, volume and volatility. **Close:** at the close of the first session on or after day 200.
+- **Hedge, size and places:** as in LU1. The sizes of the hedge are set once, at the start.
+- **Costs:** the quoted spread fitted to the measured ones, plus 5 basis points, one way. The fee to borrow is the mean fee on the broker's list of 27 December 2026, over the stocks that listed 90 to 200 days before and pass the limits. That mean is computed before this rule runs, and it stands in for every year.
+- **Pass, all needed:**
+  1. a monthly Sharpe ratio from 2018 of +0.6 or more,
+  2. a t of 2.24 or more from 2010, the bar for two trials,
+  3. a ratio above 0 from 2023,
+  4. **on the days that nobody has seen, 122 to 164,** a mean fall per trade above 0 by two standard errors, after the hedge and before costs.
+- **Then:** a pass is repeated in the harness and joins the pool as a new trial.
+- **Also reported:** double the spread, and fees of 10% and 20% a year.
