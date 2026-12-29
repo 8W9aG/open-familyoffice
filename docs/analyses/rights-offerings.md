@@ -26,3 +26,11 @@ The short leg was chosen after its result was seen, so its figures above prove n
 6. **Portfolio:** P19 is P18 with RO2 at the same 0.75% risk and past-only sizes. The figure to beat is +1.79.
 
 **The main doubt, known now:** the shares may not be available to borrow while an offer runs, or only at a high fee. Free prices can't show that.
+
+## How the unseen offers are chosen, fixed before their returns are read
+
+- The repeat of the search for 2008, 2009 and 2014, and a read of the preliminary filings (N-2 and N-2/A), gave only 9 new offers. That is too few.
+- The first search asked for the words "over-subscription privilege". Some funds use other words. The two Cornerstone funds, CLM and CRF, sell rights almost every year, and the first list has neither. So the search is run again with four other wordings.
+- **An offer is new** when its fund has no offer in the first list that expires within 75 days of it.
+- **It must be a real offer:** the filing gives the terms, such as "one share for every three rights". Its record date must not be more than 30 days before the filing, because such a filing is a general one, and its date is that of a dividend. Operating companies are left out.
+- **The test:** the same trade as RO2, with the same costs and a fee of 10%. The mean hedged gain must be above 0. The t-statistic is also given.
