@@ -72,7 +72,7 @@ No other value of these parameters will be tried.
 
 ## The test
 
-The thesis above was committed before any test, and no parameter changed after it. `uv run python scripts/backtest.py polymarket-btc-daily-volume-surge-favourites` replayed the rule on the 654 days from 2025-03-16 to 2026-12-29. The rule is `open_familyoffice/strategies/polymarket/polymarket_btc_daily_volume_surge_favourites.py`, with its tests in `tests/test_polymarket_btc_daily_volume_surge_favourites.py`. The run read a fresh copy of the Polymarket series from the Volume.
+The thesis above was committed before any test, and no parameter changed after it. `uv run python scripts/backtest.py polymarket-btc-daily-volume-surge-favourites` replayed the rule on the 654 days from 2025-03-16 to 2026-12-29. The rule is `open_familyoffice/strategies/polymarket/daily/polymarket_btc_daily_volume_surge_favourites.py`, with its tests in `tests/test_polymarket_btc_daily_volume_surge_favourites.py`. The run read a fresh copy of the Polymarket series from the Volume.
 
 It is the ninth trial of the family `polymarket-btc-daily-favourites`. The other eight members were rerun at their own run times, so that each record counts 9 trials. The rule gave 449 orders, because an order that doesn't fill is offered again at the next hour in a surge, and 174 markets filled. The fees were 0.20% of the starting capital.
 
