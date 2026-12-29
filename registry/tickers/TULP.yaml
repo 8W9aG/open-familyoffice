@@ -1,0 +1,10 @@
+name: "Bloomia Holdings Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TULP"
+  - dataset: sec-edgar
+    symbol: "875355"

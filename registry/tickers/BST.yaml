@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "BST"
+  - dataset: sec-edgar
+    symbol: "1616678"
 spread:
   bps: 19.8
   since: 2018-10-01

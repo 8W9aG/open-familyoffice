@@ -1,0 +1,10 @@
+name: "Thai Fund Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TTF"
+  - dataset: sec-edgar
+    symbol: "822794"

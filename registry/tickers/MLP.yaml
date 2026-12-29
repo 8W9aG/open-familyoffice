@@ -1,0 +1,15 @@
+name: "Maui Land & Pineapple Co. Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MLP"
+  - dataset: sec-edgar
+    symbol: "63330"
+spread:
+  bps: 139.36
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-29

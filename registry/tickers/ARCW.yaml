@@ -1,0 +1,15 @@
+name: "Arc Group Worldwide, Inc."
+market: equities
+venue: OTC Markets
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ARCW"
+  - dataset: sec-edgar
+    symbol: "826326"
+spread:
+  bps: 252.3
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-29

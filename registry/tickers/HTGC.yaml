@@ -1,0 +1,10 @@
+name: "Hercules Capital Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HTGC"
+  - dataset: sec-edgar
+    symbol: "1280784"

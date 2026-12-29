@@ -1,0 +1,10 @@
+name: "Trinity Place Holdings Inc."
+market: equities
+venue: OTC Markets
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TPHS"
+  - dataset: sec-edgar
+    symbol: "724742"

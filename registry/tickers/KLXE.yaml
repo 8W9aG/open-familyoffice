@@ -1,0 +1,10 @@
+name: "KLX Energy Services Holdings Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "KLXE"
+  - dataset: sec-edgar
+    symbol: "1738827"

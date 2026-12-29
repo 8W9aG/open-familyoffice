@@ -1,0 +1,10 @@
+name: "PAVmed Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PAVM"
+  - dataset: sec-edgar
+    symbol: "1624326"

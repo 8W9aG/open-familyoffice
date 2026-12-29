@@ -1,0 +1,10 @@
+name: "abrdn Japan Equity Fund Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "JEQ"
+  - dataset: sec-edgar
+    symbol: "866095"

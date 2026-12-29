@@ -1,0 +1,10 @@
+name: "Eltek Ltd"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ELTK"
+  - dataset: sec-edgar
+    symbol: "1024672"

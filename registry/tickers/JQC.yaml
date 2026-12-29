@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "JQC"
+  - dataset: sec-edgar
+    symbol: "1227476"
 spread:
   bps: 14.2
   since: 2011-12-01

@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "NHS"
+  - dataset: sec-edgar
+    symbol: "1487610"
 spread:
   bps: 19.9
   since: 2011-12-01

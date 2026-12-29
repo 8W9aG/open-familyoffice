@@ -1,0 +1,10 @@
+name: "Vince Holding Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "VNCE"
+  - dataset: sec-edgar
+    symbol: "1579157"

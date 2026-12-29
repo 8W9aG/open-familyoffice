@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "MUA"
+  - dataset: sec-edgar
+    symbol: "901243"
 spread:
   bps: 29.3
   since: 2011-12-01

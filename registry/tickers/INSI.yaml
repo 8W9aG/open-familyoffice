@@ -1,0 +1,10 @@
+name: "Insight Select Income Fund"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "INSI"
+  - dataset: sec-edgar
+    symbol: "30125"

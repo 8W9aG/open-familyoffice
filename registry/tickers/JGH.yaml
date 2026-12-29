@@ -1,0 +1,10 @@
+name: "Nuveen Global High Income Fund"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "JGH"
+  - dataset: sec-edgar
+    symbol: "1615905"

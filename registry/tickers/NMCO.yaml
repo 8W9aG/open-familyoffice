@@ -1,0 +1,10 @@
+name: "Nuveen Municipal Credit Opportunities Fund"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "NMCO"
+  - dataset: sec-edgar
+    symbol: "1774342"

@@ -1,0 +1,10 @@
+name: "Vivani Medical Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "VANI"
+  - dataset: sec-edgar
+    symbol: "1266806"

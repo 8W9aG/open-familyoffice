@@ -1,0 +1,10 @@
+name: "SenesTech Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SNES"
+  - dataset: sec-edgar
+    symbol: "1680378"

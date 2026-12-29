@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "HQH"
+  - dataset: sec-edgar
+    symbol: "805267"
 spread:
   bps: 14.0
   since: 2011-12-01

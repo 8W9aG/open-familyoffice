@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "RVT"
+  - dataset: sec-edgar
+    symbol: "804116"
 spread:
   bps: 13.7
   since: 2011-12-01

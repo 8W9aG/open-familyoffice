@@ -1,0 +1,10 @@
+name: "Actinium Pharmaceuticals Inc"
+market: equities
+venue: NYSE American
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ATNM"
+  - dataset: sec-edgar
+    symbol: "1388320"

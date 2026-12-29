@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "SRV"
+  - dataset: sec-edgar
+    symbol: "1400897"
 spread:
   bps: 33.5
   since: 2011-12-01

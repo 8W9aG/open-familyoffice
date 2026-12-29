@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "CAF"
+  - dataset: sec-edgar
+    symbol: "1368493"
 spread:
   bps: 28.9
   since: 2011-12-01

@@ -1,0 +1,10 @@
+name: "Rare Element Resources Ltd"
+market: equities
+venue: OTC Markets
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "REEMF"
+  - dataset: sec-edgar
+    symbol: "1419806"

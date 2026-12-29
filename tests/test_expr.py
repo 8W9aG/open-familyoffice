@@ -116,6 +116,7 @@ OPERATOR_CASES = [
     ("calm(mixture)", {"calm": {"model": "mixture"}}),
     ("cup(plays)", {"cup": {"field": "plays"}}),
     ("views", {"views": {}}),
+    ("traded", {"traded": {}}),
     ("mean(views(), w)", {"mean": {"of": {"views": {}}, "window": "w"}}),
     ("carry", {"carry": {}}),
     ("mean(carry(), w)", {"mean": {"of": {"carry": {}}, "window": "w"}}),

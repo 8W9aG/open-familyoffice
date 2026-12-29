@@ -1,0 +1,10 @@
+name: "Eargo Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "EAR"
+  - dataset: sec-edgar
+    symbol: "1719395"

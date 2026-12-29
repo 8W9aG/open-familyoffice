@@ -1,0 +1,10 @@
+name: "First National Corp (Strasburg VA)"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FXNC"
+  - dataset: sec-edgar
+    symbol: "719402"

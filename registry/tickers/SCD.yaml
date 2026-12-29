@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "SCD"
+  - dataset: sec-edgar
+    symbol: "1270131"
 spread:
   bps: 42.1
   since: 2011-12-01

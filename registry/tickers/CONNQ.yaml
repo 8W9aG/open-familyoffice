@@ -1,0 +1,10 @@
+name: "Conns Inc"
+market: equities
+venue: OTC Markets
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CONNQ"
+  - dataset: sec-edgar
+    symbol: "1223389"

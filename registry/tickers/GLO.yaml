@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "GLO"
+  - dataset: sec-edgar
+    symbol: "1350869"
 spread:
   bps: 19.6
   since: 2011-12-01

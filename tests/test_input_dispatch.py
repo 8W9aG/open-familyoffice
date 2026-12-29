@@ -9,8 +9,9 @@ from datetime import UTC, datetime
 import pytest
 
 from open_familyoffice import regimes, strategies
+from open_familyoffice.costs import fxcarry
 from open_familyoffice.data.macro.cot import DATASET as COT
-from open_familyoffice.grammar import copy_reads, filer_reads, fund_reads
+from open_familyoffice.grammar import copy_reads, filer_reads, fund_reads, traded
 from open_familyoffice.overnight import reads as nights
 from open_familyoffice.rules import dcf_reads, greenwald, piotroski, piotroski_reads
 from open_familyoffice.rules.interpreter_context import Context
@@ -48,6 +49,18 @@ def test_each_reader_gets_the_reading_and_the_node_s_fields(monkeypatch, op, mod
     ctx = _ctx()
     assert ctx.input(op, args) == ([1.0, 2.0], 2)
     assert seen == [(ctx, args)]
+
+
+@pytest.mark.parametrize(("op", "owner", "name"), [
+    ("views", Context, "views"), ("carry", fxcarry, "on_bars"), ("traded", traded, "on_bars"),
+])  # fmt: skip
+def test_an_input_with_no_fields_gets_only_the_reading(monkeypatch, op, owner, name):
+    seen = []
+    monkeypatch.setattr(owner, name, lambda ctx: seen.append(ctx) or [1.0, 2.0])
+    ctx = _ctx()
+    assert ctx.input(op, {}) == ([1.0, 2.0], 2)
+    assert len(seen) == 1
+    assert seen[0] is ctx
 
 
 @pytest.mark.parametrize("op", ["regime", "calm"])

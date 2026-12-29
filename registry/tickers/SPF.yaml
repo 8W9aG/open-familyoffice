@@ -1,0 +1,15 @@
+name: "Standard Pacific Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SPF"
+  - dataset: sec-edgar
+    symbol: "878560"
+spread:
+  bps: 12.37
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-29

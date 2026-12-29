@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "JRI"
+  - dataset: sec-edgar
+    symbol: "1539337"
 spread:
   bps: 19.4
   since: 2018-10-01

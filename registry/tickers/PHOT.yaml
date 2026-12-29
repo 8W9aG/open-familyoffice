@@ -1,0 +1,10 @@
+name: "Growlife, Inc."
+market: equities
+venue: OTC Markets
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PHOT"
+  - dataset: sec-edgar
+    symbol: "1161582"

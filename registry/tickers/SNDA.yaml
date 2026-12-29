@@ -1,0 +1,10 @@
+name: "Sonida Senior Living Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SNDA"
+  - dataset: sec-edgar
+    symbol: "1043000"

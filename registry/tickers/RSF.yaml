@@ -1,0 +1,10 @@
+name: "RiverNorth Capital and Income Fund"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RSF"
+  - dataset: sec-edgar
+    symbol: "1644771"

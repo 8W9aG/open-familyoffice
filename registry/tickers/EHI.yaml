@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "EHI"
+  - dataset: sec-edgar
+    symbol: "1228509"
 spread:
   bps: 24.2
   since: 2011-12-01

@@ -1,0 +1,10 @@
+name: "F&m Bank Corp"
+market: equities
+venue: OTC Markets
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FMBM"
+  - dataset: sec-edgar
+    symbol: "740806"

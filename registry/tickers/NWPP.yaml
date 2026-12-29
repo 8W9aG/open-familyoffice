@@ -1,0 +1,10 @@
+name: "New Peoples Bankshares Inc"
+market: equities
+venue: OTC Markets
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "NWPP"
+  - dataset: sec-edgar
+    symbol: "1163389"

@@ -1,0 +1,10 @@
+name: "Oxford Lane Capital Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OXLC"
+  - dataset: sec-edgar
+    symbol: "1495222"

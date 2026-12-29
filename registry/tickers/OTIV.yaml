@@ -1,0 +1,10 @@
+name: "On Track Innovations"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OTIV"
+  - dataset: sec-edgar
+    symbol: "1021604"

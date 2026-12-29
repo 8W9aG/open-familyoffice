@@ -1,0 +1,10 @@
+name: "Ascent Industries Company"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ACNT"
+  - dataset: sec-edgar
+    symbol: "95953"
