@@ -4,7 +4,7 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from open_familyoffice.store import volume_seed
+from open_familyoffice.store import migrations, volume_seed
 from open_familyoffice.store.pullcache import pull_through
 from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.tick import pull
@@ -211,6 +211,57 @@ def test_a_refresh_leaves_out_what_the_volume_saw_before_the_local_pull(tmp_path
     found = volume_seed.seed(FakeVolume(held.root), shared, [(SPY, "hourly")], LATER)
     assert found == {"yahoo-finance/SPY@hourly": "refreshed"}
     assert shared.raw_records(SPY, "hourly") == before
+
+
+def _corrected(tmp_path, local_pull):
+    """A Volume that corrected SPY after its last pull, and a local cache with the old value."""
+    held, shared = Store(tmp_path / "volume"), Store(tmp_path / "shared")
+    bar = "2026-11-27T05:00:00+00:00"
+    for store in (held, shared):
+        store.record(SPY, [Bar(bar, {"Close": 600.0})], SEEN)
+    held.pulled(SPY, SEEN)
+    shared.pulled(SPY, local_pull)
+    path = tmp_path / "corrections.jsonl"
+    known = datetime(2026, 11, 28, tzinfo=UTC).timestamp()
+    row = {"dataset": SPY.dataset, "symbol": SPY.symbol, "time": bar, "old": {"Close": 600.0},
+           "values": {"Close": 606.0, "known": known}}  # fmt: skip
+    path.write_text(json.dumps(row) + "\n")
+    fixed = datetime(2026, 12, 3, tzinfo=UTC)
+    migrations.append_revisions(held, path, fixed, apply=True)
+    return held, shared, fixed
+
+
+def test_a_correction_reaches_a_local_series_that_the_volume_has_not_pulled_since(tmp_path):
+    held, shared, fixed = _corrected(tmp_path, SEEN)  # the same last pull (#4892)
+    volume = FakeVolume(held.root)
+    key = "yahoo-finance/SPY"
+    assert volume_seed.seed(volume, shared, [(SPY, "daily")], LATER) == {key: "refreshed"}
+    assert shared.raw_records(SPY) == held.raw_records(SPY)
+    assert shared.bars(SPY)[-1].values["Close"] == 606.0
+    assert shared.last_pull(SPY) == SEEN and shared.last_action("corrections", key) == fixed
+    volume.reads.clear()  # the correction is taken once
+    assert volume_seed.seed(volume, shared, [(SPY, "daily")], LATER) == {key: "local"}
+    assert volume.reads == ["state.json"]
+
+
+def test_a_correction_keeps_a_later_local_pull(tmp_path):
+    mine = datetime(2026, 12, 4, tzinfo=UTC)  # this machine pulled after the correction
+    held, shared, _ = _corrected(tmp_path, mine)
+    shared.log_pull(SPY, mine, "ok")
+    found = volume_seed.seed(FakeVolume(held.root), shared, [(SPY, "daily")], LATER)
+    assert found == {"yahoo-finance/SPY": "refreshed"}
+    assert shared.bars(SPY)[-1].values["Close"] == 606.0
+    assert shared.last_pull(SPY) == mine  # not moved back to the Volume's
+
+
+def test_a_new_copy_holds_the_corrections_already(tmp_path):
+    held, _, fixed = _corrected(tmp_path, SEEN)
+    fresh = Store(tmp_path / "fresh")
+    volume = FakeVolume(held.root)
+    key = "yahoo-finance/SPY"
+    assert volume_seed.seed(volume, fresh, [(SPY, "daily")], LATER) == {key: "seeded"}
+    assert fresh.last_pull(SPY) == SEEN and fresh.last_action("corrections", key) == fixed
+    assert volume_seed.seed(volume, fresh, [(SPY, "daily")], LATER) == {key: "local"}
 
 
 def test_a_local_series_with_no_pull_time_takes_the_volume_s_copy(tmp_path):

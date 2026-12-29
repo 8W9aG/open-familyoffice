@@ -1,0 +1,22 @@
+name: ARCC volatility-managed trend
+description: "Monthly volatility-managed time-series momentum strategy on Ares Capital Corporation (ARCC), grounded in Moskowitz, Ooi, and Pedersen (2012), Moreira and Muir (2017), and docs/tickers/ARCC.md. ARCC exhibits persistent volatility clustering (0.464 lag-1 and 0.442 lag-5 absolute-return autocorrelation) and a 79.37% crisis drawdown despite an 11.90% annual total return. Each month it holds ARCC only when its trailing 200-day return is positive, scaled to a 15% annualized volatility target using trailing 63-day realized volatility, holding three-month Treasury bills otherwise. The benchmark is ARCC bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [ARCC]
+parameters:
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  zero: 0.0
+rule:
+  score: price
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moskowitz, Ooi, and Pedersen (2012); Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017

@@ -53,6 +53,16 @@ def test_an_order_statistic_of_a_window_with_a_missing_volume_has_no_number(op):
     assert value({op: {"of": {"volume": {}}, "window": "one"}}, ctx) == 7.0  # no NaN in it
 
 
+@pytest.mark.parametrize("op", ["median", "min", "max"])
+def test_an_order_statistic_has_no_number_wherever_the_missing_volume_falls(op):
+    # Sorted as they are, 1, 2 and NaN would give a median of 2, a min of 1 and a max of 2.
+    volumes = [{"Volume": 1.0}, {"Volume": 2.0}, {}]
+    bars = [Bar(f"2024-01-0{d}T05:00:00+00:00", {"Close": 2.0, **v})
+            for d, v in enumerate(volumes, 2)]  # fmt: skip
+    ctx = _context(bars, parameters={"n": 3})
+    assert math.isnan(value({op: {"of": {"volume": {}}, "window": "n"}}, ctx))
+
+
 def test_an_order_statistic_of_whole_numbers_is_unchanged():
     ctx = _context(_bars(), parameters={"n": 3})
     assert value({"median": {"of": {"price": {}}, "window": "n"}}, ctx) == 3.0
