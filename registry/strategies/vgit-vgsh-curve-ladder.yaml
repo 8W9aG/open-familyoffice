@@ -1,0 +1,25 @@
+name: VGIT versus VGSH front-to-belly Treasury ladder
+description: "Monthly dual-momentum maturity switch between Vanguard Intermediate-Term Treasury ETF (VGIT) and Vanguard Short-Term Treasury ETF (VGSH), grounded in Fama and Bliss (1987), Campbell and Shiller (1991), and docs/tickers/VGIT.md. Rotating between 1- to 3-year notes and 3- to 10-year notes tests whether curve momentum captures intermediate term premiums during easing cycles while sheltering in the front end during rate hikes. Each month it holds the stronger of VGIT or VGSH by trailing 126-day return whenever trailing 126-day return is positive, scaled to a 5% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of VGIT and VGSH bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [VGIT, VGSH]
+parameters:
+  lookback: 126
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.05
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Fama and Bliss (1987)
+  sample_end: 1985
+  published: 1987

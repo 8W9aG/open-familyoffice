@@ -6,6 +6,9 @@ sizes each member from past returns only. The two Sharpe ratios don't compare.
 
 So a portfolio with sizes ranks by the Sharpe ratio of its **past-only revision**
 (:func:`past_only`). The revision has the same strategies and gates, and its pool has ``risks``.
+It also measures risk as the fixed sizes do, by the volatility of daily returns. A pool with
+``risk_days`` changes the measure too, so it is another portfolio and not this one without
+hindsight. The maintainer chose that on 2026-12-29 (#4819).
 The portfolio's own figure still shows, with a label. With no revision it has no figure to rank
 by, so it comes last in its verdict's tier. The maintainer chose this on 2026-12-27.
 
@@ -40,11 +43,12 @@ def _revises(unit: Any, other: Any) -> bool:
         other: Another unit of the ranking.
 
     Returns:
-        True when ``other`` has no fixed size, has risks, and has the same strategies and gates.
+        True when ``other`` has no fixed size, has risks from daily returns, and has the same
+        strategies and gates.
     """
     pool = getattr(other, "pool", None)
     return (pool is not None and not pool.sizes and bool(pool.risks)
-            and pool.gates == unit.pool.gates
+            and pool.risk_days is None and pool.gates == unit.pool.gates
             and {h.strategy for h in other.holdings} == {h.strategy for h in unit.holdings}
             )  # fmt: skip
 
