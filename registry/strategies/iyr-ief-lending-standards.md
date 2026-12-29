@@ -2,6 +2,12 @@
 
 Draw `draw-1229183226`: an explore draw for a quarterly strategy in real estate. This thesis was written before any test. No strategy in real estate read the Fed's survey of bank lending standards before this one.
 
+## In brief
+
+- **Claim:** Property companies live on credit, so US property shares pay best unless banks tighten their loan standards more and more, and Treasuries pay then.
+- **Rule:** Each quarter, hold `IEF` while the Fed survey's net tightening is above zero and has not fallen, else `IYR`.
+- **Result:** Sharpe +0.74 against the benchmark's +0.41 from 2002 to 2026, with a drawdown of 35% against 40%; paper trade.
+
 ## The claim
 
 Property companies live on credit, so they do badly when banks cut it. At the start of each quarter, hold US property shares (`IYR`), unless the Fed's last survey shows that banks tighten their loan standards on net, and by at least as much as in the survey before. Then hold 7-10 year Treasuries (`IEF`). The rule earns a higher Sharpe ratio than `IYR` held and than the two funds in equal shares, with a much smaller drawdown than `IYR`.
@@ -55,3 +61,93 @@ The thesis is refuted if one of these is true:
 - The deflated Sharpe ratio is below the harness's level, or StepM does not reject zero alpha.
 - `IYR` earns no more over bills in the quarters that the rule holds it than in the quarters of a squeeze.
 - `IEF` does not beat `IYR` in the quarters of a squeeze.
+
+## The result
+
+The harness says **paper trade**. It ran on 2002-10-02 to 2026-12-28, 6,098 daily periods, as the first trial of its family. The figures are net of costs and before UK tax. Dividends are net of the tax withheld at source.
+
+| Metric | Strategy, net | The two funds, held | 1/N |
+| --- | --- | --- | --- |
+| A year | +13.4% | +5.8% | +5.5% |
+| Volatility | 17.9% | 12.5% | not recorded |
+| Sharpe ratio | +0.74 | +0.41 | +0.38 |
+| Max drawdown | -34.9% | -39.6% | -40.8% |
+
+Every deciding check passed:
+
+- **Deflated Sharpe ratio:** above 0.999 over 1 trial, against the level of 0.95.
+- **StepM:** it rejects zero alpha at a family-wise error of 10%. The alpha over the five Fama-French factors and momentum is +7.5% a year, with a standard error of 3.1%.
+- **Excess after costs and tax:** its monthly Sharpe ratio over bills is 0.076 above the benchmark's. The one-sided p-value is 0.094, and the level is 0.10. So this check passed narrowly.
+- **Maximum drawdown:** 34.9%, under the cap of 50%.
+
+**The label is stronger than the evidence.** Almost all of the gain over the benchmark came from two episodes, as the next sections show.
+
+The figures from here on are my own, from a scratch script on the record's daily series and the store's prices. They subtract the bill return, and they are not harness checks. The script also replayed the rule from the stored surveys and prices. The replay agrees with the record on every day but 8, to within 0.4 points. Those 8 are days after a change of fund, when the costs are paid.
+
+### What the funds earned in each state
+
+Each of the 97 quarters is in one state, by the survey known at its start. The figures are the return over bills in that quarter, with dividends and before costs. The error is one standard error.
+
+| State | Quarters | `IYR` | `IEF` | `IEF` less `IYR` |
+| --- | --- | --- | --- | --- |
+| no squeeze (holds `IYR`) | 73 | +3.8% ± 1.1% | -0.1% ± 0.4% | -3.9% ± 1.1% |
+| squeeze (holds `IEF`) | 24 | -2.9% ± 2.9% | +1.9% ± 0.9% | +4.7% ± 3.1% |
+
+`IYR` earned 6.7 points a quarter more outside a squeeze, with an error of 3.1 points. In a squeeze, `IEF` beat `IYR` by about 1.5 standard errors, so chance could explain that part.
+
+### Where the gain came from
+
+- **2007 to 2009.** The rule held `IEF` from October 2007 to the end of March 2009. `IYR` lost 39% in the last quarter of 2008 and 29% in the first of 2009. The survey fell from its peak in time for the rule to hold `IYR` from April 2009. The rule made 82% in 2009, against 13% for the benchmark.
+- **The first quarter of 2020.** `IYR` lost 29% and `IEF` made 10%. **This was luck.** The rule was in `IEF` because the survey of October 2019 went from -2.8 to +5.4, which is the answer of a few banks. No bank knew of the pandemic then. I had expected the rule to hold `IYR` through that crash.
+
+The next table leaves those spans out. It gives the Sharpe ratio over bills:
+
+| Span | The rule | The benchmark | `IYR` held |
+| --- | --- | --- | --- |
+| All | +0.69 | +0.38 | +0.36 |
+| Without the first quarter of 2020 | +0.68 | +0.42 | +0.42 |
+| Without July 2007 to December 2009 | +0.61 | +0.52 | +0.56 |
+| Without both | +0.59 | +0.59 | +0.68 |
+| From 2010 | +0.51 | +0.42 | +0.43 |
+| From 2010, without the first quarter of 2020 | +0.48 | +0.50 | +0.57 |
+
+With both spans left out, the rule has no edge over the benchmark, and it is worse than `IYR` held. The high-yield rules on this survey ended the same way: their edge came from the crises.
+
+### Where it failed
+
+- **2022.** The rule held `IYR` for the first three quarters, because banks still eased on net until the survey of July 2022. It lost 28%, more than `IYR` itself. Its largest drawdown ran from 31 December 2021 to 18 April 2024.
+- **Late exits and missed rebounds.** In a squeeze it missed quarters in which `IYR` made 11% (2003), 21% (the end of 2023) and 17% (2024).
+- **The costs were 142% of the starting capital,** summed over 24 years in which the capital grew to 21 times its start. No quoted spread is registered for either fund, so the harness estimates one, and probably too high.
+
+### After the source
+
+The split is at 2026-10-01. After it are 60 days: the ratio is +3.25 against +3.66 for the benchmark. That is one decision, and it says almost nothing, as the thesis said.
+
+### Whether the thesis held
+
+**The thesis held**, by all four of its conditions:
+
+- The Sharpe ratio is above the benchmark's and above that of `IYR` held.
+- The deflated Sharpe ratio passes, and StepM rejects zero alpha.
+- `IYR` earned more in the quarters that the rule held it.
+- `IEF` beat `IYR` in a squeeze, but by less than two standard errors.
+
+Two cautions limit it:
+
+- **The search.** At least eight earlier strategies read this survey, and the form of this rule was chosen after their results. The harness counts one trial. The deflated Sharpe ratio would survive a count of nine, but it tests against a Sharpe ratio of zero. The check against the benchmark, at p = 0.094, would not survive it.
+- **Two episodes carry it,** and one of them was luck.
+
+The expectations were half right. The rule was in `IYR` for 75% of the time, and in `IEF` in all of 2008 and from October 2022 to the end of 2023. The drawdown is 35%, near the 40% expected, but it came from 2022, not from 2020.
+
+It stays `prelive`. A person decides on a `paper trade` label, and that person should read the table without the two episodes first.
+
+## What it had to do without
+
+- **Standards on loans for buildings.** The survey asks about these too, but only the series on business loans is registered. It is first under `wanted`.
+- **The survey's release dates before 2010.** Each earlier release is an estimate. The whole crisis of 2007 to 2009 rests on these.
+- **More credit cycles.** `IEF` starts in 2002, so the sample has about three episodes of heavy tightening.
+- **An out-of-sample span.** The form of the rule was read from data to 2026.
+
+## Literature issues
+
+None was opened. #1628 covers Lown and Morgan (2006), and #2388 covers Chava, Gallmeyer and Park (2015), on lending standards and stock returns. Pierzak (2025) has a page. This was an unattended run with no web search.
