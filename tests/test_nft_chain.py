@@ -261,3 +261,17 @@ def test_the_topics_are_read_only_when_the_data_can_not_tell():
     mine = pa.array([True, False, True, True])
     column = {"topics": pa.chunked_array([[None, [events.PACKED_SALE], [], [CANCELLED]]])}
     assert chain.filled([*clear, packed], mine, column.get) == [True, True, False]
+    column = {"topics": pa.chunked_array([[[events.PACKED_SALE, CANCELLED]]])}
+    assert chain.filled([packed], pa.array([True]), column.get) == [True]  # the first one counts
+
+
+def test_one_more_column_is_read_alone():
+    class File:
+        num_row_groups = 2
+
+        def read_row_group(self, number, columns):
+            return {"asked": (number, tuple(columns)), "topics": (number, tuple(columns))}
+
+    found = list(chain.groups([File()], ["asked"]))
+    assert [table["asked"] for table, _ in found] == [(0, ("asked",)), (1, ("asked",))]
+    assert [more("topics") for _, more in found] == [(0, ("topics",)), (1, ("topics",))]
