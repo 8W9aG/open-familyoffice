@@ -80,7 +80,7 @@ Every deciding check passed:
 - **Excess after costs and tax:** its monthly Sharpe ratio over bills is 0.076 above the benchmark's. The one-sided p-value is 0.094, and the level is 0.10. So this check passed narrowly.
 - **Maximum drawdown:** 34.9%, under the cap of 50%.
 
-**The label is stronger than the evidence.** Almost all of the gain over the benchmark came from two episodes, as the next sections show.
+**The label is stronger than the evidence.** Without two episodes, the rule's Sharpe ratio is no higher than the benchmark's, as the next sections show.
 
 The figures from here on are my own, from a scratch script on the record's daily series and the store's prices. They subtract the bill return, and they are not harness checks. The script also replayed the rule from the stored surveys and prices. The replay agrees with the record on every day but 8, to within 0.4 points. Those 8 are days after a change of fund, when the costs are paid.
 
