@@ -1,0 +1,13 @@
+name: iShares U.S. Treasury Bond ETF
+market: bonds
+venue: Cboe BZX
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: GOVT
+spread:
+  bps: 5
+  since: 2012-02-24
+  source: https://www.ishares.com/us/products/239464/ishares-us-treasury-bond-etf
+  checked: 2026-12-28

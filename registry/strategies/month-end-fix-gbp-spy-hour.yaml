@@ -1,0 +1,22 @@
+name: The pound in the hour before the month-end London fix, on the sign of SPY's month
+description: "A sixth trial in the usd-european-fix-reversal family, proposed in #4768 after the rejected test of month-end-fix-equity-hedge-hour (#4767), so it carries hindsight. On the month's last weekday, it holds GBPUSD from 15:00 to 16:00 London time: long when SPY's return for the month to the day before is above zero, and short when it is below zero. It holds bills at all other times, so it has two fills a month. The rule agrees with Serfaty (2026), and source.sample_end is set to 2026-12-28 so that only later month-ends count as out of sample. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted. Its hourly bars are Dukascopy's from 2003."
+horizon: hourly
+status: prelive
+benchmark: cash
+family: usd-european-fix-reversal
+tickers: [GBPUSD]
+reads: [SPY]
+parameters:
+  month: 1
+  last: 1
+  from: 14
+  to: 15
+rule:
+  score: difference(ticker(SPY), period_first(ticker(SPY), month))
+  when: month_end(weekdays) <= $last and clock(Europe/London) >= $from and clock(Europe/London) < $to
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: "Serfaty (2026) and #4768 hindsight look"
+  sample_end: 2026-12-28
