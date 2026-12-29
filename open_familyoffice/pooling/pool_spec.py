@@ -18,6 +18,9 @@ is then the target over its own past volatility, as known on each day
       risks: {crypto-trend: 0.02}
       warm_up: 365
 
+That volatility is of daily returns. With ``risk_days: 30``, it is of returns summed over 30
+calendar days, which shows the risk that a lagged price hides from one day (#4820).
+
 Each field is optional. A strategy with no size keeps its own, and one with no gate is held in
 every regime. A gate names a regime of ``registry/regimes.yaml`` (:mod:`pooling.regimes`).
 The search states how many candidate pools the climb scored, and the variance of their Sharpe
@@ -59,6 +62,8 @@ class PoolSpec:
             fills it in (``pool_run.labelled``), and the fingerprint leaves it out.
         risks: The target volatility a year of a strategy that has no fixed size, by its id.
         warm_up: The days after its first position before such a strategy has a size.
+        risk_days: The calendar days over which the past volatility sums the returns, or None
+            for the volatility of daily returns.
     """
 
     budget: float = 1.0
@@ -70,6 +75,7 @@ class PoolSpec:
     inside: dict[str, tuple[bool, ...]] = field(default_factory=dict)
     risks: dict[str, float] = field(default_factory=dict)
     warm_up: int = 0
+    risk_days: int | None = None
 
     def hashed(self) -> dict[str, Any]:
         """What the block adds to the portfolio's fingerprint.
@@ -77,14 +83,15 @@ class PoolSpec:
         Returns:
             The budget, the sizes, the gates, each gate's rule and the search. So a
             change to a regime's rule changes the fingerprint of each portfolio that it gates.
-            The risks and the warm-up go in only when they are set, so that the other
-            portfolios keep their fingerprints.
+            The risks, the warm-up and the risk's days go in only when they are set, so that
+            the other portfolios keep their fingerprints.
         """
         return {"budget": self.budget, "sizes": self.sizes, "gates": self.gates,
                 "rules": self.rules,
                 "search": [self.trials, self.variance],
                 **({"risks": self.risks, "warm_up": self.warm_up}
-                   if self.risks else {})}  # fmt: skip
+                   if self.risks else {}),
+                **({"risk_days": self.risk_days} if self.risk_days else {})}  # fmt: skip
 
 
 def _number(value: Any, most: float) -> bool:
@@ -214,6 +221,32 @@ def _risks(path: Path, f: dict[str, Any], block: dict[str, Any],
     return {sid: float(x) for sid, x in risks.items()}, warm_up
 
 
+def _risk_days(path: Path, block: dict[str, Any], warm_up: int) -> int | None:
+    """The calendar days over which the past volatility sums the returns.
+
+    Args:
+        path: The portfolio's file.
+        block: The block.
+        warm_up: The warm-up in days, or 0 when the block states no risks.
+
+    Returns:
+        The days, or None when the block doesn't give them.
+
+    Raises:
+        RegistryError: The days come without risks. Or they are not a whole number of 2 or
+            more and below the warm-up, so that the first size has more than one window.
+    """
+    if "risk_days" not in block:
+        return None
+    if not warm_up:
+        raise RegistryError(f"{path}: the pool's risk_days goes only with risks")
+    days = block["risk_days"]
+    if isinstance(days, bool) or not isinstance(days, int) or not 2 <= days < warm_up:
+        raise RegistryError(f"{path}: the pool's risk_days is {days!r}: give whole days, 2 or "
+                            "more and below the warm_up")  # fmt: skip
+    return days
+
+
 def read(path: Path, f: dict[str, Any], weighting: str | None,
          held: Collection[str]) -> PoolSpec | None:  # fmt: skip
     """A portfolio's ``pool`` block.
@@ -236,7 +269,7 @@ def read(path: Path, f: dict[str, Any], weighting: str | None,
     if weighting != SHARED_POOL:
         raise RegistryError(f"{path}: a pool block goes only with the {SHARED_POOL} weighting")
     block = read_fields(path, f["pool"], set(), {"budget", "sizes", "gates", "search",
-                                                "risks", "warm_up"})  # fmt: skip
+                                                "risks", "warm_up", "risk_days"})  # fmt: skip
     budget = block.get("budget", 1.0)
     if not _number(budget, MOST):
         raise RegistryError(f"{path}: the pool's budget is {budget!r}: give a number above 0 "
@@ -249,4 +282,4 @@ def read(path: Path, f: dict[str, Any], weighting: str | None,
     risks, warm_up = _risks(path, f, block, held)
     return PoolSpec(float(budget), {s: float(x) for s, x in sizes.items()}, dict(gates),
                     _rules(path, gates), *_search(path, block), risks=risks,
-                    warm_up=warm_up)  # fmt: skip
+                    warm_up=warm_up, risk_days=_risk_days(path, block, warm_up))  # fmt: skip
