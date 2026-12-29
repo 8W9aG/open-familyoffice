@@ -20,3 +20,27 @@ Both hold each fund at an equal share, sized to 10% a year by the past 20 days. 
 **A pass:** for a shape, all three spans, and a mean above the cost of two trades. For V1 and V2, a t over 2.2 and a monthly Sharpe ratio of 0.5 since 2018 after costs.
 
 **Expected:** no shape passes. V2 is above 0 before costs, because the last hour is known to follow the day's move.
+
+## Result: no shape is proved, and the plain rule V1 is large before costs
+
+Run once. Of 40 tests, 7 passed the search, 4 the confirmation and **0 the proof**. Shuffled days gave 3.1 and 0.5. The four are all of shares, and all have the right sign from 2018, with a mean of 0.5 to 1.8 basis points.
+
+| Rule, 11 funds | Before costs | t | Before costs since 2018 | After costs | After costs since 2018 |
+| --- | --- | --- | --- | --- | --- |
+| V1, each hour | **+1.63** | **8.4** | +1.27 | -0.91 | -1.69 |
+| V2, from 14:30 | +1.31 | 6.8 | +0.55 | -0.58 | -1.70 |
+
+Both fail after the costs of funds. A second look, after this result, split V1 by fund. SPY has +1.0 to +1.8 before costs in each of four spans. It pays for a trade of 0.9 to 1.9 basis points one way. The edge is in share funds, and it is weak in gold, silver, oil and Treasury bonds.
+
+# V1 with futures' costs, on indexes that weren't looked at (2026-12-29)
+
+A trade in an index future costs much less than one in a fund. SPY was chosen after its result was seen, so it can't prove the rule. This test is fixed before its prices are pulled.
+
+- **New markets:** QQQ and DIA, for the futures on the Nasdaq-100 and the Dow. SPY, for the S&P 500, is reported beside them as seen.
+- **Data:** Alpha Vantage's 5-minute bars, from January 2006. The fund's move inside a day stands for the future's. An earlier paper found a correlation of 0.997 between them.
+- **The rule:** VWAP from the 5-minute bars since 9:30. At 10:30, 11:30, 12:30, 13:30, 14:30 and 15:30, long above VWAP, short under it. **The fill is five minutes later,** at the close of the next bar. Flat at the close.
+- **Size:** 10% a year over the volatility of the past 20 days, at most 3, and an equal share for each market.
+- **Costs, one way:** one whole tick of the future (0.25, 0.25 and 1 index points), which is the spread and as much again for slippage. Then USD 0.62 for each micro contract. The levels are the fund's times 10, 41 and 100.
+- **A pass:** on QQQ and DIA together, a t over 2 on monthly returns since 2006, and a Sharpe ratio of 0.5 or more since 2018, both after costs.
+- **Also reported:** a fill with no delay and one of 15 minutes, half and double the costs, and the ratio of all three with the pool of fourteen sources.
+- **Expected:** about +0.6 after costs since 2018.
