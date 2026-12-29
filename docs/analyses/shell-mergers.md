@@ -22,3 +22,19 @@ A SPAC is a listed shell that buys a private company. LU3 (`lock-up-expiry.md`) 
 - **The mergers come in one wave.** Most were completed from 2020 to 2023, so few independent months exist.
 - **Fees are high** in these stocks, so the limit of 20% can leave out most of them.
 - **A foreign company** files no form 8-K, so it isn't in the list.
+
+## The result of DS1: it fails (2026-12-30)
+
+The list has 1,675 companies with an 8-K of item 5.06 since 2010. Most are tiny shells. Prices at day 100 exist for 353, and 142 of those pass the limits on price, volume and volatility. LU3 already traded 21 of them, one has another company's prices, and one is there twice. That leaves 119, of which 84 have a fee.
+
+| | From 2018 | From July 2021 | From 2023 | Trades | Mean gain before costs |
+|---|---|---|---|---|---|
+| **DS1** | **+0.63** (t 1.9) | +0.53 | **-0.32** | 62 | +20.4% (se 5.0%) |
+| Twice the fees | +0.60 | +0.50 | -0.32 | 62 | |
+| Twice the spreads | +0.62 | +0.52 | -0.32 | 62 | |
+
+- **It fails two of the three conditions.** The t is under 2, and the return from 2023 is below 0.
+- **The effect is large, but it is one wave.** 50 of the 62 trades opened in 2021, and that year gave +63% of the capital. The next years had few mergers, and one loss of 200% of its position (2024) took back more than their gains.
+- **It is not a new source.** Its monthly correlation with LU3 since 2020 is +0.47.
+- **The stocks left out fell as much:** 23% for those with no fee, and 19% for those with a fee over 20%.
+- **So it does not join the pool.** It could earn again in the next wave of mergers.
