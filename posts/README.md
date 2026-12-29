@@ -52,3 +52,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-29: [Sixteen Percent Underwater, Five Percent Alpha Paired: Stress-Testing the Treasury Curve's Belly (VGIT)](vgit-the-belly-of-the-curve-under-stress/README.md)
 - 2026-12-29: [Shedding the Conglomerate Skin: Fifty-Three Years of Textron Under the Microscope](txt-shedding-the-conglomerate-skin/README.md)
 - 2026-12-29: [One Customer, Two Hundred Percent Volatility, and Three Pennies to Thirty-One Dollars: Stress-Testing TSS, Inc. (TSSI)](tssi-one-customer-two-hundred-vol/README.md)
+- 2026-12-29: [Ten Percent Cash, One-Point-Oh-Six Beta, and Zero Alpha Alone: Stress-Testing Ares Capital (ARCC)](arcc-ten-percent-yield-equity-beta/README.md)
