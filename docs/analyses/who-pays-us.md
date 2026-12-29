@@ -65,3 +65,29 @@ A bond cut from investment grade to junk must be sold by many funds and insurers
 - **Capital:** the long side plus both hedges.
 - **Pass, all needed:** from 2018, a monthly Sharpe ratio of +0.6 or more and a return above 0 by two standard errors, and a return above 0 from 2023. The ratio must be 0.6 and not 0.4, because a weaker member lowers P18.
 - **Known before the test:** these funds are known to have beaten HYG over their lives. It isn't a blind test.
+
+## Result of R10: fails
+
+| Monthly, after costs | From 2018 | t | From July 2021 | From 2023 | Without 2020 |
+| --- | --- | --- | --- | --- | --- |
+| **R10** | **+0.01** | **0.0** | **-0.34** | **-0.60** | **-0.29** |
+| The two funds, not hedged | +0.23 | 0.7 | -0.14 | +0.34 | +0.08 |
+
+Most of the gain over other junk bonds came in 2016 (13.9%) and 2020 (6.3%). There has been none since 2021. The funds buy at each month's end, so part of the forced selling may be over by then.
+
+# Result of O2, odd lots: fails
+
+631 offers since 2005 give priority to odd lots. The terms of 500 could be read. 316 had a price that fits, came before no record date, and were for common stock. The rule bought 132 of them.
+
+| Monthly, after costs, on USD 100,000 | From 2005 | From 2018 | t from 2018 | From 2023 |
+| --- | --- | --- | --- | --- |
+| **O2** | **+0.62** | **+0.39** | **1.2** | **+0.10** |
+| With a fee of USD 30 for each tender | +0.39 | +0.24 | 0.7 | -0.13 |
+| The lowest price of the range for all | -0.04 | -0.16 | -0.5 | -0.05 |
+| Without the best five | +0.51 | +0.26 | 0.8 | +0.10 |
+
+- **The idea works on each trade, and it is too small.** 86% of the trades gain, with a mean of USD 85 and a median of 4.2%. But there are about six a year, and the shares can fall while the offer is open. The return is 0.4% a year on USD 100,000.
+- **P18 with it is +1.84, and +1.79 without.** It isn't added, because it failed its own test.
+- **The data was repaired twice.** The first run gave +0.74 from 2018. It had prices that belonged to other companies, such as Loews in place of Liberty Media, and offers of Imperial Oil in Canadian dollars. The second run still had two offers of Imperial Oil, and gave +0.60. The rule didn't change. Each repair lowered the result.
+- **Before any return was computed,** the first reader of final prices was found to take the top of the range from the standard text. It was replaced by one that needs a sentence saying that the shares were bought at that price.
+- **139 offers have no price that fits,** and 80 symbols are missing at the provider. Offers of small companies can have larger premiums, so the true figure may be higher. No free source for them was found.
