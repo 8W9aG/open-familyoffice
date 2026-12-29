@@ -26,3 +26,19 @@ The author looked at the columns and three rows of two files, and no return was 
 - **Confirmation, from 2018, one time:** a monthly Sharpe ratio of +0.8 or more, a t-statistic of 2 or more, and a gain from 2023. The bar is higher than for other tests, because the sample is a third of the days.
 - **Reported, but never a pass:** how often a horse wins at each level of the BSP.
 - **Then:** if a rule passes, the other days and the other countries are pulled, and the rule must hold there unchanged. Then it joins the pool.
+
+## Result of HR1: nothing goes on
+
+The discovery read 21,736 races on 974 days from 2010 to 2017.
+
+| Rule | Bets | Gain per unit of risk, before commission | After | t after costs |
+| --- | --- | --- | --- | --- |
+| P1, back for a place | 39,560 | +1.0% | -1.9% | -1.4 |
+| **P2, lay for a place** | 22,362 | +2.1% | +0.8% | **1.5** |
+| W1, back horses that drift | 40,139 | +4.4% | +0.2% | 0.1 |
+| W2, lay horses that shorten | 30,104 | +0.6% | -0.1% | -0.4 |
+
+- **No rule reached a t-statistic of 3,** so the confirmation wasn't run. The results from 2018 weren't read. The download stopped in 2018.
+- **The commission takes most of each gain.** At 5% of the net gain on a market, a rule needs an edge of about 3% on bets of this kind.
+- **The best rule was fading.** P2 has a ratio below 0 over its last four years.
+- **The starting price is close to fair.** From 1.5 to 60, a horse wins about as often as its price says, in the win market and in the place market. Above 60 a back loses more, but a lay there risks much to gain little.
