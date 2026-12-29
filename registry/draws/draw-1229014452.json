@@ -1,0 +1,17 @@
+{
+  "id": "draw-1229014452",
+  "drawn_at": "2026-12-29T01:44:52.679654+00:00",
+  "seed": 679654,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "daily",
+  "unit": "fx-month-end-equity-hedge",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-1229014452"
+}

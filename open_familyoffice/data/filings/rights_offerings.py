@@ -140,9 +140,9 @@ def terms(words: str, filed: date, form: str) -> dict[str, float]:
                   + words[found.end() : found.end() + AFTER]).lower()  # fmt: skip
         ahead = (day - filed).days
         if 0 <= ahead <= EXPIRES_WITHIN and EXPIRES.search(around) and OFFERED.search(around):
-            expiries[day] += 1
+            expiries.update([day])
         if -RECORD_BEFORE <= ahead <= RECORD_AFTER and RECORDED.search(around):
-            records[day] += 1
+            records.update([day])
     if not expiries or not records:
         return {}
     [(expiry, _)], [(record, _)] = expiries.most_common(1), records.most_common(1)

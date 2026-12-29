@@ -23,7 +23,7 @@ from bisect import bisect_left
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from scipy.optimize import nnls
@@ -113,8 +113,8 @@ def terms(time: str, values: Mapping[str, float]) -> Terms:
     Returns:
         The issuer's CIK, the filing day, the record date and the expiry date.
     """
-    filed = int(datetime.fromisoformat(time).timestamp() // DAY)
-    record, expiry = (int(values[k] // DAY)
+    filed = int(datetime.fromisoformat(time).timestamp() / DAY)
+    record, expiry = (int(values[k] / DAY)
                       for k in (rights_offerings.RECORD, rights_offerings.EXPIRY))  # fmt: skip
     return int(values[rights_offerings.FILER]), filed, record, expiry
 
@@ -129,11 +129,11 @@ def prospectuses(ctx: Context) -> list[Terms]:
         The :func:`terms` of each, in time order.
     """
     bars = ctx._series_bars(DATASET, rights_offerings.SYMBOL)
-    found: Any = _extend_track(
-        ctx.history, (DATASET, rights_offerings.SYMBOL), bars,
-        lambda bs: cast(list[float], [terms(b.time, b.values) for b in bs]),
-    )  # fmt: skip
-    return cast(list[Terms], found)
+    read: Any = lambda new: [terms(b.time, b.values) for b in new]  # noqa: E731
+    key = (DATASET, rights_offerings.SYMBOL)
+    found: Any = _extend_track(ctx.history, key, bars, read)
+    offers: list[Terms] = found
+    return offers
 
 
 def grouped(filed: Iterable[Terms], tickers: Mapping[int, str]) -> list[Offer]:
@@ -202,7 +202,7 @@ def entry(stamps: Sequence[float], known: int, wait: int, today: int) -> tuple[i
     place = bisect_left(stamps, (known + 1) * DAY) + wait - 1
     if not 0 < place <= len(stamps):
         return None
-    return place - 1, int(stamps[place] // DAY) if place < len(stamps) else today
+    return place - 1, int(stamps[place] / DAY) if place < len(stamps) else today
 
 
 def hedge(args: Mapping[str, Any], ctx: Context, back: int, read: Read) -> list[float] | None:
@@ -231,7 +231,9 @@ def hedge(args: Mapping[str, Any], ctx: Context, back: int, read: Read) -> list[
         return None
     y = np.clip(mine[:n] - 1, -CLIP, CLIP)
     x = np.column_stack([fund[:n] for fund in funds])
-    sizes: list[float] = nnls(x - x.mean(axis=0), y - y.mean())[0].tolist()
+    # Each column of x has a mean of 0, so a constant that is added to y changes no size.
+    level = y.mean()  # pragma: no mutate, equivalent: a constant
+    sizes: list[float] = nnls(x - x.mean(axis=0), y - level)[0].tolist()  # pragma: no mutate
     return sizes
 
 
@@ -252,17 +254,18 @@ def book(args: Mapping[str, Any], ctx: Context, read: Read) -> dict[str, float]:
         mine = replace(ctx, ticker=offer.ticker)
         stamps = mine.priced_stamps()
         today = acting(datetime.fromtimestamp(stamps[-1], UTC), ctx.now)
-        now = int(today.timestamp() // DAY)
+        now = int(today.timestamp() / DAY)
         found = entry(stamps, offer.known, wait, now)
         if found and weekdays(found[1], offer.expiry) >= least:
             plays.append((found[1], offer.ticker, offer, mine, len(stamps) - 1 - found[0], now))
     # A hedge depends only on the bars before the short opens, so the whole run can keep it.
-    kept = cast(dict[Any, Any], ctx.history)
+    kept: Any = ctx.history
     held: list[tuple[Offer, list[float], int]] = []
-    for day, ticker, offer, mine, back, now in sorted(plays, key=lambda p: p[:2]):
+    # An issuer's next offer opens after its last one ends, so no two plays tie.
+    for day, ticker, offer, mine, back, now in sorted(plays):
         if sum(weekdays(day, other.expiry) > 0 for other, _, _ in held) >= slots:
             continue
-        key = ("offering", id(args), ticker, day)
+        key = (hedge, id(args), ticker, day)
         if key not in kept:
             kept[key] = hedge(args, mine, back, read)
         if kept[key] is not None:
@@ -271,7 +274,8 @@ def book(args: Mapping[str, Any], ctx: Context, read: Read) -> dict[str, float]:
     for offer, sizes, now in held:
         if weekdays(now, offer.expiry) > 0:
             out[offer.ticker] = out.get(offer.ticker, 0.0) - share
-            for fund, size in zip(args["to"], sizes, strict=True):
+            # The sizes have one for each fund, so a mutant of strict is equivalent.
+            for fund, size in zip(args["to"], sizes, strict=True):  # pragma: no mutate
                 name = fund["ticker"]["id"]
                 out[name] = out.get(name, 0.0) + share * size
     return out
@@ -295,8 +299,8 @@ def offering(args: Mapping[str, Any], ctx: Context, back: int, read: Read) -> fl
     """
     if back:
         raise Short
-    key: Any = ("offering", id(args))
-    found = ctx.arrays.get(key)
+    key: Any = (book, id(args))
+    found = ctx.arrays.get(key)  # pragma: no mutate, equivalent: a miss works it out again
     if found is None:
         found = ctx.arrays[key] = book(args, ctx, read)
     return float(found.get(ctx.ticker, 0.0))

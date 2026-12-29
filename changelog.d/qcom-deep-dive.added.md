@@ -1,0 +1,1 @@
+- Add `QCOM` deep dive with three innovation-finance literature reviews, `docs/tickers/QCOM.md`, ten backtested `qcom-*` strategies, and the post-test analysis in `posts/qcom-the-royalty-engine-and-the-customer-switch/README.md`.

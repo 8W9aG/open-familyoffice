@@ -125,6 +125,30 @@ def test_a_large_move_is_clipped_in_the_regression():
     assert wide != pytest.approx(calm)
 
 
+def test_a_large_fall_is_clipped_in_the_regression():
+    prices, offers, sizes = _prices(), [_offer(2, AT, AT, AT + 9)], []
+    whole = prices["B"]
+    for part in (0.5, 0.3):
+        prices["B"] = whole[: AT - 4] + [x * part for x in whole[AT - 4 :]]
+        sizes.append(held(offers, AT + 2, prices, low=1))
+    assert sizes[0] == pytest.approx(sizes[1])
+
+
+def test_a_fund_can_have_an_offer_of_its_own(monkeypatch):
+    monkeypatch.setitem(CIKS, "SPY", "9")
+    offers = [_offer(1, AT, AT, AT + 9), _offer(9, AT + 1, AT, AT + 9)]
+    assert held(offers, AT + 2)["SPY"] == pytest.approx(0.1, abs=0.004)
+    # Its short of 0.2 is hedged with itself, so only the first hedge is left.
+    assert held(offers, AT + 3)["SPY"] == pytest.approx(0.1, abs=0.004)
+
+
+def test_with_no_clock_the_newest_bar_gives_the_day():
+    prices, offers = _prices(), [_offer(1, AT, AT, AT + 9)]
+    for last, share in ((AT + 8, -0.2), (AT + 9, 0.0)):
+        ctx = Context(Feed(prices, offers, SPAN[last + 1]), tuple(prices), P, "A")
+        assert value(NODE, ctx) == pytest.approx(share)
+
+
 def test_two_offers_share_the_funds():
     offers = [_offer(1, AT, AT, AT + 9), _offer(3, AT, AT, AT + 9)]
     shares = held(offers, AT + 2)
@@ -139,6 +163,18 @@ def test_a_full_book_leaves_out_the_next_offer():
     # On the day that B closes, there is a place again.
     offers[2] = _offer(1, AT + 3, AT, AT + 9)
     assert open_days(offers, "A") == [5, 6, 7, 8]
+
+
+def test_a_short_with_one_session_left_still_takes_a_place():
+    offers = [_offer(2, AT, AT, AT + 5), _offer(3, AT + 2, AT, AT + 12)]
+    assert open_days(offers, "C", slots=1) == []
+
+
+def test_an_offer_after_a_refused_one_can_still_open():
+    offers = [_offer(2, AT, AT, AT + 5), _offer(3, AT + 1, AT, AT + 9),
+              _offer(1, AT + 5, AT, AT + 12)]  # fmt: skip
+    assert open_days(offers, "C", slots=1) == []
+    assert open_days(offers, "A", slots=1) == [7, 8, 9, 10, 11]
 
 
 def test_the_first_ticker_in_the_alphabet_gets_the_last_place():
@@ -182,7 +218,7 @@ def test_a_later_prospectus_extends_an_open_offer():
 
 
 def test_a_prospectus_after_the_expiry_starts_a_new_offer():
-    filings = [(1, 10, 9, 20), (1, 20, 9, 30), (1, 31, 25, 50), (5, 12, 12, 30)]
+    filings = [(5, 9, 9, 30), (1, 10, 9, 20), (1, 20, 9, 30), (1, 31, 25, 50)]
     assert grouped(filings, {1: "A"}) == [Offer("A", 10, 30), Offer("A", 31, 50)]
 
 
@@ -209,6 +245,15 @@ def test_the_book_is_read_only_at_the_newest_bar():
         value(NODE, ctx, 1)
 
 
+def test_two_books_in_one_rule_keep_their_own_shares_and_hedges():
+    prices, now = _prices(), SPAN[AT + 2]
+    ctx = Context(Feed(prices, [_offer(1, AT, AT, AT + 9)], now), tuple(prices), P, "SPY", now=now)
+    swapped = SOURCE.replace("[ticker(SPY), ticker(HYG)]", "[ticker(HYG), ticker(SPY)]")
+    other = expr.parse(swapped.replace("slots, share", "slots, one"))
+    assert value(NODE, ctx) == pytest.approx(0.1, abs=0.004)
+    assert value(other, ctx) == pytest.approx(0.5, abs=0.02)
+
+
 def test_a_run_reads_each_prospectus_and_each_hedge_once(monkeypatch):
     prices, offers, asked = _prices(), [_offer(1, AT, AT, AT + 9)], []
     real = offerings.hedge
@@ -217,6 +262,13 @@ def test_a_run_reads_each_prospectus_and_each_hedge_once(monkeypatch):
     books = [targets(Feed(prices, offers, SPAN[d]), SPAN[d]) for d in range(AT, AT + 9)]
     assert [bool(book) for book in books] == [False] * 2 + [True] * 7
     assert len(asked) == 1
+
+
+def test_the_prospectuses_have_their_own_place_in_the_history():
+    prices, now = _prices(), SPAN[AT + 2]
+    ctx = Context(Feed(prices, [_offer(1, AT, AT, AT + 9)], now), tuple(prices), P, "A", now=now)
+    value(NODE, ctx)
+    assert ("sec-edgar", "rights-offerings") in ctx.history
 
 
 # The fields
@@ -252,7 +304,9 @@ def test_a_hedge_names_its_funds():
 @pytest.mark.parametrize("sizing", [{"side": "long"}, {"side": "sign", "top": "one"}])
 def test_share_weights_need_the_sign_side_and_no_top(sizing):
     rule = {"score": NODE, "sizing": {"weights": "share", **sizing}}
-    with pytest.raises(spec.SpecError, match="weights: share needs side: sign, and no top"):
+    with pytest.raises(
+        spec.SpecError, match=r"^rule\.sizing: weights: share needs side: sign, and no top$"
+    ):
         spec.check(rule, P)
 
 
