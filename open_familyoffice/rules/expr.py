@@ -398,6 +398,7 @@ def _choices() -> dict[tuple[str, str], list[str]]:
     """
     from open_familyoffice.data.filings.xbrl import NAMES as XBRL_NAMES
     from open_familyoffice.data.macro import cot
+    from open_familyoffice.grammar import listings
 
     # Defer dataset imports above to avoid cycles, then map each enum field.
     return {
@@ -407,6 +408,7 @@ def _choices() -> dict[tuple[str, str], list[str]]:
         ("cup", "field"): list(spec.CUP_FIELDS),
         ("cot", "report"): list(cot.REPORTS),
         ("cot", "field"): cot.all_fields(),
+        ("listing", "size"): list(listings.SIZES),
         ("greenwald", "field"): list(spec.GREENWALD_FIELDS),
         ("narrative", "field"): list(spec.NARRATIVE_FIELDS),
         ("piotroski", "field"): list(spec.PIOTROSKI_FIELDS),

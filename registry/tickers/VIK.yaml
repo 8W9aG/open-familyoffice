@@ -1,0 +1,16 @@
+name: "Viking Holdings Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "VIK"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "VIK"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 10.13
+  since: 2024-05-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

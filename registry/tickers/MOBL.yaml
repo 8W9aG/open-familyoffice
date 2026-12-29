@@ -1,0 +1,16 @@
+name: "Mobile Iron Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MOBL"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "MOBL"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 27.35
+  since: 2014-06-12
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

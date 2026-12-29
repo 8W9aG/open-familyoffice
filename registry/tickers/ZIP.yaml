@@ -1,0 +1,16 @@
+name: "ZipRecruiter Inc - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ZIP"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ZIP"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 17.2
+  since: 2021-05-26
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

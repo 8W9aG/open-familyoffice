@@ -1,0 +1,16 @@
+name: "Maravai LifeSciences Holdings Inc - Class A"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MRVI"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "MRVI"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 16.2
+  since: 2020-11-20
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

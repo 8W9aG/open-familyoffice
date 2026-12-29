@@ -1,0 +1,16 @@
+name: "Birkenstock Holding Plc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BIRK"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "BIRK"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 9.89
+  since: 2023-10-11
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

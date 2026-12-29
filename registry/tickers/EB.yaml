@@ -1,0 +1,16 @@
+name: "Eventbrite Inc - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "EB"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "EB"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 30.56
+  since: 2018-09-20
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

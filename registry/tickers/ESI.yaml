@@ -1,0 +1,16 @@
+name: "Element Solutions Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ESI"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ESI"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 16.2
+  since: 2013-10-22
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

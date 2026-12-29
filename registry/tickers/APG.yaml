@@ -1,0 +1,16 @@
+name: "APi Group Corporation"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "APG"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "APG"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 16.63
+  since: 2020-04-29
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

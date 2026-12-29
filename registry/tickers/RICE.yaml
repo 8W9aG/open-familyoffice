@@ -1,0 +1,16 @@
+name: "Rice Energy Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RICE"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "RICE"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 9.64
+  since: 2014-01-24
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

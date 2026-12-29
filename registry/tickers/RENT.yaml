@@ -8,3 +8,5 @@ sources:
     symbol: "RENT"
   - dataset: sec-edgar
     symbol: "1468327"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "RENT"

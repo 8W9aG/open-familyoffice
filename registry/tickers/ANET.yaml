@@ -24,6 +24,8 @@ sources:
     symbol: "040413205"
   - dataset: sec-13f-filer-sizes
     symbol: "040413205"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ANET"
 wikipedia: "Arista_Networks"
 spread:
   bps: 9.13

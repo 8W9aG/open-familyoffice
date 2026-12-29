@@ -20,6 +20,8 @@ sources:
     symbol: "70450Y103"
   - dataset: sec-13f-filer-sizes
     symbol: "70450Y103"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PYPL"
 wikipedia: "PayPal"
 spread:
   bps: 9.13

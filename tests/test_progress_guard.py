@@ -18,6 +18,8 @@ QUICK = {
     f"{MARKETS}.fetchers": "Yahoo, FRED, Alpha Vantage, EDGAR's submissions, XBRL facts and "
                            "the macro calendar: one request or a few for a series. sec-edgar's "
                            "spin-off reader reports from spinoffs.py",
+    f"{MARKETS}.options.listing_fees": "a stock's prices, the bill's yield and one chain: three "
+                                       "requests for a series",
     f"{MACRO}.cot": "one query of the CFTC's API for a series, and the schedule page once an "
                     "hour",
     f"{MARKETS}.alpha_vantage_prices": "one request of Alpha Vantage's for a series",

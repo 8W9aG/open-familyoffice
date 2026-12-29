@@ -1,0 +1,16 @@
+name: "Sana Biotechnology Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SANA"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SANA"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 38.79
+  since: 2021-02-04
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

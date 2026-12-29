@@ -2320,6 +2320,86 @@
         {
           "type": "object",
           "properties": {
+            "listing": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "to": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/node"
+                  }
+                },
+                "where": {
+                  "$ref": "#/$defs/node"
+                },
+                "until": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "most": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "slots": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "share": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "samples": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "few": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "span": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "fee": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "size": {
+                  "type": "string",
+                  "enum": [
+                    "fixed",
+                    "drift"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "to",
+                "where",
+                "until",
+                "most",
+                "slots",
+                "share",
+                "samples",
+                "few",
+                "span",
+                "fee"
+              ]
+            }
+          },
+          "required": [
+            "listing"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "period_first": {
               "type": "object",
               "properties": {

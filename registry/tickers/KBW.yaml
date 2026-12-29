@@ -1,0 +1,16 @@
+name: "KBW Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "KBW"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "KBW"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 23.96
+  since: 2010-12-15
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

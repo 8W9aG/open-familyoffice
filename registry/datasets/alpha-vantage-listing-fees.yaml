@@ -1,0 +1,8 @@
+name: Alpha Vantage fees to borrow new stocks, from their options
+description: "The yearly fee to borrow a newly listed share, that its options show by put-call parity (#4865). Each stock has one bar, on its last session before day 100 from its listing. The bar gives `fee`, and `listed`, the first day of its daily prices, in seconds since 1970. The fee is the riskless rate less the growth of the forward price. It is the median over the four strikes nearest to the close, at the expiry nearest to 100 days, from the middles of the quotes. The rate is the last three-month Treasury yield before the day. A stock with fewer than two strikes with a bid on both sides has no bar. The value also holds any dividend that the market expects, and it can be a little below 0 when the quotes are wide. For 40 young stocks on 29 December 2026, the mean was 3.1%, against 3.4% on a broker's list. One stock's fee can be far from the broker's. A bar is public a day after its session. Alpha Vantage has no chain for about half the new stocks. Some have a new symbol, and for others its history starts late. It needs a premium key, set as ALPHA_VANTAGE_API_KEY. The site shows derived results only."
+provider: Alpha Vantage Inc.
+url: https://www.alphavantage.co/documentation/#historical-options
+access: key
+survivorship: unknown
+publish: derived
+frequencies: [daily]

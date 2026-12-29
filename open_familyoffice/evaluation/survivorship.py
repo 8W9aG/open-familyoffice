@@ -26,6 +26,7 @@ from typing import Any
 
 from open_familyoffice.data.macro.membership import ARTICLES, COMPANIES, FIELD
 from open_familyoffice.data.markets.coinbase import DATASET as COINBASE
+from open_familyoffice.data.markets.options.listing_fees import DATASET as LISTING_FEES
 from open_familyoffice.evaluation.evaluation import WARNING, Check
 from open_familyoffice.rules.spec import COHORTS, events, indexes, uses
 from open_familyoffice.store.records import known_lines
@@ -51,7 +52,8 @@ def changing(rule: Any) -> bool:
     Returns:
         True when the rule reads index membership, or days since an event that makes a cohort
         (:data:`spec.COHORTS`). Also when it reads rights offerings, because each offer chooses
-        its issuer (#4813). Days since an earnings release don't choose a universe.
+        its issuer (#4813), or new listings (#4865). Days since an earnings release don't choose
+        a universe.
 
     Examples:
         >>> changing({"gt": {"a": {"member": {"index": "sp100"}}, "b": {"value": {"name": "z"}}}})
@@ -65,7 +67,8 @@ def changing(rule: Any) -> bool:
         >>> changing(None)
         False
     """
-    return uses(rule, "member") or uses(rule, "offering") or bool(events(rule) & set(COHORTS))
+    return (uses(rule, "member") or bool(events(rule) & set(COHORTS))
+            or uses(rule, "offering") or uses(rule, "listing"))  # fmt: skip
 
 
 def stock(registry: Registry, ticker: str) -> bool:
@@ -78,11 +81,14 @@ def stock(registry: Registry, ticker: str) -> bool:
     Returns:
         True when one of its sources is the accounts that a company files (``own.XBRL``), or it
         is an A share (#1547) or a UK REIT (#4569), which have no such source here. Or it is an
-        issuer in :data:`ISSUERS`, which has only its prices and its CIK here (#4813).
+        issuer in :data:`ISSUERS`, which has only its prices and its CIK here (#4813), or a new
+        stock with a fee to borrow (#4865).
         ``tests/test_survivorship.py`` checks that each other equity is a fund.
     """
     info, sold = registry.tickers[ticker], registry.baskets.get(ISSUERS)
     if sold and ticker in sold.members and any(s.dataset == EDGAR for s in info.sources):
+        return True
+    if any(s.dataset == LISTING_FEES for s in info.sources):
         return True
     return info.a_share is not None or info.uk_reit or any(s.dataset == XBRL for s in info.sources)
 

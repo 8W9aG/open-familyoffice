@@ -1,0 +1,16 @@
+name: "ADT Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ADT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ADT"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 13.18
+  since: 2018-01-19
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30
