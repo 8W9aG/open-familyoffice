@@ -22,6 +22,8 @@ Two later trials fixed the costs, but not the first fault. Both are `rejected`:
 
 An open draft, `vnq-real-yield-shock-claims` (PR #4840), tries jobless claims as that measure. It has no result yet. This trial tries another measure, from the bond market.
 
+*2026-12-29 note:* PR #4840 merged after this unit's test. So this unit is trial 5 in the family, and the thesis was written without that result.
+
 ## The claim
 
 A rise in the real yield hurts REITs when the bond market lowers its price of inflation at the same time. So hold `VNQ` by default, and move to bills only while both of these are true:
@@ -85,7 +87,7 @@ The test: `scripts/backtest.py vnq-real-yield-breakeven-falls`, on Yahoo Finance
 
 **Verdict label: rejected.** Three checks failed:
 
-- The deflated Sharpe ratio is 0.639 against the level 0.95, over 4 trials.
+- The deflated Sharpe ratio is 0.592 against the level 0.95, over 5 trials.
 - StepM does not reject a zero alpha at a family-wise error of 10%.
 - After costs and UK tax, the monthly Sharpe ratio over the bills is 0.007 below that of `VNQ`. The one-sided p-value is 0.56, and the harness needs 0.10 or less.
 
@@ -151,7 +153,7 @@ The returns are computed from the record's daily series after the test. Each one
 
 `VNQ` beat bills in 23 of the 36 spells. The last spell is still open. One spell, from August 2008 to April 2009, gives more than the whole gain of the rule.
 
-The next table leaves out whole calendar years. Its Sharpe ratios are over the bills, so they are lower than the record's. The last column is trial 2 on the same dates, up to the end of its record on 2026-12-24.
+The next table leaves out whole calendar years. Its Sharpe ratios are over the bills, so they are lower than the record's. The last column is trial 2 on the same dates.
 
 | Years | Strategy | VNQ | `vnq-real-yield-shock-band` |
 | --- | ---: | ---: | ---: |
@@ -176,7 +178,7 @@ The next table leaves out whole calendar years. Its Sharpe ratios are over the b
 
 This does not refute Reid (2018). That page says that the cause of a rise in rates matters, and it proposes no rule. The test shows only that the direction of the breakeven is a poor sign of the cause.
 
-**For the family:** two attempts to sort rises in the real yield by their cause have now done worse than trial 2, which reads only their size. This also agrees with the report on `T10YIE`: its direction has now failed as a gate in six units.
+**For the family:** three trials have now sorted rises in the real yield by their cause: with the price of `VNQ`, jobless claims and the breakeven. None has a higher Sharpe ratio than trial 2, which reads only the size of the rise. `vnq-real-yield-shock-claims` came close, at +0.56 against +0.58, and it keeps trial 2's limit on the size. This also agrees with the report on `T10YIE`: its direction has now failed as a gate in six units.
 
 ## What it did without
 
@@ -186,13 +188,16 @@ This does not refute Reid (2018). That page says that the cause of a rise in rat
 
 ## The family
 
-This trial raises the family's count to four. The three earlier members were run again as of their own records. All three stay `rejected`. Their deflated Sharpe ratios changed as follows:
+This trial raises the family's count to five. The four other members were run again as of their own records. All four stay `rejected`. Their deflated Sharpe ratios changed as follows:
 
-| Member | Before | After |
+| Member | Over 4 trials | Over 5 trials |
 | --- | ---: | ---: |
-| `vnq-real-yield` | 0.005 | 0.004 |
-| `vnq-real-yield-shock-band` | 0.877 | 0.857 |
-| `vnq-real-yield-unpaid-rise` | 0.409 | 0.374 |
+| `vnq-real-yield` | 0.0025 | 0.0026 |
+| `vnq-real-yield-shock-band` | 0.825 | 0.827 |
+| `vnq-real-yield-unpaid-rise` | 0.332 | 0.333 |
+| `vnq-real-yield-shock-claims` | 0.806 | 0.807 |
+
+They rose a little, although the count went up. The deflated Sharpe ratio also reads the spread of the family's Sharpe ratios, and this trial lies inside that spread, which makes it narrower.
 
 ## Literature issues
 
