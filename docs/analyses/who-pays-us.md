@@ -118,3 +118,16 @@ No return of this rule was computed before this section was committed. Only the 
 - **The gap closes when the fund keeps its date.** 14 of the 27 funds ended within 0.5% of their NAV. The funds whose holders dropped or moved the date kept a gap of 2% to 11%.
 - **The gain is too small for its risk.** The rule earns 1.0% a year, with a volatility of 4.7%. The three ETFs don't hedge the holdings well enough, above all in March 2020.
 - **Trading costs aren't the cause.** With no fund costs, the result is almost the same.
+
+## T1: year-end tax selling in closed-end funds, fixed before the test (2026-12-29)
+
+No return of this rule was computed before this section was committed. The fund data was used before, in C1 to C5 of `closed-end-fund-discounts.md`.
+
+- **Who pays:** a holder who sells a losing fund in December to claim the tax loss, below its usual gap to NAV. Starks, Yong and Zheng (2006) report the effect in municipal bond funds.
+- **Funds:** the 221 funds of C1, with their prices and NAVs.
+- **Buy:** on the last session up to 14 December, take the funds whose price is lower than at the end of the last year, and whose gap to NAV has fallen since then. Of those, buy the ones in the fifth of all funds with the lowest price change in the year. The trade fills at the next close, in equal weights, with all the capital. With fewer than 5 funds, there is no trade.
+- **Sell:** at the close of the last session of January.
+- **Hedge:** short SPY, MUB, HYG and LQD. The sizes come from a regression of the basket's weekly NAV returns on theirs over the last 252 sessions, with no negative size.
+- **Costs:** the real spreads of C5 plus the commission, 2 bp for each ETF trade, and a borrow fee of 1% a year on the hedge. The first trade is in December 2008, when all four ETFs have a year of prices.
+- **Control:** the same rule, with the decision on the 14th of each other month from February to November, held as long. The December trade must earn more than the mean of these.
+- **Pass:** a monthly Sharpe ratio from 2018 of +0.6 or more over all months, a t-statistic of 2 or more on the whole sample, and a ratio above 0 from 2023. The rule holds funds for seven weeks a year, so one year is one trial.
