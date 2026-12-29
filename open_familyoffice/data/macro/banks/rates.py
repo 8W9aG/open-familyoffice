@@ -134,9 +134,9 @@ def ecb(days: Sequence[date], get: Get) -> Rates:
     for day in days[-1:]:
         year = page_text(get, pages.ECB_YEAR.format(year=day.year))
         for listed, item in pages.ecb_items(year):
-            link = pages.ECB_DECISION.search(item)
+            link = pages.ecb_link(item)
             if link and listed == day:
-                out[day] = ecb_release(plain(page_text(get, ECB_SITE + link.group(1))))
+                out[day] = ecb_release(plain(page_text(get, ECB_SITE + link)))
     return out
 
 

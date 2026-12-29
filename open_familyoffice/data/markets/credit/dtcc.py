@@ -29,7 +29,7 @@ import statistics
 import urllib.error
 import urllib.request
 import zipfile
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from email.utils import parsedate_to_datetime
@@ -54,6 +54,7 @@ FIRST = date(2024, 9, 2)  # the oldest file that could be read on 2026-12-27
 OVERLAP = timedelta(days=7)  # how far back a later pull starts, for a file that came late
 ABSENT = (403, 404)  # the store's answers for a file that is archived or not there yet
 MAX = 32 * 1024 * 1024  # the most bytes of one file, zipped or not: the largest has 4 MB
+COLUMNS = 1000  # the most columns of a file, about ten times what DTCC's have
 KEPT = 16  # the files that a process keeps, so that the second index reads none again
 
 INDEX = "NA/CDS Corp Idx"  # the plain index, not a tranche of it or an option on it
@@ -207,11 +208,14 @@ def _series(trades: list[Print], maturity: date, day: date, index: str) -> dict[
         index: One of :data:`ROLLS`.
 
     Returns:
-        ``spread`` and ``factor``, the most common index factor of the trades.
+        ``spread`` and ``factor``, the most common index factor of the trades. No ``factor`` when
+        no trade has one that can be read.
     """
     last = statistics.median([p.quote for p in trades[-LAST:]])
-    return {"spread": _spread(last, maturity, day, index),
-            "factor": statistics.mode(p.factor for p in trades)}  # fmt: skip
+    values = {"spread": _spread(last, maturity, day, index)}
+    if factors := [p.factor for p in trades if math.isfinite(p.factor)]:
+        values["factor"] = statistics.mode(factors)
+    return values
 
 
 def summary(found: Iterable[Print], day: date, index: str) -> dict[str, float] | None:
@@ -232,8 +236,9 @@ def summary(found: Iterable[Print], day: date, index: str) -> dict[str, float] |
     """
     new, old = on_the_run(day, index)
     by: dict[date, list[Print]] = {new: [], old: []}
-    for trade in found:
-        by.get(date.fromisoformat(trade.maturity), []).append(trade)
+    named = {maturity.isoformat(): trades for maturity, trades in by.items()}
+    for trade in found:  # another maturity, or a text that isn't a date, counts nowhere
+        named.get(trade.maturity, []).append(trade)
     if len(by[new]) < LEAST:
         return None
     quotes = [p.quote for p in by[new]]
@@ -260,10 +265,12 @@ def change(before: Mapping[str, float], values: Mapping[str, float]) -> float | 
 
     Returns:
         The move in basis points. On the first day of a new series, it is the old series' move.
-        None when the series has a new version, or when the old series didn't trade enough.
+        None when the series has a new version, when the old series didn't trade enough, or when
+        the bar before has no factor to compare.
     """
     prefix = "" if values["maturity"] == before["maturity"] else "old_"
-    if values.get(f"{prefix}factor") != before["factor"]:
+    factor = before.get("factor")
+    if factor is None or values.get(f"{prefix}factor") != factor:
         return None
     return round(values[f"{prefix}spread"] - before["spread"], 2)
 
@@ -285,27 +292,30 @@ def read(url: str) -> tuple[bytes, float]:
         return web.read(response, url, MAX), published
 
 
-def rows(data: bytes, what: str) -> list[dict[str, Any]]:
+def rows(data: bytes, what: str) -> Iterator[dict[str, Any]]:
     """The rows of a day's zip file.
 
     Args:
         data: The zip file, which holds one CSV.
         what: What it is, for an error.
 
-    Returns:
-        The CSV's rows.
+    Yields:
+        The CSV's rows, one at a time. A short row fills every column, so all the rows at once
+        can take far more memory than the file.
 
     Raises:
-        ValueError: The zip file doesn't hold one CSV, or it is too large.
+        ValueError: The zip file doesn't hold one CSV, or it is too large or too wide.
     """
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         names = archive.namelist()
         if len(names) != 1:
             raise ValueError(f"{what}: the zip file has {len(names)} files, not 1")
-        with archive.open(names[0]) as stream:
-            data = web.read_bounded(stream, what, MAX)
+        data = web.unzip(archive, names[0], what, MAX)
     text = data.decode("utf-8-sig")  # pragma: no mutate, equivalent: a codec's case is ignored
-    return list(csv.DictReader(io.StringIO(text)))
+    reader = csv.DictReader(io.StringIO(text))
+    if len(reader.fieldnames or ()) > COLUMNS:
+        raise ValueError(f"{what}: the file has more than {COLUMNS} columns")
+    yield from reader
 
 
 def fetch(symbol: str, horizon: str, last: str | None, get: Read = read,

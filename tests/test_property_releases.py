@@ -219,7 +219,42 @@ def test_a_release_that_the_first_history_has_is_kept_but_not_applied(root, web)
     assert _sales(root)["{0-10-7/3}"] == (str(made.price(0, 10)), "A")
 
 
+@pytest.mark.parametrize(
+    "wrong",
+    [
+        {"day": "2062-07-15 00:00"},
+        {"day": "2016-02-30 00:00"},
+        {"day": "infinity"},
+        {"day": ""},
+        {"price": "1O0"},
+        {"price": "0"},
+        {"price": "-5"},
+        {"price": "inf"},
+        {"price": "nan"},
+        {"price": ""},
+    ],
+)
+def test_one_wrong_row_changes_nothing_in_a_release(root, web, wrong):
+    web.register(BASE, made.sale(0, 100, "9/1"))
+    folder = root / "property/releases/land-registry/2016-02-26"
+    want = releases.homes(root, web)
+    shutil.rmtree(folder)
+    web.register(BASE, made.sale(0, 100, "9/1"), made.sale(0, 110, "9/1", **wrong))
+    assert releases.homes(root, web) == want
+    assert json.loads((folder / "note.json").read_text())["last"] == "2016-02-01"
+
+
+def test_a_release_with_no_usable_sale_is_not_kept(root, web):
+    good, web.changes = web.changes, web.changes.replace("2016-", "2062-")
+    with pytest.raises(ValueError, match="^the register's release of 2016-02-26 has no usable"):
+        releases.homes(root, web)
+    assert releases.kept(root, "land-registry") == {}
+    web.changes = good
+    assert len(releases.homes(root, web)) == 1
+
+
 def test_a_missed_release_stops_the_pull(root, web):
+    web.changed = "Wed, 30 Mar 2016 06:00:00 GMT"
     web.register(BASE + 1)
     with pytest.raises(ValueError, match="no release of February 2016 was kept"):
         releases.homes(root, web)

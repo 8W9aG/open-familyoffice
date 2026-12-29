@@ -190,6 +190,20 @@ def test_the_address_of_a_file_is_looked_up_with_one_small_request(monkeypatch):
     assert pp.stored("a.parquet") == "https://cdn/x"
 
 
+def test_an_address_stays_one_text_in_the_query(tmp_path):
+    path, url = "create/create_20260810T000000.parquet", "https://cdn/x'); SELECT ('y"
+    query = pp.query("create", path, tmp_path, url)
+    assert query.endswith("read_parquet('https://cdn/x''); SELECT (''y')")
+    assert len(duckdb.extract_statements(query)) == 1
+
+
+@pytest.mark.parametrize("name", ["a'b_20260810T000000.parquet", "a b_20260810T000000.parquet",
+                                  "x_20260810T000000.parquet.txt"])  # fmt: skip
+def test_a_file_with_an_odd_name_is_left_out(name):
+    plain = "data/create/create_20260810T000000.parquet"
+    assert pp.listed("create", [{"path": f"create/{name}"}, {"path": plain}]) == [plain]
+
+
 @pytest.fixture
 def pulled(tmp_path, monkeypatch):
     build(tmp_path)

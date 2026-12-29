@@ -225,6 +225,9 @@ def homes(root: Path, get: Get) -> list[Bar]:
 
     Returns:
         The new bars of ``UK-HOMES``: none when the release is not new.
+
+    Raises:
+        ValueError: The release has no usable sale. It isn't kept, so the next pull reads it again.
     """
     import duckdb
 
@@ -237,8 +240,11 @@ def homes(root: Path, get: Get) -> list[Bar]:
         with duckdb.connect() as db:
             row = db.execute(
                 f"SELECT max(day)[:10] FROM read_csv('{file}', header = false, quote = '\"', "
-                f"columns = {files.COLUMNS})"
+                f"columns = {files.COLUMNS}) WHERE {files.USABLE} "
+                f"AND TRY_CAST(day AS TIMESTAMP)::DATE <= DATE '{day}'"  # no sale is in the future
             ).fetchall()
+        if row[0][0] is None:
+            raise ValueError(f"the register's release of {day} has no usable sale")
         _note(file, note, last=row[0][0])
     releases = _applied(root)
     if not releases:

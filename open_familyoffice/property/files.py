@@ -51,6 +51,9 @@ EXCEL = date(1899, 12, 30)  # day 0 of a workbook's dates
 COLUMNS = {name: "VARCHAR" for name in (
     "id", "price", "day", "postcode", "type", "new", "tenure", "number", "flat", "street",
     "locality", "town", "district", "county", "category", "status")}  # fmt: skip
+# What a sale must have to be read: a price above 0, and a day of the calendar.
+USABLE = ("coalesce(TRY_CAST(price AS DOUBLE) > 0 AND isfinite(TRY_CAST(price AS DOUBLE)) "
+          "AND isfinite(TRY_CAST(day AS TIMESTAMP)), false)")  # fmt: skip
 HOMES = Source("land-registry-prices", "UK-HOMES")
 RENTS = Source("ons-private-rents", "UK-RENTS")
 RATE = Source("bank-of-england-rates", MORTGAGE)
@@ -140,7 +143,8 @@ def tables(db: duckdb.DuckDBPyConnection, sales: str) -> None:
 
     Args:
         db: The database.
-        sales: The query that gives the sales, with the columns of :data:`COLUMNS`.
+        sales: The query that gives the sales, with the columns of :data:`COLUMNS`. A sale that
+            isn't :data:`USABLE` is left out, so that one wrong row can't stop the index.
     """
     # SQL ignores the case of a name, so a mutant of it is equivalent.
     db.execute("CREATE TEMP TABLE counties (county VARCHAR, region INTEGER)")  # pragma: no mutate
@@ -154,7 +158,7 @@ def tables(db: duckdb.DuckDBPyConnection, sales: str) -> None:
         CREATE TEMP TABLE sales AS SELECT price::DOUBLE AS price, day::TIMESTAMP::DATE AS day,
                postcode, type, new = 'Y' AS new, number, coalesce(flat, '') AS flat,
                coalesce(street, '') AS street, county, category
-        FROM ({sales})
+        FROM ({sales}) WHERE {USABLE}
     """)
 
 
