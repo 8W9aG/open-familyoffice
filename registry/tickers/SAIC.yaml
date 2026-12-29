@@ -1,0 +1,16 @@
+name: "Science Applications International Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SAIC"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SAIC"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 13.17
+  since: 2013-09-16
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

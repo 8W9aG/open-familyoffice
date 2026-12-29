@@ -28,6 +28,8 @@ sources:
     symbol: "11135F101"
   - dataset: sec-13f-filer-sizes
     symbol: "11135F101"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "AVGO"
 wikipedia: "Broadcom"
 spread:
   bps: 9.13

@@ -1,0 +1,16 @@
+name: "ServiceTitan Inc - Class A"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TTAN"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "TTAN"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 12.1
+  since: 2024-12-12
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

@@ -1,0 +1,16 @@
+name: "Coupang Inc - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CPNG"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "CPNG"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 6.95
+  since: 2021-03-11
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

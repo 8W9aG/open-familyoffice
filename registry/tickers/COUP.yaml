@@ -1,0 +1,16 @@
+name: "Coupa Software Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "COUP"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "COUP"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 25.36
+  since: 2016-10-06
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

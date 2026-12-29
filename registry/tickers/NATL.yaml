@@ -1,0 +1,16 @@
+name: "NCR Atleos Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "NATL"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "NATL"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 21.21
+  since: 2023-10-11
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

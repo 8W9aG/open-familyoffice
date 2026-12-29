@@ -20,6 +20,8 @@ sources:
     symbol: "697435105"
   - dataset: sec-13f-filer-sizes
     symbol: "697435105"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PANW"
 wikipedia: "Palo_Alto_Networks"
 spread:
   bps: 9.38

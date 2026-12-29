@@ -1,0 +1,16 @@
+name: "PRA Health Sciences Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PRAH"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PRAH"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 35.55
+  since: 2014-11-13
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

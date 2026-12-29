@@ -1,0 +1,16 @@
+name: "Artio Global Investors Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ART"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ART"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 18.34
+  since: 2009-09-24
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

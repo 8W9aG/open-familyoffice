@@ -20,6 +20,8 @@ sources:
     symbol: "69608A108"
   - dataset: sec-13f-filer-sizes
     symbol: "69608A108"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PLTR"
 wikipedia: "Palantir"
 spread:
   bps: 9.13

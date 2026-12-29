@@ -1,0 +1,16 @@
+name: "Accolade Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ACCD"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ACCD"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 28.73
+  since: 2020-07-02
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

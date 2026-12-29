@@ -1,0 +1,16 @@
+name: "Versum Materials Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "VSM"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "VSM"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 12.59
+  since: 2016-10-03
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

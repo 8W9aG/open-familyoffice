@@ -8,3 +8,5 @@ sources:
     symbol: "VNCE"
   - dataset: sec-edgar
     symbol: "1579157"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "VNCE"

@@ -16,6 +16,7 @@ PARAMS = {
     "day": 20230103,
     "w": 20,
     "n": 1,
+    "late": 150,
     "calm": 20,
     "ahead": 63,
     "step": 21,
@@ -172,6 +173,24 @@ OPERATOR_CASES = [
                 "where": {"price": {}},
                 "wait": "n",
                 "least": "few",
+                "slots": "many",
+                "share": "fifth",
+                "samples": "many",
+                "few": "few",
+                "span": "w",
+                "fee": "cost",
+            }
+        },
+    ),
+    (
+        "listing(price, [ticker(IWM)], price, late, cost, many, fifth, many, few, w, cost)",
+        {
+            "listing": {
+                "of": {"price": {}},
+                "to": [{"ticker": {"id": "IWM"}}],
+                "where": {"price": {}},
+                "until": "late",
+                "most": "cost",
                 "slots": "many",
                 "share": "fifth",
                 "samples": "many",

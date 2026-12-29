@@ -1,0 +1,16 @@
+name: "Equitrans Midstream Corporation"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ETRN"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ETRN"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 9.65
+  since: 2018-10-31
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

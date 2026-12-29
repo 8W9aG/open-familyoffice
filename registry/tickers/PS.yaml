@@ -1,0 +1,16 @@
+name: "Pershing Square Inc."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PS"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PS"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 45.69
+  since: 2026-04-29
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

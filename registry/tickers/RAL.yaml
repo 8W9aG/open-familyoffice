@@ -1,0 +1,16 @@
+name: "RALSTON PURINA CO"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RAL"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "RAL"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 8.61
+  since: 2025-06-30
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

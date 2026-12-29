@@ -1,0 +1,16 @@
+name: "8point3 Energy Partners LP"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CAFD"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "CAFD"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 29.59
+  since: 2015-06-19
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

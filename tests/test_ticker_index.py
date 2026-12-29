@@ -270,7 +270,7 @@ def test_paintings_have_a_page_with_no_missing_reports():
     painting.unit.sources = []
     reader = _strategy("reader", 0.7, tickers=["E1"], reads=["MW-001"])
     found = _ticker_pages([_ticker("E1"), painting], [reader])
-    page = found["art.html"]
+    page = found["artworks.html"]
     assert [r.unit.id for r in page["market"].rows] == ["MW-001"]
     assert [r.unit.id for r in page["market"].strategies] == ["reader"]
     assert not page["market"].tradable and not page["market"].reported

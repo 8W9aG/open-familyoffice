@@ -1,0 +1,16 @@
+name: "Maplebear Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CART"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "CART"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 12.47
+  since: 2023-09-19
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

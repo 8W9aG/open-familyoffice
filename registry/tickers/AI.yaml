@@ -1,0 +1,16 @@
+name: "C3.ai Inc - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AI"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "AI"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 5.89
+  since: 2020-12-09
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

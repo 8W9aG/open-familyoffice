@@ -1,0 +1,16 @@
+name: "Stevanato Group Spa"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "STVN"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "STVN"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 25.56
+  since: 2021-07-16
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

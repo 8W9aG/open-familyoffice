@@ -19,8 +19,9 @@ from open_familyoffice.data.macro import (
 )
 from open_familyoffice.data.markets import cups
 from open_familyoffice.data.markets.fetchers import backfill
+from open_familyoffice.data.markets.options import listing_fees
 from open_familyoffice.evaluation import conditions
-from open_familyoffice.grammar import fund_reads
+from open_familyoffice.grammar import fund_reads, listings
 from open_familyoffice.rules import dcf, greenwald, piotroski
 from open_familyoffice.rules.spec import (
     EARNINGS,
@@ -163,6 +164,9 @@ def _ticker_series(registry: Registry, strategy: Strategy) -> list[Source]:
         found += [Source(fund_reads.DATASET, fund_reads.symbol(t)) for t in strategy.tickers]
     if uses(strategy.rule, "offering"):  # every issuer's rights offerings (#4813)
         found.append(Source(EDGAR, rights_offerings.SYMBOL))
+    if uses(strategy.rule, "listing"):  # each new stock's fee to borrow (#4865)
+        found += [Source(listing_fees.DATASET, symbol) for t in strategy.tickers
+                  for symbol in listings.sources(registry, t)]  # fmt: skip
     if uses(strategy.rule, "carry"):
         found += fxcarry.sources(registry, strategy.tickers)
     if reports := sorted(cot.reports_in(strategy.rule)):
