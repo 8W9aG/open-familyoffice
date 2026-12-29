@@ -6,7 +6,7 @@ Issue #4813. This portfolio revises [`eight-sources-past-risk`](eight-sources-pa
 
 - **Claim:** A pool of fourteen strategies that move little with each other has a monthly Sharpe ratio of 2.0 or more from 2018.
 - **Rule:** Hold the fourteen strategies in one pool of capital, each at a target volatility of 0.75% a year, or two-thirds of that, over its volatility so far.
-- **Result:** Monthly Sharpe +1.67 from 2018, under the 2.0 that it needed, with a maximum drawdown of 3.3%; paper trade.
+- **Result:** Sharpe +1.38 from 1980 to 2026, with a drawdown of 3.3%. From 2018 the monthly ratio is 1.67, under the 2.0 that it needed; paper trade.
 
 ## The claim
 
