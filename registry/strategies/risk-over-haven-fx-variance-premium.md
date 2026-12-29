@@ -6,7 +6,7 @@ Draw `draw-1227054615`: an explore draw for a quarterly strategy in the fx marke
 
 - **Claim:** risk currencies beat havens in the quarter after stock options price much more variance than the index has just had.
 - **Rule:** Each quarter, hold the Australian and Canadian dollars against the yen and the franc if that premium is high, else bills.
-- **Result:** Sharpe +0.06 against the four pairs' +0.18 from 1997 to 2026, with a drawdown of 20% against 26%; rejected.
+- **Result:** Sharpe +0.06 against the four pairs' +0.17 from 1997 to 2026, with a drawdown of 20% against 26%; rejected.
 
 ## The claim
 
