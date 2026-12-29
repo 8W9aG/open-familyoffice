@@ -1,0 +1,18 @@
+name: AAAU short-term pullback reversal
+description: "Weekly short-term mean-reversion rule on Goldman Sachs Physical Gold ETF (AAAU), grounded in Ivanov (2013) and docs/tickers/AAAU.md. AAAU's daily lag-1 return autocorrelation is -0.012 (within one standard error of zero) while its quoted spread is 3 basis points against GLD's 1 basis point. Each week it holds AAAU only when its trailing 5-day return is below -2%, holding three-month Treasury bills otherwise. This directly tests whether high-turnover pullback buying overcomes AAAU's wider spread. The benchmark is AAAU bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [AAAU]
+parameters:
+  rev_window: 5
+  dip_thresh: -0.02
+rule:
+  score: price
+  when: return(price, rev_window) < $dip_thresh
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Ivanov (2013)
+  sample_end: 2009
+  published: 2013

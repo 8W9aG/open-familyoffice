@@ -1,0 +1,13 @@
+name: Goldman Sachs Physical Gold ETF
+market: commodities
+venue: Cboe BZX
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: AAAU
+spread:
+  bps: 3
+  since: 2024-01-01
+  source: https://am.gs.com/en-us/individual/funds/detail/PV103786/38150K103/goldman-sachs-physical-gold-etf
+  checked: 2026-12-30
