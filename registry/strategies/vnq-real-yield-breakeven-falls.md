@@ -2,6 +2,12 @@
 
 Draw `draw-1229094115`: a revise draw for a daily strategy in the real estate market. It revises `vnq-real-yield`, in that unit's family. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A rise in the real yield hurts REITs when the bond market lowers its price of inflation at the same time.
+- **Rule:** Each day, hold VNQ, but hold bills while the smoothed 10-year TIPS yield is above, and the breakeven rate below, its level 126 days before.
+- **Result:** Sharpe +0.42 against VNQ's +0.37 from 2004 to 2026, with a drawdown of 42% against 73%; rejected.
+
 ## What failed in `vnq-real-yield`
 
 `vnq-real-yield` held `VNQ` each day when the 10-year TIPS yield (`DFII10`) was below its level 20 daily bars before, and bills otherwise. Its verdict is `rejected`, for two reasons:
@@ -72,3 +78,122 @@ Refuted if any of these is true:
 - The Sharpe ratio after costs and tax is at or below that of `VNQ`.
 - `VNQ` beats bills in half or more of the spells in bills. Then the breakeven does not tell a bad rise from a good one, which is the claim.
 - The gain disappears without 2008 and 2009. Then it rests on the one episode in which the breakeven is known to mislead.
+
+## The result
+
+The test: `scripts/backtest.py vnq-real-yield-breakeven-falls`, on Yahoo Finance's daily bars of `VNQ` from 2004-10-01 to 2026-12-28 (5,595 periods). It read `DFII10` and `T10YIE` as known at each time. Idle cash earned FRED's three-month bill rate.
+
+**Verdict label: rejected.** Three checks failed:
+
+- The deflated Sharpe ratio is 0.639 against the level 0.95, over 4 trials.
+- StepM does not reject a zero alpha at a family-wise error of 10%.
+- After costs and UK tax, the monthly Sharpe ratio over the bills is 0.007 below that of `VNQ`. The one-sided p-value is 0.56, and the harness needs 0.10 or less.
+
+The returns, Sharpe ratios and drawdowns in this table are net of costs and before UK tax. Dividends are net of the tax withheld at source.
+
+| Metric | Strategy | VNQ bought and held |
+| --- | ---: | ---: |
+| Total | +413.6% | +339.3% |
+| A year | +7.6% | +6.9% |
+| Volatility | 20.5% | 28.1% |
+| Sharpe ratio | +0.42 | +0.37 |
+| Max drawdown | −42.5% | −73.5% |
+
+- **Time in REITs:** 75.2% of the days, inside the 70% to 85% expected.
+- **Costs:** they take 8% of the Sharpe ratio before costs, against 125% for `vnq-real-yield`. So the rule fixed the cost of the first rule.
+- **Chance:** the exposure null holds `VNQ` at random for the same share of time. The rule is at its 76th percentile (p = 0.24), so its choice of days is not distinguishable from a random one.
+- **Factors:** the alpha against the five factors and momentum is 1.0% a year, with a standard error of 3.3%.
+
+**After the source.** Before the publication of Reid (2018), on 2018-04-25, the rule's Sharpe ratio was +0.63 against `VNQ`'s +0.45. After it, over 2,180 periods, it was +0.34 against +0.44. The edge is absent after the source.
+
+## The spells in bills
+
+The returns are computed from the record's daily series after the test. Each one is the return of `VNQ` or of bills over the days that the rule was in bills.
+
+| Spell | Days | VNQ | Bills |
+| --- | ---: | ---: | ---: |
+| 2004-10-01 to 2004-10-27 | 19 | +5.7% | +0.1% |
+| 2005-06-27 to 2005-09-22 | 62 | +1.6% | +0.8% |
+| 2005-10-27 to 2005-12-19 | 37 | +6.4% | +0.6% |
+| 2005-12-22 | 1 | +0.6% | +0.0% |
+| 2006-04-11 to 2006-04-13 | 3 | −1.6% | +0.0% |
+| 2006-09-13 to 2006-10-25 | 31 | +5.0% | +0.6% |
+| 2006-10-27 to 2006-10-30 | 2 | −0.1% | +0.1% |
+| 2006-11-03 to 2006-11-06 | 2 | −0.2% | +0.1% |
+| 2007-02-14 to 2007-03-15 | 21 | −6.8% | +0.4% |
+| 2007-08-09 to 2007-10-30 | 58 | +3.4% | +0.9% |
+| 2008-08-21 to 2009-04-02 | 155 | −54.7% | +0.3% |
+| 2010-06-07 to 2010-06-28 | 16 | +5.3% | +0.0% |
+| 2013-04-18 to 2013-12-23 | 174 | −8.4% | +0.0% |
+| 2014-02-19 to 2014-03-10 | 14 | +0.3% | +0.0% |
+| 2014-04-15 to 2014-05-13 | 20 | +4.3% | +0.0% |
+| 2014-11-26 to 2015-02-04 | 47 | +10.2% | +0.0% |
+| 2015-02-25 to 2015-03-25 | 21 | +1.2% | +0.0% |
+| 2015-08-25 to 2016-02-25 | 127 | +6.0% | +0.1% |
+| 2017-06-08 to 2017-06-16 | 7 | +2.0% | +0.0% |
+| 2017-07-19 to 2017-09-08 | 37 | +1.6% | +0.2% |
+| 2017-10-18 to 2017-11-16 | 22 | +0.7% | +0.1% |
+| 2018-08-31 to 2018-09-24 | 16 | −3.1% | +0.1% |
+| 2018-11-01 to 2019-02-28 | 80 | +8.3% | +0.8% |
+| 2019-03-08 to 2019-03-12 | 3 | +2.0% | +0.0% |
+| 2022-07-15 to 2022-08-12 | 21 | +12.7% | +0.2% |
+| 2022-09-08 to 2023-04-12 | 149 | −9.9% | +2.6% |
+| 2023-06-13 to 2023-07-17 | 23 | +4.5% | +0.5% |
+| 2023-09-01 to 2023-09-22 | 15 | −6.0% | +0.3% |
+| 2023-12-21 to 2024-03-15 | 58 | −1.8% | +1.3% |
+| 2024-08-06 to 2024-08-21 | 12 | +4.3% | +0.2% |
+| 2025-05-01 to 2025-06-05 | 25 | +1.3% | +0.4% |
+| 2025-07-03 to 2025-07-08 | 3 | −0.9% | +0.1% |
+| 2026-03-25 to 2026-04-22 | 20 | +7.5% | +0.3% |
+| 2026-07-15 to 2026-09-03 | 37 | −0.9% | +0.5% |
+| 2026-10-19 to 2026-10-21 | 3 | −0.3% | +0.1% |
+| 2026-10-26 to 2026-12-28 | 44 | +6.6% | +0.8% |
+
+`VNQ` beat bills in 23 of the 36 spells. The last spell is still open. One spell, from August 2008 to April 2009, gives more than the whole gain of the rule.
+
+The next table leaves out whole calendar years. Its Sharpe ratios are over the bills, so they are lower than the record's. The last column is trial 2 on the same dates, up to the end of its record on 2026-12-24.
+
+| Years | Strategy | VNQ | `vnq-real-yield-shock-band` |
+| --- | ---: | ---: | ---: |
+| All | 0.37 | 0.31 | 0.50 |
+| Without 2022 | 0.46 | 0.38 | 0.52 |
+| Without 2008 and 2009 | 0.28 | 0.42 | 0.49 |
+| Without 2008, 2009 and 2022 | 0.39 | 0.53 | 0.52 |
+| To 2014 | 0.66 | 0.38 | 0.67 |
+| From 2015 | 0.06 | 0.24 | 0.30 |
+
+## Did the thesis hold?
+
+**No. All three refutations that the thesis stated came true:**
+
+- After costs and tax, the Sharpe ratio is a little below that of `VNQ`.
+- `VNQ` beat bills in most of the spells, not in fewer than half.
+- Without 2008 and 2009, the rule is worse than `VNQ`.
+
+**The breakeven did not tell a bad rise in the real yield from a good one.** The one spell that pays is the autumn of 2008. That is the episode in which, by D'Amico, Kim and Wei, the breakeven fell because TIPS traded poorly. So the rule left REITs in a rush for cash, and not because the market expected slower growth of rents.
+
+**The case that fits the mechanism best is 2022, and there the rule failed.** The real yield rose from January, but the breakeven peaked only in April, and its six-month change turned down in July. So the rule held `VNQ` through the first half of the fall. It then left on 15 July and missed a rise of 12.7% in four weeks. Over the year it lost 26.5%, and `VNQ` lost 26.6%.
+
+This does not refute Reid (2018). That page says that the cause of a rise in rates matters, and it proposes no rule. The test shows only that the direction of the breakeven is a poor sign of the cause.
+
+**For the family:** two attempts to sort rises in the real yield by their cause have now done worse than trial 2, which reads only their size. This also agrees with the report on `T10YIE`: its direction has now failed as a gate in six units.
+
+## What it did without
+
+- **A clean measure of expected inflation.** The breakeven holds the trading premium of TIPS. The Federal Reserve posts a split of it, but rewrites that split's history (#4164), so a backtest on today's file would look ahead.
+- **More episodes.** `DFII10` and `T10YIE` start in 2003 and `VNQ` in 2004, so the test holds one property crash.
+- **The spread of VNQ.** The harness estimates it from daily ranges. The `wanted` entry asks for quoted spreads.
+
+## The family
+
+This trial raises the family's count to four. The three earlier members were run again as of their own records. All three stay `rejected`. Their deflated Sharpe ratios changed as follows:
+
+| Member | Before | After |
+| --- | ---: | ---: |
+| `vnq-real-yield` | 0.005 | 0.004 |
+| `vnq-real-yield-shock-band` | 0.877 | 0.857 |
+| `vnq-real-yield-unpaid-rise` | 0.409 | 0.374 |
+
+## Literature issues
+
+None opened. Reid (2018) has an open issue, #4747, and the other sources have reviews in `docs/literature/`.
