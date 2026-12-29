@@ -24,3 +24,17 @@ Investors who want income buy a stock before it goes without its dividend, and d
 ## Expected
 
 About +0.4. The effect was published 13 years ago, and large stocks have the least mispricing.
+
+## Result: it fails, because the gain is as small as the cost
+
+Run once, from 2010, on 8,283 trades.
+
+| Monthly | Before costs | After costs | t | Since 2018 | Since 2023 | Mean trade before costs |
+| --- | --- | --- | --- | --- | --- | --- |
+| **DV1** | +0.37 | **-0.10** | -0.4 | **+0.08** | -0.33 | +0.113% (error 0.055%) |
+| The control, 30 sessions later | -0.29 | -0.72 | -3.0 | -0.45 | -0.43 | -0.077% (error 0.056%) |
+| Double costs | +0.37 | -0.47 | -1.9 | -0.24 | -0.62 | |
+
+- **The effect is still there.** A trade before the ex-date earns 0.19% more than the control, which is 2.4 standard errors.
+- **It is too small to trade.** A round trip costs 0.11%, and the mean trade gains 0.11%.
+- **The days agree.** Against SPY, a stock gains about 1 basis point a day in the ten sessions before the ex-date, and loses about 1 a day after it.
