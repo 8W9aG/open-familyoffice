@@ -150,6 +150,17 @@ def test_a_record_of_one_window_has_no_variance():
     assert sums.variance() == pytest.approx(_summed([0.01, -0.01, 0.02, 0.0], 3) ** 2)
 
 
+def test_the_sums_keep_the_path_and_the_windows_that_end_on_each_day():
+    sums = Sums(2)
+    for x in (0.01, -0.03, 0.05):
+        sums.add(x)
+    assert sums.path == pytest.approx([0.0, 0.01, -0.02, 0.03])
+    assert sums.total == pytest.approx(-0.02 + 0.02)
+    sums.add(0.04)  # the window of 0.05 and 0.04
+    assert sums.total == pytest.approx(0.09)
+    assert sums.square == pytest.approx(0.02**2 + 0.02**2 + 0.09**2)
+
+
 def _pool(x, charge=None, cap=None):
     run = SimpleNamespace(times=tuple(_ends(len(x))), exposures=(0.5,) * len(x))
     spec = PoolSpec(9.0, risks={"a": RISK}, warm_up=5)

@@ -66,7 +66,7 @@ class Sums:
         self.path.append(self.path[-1] + earned)
         if len(self.path) > self.span:
             window = self.path[-1] - self.path[-1 - self.span]
-            self.total += window  # pragma: no mutate, equivalent: only its square is read
+            self.total += window
             self.square += window**2
 
     def variance(self) -> float:
