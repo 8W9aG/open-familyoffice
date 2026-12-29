@@ -393,6 +393,7 @@ The `pool` block states what the climb over every kind finds (#3485). Each field
 | `risks` | by strategy, in place of a size: its target volatility a year, above 0 and at most 1 (#3668, below) |
 | `warm_up` | with `risks`, and only with it: the days after its first position before a strategy with a risk has a size |
 | `risk_days` | with `risks`, and only with it: the calendar days over which the volatility sums the returns, 2 or more and below `warm_up` (#4820). Without it, the volatility is of daily returns |
+| `first` | a list of strategies that the pool serves before the others when its capital is short (#4859). Name the ones that are dear to resize. The others share what those leave |
 | `gates` | by strategy: the one regime of `registry/regimes.yaml` in which the pool holds it. With no gate, the pool holds it in every regime |
 | `search` | the search that found the pool: `trials`, the candidate pools that the climb scored, and `variance`, the variance of their Sharpe ratios a year. `climb-pool --out` writes both. The deflated Sharpe ratio counts them, so a climbed pool must state them |
 

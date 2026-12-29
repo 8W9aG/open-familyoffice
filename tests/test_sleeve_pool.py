@@ -9,6 +9,7 @@ import pytest
 
 from open_familyoffice.betting import betting_portfolios
 from open_familyoffice.costs import capital
+from open_familyoffice.pooling.pool_spec import PoolSpec
 from open_familyoffice.pooling.sleeve_pool import BAND, grants, pooled, spans, weighed, within
 from open_familyoffice.units import SHARED_POOL, Holding, Portfolio
 from tests.test_betting_portfolios import NOW, _rep
@@ -38,6 +39,17 @@ def test_grants_gives_each_request_when_they_fit_and_cuts_them_pro_rata_when_not
     given, cut = grants({"a": 0.75, "b": 0.25}, 0.5)
     assert given == pytest.approx({"a": 0.375, "b": 0.125}) and cut
     assert grants({}, 0.0) == ({}, False)
+
+
+def test_grants_serves_the_first_sleeves_before_the_others():
+    asks = {"a": 0.5, "b": 0.5, "c": 0.25}
+    assert grants(asks, 2.0, ["b"]) == (asks, False)
+    given, cut = grants(asks, 0.75, ["b"])  # a and c share the 0.25 that b leaves
+    assert given == pytest.approx({"a": 1 / 6, "b": 0.5, "c": 1 / 12}) and cut
+    given, cut = grants(asks, 0.5, ["a", "b"])  # the first ones share a shortage between them
+    assert given == pytest.approx({"a": 0.25, "b": 0.25, "c": 0.0}) and cut
+    # Alone, the first ones are cut too.
+    assert grants({"a": 1.0}, 0.5, ["a"]) == ({"a": 0.5}, True)
 
 
 # pooled
@@ -292,3 +304,21 @@ def test_weighed_on_no_calendar_reports_nothing_scaled():
     returns, used, path, report = weighed({}, {}, [], [], None, None)
     assert (returns, used, path) == ([], [], {})
     assert report[capital.SCALED_DOWN].value == 0.0
+
+
+def test_a_pool_doesn_t_resize_a_sleeve_that_it_serves_first():
+    owns, asked = {"a": T, "b": T}, {"a": [0.75] * 5, "b": [0.0, 0.5, 0.0, 0.5, 0.0]}
+    moved = []
+
+    def charge(sid, j, money):
+        moved.append(sid)
+        return 0.0
+
+    replays = {s: SimpleNamespace(times=T, exposures=x) for s, x in asked.items()}
+    excess = {s: [0.0] * 5 for s in owns}
+    even = weighed(replays, excess, T, NO_BILLS, None, charge, PoolSpec())[2]
+    assert min(even["a"]) == pytest.approx(0.8) and set(moved) == {"a"}
+    moved.clear()
+    kept = weighed(replays, excess, T, NO_BILLS, None, charge, PoolSpec(first=("a",)))[2]
+    assert kept["a"] == [1.0] * 5 and not moved
+    assert kept["b"][1] == kept["b"][3] == pytest.approx(0.5)
