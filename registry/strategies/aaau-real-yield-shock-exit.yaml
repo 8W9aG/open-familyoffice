@@ -1,0 +1,27 @@
+name: AAAU out only after a real-yield shock
+description: "Weekly real-yield shock exit rule on Goldman Sachs Physical Gold ETF (AAAU), replicating the paper-traded gold-real-yield-shock-exit logic on AAAU's 2018 to 2026 history, grounded in Erb and Harvey (2013) and Barsky, Epstein, Lafont-Mueller, and Yoo (2021). Each week it holds AAAU unless FRED's 10-year TIPS yield (DFII10, real-time ALFRED vintages) rose by more than 0.50 percentage points over the prior 20 daily bars, in which case it holds three-month Treasury bills. The benchmark is AAAU bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [AAAU]
+datasets:
+  - {dataset: fred, symbol: DFII10}
+parameters:
+  lookback: 20
+  shock: 0.5
+rule:
+  score:
+    price: {}
+  when:
+    lt:
+      a:
+        difference:
+          a: {series: {dataset: fred, symbol: DFII10}}
+          b: {lag: {of: {series: {dataset: fred, symbol: DFII10}}, bars: lookback}}
+      b: {value: {name: shock}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Erb and Harvey (2013); Barsky, Epstein, Lafont-Mueller, and Yoo (2021)
+  sample_end: 2021
+  published: 2021

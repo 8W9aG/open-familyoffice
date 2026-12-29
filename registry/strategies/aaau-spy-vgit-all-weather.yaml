@@ -1,0 +1,22 @@
+name: AAAU, SPY, and VGIT all-weather stack
+description: "Monthly trend-filtered inverse-volatility three-asset stack combining Goldman Sachs Physical Gold ETF (AAAU), US equities (SPY), and intermediate Treasuries (VGIT), grounded in Baur and Lucey (2010), Erb and Harvey (2013), and docs/tickers/AAAU.md. AAAU provides low-fee bullion exposure (0.18% fee) alongside growth equities and intermediate duration. Each month it holds each qualifying ticker whose trailing 200-day return is positive, weighted inversely by trailing 63-day volatility and scaled to a 10% annualized volatility target, holding three-month Treasury bills for excluded sleeves. The benchmark is 1/N of AAAU, SPY, and VGIT bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [AAAU, SPY, VGIT]
+parameters:
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.10
+  zero: 0.0
+rule:
+  score: price
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Baur and Lucey (2010); Erb and Harvey (2013)
+  sample_end: 2012
+  published: 2013
