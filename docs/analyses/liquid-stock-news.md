@@ -64,3 +64,17 @@ Q2 has a gain before costs that is too large for chance. So its 26,840 expected 
 - **Q10:** as Q9, and the stock's return in sessions 11 to 7 before the expected report, over its volatility, is in the lower half of the past year's.
 - **Discovery:** a t-statistic of 2 or more after costs, on 2009 to 2017.
 - **Confirmation, from 2018, one time:** a monthly Sharpe ratio of +0.6 or more, a t-statistic of **2.3** or more, because there are two rules, and a ratio above 0 from 2023.
+
+## Result of EQ2: it passes discovery, and fails the confirmation
+
+| Rule | 2009 to 2017, after costs | t | From 2018, after costs | t | Before costs from 2018 | t | From 2023 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Q9** | +0.91 | 2.7 | **+0.20** | **0.6** | +0.68 | 2.0 | +0.48 |
+| **Q10** | +0.82 | 2.5 | **+0.02** | **0.1** | +0.51 | 1.5 | +0.05 |
+
+- **Both fail.** The bar was +0.6 with a t of 2.3.
+- **The gain got smaller, and the risk got larger.** Before costs, Q9 made 11.2% a year to 2017 and 7.5% a year after that. Its volatility went from 6.3% to 11.1%.
+- **Costs take about 5% a year,** because Q9 trades 58 times its capital in a year. About 5 of the 8 basis points of a typical trade are the commission that this page assumes.
+- **It isn't linked to the pool.** The correlation is +0.01.
+- **The years from 2018 are now used** for this idea. A new version of it can't be proved on them.
+- **What it means for the search:** all ten rules made money before costs to 2017, and seven of them lost money after costs. The next rules on liquid stocks must trade seldom.
