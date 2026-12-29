@@ -2,7 +2,7 @@
 
 **Citation.** Shreehitha Arushan Cheekoti (the paper gives no affiliation). "Diversity Gates Admit Noise: Correlation Filters and False Discoveries in Large-Scale Alpha Mining." December 2026 (revised). [SSRN 7825340](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7825340). Preprint, no venue given. The paper says that code is "provided with the paper", but the PDF has no link to it. The data are public: two price panels from the skfolio library, and Binance's archive. The paper discloses no funding and no use of tools. The abstract on Crossref describes two markets. The revised PDF adds a third, crypto.
 
-**Status.** **Planned.** #4823 plants null strategies among the climb's candidates and counts how many it admits. That is this paper's test, applied to our own selection.
+**Status.** **Used.** [`null-twins.md`](../analyses/null-twins.md) plants null strategies among the climb's candidates and counts how many it admits (#4823). That is this paper's test, applied to our own selection. At a cap of 1, every planted climb admitted at least one null.
 
 **Read.** Read on 2026-12-29 from the PDF that the maintainer supplied, 22 pages. A model (Claude) read all of it in the source's own text: Sections 1 to 9, Tables 1 to 4, and Appendices A and B. It saw Figures 1 to 5 as page images, so any value taken from a figure is approximate. It didn't look for the code or run it.
 
@@ -79,7 +79,7 @@
 
 **The size of our search is where the effect starts.** The climb on #3483 read 595 strategies, and the study on #2268 read 770. In the paper, the gated false share is already 0.30 at 250 candidates and 0.49 at 1,000. The climb stopped at 3 members at a cap of 1, about where the floor stops in the simulation.
 
-**We have already admitted a planted null.** With regimes, the climbs on #3483 at caps of 1, 5 and 10 chose `insider-copy-hashed` third. That control copies insiders that a hash chooses, so it has no skill by design. The climb now leaves controls out. That removes the known null, but it doesn't measure the unknown ones. #4823 does.
+**We have already admitted a planted null.** With regimes, the climbs on #3483 at caps of 1, 5 and 10 chose `insider-copy-hashed` third. That control copies insiders that a hash chooses, so it has no skill by design. The climb now leaves controls out. That removes the known null, but it doesn't measure the unknown ones. [`null-twins.md`](../analyses/null-twins.md) does (#4823).
 
 **The "offsetting" rule has no floor.** `offsetting` in `scripts/pool_selection_model.py` stops at *k* members, or when none raises the Sharpe ratio. In the simulation with 3 years and 1,000 candidates, its first 10 members are 51% null. The 10 highest Sharpe ratios are 1% null. [The study on #2268](../analyses/strongest-or-offsetting.md) found a Sharpe ratio of 0.34 for offsetting and 0.57 for strongest, with p = 0.30. The paper gives a reason to expect that order, but our data don't settle it. The simulation also shows the other side. With 10 years of days, the offsetting 10 are 20% null, yet their pool has the higher OOS Sharpe ratio, 3.7 against 2.9.
 
@@ -91,4 +91,4 @@
 
 **Costs and the hurdle help us.** Our records are net of costs, which the paper finds is where the gate does least harm. Its decoy hurdle of 3.0 to 3.5 agrees with the t-statistic near 3 of Harvey, Liu and Zhu, which the paper cites.
 
-**A question for the maintainer.** The climb scores every strategy, whatever its verdict (S1, #598), so the floor is its only guard before the paper trade. If #4823 finds that nulls pass the floor, should the climb use a stricter quantile, or a hurdle that rises with the number of candidates?
+**A question for the maintainer.** The climb scores every strategy, whatever its verdict (S1, #598), so the floor is its only guard before the paper trade. #4823 finds that nulls pass the floor. Should the climb use a stricter quantile, or a hurdle that rises with the number of candidates?

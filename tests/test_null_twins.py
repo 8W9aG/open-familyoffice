@@ -192,6 +192,7 @@ def test_the_decoys_are_counted_at_each_step_and_never_admitted():
 
 # The study
 
+summary = _load("null_twins_summary")
 study = _load("null_twins_study")
 
 
@@ -261,18 +262,18 @@ def test_an_arm_goes_on_where_it_stopped(tmp_path, inputs, monkeypatch):
 def test_the_summary_counts_the_nulls_at_each_step():
     rows = [{"members": ["a", "b~null"], "able": [[2, 4], [1, 1]]},
             {"members": ["a~null"], "able": [[4, 6], [0, 0]]}]  # fmt: skip
-    got = study.admitted(rows)
+    got = summary.admitted(rows)
     assert got["share"] == pytest.approx(2 / 3) and got["steps"] == [[2, 1], [1, 1]]
     assert got["members"]["mean"] == 1.5 and got["nulls"]["any"] == 1.0
     assert got["able at the first step"] == [3.0, 5.0]
-    none = study.admitted([{"members": [], "able": [[0, 0]]}] * 2)
+    none = summary.admitted([{"members": [], "able": [[0, 0]]}] * 2)
     assert none["share"] == 0.0 and none["steps"] == []
 
 
 def test_the_summary_of_the_rules_takes_each_pool_s_first_members():
     row = {"date": "2020-01-01", "candidates": 10, "nulls": 4,
            "strongest": [0] * 5 + [1] * 5, "offsetting": [1, 0]}  # fmt: skip
-    got = study.shares([{**row, "seed": 0}, {**row, "seed": 1}])
+    got = summary.shares([{**row, "seed": 0}, {**row, "seed": 1}])
     assert got["strongest"]["5"]["mean"] == 0.0 and got["strongest"]["10"]["mean"] == 0.5
     assert got["offsetting"]["20"]["mean"] == 0.5 and got["candidates"]["mean"] == 0.4
 

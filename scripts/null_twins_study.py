@@ -27,7 +27,6 @@ import argparse
 import json
 import math
 import pickle
-import statistics
 import sys
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -41,7 +40,9 @@ from labinacan.progress import Progress
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import null_twins_model as model  # noqa: E402  (a script beside this one)
+import null_twins_summary as summary  # noqa: E402  (a script beside this one)
 import pool_selection_model as rules  # noqa: E402  (a script beside this one)
+from pool_selection_study import dumps  # noqa: E402  (a script beside this one)
 
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.commands.climb_pool import CAPS, SINCE  # noqa: E402
@@ -58,7 +59,6 @@ FAMILY = "null-twins"  # the trials' own family, so that no real pool counts the
 START = date(2002, 1, 1)  # the days and dates of the study on #2268
 DATES = tuple(date(y, 1, 1) for y in range(2008, 2027))
 END = date(2026, 12, 13)
-KS = (5, 10, 20)
 
 
 @dataclass(frozen=True)
@@ -317,8 +317,8 @@ def ruled(inputs: Inputs) -> Arm:
             seen = joined(real[d], rules.past(q, d))
             null = [int(model.is_null(s)) for s in seen.ids]
             rows.append({"date": d.isoformat(), "candidates": len(null), "nulls": sum(null),
-                         "strongest": [null[j] for j in rules.strongest(seen, max(KS))],
-                         "offsetting": [null[j] for j in rules.offsetting(seen, max(KS))],
+                         "strongest": [null[j] for j in rules.strongest(seen, max(summary.KS))],
+                         "offsetting": [null[j] for j in rules.offsetting(seen, max(summary.KS))],
                          })  # fmt: skip
         return rows
 
@@ -371,89 +371,6 @@ def run(work: Path, arm: str, seeds: Iterable[int], inputs: Inputs) -> None:
         progress.step()
 
 
-def spread(values: Sequence[float]) -> dict[str, float]:
-    """The mean of one number a seed, with its spread.
-
-    Args:
-        values: The number for each seed, at least 2.
-
-    Returns:
-        The mean, the standard deviation, the largest, and the share of seeds above 0.
-    """
-    return {"mean": statistics.fmean(values), "sd": statistics.stdev(values), "max": max(values),
-            "any": sum(v > 0 for v in values) / len(values)}  # fmt: skip
-
-
-def admitted(rows: Sequence[Row]) -> dict[str, Any]:
-    """The nulls that the climbs of one cap admitted.
-
-    Args:
-        rows: The climbs, one a seed.
-
-    Returns:
-        The members and nulls of a climb, the nulls' share of all the members, and for each step
-        the climbs that chose a member there and those that chose a null.
-    """
-    nulls = [[model.is_null(m) for m in r["members"]] for r in rows]
-    deepest = max(len(n) for n in nulls)
-    total = sum(len(n) for n in nulls)
-    return {"seeds": len(rows), "members": spread([len(n) for n in nulls]),
-            "nulls": spread([sum(n) for n in nulls]),
-            "share": sum(sum(n) for n in nulls) / total if total else 0.0,
-            "able at the first step": [statistics.fmean(r["able"][0][k] for r in rows)
-                                       for k in (0, 1)],
-            "steps": [[sum(len(n) > k for n in nulls), sum(n[k] for n in nulls if len(n) > k)]
-                      for k in range(deepest)]}  # fmt: skip
-
-
-def counted(rows: Sequence[Row]) -> dict[str, Any]:
-    """The decoys at each step of the real climb of one cap.
-
-    Args:
-        rows: The seeds' rows.
-
-    Returns:
-        The real climb's members, and for each step the decoys that pass and that beat its choice.
-    """
-    steps = range(len(rows[0]["steps"]))
-    return {"seeds": len(rows), "members": rows[0]["members"],
-            "steps": [{"scored": rows[0]["steps"][k]["scored"], "real able": rows[0]["able"][k][1],
-                       **{key: spread([r["steps"][k][key] for r in rows])
-                          for key in ("pass", "beat")}} for k in steps]}  # fmt: skip
-
-
-def shares(rows: Sequence[Row]) -> dict[str, Any]:
-    """The null share of each rule's pools, over the dates of each seed.
-
-    Args:
-        rows: The rows, one a seed and date.
-
-    Returns:
-        The share among the candidates, and for each rule and size its spread over the seeds.
-    """
-    seeds = sorted({r["seed"] for r in rows})
-    by = {s: [r for r in rows if r["seed"] == s] for s in seeds}
-
-    def share(rule: str, k: int) -> list[float]:
-        """Each seed's null share of a rule's members.
-
-        Args:
-            rule: The rule.
-            k: The pool's size.
-
-        Returns:
-            One share a seed.
-        """
-        return [sum(sum(r[rule][:k]) for r in rs) / sum(len(r[rule][:k]) for r in rs)
-                for rs in by.values()]  # fmt: skip
-
-    return {"seeds": len(seeds), "dates": len({r["date"] for r in rows}),
-            "candidates": spread([sum(r["nulls"] for r in rs) / sum(r["candidates"] for r in rs)
-                                  for rs in by.values()]),
-            **{rule: {str(k): spread(share(rule, k)) for k in KS}
-               for rule in ("strongest", "offsetting")}}  # fmt: skip
-
-
 def report(work: Path, inputs: Inputs) -> dict[str, Any]:
     """Every arm's summary.
 
@@ -464,19 +381,19 @@ def report(work: Path, inputs: Inputs) -> dict[str, Any]:
     Returns:
         The report. An arm with no row is left out.
     """
-    how = {"planted": admitted, "unfloored": admitted, "only": admitted, "decoys": counted,
-           "regimes": counted}  # fmt: skip
+    how = {"planted": summary.admitted, "unfloored": summary.admitted, "only": summary.admitted,
+           "decoys": summary.counted, "regimes": summary.counted}  # fmt: skip
     out: dict[str, Any] = {
         "strategies": len(inputs.found), "in the window": len(inputs.kept),
         "days": [inputs.days[0], inputs.days[-1], len(inputs.days)], "block": model.BLOCK,
         "reps": REPS, "risk": RISK, "check": rows_of(work, "check")}  # fmt: skip
-    for arm, summary in how.items():
+    for arm, summed in how.items():
         rows = rows_of(work, arm)
         caps = sorted({r["cap"] for r in rows})
         if rows:
-            out[arm] = {f"{c:g}": summary([r for r in rows if r["cap"] == c]) for c in caps}
+            out[arm] = {f"{c:g}": summed([r for r in rows if r["cap"] == c]) for c in caps}
     if found := rows_of(work, "rules"):
-        out["rules"] = shares(found)
+        out["rules"] = summary.shares(found)
     return out
 
 
@@ -532,7 +449,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         return
     if args.store is not None:
         print(f"{record(args.store, args.work, datetime.now(UTC))} trials", flush=True)
-    OUT.write_text(json.dumps(report(args.work, inputs), indent=1) + "\n")
+    OUT.write_text(dumps(report(args.work, inputs)))
 
 
 if __name__ == "__main__":
