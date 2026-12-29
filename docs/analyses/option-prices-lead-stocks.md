@@ -31,3 +31,19 @@ A trader with news can buy options before the stock. So a call that costs more t
 - **The effect was published in 2010,** and all the data is later. So this is a test out of sample, and many published effects have faded since.
 - **Large stocks have the least mispricing.** They also have the lowest costs.
 - **The stock's close and the option quotes may differ by some minutes.** That adds noise to signal 1.
+
+## The result: O1 fails (2026-12-30)
+
+It ran once, on 28,958 of about 29,200 stock-months with a chain. Both signals exist for 89% of them. A chain read under a company's old ticker counts only when its own prices agree with the stock's close within 5%.
+
+| Score | Sharpe, 2010 to 2026 | 2010 to 2017 | From 2018 | From 2023 | From 2018, before costs |
+|---|---|---|---|---|---|
+| **O1, both signals** | -0.33 | -0.17 | **-0.42** (t -1.3) | -0.22 | -0.24 |
+| Call less put alone | -0.40 | -0.14 | -0.55 | -0.74 | -0.36 |
+| Smirk alone | -0.30 | -0.39 | -0.27 | -0.05 | -0.15 |
+| X leads Y | -0.23 | -0.06 | -0.32 (t -1.0) | -0.08 | -0.22 |
+
+- **No score earns anything, even before costs.** So a cheaper way to trade can't save the rule.
+- **X does not lead Y through options.** The scores of a stock's ten nearest neighbours say nothing about its next month.
+- **It agrees with the limits above.** The effect was published in 2010, and these are the most traded stocks.
+- **The rule is not reversed.** The loss is within the noise, and a reversed rule would be a new trial.
