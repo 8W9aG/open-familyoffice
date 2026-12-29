@@ -72,7 +72,7 @@ def fees(own: Mapping[str, float], hard: Mapping[str, Sequence[Loan]],
         >>> fees({"A": 0.01, "B": 0.3}, hard, datetime(1970, 1, 5, tzinfo=UTC))
         {'A': 0.01, 'B': 0.3}
     """
-    day, out = int(at.timestamp() // DAY), dict(own)
+    day, out = int(at.timestamp() / DAY), dict(own)
     for ticker, spans in hard.items():
         for first, last, fee in spans:
             if first <= day <= last:
