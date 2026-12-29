@@ -248,6 +248,13 @@ def test_efficiency_ratio_matches_kaufman_and_edge_cases():
     ) == pytest.approx(1 / 5)
 
 
+def test_a_zscore_needs_only_two_bars():
+    # 1 and 3 have a mean of 2 and a sample deviation of √2.
+    assert read({"zscore": {"of": PRICE, "window": "w"}}, {"A": [1.0, 3.0]}) == pytest.approx(
+        0.5**0.5
+    )
+
+
 def test_downside_counts_only_the_falls_and_divides_by_every_change():
     def downside(window, prices, back=0):
         return read({"downside": {"of": PRICE, "window": window}}, {"A": prices}, back=back)

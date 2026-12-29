@@ -40,8 +40,8 @@ def moment(op: str, levels: Sequence[float]) -> float:
     """The ``op`` of the one-bar changes of ``levels``.
 
     ``volatility`` is the standard deviation of the changes, with the count less 1 as the
-    divisor. ``downside`` is their downside deviation at a reference of 0: the root of the
-    mean, over all the changes, of each fall's square, with 0 for a rise. ``skewness`` is
+    divisor. ``downside`` is their downside deviation at a reference of 0. It is the root
+    of the mean, over all the changes, of each fall's square. A rise counts as 0. ``skewness`` is
     their third central moment over the cube of their standard deviation, both with the count
     as the divisor. ``efficiency`` is Kaufman's efficiency ratio: the net change over the sum
     of absolute one-bar changes (#1302).
