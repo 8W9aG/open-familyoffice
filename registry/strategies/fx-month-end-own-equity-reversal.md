@@ -2,6 +2,12 @@
 
 Draw `draw-1229014452`: a revise draw for a daily strategy in the fx market, on `fx-month-end-equity-hedge`. This is the third trial in that unit's family. This thesis was written before any test of this rule.
 
+## In brief
+
+- **Claim:** After a country's equities beat or trail the US's by over 2%, its currency moves back once the month-end hedgers have traded.
+- **Rule:** On each month's first weekday, hold each of four pairs long if its country's fund beat SPY by over 2% in 20 bars, short if it trailed by as much, else bills.
+- **Result:** Sharpe -0.10 and +1.5% a year, against bills' +1.6% a year, from 2010 to 2026, with a drawdown of 2.5%; rejected.
+
 ## What failed before, and what this revision changes
 
 `fx-month-end-equity-hedge` held EURUSD, GBPUSD, AUDUSD and NZDUSD on the month's last weekday, on the side of the equity hedgers' order at the London 4pm fix. `fx-month-end-hedge-reversal` took the other side on the next weekday. Both were rejected. Their write-ups name three causes:
@@ -65,9 +71,71 @@ The first run of this unit was on 2026-12-29 at 01:47 UTC, with a spec that didn
 - **The gap was 0 in most months that end on a Friday.** `period_first` starts the month at the *next* bar. After the last Thursday, that is often a Sunday in the new month. So the month's return was read from a single bar, and the rule held nothing in 61 of 83 such months.
 - **`month_end(weekdays) == 2` picks the wrong bars.** It never holds for the 28 months that end on a Monday, because their second last weekday is a missing Friday. In months that end on a Tuesday, it holds for the Sunday bar and the Monday bar, so the rule also held the last weekday, which is the day of the fix.
 
-The spec now has two changes, both made before its second run:
+The spec now has two changes:
 
 - **The gap is over the last 20 bars,** the parent's window, not from the month's first bar. It is the change in the ratio of the fund, in the pair's currency, to `SPY`.
-- **The day is found from two counts,** `month_end(all)` and `month_end(weekdays)`. The rule acts so that it fills at the last close before the next month's first weekday, and holds that weekday, in every month.
+- **The day is found from two counts,** `month_end(all)` and `month_end(weekdays)`. The rule acts so that it fills at the last close before the next month's first weekday, and holds one bar. When that weekday is a Friday, the bar held is the Sunday bar, which runs over the Friday and the weekend.
 
-The pairs, funds, side, day, 2% gap and size are as in the thesis. The first run still counts as a look at the data. So this unit has used two trials, and the family four, one more than the harness counts.
+The second run, at a Sharpe ratio of +0.08, still held two bars in the months that end on a Wednesday, from a mistake in the day's condition. It was also rejected. The condition was then checked on the calendar alone, without prices: it holds the right bar in each of the 194 months from October 2010 to November 2026. The third run is the one recorded.
+
+The pairs, funds, side, day, 2% gap and size are as in the thesis, and no change was chosen for its result. But the first two runs still count as looks at the data. So this unit has used three trials and its family five, two more than the harness counts.
+
+## The test
+
+`uv run python scripts/backtest.py fx-month-end-own-equity-reversal`, on Yahoo Finance daily closes from 2010-10-05 to 2026-12-28 (4,229 periods). The test starts there, and not in 2003, because the rule's one score reads all four funds, and `ENZL` has no price before September 2010. The thesis expected only `NZDUSD` to wait for it. So the family's most costly years, before the quoted spreads start in September 2010, aren't in this test, and its figures can't be set beside the other two members' without that caution.
+
+Idle cash earns FRED's three-month bill rate (`DTB3`). A held pair earns or pays its carry. Fills pay half the quoted spread and a commission. The benchmark is cash.
+
+## The result
+
+**Rejected.** The record is `backtests/fx-month-end-own-equity-reversal.json`. Its figures are net of costs and before UK tax.
+
+| | Strategy, net | Bills |
+|---|---|---|
+| Total | +28.0% | +29.9% |
+| Return a year | +1.5% | +1.6% |
+| Volatility | 0.9% | 0.1% |
+| Sharpe ratio | -0.10 | |
+| Max drawdown | -2.5% | 0.0% |
+
+- **The checks.** The deflated Sharpe ratio is 0.198 over the 3 trials that the harness counts, against the level 0.95. With the two runs above it would be lower. StepM doesn't reject a zero alpha. The rule held a pair on 176 bars, 4.2% of them, at a mean gross exposure of 2.3%.
+- **After the source.** The mean excess over bills is a little below 0 after 2012-12-31, so the `after the source` check fails.
+
+A separate check on the same closes, outside the harness, gives the move before costs. It finds the same holdings: 173 months, at a mean gross exposure of 2.3%. A month's mean is over the pairs held in it.
+
+| Positions, October 2010 to November 2026 | Months | Mean a month | t |
+|---|---|---|---|
+| Gap over 2% (the rule) | 173 | +5.2 bp | 1.35 |
+| Gap of 2% or less (not traded) | 170 | +3.9 bp | 1.22 |
+| Gap over 2%, to 2012 | 23 | +1.5 bp | 0.14 |
+| Gap over 2%, after 2012 | 150 | +5.8 bp | 1.39 |
+| `EURUSD`, gap over 2% | 104 | +6.3 bp | 1.31 |
+| `GBPUSD`, gap over 2% | 93 | +5.4 bp | 0.89 |
+| `AUDUSD`, gap over 2% | 93 | -0.4 bp | -0.06 |
+| `NZDUSD`, gap over 2% | 104 | +1.9 bp | 0.28 |
+
+- **The thesis isn't refuted by its own tests, but it isn't supported.** The mean before costs is above 0, and larger after large gaps than after small ones. Neither the mean nor the difference, 1.3 basis points, can be told from 0. The source implies a return that grows with the gap, and this shows no clear sign of it.
+- **Most of the gain is from 2016 to 2020:** +15.3 basis points a month (t = 2.25), against -0.3 before and +1.8 after. That is one good stretch of three, picked out after the test.
+- **Costs took what there was.** They came to 3.4% of capital, about 3.5 basis points for each position opened and closed, against the 2 that the thesis assumed. A position earned about 3.4 before costs. So the true break-even gap is nearer 3.5% than 2%. A higher least gap would be a new trial, chosen after this result.
+- **Each country's own fund didn't help the pairs that needed it most.** The parent's EFA signal says little about Australia and New Zealand, yet those two pairs earned almost nothing here.
+
+With `month-end-fix-equity-hedge-hour`, which found no push into the fix on the hedgers' side, three tests of this channel have now failed to find it on these data with fund prices as the signal. The next revision in this family should not be another choice of signal or gap on daily bars.
+
+## What the unit had to do without
+
+- **The fix itself.** The daily bar starts eight hours after it, so part of the reversal is over before the rule holds a pair.
+- **A Friday close.** The pairs' daily bars have none since August 2010. When the first weekday is a Friday, the rule holds the weekend too.
+- **The whole euro area.** `EWG` holds German shares only.
+- **The funds' local closes.** They trade in New York hours, so their prices already hold some of the next day's news in Sydney, London and Frankfurt.
+
+## Wanted
+
+The spec's `wanted` lists country total-market indices, each in its own currency.
+
+## The earlier members' dates
+
+`fx-month-end-equity-hedge` and `fx-month-end-hedge-reversal` use `month_end(weekdays)` alone, so the missing Friday bar affects them as well from August 2010. The second skips the months that end on a Monday, and holds two bars in those that end on a Tuesday. #4811 asks for the fix and their rerun.
+
+## Literature
+
+Issue #1857 already asks for the review of Melvin and Prins (2015). No new source was read.

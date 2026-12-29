@@ -15,7 +15,6 @@ parameters:
   one: 1
   two: 2
   three: 3
-  four: 4
   big: 0.02
   small: -0.02
   share: 0.25
@@ -70,12 +69,12 @@ rule:
                   - {le: {a: {price: {}}, b: {ticker: {id: NZDUSD}}}}
                   - {lt: {a: {return: {of: {ratio: {a: {ratio: {a: {series: {dataset: yahoo-finance, symbol: ENZL, field: Adj Close}}, b: {price: {}}}}, b: {series: {dataset: yahoo-finance, symbol: SPY, field: Adj Close}}}}, window: window}}, b: {value: {name: small}}}}
   # Since August 2010 the pairs have a Sunday bar and no Friday bar (#933). So the last bar before
-  # the fill is the one with 2 days left, or the last Thursday of a month that ends on a Friday,
-  # which has 3 days left when the month ends on a Saturday, and 4 when it ends on a Sunday.
+  # the fill is the one with 2 days left in the month, or, when the month's last weekday is a
+  # Friday, the Thursday before it: 2 weekdays left, after a bar with 3.
   when: >-
     (month_end(all) >= $two and month_end(all) <= $two)
-    or (month_end(all) >= $three and month_end(all) <= $three and lag(month_end(weekdays), one) >= $three and lag(month_end(weekdays), one) <= $three)
-    or (month_end(all) >= $four and month_end(all) <= $four and month_end(weekdays) >= $two and month_end(weekdays) <= $two)
+    or (month_end(weekdays) >= $two and month_end(weekdays) <= $two
+    and lag(month_end(weekdays), one) >= $three and lag(month_end(weekdays), one) <= $three)
   sizing:
     weights: equal
     side: sign
