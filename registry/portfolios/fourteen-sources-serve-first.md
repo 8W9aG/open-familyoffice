@@ -2,6 +2,12 @@
 
 Issue #4859. This portfolio revises [`fourteen-sources-past-risk`](fourteen-sources-past-risk.md). The sections before *The result* were written and committed before the portfolio's one test here.
 
+## In brief
+
+- **Claim:** A pool that serves its dearest member first has a higher monthly Sharpe ratio from 2018 than its parent's 1.67.
+- **Rule:** Hold the parent's fourteen strategies at the parent's sizes, and give capital to the closed-end fund rule before the others.
+- **Result:** Monthly Sharpe +1.75 from 2018, against the parent's +1.67, with a maximum drawdown of 3.2%; paper trade.
+
 ## The claim
 
 The pool has a higher monthly Sharpe ratio over the bills from 2018 than its parent, which has 1.67. The reason is that it pays less to change the sizes of its members.
@@ -28,3 +34,30 @@ The pool has a higher monthly Sharpe ratio over the bills from 2018 than its par
 Expected: the estimate's numbers. The harness runs the same pool on the same data.
 
 The claim is refuted if the monthly ratio from 2018 is not above the parent's 1.67. The search's goal of 2.0 isn't expected to be met. The rules don't change after the test, whatever the result.
+
+## The result
+
+**The claim holds.** The monthly Sharpe ratio over the bills is +1.75 from 2018, and the parent has +1.67. The verdict is paper trade, as the parent's is.
+
+| Monthly returns over the bills, after costs | This pool | The parent |
+| --- | --- | --- |
+| From 1991 | +1.42 | +1.38 |
+| From 2016 | +1.85 | +1.75 |
+| **From 2018** | **+1.75** (t 5.3) | **+1.67** (t 5.0) |
+| From July 2021 | +1.45 | +1.36 |
+| From 2023 | +1.73 | +1.63 |
+
+| Whole record | This pool | The parent |
+| --- | --- | --- |
+| Return a year | 6.8% | 6.7% |
+| Volatility | 1.7% | 1.8% |
+| Maximum drawdown | 3.2% | 3.3% |
+
+- **The estimate was right to two decimals in each period,** because it used the inputs of the parent's own run.
+- **It is a saving, not a new source of return.** The gain is 0.08, which is far inside the error of one ratio over nine years. But the two pools hold the same members, so the difference comes from the charges and not from luck in the returns.
+- **The goal of 2.0 is not met.**
+- **The deflated Sharpe ratio is 1.00,** over 230 trials.
+
+## What it can't show
+
+It has the limits of its parent. One member needs Pinnacle's prices, whose record stops in May 2025. The fee to borrow a share during a rights offering is assumed. The members were chosen on these years, so the ratio to expect from here is lower.
