@@ -48,7 +48,8 @@ def changing(rule: Any) -> bool:
 
     Returns:
         True when the rule reads index membership, or days since an event that makes a cohort
-        (:data:`spec.COHORTS`). Days since an earnings release don't choose a universe.
+        (:data:`spec.COHORTS`). Also when it reads rights offerings, because each offer chooses
+        its issuer (#4813). Days since an earnings release don't choose a universe.
 
     Examples:
         >>> changing({"gt": {"a": {"member": {"index": "sp100"}}, "b": {"value": {"name": "z"}}}})
@@ -62,7 +63,7 @@ def changing(rule: Any) -> bool:
         >>> changing(None)
         False
     """
-    return uses(rule, "member") or bool(events(rule) & set(COHORTS))
+    return uses(rule, "member") or uses(rule, "offering") or bool(events(rule) & set(COHORTS))
 
 
 def stock(registry: Registry, ticker: str) -> bool:
