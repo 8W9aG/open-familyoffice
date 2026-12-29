@@ -58,8 +58,9 @@ MARKET_PAGES = {
                        "Leagues whose matches' outcomes the bookmakers' odds price."),
     "prediction markets": ("prediction-markets", "Prediction markets",
                            "The outcomes of events, priced by a market's contracts."),
-    ART: ("art", "Art", "Shares in one painting each, from their offering to its sale. No strategy "
-                        "can hold them."),
+    # Not "art": the stock ART has that page.
+    ART: ("artworks", "Art", "Shares in one painting each, from their offering to its sale. No "
+                             "strategy can hold them."),
     NFT: ("nft", "NFT collections", "Collections of tokens on Ethereum, from their sales on its "
                                     "marketplaces. No strategy can hold them."),
     MEMECOINS: ("memecoins", "Memecoins", "Launchpads where anyone can make a token, and what "
