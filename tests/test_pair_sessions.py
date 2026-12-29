@@ -135,3 +135,12 @@ def test_an_hourly_pair_starts_its_block_on_sunday_evening():
 def test_a_pair_s_only_bar_starts_its_block():
     thursday = datetime(2026, 7, 30, tzinfo=UTC)
     assert back_to_first([thursday], thursday + timedelta(days=3, hours=9)) == 0
+
+
+def test_an_hourly_pair_read_on_sunday_evening_acts_in_the_new_month():
+    # The newest bar is Friday 31 July 20:00. It isn't a daily bar, so now keeps its hour, and
+    # Sunday 2 August 22:00 isn't Friday's session.
+    friday = datetime(2026, 7, 31, 20, tzinfo=UTC)
+    times = [friday - timedelta(hours=1), friday]
+    assert back_to_first(times, datetime(2026, 8, 2, 22, tzinfo=UTC)) == 0
+    assert back_to_first(times, friday + timedelta(hours=1)) == 1
