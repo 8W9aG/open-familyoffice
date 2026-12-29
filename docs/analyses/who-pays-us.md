@@ -24,7 +24,7 @@ The registry counts are of the strategies on `main` that name the idea.
 | 2 | **Closed-end funds with an end date** | Holders sell below the net asset value, although the fund will pay that value on a known date | 0 | Few funds. It is near to C5 |
 | 3 | **Fallen angels** | Funds that may hold only investment-grade bonds must sell a bond when it is cut to junk | 0 | It moves with credit, which P18 holds |
 | 4 | **Tax selling in closed-end funds** | Private holders sell losers in December to cut their tax, and buy again in January | 0 | One trade a year, so proof is slow |
-| 5 | Rights offerings | Holders who can't or won't use their rights sell them cheaply | 0 | Data must be read by hand |
+| 5 | Rights offerings (`rights-offerings.md`) | Holders who can't or won't use their rights sell them cheaply | 0 | Data must be read by hand |
 | 6 | Option prices that lead stocks | Traders without the news | 5, on single tickers | Published in 2010. Its test is running |
 | | Merger arbitrage, credit funds, index deletions, preferred pairs, SPACs, trend, style premiums | | | Tested in this search, and failed |
 | | Volatility premium, betting, prediction markets, calendar effects, carry | | Many | Covered already |

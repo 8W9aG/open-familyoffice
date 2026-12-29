@@ -34,3 +34,45 @@ The short leg was chosen after its result was seen, so its figures above prove n
 - **An offer is new** when its fund has no offer in the first list that expires within 75 days of it.
 - **It must be a real offer:** the filing gives the terms, such as "one share for every three rights". Its record date must not be more than 30 days before the filing, because such a filing is a general one, and its date is that of a dividend. Operating companies are left out.
 - **The test:** the same trade as RO2, with the same costs and a fee of 10%. The mean hedged gain must be above 0. The t-statistic is also given.
+
+## Result of RO2: it passes its bar, but P19 is 1.96 and not 2.0
+
+**1. The unseen offers.** 39 offers of funds are new, and 29 have a trade with enough history.
+
+| Fee of 10%, after costs | Trades | Mean trade | t | Trades that gain |
+| --- | --- | --- | --- | --- |
+| All unseen offers | 29 | +3.3% | 2.1 | 52% |
+| Cornerstone's funds | 19 | +3.6% | 1.6 | 58% |
+| Other funds | 10 | +2.7% | 1.5 | 40% |
+| **Unseen offers from 2018** | **14** | **-2.1%** | **-1.2** | **14%** |
+
+The mean is above 0, so the check passes as it was written. But the unseen offers from 2018 lost money, and the two Cornerstone funds of April 2022 lost 13% and 16%. This is a real warning. Many of these trades share the same dates, so they are fewer than they look.
+
+**2. Not a fund that only falls.** Before costs, the trade gains 3.2% (t = 8.8, 143 trades). The same trade 60, 120 and 250 sessions earlier gains -0.1%, -0.4% and +0.3%.
+
+**3. Not one day.** The gain is spread over the offer, at about 0.2% a session.
+
+**4 and 5. With real costs.** The one-way cost has a median of 15 bp. A live trader would have traded the offers of both lists, so the lower rows are the ones to use.
+
+| Monthly, after costs | Whole sample | t | From 2018 | From July 2021 | From 2023 |
+| --- | --- | --- | --- | --- | --- |
+| First list, fee of 10% | +0.70 | 3.4 | +1.30 | +1.15 | +1.20 |
+| **All offers, fee of 10%** | **+0.87** | **3.8** | **+0.92** | **+0.67** | **+1.14** |
+| All offers, fee of 5% | +1.00 | 4.4 | +1.12 | +0.88 | +1.36 |
+| All offers, fee of 20% | +0.59 | 2.6 | +0.48 | +0.25 | +0.68 |
+
+**6. The portfolio.** The monthly correlation with P18 is +0.03.
+
+| Monthly, after costs, past-only sizes | From 2018 | From July 2021 | From 2023 |
+| --- | --- | --- | --- |
+| P18 | +1.79 | +1.69 | +1.74 |
+| P19, first list only, fee of 10% | +2.10 | +1.90 | +2.02 |
+| **P19, all offers, fee of 10%** | **+1.96** | **+1.75** | **+1.95** |
+| P19, all offers, fee of 5% | +2.02 | +1.81 | +2.01 |
+| P19, all offers, fee of 20% | +1.83 | +1.62 | +1.84 |
+| P19, all offers, fee of 10%, costs doubled | +1.90 | +1.68 | +1.89 |
+
+- **The goal isn't met.** The figure of 2.10 left out offers that a trader would have made. The figure to beat is now +1.96, and the time to proof is 1.6 years.
+- **The gap is small.** 4.00 less 3.84 is 0.16, so one more independent source with a ratio of about 0.4 would close it, if it gets its best size.
+- **The borrow fee decides it.** One offer was checked, NMZ in November 2026. Shares were available on each day, at 5% to 17% a year until the day before the expiry, and 25% on the last day. A history of the broker's fees since 2015 is sold for USD 29 a month (iborrowdesk.com). Without it, the fee of 10% is a guess.
+- **Not in the harness.** All figures here are from this search's own model.
