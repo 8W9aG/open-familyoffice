@@ -1,5 +1,11 @@
 # REITs until stocks fall for a quarter, then long Treasuries if they rose, hourly
 
+## In brief
+
+- **Claim:** Rising yields hurt REITs only when stocks fall too, and long Treasuries are the refuge when yields fall with stocks.
+- **Rule:** Each hour, hold VNQ until SPY is down 3% over a quarter, then TLT if it is up 3%, else bills, until the change has gone.
+- **Result:** Sharpe +0.23 against buy and hold's +0.28 from 2004 to 2026, with a drawdown of 49% against 38%; rejected.
+
 ## What failed in `vnq-bill-yield-hourly`
 
 [`vnq-bill-yield-hourly`](vnq-bill-yield-hourly.md) left `VNQ` when the three-month Treasury yield was above its level four daily values before. It was rejected, with a Sharpe ratio of −0.08 against +0.31. Its record shows three faults:
@@ -65,3 +71,66 @@ Section 4 of [`docs/tickers/VNQ.md`](../../docs/tickers/VNQ.md) and of [`docs/ti
 Expected: a Sharpe ratio about 0.1 above the benchmark's, a drawdown near 40%, and under 10 trades a year.
 
 The thesis is refuted if the net Sharpe ratio is at or below the benchmark's, or if the largest drawdown isn't smaller. If both hold but the exposure null doesn't reject, the claim about timing isn't supported. If the mean excess after 2014-12-31 is at or below 0, the claim doesn't hold out of the source's sample.
+
+## The result
+
+I ran the spec once with `scripts/backtest.py vnq-tlt-selloff-cause-hourly`, on 38,655 hourly bars from 2004-12-31 to 2026-12-28. The figures come from the record. The returns are net of costs and before UK tax. Dividends are net of the tax withheld at source.
+
+| | This unit | The two bought and held | 1/N, reset each hour |
+| --- | ---: | ---: | ---: |
+| Return a year | +4.5% | +4.7% | +3.6% |
+| Volatility a year | 17.1% | 12.5% | — |
+| Sharpe ratio | +0.23 | +0.28 | +0.19 |
+| Largest drawdown | 48.5% | 37.9% | 42.6% |
+
+- **Verdict label: rejected.** The deflated Sharpe ratio is 0.709 against the level 0.95, over 2 trials. StepM doesn't reject a zero alpha.
+- **After costs and UK tax,** its monthly Sharpe ratio over bills is 0.048 below the benchmark's.
+- **The timing.** Random exposures with the same mean did as well 14% of the time (p = 0.142). So the record shows no clear skill.
+- **Costs.** They take 11% of the Sharpe ratio before costs. They summed to 21% of capital, against 132% for the revised unit.
+- **Factors.** The alpha against the five factors and momentum is +2.0% a year, with a standard error of 3.5%.
+- **After the source.** To 2014-12-31, the Sharpe ratio was +0.43 against +0.64. After it, both were +0.26.
+
+## Did the thesis hold?
+
+**No.** Both tests that I set refute it: the Sharpe ratio is lower than the benchmark's, and the drawdown is larger.
+
+The revision did fix one fault. The book now moves about 5 times a year, and costs no longer decide the result. The cause of a fall in stocks, as this rule reads it, didn't choose the better holding.
+
+## Checks on the result
+
+I made these checks after the test, so they are hindsight. I rebuilt the rule from the raw bars, outside the harness, before costs and without dividends. Its hourly returns have a correlation of 0.993 with the record's.
+
+The table gives the simple mean return a year of each fund, by what the rule held. One standard error is in brackets.
+
+| The rule holds | Bars | VNQ | TLT |
+| --- | ---: | ---: | ---: |
+| `VNQ`: stocks aren't falling | 29,779 | +2.5% (4.4) | +0.6% (3.0) |
+| `TLT`: stocks fell, Treasuries rose | 4,221 | −4.9% (31.1) | +8.7% (12.9) |
+| Bills: stocks fell, Treasuries didn't rise | 4,620 | +34.5% (17.8) | −7.7% (10.0) |
+
+- **Bills were the wrong holding.** REITs did best after stocks had fallen without a rise in Treasuries. That is the opposite of the claim, at 1.9 standard errors. By the time that the quarter's fall is past 3%, much of the damage is done, and the rebound follows.
+- **The `TLT` state has the right signs, and they rest on two spells.** `TLT` gained 20% from 25 August 2008 to 13 January 2009, while `VNQ` lost 46%. It gained 17% from 28 July to 28 October 2011. Most other spells in `TLT` gained or lost under 5%.
+- **It moved too late in 2007.** REITs peaked in February 2007, months before stocks. The rule lost 29% that year, against 6% for the benchmark. This is the start of its largest drawdown, which ended in April 2009.
+- **It didn't save 2022.** The rule lost 29%, as the benchmark did. It sold on 24 January, after the first fall, and bought `VNQ` back between the later falls.
+
+These figures by period come from the record. The Sharpe ratios are annual, from monthly returns over bills.
+
+| Period | Total, unit | Total, benchmark | Sharpe, unit | Sharpe, benchmark |
+| --- | ---: | ---: | ---: | ---: |
+| 2005 to 2006 | +20% | +28% | +0.43 | +1.08 |
+| 2007 to 2009 | −1% | −14% | +0.02 | −0.27 |
+| 2010 to 2017 | +70% | +105% | +0.50 | +0.93 |
+| 2018 to 2026 | +30% | +21% | +0.09 | +0.03 |
+
+**What it means for the family.** Neither a four-day change in the bill yield nor a quarter's change in stocks and Treasuries chose the better hours for REITs. `vnq-tlt-rotation-spy-volatility-hourly` holds the same two funds and did better, with a signal that moves within days. So a slow price signal looks like the wrong tool here. A rule that buys REITs in the bills state would be fitted to the table above, so it would need data from after 2026-12-28.
+
+## What it had to do without
+
+- **An hourly price of short-term Treasuries.** The revised unit rested on the short rate. `TLT` moves with long yields, so this unit doesn't test the short rate itself. The spec lists `SHY` or `SHV` under `wanted`.
+- **The spread of `VNQ`.** `registry/tickers/VNQ.yaml` has no quoted spread, so the harness estimates it from hourly ranges.
+- **More falls.** The sample has few long falls in stocks. The two states outside `VNQ` hold 23% of the bars, and their standard errors are large.
+- **Clean bars.** The harness warns of suspect moves: 13 in `VNQ`'s bars, 32 in `TLT`'s and 13 in `SPY`'s. These warnings don't change the verdict, and I didn't check each move.
+
+## Literature issues opened
+
+None. Each source has its page in `docs/literature/`.
