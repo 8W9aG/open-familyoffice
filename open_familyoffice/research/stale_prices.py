@@ -15,11 +15,16 @@ edge with it isn't usable. Only the target counts: an old price in the source gi
 - ``BAA10Y`` is the yield of Baa corporate bonds less the ten-year Treasury yield.
 
 No fund that trades on an exchange passed, including those with days of no trade.
+
+A later mutual fund joins the list with no measurement, because its value has the same problem:
+the funds of catastrophe bonds and of convertible bonds (#4813).
 """
 
 from __future__ import annotations
 
-STALE = frozenset({"yahoo-finance/VWEHX", "fred/BAA10Y"})  # the members' keys
+STALE = frozenset({"yahoo-finance/VWEHX", "fred/BAA10Y",
+                   *(f"yahoo-finance/{fund}" for fund in ("SHRIX", "CBYYX", "CMNIX", "ARBIX")),
+                   })  # fmt: skip  # the members' keys
 
 # The frequencies that the delay reaches. Each series still answers the stock market one week
 # late in at least two of the script's three windows. Over a month or more, days are a small part.

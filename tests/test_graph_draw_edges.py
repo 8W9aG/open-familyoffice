@@ -202,8 +202,10 @@ def test_the_report_leaves_out_the_fund_and_caps_the_edges_as_the_draw_does():
     assert (one["source"], one["target"]) == ("stock", "stock")
 
 
-def test_the_fund_is_the_registry_s_only_mutual_fund():
+def test_the_fund_was_the_registry_s_only_mutual_fund():
     from open_familyoffice import units
 
-    funds = [t for t in units.load().tickers.values() if "mutual fund" in t.venue]
+    later = {"SHRIX", "CBYYX", "CMNIX", "ARBIX"}  # they joined after the study (#4813)
+    funds = [t for t in units.load().tickers.values() if "mutual fund" in t.venue
+             and t.id not in later]  # fmt: skip
     assert [f"{s.dataset}/{s.symbol}" for t in funds for s in t.sources] == [gd.NAV]
