@@ -7,6 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 
 from open_familyoffice import units
+from open_familyoffice.rules.bartime import month_days
 from open_familyoffice.storage import false_bars
 from open_familyoffice.store import migrations
 from open_familyoffice.store.store import Bar, Store
@@ -38,7 +39,9 @@ def _933(day, close=1.0):
 @pytest.mark.parametrize(("symbol", "bar"), LISTED)
 def test_a_read_leaves_out_only_the_false_bar(tmp_path, symbol, bar, stamp):
     store, source = Store(tmp_path), Source("yahoo-finance", symbol)
-    near = [stamp(bar.day + timedelta(days=k)) for k in (-1, 0, 1)]
+    before = 3 if bar.day.weekday() == 0 else 1  # a pair has no bar on a weekend (#4821)
+    after = 3 if bar.day.weekday() == 4 else 1
+    near = [stamp(bar.day + timedelta(days=k)) for k in (-before, 0, after)]
     store.record(source, near, NOW)
     assert store.bars(source) == [near[0], near[2]]
     assert [line["time"] for line in store.records(source)] == [near[0].time, near[2].time]
@@ -143,7 +146,7 @@ def test_a_read_leaves_out_a_futures_weekend_bars(tmp_path, symbol):
 
 @pytest.mark.parametrize(("source", "horizon"), [
     (Source("yahoo-finance", "CL=F"), "hourly"),  # Monday's session opens on Sunday evening
-    (Source("yahoo-finance", "EURUSD=X"), "daily"),
+    (EURUSD, "hourly"),  # its week opens on Sunday evening
     (Source("yahoo-finance", "BTC-USD"), "daily"),  # it trades every day
     (Source("another", "CL=F"), "daily"),
 ])  # fmt: skip
@@ -151,3 +154,32 @@ def test_another_series_keeps_its_weekend_bars(tmp_path, source, horizon):
     store, bars = Store(tmp_path), [_us(SATURDAY, 1.0), _us(SUNDAY, 1.1)]
     store.record(source, bars, NOW, horizon)
     assert store.bars(source, horizon) == bars
+
+
+@pytest.mark.parametrize("stamp", [_old, _new, _933])
+@pytest.mark.parametrize("friday", [FRIDAY, date(2026, 7, 10), date(2008, 11, 14)])
+def test_a_read_leaves_out_a_pair_s_bar_that_yahoo_dates_on_a_weekend(tmp_path, friday, stamp):
+    # #4821: a pull at the weekend gets the weekend's quote as a bar of its own. In winter, in
+    # summer (London's midnight is 23:00 UTC), and before the cut-over of 2010.
+    store = Store(tmp_path)
+    thursday, *weekend, monday = (stamp(friday + timedelta(days=k)) for k in (0, 1, 2, 3))
+    store.record(EURUSD, [thursday, *weekend, monday], NOW)
+    assert store.bars(EURUSD) == [thursday, monday]
+    assert store.as_of(EURUSD, NOW) == [thursday, monday]
+    assert len(store.raw_records(EURUSD)) == 4  # the file keeps them as Yahoo sent them
+
+
+def test_a_weekend_s_pulls_give_the_bars_of_yahoo_s_history(tmp_path):
+    # GBPUSD on the Volume: the ticks of Sunday 13 and Monday 14 December 2026.
+    store, source = Store(tmp_path), Source("yahoo-finance", "GBPUSD=X")
+    thursday, stray, sunday = (_new(FRIDAY + timedelta(days=k), c)
+                               for k, c in ((0, 1.29), (1, 1.2918), (3, 1.2917)))  # fmt: skip
+    assert [b.time[:10] for b in (thursday, stray, sunday)] == ["2026-12-10", "2026-12-11",
+                                                                "2026-12-13"]  # fmt: skip
+    store.record(source, [thursday, stray], datetime(2026, 12, 13, 0, 7, tzinfo=UTC))
+    assert store.bars(source) == [thursday]  # until Monday, Thursday's bar is the newest
+    store.record(source, [thursday, sunday], datetime(2026, 12, 14, 0, 7, tzinfo=UTC))
+    assert store.bars(source) == [thursday, sunday]
+    # So one bar holds Friday's session, and a rule of the month's days acts on it once.
+    days = [month_days(b.time, weekdays=True, end=False, pair=True) for b in store.bars(source)]
+    assert days == [8.0, 9.0]
