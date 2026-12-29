@@ -56,3 +56,31 @@ LU1 paid for a round trip to hold for 11 sessions. The fall seems to last from a
   4. **on the days that nobody has seen, 122 to 164,** a mean fall per trade above 0 by two standard errors, after the hedge and before costs.
 - **Then:** a pass is repeated in the harness and joins the pool as a new trial.
 - **Also reported:** double the spread, and fees of 10% and 20% a year.
+
+## Result of LU2: the fall is real, and the assumed fee decides the rest
+
+The broker's list gave a mean fee of 15.1% a year for the 42 young stocks that pass the limits. Five of them have fees from 35% to 215%, and the median is about 2%.
+
+| Monthly | After costs from 2010 | t | Since 2018 | Since July 2021 | Since 2023 |
+| --- | --- | --- | --- | --- | --- |
+| **LU2, a fee of 15.1%** | **+0.42** | **1.7** | **+0.50** | +0.90 | +0.75 |
+| Double the spread | +0.35 | 1.4 | +0.43 | +0.85 | +0.69 |
+| A fee of 10% | +0.64 | 2.6 | +0.69 | +1.08 | +0.91 |
+| A fee of 20% | +0.20 | 0.8 | +0.31 | +0.73 | +0.58 |
+
+- **LU2 fails.** It needs +0.6 since 2018 and a t of 2.24.
+- **The unseen days pass.** From day 122 to day 164, 1,664 stocks fell by 4.1% more than their hedge, which is 7.1 standard errors. Counted by the month of the start, the mean is 2.8% and 3.3 standard errors.
+- **The mean trade gains 7.0%** before costs, with an error of 1.05%, over 950 trades. It gains in each of the three periods.
+- **One mean fee is a poor model.** Most of these stocks cost about 2% a year to borrow, and a few cost more than the trade can earn. A trader sees the fee before the trade and can refuse it.
+
+# LU3: LU2 with each stock's own fee from its options, fixed before its test (2026-12-29)
+
+A share that is dear to borrow has puts that are dear against its calls. So the options of each stock show its fee at that time. No chain of these stocks was read before this section was committed.
+
+- **The fee:** from Alpha Vantage's chain of the session before the trade. The expiry is the one nearest to 100 days, from 30 to 200 days. The four strikes nearest to the close are used, among those where the call and the put both have a bid. For each strike, forward = strike + (call − put) × exp(rate × time), at mid prices. The fee is the rate less log(forward / close) / time. The stock's fee is the median of the strikes. At least two strikes are needed.
+- **The trade:** LU2's, only in stocks that have such a fee, and only when it is 20% a year or less.
+- **The charge:** each stock's own fee for the whole trade, and at least 0.5% a year.
+- **Everything else** is as in LU2, with the fitted spreads.
+- **Pass, all needed:** a monthly Sharpe ratio from 2018 of +0.6 or more, a t of 2.39 or more from 2010, the bar for three trials, and a ratio above 0 from 2023.
+- **Also reported:** the stocks left out, with their mean fall. Twice the fees. The fee that the options show for the stocks that are on the broker's list today, as a check of the method.
+- **Limits:** the fee can rise during the trade. An early exercise of a put makes the fee look a little higher than it is. Stocks that changed their ticker may have no chain.
