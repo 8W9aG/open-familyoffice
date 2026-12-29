@@ -36,7 +36,7 @@ Run once, with a middle count of 1,110 stocks a month. Sharpe ratios are of mont
 | M6, 50 over 200 days | **+0.60** | 2.4 | +0.20 | 0.8 | +0.28 | 0.87% |
 
 - **There is some return before costs,** and none of it is proved at the bar of 2.64. The costs take most of it.
-- **The spread is an estimate** from daily prices, and it can be too high for a quiet stock. Limit orders could pay less. Daily bars can't show which of them would fill.
+- **The spread is an estimate** from daily prices, and a later check found it too high. In 2013, stocks that trade USD 300,000 to 1,000,000 a day had an estimate of 86 basis points, and trades paid 45. But no rule passes even with no costs, because the bar is a t of 2.64. Limit orders could pay less. Daily bars can't show which of them would fill.
 - **The group has some funds in it,** because the price files don't tell a fund from a company. M3 and M4 can hold them, and their low costs suggest it.
 
 # VWAP over many days (2026-12-29)

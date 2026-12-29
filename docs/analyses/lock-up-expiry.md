@@ -25,3 +25,19 @@ After a company lists, its insiders usually can't sell for 180 days. On a known 
 - **Some lock-ups end early or in parts,** above all since 2020.
 - **The real fee to borrow a new stock isn't known,** and it can be far above 10% just before the date.
 - **The effect was published in 2001,** so others trade it. Expected: about +0.3.
+
+## Result: it fails, and the lock-up isn't the cause
+
+The rule ran once, on 1,497 trades from 2010. Then the costs were checked. The spread estimated from daily prices was compared with the measured spreads of 1,200 stocks in 2013 (SEC MIDAS). For stocks like these, the estimate had a mean of 46 basis points. The quoted spread was 19, and the spread that trades paid was 12. So the test ran again with quoted spreads fitted to the measured ones. The rule and the bar didn't change.
+
+| Monthly | Before costs | After costs, first run | After costs, measured spreads | t | Since 2018 | Since 2023 | Mean trade before costs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **LU1, day 180** | +0.86 | +0.10 | **+0.40** | 1.7 | **+0.44** | +0.41 | +1.55% (error 0.36%) |
+| Day 120, no lock-up ends | +0.93 | +0.10 | +0.47 | 1.9 | +0.86 | +1.54 | +1.67% (error 0.36%) |
+| Day 240, no lock-up ends | +0.18 | -0.73 | -0.34 | -1.4 | -0.14 | -0.42 | +0.29% (error 0.33%) |
+| LU1 with a fee of 30% a year | +0.86 | -0.40 | -0.10 | -0.4 | -0.03 | +0.03 | |
+
+- **LU1 needs +0.6 since 2018 and a t of 2, so it fails.**
+- **The lock-up isn't the cause.** The same trade two months before earns as much. New stocks fall for some months after they list, and stop by about the eighth month. Ritter (1991) reports the long fall of new stocks.
+- **The fee to borrow decides the size of the gain.** It was assumed to be 10% a year.
+- **The same estimate of the spread was used for the micro-caps.** Their result doesn't change. None of the six rules had a t above its bar even before costs.
