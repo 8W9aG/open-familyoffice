@@ -2,6 +2,7 @@ name: Eight sources of return, sized from monthly risk
 description: "A revision of eight-sources-past-risk. It holds the same eight strategies, with the same targets, warm-up and budget. Only the measure of risk changes. The old sizes read the volatility of daily returns. A price that lags, such as that of the bond fund VWEHX, hides risk from one day's return, so that fund gave 36% of the pool's monthly risk since August 2008. Here each size reads the volatility of returns summed over 30 days, in overlapping windows, from the days before only. The claim is that the pool keeps the monthly Sharpe ratio of eight-sources-past-risk, and no member gives more than a third of its monthly risk. The search counts the 102 trials before it and this one. The rules were fixed before the test."
 status: prelive
 weighting: shared_pool
+chosen_by_results: 2026-12-19
 strategies:
   - strategy: crypto-dollar-falling
   - strategy: kalshi-gdp-stock-quarter
