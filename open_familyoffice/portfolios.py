@@ -24,7 +24,7 @@ from labinacan.progress import Stages
 
 from open_familyoffice import portfolio_weights
 from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
-from open_familyoffice.costs import a_shares, cash, futures, fxcarry
+from open_familyoffice.costs import a_shares, cash, futures, fxcarry, offer_fees
 from open_familyoffice.costs import capital as use
 from open_familyoffice.costs.dividend_tax import net_dividends
 from open_familyoffice.data.markets.actions import CLOSE, basis
@@ -310,8 +310,7 @@ def portfolio_market(registry: Registry, records: Records, portfolio: Portfolio,
                      settings: Settings) -> tuple[Market, Records, Dropped]:  # fmt: skip
     """The market that a portfolio runs on, as a strategy's run builds it.
 
-    A study can run the portfolio's policy on it alone, without the members and the reports
-    of :func:`simulated_portfolio`. The regime study's random switches do this (#3126).
+    A study can run the portfolio's policy on it alone, as the regime study does (#3126).
 
     Args:
         registry: The registry.
@@ -344,7 +343,8 @@ def portfolio_market(registry: Registry, records: Records, portfolio: Portfolio,
         m, {t: registry.tickers[t].contract for t in tickers}, own_rolls(registry, records, tickers)
     )  # a stated rule's rolls (#2836)
     m = a_shares.abroad(m, registry, records, at, settings.currency)  # its currency too (#1547)
-    m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
+    m = replace(fxcarry.carried(m, registry, records),  # each pair earns its rates' gap (#1081)
+                loans=offer_fees.loans(registry, records, held, at))  # fmt: skip
     return fee_venues.venued(m, registry), records, dropped  # a crypto pair pays fees (#1347)
 
 
