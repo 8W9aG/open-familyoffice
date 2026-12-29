@@ -182,7 +182,7 @@ def _start(held: Held, starting: Mapping[str, int], exposures: Mapping[str, Sequ
     before = {sid: held.pop(sid) for sid in starting if sid in held}  # their capital is free
     locked = sum(c for _, _, c in held.values())
     asks = {sid: min(exposures[sid][k], limit) for sid, k in starting.items()}
-    wanted = {s: a for s, a in asks.items() if a > 0}
+    wanted = {s: a for s, a in asks.items() if a > 0}  # pragma: no mutate, equivalent: 0 gets 0
     given, cut = grants(wanted, max(budget - locked, 0.0), first)
     paid = 0.0
     for sid, k in starting.items():
