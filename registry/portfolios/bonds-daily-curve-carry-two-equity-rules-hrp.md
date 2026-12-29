@@ -14,7 +14,7 @@ The portfolio's horizon is the finest of its members' horizons (`schedule.finest
 
 - **Claim:** A Treasury duration sleeve hedges two daily equity sleeves, so under HRP the book beats each member's Sharpe ratio over cash.
 - **Rule:** Hold `treasury-curve-carry`, `us-intl-dual-momentum-daily` and `pead-sp100-sue`, weighted by hierarchical risk parity over 63 daily bars.
-- **Result:** Sharpe +0.33 against buy-and-hold's +0.70 from 1962 to 2026, with a drawdown of 36% against 51%, and a DSR of 0.997; candidate.
+- **Result:** Sharpe +0.35 against buy-and-hold's +0.70 from 1962 to 2026, with a drawdown of 36% against 51%, and a DSR of 0.998; candidate.
 
 ## The claim
 
@@ -111,3 +111,15 @@ The thesis cites two sources outside the members' own: López de Prado (2016) an
 ## Note, 2026-12-19: each member decides at its own horizon
 
 Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.32 to +0.34, the maximum drawdown from 26% to 36%, and the turnover from 1.64% to 1.37% a period. The verdict stays "candidate". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.
+
+## Note, 2026-12-30: rerun on the corrected SEC filings (#4857)
+
+#4659 corrected how the SEC filings are read and reran `pead-sp100-sue`, but not this portfolio. This run is as of the same time as the earlier record. The sleeve now agrees with the strategy's own record on all but 2 of their 3,797 shared days. Both days are in 2011, and they differed before too. It differs from the earlier sleeve on 991 days, from 2016 to 2026. The other members' returns alone don't change, and no check changes its result.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +6.31% | +6.40% |
+| Sharpe ratio, net | +0.334 | +0.349 |
+| Maximum drawdown | -36.3% | -35.7% |
+| Deflated Sharpe ratio | 0.997 | 0.998 |
