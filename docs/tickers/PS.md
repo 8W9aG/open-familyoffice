@@ -41,7 +41,7 @@ An unattended run wrote this report. It read the project's registered datasets, 
 | Revenue | $56.6 million | Third quarter of 2026 |
 | Revenue, a year before | $66.2 million | Third quarter of 2025 |
 
-So the market pays about 11 times the equity, and about 67 times four quarters of the latest revenue. The price rests on what buyers expect, and not on what the company has reported so far.
+So the market pays about 11 times the equity, and about 67 times four quarters of the latest revenue. The price rests on what buyers expect, and not on what the company reported so far.
 
 **A second ticker has almost the same name.** The SEC's list also has `PSUS`, Pershing Square USA, Ltd. (CIK 2002660). Its first bar is on the same day. The two are different securities, and section 4 shows that they move very differently.
 
@@ -107,7 +107,7 @@ This report also read five datasets that the registry doesn't name for `PS`: `se
 
 These numbers come from `scripts/ticker_profile.py PS`, through 2026-12-28, and from the daily bars. They describe eight months and test nothing.
 
-**Return and risk.** The return is 100.24% a year at 97.70% volatility. The first figure misleads. Over the eight months the stock rose 58.7%. It more than doubled in the first eight returns, and it has lost 26.3% since then.
+**Return and risk.** The return is 100.24% a year at 97.70% volatility. The first figure misleads. Over the eight months the stock rose 58.7%. It more than doubled in the first eight returns, and it lost 26.3% after that.
 
 | Phase | From | To | `PS` | `PSUS` | `SPY` |
 | --- | --- | --- | ---: | ---: | ---: |
@@ -242,7 +242,7 @@ The volume of 2026-12-11 was more than 11 times the quarter's median, and the pr
 
 **Hindsight.** Each idea comes after a read of the whole history to 2026-12-28. The first, second and fourth count as trials in the family of `new-listings-short`.
 
-- **Hold new stocks that are too dear to short.** From day 100 to day 200, buy the stocks in `new-listings` whose fee is above 20% a year, with a short hedge in `IWM` and `QQQ`. Those are the ones that `new-listings-short` skips, and `PS` rose in that window. Source: section 6. The literature points the other way, because a dear fee usually goes with a price that is too high. Refuted if the hedged return is not above 0 by two standard errors after costs. `data_through: 2026-12-28`.
+- **Hold new stocks that are too dear to short.** From day 100 to day 200, buy each stock in `new-listings` with a fee above 20% a year. Hedge it by selling `IWM` and `QQQ` short. Those are the ones that `new-listings-short` skips, and `PS` rose in that window. Source: section 6. The literature points the other way, because a dear fee usually goes with a price that is too high. Refuted if the hedged return is not above 0 by two standard errors after costs. `data_through: 2026-12-28`.
 - **Test the limit on the fee.** Run `new-listings-short-drift` with limits of 10%, 20% and 40% a year, and charge each stock its own fee. It asks whether the dear stocks fall by more than they cost. Source: [D'Avolio](../literature/market-for-borrowing-stock.md) and section 6. Refuted, as a better rule, if no limit beats 20% after the deflated Sharpe ratio counts all three. `data_through: 2026-12-28`.
-- **Follow an insider who buys at the listing.** Buy a stock in `new-listings` at the close after a Form 4 shows an officer's open-market purchase of $1 million or more in its first ten sessions. Hold it for 120 sessions, with a hedge in `IWM` and `QQQ`. Source: section 2. `PS` had such a purchase, and it rose 52% in the week after the filing, so the example flatters the idea. It needs `sec-insiders` for each stock in the basket. Refuted if the hedged return is not above that of the basket's other stocks over the same days, after costs. `data_through: 2026-12-28`.
+- **Follow an insider who buys at the listing.** The signal is a Form 4 with an officer's open-market purchase of $1 million or more, in a stock's first ten sessions. Buy that stock in `new-listings` at the next close. Hold it for 120 sessions, with a hedge in `IWM` and `QQQ`. Source: section 2. `PS` had such a purchase, and it rose 52% in the week after the filing, so the example flatters the idea. It needs `sec-insiders` for each stock in the basket. Refuted if the hedged return is not above that of the basket's other stocks over the same days, after costs. `data_through: 2026-12-28`.
 - **Size a young stock by its recent moves.** The size of moves persists for about a week here (0.309 at five days) and is gone after a month. For the shorts of `new-listings-short-drift`, set each entry's size from the volatility of the last 10 sessions in place of a fixed 5%. Source: section 4. Refuted if the Sharpe ratio does not beat that of the fixed size after costs. `data_through: 2026-12-28`.
