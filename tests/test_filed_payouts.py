@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 
-from open_familyoffice.storage import filed_payouts
+from open_familyoffice.store import filed_payouts
 from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
