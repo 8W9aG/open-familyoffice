@@ -271,7 +271,8 @@ def book(args: Mapping[str, Any], ctx: Context, read: Read) -> dict[str, float]:
     for offer, sizes, now in held:
         if weekdays(now, offer.expiry) > 0:
             out[offer.ticker] = out.get(offer.ticker, 0.0) - share
-            for fund, size in zip(args["to"], sizes, strict=True):
+            # The sizes have one for each fund, so a mutant of strict is equivalent.
+            for fund, size in zip(args["to"], sizes, strict=True):  # pragma: no mutate
                 name = fund["ticker"]["id"]
                 out[name] = out.get(name, 0.0) + share * size
     return out
@@ -296,7 +297,7 @@ def offering(args: Mapping[str, Any], ctx: Context, back: int, read: Read) -> fl
     if back:
         raise Short
     key: Any = ("offering", id(args))
-    found = ctx.arrays.get(key)
+    found = ctx.arrays.get(key)  # pragma: no mutate, equivalent: a miss works it out again
     if found is None:
         found = ctx.arrays[key] = book(args, ctx, read)
     return float(found.get(ctx.ticker, 0.0))
