@@ -1,5 +1,11 @@
 # New stocks sold short in their second hundred days
 
+## In brief
+
+- **Claim:** the price of a new stock falls from about day 100 to day 200 after its listing.
+- **Rule:** it sells such a stock short at day 100 and buys it back at day 200, with a long hedge in IWM and QQQ.
+- **Result:** 4.9% a year against bills' 2.6% from 1992 to 2026, with a drawdown of 33.4%, and no positions before October 2009; candidate.
+
 ## The claim
 
 The price of a newly listed stock falls against small and growth stocks from about day 100 to day 200 after its listing.
@@ -37,3 +43,23 @@ This part was committed before the harness ran the rule.
 
 - **A repair before the first result.** The first run named four futures in place of stocks with the same symbols: CC, KC, LE and ZS. It was stopped, and its result was not read. The stocks now have the ids `CC.STOCK`, `KC.STOCK`, `LE.STOCK` and `ZS.STOCK`.
 - **A repair after the first result.** The first run was rejected. Its monthly Sharpe ratio was +0.21 from 2010 and +0.37 from 2018, with a drawdown of 39.3%. The new stocks had no quoted spread in the registry, so the harness charged a mean of 80 bp for each trade. The registry now has a fitted spread for each (`scripts/listing_spreads.py`), as #2302 did for the S&P 100. The rule did not change. The result below is from the run with those spreads.
+
+## The result
+
+The verdict is **candidate**. The deflated Sharpe ratio passes. The return over the bills on the whole record is not proved, because the rule holds nothing before October 2009.
+
+| Monthly, over the bills | From 2010 | t | From 2018 | t | From July 2021 | From 2023 |
+| --- | --- | --- | --- | --- | --- | --- |
+| This run, with fitted spreads | +0.47 | 2.0 | +0.67 | 2.0 | +0.36 | +0.26 |
+| The first run, with the estimate from daily ranges | +0.21 | | +0.37 | | +0.08 | +0.01 |
+
+- **The thesis is at its limit.** The t from 2010 is 1.96, just under two standard errors. The study expected +0.94 from 2018.
+- **The costs decided the first verdict.** A cost of 80 bp a trade came from a method that suits stocks with no known spread. The fitted spreads have a median of 19 bp, so one trade costs about half of that.
+
+## What weakens it
+
+- **Most of the gain came in 2021,** after a wave of new listings. The ratio from 2023 is +0.26.
+- **The fee is an estimate.** It comes from options on one day. One stock's fee can be far wrong, and it can rise during the trade.
+- **The stocks with no options are left out.** Half of the study's candidates had no fee.
+- **The spreads are fitted, and to one year.** They are too low in a crisis.
+- **Tax:** the record is before tax, because the tax rules here don't cover short positions.
