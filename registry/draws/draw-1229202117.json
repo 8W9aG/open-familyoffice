@@ -1,0 +1,17 @@
+{
+  "id": "draw-1229202117",
+  "drawn_at": "2026-12-29T20:21:17.921652+00:00",
+  "seed": 921652,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "daily",
+  "unit": "eight-sources-past-risk",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": null,
+  "branch": "experiment/draw-1229202117"
+}
