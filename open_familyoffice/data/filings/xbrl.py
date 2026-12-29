@@ -231,8 +231,8 @@ def _counts(fact: Mapping[str, Any], since: str) -> bool:
         since: The first filing date to read, YYYY-MM-DD, or "" for every filing.
 
     Returns:
-        False for a proxy statement's fact, one filed before ``since``, and one whose period ends
-        after its filing (:func:`reported`).
+        True for a fact that was filed from ``since`` on, whose period had ended by then
+        (:func:`reported`). A proxy statement's fact is never one to read.
     """
     filed: str = fact["filed"]
     return not _proxy(fact) and filed >= since and reported(fact["end"], filed)
@@ -300,7 +300,8 @@ def facts(document: Mapping[str, Any], field: str, since: str = "") -> list[tupl
     :data:`FIELDS` wins. A later filing that repeats a period's value unchanged, as each
     10-K repeats last year's, is left out. So each value after a period's first is a
     restatement. A share count below :data:`MIN_SHARES` is left out (#2532), and so is a
-    proxy statement's fact (:data:`PROXY_FORMS`, #2695) or one that isn't :func:`reported`.
+    proxy statement's fact (:data:`PROXY_FORMS`, #2695). So is a fact that isn't
+    :func:`reported` (#4805).
 
     Args:
         document: The parsed JSON of ``data.sec.gov/api/xbrl/companyfacts/CIK##########.json``.

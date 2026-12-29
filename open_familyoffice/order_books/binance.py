@@ -168,6 +168,7 @@ def read_snapshots(data: bytes, day: date, what: str, span: int = HOUR) -> list[
         if row is None:
             continue
         percent, *pair = map(float, line[SECOND + 1 :].split(","))
+        # float() also reads "nan" and "inf", and every comparison with nan is False.
         good = math.isfinite(percent) and all(0 <= x < math.inf for x in pair)
         if line[:DAY] != day.isoformat() or not _is_time(line[:SECOND]) or not good:
             raise ValueError(f"{what}: a bad row, {line}")

@@ -156,6 +156,7 @@ def coinbase_books(products: Sequence[str], read: Get, clock: Clock) -> Read:
         Each product and its row, which has ``depth`` too.
     """
     states = coinbase.statuses(read)
+    # A delisted product has no book for good, so it isn't counted as a missing one.
     listed = [p for p in products if states.get(p) != "delisted"]
     progress = Progress("Coinbase order books", len(listed))
 
@@ -254,6 +255,7 @@ def polymarket_books(series: Sequence[str], read: Get, clock: Clock) -> Read:
         Returns:
             Its row, or None when it has no book.
         """
+        # The token is read here, so that a market with no token loses only itself.
         token = json.loads(records[market]["clobTokenIds"])[0]
         book = _one(f"{CLOB_URL}?token_id={token}", read)
         if book is None:

@@ -19,59 +19,60 @@ spec = importlib.util.spec_from_file_location("pumpfun_pull", SCRIPT)
 pp = importlib.util.module_from_spec(spec)
 sys.modules.setdefault("pumpfun_pull", pp)
 spec.loader.exec_module(pp)
+import pumpfun_chain as chain  # noqa: E402  (beside the script above)
 
 
 def _event(mayhem=True, name="Doge é"):
     texts = b"".join(struct.pack("<I", len(t.encode())) + t.encode() for t in (name, "DG", "u"))
     keys = b"".join(bytes([n]) * 32 for n in (1, 2, 3, 4))
-    data = pp.EVENT + texts + keys + struct.pack("<qQQQQ", 1786233600, 1073, 30, 793, 1000)
+    data = chain.EVENT + texts + keys + struct.pack("<qQQQQ", 1786233600, 1073, 30, 793, 1000)
     return data + bytes([5]) * 32 + bytes([mayhem])
 
 
 def _transaction(*datas, program=2, loaded=None):
     """A transaction whose accounts are the payer, another program and, last, pump.fun's."""
-    found = [{"data": pp.b58encode(d), "programIdIndex": program} for d in datas]
+    found = [{"data": chain.b58encode(d), "programIdIndex": program} for d in datas]
     inner = [{"instructions": [*found, {"programIdIndex": 2}]}]
-    keys = ["payer", "other", *([] if loaded else [pp.PROGRAM])]
+    keys = ["payer", "other", *([] if loaded else [chain.PROGRAM])]
     return {"slot": 7, "transaction": {"message": {"accountKeys": keys}},
             "meta": {"innerInstructions": inner, "loadedAddresses": loaded}}  # fmt: skip
 
 
 @pytest.mark.parametrize("data", [b"", b"\0\0\1", bytes(range(40))])
 def test_base58_goes_both_ways(data):
-    assert pp.b58decode(pp.b58encode(data)) == data
+    assert chain.b58decode(chain.b58encode(data)) == data
 
 
 def test_a_known_address_decodes_to_32_bytes():
-    assert len(pp.b58decode(pp.MINT_AUTHORITY)) == 32
+    assert len(chain.b58decode(chain.MINT_AUTHORITY)) == 32
 
 
 def test_a_launch_is_read_from_the_event_of_the_program():
-    (found,) = pp.launches(_transaction(b"other", _event()))
+    (found,) = chain.launches(_transaction(b"other", _event()))
     assert found["token_name"] == "Doge é" and found["symbol"] == "DG" and found["slot"] == 7
-    assert found["mint"] == pp.b58encode(bytes([1]) * 32)
-    assert found["tx_signer"] == pp.b58encode(bytes([3]) * 32)
-    assert found["creator"] == pp.b58encode(bytes([4]) * 32)
+    assert found["mint"] == chain.b58encode(bytes([1]) * 32)
+    assert found["tx_signer"] == chain.b58encode(bytes([3]) * 32)
+    assert found["creator"] == chain.b58encode(bytes([4]) * 32)
     assert (found["virtual_token_reserves"], found["virtual_sol_reserves"]) == (1073, 30)
     assert found["block_time"] == "2026-08-09T00:00:00+00:00" and found["is_mayhem_mode"] is True
 
 
 def test_an_event_with_no_flag_or_a_false_one_is_not_mayhem():
-    found = pp.launches(_transaction(_event(mayhem=False), _event()[:-33]))
+    found = chain.launches(_transaction(_event(mayhem=False), _event()[:-33]))
     assert [f["is_mayhem_mode"] for f in found] == [False, False]
-    assert pp.launches(_transaction(b"other")) == []
+    assert chain.launches(_transaction(b"other")) == []
 
 
 def test_an_event_that_another_program_was_sent_is_not_a_launch():  # #4805
-    assert pp.launches(_transaction(_event(), program=1)) == []
-    loaded = {"writable": ["pool"], "readonly": ["x", pp.PROGRAM]}
-    assert [len(pp.launches(_transaction(_event(), program=n, loaded=loaded)))
+    assert chain.launches(_transaction(_event(), program=1)) == []
+    loaded = {"writable": ["pool"], "readonly": ["x", chain.PROGRAM]}
+    assert [len(chain.launches(_transaction(_event(), program=n, loaded=loaded)))
             for n in (2, 3, 4)] == [0, 0, 1]  # fmt: skip
 
 
 def test_the_signatures_must_end(monkeypatch):  # #4805
-    monkeypatch.setattr(pp, "PAGE", 1)
-    monkeypatch.setattr(pp, "PAGES", 3)
+    monkeypatch.setattr(chain, "PAGE", 1)
+    monkeypatch.setattr(chain, "PAGES", 3)
     asked = []
 
     def call(method, params):
@@ -79,7 +80,7 @@ def test_the_signatures_must_end(monkeypatch):  # #4805
         return [{"signature": f"s{len(asked)}", "slot": 1, "blockTime": 2, "err": None}]
 
     with pytest.raises(ValueError, match="^the signatures before s3 have no end in 3 pages$"):
-        list(pp.signatures("e", "a", call))
+        list(chain.signatures("e", "a", call))
     assert asked == ["e", "s1", "s2"]
 
 
@@ -94,17 +95,17 @@ def test_a_list_of_files_that_is_too_large_is_refused(tmp_path, monkeypatch):  #
 
 
 def test_the_pages_of_signatures_follow_each_other(monkeypatch):
-    monkeypatch.setattr(pp, "PAGE", 2)
+    monkeypatch.setattr(chain, "PAGE", 2)
     asked = []
     pages = [["d", "c"], ["b"]]
 
     def call(method, params):
         asked.append(params[1]["before"])
-        assert params[0] == pp.MINT_AUTHORITY and params[1]["until"] == "a"
+        assert params[0] == chain.MINT_AUTHORITY and params[1]["until"] == "a"
         return [{"signature": s, "slot": 1, "blockTime": 2, "err": "x" if s == "c" else None}
                 for s in pages.pop(0)]  # fmt: skip
 
-    found = list(pp.signatures("e", "a", call))
+    found = list(chain.signatures("e", "a", call))
     assert [(f["signature"], f["ok"]) for f in found] == [("d", True), ("c", False), ("b", True)]
     assert asked == ["e", "c"]
 
@@ -121,11 +122,11 @@ def test_the_rpc_waits_and_asks_again(monkeypatch):
         return io.BytesIO(json.dumps(answer).encode())
 
     monkeypatch.setattr(pp.urllib.request, "urlopen", urlopen)
-    assert pp.rpc("getSlot", [], sleep=waits.append) == 5
+    assert chain.rpc("getSlot", [], sleep=waits.append) == 5
     assert waits == [2, 4]
     answers[:] = [{"error": "no"}] * 2
     with pytest.raises(RuntimeError, match="^getSlot failed 2 times: no$"):
-        pp.rpc("getSlot", [], tries=2, sleep=waits.append)
+        chain.rpc("getSlot", [], tries=2, sleep=waits.append)
 
 
 def test_only_the_files_of_a_table_that_reach_into_the_span_are_read():

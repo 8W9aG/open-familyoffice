@@ -22,7 +22,8 @@ def ask_once(
 
     The time is written before the call. So a call that times out, or that the tick's time limit
     stops, waits too: the model can have worked on it (#4805). The caller removes the file once
-    it has kept the reading.
+    it has kept the reading. A request that was refused or not sent, or that has no key, doesn't
+    wait, and its error goes through.
 
     Args:
         failed: The file that holds the time of the last call that gave no reading.
@@ -34,8 +35,6 @@ def ask_once(
 
     Raises:
         ValueError: The reply gave no reading, or a call less than :data:`RETRY_AFTER` ago did.
-        URLError: The request was refused or not sent. The next pull asks again.
-        FetchSkipped: There is no key. The next pull asks again.
     """
     from open_familyoffice.data.markets.fetchers import FetchSkipped  # it imports narrative
 
