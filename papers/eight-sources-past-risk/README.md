@@ -209,6 +209,7 @@ The pool's returns are also autocorrelated. Lo's correction on eleven monthly la
 - **The order of the split.** The mean of two orders is a convention. The two orders differ by 0.03 on days over the full run, which is small beside the intervals.
 - **One warm-up and one window.** We tested a warm-up of 365 days and an expanding window only, because each other choice would be a new trial.
 - **The steps of the split.** The two steps in Table 2 have percentile intervals only. Ledoit and Wolf (2008) did not test a percentile interval, and the studentised test is less sure of the whole gap with all eight members. The intervals near zero in Table 2 should be read with that in mind. The block length is fixed and not calibrated.
+- **A fault in the company quality member.** For some companies, `gross-profitability-sp100` subtracts only a part of the cost from revenue, so it held UnitedHealth, Halliburton and FedEx by an error (#1886). [A revision](../../registry/strategies/gross-profitability-sp100-full-cost.md) corrects the measure, and its return on the shared days is 1.5% a year lower, with a t-statistic of −0.9. The pool here keeps the first strategy. We did not test the pool with the revision.
 - **The 1990s.** For about ten years the pool is one member, so the full run mixes a one-source pool with an eight-source one.
 
 ## Conclusion
