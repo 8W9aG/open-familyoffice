@@ -206,8 +206,8 @@ def _proxy(fact: Mapping[str, Any]) -> bool:
 def reported(end: str, filed: str) -> bool:
     """Whether a period had ended when its filing came (#4800).
 
-    A filer can write a wrong year. A rule that reads the newest period would then keep that one,
-    and a pull that starts at the newest bar would miss every later filing.
+    A filer can write a wrong year. A rule that reads the newest period would then keep that one.
+    A pull that starts at the newest bar would miss every later filing.
 
     Args:
         end: The period's end, as the filing writes it.
