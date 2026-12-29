@@ -1,0 +1,22 @@
+name: GOVT short-term weekly momentum
+description: "Weekly short-horizon momentum falsification test on iShares U.S. Treasury Bond ETF (GOVT), grounded in docs/tickers/GOVT.md. GOVT displays negative lag-1 autocorrelation (-0.044) and a 5-bps bid-ask spread, so chasing 21-day bond trends weekly should fail after turnover costs. Each week it holds GOVT scaled to a 6% annualized volatility target whenever trailing 21-day return is positive, holding three-month Treasury bills otherwise. The benchmark is GOVT bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [GOVT]
+parameters:
+  lookback: 21
+  vol_window: 21
+  target_vol: 0.06
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, lookback) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moskowitz, Ooi, and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
