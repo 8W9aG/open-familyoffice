@@ -6,7 +6,7 @@ Draw `draw-1211125732`: an explore draw for a quarterly strategy in the crypto m
 
 - **Claim:** A Coinbase coin that beat bitcoin over the last quarter keeps beating it over the next quarter (an "altcoin season").
 - **Rule:** At the start of each quarter, hold in equal shares bitcoin and each of 13 coins whose 91-day return was at least bitcoin's, long only.
-- **Result:** Sharpe +0.64 against the benchmark's +0.74 from 2016 to 2026, with a drawdown of 91% against 93%; candidate.
+- **Result:** Sharpe +0.65 against the benchmark's +0.74 from 2016 to 2026, with a drawdown of 91% against 93%; candidate.
 
 ## The claim
 
@@ -75,3 +75,7 @@ The BTC-USD column is my own count from the same bars and the record's bill rate
 ## Literature issues
 
 - None opened. Liu, Tsyvinski and Wu is in `docs/literature/crypto-risk-factors.md`, and #2655 already covers Dobrynskaya (2023). The "altcoin season" is a practitioners' term with no single source to review.
+
+## Note, 2026-12-30: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held up to 138% of its capital. Now the purchase waits for the sale (#4243). The reruns of #4271 missed this record, and #4883 found it. The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from +0.640 to +0.649, and the largest drawdown goes from 91.4% to 90.8%. The verdict stays *candidate*. The text above keeps the figures of the earlier run.

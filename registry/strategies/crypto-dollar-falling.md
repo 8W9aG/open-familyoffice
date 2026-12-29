@@ -6,7 +6,7 @@ Draw `draw-1203072012`: an explore draw (`strategies`, `crypto`, `quarterly`). T
 
 - **Claim:** Crypto earns more in a quarter after the broad dollar falls, so holding it only then beats holding it always.
 - **Rule:** At the start of each quarter, hold BTC-USD and ETH-USD when FRED's broad dollar index fell over its last 63 values, else bills.
-- **Result:** Sharpe +1.51 against BTC-USD's +1.12 from 2015 to 2026, with a drawdown of 68% against 88%; candidate.
+- **Result:** Sharpe +1.51 against BTC-USD's +1.13 from 2015 to 2026, with a drawdown of 68% against 88%; candidate.
 
 ## The claim
 
@@ -90,3 +90,7 @@ The gate held through 2017's three best quarters. It was out for all of 2022 (âˆ
 ## Note, 2026-12-14: protocol version 11
 
 From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio beats its benchmark's by 0.0128 a period, and its mean excess is -0.000266 a period. The returns are the same as before, apart from new data at the end. The verdict moves from "candidate" to "paper trade".
+
+## Note, 2026-12-30: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held up to 102% of its capital. Now the purchase waits for the sale (#4243). The reruns of #4271 missed this record, and #4883 found it. The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from +1.506 to +1.508, and the largest drawdown goes from 68.1% to 67.9%. The verdict stays *candidate*. The text above keeps the figures of the earlier run.

@@ -6,7 +6,7 @@ Draw `draw-1211134251`: an explore draw for a monthly strategy in the crypto mar
 
 - **Claim:** Among the coins Coinbase listed by 2019, the coins nearest their 52-week high earn more next month than the average coin (George and Hwang).
 - **Rule:** At the start of each month, hold in equal shares the four of 14 coins whose close is nearest their 365-day high, long only.
-- **Result:** Sharpe +0.67 against buy and hold's +0.73 from 2016 to 2026, with a drawdown of 89% against 92%; candidate.
+- **Result:** Sharpe +0.68 against buy and hold's +0.73 from 2016 to 2026, with a drawdown of 89% against 92%; candidate.
 
 ## The claim
 
@@ -75,3 +75,7 @@ The source's sample ends in December 2001, before any coin traded, so the whole 
 ## Literature
 
 George and Hwang (2004) has no page in `docs/literature/`. #2698 asks for its review.
+
+## Note, 2026-12-30: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held up to 124% of its capital. Now the purchase waits for the sale (#4243). The reruns of #4271 missed this record, and #4883 found it. The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from +0.673 to +0.677, and the largest drawdown goes from 89.0% to 88.8%. The verdict stays *candidate*. The text above keeps the figures of the earlier run.
