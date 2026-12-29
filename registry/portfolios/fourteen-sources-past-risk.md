@@ -2,6 +2,12 @@
 
 Issue #4813. This portfolio revises [`eight-sources-past-risk`](eight-sources-past-risk.md). The sections before *The result* were written and committed before the portfolio's one test here.
 
+## In brief
+
+- **Claim:** A pool of fourteen strategies that move little with each other has a monthly Sharpe ratio of 2.0 or more from 2018.
+- **Rule:** Hold the fourteen strategies in one pool of capital, each at a target volatility of 0.75% a year, or two-thirds of that, over its volatility so far.
+- **Result:** Monthly Sharpe +1.67 from 2018, under the 2.0 that it needed, with a maximum drawdown of 3.3%; paper trade.
+
 ## The claim
 
 A pool of fourteen strategies that move little with each other has a Sharpe ratio over the bills of 2.0 or more, on monthly returns from 2018, after costs.
@@ -32,3 +38,32 @@ The search's own model gives a monthly ratio of +2.09 from 2018, +1.85 from July
 - An earlier pool had +2.02 in the model, and +1.76 with the harness's record of one member.
 
 The claim is refuted if the monthly ratio from 2018 is under 2.0. The rules don't change after the test, whatever the result.
+
+## The result
+
+**The claim is refuted.** The monthly Sharpe ratio over the bills is +1.67 from 2018, and it needed 2.0. The verdict is still paper trade, because the pool passes each check that decides the verdict.
+
+| Monthly returns over the bills, after costs | Sharpe ratio |
+| --- | --- |
+| From 1991, the whole record | +1.40 |
+| From 2016 | +1.75 |
+| **From 2018** | **+1.67** (t 5.0) |
+| From July 2021 | +1.36 |
+| From 2023 | +1.63 |
+
+| Whole record | This pool | Bills |
+| --- | --- | --- |
+| Return a year | 6.7% | 4.1% |
+| Volatility | 1.8% | 0.4% |
+| Maximum drawdown | 3.3% | 0.0% |
+
+- **It has the best monthly ratio from 2018 of the portfolios on record.** The next one has +1.39, and `eight-sources-equal-risk` has +1.34. That comparison was made after the test, and many portfolios were compared.
+- **The model was too high.** It gave +2.09. The tax on the funds' distributions, the repairs to one member's data and the harness's costs lower it. The pool also pays for each change of a member's size, and for each cut when the capital runs out. That happens in 5.5% of the periods.
+- **2026 is a loss so far,** of 1.7% against the bills. Every full year from 2006 gained.
+- **The deflated Sharpe ratio is 1.00,** over 200 trials.
+
+## What it can't show
+
+- **Not every member can trade now.** `football-pinnacle-value-all-outcomes` needs Pinnacle's prices, and its record stops in May 2025.
+- **The fee to borrow a share during an offer is assumed,** at one level for all offers. A higher real fee lowers the two rights-offering members.
+- **The members were chosen on these years,** as *Hindsight* says. So the ratio to expect from here is lower.
