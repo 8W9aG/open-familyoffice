@@ -38,7 +38,7 @@ Refuted: a Sharpe ratio at or below 1/N's, or a verdict of `rejected`. Among the
 
 ## The result
 
-**Note, 2026-12-28 (#1886): the fault in the measure has a revision.** [`gross-profitability-sp100-full-cost`](gross-profitability-sp100-full-cost.md) ranks on the gross profit after the full cost of sales. It never holds UNH, HAL or FDX. Its Sharpe ratio is +0.72, below 1/N's +0.81. This strategy keeps its first measure, because the live portfolio `eight-sources-equal-risk` holds it (#4663).
+**Note, 2026-12-28 (#1886): the fault in the measure has a revision.** [`gross-profitability-sp100-full-cost`](gross-profitability-sp100-full-cost.md) ranks on the gross profit after the full cost of sales. It never holds UNH, HAL or FDX. Its Sharpe ratio is +0.72, below 1/N's +0.81. This strategy keeps its first measure, because the live portfolio `eight-sources-equal-risk` holds it. The maintainer decided on 2026-12-28 to keep it there and let the paper trade run on (#4663).
 
 **Note, 2026-12-09 (#2302): rerun with quoted spreads, still a candidate.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 3.8% of the starting capital, against 31.4% before. The Sharpe ratio is +0.76, against +0.75, and the return a year is 14.0%, against 13.8%. Buy-and-hold has a Sharpe ratio of +0.83. The DSR is 0.999 over 1 trial, against 0.999. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 

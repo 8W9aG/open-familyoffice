@@ -1,0 +1,93 @@
+name: The rebound after the month-end fix, on each country's own equities, after a large gap
+description: "A revision of fx-month-end-equity-hedge, whose one dollar signal, SPY against EFA, says little about each country, and which paid costs every month. Melvin and Prins (2015) find that equity hedgers sell a currency at the month-end London fix after its country's equities outperform, and that most of the move is then reversed. On the first weekday of each month, this holds EURUSD, GBPUSD, AUDUSD and NZDUSD, a quarter of the book each: long when the country's equity fund (EWG, EWU, EWA or ENZL), in its own currency and with dividends, beat SPY by more than 2% over the 20 bars to the bar before the fill, and short when it trailed by more than 2%. It holds bills in the rest of the book and on all other days. The 2% is where the source's effect pays the quoted spread. It was not tuned. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: fx-month-end-equity-hedge
+tickers: [EURUSD, GBPUSD, AUDUSD, NZDUSD]
+datasets:
+  - {dataset: yahoo-finance, symbol: SPY}
+  - {dataset: yahoo-finance, symbol: EWG}
+  - {dataset: yahoo-finance, symbol: EWU}
+  - {dataset: yahoo-finance, symbol: EWA}
+  - {dataset: yahoo-finance, symbol: ENZL}
+parameters:
+  window: 20
+  one: 1
+  two: 2
+  three: 3
+  big: 0.02
+  small: -0.02
+  share: 0.25
+rule:
+  # Each `and` reads one pair: the price equals that pair's own close only on its own bars.
+  score:
+    difference:
+      a:
+        or:
+          of:
+            - and:
+                of:
+                  - {ge: {a: {price: {}}, b: {ticker: {id: EURUSD}}}}
+                  - {le: {a: {price: {}}, b: {ticker: {id: EURUSD}}}}
+                  - {gt: {a: {return: {of: {ratio: {a: {ratio: {a: {series: {dataset: yahoo-finance, symbol: EWG, field: Adj Close}}, b: {price: {}}}}, b: {series: {dataset: yahoo-finance, symbol: SPY, field: Adj Close}}}}, window: window}}, b: {value: {name: big}}}}
+            - and:
+                of:
+                  - {ge: {a: {price: {}}, b: {ticker: {id: GBPUSD}}}}
+                  - {le: {a: {price: {}}, b: {ticker: {id: GBPUSD}}}}
+                  - {gt: {a: {return: {of: {ratio: {a: {ratio: {a: {series: {dataset: yahoo-finance, symbol: EWU, field: Adj Close}}, b: {price: {}}}}, b: {series: {dataset: yahoo-finance, symbol: SPY, field: Adj Close}}}}, window: window}}, b: {value: {name: big}}}}
+            - and:
+                of:
+                  - {ge: {a: {price: {}}, b: {ticker: {id: AUDUSD}}}}
+                  - {le: {a: {price: {}}, b: {ticker: {id: AUDUSD}}}}
+                  - {gt: {a: {return: {of: {ratio: {a: {ratio: {a: {series: {dataset: yahoo-finance, symbol: EWA, field: Adj Close}}, b: {price: {}}}}, b: {series: {dataset: yahoo-finance, symbol: SPY, field: Adj Close}}}}, window: window}}, b: {value: {name: big}}}}
+            - and:
+                of:
+                  - {ge: {a: {price: {}}, b: {ticker: {id: NZDUSD}}}}
+                  - {le: {a: {price: {}}, b: {ticker: {id: NZDUSD}}}}
+                  - {gt: {a: {return: {of: {ratio: {a: {ratio: {a: {series: {dataset: yahoo-finance, symbol: ENZL, field: Adj Close}}, b: {price: {}}}}, b: {series: {dataset: yahoo-finance, symbol: SPY, field: Adj Close}}}}, window: window}}, b: {value: {name: big}}}}
+      b:
+        or:
+          of:
+            - and:
+                of:
+                  - {ge: {a: {price: {}}, b: {ticker: {id: EURUSD}}}}
+                  - {le: {a: {price: {}}, b: {ticker: {id: EURUSD}}}}
+                  - {lt: {a: {return: {of: {ratio: {a: {ratio: {a: {series: {dataset: yahoo-finance, symbol: EWG, field: Adj Close}}, b: {price: {}}}}, b: {series: {dataset: yahoo-finance, symbol: SPY, field: Adj Close}}}}, window: window}}, b: {value: {name: small}}}}
+            - and:
+                of:
+                  - {ge: {a: {price: {}}, b: {ticker: {id: GBPUSD}}}}
+                  - {le: {a: {price: {}}, b: {ticker: {id: GBPUSD}}}}
+                  - {lt: {a: {return: {of: {ratio: {a: {ratio: {a: {series: {dataset: yahoo-finance, symbol: EWU, field: Adj Close}}, b: {price: {}}}}, b: {series: {dataset: yahoo-finance, symbol: SPY, field: Adj Close}}}}, window: window}}, b: {value: {name: small}}}}
+            - and:
+                of:
+                  - {ge: {a: {price: {}}, b: {ticker: {id: AUDUSD}}}}
+                  - {le: {a: {price: {}}, b: {ticker: {id: AUDUSD}}}}
+                  - {lt: {a: {return: {of: {ratio: {a: {ratio: {a: {series: {dataset: yahoo-finance, symbol: EWA, field: Adj Close}}, b: {price: {}}}}, b: {series: {dataset: yahoo-finance, symbol: SPY, field: Adj Close}}}}, window: window}}, b: {value: {name: small}}}}
+            - and:
+                of:
+                  - {ge: {a: {price: {}}, b: {ticker: {id: NZDUSD}}}}
+                  - {le: {a: {price: {}}, b: {ticker: {id: NZDUSD}}}}
+                  - {lt: {a: {return: {of: {ratio: {a: {ratio: {a: {series: {dataset: yahoo-finance, symbol: ENZL, field: Adj Close}}, b: {price: {}}}}, b: {series: {dataset: yahoo-finance, symbol: SPY, field: Adj Close}}}}, window: window}}, b: {value: {name: small}}}}
+  # Since August 2010 the pairs have a Sunday bar and no Friday bar (#933). So the last bar before
+  # the fill is the one with 2 days left in the month, or, when the month's last weekday is a
+  # Friday, the Thursday before it: 2 weekdays left, after a bar with 3.
+  when: >-
+    (month_end(all) >= $two and month_end(all) <= $two)
+    or (month_end(weekdays) >= $two and month_end(weekdays) <= $two
+    and lag(month_end(weekdays), one) >= $three and lag(month_end(weekdays), one) <= $three)
+  sizing:
+    weights: equal
+    side: sign
+    cap: share
+benchmark: cash
+source:
+  cite: Melvin and Prins (2015)
+  sample_end: 2012-12-31
+  published: 2015
+wanted:
+  - dataset: country-equity-indices
+    provider: "MSCI or national exchanges"
+    access: paid
+    adds: "Daily total-market indices of the euro area, the UK, Australia and New Zealand, each in its own currency at its own close."
+    expected: "Replaces Germany's fund with the whole euro area, starts New Zealand before 2010, and removes the gap between the fund's New York close and the pair's close."
+    impact: medium
