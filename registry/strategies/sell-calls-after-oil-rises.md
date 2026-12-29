@@ -110,7 +110,7 @@ The intervals come from a circular block bootstrap of the paired daily returns, 
 
 This agrees with `nasdaq-futures-after-oil-falls`, which also found an edge only before 2008. Neither gap is far from noise, so this doesn't prove that the paper's publication removed it.
 
-**Costs hid what there was in the early years.** The rule switched 194 times, 5.7 a year. The harness charges wide spreads before decimalisation in 2001, so costs took over 1% a year in most years from 1997 to 2001, and about 0.15% a year since. With no cost for the switches, the Sharpe ratio over the bills would be 0.30 against 0.27 to 2008, and 0.71 against 0.72 from 2009. So costs explain the early shortfall, and not the later one.
+**Costs hid what there was in the early years.** The rule switched 194 times, 5.7 a year. The harness charges wide spreads before decimalisation in 2001, so costs took 1.2% to 2.3% a year from 1997 to 2001, and about 0.15% a year since. With no cost for the switches, the Sharpe ratio over the bills would be 0.30 against 0.27 to 2008, and 0.71 against 0.72 from 2009. So costs explain the early shortfall, and not the later one.
 
 **In a crash, oil fell with stocks.** The rule then held `SPY` with no premium. I chose these spans after I saw the result.
 
@@ -134,7 +134,7 @@ This agrees with `nasdaq-futures-after-oil-falls`, which also found an edge only
 - **The cause of each oil move.** Kilian and Park's point stands: a rise from demand is good news for stocks. The New York Fed's split of oil moves would tell the two apart (`oil-price-dynamics` under `wanted`). I name that source from memory, and this unattended run did not check its present state.
 - **The paper's own text.** The review rests on the abstract and summaries. So I don't know its sample end, and the split is at its publication.
 - **The option costs before 2008.** The harness charges one mean roll cost from 2008 to 2026, which is probably too low before then.
-- **The years before 1993.** `CBOE-BXMD` and WTI start in 1986, but `SPY` starts in 1993. The sample has no 1987 or 1990, when oil rose before stocks fell.
+- **The years before 1993.** `CBOE-BXMD` and WTI start in 1986, but `SPY` starts in 1993. So the sample misses the crash of 1987, and 1990, when oil rose and stocks fell.
 
 ## Literature issues opened
 
