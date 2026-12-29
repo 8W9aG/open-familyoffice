@@ -147,6 +147,29 @@ def test_a_block_states_the_days_of_its_risk(tmp_path):
     assert daily.risk_days is None and "risk_days" not in daily.hashed()
 
 
+def test_a_block_names_the_strategies_to_serve_first(tmp_path):
+    found = read(_path(tmp_path), {"pool": {"first": ["c", "a"]}}, SHARED_POOL, ["a", "b", "c"])
+    assert found.first == ("a", "c") and found.hashed()["first"] == ["a", "c"]
+    plain = _read(tmp_path, {})  # a pool that names none keeps its fingerprint
+    assert plain.first == () and "first" not in plain.hashed()
+
+
+@pytest.mark.parametrize(
+    ("first", "message"),
+    [
+        ("a", "the pool's first is 'a': list strategies, each once"),
+        ([], "the pool's first is []: list strategies, each once"),
+        (["a", "a"], "the pool's first is ['a', 'a']: list strategies, each once"),
+        (["z", "a", 4], "the pool's first names 4, z, not held"),
+        (["b", "a"], "the pool's first names every strategy: leave one out"),
+    ],
+)
+def test_a_wrong_list_of_the_first_strategies_is_refused(tmp_path, first, message):
+    with pytest.raises(RegistryError) as error:
+        _read(tmp_path, {"first": first})
+    assert str(error.value) == f"{tmp_path / 'portfolios' / 'p.yaml'}: {message}"
+
+
 def test_a_pool_with_risks_is_not_live(tmp_path):
     f = {"pool": {"risks": {"a": 0.1}, "warm_up": 9}, "status": "live"}
     with pytest.raises(RegistryError) as error:

@@ -12,7 +12,8 @@ the end of each of its periods, and its exposure and its return in each.
   (its targets or its stakes), so the request reads no later data.
 - **A grant** lasts to the end of the sleeve's period. A placed bet, or a position held for a
   month, can't be cut halfway. So the requests made at a time share the capital that no
-  running sleeve holds, pro rata when they ask for more than that.
+  running sleeve holds, pro rata when they ask for more than that. A pool can name sleeves to
+  serve first (``PoolSpec.first``). The others then share what those leave (#4859).
 - **A multiplier** is a sleeve's capital over its demand. The sleeve then runs at that share
   of the bankroll, as it ran alone on all of it. A sleeve with no exposure in a period asks
   for nothing. It keeps its last multiplier for that period, so that the costs of leaving
@@ -43,7 +44,7 @@ venue would need its own balance.
 from __future__ import annotations
 
 import statistics
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -106,12 +107,14 @@ def spans(own: Sequence[str], times: Sequence[str]) -> list[int | None]:
     return out
 
 
-def grants(asks: Mapping[str, float], free: float) -> tuple[dict[str, float], bool]:
+def grants(asks: Mapping[str, float], free: float,
+           first: Collection[str] = ()) -> tuple[dict[str, float], bool]:  # fmt: skip
     """Share the free capital among the requests made at one time.
 
     Args:
         asks: Each request, by the sleeve's id.
         free: The capital that no running sleeve holds.
+        first: The sleeves that share it before the others do.
 
     Returns:
         Each sleeve's capital, and whether the requests were cut.
@@ -121,7 +124,14 @@ def grants(asks: Mapping[str, float], free: float) -> tuple[dict[str, float], bo
         ({'a': 0.5, 'b': 0.25}, False)
         >>> grants({"a": 0.5, "b": 0.5}, 0.5)
         ({'a': 0.25, 'b': 0.25}, True)
+        >>> grants({"a": 0.5, "b": 0.5}, 0.75, ["b"])
+        ({'b': 0.5, 'a': 0.25}, True)
     """
+    if early := {sid: a for sid, a in asks.items() if sid in first}:
+        given, short = grants(early, free)
+        late = {sid: a for sid, a in asks.items() if sid not in first}
+        rest, cut = grants(late, max(free - sum(given.values()), 0.0))
+        return given | rest, short or cut
     total = sum(asks.values())
     if total <= free:
         return dict(asks), False
@@ -152,7 +162,7 @@ Held = dict[str, tuple[int, float, float]]  # each running sleeve: (period, mult
 
 def _start(held: Held, starting: Mapping[str, int], exposures: Mapping[str, Sequence[float]],
            limit: float, charge: Charge | None, j: int, wealth: float,
-           budget: float = BUDGET) -> tuple[float, bool]:  # fmt: skip
+           budget: float = BUDGET, first: Collection[str] = ()) -> tuple[float, bool]:  # fmt: skip
     """Grant the requests of the sleeves whose periods start at one time, in ``held``.
 
     Args:
@@ -164,6 +174,7 @@ def _start(held: Held, starting: Mapping[str, int], exposures: Mapping[str, Sequ
         j: The calendar's index of the time.
         wealth: The pool's value at the time, as a share of its start.
         budget: The capital that the pool holds.
+        first: The sleeves that the pool serves before the others.
 
     Returns:
         The charges paid, as a share of the starting bankroll, and whether a request was cut.
@@ -171,7 +182,8 @@ def _start(held: Held, starting: Mapping[str, int], exposures: Mapping[str, Sequ
     before = {sid: held.pop(sid) for sid in starting if sid in held}  # their capital is free
     locked = sum(c for _, _, c in held.values())
     asks = {sid: min(exposures[sid][k], limit) for sid, k in starting.items()}
-    given, cut = grants({s: a for s, a in asks.items() if a > 0}, max(budget - locked, 0.0))
+    wanted = {s: a for s, a in asks.items() if a > 0}
+    given, cut = grants(wanted, max(budget - locked, 0.0), first)
     paid = 0.0
     for sid, k in starting.items():
         d = exposures[sid][k]
@@ -192,7 +204,8 @@ def _start(held: Held, starting: Mapping[str, int], exposures: Mapping[str, Sequ
 def pooled(times: Sequence[str], owns: Mapping[str, Sequence[str]],
            exposures: Mapping[str, Sequence[float]], excess: Mapping[str, Sequence[float]],
            bills: Sequence[float], cap: float | None = None,
-           charge: Charge | None = None, budget: float = BUDGET) -> Pooled:  # fmt: skip
+           charge: Charge | None = None, budget: float = BUDGET,
+           first: Collection[str] = ()) -> Pooled:  # fmt: skip
     """Run the sleeves as one shared pool of capital.
 
     Args:
@@ -206,6 +219,7 @@ def pooled(times: Sequence[str], owns: Mapping[str, Sequence[str]],
         charge: The cost of moving money in or out of a sleeve, or None when every move is
             free.
         budget: The capital that the pool holds: 1, or a cap on capital use (#3483).
+        first: The sleeves that the pool serves before the others (#4859).
 
     Returns:
         The pool's path.
@@ -232,7 +246,7 @@ def pooled(times: Sequence[str], owns: Mapping[str, Sequence[str]],
         starting = {sid: k for sid, k in now.items() if sid not in held or held[sid][0] != k}
         for sid in [s for s in held if s not in now]:
             del held[sid]  # past its last date, so its capital is free
-        paid, cut = _start(held, starting, exposures, limit, charge, j, wealth, budget)
+        paid, cut = _start(held, starting, exposures, limit, charge, j, wealth, budget, first)
         r = bill + sum(m * excess[sid][j] for sid, (_, m, _) in held.items()) - paid / wealth
         r = max(r, -1.0)  # a loss can't be more than the pool
         wealth *= 1 + r
@@ -304,7 +318,9 @@ def weighed(replays: Mapping[str, Any], excess: Mapping[str, Sequence[float]],
     covers = {sid: spans(own, times) for sid, own in owns.items()}
     run = applied(spec, owns, covers, {sid: rep.exposures for sid, rep in replays.items()}, excess,
                   charge)  # fmt: skip
-    pool = pooled(times, owns, run.exposures, run.excess, bills, cap, run.charge, spec.budget)
+    pool = pooled(
+        times, owns, run.exposures, run.excess, bills, cap, run.charge, spec.budget, spec.first
+    )
     # The cap decides only the report's share of scaled periods, which the next line replaces.
     report = capital.pool_report(pool.path, pool.demands, cap)  # pragma: no mutate
     report[capital.SCALED_DOWN] = Estimate(statistics.fmean(pool.scaled) if pool.scaled else 0.0)
