@@ -37,7 +37,7 @@ sources:
 **Tax** (`open_familyoffice/costs/tax.py`, `open_familyoffice/offshore_funds/__init__.py`):
 
 - **UK:** `SLV` is not on HMRC's list of reporting funds. So the project taxes a gain on it as income, not as a capital gain. `GLD` has been a reporting fund since 2011-10-01, so its gains are capital gains. A UK holder can thus keep less of the same gain from silver than from gold.
-- **US:** the model taxes `SLV` like a share. [GLD](GLD.md) explains that a long-term gain on a gold trust is a gain on a collectible, with a higher maximum rate, and #2739 asks for that fix. This run has no source that says whether `SLV` is treated in the same way.
+- **US:** the model taxes `SLV` like a share. [GLD](GLD.md) explains that a long-term gain on a gold trust is a gain on a collectible, with a higher maximum rate. #2739 asks for that fix. This run has no source that says whether `SLV` is treated in the same way.
 - **Australia:** the 50% discount applies to a gain on shares held for 12 months.
 - **New Zealand:** a gain from trading is income.
 - **UAE:** there is no personal tax on the gain.
