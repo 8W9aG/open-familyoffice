@@ -12,7 +12,7 @@ from datetime import date, datetime
 from functools import cached_property
 from typing import TYPE_CHECKING
 
-from open_familyoffice.costs import a_shares, cash, currency, futures, fxcarry
+from open_familyoffice.costs import a_shares, cash, currency, futures, fxcarry, offer_fees
 from open_familyoffice.costs.dividend_tax import net_dividends
 from open_familyoffice.data.markets import paydates
 from open_familyoffice.fees import venues as fee_venues
@@ -57,6 +57,7 @@ class Market:
         replications: The cost of a monthly roll of each options index, as a share of the
             position's value (``rolls.replicated``, #3925).
         borrow: The yearly fee to borrow each ticker that has its own (#4585).
+        loans: When each ticker's shares are hard to borrow, and the fee then (``offer_fees``).
         halts: The sides that can't trade at each time, for each A share (``a_shares``, #1547).
     """
 
@@ -80,6 +81,7 @@ class Market:
     bar_spreads: dict[str, dict[datetime, float]] = field(default_factory=dict)
     replications: dict[str, float] = field(default_factory=dict)
     borrow: dict[str, float] = field(default_factory=dict)
+    loans: dict[str, list[offer_fees.Loan]] = field(default_factory=dict)
     halts: dict[str, a_shares.Halts] = field(default_factory=dict)
 
     def spread(self, ticker: str, at: datetime) -> float:
@@ -144,4 +146,5 @@ def prepared(m: Market, registry: Registry, records: Records, strategy: Strategy
     )  # a stated rule's rolls (#2836)
     m = a_shares.abroad(m, registry, records, at, base)  # its currency too (#1547)
     m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
+    m = replace(m, loans=offer_fees.loans(registry, records, [strategy], at))  # (#4813)
     return fee_venues.venued(m, registry)  # a spot crypto pair pays its exchange's fees (#1347)

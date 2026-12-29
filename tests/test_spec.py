@@ -113,7 +113,7 @@ def rule(**sizing):
         ({**rule(), "entry": PRICE}, "^rule: unknown field entry$"),
         (
             rule(weights="hrp"),
-            "^rule.sizing.weights: one of equal, score, inverse_volatility, forecast$",
+            "^rule.sizing.weights: one of equal, score, inverse_volatility, forecast, share$",
         ),
         (rule(side="short"), "^rule.sizing.side: one of long, long_short, sign, balanced$"),
         (rule(gross="eleven"), r"^rule.sizing.gross: eleven must be in \(0, 10\]$"),
