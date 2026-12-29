@@ -1766,6 +1766,32 @@
         {
           "type": "object",
           "properties": {
+            "downside": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "window": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "window"
+              ]
+            }
+          },
+          "required": [
+            "downside"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "skewness": {
               "type": "object",
               "properties": {
