@@ -42,10 +42,10 @@ The verdict is **candidate**, as for the parent.
 
 | Monthly, over the bills | From 2010 | t | From 2018 | t | From July 2021 | From 2023 |
 | --- | --- | --- | --- | --- | --- | --- |
-| This rule | +0.50 | 2.1 | +0.72 | 2.2 | +0.42 | +0.25 |
-| The parent, with the same spreads | +0.47 | 2.0 | +0.67 | 2.0 | +0.36 | +0.26 |
+| This rule | +0.50 | 2.0 | +0.72 | 2.2 | +0.42 | +0.25 |
+| The parent, with the same spreads | +0.47 | 1.9 | +0.67 | 2.0 | +0.36 | +0.26 |
 
-- **The claim holds, by a little.** The return over the bills from 2010 is above 0 by 2.1 standard errors, and the ratio from 2018 is close to the expected +0.7.
+- **The claim holds, by a little.** The return over the bills from 2010 is above 0 by 2.0 standard errors, and the ratio from 2018 is close to the expected +0.7.
 - **The reason for the revision was wrong.** The thesis says that two-thirds of the parent's turnover was resizing. But this rule trades almost as much as the parent: a turnover of 1.74% a day against 1.76%. The count of the first run took the trades that open and close hedges, and the trades that close shorts, as resizing. So the fitted spreads made the difference, and the drift added little.
 
 ## What weakens it

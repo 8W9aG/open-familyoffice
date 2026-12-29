@@ -50,10 +50,10 @@ The verdict is **candidate**. The deflated Sharpe ratio passes. The return over 
 
 | Monthly, over the bills | From 2010 | t | From 2018 | t | From July 2021 | From 2023 |
 | --- | --- | --- | --- | --- | --- | --- |
-| This run, with fitted spreads | +0.47 | 2.0 | +0.67 | 2.0 | +0.36 | +0.26 |
+| This run, with fitted spreads | +0.47 | 1.9 | +0.67 | 2.0 | +0.36 | +0.26 |
 | The first run, with the estimate from daily ranges | +0.21 | | +0.37 | | +0.08 | +0.01 |
 
-- **The thesis is at its limit.** The t from 2010 is 1.96, just under two standard errors. The study expected +0.94 from 2018.
+- **The thesis is at its limit.** The t from 2010 is 1.9, just under two standard errors. The study expected +0.94 from 2018.
 - **The costs decided the first verdict.** A cost of 80 bp a trade came from a method that suits stocks with no known spread. The fitted spreads have a median of 19 bp, so one trade costs about half of that.
 
 ## What weakens it
