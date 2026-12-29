@@ -25,7 +25,7 @@ from open_familyoffice.data.markets.actions import DIVIDEND, total_index
 from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.overnight import reads as nights
 from open_familyoffice.rules import cup_reads, dcf_reads, emotion_reads, greenwald, pair_reads
-from open_familyoffice.rules.bartime import acting, hours, month_days, weekend
+from open_familyoffice.rules.bartime import acting, currency_pair, hours, month_days, weekend
 from open_familyoffice.rules.feed import Readings as Feed
 from open_familyoffice.rules.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, PERIODS, Parameters
 from open_familyoffice.rules.tracks import _extend_track as _extend_track
@@ -364,12 +364,12 @@ class Context:
             )
         if op in MONTH_DAYS:
             weekdays, end = key[3] == "weekdays", op == "month_end"
+            pair = currency_pair(self.data, self.ticker)
             return (
                 self.data.ticker(self.ticker),
-                lambda bs: [
-                    month_days(b.time, weekdays=weekdays, end=end) for b in bs if CLOSE in b.values
-                ],
-            )
+                lambda bs: [month_days(b.time, weekdays=weekdays, end=end, pair=pair)
+                            for b in bs if CLOSE in b.values],
+            )  # fmt: skip
         if op == "volume":
             return self.data.ticker(self.ticker), lambda bs: _volumes(bs, key[2] == "quote")
         if op == "price":

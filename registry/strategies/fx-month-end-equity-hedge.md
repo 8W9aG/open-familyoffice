@@ -6,7 +6,7 @@ Draw `draw-1204013933`: an explore draw for a daily strategy in the fx market. T
 
 - **Claim:** When US equities beat foreign equities over a month, the dollar falls on the month's last weekday, as equity hedgers rebalance at the 4pm fix.
 - **Rule:** On each month's last weekday, hold EURUSD, GBPUSD, AUDUSD and NZDUSD long when SPY beat EFA over 20 days, short when it lagged, else bills.
-- **Result:** Sharpe -0.90 and +0.0% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 19%; rejected.
+- **Result:** Sharpe -0.91 and +0.0% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 19%; rejected.
 
 ## The claim
 
@@ -97,3 +97,20 @@ Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so t
 | Deflated Sharpe ratio | 0.000 | 0.000 |
 
 The verdict does not change.
+
+## Rerun with the right days (2026-12-29, #4811)
+
+Yahoo's daily currency bars have no Friday since August 2010. The bar dated Sunday holds Friday's session (#933), but `month_end(weekdays)` counted it as no weekday of its own. So from October 2010, this rule missed its day in the months that end on a Tuesday, and held a day too early as well as the right one in those that end on a Wednesday. Now the bar counts as its Friday. From October 2010 to November 2026, the rule holds the month's last weekday once in 192 of 194 months, against 164 before. The other two are December 2024 and December 2025. Yahoo has no bar for 31 December there, so the bar held is the one dated 1 January. Its spec didn't change, and both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Bars held | 272 | 276 |
+| Return a year, net | +0.02% | +0.04% |
+| Sharpe ratio, net | -0.901 | -0.912 |
+| Maximum drawdown | -19.3% | -19.3% |
+| Costs, of capital | 26.5% | 27.5% |
+| Mean a bar held, over bills, net | -15.0 bp | -14.6 bp |
+| Deflated Sharpe ratio, over 3 trials | 0.000 | 0.000 |
+
+The verdict does not change. The bars that the rule missed were not where its loss came from: costs are still almost all of it.
