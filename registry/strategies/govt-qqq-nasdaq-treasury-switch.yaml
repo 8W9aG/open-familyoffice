@@ -1,0 +1,25 @@
+name: GOVT versus QQQ Nasdaq safe-harbor switch
+description: "Monthly dual-momentum switch between Invesco QQQ Trust (QQQ) and iShares U.S. Treasury Bond ETF (GOVT), grounded in Antonacci (2014), Campbell, Sunderam, and Viceira (2017), and docs/tickers/GOVT.md. Tests whether broad 1- to 30-year Treasuries cushion long-duration growth equities during equity bear markets while stepping aside during synchronized rate shocks. Each month it holds the stronger of QQQ or GOVT by trailing 126-day return whenever its trailing 200-day return is positive, scaled to a 12% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of QQQ and GOVT bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [QQQ, GOVT]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.12
+  top_k: 1
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Antonacci (2014)
+  sample_end: 2013
+  published: 2014
