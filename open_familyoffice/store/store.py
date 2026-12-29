@@ -39,7 +39,6 @@ from open_familyoffice.schedule import BAR_HORIZONS, DAILY
 from open_familyoffice.storage import (
     cot_weeks,
     false_bars,
-    filed_payouts,
     lapsed_forecasts,
     late_posts,
     proxy_facts,
@@ -233,7 +232,7 @@ class Store(GraphVersions, TickState):
         out a surprise against a lapsed forecast (:mod:`storage.lapsed_forecasts`, #4342). It
         leaves out the lines of EIA's gas report that count too early (:mod:`energy.early_gas`,
         #4478). It adds the payments of a fund that Yahoo doesn't list
-        (:mod:`storage.filed_payouts`, #4813).
+        (:mod:`store.filed_payouts`, #4813).
 
         Args:
             source: The series.
