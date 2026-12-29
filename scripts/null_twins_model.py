@@ -32,6 +32,7 @@ from open_familyoffice.pooling.sleeves import Sleeve
 
 BLOCK = 21  # the periods that share one sign: a month of trading days
 CHUNK = 500  # the candidates scored at once, which bounds the memory
+TOP = 64  # the days of highest use that :func:`peaks` looks at first
 TWIN = "~null"  # the ending of a twin's id, before any regime's
 
 
@@ -237,6 +238,32 @@ def _scaled(mean: np.ndarray, spread: np.ndarray, peak: np.ndarray, risk: float,
     return out
 
 
+def peaks(use: np.ndarray, hit: np.ndarray) -> np.ndarray:
+    """The peak capital in use of each pool on each draw.
+
+    Almost every draw holds one of a pool's :data:`TOP` highest days. So only a draw that holds
+    none of them reads every day.
+
+    Args:
+        use: The capital in use, one row a day, one column a pool.
+        hit: Whether each draw holds each day, one row a draw.
+
+    Returns:
+        One row a draw, one column a pool.
+    """
+    out = np.empty((len(hit), use.shape[1]))
+    top = min(TOP, len(use))
+    for c, own in enumerate(use.T):
+        days = np.argpartition(own, -top)[-top:]
+        days = days[np.argsort(-own[days])]
+        held = hit[:, days]
+        out[:, c] = own[days[held.argmax(axis=1)]]
+        none = ~held.any(axis=1)
+        if none.any():
+            out[none, c] = np.where(hit[none], own, -math.inf).max(axis=1)
+    return out
+
+
 @dataclass(frozen=True)
 class Terms:
     """What a climb is run with.
@@ -277,10 +304,7 @@ def scored(g: Grid, pool: Sequence[int], left: Sequence[int], terms: Terms,
     n = len(r)
     mean = terms.counts @ r / n
     spread = np.sqrt(np.maximum(terms.counts @ (r * r) / n - mean * mean, 0.0))
-    hit, peak = terms.counts > 0, np.empty_like(mean)
-    for c in range(len(left)):  # a draw's peak use is the highest day that it holds
-        order = np.argsort(-use[:, c], kind="stable")
-        peak[:, c] = use[order[hit[:, order].argmax(axis=1)], c]
+    peak = peaks(use, terms.counts > 0)
     return whole, _scaled(mean, spread, peak, terms.risk, terms.cap)
 
 

@@ -134,6 +134,15 @@ def test_the_climb_is_that_of_the_climb_pool(cap):
         assert [bool(x) for x in a.able] == [b.low[g.ids[j]] > 0 for j in a.left]
 
 
+@pytest.mark.parametrize("top", [1, 5, 900])
+def test_the_peaks_are_the_highest_use_on_the_days_of_each_draw(top, monkeypatch):
+    monkeypatch.setattr(model, "TOP", top)  # with 1, many draws hold none of the top days
+    use = np.round(np.random.default_rng(0).random((300, 4)), 2)  # with ties
+    hit = model.drawn(300, 30, 0) > 0
+    want = [[use[h, c].max() for c in range(4)] for h in hit]
+    assert (model.peaks(use, hit) == np.array(want)).all()
+
+
 @pytest.mark.parametrize("floor", [True, False])
 def test_scoring_in_chunks_changes_no_score(floor, monkeypatch):
     cal = a_calendar()
