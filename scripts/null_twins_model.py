@@ -31,7 +31,7 @@ from open_familyoffice.pooling.sleeve_pool import spans
 from open_familyoffice.pooling.sleeves import Sleeve
 
 BLOCK = 21  # the periods that share one sign: a month of trading days
-CHUNK = 500  # the candidates scored at once, which bounds the memory
+CHUNK = 2500  # the candidates scored at once, which bounds the memory
 TOP = 64  # the days of highest use that :func:`peaks` looks at first
 TWIN = "~null"  # the ending of a twin's id, before any regime's
 
