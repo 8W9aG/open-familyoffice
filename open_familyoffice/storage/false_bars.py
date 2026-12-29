@@ -37,6 +37,12 @@ and Monday's own bar holds those hours too. As a session of its own, it would ma
 count one session too many (``futures_rolls.roll_bars``). It would also be a return of its own. A
 future's hourly bars on a Sunday evening are true, so only the daily bars are left out.
 
+A currency pair's daily bar that Yahoo dates on a Saturday or a Sunday is also false (#4821). A
+pull at the weekend gets the weekend's quote as such a bar, and ``yahoo_fx.restamp`` dates it
+Friday or Saturday. Yahoo's own history has no such bar in any year from 2003. The next pull has
+the true bar of Friday's session, dated Sunday, which opens at the false bar's close. With both,
+a rule that counts bars would count one session twice.
+
 The store's files keep these bars as Yahoo sent them. ``Store.records`` leaves them out.
 """
 
@@ -153,6 +159,19 @@ def _weekday(line: dict[str, Any]) -> bool:
     return datetime.fromisoformat(line["time"]).weekday() < SATURDAY
 
 
+def _pair_weekday(line: dict[str, Any]) -> bool:
+    """Whether Yahoo dates a currency pair's daily bar on a weekday.
+
+    Args:
+        line: The bar's line, in any form that ``yahoo_fx.yahoo_date`` reads.
+
+    Returns:
+        True from Monday to Friday. Since August 2010, the store dates those bars from Sunday to
+        Thursday.
+    """
+    return yahoo_fx.yahoo_date(line).weekday() < SATURDAY
+
+
 def without(source: Source, lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The lines of a daily series, with no false bar.
 
@@ -168,6 +187,8 @@ def without(source: Source, lines: list[dict[str, Any]]) -> list[dict[str, Any]]
         return lines
     if source.symbol.endswith(FUTURE):
         lines = [line for line in lines if _weekday(line)]
+    if source.symbol.endswith(yahoo_fx.SUFFIX):
+        lines = [line for line in lines if _pair_weekday(line)]
     first = FIRST_DAYS.get(source.symbol)
     if first is not None:  # the bar's time is midnight in New York, or in London in the winter
         return [line for line in lines if datetime.fromisoformat(line["time"]).date() >= first]
